@@ -312,8 +312,6 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   // grows the extent, so holding the previous one stops the notifications that
   // arrive during that reflow from asking for the same page again.
   double _boxSetLastTriggerMaxExtent = -1;
-  String? _seriesLogoTag;
-  String? _seriesLogoId;
 
   /// Built for the card's copy, which is replaced once the full item lands.
   bool _builtForCardCopy = false;
@@ -552,14 +550,6 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       });
       NavigationLayout.focusDetailsPlayButtonNotifier.value = widget.initialFocusNode;
     }
-    final initialItem = _vm.item;
-    if (initialItem != null && initialItem.type == 'Episode') {
-      if (initialItem.seriesLogoImageTag != null && initialItem.seriesId != null) {
-        _seriesLogoTag = initialItem.seriesLogoImageTag;
-        _seriesLogoId = initialItem.seriesId;
-      }
-    }
-    _loadSeriesLogo();
     _loadStudioLogos();
     Future<void>.microtask(() {
       if (mounted) _selectRandomBackdrop();
@@ -624,15 +614,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           (_vm.state == ItemDetailState.loading || _vm.playlistItems.isEmpty)) {
         _boxSetLastTriggerMaxExtent = -1;
       }
-      final currentItem = _vm.item;
-      if (currentItem != null && currentItem.type == 'Episode' && _seriesLogoTag == null) {
-        if (currentItem.seriesLogoImageTag != null && currentItem.seriesId != null) {
-          _seriesLogoTag = currentItem.seriesLogoImageTag;
-          _seriesLogoId = currentItem.seriesId;
-        }
-      }
       setState(() {});
-      _loadSeriesLogo();
       _loadStudioLogos();
       Future<void>.microtask(() {
         if (mounted) _selectRandomBackdrop();
@@ -705,27 +687,6 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     }
     _featuresFirstFocusNodes.clear();
     super.dispose();
-  }
-
-  Future<void> _loadSeriesLogo() async {
-    final item = _vm.item;
-    // The full item's content asks for the series once it's here, if the
-    // item doesn't carry the logo tag already.
-    if (item == null || _builtForCardCopy) return;
-    final seriesId = item.seriesId;
-    if (seriesId == null || _seriesLogoId == seriesId) return;
-
-    try {
-      final client = GetIt.instance<MediaServerClient>();
-      final seriesData = await client.itemsApi.getItem(seriesId);
-      final logoTag = (seriesData['ImageTags'] as Map?)?['Logo'] as String?;
-      if (mounted) {
-        setState(() {
-          _seriesLogoTag = logoTag;
-          _seriesLogoId = seriesId;
-        });
-      }
-    } catch (_) {}
   }
 
   // Fetch the item's production companies from TMDB so the Studios tab can show
@@ -4520,11 +4481,11 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final seriesLogoWidth = (_landscape ? 360.0 : 260.0) * logoScaleFactor;
     final itemLogoHeight = (_landscape ? 75.0 : 64.0) * logoScaleFactor;
     final itemLogoWidth = (_landscape ? 300.0 : 260.0) * logoScaleFactor;
-    final effectiveSeriesLogoTag = _seriesLogoTag ?? item.seriesLogoImageTag;
-    final effectiveSeriesLogoId = _seriesLogoId ?? item.seriesId;
+    final seriesLogoTag = item.seriesLogoImageTag;
+    final seriesLogoId = item.seriesId;
     final hasSeriesLogo = showLogo &&
-        effectiveSeriesLogoTag != null &&
-        effectiveSeriesLogoId != null;
+        seriesLogoTag != null &&
+        seriesLogoId != null;
     final tagline = detailTagline(item, _sections) ?? '';
 
     final Column childrenCol = Column(
@@ -4532,13 +4493,13 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       mainAxisSize: hasUpNext ? MainAxisSize.max : MainAxisSize.min,
       children: [
         if (!hideTitleAndLogo) ...[
-          if (showLogo && isSeason && _seriesLogoTag != null && _seriesLogoId != null) ...[
+          if (showLogo && isSeason && seriesLogoTag != null && seriesLogoId != null) ...[
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 LogoView(
                   imageUrl: _vm.imageApi
-                      .getLogoImageUrl(_seriesLogoId!, maxWidth: 200, tag: _seriesLogoTag),
+                      .getLogoImageUrl(seriesLogoId, maxWidth: 200, tag: seriesLogoTag),
                   maxHeight: 50 * logoScaleFactor,
                   maxWidth: 150 * logoScaleFactor,
                 ),
@@ -4562,9 +4523,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                   child: hasSeriesLogo
                       ? LogoView(
                           imageUrl: _vm.imageApi.getLogoImageUrl(
-                            effectiveSeriesLogoId,
+                            seriesLogoId,
                             maxWidth: 350,
-                            tag: effectiveSeriesLogoTag,
+                            tag: seriesLogoTag,
                           ),
                           maxHeight: seriesLogoHeight,
                           maxWidth: seriesLogoWidth,

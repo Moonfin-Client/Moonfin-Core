@@ -12,6 +12,7 @@ import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/data/viewmodels/seerr_media_detail_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/ui/widgets/logo_view.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/ui/widgets/offline_aware_image.dart';
 import 'package:moonfin/ui/widgets/rating_display.dart';
@@ -34,6 +35,7 @@ class MockPluginSyncService extends Mock implements PluginSyncService {}
 class MockSeerrPreferences extends Mock implements SeerrPreferences {}
 class MockMediaServerClient extends Mock implements MediaServerClient {}
 class MockImageApi extends Mock implements ImageApi {}
+class MockItemsApi extends Mock implements ItemsApi {}
 class MockUserRepository extends Mock implements UserRepository {}
 class MockOfflineRepository extends Mock implements OfflineRepository {}
 class MockPlaybackManager extends Mock implements PlaybackManager {}
@@ -724,5 +726,61 @@ void main() {
       expect(find.byType(DetailEpisodeCard), findsWidgets);
       expect(onScreen(tester, find.text('Episodes')), isTrue);
     });
+  });
+
+  for (final type in ['Episode', 'Season']) {
+    testWidgets('${type}s show the series logo from their own item without fetching the series', (tester) async {
+      final itemsApi = MockItemsApi();
+      when(() => mediaClient.itemsApi).thenReturn(itemsApi);
+      when(
+        () => imageApi.getLogoImageUrl(
+          any(),
+          maxWidth: any(named: 'maxWidth'),
+          tag: any(named: 'tag'),
+        ),
+      ).thenAnswer((invocation) => 'http://server/logo/${invocation.positionalArguments.first}');
+      when(() => vm.item).thenReturn(AggregatedItem(
+        id: 'child-1',
+        serverId: 'server-1',
+        rawData: {
+          'Id': 'child-1',
+          'Name': 'Pilot',
+          'Type': type,
+          'SeriesId': 'series-1',
+          'SeriesName': 'Arcane',
+          'ParentLogoItemId': 'series-1',
+          'ParentLogoImageTag': 'logo-tag',
+        },
+      ));
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final logos = tester.widgetList<LogoView>(find.byType(LogoView));
+      expect(logos.map((l) => l.imageUrl), contains('http://server/logo/series-1'));
+      verifyNever(() => itemsApi.getItem(any()));
+    });
+  }
+
+  testWidgets('an episode of a series without a logo shows the series name and fetches nothing', (tester) async {
+    final itemsApi = MockItemsApi();
+    when(() => mediaClient.itemsApi).thenReturn(itemsApi);
+    when(() => vm.item).thenReturn(AggregatedItem(
+      id: 'episode-1',
+      serverId: 'server-1',
+      rawData: const {
+        'Id': 'episode-1',
+        'Name': 'Pilot',
+        'Type': 'Episode',
+        'SeriesId': 'series-1',
+        'SeriesName': 'Arcane',
+      },
+    ));
+
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Arcane'), findsWidgets);
+    verifyNever(() => itemsApi.getItem(any()));
   });
 }
