@@ -44,6 +44,8 @@ class InlineBackInterceptor {
 
   static void remove(bool Function() onBack) => _handlers.remove(onBack);
 
+  static bool get hasHandlers => _handlers.isNotEmpty;
+
   static bool handleBack() {
     for (final handler in _handlers.reversed) {
       if (handler()) return true;

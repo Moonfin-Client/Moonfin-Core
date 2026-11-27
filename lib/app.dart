@@ -66,6 +66,7 @@ import 'ui/screensaver/screensaver_controller.dart';
 import 'ui/screensaver/screensaver_host.dart';
 import 'util/achievement_icons.dart';
 import 'util/app_exit.dart';
+import 'util/apple_tv_menu_handoff.dart';
 import 'util/focus/dpad_keys.dart';
 import 'util/focus/siri_remote_glide.dart';
 import 'util/fullscreen_helper.dart';
@@ -565,6 +566,7 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
       _onRouterStateChanged();
     }
     WidgetsBinding.instance.addObserver(this);
+    if (PlatformDetection.isAppleTV) AppleTvMenuHandoff.install(_menuLeavesApp);
     if (_restoresWindowFocus) FocusManager.instance.addListener(_rememberFocus);
     if (PlatformDetection.isDesktop) {
       final prefs = GetIt.instance<UserPreferences>();
@@ -688,12 +690,13 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
   /// The admin area's group tabs and a kids ask opened from its notification
   /// replace the router's stack, so they have nothing under them. Back there
   /// goes home instead of offering to close the app.
-  bool _leaveStacklessPage() {
+  bool _isStacklessPage() {
     final path = appRouter.routerDelegate.currentConfiguration.uri.path;
-    if (!path.startsWith(Destinations.admin) &&
-        !path.startsWith('/kids-ask/')) {
-      return false;
-    }
+    return path.startsWith(Destinations.admin) || path.startsWith('/kids-ask/');
+  }
+
+  bool _leaveStacklessPage() {
+    if (!_isStacklessPage()) return false;
     appRouter.go(Destinations.home);
     return true;
   }
@@ -751,6 +754,21 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
       _handleMouseForwardNavigation();
       return;
     }
+  }
+
+  /// Whether [didPopRoute] has nothing left to close or pop.
+  bool _menuLeavesApp() {
+    if (_screensaverController.visible.value) return false;
+    if (TimesUpGate.isShowing()) return false;
+    if (CustomTVTextField.isKeyboardVisibleNotifier.value) return false;
+    if (OverlaySheetController.hasOpenSheet) return false;
+    if (InlineBackInterceptor.hasHandlers) return false;
+    if (_exitDialogShowing) return false;
+    if (_isPlayerRoute() || _routeReadsBackKey()) return false;
+    final navigatorState = appRouter.routerDelegate.navigatorKey.currentState;
+    if (navigatorState == null) return false;
+    if (_hasPagelessRouteOnTop(navigatorState)) return false;
+    return !appRouter.canPop() && !_isStacklessPage();
   }
 
   @override
@@ -971,9 +989,8 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
 
   Future<void> _showExitConfirmation() async {
     try {
-      final shouldConfirm = GetIt.instance<UserPreferences>().get(
-        UserPreferences.confirmExit,
-      );
+      final shouldConfirm =
+          GetIt.instance<UserPreferences>().shouldConfirmExit;
       if (!shouldConfirm) {
         await AppExit.closeApp();
         return;

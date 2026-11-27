@@ -4656,10 +4656,15 @@ class UserPreferences extends ChangeNotifier {
   /// already answered stays answered.
   static const setupWizardVersion = 1;
 
+  /// Synced across TV builds; Apple TV ignores it, see [shouldConfirmExit].
   static final confirmExit = Preference(
     key: 'confirm_exit',
     defaultValue: true,
   );
+
+  /// Whether leaving the app should ask first. Never on Apple TV.
+  bool get shouldConfirmExit =>
+      !PlatformDetection.isAppleTV && get(UserPreferences.confirmExit);
 
   static final remoteMediaNotification = Preference(
     key: 'remote_media_notification',
