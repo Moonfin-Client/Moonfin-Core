@@ -77,13 +77,13 @@ class SiloMediaStreamResolver
     Map<String, dynamic> body(SiloPlaybackCapabilities playable) {
       final capabilities = siloCapabilitiesFromDeviceProfile(
         deviceProfile ?? const {},
-        // Silo plans no differently for enableDirectPlay, but a profile 7
-        // conversion of the player's own would win it the original file, so
-        // a start that asks for a server stream (a Dolby Vision transcode the
-        // viewer picked) offers none.
+        // Silo plans no differently for enableDirectPlay, but the player's
+        // own profile 7 conversion or profile 8 base layer would win it the
+        // original file, so a start that asks for a server stream (a Dolby
+        // Vision transcode the viewer picked) offers neither.
         traits: enableDirectPlay
             ? environment.traits
-            : environment.traits.withDolbyVision7Transform(null),
+            : environment.traits.withoutOwnDolbyVisionHandling(),
         channelCeilingsByCodec: playable.has('codec_channel_ceilings_v1'),
       );
       final context = siloPlaybackContext(
@@ -257,8 +257,9 @@ class SiloMediaStreamResolver
     }
     final start = session.startBody;
     // As at the start: a replan that asks for a server stream (a quality
-    // change, a Dolby Vision transcode) offers no profile 7 conversion of the
-    // player's own, which would win it the original file again. A picked
+    // change, a Dolby Vision transcode) offers no profile 7 conversion or
+    // profile 8 base layer of the player's own, which would win it the
+    // original file again. A picked
     // quality holds through later replans (a track change, a seek) until the
     // viewer goes back to automatic.
     final offersTransforms = request.enableDirectPlay && !session.manualQuality;
@@ -287,7 +288,7 @@ class SiloMediaStreamResolver
       'client_capabilities': start['client_capabilities'],
       'client_playback_context': offersTransforms
           ? start['client_playback_context']
-          : _withoutClientTransforms(start['client_playback_context']),
+          : _withoutClientDolbyVision(start['client_playback_context']),
       'installation_id': session.installationId,
       if (failure) 'failure': const {'classification': 'playback_error'},
       'bandwidth_cap_kbps': ?session.bandwidthCapKbps,
@@ -349,8 +350,9 @@ class SiloMediaStreamResolver
     ReplanReason.failure => 'failure_recovery',
   };
 
-  /// [context] with no client transformation on any delivery.
-  static dynamic _withoutClientTransforms(dynamic context) {
+  /// [context] with no client transformation and no profile 8 base layer
+  /// claim on any delivery.
+  static dynamic _withoutClientDolbyVision(dynamic context) {
     if (context is! Map) return context;
     final copy = Map<String, dynamic>.from(context);
     final deliveries = copy['deliveries'];
@@ -361,6 +363,12 @@ class SiloMediaStreamResolver
               ? {
                   ...(entry.value as Map).cast<String, dynamic>(),
                   'transformations': const <Map<String, dynamic>>[],
+                  if ((entry.value as Map)['validated_claims'] is List)
+                    'validated_claims': [
+                      for (final claim
+                          in (entry.value as Map)['validated_claims'] as List)
+                        if (claim != siloClaimDolbyVision8BaseLayer) claim,
+                    ],
                 }
               : entry.value,
       };

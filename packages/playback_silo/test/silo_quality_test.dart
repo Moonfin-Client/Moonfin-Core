@@ -136,10 +136,12 @@ void main() {
         ),
       ),
     ).createStreamResolver();
-    List<dynamic> transformations(Map<String, dynamic> body) =>
+    Map<dynamic, dynamic> original(Map<String, dynamic> body) =>
         ((body['client_playback_context'] as Map)['deliveries']
-                as Map)['original_http']['transformations']
-            as List;
+            as Map)['original_http'];
+    List<dynamic> transformations(Map<String, dynamic> body) =>
+        original(body)['transformations'] as List;
+    const dv8 = 'client_dv8_base_layer_fallback_v1';
 
     var stream = await resolver.resolve(item, deviceProfile: _profile);
     expect(
@@ -158,6 +160,7 @@ void main() {
     final seek = server.bodies(_replanPath).single;
     expect(seek['client_features'], contains('client_video_transformations_v1'));
     expect(transformations(seek).single['name'], 'client_dv7_to_dv81');
+    expect(original(seek)['validated_claims'], contains(dv8));
 
     await resolver.replan(item, stream, quality(4000000));
     final lower = server.bodies(_replanPath).last;
@@ -167,6 +170,7 @@ void main() {
       isNot(contains('client_video_transformations_v1')),
     );
     expect(transformations(lower), isEmpty);
+    expect(original(lower)['validated_claims'], isNot(contains(dv8)));
     // The session keeps the start's offer for later replans.
     expect(
       transformations(server.bodies(startPath).single).single['name'],
