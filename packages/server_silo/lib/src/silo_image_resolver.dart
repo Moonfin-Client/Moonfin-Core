@@ -77,6 +77,19 @@ class SiloImageResolver {
   final Map<String, Future<void>> _loading = {};
   final Map<String, DateTime> _failedAt = {};
 
+  /// Bumped by [forget], so a load started before it can't record a
+  /// failure afterwards.
+  int _generation = 0;
+
+  /// Drops the failures and loads kept for the previous account or
+  /// profile. What it couldn't read, or what failed while the session
+  /// was being swapped, may load fine for the new one.
+  void forget() {
+    _generation++;
+    _loading.clear();
+    _failedAt.clear();
+  }
+
   /// Whether [url] is one of this client's placeholders.
   bool owns(String url) =>
       url.startsWith('${resolveSiloUrl(siloImagePlaceholderPath, baseUrl())}?');
@@ -92,21 +105,27 @@ class SiloImageResolver {
     if (failed != null && _clock().difference(failed) < retryAfter) {
       return null;
     }
+    final generation = _generation;
     try {
-      await (_loading[request.itemId] ??= load(request.itemId).whenComplete(
-        // A block body: returning the removed future would make this wait
-        // on itself.
-        () {
-          _loading.remove(request.itemId);
-        },
-      ));
+      await (_loading[request.itemId] ??= _load(request.itemId));
     } catch (_) {
-      _failedAt[request.itemId] = _clock();
+      if (generation == _generation) _failedAt[request.itemId] = _clock();
       return null;
     }
     final found = _lookup(request);
-    if (found == null) _failedAt[request.itemId] = _clock();
+    if (found == null && generation == _generation) {
+      _failedAt[request.itemId] = _clock();
+    }
     return found;
+  }
+
+  Future<void> _load(String itemId) {
+    late final Future<void> loading;
+    loading = load(itemId).whenComplete(() {
+      // Only this load's entry: after [forget] a newer one may sit there.
+      if (identical(_loading[itemId], loading)) _loading.remove(itemId);
+    });
+    return loading;
   }
 
   String? _lookup(SiloImageRequest r) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:server_core/server_core.dart';
 import 'package:server_silo/server_silo.dart';
 import 'package:test/test.dart';
@@ -168,6 +170,25 @@ void main() {
       client.dispose();
     });
 
+    test('another login or profile tries failed items again', () async {
+      final server = FixtureServer({});
+      final client = _client(server)..session.setAccessToken('first');
+      final url = client.imageApi.getPrimaryImageUrl('movie-gone');
+
+      expect(await SiloImageResolution.resolve(url), isNull);
+      client.session.setAccessToken('second');
+      expect(await SiloImageResolution.resolve(url), isNull);
+      expect(server.requests, hasLength(2));
+
+      client.profileId = 'a';
+      expect(await SiloImageResolution.resolve(url), isNull);
+      expect(server.requests, hasLength(2));
+      client.profileId = 'b';
+      expect(await SiloImageResolution.resolve(url), isNull);
+      expect(server.requests, hasLength(3));
+      client.dispose();
+    });
+
     test('an item without that image gives null', () async {
       final server = FixtureServer({
         '/api/v2/catalog/items/movie-y': (_) => FixtureServer.json(
@@ -217,6 +238,32 @@ void main() {
       await resolver.resolve(url);
       expect(calls, 1);
       now = now.add(const Duration(minutes: 11));
+      await resolver.resolve(url);
+      expect(calls, 2);
+    });
+
+    test('a load that fails after forget() records no failure', () async {
+      var calls = 0;
+      final pending = Completer<void>();
+      final registry = SiloImageRegistry(() => 'https://silo.example');
+      final resolver = SiloImageResolver(
+        registry: registry,
+        baseUrl: () => 'https://silo.example',
+        load: (_) {
+          calls++;
+          return calls == 1 ? pending.future : Future<void>.value();
+        },
+      );
+      final url = siloImagePlaceholderUrl(
+        'https://silo.example',
+        'm',
+        SiloImageType.primary,
+      );
+      final old = resolver.resolve(url);
+      resolver.forget();
+      pending.completeError(StateError('401'));
+      expect(await old, isNull);
+      // That failure belonged to the previous login: asking again loads.
       await resolver.resolve(url);
       expect(calls, 2);
     });

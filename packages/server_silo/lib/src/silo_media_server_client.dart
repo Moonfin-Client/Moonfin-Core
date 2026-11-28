@@ -123,6 +123,7 @@ class SiloMediaServerClient extends MediaServerClient
   }
 
   void _forgetProfileReads() {
+    imageResolver.forget();
     userViewsApi.invalidateCache();
     itemsApi.noteProfileChanged();
     downloadsApi.invalidateCapability();
