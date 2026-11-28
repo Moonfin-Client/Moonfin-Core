@@ -170,9 +170,10 @@ void main() {
       client.dispose();
     });
 
-    test('another login or profile tries failed items again', () async {
+    test('another login, profile or PIN proof tries failed items again', () async {
       final server = FixtureServer({});
       final client = _client(server)..session.setAccessToken('first');
+      addTearDown(client.dispose);
       final url = client.imageApi.getPrimaryImageUrl('movie-gone');
 
       expect(await SiloImageResolution.resolve(url), isNull);
@@ -180,13 +181,19 @@ void main() {
       expect(await SiloImageResolution.resolve(url), isNull);
       expect(server.requests, hasLength(2));
 
+      // The first profile picked, another one, then a PIN proof.
       client.profileId = 'a';
       expect(await SiloImageResolution.resolve(url), isNull);
-      expect(server.requests, hasLength(2));
+      expect(server.requests, hasLength(3));
       client.profileId = 'b';
       expect(await SiloImageResolution.resolve(url), isNull);
-      expect(server.requests, hasLength(3));
-      client.dispose();
+      expect(server.requests, hasLength(4));
+      client.profileToken = 'proof';
+      expect(await SiloImageResolution.resolve(url), isNull);
+      expect(server.requests, hasLength(5));
+      // Nothing changed: the failure is still remembered.
+      expect(await SiloImageResolution.resolve(url), isNull);
+      expect(server.requests, hasLength(5));
     });
 
     test('an item without that image gives null', () async {

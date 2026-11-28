@@ -118,8 +118,13 @@ class SiloMediaServerClient extends MediaServerClient
     session.identityChanged();
     // Another profile of the same login: the reads kept for the
     // previous one (its rows, libraries, settings, permissions) don't
-    // apply. Picking a first profile has nothing to forget.
-    if (previous != null) _forgetProfileReads();
+    // apply. Picking a first profile has nothing else to forget, but
+    // images that failed while acting as the bare account may load now.
+    if (previous != null) {
+      _forgetProfileReads();
+    } else {
+      imageResolver.forget();
+    }
   }
 
   void _forgetProfileReads() {
@@ -147,6 +152,8 @@ class SiloMediaServerClient extends MediaServerClient
     if (token == _profileToken) return;
     _profileToken = token;
     session.identityChanged();
+    // Images refused while the proof was missing or rejected load now.
+    if (token != null) imageResolver.forget();
   }
 
   // Progress goes out every few seconds and would fill the report inside an
