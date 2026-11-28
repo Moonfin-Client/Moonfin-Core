@@ -2817,6 +2817,13 @@ class AppLocalizationsCa extends AppLocalizations {
   String get watchChannelLive => 'Mira el canal en directe';
 
   @override
+  String get liveTvWatchFromStart => 'Watch from the start';
+
+  @override
+  String get liveTvRecordingFromStartPrompt =>
+      'This program is being recorded, so you can watch it from the beginning.';
+
+  @override
   String get close => 'Tanca';
 
   @override
@@ -4331,6 +4338,26 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughOutputIecLabel => 'Aplicació (IEC)';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHd =>
+      'App packer for TrueHD only';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHdLabel =>
+      'App (TrueHD only)';
+
+  @override
+  String get settingsAudioPassthroughOutputPlatformHint =>
+      'Works with most TVs and receivers. Start here.';
+
+  @override
+  String get settingsAudioPassthroughOutputIecHint =>
+      'Try this if passthrough is silent or glitchy with Automatic.';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHdHint =>
+      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
 
   @override
   String get settingsAudioPassthroughFallback =>
@@ -13465,6 +13492,13 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get preferExternalSubtitlesSubtitle =>
       'Prioritza els fitxers de subtítols externs per sobre de les pistes incrustades.';
+
+  @override
+  String get rewindSubtitles => 'Subtitles on Short Rewind';
+
+  @override
+  String get rewindSubtitlesDescription =>
+      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
 
   @override
   String get webDiagnostics => 'Diagnòstic web';

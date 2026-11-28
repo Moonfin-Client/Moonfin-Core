@@ -451,6 +451,7 @@ class NativeApplePlayerBackend
         downmixToStereo: _prefs.get(UserPreferences.downmixToStereo),
       ),
       'isLive': payload['isLive'] == true,
+      'declaredDurationMs': payload['declaredDurationMs'],
       'mediaType': payload['mediaType']?.toString() ?? 'video',
       'normalizationGainDb': (payload['normalizationGainDb'] as num?)?.toDouble(),
       'dolbyVisionFallbackBehavior':
@@ -634,6 +635,10 @@ class NativeApplePlayerBackend
       supportsAv1Hdr10Plus: PlatformDetection.supportsAv1Hdr10Plus,
       rendersAv1DoviViaHdr10BaseLayer: true,
       supportsVc1: PlatformDetection.supportsVc1,
+      // AetherEngine demuxes AVI and decodes MPEG-4 Part 2 in software.
+      supportsMpeg4: true,
+      directPlayVideoContainers:
+          '${DeviceProfileBuilder.defaultDirectPlayVideoContainers},avi',
       maxResolutionAvcWidth: PlatformDetection.maxResolutionAvcWidth,
       maxResolutionAvcHeight: PlatformDetection.maxResolutionAvcHeight,
       maxResolutionHevcWidth: PlatformDetection.maxResolutionHevcWidth,
@@ -683,6 +688,7 @@ class NativeApplePlayerBackend
     required List<Map<String, dynamic>> subtitleTracks,
     Map<String, dynamic>? subtitleControls,
     String logoUrl = '',
+    String? artworkUrl,
     List<Map<String, dynamic>> streamInfoSections = const [],
     String streamInfoTitle = '',
     String streamInfoDroppedFramesLabel = '',
@@ -720,6 +726,7 @@ class NativeApplePlayerBackend
       'subtitleTracks': subtitleTracks,
       'subtitleControls': ?subtitleControls,
       'logoUrl': logoUrl,
+      'artworkUrl': ?artworkUrl,
       'streamInfoSections': streamInfoSections,
       'streamInfoTitle': streamInfoTitle,
       'streamInfoDroppedFramesLabel': streamInfoDroppedFramesLabel,

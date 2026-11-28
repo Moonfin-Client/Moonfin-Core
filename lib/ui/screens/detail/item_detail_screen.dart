@@ -136,6 +136,7 @@ import '../../../playback/known_defects.dart';
 import '../../../playback/server_shuffle_queue.dart';
 import '../../../syncplay/syncplay_manager.dart';
 import '../../../watch_party/silo_watch_party_manager.dart';
+import '../livetv/recording_from_start.dart';
 import '../watch_party/silo_watch_party_screen.dart';
 import '../watch_party/watch_together_route.dart';
 import '../../../util/audio_labels.dart';
@@ -328,6 +329,10 @@ class ItemDetailScreen extends StatefulWidget {
   /// own backdrop and theme music.
   final bool quickLook;
 
+  /// The item as the card that opened this page held it, drawn while the full
+  /// item loads. A link or a reload has none and loads by id alone.
+  final AggregatedItem? cardItem;
+
   const ItemDetailScreen({
     super.key,
     required this.itemId,
@@ -338,6 +343,7 @@ class ItemDetailScreen extends StatefulWidget {
     this.ownedEpisodeIds,
     this.quickLook = false,
     this.libraryId,
+    this.cardItem,
   });
 
   @override
@@ -364,6 +370,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
   String? _lastFocusedBackdropItemId;
   String? _lastDetailBackdropKey;
   String? _lastDetailItemId;
+  bool _showedCardCopy = false;
   final GlobalKey<NouveauDetailContentState> _nouveauContentKey =
       GlobalKey<NouveauDetailContentState>();
   final Map<String, String> _focusedPrimaryBackdropUrlCache =
@@ -396,6 +403,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       mdbListRepository: GetIt.instance<MdbListRepository>(),
       tmdbRepository: GetIt.instance<TmdbRepository>(),
       libraryId: widget.libraryId,
+      cardItem: widget.cardItem,
     );
     _viewModel.seerrOnlyTitle = widget.seerrTitle;
     _viewModel.addListener(_onChanged);
@@ -553,6 +561,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       });
       return;
     }
+    _maybeLoadParentCollections();
     if (item != null) {
       final useTrackBackdrop = usesFirstTrackBackdrop(item, _viewModel.tracks);
       final backdropKey = detailBackdropKey(_backgroundService, item);
@@ -578,7 +587,23 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
           _onBackdropItemFocused(_viewModel.tracks.first);
         }
       }
-      if (_lastDetailItemId != item.id) {
+      if (_viewModel.isCardCopy) {
+        _showedCardCopy = true;
+      } else if (_showedCardCopy) {
+        _showedCardCopy = false;
+        // The card copy's content clears the play-button target on its way
+        // out, after the full item's content has claimed it.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted &&
+              _viewModel.state == ItemDetailState.ready &&
+              !PlatformDetection.useMobileUi &&
+              _initialContentFocusNode != null) {
+            NavigationLayout.focusDetailsPlayButtonNotifier.value =
+                _initialContentFocusNode;
+          }
+        });
+      }
+      if (!_viewModel.isCardCopy && _lastDetailItemId != item.id) {
         _lastDetailItemId = item.id;
         if (item.mediaSources.isNotEmpty) {
           _selectedMediaSourceId = item.mediaSources.first['Id']?.toString();
@@ -586,7 +611,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
           _selectedMediaSourceId = null;
         }
       }
-      if (!_themeMusicStarted && !widget.quickLook) {
+      // The card's copy hasn't been through the parental gate yet.
+      if (!_themeMusicStarted && !widget.quickLook && !_viewModel.isCardCopy) {
         _themeMusicStarted = true;
         _themeMusicService.playForItem(item);
       }
@@ -663,7 +689,21 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     final sectionsChanged = sections != _sectionVisibility;
     _sectionVisibility = sections;
     setState(() {});
+    _maybeLoadParentCollections();
     if (sectionsChanged) _recoverFocusAfterSectionChange();
+  }
+
+  void _maybeLoadParentCollections() {
+    const section = DetailSection.collections;
+    final style = _style;
+    final drawsCollections = style == DetailScreenStyle.frost
+        ? !detailPageDraws(_viewModel.item?.type)
+        : section.isAvailableIn(style);
+    if (!widget.quickLook &&
+        drawsCollections &&
+        _sectionVisibility.shows(section)) {
+      unawaited(_viewModel.loadParentCollections());
+    }
   }
 
   /// A change synced from another device can take away the section that has
@@ -689,7 +729,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
 
   void _resumeThemeMusicIfEligible() {
     final item = _viewModel.item;
-    if (item == null || widget.quickLook) return;
+    if (item == null || widget.quickLook || _viewModel.isCardCopy) return;
     // There is no theme song on a server that has never heard of this title.
     if (_viewModel.isSeerrOnly) return;
 
@@ -918,7 +958,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
           ],
         ),
       ),
-      ItemDetailState.ready => switch (_style) {
+      ItemDetailState.ready => _guardCardCopy(switch (_style) {
         DetailScreenStyle.classic => _DetailContent(
           viewModel: _viewModel,
           prefs: _prefs,
@@ -944,7 +984,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
           detailFallsBackToModern(_viewModel.item?.type)
             ? _buildModernContent()
             : NouveauDetailContent(
-                key: _nouveauContentKey,
+                key: _viewModel.isCardCopy ? null : _nouveauContentKey,
                 viewModel: _viewModel,
                 prefs: _prefs,
                 backdropUrl: _backdropUrl,
@@ -1062,8 +1102,22 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
                     setState(() => _actionsExpanded = val),
               )
             : _buildModernContent(),
-      },
+      }),
     };
+  }
+
+  // The card's copy is only drawn. Nothing on it can be pressed or focused,
+  // and the full item builds the content afresh, so each style sets itself up
+  // and takes the first focus from the whole item.
+  Widget _guardCardCopy(Widget content) {
+    final cardCopy = _viewModel.isCardCopy;
+    return IgnorePointer(
+      ignoring: cardCopy,
+      child: ExcludeFocus(
+        excluding: cardCopy,
+        child: KeyedSubtree(key: ValueKey(cardCopy), child: content),
+      ),
+    );
   }
 }
 
@@ -3413,7 +3467,7 @@ class _DetailContentState extends State<_DetailContent> {
 
     final canDownloadAll =
         userCanDownload() &&
-        downloadableHere(item.rawData) &&
+        serverAllowsDownload(item.rawData) &&
         (item.type == 'MusicAlbum' ||
             item.type == 'AudioBook' ||
             (item.type == 'Playlist' &&
@@ -7393,7 +7447,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         boxSetAllWatched = item.isPlayed;
         boxSetAllUnwatched = !item.isPlayed;
       } else {
-        boxSetAllWatched = items.every((e) => e.isPlayed);
+        // A watched set with an item being rewatched resumes like a set in
+        // progress.
+        boxSetAllWatched =
+            items.every((e) => e.isPlayed) && latestRewatch(items) == null;
         boxSetAllUnwatched = items.every(
           (e) =>
               !e.isPlayed &&
@@ -7409,8 +7466,14 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     bool seasonAllWatched = false;
     bool seasonAllUnwatched = false;
     AggregatedItem? seasonNextUpEp;
+    AggregatedItem? seasonRewatchEp;
     if (isSeason && viewModel.episodes.isNotEmpty) {
       seasonAllWatched = viewModel.episodes.every((e) => e.isPlayed);
+      if (seasonAllWatched) {
+        seasonRewatchEp = latestRewatch(
+          viewModel.episodes.where(isEligibleNextEpisodeCandidate),
+        );
+      }
       seasonAllUnwatched = viewModel.episodes.every(
         (e) =>
             !e.isPlayed &&
@@ -7437,7 +7500,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
     final canShowDownloadActions =
         _isDownloadable(item.type) &&
-        downloadableHere(item.rawData) &&
+        serverAllowsDownload(item.rawData) &&
         userCanDownload();
 
     final String playButtonLabel;
@@ -7446,7 +7509,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     } else if (isBook) {
       playButtonLabel = hasProgress ? l10n.resumeReading : l10n.read;
     } else if (isSeason) {
-      if (seasonAllWatched) {
+      if (seasonRewatchEp != null) {
+        playButtonLabel = l10n.resume;
+      } else if (seasonAllWatched) {
         playButtonLabel = l10n.replay;
       } else if (seasonAllUnwatched) {
         playButtonLabel = l10n.play;
@@ -7502,15 +7567,22 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       autofocus: autofocusPlay,
       onPressed: () {
         if (isSeason && viewModel.episodes.isNotEmpty) {
-          final targetEp = seasonNextUpEp ?? viewModel.episodes[0];
-          _play(context, targetEp, resume: seasonNextUpEp != null);
+          final targetEp =
+              seasonRewatchEp ?? seasonNextUpEp ?? viewModel.episodes[0];
+          _play(
+            context,
+            targetEp,
+            resume: seasonRewatchEp != null || seasonNextUpEp != null,
+          );
         } else {
+          // A watched series or box set may have an episode being rewatched,
+          // which only the queue fetched on play can tell.
           _play(
             context,
             item,
             resume: isBoxSet
-                ? (!boxSetAllWatched && !boxSetAllUnwatched)
-                : (!isPhoto && hasProgress),
+                ? !boxSetAllUnwatched
+                : (!isPhoto && (hasProgress || (isSeries && isFullyWatched))),
           );
         }
       },
@@ -9871,14 +9943,22 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
   /// Resolves where a mixed video queue should start playing. Resumes an item
   /// left partway through, otherwise the first unwatched one, and the top when
-  /// everything is watched or nothing has been started.
-  static (int, Duration) _resolveQueueResumeStart(List<AggregatedItem> items) {
+  /// everything is watched or nothing has been started. With [resumeRewatch], a
+  /// watched queue with an item being rewatched resumes that item.
+  static (int, Duration) _resolveQueueResumeStart(
+    List<AggregatedItem> items, {
+    bool resumeRewatch = false,
+  }) {
     final allWatched = items.every((e) => e.isPlayed);
     final allUnwatched = items.every(
       (e) =>
           !e.isPlayed &&
           (e.playbackPosition == null || e.playbackPosition == Duration.zero),
     );
+    final rewatch = allWatched && resumeRewatch ? latestRewatch(items) : null;
+    if (rewatch != null) {
+      return (items.indexOf(rewatch), rewatch.playbackPosition!);
+    }
     if (allWatched || allUnwatched) return (0, Duration.zero);
 
     final resumeIndex = items.indexWhere(
@@ -9926,6 +10006,13 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
 
     if (Destinations.isLiveTvChannelType(item.type)) {
+      final timerId = (item.rawData['CurrentProgram'] as Map?)?['TimerId'];
+      if (timerId != null &&
+          await offerRecordingFromStart(context, timerId: timerId.toString()) !=
+              false) {
+        return;
+      }
+      if (!context.mounted) return;
       await context.push(Destinations.liveTvChannel(item.id));
       return;
     }
@@ -9978,16 +10065,32 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             const episodeQueueFields = 'Overview,RunTimeTicks,UserData';
 
             final client = _clientForItem(item);
-            final data = await client.itemsApi.getEpisodes(
-              item.id,
-              fields: episodeQueueFields,
-            );
-            final allEpisodes = _mapRawItemsForServer(
-              data['Items'],
-              item.serverId,
-            ).where(isEligibleNextEpisodeCandidate).toList();
+            final ws = watchStateOf(item);
+            final isFullyWatched = ws.isFullyWatched;
+            final isFullyUnwatched = ws.isFullyUnwatched;
 
-            if (allEpisodes.isEmpty) {
+            // An unwatched Next Up is the episode to play. The whole series
+            // list is only needed to find a special's season, so skip it.
+            final shownNextUp = viewModel.nextUp;
+            final knownNextUp =
+                !isFullyWatched &&
+                    !isFullyUnwatched &&
+                    shownNextUp != null &&
+                    !shownNextUp.isPlayed &&
+                    !isSpecialEpisode(shownNextUp)
+                ? shownNextUp
+                : null;
+            final allEpisodes = knownNextUp != null
+                ? <AggregatedItem>[]
+                : _mapRawItemsForServer(
+                    (await client.itemsApi.getEpisodes(
+                      item.id,
+                      fields: episodeQueueFields,
+                    ))['Items'],
+                    item.serverId,
+                  ).where(isEligibleNextEpisodeCandidate).toList();
+
+            if (knownNextUp == null && allEpisodes.isEmpty) {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -10000,12 +10103,17 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               throw PlaybackStartupRecoveryAbortedException();
             }
 
-            final ws = watchStateOf(item);
-            final isFullyWatched = ws.isFullyWatched;
-            final isFullyUnwatched = ws.isFullyUnwatched;
-
+            // Resuming a watched run carries on with an episode being
+            // rewatched instead of starting over.
+            final rewatch = isFullyWatched && resume
+                ? latestRewatch(allEpisodes)
+                : null;
             AggregatedItem targetEpisode;
-            if (isFullyWatched || isFullyUnwatched) {
+            if (knownNextUp != null) {
+              targetEpisode = knownNextUp;
+            } else if (rewatch != null) {
+              targetEpisode = rewatch;
+            } else if (isFullyWatched || isFullyUnwatched) {
               targetEpisode = allEpisodes.firstWhere(
                 (e) => e.parentIndexNumber == 1 && e.indexNumber == 1,
                 orElse: () => allEpisodes.first,
@@ -10064,7 +10172,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               queueEpisodes,
               startIndex: idx,
             );
-            final startPosition = resume
+            final startPosition =
+                resume && (rewatch != null || !isFullyWatched)
                 ? (selectedEpisode.playbackPosition ?? Duration.zero)
                 : Duration.zero;
 
@@ -10373,6 +10482,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
             final (startIndex, startPosition) = _resolveQueueResumeStart(
               playableQueue,
+              resumeRewatch: resume,
             );
 
             ensureLaunchStillWanted(launchSession);

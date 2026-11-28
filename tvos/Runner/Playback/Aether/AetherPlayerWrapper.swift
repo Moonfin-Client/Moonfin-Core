@@ -29,6 +29,10 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     @Published var currentTime: TimeInterval = 0
     @Published var duration: TimeInterval = 0
     @Published var bufferProgress: Float = 0
+    /// The engine's buffer frontier in seconds, on the same axis as
+    /// `currentTime`. Unlike `bufferProgress` it doesn't need a duration, so
+    /// it still reads on live streams.
+    private(set) var bufferedPosition: TimeInterval = 0
     @Published var audioTracks: [PlayerTrack] = []
     @Published var subtitleTracks: [PlayerTrack] = []
     /// Broadcast captions the engine found inside the video, offered
@@ -130,6 +134,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         private var audioNowPlayingInfo: [String: Any] = [:]
         private var audioArtworkURL: String?
         private var audioArtwork: MPMediaItemArtwork?
+        private var audioArtworkTask: Task<Void, Never>?
         private var pendingAudioMetadata: [String: Any]?
     #endif
     private var isLiveSession = false
@@ -138,6 +143,12 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     private var didEmitAudioDrop = false
     private var lastPhase: PlaybackPhase = .idle
     private var sawPlaybackThisLoad = false
+    /// Stalls to buffer since this load opened, for the playback stats overlay.
+    private(set) var rebufferCount = 0
+    /// Bits received from the server over the last telemetry tick, nil when
+    /// this route can't count them.
+    private(set) var networkActivityBps: Int?
+    private var lastSourceBytes: (bytes: Int64, at: CFTimeInterval)?
     private var lastClockAdvanceAt = CACurrentMediaTime()
     private var stallCheckTimer: Timer?
 
@@ -298,6 +309,15 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             .sink { [weak self] phase in self?.applyPhase(phase) }
             .store(in: &cancellables)
 
+        engine.diagnostics.$liveTelemetry
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self, weak engine] telemetry in
+                guard let self, let engine else { return }
+                self.updateNetworkActivity(
+                    telemetry, remoteHLS: engine.videoRoute == .remoteBypass)
+            }
+            .store(in: &cancellables)
+
         // The server refused the session's credentials (an expired token).
         // The engine holds the session a few seconds for new ones, so Dart is
         // told to renew them rather than wait for the failure.
@@ -381,6 +401,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] value in
                 guard let self else { return }
+                self.bufferedPosition = value
                 self.bufferProgress =
                     self.duration > 0
                     ? Float(min(max(value / self.duration, 0), 1)) : 0
@@ -587,6 +608,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         case .loading:
             state = .opening
             sawPlaybackThisLoad = false
+            rebufferCount = 0
         case .playing:
             state = .playing
             if !sawPlaybackThisLoad { scheduleCadenceCheck() }
@@ -594,6 +616,9 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         case .paused: state = .paused
         case .seeking: state = .buffering(bufferProgress)
         case .rebuffering:
+            // Only a stall out of playback counts. A seek already shows
+            // buffering, so one landing short of buffered media isn't counted.
+            if state == .playing { rebufferCount += 1 }
             state = .buffering(bufferProgress)
             sawPlaybackThisLoad = true
         case .stalled: applyStalledState()
@@ -644,15 +669,18 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
 
     private func applyStalledState() {
         guard case .stalled = lastPhase, let engine = Self.sharedEngine() else { return }
+        let isSeeking = engine.isSeeking || engine.state == .seeking
         let next = Self.stalledState(
             isNativePath: engine.playbackBackend == .native,
             sawPlayback: sawPlaybackThisLoad,
-            isSeeking: engine.isSeeking || engine.state == .seeking,
+            isSeeking: isSeeking,
             isPlaying: engine.state == .playing,
             isPaused: engine.state == .paused,
             isBuffering: engine.isBuffering,
             secondsSinceClockAdvanced: CACurrentMediaTime() - lastClockAdvanceAt,
             bufferProgress: bufferProgress)
+        // A stall that drains the buffer out of playback is a rebuffer too.
+        if state == .playing, case .buffering = next, !isSeeking { rebufferCount += 1 }
         if next != state { state = next }
     }
 
@@ -721,7 +749,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     func applyNowPlayingMetadata(_ args: [String: Any]) {
         let title = (args["topTitle"] as? String) ?? ""
         let subtitle = (args["topSubtitle"] as? String) ?? ""
-        let logo = args["logoUrl"] as? String
+        let artwork = args["artworkUrl"] as? String
         // The engine's music session only exists on iOS and tvOS.
         #if os(iOS) || os(tvOS)
             nowPlaying.setQueueCapabilities(
@@ -739,7 +767,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                     info[MPMediaItemPropertyPlaybackDuration] = duration
                 }
                 audioNowPlayingInfo = info
-                loadAudioArtwork(logo)
+                loadAudioArtwork(artwork)
                 publishAudioNowPlaying()
                 return
             }
@@ -756,7 +784,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             title: title,
             subtitle: subtitle,
             durationSeconds: duration,
-            artworkURL: (logo?.isEmpty ?? true) ? nil : logo)
+            artworkURL: artwork)
         nowPlaying.updatePlaybackState(
             isPlaying: isPlaying, elapsed: currentTime, duration: duration, rate: rate)
     }
@@ -768,17 +796,22 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             Self.sharedEngine()?.setAudioNowPlayingInfo(info)
         }
 
-        private func loadAudioArtwork(_ logo: String?) {
-            let wanted = logo?.isEmpty == false ? logo : nil
+        private func loadAudioArtwork(_ artwork: String?) {
+            let wanted = artwork?.isEmpty == false ? artwork : nil
             guard wanted != audioArtworkURL else { return }
             audioArtworkURL = wanted
             audioArtwork = nil
+            audioArtworkTask?.cancel()
             guard let urlString = wanted, let url = URL(string: urlString) else { return }
-            Task { [weak self] in
-                guard let (data, _) = try? await MoonfinURLSession.shared.data(from: url),
-                    let artwork = Self.audioArtwork(from: data),
-                    let self, self.audioArtworkURL == urlString
-                else { return }
+            audioArtworkTask = Task { [weak self] in
+                let data = try? await MoonfinURLSession.shared.data(from: url).0
+                guard !Task.isCancelled, let self, self.audioArtworkURL == urlString else {
+                    return
+                }
+                guard let artwork = data.flatMap(Self.audioArtwork(from:)) else {
+                    self.audioArtworkURL = nil
+                    return
+                }
                 self.audioArtwork = artwork
                 self.publishAudioNowPlaying()
             }
@@ -939,6 +972,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         var nightMode = false
         var binaural = false
         var loudnessTargetLUFS: Double?
+        var declaredDuration: Double?
     }
 
     /// The Match Frame Rate hint, localized on the Dart side.
@@ -1184,6 +1218,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             liveJoinProfile: .fastZap,
             nativeRemoteHLS: isLiveSession && isRemotePlaylist,
             preserveASSMarkup: preserveASS,
+            declaredDurationSeconds: sourceConfiguration.declaredDuration,
             probesize: isLiveSession ? Self.liveProbeBytes : nil,
             maxAnalyzeDuration: isLiveSession ? Self.liveProbeMicroseconds : nil,
             externalSubtitles: sourceConfiguration.externalSubtitles,
@@ -1220,6 +1255,11 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             // A load that outlived its watchdog or was superseded finished
             // against an engine that has already been stopped or reloaded.
             guard loadGeneration == generation, !didEmitLoadError else { return }
+            // A growing recording's playlist opens at its newest part, and the
+            // start the load placed before the playlist arrived doesn't hold.
+            if sourceConfiguration.declaredDuration != nil {
+                await engine.seek(to: startPosition)
+            }
             #if os(iOS) || os(tvOS)
                 // The engine opens its music session during the load, so it
                 // can only be adopted once the load returns.
@@ -1399,8 +1439,21 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     }
 
     func seek(to seconds: TimeInterval) {
-        Task { await Self.sharedEngine()?.seek(to: seconds) }
+        Task { await Self.sharedEngine()?.seek(to: clampedToRecorded(seconds)) }
     }
+
+    /// A recording still being written only reaches so far, and AVPlayer
+    /// refuses a seek past that instead of landing at the newest part.
+    private func clampedToRecorded(_ seconds: TimeInterval) -> TimeInterval {
+        guard sourceConfiguration.declaredDuration != nil,
+            let end = Self.sharedEngine()?.currentAVPlayerItem?.seekableTimeRanges.last?
+                .timeRangeValue.end.seconds,
+            end.isFinite
+        else { return seconds }
+        return min(seconds, max(0, end - Self.recordedEdgeMargin))
+    }
+
+    private static let recordedEdgeMargin: TimeInterval = 10
 
     func seekToLiveEdge() {
         Task { await Self.sharedEngine()?.seekToLiveEdge() }
@@ -2452,6 +2505,25 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     /// can't count them.
     var droppedFrameCount: Int? {
         Self.sharedEngine()?.liveTelemetry?.droppedFrameCount
+    }
+
+    /// Turns the session's byte count from the server into a rate. The
+    /// remote HLS route has no demuxer, but there AVPlayer fetches from the
+    /// server itself, so its own count is the same link.
+    private func updateNetworkActivity(_ telemetry: LiveTelemetry?, remoteHLS: Bool) {
+        let bytes =
+            remoteHLS ? telemetry?.networkTransferredBytes : telemetry?.demuxerBytesFetched
+        let now = CACurrentMediaTime()
+        defer { lastSourceBytes = bytes.map { ($0, now) } }
+        // A new session restarts the count, and a reader that counts nothing
+        // (MPEG-TS ingest, local files) stays at zero.
+        guard let bytes, bytes > 0, let last = lastSourceBytes, bytes >= last.bytes,
+            now > last.at
+        else {
+            networkActivityBps = nil
+            return
+        }
+        networkActivityBps = Int((Double(bytes - last.bytes) * 8 / (now - last.at)).rounded())
     }
 }
 

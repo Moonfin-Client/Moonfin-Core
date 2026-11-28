@@ -503,6 +503,38 @@ void main() {
     expect(_focusedLabel(), 'GuideFilter:0');
   });
 
+  testWidgets('DOWN from the controls row re-enters the grid after a full '
+      'reload put the rows back at the top', (tester) async {
+    await pumpGuide(tester);
+    _nodeLabelled(tester, 'GuideProgramRow0:0').requestFocus();
+    await tester.pumpAndSettle();
+    await pressDown(tester, 20);
+    expect(_focusedCell()?.row, 20);
+
+    // Cancelling a recording on the Cube reloaded the guide and brought the
+    // rows back scrolled to the top while the guide still remembered row 20.
+    // Put the rows in that state directly.
+    for (final state in tester.stateList<ScrollableState>(
+      find.byType(Scrollable),
+    )) {
+      if (state.position.axis == Axis.vertical && state.position.pixels > 0) {
+        state.position.jumpTo(0);
+      }
+    }
+    _nodeLabelled(tester, 'GuideWindowBar:1').requestFocus();
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+
+    final label = _focusedLabel() ?? '';
+    expect(
+      label == 'GuideChannel:20' || label.startsWith('GuideProgramRow20:'),
+      isTrue,
+      reason: 'focus stayed on $label instead of entering row 20',
+    );
+  });
+
   testWidgets('LEFT from the channel column jumps to the genre rail', (
     tester,
   ) async {
@@ -593,6 +625,56 @@ void main() {
       expect(_focusedLabel(), 'GuideWindowBar:2');
     },
   );
+
+  testWidgets('holding DOWN steps rows, then pages at a steady pace', (
+    tester,
+  ) async {
+    await pumpGuide(tester);
+    await establishAnchor(tester);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 3; i++) {
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump(const Duration(milliseconds: 180));
+    }
+    expect(_focusedCell()!.row, 4, reason: 'the first repeats move a row each');
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump(const Duration(milliseconds: 16));
+    // Comes right behind a page, so it moves nothing.
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowDown);
+    await _pumpFrames(tester);
+    final page = _focusedCell()!.row - 4;
+    expect(page, greaterThan(1));
+
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowDown);
+    await _pumpFrames(tester);
+    expect(_focusedCell()!.row, 4 + 2 * page);
+
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('holding DOWN pages the channel column too', (tester) async {
+    await pumpGuide(tester);
+    _nodeLabelled(tester, 'GuideChannel:0').requestFocus();
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump(const Duration(milliseconds: 1600));
+    expect(_focusedLabel(), 'GuideChannel:1');
+
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowDown);
+    await _pumpFrames(tester);
+    final label = _focusedLabel()!;
+    expect(label, startsWith('GuideChannel:'));
+    expect(int.parse(label.split(':').last), greaterThan(2));
+
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('the channel column handles ordinary vertical arrows', (
     tester,

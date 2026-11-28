@@ -47,6 +47,7 @@ import 'guide/guide_layout_profile.dart';
 import 'guide/guide_selection.dart';
 import 'guide/guide_window.dart';
 import 'live_tv_channel_player_loader.dart';
+import 'recording_from_start.dart';
 
 // Start fetching the next batch of channel programs this many rows before the
 // lazily-loaded edge, so rows are usually populated by the time they're visible.
@@ -66,6 +67,12 @@ const _kMiniPlayerHeight = 168.0;
 // A re-anchor waits this long after the last d-pad event, so the window
 // never moves under an in-progress navigation.
 const _kReanchorInputQuiet = Duration(seconds: 1);
+
+// Holding up or down moves a row at a time for this long, then a page at a
+// time, but no faster than one page per [_kHeldPageEvery] however quickly the
+// remote repeats.
+const _kHoldBeforePaging = Duration(milliseconds: 1500);
+const _kHeldPageEvery = Duration(milliseconds: 350);
 
 /// Indices of the controls row's buttons, left to right. LEFT/RIGHT walk this
 /// range, so a button added to the row must take the next index in order.
@@ -215,6 +222,9 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
   /// The single deferred vertical move, or null when nothing is pending.
   _PendingVerticalMove? _pendingVerticalMove;
+
+  Timer? _verticalHold;
+  bool _verticalHoldPages = false;
 
   /// One-shot timer to the next half hour. Rescheduled when it fires.
   Timer? _reanchorTimer;
@@ -610,7 +620,10 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   void _scrollToRow(int index, {bool animate = true}) {
     final offset = index * _layoutProfile.rowHeight;
     final targetRow = index;
-    if (_lastFocusedRowIndex == targetRow) {
+    // The remembered row alone isn't enough: a reload can bring the rows back
+    // at the top while the row number stays, and skipping the scroll then
+    // leaves the target row unbuilt, so its focus request lands nowhere.
+    if (_lastFocusedRowIndex == targetRow && _isScrolledTo(offset)) {
       return;
     }
     _lastFocusedRowIndex = targetRow;
@@ -640,6 +653,21 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         _programScrollController.jumpTo(clamped);
       }
     }
+  }
+
+  /// Whether both row lists already sit at [offset], clamped to what each
+  /// can scroll to.
+  bool _isScrolledTo(double offset) {
+    for (final controller in [
+      _channelScrollController,
+      _programScrollController,
+    ]) {
+      if (!controller.hasClients) continue;
+      final position = controller.position;
+      final target = offset.clamp(0.0, position.maxScrollExtent);
+      if ((position.pixels - target).abs() > 0.5) return false;
+    }
+    return true;
   }
 
   FocusNode _channelFocusNodeFor(int index) {
@@ -837,6 +865,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     widget.backController?._onBackPressed = null;
     _reanchorTimer?.cancel();
     _displayClockTimer?.cancel();
+    _verticalHold?.cancel();
     _artworkLookupDebounce?.cancel();
     _artworkPrefetchScrollDebounce?.cancel();
     WidgetsBinding.instance.removeObserver(this);
@@ -1893,7 +1922,8 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       onPressed: () => _watchChannel(channel.id),
       onKeyEvent: (_, event) {
         if (!event.isActionable) return KeyEventResult.ignored;
-        final pageDirection = event.logicalKey.pageDirection;
+        final pageDirection = _pageDirectionFor(event);
+        if (pageDirection == null) return KeyEventResult.handled;
         if (pageDirection != 0) {
           _onNavigationKey();
           _focusChannelRow(
@@ -2054,6 +2084,28 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _applyPendingVerticalMove();
     });
+  }
+
+  /// Which way [event] pages: a page key's own way, or a held up or down's
+  /// once it has built up. 0 moves a single row, and null lets a repeat pass
+  /// while the last page settles.
+  int? _pageDirectionFor(KeyEvent event) {
+    final key = event.logicalKey;
+    if (key.pageDirection != 0) return key.pageDirection;
+    if (!key.isUpKey && !key.isDownKey) return 0;
+    if (event is! KeyRepeatEvent) {
+      _verticalHold?.cancel();
+      _verticalHoldPages = false;
+      _verticalHold = Timer(
+        _kHoldBeforePaging,
+        () => _verticalHoldPages = true,
+      );
+      return 0;
+    }
+    if (!_verticalHoldPages) return 0;
+    if (_verticalHold?.isActive ?? false) return null;
+    _verticalHold = Timer(_kHeldPageEvery, () {});
+    return key.isUpKey ? -1 : 1;
   }
 
   /// Records the input so a re-anchor can stay out of the way, then drops the
@@ -2416,6 +2468,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       selection: _selection,
       onVerticalMove: _moveSelectionVertically,
       onPageRows: _pageChannelRows,
+      pageDirectionFor: _pageDirectionFor,
       onNavigationKey: _onNavigationKey,
       onRowMounted: _scheduleApplyPendingVerticalMove,
       windowStart: _vm.windowStart,
@@ -2518,6 +2571,14 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     final channels = _vm.filteredChannels;
     final index = channels.indexWhere((channel) => channel.id == channelId);
     if (index < 0) return;
+    final timerId = _vm.nowNextForChannel(channelId).now?.rawData['TimerId'];
+    if (timerId != null) {
+      final handled = await offerRecordingFromStart(
+        context,
+        timerId: timerId.toString(),
+      );
+      if (handled != false || !mounted) return;
+    }
     _vm.resetWindowOnExit(windowStart: guideLeftEdge(DateTime.now()));
     // With the setting off nothing is awaited, so the built-in player still
     // opens on this frame.
@@ -2777,6 +2838,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
             // That airing is over. Single-episode recording no longer applies.
             if (!isEnded)
               adaptiveDialogAction(
+                focusRingColor: AppColorScheme.accent,
                 autofocus: isRecordingNow,
                 focusNode: isRecordingNow ? defaultActionFocusNode : null,
                 onPressed: () async {
@@ -2873,6 +2935,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
               )
             else if (hasSeriesTimer)
               adaptiveDialogAction(
+                focusRingColor: AppColorScheme.accent,
                 onPressed: () async {
                   if (dialogActionInProgress) return;
                   final seriesTimerId = program.rawData['SeriesTimerId']
@@ -2911,6 +2974,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
               ),
             if (program.isSeries)
               adaptiveDialogAction(
+                focusRingColor: AppColorScheme.accent,
                 onPressed: () async {
                   if (dialogActionInProgress) return;
                   dialogActionInProgress = true;
@@ -2972,6 +3036,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                 ),
               ),
             adaptiveDialogAction(
+              focusRingColor: AppColorScheme.accent,
               onPressed: channel == null
                   ? null
                   : () async {
@@ -3009,6 +3074,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
               ),
             ),
             adaptiveDialogAction(
+              focusRingColor: AppColorScheme.accent,
               autofocus: !isRecordingNow,
               focusNode: isRecordingNow ? null : defaultActionFocusNode,
               onPressed: () {
@@ -3023,6 +3089,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
               ),
             ),
             adaptiveDialogAction(
+              focusRingColor: AppColorScheme.accent,
               onPressed: () {
                 if (dialogActionInProgress) return;
                 dialogActionInProgress = true;
@@ -3237,6 +3304,9 @@ class _GuideProgramRow extends StatefulWidget {
   /// Pages whole channel rows. Like any vertical move it preserves the anchor.
   final void Function(int fromRowIndex, int direction) onPageRows;
 
+  /// Asked of the screen, since a held key carries across rows as focus moves.
+  final int? Function(KeyEvent event) pageDirectionFor;
+
   /// Fired before any arrow key is acted on, so a deferred move the user has
   /// moved past can be dropped.
   final VoidCallback onNavigationKey;
@@ -3269,6 +3339,7 @@ class _GuideProgramRow extends StatefulWidget {
     required this.selection,
     required this.onVerticalMove,
     required this.onPageRows,
+    required this.pageDirectionFor,
     required this.onNavigationKey,
     required this.onRowMounted,
     required this.windowStart,
@@ -3391,8 +3462,9 @@ class _GuideProgramRowState extends State<_GuideProgramRow> {
     if (selected != KeyEventResult.ignored) return selected;
     if (!event.isActionable) return KeyEventResult.ignored;
 
+    final pageDirection = widget.pageDirectionFor(event);
+    if (pageDirection == null) return KeyEventResult.handled;
     final key = event.logicalKey;
-    final pageDirection = key.pageDirection;
     if (pageDirection != 0) {
       widget.onNavigationKey();
       widget.onPageRows(widget.rowIndex, pageDirection);

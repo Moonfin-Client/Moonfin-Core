@@ -307,6 +307,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   double _boxSetLastTriggerMaxExtent = -1;
   String? _seriesLogoTag;
   String? _seriesLogoId;
+
+  /// Built for the card's copy, which is replaced once the full item lands.
+  bool _builtForCardCopy = false;
   bool _showNavbarState = true;
   bool _audioExpanded = false;
   bool _subtitlesExpanded = false;
@@ -573,6 +576,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       return leftToSidebarHandler(node, event);
     };
 
+    _builtForCardCopy = _vm.isCardCopy;
     _vm.addListener(_onViewModelChanged);
     _scrollController.addListener(_onScroll);
     // With Expanded Tabs off the tabs start collapsed on every platform and are
@@ -742,7 +746,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
 
   Future<void> _loadSeriesLogo() async {
     final item = _vm.item;
-    if (item == null) return;
+    // The full item's content asks for the series once it's here, if the
+    // item doesn't carry the logo tag already.
+    if (item == null || _builtForCardCopy) return;
     final seriesId = item.seriesId;
     if (seriesId == null || _seriesLogoId == seriesId) return;
 
@@ -768,8 +774,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     _tmdbStudiosItemId = item.id;
 
     final tmdbId = item.tmdbId;
+    final tmdbType = TmdbRepository.tmdbMediaTypeForItemType(item.type);
     final pluginAvailable = GetIt.instance<PluginSyncService>().pluginAvailable;
-    if (tmdbId == null || !pluginAvailable) {
+    if (tmdbType == null || tmdbId == null || !pluginAvailable) {
       if (_tmdbStudios.isNotEmpty && mounted) {
         setState(() => _tmdbStudios = const []);
       }
@@ -778,7 +785,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
 
     final companies = await GetIt.instance<TmdbRepository>().getProductionCompanies(
       tmdbId: tmdbId,
-      type: item.type == 'Series' ? 'tv' : 'movie',
+      type: tmdbType,
     );
     if (!mounted || companies == null) return;
     setState(() => _tmdbStudios = companies);
@@ -4975,8 +4982,14 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       final seasonAllWatched = _vm.episodes.every((e) => e.isPlayed);
       final seasonAllUnwatched = _vm.episodes.every((e) => !e.isPlayed && (e.playedPercentage == null || e.playedPercentage == 0));
       if (seasonAllWatched) {
-        episode = _vm.episodes[0];
-        customLabel = l10n.rewatchSeasonEpisode(item.indexNumber ?? 0, 1);
+        // The episode being rewatched, as Play resumes it, else the first.
+        episode =
+            latestRewatch(_vm.episodes.where(isEligibleNextEpisodeCandidate)) ??
+            _vm.episodes[0];
+        customLabel = l10n.rewatchSeasonEpisode(
+          episode.parentIndexNumber ?? item.indexNumber ?? 0,
+          episode.indexNumber ?? 1,
+        );
       } else if (!seasonAllUnwatched) {
         try {
           episode = _vm.episodes.firstWhere((e) => !e.isPlayed);
@@ -4996,7 +5009,11 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         try {
           episode = _vm.seriesEpisodes.firstWhere((e) => !e.isPlayed);
         } catch (_) {
-          episode = _vm.seriesEpisodes.first;
+          episode =
+              latestRewatch(
+                _vm.seriesEpisodes.where(isEligibleNextEpisodeCandidate),
+              ) ??
+              _vm.seriesEpisodes.first;
           final s = episode.parentIndexNumber ?? 1;
           final e = episode.indexNumber ?? 1;
           customLabel = l10n.rewatchSeasonEpisode(s, e);

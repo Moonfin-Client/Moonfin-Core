@@ -789,10 +789,10 @@ class _SeriesTimerRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: SizedBox(
-        height: 160,
+        height: liveTvRowStripHeight,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 60),
+          padding: liveTvRowStripPadding,
           itemCount: timers.length,
           separatorBuilder: (_, _) => const SizedBox(width: 12),
           itemBuilder: (context, index) {
@@ -1075,6 +1075,16 @@ class _RecordingsPillButtonState extends State<_RecordingsPillButton> {
   }
 }
 
+// A focused card grows by its focus expansion (about 8%), so the strip leaves
+// room above and below it. Without it the list clips the card's top edge and
+// focus outline.
+const double _rowStripFocusRoom = 8;
+const double liveTvRowStripHeight = 160 + 2 * _rowStripFocusRoom;
+const EdgeInsets liveTvRowStripPadding = EdgeInsets.symmetric(
+  horizontal: 60,
+  vertical: _rowStripFocusRoom,
+);
+
 class _RecordingRow extends StatelessWidget {
   final String title;
   final List<RecordingItem> items;
@@ -1120,10 +1130,10 @@ class _RecordingRow extends StatelessWidget {
               ),
             ),
             SizedBox(
-              height: 160,
+              height: liveTvRowStripHeight,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 60),
+                padding: liveTvRowStripPadding,
                 itemCount: items.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
                 itemBuilder: (context, index) {
