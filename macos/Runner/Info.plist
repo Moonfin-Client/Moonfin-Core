@@ -48,6 +48,12 @@
 	<string>NSApplication</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Moonfin uses your local network to discover Jellyfin, Emby and Silo servers.</string>
+	<!-- Voice search: macOS kills the app the moment speech_to_text asks for
+	     these permissions if the usage strings are missing. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Moonfin needs microphone access for voice search.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Moonfin needs speech recognition access for voice search.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_jellyfin._tcp</string>

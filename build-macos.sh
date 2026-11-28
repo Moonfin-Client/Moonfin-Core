@@ -302,7 +302,9 @@ if [ "$BUILD_DMG_GITHUB" = "1" ]; then
     find "$STAGING_DIR/${APP_NAME}.app" -type f \( -name '*.dylib' -o -name '*.framework' -o -perm +111 \) -print0 | while IFS= read -r -d '' file; do
       codesign --force --timestamp --options runtime --sign "$APP_SIGN_ID" "$file" 2>/dev/null || true
     done
-    codesign --force --deep --timestamp --options runtime --sign "$APP_SIGN_ID" "$STAGING_DIR/${APP_NAME}.app"
+    codesign --force --deep --timestamp --options runtime \
+      --entitlements "$REPO_ROOT/macos/Runner/DeveloperID.entitlements" \
+      --sign "$APP_SIGN_ID" "$STAGING_DIR/${APP_NAME}.app"
   fi
 
   DMG_SIZE_MB=$(( $(du -sk "$STAGING_DIR" | awk '{print $1}') / 1024 + 100 ))
