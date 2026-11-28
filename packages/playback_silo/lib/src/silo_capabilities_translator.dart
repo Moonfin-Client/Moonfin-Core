@@ -413,7 +413,9 @@ SiloClientCapabilities siloCapabilitiesFromDeviceProfile(
           if (traits.selectsAnyAudioTrack) siloClaimSelectedAudioTrack,
           if (traits.managesDynamicRange && anyHdr)
             siloClaimManagedDynamicRange,
-          if (traits.playsDolbyVision8BaseLayer) siloClaimDolbyVision8BaseLayer,
+          if (traits.playsDolbyVision8BaseLayer &&
+              _allowsDolbyVision8Hdr10Base(codecProfiles))
+            siloClaimDolbyVision8BaseLayer,
         ],
         transformations: [?dolbyVision7?.toJson()],
       ),
@@ -542,6 +544,16 @@ Set<String> _excludedVideoCodecs(List<Map<String, dynamic>> codecProfiles) {
 
 /// The range types the codec profiles rule out for [codec], in Moonfin's
 /// upper-case spelling (`HDR10`, `HDR10_PLUS`, `DOVI_WITH_EL`…).
+/// Whether the profile lets HEVC Dolby Vision 8 with an HDR10 base layer
+/// (with or without HDR10+) direct play. Silo's base layer claim covers
+/// both, so a device the profile keeps off either (the MediaTek HDR10+
+/// defect) doesn't make it.
+bool _allowsDolbyVision8Hdr10Base(List<Map<String, dynamic>> codecProfiles) {
+  final ruledOut = _unsupportedRanges(codecProfiles, 'hevc');
+  return !ruledOut.contains(_rangeKey('DOVI_WITH_HDR10')) &&
+      !ruledOut.contains(_rangeKey('DOVI_WITH_HDR10_PLUS'));
+}
+
 Set<String> _unsupportedRanges(
   List<Map<String, dynamic>> codecProfiles,
   String codec,

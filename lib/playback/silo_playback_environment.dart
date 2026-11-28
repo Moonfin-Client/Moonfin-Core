@@ -100,8 +100,6 @@ SiloPlayerTraits _traits() {
       doviMode: prefs == null || engine != PlaybackEnginePreference.media3
           ? Media3DoviCompatMode.off
           : siloMedia3DoviMode(prefs),
-      dolbyVisionTranscodeChosen:
-          prefs != null && siloDolbyVisionTranscodeChosen(prefs),
     );
   }
   return const SiloPlayerTraits();
@@ -110,16 +108,11 @@ SiloPlayerTraits _traits() {
 /// [engine]'s traits. Media3 also says what its compat chain does to a
 /// Dolby Vision profile 7 file ([doviMode]): converted to 8.1 or stripped to
 /// HDR10 on the device, Silo can send the original file instead of
-/// converting it over HLS, which re-encodes TrueHD and DTS audio. It shows a
-/// profile 8 file's base layer on a display without Dolby Vision, unless the
-/// viewer chose a transcode for that ([dolbyVisionTranscodeChosen]).
+/// converting it over HLS, which re-encodes TrueHD and DTS audio.
 SiloPlayerTraits siloAndroidTraits(
   PlaybackEnginePreference engine, {
   Media3DoviCompatMode doviMode = Media3DoviCompatMode.off,
-  bool dolbyVisionTranscodeChosen = false,
 }) => switch (engine) {
-  PlaybackEnginePreference.media3 when dolbyVisionTranscodeChosen =>
-    SiloPlayerTraits.media3.withoutOwnDolbyVisionHandling(),
   PlaybackEnginePreference.media3 => switch (doviMode) {
     Media3DoviCompatMode.convert => SiloPlayerTraits.media3
         .withDolbyVision7Transform(SiloDolbyVision7Transform.toProfile81),
@@ -151,29 +144,15 @@ Media3DoviCompatMode siloMedia3DoviMode(
     supportsP8: supportsP8,
     displaySupportsDolbyVision: displaySupportsDolbyVision,
   );
-  final transcodeChosen = siloDolbyVisionTranscodeChosen(
-    prefs,
-    isTv: isTv,
-    displaySupportsDolbyVision: displaySupportsDolbyVision,
-  );
+  final transcodeChosen =
+      (isTv ?? PlatformDetection.isTV) &&
+      !(displaySupportsDolbyVision ?? PlatformDetection.supportsDolbyVision) &&
+      prefs.get(UserPreferences.dolbyVisionFallbackBehavior) ==
+          DolbyVisionFallbackBehavior.transcode;
   return mode == Media3DoviCompatMode.strip && transcodeChosen
       ? Media3DoviCompatMode.off
       : mode;
 }
-
-/// Whether the viewer of an Android TV whose display has no Dolby Vision
-/// chose a transcode over the HDR10 fallback, so Silo serves a Dolby Vision
-/// file a stream of its own instead of the player's fallback.
-@visibleForTesting
-bool siloDolbyVisionTranscodeChosen(
-  UserPreferences prefs, {
-  bool? isTv,
-  bool? displaySupportsDolbyVision,
-}) =>
-    (isTv ?? PlatformDetection.isTV) &&
-    !(displaySupportsDolbyVision ?? PlatformDetection.supportsDolbyVision) &&
-    prefs.get(UserPreferences.dolbyVisionFallbackBehavior) ==
-        DolbyVisionFallbackBehavior.transcode;
 
 UserPreferences? _prefs() {
   final getIt = GetIt.instance;

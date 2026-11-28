@@ -378,6 +378,30 @@ void main() {
     expect(handsOver.selectsAnyAudioTrack, isTrue);
     expect(handsOver.drawsAssStyling, isFalse);
     expect(claims(handsOver), ['client_selected_audio_track_v1']);
+    // A device the profile keeps off a profile 8 HDR10 base layer (the
+    // MediaTek HDR10+ defect) doesn't claim it either.
+    final defect = _mpvProfile();
+    defect['CodecProfiles'] = [
+      ...defect['CodecProfiles'] as List,
+      {
+        'Type': 'Video',
+        'Codec': 'hevc',
+        'Conditions': [
+          {
+            'Condition': 'NotEquals',
+            'Property': 'VideoRangeType',
+            'Value': 'DOVIWithHDR10Plus',
+          },
+        ],
+      },
+    ];
+    expect(
+      siloCapabilitiesFromDeviceProfile(
+        defect,
+        traits: converting,
+      ).deliveries['original_http']!['validated_claims'],
+      ['client_selected_audio_track_v1'],
+    );
     // libmpv on Android and browsers never claim it.
     expect(
       claims(SiloPlayerTraits.mpvAndroid),

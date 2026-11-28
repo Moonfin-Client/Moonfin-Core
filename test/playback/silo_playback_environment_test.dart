@@ -94,23 +94,6 @@ void main() {
       DolbyVisionFallbackBehavior.transcode,
     );
     expect(mode(), Media3DoviCompatMode.off);
-    expect(
-      siloDolbyVisionTranscodeChosen(
-        prefs,
-        isTv: true,
-        displaySupportsDolbyVision: false,
-      ),
-      isTrue,
-    );
-    // The viewer's transcode also takes back the profile 8 base layer.
-    final transcoding = siloAndroidTraits(
-      PlaybackEnginePreference.media3,
-      doviMode: Media3DoviCompatMode.strip,
-      dolbyVisionTranscodeChosen: true,
-    );
-    expect(transcoding.playsDolbyVision8BaseLayer, isFalse);
-    expect(transcoding.dolbyVision7Transform, isNull);
-    expect(transcoding.selectsAnyAudioTrack, isTrue);
     // The fallback setting only acts on an Android TV without Dolby Vision.
     expect(mode(isTv: false), Media3DoviCompatMode.strip);
     // A Dolby Vision display converts, which the setting doesn't touch.
