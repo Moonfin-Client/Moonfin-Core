@@ -3374,7 +3374,7 @@ final class NativeApplePlayerViewController: UIViewController {
     func selectSubtitleFromRemote(_ index: Int) -> Bool {
         guard viewIfLoaded?.window != nil, !isBeingDismissed else { return false }
         selectSubtitle(index, secondary: false)
-        if index < 0, parseTracks(subtitleControls["tracks"]).contains(where: { $0.selected }) {
+        if index < 0 {
             selectSubtitle(-1, secondary: true)
         }
         return true
