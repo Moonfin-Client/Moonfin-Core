@@ -69,32 +69,32 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get absApiKey => 'API Key';
+  String get absApiKey => 'API Nyckel';
 
   @override
   String get absApiKeyHint =>
-      'Make one in Audiobookshelf under Settings > API Keys, then paste it here.';
+      'Skapa en i Audiobookshelf under Inställningar > API-nycklar och klistra sedan in den här.';
 
   @override
   String get absOpenId => 'OpenID';
 
   @override
   String get absOpenIdIntro =>
-      'Sign in on your server\'s sign-in page in the browser. Moonfin finishes signing in once the page sends you back.';
+      'Logga in på serverns inloggningssida i webbläsaren. Moonfin slutför inloggningen så snart sidan skickar tillbaka dig.';
 
   @override
   String get absOpenIdWaiting =>
-      'Finish signing in on the page that opened in your browser.';
+      'Slutför inloggningen på den sida som öppnades i din webbläsare.';
 
   @override
-  String get absOpenIdOpen => 'Open Sign-in Page';
+  String get absOpenIdOpen => 'Öppna inloggningssidan';
 
   @override
-  String get absOpenIdOpenAgain => 'Open It Again';
+  String get absOpenIdOpenAgain => 'Öppna den igen';
 
   @override
   String absOpenIdRedirectRefused(String address) {
-    return 'Audiobookshelf didn\'t accept Moonfin\'s sign-in address. An admin has to add $address to Allowed Mobile Redirect URIs in Audiobookshelf\'s authentication settings.';
+    return 'Audiobookshelf godkände inte Moonfins inloggningsadress. En administratör måste lägga till $address under ”Tillåtna mobila omdirigerings-URI:er” i Audiobookshelfs autentiseringsinställningar.';
   }
 
   @override
@@ -531,11 +531,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa codec, upplösning och streaminformation i bannersammanfattningen';
 
   @override
-  String get detailShowFullDate => 'Show Full Date';
+  String get detailShowFullDate => 'Visa hela datumet';
 
   @override
   String get detailShowFullDateSubtitle =>
-      'Show the full release or air date instead of only the year on details pages';
+      'Visa det fullständiga utgivnings- eller sändningsdatumet istället för bara året på informationssidorna';
 
   @override
   String get recommendationSystem => 'Rekommendationssystem';
@@ -2199,22 +2199,22 @@ class AppLocalizationsSv extends AppLocalizations {
   String get hideMpvStats => 'Dölj mpv-statistik (Shift+I)';
 
   @override
-  String get showPlaybackStats => 'Show Playback Stats';
+  String get showPlaybackStats => 'Visa uppspelningsstatistik';
 
   @override
-  String get hidePlaybackStats => 'Hide Playback Stats';
+  String get hidePlaybackStats => 'Dölj uppspelningsstatistik';
 
   @override
-  String get playbackStatsNetworkActivity => 'Network Activity';
+  String get playbackStatsNetworkActivity => 'Nätverksaktivitet';
 
   @override
   String get playbackStatsBufferHealth => 'Buffer Health';
 
   @override
-  String get playbackStatsBufferMemory => 'Buffer Memory';
+  String get playbackStatsBufferMemory => 'Buffertminne';
 
   @override
-  String get playbackStatsRebuffers => 'Rebuffers';
+  String get playbackStatsRebuffers => 'Återföringsenheter';
 
   @override
   String get keyboardShortcutsTitle => 'Tangentbordsgenvägar';
@@ -3738,11 +3738,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Dra uppåt eller nedåt på spelaren för att justera ljusstyrkan till vänster och volymen till höger';
 
   @override
-  String get playerSwipeSeek => 'Swipe to Seek';
+  String get playerSwipeSeek => 'Svep för att söka';
 
   @override
   String get playerSwipeSeekDescription =>
-      'Slide left or right on the player to go back or ahead while the controls are hidden';
+      'Svep åt vänster eller höger på spelaren för att gå tillbaka eller framåt när kontrollerna är dolda';
 
   @override
   String get invertGestureIndicators => 'Vänd gestindikatorer';
@@ -4314,23 +4314,23 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App packer for TrueHD only';
+      'App-packer endast för TrueHD';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdLabel =>
-      'App (TrueHD only)';
+      'App (endast TrueHD)';
 
   @override
   String get settingsAudioPassthroughOutputPlatformHint =>
-      'Works with most TVs and receivers. Start here.';
+      'Fungerar med de flesta TV-apparater och mottagare. Börja här.';
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Try this if passthrough is silent or glitchy with Automatic.';
+      'Prova detta om passthrough inte ger något ljud eller fungerar ojämnt med inställningen ”Automatisk”.';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+      'Prova detta om TrueHD spelas upp utan Atmos i läget ”Automatisk”, men andra format inte startar med app-packaren.';
 
   @override
   String get settingsAudioPassthroughFallback => 'Avkoda tyst genomströmning';
@@ -6275,25 +6275,25 @@ class AppLocalizationsSv extends AppLocalizations {
   String get keep => 'Hålla';
 
   @override
-  String get removeRequest => 'Remove Request';
+  String get removeRequest => 'Begäran om borttagning';
 
   @override
   String removeFailedRequestForTitle(String title) {
-    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+    return 'Din misslyckade begäran om ”$title” kommer att raderas. Du kan begära den igen senare.';
   }
 
   @override
   String get removeFailedRequestRefused =>
-      'The request wasn\'t removed. It was retried, or part of it arrived.';
+      'Begäran togs inte bort. Den skickades på nytt, eller så kom åtminstone en del av den fram.';
 
   @override
   String removeOthersFailedRequestForTitle(String title, String name) {
-    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+    return 'Den misslyckade begäran om ”$title” från $name kommer att raderas. Hen kan begära den igen senare.';
   }
 
   @override
   String get removeFailedRequestError =>
-      'Couldn\'t remove the request. Try again.';
+      'Det gick inte att ta bort begäran. Försök igen.';
 
   @override
   String get itemNotFoundInLibrary =>
@@ -13245,46 +13245,47 @@ class AppLocalizationsSv extends AppLocalizations {
       'När funktionen ”Match Frame Rate” är avstängd spelas videon med 24 fps upp 0,1 % långsammare så att den passar TV:n utan att bildrutor går förlorade. Används inte när ljudet skickas vidare till en receiver.';
 
   @override
-  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+  String get upscaleLowResolutionVideo =>
+      'Uppskalad video med upplösning lägre än 1080p';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+      'Anpassar SD- och 720p-video så att den passar din skärm. Kräver iOS, tvOS eller macOS 26 och förbrukar mer ström. HDR och Dolby Vision spelas upp som vanligt.';
 
   @override
-  String get upscaleFullHdVideo => 'Upscale 1080p video';
+  String get upscaleFullHdVideo => 'Uppskalad 1080p-video';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Förbättrar 1080p-video på skärmar med högre upplösning än 1080p, till exempel en 4K-TV. Kräver iOS, tvOS eller macOS 26 och förbrukar mer ström. På Apple TV spelas Dolby Atmos i Dolby Digital Plus upp som vanlig surroundljud.';
 
   @override
-  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+  String get upscaleAnimationLineArt => 'Exklusiv anime med konturteckningar';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
-      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+      'Använder en skalare avsedd för tecknad animation i animerade serier och allt inom anime-genren, upp till 1080p. Kräver iOS, tvOS eller macOS 26 och förbrukar mer ström.';
 
   @override
-  String get hdrToneMapping => 'HDR tone mapping';
+  String get hdrToneMapping => 'HDR-tonmappning';
 
   @override
   String get hdrToneMappingDescription =>
-      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Ställ in detta på skärmens högsta ljusstyrka, så kommer HDR10-titlar som har mastrats med högre ljusstyrka att tonmappas till detta värde i Moonfin istället för av skärmen. Kräver tvOS eller macOS 26. Dolby Vision och HDR10+ spelas upp som vanligt. På Apple TV spelas Dolby Atmos i Dolby Digital Plus upp som vanlig surroundljud.';
 
   @override
-  String get binauralHeadphones => 'Binaural audio for headphones';
+  String get binauralHeadphones => 'Binauralt ljud för hörlurar';
 
   @override
   String get binauralHeadphonesSubtitle =>
-      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+      'Spelar upp 5.1- och 7.1-ljud som 3D-stereo, så att surroundljudet kommer från alla håll runt dig. Fungerar endast när hörlurar är anslutna.';
 
   @override
-  String get loudnessTarget => 'Loudness target';
+  String get loudnessTarget => 'Ljudstyrkemål';
 
   @override
   String get loudnessTargetDescription =>
-      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+      'Justerar ljudnivån i filmer och program med varierande ljudnivå så att alla delar hörs lika högt. Det sänker aldrig ljudnivån på något. När funktionen är aktiverad spelas Atmos upp som vanligt surroundljud och genomkopplingsfunktionen är avstängd.';
 
   @override
   String get loudnessTargetStandard => 'Standard (-24 LUFS)';
@@ -13342,11 +13343,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Prioritera externa undertextfiler framför inbäddade spår.';
 
   @override
-  String get rewindSubtitles => 'Subtitles on Short Rewind';
+  String get rewindSubtitles => 'Undertexter i ”Short Rewind”';
 
   @override
   String get rewindSubtitlesDescription =>
-      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+      'Om undertexterna är avstängda visas de när man spolar tillbaka 30 sekunder eller mindre, tills uppspelningen hinner ikapp.';
 
   @override
   String get webDiagnostics => 'Webbdiagnostik';
@@ -15825,16 +15826,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get personalRatingNumeric => 'Betyg på en skala från 1 till 10';
 
   @override
-  String get personalRatingIntervals => 'Rating Intervals';
+  String get personalRatingIntervals => 'Betygsintervall';
 
   @override
-  String get personalRatingIntervalWhole => 'Whole (1)';
+  String get personalRatingIntervalWhole => 'Hela (1)';
 
   @override
-  String get personalRatingIntervalHalf => 'Half (0.5)';
+  String get personalRatingIntervalHalf => 'Hälften (0,5)';
 
   @override
-  String get personalRatingIntervalQuarter => 'Quarter (0.25)';
+  String get personalRatingIntervalQuarter => 'Kvartal (0,25)';
 
   @override
   String get rate => 'Betyg';
@@ -15987,49 +15988,49 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get toggleMediaDescriptionVisibility =>
-      'Toggle Media Description Visibility';
+      'Visa/dölj beskrivningen av mediet';
 
   @override
   String get toggleMediaDescriptionVisibilityDescription =>
-      'Hide media descriptions from various detail pages.';
+      'Dölj mediebeskrivningar på olika detaljsidor.';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+  String get mediaDescriptionVisibilityTitle => 'Mediebeskrivning – Synlighet';
 
   @override
-  String get hideMediaDescriptionMovie => 'Movie Pages';
+  String get hideMediaDescriptionMovie => 'Filmsidor';
 
   @override
   String get hideMediaDescriptionMovieSubtitle =>
-      'Hide descriptions on movie detail pages';
+      'Dölj beskrivningar på filmsidorna';
 
   @override
-  String get hideMediaDescriptionShow => 'Show Pages';
+  String get hideMediaDescriptionShow => 'Visa sidor';
 
   @override
   String get hideMediaDescriptionShowSubtitle =>
-      'Hide descriptions on TV show detail pages';
+      'Dölj beskrivningar på sidorna med information om TV-program';
 
   @override
-  String get hideMediaDescriptionSeason => 'Season Pages';
+  String get hideMediaDescriptionSeason => 'Säsongssidor';
 
   @override
   String get hideMediaDescriptionSeasonSubtitle =>
-      'Hide descriptions on season detail pages';
+      'Dölj beskrivningarna på säsongsöversiktssidorna';
 
   @override
-  String get hideMediaDescriptionEpisode => 'Episode Pages';
+  String get hideMediaDescriptionEpisode => 'Avsnittssidor';
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+      'Dölj beskrivningar på avsnittsdetaljsidor, säsongs- och avsnittslistor samt i spelarfönstret';
 
   @override
-  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+  String get hideMediaDescriptionBoxSet => 'Samlingssidor';
 
   @override
   String get hideMediaDescriptionBoxSetSubtitle =>
-      'Hide descriptions on collection and box set pages';
+      'Dölj beskrivningarna på sidorna för samlingar och boxset';
 
   @override
   String get detailUseSeriesThumbnails => 'Använd miniatyrbilder för serier';
@@ -16243,107 +16244,113 @@ class AppLocalizationsSv extends AppLocalizations {
       'Inställningarna synkroniseras mellan dina enheter';
 
   @override
-  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+  String get moonbaseFeatureRatings =>
+      'Ytterligare betyg och recensioner på TMDB';
 
   @override
-  String get moonbaseFeatureRows => 'Custom rows from your favorite lists';
+  String get moonbaseFeatureRows => 'Anpassade rader från dina favoritlistor';
 
   @override
-  String get moonbaseFeatureGames => 'Retro games with synced saves';
+  String get moonbaseFeatureGames =>
+      'Retrospel med synkroniserade sparade spel';
 
   @override
-  String get moonbaseFeatureCalendar => 'A calendar of what\'s coming up';
+  String get moonbaseFeatureCalendar => 'En kalender över kommande evenemang';
 
   @override
-  String get moonbaseFeatureCollections => 'Your own order for each collection';
+  String get moonbaseFeatureCollections =>
+      'Din egen beställning för varje kollektion';
 
   @override
-  String get moonbaseFeatureMessages => 'Messages from your server admin';
+  String get moonbaseFeatureMessages =>
+      'Meddelanden från din serveradministratör';
 
   @override
   String setupMoonbaseInstallFailed(String error) {
-    return 'Moonbase couldn\'t be installed. $error';
+    return 'Moonbase kunde inte installeras. $error';
   }
 
   @override
   String get setupTvHint =>
-      'Up and down to preview · OK to choose · Back twice to skip';
+      'Upp och ner för att förhandsgranska · OK för att välja · Två gånger tillbaka för att hoppa över';
 
   @override
-  String get setupNavbarTopHint => 'Tabs across the top of the screen.';
+  String get setupNavbarTopHint => 'Flikar längst upp på skärmen.';
 
   @override
-  String get setupNavbarLeftHint => 'A slim rail of icons down the left side.';
+  String get setupNavbarLeftHint =>
+      'En smal rad med ikoner längs vänster sida.';
 
   @override
   String get setupNavbarBottomHint =>
-      'Tabs along the bottom edge, in easy reach of your thumb.';
+      'Flikar längs nederkanten, inom bekvämt räckhåll för tummen.';
 
   @override
   String get setupMediaBarMoonfinHint =>
-      'Large artwork with the title, details and overview laid over it.';
+      'Ett stort konstverk med titel, detaljer och översikt placerade ovanpå det.';
 
   @override
-  String get setupMediaBarMakdHint => 'Large artwork led by a big title logo.';
+  String get setupMediaBarMakdHint =>
+      'Ett stort konstverk med en stor titellogotyp i centrum.';
 
   @override
   String get setupMediaBarBookshelfHint =>
-      'Titles shelved as book spines, with the featured one face out.';
+      'Titlarna är placerade på hyllan med bokryggarna utåt, och den utvalda boken är vänd med framsidan utåt.';
 
   @override
   String get setupMediaBarGalleryHint =>
-      'The featured title opened up, with the next few lined up beside it.';
+      'Den utvalda titeln öppnades, och de följande stod uppradade bredvid den.';
 
   @override
   String get setupMediaBarBannerHint =>
-      'A shorter banner above your rows, so more of them fit on screen.';
+      'En smalare banner ovanför raderna, så att fler av dem får plats på skärmen.';
 
   @override
   String get setupMediaBarAyaHint =>
-      'Artwork first in a framed panel, with your rows right underneath.';
+      'Konstverket placeras först i en inramad panel, med dina rader direkt under.';
 
   @override
   String get setupMediaBarOffHint =>
-      'No featured area. Home opens straight onto your rows.';
+      'Inget särskilt utrymme. Från hallen kommer man direkt ut till raderna.';
 
   @override
-  String get runSetupAgain => 'Run setup again';
+  String get runSetupAgain => 'Kör installationsprogrammet igen';
 
   @override
   String get serverMessages => 'Meddelanden';
 
   @override
-  String get serverMessagesEmpty => 'No messages from your server yet';
+  String get serverMessagesEmpty => 'Inga meddelanden från din server ännu';
 
   @override
-  String get serverMessagesMarkAllRead => 'Mark all as read';
+  String get serverMessagesMarkAllRead => 'Markera alla som lästa';
 
   @override
-  String get serverMessagesShowButton => 'Show Messages Button';
+  String get serverMessagesShowButton => 'Knappen ”Visa meddelanden”';
 
   @override
   String get serverMessagesShowButtonSubtitle =>
-      'Adds a button to the menu for messages sent by your server admin';
+      'Lägger till en knapp i menyn för meddelanden som skickats av din serveradministratör';
 
   @override
-  String get showBookDiscoverTab => 'Show Book Library Discovery';
+  String get showBookDiscoverTab => 'Visa bokbiblioteket Discovery';
 
   @override
   String get showBookDiscoverTabDescription =>
-      'Browse titles from Open Library and LibriVox in your book and audiobook libraries';
+      'Bläddra bland titlar från Open Library och LibriVox i dina bok- och ljudboksbibliotek';
 
   @override
-  String get bookFoldersAsSeries => 'Treat book folders as series';
+  String get bookFoldersAsSeries => 'Behandla bokmappar som serier';
 
   @override
   String get bookFoldersAsSeriesDescription =>
-      'Treat folders containing books as series instead of relying on the individual books\' metadata';
+      'Behandla mappar som innehåller böcker som serier istället för att förlita sig på de enskilda böckernas metadata';
 
   @override
-  String get autoDownloadNewEpisodes => 'Auto-download new episodes';
+  String get autoDownloadNewEpisodes => 'Automatisk nedladdning av nya avsnitt';
 
   @override
-  String get autoDownloadStop => 'Stop auto-download';
+  String get autoDownloadStop => 'Avbryt automatisk nedladdning';
 
   @override
   String autoDownloadKeepUnwatchedSubtitle(int count) {
@@ -16364,41 +16371,41 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get autoDownloadTranscodedForegroundNote =>
-      'Transcoded qualities only download while Moonfin is open. Original quality also downloads in the background.';
+      'Omkodade versioner laddas endast ner medan Moonfin är öppet. Originalversionen laddas också ner i bakgrunden.';
 
   @override
   String get autoDownloadTranscodedRunningNote =>
-      'Transcoded downloads can\'t resume after an interruption and start over from the beginning. Original quality can resume.';
+      'Nedladdningar med omkodad kvalitet kan inte återupptas efter ett avbrott utan måste börja om från början. Nedladdningar i originalkvalitet kan återupptas.';
 
   @override
   String get autoDownloadForegroundOnly =>
-      'Downloads only while Moonfin is open';
+      'Nedladdningar sker endast när Moonfin är öppet';
 
   @override
-  String get autoDownloadQualityTitle => 'Auto-download quality';
+  String get autoDownloadQualityTitle => 'Kvalitet vid automatisk nedladdning';
 
   @override
   String autoDownloadEnabledFor(String title) {
-    return 'Auto-download enabled for $title';
+    return 'Automatisk nedladdning aktiverad för $title';
   }
 
   @override
   String autoDownloadStoppedFor(String title) {
-    return 'Auto-download stopped for $title';
+    return 'Den automatiska nedladdningen av $title har avbrutits';
   }
 
   @override
-  String get smartDownloadsSection => 'Smart downloads';
+  String get smartDownloadsSection => 'Smarta nedladdningar';
 
   @override
-  String get smartDownloadsEnable => 'Download Next Episodes';
+  String get smartDownloadsEnable => 'Ladda ner kommande avsnitt';
 
   @override
   String get smartDownloadsEnableDescription =>
-      'When you finish an episode on any device, Moonfin downloads the next ones. Episodes it downloads are deleted once watched.';
+      'När du har sett klart ett avsnitt på vilken enhet som helst laddar Moonfin ner de följande avsnitten. De avsnitt som laddas ner raderas så snart du har sett dem.';
 
   @override
-  String get smartDownloadsKeepReady => 'Episodes to Keep Downloaded';
+  String get smartDownloadsKeepReady => 'Avsnitt att spara';
 
   @override
   String smartDownloadsKeepReadySubtitle(int count) {
@@ -16413,94 +16420,96 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get smartDownloadsKeepReadyLowered =>
-      'Episodes already downloaded stay on your device. The new number applies to future downloads.';
+      'Avsnitt som redan har laddats ner sparas på din enhet. Den nya gränsen gäller för framtida nedladdningar.';
 
   @override
-  String get autoDownloadSection => 'Automatic downloads';
+  String get autoDownloadSection => 'Automatiska nedladdningar';
 
   @override
-  String get autoDownloadEnable => 'Enable Automatic Downloads';
+  String get autoDownloadEnable => 'Aktivera automatiska nedladdningar';
 
   @override
   String get autoDownloadEnableSubtitle =>
-      'Downloads new episodes of the series you follow. Existing episodes can still be downloaded manually.';
+      'Laddar ner nya avsnitt av de serier du följer. Befintliga avsnitt kan fortfarande laddas ner manuellt.';
 
   @override
-  String get autoDownloadKeepUnwatched => 'Keep Unwatched Episodes';
+  String get autoDownloadKeepUnwatched => 'Spara avsnitt som du inte har sett';
 
   @override
   String get autoDownloadKeepAll => 'Alla';
 
   @override
-  String get autoDownloadDelete => 'Delete Downloaded Episodes';
+  String get autoDownloadDelete => 'Ta bort nedladdade avsnitt';
 
   @override
   String get autoDownloadDeleteFollowedSubtitle =>
-      'When to remove episodes downloaded for series you follow, after you watch them';
+      'När ska man ta bort avsnitt som man har laddat ner från serier man följer, efter att man har sett dem?';
 
   @override
-  String get removeWatchedDownloads => 'Remove Watched Downloads';
+  String get removeWatchedDownloads =>
+      'Ta bort nedladdningar som du har tittat på';
 
   @override
   String get removeWatchedDownloadsSubtitle =>
-      'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed';
+      'När ska avsnitt och filmer som du själv har laddat ner tas bort? Endast de som du tittar på efter att du har aktiverat den här funktionen tas bort';
 
   @override
-  String get removeWatchedAsk => 'Ask me';
+  String get removeWatchedAsk => 'Fråga mig';
 
   @override
-  String get deleteFinishedDownloadTitle => 'Delete this download?';
+  String get deleteFinishedDownloadTitle =>
+      'Vill du ta bort den här nedladdningen?';
 
   @override
   String deleteFinishedDownloadMessage(String title) {
-    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+    return 'Du har spelat klart $title. Ta bort nedladdningen för att frigöra utrymme, eller behåll den och sluta fråga.';
   }
 
   @override
-  String get notNow => 'Not Now';
+  String get notNow => 'Inte nu';
 
   @override
-  String get keepDownloaded => 'Keep Downloaded';
+  String get keepDownloaded => 'Spara nedladdade filer';
 
   @override
   String get keepDownloadedSubtitle =>
-      'Never remove this automatically after watching';
+      'Ta aldrig bort detta automatiskt efter att du har tittat på det';
 
   @override
   String get autoDownloadDeleteNever => 'Aldrig';
 
   @override
-  String get autoDownloadDeleteImmediately => 'Right after watching';
+  String get autoDownloadDeleteImmediately => 'Direkt efter att jag hade sett';
 
   @override
-  String get autoDownloadDeleteAfterDay => '1 day after watching';
+  String get autoDownloadDeleteAfterDay => '1 dag efter att jag sett';
 
   @override
-  String get autoDownloadDeleteAfterWeek => '1 week after watching';
+  String get autoDownloadDeleteAfterWeek => '1 vecka efter att jag sett';
 
   @override
-  String get autoDownloadBackgroundRefresh => 'Check in the Background';
+  String get autoDownloadBackgroundRefresh => 'Kontrollera i bakgrunden';
 
   @override
   String get autoDownloadBackgroundRefreshSubtitle =>
-      'Allow the system to check for new episodes periodically while Moonfin is closed';
+      'Låt systemet regelbundet söka efter nya avsnitt även när Moonfin är stängt';
 
   @override
   String get autoDownloadBackgroundRefreshDenied =>
-      'Background App Refresh is disabled for Moonfin. Enable it in iOS Settings.';
+      'Bakgrundsuppdatering av appar är inaktiverad för Moonfin. Aktivera den i iOS-inställningarna.';
 
   @override
   String get autoDownloadBackgroundRestrictedAndroid =>
-      'Background usage is restricted for Moonfin in Android Settings.';
+      'Bakgrundsanvändningen är begränsad för Moonfin i Android-inställningarna.';
 
   @override
-  String get autoDownloadCheckNow => 'Check Now';
+  String get autoDownloadCheckNow => 'Kolla nu';
 
   @override
-  String get autoDownloadChecking => 'Checking...';
+  String get autoDownloadChecking => 'Kontrollerar...';
 
   @override
-  String get autoDownloadNeverChecked => 'Not checked yet';
+  String get autoDownloadNeverChecked => 'Har inte kontrollerats ännu';
 
   @override
   String autoDownloadLastCheck(String when, int queued) {
@@ -16511,36 +16520,36 @@ class AppLocalizationsSv extends AppLocalizations {
       one: '1 episode queued',
       zero: 'nothing new',
     );
-    return 'Last check $when: $_temp0';
+    return 'Senaste kontrollen $when: $_temp0';
   }
 
   @override
   String autoDownloadLastCheckFailed(String when, String error) {
-    return 'Last check $when failed: $error';
+    return 'Senaste kontrollen $when misslyckades: $error';
   }
 
   @override
-  String get autoDownloadFollowedSeries => 'Followed series';
+  String get autoDownloadFollowedSeries => 'Serier jag följer';
 
   @override
   String get autoDownloadNoSubscriptions =>
-      'Open a series and choose \"Auto-download new episodes\" from its download menu';
+      'Öppna en serie och välj ”Ladda ner nya avsnitt automatiskt” i nedladdningsmenyn';
 
   @override
-  String get autoDownloadRemove => 'Stop following';
+  String get autoDownloadRemove => 'Sluta följa';
 
   @override
   String get autoDownloadStorageFull => 'Not enough storage';
 
   @override
-  String get autoDownloadWaitingForWifi => 'Waiting for WiFi';
+  String get autoDownloadWaitingForWifi => 'Väntar på WiFi';
 
   @override
   String get downloadNotificationRunning => 'Laddar ner';
 
   @override
   String downloadNotificationRunningBatch(int done, int total) {
-    return 'Downloading ($done/$total)';
+    return 'Hämtar ($done/$total)';
   }
 
   @override
@@ -16575,7 +16584,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String downloadNotificationSaved(String name) {
-    return '$name saved for offline';
+    return '$name sparat för användning offline';
   }
 
   @override
@@ -16609,66 +16618,67 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get serverMessagesNotificationTitle => 'Remote message';
+  String get serverMessagesNotificationTitle => 'Fjärrmeddelande';
 
   @override
-  String get serverMessagesNotificationReceived => 'Message received';
+  String get serverMessagesNotificationReceived => 'Meddelande mottaget';
 
   @override
   String get downloadStorageLimitReached =>
-      'Storage limit reached. Free up space or increase the limit.';
+      'Lagringsgränsen har nåtts. Frigör utrymme eller höj gränsen.';
 
   @override
   String downloadNotEnoughStorage(String needed, String free) {
-    return 'Not enough storage: $needed needed, $free free';
+    return 'För lite lagringsutrymme: $needed behövs, $free gratis';
   }
 
   @override
   String get autoDownloadStorageFullTitle =>
-      'Not enough storage for new episodes';
+      'Uusille jaksoille ei ole tarpeeksi tallennustilaa';
 
   @override
   String autoDownloadStorageFullBody(int count, String name, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes are waiting for space.',
-      one: '$name needs $size.',
+      other: '$count avsnitten väntar på att få plats.',
+      one: '$name behov $size.',
     );
-    return '$_temp0 Free up space or raise the download limit.';
+    return '$_temp0 Frigör utrymme eller höj nedladdningsgränsen.';
   }
 
   @override
-  String get pageTransitions => 'Page Transitions';
+  String get pageTransitions => 'Sidhopp';
 
   @override
   String get pageTransitionsSubtitle =>
-      'Adjusts fade time when navigating between pages';
+      'Justerar övergångstiden vid navigering mellan sidor';
 
   @override
-  String get navigationSpeed => 'Navigation Speed';
+  String get navigationSpeed => 'Fart under navigering';
 
   @override
   String get navigationSpeedSubtitle =>
-      'Adjusts how quickly the focus indicator moves between items and rows';
+      'Ställer in hur snabbt fokusindikatorn rör sig mellan objekt och rader';
 
   @override
-  String get modernCardsTransitionSpeed => 'Modern Cards Transition Speed';
+  String get modernCardsTransitionSpeed =>
+      'Övergångshastighet för moderna kort';
 
   @override
   String get modernCardsTransitionSpeedSubtitle =>
-      'Adjusts animation speed when expanding focused modern cards';
+      'Justerar animationshastigheten när man expanderar moderna kort som är i fokus';
 
   @override
   String get delayCardExpansionOnRapidScroll =>
-      'Delay Card Expansion on Rapid Scroll';
+      'Fördröj kortutvidgning vid snabb rullning';
 
   @override
   String get delayCardExpansionOnRapidScrollSubtitle =>
-      'Waits for focus movement to pause before expanding modern cards';
+      'Väntar på att fokusförflyttningen ska avbrytas innan moderna kort visas';
 
   @override
-  String get animationSpeedExtraSlow => 'Extra Slow';
+  String get animationSpeedExtraSlow => 'Extra långsamt';
 
   @override
   String get animationSpeedSlow => 'Långsamt';
@@ -16683,53 +16693,53 @@ class AppLocalizationsSv extends AppLocalizations {
   String get animationSpeedOff => 'Av';
 
   @override
-  String get pageTransitionFadeNone => 'No Fade';
+  String get pageTransitionFadeNone => 'Ingen blekning';
 
   @override
-  String get pageTransitionFadeShort => 'Short Fade';
+  String get pageTransitionFadeShort => 'Kort fade';
 
   @override
-  String get pageTransitionFadeMedium => 'Medium Fade';
+  String get pageTransitionFadeMedium => 'Medelstor uttoning';
 
   @override
-  String get pageTransitionFadeLong => 'Long Fade';
+  String get pageTransitionFadeLong => 'Lång uttoning';
 
   @override
-  String get siriRemoteSwipeSensitivity => 'Touchpad Swipe Sensitivity';
+  String get siriRemoteSwipeSensitivity => 'Känslighet vid svep på pekplattan';
 
   @override
   String get siriRemoteSwipeSensitivityDescription =>
-      'How far focus moves for each swipe on the Siri Remote touchpad';
+      'Hur långt fokus flyttas vid varje svep på Siri Remote-pekplattan';
 
   @override
-  String get appleTvHomeScreen => 'Apple TV home screen';
+  String get appleTvHomeScreen => 'Apple TV:s startskärm';
 
   @override
-  String get topShelf => 'Top Shelf';
+  String get topShelf => 'Översta hyllan';
 
   @override
   String get topShelfDescription =>
-      'What the Apple TV home screen shows above the Moonfin icon when it is selected. This setting stays on this device.';
+      'Det som visas på Apple TV:s startskärm ovanför Moonfin-ikonen när den väljs. Denna inställning sparas på den här enheten.';
 
   @override
-  String get topShelfLatestMedia => 'Latest media';
+  String get topShelfLatestMedia => 'Senaste nyheterna';
 
   @override
-  String get topShelfAppBanner => 'Moonfin banner';
+  String get topShelfAppBanner => 'Moonfin-banner';
 
   @override
   String get keepVideoClearOfDynamicIsland =>
-      'Keep Video Clear of the Dynamic Island';
+      'Se till att videon inte täcker Dynamic Island';
 
   @override
   String get keepVideoClearOfDynamicIslandDescription =>
-      'In landscape the camera housing covers one edge of the screen. This holds the picture back from it, which only changes anything for video wide enough to reach that far.';
+      'I liggande läge täcker kamerahuset ena kanten av skärmen. Detta gör att bilden inte sträcker sig ända fram till kanten, vilket endast påverkar videoklipp som är tillräckligt breda för att nå så långt.';
 
   @override
-  String get bottomNavbarStyle => 'Bottom Bar Style';
+  String get bottomNavbarStyle => 'Stil på nedre fältet';
 
   @override
-  String get bottomNavbarStyleDock => 'Dock';
+  String get bottomNavbarStyleDock => 'Docka';
 
   @override
   String get bottomNavbarStyleSplit => 'Split';
@@ -16738,110 +16748,111 @@ class AppLocalizationsSv extends AppLocalizations {
   String get bottomNavbarStyleStrip => 'Strip';
 
   @override
-  String get bottomNavbarTabs => 'Bottom Bar Tabs';
+  String get bottomNavbarTabs => 'Flikar i nedre fältet';
 
   @override
   String get bottomNavbarTabsDescription =>
-      'Pin up to 3 tabs between Home and You. Everything else is in the bottom navbar hub.';
+      'Du kan fästa upp till tre flikar mellan ”Hem” och ”Du”. Allt annat finns i navigeringsfältet längst ner.';
 
   @override
   String get bottomNavbarTabsAutomatic => 'Automatiskt';
 
   @override
-  String get bottomNavbarTabsPinned => 'Pinned';
+  String get bottomNavbarTabsPinned => 'Fäst';
 
   @override
   String get bottomNavbarTabsAvailable => 'Tillgänglig';
 
   @override
-  String get bottomNavbarTabsReset => 'Reset to Automatic';
+  String get bottomNavbarTabsReset => 'Återställ till automatisk inställning';
 
   @override
   String get bottomNavbarTabsLimit =>
-      'You can pin up to 3 tabs. Remove one to pin another.';
+      'Du kan fästa upp till tre flikar. Ta bort en för att fästa en annan.';
 
   @override
-  String get bottomNavbarTabTurnedOff => 'Turned off under Buttons';
+  String get bottomNavbarTabTurnedOff => 'Avstängt under ”Knappar”';
 
   @override
   String get bottomNavbarSplitSearchNote =>
-      'In the Split style, Search always has its own button.';
+      'I Split-stilen har sökfunktionen alltid en egen knapp.';
 
   @override
   String get bottomNavbarButtonsNote =>
-      'These decide what shows in the bottom navbar hub and which tabs you can pin to the bottom bar. Tabs already on the bar aren\'t listed here.';
+      'Dessa avgör vad som visas i navigeringsfältet längst ned och vilka flikar du kan fästa i det nedre fältet. Flikar som redan finns i fältet visas inte här.';
 
   @override
   String get navYou => 'Du';
 
   @override
-  String get cinemaSkipPrerolls => 'Cinema Mode Skip Button';
+  String get cinemaSkipPrerolls => 'Knapp för att hoppa över i biografläge';
 
   @override
   String get cinemaSkipPrerollsDescription =>
-      'Show a Skip button during Cinema Mode trailers, commercials, and other pre-rolls.';
+      'Visa en ”Hoppa över”-knapp under trailrar, reklamfilmer och andra pre-rolls i biografläge.';
 
   @override
-  String get detailsPage => 'Details Page';
+  String get detailsPage => 'Detaljsida';
 
   @override
-  String get storageAndDownloads => 'Storage & Downloads';
+  String get storageAndDownloads => 'Lagring och nedladdningar';
 
   @override
   String get integrations => 'Integrationer';
 
   @override
-  String get settingsSync => 'Settings Sync';
+  String get settingsSync => 'Synkronisering av inställningar';
 
   @override
   String get settingsSyncSubtitle =>
-      'Moonbase plugin sync and customization profiles';
+      'Synkroniserings- och anpassningsprofiler för Moonbase-tillägget';
 
   @override
-  String get navigationBar => 'Navigation Bar';
+  String get navigationBar => 'Navigeringsfält';
 
   @override
-  String get homeRows => 'Rows';
+  String get homeRows => 'Rader';
 
   @override
-  String get homeRowsSubtitle => 'Turn rows on or off and change their order';
+  String get homeRowsSubtitle =>
+      'Aktivera eller inaktivera rader och ändra deras ordning';
 
   @override
-  String get rowOptions => 'Row Options';
+  String get rowOptions => 'Radalternativ';
 
   @override
-  String get rowOptionsSubtitle => 'Sorting and content for each row';
+  String get rowOptionsSubtitle => 'Sortering och innehåll för varje rad';
 
   @override
-  String get imageTypePerRow => 'Image Type per Row';
+  String get imageTypePerRow => 'Bildtyp per rad';
 
   @override
-  String get externalSources => 'External Sources';
+  String get externalSources => 'Externa källor';
 
   @override
-  String get qualityAndDecoding => 'Quality & Decoding';
+  String get qualityAndDecoding => 'Kvalitet & avkodning';
 
   @override
   String get qualityAndDecodingSubtitle =>
-      'Bitrate, resolution, decoding, HDR, and Dolby Vision';
+      'Bithastighet, upplösning, avkodning, HDR och Dolby Vision';
 
   @override
-  String get skippingAndAutoplay => 'Skipping & Autoplay';
+  String get skippingAndAutoplay => 'Hoppa över & Autoplay';
 
   @override
-  String get advancedPlayback => 'Advanced Playback';
+  String get advancedPlayback => 'Avancerad uppspelning';
 
   @override
   String get advancedPlaybackSubtitle =>
-      'Player routing, external players, and mpv';
+      'Spelarvägledning, externa spelare och mpv';
 
   @override
   String get settingsAccountSubtitle =>
-      'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
+      'Inloggning, PIN-kod, barnläge, föräldrakontroll och synkronisering av inställningar';
 
   @override
   String get settingsGeneralSubtitle =>
-      'Language, clock, input, and performance';
+      'Språk, klocka, inmatning och prestanda';
 
   @override
   String get settingsAppearanceSubtitle =>
@@ -18951,4 +18962,126 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get siloSectionTrendingThisWeek => 'Trending This Week';
+
+  @override
+  String get recordingsScopeMine => 'Mine';
+
+  @override
+  String get recordingsScopeEveryone => 'Everyone';
+
+  @override
+  String get myRecordings => 'My Recordings';
+
+  @override
+  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+
+  @override
+  String get addToMyRecordings => 'Add to My Recordings';
+
+  @override
+  String get addedToMyRecordings => 'Added to My Recordings';
+
+  @override
+  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+
+  @override
+  String ownerRecordingOne(String name) {
+    return '$name is recording this';
+  }
+
+  @override
+  String ownerRecordingTwo(String first, String second) {
+    return '$first and $second are recording this';
+  }
+
+  @override
+  String ownerRecordingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other users are recording this',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ownerWaitingOne(String name) {
+    return '$name is also waiting for this';
+  }
+
+  @override
+  String ownerWaitingTwo(String first, String second) {
+    return '$first and $second are also waiting for this';
+  }
+
+  @override
+  String ownerWaitingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other users are also waiting for this',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedCancelOne(String name) {
+    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+  }
+
+  @override
+  String sharedCancelTwo(String first, String second) {
+    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+  }
+
+  @override
+  String sharedCancelMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedDeleteOne(String name) {
+    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+  }
+
+  @override
+  String sharedDeleteTwo(String first, String second) {
+    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+  }
+
+  @override
+  String sharedDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sharedKeep => 'Keep';
+
+  @override
+  String get sharedCancelForEveryone => 'Cancel for Everyone';
+
+  @override
+  String get sharedDeleteForEveryone => 'Delete for Everyone';
+
+  @override
+  String get sharedSeriesChange =>
+      'Other users also record this series. Changes apply to everyone.';
+
+  @override
+  String get sharedKeepAsIs => 'Keep As Is';
+
+  @override
+  String get sharedChangeForEveryone => 'Change for Everyone';
 }

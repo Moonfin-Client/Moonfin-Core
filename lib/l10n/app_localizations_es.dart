@@ -19021,6 +19021,128 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get siloSectionTrendingThisWeek => 'Trending This Week';
+
+  @override
+  String get recordingsScopeMine => 'Mine';
+
+  @override
+  String get recordingsScopeEveryone => 'Everyone';
+
+  @override
+  String get myRecordings => 'My Recordings';
+
+  @override
+  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+
+  @override
+  String get addToMyRecordings => 'Add to My Recordings';
+
+  @override
+  String get addedToMyRecordings => 'Added to My Recordings';
+
+  @override
+  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+
+  @override
+  String ownerRecordingOne(String name) {
+    return '$name is recording this';
+  }
+
+  @override
+  String ownerRecordingTwo(String first, String second) {
+    return '$first and $second are recording this';
+  }
+
+  @override
+  String ownerRecordingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other users are recording this',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ownerWaitingOne(String name) {
+    return '$name is also waiting for this';
+  }
+
+  @override
+  String ownerWaitingTwo(String first, String second) {
+    return '$first and $second are also waiting for this';
+  }
+
+  @override
+  String ownerWaitingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other users are also waiting for this',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedCancelOne(String name) {
+    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+  }
+
+  @override
+  String sharedCancelTwo(String first, String second) {
+    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+  }
+
+  @override
+  String sharedCancelMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedDeleteOne(String name) {
+    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+  }
+
+  @override
+  String sharedDeleteTwo(String first, String second) {
+    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+  }
+
+  @override
+  String sharedDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sharedKeep => 'Keep';
+
+  @override
+  String get sharedCancelForEveryone => 'Cancel for Everyone';
+
+  @override
+  String get sharedDeleteForEveryone => 'Delete for Everyone';
+
+  @override
+  String get sharedSeriesChange =>
+      'Other users also record this series. Changes apply to everyone.';
+
+  @override
+  String get sharedKeepAsIs => 'Keep As Is';
+
+  @override
+  String get sharedChangeForEveryone => 'Change for Everyone';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -27436,6 +27558,13 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
       'Muestra información de códec, resolución y flujo en el resumen del banner';
 
   @override
+  String get detailShowFullDate => 'Mostrar fecha completa';
+
+  @override
+  String get detailShowFullDateSubtitle =>
+      'Muestra la fecha completa de estreno o emisión en lugar de solo el año en las páginas de detalles';
+
+  @override
   String get recommendationSystem => 'Sistema de recomendaciones';
 
   @override
@@ -29107,6 +29236,24 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get hideMpvStats => 'Ocultar estadísticas de mpv (Shift+I)';
+
+  @override
+  String get showPlaybackStats => 'Mostrar estadísticas de reproducción';
+
+  @override
+  String get hidePlaybackStats => 'Ocultar estadísticas de reproducción';
+
+  @override
+  String get playbackStatsNetworkActivity => 'Actividad de red';
+
+  @override
+  String get playbackStatsBufferHealth => 'Estado del búfer';
+
+  @override
+  String get playbackStatsBufferMemory => 'Memoria del búfer';
+
+  @override
+  String get playbackStatsRebuffers => 'Recargas de búfer';
 
   @override
   String get keyboardShortcutsTitle => 'Atajos de teclado';
@@ -33155,6 +33302,27 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get keep => 'Conservar';
+
+  @override
+  String get removeRequest => 'Eliminar solicitud';
+
+  @override
+  String removeFailedRequestForTitle(String title) {
+    return 'Se eliminará tu solicitud fallida de \"$title\". Podés volver a pedirla más tarde.';
+  }
+
+  @override
+  String get removeFailedRequestRefused =>
+      'No se eliminó la solicitud. Se reintentó o ya llegó una parte.';
+
+  @override
+  String removeOthersFailedRequestForTitle(String title, String name) {
+    return 'Se eliminará la solicitud fallida de \"$title\" de $name. Podrán volver a pedirla más tarde.';
+  }
+
+  @override
+  String get removeFailedRequestError =>
+      'No se pudo eliminar la solicitud. Intentá de nuevo.';
 
   @override
   String get itemNotFoundInLibrary =>
@@ -42713,6 +42881,18 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get personalRatingNumeric => 'Puntaje numérico del 1 al 10';
+
+  @override
+  String get personalRatingIntervals => 'Intervalos de calificación';
+
+  @override
+  String get personalRatingIntervalWhole => 'Enteros (1)';
+
+  @override
+  String get personalRatingIntervalHalf => 'Medios (0,5)';
+
+  @override
+  String get personalRatingIntervalQuarter => 'Cuartos (0,25)';
 
   @override
   String get rate => 'Calificar';

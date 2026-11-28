@@ -261,7 +261,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Moonfin negalėjo pasiekti jūsų sistemos raktų pakabuko. Prisijungimas gali būti tęsiamas, tačiau saugi žetonų saugykla gali būti nepasiekiama, kol nebus atrakintas raktų pakabukas.';
 
   @override
-  String get ok => 'Gerai';
+  String get ok => 'OK';
 
   @override
   String get settingsAppearanceTheme => 'Programėlės tema';
@@ -822,7 +822,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get gamePaused => 'Pristabdyta';
 
   @override
-  String get gameSaveState => 'Įrašyti būseną';
+  String get gameSaveState => 'Išsaugoti būseną';
 
   @override
   String get games => 'Žaidimai';
@@ -880,10 +880,10 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get noHomeRowsHint =>
-      'Pabandykite atnaujinti arba sumažinti aktyvias namų dalis.';
+      'Pabandykite atnaujinti arba sumažinti aktyvių pagrindinio ekrano skilčių skaičių.';
 
   @override
-  String get retryHomeRows => 'Iš naujo bandykite pagrindines eilutes';
+  String get retryHomeRows => 'Bandyti vėl įkelti pagrindinio ekrano eilutes';
 
   @override
   String get guide => 'Vadovas';
@@ -1418,7 +1418,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get trackList => 'Takelių sąrašas';
 
   @override
-  String get itemListPlaceholder => 'Čia pasirodys prekių sąrašas';
+  String get itemListPlaceholder => 'Čia bus rodomas elementų sąrašas';
 
   @override
   String get failedToLoad => 'Nepavyko įkelti';
@@ -1811,13 +1811,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get downloadAllEpisodes => 'Visas serijas';
 
   @override
-  String get downloadUnwatchedEpisodes => 'All unwatched episodes';
+  String get downloadUnwatchedEpisodes => 'Visos neperžiūrėtos serijos';
 
   @override
   String get downloadAllMovies => 'Visi filmai';
 
   @override
-  String get downloadUnwatchedMovies => 'All unwatched movies';
+  String get downloadUnwatchedMovies => 'Visi neperžiūrėti filmai';
 
   @override
   String get downloadScopeLoading => 'Loading items...';
@@ -3297,11 +3297,12 @@ class AppLocalizationsLt extends AppLocalizations {
       'Televizijos serijoms naudokite pagrindę serialo iliustraciją, o ne serijos miniatiūrą.';
 
   @override
-  String get homeRowInfoOverlay => 'Pradžios eilutės informacijos perdanga';
+  String get homeRowInfoOverlay =>
+      'Pagrindinio ekrano eilutės informacijos sluoksnis';
 
   @override
   String get showTitleMetadataOnHomeRows =>
-      'Rodyti pavadinimą ir metaduomenis naršant pagrindines eilutes';
+      'Rodyti pavadinimą ir metaduomenis naršant pagrindinio ekrano eilutes';
 
   @override
   String get clockDisplay => 'Laikrodžio rodymas';
@@ -3460,11 +3461,11 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get seasonalFollowerDescription =>
-      'A holiday piece, like Halloween\'s planchette, follows what you select on Home';
+      'Šventinis akcentas, pavyzdžiui, Helovyno planšetė, juda paskui jūsų pasirinktą elementą pagrindiniame ekrane';
 
   @override
   String get seasonalFollowerPointerDescription =>
-      'A holiday piece, like Halloween\'s planchette, replaces the mouse pointer on Home';
+      'Šventinis akcentas, pavyzdžiui, Helovyno planšetė, pagrindiniame ekrane tampa pelės žymekliu';
 
   @override
   String get seasonalRow => 'Seasonal Row';
@@ -4044,7 +4045,8 @@ class AppLocalizationsLt extends AppLocalizations {
   String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
 
   @override
-  String get calendarShowReleaseDate => 'Show Release Date on Home Screen';
+  String get calendarShowReleaseDate =>
+      'Rodyti išleidimo datą pagrindiniame ekrane';
 
   @override
   String get radarrCalendarHideDownloaded =>
@@ -5280,7 +5282,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get tvShowsOnly => 'Tik televizijos laidos';
 
   @override
-  String get itemCount => 'Prekių skaičius';
+  String get itemCount => 'Elementų skaičius';
 
   @override
   String get noneSelected => 'Nepasirinkta nė vieno';
@@ -7042,7 +7044,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminTranscodingHwaHelp =>
-      'Advanced lets you pick and order the hardware codecs.';
+      'Išplėstinis režimas leidžia pasirinkti aparatinius kodekus ir nustatyti jų eilės tvarką.';
 
   @override
   String get adminTranscodingHwDecoders => 'Preferred hardware decoders';
@@ -7600,7 +7602,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get adminLibraryFolderRequired =>
-      'Add at least one folder to this library.';
+      'Pridėkite bent vieną aplanką į šią biblioteką.';
 
   @override
   String get adminRenameLibraryWarning =>
@@ -7643,7 +7645,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminLiveTvTabRecordings => 'Įrašai';
 
   @override
-  String get adminLiveTvAddTuner => 'Add tuner device';
+  String get adminLiveTvAddTuner => 'Pridėti imtuvo įrenginį';
 
   @override
   String get adminLiveTvEditTuner => 'Edit tuner device';
@@ -7681,7 +7683,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminLiveTvProviderSaved => 'Guide provider saved';
 
   @override
-  String get adminLiveTvAddProvider => 'Add provider';
+  String get adminLiveTvAddProvider => 'Pridėti teikėją';
 
   @override
   String get adminLiveTvRefreshGuide => 'Refresh guide data';
@@ -7775,7 +7777,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'The start time must be before the end time';
 
   @override
-  String get adminDashboardAlerts => 'Alerts';
+  String get adminDashboardAlerts => 'Perspėjimai';
 
   @override
   String get adminSessionGoHome => 'Go to home screen';
@@ -7811,7 +7813,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminLogLevelNone => 'Nėra';
 
   @override
-  String get adminActivityAllUsers => 'All users';
+  String get adminActivityAllUsers => 'Visi naudotojai';
 
   @override
   String adminTaskLastRan(String time, String duration) {
@@ -8153,7 +8155,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminPageDescTrickplay => 'Seek preview thumbnails';
 
   @override
-  String get adminPageDescUsers => 'Accounts, access and parental control';
+  String get adminPageDescUsers => 'Paskyros, prieiga ir tėvų kontrolė';
 
   @override
   String get adminPageDescDevices => 'Signed in devices and their names';
@@ -11957,7 +11959,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get settingsAdministrationSubtitle =>
-      'Prisijunkite prie serverio administravimo skydelio';
+      'Atidaryti serverio administravimo skydelį';
 
   @override
   String get settingsDynamicContent => 'Dinaminis turinys';
@@ -12047,7 +12049,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get clientCertAddButton => 'Add client certificate';
+  String get clientCertAddButton => 'Pridėti kliento sertifikatą';
 
   @override
   String get settingsClientCertificates => 'Client certificates';
@@ -12068,7 +12070,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get clientCertReplace => 'Replace';
 
   @override
-  String get clientCertAdd => 'Add certificate';
+  String get clientCertAdd => 'Pridėti sertifikatą';
 
   @override
   String get clientCertAddHostPrompt =>
@@ -13543,7 +13545,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get watchPartyVoteHelp =>
-      'Add movies for everyone to vote on, then play the one you want. TV episodes are still your pick.';
+      'Pridėkite filmų, už kuriuos visi galės balsuoti, tada paleiskite pasirinktą. Serialų serijas ir toliau pasirenkate jūs.';
 
   @override
   String get watchPartyGuestVoteHelp =>
@@ -13556,7 +13558,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get watchPartyNoSuggestions => 'No movies to vote on yet.';
 
   @override
-  String get watchPartySuggested => 'Added to the Watch Party vote';
+  String get watchPartySuggested => 'Pridėta prie bendro žiūrėjimo balsavimo';
 
   @override
   String watchPartyVoteCount(int count) {
@@ -16284,7 +16286,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get serverMessagesShowButtonSubtitle =>
-      'Adds a button to the menu for messages sent by your server admin';
+      'Prideda mygtuką į meniu serverio administratoriaus siunčiamiems pranešimams';
 
   @override
   String get showBookDiscoverTab => 'Show Book Library Discovery';
@@ -16604,14 +16606,14 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get pageTransitionsSubtitle =>
-      'Adjusts fade time when navigating between pages';
+      'Reguliuoja išblukimo trukmę pereinant tarp puslapių';
 
   @override
   String get navigationSpeed => 'Navigation Speed';
 
   @override
   String get navigationSpeedSubtitle =>
-      'Adjusts how quickly the focus indicator moves between items and rows';
+      'Reguliuoja, kaip greitai fokuso rodiklis juda tarp elementų ir eilučių';
 
   @override
   String get modernCardsTransitionSpeed => 'Modern Cards Transition Speed';
@@ -16790,7 +16792,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get skippingAndAutoplay => 'Skipping & Autoplay';
 
   @override
-  String get advancedPlayback => 'Advanced Playback';
+  String get advancedPlayback => 'Papildomi atkūrimo nustatymai';
 
   @override
   String get advancedPlaybackSubtitle =>
@@ -18123,7 +18125,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'What the Calendar button opens. The full month is one button away in both.';
 
   @override
-  String get calendarSettingsStyleAgenda => 'Agenda';
+  String get calendarSettingsStyleAgenda => 'Tvarkarašti';
 
   @override
   String get calendarSettingsStyleCountdown => 'Countdown';
@@ -18265,7 +18267,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get afterHoursPlay => 'Leisti';
+  String get afterHoursPlay => 'Žaisti';
 
   @override
   String get afterHoursLeaderboards => 'Leaderboards';
@@ -18282,7 +18284,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get afterHoursScoresOnDevice => 'Scores on this device';
 
   @override
-  String get afterHoursGameOver => 'Game over';
+  String get afterHoursGameOver => 'Žaidimas baigtas';
 
   @override
   String afterHoursNewRank(int rank) {
@@ -18290,7 +18292,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get afterHoursPlayAgain => 'Play again';
+  String get afterHoursPlayAgain => 'Žaisti dar kartą';
 
   @override
   String get afterHoursBackToArcade => 'Back to the arcade';
@@ -18403,13 +18405,13 @@ class AppLocalizationsLt extends AppLocalizations {
   String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
 
   @override
-  String get afterHoursHowToPlay => 'How to play';
+  String get afterHoursHowToPlay => 'Kaip žaisti';
 
   @override
   String get afterHoursStart => 'Pradžia';
 
   @override
-  String get afterHoursBackToGame => 'Back to the game';
+  String get afterHoursBackToGame => 'Grįžti į žaidimą';
 
   @override
   String get afterHoursEnemies => 'Enemies';
@@ -18913,4 +18915,126 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get siloSectionTrendingThisWeek => 'Trending This Week';
+
+  @override
+  String get recordingsScopeMine => 'Mine';
+
+  @override
+  String get recordingsScopeEveryone => 'Everyone';
+
+  @override
+  String get myRecordings => 'My Recordings';
+
+  @override
+  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+
+  @override
+  String get addToMyRecordings => 'Add to My Recordings';
+
+  @override
+  String get addedToMyRecordings => 'Added to My Recordings';
+
+  @override
+  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+
+  @override
+  String ownerRecordingOne(String name) {
+    return '$name is recording this';
+  }
+
+  @override
+  String ownerRecordingTwo(String first, String second) {
+    return '$first and $second are recording this';
+  }
+
+  @override
+  String ownerRecordingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other users are recording this',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ownerWaitingOne(String name) {
+    return '$name is also waiting for this';
+  }
+
+  @override
+  String ownerWaitingTwo(String first, String second) {
+    return '$first and $second are also waiting for this';
+  }
+
+  @override
+  String ownerWaitingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other users are also waiting for this',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedCancelOne(String name) {
+    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+  }
+
+  @override
+  String sharedCancelTwo(String first, String second) {
+    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+  }
+
+  @override
+  String sharedCancelMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedDeleteOne(String name) {
+    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+  }
+
+  @override
+  String sharedDeleteTwo(String first, String second) {
+    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+  }
+
+  @override
+  String sharedDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sharedKeep => 'Keep';
+
+  @override
+  String get sharedCancelForEveryone => 'Cancel for Everyone';
+
+  @override
+  String get sharedDeleteForEveryone => 'Delete for Everyone';
+
+  @override
+  String get sharedSeriesChange =>
+      'Other users also record this series. Changes apply to everyone.';
+
+  @override
+  String get sharedKeepAsIs => 'Keep As Is';
+
+  @override
+  String get sharedChangeForEveryone => 'Change for Everyone';
 }
