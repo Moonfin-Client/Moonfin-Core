@@ -321,10 +321,6 @@ class ItemDetailScreen extends StatefulWidget {
   /// see [ItemDetailViewModel.contextSeasonId].
   final String? contextSeasonId;
 
-  /// Opened from the user's own recordings: the episode lists keep only these
-  /// (see [ItemDetailViewModel.ownedEpisodeIds]).
-  final Set<String>? ownedEpisodeIds;
-
   /// Opens as Quick Look's drawer over the screen underneath, which keeps its
   /// own backdrop and theme music.
   final bool quickLook;
@@ -340,7 +336,6 @@ class ItemDetailScreen extends StatefulWidget {
     this.autoPlay = false,
     this.seerrTitle,
     this.contextSeasonId,
-    this.ownedEpisodeIds,
     this.quickLook = false,
     this.libraryId,
     this.cardItem,
@@ -397,7 +392,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       itemId: widget.itemId,
       serverId: widget.serverId,
       contextSeasonId: widget.contextSeasonId,
-      ownedEpisodeIds: widget.ownedEpisodeIds,
       client: client,
       mutations: ItemMutationRepository(client),
       mdbListRepository: GetIt.instance<MdbListRepository>(),
@@ -7117,6 +7111,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
+      // The claim goes to the active server, which can change after the
+      // button was offered.
+      if (!ownersCoverServer(item.serverId)) throw StateError('Another server');
       await joinRecording(OwnedKind.item, item.id);
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.addedToMyRecordings)),

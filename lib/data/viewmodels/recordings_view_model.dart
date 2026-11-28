@@ -197,6 +197,7 @@ class RecordingsViewModel extends ChangeNotifier {
   // Loads can overlap when the view is switched quickly, so only the newest
   // one fills the rows.
   int _loads = 0;
+  int _myLoads = 0;
 
   RecordingItem? _focusedItem;
   RecordingItem? get focusedItem => _focusedItem;
@@ -249,8 +250,9 @@ class RecordingsViewModel extends ChangeNotifier {
   /// Reads only [myRecordings], alongside a [load] already under way.
   Future<void> loadMyRecordings(MineIds mine) async {
     final load = _loads;
+    final myLoad = ++_myLoads;
     final my = await _fetchOwnItems(mine.itemIds);
-    if (load != _loads) return;
+    if (load != _loads || myLoad != _myLoads) return;
     _myRecordings = my;
     notifyListeners();
   }

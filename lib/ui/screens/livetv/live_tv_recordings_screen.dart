@@ -309,12 +309,15 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
     if (mine != null) _mine = mine;
     _applyOwnerFilters();
     // A recording claimed or left from a page opened over this one changes
-    // the finished rows, not just the timers.
+    // the finished rows, not just the timers. A Mine load that failed is
+    // tried again even when the ids are the same.
     final itemsChanged = mine != null && !setEquals(before, mine.itemIds);
+    final reloadMine =
+        _mineOnly && (itemsChanged || _vm.state == RecordingsState.error);
     await Future.wait([
       scheduleRefresh,
       seriesRefresh,
-      if (itemsChanged && _mineOnly)
+      if (reloadMine)
         _vm.loadMine(_mine!)
       else ...[
         _vm.refreshScheduled(mine: _mine),
@@ -758,12 +761,7 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
   }
 
   void _onItemTap(RecordingItem item) {
-    // Opened from Mine, a series lists only the user's own episodes.
-    final mine = _mineOnly && item.timerId == null ? _mine : null;
-    context.push(
-      Destinations.itemDetail.replaceFirst(':itemId', item.id),
-      extra: mine,
-    );
+    context.push(Destinations.itemDetail.replaceFirst(':itemId', item.id));
   }
 }
 

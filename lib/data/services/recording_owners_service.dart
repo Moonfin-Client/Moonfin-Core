@@ -97,6 +97,8 @@ class RecordingOwnersService extends ChangeNotifier {
   final Map<String, bool> _recordingItems = {};
   // Bumped when the cache is dropped, so a lookup started before can't fill it.
   int _generation = 0;
+  // Bumped when support changes, which is when the session behind it does.
+  int _session = 0;
   // Set while a re-ping after the endpoints went away is running.
   bool _pingInFlight = false;
 
@@ -125,6 +127,7 @@ class RecordingOwnersService extends ChangeNotifier {
   void setSupported(bool value) {
     if (_supported == value) return;
     _supported = value;
+    _session++;
     _clear();
     notifyListeners();
   }
@@ -247,6 +250,7 @@ class RecordingOwnersService extends ChangeNotifier {
     final items = itemIds.map(_normalize).toSet().toList();
     if (timers.isEmpty && series.isEmpty && items.isEmpty) return;
     final generation = _generation;
+    final session = _session;
     final Object? data;
     try {
       data = await _request('POST', '/Moonfin/LiveTv/Owners/Lookup', {
@@ -255,8 +259,9 @@ class RecordingOwnersService extends ChangeNotifier {
         'itemIds': items,
       });
     } catch (e) {
-      // A reply from a session since replaced says nothing about this one.
-      if (generation == _generation && _ownersEndpointGone(e)) {
+      // A reply from a session since replaced says nothing about this one. A
+      // recording change meanwhile only drops the cache, not the session.
+      if (session == _session && _ownersEndpointGone(e)) {
         _ownersWentAway(this);
       }
       return;

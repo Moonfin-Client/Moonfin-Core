@@ -28,10 +28,13 @@ class _MockLiveTvApi extends Mock implements LiveTvApi {}
 
 class _MockImageApi extends Mock implements ImageApi {}
 
+class _MockItemsApi extends Mock implements ItemsApi {}
+
 /// The plugin's owner endpoints: Mine fails while [mineFails] is set, else
 /// answers with no owned ids; everything else answers empty.
 class _OwnersAdapter implements HttpClientAdapter {
   bool mineFails = true;
+  List<String> itemIds = const [];
 
   @override
   Future<ResponseBody> fetch(
@@ -45,7 +48,11 @@ class _OwnersAdapter implements HttpClientAdapter {
     }
     return ResponseBody.fromString(
       mine
-          ? jsonEncode({'timerIds': [], 'seriesTimerIds': [], 'itemIds': []})
+          ? jsonEncode({
+              'timerIds': [],
+              'seriesTimerIds': [],
+              'itemIds': itemIds,
+            })
           : '{}',
       200,
       headers: {
@@ -249,6 +256,62 @@ void main() {
       notifyLiveTvRecordingsChanged();
       await tester.pumpAndSettle();
       expect(find.text(strings.recordingsScopeMine), findsOneWidget);
+    });
+
+    testWidgets('a failed Mine load is tried again on the next recording change',
+        (tester) async {
+      when(() => client.baseUrl).thenReturn('http://server.test');
+      when(() => client.accessToken).thenReturn('token');
+      when(() => client.deviceInfo).thenReturn(
+        const DeviceInfo(
+          id: 'dev1',
+          name: 'test',
+          appName: 'moonfin',
+          appVersion: '0.0.0',
+        ),
+      );
+      await GetIt.instance<UserPreferences>().set(
+        UserPreferences.recordingsScope,
+        'mine',
+      );
+      final items = _MockItemsApi();
+      when(() => client.itemsApi).thenReturn(items);
+      var itemsFail = true;
+      when(
+        () => items.getItems(
+          ids: any(named: 'ids'),
+          fields: any(named: 'fields'),
+          sortBy: any(named: 'sortBy'),
+          sortOrder: any(named: 'sortOrder'),
+        ),
+      ).thenAnswer((_) async {
+        if (itemsFail) throw Exception('offline');
+        return {
+          'Items': [
+            {'Id': 'own-1', 'Name': 'My Show'},
+          ],
+        };
+      });
+      final adapter = _OwnersAdapter()
+        ..mineFails = false
+        ..itemIds = const ['own-1'];
+      final owners = RecordingOwnersService(
+        client: () => client,
+        dio: Dio()..httpClientAdapter = adapter,
+      )..setSupported(true);
+      addTearDown(owners.dispose);
+      GetIt.instance.registerSingleton<RecordingOwnersService>(owners);
+      final strings = await l10n();
+
+      await pumpScreen(tester, const LiveTvRecordingsScreen());
+      expect(find.text(strings.failedToLoadRecordings), findsOneWidget);
+
+      // The owned ids are the same, but the rows that failed load this time.
+      itemsFail = false;
+      notifyLiveTvRecordingsChanged();
+      await tester.pumpAndSettle();
+      expect(find.text(strings.failedToLoadRecordings), findsNothing);
+      expect(find.text('My Show'), findsWidgets);
     });
 
     testWidgets('an older owners read finishing last does not undo a newer one',

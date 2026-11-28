@@ -14,6 +14,7 @@ import 'package:moonfin/data/models/live_tv_recording_state.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/recording_owners_service.dart';
 import 'package:moonfin/data/viewmodels/live_tv_guide_view_model.dart';
+import 'package:moonfin/data/viewmodels/recordings_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/l10n/app_localizations_en.dart';
 import 'package:moonfin/preference/preference_constants.dart';
@@ -28,6 +29,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _MockClient extends Mock implements MediaServerClient {}
 
 class _MockLiveTvApi extends Mock implements LiveTvApi {}
+
+class _MockItemsApi extends Mock implements ItemsApi {}
 
 class _MockPluginSync extends Mock implements PluginSyncService {}
 
@@ -456,6 +459,18 @@ void main() {
         expect(supportedRecordingOwners(), isNull);
       });
 
+      test('a gone answer to a Lookup still turns owners off after a recording change',
+          () async {
+        adapter.failing['/Owners/Lookup'] = 404;
+        adapter.hold = Completer<void>();
+        final pending = service.lookup(timerIds: ['t1']);
+        // Only the cache is dropped, so the answer still speaks for this server.
+        notifyLiveTvRecordingsChanged();
+        adapter.hold!.complete();
+        await pending;
+        expect(service.supported, isFalse);
+      });
+
       test('a gone answer to a Lookup from a replaced session leaves owners on',
           () async {
         adapter.failing['/Owners/Lookup'] = 404;
@@ -820,5 +835,45 @@ void main() {
       verify(() => liveTv.cancelTimer('t1')).called(1);
       expect(adapter.requests, isEmpty);
     });
+  });
+
+  test("an older read of My Recordings finishing last doesn't replace a newer one",
+      () async {
+    final client = _MockClient();
+    final items = _MockItemsApi();
+    when(() => client.itemsApi).thenReturn(items);
+    final pages = <Completer<Map<String, dynamic>>>[];
+    when(
+      () => items.getItems(
+        ids: any(named: 'ids'),
+        fields: any(named: 'fields'),
+        sortBy: any(named: 'sortBy'),
+        sortOrder: any(named: 'sortOrder'),
+      ),
+    ).thenAnswer((_) {
+      final page = Completer<Map<String, dynamic>>();
+      pages.add(page);
+      return page.future;
+    });
+    final vm = RecordingsViewModel(client);
+    addTearDown(vm.dispose);
+
+    final older = vm.loadMyRecordings(const MineIds(itemIds: {'a'}));
+    final newer = vm.loadMyRecordings(const MineIds(itemIds: {'a', 'b'}));
+    pages[1].complete({
+      'Items': [
+        {'Id': 'a', 'Name': 'A'},
+        {'Id': 'b', 'Name': 'B'},
+      ],
+    });
+    await newer;
+    pages[0].complete({
+      'Items': [
+        {'Id': 'a', 'Name': 'A'},
+      ],
+    });
+    await older;
+
+    expect(vm.myRecordings.map((r) => r.id), ['a', 'b']);
   });
 }
