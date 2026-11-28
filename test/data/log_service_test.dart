@@ -285,12 +285,16 @@ void main() {
       assertRedacted('Common shorthand: 2001:db8::1', 'Common shorthand: [REDACTED]');
     });
 
-    test('does not redact version numbers, UUIDs, or clock times', () {
+    test('does not redact version numbers, UUIDs, clock times, or codec strings', () {
       assertRedacted('App version 1.2.3', 'App version 1.2.3');
       assertRedacted('Playback at 0:00:15.000000', 'Playback at 0:00:15.000000');
       assertRedacted('UUID is 550e8400-e29b-41d4-a716-446655440000', 'UUID is 550e8400-e29b-41d4-a716-446655440000');
       assertRedacted('Version with port v1.2.3:8080', 'Version with port v1.2.3:8080');
       assertRedacted('Simple sentence.', 'Simple sentence.');
+      assertRedacted(
+        'codec=av01.0.12M.10.0.110.09.16.09.0,mp4a.40.2',
+        'codec=av01.0.12M.10.0.110.09.16.09.0,mp4a.40.2',
+      );
     });
   });
 
