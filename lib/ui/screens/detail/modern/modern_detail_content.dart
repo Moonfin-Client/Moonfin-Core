@@ -34,6 +34,7 @@ import '../../../../util/item_watch_state.dart';
 import '../../../../util/media_source_summary.dart';
 import '../../../../util/overview_text.dart';
 import '../../../../util/playback_time_label.dart';
+import '../../../../util/wheel_scroll_controller.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../util/focus/dpad_keys.dart';
 import '../../../../util/focus/focus_scroll.dart';
@@ -299,7 +300,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       () => FocusNode(debugLabel: 'modernCollectionRow_$colId'),
     );
   }
-  late final ScrollController _scrollController = ScrollController();
+  late final ScrollController _scrollController = WheelScrollController();
 
   // The scroll extent the last collection page was asked for at. A page landing
   // grows the extent, so holding the previous one stops the notifications that

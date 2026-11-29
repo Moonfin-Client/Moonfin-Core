@@ -29,6 +29,7 @@ import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
 import '../../../util/focus/grid_section_target.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/wheel_scroll_controller.dart';
 import '../../navigation/destinations.dart';
 import '../../navigation/route_lifecycle_observer.dart';
 import '../../widgets/alphabet_scrub_rail.dart';
@@ -175,7 +176,7 @@ class LibraryBrowseScreen extends StatefulWidget {
 class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     with GridFocusNodeMixin<LibraryBrowseScreen>, RouteAware {
   late final LibraryBrowseViewModel _vm;
-  final _scrollController = ScrollController();
+  final _scrollController = WheelScrollController();
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
   final _homeButtonFocusNode = FocusNode(debugLabel: 'library_home_button');
@@ -2098,12 +2099,12 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 
         return Listener(
           onPointerSignal: (signal) {
-            if (signal is PointerScrollEvent && _scrollController.hasClients) {
-              final pos = _scrollController.position;
-              final newOffset =
-                  (_scrollController.offset + signal.scrollDelta.dy)
-                      .clamp(pos.minScrollExtent, pos.maxScrollExtent);
-              _scrollController.jumpTo(newOffset);
+            // A sideways notch is left to the scroll view, and passing on its
+            // zero here would cut a glide short.
+            if (signal is PointerScrollEvent &&
+                signal.scrollDelta.dy != 0 &&
+                _scrollController.hasClients) {
+              _scrollController.position.pointerScroll(signal.scrollDelta.dy);
             }
           },
           child: CustomScrollView(

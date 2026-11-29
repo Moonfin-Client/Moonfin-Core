@@ -67,6 +67,7 @@ import '../../../util/artwork_request_size.dart';
 import '../../../util/device_performance.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/server_url.dart';
+import '../../../util/wheel_scroll_controller.dart';
 import '../../navigation/app_router.dart';
 import '../../navigation/destinations.dart';
 import '../../../data/models/media_bar_state.dart';
@@ -770,7 +771,7 @@ class _ContentRowsState extends State<_ContentRows>
   static const Duration _focusedRowSpacingDuration = Duration(
     milliseconds: 200,
   );
-  final _scrollController = ScrollController();
+  final _scrollController = WheelScrollController();
   final _mediaBarFocusNode = FocusNode(debugLabel: 'home_media_bar_focus');
   // Holds focus while Back scrolls up to a top row that isn't built yet.
   // Focusable only for that, so the scope's focus history never falls back to
@@ -3607,12 +3608,16 @@ class _ContentRowsState extends State<_ContentRows>
     if (rowIndex == null || rowIndex < 0 || rowIndex >= rows.length) return;
     _returnScrollRowId = rows[rowIndex].id;
     // A scroll still running hasn't reached the row's resting place, so the
-    // return falls back to that instead.
+    // return falls back to that instead. A wheel glide already knows where it
+    // will stop.
+    final glideTarget = _scrollController.glideTarget;
     if (_scrollController.hasClients &&
-        !_scrollController.position.isScrollingNotifier.value &&
+        (glideTarget != null ||
+            !_scrollController.position.isScrollingNotifier.value) &&
         rowIndex < _rowTopOffsets.length) {
       _returnScrollRowShift =
-          _scrollController.offset - _rowTopOffsets[rowIndex];
+          (glideTarget ?? _scrollController.offset) -
+          _rowTopOffsets[rowIndex];
     }
   }
 
@@ -4186,7 +4191,11 @@ class _ContentRowsState extends State<_ContentRows>
 
     _scrollIdleTimer?.cancel();
     _scrollIdleTimer = Timer(
-      Duration(milliseconds: isMouseScroll ? 1000 : 250),
+      Duration(
+        milliseconds: isMouseScroll || _scrollController.glideTarget != null
+            ? 1000
+            : 250,
+      ),
       () {
         if (!mounted) return;
         _isActivelyScrolling = false;

@@ -22,6 +22,7 @@ import '../../../../util/media_source_summary.dart';
 import '../../../../util/overview_text.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../util/playback_time_label.dart';
+import '../../../../util/wheel_scroll_controller.dart';
 import '../../../navigation/destinations.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/navigation_layout.dart';
@@ -202,8 +203,9 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   bool _home = false;
 
   final _sheet = DraggableScrollableController();
-  final _detailsScroll = ScrollController();
-  final _chipScroll = ScrollController();
+  final _detailsScroll = WheelScrollController();
+  final _chipScroll = WheelScrollController();
+  final _tabScroll = WheelScrollController();
 
   ItemDetailViewModel get _vm => widget.viewModel;
 
@@ -253,6 +255,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     _sheet.dispose();
     _detailsScroll.dispose();
     _chipScroll.dispose();
+    _tabScroll.dispose();
     super.dispose();
   }
 
@@ -1237,6 +1240,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   }
 
   Widget _scroll(Widget child) => SingleChildScrollView(
+    // Tablets keep the primary controller, which iOS needs for tap to top.
+    controller: PlatformDetection.isDesktop ? _tabScroll : null,
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: child,
   );
@@ -1752,13 +1757,14 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         // A mouse wheel only turns up and down, so it moves the chips sideways.
         onPointerSignal: (signal) {
           final position = _chipScroll.positions.singleOrNull;
-          if (signal is! PointerScrollEvent || position == null) return;
-          position.jumpTo(
-            (position.pixels + signal.scrollDelta.dy).clamp(
-              position.minScrollExtent,
-              position.maxScrollExtent,
-            ),
-          );
+          // A sideways notch is left to the scroll view, and passing on its
+          // zero here would cut a glide short.
+          if (signal is! PointerScrollEvent ||
+              signal.scrollDelta.dy == 0 ||
+              position == null) {
+            return;
+          }
+          position.pointerScroll(signal.scrollDelta.dy);
         },
         child: ScrollEdgeArrows(
           controller: _chipScroll,

@@ -14,6 +14,7 @@ import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../util/seerr_credits.dart';
+import '../../../../util/wheel_scroll_controller.dart';
 import '../../../widgets/fullscreen_backdrop_switcher.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../detail_layout_metrics.dart';
@@ -67,7 +68,7 @@ class NouveauDetailContent extends StatefulWidget {
 }
 
 class NouveauDetailContentState extends State<NouveauDetailContent> {
-  late final ScrollController _scrollController = ScrollController();
+  late final ScrollController _scrollController = WheelScrollController();
 
   final GlobalKey<DetailActionButtonsState> _actionButtonsKey =
       GlobalKey<DetailActionButtonsState>();

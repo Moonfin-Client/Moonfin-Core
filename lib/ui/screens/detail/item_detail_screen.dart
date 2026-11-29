@@ -154,6 +154,7 @@ import '../../../util/audio_track_logic.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/signed_in_server_features.dart';
+import '../../../util/wheel_scroll_controller.dart';
 import 'detail_layout_metrics.dart';
 import 'play_item_on_screen.dart';
 
@@ -1590,7 +1591,7 @@ class _DetailContentState extends State<_DetailContent> {
   @override
   void initState() {
     super.initState();
-    _scrollController = ScrollController();
+    _scrollController = WheelScrollController();
     _contentFocusNode = FocusNode(
       debugLabel: 'detailContent',
       canRequestFocus: false,
