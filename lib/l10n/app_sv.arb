@@ -18623,5 +18623,9 @@
     "bufferAheadWholeVideo": "Hela videon",
     "@bufferAheadWholeVideo": {
         "description": "Buffer ahead option that loads as much of the video ahead as storage allows"
+    },
+    "calendarSettingsRequestButtonSubtitle": "Visa knappen ”Begär Seerr” för filmer och säsonger som saknas",
+    "@calendarSettingsRequestButtonSubtitle": {
+        "description": "Subtitle of the Request button calendar setting. Seerr is a product name"
     }
 }
