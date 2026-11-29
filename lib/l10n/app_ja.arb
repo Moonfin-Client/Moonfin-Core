@@ -9454,5 +9454,9 @@
     "sidebarStyleClassic": "クラシック",
     "@sidebarStyleClassic": {
         "description": "Sidebar style: the standard rail that grows into a labeled list"
+    },
+    "sharedKeep": "保つ",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
