@@ -52,17 +52,8 @@ class ConnectivityService extends ChangeNotifier {
   bool get isCellularOnly => _isCellularOnly;
   bool _isCellularOnly = false;
 
-  /// A server on this device answers with every radio off, so only the ping
-  /// decides for it.
   static bool _hasNetwork(List<ConnectivityResult> results) =>
-      results.any((r) => r != ConnectivityResult.none) || _serverOnDevice();
-
-  static bool _serverOnDevice() {
-    final getIt = GetIt.instance;
-    if (!getIt.isRegistered<MediaServerClient>()) return false;
-    final host = Uri.tryParse(getIt<MediaServerClient>().baseUrl)?.host ?? '';
-    return host == 'localhost' || host == '::1' || host.startsWith('127.');
-  }
+      results.any((r) => r != ConnectivityResult.none);
 
   static bool _cellularOnly(List<ConnectivityResult> results) {
     final live = results.where((r) => r != ConnectivityResult.none).toList();
@@ -108,14 +99,8 @@ class ConnectivityService extends ChangeNotifier {
     final results = await _connectivity.checkConnectivity();
     _isOnline = _hasNetwork(results);
     _isCellularOnly = _cellularOnly(results);
-    if (_isOnline) {
-      await _checkServerReachability();
-      if (_serverReachable) {
-        _triggerSync();
-      }
-    } else {
-      _serverReachable = false;
-    }
+    await (_isOnline ? _checkServerReachability() : _checkWithoutNetwork());
+    if (_serverReachable) _triggerSync();
     _initialCheckDone = true;
     notifyListeners();
   }
@@ -129,11 +114,9 @@ class ConnectivityService extends ChangeNotifier {
     _isCellularOnly = _cellularOnly(results);
 
     if (!_isOnline) {
-      _retryTimer?.cancel();
-      if (wasOnline) {
-        _serverReachable = false;
-        notifyListeners();
-      }
+      _checkWithoutNetwork().then((_) {
+        if (_serverReachable && !wasReachable) _triggerSync();
+      });
       return;
     }
 
@@ -173,10 +156,6 @@ class ConnectivityService extends ChangeNotifier {
   /// moment that reconciles progress recorded offline.
   Future<void> onServerClientReady(String serverId) async {
     _serverId = serverId;
-    // The launch check runs before a client exists, so a server on this
-    // device is only known now.
-    if (!_isOnline && _serverOnDevice()) _isOnline = true;
-    if (!_isOnline) return;
     await _checkServerReachability();
     if (_serverReachable) _triggerSync();
   }
@@ -262,6 +241,18 @@ class ConnectivityService extends ChangeNotifier {
   Future<void> _checkServerReachability() => _inFlightProbe ??= _probeServer()
       .whenComplete(() => _inFlightProbe = null);
 
+  /// Windows reports no network whenever it can't see the internet, even on a
+  /// LAN that still reaches the server, and a server on this device answers
+  /// with every radio off. So the ping still runs, and an answer counts as
+  /// online.
+  Future<void> _checkWithoutNetwork() async {
+    _retryTimer?.cancel();
+    await _checkServerReachability();
+    if (_isOnline) return;
+    _serverReachable = false;
+    notifyListeners();
+  }
+
   Future<void> _probeServer() async {
     if (!GetIt.instance.isRegistered<MediaServerClient>()) return;
     final client = GetIt.instance<MediaServerClient>();
@@ -281,6 +272,7 @@ class ConnectivityService extends ChangeNotifier {
       }
     }
     _serverReachable = reachable;
+    if (reachable) _isOnline = true;
     if (!_serverReachable && wasReachable) {
       ServerLog.network(
         'Server marked unreachable, every probe failed',
@@ -337,13 +329,7 @@ class ConnectivityService extends ChangeNotifier {
     final results = await _connectivity.checkConnectivity();
     _isOnline = _hasNetwork(results);
     _isCellularOnly = _cellularOnly(results);
-    if (_isOnline) {
-      await _checkServerReachability();
-    } else {
-      _retryTimer?.cancel();
-      _serverReachable = false;
-      notifyListeners();
-    }
+    await (_isOnline ? _checkServerReachability() : _checkWithoutNetwork());
   }
 
   @override
