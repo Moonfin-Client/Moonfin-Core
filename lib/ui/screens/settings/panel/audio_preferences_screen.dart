@@ -45,12 +45,13 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
       _prefs.get(UserPreferences.playbackEnginePreference) ==
           PlaybackEnginePreference.media3;
 
-  /// The saved audio delays are applied by the Media3 engine on Android.
-  /// Everywhere else the tiles are hidden and the preferences are inert.
+  /// The saved audio delays are applied by the Media3 and mpv engines, which
+  /// cover Android, Windows and Linux. The Apple players and the browser
+  /// can't shift audio timing, so the tiles are hidden there.
   bool get _showAudioDelayTiles =>
-      PlatformDetection.isAndroid &&
-      _prefs.get(UserPreferences.playbackEnginePreference) ==
-          PlaybackEnginePreference.media3;
+      PlatformDetection.isAndroid ||
+      PlatformDetection.isWindows ||
+      PlatformDetection.isLinux;
 
   AudioCapabilityProfile get _audioCapabilityProfile =>
       AudioCapabilityProfile.fromMap(

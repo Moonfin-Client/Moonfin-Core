@@ -5694,12 +5694,12 @@
   "settingsAudioPassthroughModeDescription": "How compressed surround sound reaches your TV or receiver.",
   "settingsAudioDelayDecoded": "Audio Delay (Decoded)",
   "@settingsAudioDelayDecoded": {
-    "description": "Title of the saved audio delay applied to audio the device decodes (Android, Media3 engine)"
+    "description": "Title of the saved audio delay applied to audio the device decodes (Media3 and mpv engines)"
   },
   "settingsAudioDelayDecodedDescription": "Applied to every video when this device decodes the audio. Negative plays the sound earlier.",
   "settingsAudioDelayPassthrough": "Audio Delay (Passthrough)",
   "@settingsAudioDelayPassthrough": {
-    "description": "Title of the saved audio delay applied to passthrough audio (Android, Media3 engine)"
+    "description": "Title of the saved audio delay applied to passthrough audio (Media3 and mpv engines)"
   },
   "settingsAudioDelayPassthroughDescription": "Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.",
   "settingsAudioPassthroughModeDisabled": "Disabled (always decode on this device)",
