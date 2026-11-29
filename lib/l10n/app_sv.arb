@@ -18603,5 +18603,9 @@
     "sharedKeep": "Hålla",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "liveTvWatchFromStart": "Titta från början",
+    "@liveTvWatchFromStart": {
+        "description": "Button label, shown when tuning to a channel whose current program is being recorded, that plays the recording from its beginning instead of the live channel"
     }
 }
