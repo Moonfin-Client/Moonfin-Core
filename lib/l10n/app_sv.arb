@@ -18595,5 +18595,13 @@
     "calendarSettingsRequestButton": "Knappen ”Begär”",
     "@calendarSettingsRequestButton": {
         "description": "Calendar setting that shows the request button on missing titles"
+    },
+    "afterHoursNewTag": "NYTT",
+    "@afterHoursNewTag": {
+        "description": "Short tag on the leaderboard row the player just set. Keep it very short"
+    },
+    "sharedKeep": "Hålla",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
