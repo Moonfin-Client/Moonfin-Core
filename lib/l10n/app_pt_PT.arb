@@ -13942,5 +13942,9 @@
     "siloSectionTopRatedTv": "Séries com melhor classificação",
     "@siloSectionTopRatedTv": {
         "description": "Title of a row a Silo server offers for Home"
+    },
+    "sharedKeep": "Manter",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
