@@ -13307,6 +13307,16 @@ class AppLocalizationsFi extends AppLocalizations {
   String get loudnessTargetLoud => 'Loud (-16 LUFS)';
 
   @override
+  String get bufferAhead => 'Buffer Ahead';
+
+  @override
+  String get bufferAheadDescription =>
+      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. The default is about 40 seconds. Live TV and transcoded videos aren\'t affected.';
+
+  @override
+  String get bufferAheadWholeVideo => 'Whole video';
+
+  @override
   String get cadenceTipTitle => 'Ota käyttöön kuvataajuuden täsmäys';
 
   @override

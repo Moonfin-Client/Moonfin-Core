@@ -45,6 +45,23 @@ class _QualityDecodingScreen extends StatelessWidget {
                   MaxVideoResolution.res2160p => '2160p (4K)',
                 },
               ),
+              if (PlatformDetection.isApple || PlatformDetection.isAppleTV)
+                StringPickerPreferenceTile(
+                  preference: UserPreferences.bufferAhead,
+                  title: l10n.bufferAhead,
+                  description: l10n.bufferAheadDescription,
+                  icon: Icons.downloading,
+                  options: {
+                    'default': l10n.defaultLabel,
+                    '15': l10n.fifteenSeconds,
+                    '30': l10n.thirtySeconds,
+                    '60': l10n.durationMinutes(1),
+                    '120': l10n.durationMinutes(2),
+                    '300': l10n.durationMinutes(5),
+                    '600': l10n.durationMinutes(10),
+                    'whole': l10n.bufferAheadWholeVideo,
+                  },
+                ),
               if (liveTvOnAnySignedInServer())
                 SwitchPreferenceTile(
                   preference: UserPreferences.liveTvDirectPlayEnabled,

@@ -1810,6 +1810,20 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       '1080p',
       'transcode',
     ]),
+    if (PlatformDetection.isApple || PlatformDetection.isAppleTV)
+      quality.leaf(
+        'buffer_ahead',
+        l10n.bufferAhead,
+        subtitle: l10n.bufferAheadDescription,
+        keywords: [
+          'buffer',
+          'buffering',
+          'pre-buffer',
+          'cache',
+          'read ahead',
+          'network',
+        ],
+      ),
     if (liveTvOnAnyServer)
       quality.leaf(
         'pref_live_direct',

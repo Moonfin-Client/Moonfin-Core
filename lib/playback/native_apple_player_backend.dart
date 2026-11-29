@@ -11,6 +11,7 @@ import '../preference/user_preferences.dart';
 import '../util/loggable_url.dart';
 import '../util/platform_detection.dart';
 
+import 'aether_buffer_ahead.dart';
 import 'aether_video_processing.dart';
 import 'apple_display_cadence.dart';
 import 'apple_secondary_subtitle_controls.dart';
@@ -477,6 +478,9 @@ class NativeApplePlayerBackend
       'binaural': _prefs.get(UserPreferences.binauralHeadphones),
       'loudnessTargetLufs': int.tryParse(
         _prefs.get(UserPreferences.loudnessTargetLufs),
+      ),
+      'forwardBufferSegments': aetherForwardBufferSegments(
+        _prefs.get(UserPreferences.bufferAhead),
       ),
     });
   }

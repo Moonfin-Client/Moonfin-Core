@@ -973,6 +973,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         var binaural = false
         var loudnessTargetLUFS: Double?
         var declaredDuration: Double?
+        var forwardBufferSegments: Int?
     }
 
     /// The Match Frame Rate hint, localized on the Dart side.
@@ -1222,6 +1223,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             probesize: isLiveSession ? Self.liveProbeBytes : nil,
             maxAnalyzeDuration: isLiveSession ? Self.liveProbeMicroseconds : nil,
             externalSubtitles: sourceConfiguration.externalSubtitles,
+            forwardBufferSegments: isLiveSession ? nil : sourceConfiguration.forwardBufferSegments,
             autoplay: sourceConfiguration.autoPlay,
             audioShaping: AudioShaping(
                 compressor: sourceConfiguration.nightMode ? .night : nil,

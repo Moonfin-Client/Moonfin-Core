@@ -23188,6 +23188,24 @@ abstract class AppLocalizations {
   /// **'Loud (-16 LUFS)'**
   String get loudnessTargetLoud;
 
+  /// Setting for how far ahead a video loads while it plays
+  ///
+  /// In en, this message translates to:
+  /// **'Buffer Ahead'**
+  String get bufferAhead;
+
+  /// Description for the buffer ahead setting
+  ///
+  /// In en, this message translates to:
+  /// **'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. The default is about 40 seconds. Live TV and transcoded videos aren\'t affected.'**
+  String get bufferAheadDescription;
+
+  /// Buffer ahead option that loads as much of the video ahead as storage allows
+  ///
+  /// In en, this message translates to:
+  /// **'Whole video'**
+  String get bufferAheadWholeVideo;
+
   /// No description provided for @cadenceTipTitle.
   ///
   /// In en, this message translates to:

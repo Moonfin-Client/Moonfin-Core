@@ -12047,6 +12047,18 @@
   "@loudnessTargetLoud": {
     "description": "Louder loudness target option. LUFS is a unit and stays as is"
   },
+  "bufferAhead": "Buffer Ahead",
+  "@bufferAhead": {
+    "description": "Setting for how far ahead a video loads while it plays"
+  },
+  "bufferAheadDescription": "How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. The default is about 40 seconds. Live TV and transcoded videos aren't affected.",
+  "@bufferAheadDescription": {
+    "description": "Description for the buffer ahead setting"
+  },
+  "bufferAheadWholeVideo": "Whole video",
+  "@bufferAheadWholeVideo": {
+    "description": "Buffer ahead option that loads as much of the video ahead as storage allows"
+  },
   "cadenceTipTitle": "Turn On Match Frame Rate",
   "cadenceTipMessage": "This video can't play smoothly at your TV's current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.",
   "cadenceTipSlowdownHint": "Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.",

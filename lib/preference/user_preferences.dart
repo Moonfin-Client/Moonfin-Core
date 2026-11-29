@@ -2429,6 +2429,11 @@ class UserPreferences extends ChangeNotifier {
     values: MaxVideoResolution.values,
   );
 
+  static final bufferAhead = Preference(
+    key: 'buffer_ahead',
+    defaultValue: 'default',
+  );
+
   static final mediaQueuingEnabled = Preference(
     key: 'pref_enable_tv_queuing',
     defaultValue: true,
