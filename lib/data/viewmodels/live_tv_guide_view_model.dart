@@ -300,6 +300,10 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   /// Bumped when a refetched lineup is re-sorted under the last played sort,
   /// so a batch walk over the old order does not move the high-water mark.
   int _channelOrder = 0;
+
+  /// Bumped by every lineup fetch, so when refreshes overlap only the latest
+  /// response is applied and an older one cannot undo a newer order.
+  int _lineupFetch = 0;
   bool _categoryFetchInFlight = false;
 
   // Bumped by every targeted replacement and by every cache reset, so a reply
@@ -596,32 +600,37 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     final current = _channels[index];
     final next = !current.isFavorite;
 
-    final optimisticRaw = Map<String, dynamic>.from(current.rawData);
-    final userData = Map<String, dynamic>.from(
-      (optimisticRaw['UserData'] as Map?) ?? const <String, dynamic>{},
-    );
-    userData['IsFavorite'] = next;
-    optimisticRaw['UserData'] = userData;
-
-    final updated = GuideChannel(
-      id: current.id,
-      name: current.name,
-      number: current.number,
-      imageTag: current.imageTag,
-      isFavorite: next,
-      lastPlayedDate: current.lastPlayedDate,
-      rawData: optimisticRaw,
-    );
-
-    _applyChannelUpdate(updated);
+    _applyChannelUpdate(_withFavorite(current, next));
     try {
       await ItemMutationRepository(
         _client,
       ).setFavorite(channelId, isFavorite: next);
     } catch (_) {
-      _applyChannelUpdate(current);
+      // Undo only the flag. A lineup refresh may have replaced the channel
+      // meanwhile, and its newer play date has to survive the rollback.
+      final latest = channelForId(channelId);
+      if (latest != null) {
+        _applyChannelUpdate(_withFavorite(latest, current.isFavorite));
+      }
       rethrow;
     }
+  }
+
+  static GuideChannel _withFavorite(GuideChannel channel, bool isFavorite) {
+    final raw = Map<String, dynamic>.from(channel.rawData);
+    raw['UserData'] = {
+      ...?(raw['UserData'] as Map?)?.cast<String, dynamic>(),
+      'IsFavorite': isFavorite,
+    };
+    return GuideChannel(
+      id: channel.id,
+      name: channel.name,
+      number: channel.number,
+      imageTag: channel.imageTag,
+      isFavorite: isFavorite,
+      lastPlayedDate: channel.lastPlayedDate,
+      rawData: raw,
+    );
   }
 
   /// Only the favorites-first comparator reads [GuideChannel.isFavorite], so a
@@ -1040,6 +1049,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   }
 
   Future<bool> _fetchChannels(int loadGeneration) async {
+    final fetch = ++_lineupFetch;
     final revision = userDataSync.revision;
     final session = userDataSync.session;
     final response = await _client.liveTvApi.getChannels(
@@ -1052,6 +1062,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     // A user switch while this was out would publish the old user's favorites.
     if (_disposed ||
         loadGeneration != _loadGeneration ||
+        fetch != _lineupFetch ||
         session != userDataSync.session) {
       return false;
     }
