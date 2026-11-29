@@ -84,6 +84,14 @@ class PosterBadgeLook {
     );
   }
 
+  /// The look of a label the server sent.
+  factory PosterBadgeLook.of(PosterBadge badge) => PosterBadgeLook(
+    style: badge.style,
+    opacity: badge.opacity,
+    size: badge.size,
+    shape: badge.shape,
+  );
+
   /// A label in this look with the given text and colour.
   PosterBadge badge(String label, String color) => PosterBadge(
     label: label,
@@ -152,6 +160,44 @@ class PosterBadgeRepository {
 
   /// The admin's default look, null until a server that sends it has answered.
   final defaultLook = ValueNotifier<PosterBadgeLook?>(null);
+
+  /// The look most labels have had this session, for a poster of the app's own with
+  /// no label beside it. Null until a label has arrived.
+  final commonLook = ValueNotifier<PosterBadgeLook?>(null);
+  final _lookCounts = <PosterBadgeLook, int>{};
+
+  void _countLooks(List<PosterBadge> badges) {
+    if (_disposed) return;
+    for (final badge in badges) {
+      final look = PosterBadgeLook.of(badge);
+      _lookCounts[look] = (_lookCounts[look] ?? 0) + 1;
+    }
+    if (_lookCounts.isEmpty) return;
+    final best = _lookCounts.entries
+        .reduce((a, b) => b.value > a.value ? b : a)
+        .key;
+    if (best != commonLook.value) commonLook.value = best;
+  }
+
+  /// The look of the label beside a pill the app draws on this item's poster: the
+  /// first in the top left corner, where the pill stacks, else the first anywhere.
+  /// Null while the item's labels are unknown or it has none.
+  PosterBadgeLook? neighborLook(String itemId) {
+    final badges = _badges[itemId];
+    if (badges == null || badges.isEmpty) return null;
+    final beside = badges.firstWhere(
+      (badge) => badge.corner == PosterBadgeCorner.topLeft,
+      orElse: () => badges.first,
+    );
+    return PosterBadgeLook.of(beside);
+  }
+
+  /// Stands in for a server answer about one item, for tests.
+  @visibleForTesting
+  void debugSetBadges(String itemId, List<PosterBadge> badges) {
+    _badges[itemId] = badges;
+    _countLooks(badges);
+  }
 
   void _readLook(Object? data) {
     if (_disposed || data is! Map) return;
@@ -274,6 +320,7 @@ class PosterBadgeRepository {
       final items = data is Map ? data['items'] : null;
       for (final id in ids) {
         _badges[id] = _parseBadges(items is Map ? items[id] : null);
+        _countLooks(_badges[id]!);
         _failedAt.remove(id);
       }
     } on DioException catch (e) {
@@ -296,6 +343,8 @@ class PosterBadgeRepository {
   void _forgetLabels() {
     _badges.clear();
     _failedAt.clear();
+    // New rules may bring a new look, so the old count no longer says anything.
+    _lookCounts.clear();
     if (!_disposed) rulesChanged.value++;
   }
 
@@ -352,5 +401,6 @@ class PosterBadgeRepository {
     available.dispose();
     rulesChanged.dispose();
     defaultLook.dispose();
+    commonLook.dispose();
   }
 }
