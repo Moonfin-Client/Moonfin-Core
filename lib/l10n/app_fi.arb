@@ -8970,7 +8970,7 @@
     "@oledModeSubtle": {
         "description": "OLED Mode level that darkens surfaces gently and lightly enriches artwork"
     },
-    "oledModeVivid": "Elävä",
+    "oledModeVivid": "Vivid",
     "@oledModeVivid": {
         "description": "OLED Mode level that uses pure black surfaces and the strongest artwork enrichment"
     },
