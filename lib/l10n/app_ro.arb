@@ -12991,5 +12991,9 @@
     "siloSectionTopRatedTv": "Seriale cu cele mai bune evaluări",
     "@siloSectionTopRatedTv": {
         "description": "Title of a row a Silo server offers for Home"
+    },
+    "sharedKeep": "Păstrează",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
