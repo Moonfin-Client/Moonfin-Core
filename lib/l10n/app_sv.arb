@@ -18727,5 +18727,9 @@
     "afterHoursLandscapeNote": "Skärmen växlar till liggande läge medan du spelar",
     "@afterHoursLandscapeNote": {
         "description": "Note under the Play button on a phone: the screen rotates to landscape during the game"
+    },
+    "afterHoursTouch": "Touch",
+    "@afterHoursTouch": {
+        "description": "Label before the touchscreen controls of an arcade game"
     }
 }
