@@ -19602,5 +19602,9 @@
     "siloPlaybackStoppedOnServer": "Toisto keskeytettiin Silo-palvelimella.",
     "@siloPlaybackStoppedOnServer": {
         "description": "Player message above the administrator's reason: an administrator stopped this playback on the Silo server"
+    },
+    "sharedKeep": "Säilytä",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
