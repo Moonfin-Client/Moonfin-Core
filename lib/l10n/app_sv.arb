@@ -18615,5 +18615,13 @@
     "bufferAhead": "Buffert framöver",
     "@bufferAhead": {
         "description": "Setting for how far ahead a video loads while it plays"
+    },
+    "bufferAheadDescription": "Hur långt framåt i videon som laddas medan den spelas upp. Ett högre värde underlättar vid en svag anslutning men tar upp mer lagringsutrymme. Live-TV och transkodade videor påverkas inte.",
+    "@bufferAheadDescription": {
+        "description": "Description for the buffer ahead setting"
+    },
+    "bufferAheadWholeVideo": "Hela videon",
+    "@bufferAheadWholeVideo": {
+        "description": "Buffer ahead option that loads as much of the video ahead as storage allows"
     }
 }
