@@ -18607,7 +18607,7 @@ class AppLocalizationsYue extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => '保持';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';
@@ -26035,6 +26035,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get sidebarStyleClassic => 'Classic';
+
+  @override
+  String get sharedKeep => '保持';
 }
 
 /// The translations for Yue Chinese Cantonese, as used in Hong Kong (`yue_HK`).
@@ -33445,4 +33448,7 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get sidebarStyleClassic => 'Classic';
+
+  @override
+  String get sharedKeep => '保持';
 }

@@ -19038,7 +19038,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Держать';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

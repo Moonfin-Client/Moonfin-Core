@@ -19050,7 +19050,7 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Тримайте';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

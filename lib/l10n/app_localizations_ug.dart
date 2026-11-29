@@ -18997,7 +18997,7 @@ class AppLocalizationsUg extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'ساقلاڭ';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

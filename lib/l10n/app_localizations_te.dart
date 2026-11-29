@@ -19034,7 +19034,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'ఉంచండి';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

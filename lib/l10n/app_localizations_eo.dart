@@ -18963,7 +18963,7 @@ class AppLocalizationsEo extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Konservu';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

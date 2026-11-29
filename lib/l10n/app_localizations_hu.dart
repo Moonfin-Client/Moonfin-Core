@@ -19073,7 +19073,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Megtartás';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

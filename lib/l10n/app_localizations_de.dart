@@ -19255,7 +19255,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Behalten';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

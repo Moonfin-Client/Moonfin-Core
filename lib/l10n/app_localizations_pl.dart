@@ -19341,7 +19341,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Zachowaj';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

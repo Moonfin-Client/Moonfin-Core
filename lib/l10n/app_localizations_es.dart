@@ -14000,7 +14000,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get watchPartyReplyAgain => '¡Otra vez!';
 
   @override
-  String get watchPartyReactionLove => 'Love';
+  String get watchPartyReactionLove => 'Amor';
 
   @override
   String get watchPartyReactionHaha => 'Haha';
@@ -18839,13 +18839,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get siloSectionForYou => 'Para ti';
 
   @override
-  String get siloSectionHiddenGems => 'Hidden Gems';
+  String get siloSectionHiddenGems => 'Joyas ocultas';
 
   @override
-  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+  String get siloSectionHighlyRatedInLibrary =>
+      'Altamente calificado en tu Biblioteca';
 
   @override
-  String get siloSectionNextInYourSeries => 'Next in Your Series';
+  String get siloSectionNextInYourSeries => 'Siguiente en tu Serie';
 
   @override
   String get siloSectionPickedFromYourHistory => 'Picked from your history';
@@ -18953,10 +18954,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get siloSectionSeasonalHalloweenHorror => 'Terror de Halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenTv => 'Halloween TV';
+  String get siloSectionSeasonalHalloweenTv => 'TV de Halloween';
 
   @override
-  String get siloSectionSeasonalNewYearFavorites => 'New Year\'s Movies';
+  String get siloSectionSeasonalNewYearFavorites => 'Películas de Año Nuevo';
 
   @override
   String get siloSectionSeasonalSaturdayMorningCartoons =>
@@ -18971,10 +18972,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mañanas de sábado de los 90';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishFilm => 'Irish Film';
+  String get siloSectionSeasonalStPatricksIrishFilm => 'Cine irlandés';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishTv => 'Irish TV';
+  String get siloSectionSeasonalStPatricksIrishTv => 'TV irlandesa';
 
   @override
   String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
@@ -19136,7 +19137,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Mantener';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';
@@ -27069,6 +27070,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get sidebarStyleClassic => 'Clásico';
+
+  @override
+  String get sharedKeep => 'Mantener';
 }
 
 /// The translations for Spanish Castilian, as used in Argentina (`es_AR`).
@@ -46011,6 +46015,9 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get siloSectionTrendingThisWeek => 'Tendencia esta semana';
+
+  @override
+  String get sharedKeep => 'Conservar';
 }
 
 /// The translations for Spanish Castilian, as used in the Dominican Republic (`es_DO`).
@@ -53724,6 +53731,9 @@ class AppLocalizationsEsDo extends AppLocalizationsEs {
 
   @override
   String get sidebarStyleClassic => 'Clásico';
+
+  @override
+  String get sharedKeep => 'Mantener';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
@@ -61505,4 +61515,7 @@ class AppLocalizationsEsMx extends AppLocalizationsEs {
 
   @override
   String get sidebarStyleClassic => 'Clásico';
+
+  @override
+  String get sharedKeep => 'Mantener';
 }

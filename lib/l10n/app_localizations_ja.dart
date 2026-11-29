@@ -18687,7 +18687,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => '保つ';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

@@ -19025,7 +19025,7 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Cadw';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

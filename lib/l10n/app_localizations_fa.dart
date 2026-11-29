@@ -18912,7 +18912,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'نگه دارید';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

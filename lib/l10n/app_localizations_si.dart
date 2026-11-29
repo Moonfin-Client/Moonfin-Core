@@ -18959,7 +18959,7 @@ class AppLocalizationsSi extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'තබා ගන්න';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

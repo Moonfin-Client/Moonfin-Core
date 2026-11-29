@@ -19049,7 +19049,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Manter';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';
@@ -34405,6 +34405,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get siloSectionTopRatedTv => 'TV mais bem avaliada';
+
+  @override
+  String get sharedKeep => 'Manter';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -48047,4 +48050,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get siloSectionTopRatedTv => 'Séries com melhor classificação';
+
+  @override
+  String get sharedKeep => 'Manter';
 }

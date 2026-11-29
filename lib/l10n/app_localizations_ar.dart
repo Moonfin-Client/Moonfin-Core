@@ -18950,7 +18950,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'يحفظ';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

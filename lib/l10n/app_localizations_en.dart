@@ -31445,4 +31445,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   @override
   String get siloSectionSeasonalValentinesFavorites =>
       'Valentine\'s Favourites';
+
+  @override
+  String get sharedKeep => 'Keep';
 }

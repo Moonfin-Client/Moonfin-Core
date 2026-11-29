@@ -19042,7 +19042,7 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Weka';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

@@ -19122,7 +19122,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Păstrează';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

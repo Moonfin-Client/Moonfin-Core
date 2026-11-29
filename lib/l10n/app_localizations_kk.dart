@@ -19012,7 +19012,7 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Сақтау';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

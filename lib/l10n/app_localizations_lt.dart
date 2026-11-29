@@ -19030,7 +19030,7 @@ class AppLocalizationsLt extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Laikyti';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';

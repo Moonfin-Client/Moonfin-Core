@@ -18125,7 +18125,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => '保留';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';
@@ -27523,4 +27523,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sidebarStyleClassic => '經典';
+
+  @override
+  String get sharedKeep => '保持';
 }

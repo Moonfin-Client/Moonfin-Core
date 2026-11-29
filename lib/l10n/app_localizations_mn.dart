@@ -18986,7 +18986,7 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get sharedKeep => 'Keep';
+  String get sharedKeep => 'Хадгалах';
 
   @override
   String get sharedCancelForEveryone => 'Cancel for Everyone';
