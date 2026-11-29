@@ -115,7 +115,34 @@ void main() {
     liveTv = _MockLiveTvApi();
     when(() => client.liveTvApi).thenReturn(liveTv);
     when(() => client.userId).thenReturn('user');
+    when(() => client.serverType).thenReturn(ServerType.emby);
     when(() => _guide(liveTv)).thenAnswer((_) async => {'Items': <dynamic>[]});
+  });
+
+  test('Plex leaves out the Last Played sort its channels never date', () {
+    when(() => client.serverType).thenReturn(ServerType.plex);
+    expect(
+      LiveTvGuideViewModel(client).sortOptions,
+      isNot(contains(ChannelSortBy.lastPlayed)),
+    );
+
+    for (final type in [ServerType.jellyfin, ServerType.emby]) {
+      when(() => client.serverType).thenReturn(type);
+      expect(LiveTvGuideViewModel(client).sortOptions, ChannelSortBy.values);
+    }
+  });
+
+  test('a saved Last Played sort shows Plex in channel number order', () {
+    when(() => client.serverType).thenReturn(ServerType.plex);
+    final vm = LiveTvGuideViewModel(
+      client,
+      initialSortBy: ChannelSortBy.lastPlayed,
+    );
+    expect(vm.sortBy, ChannelSortBy.number);
+
+    vm.setSortBy(ChannelSortBy.name);
+    vm.setSortBy(ChannelSortBy.lastPlayed);
+    expect(vm.sortBy, ChannelSortBy.number);
   });
 
   test('Plex leaves out the genre filters its programs never carry', () {

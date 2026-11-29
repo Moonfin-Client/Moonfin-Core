@@ -346,7 +346,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     this._client, {
     ChannelSortBy? initialSortBy,
     DateTime Function()? now,
-  }) : _sortBy = initialSortBy ?? _savedSortBy(),
+  }) : _sortBy = _offeredSort(_client, initialSortBy ?? _savedSortBy()),
        _now = now ?? DateTime.now,
        _guideDate = (now ?? DateTime.now)(),
        _windowStart = (now ?? DateTime.now)(),
@@ -367,11 +367,34 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   ChannelSortBy _sortBy;
   ChannelSortBy get sortBy => _sortBy;
 
+  /// The sorts the guide offers
+  /// ([FeatureDetector.supportsChannelLastPlayedSort]).
+  List<ChannelSortBy> get sortOptions => [
+    for (final option in ChannelSortBy.values)
+      if (option != ChannelSortBy.lastPlayed ||
+          _client.features.supportsChannelLastPlayedSort)
+        option,
+  ];
+
+  // The saved sort is shared by every server. One that can't sort by last
+  // played shows channel number order and leaves the saved choice alone for
+  // the servers that can.
+  static ChannelSortBy _offeredSort(
+    MediaServerClient client,
+    ChannelSortBy sortBy,
+  ) =>
+      sortBy == ChannelSortBy.lastPlayed &&
+          !client.features.supportsChannelLastPlayedSort
+      ? ChannelSortBy.number
+      : sortBy;
+
   void setSortBy(ChannelSortBy value) {
-    if (_sortBy == value) return;
+    final sortBy = _offeredSort(_client, value);
+    if (_sortBy == sortBy) return;
     _programGeneration++;
-    _sortBy = value;
-    _channels = List<GuideChannel>.from(_channels)..sort(comparatorFor(value));
+    _sortBy = sortBy;
+    _channels = List<GuideChannel>.from(_channels)
+      ..sort(comparatorFor(sortBy));
     _restartProgramWalk();
   }
 

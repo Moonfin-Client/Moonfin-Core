@@ -165,6 +165,10 @@ void main() {
         (f) => f.supportsGuideCategoryFilters,
         [true, true, false, true],
       ),
+      'supportsChannelLastPlayedSort': (
+        (f) => f.supportsChannelLastPlayedSort,
+        [true, true, false, true],
+      ),
       'collectionsNeedPermission': (
         (f) => f.collectionsNeedPermission,
         [true, false, false, false],
