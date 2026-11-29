@@ -36,6 +36,7 @@ void main() {
 
   Future<Map<String, dynamic>> itemsSearch(_MockItemsApi api) => api.getItems(
     searchTerm: any(named: 'searchTerm'),
+    enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
     parentId: any(named: 'parentId'),
     includeItemTypes: any(named: 'includeItemTypes'),
     excludeItemTypes: any(named: 'excludeItemTypes'),

@@ -78,6 +78,7 @@ void main() {
     sortOrder: any(named: 'sortOrder'),
     limit: any(named: 'limit'),
     fields: any(named: 'fields'),
+    enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
   );
 
   bool isRecentPlaysLookup(Invocation call) =>

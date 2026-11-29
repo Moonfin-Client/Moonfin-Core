@@ -4262,6 +4262,12 @@ class UserPreferences extends ChangeNotifier {
         defaultValue: false,
       );
 
+  static Preference<bool> pluginMissingOnServer(String serverKey) =>
+      Preference(
+        key: 'pref_plugin_missing_$serverKey',
+        defaultValue: false,
+      );
+
   /// How far through the first-run setup this server and user have been taken.
   ///
   /// A version rather than a flag, so a release that adds a step can show only

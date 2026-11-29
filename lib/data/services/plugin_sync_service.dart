@@ -85,6 +85,7 @@ class PluginSyncService extends ChangeNotifier {
 
   int _syncRetryCount = 0;
   Timer? _syncRetryTimer;
+  bool _lastPingNotFound = false;
 
   String? _seerrUrl;
   String? get seerrUrl => _seerrUrl;
@@ -555,6 +556,35 @@ class PluginSyncService extends ChangeNotifier {
     return _prefs.get(syncInitializedPref);
   }
 
+  /// Whether the server answered its last plugin ping with 404, so sign-in has
+  /// no first sync worth holding Home for. The first sync itself still runs
+  /// whenever the plugin turns up.
+  bool isPluginKnownMissingForServer(
+    MediaServerClient client, {
+    String? serverId,
+  }) => _prefs.get(
+    UserPreferences.pluginMissingOnServer(
+      _serverSyncKey(client, serverId: serverId),
+    ),
+  );
+
+  /// A ping that got no answer at all says nothing either way, so it leaves
+  /// the mark as it was.
+  Future<void> _notePluginMissing(
+    MediaServerClient client,
+    String? serverId,
+    _PluginAvailabilityStatus availability,
+  ) async {
+    final pref = UserPreferences.pluginMissingOnServer(
+      _serverSyncKey(client, serverId: serverId),
+    );
+    if (availability == _PluginAvailabilityStatus.available) {
+      if (_prefs.get(pref)) await _prefs.set(pref, false);
+    } else if (_lastPingNotFound && !_prefs.get(pref)) {
+      await _prefs.set(pref, true);
+    }
+  }
+
   /// Picking the device's own profile goes back to following it.
   Future<void> setSyncProfile(String profile) async {
     if (!supportedProfiles.contains(profile)) return;
@@ -602,6 +632,7 @@ class PluginSyncService extends ChangeNotifier {
       if (availability == _PluginAvailabilityStatus.available) {
         _syncRetryCount = 0;
       }
+      await _notePluginMissing(client, serverId, availability);
 
       // Reads the cache first, so messages are there even with no connection.
       await _messages?.refresh(client, serverId: serverId);
@@ -1395,6 +1426,7 @@ class PluginSyncService extends ChangeNotifier {
   }
 
   Future<Map<String, dynamic>?> _ping(MediaServerClient client) async {
+    _lastPingNotFound = false;
     final ep = await moonbaseEndpoint(client, _dio);
     if (ep == null) return null;
     final headers = ep.headers;
@@ -1410,7 +1442,11 @@ class PluginSyncService extends ChangeNotifier {
     } on DioException catch (e) {
       // On Silo a 404 can mean Moonbase was removed or reinstalled under a
       // new installation id, so look it up again next time.
-      if (e.response?.statusCode == 404) forgetMoonbaseEndpoint(client);
+      if (e.response?.statusCode == 404) {
+        forgetMoonbaseEndpoint(client);
+        _lastPingNotFound = client.serverType == ServerType.jellyfin ||
+            client.serverType == ServerType.emby;
+      }
     } catch (_) {}
     return null;
   }

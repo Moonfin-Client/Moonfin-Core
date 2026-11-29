@@ -3347,6 +3347,7 @@ class RowDataSource {
                 recursive: true,
                 limit: 40,
                 fields: 'Genres,Tags,People,UserData,OfficialRating,ProductionYear,CommunityRating,Studios',
+                enableTotalRecordCount: false,
               ),
             );
             final items = [
@@ -3383,6 +3384,7 @@ class RowDataSource {
                 recursive: true,
                 limit: 40,
                 fields: 'Genres,Tags,People,UserData,OfficialRating,ProductionYear,CommunityRating,Studios',
+                enableTotalRecordCount: false,
               ),
             );
             final items = [
@@ -3424,6 +3426,7 @@ class RowDataSource {
                 recursive: true,
                 limit: 40,
                 fields: 'Genres,Tags,People,UserData,OfficialRating,ProductionYear,CommunityRating,Studios',
+                enableTotalRecordCount: false,
               ),
             );
             final items = [
@@ -3503,6 +3506,7 @@ class RowDataSource {
                 sortBy: 'ProductionYear,SortName',
                 sortOrder: 'Descending',
                 fields: 'Genres,Tags,People,UserData,OfficialRating,ProductionYear,CommunityRating,Studios',
+                enableTotalRecordCount: false,
               ),
             );
             items = [

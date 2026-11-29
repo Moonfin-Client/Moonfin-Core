@@ -194,4 +194,26 @@ void main() {
       everyElement(isNull),
     );
   });
+
+  test('a walk starts in small pages, grows, and counts only once', () async {
+    final api = _SlicingItemsApi(2640);
+    final vm = await _viewModel(api, groupCollections: false);
+    addTearDown(vm.dispose);
+
+    await vm.load();
+    await vm.loadMore();
+    await vm.ensureAllItemsLoaded();
+
+    expect(
+      api.requests.map((r) => r.limit),
+      <int?>[75, 48, 300, 300, 300, 1000, 1000],
+    );
+    expect(
+      api.requests.map((r) => r.enableTotalRecordCount),
+      <bool?>[null, null, false, false, false, false, false],
+    );
+    expect(vm.items, hasLength(2640));
+    expect(vm.totalCount, 2640);
+    expect(vm.hasMore, isFalse);
+  });
 }

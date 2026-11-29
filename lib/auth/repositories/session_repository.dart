@@ -420,8 +420,17 @@ class SessionRepository {
     await _authPrefs.setLastServerId(serverId);
     await _authPrefs.setLastUserId(userId);
 
-    final shouldPrioritizeInitialSync = !_pluginSyncService
-        .isSyncInitializedForServer(client, serverId: serverId);
+    // A server that said last time it has no plugin has nothing to sync yet,
+    // and on a far away server the wait would run its full length.
+    final shouldPrioritizeInitialSync =
+        !_pluginSyncService.isSyncInitializedForServer(
+          client,
+          serverId: serverId,
+        ) &&
+        !_pluginSyncService.isPluginKnownMissingForServer(
+          client,
+          serverId: serverId,
+        );
     final Future<void> postLoginSyncFuture = _postLoginSync(
       client,
       user,

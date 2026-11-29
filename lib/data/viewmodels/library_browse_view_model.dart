@@ -84,6 +84,11 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   // library before they can cut a page out, so a page costs about the same
   // whatever its size.
   static const _collapsedPageSize = 300;
+  // Every page of a walk costs a round trip and a slice of the query, which
+  // on a far away server adds up to more than the bytes, so past the first
+  // thousand items the pages get bigger. The small start keeps a jump to an
+  // early letter quick on a slow connection.
+  int get _walkPageSize => _fetchedCount < 1000 ? 300 : 1000;
   // Name and CollectionType come back as default fields, so the library lookup
   // needs none. Asking for the full set makes the server recursively count the
   // whole library before the first item can render.
@@ -783,7 +788,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     if (!stillWanted()) return;
     while (hasMore) {
       final fetchedBefore = _fetchedCount;
-      await loadMore(pageSizeOverride: 300);
+      await loadMore(pageSizeOverride: _walkPageSize);
       if (!stillWanted()) return;
       if (_fetchedCount == fetchedBefore) break;
     }
@@ -828,7 +833,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
           if (!stillWanted()) return false;
         }
         final fetchedBefore = _fetchedCount;
-        await loadMore(pageSizeOverride: 300, notify: false);
+        await loadMore(pageSizeOverride: _walkPageSize, notify: false);
         if (_fetchedCount == fetchedBefore) break;
       }
     } finally {
@@ -1038,21 +1043,24 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       sortBy = 'SortName';
     }
 
-    // Counting runs the collapsed query a second time, so later pages reuse
-    // the first page's total. Plex and Silo don't collapse, and a merged
-    // browse and the rating sort page their own way, so those keep the usual
-    // paging.
-    final collapsedBrowse =
-        collapseBoxSets == true &&
+    // Counting runs the whole query a second time. A collapsed browse pays
+    // that on every page, and a walk through the whole list pays it dozens of
+    // times, so those reuse the first page's total. A page the viewer scrolls
+    // to still counts, which keeps the total current. Plex and Silo page their
+    // own way, and so do a merged browse, the rating sort and the artist lists.
+    final countsOnce =
+        (collapseBoxSets == true || pageSizeOverride != null) &&
         !isMergedBrowse &&
+        !isAlbumArtistBrowse &&
+        !isArtistBrowse &&
         _sortBy != LibrarySortBy.myRating &&
         (_client.serverType == ServerType.jellyfin ||
             _client.serverType == ServerType.emby);
-    if (collapsedBrowse && pageSizeOverride == null) {
+    if (countsOnce && pageSizeOverride == null) {
       pageSize = _collapsedPageSize;
     }
     final skipTotalCount =
-        collapsedBrowse && startIndex > 0 && _serverTotalCount != null;
+        countsOnce && startIndex > 0 && _serverTotalCount != null;
 
     // Plain directories come in full with the first page and everything else
     // follows by name.

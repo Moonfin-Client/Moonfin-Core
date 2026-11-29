@@ -112,6 +112,7 @@ Future<List<dynamic>> fetchRecentlyPlayedEpisodeItems(
     startIndex: startIndex > 0 ? startIndex : null,
     limit: recentlyPlayedPageSize,
     fields: 'UserData,SeriesId',
+    enableTotalRecordCount: false,
   );
   return response['Items'] as List? ?? const [];
 }
