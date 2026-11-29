@@ -44,6 +44,7 @@ class AggregatedItem {
 
   bool get canDelete => rawData['CanDelete'] as bool? ?? false;
   String? get seriesName => rawData['SeriesName'] as String?;
+  String? get originalLanguage => rawData['OriginalLanguage'] as String?;
   int? get productionYear => _toInt(rawData['ProductionYear']);
   double? get communityRating =>
       (rawData['CommunityRating'] as num?)?.toDouble();

@@ -89,6 +89,11 @@ String? _currentSeriesId(PlaybackManager manager) {
   return currentItem is AggregatedItem ? currentItem.seriesId : null;
 }
 
+String? _currentOriginalLanguage(PlaybackManager manager) {
+  final currentItem = manager.queueService.currentItem;
+  return currentItem is AggregatedItem ? currentItem.originalLanguage : null;
+}
+
 /// The audio picked for the item about to play only counts for its subtitles.
 /// The audio selector is handed that pick directly.
 SessionTrackChoices _sessionTrackChoices(
@@ -698,6 +703,7 @@ void registerPlaybackModule() {
       audioStreams: audioStreams,
       prefs: prefs,
       seriesId: _currentSeriesId(manager),
+      originalLanguage: _currentOriginalLanguage(manager),
       session: _sessionTrackChoices(manager, includeExplicitAudio: false),
     );
   };
@@ -711,6 +717,7 @@ void registerPlaybackModule() {
       audioStreams: audioStreams,
       prefs: prefs,
       seriesId: _currentSeriesId(manager),
+      originalLanguage: _currentOriginalLanguage(manager),
       session: _sessionTrackChoices(manager, includeExplicitAudio: true),
     );
   };

@@ -5471,7 +5471,7 @@
   "@preferDefaultAudioTrack": {
     "description": "Setting for preferring default audio track"
   },
-  "preferDefaultAudioTrackDescription": "Prefer original audio track over localized dub.",
+  "preferDefaultAudioTrackDescription": "Pick the track the file marks as default before matching languages.",
   "@preferDefaultAudioTrackDescription": {
     "description": "Description for preferring default audio track setting"
   },

@@ -228,6 +228,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
     final languages = supportedLanguageOptions;
     final defaultAudioLangOptions = {
       'auto': l10n.autoServerDefault,
+      'originallanguage': l10n.originalLanguageLabel,
       ...languages,
     };
     final fallbackAudioLangOptions = {'': l10n.none, ...languages};

@@ -932,6 +932,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
     // The same lists the audio and subtitle settings offer.
     final audioOptions = {
       'auto': l10n.autoServerDefault,
+      'originallanguage': l10n.originalLanguageLabel,
       ...supportedLanguageOptions,
     };
     final subtitleOptions = {'': l10n.none, ...supportedLanguageOptions};
