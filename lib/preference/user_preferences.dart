@@ -2811,6 +2811,21 @@ class UserPreferences extends ChangeNotifier {
     key: 'video_start_delay',
     defaultValue: 0,
   );
+
+  /// The saved audio delay, in milliseconds, for audio the device decodes.
+  /// Negative plays the audio earlier. Added to the delay set in the player.
+  static final audioDelayDecoded = Preference(
+    key: 'audio_delay_decoded_ms',
+    defaultValue: 0,
+  );
+
+  /// The saved audio delay, in milliseconds, for passthrough audio. Kept
+  /// apart from [audioDelayDecoded] because a receiver decoding a bitstream
+  /// usually lags by a different amount than one playing PCM.
+  static final audioDelayPassthrough = Preference(
+    key: 'audio_delay_passthrough_ms',
+    defaultValue: 0,
+  );
   static final audioFallbackCodec = EnumPreference(
     key: 'audio_fallback_codec',
     defaultValue: AudioFallbackCodec.auto,

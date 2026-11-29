@@ -4373,6 +4373,20 @@ class AppLocalizationsHr extends AppLocalizations {
       'How compressed surround sound reaches your TV or receiver.';
 
   @override
+  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+
+  @override
+  String get settingsAudioDelayDecodedDescription =>
+      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+
+  @override
+  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+
+  @override
+  String get settingsAudioDelayPassthroughDescription =>
+      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+
+  @override
   String get settingsAudioPassthroughModeDisabled =>
       'Disabled (always decode on this device)';
 

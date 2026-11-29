@@ -86,6 +86,13 @@ abstract interface class SecondarySubtitleAppearanceBackend {
   bool get supportsSecondarySubtitleColor;
 }
 
+/// A backend that adds a saved default audio delay to the one set through
+/// [PlayerBackend.setAudioDelay], so the player UI can show the total.
+abstract interface class SavedAudioDelay {
+  /// The saved default in effect for the current audio output, in seconds.
+  double get audioDelayBaseSeconds;
+}
+
 /// Keeps subtitle timing through source reloads within a viewing session.
 mixin SubtitleDelayState {
   double subtitleDelaySeconds = 0;

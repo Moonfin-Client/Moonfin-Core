@@ -4310,6 +4310,20 @@ class AppLocalizationsCa extends AppLocalizations {
       'Com el so envoltant comprimit arriba al teu televisor o receptor.';
 
   @override
+  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+
+  @override
+  String get settingsAudioDelayDecodedDescription =>
+      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+
+  @override
+  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+
+  @override
+  String get settingsAudioDelayPassthroughDescription =>
+      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+
+  @override
   String get settingsAudioPassthroughModeDisabled =>
       'Deshabilitat (descodifica sempre en aquest dispositiu)';
 

@@ -7516,6 +7516,30 @@ abstract class AppLocalizations {
   /// **'How compressed surround sound reaches your TV or receiver.'**
   String get settingsAudioPassthroughModeDescription;
 
+  /// Title of the saved audio delay applied to audio the device decodes (Android, Media3 engine)
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Delay (Decoded)'**
+  String get settingsAudioDelayDecoded;
+
+  /// No description provided for @settingsAudioDelayDecodedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to every video when this device decodes the audio. Negative plays the sound earlier.'**
+  String get settingsAudioDelayDecodedDescription;
+
+  /// Title of the saved audio delay applied to passthrough audio (Android, Media3 engine)
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Delay (Passthrough)'**
+  String get settingsAudioDelayPassthrough;
+
+  /// No description provided for @settingsAudioDelayPassthroughDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.'**
+  String get settingsAudioDelayPassthroughDescription;
+
   /// No description provided for @settingsAudioPassthroughModeDisabled.
   ///
   /// In en, this message translates to:

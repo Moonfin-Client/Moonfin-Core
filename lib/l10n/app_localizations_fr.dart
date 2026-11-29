@@ -4310,6 +4310,20 @@ class AppLocalizationsFr extends AppLocalizations {
       'Comment le son surround compressé est transmis à votre téléviseur ou ampli.';
 
   @override
+  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+
+  @override
+  String get settingsAudioDelayDecodedDescription =>
+      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+
+  @override
+  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+
+  @override
+  String get settingsAudioDelayPassthroughDescription =>
+      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+
+  @override
   String get settingsAudioPassthroughModeDisabled =>
       'Désactivé (toujours décoder sur cet appareil)';
 

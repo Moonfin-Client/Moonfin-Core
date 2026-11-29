@@ -499,6 +499,30 @@ void main() {
     expect(args['videoStartDelayMs'], 2000);
   });
 
+  test('the source payload carries the saved audio delays', () async {
+    final calls = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_control, (call) async {
+          calls.add(call);
+          return null;
+        });
+
+    await prefs.set(UserPreferences.audioDelayDecoded, -40);
+    await prefs.set(UserPreferences.audioDelayPassthrough, -120);
+    await backend.play(<String, dynamic>{
+      'url': 'http://example.test/video.mkv',
+      'mediaType': 'video',
+    });
+
+    final source = calls.firstWhere((c) => c.method == 'setSource');
+    final args = (source.arguments as Map).cast<String, dynamic>();
+    expect(args['audioDelayDecodedBaseMs'], -40);
+    expect(args['audioDelayPassthroughBaseMs'], -120);
+    // The delay dialed in for this playback stays separate from the saved
+    // defaults, so it still starts at zero.
+    expect(args['audioDelayMs'], 0);
+  });
+
   test('a start held for the mode switch says how long', () async {
     await _send(<String, dynamic>{
       'event': 'startHeldForDisplayMode',

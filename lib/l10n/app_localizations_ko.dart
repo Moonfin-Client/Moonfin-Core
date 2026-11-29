@@ -4184,6 +4184,20 @@ class AppLocalizationsKo extends AppLocalizations {
       '압축된 서라운드 사운드를 TV 또는 리시버로 전송하는 방식입니다.';
 
   @override
+  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+
+  @override
+  String get settingsAudioDelayDecodedDescription =>
+      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+
+  @override
+  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+
+  @override
+  String get settingsAudioDelayPassthroughDescription =>
+      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+
+  @override
   String get settingsAudioPassthroughModeDisabled => '사용 안 함(항상 이 기기에서 디코딩)';
 
   @override

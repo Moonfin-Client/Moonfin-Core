@@ -177,10 +177,18 @@ abstract final class TrackPicker {
                 )
               : null
         : delayLimitsFor(backend, audio: audio);
+    // The audio delay is shown as a total: the saved default for the current
+    // output plus what was dialed in for this playback. Rounded to whole
+    // milliseconds so the sum doesn't pick up floating point noise.
+    final Object? delaySource = backend;
+    final audioBase = audio && delaySource is SavedAudioDelay
+        ? delaySource.audioDelayBaseSeconds
+        : 0.0;
+    double ms(double seconds) => (seconds * 1000).roundToDouble() / 1000;
     final delay = secondary
         ? manager.secondarySubtitleDelaySeconds
         : audio
-        ? audioDelay
+        ? ms(audioDelay + audioBase)
         : backend?.subtitleDelaySeconds ?? 0;
     final delayLabel = audio ? l10n.audioDelay : l10n.subtitleDelay;
     String formatDelay(double seconds) => seconds == 0
@@ -302,7 +310,9 @@ abstract final class TrackPicker {
       final label = secondary ? l10n.secondaryDelayAdjustment : delayLabel;
       void onDelayChanged(double d) => secondary
           ? unawaited(manager.setSecondarySubtitleDelay(d))
-          : _applyDelay(manager, audio: audio, delay: d);
+          // The bar edits the total, and the backend takes this playback's
+          // part of it.
+          : _applyDelay(manager, audio: audio, delay: ms(d - audioBase));
       final cues = audio
           ? null
           : SubtitleCueLoader.load(
@@ -327,10 +337,15 @@ abstract final class TrackPicker {
               ? DelayFooter(
                   initialDelay: delay,
                   label: label,
-                  minDelay: delayLimits.$1,
-                  maxDelay: delayLimits.$2,
+                  minDelay: delayLimits.$1 == null
+                      ? null
+                      : ms(delayLimits.$1! + audioBase),
+                  maxDelay: delayLimits.$2 == null
+                      ? null
+                      : ms(delayLimits.$2! + audioBase),
                   onDelayChanged: onDelayChanged,
                   formatDelay: formatDelay,
+                  resetDelay: audioBase,
                 )
               : SubtitleDelayPanel(
                   initialDelay: delay,

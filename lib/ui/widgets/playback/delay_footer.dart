@@ -13,6 +13,9 @@ class DelayFooter extends StatefulWidget {
     this.maxDelay,
     required this.onDelayChanged,
     required this.formatDelay,
+    this.fineStep = 0.01,
+    this.coarseStep = 0.1,
+    this.resetDelay = 0.0,
   });
 
   final double initialDelay;
@@ -21,6 +24,18 @@ class DelayFooter extends StatefulWidget {
   final double? maxDelay;
   final void Function(double delay) onDelayChanged;
   final String Function(double seconds) formatDelay;
+
+  /// The small step, in seconds, for dialing in a delay precisely. Lip sync
+  /// is noticeable well below 100 ms, so the coarse step alone can't land on
+  /// the right value.
+  final double fineStep;
+
+  /// The large step, in seconds, for covering a big offset quickly.
+  final double coarseStep;
+
+  /// The value Reset returns to. The saved default when there is one, so
+  /// Reset undoes this playback's adjustment rather than the saved delay.
+  final double resetDelay;
 
   @override
   State<DelayFooter> createState() => _DelayFooterState();
@@ -36,7 +51,9 @@ class _DelayFooterState extends State<DelayFooter> {
   }
 
   void _adjust(double delta) {
-    var next = ((_delay + delta) * 10).roundToDouble() / 10;
+    // Snapped to whole milliseconds, so repeated steps don't drift on
+    // floating point error.
+    var next = ((_delay + delta) * 1000).roundToDouble() / 1000;
     final min = widget.minDelay;
     final max = widget.maxDelay;
     if (min != null && next < min) next = min;
@@ -82,28 +99,18 @@ class _DelayFooterState extends State<DelayFooter> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              IconButton(
-                onPressed: () => _adjust(-0.1),
-                icon: const AdaptiveIcon(
-                  Icons.remove_circle_outline,
-                  color: Colors.white,
-                  size: 28,
-                ),
-                tooltip: l10n.delayMinusMs(100),
+              _stepButton(
+                l10n,
+                -widget.coarseStep,
+                Icons.remove_circle_outline,
               ),
-              Text(
-                l10n.delayMinusMs(100),
-                style: const TextStyle(
-                  color: Colors.white54,
-                  fontSize: AppTypography.fontSizeXs,
-                ),
-              ),
+              _stepButton(l10n, -widget.fineStep, Icons.remove),
               const Spacer(),
               OutlinedButton(
                 autofocus: true,
                 onPressed: () {
-                  setState(() => _delay = 0.0);
-                  widget.onDelayChanged(0.0);
+                  setState(() => _delay = widget.resetDelay);
+                  widget.onDelayChanged(widget.resetDelay);
                 },
                 style: OutlinedButton.styleFrom(
                   side: ThemeRegistry.active.borders.chipBorder,
@@ -114,26 +121,38 @@ class _DelayFooterState extends State<DelayFooter> {
                 ),
               ),
               const Spacer(),
-              Text(
-                l10n.delayPlusMs(100),
-                style: const TextStyle(
-                  color: Colors.white54,
-                  fontSize: AppTypography.fontSizeXs,
-                ),
-              ),
-              IconButton(
-                onPressed: () => _adjust(0.1),
-                icon: const AdaptiveIcon(
-                  Icons.add_circle_outline,
-                  color: Colors.white,
-                  size: 28,
-                ),
-                tooltip: l10n.delayPlusMs(100),
+              _stepButton(l10n, widget.fineStep, Icons.add),
+              _stepButton(
+                l10n,
+                widget.coarseStep,
+                Icons.add_circle_outline,
               ),
             ],
           ),
         ],
       ),
+    );
+  }
+
+  Widget _stepButton(AppLocalizations l10n, double delta, IconData icon) {
+    final ms = (delta.abs() * 1000).round();
+    final label = delta < 0 ? l10n.delayMinusMs(ms) : l10n.delayPlusMs(ms);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          onPressed: () => _adjust(delta),
+          icon: AdaptiveIcon(icon, color: Colors.white, size: 28),
+          tooltip: label,
+        ),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white54,
+            fontSize: AppTypography.fontSizeXs,
+          ),
+        ),
+      ],
     );
   }
 }

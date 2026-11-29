@@ -175,6 +175,7 @@ private class MoonfinRenderersFactory(
     private val passthroughPolicy: AudioPassthroughPolicy,
     private val stereoDownmixRequested: () -> Boolean,
     private val onPassthroughRecoveryNeeded: (String) -> Unit,
+    private val onAudioOutputKind: (Boolean) -> Unit,
     private val iecOutputProvider: Iec61937AudioOutputProvider?,
     private val onPacedReleaseForAdapter: (() -> ((Long, Long) -> Unit))? = null,
     private val isStartupCodecBlocked: () -> Boolean = { false },
@@ -322,10 +323,20 @@ private class MoonfinRenderersFactory(
         // Auto skips the policy veto so the platform's own format probe
         // stays authoritative. The recovery wrapper forwards every probe
         // call untouched, so it rides along in every mode.
-        if (passthroughPolicy.mode == PassthroughMode.AUTO) {
-            return recovering
+        val policed = if (passthroughPolicy.mode == PassthroughMode.AUTO) {
+            recovering
+        } else {
+            PassthroughPolicyAudioSink(recovering, passthroughPolicy)
         }
-        return PassthroughPolicyAudioSink(recovering, passthroughPolicy)
+        // Outermost, so it sees the format the renderer hands over: PCM after
+        // a decode, the encoded format when bitstreaming. Bitstreams skip the
+        // delay processor above, so the delay moves the clock for them
+        // instead; PCM is left alone because the processor already shifted it.
+        return BitstreamDelayAudioSink(
+            policed,
+            delayUs = { audioDelayProcessor.bitstreamDelayUs() },
+            onOutputKind = onAudioOutputKind,
+        )
     }
 
     private fun buildAv1ExtensionRenderer(
@@ -551,8 +562,18 @@ private class AdjustableAudioDelayProcessor : BaseAudioProcessor() {
         private const val ZERO_CHUNK_BYTES = 4096
     }
 
+    // The delay the viewer dialed in for this playback.
     @Volatile
     private var requestedDelayMs: Int = 0
+
+    // The saved defaults, one per output kind, added to the delay above.
+    // They differ because the two paths lag by different amounts: a receiver
+    // decoding a bitstream is usually slower than one playing PCM.
+    @Volatile
+    private var pcmBaseDelayMs: Int = 0
+
+    @Volatile
+    private var bitstreamBaseDelayMs: Int = 0
 
     private var pendingTrimBytes: Int = 0
     private var pendingSilenceBytes: Int = 0
@@ -561,6 +582,20 @@ private class AdjustableAudioDelayProcessor : BaseAudioProcessor() {
     fun setDelayMs(delayMs: Long) {
         requestedDelayMs = delayMs.coerceIn(-MAX_DELAY_MS.toLong(), MAX_DELAY_MS.toLong()).toInt()
     }
+
+    fun setBaseDelaysMs(pcmMs: Long, bitstreamMs: Long) {
+        pcmBaseDelayMs = pcmMs.coerceIn(-MAX_DELAY_MS.toLong(), MAX_DELAY_MS.toLong()).toInt()
+        bitstreamBaseDelayMs =
+            bitstreamMs.coerceIn(-MAX_DELAY_MS.toLong(), MAX_DELAY_MS.toLong()).toInt()
+    }
+
+    /** The delay applied to decoded PCM: the saved default plus this playback's. */
+    private fun pcmDelayMs(): Int =
+        (requestedDelayMs + pcmBaseDelayMs).coerceIn(-MAX_DELAY_MS, MAX_DELAY_MS)
+
+    /** The passthrough delay, read by [BitstreamDelayAudioSink]. */
+    fun bitstreamDelayUs(): Long =
+        (requestedDelayMs + bitstreamBaseDelayMs).coerceIn(-MAX_DELAY_MS, MAX_DELAY_MS) * 1000L
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         return if (Util.isEncodingLinearPcm(inputAudioFormat.encoding)) {
@@ -622,14 +657,15 @@ private class AdjustableAudioDelayProcessor : BaseAudioProcessor() {
             return
         }
 
-        val delayFrames = (kotlin.math.abs(requestedDelayMs).toLong() * sampleRate) / 1000L
+        val delayMs = pcmDelayMs()
+        val delayFrames = (kotlin.math.abs(delayMs).toLong() * sampleRate) / 1000L
         val delayBytes = (delayFrames * bytesPerFrame.toLong())
             .coerceAtMost(Int.MAX_VALUE.toLong())
             .toInt()
 
-        if (requestedDelayMs > 0) {
+        if (delayMs > 0) {
             pendingSilenceBytes = delayBytes
-        } else if (requestedDelayMs < 0) {
+        } else if (delayMs < 0) {
             pendingTrimBytes = delayBytes
         }
     }
@@ -1179,6 +1215,16 @@ class Media3VideoView(
         var writing = false
     }
     private var audioDelayMs = 0L
+
+    // Saved default delays from preferences, added to audioDelayMs. Decoded
+    // PCM and passthrough get their own because they lag differently.
+    private var audioDelayPcmBaseMs = 0L
+    private var audioDelayBitstreamBaseMs = 0L
+
+    // Whether the sink is being fed a bitstream, as the sink itself reports
+    // it. Decides which saved default the player UI shows.
+    @Volatile
+    private var audioOutputIsBitstream = false
     private var userVolumeBoostLevel = 0
     private var preferredAudioLanguage: String? = null
     private var preferredTextLanguage: String? = null
@@ -2954,6 +3000,7 @@ class Media3VideoView(
             passthroughPolicy = passthroughPolicy,
             stereoDownmixRequested = ::effectiveStereoDownmix,
             onPassthroughRecoveryNeeded = ::recoverPassthroughSilence,
+            onAudioOutputKind = ::onAudioOutputKind,
             iecOutputProvider = iecOutputProvider,
             onPacedReleaseForAdapter = if (role == "main") {
                 {
@@ -3831,6 +3878,11 @@ class Media3VideoView(
         embeddedOffsetSource = null
         cancelPendingRetime()
         audioDelayMs = ((args["audioDelayMs"] as? Number)?.toLong() ?: 0L).coerceIn(-5000L, 5000L)
+        audioDelayPcmBaseMs =
+            ((args["audioDelayDecodedBaseMs"] as? Number)?.toLong() ?: 0L).coerceIn(-2000L, 2000L)
+        audioDelayBitstreamBaseMs =
+            ((args["audioDelayPassthroughBaseMs"] as? Number)?.toLong() ?: 0L).coerceIn(-2000L, 2000L)
+        audioDelayProcessor.setBaseDelaysMs(audioDelayPcmBaseMs, audioDelayBitstreamBaseMs)
         userVolumeBoostLevel = ((args["volumeBoostLevel"] as? Number)?.toInt() ?: 0).coerceIn(0, 10)
         preferredAudioLanguage = normalizeLanguageCode(args["preferredAudioLanguage"]?.toString())
         preferredTextLanguage = normalizeLanguageCode(args["preferredTextLanguage"]?.toString())
@@ -4377,6 +4429,11 @@ class Media3VideoView(
                 // exception on some AVR chains. Tunneling is only a latency
                 // optimization, so drop it whenever a lossless track is active.
                 !currentAudioIsLossless &&
+                // A tunneled pipeline syncs video to audio in the platform,
+                // below the player clock that BitstreamDelayAudioSink shifts,
+                // so a passthrough delay would be silently ignored. Keep
+                // tunneling off while a passthrough delay is in effect.
+                bitstreamDelayMs() == 0L &&
                 // App-side IEC packing writes PCM-shaped bursts that must
                 // never get HW_AV_SYNC headers, so tunneling stays off while
                 // the IEC output mode is live (it returns after the session
@@ -4556,13 +4613,22 @@ class Media3VideoView(
         }
     }
 
+    /** The delay a bitstream gets: the saved default plus this playback's. */
+    private fun bitstreamDelayMs(): Long = audioDelayMs + audioDelayBitstreamBaseMs
+
     private fun updateAudioDelay(arguments: Any?) {
         val nextDelayMs = parseDelayMs(arguments).coerceIn(-2000L, 2000L)
         if (audioDelayMs == nextDelayMs) {
             return
         }
+        val gateBefore = bitstreamDelayMs() == 0L
         audioDelayMs = nextDelayMs
+        val tunnelingGateChanged = gateBefore != (bitstreamDelayMs() == 0L)
         audioDelayProcessor.setDelayMs(nextDelayMs)
+        if (tunnelingGateChanged && player.currentMediaItem != null) {
+            // Moving off (or back to) zero flips the tunneling gate.
+            applyTrackSelectorForCurrentSource()
+        }
         // Trigger a buffer flush so the new delay takes effect immediately
         // rather than waiting for the next natural seek or track change.
         // Only do this when the player has an active, prepared item; skip
@@ -4810,8 +4876,20 @@ class Media3VideoView(
             syncDelaysPayload(
                 audioDelayMs = audioDelayMs,
                 subtitleDelayMs = manualSubtitleDelayMs,
+                audioDelayBaseMs = if (audioOutputIsBitstream) {
+                    audioDelayBitstreamBaseMs
+                } else {
+                    audioDelayPcmBaseMs
+                },
             ),
         )
+    }
+
+    // Called by the sink on the playback thread when it is configured.
+    private fun onAudioOutputKind(bitstream: Boolean) {
+        if (audioOutputIsBitstream == bitstream) return
+        audioOutputIsBitstream = bitstream
+        mainHandler.post { if (!isDisposed) emitSyncDelayState() }
     }
 
     private fun emitVolumeBoostState() {

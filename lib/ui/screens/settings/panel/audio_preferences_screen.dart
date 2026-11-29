@@ -45,6 +45,13 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
       _prefs.get(UserPreferences.playbackEnginePreference) ==
           PlaybackEnginePreference.media3;
 
+  /// The saved audio delays are applied by the Media3 engine on Android.
+  /// Everywhere else the tiles are hidden and the preferences are inert.
+  bool get _showAudioDelayTiles =>
+      PlatformDetection.isAndroid &&
+      _prefs.get(UserPreferences.playbackEnginePreference) ==
+          PlaybackEnginePreference.media3;
+
   AudioCapabilityProfile get _audioCapabilityProfile =>
       AudioCapabilityProfile.fromMap(
         PlatformDetection.hasAudioCapabilities
@@ -368,6 +375,32 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
                   subtitle: l10n.settingsDownmixToStereoDescription,
                   icon: Icons.speaker,
                 ),
+                // Two delays because the two paths lag differently: a
+                // receiver decoding a bitstream is usually slower than one
+                // playing PCM. 10 ms steps, since lip sync is noticeable
+                // well below 100 ms.
+                if (_showAudioDelayTiles) ...[
+                  SliderPreferenceTile(
+                    preference: UserPreferences.audioDelayDecoded,
+                    title: l10n.settingsAudioDelayDecoded,
+                    description: l10n.settingsAudioDelayDecodedDescription,
+                    icon: Icons.av_timer,
+                    min: -500,
+                    max: 500,
+                    divisions: 100,
+                    labelOf: (v) => l10n.settingsMillisecondsValue(v.round()),
+                  ),
+                  SliderPreferenceTile(
+                    preference: UserPreferences.audioDelayPassthrough,
+                    title: l10n.settingsAudioDelayPassthrough,
+                    description: l10n.settingsAudioDelayPassthroughDescription,
+                    icon: Icons.av_timer,
+                    min: -500,
+                    max: 500,
+                    divisions: 100,
+                    labelOf: (v) => l10n.settingsMillisecondsValue(v.round()),
+                  ),
+                ],
                 if (PlatformDetection.isIOS || PlatformDetection.isAppleTV)
                   SwitchPreferenceTile(
                     preference: UserPreferences.binauralHeadphones,
