@@ -13577,5 +13577,41 @@
     "siloSectionSeasonalValentinesLoveStories": "Historias de Amor Clásicas",
     "@siloSectionSeasonalValentinesLoveStories": {
         "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "watchPartyReactionLove": "Amor",
+    "@watchPartyReactionLove": {
+        "description": "Name of a watch party reaction"
+    },
+    "siloSectionHiddenGems": "Joyas ocultas",
+    "@siloSectionHiddenGems": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionHighlyRatedInLibrary": "Altamente calificado en tu Biblioteca",
+    "@siloSectionHighlyRatedInLibrary": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionNextInYourSeries": "Siguiente en tu Serie",
+    "@siloSectionNextInYourSeries": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionSeasonalHalloweenTv": "TV de Halloween",
+    "@siloSectionSeasonalHalloweenTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalNewYearFavorites": "Películas de Año Nuevo",
+    "@siloSectionSeasonalNewYearFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (newYear)"
+    },
+    "siloSectionSeasonalStPatricksIrishFilm": "Cine irlandés",
+    "@siloSectionSeasonalStPatricksIrishFilm": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "siloSectionSeasonalStPatricksIrishTv": "TV irlandesa",
+    "@siloSectionSeasonalStPatricksIrishTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "sharedKeep": "Mantener",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
