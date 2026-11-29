@@ -13801,5 +13801,9 @@
     "sidebarStyleClassic": "Класични",
     "@sidebarStyleClassic": {
         "description": "Sidebar style: the standard rail that grows into a labeled list"
+    },
+    "sharedKeep": "Задржи",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
