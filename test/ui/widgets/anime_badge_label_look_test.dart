@@ -1,0 +1,103 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/repositories/anime_marker_repository.dart';
+import 'package:moonfin/data/repositories/poster_badge_repository.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/ui/widgets/anime_marker_badge.dart';
+import 'package:moonfin/ui/widgets/poster_badges.dart';
+import 'package:server_core/server_core.dart';
+
+class _Client extends Mock implements MediaServerClient {}
+
+void main() {
+  late PosterBadgeRepository labels;
+
+  setUp(() {
+    final client = _Client();
+    labels = PosterBadgeRepository(client)
+      ..available.value = true;
+    GetIt.instance
+      ..registerSingleton<PosterBadgeRepository>(labels)
+      ..registerSingleton<AnimeMarkerRepository>(AnimeMarkerRepository(client));
+  });
+
+  tearDown(() async {
+    await GetIt.instance.reset();
+  });
+
+  Future<void> pumpPill(WidgetTester tester, {required bool filled}) =>
+      tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Center(
+              child: animeAudioPill(
+                AppLocalizations.of(context),
+                AnimeAudioKind.dubbed,
+                1.0,
+                filled: filled,
+              ),
+            ),
+          ),
+        ),
+      );
+
+  PosterBadge drawn(WidgetTester tester) =>
+      tester.widget<PosterBadgePill>(find.byType(PosterBadgePill)).badge;
+
+  testWidgets('over artwork the pill wears the admin\'s label look', (
+    tester,
+  ) async {
+    await pumpPill(tester, filled: true);
+    // Nothing from the server yet: the plain solid label.
+    expect(drawn(tester).style, 'solid');
+    expect(drawn(tester).shape, 'rounded');
+
+    labels.defaultLook.value = const PosterBadgeLook(
+      style: 'dark',
+      opacity: 80,
+      size: 'small',
+      shape: 'pill',
+    );
+    await tester.pump();
+
+    final badge = drawn(tester);
+    expect(badge.style, 'dark');
+    expect(badge.opacity, 80);
+    expect(badge.size, 'small');
+    expect(badge.shape, 'pill');
+    // Its own text and colour stay.
+    expect(badge.color.toLowerCase(), '#238636');
+  });
+
+  testWidgets('the detail page pill keeps its own outlined look', (
+    tester,
+  ) async {
+    labels.defaultLook.value = const PosterBadgeLook(style: 'dark');
+    await pumpPill(tester, filled: false);
+    expect(find.byType(PosterBadgePill), findsNothing);
+  });
+
+  test('the look is read from the server answer, and left out when missing', () {
+    expect(PosterBadgeLook.tryParse(null), isNull);
+    expect(
+      PosterBadgeLook.tryParse({
+        'style': 'glass',
+        'opacity': 60,
+        'size': 'large',
+        'shape': 'square',
+      }),
+      const PosterBadgeLook(
+        style: 'glass',
+        opacity: 60,
+        size: 'large',
+        shape: 'square',
+      ),
+    );
+    // Gaps fall back to the server's own defaults.
+    expect(PosterBadgeLook.tryParse({'style': 'dark'}), const PosterBadgeLook(style: 'dark'));
+  });
+}

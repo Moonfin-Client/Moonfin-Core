@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -397,8 +399,8 @@ class _Pill extends StatelessWidget {
   final Color color;
   final double scale;
 
-  /// Outlined for a pill on a plain background. Over artwork it is drawn as a solid
-  /// poster label, so it matches the admin's labels in the same corner.
+  /// Outlined for a pill on a plain background. Over artwork it is drawn as a poster
+  /// label in the admin's default look, so it matches the labels in the same corner.
   final bool filled;
 
   const _Pill({
@@ -414,9 +416,21 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (filled) {
-      return PosterBadgePill(
-        badge: PosterBadge(label: label, color: _hex),
-        scale: scale,
+      if (!GetIt.instance.isRegistered<PosterBadgeRepository>()) {
+        return PosterBadgePill(
+          badge: PosterBadge(label: label, color: _hex),
+          scale: scale,
+        );
+      }
+      final labels = GetIt.instance<PosterBadgeRepository>();
+      if (labels.defaultLook.value == null) unawaited(labels.checkAvailable());
+      return ValueListenableBuilder<PosterBadgeLook?>(
+        valueListenable: labels.defaultLook,
+        builder: (context, look, _) => PosterBadgePill(
+          // A server that doesnt send the look keeps the solid label.
+          badge: (look ?? const PosterBadgeLook()).badge(label, _hex),
+          scale: scale,
+        ),
       );
     }
 

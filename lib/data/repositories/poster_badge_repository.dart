@@ -51,6 +51,61 @@ class PosterBadge {
   });
 }
 
+/// The admin's default look for a label: everything but the text, colour and corner.
+/// Labels the app draws itself, like the anime Subbed and Dubbed pills, wear it so
+/// they match the poster labels beside them.
+@immutable
+class PosterBadgeLook {
+  final String style;
+  final int opacity;
+  final String size;
+  final String shape;
+
+  const PosterBadgeLook({
+    this.style = 'solid',
+    this.opacity = 100,
+    this.size = 'medium',
+    this.shape = 'rounded',
+  });
+
+  /// Null for a server that doesnt send it, which leaves the app's own look.
+  static PosterBadgeLook? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    const fallback = PosterBadgeLook();
+    final style = raw['style'];
+    final opacity = raw['opacity'];
+    final size = raw['size'];
+    final shape = raw['shape'];
+    return PosterBadgeLook(
+      style: style is String && style.isNotEmpty ? style : fallback.style,
+      opacity: opacity is num ? opacity.toInt() : fallback.opacity,
+      size: size is String && size.isNotEmpty ? size : fallback.size,
+      shape: shape is String && shape.isNotEmpty ? shape : fallback.shape,
+    );
+  }
+
+  /// A label in this look with the given text and colour.
+  PosterBadge badge(String label, String color) => PosterBadge(
+    label: label,
+    color: color,
+    style: style,
+    opacity: opacity,
+    size: size,
+    shape: shape,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is PosterBadgeLook &&
+      other.style == style &&
+      other.opacity == opacity &&
+      other.size == size &&
+      other.shape == shape;
+
+  @override
+  int get hashCode => Object.hash(style, opacity, size, shape);
+}
+
 /// Poster badges fetched from Moonbase, kept in memory for the session.
 class PosterBadgeRepository {
   /// The plugin ignores anything past 200 ids in one request.
@@ -95,6 +150,15 @@ class PosterBadgeRepository {
   /// Goes up when the admin changes the rules, so posters on screen ask again.
   final rulesChanged = ValueNotifier<int>(0);
 
+  /// The admin's default look, null until a server that sends it has answered.
+  final defaultLook = ValueNotifier<PosterBadgeLook?>(null);
+
+  void _readLook(Object? data) {
+    if (_disposed || data is! Map) return;
+    final look = PosterBadgeLook.tryParse(data['defaults']);
+    if (look != null) defaultLook.value = look;
+  }
+
   /// A request can still be on its way when the user signs out.
   void _setAvailable(bool value) {
     if (!_disposed) available.value = value;
@@ -120,6 +184,7 @@ class PosterBadgeRepository {
         options: Options(headers: ep.headers),
       );
       final data = response.data;
+      _readLook(data);
       _setAvailable(data is Map && data['enabled'] == true);
     } on DioException catch (e) {
       // An older Moonbase has no such route.
@@ -204,6 +269,7 @@ class PosterBadgeRepository {
       if (data is Map) _setAvailable(data['enabled'] == true);
       final max = data is Map ? data['maxPerCorner'] : null;
       if (max is int && max > 0) maxPerCorner = max;
+      _readLook(data);
 
       final items = data is Map ? data['items'] : null;
       for (final id in ids) {
@@ -285,5 +351,6 @@ class PosterBadgeRepository {
     _dio.close(force: true);
     available.dispose();
     rulesChanged.dispose();
+    defaultLook.dispose();
   }
 }
