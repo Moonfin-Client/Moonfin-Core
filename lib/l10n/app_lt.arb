@@ -10016,5 +10016,9 @@
     "afterHoursGameOver": "Žaidimas baigtas",
     "@afterHoursGameOver": {
         "description": "Shown when a run in an arcade game ends"
+    },
+    "sharedKeep": "Laikyti",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
