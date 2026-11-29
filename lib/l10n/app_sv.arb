@@ -18715,5 +18715,17 @@
     "afterHoursPlayAgain": "Spela igen",
     "@afterHoursPlayAgain": {
         "description": "Button that starts a new run of the same arcade game"
+    },
+    "afterHoursBackToArcade": "Tillbaka till spelhallen",
+    "@afterHoursBackToArcade": {
+        "description": "Button that leaves a finished game for the arcade menu"
+    },
+    "afterHoursArcade": "Arkad",
+    "@afterHoursArcade": {
+        "description": "Short button on a phone that leaves a finished game for the arcade menu"
+    },
+    "afterHoursLandscapeNote": "Skärmen växlar till liggande läge medan du spelar",
+    "@afterHoursLandscapeNote": {
+        "description": "Note under the Play button on a phone: the screen rotates to landscape during the game"
     }
 }
