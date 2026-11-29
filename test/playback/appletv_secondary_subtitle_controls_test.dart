@@ -28,6 +28,7 @@ void main() {
     await prefs.set(UserPreferences.secondarySubtitlesEnabled, true);
     await prefs.set(UserPreferences.preferredSecondarySubtitleLanguage, 'jpn');
     await prefs.set(UserPreferences.subtitlesOffsetPosition, 0.50);
+    await prefs.set(UserPreferences.fallbackSubtitleLanguage, 'fre');
     const languages = {3: 'eng', 5: 'fra', 6: 'ja', 7: 'jpn', 2: 'eng', 4: 'ja'};
     final streams = [for (final entry in languages.entries)
       {'Index': entry.key, 'Language': entry.value}];
@@ -43,6 +44,7 @@ void main() {
     final ordered = (metadata['tracks'] as List).cast<Map<String, dynamic>>();
     expect(ordered.map((track) => track['index']).toList(), [6, 7, 3, 5]);
     expect(ordered[1]['selected'], true);
+    expect(metadata['languages'], ['fre']);
     expect(tracks.map((track) => track['index']).toList(), [3, 5, 6, 7, 2, 4]);
     expect(metadata['primaryVerticalOffset'], 0.36);
     expect(metadata['primaryStoredVerticalOffset'], 0.50);
