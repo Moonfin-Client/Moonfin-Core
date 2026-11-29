@@ -1056,6 +1056,74 @@ void main() {
       vm.dispose();
     });
 
+    test('favoriting a channel keeps its place', () async {
+      _stubChannels(liveTv, [
+        played('c1', '1', null),
+        played('c2', '2', '2026-09-01T10:00:00Z'),
+      ]);
+      final userLibrary = _MockUserLibraryApi();
+      when(() => client.userLibraryApi).thenReturn(userLibrary);
+      when(() => userLibrary.markFavorite(any())).thenAnswer((_) async {});
+      final vm = LiveTvGuideViewModel(
+        client,
+        initialSortBy: ChannelSortBy.lastPlayed,
+      );
+      await vm.load();
+      await vm.toggleChannelFavorite('c2');
+      vm.setSortBy(ChannelSortBy.name);
+      vm.setSortBy(ChannelSortBy.lastPlayed);
+      expect(vm.filteredChannels.map((c) => c.id), ['c2', 'c1']);
+      vm.dispose();
+    });
+
+    test('a filter switched during the refresh still finishes loading', () async {
+      final lineup = [
+        for (var i = 0; i < 10; i++) played('c$i', '$i', null),
+      ];
+      final refetch = Completer<Map<String, dynamic>>();
+      var calls = 0;
+      when(
+        () => liveTv.getChannels(
+          sortBy: any(named: 'sortBy'),
+          sortOrder: any(named: 'sortOrder'),
+          fields: any(named: 'fields'),
+          enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+          userId: any(named: 'userId'),
+        ),
+      ).thenAnswer(
+        (_) => calls++ == 0 ? Future.value({'Items': lineup}) : refetch.future,
+      );
+      final sportsGate = Completer<void>();
+      final sports = _serverFiltered((id) => true);
+      when(() => _guide(liveTv, category: GuideFilter.sports)).thenAnswer(
+        (inv) async {
+          await sportsGate.future;
+          return sports(inv);
+        },
+      );
+      final clock = DateTime(2026, 9, 9, 20);
+      final vm = LiveTvGuideViewModel(
+        client,
+        initialSortBy: ChannelSortBy.lastPlayed,
+        now: () => clock,
+      );
+      await vm.load();
+
+      final reentry = vm.reloadIfStale();
+      await Future<void>.delayed(Duration.zero);
+      vm.setFilter(GuideFilter.sports);
+      // The refresh lands while the filter's first batch is still out.
+      refetch.complete({'Items': lineup});
+      await reentry;
+      sportsGate.complete();
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      expect(vm.state, GuideState.ready);
+      vm.dispose();
+    });
+
     test('re-entry under another sort does not refetch the lineup', () async {
       _stubChannels(liveTv, [_channel('c1', number: '1')]);
       final clock = DateTime(2026, 9, 9, 20);

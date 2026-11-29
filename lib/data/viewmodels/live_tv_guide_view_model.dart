@@ -296,6 +296,10 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   final Set<String> _categoryQueriedIds = <String>{};
   GuideFilter? _categoryLoadedFor;
   int _categoryRequest = 0;
+
+  /// Bumped when a refetched lineup is re-sorted under the last played sort,
+  /// so a batch walk over the old order does not move the high-water mark.
+  int _channelOrder = 0;
   bool _categoryFetchInFlight = false;
 
   // Bumped by every targeted replacement and by every cache reset, so a reply
@@ -605,6 +609,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       number: current.number,
       imageTag: current.imageTag,
       isFavorite: next,
+      lastPlayedDate: current.lastPlayedDate,
       rawData: optimisticRaw,
     );
 
@@ -1003,7 +1008,16 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       // The lineup on screen is still usable; keep it.
       return;
     }
-    _programGeneration++;
+    // Programs are keyed by channel id over the same window, so loaded rows
+    // and in-flight window replacements stay valid; only the walk restarts.
+    _channelOrder++;
+    if (_categoryFetchInFlight) {
+      // A filter switch is loading its rows over the old order. A fresh load
+      // walks the new order and restores the ready state itself.
+      _programsHighWater = 0;
+      unawaited(_loadCategoryPrograms());
+      return;
+    }
     _restartProgramWalk();
   }
 
@@ -1087,6 +1101,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   Future<void> loadMorePrograms() async {
     if (_loadingMore || !hasMorePrograms) return;
     final generation = _programGeneration;
+    final order = _channelOrder;
     _loadingMore = true;
     try {
       if (_isCategory(_filter)) {
@@ -1099,7 +1114,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       // A reload owns the first batch until the guide is ready.
       if (!_disposed &&
           _state == GuideState.ready &&
-          generation != _programGeneration &&
+          (generation != _programGeneration || order != _channelOrder) &&
           hasMorePrograms) {
         unawaited(loadMorePrograms());
       }
@@ -1116,9 +1131,11 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         .sublist(_programsHighWater, end)
         .where((c) => !_programsLoadedIds.contains(c.id))
         .toList();
+    final order = _channelOrder;
     // A channel whose earlier request failed stays below the mark, so the
     // next pass asks for it again.
     if (await _loadProgramsBatch(batch) &&
+        order == _channelOrder &&
         batch.every((c) => _programsLoadedIds.contains(c.id))) {
       _programsHighWater = end;
     }
