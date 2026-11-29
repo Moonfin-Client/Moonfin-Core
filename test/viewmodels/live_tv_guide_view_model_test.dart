@@ -1217,6 +1217,54 @@ void main() {
       vm.dispose();
     });
 
+    test('a sort change during a waiting batch keeps the new prefix loading', () async {
+      // c060-c119 have play dates, so Last Played moves them to the top.
+      _stubChannels(liveTv, [
+        for (var i = 0; i < 120; i++)
+          played(
+            'c${i.toString().padLeft(3, '0')}',
+            '$i',
+            i < 60
+                ? null
+                : DateTime.utc(2026, 9, 1).add(Duration(minutes: i)).toIso8601String(),
+          ),
+      ]);
+      final requested = <String>{};
+      Completer<void>? gate;
+      when(() => _guide(liveTv)).thenAnswer((inv) async {
+        final ids = _requestedIds(inv);
+        final held = gate;
+        if (held != null && ids.contains('c050')) await held.future;
+        requested.addAll(ids);
+        return {'Items': <dynamic>[]};
+      });
+      final clock = DateTime(2026, 9, 9, 20);
+      final vm = LiveTvGuideViewModel(client, now: () => clock);
+      await vm.load();
+      final second = [for (var i = 50; i < 100; i++) 'c${i.toString().padLeft(3, '0')}'];
+
+      // Another load asks for the second batch and is held.
+      final heldGate = Completer<void>();
+      gate = heldGate;
+      final heldEnsure = vm.ensureProgramsForChannels(second);
+      // The lazy walk reaches the same channels and waits on that request.
+      final walk = vm.loadMorePrograms();
+      vm.setSortBy(ChannelSortBy.lastPlayed);
+      // Under the new order the channels load again before the held one ends.
+      gate = null;
+      await vm.ensureProgramsForChannels(second);
+      heldGate.complete();
+      await heldEnsure;
+      await walk;
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      final prefix = vm.filteredChannels.take(50).map((c) => c.id);
+      expect(prefix.where((id) => !requested.contains(id)), isEmpty);
+      vm.dispose();
+    });
+
     test('re-entry under another sort does not refetch the lineup', () async {
       _stubChannels(liveTv, [_channel('c1', number: '1')]);
       final clock = DateTime(2026, 9, 9, 20);

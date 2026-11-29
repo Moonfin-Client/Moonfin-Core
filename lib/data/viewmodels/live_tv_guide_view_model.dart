@@ -1147,10 +1147,13 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         .sublist(_programsHighWater, end)
         .where((c) => !_programsLoadedIds.contains(c.id))
         .toList();
+    final generation = _programGeneration;
     final order = _channelOrder;
     // A channel whose earlier request failed stays below the mark, so the
-    // next pass asks for it again.
+    // next pass asks for it again. A sort change, reorder or cache reset
+    // during the batch resets the mark, so this batch must not move it.
     if (await _loadProgramsBatch(batch) &&
+        generation == _programGeneration &&
         order == _channelOrder &&
         batch.every((c) => _programsLoadedIds.contains(c.id))) {
       _programsHighWater = end;
