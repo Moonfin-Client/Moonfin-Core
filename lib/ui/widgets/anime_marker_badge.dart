@@ -3,7 +3,9 @@ import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../data/repositories/anime_marker_repository.dart';
+import '../../data/repositories/poster_badge_repository.dart';
 import '../../l10n/app_localizations.dart';
+import 'poster_badges.dart';
 
 /// A badge for an episode card, shown only when there is something worth flagging:
 /// filler, mixed canon and filler, or a recap. Anything else draws nothing at all, so a
@@ -132,6 +134,7 @@ class _AnimeMarkerBadgeState extends State<AnimeMarkerBadge> {
             label: l10n.animeMarkerPending,
             color: const Color(0xFF8B949E),
             scale: scale,
+            filled: widget.filled,
           ),
         );
       }
@@ -234,11 +237,16 @@ class AnimeSeasonAudioBadge extends StatefulWidget {
   final String seasonId;
   final double scale;
 
+  /// Applied only when the pill draws, so a season without one keeps the spacing of
+  /// its poster labels.
+  final EdgeInsetsGeometry padding;
+
   const AnimeSeasonAudioBadge({
     super.key,
     required this.seriesId,
     required this.seasonId,
     this.scale = 1.0,
+    this.padding = EdgeInsets.zero,
   });
 
   @override
@@ -299,11 +307,14 @@ class _AnimeSeasonAudioBadgeState extends State<AnimeSeasonAudioBadge> {
     final audio = _audio;
     if (audio == null) return const SizedBox.shrink();
 
-    return animeAudioPill(
-      AppLocalizations.of(context),
-      audio,
-      widget.scale,
-      filled: true,
+    return Padding(
+      padding: widget.padding,
+      child: animeAudioPill(
+        AppLocalizations.of(context),
+        audio,
+        widget.scale,
+        filled: true,
+      ),
     );
   }
 }
@@ -386,7 +397,8 @@ class _Pill extends StatelessWidget {
   final Color color;
   final double scale;
 
-  /// Outlined for a pill on a plain background, filled for one sitting over artwork.
+  /// Outlined for a pill on a plain background. Over artwork it is drawn as a solid
+  /// poster label, so it matches the admin's labels in the same corner.
   final bool filled;
 
   const _Pill({
@@ -396,30 +408,29 @@ class _Pill extends StatelessWidget {
     this.filled = false,
   });
 
+  String get _hex =>
+      '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+
   @override
   Widget build(BuildContext context) {
+    if (filled) {
+      return PosterBadgePill(
+        badge: PosterBadge(label: label, color: _hex),
+        scale: scale,
+      );
+    }
+
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 2 * scale),
       decoration: BoxDecoration(
-        color: filled ? color : color.withValues(alpha: 0.18),
+        color: color.withValues(alpha: 0.18),
         borderRadius: AppRadius.circular(4 * scale),
-        border: filled
-            ? null
-            : Border.all(color: color.withValues(alpha: 0.7), width: 1),
-        boxShadow: filled
-            ? [
-                BoxShadow(
-                  color: AppColors.black.withValues(alpha: 0.35),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ]
-            : null,
+        border: Border.all(color: color.withValues(alpha: 0.7), width: 1),
       ),
       child: Text(
         label.toUpperCase(),
         style: TextStyle(
-          color: filled ? Colors.white : color,
+          color: color,
           fontSize: 10 * scale,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.5,
