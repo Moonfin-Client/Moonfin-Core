@@ -1,40 +1,15 @@
 import 'dart:math' as math;
 
-import 'native_controller_mapping.dart';
-
 /// Converts gamepads' Windows coordinates (positive Y is up) to libretro
 /// coordinates (positive Y is down). Keep both components together when
-/// applying the radial dead zone and direction snapping.
+/// applying the radial dead zone.
 ({int x, int y, int dpad}) windowsNativeStick(
   double rawX,
-  double rawY,
-  StickSnapMode snap, {
+  double rawY, {
   required bool analog,
 }) {
-  var x = rawX.isFinite ? rawX.clamp(-1.0, 1.0) : 0.0;
-  var y = rawY.isFinite ? -rawY.clamp(-1.0, 1.0) : 0.0;
-  final magnitude = math.sqrt(x * x + y * y);
-  const deadzone = 0.15;
-  if (magnitude <= deadzone) return (x: 0, y: 0, dpad: 0);
-
-  if (snap == StickSnapMode.fourWay) {
-    if (x.abs() >= y.abs()) {
-      y = 0;
-    } else {
-      x = 0;
-    }
-  } else if (snap == StickSnapMode.eightWay) {
-    // tan(pi / 8): the boundary between a cardinal and a diagonal sector.
-    const boundary = 0.4142135623730951;
-    if (y.abs() <= x.abs() * boundary) {
-      y = 0;
-    } else if (x.abs() <= y.abs() * boundary) {
-      x = 0;
-    } else {
-      x = x.sign * magnitude / math.sqrt2;
-      y = y.sign * magnitude / math.sqrt2;
-    }
-  }
+  final x = rawX.isFinite ? rawX.clamp(-1.0, 1.0) : 0.0;
+  final y = rawY.isFinite ? -rawY.clamp(-1.0, 1.0) : 0.0;
 
   if (!analog) {
     // Retain the desktop D-pad threshold for digital-only cores.
@@ -46,6 +21,10 @@ import 'native_controller_mapping.dart';
     return (x: 0, y: 0, dpad: mask);
   }
 
+  // Match Android's minimal analog dead zone; the core may apply its own.
+  const deadzone = 0.02;
+  final magnitude = math.sqrt(x * x + y * y);
+  if (magnitude <= deadzone) return (x: 0, y: 0, dpad: 0);
   final scale = ((magnitude - deadzone) / (1 - deadzone)) / magnitude;
   int axis(double value) =>
       (value * scale * 32767).round().clamp(-32767, 32767);

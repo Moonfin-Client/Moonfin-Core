@@ -9,6 +9,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:gamepads/gamepads.dart';
+// Transitive via gamepads; inject raw events through the real normalizer.
+// ignore: depend_on_referenced_packages
+import 'package:gamepads_platform_interface/gamepads_platform_interface.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -173,6 +176,10 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
   int stopCount = 0;
   int pauseCount = 0;
   int resumeCount = 0;
+  int analogPorts = 0;
+  int analogPortQueries = 0;
+  final padStates = <List<int>>[];
+  final inputMasks = <int>[];
 
   @override
   Stream<Map<String, dynamic>> get events => _eventsController.stream;
@@ -186,10 +193,15 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
     int ry, {
     int l2 = 0,
     int r2 = 0,
-  }) async {}
+  }) async {
+    padStates.add([port, lx, ly, rx, ry]);
+  }
 
   @override
-  Future<int> analogStickPorts() async => 0;
+  Future<int> analogStickPorts() async {
+    analogPortQueries++;
+    return analogPorts;
+  }
 
   @override
   Future<void> setPointer(int port, bool pressed, int x, int y) async {}
@@ -289,7 +301,9 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
   @override
   Future<void> pulseButton(int index, {int durationMs = 150}) async {}
   @override
-  Future<void> setInput(int port, int mask) async {}
+  Future<void> setInput(int port, int mask) async {
+    inputMasks.add(mask);
+  }
   @override
   Future<List<GameCoreOption>> getOptions() async => options;
   @override
@@ -400,6 +414,159 @@ void main() {
     // A couple of tests flip this to reach the TV-only notice gate; reset
     // unconditionally so it never leaks into a later test in this file.
     PlatformDetection.setTvMode(false);
+  });
+
+  group('Windows native sticks', () {
+    Future<void> withWindowsPlayer(
+      WidgetTester tester,
+      Future<void> Function() check,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      final previousNormalizer = Gamepads.normalizer;
+      Gamepads.normalizer = GamepadNormalizer.forPlatform(
+        GamepadPlatform.windows,
+      );
+      const channel = MethodChannel('xyz.luan/gamepads');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            if (call.method == 'listGamepads') return <Object?>[];
+            return null;
+          });
+      try {
+        // Exercise Windows _prepare(), including capability discovery. The
+        // fake player never loads this placeholder binary or the ROM bytes.
+        await tester.runAsync(() async {
+          final dir = await coresDirectory();
+          await dir.create(recursive: true);
+          await File('${dir.path}/${coreFileName('mupen64plus_next')}')
+              .writeAsBytes([0]);
+        });
+        gamesApi.detail = const GameDetail(
+          id: 'game1',
+          title: 'Test N64 Game',
+          system: 'n64',
+          core: 'n64',
+          fileName: 'game.z64',
+          sizeBytes: 3,
+          bios: [],
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: NativeGamePlayerScreen(
+              libraryId: 'lib1',
+              gameId: 'game1',
+              core: 'n64',
+              startFresh: true,
+              player: player,
+            ),
+          ),
+        );
+        for (var i = 0; i < 60 && find.byType(Texture).evaluate().isEmpty; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump();
+        }
+        expect(find.byType(Texture), findsOneWidget);
+        await check();
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 1));
+        Gamepads.normalizer = previousNormalizer;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, null);
+        debugDefaultTargetPlatformOverride = null;
+      }
+    }
+
+    Future<void> axis(
+      WidgetTester tester,
+      String pad,
+      String key,
+      double value,
+    ) async {
+      GamepadsPlatformInterface.instance.emitGamepadEvent(
+        GamepadEvent(
+          gamepadId: pad,
+          timestamp: 0,
+          type: KeyType.analog,
+          key: key,
+          value: value,
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('startup discovers analog input and forwards both sticks', (
+      tester,
+    ) async {
+      player.analogPorts = 1;
+      await withWindowsPlayer(tester, () async {
+        expect(player.analogPortQueries, 1);
+        await axis(tester, '0', 'leftThumbstickY', 1);
+        await axis(tester, '0', 'rightThumbstickX', .5);
+        expect(player.padStates.last, [0, 0, -32767, 16049, 0]);
+        expect(player.inputMasks.last, 0);
+
+        await axis(tester, '0', 'leftThumbstickY', 0);
+        expect(player.padStates.last, [0, 0, 0, 16049, 0]);
+        await tester.tap(find.byIcon(Icons.menu));
+        await tester.pump();
+        expect(player.padStates.last, [0, 0, 0, 0, 0]);
+        expect(player.inputMasks.last, 0);
+      });
+    });
+
+    testWidgets('retry converts a held D-pad fallback to analog input', (
+      tester,
+    ) async {
+      await withWindowsPlayer(tester, () async {
+        expect(player.analogPortQueries, 1);
+        await axis(tester, '0', 'leftThumbstickY', 1);
+        expect(player.padStates.last, [0, 0, 0, 0, 0]);
+        expect(player.inputMasks.last, 1 << 4);
+
+        // Real hosts learn this after the core starts reading its sticks.
+        player.analogPorts = 1;
+        await tester.pump(const Duration(seconds: 1));
+        expect(player.analogPortQueries, 2);
+        expect(player.padStates.last, [0, 0, -32767, 0, 0]);
+        expect(player.inputMasks.last, 0);
+      });
+    });
+
+    testWidgets('idle pads cannot clear either active stick', (tester) async {
+      player.analogPorts = 1;
+      await withWindowsPlayer(tester, () async {
+        await axis(tester, '0', 'leftThumbstickX', 1);
+        await axis(tester, '0', 'rightThumbstickY', 1);
+        expect(player.padStates.last, [0, 32767, 0, 0, -32767]);
+        final count = player.padStates.length;
+        for (final key in [
+          'leftThumbstickX',
+          'leftThumbstickY',
+          'rightThumbstickX',
+          'rightThumbstickY',
+        ]) {
+          await axis(tester, '1', key, .004);
+          await axis(tester, '1', key, 0);
+        }
+        expect(player.padStates.length, count);
+        expect(player.padStates.last, [0, 32767, 0, 0, -32767]);
+
+        // The active pad must still be able to release its own stick.
+        await axis(tester, '0', 'leftThumbstickX', 0);
+        expect(player.padStates.last, [0, 0, 0, 0, -32767]);
+
+        // Deliberate movement can take port 0, without mixing the pads' axes.
+        await axis(tester, '1', 'leftThumbstickY', -1);
+        expect(player.padStates.last, [0, 0, 32767, 0, 0]);
+        await axis(tester, '0', 'rightThumbstickY', 0);
+        expect(player.padStates.last, [0, 0, 32767, 0, 0]);
+      });
+    });
   });
 
   // The warning exists to point at a BETTER option going unused, not at an

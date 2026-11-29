@@ -580,21 +580,14 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   }
 
   void _sendWindowsSticks() {
-    final snap =
-        _controllerMappings[_windowsStickDeviceId]?.snapForGame(
-          widget.gameId,
-        ) ??
-        StickSnapMode.off;
     final left = windowsNativeStick(
       _windowsLeftStick.dx,
       _windowsLeftStick.dy,
-      snap,
       analog: (_analogPorts & 1) != 0,
     );
     final right = windowsNativeStick(
       _windowsRightStick.dx,
       _windowsRightStick.dy,
-      snap,
       analog: true,
     );
     _windowsDpadMask = left.dpad;
@@ -655,6 +648,16 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
             axis == GamepadAxis.rightStickY)) {
       final deviceId = desktopControllerDeviceId(event.gamepadId);
       if (_windowsStickDeviceId != deviceId) {
+        // Drift or a release from an idle pad must not clear the active pad.
+        // Only switch when this event would produce analog or digital input.
+        final movement = windowsNativeStick(
+          event.value,
+          0,
+          analog: (_analogPorts & 1) != 0 ||
+              axis == GamepadAxis.rightStickX ||
+              axis == GamepadAxis.rightStickY,
+        );
+        if (movement.x == 0 && movement.dpad == 0) return;
         // Desktop currently shares port 0. Never mix one pad's X with another's Y.
         _windowsLeftStick = Offset.zero;
         _windowsRightStick = Offset.zero;
@@ -1180,6 +1183,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       await _loadControllerTypes(coreId, games);
       if (usesOnScreenControls) {
         await _applyTouchPadType(coreId);
+      }
+      if (usesOnScreenControls || PlatformDetection.isWindows) {
         await _refreshAnalogPorts();
         // The host only knows a port is analog once the core has read a
         // stick, a couple of frames in, so ask again once the game is running.
@@ -2324,7 +2329,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   /// [_bitForGamepadButton] consults [_controllerMappings] directly as each
   /// event arrives.
   Future<void> _syncControllerMappings() async {
-    if (PlatformDetection.isWindows) _sendWindowsSticks();
     if (!PlatformDetection.isAndroid) return;
     await AndroidGamepadChannel.setControllerMapping(_controllerMappingsJson());
     await AndroidGamepadChannel.setStickSnap({
