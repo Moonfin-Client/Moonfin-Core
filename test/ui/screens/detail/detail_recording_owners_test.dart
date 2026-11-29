@@ -134,6 +134,7 @@ void main() {
         serverId: 'server-1',
         accessToken: 't',
         lastUsed: DateTime(2026),
+        canManageLiveTv: true,
       ),
     );
     GetIt.instance.registerSingleton<UserRepository>(users);
