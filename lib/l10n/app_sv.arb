@@ -18639,5 +18639,9 @@
     "calendarRowSeeAll": "Visa alla kort",
     "@calendarRowSeeAll": {
         "description": "Home Screen setting that ends the upcoming episode and movie rows with a card that opens the calendar"
+    },
+    "calendarRowSeeAllSubtitle": "Avsluta de kommande raderna med ett kort som öppnar kalendern",
+    "@calendarRowSeeAllSubtitle": {
+        "description": "Subtitle of the See All card setting"
     }
 }
