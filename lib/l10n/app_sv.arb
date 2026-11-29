@@ -18755,5 +18755,13 @@
     "afterHoursBufferRunPitch": "Löparen från laddningsskärmen kommer äntligen fram någonstans. Ett dubbelhopp och en gravitationsvändning får den att landa på taket.",
     "@afterHoursBufferRunPitch": {
         "description": "Two sentence description of the Buffer Run arcade game. The runner is the running figure of the app's loading animation"
+    },
+    "afterHoursBufferRunRemote": "OK, hopp – återigen i luften för att byta sida. Glider ner. På taket byter man upp och ner.",
+    "@afterHoursBufferRunRemote": {
+        "description": "Remote controls of the Buffer Run arcade game. Flip means turning gravity over onto the ceiling. Keep under about 90 characters, it also shows as one line on the How to play card"
+    },
+    "afterHoursBufferRunTouch": "Tryck för att hoppa, och tryck igen i luften för att göra en volt. Svep åt den sida du springer på för att glida.",
+    "@afterHoursBufferRunTouch": {
+        "description": "Touchscreen controls of the Buffer Run arcade game. Keep under about 90 characters, it also shows as one line on the How to play card"
     }
 }
