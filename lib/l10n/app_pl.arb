@@ -14060,5 +14060,9 @@
     "siloSectionTopRatedTv": "Najwyżej oceniane seriale",
     "@siloSectionTopRatedTv": {
         "description": "Title of a row a Silo server offers for Home"
+    },
+    "sharedKeep": "Zachowaj",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
