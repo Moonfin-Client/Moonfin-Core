@@ -18602,5 +18602,9 @@
     "siloSectionTopRatedTv": "Serie TV Più Votate",
     "@siloSectionTopRatedTv": {
         "description": "Title of a row a Silo server offers for Home"
+    },
+    "sharedKeep": "Mantieni",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
