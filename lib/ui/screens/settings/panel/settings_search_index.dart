@@ -1810,7 +1810,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       '1080p',
       'transcode',
     ]),
-    if (PlatformDetection.isApple || PlatformDetection.isAppleTV)
+    if (!PlatformDetection.isWeb)
       quality.leaf(
         'buffer_ahead',
         l10n.bufferAhead,

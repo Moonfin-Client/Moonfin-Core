@@ -718,6 +718,10 @@ class Media3VideoView(
         private const val EXTERNAL_SUBTITLE_ID_BASE = 10000
         private const val RETIME_DEBOUNCE_MS = 300L
         private const val STREAMING_MAX_BUFFER_MS = 120_000
+        // Memory stops at the byte target long before this.
+        private const val WHOLE_VIDEO_BUFFER_MS = 6 * 60 * 60 * 1000
+        // Rings a killed process left behind are cleared once per process.
+        private var bufferAheadDirCleared = false
         // See scheduleVolumeRestoreNudge.
         private const val RESUME_VOLUME_NUDGE_DELAY_MS = 250L
         private const val RESUME_VOLUME_RESTORE_DELAY_MS = 80L
@@ -1643,6 +1647,12 @@ class Media3VideoView(
     private var activeAllocator: DefaultAllocator? = null
     private var activeTargetBufferBytes = 0
     private var streamingMaxBufferMs = DefaultLoadControl.DEFAULT_MAX_BUFFER_MS
+    // Seconds the current source asks to keep loaded ahead, 0 for the stock
+    // budget and BufferAheadPlan.WHOLE for the whole video.
+    private var bufferAheadSeconds = 0
+    private var loadControlBufferAheadSeconds = 0
+    private var currentSourceBitrate = 0L
+    private var bufferAheadSource: BufferAheadSource? = null
     // One per player: it tracks sessions against a player's own timeline, so
     // a reused one reports nothing after the player is rebuilt.
     private lateinit var playbackStats: PlaybackStatsListener
@@ -1986,6 +1996,7 @@ class Media3VideoView(
         lastPlaybackPositionMs = player.currentPosition
         isPlayerReleased = true
         isDisposed = true
+        releaseBufferAhead()
         cancelPendingRetime()
         cancelPendingAudioRekick()
         cancelResumeWedgeCheck()
@@ -2077,27 +2088,31 @@ class Media3VideoView(
             .setAllocator(allocator)
             .setTargetBufferBytes(targetBufferBytes)
         // Low RAM boxes cant spare the stretched runway on top of decode
-        // buffers, so they keep the stock time budgets.
+        // buffers, so they keep the stock time budgets. A buffer-ahead choice
+        // replaces the time budget. Memory still stops at the byte target and
+        // BufferAheadSource carries the rest on disk.
         activeTargetBufferBytes = targetBufferBytes
-        streamingMaxBufferMs = if (isLowRamDevice) {
-            DefaultLoadControl.DEFAULT_MAX_BUFFER_MS
-        } else {
-            STREAMING_MAX_BUFFER_MS
+        val ahead = bufferAheadSeconds
+        loadControlBufferAheadSeconds = ahead
+        streamingMaxBufferMs = when {
+            ahead == BufferAheadPlan.WHOLE -> WHOLE_VIDEO_BUFFER_MS
+            ahead > 0 -> ahead * 1000
+            isLowRamDevice -> DefaultLoadControl.DEFAULT_MAX_BUFFER_MS
+            else -> STREAMING_MAX_BUFFER_MS
         }
-        if (!isLowRamDevice) {
-            builder.setBufferDurationsMsForStreaming(
-                DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
-                STREAMING_MAX_BUFFER_MS,
-                DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
-                DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
-            )
-        }
+        builder.setBufferDurationsMsForStreaming(
+            if (ahead != 0) streamingMaxBufferMs else DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
+            streamingMaxBufferMs,
+            DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
+            DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
+        )
         Media3Bridge.emitEvent(
             mapOf(
                 "event" to "loadControl",
                 "targetBufferBytes" to targetBufferBytes,
                 "maxHeapBytes" to maxHeapBytes,
                 "lowRam" to isLowRamDevice,
+                "bufferAheadSeconds" to ahead,
             ),
         )
         return builder.build()
@@ -3232,6 +3247,7 @@ class Media3VideoView(
         Media3SessionController.releaseForPlayer(player)
         player.stop()
         player.clearMediaItems()
+        releaseBufferAhead()
         disableCapabilityReselection()
         firstFrameCover.visibility = View.VISIBLE
         emitState()
@@ -3739,6 +3755,16 @@ class Media3VideoView(
         currentAudioIsLossless =
             isLosslessAudioCodecName(args["audioCodec"]?.toString())
 
+        // Main video only. Live and server transcodes keep the stock buffer.
+        val transcode = inferStreamMimeType(url, nextContainer, nextMediaType) == MimeTypes.APPLICATION_M3U8
+        bufferAheadSeconds = if (role == "main" && !isAudio && !isPreview && args["isLive"] != true && !transcode) {
+            (args["bufferAheadSeconds"] as? Number)?.toInt() ?: 0
+        } else {
+            0
+        }
+        currentSourceBitrate = (args["sourceBitrate"] as? Number)?.toLong() ?: 0L
+        // The load control is built with the player, so a new choice needs one.
+        if (loadControlBufferAheadSeconds != bufferAheadSeconds) decoderPreferenceDirty = true
         if (SourceRebuildPolicy.shouldRebuild(
                 playerHasLoadedSource = playerHasLoadedSource,
                 mediaTypeChanged = mediaTypeChanged,
@@ -4144,6 +4170,7 @@ class Media3VideoView(
         lastPlaybackPositionMs = 0L
         player.stop()
         player.clearMediaItems()
+        releaseBufferAhead()
         disableCapabilityReselection()
         // A held start belongs to the source that just stopped. The display
         // itself is handed back a moment later, so a source that follows
@@ -5617,9 +5644,11 @@ class Media3VideoView(
         // Bind once on the application thread. A retired loader must never
         // borrow the next source's token when it eventually creates an extractor.
         val observations = streamObservationCallbacks()
+        // Also lets go of the last source's ring when this one has none.
+        val bufferAhead = bufferAheadFactory(mediaItem)
         if (!usesObservedHlsSource(mediaItem)) {
             return DefaultMediaSourceFactory(
-                bootDataSourceFactory,
+                bufferAhead ?: bootDataSourceFactory,
                 CadenceObservingExtractorsFactory(bootVideoExtractorsFactory) { observations },
             ).setSubtitleParserFactory(assParserFactory).createMediaSource(mediaItem)
         }
@@ -5634,6 +5663,40 @@ class Media3VideoView(
             SidecarSourceFactory.create(it, bootDataSourceFactory, assParserFactory)
         }
         return if (sidecars.isEmpty()) content else MergingMediaSource(content, *sidecars.toTypedArray())
+    }
+
+    // Only a file streamed whole gets the ring. A download is already on disk
+    // and an adaptive stream loads in segments.
+    private fun bufferAheadFactory(mediaItem: MediaItem): DataSource.Factory? {
+        val local = mediaItem.localConfiguration
+        val uri = local?.uri?.takeIf {
+            it.scheme?.startsWith("http") == true &&
+                Util.inferContentTypeForUriAndMimeType(it, local.mimeType) == C.CONTENT_TYPE_OTHER
+        }
+        if (bufferAheadSeconds == 0 || uri == null) {
+            releaseBufferAhead()
+            return null
+        }
+        bufferAheadSource?.takeIf { it.uri == uri && it.seconds == bufferAheadSeconds }?.let { return it }
+        releaseBufferAhead()
+        val dir = File(context.cacheDir, "buffer-ahead").apply { mkdirs() }
+        if (!bufferAheadDirCleared) {
+            bufferAheadDirCleared = true
+            dir.listFiles()?.forEach { it.delete() }
+        }
+        return BufferAheadSource(
+            bootDataSourceFactory,
+            dir,
+            uri,
+            bufferAheadSeconds,
+            currentSourceBitrate,
+            activeTargetBufferBytes.toLong(),
+        ).also { bufferAheadSource = it }
+    }
+
+    private fun releaseBufferAhead() {
+        bufferAheadSource?.close()
+        bufferAheadSource = null
     }
 
     private fun subtitleOffsetUs(): Long = manualSubtitleDelayMs * 1000L

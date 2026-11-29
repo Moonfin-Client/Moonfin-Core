@@ -11,6 +11,7 @@ import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 
+import 'buffer_ahead.dart';
 import 'device_profile_builder.dart';
 import 'known_defects.dart';
 import 'media3_letterbox_crop.dart';
@@ -637,7 +638,12 @@ class Media3PlayerBackend extends PlayerBackend
           'Media3: buffer target '
           '${_toInt(map['targetBufferBytes']) ~/ 1048576}MB '
           '(heap limit ${_toInt(map['maxHeapBytes']) ~/ 1048576}MB, '
-          'lowRam=${map['lowRam'] == true})',
+          'lowRam=${map['lowRam'] == true}, '
+          'buffer ahead ${switch (_toInt(map['bufferAheadSeconds'])) {
+            0 => 'default',
+            bufferAheadWhole => 'whole video',
+            final seconds => '${seconds}s',
+          }})',
         );
       case 'videoDecoderInit':
         _diag('Media3: video decoder initialized (${map['decoder'] ?? ''})');
@@ -1446,6 +1452,12 @@ class Media3PlayerBackend extends PlayerBackend
       'videoWidth': (payload['videoWidth'] as num?)?.toInt(),
       'videoHeight': (payload['videoHeight'] as num?)?.toInt(),
       'isLive': _sourceIsLive,
+      // The native side keeps it to main video that isn't live, a transcode
+      // or a preview.
+      'bufferAheadSeconds': bufferAheadSeconds(
+        _prefs.get(UserPreferences.bufferAhead),
+      ),
+      'sourceBitrate': payload['sourceBitrate'],
       'normalizationGainDb': normalizationGainDb,
       'skipSilenceEnabled': _skipSilenceEnabled,
       'preferredAudioLanguage': preferredAudioLanguage,

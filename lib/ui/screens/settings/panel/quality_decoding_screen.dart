@@ -45,7 +45,7 @@ class _QualityDecodingScreen extends StatelessWidget {
                   MaxVideoResolution.res2160p => '2160p (4K)',
                 },
               ),
-              if (PlatformDetection.isApple || PlatformDetection.isAppleTV)
+              if (!PlatformDetection.isWeb)
                 StringPickerPreferenceTile(
                   preference: UserPreferences.bufferAhead,
                   title: l10n.bufferAhead,

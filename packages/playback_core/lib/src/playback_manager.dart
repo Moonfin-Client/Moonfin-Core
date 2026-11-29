@@ -1030,6 +1030,7 @@ class PlaybackManager implements AudioOwnable {
     String? hybridAudioUrl,
     bool isLive = false,
     Duration? declaredDuration,
+    int? sourceBitrate,
     bool autoPlay = true,
     List<ExternalSubtitle> externalSubtitles = const [],
     bool audioLike = false,
@@ -1175,6 +1176,8 @@ class PlaybackManager implements AudioOwnable {
       'isLive': isLive,
       if (declaredDuration != null)
         'declaredDurationMs': declaredDuration.inMilliseconds,
+      if (sourceBitrate != null && sourceBitrate > 0)
+        'sourceBitrate': sourceBitrate,
       'mediaType':
           (resolvedMediaType == 'audio' || resolvedMediaType == 'video')
           ? resolvedMediaType
@@ -3890,6 +3893,7 @@ class PlaybackManager implements AudioOwnable {
         hybridAudioUrl: resolution.hybridAudioUrl,
         isLive: resolution.liveStreamId != null || _isLiveTvItem(item),
         declaredDuration: resolution.declaredDuration,
+        sourceBitrate: resolution.sourceBitrate,
         autoPlay: autoPlay,
         externalSubtitles: resolution.externalSubtitles,
         audioLike: _isAudioLikeItem(item),
