@@ -18875,5 +18875,9 @@
     "afterHoursCastLagBat": "Lag Bat",
     "@afterHoursCastLagBat": {
         "description": "Name of an enemy in the Buffer Run arcade game, shown on its How to play card. A bat named after video lag. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastLagBatLine": "Den dyker ner i huvudhöjd. Glid under den.",
+    "@afterHoursCastLagBatLine": {
+        "description": "What the Lag Bat does in the Buffer Run arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
     }
 }
