@@ -18763,5 +18763,13 @@
     "afterHoursBufferRunTouch": "Tryck för att hoppa, och tryck igen i luften för att göra en volt. Svep åt den sida du springer på för att glida.",
     "@afterHoursBufferRunTouch": {
         "description": "Touchscreen controls of the Buffer Run arcade game. Keep under about 90 characters, it also shows as one line on the How to play card"
+    },
+    "afterHoursFastForward": "Spola framåt",
+    "@afterHoursFastForward": {
+        "description": "Name of an After Hours arcade game, the easter egg in Settings > About. Named after the playback control"
+    },
+    "afterHoursFastForwardGenre": "Trefältslöpare",
+    "@afterHoursFastForwardGenre": {
+        "description": "Kind of game Fast Forward is"
     }
 }
