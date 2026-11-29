@@ -18955,5 +18955,9 @@
     "afterHoursCastMagnet": "Magnet",
     "@afterHoursCastMagnet": {
         "description": "Name of a powerup in the Fast Forward arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastMagnetLine": "Hämtar biljetter från alla filer under åtta sekunder.",
+    "@afterHoursCastMagnetLine": {
+        "description": "What the Magnet does in the Fast Forward arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
     }
 }
