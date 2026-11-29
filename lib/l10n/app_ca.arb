@@ -19578,5 +19578,9 @@
     "siloPlaybackStoppedOnServer": "S'ha aturat la reproducció al servidor Silo.",
     "@siloPlaybackStoppedOnServer": {
         "description": "Player message above the administrator's reason: an administrator stopped this playback on the Silo server"
+    },
+    "sharedKeep": "Mantenir",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
