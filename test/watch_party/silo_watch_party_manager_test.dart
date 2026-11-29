@@ -36,16 +36,13 @@ void main() {
     expect(sample.offsetMs, 500);
   });
 
-  test('everyone gets the pinned file\'s default audio track', () {
+  test('everyone plays the pinned file', () {
     final pinned = SiloWatchPartyManager.partySource(_item, '5');
-    expect(SiloWatchPartyManager.defaultAudioIndex(pinned), 2);
     expect(
       SiloWatchPartyManager.streamsOf(pinned, 'Subtitle').single['Index'],
       3,
     );
-    // No default flagged: the first audio track.
-    final other = SiloWatchPartyManager.partySource(_item, '9');
-    expect(SiloWatchPartyManager.defaultAudioIndex(other), 1);
+    expect(SiloWatchPartyManager.partySource(_item, '9')?['Id'], '9');
     // No pin, or a pin Moonfin doesn't list: the first file.
     expect(SiloWatchPartyManager.partySource(_item, null)?['Id'], '5');
     expect(SiloWatchPartyManager.partySource(_item, '404')?['Id'], '5');

@@ -937,18 +937,6 @@ class SiloWatchPartyManager extends ChangeNotifier {
         s,
   ];
 
-  /// The file's default audio track, so every member starts on the same one
-  /// whatever their own language preferences.
-  static int? defaultAudioIndex(Map<String, dynamic>? source) {
-    final audio = streamsOf(source, 'Audio');
-    if (audio.isEmpty) return null;
-    final chosen = audio.firstWhere(
-      (s) => s['IsDefault'] == true,
-      orElse: () => audio.first,
-    );
-    return chosen['Index'] as int;
-  }
-
   /// Opens the playing item again for a viewer who left the player. The
   /// room syncs the new session to where everyone is once it attaches.
   Future<void> openPlayer() async {
@@ -1483,7 +1471,6 @@ class SiloWatchPartyManager extends ChangeNotifier {
       rawData: raw,
     );
     final source = partySource(raw, room.selectedFileId);
-    final audio = defaultAudioIndex(source);
     // The host's pick as the item starts. A member can change theirs after.
     if (!_groupSubtitleKnown || !room.isHost) await _loadGroupSubtitle();
     final subtitles = subtitleIndexFor(_groupSubtitle, source);
@@ -1504,8 +1491,6 @@ class SiloWatchPartyManager extends ChangeNotifier {
           milliseconds: (room.anchorPositionSeconds * 1000).round(),
         ),
         mediaSourceId: room.selectedFileId,
-        audioStreamIndex: audio,
-        audioSelectionExplicit: audio != null,
         subtitleStreamIndex: subtitles,
         subtitleSelectionExplicit: subtitles != null,
         autoPlay: false,
