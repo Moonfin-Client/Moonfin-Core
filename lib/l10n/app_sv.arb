@@ -18771,5 +18771,25 @@
     "afterHoursFastForwardGenre": "Trefältslöpare",
     "@afterHoursFastForwardGenre": {
         "description": "Kind of game Fast Forward is"
+    },
+    "afterHoursFastForwardPitch": "En sprint genom tre gångar i foajén. Hoppa över de låga hindren, och kom ihåg att popcornvagnarna inte flyttar på sig för någon.",
+    "@afterHoursFastForwardPitch": {
+        "description": "Two sentence description of the Fast Forward arcade game, set in a cinema lobby"
+    },
+    "afterHoursFastForwardRemote": "Upp och ner för att byta fil. OK för hopp.",
+    "@afterHoursFastForwardRemote": {
+        "description": "Remote controls of the Fast Forward arcade game. Keep under about 90 characters, it also shows as one line on the How to play card"
+    },
+    "afterHoursFastForwardTouch": "Svep uppåt eller nedåt för att byta fil. Tryck för att hoppa.",
+    "@afterHoursFastForwardTouch": {
+        "description": "Touchscreen controls of the Fast Forward arcade game. Keep under about 90 characters, it also shows as one line on the How to play card"
+    },
+    "afterHoursCableCrawl": "Cable Crawl",
+    "@afterHoursCableCrawl": {
+        "description": "Name of an After Hours arcade game, the easter egg in Settings > About, where you steer an HDMI cable"
+    },
+    "afterHoursCableCrawlGenre": "Grid crawler",
+    "@afterHoursCableCrawlGenre": {
+        "description": "Kind of game Cable Crawl is, a snake-like game on a grid"
     }
 }
