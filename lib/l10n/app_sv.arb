@@ -18611,5 +18611,9 @@
     "liveTvRecordingFromStartPrompt": "Det här programmet spelas in, så du kan titta på det från början.",
     "@liveTvRecordingFromStartPrompt": {
         "description": "Message in the prompt shown when tuning to a channel whose current program is being recorded, offering to play the recording from its beginning"
+    },
+    "bufferAhead": "Buffert framöver",
+    "@bufferAhead": {
+        "description": "Setting for how far ahead a video loads while it plays"
     }
 }
