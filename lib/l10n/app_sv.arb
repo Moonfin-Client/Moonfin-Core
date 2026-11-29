@@ -18698,5 +18698,9 @@
     "afterHoursScoresOnDevice": "Poäng på den här enheten",
     "@afterHoursScoresOnDevice": {
         "description": "Note saying the arcade scores shown are the ones kept on this device, because the server has none"
+    },
+    "afterHoursGameOver": "Game over",
+    "@afterHoursGameOver": {
+        "description": "Shown when a run in an arcade game ends"
     }
 }
