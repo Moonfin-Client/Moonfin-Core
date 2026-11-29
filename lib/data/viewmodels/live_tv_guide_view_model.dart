@@ -20,6 +20,9 @@ class GuideChannel {
   final String? number;
   final String? imageTag;
   final bool isFavorite;
+
+  /// When the viewer last played this channel, or null if never.
+  final DateTime? lastPlayedDate;
   final Map<String, dynamic> rawData;
 
   const GuideChannel({
@@ -28,6 +31,7 @@ class GuideChannel {
     this.number,
     this.imageTag,
     this.isFavorite = false,
+    this.lastPlayedDate,
     required this.rawData,
   });
 
@@ -41,6 +45,7 @@ class GuideChannel {
       number: number,
       imageTag: imageTag,
       isFavorite: synced,
+      lastPlayedDate: lastPlayedDate,
       rawData: {
         ...rawData,
         'UserData': {if (current is Map) ...current, 'IsFavorite': synced},
@@ -65,6 +70,9 @@ class GuideChannel {
     number: raw['ChannelNumber'] as String?,
     imageTag: (raw['ImageTags'] as Map?)?['Primary'] as String?,
     isFavorite: ((raw['UserData'] as Map?)?['IsFavorite'] == true),
+    lastPlayedDate: DateTime.tryParse(
+      (raw['UserData'] as Map?)?['LastPlayedDate']?.toString() ?? '',
+    ),
     rawData: raw,
   );
 }
@@ -356,6 +364,10 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     _programGeneration++;
     _sortBy = value;
     _channels = List<GuideChannel>.from(_channels)..sort(comparatorFor(value));
+    _restartProgramWalk();
+  }
+
+  void _restartProgramWalk() {
     // The lazy-load prefix follows list order, so walk it again from the top.
     // Already-fetched channels are skipped in _loadNextBatch.
     _programsHighWater = 0;
@@ -378,7 +390,24 @@ class LiveTvGuideViewModel extends ChangeNotifier {
           if (a.isFavorite != b.isFavorite) return a.isFavorite ? -1 : 1;
           return _compareByNumber(a, b);
         };
+      case ChannelSortBy.lastPlayed:
+        return _compareByLastPlayed;
     }
+  }
+
+  // Most recently played first. Channels never played follow, by number.
+  static int _compareByLastPlayed(GuideChannel a, GuideChannel b) {
+    final playedA = a.lastPlayedDate;
+    final playedB = b.lastPlayedDate;
+    if (playedA != null && playedB != null) {
+      final byDate = playedB.compareTo(playedA);
+      if (byDate != 0) return byDate;
+    } else if (playedA != null) {
+      return -1;
+    } else if (playedB != null) {
+      return 1;
+    }
+    return _compareByNumber(a, b);
   }
 
   static int _compareByName(GuideChannel a, GuideChannel b) =>
@@ -960,6 +989,22 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     // read again. A full reload would tear the grid down and lose the row
     // the viewer is coming back to.
     await reloadIfRecordingsChanged();
+    // Under last played, the channel just watched moves to the top, so read
+    // the lineup's play dates again without reloading the grid.
+    if (_sortBy == ChannelSortBy.lastPlayed) await _refreshChannelOrder();
+  }
+
+  Future<void> _refreshChannelOrder() async {
+    if (_state != GuideState.ready) return;
+    final loadGeneration = _loadGeneration;
+    try {
+      if (!await _fetchChannels(loadGeneration)) return;
+    } catch (_) {
+      // The lineup on screen is still usable; keep it.
+      return;
+    }
+    _programGeneration++;
+    _restartProgramWalk();
   }
 
   /// Call when the guide is left after paging the window ahead or to another

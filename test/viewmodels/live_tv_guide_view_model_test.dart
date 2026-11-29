@@ -1008,6 +1008,79 @@ void main() {
     },
   );
 
+  group('last played sort', () {
+    Map<String, dynamic> played(String id, String number, String? at) => {
+      ..._channel(id, number: number),
+      'UserData': {'LastPlayedDate': ?at},
+    };
+
+    test('puts the most recently played channels first, then the rest by number', () {
+      final channels = [
+        GuideChannel.fromRawItem(played('c1', '1', null)),
+        GuideChannel.fromRawItem(played('c2', '2', '2026-09-01T10:00:00Z')),
+        GuideChannel.fromRawItem(played('c3', '3', null)),
+        GuideChannel.fromRawItem(played('c4', '4', '2026-09-05T10:00:00Z')),
+      ]..sort(LiveTvGuideViewModel.comparatorFor(ChannelSortBy.lastPlayed));
+      expect(channels.map((c) => c.id), ['c4', 'c2', 'c1', 'c3']);
+    });
+
+    test('re-entry re-reads the play dates and moves the watched channel up', () async {
+      var lineup = [
+        played('c1', '1', '2026-09-01T10:00:00Z'),
+        played('c2', '2', null),
+      ];
+      when(
+        () => liveTv.getChannels(
+          sortBy: any(named: 'sortBy'),
+          sortOrder: any(named: 'sortOrder'),
+          fields: any(named: 'fields'),
+          enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+          userId: any(named: 'userId'),
+        ),
+      ).thenAnswer((_) async => {'Items': lineup});
+      final clock = DateTime(2026, 9, 9, 20);
+      final vm = LiveTvGuideViewModel(
+        client,
+        initialSortBy: ChannelSortBy.lastPlayed,
+        now: () => clock,
+      );
+      await vm.load();
+      expect(vm.filteredChannels.map((c) => c.id), ['c1', 'c2']);
+
+      lineup = [
+        played('c1', '1', '2026-09-01T10:00:00Z'),
+        played('c2', '2', '2026-09-09T19:55:00Z'),
+      ];
+      await vm.reloadIfStale();
+      expect(vm.filteredChannels.map((c) => c.id), ['c2', 'c1']);
+      vm.dispose();
+    });
+
+    test('re-entry under another sort does not refetch the lineup', () async {
+      _stubChannels(liveTv, [_channel('c1', number: '1')]);
+      final clock = DateTime(2026, 9, 9, 20);
+      final vm = LiveTvGuideViewModel(
+        client,
+        initialSortBy: ChannelSortBy.number,
+        now: () => clock,
+      );
+      await vm.load();
+      clearInteractions(liveTv);
+
+      await vm.reloadIfStale();
+      verifyNever(
+        () => liveTv.getChannels(
+          sortBy: any(named: 'sortBy'),
+          sortOrder: any(named: 'sortOrder'),
+          fields: any(named: 'fields'),
+          enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+          userId: any(named: 'userId'),
+        ),
+      );
+      vm.dispose();
+    });
+  });
+
   test('channel favorites follow user-data updates and the favorites filter', () async {
     _stubChannels(liveTv, [_channel('c1'), _channel('c2')]);
     final vm = LiveTvGuideViewModel(client);
