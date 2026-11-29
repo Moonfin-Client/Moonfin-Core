@@ -753,6 +753,15 @@ final class NowPlayingSubtitleTrackTests: XCTestCase {
         XCTAssertNil(NowPlayingSubtitleTrack.automaticIndex(in: [], preferredLanguages: ["en"]))
     }
 
+    func testAutomaticChoiceReadsTheAppsThreeLetterLanguages() {
+        XCTAssertEqual(
+            NowPlayingSubtitleTrack.automaticIndex(in: tracks, preferredLanguages: ["fre", "en"]),
+            4)
+        XCTAssertEqual(
+            NowPlayingSubtitleTrack.automaticIndex(in: tracks, preferredLanguages: ["eng", "fr"]),
+            3)
+    }
+
     func testAutomaticChoicePrefersTheTrackThatWasLastOn() {
         XCTAssertEqual(
             NowPlayingSubtitleTrack.automaticIndex(

@@ -57,11 +57,13 @@ struct NowPlayingSubtitleTrack: Equatable {
     /// Picks the track for a remote's choice, or nil when it names none.
     static func index(
         for option: MPNowPlayingInfoLanguageOption, in tracks: [NowPlayingSubtitleTrack],
-        previous: NowPlayingSubtitleTrack? = nil
+        previous: NowPlayingSubtitleTrack? = nil,
+        preferredLanguages: [String] = Locale.preferredLanguages
     ) -> Int? {
         guard option.languageOptionType == .legible else { return nil }
         if option.isAutomaticLegibleLanguageOption() {
-            return automaticIndex(in: tracks, previous: previous)
+            return automaticIndex(
+                in: tracks, previous: previous, preferredLanguages: preferredLanguages)
         }
         guard let id = option.identifier.flatMap({ Int($0) }) else { return nil }
         return tracks.contains { $0.index == id } ? id : nil
@@ -143,6 +145,7 @@ final class NowPlayingController {
     private var subtitleTracks: [NowPlayingSubtitleTrack] = []
     private var selectedSubtitle: Int?
     private var lastSubtitle: NowPlayingSubtitleTrack?
+    private var subtitleLanguages: [String] = []
 
     /// Seconds a transport command moves by. A physical fast forward or rewind
     /// key lands on the seek commands rather than the skip ones, so both read
@@ -367,7 +370,8 @@ final class NowPlayingController {
         if enable {
             guard
                 let chosen = NowPlayingSubtitleTrack.index(
-                    for: option, in: subtitleTracks, previous: lastSubtitle)
+                    for: option, in: subtitleTracks, previous: lastSubtitle,
+                    preferredLanguages: subtitleLanguages + Locale.preferredLanguages)
             else {
                 return .noSuchContent
             }
@@ -380,7 +384,12 @@ final class NowPlayingController {
     }
 
     /// Offers the subtitle tracks to system remotes as language options.
-    func setSubtitleTracks(_ tracks: [NowPlayingSubtitleTrack], selected: Int?) {
+    /// `languages` are the app's subtitle languages, tried before the device's
+    /// when a remote turns subtitles on with nothing to go back to.
+    func setSubtitleTracks(
+        _ tracks: [NowPlayingSubtitleTrack], selected: Int?, languages: [String] = []
+    ) {
+        subtitleLanguages = languages
         guard tracks != subtitleTracks || selected != selectedSubtitle else { return }
         subtitleTracks = tracks
         selectedSubtitle = selected
@@ -494,6 +503,7 @@ final class NowPlayingController {
         subtitleTracks = []
         selectedSubtitle = nil
         lastSubtitle = nil
+        subtitleLanguages = []
         clear()
         #if os(iOS) || os(tvOS)
             session = nil

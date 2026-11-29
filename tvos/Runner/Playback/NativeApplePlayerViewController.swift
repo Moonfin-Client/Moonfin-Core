@@ -1569,9 +1569,11 @@ final class NativeApplePlayerViewController: UIViewController {
             backward: Double(skipBackMs) / 1000.0)
         audioTracks = parseTracks(args["audioTracks"])
         subtitleTracks = parseTracks(args["subtitleTracks"])
-        let remoteSubtitles = NowPlayingSubtitleTrack.parse(args["subtitleTracks"])
-        player.nowPlaying.setSubtitleTracks(remoteSubtitles.tracks, selected: remoteSubtitles.selected)
         subtitleControls = (args["subtitleControls"] as? [String: Any]) ?? [:]
+        let remoteSubtitles = NowPlayingSubtitleTrack.parse(args["subtitleTracks"])
+        player.nowPlaying.setSubtitleTracks(
+            remoteSubtitles.tracks, selected: remoteSubtitles.selected,
+            languages: (subtitleControls["languages"] as? [String]) ?? [])
         streamInfoSections = (args["streamInfoSections"] as? [[String: Any]]) ?? []
         streamInfoTitle =
             (args["streamInfoTitle"] as? String).flatMap { $0.isEmpty ? nil : $0 }
@@ -3370,9 +3372,11 @@ final class NativeApplePlayerViewController: UIViewController {
     }
 
     /// Applies a subtitle choice from a system remote, where -1 turns both
-    /// slots off. Returns false once the player is gone.
+    /// slots off. Returns false once the player is gone. A player hidden
+    /// behind the guide keeps playing, so it takes the choice too.
     func selectSubtitleFromRemote(_ index: Int) -> Bool {
-        guard viewIfLoaded?.window != nil, !isBeingDismissed else { return false }
+        guard viewIfLoaded?.window != nil || keepsPlayingWhileHidden, !isBeingDismissed
+        else { return false }
         selectSubtitle(index, secondary: false)
         if index < 0 {
             selectSubtitle(-1, secondary: true)
