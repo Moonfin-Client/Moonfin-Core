@@ -344,7 +344,10 @@ void main() {
     );
     expect(caps.clientFeatures, contains('embedded_subtitles_v1'));
     final original = caps.deliveries['original_http']!;
-    expect(original['validated_claims'], ['client_selected_audio_track_v1']);
+    expect(original['validated_claims'], [
+      'client_selected_audio_track_v1',
+      'client_dv8_base_layer_fallback_v1',
+    ]);
     final subtitles = original['subtitles'] as Map;
     expect(subtitles['embedded_text'], isTrue);
     expect(subtitles['embedded_bitmap'], isTrue);
@@ -356,6 +359,58 @@ void main() {
     final remux = caps.deliveries['progressive']!['subtitles'] as Map;
     expect(remux['ass_styling'], isFalse);
     _expectFitsContract(caps);
+  });
+
+  test('Media3 offers a Dolby Vision 8 base layer only while it handles '
+      'Dolby Vision itself', () {
+    List<dynamic> claims(SiloPlayerTraits traits) =>
+        siloCapabilitiesFromDeviceProfile(
+              _mpvProfile(),
+              traits: traits,
+            ).deliveries['original_http']!['validated_claims']
+            as List;
+    final converting = SiloPlayerTraits.media3.withDolbyVision7Transform(
+      SiloDolbyVision7Transform.toHdr10,
+    );
+    expect(claims(converting), contains('client_dv8_base_layer_fallback_v1'));
+    final handsOver = converting.withoutOwnDolbyVisionHandling();
+    expect(handsOver.dolbyVision7Transform, isNull);
+    expect(handsOver.selectsAnyAudioTrack, isTrue);
+    expect(handsOver.drawsAssStyling, isFalse);
+    expect(claims(handsOver), ['client_selected_audio_track_v1']);
+    // A device the profile keeps off a profile 8 HDR10 base layer (the
+    // MediaTek HDR10+ defect) doesn't claim it either.
+    final defect = _mpvProfile();
+    defect['CodecProfiles'] = [
+      ...defect['CodecProfiles'] as List,
+      {
+        'Type': 'Video',
+        'Codec': 'hevc',
+        'Conditions': [
+          {
+            'Condition': 'NotEquals',
+            'Property': 'VideoRangeType',
+            'Value': 'DOVIWithHDR10Plus',
+          },
+        ],
+      },
+    ];
+    expect(
+      siloCapabilitiesFromDeviceProfile(
+        defect,
+        traits: converting,
+      ).deliveries['original_http']!['validated_claims'],
+      ['client_selected_audio_track_v1'],
+    );
+    // libmpv on Android and browsers never claim it.
+    expect(
+      claims(SiloPlayerTraits.mpvAndroid),
+      isNot(contains('client_dv8_base_layer_fallback_v1')),
+    );
+    expect(
+      claims(SiloPlayerTraits.web),
+      isNot(contains('client_dv8_base_layer_fallback_v1')),
+    );
   });
 
   test('Media3 converting Dolby Vision 7 itself says so for the original', () {

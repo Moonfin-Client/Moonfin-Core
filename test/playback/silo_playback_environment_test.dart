@@ -68,6 +68,8 @@ void main() {
     expect(media3.drawsAssStyling, isFalse);
     expect(media3.loadsFontAttachments, isFalse);
     expect(media3.managesDynamicRange, isFalse);
+    expect(media3.playsDolbyVision8BaseLayer, isTrue);
+    expect(SiloPlayerTraits.mpvAndroid.playsDolbyVision8BaseLayer, isFalse);
     expect(SiloPlayerTraits.mpvAndroid.managesDynamicRange, isFalse);
   });
 

@@ -77,6 +77,12 @@ const siloClaimSelectedAudioTrack = 'client_selected_audio_track_v1';
 /// is and maps it to the screen itself (mpv tone-maps HDR to an SDR display).
 const siloClaimManagedDynamicRange = 'client_managed_dynamic_range_v1';
 
+/// `original_http` claim: the player decodes a single-layer Dolby Vision
+/// profile 8 file as ordinary HEVC and shows its base layer (HDR10, HLG or
+/// SDR) where the display has no Dolby Vision. Silo still checks that the
+/// display shows that base layer's range.
+const siloClaimDolbyVision8BaseLayer = 'client_dv8_base_layer_fallback_v1';
+
 /// What the player behind a device profile does beyond what the profile
 /// says, as far as Silo needs to know.
 class SiloPlayerTraits {
@@ -94,12 +100,27 @@ class SiloPlayerTraits {
     this.sendsRequestHeaders = true,
     this.authorizesByStreamReference = false,
     this.dolbyVision7Transform,
+    this.playsDolbyVision8BaseLayer = false,
   });
 
   /// These traits with [transform] as the player's profile 7 handling.
   SiloPlayerTraits withDolbyVision7Transform(
     SiloDolbyVision7Transform? transform,
-  ) => SiloPlayerTraits(
+  ) => _copy(
+    dolbyVision7Transform: transform,
+    playsDolbyVision8BaseLayer: playsDolbyVision8BaseLayer,
+  );
+
+  /// These traits without the player's own Dolby Vision handling (a profile
+  /// 7 conversion or a profile 8 base layer), so Silo serves a stream of its
+  /// own for a Dolby Vision file.
+  SiloPlayerTraits withoutOwnDolbyVisionHandling() =>
+      _copy(dolbyVision7Transform: null, playsDolbyVision8BaseLayer: false);
+
+  SiloPlayerTraits _copy({
+    required SiloDolbyVision7Transform? dolbyVision7Transform,
+    required bool playsDolbyVision8BaseLayer,
+  }) => SiloPlayerTraits(
     managesDynamicRange: managesDynamicRange,
     selectsAnyAudioTrack: selectsAnyAudioTrack,
     playsProgressive: playsProgressive,
@@ -109,7 +130,8 @@ class SiloPlayerTraits {
     loadsFontAttachments: loadsFontAttachments,
     sendsRequestHeaders: sendsRequestHeaders,
     authorizesByStreamReference: authorizesByStreamReference,
-    dolbyVision7Transform: transform,
+    dolbyVision7Transform: dolbyVision7Transform,
+    playsDolbyVision8BaseLayer: playsDolbyVision8BaseLayer,
   );
 
   /// The libmpv backend's traits (Windows, Linux): it decodes in software,
@@ -138,10 +160,12 @@ class SiloPlayerTraits {
   /// the embedded text and bitmap subtitles it extracts (SubRip, SSA, WebVTT,
   /// PGS, VobSub), but draws ASS without its styling and loads no attached
   /// fonts. It sends HDR and Dolby Vision to the display as they are and
-  /// maps nothing to an SDR screen itself. Its Dolby Vision profile 7
-  /// conversion depends on the device and settings, so the app adds it
-  /// ([withDolbyVision7Transform]).
+  /// maps nothing to an SDR screen itself. A profile 8 file falls back to
+  /// its base layer on a display without Dolby Vision. Its Dolby Vision
+  /// profile 7 conversion depends on the device and settings, so the app
+  /// adds it ([withDolbyVision7Transform]).
   static const media3 = SiloPlayerTraits(
+    playsDolbyVision8BaseLayer: true,
     selectsAnyAudioTrack: true,
     rendersEmbeddedSubtitles: true,
     drawsAssStyling: false,
@@ -218,6 +242,10 @@ class SiloPlayerTraits {
   /// What the player does with a Dolby Vision profile 7 file it plays whole
   /// (Media3's compat chain), or null when it doesn't convert one itself.
   final SiloDolbyVision7Transform? dolbyVision7Transform;
+
+  /// Shows a Dolby Vision profile 8 file's base layer on a display without
+  /// Dolby Vision ([siloClaimDolbyVision8BaseLayer]).
+  final bool playsDolbyVision8BaseLayer;
 }
 
 /// The capability half of a Silo playback start: `client_capabilities`, the
@@ -385,6 +413,9 @@ SiloClientCapabilities siloCapabilitiesFromDeviceProfile(
           if (traits.selectsAnyAudioTrack) siloClaimSelectedAudioTrack,
           if (traits.managesDynamicRange && anyHdr)
             siloClaimManagedDynamicRange,
+          if (traits.playsDolbyVision8BaseLayer &&
+              _allowsDolbyVision8Hdr10Base(codecProfiles))
+            siloClaimDolbyVision8BaseLayer,
         ],
         transformations: [?dolbyVision7?.toJson()],
       ),
@@ -513,6 +544,16 @@ Set<String> _excludedVideoCodecs(List<Map<String, dynamic>> codecProfiles) {
 
 /// The range types the codec profiles rule out for [codec], in Moonfin's
 /// upper-case spelling (`HDR10`, `HDR10_PLUS`, `DOVI_WITH_EL`…).
+/// Whether the profile lets HEVC Dolby Vision 8 with an HDR10 base layer
+/// (with or without HDR10+) direct play. Silo's base layer claim covers
+/// both, so a device the profile keeps off either (the MediaTek HDR10+
+/// defect) doesn't make it.
+bool _allowsDolbyVision8Hdr10Base(List<Map<String, dynamic>> codecProfiles) {
+  final ruledOut = _unsupportedRanges(codecProfiles, 'hevc');
+  return !ruledOut.contains(_rangeKey('DOVI_WITH_HDR10')) &&
+      !ruledOut.contains(_rangeKey('DOVI_WITH_HDR10_PLUS'));
+}
+
 Set<String> _unsupportedRanges(
   List<Map<String, dynamic>> codecProfiles,
   String codec,

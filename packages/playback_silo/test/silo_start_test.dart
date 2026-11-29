@@ -57,15 +57,18 @@ void main() {
         return server.bodies(startPath).single;
       }
 
-      List<dynamic> transformations(Map<String, dynamic> body) =>
+      Map<dynamic, dynamic> original(Map<String, dynamic> body) =>
           ((body['client_playback_context'] as Map)['deliveries']
-                  as Map)['original_http']['transformations']
-              as List;
+              as Map)['original_http'];
+      List<dynamic> transformations(Map<String, dynamic> body) =>
+          original(body)['transformations'] as List;
+      const dv8 = 'client_dv8_base_layer_fallback_v1';
 
       final direct = await start(directPlay: true);
       expect(siloSchemaErrors('PlaybackStartBody', direct), isEmpty);
       expect(direct['client_features'], contains('client_video_transformations_v1'));
       expect(transformations(direct).single['name'], 'client_dv7_to_hdr10');
+      expect(original(direct)['validated_claims'], contains(dv8));
 
       final server = await start(directPlay: false);
       expect(siloSchemaErrors('PlaybackStartBody', server), isEmpty);
@@ -74,6 +77,7 @@ void main() {
         isNot(contains('client_video_transformations_v1')),
       );
       expect(transformations(server), isEmpty);
+      expect(original(server)['validated_claims'], isNot(contains(dv8)));
     });
 
     test('what Moonfin asks for, in Silo\'s contract', () async {
@@ -198,6 +202,20 @@ void main() {
       expect(result.timelineOffset, Duration.zero);
       expect(result.serverOfferedDirectPlay, isTrue);
       expect(result.transcodingReasons, isEmpty);
+    });
+
+    test('the original file names only a Dolby Vision it leaves out', () {
+      List<String> reasons(String decision) => siloTranscodeReasons({
+        'delivery': 'original_http',
+        'decision_reason': decision,
+        'degradation_warnings': [
+          {'code': 'dolby_vision_base_layer_only'},
+        ],
+      });
+      expect(reasons('client_dv8_base_layer'), ['VideoRangeTypeNotSupported']);
+      expect(reasons('client_dv7_to_hdr10'), ['VideoRangeTypeNotSupported']);
+      expect(reasons('client_dv7_to_dv81'), isEmpty);
+      expect(reasons('container_normalization'), isEmpty);
     });
 
     test('the session is kept for reporting', () async {
