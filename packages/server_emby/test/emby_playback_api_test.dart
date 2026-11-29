@@ -185,4 +185,67 @@ void main() {
       ]);
     });
   });
+
+  group('play reports', () {
+    late List<(String, Map<String, dynamic>)> sent;
+    late EmbyPlaybackApi api;
+
+    setUp(() {
+      sent = [];
+      final dio = Dio()
+        ..interceptors.add(
+          _FakeServer((options, h) {
+            sent.add((options.path, options.data as Map<String, dynamic>));
+            h.resolve(Response(requestOptions: options, statusCode: 204));
+          }),
+        );
+      api = EmbyPlaybackApi(dio, () => 'http://emby.local');
+    });
+
+    test('a downloaded file plays under a made-up session id', () async {
+      await api.reportPlaybackStart({'ItemId': '28862', 'PositionTicks': 0});
+      await api.reportPlaybackProgress({
+        'ItemId': '28862',
+        'PositionTicks': 10,
+      });
+      await api.reportPlaybackStopped({'ItemId': '28862', 'PositionTicks': 20});
+
+      expect(sent.map((r) => r.$1), [
+        '/Sessions/Playing',
+        '/Sessions/Playing/Progress',
+        '/Sessions/Playing/Stopped',
+      ]);
+      expect(
+        sent.map((r) => r.$2['PlaySessionId']),
+        everyElement('moonfin-28862'),
+      );
+    });
+
+    test('a stop with no start before it opens the play first', () async {
+      await api.reportPlaybackStopped({'ItemId': '28862', 'PositionTicks': 20});
+
+      expect(sent.map((r) => r.$1), [
+        '/Sessions/Playing',
+        '/Sessions/Playing/Stopped',
+      ]);
+      expect(sent.first.$2['PositionTicks'], 20);
+      expect(
+        sent.map((r) => r.$2['PlaySessionId']),
+        everyElement('moonfin-28862'),
+      );
+    });
+
+    test("leaves a server's own session id alone", () async {
+      await api.reportPlaybackStopped({
+        'ItemId': '28862',
+        'PlaySessionId': 'server-session',
+      });
+
+      expect(sent.map((r) => r.$1), ['/Sessions/Playing/Stopped']);
+      expect(sent.single.$2, {
+        'ItemId': '28862',
+        'PlaySessionId': 'server-session',
+      });
+    });
+  });
 }
