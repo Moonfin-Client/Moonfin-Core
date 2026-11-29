@@ -18739,5 +18739,9 @@
     "afterHoursPerfect": "PERFEKT",
     "@afterHoursPerfect": {
         "description": "Flashes in the Case Stack arcade game when a case lands exactly on the one below"
+    },
+    "afterHoursBoxSet": "BOX-SET",
+    "@afterHoursBoxSet": {
+        "description": "Flashes in the Case Stack arcade game on every third perfect landing in a row, which widens the stack. A box set of discs"
     }
 }
