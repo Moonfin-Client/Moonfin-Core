@@ -1292,6 +1292,43 @@ void main() {
       vm.dispose();
     });
 
+    test('re-entry loads a favorite added elsewhere under the favorites filter', () async {
+      List<Map<String, dynamic>> lineupWith({String? favorite}) => [
+        for (var i = 0; i < 120; i++)
+          {
+            ...played('c$i', '$i', null),
+            if ('c$i' == favorite) 'UserData': {'IsFavorite': true},
+          },
+      ];
+      var lineup = lineupWith();
+      when(
+        () => liveTv.getChannels(
+          sortBy: any(named: 'sortBy'),
+          sortOrder: any(named: 'sortOrder'),
+          fields: any(named: 'fields'),
+          enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+          userId: any(named: 'userId'),
+        ),
+      ).thenAnswer((_) async => {'Items': lineup});
+      final clock = DateTime(2026, 9, 9, 20);
+      final vm = LiveTvGuideViewModel(
+        client,
+        initialSortBy: ChannelSortBy.lastPlayed,
+        now: () => clock,
+      );
+      await vm.load();
+      vm.setFilter(GuideFilter.favorites);
+      expect(vm.hasProgramsFor('c110'), isFalse);
+
+      // Favorited on another device, so it arrives only with the lineup.
+      lineup = lineupWith(favorite: 'c110');
+      await vm.reloadIfStale();
+      await Future<void>.delayed(Duration.zero);
+      expect(vm.filteredChannels.map((c) => c.id), ['c110']);
+      expect(vm.hasProgramsFor('c110'), isTrue);
+      vm.dispose();
+    });
+
     test('re-entry under another sort does not refetch the lineup', () async {
       _stubChannels(liveTv, [_channel('c1', number: '1')]);
       final clock = DateTime(2026, 9, 9, 20);

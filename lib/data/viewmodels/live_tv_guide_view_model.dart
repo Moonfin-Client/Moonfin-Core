@@ -1056,6 +1056,19 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       return;
     }
     _restartProgramWalk();
+    // The refetch can bring a favorite added elsewhere, and the user-data sync
+    // that would load its row is held off while the refetch publishes.
+    if (_filter == GuideFilter.favorites) {
+      unawaited(
+        ensureProgramsForChannels([
+          for (final c in _channels)
+            if (c.isFavorite) c.id,
+        ]).catchError((Object _) {
+          // The row stays unloaded, so reselecting the filter or the next
+          // favorite change asks again.
+        }),
+      );
+    }
   }
 
   /// Call when the guide is left after paging the window ahead or to another
