@@ -3,6 +3,7 @@
 #include <flutter/event_stream_handler_functions.h>
 #include <flutter/standard_method_codec.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <string>
@@ -136,6 +137,49 @@ void NativeGame::HandleMethod(
     g_dart_mask = static_cast<uint16_t>(method_call_args::GetInt(map, "mask", 0));
     PushInput();
     result->Success();
+  } else if (method == "setPadState") {
+    // Dart sends analog separately from the digital mask. Preserve held keys
+    // and Start/Select pulses when publishing the complete state to the host.
+    const int port = method_call_args::GetInt(map, "port", 0);
+    if (host_ && port == 0) {
+      auto axis = [&](const char* key) {
+        return static_cast<int16_t>(std::clamp(
+            method_call_args::GetInt(map, key, 0), -32767, 32767));
+      };
+      auto trigger = [&](const char* key) {
+        return static_cast<uint16_t>(std::clamp(
+            method_call_args::GetInt(map, key, 0), 0, 32767));
+      };
+      lh_set_pad_state(host_, port,
+                      static_cast<uint16_t>(g_dart_mask.load() |
+                                            g_pulse_mask.load()),
+                      axis("lx"), axis("ly"), axis("rx"), axis("ry"),
+                      trigger("l2"), trigger("r2"));
+    }
+    result->Success();
+  } else if (method == "analogStickPorts") {
+    result->Success(flutter::EncodableValue(
+        host_ ? static_cast<int>(lh_analog_stick_ports(host_)) : 0));
+  } else if (method == "getInputDescriptors") {
+    flutter::EncodableList descriptors;
+    const int count = host_ ? lh_input_descriptor_count(host_) : 0;
+    for (int i = 0; i < count; ++i) {
+      lh_input_descriptor descriptor{};
+      if (lh_get_input_descriptor(host_, i, &descriptor) != 0) break;
+      descriptors.emplace_back(flutter::EncodableMap{
+          {flutter::EncodableValue("port"),
+           flutter::EncodableValue(static_cast<int>(descriptor.port))},
+          {flutter::EncodableValue("device"),
+           flutter::EncodableValue(static_cast<int>(descriptor.device))},
+          {flutter::EncodableValue("index"),
+           flutter::EncodableValue(static_cast<int>(descriptor.index))},
+          {flutter::EncodableValue("id"),
+           flutter::EncodableValue(static_cast<int>(descriptor.id))},
+          {flutter::EncodableValue("description"),
+           flutter::EncodableValue(descriptor.description)},
+      });
+    }
+    result->Success(flutter::EncodableValue(descriptors));
   } else if (method == "pulseButton") {
     int index = method_call_args::GetInt(map, "index", -1);
     int duration = method_call_args::GetInt(map, "durationMs", 150);

@@ -6,6 +6,61 @@ import 'package:moonfin/util/native_controller_player_assignments.dart';
 import 'package:moonfin/util/core_input_descriptors.dart';
 
 void main() {
+  testWidgets('N64 punch is labelled B without changing the saved binding', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              NativeControllerMappingScreen(
+                devices: const [
+                  NativeControllerDevice(id: 'pad:xbox', name: 'Xbox', port: 0),
+                ],
+                mappings: const {
+                  // Xbox B is assigned to libretro id 1 (Moonfin's generic X).
+                  'pad:xbox': NativeControllerMapping({1001: RetroPadButton.x}),
+                },
+                inputDescriptors: CoreInputDescriptors.fromChannelPayload(
+                  const [
+                    {
+                      'port': 0,
+                      'device': 1,
+                      'index': 0,
+                      'id': 0,
+                      'description': 'A Button',
+                    },
+                    {
+                      'port': 0,
+                      'device': 1,
+                      'index': 0,
+                      'id': 1,
+                      'description': 'B Button',
+                    },
+                    {
+                      'port': 0,
+                      'device': 1,
+                      'index': 0,
+                      'id': 8,
+                      'description': 'C-Down',
+                    },
+                  ],
+                ),
+                onMappingChanged: (_, _) async {},
+                onClose: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('B Button'), findsOneWidget);
+    expect(find.text('B / Circle'), findsOneWidget);
+    expect(find.text('X'), findsNothing);
+  });
+
   const deviceA = NativeControllerDevice(id: 'a', name: 'Pad A');
   const deviceB = NativeControllerDevice(id: 'b', name: 'Pad B');
   const deviceC = NativeControllerDevice(id: 'c', name: 'Pad C');
