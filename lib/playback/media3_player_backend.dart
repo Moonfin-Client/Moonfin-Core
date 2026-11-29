@@ -469,7 +469,11 @@ class Media3PlayerBackend extends PlayerBackend
         _bufferingStream.add(false);
         _completedStream.add(false);
       case 'syncDelays':
-        _audioDelaySeconds = _toInt(map['audioDelayMs']) / 1000.0;
+        // A request still waiting on the debounce is newer than the value
+        // the native side last applied, so keep it until the timer sends it.
+        if (_audioDelayDebounce == null) {
+          _audioDelaySeconds = _toInt(map['audioDelayMs']) / 1000.0;
+        }
         _audioDelayBaseSeconds = _toInt(map['audioDelayBaseMs']) / 1000.0;
         subtitleDelaySeconds = _toInt(map['subtitleDelayMs']) / 1000.0;
       case 'volumeBoost':

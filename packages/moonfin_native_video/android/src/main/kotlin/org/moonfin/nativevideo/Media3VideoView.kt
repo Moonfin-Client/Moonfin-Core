@@ -4431,9 +4431,11 @@ class Media3VideoView(
                 !currentAudioIsLossless &&
                 // A tunneled pipeline syncs video to audio in the platform,
                 // below the player clock that BitstreamDelayAudioSink shifts,
-                // so a passthrough delay would be silently ignored. Keep
-                // tunneling off while a passthrough delay is in effect.
-                bitstreamDelayMs() == 0L &&
+                // so a passthrough delay would be silently ignored. It also
+                // requires audio processors to keep buffer durations, which
+                // the PCM delay breaks by trimming or padding. Keep tunneling
+                // off while either delay is in effect.
+                !audioDelayInEffect() &&
                 // App-side IEC packing writes PCM-shaped bursts that must
                 // never get HW_AV_SYNC headers, so tunneling stays off while
                 // the IEC output mode is live (it returns after the session
@@ -4613,17 +4615,22 @@ class Media3VideoView(
         }
     }
 
-    /** The delay a bitstream gets: the saved default plus this playback's. */
-    private fun bitstreamDelayMs(): Long = audioDelayMs + audioDelayBitstreamBaseMs
+    /**
+     * Whether any audio delay applies: to decoded PCM or to a bitstream, each
+     * the saved default plus this playback's. Either one rules out tunneling.
+     */
+    private fun audioDelayInEffect(): Boolean =
+        audioDelayMs + audioDelayPcmBaseMs != 0L ||
+            audioDelayMs + audioDelayBitstreamBaseMs != 0L
 
     private fun updateAudioDelay(arguments: Any?) {
         val nextDelayMs = parseDelayMs(arguments).coerceIn(-2000L, 2000L)
         if (audioDelayMs == nextDelayMs) {
             return
         }
-        val gateBefore = bitstreamDelayMs() == 0L
+        val gateBefore = audioDelayInEffect()
         audioDelayMs = nextDelayMs
-        val tunnelingGateChanged = gateBefore != (bitstreamDelayMs() == 0L)
+        val tunnelingGateChanged = gateBefore != audioDelayInEffect()
         audioDelayProcessor.setDelayMs(nextDelayMs)
         if (tunnelingGateChanged && player.currentMediaItem != null) {
             // Moving off (or back to) zero flips the tunneling gate.

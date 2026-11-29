@@ -141,5 +141,14 @@ void main() {
       expect(backend.audioDelayBaseSeconds, -0.2);
       expect(player.native.properties['audio-delay'], '-0.150');
     });
+
+    test('applies a saved delay changed during playback', () async {
+      await backend.setAudioDelay(0.05);
+
+      await prefs.set(UserPreferences.audioDelayDecoded, -100);
+      await _flush();
+      expect(backend.audioDelayBaseSeconds, -0.1);
+      expect(player.native.properties['audio-delay'], '-0.050');
+    });
   });
 }

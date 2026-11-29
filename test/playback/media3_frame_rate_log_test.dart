@@ -523,6 +523,30 @@ void main() {
     expect(args['audioDelayMs'], 0);
   });
 
+  test('a delay sync keeps an audio delay that is waiting to be sent', () async {
+    final calls = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_control, (call) async {
+          calls.add(call);
+          return null;
+        });
+
+    await backend.setAudioDelay(-0.01);
+    // The output switches to a bitstream before the debounce sends -10 ms,
+    // so the native side still reports the delay it last applied.
+    await _send(<String, dynamic>{
+      'event': 'syncDelays',
+      'audioDelayMs': 0,
+      'audioDelayBaseMs': -300,
+      'subtitleDelayMs': 0,
+    });
+    expect(backend.audioDelayBaseSeconds, -0.3);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+
+    final sent = calls.lastWhere((c) => c.method == 'setAudioDelay');
+    expect((sent.arguments as Map)['delayMs'], -10);
+  });
+
   test('a start held for the mode switch says how long', () async {
     await _send(<String, dynamic>{
       'event': 'startHeldForDisplayMode',

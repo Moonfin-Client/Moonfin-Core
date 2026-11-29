@@ -2315,6 +2315,11 @@ class MediaKitPlayerBackend extends PlayerBackend
     }
 
     unawaited(_configureLetterboxCropper());
+    // The player shows the saved delay as soon as it changes, so mpv has to
+    // apply it then too, not only at the next file.
+    if (audioDelayBaseSeconds != _appliedAudioDelayBaseSeconds) {
+      unawaited(_applyAudioDelay());
+    }
 
     if (_audioPassthroughApplyInProgress) {
       _audioPassthroughApplyQueued = true;
@@ -3566,11 +3571,16 @@ class MediaKitPlayerBackend extends PlayerBackend
     }
   }
 
+  /// The saved default last written to mpv, to spot a change in settings.
+  double _appliedAudioDelayBaseSeconds = 0.0;
+
   /// Writes the saved default plus this playback's delay to mpv.
   Future<void> _applyAudioDelay() async {
     final native = _player.platform;
     if (native is! NativePlayer) return;
-    final total = _audioDelaySeconds + audioDelayBaseSeconds;
+    final base = audioDelayBaseSeconds;
+    _appliedAudioDelayBaseSeconds = base;
+    final total = _audioDelaySeconds + base;
     await _nativeSetProperty(native, 'audio-delay', total.toStringAsFixed(3));
   }
 
