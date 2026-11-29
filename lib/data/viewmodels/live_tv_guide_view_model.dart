@@ -694,9 +694,12 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   Future<void> _refreshRecordingState() async {
     final recordingRevision = liveTvRecordingRevision.value;
     try {
-      if (_isCategory(_filter)) await _refreshCategoryRows();
+      final categoryApplied =
+          !_isCategory(_filter) || await _refreshCategoryRows();
       await _refreshLoadedChannels(_now());
-      _loadedRecordingRevision = recordingRevision;
+      // A category refresh cut short by a re-sort or filter change left its
+      // rows unread, so leave the revision behind for the next re-entry.
+      if (categoryApplied) _loadedRecordingRevision = recordingRevision;
     } catch (_) {
       await _reloadPrograms();
     }
@@ -704,8 +707,9 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
   /// A category view keeps its own program lists. A recording change doesn't
   /// change which programs belong to the category, so the channels already
-  /// shown are fetched again and their lists swapped.
-  Future<void> _refreshCategoryRows() async {
+  /// shown are fetched again and their lists swapped. False when a newer
+  /// category request discarded the responses.
+  Future<bool> _refreshCategoryRows() async {
     final request = _categoryRequest;
     final filter = _filter;
     final channels = _categoryPrograms.keys
@@ -718,13 +722,14 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     for (var i = 0; i < channels.length; i += size) {
       final batch = channels.sublist(i, min(i + size, channels.length));
       final fetched = await _fetchPrograms(batch, category: filter);
-      if (request != _categoryRequest) return;
+      if (request != _categoryRequest) return false;
       for (final channel in batch) {
         final programs = fetched[channel.id];
         if (programs != null) _categoryPrograms[channel.id] = programs;
       }
     }
     _notifyListeners();
+    return true;
   }
 
   /// Records the showings of this program's series that [episodes] picks, or
