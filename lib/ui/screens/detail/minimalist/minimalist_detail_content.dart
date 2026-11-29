@@ -376,10 +376,9 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
     final kidsMode = widget.prefs.get(UserPreferences.kidsModeEnabled);
     final sections = DetailSectionVisibility.of(widget.prefs);
     final showExtras =
-        !hasEpisodes &&
         !kidsMode &&
         sections.shows(DetailSection.extras) &&
-        _vm.features.isNotEmpty;
+        _vm.extras.isNotEmpty;
     final l10n = AppLocalizations.of(context);
     // A collection's own titles are what it's for, so Kids Mode keeps them.
     final ownTitles = collectionGroups(_vm, widget.prefs, l10n);
@@ -419,7 +418,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
 
     SpotlightModalContent buildContent() {
       final byCategory = <String, List<AggregatedItem>>{};
-      for (final extra in _vm.features) {
+      for (final extra in _vm.extras) {
         byCategory.putIfAbsent(getExtraCategory(extra), () => []).add(extra);
       }
       final orderedCategories = extraCategoriesOrder

@@ -534,9 +534,9 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     final vm = pageViewModel;
     final out = <DetailPageSection>[];
 
-    if (sections.shows(DetailSection.extras) && vm.features.isNotEmpty) {
+    if (sections.shows(DetailSection.extras) && vm.extras.isNotEmpty) {
       final node = pageNode('extras');
-      final items = vm.features;
+      final items = vm.extras;
       out.add(
         DetailPageSection(
           node: node,

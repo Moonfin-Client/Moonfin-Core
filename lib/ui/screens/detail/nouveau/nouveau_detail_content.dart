@@ -162,7 +162,7 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
       _ when key == _chaptersSectionKey =>
         _visibility.shows(DetailSection.chapters) && item.chapters.isNotEmpty,
       _ when key == _extrasSectionKey =>
-        _visibility.shows(DetailSection.extras) && _vm.features.isNotEmpty,
+        _visibility.shows(DetailSection.extras) && _vm.extras.isNotEmpty,
       _ when key == _discoverySectionKey =>
         NouveauDiscoverySection.shouldInclude(_vm, _visibility),
       _ when key == _reviewsSectionKey =>
@@ -1477,7 +1477,7 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
   Widget _buildExtrasSection() {
     return NouveauExtrasSection(
       key: _extrasSectionKey,
-      items: _vm.features,
+      items: _vm.extras,
       imageApi: _vm.imageApi,
       prefs: widget.prefs,
       onNavigateUp: () => _moveUp(_extrasSectionKey),
