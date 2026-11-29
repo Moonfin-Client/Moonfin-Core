@@ -18735,5 +18735,9 @@
     "afterHoursNoScores": "Inga resultat ännu",
     "@afterHoursNoScores": {
         "description": "Shown in place of a leaderboard nobody has played yet"
+    },
+    "afterHoursPerfect": "PERFEKT",
+    "@afterHoursPerfect": {
+        "description": "Flashes in the Case Stack arcade game when a case lands exactly on the one below"
     }
 }
