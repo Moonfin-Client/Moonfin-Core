@@ -18956,5 +18956,9 @@
     "navReelSwipeHint": "Wische zum Drehen, tippe zum Öffnen in die Mitte",
     "@navReelSwipeHint": {
         "description": "Hint at the bottom of the Reel sidebar on phones"
+    },
+    "sharedKeep": "Behalten",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
