@@ -19184,5 +19184,9 @@
     "personalRatingIntervalQuarter": "Cuartos (0,25)",
     "@personalRatingIntervalQuarter": {
         "description": "Short label for quarter-step (0.25) personal rating intervals."
+    },
+    "sharedKeep": "Conservar",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
