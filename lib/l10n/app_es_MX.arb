@@ -7755,5 +7755,9 @@
     "sidebarStyleClassic": "Clásico",
     "@sidebarStyleClassic": {
         "description": "Sidebar style: the standard rail that grows into a labeled list"
+    },
+    "sharedKeep": "Mantener",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
