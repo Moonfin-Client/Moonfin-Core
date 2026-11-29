@@ -460,6 +460,7 @@ class _StageDetailContentState extends State<StageDetailContent>
       actionsExpanded: widget.actionsExpanded,
       onActionsExpandedChanged: widget.onActionsExpandedChanged,
       omitTrackButtons: true,
+      omitDownloads: true,
       labelsUnderCircles: landscape,
     );
 
