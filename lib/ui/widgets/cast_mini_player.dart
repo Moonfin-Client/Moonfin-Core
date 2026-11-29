@@ -10,6 +10,7 @@ import '../../data/services/cast/cast_service.dart';
 import '../../data/services/cast/cast_target.dart';
 import '../../data/services/media_server_client_factory.dart';
 import '../../l10n/app_localizations.dart';
+import '../navigation/app_router.dart';
 import '../util/error_message.dart';
 import '../../util/audio_labels.dart';
 import 'overlay_sheet.dart';
@@ -295,8 +296,13 @@ class _CastMiniPlayerContentState extends State<_CastMiniPlayerContent> {
     _doAction(() => _castService.seek(_kind, positionTicks: ticks));
   }
 
+  /// The mini player sits in `MaterialApp.builder`, above the router's
+  /// Navigator, so its sheets open on the navigator's context.
+  BuildContext get _sheetContext =>
+      appRouter.routerDelegate.navigatorKey.currentContext ?? context;
+
   void _showFullControls() {
-    showCastControlsSheet(context, castService: _castService);
+    showCastControlsSheet(_sheetContext, castService: _castService);
   }
 
   void _showTrackSelector({required bool audio}) {
@@ -317,7 +323,7 @@ class _CastMiniPlayerContentState extends State<_CastMiniPlayerContent> {
             GetIt.instance<MediaServerClient>();
 
     showFocusRestoringModalBottomSheet<void>(
-      context: context,
+      context: _sheetContext,
       backgroundColor: AppColorScheme.surface,
       isScrollControlled: true,
       builder: (sheetCtx) => DraggableScrollableSheet(
