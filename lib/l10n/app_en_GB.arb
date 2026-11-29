@@ -12839,5 +12839,9 @@
     "calendarSettingsColorBy": "Colour by",
     "@calendarSettingsColorBy": {
         "description": "Calendar setting for what the colors on calendar entries mean. The choices are Type and Status"
+    },
+    "sharedKeep": "Keep",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }
