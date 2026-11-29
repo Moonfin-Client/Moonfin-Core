@@ -915,10 +915,30 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
     }
 
     try {
+      final rawStreams = (mediaSource['MediaStreams'] as List?)
+              ?.whereType<Map>()
+              .map((e) => e.cast<String, dynamic>())
+              .toList() ??
+          const <Map<String, dynamic>>[];
+      final audioStreams =
+          rawStreams.where((s) => s['Type'] == 'Audio').toList();
+      final manager = GetIt.instance<PlaybackManager>();
+      final currentQueueItem = manager.queueService.currentItem;
+      final isPlayingThisItem =
+          currentQueueItem is AggregatedItem && currentQueueItem.id == item.id;
+      final effectiveAudio = highlightedAudioIndex(
+        audioStreams: audioStreams,
+        seriesId: item.seriesId,
+        originalLanguage: item.originalLanguage,
+        selectedIndex: requestedAudioIndex,
+        activePlaybackIndex:
+            isPlayingThisItem ? manager.audioStreamIndex : null,
+      );
+
       final parsed = await fetchDetailPlaybackInfo(
         itemId: requestedItemId,
         mediaSourceId: requestedMediaSourceId,
-        audioStreamIndex: requestedAudioIndex,
+        audioStreamIndex: requestedAudioIndex ?? effectiveAudio,
         subtitleStreamIndex: requestedSubtitleIndex,
         hasOtherVersions: item.mediaSources.length > 1,
       );
