@@ -238,6 +238,9 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
 
     private var foregroundObserver: NSObjectProtocol?
 
+    /// The running reload of a released session, shared by every caller.
+    private var foregroundRestore: Task<Bool, Never>?
+
     /// The engine tears the video pipeline down when the app is suspended
     /// without PiP or background playback keeping it alive, and by its own
     /// contract the host reloads and repauses on foreground return. Without
@@ -254,7 +257,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 // which registered first, has already run by the time this
                 // executes.
                 Task { @MainActor in
-                    await self?.reloadAfterBackgroundTeardownIfNeeded()
+                    await self?.restoreAfterBackgroundTeardown()
                 }
             }
         #endif
@@ -267,14 +270,28 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         }
     }
 
-    private func reloadAfterBackgroundTeardownIfNeeded() async {
-        guard ownsEngine, !isAudioOnlySession else { return }
-        // The teardown leaves the session paused with no backend, which is
-        // the one state an ordinary pause never produces.
-        guard state == .paused else { return }
-        guard let engine = Self.sharedEngine(),
-            engine.playbackBackend == .none
-        else { return }
+    private func needsForegroundRestore(_ engine: AetherEngine) -> Bool {
+        ownsEngine && !isAudioOnlySession && engine.needsForegroundVideoRestore
+    }
+
+    /// Reloads a released session once and leaves it paused. Returns false
+    /// only when there is no engine or the reload failed.
+    @discardableResult
+    private func restoreAfterBackgroundTeardown() async -> Bool {
+        if let running = foregroundRestore { return await running.value }
+        guard let engine = Self.sharedEngine() else { return false }
+        guard needsForegroundRestore(engine) else { return true }
+        let restore = Task { @MainActor [weak self] () -> Bool in
+            guard let self else { return false }
+            return await self.reloadAfterBackgroundTeardown(engine)
+        }
+        foregroundRestore = restore
+        let restored = await restore.value
+        foregroundRestore = nil
+        return restored
+    }
+
+    private func reloadAfterBackgroundTeardown(_ engine: AetherEngine) async -> Bool {
         // The engine's reload restores an older subtitle snapshot after its
         // async load. Re-assert the latest host choice only once that completes.
         let generation = loadGeneration
@@ -282,11 +299,15 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         primaryReloadSelection.beginReload(previouslyActive: lastReadyPrimaryActive)
         do {
             try await engine.reloadAtCurrentPosition()
-            guard ownsEngine, generation == loadGeneration else { return }
+            guard ownsEngine, generation == loadGeneration else { return false }
             reapplySecondaryAfterReload(force: true)
             if engine.isSessionReady { reapplyPrimaryAfterReload(force: true) }
             engine.pause()
+            return true
         } catch {
+            // Ignore the failure of a reload that a newer load or a stop replaced.
+            guard ownsEngine, generation == loadGeneration, !(error is CancellationError)
+            else { return false }
             // Every recovery downstream re-resolves against the server, which
             // the manager refuses for local media, so a recoverable failure
             // here is dropped and the player spins on.
@@ -296,6 +317,20 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 "recoverable": false,
                 "message": "Reload after background return failed: \(error)",
             ])
+            return false
+        }
+    }
+
+    /// Runs `action` now, or once a released session is reloaded.
+    private func afterForegroundRestore(_ action: @escaping @MainActor (AetherEngine) async -> Void) {
+        guard let engine = Self.sharedEngine() else { return }
+        guard foregroundRestore != nil || needsForegroundRestore(engine) else {
+            Task { @MainActor in await action(engine) }
+            return
+        }
+        Task { @MainActor in
+            guard await self.restoreAfterBackgroundTeardown() else { return }
+            await action(engine)
         }
     }
 
@@ -1375,7 +1410,12 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     }
 
     func resume() {
-        Self.sharedEngine()?.play()
+        guard let engine = Self.sharedEngine() else { return }
+        guard foregroundRestore != nil || needsForegroundRestore(engine) else {
+            engine.play()
+            return
+        }
+        afterForegroundRestore { $0.play() }
     }
 
     /// Stops playback but keeps the panel's display mode: queue advance and
@@ -1443,7 +1483,10 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     }
 
     func seek(to seconds: TimeInterval) {
-        Task { await Self.sharedEngine()?.seek(to: clampedToRecorded(seconds)) }
+        afterForegroundRestore { [weak self] engine in
+            guard let self else { return }
+            await engine.seek(to: self.clampedToRecorded(seconds))
+        }
     }
 
     /// A recording still being written only reaches so far, and AVPlayer
