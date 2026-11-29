@@ -18831,5 +18831,9 @@
     "afterHoursPixelPurgeGenre": "Paddle breaker",
     "@afterHoursPixelPurgeGenre": {
         "description": "Kind of game Pixel Purge is, a brick breaker with a paddle"
+    },
+    "afterHoursPixelPurgePitch": "En dålig kodning har gjort att bilden är full av blockiga artefakter, och de kryper lite grann nedåt för varje sekund. Tryck på uppspelningsknappen samtidigt som du håller muspekaren över sökreglaget för att ta bort dem innan de når dit.",
+    "@afterHoursPixelPurgePitch": {
+        "description": "Two sentence description of the Pixel Purge arcade game. The ball is a play button and the paddle is the seek bar"
     }
 }
