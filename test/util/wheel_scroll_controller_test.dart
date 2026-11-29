@@ -123,8 +123,9 @@ void main() {
     await tester.pump(frame);
     await tester.pump(frame);
     await wheel(tester, 6);
+    await wheel(tester, -2);
     await tester.pumpAndSettle();
-    expect(controller.offset, 65);
+    expect(controller.offset, 63);
   }, variant: linuxAndWindows);
 
   testWidgets('a layout correction stays during a glide', (tester) async {

@@ -56,17 +56,20 @@ class _WheelScrollPosition extends ScrollPositionWithSingleContext {
   @override
   void pointerScroll(double delta) {
     final glide = _glide;
+    final small =
+        delta.abs() < _smallestNotch * ScrollSensitivityBinding.current;
     if (delta == 0.0 ||
         SemanticsBinding.instance.disableAnimations ||
-        (glide == null &&
-            delta.abs() < _smallestNotch * ScrollSensitivityBinding.current)) {
+        (glide == null && small)) {
       super.pointerScroll(delta);
       return;
     }
 
     // The same way adds to what's left. Turning back drops it, so the list
-    // reverses within about 30 ms.
-    final adds = glide != null && (glide.target - pixels) * delta > 0;
+    // reverses within about 30 ms. A small step always adds, because it can be
+    // the sideways part of a diagonal scroll.
+    final adds =
+        glide != null && (small || (glide.target - pixels) * delta > 0);
     final target = ((adds ? glide.target : pixels) + delta).clamp(
       minScrollExtent,
       maxScrollExtent,
