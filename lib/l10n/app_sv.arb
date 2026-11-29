@@ -18731,5 +18731,9 @@
     "afterHoursTouch": "Touch",
     "@afterHoursTouch": {
         "description": "Label before the touchscreen controls of an arcade game"
+    },
+    "afterHoursNoScores": "Inga resultat ännu",
+    "@afterHoursNoScores": {
+        "description": "Shown in place of a leaderboard nobody has played yet"
     }
 }
