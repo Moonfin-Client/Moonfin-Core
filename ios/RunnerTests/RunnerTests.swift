@@ -831,3 +831,61 @@ final class NowPlayingSubtitleTrackTests: XCTestCase {
         XCTAssertEqual(controller.selectLanguageOption(option("4"), enable: true), .noSuchContent)
     }
 }
+
+final class SubtitleFallbackFontTests: XCTestCase {
+    /// One line in a style font the file never attached and the device doesn't
+    /// have, the usual case for fansubs.
+    private func render(_ text: String) -> Data? {
+        let header = """
+            [Script Info]
+            ScriptType: v4.00+
+            PlayResX: 1200
+            PlayResY: 200
+
+            [V4+ Styles]
+            Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, \
+            BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, \
+            BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+            Style: Default,Missing Font,60,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,\
+            0,0,0,0,100,100,0,0,1,0,0,7,10,10,10,1
+
+            [Events]
+            Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+            """
+        let renderer = AssRenderer()
+        guard renderer.configure(header: header.data(using: .utf8)) else { return nil }
+        renderer.setFrameSize(width: 1200, height: 200)
+        renderer.processEvent(
+            "0,0,Default,,0,0,0,,{\\pos(20,20)}\(text)", startMs: 0, durationMs: 5000)
+        guard case .image(let image) = renderer.render(atTimeMs: 1000) else { return nil }
+        return image.dataProvider?.data as Data?
+    }
+
+    func testEveryBundledScriptDrawsWithItsOwnFont() {
+        let samples = [
+            ("Noto Sans", "Subtitles 0123"),
+            ("Noto Sans CJK SC", "中文字幕，繁體한국어カタカナ"),
+            ("Noto Sans Thai", "ภาษาไทย"),
+            ("Noto Sans Arabic", "العربية"),
+            ("Noto Sans Hebrew", "עברית"),
+            ("Noto Sans Devanagari", "हिन्दी"),
+            ("Noto Sans Telugu", "తెలుగు"),
+            ("Noto Sans Malayalam", "മലയാളം"),
+            ("Noto Sans Sinhala", "සිංහල"),
+            ("Noto Sans Khmer", "ភាសាខ្មែរ"),
+            ("Noto Sans Myanmar", "မြန်မာ"),
+            ("Noto Sans Georgian", "ქართული"),
+            ("Noto Sans Armenian", "Հայերեն"),
+            ("Noto Sans Ethiopic", "አማርኛ"),
+            ("Noto Sans Symbols 2", "✗✘"),
+            ("Noto Music", "𝄞𝄢"),
+        ]
+        for (family, text) in samples {
+            let fallback = render(text)
+            XCTAssertNotNil(fallback, family)
+            XCTAssertEqual(fallback, render("{\\fn\(family)}\(text)"), family)
+            // Missing glyphs all draw the same box, so only real ones change when reversed.
+            XCTAssertNotEqual(fallback, render(String(text.reversed())), family)
+        }
+    }
+}

@@ -2305,11 +2305,9 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 return true
             }
             resetAssState()
-            let attachments = engine.fontAttachments.map { ($0.filename, $0.data) }
-            let fontsDir = SubtitleFontLocator.materializeFontsDirectory(attachments: attachments)
             guard assRenderer.configure(
                 header: header.data(using: .utf8),
-                fontsDir: fontsDir
+                attachments: engine.fontAttachments.map { ($0.filename, $0.data) }
             ) else { return false }
             assConfiguredForTrackID = track.id
             assConfiguredHeader = header
