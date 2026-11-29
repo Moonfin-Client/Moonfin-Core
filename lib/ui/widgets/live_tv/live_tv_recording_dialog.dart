@@ -301,10 +301,12 @@ Widget _recordingDialog({
   );
 }
 
-/// Whether [program] is airing now, which is when a player can record it.
+/// Whether the user may manage recordings and [program] is airing now, which
+/// is when a player can record it.
 bool canRecordAiring(GuideProgram? program) {
   final now = DateTime.now();
-  return program != null &&
+  return canManageLiveTv() &&
+      program != null &&
       program.id.isNotEmpty &&
       !now.isBefore(program.startDate) &&
       now.isBefore(program.endDate);

@@ -2688,14 +2688,17 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         (o) => !timerOthers.any((t) => t.userId == o.userId),
       ),
     ];
+    final canManage = canManageLiveTv();
     // A series episode is joined through its series, so only a one-off
     // recording offers Add to My Recordings.
     final joinProgram =
+        canManage &&
         !isEnded &&
         timerId.isNotEmpty &&
         !hasSeriesTimer &&
         owners?.isMine(OwnedKind.timer, timerId) == false;
     final joinSeries =
+        canManage &&
         seriesTimerId.isNotEmpty &&
         owners?.isMine(OwnedKind.series, seriesTimerId) == false;
 
@@ -2836,7 +2839,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                 child: Text(l10n.addToMyRecordings),
               ),
             // That airing is over. Single-episode recording no longer applies.
-            if (!isEnded)
+            if (canManage && !isEnded)
               adaptiveDialogAction(
                 focusRingColor: AppColorScheme.accent,
                 autofocus: isRecordingNow,
@@ -2933,7 +2936,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                 ),
                 child: Text(l10n.addSeriesToMyRecordings),
               )
-            else if (hasSeriesTimer)
+            else if (canManage && hasSeriesTimer)
               adaptiveDialogAction(
                 focusRingColor: AppColorScheme.accent,
                 onPressed: () async {
@@ -2972,7 +2975,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                 },
                 child: Text(l10n.seriesRecordingSettings),
               ),
-            if (program.isSeries)
+            if (canManage && program.isSeries)
               adaptiveDialogAction(
                 focusRingColor: AppColorScheme.accent,
                 onPressed: () async {

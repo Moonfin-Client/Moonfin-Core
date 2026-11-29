@@ -28,8 +28,8 @@ IncompleteRecordingsService? get _service =>
     ? GetIt.instance<IncompleteRecordingsService>()
     : null;
 
-/// True when the signed-in user may change recordings, which Keep as Complete
-/// and the Record prompt's second choice both need. The server checks again.
+/// True when the signed-in user may create, change or cancel recordings. The
+/// server checks again.
 bool canManageLiveTv() {
   if (!GetIt.instance.isRegistered<UserRepository>()) return false;
   return GetIt.instance<UserRepository>().currentUser?.canManageLiveTv ?? false;

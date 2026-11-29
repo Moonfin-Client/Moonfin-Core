@@ -607,6 +607,7 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
   }
 
   Future<void> _cancelTimer(RecordingItem item) async {
+    if (!canManageLiveTv()) return;
     final l10n = AppLocalizations.of(context);
     // Other owners get the shared warning in place of this question.
     final confirmed = await confirmRecordingCancel(
@@ -657,6 +658,7 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
   }
 
   Future<void> _showSeriesTimerOptions(SeriesTimerItem timer) async {
+    if (!canManageLiveTv()) return;
     final option = await showSeriesTimerOptionsDialog(
       context: context,
       name: timer.name,

@@ -12,6 +12,7 @@ import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/focus_scroll.dart';
 import '../../widgets/adaptive/adaptive_dialog.dart';
+import '../../widgets/live_tv/incomplete_recording.dart';
 import '../../widgets/live_tv/shared_recording_warning.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/focus/request_initial_focus.dart';
@@ -119,6 +120,7 @@ class _LiveTvScheduleScreenState extends State<LiveTvScheduleScreen> {
   }
 
   Future<void> _cancelTimer(RecordingItem item) async {
+    if (!canManageLiveTv()) return;
     final l10n = AppLocalizations.of(context);
     // Other owners get the shared warning in place of this question.
     final confirmed = await confirmRecordingCancel(

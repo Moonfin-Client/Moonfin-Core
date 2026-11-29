@@ -85,7 +85,8 @@ enum DetailButton {
       DetailButton.watchWithGroup => _syncPlayAvailable,
       DetailButton.keepAsComplete =>
         _incompleteRecordingsSupported && canManageLiveTv(),
-      DetailButton.addToMyRecordings => _recordingOwnersSupported,
+      DetailButton.addToMyRecordings =>
+        _recordingOwnersSupported && canManageLiveTv(),
       // Not when no signed-in server has playlists (all Silo, say).
       DetailButton.playlist => playlistsOnAnySignedInServer(),
       _ => true,

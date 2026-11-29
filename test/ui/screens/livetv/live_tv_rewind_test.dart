@@ -11,6 +11,8 @@ import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:moonfin/auth/models/user.dart';
+import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/services/log_service.dart';
 import 'package:moonfin/data/services/user_data_sync.dart';
@@ -205,7 +207,19 @@ void main() {
       ..registerSingleton<MediaServerClient>(client)
       ..registerSingleton<ScreensaverController>(_Screensaver())
       ..registerSingleton<PipService>(PipService())
-      ..registerSingleton<LogService>(_Log());
+      ..registerSingleton<LogService>(_Log())
+      ..registerSingleton<UserRepository>(
+        UserRepository()..setCurrentUser(
+          PrivateUser(
+            id: 'u1',
+            name: 'Viewer',
+            serverId: 's1',
+            accessToken: 't',
+            lastUsed: DateTime(2026),
+            canManageLiveTv: true,
+          ),
+        ),
+      );
   });
 
   tearDown(() async {

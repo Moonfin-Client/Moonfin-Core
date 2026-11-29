@@ -173,6 +173,9 @@ class PlexUsersApi implements UsersApi {
       enableContentDownloading: root['allowSync'] == true,
       enableContentDeletion: owner && root['allowMediaDeletion'] == true,
       enableSubtitleDownloading: true,
+      // Moonfin doesn't read Plex's per-user DVR access, so recording stays
+      // offered and the server decides.
+      enableLiveTvManagement: true,
     );
     _onPolicy(policy);
     return ServerUser(id: _userId(), policy: policy);

@@ -12,6 +12,7 @@ import '../../../util/focus/dpad_keys.dart';
 import '../../widgets/adaptive/adaptive_dialog.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/focus/request_initial_focus.dart';
+import '../../widgets/live_tv/incomplete_recording.dart';
 import '../../widgets/live_tv/series_recording_dialog.dart';
 import '../../widgets/live_tv/shared_recording_warning.dart';
 import 'live_tv_recordings_screen.dart';
@@ -149,6 +150,7 @@ class _LiveTvSeriesRecordingsScreenState
   }
 
   Future<void> _showSeriesTimerOptions(SeriesTimerItem timer) async {
+    if (!canManageLiveTv()) return;
     final option = await showSeriesTimerOptionsDialog(
       context: context,
       name: timer.name,

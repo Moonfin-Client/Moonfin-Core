@@ -11,6 +11,8 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/auth/models/user.dart';
+import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/live_tv_recording_state.dart';
 import 'package:moonfin/data/services/recording_owners_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
@@ -118,6 +120,18 @@ void main() {
     await store.init();
     GetIt.instance.registerSingleton<PreferenceStore>(store);
     GetIt.instance.registerSingleton<UserPreferences>(UserPreferences(store));
+    GetIt.instance.registerSingleton<UserRepository>(
+      UserRepository()..setCurrentUser(
+        PrivateUser(
+          id: 'u1',
+          name: 'Viewer',
+          serverId: 's1',
+          accessToken: 't',
+          lastUsed: DateTime(2026),
+          canManageLiveTv: true,
+        ),
+      ),
+    );
 
     client = _MockMediaServerClient();
     liveTvApi = _MockLiveTvApi();

@@ -395,6 +395,7 @@ void main() {
       expect(user.id, 'account');
       expect(user.policy?.enableContentDownloading, allowSync);
       expect(user.policy?.enableAllFolders, isTrue);
+      expect(user.policy?.enableLiveTvManagement, isTrue);
     }
   });
 

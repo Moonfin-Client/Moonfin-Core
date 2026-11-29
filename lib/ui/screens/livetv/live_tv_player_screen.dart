@@ -1169,7 +1169,12 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   bool get _canRecordCurrentProgram => canRecordAiring(_currentProgram);
 
   Future<void> _showRecordingDialog() async {
-    if (_recordingActionInProgress || _isSwitching || _isStopping) return;
+    if (_recordingActionInProgress ||
+        _isSwitching ||
+        _isStopping ||
+        !canManageLiveTv()) {
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     _recordingActionInProgress = true;
     _hideTimer?.cancel();
