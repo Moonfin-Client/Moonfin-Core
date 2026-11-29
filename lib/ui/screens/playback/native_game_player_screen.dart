@@ -648,16 +648,13 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
             axis == GamepadAxis.rightStickY)) {
       final deviceId = desktopControllerDeviceId(event.gamepadId);
       if (_windowsStickDeviceId != deviceId) {
-        // Drift or a release from an idle pad must not clear the active pad.
-        // Only switch when this event would produce analog or digital input.
-        final movement = windowsNativeStick(
-          event.value,
-          0,
-          analog: (_analogPorts & 1) != 0 ||
-              axis == GamepadAxis.rightStickX ||
-              axis == GamepadAxis.rightStickY,
-        );
-        if (movement.x == 0 && movement.dpad == 0) return;
+        // Taking over from another pad requires deliberate movement, even
+        // though analog gameplay accepts smaller movements on the active pad.
+        if (!event.value.isFinite) return;
+        if (_windowsStickDeviceId != null &&
+            event.value.abs() < _gamepadDeadzone) {
+          return;
+        }
         // Desktop currently shares port 0. Never mix one pad's X with another's Y.
         _windowsLeftStick = Offset.zero;
         _windowsRightStick = Offset.zero;

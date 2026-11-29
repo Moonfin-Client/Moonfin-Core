@@ -505,6 +505,10 @@ void main() {
       player.analogPorts = 1;
       await withWindowsPlayer(tester, () async {
         expect(player.analogPortQueries, 1);
+        // The first pad can become active with a small analog movement.
+        await axis(tester, '0', 'leftThumbstickX', .1);
+        expect(player.padStates.last, [0, 2675, 0, 0, 0]);
+        await axis(tester, '0', 'leftThumbstickX', 0);
         await axis(tester, '0', 'leftThumbstickY', 1);
         await axis(tester, '0', 'rightThumbstickX', .5);
         expect(player.padStates.last, [0, 0, -32767, 16049, 0]);
@@ -537,36 +541,48 @@ void main() {
       });
     });
 
-    testWidgets('idle pads cannot clear either active stick', (tester) async {
-      player.analogPorts = 1;
-      await withWindowsPlayer(tester, () async {
-        await axis(tester, '0', 'leftThumbstickX', 1);
-        await axis(tester, '0', 'rightThumbstickY', 1);
-        expect(player.padStates.last, [0, 32767, 0, 0, -32767]);
-        final count = player.padStates.length;
-        for (final key in [
-          'leftThumbstickX',
-          'leftThumbstickY',
-          'rightThumbstickX',
-          'rightThumbstickY',
-        ]) {
-          await axis(tester, '1', key, .004);
-          await axis(tester, '1', key, 0);
-        }
-        expect(player.padStates.length, count);
-        expect(player.padStates.last, [0, 32767, 0, 0, -32767]);
+    for (final analog in [true, false]) {
+      testWidgets('idle pads preserve active input (analog: $analog)', (
+        tester,
+      ) async {
+        player.analogPorts = analog ? 1 : 0;
+        await withWindowsPlayer(tester, () async {
+          await axis(tester, '0', 'leftThumbstickX', 1);
+          await axis(tester, '0', 'rightThumbstickY', 1);
+          final held = [0, analog ? 32767 : 0, 0, 0, -32767];
+          expect(player.padStates.last, held);
+          expect(player.inputMasks.last, analog ? 0 : 1 << 7);
+          final count = player.padStates.length;
+          for (final key in [
+            'leftThumbstickX',
+            'leftThumbstickY',
+            'rightThumbstickX',
+            'rightThumbstickY',
+          ]) {
+            for (final drift in [.004, .03, .1, -.1, .49, 0.0]) {
+              await axis(tester, '1', key, drift);
+              expect(player.padStates.length, count);
+              expect(player.padStates.last, held);
+              expect(player.inputMasks.last, analog ? 0 : 1 << 7);
+            }
+          }
 
-        // The active pad must still be able to release its own stick.
-        await axis(tester, '0', 'leftThumbstickX', 0);
-        expect(player.padStates.last, [0, 0, 0, 0, -32767]);
+          // The active pad must still be able to release its own stick.
+          await axis(tester, '0', 'leftThumbstickX', 0);
+          expect(player.padStates.last, [0, 0, 0, 0, -32767]);
+          expect(player.inputMasks.last, 0);
 
-        // Deliberate movement can take port 0, without mixing the pads' axes.
-        await axis(tester, '1', 'leftThumbstickY', -1);
-        expect(player.padStates.last, [0, 0, 32767, 0, 0]);
-        await axis(tester, '0', 'rightThumbstickY', 0);
-        expect(player.padStates.last, [0, 0, 32767, 0, 0]);
+          // Exactly 50% movement can take port 0 without mixing pad axes.
+          await axis(tester, '1', 'leftThumbstickY', -.5);
+          final switched = [0, 0, analog ? 16049 : 0, 0, 0];
+          expect(player.padStates.last, switched);
+          expect(player.inputMasks.last, analog ? 0 : 1 << 5);
+          await axis(tester, '0', 'rightThumbstickY', 0);
+          expect(player.padStates.last, switched);
+          expect(player.inputMasks.last, analog ? 0 : 1 << 5);
+        });
       });
-    });
+    }
   });
 
   // The warning exists to point at a BETTER option going unused, not at an
