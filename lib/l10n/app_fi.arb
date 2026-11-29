@@ -17922,7 +17922,7 @@
     "@afterHoursCastBrick": {
         "description": "Name of an obstacle in the Cable Crawl arcade game, shown on its How to play card. A power supply brick. Keep it short, it shows as a heading in a small column"
     },
-    "afterHoursCastBrickLine": "2 × 2-lohko joka viides signaali.",
+    "afterHoursCastBrickLine": "A 2 by 2 block every fifth signal.",
     "@afterHoursCastBrickLine": {
         "description": "What the Power Brick does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
     },
@@ -18018,7 +18018,7 @@
     "@afterHoursCastHdrLine": {
         "description": "What the HDR powerup does in the Pixel Purge arcade game, one line on its How to play card. The scrubber is the seek bar used as the paddle. Keep under about 60 characters, it shows in a small column"
     },
-    "afterHoursCastBufferNet": "Puskuri",
+    "afterHoursCastBufferNet": "Bufferi",
     "@afterHoursCastBufferNet": {
         "description": "Name of a powerup in the Pixel Purge arcade game, shown on its How to play card. A safety net named after video buffering. Keep it short, it shows as a heading in a small column"
     },
@@ -19606,5 +19606,193 @@
     "sharedKeep": "Säilytä",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "liveTvWatchFromStart": "Katso alusta alkaen",
+    "@liveTvWatchFromStart": {
+        "description": "Button label, shown when tuning to a channel whose current program is being recorded, that plays the recording from its beginning instead of the live channel"
+    },
+    "liveTvRecordingFromStartPrompt": "Tämä ohjelma nauhoitetaan, joten voit katsoa sen alusta alkaen.",
+    "@liveTvRecordingFromStartPrompt": {
+        "description": "Message in the prompt shown when tuning to a channel whose current program is being recorded, offering to play the recording from its beginning"
+    },
+    "bufferAhead": "Bufferin Pituus",
+    "@bufferAhead": {
+        "description": "Setting for how far ahead a video loads while it plays"
+    },
+    "bufferAheadDescription": "Kuinka pitkälle video ladataan etukäteen toiston aikana. Suurempi arvo auttaa heikossa verkkoyhteydessä, mutta vie enemmän tallennustilaa. Tämä ei vaikuta suoratoistettaviin TV-lähetyksiin eikä transkoodattuihin videoihin.",
+    "@bufferAheadDescription": {
+        "description": "Description for the buffer ahead setting"
+    },
+    "bufferAheadWholeVideo": "Koko video",
+    "@bufferAheadWholeVideo": {
+        "description": "Buffer ahead option that loads as much of the video ahead as storage allows"
+    },
+    "recordingsScopeMine": "Minun",
+    "@recordingsScopeMine": {
+        "description": "Live TV recordings scope toggle: only recordings the signed-in user asked for"
+    },
+    "recordingsScopeEveryone": "Kaikkien",
+    "@recordingsScopeEveryone": {
+        "description": "Live TV recordings scope toggle: every recording on the server"
+    },
+    "myRecordings": "Omat Tallenteeni",
+    "@myRecordings": {
+        "description": "Title of the list of recordings the signed-in user scheduled"
+    },
+    "myRecordingsEmpty": "Tänne näkyvät tallennukset, jotka olet aikatauluttanut.",
+    "@myRecordingsEmpty": {
+        "description": "Empty state of My Recordings"
+    },
+    "addToMyRecordings": "Lisää omiin tallenteisiini",
+    "@addToMyRecordings": {
+        "description": "Action: join a recording another user already scheduled"
+    },
+    "addedToMyRecordings": "Lisätty Omiin tallenteisiini",
+    "@addedToMyRecordings": {
+        "description": "Confirmation after the user adds a recording, or one being scheduled, to their own recordings"
+    },
+    "addSeriesToMyRecordings": "Lisää sarja Omiin tallenteisiini",
+    "@addSeriesToMyRecordings": {
+        "description": "Action: join a series recording another user already scheduled"
+    },
+    "ownerRecordingOne": "{name} tallentaa tätä",
+    "@ownerRecordingOne": {
+        "description": "Names the other users who are recording this (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerRecordingTwo": "{first} ja {second} nauhoittavat tätä",
+    "@ownerRecordingTwo": {
+        "description": "Names the other users who are recording this (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerRecordingMany": "{count, plural, other{{count} muut käyttäjät tallentavat tätä}}",
+    "@ownerRecordingMany": {
+        "description": "Names the other users who are recording this (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ownerWaitingOne": "{name} odottaa myös tätä",
+    "@ownerWaitingOne": {
+        "description": "Names the other users also waiting for this incomplete recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerWaitingTwo": "{first} and {second} odottavat myös tätä",
+    "@ownerWaitingTwo": {
+        "description": "Names the other users also waiting for this incomplete recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerWaitingMany": "{count, plural, other{{count} myös muut käyttäjät odottavat tätä}}",
+    "@ownerWaitingMany": {
+        "description": "Names the other users also waiting for this incomplete recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedCancelOne": "{name} tämä näkyy myös kohdassa ”Omat tallenteet”. Peruuttaminen keskeyttää sen kaikille.",
+    "@sharedCancelOne": {
+        "description": "Warning before cancelling a shared recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedCancelTwo": "{first} and {second} Tämä löytyy myös kohdasta ”Omat tallenteet”. Peruuttaminen keskeyttää sen kaikille.",
+    "@sharedCancelTwo": {
+        "description": "Warning before cancelling a shared recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedCancelMany": "{count, plural, other{{count} Myös muilla käyttäjillä on tämä kohdassa ”Omat tallenteet”. Peruuttaminen lopettaa sen kaikille.}}",
+    "@sharedCancelMany": {
+        "description": "Warning before cancelling a shared recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedDeleteOne": "{name} Tämä näkyy myös kohdassa ”Omat tallenteet”. Poistamalla se poistetaan kaikilta.",
+    "@sharedDeleteOne": {
+        "description": "Warning before deleting a shared recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedDeleteTwo": "{first} and {second} Tämä näkyy myös kohdassa ”Omat tallenteet”. Poistamalla se poistetaan kaikilta.",
+    "@sharedDeleteTwo": {
+        "description": "Warning before deleting a shared recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedDeleteMany": "{count, plural, other{{count} Myös muilla käyttäjillä on tämä kohde Omat tallenteet -kohdassa. Poistaminen poistaa sen kaikilta.}}",
+    "@sharedDeleteMany": {
+        "description": "Warning before deleting a shared recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedCancelForEveryone": "Peruuta kaikille",
+    "@sharedCancelForEveryone": {
+        "description": "Button: cancel a shared recording for all users"
+    },
+    "sharedDeleteForEveryone": "Poista kaikilta",
+    "@sharedDeleteForEveryone": {
+        "description": "Button: delete a shared recording for all users"
+    },
+    "sharedSeriesChange": "Myös muut käyttäjät tallentavat tämän sarjan. Muutokset koskevat kaikkia.",
+    "@sharedSeriesChange": {
+        "description": "Warning before changing a series recording other users share"
+    },
+    "sharedKeepAsIs": "Säilytä ennallaan",
+    "@sharedKeepAsIs": {
+        "description": "Button: leave the shared series recording unchanged"
+    },
+    "sharedChangeForEveryone": "Muutos kaikille",
+    "@sharedChangeForEveryone": {
+        "description": "Button: change a shared series recording for all users"
     }
 }
