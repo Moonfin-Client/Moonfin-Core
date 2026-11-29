@@ -204,6 +204,20 @@ void main() {
       expect(result.transcodingReasons, isEmpty);
     });
 
+    test('the original file names only a Dolby Vision it leaves out', () {
+      List<String> reasons(String decision) => siloTranscodeReasons({
+        'delivery': 'original_http',
+        'decision_reason': decision,
+        'degradation_warnings': [
+          {'code': 'dolby_vision_base_layer_only'},
+        ],
+      });
+      expect(reasons('client_dv8_base_layer'), ['VideoRangeTypeNotSupported']);
+      expect(reasons('client_dv7_to_hdr10'), ['VideoRangeTypeNotSupported']);
+      expect(reasons('client_dv7_to_dv81'), isEmpty);
+      expect(reasons('container_normalization'), isEmpty);
+    });
+
     test('the session is kept for reporting', () async {
       final server = _server();
       final client = siloTestClient(server);
