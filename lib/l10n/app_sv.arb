@@ -18631,5 +18631,9 @@
     "calendarSettingsReminders": "Påminnelser",
     "@calendarSettingsReminders": {
         "description": "Calendar setting that offers the Remind me button"
+    },
+    "calendarSettingsRemindersSubtitle": "Visa ”Påminn mig”, som skickar ett meddelande när en titel läggs till i ditt bibliotek",
+    "@calendarSettingsRemindersSubtitle": {
+        "description": "Subtitle of the Reminders calendar setting"
     }
 }
