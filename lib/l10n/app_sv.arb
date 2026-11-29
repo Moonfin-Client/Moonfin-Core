@@ -18702,5 +18702,18 @@
     "afterHoursGameOver": "Game over",
     "@afterHoursGameOver": {
         "description": "Shown when a run in an arcade game ends"
+    },
+    "afterHoursNewRank": "Nytt #{rank} på tavlan",
+    "@afterHoursNewRank": {
+        "description": "Shown when a finished arcade run places in the top 3, with its place",
+        "placeholders": {
+            "rank": {
+                "type": "int"
+            }
+        }
+    },
+    "afterHoursPlayAgain": "Spela igen",
+    "@afterHoursPlayAgain": {
+        "description": "Button that starts a new run of the same arcade game"
     }
 }
