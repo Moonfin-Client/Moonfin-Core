@@ -18643,5 +18643,17 @@
     "calendarRowSeeAllSubtitle": "Avsluta de kommande raderna med ett kort som öppnar kalendern",
     "@calendarRowSeeAllSubtitle": {
         "description": "Subtitle of the See All card setting"
+    },
+    "showNextAirDate": "Nästa sändningsdatum anges i slutet",
+    "@showNextAirDate": {
+        "description": "Playback setting that says when the next episode airs at the end of an episode"
+    },
+    "showNextAirDateSubtitle": "Om nästa avsnitt inte finns i ditt bibliotek ännu står det på kortet med avsnittets slut när det sänds",
+    "@showNextAirDateSubtitle": {
+        "description": "Subtitle of the Next air date at the end setting"
+    },
+    "afterHoursTitle": "Efter stängning",
+    "@afterHoursTitle": {
+        "description": "Name of the hidden arcade in Settings > About. A product name, keep it short"
     }
 }
