@@ -23197,7 +23197,7 @@ abstract class AppLocalizations {
   /// Description for the buffer ahead setting
   ///
   /// In en, this message translates to:
-  /// **'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. The default is about 40 seconds. Live TV and transcoded videos aren\'t affected.'**
+  /// **'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.'**
   String get bufferAheadDescription;
 
   /// Buffer ahead option that loads as much of the video ahead as storage allows

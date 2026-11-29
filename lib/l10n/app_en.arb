@@ -12051,7 +12051,7 @@
   "@bufferAhead": {
     "description": "Setting for how far ahead a video loads while it plays"
   },
-  "bufferAheadDescription": "How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. The default is about 40 seconds. Live TV and transcoded videos aren't affected.",
+  "bufferAheadDescription": "How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren't affected.",
   "@bufferAheadDescription": {
     "description": "Description for the buffer ahead setting"
   },
