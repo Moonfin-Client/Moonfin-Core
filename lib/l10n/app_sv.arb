@@ -18799,5 +18799,9 @@
     "afterHoursCableCrawlRemote": "Pilarna vänder. Kabeln stannar aldrig.",
     "@afterHoursCableCrawlRemote": {
         "description": "Remote controls of the Cable Crawl arcade game. Keep under about 90 characters, it also shows as one line on the How to play card"
+    },
+    "afterHoursCableCrawlTouch": "Svep för att vända.",
+    "@afterHoursCableCrawlTouch": {
+        "description": "Touchscreen controls of the Cable Crawl arcade game. Keep under about 90 characters, it also shows as one line on the How to play card"
     }
 }
