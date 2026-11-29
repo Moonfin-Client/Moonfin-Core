@@ -18627,5 +18627,9 @@
     "calendarSettingsRequestButtonSubtitle": "Visa knappen ”Begär Seerr” för filmer och säsonger som saknas",
     "@calendarSettingsRequestButtonSubtitle": {
         "description": "Subtitle of the Request button calendar setting. Seerr is a product name"
+    },
+    "calendarSettingsReminders": "Påminnelser",
+    "@calendarSettingsReminders": {
+        "description": "Calendar setting that offers the Remind me button"
     }
 }
