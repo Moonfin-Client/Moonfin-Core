@@ -13,6 +13,7 @@ class _Client extends Mock implements MediaServerClient {}
 
 void main() {
   late PosterBadgeRepository labels;
+  late AnimeMarkerRepository markers;
 
   setUp(() {
     final client = _Client();
@@ -20,7 +21,9 @@ void main() {
       ..available.value = true;
     GetIt.instance
       ..registerSingleton<PosterBadgeRepository>(labels)
-      ..registerSingleton<AnimeMarkerRepository>(AnimeMarkerRepository(client));
+      ..registerSingleton<AnimeMarkerRepository>(
+        markers = AnimeMarkerRepository(client),
+      );
   });
 
   tearDown(() async {
@@ -133,12 +136,47 @@ void main() {
     expect(drawn(tester).style, 'dark');
   });
 
-  testWidgets('the detail page pill keeps its own outlined look', (
+  testWidgets('the admin can keep the original look on posters', (
     tester,
   ) async {
+    markers.posterLook = AnimePosterLook.original;
+    labels.debugSetBadges('item', const [
+      PosterBadge(label: '1080p', color: '#FFFFFF', style: 'dark'),
+    ]);
+    await pumpPill(tester, filled: true, itemId: 'item');
+    await tester.pump();
+
+    expect(find.byType(PosterBadgePill), findsNothing);
+    expect(find.text('DUBBED'), findsOneWidget);
+  });
+
+  test('the poster look is read from the plugin, following labels by default', () {
+    expect(parseAnimePosterLook('original'), AnimePosterLook.original);
+    expect(parseAnimePosterLook('labels'), AnimePosterLook.labels);
+    expect(parseAnimePosterLook(null), AnimePosterLook.labels);
+  });
+
+  testWidgets('beside the episode info the pill follows the labels too', (
+    tester,
+  ) async {
+    labels.debugSetBadges('item', const [
+      PosterBadge(label: '1080p', color: '#FFFFFF', style: 'dark', shape: 'pill'),
+    ]);
+    await pumpPill(tester, filled: false, itemId: 'item');
+    await tester.pump();
+
+    expect(drawn(tester).style, 'dark');
+    expect(drawn(tester).shape, 'pill');
+  });
+
+  testWidgets('with the original look the pill beside the info stays outlined', (
+    tester,
+  ) async {
+    markers.posterLook = AnimePosterLook.original;
     labels.defaultLook.value = const PosterBadgeLook(style: 'dark');
     await pumpPill(tester, filled: false);
     expect(find.byType(PosterBadgePill), findsNothing);
+    expect(find.text('DUBBED'), findsOneWidget);
   });
 
   test('the look is read from the server answer, and left out when missing', () {

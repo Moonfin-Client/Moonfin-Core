@@ -137,6 +137,7 @@ class _AnimeMarkerBadgeState extends State<AnimeMarkerBadge> {
             color: const Color(0xFF8B949E),
             scale: scale,
             filled: widget.filled,
+            itemId: widget.episodeId,
           ),
         );
       }
@@ -418,11 +419,12 @@ class _Pill extends StatelessWidget {
   final Color color;
   final double scale;
 
-  /// Outlined for a pill on a plain background. Over artwork it is drawn as a poster
-  /// label in the look of the labels beside it, so it matches them.
+  /// Whether the pill sits over artwork rather than on a plain background. While the
+  /// admin has the pills follow the poster labels, both are drawn in the labels' look;
+  /// with the original look, it picks between the solid and the outlined pill.
   final bool filled;
 
-  /// The item whose poster the pill sits on, whose labels it takes its look from.
+  /// The item the pill belongs to, whose poster labels it takes its look from.
   final String? itemId;
 
   const _Pill({
@@ -438,19 +440,27 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (filled) {
-      if (!GetIt.instance.isRegistered<PosterBadgeRepository>()) {
-        return PosterBadgePill(
-          badge: PosterBadge(label: label, color: _hex),
-          scale: scale,
-        );
-      }
+    final getIt = GetIt.instance;
+    final look = getIt.isRegistered<AnimeMarkerRepository>()
+        ? getIt<AnimeMarkerRepository>().posterLook
+        : AnimePosterLook.labels;
+
+    if (look == AnimePosterLook.labels &&
+        getIt.isRegistered<PosterBadgeRepository>()) {
       return _LabelLookPill(
         label: label,
         color: _hex,
         scale: scale,
         itemId: itemId,
       );
+    }
+    if (filled) {
+      return look == AnimePosterLook.original
+          ? _OriginalPosterPill(label: label, color: color, scale: scale)
+          : PosterBadgePill(
+              badge: PosterBadge(label: label, color: _hex),
+              scale: scale,
+            );
     }
 
     return Container(
@@ -464,6 +474,47 @@ class _Pill extends StatelessWidget {
         label.toUpperCase(),
         style: TextStyle(
           color: color,
+          fontSize: 10 * scale,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.5,
+        ),
+      ),
+    );
+  }
+}
+
+/// The anime pill over artwork in its own original look, for admins who keep it:
+/// solid in its tone with white capitals and a soft shadow.
+class _OriginalPosterPill extends StatelessWidget {
+  final String label;
+  final Color color;
+  final double scale;
+
+  const _OriginalPosterPill({
+    required this.label,
+    required this.color,
+    required this.scale,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 2 * scale),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: AppRadius.circular(4 * scale),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.black.withValues(alpha: 0.35),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Text(
+        label.toUpperCase(),
+        style: TextStyle(
+          color: Colors.white,
           fontSize: 10 * scale,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.5,
