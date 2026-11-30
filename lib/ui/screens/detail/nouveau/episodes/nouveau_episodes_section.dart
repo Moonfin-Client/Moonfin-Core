@@ -931,6 +931,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
           selectedSeasonNumber = _effectiveSelectedSeason(seasonNumbers);
 
           _scheduleInitialBackdropSync(selectedSeasonNumber);
+          _vm.pickSeason(selectedSeasonNumber);
         }
 
         final seerrSeasonStatus = _isSeries

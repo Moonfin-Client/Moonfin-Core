@@ -148,6 +148,7 @@ import '../../../util/season_queue_context.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/language_matching.dart';
+import '../../../util/media_source_summary.dart';
 import '../../../util/subtitle_track_logic.dart';
 import '../../../util/audio_track_logic.dart';
 import '../../../util/artwork_request_size.dart';
@@ -11489,16 +11490,14 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         final name =
             s['Name'] as String? ??
             AppLocalizations.of(context).versionNumber(entry.key + 1);
-        final bitrate = s['Bitrate'] as int?;
-        final container = s['Container'] as String?;
-        final subtitle = [
-          if (container != null) container.toUpperCase(),
-          if (bitrate != null) '${(bitrate / 1000000).toStringAsFixed(1)} Mbps',
-        ].join(' | ');
+        final subtitle = versionSummary(s).join(' | ');
         return TrackOption(
           label: name,
           subtitle: subtitle.isNotEmpty ? subtitle : null,
           labelMaxLines: null,
+          // On a phone the line can run past one row, and the size at its
+          // end is what tells versions apart.
+          subtitleMaxLines: 2,
         );
       }).toList(),
       selectedIndex: currentIdx >= 0 ? currentIdx : 0,

@@ -362,7 +362,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       if (seerrOnly && isShow && _vm.seasons.isNotEmpty) _Tab.seasons,
       if (sections.shows(DetailSection.cast) && _vm.actors.isNotEmpty)
         _Tab.cast,
-      if (sections.shows(DetailSection.extras) && _vm.features.isNotEmpty)
+      if (sections.shows(DetailSection.extras) && _vm.extras.isNotEmpty)
         _Tab.extras,
       if ((!seerrOnly &&
               sections.shows(DetailSection.moreLikeThis) &&
@@ -444,9 +444,14 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         ..sort();
 
   /// The season picked, else the one the viewer is in, else the first that
-  /// isn't Specials.
+  /// isn't Specials. The show's seasons stand in until the Episodes tab loads
+  /// the episodes, so the Extras tab already knows which season to add.
   int? get _shownSeason {
-    final numbers = _seasonNumbers;
+    var numbers = _seasonNumbers;
+    if (numbers.isEmpty) {
+      numbers = _vm.seasons.map((s) => s.indexNumber).whereType<int>().toList()
+        ..sort();
+    }
     if (numbers.isEmpty) return null;
     final item = _vm.item;
     final current =
@@ -780,6 +785,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final l10n = AppLocalizations.of(context);
     final sections = DetailSectionVisibility.of(widget.prefs);
     final phone = !detailUsesLandscapeLayout(context);
+    _vm.pickSeason(_shownSeason);
     final tabs = _tabs(item, sections, phone: phone);
     if (!tabs.contains(_tab)) _tab = _Tab.overview;
 
@@ -2284,7 +2290,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   }
 
   Widget _extrasGrid({required int columns, required bool phone}) {
-    final extras = _vm.features;
+    final extras = _vm.extras;
     return _grid(
       columns: columns,
       gap: 10,
