@@ -49,6 +49,9 @@ class NouveauLandscapeMediaCard extends StatefulWidget {
   /// artwork can mean something else.
   final VoidCallback? onPlay;
 
+  /// The play button's size, when not the card's own.
+  final double? playButtonSize;
+
   /// Adds a ⋮ button next to the play button.
   final VoidCallback? onMore;
 
@@ -79,6 +82,7 @@ class NouveauLandscapeMediaCard extends StatefulWidget {
     this.onDetailsFocusChange,
     this.isSelected = false,
     this.onPlay,
+    this.playButtonSize,
     this.onMore,
     this.alwaysShowControls = false,
     this.hideDetails = false,
@@ -332,7 +336,7 @@ class NouveauLandscapeMediaCardState
     final progress = _progress;
 
     final artworkRadius = compact ? 14.0 : 16.0;
-    final playButtonSize = compact ? 42.0 : 44.0;
+    final playButtonSize = widget.playButtonSize ?? (compact ? 42.0 : 44.0);
 
     final showPlayButton =
         compact || _secondaryArtworkActive || widget.alwaysShowControls;
@@ -664,7 +668,9 @@ class NouveauLandscapeMediaCardState
                             child: Icon(
                               Icons.play_arrow_rounded,
                               color: background,
-                              size: compact ? 27 : 29,
+                              size: widget.playButtonSize == null
+                                  ? (compact ? 27 : 29)
+                                  : playButtonSize * 0.68,
                             ),
                           ),
                         ),

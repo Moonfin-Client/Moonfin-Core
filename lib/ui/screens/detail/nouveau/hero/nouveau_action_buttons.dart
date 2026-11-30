@@ -1568,7 +1568,8 @@ class _NouveauOverflowDialog extends StatelessWidget {
           minWidth: phone ? 0 : 320.0 * scale,
           maxWidth: phone ? 420 : 440.0 * scale,
         ),
-        child: Padding(
+        // Scrolls when the actions run taller than a short screen, a TV's.
+        child: SingleChildScrollView(
           padding: EdgeInsets.all(phone ? 10 : 12.0 * scale),
           child: Column(
             mainAxisSize: MainAxisSize.min,

@@ -678,9 +678,13 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     if (vm.itemId != id || !_isLoaded(vm)) return;
     _menuFor = null;
     final actions = _actionKeyFor(vm);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(actions.currentState?.showAllActions());
-    });
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted) unawaited(actions.currentState?.showAllActions());
+      })
+      // A card that is already picked changes nothing on screen, so without
+      // this the menu waits for whatever draws the next frame.
+      ..ensureVisualUpdate();
   }
 
   /// In the middle of the screen, like the action row's own menu.
@@ -1059,6 +1063,8 @@ class MarqueeHeaderState extends State<MarqueeHeader>
                       ? () => _pickWithPointer(index, item)
                       : () => _play(item),
                   onPlay: pointer ? () => _play(item) : null,
+                  // On TV it only marks the card, as small as the watched tick.
+                  playButtonSize: PlatformDetection.isTV ? 26 : null,
                   onMore: pointer
                       ? () => _showEpisodeActions(index, item)
                       : null,

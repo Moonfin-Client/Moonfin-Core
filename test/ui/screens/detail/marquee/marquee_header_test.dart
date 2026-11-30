@@ -695,10 +695,49 @@ void main() {
 
     expect(focusInRow(), isTrue);
     expect(pickedIds(tester), ['episode-1-2']);
+    // Its play mark is as small as the watched tick.
+    final play = find.descendant(
+      of: cardOf('episode-1-2'),
+      matching: find.byIcon(Icons.play_arrow_rounded),
+    );
+    expect(
+      tester.getSize(find.ancestor(of: play, matching: find.byType(Container)).first),
+      const Size(26, 26),
+    );
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await settle(tester);
     expect(focusInRow(), isTrue);
     expect(pickedIds(tester), ['episode-1-3']);
+  });
+
+  testWidgets('on TV holding Select on the picked episode opens its menu '
+      'at once', (tester) async {
+    PlatformDetection.setTvMode(true);
+    addTearDown(() => PlatformDetection.setTvMode(false));
+    await pumpMarquee(
+      tester,
+      openSeasonId: 'season-1',
+      openEpisodeId: 'episode-1-2',
+      size: const Size(960, 540),
+    );
+    await settle(tester);
+    expect(focusInRow(), isTrue);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
+    // The hold, then one frame.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(Dialog), findsOneWidget);
+    // A long list scrolls on a short screen rather than running off it.
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(SingleChildScrollView),
+      ),
+      findsOneWidget,
+    );
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.select);
   });
 
   testWidgets('a TV screen shows the tabs, the whole row and Play at once', (
