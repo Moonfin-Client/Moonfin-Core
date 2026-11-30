@@ -250,6 +250,11 @@ class _CastMiniPlayerContentState extends State<_CastMiniPlayerContent> {
   bool _isSeeking = false;
   double _seekValue = 0;
 
+  /// The track sheet opens on the router's navigator, whose barrier doesn't
+  /// cover the mini player, so the buttons stay tappable while it is open.
+  bool _trackSheetOpen = false;
+  BuildContext? _trackSheetContext;
+
   CastService get _castService => widget.castService;
   CastTargetKind get _kind => widget.kind;
 
@@ -262,6 +267,18 @@ class _CastMiniPlayerContentState extends State<_CastMiniPlayerContent> {
   @override
   void dispose() {
     _castService.remoteErrorNotifier.removeListener(_onRemoteError);
+    // The mini player goes away when its cast ends; its track sheet lives on
+    // the router's navigator and would stay open for a cast that is gone.
+    final sheet = _trackSheetContext;
+    if (sheet != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!sheet.mounted) return;
+        final route = ModalRoute.of(sheet);
+        if (route == null || !route.isActive) return;
+        final navigator = Navigator.of(sheet);
+        route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
+      });
+    }
     super.dispose();
   }
 
@@ -306,6 +323,7 @@ class _CastMiniPlayerContentState extends State<_CastMiniPlayerContent> {
   }
 
   void _showTrackSelector({required bool audio}) {
+    if (_trackSheetOpen) return;
     final l10n = AppLocalizations.of(context);
     final item = _castService.castItemNotifier.value;
     if (item == null) return;
@@ -322,11 +340,14 @@ class _CastMiniPlayerContentState extends State<_CastMiniPlayerContent> {
         clientFactory.getClientIfExists(item.serverId) ??
             GetIt.instance<MediaServerClient>();
 
+    _trackSheetOpen = true;
     showFocusRestoringModalBottomSheet<void>(
       context: _sheetContext,
       backgroundColor: AppColorScheme.surface,
       isScrollControlled: true,
-      builder: (sheetCtx) => DraggableScrollableSheet(
+      builder: (sheetCtx) {
+        _trackSheetContext = sheetCtx;
+        return DraggableScrollableSheet(
         initialChildSize: 0.5,
         maxChildSize: 0.8,
         minChildSize: 0.3,
@@ -381,6 +402,7 @@ class _CastMiniPlayerContentState extends State<_CastMiniPlayerContent> {
                         ),
                         onTap: () {
                           Navigator.pop(sheetCtx);
+                          if (!mounted) return;
                           final positionTicks =
                               _castService.remotePositionNotifier.value;
                           _doAction(() async {
@@ -402,8 +424,12 @@ class _CastMiniPlayerContentState extends State<_CastMiniPlayerContent> {
             ],
           ),
         ),
-      ),
-    );
+        );
+      },
+    ).whenComplete(() {
+      _trackSheetOpen = false;
+      _trackSheetContext = null;
+    });
   }
 
   @override
