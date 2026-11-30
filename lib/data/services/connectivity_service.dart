@@ -38,12 +38,23 @@ class ConnectivityService extends ChangeNotifier {
   /// run past startup's budget on a server that is fine.
   static const _freshAnswer = Duration(seconds: 10);
   DateTime? _answeredAt;
+  // The server that answered: an account switch to another server needs that
+  // server's own answer.
+  String? _answeredBaseUrl;
 
   bool get _answeredRecently {
     final at = _answeredAt;
     return _serverReachable &&
         at != null &&
-        DateTime.now().difference(at) < _freshAnswer;
+        DateTime.now().difference(at) < _freshAnswer &&
+        _answeredBaseUrl == _activeBaseUrl;
+  }
+
+  String? get _activeBaseUrl {
+    final getIt = GetIt.instance;
+    return getIt.isRegistered<MediaServerClient>()
+        ? getIt<MediaServerClient>().baseUrl
+        : null;
   }
 
   bool _isOnline = true;
@@ -288,7 +299,10 @@ class ConnectivityService extends ChangeNotifier {
     // while they run.
     final wasReachable = _serverReachable;
     _serverReachable = reachable;
-    if (reachable) _answeredAt = DateTime.now();
+    if (reachable) {
+      _answeredAt = DateTime.now();
+      _answeredBaseUrl = client.baseUrl;
+    }
     if (reachable) _isOnline = true;
     if (!_serverReachable && wasReachable) {
       ServerLog.network(
