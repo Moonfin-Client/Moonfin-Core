@@ -833,7 +833,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
           ? heroItem.name
           : null,
       centeredOnPhone: true,
-      genresBelowLogo: !PlatformDetection.isTV,
+      genresBelowLogo: true,
       steadyHeight: !phonePortrait,
       showEndTime: true,
       showPlaybackProgress: false,

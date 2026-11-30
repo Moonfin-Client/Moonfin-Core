@@ -712,7 +712,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
         showPlaybackProgress: false,
         trackSummary: NouveauTrackSummaryPlace.underActions,
         centeredOnPhone: true,
-        genresBelowLogo: !PlatformDetection.isTV,
+        genresBelowLogo: true,
         showEndTime: true,
       );
     }

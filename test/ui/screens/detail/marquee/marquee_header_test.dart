@@ -903,6 +903,20 @@ void main() {
       tester.getCenter(find.text('8.7')).dy,
       greaterThan(tester.getBottomLeft(find.text('1997')).dy),
     );
+    // The genres sit under the logo, as on the other screens.
+    expect(
+      tester.getTopLeft(find.text('ANIMATION  •  COMEDY')).dy,
+      greaterThan(
+        tester
+            .getBottomLeft(
+              find.descendant(
+                of: find.byType(NouveauHero),
+                matching: find.text('The Show'),
+              ),
+            )
+            .dy,
+      ),
+    );
   });
 
   testWidgets('on TV coming back up to the season posters shows them whole', (
