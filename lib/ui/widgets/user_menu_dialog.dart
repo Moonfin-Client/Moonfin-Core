@@ -264,6 +264,10 @@ class _AccountDialogState extends State<_AccountDialog> {
     final apiKey = account.user.accessToken;
     if (apiKey.isEmpty) return null;
 
+    // Plex keeps every account's avatar on plex.tv, so no client is needed.
+    if (account.server.serverType == ServerType.plex) {
+      return 'https://plex.tv/users/${account.user.id}/avatar';
+    }
     if (!account.server.serverType.hasJellyfinUserImagePath) {
       if (!GetIt.instance.isRegistered<MediaServerClientFactory>()) return null;
       return siloProfileImageUrl(
