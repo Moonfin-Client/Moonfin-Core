@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:custom_tv_text_field/custom_tv_text_field.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -220,6 +221,143 @@ void main() {
     expect(controller.scene, SettingsPreviewScene.search);
   });
 
+  group('focus moves', () {
+    late List<String?> redraws;
+
+    SettingsPreviewController listen() {
+      final controller = SettingsPreviewController();
+      redraws = [];
+      controller.addListener(() => redraws.add(controller.focused?.title));
+      return controller;
+    }
+
+    void focus(SettingsPreviewController controller, String title) =>
+        controller.focus(SettingsPreviewEntry(title: title));
+
+    test('a single move redraws at once and only once', () {
+      fakeAsync((async) {
+        final controller = listen();
+        focus(controller, 'A');
+        expect(redraws, ['A']);
+
+        async.elapse(SettingsPreviewController.focusRest);
+        expect(redraws, ['A']);
+
+        focus(controller, 'B');
+        expect(redraws, ['A', 'B']);
+        controller.dispose();
+      });
+    });
+
+    test('quick moves redraw once at the start and once at rest', () {
+      fakeAsync((async) {
+        final controller = listen();
+        for (final title in ['A', 'B', 'C', 'D']) {
+          focus(controller, title);
+          async.elapse(const Duration(milliseconds: 150));
+        }
+        expect(redraws, ['A']);
+        expect(controller.focused?.title, 'D');
+
+        async.elapse(SettingsPreviewController.focusRest);
+        expect(redraws, ['A', 'D']);
+
+        // Rested, so the next move redraws at once again.
+        focus(controller, 'E');
+        expect(redraws, ['A', 'D', 'E']);
+        controller.dispose();
+      });
+    });
+
+    test('a tried option still redraws at once during quick moves', () {
+      fakeAsync((async) {
+        final controller = listen();
+        focus(controller, 'A');
+        focus(controller, 'B');
+        expect(redraws, ['A']);
+
+        controller.tryValue('player_zoom_mode', 'fit');
+        expect(redraws, ['A', 'B']);
+        controller.dispose();
+      });
+    });
+
+    test('closing Settings cancels a redraw that is waiting', () {
+      fakeAsync((async) {
+        final controller = listen();
+        focus(controller, 'A');
+        focus(controller, 'B');
+        controller.dispose();
+
+        expect(async.pendingTimers, isEmpty);
+        async.elapse(SettingsPreviewController.focusRest);
+        expect(redraws, ['A']);
+      });
+    });
+
+    testWidgets('the inspector follows every move while the preview waits', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+      usePreviewScreenOf(InterfaceLayout.tv);
+      SetupPreviewData.debugOverride = ValueNotifier(_fakeItems());
+      final controller = SettingsPreviewController();
+      addTearDown(controller.dispose);
+      var previewValueBuilds = 0;
+      await tester.pumpWidget(
+        host(
+          controller,
+          SizedBox(
+            width: 480,
+            height: 640,
+            child: Column(
+              children: [
+                // Reads a preference the way the widgets in the preview do.
+                Builder(
+                  builder: (context) {
+                    previewValue(context, UserPreferences.posterSize);
+                    previewValueBuilds++;
+                    return const SizedBox.shrink();
+                  },
+                ),
+                const Expanded(child: SettingsLivePreview()),
+                const SettingsPreviewInspector(),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      controller.focus(
+        const SettingsPreviewEntry(title: 'Card Size', prefKey: 'poster_size'),
+        path: const ['Appearance', 'Cards'],
+      );
+      await tester.pump();
+      final afterFirstMove = previewValueBuilds;
+
+      for (final (title, key) in [
+        ('Zoom', 'player_zoom_mode'),
+        ('Skip Back', 'skipBackLength'),
+      ]) {
+        controller.focus(
+          SettingsPreviewEntry(title: title, prefKey: key),
+          path: ['Player', 'Under $title'],
+        );
+        await tester.pump(const Duration(milliseconds: 150));
+        expect(find.text(title), findsOneWidget);
+        expect(find.text('Player › Under $title'), findsOneWidget);
+        expect(find.byType(SettingsPlayerPreview), findsNothing);
+        expect(previewValueBuilds, afterFirstMove);
+      }
+
+      await tester.pump(SettingsPreviewController.focusRest);
+      expect(find.byType(SettingsPlayerPreview), findsOneWidget);
+      expect(previewValueBuilds, afterFirstMove + 1);
+      debugDefaultTargetPlatformOverride = null;
+    });
+  });
+
   test('rating, details and button settings show on the scene they change', () {
     final expected = <String, SettingsPreviewScene>{
       for (final (settings, scene) in [
@@ -399,6 +537,7 @@ void main() {
       // A header that only repeats the setting's name says nothing new.
       await tester.tap(find.text('Show Genres Button').last);
       expect(controller.focusedPath, ['Appearance', 'Home Screen']);
+      controller.dispose();
     });
 
     testWidgets('finds a header the list has scrolled out of memory', (
@@ -419,6 +558,7 @@ void main() {
 
       await tester.tap(find.text('Setting 59'));
       expect(controller.focusedPath, ['General', 'Clock']);
+      controller.dispose();
     });
 
     testWidgets('a screen opened from search keeps its real place', (
@@ -445,6 +585,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Use 24-Hour Clock'));
       expect(controller.focusedPath, ['General', 'Clock']);
+      controller.dispose();
     });
 
     testWidgets('the inspector shows the path in place of the description', (
@@ -474,6 +615,7 @@ void main() {
       );
       await tester.pump();
       expect(find.text('Language, clock and startup'), findsOneWidget);
+      controller.dispose();
     });
   });
 
@@ -606,6 +748,7 @@ void main() {
       );
       expect(controller.scene, SettingsPreviewScene.home);
       debugDefaultTargetPlatformOverride = null;
+      controller.dispose();
     });
   });
 
@@ -913,6 +1056,7 @@ void main() {
     await tester.pump();
     expect(controller.focused?.title, 'Show Shuffle Button');
     expect(controller.focused?.prefKey, 'pref_show_shuffle_button');
+    controller.dispose();
   });
 
   testWidgets('the inspector marks the saved choice while another is tried', (
@@ -935,6 +1079,7 @@ void main() {
     expect(find.text('Large'), findsOneWidget);
     expect(find.text('SAVED'), findsOneWidget);
     expect(find.text('Shows on the Home preview'), findsOneWidget);
+    controller.dispose();
   });
 
   /// The ring around the focused Modern card, the only 3 wide border drawn.

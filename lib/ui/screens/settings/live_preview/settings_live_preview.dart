@@ -523,7 +523,10 @@ class SettingsPreviewInspector extends StatelessWidget {
     final controller = SettingsPreviewScope.maybeOf(context);
     if (controller == null) return const SizedBox.shrink();
     return ListenableBuilder(
-      listenable: _previewListenable(controller),
+      listenable: Listenable.merge([
+        _previewListenable(controller),
+        controller.focusedListenable,
+      ]),
       builder: (context, _) => _build(context, controller),
     );
   }

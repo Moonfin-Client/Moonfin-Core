@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -42,8 +44,16 @@ class SettingsPreviewController extends ChangeNotifier {
       ? GetIt.instance<UserPreferences>()
       : null;
 
+  /// How long focus has to rest before quick moves redraw the preview. Longer
+  /// than the gap between quick presses on a remote.
+  static const focusRest = Duration(milliseconds: 250);
+
+  Timer? _focusTimer;
+
   @override
   void dispose() {
+    _focusTimer?.cancel();
+    _focused.dispose();
     _prefs?.removeListener(notifyListeners);
     super.dispose();
   }
@@ -253,14 +263,18 @@ class SettingsPreviewController extends ChangeNotifier {
       ? SettingsPreviewScene.home
       : _sceneByKey[key];
 
-  SettingsPreviewEntry? _focused;
+  final _focused = ValueNotifier<SettingsPreviewEntry?>(null);
   List<String>? _focusedPath;
   final Map<String, Object?> _trying = {};
   final Map<String, int> _tryingIndex = {};
   SettingsPreviewScene _scene = SettingsPreviewScene.home;
   SettingsPreviewScene? _manualScene;
 
-  SettingsPreviewEntry? get focused => _focused;
+  SettingsPreviewEntry? get focused => _focused.value;
+
+  /// Changes on every move, so the inspector keeps up with focus while the
+  /// preview waits for it to rest.
+  Listenable get focusedListenable => _focused;
 
   /// Where the focused setting lives, from its category down to the section
   /// it sits in. Null for an entry that isn't a setting, such as a category.
@@ -276,12 +290,21 @@ class SettingsPreviewController extends ChangeNotifier {
   int? tryingIndex(String key) => _tryingIndex[key];
 
   void focus(SettingsPreviewEntry entry, {List<String>? path}) {
-    _focused = entry;
     _focusedPath = path;
     _manualScene = null;
     final scene = sceneForKey(entry.prefKey);
     if (scene != null) _scene = scene;
-    notifyListeners();
+    _focused.value = entry;
+    // Redrawing the preview can take longer than a frame, which makes the list
+    // stutter when every quick press does it. The first move redraws at once,
+    // and any that follow closely wait until focus rests.
+    final moving = _focusTimer != null;
+    _focusTimer?.cancel();
+    _focusTimer = Timer(focusRest, () {
+      _focusTimer = null;
+      if (moving) notifyListeners();
+    });
+    if (!moving) notifyListeners();
   }
 
   /// The option a picker has in focus, drawn in the preview before it's saved.
