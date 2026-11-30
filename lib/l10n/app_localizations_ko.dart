@@ -4193,6 +4193,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsAudioPassthroughModeManual => '수동(아래에서 형식 선택)';
 
   @override
+  String get settingsAudioPassthroughSystemNote =>
+      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+
+  @override
   String get settingsAudioPassthroughOutput => '패스스루 출력';
 
   @override

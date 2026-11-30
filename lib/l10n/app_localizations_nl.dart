@@ -4281,6 +4281,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsAudioPassthroughModeManual => 'Handmatig (kies hieronder)';
 
   @override
+  String get settingsAudioPassthroughSystemNote =>
+      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+
+  @override
   String get settingsAudioPassthroughOutput => 'Passthrough Output';
 
   @override

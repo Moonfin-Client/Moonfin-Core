@@ -67,6 +67,10 @@ class PlatformDetection {
   /// UI and is handled by [isAppleTV]/[useLeanbackUi].
   static bool get isApple => isIOS || isMacOS;
 
+  /// Apple decides on its own what reaches a receiver as a bitstream, so the
+  /// app's passthrough settings don't apply there.
+  static bool get systemDecidesPassthrough => isApple || isAppleTV;
+
   static bool get isTV {
     if (isAppleTV || isForcedTv) {
       return true;

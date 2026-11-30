@@ -1971,11 +1971,19 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       keywords: ['accessibility'],
     ),
     if (!PlatformDetection.isWeb) ...[
-      audio.leaf(
-        'pref_audio_passthrough_mode',
-        l10n.settingsAudioPassthroughMode,
-        keywords: ['passthrough', 'bitstream', 'receiver', 'output'],
-      ),
+      if (PlatformDetection.systemDecidesPassthrough)
+        audio.leaf(
+          'passthrough_system_note',
+          l10n.passthrough,
+          subtitle: l10n.settingsAudioPassthroughSystemNote,
+          keywords: ['passthrough', 'bitstream', 'receiver', 'output'],
+        )
+      else
+        audio.leaf(
+          'pref_audio_passthrough_mode',
+          l10n.settingsAudioPassthroughMode,
+          keywords: ['passthrough', 'bitstream', 'receiver', 'output'],
+        ),
       if (PlatformDetection.isAndroid && PlatformDetection.isTV)
         audio.leaf(
           'pref_audio_passthrough_output',
@@ -2023,31 +2031,33 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         l10n.transcodeAudioCodecs,
         keywords: ['transcode', 'convert', 'aac', 'opus', 'pcm', 'direct play'],
       ),
-      audio.leaf(
-        'pref_passthrough_ac3',
-        l10n.ac3Passthrough,
-        keywords: ['dolby digital', 'bitstream'],
-      ),
-      audio.leaf(
-        'pref_passthrough_eac3',
-        l10n.settingsAudioEac3Passthrough,
-        keywords: ['dolby digital plus', 'atmos', 'bitstream'],
-      ),
-      audio.leaf(
-        'pref_passthrough_dts_core',
-        l10n.settingsAudioDtsCorePassthrough,
-        keywords: ['dts', 'bitstream'],
-      ),
-      audio.leaf(
-        'pref_passthrough_dts_hd',
-        l10n.settingsAudioDtsHdPassthrough,
-        keywords: ['dts', 'dts:x', 'bitstream'],
-      ),
-      audio.leaf(
-        'pref_passthrough_truehd',
-        l10n.settingsAudioTrueHdPassthrough,
-        keywords: ['truehd', 'atmos', 'bitstream'],
-      ),
+      if (!PlatformDetection.systemDecidesPassthrough) ...[
+        audio.leaf(
+          'pref_passthrough_ac3',
+          l10n.ac3Passthrough,
+          keywords: ['dolby digital', 'bitstream'],
+        ),
+        audio.leaf(
+          'pref_passthrough_eac3',
+          l10n.settingsAudioEac3Passthrough,
+          keywords: ['dolby digital plus', 'atmos', 'bitstream'],
+        ),
+        audio.leaf(
+          'pref_passthrough_dts_core',
+          l10n.settingsAudioDtsCorePassthrough,
+          keywords: ['dts', 'bitstream'],
+        ),
+        audio.leaf(
+          'pref_passthrough_dts_hd',
+          l10n.settingsAudioDtsHdPassthrough,
+          keywords: ['dts', 'dts:x', 'bitstream'],
+        ),
+        audio.leaf(
+          'pref_passthrough_truehd',
+          l10n.settingsAudioTrueHdPassthrough,
+          keywords: ['truehd', 'atmos', 'bitstream'],
+        ),
+      ],
     ],
 
     subtitles.screen(keywords: ['captions', 'cc']),

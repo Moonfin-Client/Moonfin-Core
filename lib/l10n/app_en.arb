@@ -5695,6 +5695,10 @@
   "settingsAudioPassthroughModeDisabled": "Disabled (always decode on this device)",
   "settingsAudioPassthroughModeAuto": "Auto (match detected device support)",
   "settingsAudioPassthroughModeManual": "Manual (choose formats below)",
+  "settingsAudioPassthroughSystemNote": "Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.",
+  "@settingsAudioPassthroughSystemNote": {
+    "description": "Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls"
+  },
   "settingsAudioPassthroughOutput": "Passthrough Output",
   "@settingsAudioPassthroughOutput": {
     "description": "Title of the RAW-vs-IEC passthrough packer selector (Android TV, Media3 engine)"

@@ -7534,6 +7534,12 @@ abstract class AppLocalizations {
   /// **'Manual (choose formats below)'**
   String get settingsAudioPassthroughModeManual;
 
+  /// Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls
+  ///
+  /// In en, this message translates to:
+  /// **'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.'**
+  String get settingsAudioPassthroughSystemNote;
+
   /// Title of the RAW-vs-IEC passthrough packer selector (Android TV, Media3 engine)
   ///
   /// In en, this message translates to:
