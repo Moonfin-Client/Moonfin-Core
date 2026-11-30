@@ -67,7 +67,6 @@ void main() {
     final baseUrl = 'http://${server.address.address}:${server.port}';
     final client = _MockMediaServerClient();
     when(() => client.serverType).thenReturn(ServerType.jellyfin);
-    when(() => client.baseUrl).thenReturn(baseUrl);
     when(() => client.systemApi)
         .thenReturn(EmbySystemApi(Dio(BaseOptions(baseUrl: baseUrl))));
     GetIt.instance.registerSingleton<MediaServerClient>(client);
@@ -142,25 +141,47 @@ void main() {
     expect(service.canReachServer, isTrue);
   });
 
-  // An account switch to another server opens startup before that server's
-  // probe is back, and the last server's answer says nothing about it.
+  // An account switch hands over a server nobody has asked yet, and startup
+  // opens before that server's probe is back.
+  MediaServerClient registerDeadServer() {
+    final dead = _MockMediaServerClient();
+    when(() => dead.serverType).thenReturn(ServerType.jellyfin);
+    when(() => dead.systemApi).thenReturn(
+      EmbySystemApi(Dio(BaseOptions(baseUrl: 'http://127.0.0.1:1'))),
+    );
+    GetIt.instance
+      ..unregister<MediaServerClient>()
+      ..registerSingleton<MediaServerClient>(dead);
+    return dead;
+  }
+
   test('startup asks again after a switch to another server', () async {
     final service = serviceOnline(online: true);
     addTearDown(service.dispose);
 
-    await service.recheckNow();
+    await service.onServerClientReady('a');
+    expect(service.canReachServer, isTrue);
+
+    registerDeadServer();
+    unawaited(service.onServerClientReady('b'));
+    await service.recheckNow(budget: const Duration(seconds: 1));
+    expect(service.canReachServer, isFalse);
+  });
+
+  test('the last server answering mid-switch does not vouch for the new one',
+      () async {
+    answerDelay = const Duration(milliseconds: 300);
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    final first = service.onServerClientReady('a');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    registerDeadServer();
+    unawaited(service.onServerClientReady('b'));
+    await service.recheckNow(budget: const Duration(seconds: 1));
+    await first;
     expect(probes, 1);
-
-    final other = _MockMediaServerClient();
-    when(() => other.serverType).thenReturn(ServerType.jellyfin);
-    when(() => other.baseUrl).thenReturn('http://other.invalid');
-    final systemApi = GetIt.instance<MediaServerClient>().systemApi;
-    when(() => other.systemApi).thenReturn(systemApi);
-    await GetIt.instance.unregister<MediaServerClient>();
-    GetIt.instance.registerSingleton<MediaServerClient>(other);
-
-    await service.recheckNow(budget: const Duration(milliseconds: 100));
-    expect(probes, 2);
+    expect(service.canReachServer, isFalse);
   });
 
   // Startup's token check pinging into the void is the same verdict, and
