@@ -490,9 +490,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get detailScreenStyleNouveau => 'Újszerű';
 
   @override
-  String get detailScreenStyleMarquee => 'Marquee';
-
-  @override
   String get detailScreenStyleMinimalist => 'Minimalista';
 
   @override
@@ -900,9 +897,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get series => 'Sorozatok';
-
-  @override
-  String get marqueeSeriesTab => 'Series';
 
   @override
   String get noItemsFound => 'Nem találhatók elemek';
@@ -16156,13 +16150,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get setupDetailNouveauHint =>
       'Teljesképernyő, fülek helyett rendezett szekciókkal.';
-
-  @override
-  String get setupStyleMarquee => 'Marquee';
-
-  @override
-  String get setupDetailMarqueeHint =>
-      'One page per show, a tab per season, and the synopsis follows the episode you pick.';
 
   @override
   String get setupStyleMinimalist => 'Minimalista';

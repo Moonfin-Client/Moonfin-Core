@@ -494,9 +494,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get detailScreenStyleNouveau => 'Nouveau';
 
   @override
-  String get detailScreenStyleMarquee => 'Marquee';
-
-  @override
   String get detailScreenStyleMinimalist => 'Minimalistinen';
 
   @override
@@ -905,9 +902,6 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get series => 'Sarjat';
-
-  @override
-  String get marqueeSeriesTab => 'Series';
 
   @override
   String get noItemsFound => 'Kohteita ei löytynyt';
@@ -16169,13 +16163,6 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get setupDetailNouveauHint =>
       'Koko näytön tila, jossa osiot on järjestetty päällekkäin välilehtien sijaan.';
-
-  @override
-  String get setupStyleMarquee => 'Marquee';
-
-  @override
-  String get setupDetailMarqueeHint =>
-      'One page per show, a tab per season, and the synopsis follows the episode you pick.';
 
   @override
   String get setupStyleMinimalist => 'Minimalistinen';

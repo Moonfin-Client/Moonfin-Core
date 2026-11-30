@@ -490,9 +490,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get detailScreenStyleNouveau => 'Nouveau';
 
   @override
-  String get detailScreenStyleMarquee => 'Marquee';
-
-  @override
   String get detailScreenStyleMinimalist => 'Minimalistisch';
 
   @override
@@ -903,9 +900,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get series => 'Serien';
-
-  @override
-  String get marqueeSeriesTab => 'Series';
 
   @override
   String get noItemsFound => 'Keine Inhalte gefunden';
@@ -16302,13 +16296,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get setupDetailNouveauHint =>
       'Vollbild, mit untereinander angeordneten Bereichen statt Tabs.';
-
-  @override
-  String get setupStyleMarquee => 'Marquee';
-
-  @override
-  String get setupDetailMarqueeHint =>
-      'One page per show, a tab per season, and the synopsis follows the episode you pick.';
 
   @override
   String get setupStyleMinimalist => 'Minimalistisch';

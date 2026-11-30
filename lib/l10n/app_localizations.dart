@@ -874,12 +874,6 @@ abstract class AppLocalizations {
   /// **'Nouveau'**
   String get detailScreenStyleNouveau;
 
-  /// Detail screen style option: one page per show, with a tab per season and the synopsis following the episode you pick
-  ///
-  /// In en, this message translates to:
-  /// **'Marquee'**
-  String get detailScreenStyleMarquee;
-
   /// Detail screen style option: artwork, one play button and the episodes, and the style Kids Mode always shows
   ///
   /// In en, this message translates to:
@@ -1623,12 +1617,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Series'**
   String get series;
-
-  /// Tab that shows the whole show on the details page, next to one tab per season. Singular: this one show, not the Series library.
-  ///
-  /// In en, this message translates to:
-  /// **'Series'**
-  String get marqueeSeriesTab;
 
   /// Empty state when no items match the current view
   ///
@@ -28002,18 +27990,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full-screen, with sections stacked instead of tabs.'**
   String get setupDetailNouveauHint;
-
-  /// Name of the one page per show detail layout, offered in the setup wizard
-  ///
-  /// In en, this message translates to:
-  /// **'Marquee'**
-  String get setupStyleMarquee;
-
-  /// What the Marquee detail screen style gives you
-  ///
-  /// In en, this message translates to:
-  /// **'One page per show, a tab per season, and the synopsis follows the episode you pick.'**
-  String get setupDetailMarqueeHint;
 
   /// Name of the stripped-back detail layout, offered in the setup wizard
   ///
