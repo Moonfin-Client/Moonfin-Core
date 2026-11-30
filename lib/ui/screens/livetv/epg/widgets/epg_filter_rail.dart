@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
@@ -15,6 +16,7 @@ class EpgFilterRail extends StatefulWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelect;
   final bool apple;
+  final bool tallerChips;
   final FocusNode Function(int index) focusNodeFor;
   final VoidCallback? onNavigateDown;
 
@@ -26,6 +28,7 @@ class EpgFilterRail extends StatefulWidget {
     required this.apple,
     required this.focusNodeFor,
     this.onNavigateDown,
+    this.tallerChips = false,
   });
 
   @override
@@ -34,7 +37,7 @@ class EpgFilterRail extends StatefulWidget {
 
 class _EpgFilterRailState extends State<EpgFilterRail> {
   final ScrollController _scrollController = ScrollController();
-  final Map<int, GlobalKey> _chipKeys = {};
+  final Map<FocusNode, GlobalKey> _chipKeys = {};
   final Map<FocusNode, VoidCallback> _focusListeners = {};
   bool _clippedStart = false;
   bool _clippedEnd = false;
@@ -50,11 +53,33 @@ class _EpgFilterRailState extends State<EpgFilterRail> {
   @override
   void didUpdateWidget(EpgFilterRail oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.labels.length != widget.labels.length ||
-        oldWidget.focusNodeFor != widget.focusNodeFor) {
+    final focused = FocusManager.instance.primaryFocus;
+    final labelsChanged = !listEquals(oldWidget.labels, widget.labels);
+    FocusNode? chipToReveal;
+    if (widget.selectedIndex >= 0 &&
+        widget.selectedIndex < widget.labels.length &&
+        (oldWidget.selectedIndex != widget.selectedIndex || labelsChanged)) {
+      chipToReveal = _focusListeners.containsKey(focused) ? focused : widget.focusNodeFor(widget.selectedIndex);
+    }
+    if (labelsChanged ||
+        _focusListeners.keys.indexed.any((entry) => entry.$2 != widget.focusNodeFor(entry.$1))) {
+      final hadFocus = _focusListeners.containsKey(focused);
       _detachFocusListeners();
       _attachFocusListeners();
+      _chipKeys.removeWhere((node, _) => !_focusListeners.containsKey(node));
+      if (focused != null && _focusListeners.containsKey(focused)) {
+        chipToReveal = focused;
+      } else if (hadFocus &&
+          focused!.enclosingScope?.focusedChild == focused &&
+          widget.selectedIndex >= 0 &&
+          widget.selectedIndex < widget.labels.length &&
+          ModalRoute.isCurrentOf(context) != false) {
+        // Set the replacement before detachment falls back to an older control.
+        // A newly inserted chip receives the request when it attaches.
+        widget.focusNodeFor(widget.selectedIndex).requestFocus();
+      }
     }
+    if (chipToReveal != null) _revealChip(chipToReveal);
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateClippedEdges());
   }
 
@@ -67,10 +92,9 @@ class _EpgFilterRailState extends State<EpgFilterRail> {
 
   void _attachFocusListeners() {
     for (var i = 0; i < widget.labels.length; i++) {
-      final index = i;
-      final node = widget.focusNodeFor(index);
+      final node = widget.focusNodeFor(i);
       void listener() {
-        if (node.hasFocus) _revealChip(index);
+        if (node.hasFocus) _revealChip(node);
       }
 
       node.addListener(listener);
@@ -86,14 +110,14 @@ class _EpgFilterRailState extends State<EpgFilterRail> {
   }
 
   GlobalKey _chipKey(int index) =>
-      _chipKeys.putIfAbsent(index, () => GlobalKey());
+      _chipKeys.putIfAbsent(widget.focusNodeFor(index), () => GlobalKey());
 
   // Scroll after the frame: focus can change mid-build, and scrolling then
   // would fire during layout.
-  void _revealChip(int index) {
+  void _revealChip(FocusNode node) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final chipContext = _chipKeys[index]?.currentContext;
+      final chipContext = _chipKeys[node]?.currentContext;
       if (chipContext == null) return;
       Scrollable.ensureVisible(
         chipContext,
@@ -119,7 +143,10 @@ class _EpgFilterRailState extends State<EpgFilterRail> {
 
   @override
   Widget build(BuildContext context) {
-    final last = widget.labels.length - 1;
+    final rightStep = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+    VoidCallback? focusChip(int index) => index < 0 || index >= widget.labels.length
+        ? null
+        : () => widget.focusNodeFor(index).requestFocus();
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -135,12 +162,8 @@ class _EpgFilterRailState extends State<EpgFilterRail> {
               onSelect: () => widget.onSelect(i),
               // A null handler at either end leaves the key to the default
               // traversal instead of trapping focus in the rail.
-              onNavigateLeft: i > 0
-                  ? () => widget.focusNodeFor(i - 1).requestFocus()
-                  : null,
-              onNavigateRight: i < last
-                  ? () => widget.focusNodeFor(i + 1).requestFocus()
-                  : null,
+              onNavigateLeft: focusChip(i - rightStep),
+              onNavigateRight: focusChip(i + rightStep),
               onNavigateDown: widget.onNavigateDown,
               child: Builder(builder: (context) => _chip(context, i)),
             ),
@@ -209,7 +232,7 @@ class _EpgFilterRailState extends State<EpgFilterRail> {
         : Colors.transparent;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: widget.tallerChips ? 6 : 5),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: AppRadius.circular(13),
