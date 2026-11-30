@@ -555,14 +555,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       });
       return;
     }
-    final showLocation = _marqueeShowLocation();
-    if (showLocation != null && !_marqueeRedirectDone) {
-      _marqueeRedirectDone = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.pushReplacement(showLocation);
-      });
-      return;
-    }
+    if (_redirectToMarqueeShow()) return;
     setState(() {});
     final item = _viewModel.item;
     if (item != null &&
@@ -767,9 +760,28 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
 
   /// Marquee has no season or episode page: both open their series' page on
   /// that season, with the episode picked.
+  /// Marquee shows a season or an episode on its show's page, so the route
+  /// moves there. Says whether it is on its way.
+  bool _redirectToMarqueeShow() {
+    final showLocation = _marqueeShowLocation();
+    if (showLocation == null || _marqueeRedirectDone) return false;
+    _marqueeRedirectDone = true;
+    final itemId = _viewModel.item?.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _viewModel.item?.id == itemId) {
+        context.pushReplacement(showLocation);
+      }
+    });
+    return true;
+  }
+
   String? _marqueeShowLocation() {
     final item = _viewModel.item;
+    // The full item, not a card's copy: if it fails to load, the page keeps
+    // its error and Retry instead of moving on.
     if (item == null ||
+        _viewModel.state != ItemDetailState.ready ||
+        _viewModel.isCardCopy ||
         _style != DetailScreenStyle.marquee ||
         _viewModel.isSeerrOnly ||
         !_isMarqueeRedirected(item)) {
@@ -847,6 +859,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
 
   void _onPrefsChanged() {
     if (!mounted) return;
+    // A switch to Marquee on a season or an episode moves to its show.
+    _redirectToMarqueeShow();
     final sections = DetailSectionVisibility.of(_prefs);
     final sectionsChanged = sections != _sectionVisibility;
     _sectionVisibility = sections;

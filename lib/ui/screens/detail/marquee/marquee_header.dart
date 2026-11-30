@@ -21,6 +21,7 @@ import '../../../widgets/focus/context_menu_sheet.dart';
 import '../../../widgets/focus/hub_focus_memory.dart';
 import '../../../widgets/focus/locked_focus_row.dart';
 import '../../../widgets/navigation_layout.dart';
+import '../../../util/error_message.dart';
 import '../../../widgets/scroll_edge_arrows.dart';
 import '../../../widgets/top_toolbar.dart';
 import '../detail_layout_metrics.dart';
@@ -177,6 +178,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     skipTraversal: true,
   );
   final _rowNode = FocusNode(debugLabel: 'marqueeRow');
+  final _retryNode = FocusNode(debugLabel: 'marqueeRetry');
   final _playNode = FocusNode(debugLabel: 'marqueePlay');
   final _seasonsRowNode = FocusNode(debugLabel: 'marqueeSeasons');
 
@@ -213,9 +215,17 @@ class MarqueeHeaderState extends State<MarqueeHeader>
   /// rather than the series flashing up first.
   bool get _awaitingFirstSeason => _target != null && _shown == null;
 
+  /// The selected season could not load, so it shows Retry, not the page.
+  bool get _seasonFailed =>
+      _awaitingFirstSeason && _target!.vm.state == ItemDetailState.error;
+
+  /// A phone held upright gets the episode list. Not a TV, even a narrow
+  /// one: the list is for touch, and a remote needs the row.
   bool _isPhonePortrait(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    return size.height > size.width && size.width < 600;
+    return !PlatformDetection.isTV &&
+        size.height > size.width &&
+        size.width < 600;
   }
 
   @override
@@ -249,31 +259,24 @@ class MarqueeHeaderState extends State<MarqueeHeader>
       return;
     }
     _autoPlayStarted = true;
-    final actions = _actionKeyFor(hero);
-    WidgetsBinding.instance
-      ..addPostFrameCallback((_) {
-        final state = actions.currentState;
-        if (!mounted || state == null) return;
-        // This page without autoplay, so back from the player does not play
-        // again. Not the episode's own page: its redirect to here would land
-        // on top of the player.
-        context.replace(
-          Destinations.item(
-            _seriesVm.itemId,
-            serverId: _seriesVm.item?.serverId,
-            openSeason: _target?.id,
-            openEpisode: _target?.pickedId,
-          ),
-        );
-        unawaited(
-          state.playItem(
-            context,
-            item,
-            resume: watchStateOf(item).hasProgress,
-          ),
-        );
-      })
-      ..ensureVisualUpdate();
+    _onRow(hero, (row) {
+      // This page without autoplay, so back from the player does not play
+      // again. Not the episode's own page: its redirect to here would land
+      // on top of the player.
+      context.replace(
+        Destinations.item(
+          _seriesVm.itemId,
+          serverId: _seriesVm.item?.serverId,
+          openSeason: _target?.id,
+          openEpisode: _target?.pickedId,
+        ),
+      );
+      return row.playItem(
+        context,
+        item,
+        resume: watchStateOf(item).hasProgress,
+      );
+    });
   }
 
   bool _autoPlayStarted = false;
@@ -324,6 +327,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     _scopeNode.dispose();
     _ownTabsEntryNode.dispose();
     _rowNode.dispose();
+    _retryNode.dispose();
     _playNode.dispose();
     _seasonsRowNode.dispose();
     super.dispose();
@@ -410,7 +414,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     _syncHero();
     if (retired != null) _retire(retired);
     setState(() {});
-    _openPendingMenu();
+    _runPending();
     _maybeAutoPlay();
   }
 
@@ -431,6 +435,10 @@ class MarqueeHeaderState extends State<MarqueeHeader>
         // Play on a season, from its menu, plays the episode it opens on.
         if (_autoPlayItemId == target.id) _autoPlayItemId = next.id;
       }
+    }
+    // An episode that fails to load leaves the season in the hero.
+    if (target.episodes[target.pickedId]?.state == ItemDetailState.error) {
+      target.pickedId = null;
     }
     final pick = target.pickedId;
     // A pick whose view model is not stored yet is still on its way: its
@@ -495,7 +503,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     if (identical(next, _hero)) return;
     _hero = next;
     _publishDetails();
-    _openPendingMenu();
+    _runPending();
     if (_shown == null && _target == null) {
       _publishBackdropOf(identical(next, _seriesVm) ? null : next.item);
     }
@@ -531,6 +539,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
   void _activateTab(String value) {
     _pickTimer?.cancel();
     if (value == (_target?.id ?? _seriesTab)) {
+      if (_seasonFailed) unawaited(_target!.vm.load());
       // The Series tab again puts the series back in the hero.
       if (_isSeriesTab && _posterPick != null) {
         _posterPick = null;
@@ -540,6 +549,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
       return;
     }
     _autoPlayItemId = null;
+    _playFor = null;
     // Back to the top, which the season posters may have scrolled away.
     _scrollPage((_) => 0);
     final leaving = _target;
@@ -579,6 +589,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     final season = _shown;
     if (season == null || !identical(season, _target)) return;
     if (episode.id != _menuFor) _menuFor = null;
+    if (episode.id != _playFor) _playFor = null;
     if (episode.id == season.pickedId) return;
     _autoPlayItemId = null;
     season.pickedId = episode.id;
@@ -676,16 +687,25 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     return episodes.isEmpty ? null : episodes.first;
   }
 
+  /// The episode waiting to play until its own action row is up.
+  String? _playFor;
+
+  /// Plays an episode through its own action row, so the version and tracks
+  /// picked for it apply, not those of the episode in the hero. A wide screen
+  /// picks it first, a phone builds its row off screen.
   void _play(AggregatedItem episode) {
-    final actions = _actionKeyFor(_hero).currentState;
-    if (actions == null) return;
-    unawaited(
-      actions.playItem(
-        context,
-        episode,
-        resume: watchStateOf(episode).hasProgress,
-      ),
-    );
+    final season = _shown;
+    if (season == null) return;
+    _playFor = episode.id;
+    if (_hero.itemId != episode.id) {
+      if (_isPhonePortrait(context)) {
+        setState(() => _menuVm = _episodeVm(season, episode));
+      } else {
+        final index = season.rowItems.indexWhere((e) => e.id == episode.id);
+        if (index >= 0) _pickWithPointer(index, episode);
+      }
+    }
+    _runPending();
   }
 
   /// A season picked with the remote takes focus to its episode once it is
@@ -705,7 +725,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
   void _showEpisodeActions(int index, AggregatedItem episode) {
     _menuFor = episode.id;
     _pickWithPointer(index, episode);
-    _openPendingMenu();
+    _runPending();
   }
 
   /// A phone keeps the season in the hero, so an episode's menu comes from an
@@ -716,25 +736,59 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     final season = _shown;
     if (season == null) return;
     _menuFor = episode.id;
-    setState(() => _menuVm = _episodeVm(season, episode));
-    _openPendingMenu();
+    // The hero's own row serves the episode it shows.
+    if (_hero.itemId != episode.id) {
+      setState(() => _menuVm = _episodeVm(season, episode));
+    }
+    _runPending();
   }
 
-  void _openPendingMenu() {
-    final id = _menuFor;
-    if (id == null) return;
+  /// The loaded view model whose action row is built for [id], if any: the
+  /// hero's, or the phone's off screen one.
+  ItemDetailViewModel? _rowReadyFor(String id) {
     final menuVm = _menuVm;
     final vm = menuVm != null && menuVm.itemId == id ? menuVm : _hero;
-    if (vm.itemId != id || !_isLoaded(vm)) return;
-    _menuFor = null;
-    final actions = _actionKeyFor(vm);
+    return vm.itemId == id && _isLoaded(vm) ? vm : null;
+  }
+
+  /// Runs [action] on [vm]'s action row once it is built.
+  void _onRow(
+    ItemDetailViewModel vm,
+    Future<void> Function(DetailActionButtonsState row) action,
+  ) {
+    final key = _actionKeyFor(vm);
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
-        if (mounted) unawaited(actions.currentState?.showAllActions());
+        final row = key.currentState;
+        if (mounted && row != null) unawaited(action(row));
       })
       // A card that is already picked changes nothing on screen, so without
-      // this the menu waits for whatever draws the next frame.
+      // this the action waits for whatever draws the next frame.
       ..ensureVisualUpdate();
+  }
+
+  /// Opens the menu or starts the play that waits on an episode's row.
+  void _runPending() {
+    if (_menuFor case final id?) {
+      if (_rowReadyFor(id) case final vm?) {
+        _menuFor = null;
+        _onRow(vm, (row) => row.showAllActions());
+      }
+    }
+    if (_playFor case final id?) {
+      if (_rowReadyFor(id) case final vm?) {
+        _playFor = null;
+        final item = vm.item!;
+        _onRow(
+          vm,
+          (row) => row.playItem(
+            context,
+            item,
+            resume: watchStateOf(item).hasProgress,
+          ),
+        );
+      }
+    }
   }
 
   /// In the middle of the screen, like the action row's own menu.
@@ -772,6 +826,12 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     return true;
   }
 
+  bool _focusRetry() {
+    if (_retryNode.context == null) return false;
+    _retryNode.requestFocus();
+    return true;
+  }
+
   bool _focusRow() {
     if (_shown == null || _rowNode.context == null) return false;
     _rowNode.requestFocus();
@@ -779,6 +839,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
   }
 
   bool _belowTabs() =>
+      (_seasonFailed && _focusRetry()) ||
       (_heroKey.currentState?.focusOverview() ?? false) ||
       _focusRow() ||
       (_heroKey.currentState?.focusBottom() ?? false);
@@ -912,70 +973,104 @@ class MarqueeHeaderState extends State<MarqueeHeader>
                 ? nouveauDenseHeroGap
                 : 32,
           ),
-          ExcludeFocus(
-            excluding: awaiting,
-            child: IgnorePointer(
-              ignoring: awaiting,
-              child: AnimatedOpacity(
-                opacity: awaiting ? 0 : 1,
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOut,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // A phone has no row to hold steady, so its hero takes
-                    // just the room it needs.
-                    if (phonePortrait)
-                      hero
-                    else
-                      _NoShrink(
-                        key: ValueKey(_target?.id ?? _seriesTab),
-                        child: hero,
-                      ),
-                    if (_isSeriesTab && _seriesVm.seasons.isNotEmpty) ...[
-                      // Closer than a section, since the posters go with
-                      // the hero above them. The buttons already leave room
-                      // under them for their focus shadow.
-                      SizedBox(height: dense ? 10 : 12),
-                      _buildSeasonsRow(context, phonePortrait),
-                      // The page puts less under the header than between
-                      // its sections, and Cast is one of them.
+          if (_seasonFailed)
+            _buildSeasonError(context, _target!)
+          else
+            ExcludeFocus(
+              excluding: awaiting,
+              child: IgnorePointer(
+                ignoring: awaiting,
+                child: AnimatedOpacity(
+                  opacity: awaiting ? 0 : 1,
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // A phone has no row to hold steady, so its hero takes
+                      // just the room it needs.
                       if (phonePortrait)
-                        const SizedBox(
-                          height:
-                              NouveauSpacing.mobileSectionGap -
-                              NouveauSpacing.mobileHeroToSection,
+                        hero
+                      else
+                        _NoShrink(
+                          key: ValueKey(_target?.id ?? _seriesTab),
+                          child: hero,
                         ),
-                    ],
-                    if (season != null && phonePortrait) ...[
-                      const SizedBox(height: NouveauSpacing.mobileSectionGap),
-                      MarqueeEpisodeList(
-                        episodes: _episodes,
-                        loading: !season.vm.episodesLoaded,
-                        imageUrlOf: _episodeImageUrl,
-                        onPlay: _play,
-                        onMore: _showPhoneEpisodeActions,
-                      ),
-                      if (_menuVm case final vm?
-                          when season.owns(vm) && _isLoaded(vm))
-                        Offstage(
-                          child: DetailActionButtons(
-                            key: _actionKeyFor(vm),
-                            viewModel: vm,
-                            itemId: vm.itemId,
-                            selectedMediaSourceId: null,
-                            onSelectedMediaSourceChanged: (_) {},
-                            modernStyle: true,
-                            nouveauStyle: true,
-                            claimFocus: false,
+                      if (_isSeriesTab && _seriesVm.seasons.isNotEmpty) ...[
+                        // Closer than a section, since the posters go with
+                        // the hero above them. The buttons already leave room
+                        // under them for their focus shadow.
+                        SizedBox(height: dense ? 10 : 12),
+                        _buildSeasonsRow(context, phonePortrait),
+                        // The page puts less under the header than between
+                        // its sections, and Cast is one of them.
+                        if (phonePortrait)
+                          const SizedBox(
+                            height:
+                                NouveauSpacing.mobileSectionGap -
+                                NouveauSpacing.mobileHeroToSection,
                           ),
+                      ],
+                      if (season != null && phonePortrait) ...[
+                        const SizedBox(height: NouveauSpacing.mobileSectionGap),
+                        MarqueeEpisodeList(
+                          episodes: _episodes,
+                          loading: !season.vm.episodesLoaded,
+                          imageUrlOf: _episodeImageUrl,
+                          onPlay: _play,
+                          onMore: _showPhoneEpisodeActions,
                         ),
+                        // Never the hero's, whose row has the same key.
+                        if (_menuVm case final vm?
+                            when season.owns(vm) &&
+                                _isLoaded(vm) &&
+                                !identical(vm, heroVm))
+                          Offstage(
+                            child: DetailActionButtons(
+                              key: _actionKeyFor(vm),
+                              viewModel: vm,
+                              itemId: vm.itemId,
+                              selectedMediaSourceId: _sourceIds[vm.itemId],
+                              onSelectedMediaSourceChanged: (id) {
+                                setState(() => _sourceIds[vm.itemId] = id);
+                                vm.load(mediaSourceId: id);
+                              },
+                              modernStyle: true,
+                              nouveauStyle: true,
+                              claimFocus: false,
+                            ),
+                          ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  /// The detail page's own error, for the one season that failed.
+  Widget _buildSeasonError(BuildContext context, _Season season) {
+    final l10n = AppLocalizations.of(context);
+    final error = season.vm.error;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            error == null ? l10n.failedToLoad : describeError(error, l10n),
+            style: const TextStyle(color: Colors.white54),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            focusNode: _retryNode,
+            onPressed: () => unawaited(season.vm.load()),
+            child: Text(l10n.retry),
           ),
         ],
       ),
@@ -1018,7 +1113,8 @@ class MarqueeHeaderState extends State<MarqueeHeader>
         // picked, and on while its season loads.
         selectedOverlay: MarqueeBulbs(
           key: ValueKey(_target?.id ?? _seriesTab),
-          chasing: _target != null && !identical(_target, _shown),
+          chasing:
+              _target != null && !identical(_target, _shown) && !_seasonFailed,
         ),
         onNavigateUp: NavigationLayout.focusNavbar,
         onNavigateDown: _belowTabs,

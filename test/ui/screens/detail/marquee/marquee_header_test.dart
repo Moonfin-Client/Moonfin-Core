@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
@@ -283,6 +284,7 @@ void main() {
     Size size = const Size(1600, 2400),
     FocusNode? entryNode,
     bool autoPlay = false,
+    bool routed = false,
   }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = size;
@@ -291,12 +293,7 @@ void main() {
     final vm = createVm('series-1');
     await vm.load();
     final details = ValueNotifier<NouveauDetailsSource?>(null);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.buildTheme(ThemeRegistry.active),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
+    final page = Scaffold(
           body: Builder(
             builder: (context) => NouveauDetailContent(
             heroTop: marqueeHeaderTop(context, prefs),
@@ -329,8 +326,26 @@ void main() {
             ),
           ),
           ),
-        ),
-      ),
+        );
+    final theme = AppTheme.buildTheme(ThemeRegistry.active);
+    await tester.pumpWidget(
+      routed
+          // Any page it opens, the player say, just shows where it goes.
+          ? MaterialApp.router(
+              theme: theme,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: GoRouter(
+                routes: [GoRoute(path: '/', builder: (_, _) => page)],
+                errorBuilder: (_, state) => Text('opened ${state.uri}'),
+              ),
+            )
+          : MaterialApp(
+              theme: theme,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: page,
+            ),
     );
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
@@ -1194,6 +1209,157 @@ void main() {
     expect(title.center.dx, closeTo(200, 2));
     // No empty genre line kept between the tabs and the logo.
     expect(logo.top - tester.getBottomLeft(find.text('Series')).dy, lessThan(100));
+  });
+
+  void failToLoad(String id) {
+    when(() => itemsApi.getItem(id)).thenThrow(Exception('offline'));
+    when(
+      () => itemsApi.getItem(id, mediaSourceId: any(named: 'mediaSourceId')),
+    ).thenThrow(Exception('offline'));
+  }
+
+  void loadAgain(String id, Map<String, dynamic> item) {
+    when(() => itemsApi.getItem(id)).thenAnswer((_) async => item);
+    when(
+      () => itemsApi.getItem(id, mediaSourceId: any(named: 'mediaSourceId')),
+    ).thenAnswer((_) async => item);
+  }
+
+  testWidgets('a season that fails to load offers Retry, as does its tab', (
+    tester,
+  ) async {
+    failToLoad('season-2');
+    await pumpMarquee(tester, openSeasonId: 'season-2');
+    await settle(tester);
+
+    expect(find.text('Retry'), findsOneWidget);
+    expect(chasing(tester, 'season-2'), isFalse);
+
+    loadAgain('season-2', season(2));
+    await tester.tap(find.text('Retry'));
+    await settle(tester);
+    await settle(tester);
+    expect(find.text('Retry'), findsNothing);
+    expect(pickedIds(tester), ['episode-2-2']);
+  });
+
+  testWidgets('an opening episode that fails leaves the season in the hero', (
+    tester,
+  ) async {
+    failToLoad('episode-2-2');
+    await pumpMarquee(tester, openSeasonId: 'season-2');
+    await settle(tester);
+
+    expect(tester.widget<NouveauHero>(find.byType(NouveauHero)).item.id,
+        'season-2');
+    expect(chasing(tester, 'season-2'), isFalse);
+  });
+
+  testWidgets('a TV keeps the row even in a narrow upright window', (
+    tester,
+  ) async {
+    PlatformDetection.setTvMode(true);
+    addTearDown(() => PlatformDetection.setTvMode(false));
+    await pumpMarquee(
+      tester,
+      openSeasonId: 'season-1',
+      size: const Size(400, 800),
+    );
+
+    expect(find.byType(MarqueeEpisodeList), findsNothing);
+    expect(find.byType(LockedFocusRow<AggregatedItem>), findsOneWidget);
+  });
+
+  testWidgets("a card's Play plays its episode with its own row", (
+    tester,
+  ) async {
+    registerFallbackValue(Duration.zero);
+    registerFallbackValue(<dynamic>[]);
+    final manager = GetIt.instance<PlaybackManager>();
+    when(manager.consumeSkipExternalRoutingOnce).thenReturn(false);
+    Future<void> playItems() => manager.playItems(
+      any(),
+      startIndex: any(named: 'startIndex'),
+      startPosition: any(named: 'startPosition'),
+      audioStreamIndex: any(named: 'audioStreamIndex'),
+      subtitleStreamIndex: any(named: 'subtitleStreamIndex'),
+      audioSelectionExplicit: any(named: 'audioSelectionExplicit'),
+      subtitleSelectionExplicit: any(named: 'subtitleSelectionExplicit'),
+      mediaSourceId: any(named: 'mediaSourceId'),
+      enableDirectPlay: any(named: 'enableDirectPlay'),
+      enableDirectStream: any(named: 'enableDirectStream'),
+    );
+    when(playItems).thenAnswer((_) async {});
+    when(() => manager.bringupState).thenReturn(
+      const PlaybackBringupState.idle(),
+    );
+    when(() => manager.playbackDeferredToExternalPlayer).thenReturn(false);
+    await pumpMarquee(tester, openSeasonId: 'season-2', routed: true);
+    expect(pickedIds(tester), ['episode-2-2']);
+
+    await tester.tap(
+      find.descendant(
+        of: cardOf('episode-2-3'),
+        matching: find.byIcon(Icons.play_arrow_rounded),
+      ),
+      warnIfMissed: false,
+    );
+    await settle(tester);
+
+    // It picks the episode, so the row that plays it is its own.
+    expect(pickedIds(tester), ['episode-2-3']);
+    final call = verify(
+      () => manager.playItems(
+        captureAny(),
+        startIndex: captureAny(named: 'startIndex'),
+        startPosition: any(named: 'startPosition'),
+        audioStreamIndex: any(named: 'audioStreamIndex'),
+        subtitleStreamIndex: any(named: 'subtitleStreamIndex'),
+        audioSelectionExplicit: any(named: 'audioSelectionExplicit'),
+        subtitleSelectionExplicit: any(named: 'subtitleSelectionExplicit'),
+        mediaSourceId: any(named: 'mediaSourceId'),
+        enableDirectPlay: any(named: 'enableDirectPlay'),
+        enableDirectStream: any(named: 'enableDirectStream'),
+      ),
+    )..called(1);
+    final [queue as List, start as int] = call.captured;
+    expect((queue[start] as AggregatedItem).id, 'episode-2-3');
+  });
+
+  testWidgets("on a phone the menu of the episode on top uses the hero's row", (
+    tester,
+  ) async {
+    await pumpMarquee(
+      tester,
+      openSeasonId: 'season-1',
+      openEpisodeId: 'episode-1-2',
+      size: const Size(400, 2400),
+    );
+    expect(
+      tester.widget<NouveauHero>(find.byType(NouveauHero)).item.id,
+      'episode-1-2',
+    );
+
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(MarqueeEpisodeList),
+            matching: find.byTooltip('More'),
+          )
+          .at(1),
+    );
+    await settle(tester);
+
+    // One row for the episode, so no key is used twice.
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is DetailActionButtons && widget.itemId == 'episode-1-2',
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(Dialog), findsOneWidget);
   });
 
   testWidgets("on a phone an episode's menu is the action row's", (
