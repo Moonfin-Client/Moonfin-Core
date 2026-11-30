@@ -117,8 +117,8 @@ class NouveauHero extends StatefulWidget {
   final bool showTechnicalDetails;
 
   /// Shows the tracks that will play, the resolution and the size, and where.
-  /// [NouveauTrackSummaryPlace.withMetadata] takes the technical badges'
-  /// place, whatever their setting.
+  /// [NouveauTrackSummaryPlace.underActions] drops the technical badges,
+  /// whatever their setting.
   final NouveauTrackSummaryPlace? trackSummary;
 
   /// The gap above the action buttons when nothing sits between them and the
@@ -453,7 +453,6 @@ class NouveauHeroState extends State<NouveauHero>
         : null;
 
     final technicalDetails = switch (widget.trackSummary) {
-      NouveauTrackSummaryPlace.withMetadata => [?_trackSummary()],
       NouveauTrackSummaryPlace.underActions => const <Widget>[],
       _ when !widget.showTechnicalDetails => const <Widget>[],
       _ => _technicalDetailsContent(item, scale),

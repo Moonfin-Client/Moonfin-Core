@@ -710,10 +710,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       return _buildNouveauContent(
         sectionOrder: marqueeSectionOrder,
         showPlaybackProgress: false,
-        // Under the buttons, but with the ratings on a TV.
-        trackSummary: PlatformDetection.isTV
-            ? NouveauTrackSummaryPlace.withMetadata
-            : NouveauTrackSummaryPlace.underActions,
+        trackSummary: NouveauTrackSummaryPlace.underActions,
         centeredOnPhone: true,
         genresBelowLogo: !PlatformDetection.isTV,
         showEndTime: true,

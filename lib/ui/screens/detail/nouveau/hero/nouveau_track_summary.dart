@@ -6,9 +6,6 @@ enum NouveauTrackSummaryPlace {
   /// At the end of the action buttons.
   afterActions,
 
-  /// In place of the technical badges, under the ratings.
-  withMetadata,
-
   /// On its own line under the action buttons.
   underActions,
 }

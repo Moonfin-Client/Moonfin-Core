@@ -680,6 +680,27 @@ void main() {
     expect(pickedIds(tester), ['episode-1-3']);
   });
 
+  testWidgets('on TV an episode opened from Home has focus on its card', (
+    tester,
+  ) async {
+    PlatformDetection.setTvMode(true);
+    addTearDown(() => PlatformDetection.setTvMode(false));
+    await pumpMarquee(
+      tester,
+      openSeasonId: 'season-1',
+      openEpisodeId: 'episode-1-2',
+      size: const Size(960, 540),
+    );
+    await settle(tester);
+
+    expect(focusInRow(), isTrue);
+    expect(pickedIds(tester), ['episode-1-2']);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await settle(tester);
+    expect(focusInRow(), isTrue);
+    expect(pickedIds(tester), ['episode-1-3']);
+  });
+
   testWidgets('a TV screen shows the tabs, the whole row and Play at once', (
     tester,
   ) async {
@@ -748,6 +769,52 @@ void main() {
     expect(
       tester.getTopLeft(find.text('Season 2 synopsis.')).dy,
       greaterThanOrEqualTo(0),
+    );
+  });
+
+  testWidgets('on TV a season opened from its poster shows from the top', (
+    tester,
+  ) async {
+    PlatformDetection.setTvMode(true);
+    addTearDown(() => PlatformDetection.setTvMode(false));
+    await pumpMarquee(tester, size: const Size(960, 540));
+    double page() =>
+        Scrollable.of(tester.element(find.byType(MarqueeHeader))).position.pixels;
+
+    // Down to the bottom of the page, then back up to the posters, which
+    // leaves the page scrolled to show them whole.
+    tester
+        .state<LockedFocusRowState<AggregatedItem>>(
+          find.byType(LockedFocusRow<AggregatedItem>),
+        )
+        .requestFocusFromMemory();
+    await settle(tester);
+    for (var i = 0; i < 8; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await settle(tester);
+    }
+    var ups = 0;
+    while (!focusInRow() && ups++ < 12) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await settle(tester);
+    }
+    expect(focusInRow(), isTrue);
+    expect(page(), greaterThan(0));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await settle(tester);
+    await settle(tester);
+    expect(find.byType(NouveauPosterCard), findsNothing);
+    expect(page(), 0);
+
+    // Up from the episodes stops at the tabs, short of the menu.
+    expect(focusInRow(), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await settle(tester);
+    expect(
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<NouveauSegmentedSelector<String>>(),
+      isNotNull,
     );
   });
 
@@ -953,8 +1020,8 @@ void main() {
     expect(seen, ['Season 1 synopsis.', 'Season 2 synopsis.']);
   });
 
-  testWidgets('a film shows only where it resumes, and what will play where '
-      'its badges were', (tester) async {
+  testWidgets('a film shows only where it resumes, and what will play under '
+      'its buttons', (tester) async {
     PlatformDetection.setTvMode(true);
     addTearDown(() => PlatformDetection.setTvMode(false));
     tester.view.devicePixelRatio = 1.0;
@@ -978,7 +1045,7 @@ void main() {
             onActionsExpandedChanged: (_) {},
             sectionOrder: marqueeSectionOrder,
             showPlaybackProgress: false,
-            trackSummary: NouveauTrackSummaryPlace.withMetadata,
+            trackSummary: NouveauTrackSummaryPlace.underActions,
           ),
         ),
       ),
@@ -1007,10 +1074,9 @@ void main() {
     expect(tracks.audio, 'FRE');
     expect(tracks.resolution, '1080p');
     expect(tracks.size, '2.45 GB');
-    // Above the buttons, where the badges sat.
     expect(
-      tester.getBottomLeft(summary).dy,
-      lessThan(tester.getTopLeft(find.byType(NouveauActionButtons)).dy),
+      tester.getTopLeft(summary).dy,
+      greaterThan(tester.getBottomLeft(find.byType(NouveauActionButtons)).dy),
     );
   });
 

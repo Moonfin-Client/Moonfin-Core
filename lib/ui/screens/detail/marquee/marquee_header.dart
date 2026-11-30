@@ -14,6 +14,7 @@ import '../../../../util/item_watch_state.dart';
 import '../../../../util/overview_text.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../navigation/route_lifecycle_observer.dart';
+import '../../../widgets/focus/can_claim_initial_focus.dart';
 import '../../../widgets/focus/context_menu_sheet.dart';
 import '../../../widgets/focus/hub_focus_memory.dart';
 import '../../../widgets/focus/locked_focus_row.dart';
@@ -228,6 +229,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     final season = _Season(openSeason, _createVm(openSeason));
     _target = season;
     season.pickedId = pick;
+    _landOnRow = PlatformDetection.isTV;
     if (pick != null) {
       season.episodes[pick] = _createVm(pick, contextSeasonId: openSeason);
       // Focus lands on the episode once the row is built.
@@ -396,11 +398,19 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     target.rowIndex = pickIndex < 0 ? 0 : pickIndex;
     if (pick != null) HubFocusMemory.set(_hubKeyOf(target), target.rowIndex);
     _loadAround(target, target.rowIndex);
-    if (_focusRowOnShow) {
+    if (_focusRowOnShow || _landOnRow) {
+      final landing = _landOnRow;
       _focusRowOnShow = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        // Only while the remote is still up here, not if it moved on.
-        if (!mounted || !identical(_shown, target) || !hasFocusWithin) return;
+        if (!mounted) return;
+        // Play holds back until here, so it does not take focus first.
+        _landOnRow = false;
+        if (!identical(_shown, target)) return;
+        // Only while the remote is still up here, not if it moved on. Coming
+        // in, focus may be anywhere yet.
+        if (landing ? !canClaimInitialFocus(context) : !hasFocusWithin) {
+          return;
+        }
         if (target.rowItems.isEmpty) {
           _focusTabs();
         } else {
@@ -480,6 +490,8 @@ class MarqueeHeaderState extends State<MarqueeHeader>
       return;
     }
     _autoPlayItemId = null;
+    // Back to the top, which the season posters may have scrolled away.
+    _scrollPage((_) => 0);
     final leaving = _target;
     _focusRowOnShow =
         value != _seriesTab && PlatformDetection.isTV && hasFocusWithin;
@@ -578,7 +590,12 @@ class MarqueeHeaderState extends State<MarqueeHeader>
   void _openSeasonFromPoster(AggregatedItem season) {
     final hadFocus = hasFocusWithin;
     _activateTab(season.id);
-    if (!hadFocus || PlatformDetection.isTV) return;
+    if (!hadFocus) return;
+    if (PlatformDetection.isTV) {
+      // Now, before the posters go and focus drops to the cast below.
+      _focusTabs();
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focusTabs();
     });
@@ -624,6 +641,10 @@ class MarqueeHeaderState extends State<MarqueeHeader>
   /// A season picked with the remote takes focus to its episode once it is
   /// on screen.
   bool _focusRowOnShow = false;
+
+  /// Opened on a season on TV, from an episode on Home say, focus starts on
+  /// that episode's card rather than on Play.
+  bool _landOnRow = false;
 
   /// The episode waiting for its menu until it is in the hero.
   String? _menuFor;
@@ -733,13 +754,16 @@ class MarqueeHeaderState extends State<MarqueeHeader>
   /// After the frame, so it wins over the page's own reveal of the header.
   void _scrollPage(double Function(double pixels) to) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final context = _seasonsRevealKey.currentContext;
-      if (!mounted || context == null) return;
-      final position = Scrollable.maybeOf(context)?.position;
+      if (!mounted) return;
+      final position = Scrollable.maybeOf(
+        context,
+        axis: Axis.vertical,
+      )?.position;
       if (position == null) return;
       final target = to(
         position.pixels,
       ).clamp(position.minScrollExtent, position.maxScrollExtent);
+
       if (target == position.pixels) return;
       unawaited(
         position.animateTo(
@@ -811,7 +835,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
       showPlaybackProgress: false,
       dense: dense,
       // Picking a card swaps the action row, and focus stays on the card.
-      claimActionsFocus: !_scopeNode.hasFocus,
+      claimActionsFocus: !_landOnRow && !_scopeNode.hasFocus,
       // The genres and the availability are the show's, on the Series tab.
       showGenresAndStatus: season == null,
       showTechnicalDetails: false,
