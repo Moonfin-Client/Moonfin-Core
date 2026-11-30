@@ -116,7 +116,7 @@ class LiveTvGuideScreen extends StatefulWidget {
   final bool embedded;
 
   /// Called with the current surfing lineup and filter when the viewer tunes.
-  final ValueChanged<String>? onChannelSelected;
+  final void Function(String, GuidePlaybackLineup)? onChannelSelected;
 
   /// Called when the user dismisses the embedded guide (activates the
   /// mini-player frame) instead of `Navigator.pop()`.
@@ -3868,7 +3868,10 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     unawaited(_prefs.set(UserPreferences.liveTvLastChannelId, channelId));
     final filter = _vm.filterChoice;
     if (widget.embedded || widget.miniPlayerMode) {
-      widget.onChannelSelected?.call(channelId);
+      widget.onChannelSelected?.call(
+        channelId,
+        (channels: channels, filter: filter),
+      );
       if (widget.embedded) return;
       Navigator.of(context).pop(channelId);
       return;

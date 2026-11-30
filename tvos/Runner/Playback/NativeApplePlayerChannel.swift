@@ -383,6 +383,9 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         vc.onSetBitrate = { [weak self] mbps in
             self?.send(["event": "setBitrate", "mbps": mbps])
         }
+        vc.onVisibleChannelsChanged = { [weak self] ids in
+            self?.send(["event": "visibleChannelsChanged", "channelIds": ids])
+        }
         vc.onSelectChannel = { [weak self] channelId in
             self?.send(["event": "selectChannel", "channelId": channelId])
         }
@@ -487,6 +490,10 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             return
         }
         playerVC = vc
+        // A fresh controller has no channel indices for the cached schedule patch.
+        if lastMetadata?["partialChannelList"] as? Bool == true {
+            send(["event": "requestChannelList"])
+        }
         #if os(iOS)
         let presented: UIViewController = IosNativePlayerHostController(content: vc)
         #else
