@@ -1,11 +1,52 @@
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 
-class EmbyLiveTvApi implements LiveTvApi {
+class EmbyLiveTvApi implements LiveTvApi, DirectChannelGroupApi {
   final Dio _dio;
   static const _postChannelIdsThreshold = 1800;
 
   EmbyLiveTvApi(this._dio);
+
+  /// Emby already exposes the M3U group names as channel tags.
+  /// Fetch the user-scoped lineup once and preserve complete labels.
+  @override
+  Future<ChannelGroupLineup> getChannelGroups({String? userId}) async {
+    final response = await getChannels(
+      sortBy: 'SortName',
+      sortOrder: 'Ascending',
+      fields: 'ImageTags,UserData,Tags',
+      enableTotalRecordCount: false,
+      userId: userId,
+    );
+    final items = response['Items'];
+    if (items is! List) {
+      throw const FormatException('Invalid Emby Live TV channels response');
+    }
+
+    final channels = <Map<String, dynamic>>[];
+    final groups = <String, Set<String>>{};
+    for (final item in items) {
+      final channel = ChannelGroupLineup.parseChannel(item);
+      if (channel == null) continue;
+      channels.add(channel);
+      final tagged = channel['TagItems'];
+      final labels = tagged is List
+          ? ChannelGroupLineup.groupLabels(tagged.map((tag) => tag is Map ? tag['Name'] : null))
+          : <String>{};
+      if (labels.isEmpty && channel['Tags'] is List) {
+        labels.addAll(ChannelGroupLineup.groupLabels(channel['Tags'] as List));
+      }
+      if (labels.isNotEmpty) groups[channel['Id'] as String] = labels;
+    }
+    if (items.isNotEmpty && channels.isEmpty) {
+      throw const FormatException('Invalid Emby Live TV channels response');
+    }
+    return ChannelGroupLineup(
+      groups,
+      channels: channels,
+      channelsComplete: channels.length == items.length,
+    );
+  }
 
   @override
   Future<Map<String, dynamic>> getChannels({
