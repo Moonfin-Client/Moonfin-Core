@@ -1270,13 +1270,16 @@ void main() {
     expect(find.byType(LockedFocusRow<AggregatedItem>), findsOneWidget);
   });
 
-  testWidgets("a card's Play plays its episode with its own row", (
-    tester,
-  ) async {
+  /// Stubs what playing needs, and returns the stubbed playItems call.
+  Future<void> Function() stubPlayback() {
     registerFallbackValue(Duration.zero);
     registerFallbackValue(<dynamic>[]);
     final manager = GetIt.instance<PlaybackManager>();
     when(manager.consumeSkipExternalRoutingOnce).thenReturn(false);
+    when(() => manager.bringupState).thenReturn(
+      const PlaybackBringupState.idle(),
+    );
+    when(() => manager.playbackDeferredToExternalPlayer).thenReturn(false);
     Future<void> playItems() => manager.playItems(
       any(),
       startIndex: any(named: 'startIndex'),
@@ -1290,24 +1293,12 @@ void main() {
       enableDirectStream: any(named: 'enableDirectStream'),
     );
     when(playItems).thenAnswer((_) async {});
-    when(() => manager.bringupState).thenReturn(
-      const PlaybackBringupState.idle(),
-    );
-    when(() => manager.playbackDeferredToExternalPlayer).thenReturn(false);
-    await pumpMarquee(tester, openSeasonId: 'season-2', routed: true);
-    expect(pickedIds(tester), ['episode-2-2']);
+    return playItems;
+  }
 
-    await tester.tap(
-      find.descendant(
-        of: cardOf('episode-2-3'),
-        matching: find.byIcon(Icons.play_arrow_rounded),
-      ),
-      warnIfMissed: false,
-    );
-    await settle(tester);
-
-    // It picks the episode, so the row that plays it is its own.
-    expect(pickedIds(tester), ['episode-2-3']);
+  /// What the last play asked for: the episode and the version.
+  (String, String?) lastPlayed() {
+    final manager = GetIt.instance<PlaybackManager>();
     final call = verify(
       () => manager.playItems(
         captureAny(),
@@ -1317,13 +1308,87 @@ void main() {
         subtitleStreamIndex: any(named: 'subtitleStreamIndex'),
         audioSelectionExplicit: any(named: 'audioSelectionExplicit'),
         subtitleSelectionExplicit: any(named: 'subtitleSelectionExplicit'),
-        mediaSourceId: any(named: 'mediaSourceId'),
+        mediaSourceId: captureAny(named: 'mediaSourceId'),
         enableDirectPlay: any(named: 'enableDirectPlay'),
         enableDirectStream: any(named: 'enableDirectStream'),
       ),
-    )..called(1);
-    final [queue as List, start as int] = call.captured;
-    expect((queue[start] as AggregatedItem).id, 'episode-2-3');
+    );
+    final [queue as List, start as int, source] = call.captured.sublist(
+      call.captured.length - 3,
+    );
+    return ((queue[start] as AggregatedItem).id, source as String?);
+  }
+
+  Future<void> tapCardPlay(WidgetTester tester, String id) => tester.tap(
+    find.descendant(
+      of: cardOf(id),
+      matching: find.byIcon(Icons.play_arrow_rounded),
+    ),
+    warnIfMissed: false,
+  );
+
+  testWidgets("a card's Play plays its episode with that episode's version", (
+    tester,
+  ) async {
+    stubPlayback();
+    await pumpMarquee(tester, openSeasonId: 'season-2', routed: true);
+    expect(pickedIds(tester), ['episode-2-2']);
+    // Another version picked for the episode in the hero.
+    tester
+        .widget<NouveauHero>(find.byType(NouveauHero))
+        .onSelectedMediaSourceChanged('version-b');
+    await settle(tester);
+
+    await tapCardPlay(tester, 'episode-2-3');
+    // Picked first, before the player covers the page.
+    await tester.pump();
+    expect(pickedIds(tester), ['episode-2-3']);
+    await settle(tester);
+    expect(lastPlayed(), ('episode-2-3', null));
+    // Back from the player, the episode that has it plays with it.
+    final player = find.textContaining('opened /');
+    if (player.evaluate().isNotEmpty) {
+      Navigator.of(tester.element(player)).pop();
+      await settle(tester);
+    }
+    await tapCardPlay(tester, 'episode-2-2');
+    await settle(tester);
+    expect(lastPlayed(), ('episode-2-2', 'version-b'));
+  });
+
+  testWidgets('Play retries an episode that failed to load ahead', (
+    tester,
+  ) async {
+    final playItems = stubPlayback();
+    failToLoad('episode-2-3');
+    await pumpMarquee(tester, openSeasonId: 'season-2', routed: true);
+
+    // Still failing: it says so and plays nothing.
+    await tapCardPlay(tester, 'episode-2-3');
+    await settle(tester);
+    expect(find.text('Failed to load'), findsOneWidget);
+    verifyNever(playItems);
+
+    // Back online, the same press plays it.
+    loadAgain('episode-2-3', episode(2, 3));
+    await tapCardPlay(tester, 'episode-2-3');
+    await settle(tester);
+    expect(lastPlayed().$1, 'episode-2-3');
+  });
+
+  testWidgets("a season whose episodes fail to load offers Retry", (
+    tester,
+  ) async {
+    when(
+      () => itemsApi.getEpisodes(
+        'series-1',
+        seasonId: 'season-2',
+        fields: any(named: 'fields'),
+      ),
+    ).thenThrow(Exception('offline'));
+    await pumpMarquee(tester, openSeasonId: 'season-2');
+    await settle(tester);
+    expect(find.text('Retry'), findsOneWidget);
   });
 
   testWidgets("on a phone the menu of the episode on top uses the hero's row", (

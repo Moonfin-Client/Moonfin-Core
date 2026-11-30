@@ -79,6 +79,10 @@ typedef MarqueeViewModelFactory =
 bool _isLoaded(ItemDetailViewModel vm) =>
     vm.state == ItemDetailState.ready && !vm.isCardCopy && vm.item != null;
 
+/// A load that ended without the item, and will not get it by waiting.
+bool _isTerminal(ItemDetailViewModel vm) =>
+    vm.state == ItemDetailState.error || vm.state == ItemDetailState.blocked;
+
 /// One season tab's view models: the season's own, for its episode list, and
 /// one per episode that has been picked or loaded ahead.
 class _Season {
@@ -215,9 +219,13 @@ class MarqueeHeaderState extends State<MarqueeHeader>
   /// rather than the series flashing up first.
   bool get _awaitingFirstSeason => _target != null && _shown == null;
 
-  /// The selected season could not load, so it shows Retry, not the page.
-  bool get _seasonFailed =>
-      _awaitingFirstSeason && _target!.vm.state == ItemDetailState.error;
+  /// The selected season cannot show: it failed to load, its episodes did,
+  /// or parental controls block it. It shows why instead of the page.
+  bool get _seasonFailed {
+    if (!_awaitingFirstSeason) return false;
+    final vm = _target!.vm;
+    return _isTerminal(vm) || (_isLoaded(vm) && vm.episodesFailed);
+  }
 
   /// A phone held upright gets the episode list. Not a TV, even a narrow
   /// one: the list is for touch, and a remote needs the row.
@@ -424,7 +432,11 @@ class MarqueeHeaderState extends State<MarqueeHeader>
   _Season? _promoteTarget() {
     final target = _target;
     if (target == null || identical(target, _shown)) return null;
-    if (!_isLoaded(target.vm) || !target.vm.episodesLoaded) return null;
+    if (!_isLoaded(target.vm) ||
+        !target.vm.episodesLoaded ||
+        target.vm.episodesFailed) {
+      return null;
+    }
     // Without a link to an episode, the season opens on the one to watch
     // next. A phone held upright lists the episodes and picks none.
     if (target.pickedId == null && !_isPhonePortrait(context)) {
@@ -436,8 +448,9 @@ class MarqueeHeaderState extends State<MarqueeHeader>
         if (_autoPlayItemId == target.id) _autoPlayItemId = next.id;
       }
     }
-    // An episode that fails to load leaves the season in the hero.
-    if (target.episodes[target.pickedId]?.state == ItemDetailState.error) {
+    // An episode that fails to load, or is blocked, leaves the season in
+    // the hero.
+    if (target.episodes[target.pickedId] case final vm? when _isTerminal(vm)) {
       target.pickedId = null;
     }
     final pick = target.pickedId;
@@ -539,7 +552,9 @@ class MarqueeHeaderState extends State<MarqueeHeader>
   void _activateTab(String value) {
     _pickTimer?.cancel();
     if (value == (_target?.id ?? _seriesTab)) {
-      if (_seasonFailed) unawaited(_target!.vm.load());
+      if (_seasonFailed && _target!.vm.state != ItemDetailState.blocked) {
+        unawaited(_target!.vm.load());
+      }
       // The Series tab again puts the series back in the hero.
       if (_isSeriesTab && _posterPick != null) {
         _posterPick = null;
@@ -697,6 +712,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     final season = _shown;
     if (season == null) return;
     _playFor = episode.id;
+    _retryIfFailed(season, episode);
     if (_hero.itemId != episode.id) {
       if (_isPhonePortrait(context)) {
         setState(() => _menuVm = _episodeVm(season, episode));
@@ -724,6 +740,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
   /// opens once its hero is up.
   void _showEpisodeActions(int index, AggregatedItem episode) {
     _menuFor = episode.id;
+    if (_shown case final season?) _retryIfFailed(season, episode);
     _pickWithPointer(index, episode);
     _runPending();
   }
@@ -736,6 +753,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     final season = _shown;
     if (season == null) return;
     _menuFor = episode.id;
+    _retryIfFailed(season, episode);
     // The hero's own row serves the episode it shows.
     if (_hero.itemId != episode.id) {
       setState(() => _menuVm = _episodeVm(season, episode));
@@ -767,8 +785,33 @@ class MarqueeHeaderState extends State<MarqueeHeader>
       ..ensureVisualUpdate();
   }
 
+  /// Episodes loaded again because Play or More asked for them.
+  final _retrying = <String>{};
+
+  /// An episode that failed to load ahead is loaded again when asked for.
+  void _retryIfFailed(_Season season, AggregatedItem episode) {
+    final vm = season.episodes[episode.id];
+    if (vm == null || vm.state != ItemDetailState.error) return;
+    _retrying.add(episode.id);
+    unawaited(vm.load());
+  }
+
   /// Opens the menu or starts the play that waits on an episode's row.
   void _runPending() {
+    // A second failure gives up and says so, rather than waiting forever.
+    for (final id in [?_menuFor, ?_playFor]) {
+      if (!_retrying.contains(id)) continue;
+      final vm = _shown?.episodes[id];
+      if (vm == null || vm.state == ItemDetailState.loading) continue;
+      _retrying.remove(id);
+      if (vm.state != ItemDetailState.error) continue;
+      if (_menuFor == id) _menuFor = null;
+      if (_playFor == id) _playFor = null;
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(l10n.failedToLoad)),
+      );
+    }
     if (_menuFor case final id?) {
       if (_rowReadyFor(id) case final vm?) {
         _menuFor = null;
@@ -827,7 +870,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
   }
 
   bool _focusRetry() {
-    if (_retryNode.context == null) return false;
+    if (_retryNode.context?.mounted != true) return false;
     _retryNode.requestFocus();
     return true;
   }
@@ -1052,10 +1095,13 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     );
   }
 
-  /// The detail page's own error, for the one season that failed.
+  /// The detail page's own error or lock, for the one season that cannot
+  /// show. Only an error can be retried.
   Widget _buildSeasonError(BuildContext context, _Season season) {
     final l10n = AppLocalizations.of(context);
-    final error = season.vm.error;
+    final vm = season.vm;
+    final blocked = vm.state == ItemDetailState.blocked;
+    final error = vm.error;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
       child: Column(
@@ -1063,15 +1109,21 @@ class MarqueeHeaderState extends State<MarqueeHeader>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            error == null ? l10n.failedToLoad : describeError(error, l10n),
+            blocked
+                ? l10n.itemBlockedByParentalControls
+                : error == null
+                ? l10n.failedToLoad
+                : describeError(error, l10n),
             style: const TextStyle(color: Colors.white54),
           ),
-          const SizedBox(height: 16),
-          FilledButton(
-            focusNode: _retryNode,
-            onPressed: () => unawaited(season.vm.load()),
-            child: Text(l10n.retry),
-          ),
+          if (!blocked) ...[
+            const SizedBox(height: 16),
+            FilledButton(
+              focusNode: _retryNode,
+              onPressed: () => unawaited(vm.load()),
+              child: Text(l10n.retry),
+            ),
+          ],
         ],
       ),
     );

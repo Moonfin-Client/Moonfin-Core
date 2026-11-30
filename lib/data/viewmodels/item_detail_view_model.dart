@@ -381,6 +381,10 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// The [seasonsLoaded] contract, for [episodes].
   bool get episodesLoaded => _episodesLoaded;
 
+  /// The episode list could not be fetched, so an empty one is not the truth.
+  bool get episodesFailed => _episodesFailed;
+  bool _episodesFailed = false;
+
   List<AggregatedItem> _seriesEpisodes = const [];
   bool _seriesEpisodesRequested = false;
   bool _seriesEpisodesLoaded = false;
@@ -1419,6 +1423,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     final requestedSeasonId = item.type == 'Season'
         ? itemId
         : (contextSeasonId ?? item.seasonId);
+    _episodesFailed = false;
     try {
       Future<List<AggregatedItem>> episodesOf(String? seasonId) async {
         final data = await _client.itemsApi.getEpisodes(
@@ -1451,6 +1456,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       _resolvedEpisodesSeasonId = seasonId;
       _episodes = episodes;
     } catch (_) {
+      _episodesFailed = true;
     } finally {
       _episodesLoaded = true;
       notifyListeners();

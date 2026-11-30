@@ -697,6 +697,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     }
     if (_viewModel.isSeerrOnly) return _buildNouveauContent();
     if (_isMarqueeRedirected(item)) {
+      // Only ever a moment, on the way to the show's page.
+      _redirectToMarqueeShow();
       return DetailScreenSkeleton(style: _style, prefs: _prefs);
     }
     if (item.type != 'Series') {
@@ -768,9 +770,14 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     _marqueeRedirectDone = true;
     final itemId = _viewModel.item?.id;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _viewModel.item?.id == itemId) {
-        context.pushReplacement(showLocation);
+      if (!mounted) return;
+      // Still Marquee, still this item: the style may have changed back.
+      final location = _marqueeShowLocation();
+      if (location == null || _viewModel.item?.id != itemId) {
+        _marqueeRedirectDone = false;
+        return;
       }
+      context.pushReplacement(location);
     });
     return true;
   }
