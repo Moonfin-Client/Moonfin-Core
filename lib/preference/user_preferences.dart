@@ -521,6 +521,7 @@ class UserPreferences extends ChangeNotifier {
     'imdb_most_popular_tv_shows_enabled',
     'imdb_top_250_movies_enabled',
     'imdb_top_250_tv_shows_enabled',
+    'live_tv_category_display',
     'live_tv_channel_sort_by',
     'live_tv_last_channel_id',
     'music_playback_time_display',
@@ -4397,6 +4398,11 @@ class UserPreferences extends ChangeNotifier {
   static final alwaysAuthenticate = Preference(
     key: 'pref_always_authenticate',
     defaultValue: false,
+  );
+  static final liveTvCategoryDisplay = EnumPreference(
+    key: 'live_tv_category_display',
+    defaultValue: LiveTvCategoryDisplay.both,
+    values: LiveTvCategoryDisplay.values,
   );
   static final liveTvChannelSortBy = EnumPreference(
     key: 'live_tv_channel_sort_by',
