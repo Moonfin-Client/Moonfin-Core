@@ -11,7 +11,9 @@ import 'package:moonfin/data/repositories/offline_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
 import 'package:moonfin/data/services/row_data_source.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
+import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
+import 'package:moonfin/data/viewmodels/seerr_media_detail_view_model.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
@@ -22,6 +24,7 @@ import 'package:moonfin/ui/screens/detail/premiere/premiere_detail_content.dart'
 import 'package:moonfin/ui/screens/detail/stage/stage_track_chips.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/rating_display.dart';
+import 'package:moonfin/ui/widgets/seerr/seerr_item_status.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
@@ -45,6 +48,24 @@ class _PlaybackManager extends Mock implements PlaybackManager {}
 class _OfflineRepository extends Mock implements OfflineRepository {}
 
 class _QueueService extends Mock implements QueueService {}
+
+class _SeerrViewModel extends Mock implements SeerrMediaDetailViewModel {}
+
+/// A real view model with the Seerr lookup handed in directly.
+class _StubbedViewModel extends ItemDetailViewModel {
+  _StubbedViewModel({
+    required super.itemId,
+    required super.client,
+    required super.mutations,
+    required super.mdbListRepository,
+    required super.tmdbRepository,
+  });
+
+  SeerrMediaDetailViewModel? seerrOverride;
+
+  @override
+  SeerrMediaDetailViewModel? get seerr => seerrOverride ?? super.seerr;
+}
 
 Future<UserPreferences> _preferences() async {
   SharedPreferences.setMockInitialValues({});
@@ -133,8 +154,8 @@ void main() {
     'ProviderIds': const {},
   };
 
-  ItemDetailViewModel viewModel(String type, {Map<String, dynamic>? data}) {
-    final vm = ItemDetailViewModel(
+  _StubbedViewModel viewModel(String type, {Map<String, dynamic>? data}) {
+    final vm = _StubbedViewModel(
       itemId: 'item-1',
       client: client,
       mutations: ItemMutationRepository(client),
@@ -236,6 +257,34 @@ void main() {
 
     expect(find.byKey(const ValueKey('premiere-hero')), findsOneWidget);
     expect(find.text('MOVIE TITLE'), findsOneWidget);
+  });
+
+  testWidgets('a download in progress shows its status once', (tester) async {
+    final seerr = _SeerrViewModel();
+    when(() => seerr.state).thenReturn(
+      const SeerrMediaDetailState(
+        movie: SeerrMovieDetails(
+          id: 1,
+          title: 'Movie title',
+          mediaInfo: SeerrMediaInfo(
+            status: 3,
+            downloadStatus: [
+              SeerrDownloadingItem(size: 100, sizeLeft: 40, downloadId: 'dl'),
+            ],
+          ),
+        ),
+      ),
+    );
+    when(() => seerr.relatedLoadComplete).thenReturn(true);
+    when(() => seerr.canRequest).thenReturn(false);
+    when(() => seerr.canRequest4k).thenReturn(false);
+    when(() => seerr.canRequestAdvanced).thenReturn(false);
+    when(() => seerr.canManageRequests).thenReturn(false);
+    when(() => seerr.canReportIssue).thenReturn(false);
+    final vm = viewModel('Movie')..seerrOverride = seerr;
+    await pumpContent(tester, vm);
+
+    expect(find.byType(SeerrItemDownloadBars), findsOneWidget);
   });
 
   testWidgets('the tracks get a section of their own', (tester) async {

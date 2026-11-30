@@ -555,6 +555,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
       actionsExpanded: widget.actionsExpanded,
       onActionsExpandedChanged: widget.onActionsExpandedChanged,
       omitTrackButtons: true,
+      omitDownloads: true,
       labelsUnderCircles: landscape,
     );
 

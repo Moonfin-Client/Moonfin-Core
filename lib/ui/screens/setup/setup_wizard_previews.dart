@@ -3379,21 +3379,28 @@ Widget detailStylePreview(DetailScreenStyle style) => _liveOrFallback(
             UserPreferences.hideDetailsMediaDescriptionEpisode,
           )
         : legacyHide;
-    final hideDescription =
-        movieHide ||
-        episodeHide ||
-        previewValue(context, UserPreferences.hideDetailsMediaDescriptionShow) ||
-        previewValue(
-          context,
-          UserPreferences.hideDetailsMediaDescriptionSeason,
-        ) ||
-        previewValue(
-          context,
-          UserPreferences.hideDetailsMediaDescriptionBoxSet,
-        );
-    final items = hideDescription
-        ? [for (final item in shown) item.withoutOverview()]
-        : shown;
+    // Each sample follows the switch for its own type, as the real page does.
+    bool hides(String type) => switch (type) {
+      'Movie' => movieHide,
+      'Series' => previewValue(
+        context,
+        UserPreferences.hideDetailsMediaDescriptionShow,
+      ),
+      'Season' => previewValue(
+        context,
+        UserPreferences.hideDetailsMediaDescriptionSeason,
+      ),
+      'Episode' => episodeHide,
+      'BoxSet' => previewValue(
+        context,
+        UserPreferences.hideDetailsMediaDescriptionBoxSet,
+      ),
+      _ => false,
+    };
+    final items = [
+      for (final item in shown)
+        hides(item.itemType) ? item.withoutOverview() : item,
+    ];
     return switch (style) {
       DetailScreenStyle.classic => _classicDetail(context, items),
       DetailScreenStyle.modern => _modernDetail(context, items.first),

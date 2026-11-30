@@ -5019,6 +5019,9 @@ class DetailActionButtons extends StatefulWidget {
   /// [DetailActionButtonsState.trackChoices].
   final bool omitTrackButtons;
 
+  /// Leaves out the download status when the page shows its own.
+  final bool omitDownloads;
+
   /// A focused circle keeps its resting size and shows its label under it
   /// instead of growing to fit it, for a row too narrow for a circle to grow.
   final bool labelsUnderCircles;
@@ -5059,6 +5062,7 @@ class DetailActionButtons extends StatefulWidget {
     this.onCollectionsPressed,
     this.collectionsLabel,
     this.omitTrackButtons = false,
+    this.omitDownloads = false,
     this.labelsUnderCircles = false,
     this.centerRow = false,
     this.frosted = false,
@@ -8656,8 +8660,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     // Under the row rather than in it, so a bar never takes a focus slot. The
     // row is left exactly as it was when nothing is downloading, since a Column
     // around it would re-align it.
-    // Frost shows them in its own status line.
-    final downloads = widget.frosted ? null : seerrItemDownloads(viewModel);
+    // Frost, Premiere and Stage show their own.
+    final downloads = widget.frosted || widget.omitDownloads
+        ? null
+        : seerrItemDownloads(viewModel);
     final withDownloads = downloads == null
         ? rowContent
         : Column(
