@@ -25,6 +25,7 @@ class JellyfinSystemApi implements SystemApi {
         '/System/Ping',
         options: Options(
           responseType: ResponseType.plain,
+          connectTimeout: SystemApi.pingTimeout,
           receiveTimeout: SystemApi.pingTimeout,
         ),
       );

@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 
 abstract class SystemApi {
-  /// How long [ping] waits for an answer. The connectivity check sends the
+  /// How long [ping] waits to connect and then for an answer. A link that
+  /// reports up but routes nowhere never connects, and the client's own
+  /// connect timeout is longer. The connectivity check sends the
   /// whole app to the downloads catalog on a failed ping, so a server that
   /// accepts the connection and then hangs has to count as down quickly.
   static const pingTimeout = Duration(seconds: 5);

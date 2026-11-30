@@ -116,6 +116,12 @@ class SessionRepository {
   static const double _volumeStep = 10;
   static const Duration _initialLoginSyncWait = Duration(seconds: 3);
 
+  /// How long the token check waits for the server to answer a ping before
+  /// startup goes on to the offline experience. A link that reports up but
+  /// routes nowhere would otherwise hold startup for the client's full connect
+  /// timeout.
+  static const Duration _tokenCheckPingWait = Duration(seconds: 2);
+
   final AuthenticationStore _authStore;
   final AuthenticationPreferences _authPrefs;
   final CredentialStore _credentialStore;
@@ -359,7 +365,15 @@ class SessionRepository {
     // authenticated requests in parallel. One rejected probe here keeps a dead
     // token to a single 401 instead of a burst that trips fail2ban jails.
     ServerUser? validatedUser;
-    if (validateToken) {
+    // The token check itself can be several requests on a slow server, so it
+    // keeps the client's timeouts and only a server that doesn't answer a
+    // ping in time skips it.
+    final serverAnswers = validateToken &&
+        await client.systemApi.ping().timeout(
+          _tokenCheckPingWait,
+          onTimeout: () => false,
+        );
+    if (serverAnswers) {
       try {
         validatedUser = await client.usersApi.getCurrentUser();
       } on DioException catch (e) {

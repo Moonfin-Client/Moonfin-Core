@@ -24,6 +24,10 @@ void main() {
   var probes = 0;
   var answer = HttpStatus.ok;
 
+  // How long the server takes to answer. Null never answers, like a link that
+  // reports up but routes nowhere.
+  Duration? answerDelay = Duration.zero;
+
   // A ping body labelled json. Empty means no body, as in every other case.
   var pingBody = '';
 
@@ -37,12 +41,16 @@ void main() {
     failuresLeft = 0;
     probes = 0;
     answer = HttpStatus.ok;
+    answerDelay = Duration.zero;
     pingBody = '';
     paths = [];
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) async {
       probes++;
       paths.add(request.uri.path);
+      final delay = answerDelay;
+      if (delay == null) return;
+      if (delay > Duration.zero) await Future<void>.delayed(delay);
       request.response.statusCode = failuresLeft > 0
           ? HttpStatus.serviceUnavailable
           : answer;
@@ -83,6 +91,40 @@ void main() {
       retryBase: const Duration(milliseconds: 50),
     );
   }
+
+  // Startup would otherwise wait out both pings before the downloads catalog.
+  test('a server that never answers counts as down once the budget runs out',
+      () async {
+    answerDelay = null;
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    final watch = Stopwatch()..start();
+    await service.recheckNow(budget: const Duration(milliseconds: 200));
+    expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+    expect(service.canReachServer, isFalse);
+
+    // Let the probe that is still waiting fail before the service goes away.
+    await server.close(force: true);
+    await service.recheckNow();
+    expect(service.canReachServer, isFalse);
+  });
+
+  // The budget only decides for now: a slow server that does answer is back
+  // as soon as its answer lands, not cut off on every retry.
+  test('a slow server that answers after the budget is reachable again',
+      () async {
+    answerDelay = const Duration(milliseconds: 500);
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    await service.recheckNow(budget: const Duration(milliseconds: 100));
+    expect(service.canReachServer, isFalse);
+
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    expect(service.canReachServer, isTrue);
+    expect(probes, 1);
+  });
 
   // Nothing else re-asks while the verdict stands, so a lost probe has to be
   // retried on its own.

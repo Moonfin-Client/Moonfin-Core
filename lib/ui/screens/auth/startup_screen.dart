@@ -66,12 +66,12 @@ class _StartupScreenState extends State<StartupScreen>
   Future<void> _waitForNetworkSettle() async {
     final connectivity = GetIt.instance<ConnectivityService>();
     if (!connectivity.isOnline) {
-      await connectivity.waitForOnline(const Duration(seconds: 5));
+      await connectivity.waitForOnline(const Duration(seconds: 2));
     }
     if (connectivity.isOnline &&
         GetIt.instance.isRegistered<MediaServerClient>()) {
       try {
-        await connectivity.recheckNow();
+        await connectivity.recheckNow(budget: const Duration(seconds: 2));
       } catch (_) {}
     }
   }

@@ -325,11 +325,28 @@ class ConnectivityService extends ChangeNotifier {
     return result;
   }
 
-  Future<void> recheckNow() async {
+  /// With a [budget], a server that hasn't answered by then counts as
+  /// unreachable for now, so startup can open offline instead of waiting out
+  /// both pings on a link that reports up but routes nowhere. The probe keeps
+  /// going and its answer, late or not, settles the verdict.
+  Future<void> recheckNow({Duration? budget}) async {
     final results = await _connectivity.checkConnectivity();
     _isOnline = _hasNetwork(results);
     _isCellularOnly = _cellularOnly(results);
-    await (_isOnline ? _checkServerReachability() : _checkWithoutNetwork());
+    final check = _isOnline
+        ? _checkServerReachability()
+        : _checkWithoutNetwork();
+    if (budget == null) return check;
+    await check.timeout(budget, onTimeout: () {
+      if (_inFlightProbe == null || !_serverReachable) return;
+      _serverReachable = false;
+      ServerLog.network(
+        'Server marked unreachable for now, no answer within '
+        '${budget.inMilliseconds} ms',
+        level: ServerLogLevel.warning,
+      );
+      notifyListeners();
+    });
   }
 
   @override

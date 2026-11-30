@@ -282,6 +282,7 @@ class AbsSystemApi implements SystemApi {
       await _dio.get<dynamic>(
         '/ping',
         options: Options(
+          connectTimeout: SystemApi.pingTimeout,
           sendTimeout: SystemApi.pingTimeout,
           receiveTimeout: SystemApi.pingTimeout,
           extra: {absNoAuthExtra: true},
