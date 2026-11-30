@@ -962,6 +962,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         /// when a load begins and only re-seats what the load itself declared.
         var externalSubtitles: [ExternalSubtitleTrack] = []
         var subtitleDelay: Double = 0
+        var audioDelay: Double = 0
         var secondarySubtitle = SecondarySubtitleConfiguration()
         var cadenceSlowdown = false
         var cadenceTip: CadenceTip?
@@ -1225,6 +1226,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             externalSubtitles: sourceConfiguration.externalSubtitles,
             forwardBufferSegments: isLiveSession ? nil : sourceConfiguration.forwardBufferSegments,
             autoplay: sourceConfiguration.autoPlay,
+            audioDelaySeconds: sourceConfiguration.audioDelay,
             audioShaping: AudioShaping(
                 compressor: sourceConfiguration.nightMode ? .night : nil,
                 loudnessTargetLUFS: audioOnly ? nil : sourceConfiguration.loudnessTargetLUFS,
@@ -2420,8 +2422,14 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         #endif
     }
 
-    /// No audio-delay control exists on the AVFoundation path.
-    func setAudioDelay(_ interval: TimeInterval) {}
+    var audioDelaySeconds: TimeInterval { sourceConfiguration.audioDelay }
+
+    /// Positive plays audio later. The value also carries into the next load.
+    func setAudioDelay(_ interval: TimeInterval) {
+        sourceConfiguration.audioDelay = interval
+        guard ownsEngine, let engine = Self.sharedEngine() else { return }
+        engine.setAudioDelay(interval)
+    }
 
     // MARK: - Zoom
 

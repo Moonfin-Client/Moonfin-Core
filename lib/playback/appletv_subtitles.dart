@@ -63,6 +63,7 @@ Map<String, dynamic> appleTvSubtitleMetadata({
     'reset': l10n.reset,
     'defaultLabel': l10n.defaultLabel,
     'delayLabel': l10n.subtitleDelay,
+    'audioDelayLabel': l10n.audioDelay,
     'sizeLabel': l10n.subtitleSize,
     'positionLabel': l10n.verticalOffset,
     'colorLabel': l10n.textFillColor,

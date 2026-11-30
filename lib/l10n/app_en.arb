@@ -16520,7 +16520,7 @@
   "@settingsApplePlayerUi": {
     "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
   },
-  "settingsApplePlayerUiDescription": "The native Apple style player has no casting, audio delay or PiP button, and its rotation lock is only in Live TV",
+  "settingsApplePlayerUiDescription": "The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV",
   "@settingsApplePlayerUiDescription": {
     "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
   },

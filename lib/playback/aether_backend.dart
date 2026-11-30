@@ -464,6 +464,7 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
       'secondarySubtitleTrackId': payload['secondarySubtitleTrackId'],
       'secondarySubtitleUrl': payload['secondarySubtitleUrl'],
       'subtitleDelayMs': (subtitleDelaySeconds * 1000).round(),
+      'audioDelayMs': (_audioDelaySeconds * 1000).round(),
       'secondarySubtitleDelayMs': payload['secondarySubtitleDelayMs'] ?? 0,
       'secondarySubtitleOffset': PlaybackManager.clampSecondarySubtitleOffset(
         (payload['secondarySubtitleOffset'] as num?)?.toDouble() ??

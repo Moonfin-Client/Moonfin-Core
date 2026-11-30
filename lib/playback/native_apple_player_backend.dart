@@ -126,6 +126,8 @@ class NativeApplePlayerBackend
     if (_disposed || _playerPresented) return;
     _playerPresented = true;
     _audioOnly = audioOnly;
+    // An audio delay only lasts for one player screen.
+    _audioDelaySeconds = 0;
     await _invoke<void>('present', {'audioOnly': audioOnly});
   }
 
