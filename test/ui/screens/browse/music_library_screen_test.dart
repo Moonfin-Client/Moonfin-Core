@@ -86,11 +86,11 @@ class _FakePlaybackManager extends Fake implements PlaybackManager {
 class _FakeClientFactory extends Fake implements MediaServerClientFactory {}
 
 class _FakeMutations extends Fake implements ItemMutationRepository {
-  final favorites = <(String, bool)>[];
+  final favorites = <(String, bool, bool)>[];
 
   @override
-  Future<void> setFavorite(String itemId, {required bool isFavorite}) async =>
-      favorites.add((itemId, isFavorite));
+  Future<void> setFavorite(String itemId, {required bool isFavorite, bool isChannel = false}) async =>
+      favorites.add((itemId, isFavorite, isChannel));
 }
 
 class _FakeBackgroundService extends Fake implements BackgroundService {
@@ -352,7 +352,7 @@ void main() {
 
         await press(tester, LogicalKeyboardKey.enter);
 
-        expect(mutations.favorites, [('album-1', true)]);
+        expect(mutations.favorites, [('album-1', true, false)]);
         expect(find.byIcon(Icons.favorite_border_rounded), findsNothing);
       });
 

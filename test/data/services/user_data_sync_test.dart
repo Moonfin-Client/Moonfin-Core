@@ -55,6 +55,7 @@ void main() {
   tearDown(() => sync.dispose());
 
   group('patching items', () {
+
     test('an item nothing is known about comes back untouched', () {
       final item = _episode();
       expect(identical(sync.apply(item), item), isTrue);
@@ -65,6 +66,24 @@ void main() {
       final patched = sync.apply(_episode());
       expect(patched.isPlayed, isTrue);
       expect(patched.name, 'An episode');
+    });
+
+    test('server data cannot assign a channel cache key to an episode', () {
+      final episode = _episode();
+      final unrelatedChannel = serverChannelKey('srv', 'news');
+      sync.publish(unrelatedChannel, {'IsFavorite': false});
+      sync.publish(episode.id, {'Played': true, 'IsFavorite': true});
+
+      for (final field in [unrelatedChannel, 42]) {
+        final serverItem = AggregatedItem(
+          id: episode.id,
+          serverId: episode.serverId,
+          rawData: {...episode.rawData, 'ChannelFavoriteSyncKey': field},
+        );
+        final updated = sync.apply(serverItem);
+        expect(updated.isPlayed, isTrue);
+        expect(updated.isFavorite, isTrue);
+      }
     });
 
     test('a patch merges rather than replacing what the item already had', () {
@@ -144,6 +163,29 @@ void main() {
   });
 
   group('the socket feed', () {
+    test('socket favorites preserve the full watched-state cache', () {
+      final events = StreamController<ServerWebSocketMessage>(sync: true);
+      addTearDown(events.close);
+      sync.bindTo(events.stream, serverId: 'srv');
+      void updateEpisodes(int start, int end) {
+        events.add(UserDataChangedMessage(userId: 'viewer', userDataList: [
+          for (var i = start; i < end; i++)
+            {'ItemId': 'ep$i', 'Played': true, 'IsFavorite': false},
+        ]));
+      }
+
+      final firstEpisodeKey = serverChannelKey('srv', 'ep0');
+      updateEpisodes(0, 1001);
+      expect(sync.apply(_episode(id: 'ep0')).isPlayed, isTrue);
+      expect(sync.favoriteFor(firstEpisodeKey), isFalse);
+      updateEpisodes(1001, 2000);
+      expect(sync.apply(_episode(id: 'ep0')).isPlayed, isTrue);
+      updateEpisodes(2000, 2001);
+      expect(sync.apply(_episode(id: 'ep0')).isPlayed, isFalse);
+      expect(sync.apply(_episode(id: 'ep1')).isPlayed, isTrue);
+      expect(sync.favoriteFor(firstEpisodeKey), isNull);
+    });
+
     test('carries the values the server sent, not just the ids', () {
       final message = WebSocketMessageParser.parseJson({
         'MessageType': 'UserDataChanged',
@@ -164,19 +206,22 @@ void main() {
     test('applies what the socket reports', () async {
       final events = StreamController<ServerWebSocketMessage>();
       addTearDown(events.close);
-      sync.bindTo(events.stream, userId: 'user-1');
+      sync.bindTo(events.stream, userId: 'user-1', serverId: 'a');
 
       events.add(
         const UserDataChangedMessage(
           userId: 'user-1',
           userDataList: [
             {'ItemId': 'ep1', 'Played': true},
+            {'ItemId': 'ch1', 'IsFavorite': true},
           ],
         ),
       );
       await Future<void>.delayed(Duration.zero);
 
       expect(sync.apply(_episode()).isPlayed, isTrue);
+      expect(sync.favoriteFor(serverChannelKey('a', 'ch1')), isTrue);
+      expect(sync.favoriteFor(serverChannelKey('b', 'ch1')), isNull);
     });
 
     test('ignores another account, however the id is punctuated', () async {
@@ -305,6 +350,62 @@ void main() {
       final client = _MockClient();
       when(() => client.itemsApi).thenReturn(itemsApi);
       return (client: client, itemsApi: itemsApi);
+    }
+
+    test('an earlier refresh preserves a confirmed channel favorite', () async {
+      final fake = clientReturning([]);
+      when(() => fake.client.baseUrl).thenReturn('http://media.test');
+      final reply = Completer<Map<String, dynamic>>();
+      when(() => fake.itemsApi.getItems(
+        ids: any(named: 'ids'), fields: 'UserData', recursive: true,
+        limit: 2, enableTotalRecordCount: false,
+      )).thenAnswer((_) => reply.future);
+      final key = serverChannelKeyFor(fake.client, 'news');
+      final refreshing = sync.refreshFromServer(fake.client, ['news', 'sports']);
+      sync.requestFavorite(key, true);
+      sync.confirmFavorite(key, true);
+      // The channel is the oldest cache entry. Pressure from a library refresh
+      // must not evict its newer favorite while this earlier read is pending.
+      sync.publishAll({
+        for (var i = 0; i < 2100; i++) serverChannelKeyFor(fake.client, 'ch$i'): {'IsFavorite': false},
+      });
+      reply.complete({'Items': [
+        for (final id in ['news', 'sports'])
+          {'Id': id, 'Type': 'TvChannel', 'UserData': {'IsFavorite': false}},
+      ]});
+      await refreshing;
+      expect(sync.favoriteFor(key), isTrue);
+      expect(sync.favoriteFor(serverChannelKeyFor(fake.client, 'sports')), isFalse);
+    });
+
+    for (final newerFinishesFirst in [false, true]) {
+      test('latest channel favorite read wins (newer finishes first: $newerFinishesFirst)', () async {
+        final fake = clientReturning([]);
+        when(() => fake.client.baseUrl).thenReturn('http://media.test');
+        const ids = ['news'];
+        final key = serverChannelKeyFor(fake.client, ids.single);
+        sync.publish(key, {'IsFavorite': true});
+        final replies = <Completer<Map<String, dynamic>>>[];
+        when(() => fake.itemsApi.getItems(
+          ids: ids, fields: 'UserData', recursive: true, limit: 1, enableTotalRecordCount: false,
+        )).thenAnswer((_) {
+          final reply = Completer<Map<String, dynamic>>();
+          replies.add(reply);
+          return reply.future;
+        });
+        final reads = [
+          sync.refreshFromServer(fake.client, ids),
+          sync.refreshFromServer(fake.client, ids),
+        ];
+        expect(replies, hasLength(2));
+        for (final index in newerFinishesFirst ? [1, 0] : [0, 1]) {
+          replies[index].complete({'Items': [
+            {'Id': ids.single, 'Type': 'TvChannel', 'UserData': {'IsFavorite': index == 1}},
+          ]});
+          await reads[index];
+          expect(sync.favoriteFor(key), newerFinishesFirst || index == 1);
+        }
+      });
     }
 
     test('publishes the user data the server returned', () async {
