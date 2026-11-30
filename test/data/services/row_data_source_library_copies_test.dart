@@ -77,6 +77,7 @@ void main() {
     when(() => api.getItems(
           recursive: true,
           includeItemTypes: any(named: 'includeItemTypes'),
+          collapseBoxSetItems: false,
           fields: 'ProviderIds',
           imageTypeLimit: 0,
           startIndex: any(named: 'startIndex'),
@@ -222,6 +223,7 @@ void main() {
     when(() => api.getItems(
           recursive: true,
           includeItemTypes: any(named: 'includeItemTypes'),
+          collapseBoxSetItems: false,
           anyProviderIdEquals: any(named: 'anyProviderIdEquals'),
           limit: any(named: 'limit'),
           fields: any(named: 'fields'),
@@ -243,6 +245,7 @@ void main() {
     final batches = verify(() => api.getItems(
           recursive: true,
           includeItemTypes: any(named: 'includeItemTypes'),
+          collapseBoxSetItems: false,
           anyProviderIdEquals: captureAny(named: 'anyProviderIdEquals'),
           limit: any(named: 'limit'),
           fields: any(named: 'fields'),
