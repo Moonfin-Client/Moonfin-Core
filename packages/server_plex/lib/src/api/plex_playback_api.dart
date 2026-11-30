@@ -47,6 +47,13 @@ String? _plexLimitation(Map condition) {
   };
 }
 
+/// The Plex-only video conversion a device profile asks for under
+/// `PlexTranscodingProfile`, which other servers ignore. Its `Protocol` is
+/// Plex's (hls or dash), and `MaxAudioChannels` maps an audio codec to its
+/// most channels.
+Map? plexTranscodingProfile(Map<String, dynamic>? profile) =>
+    profile?['PlexTranscodingProfile'] as Map?;
+
 /// The app's Jellyfin device profile in Plex's client profile terms, so Plex
 /// makes the direct play and transcode calls Jellyfin would. Plex reads a
 /// missing codec list as none, where Jellyfin reads it as any.
@@ -70,6 +77,11 @@ String plexClientProfile(Map<String, dynamic>? profile) {
           )
           .firstOrNull;
   final videoHls = hls('Video');
+  // A receiver can ask for its own Plex conversion, since Plex's HLS is
+  // MPEG-TS, which Google's default media receiver won't play.
+  final plexTarget = plexTranscodingProfile(profile);
+  final videoTarget = plexTarget ?? videoHls;
+  final maxChannels = plexTarget?['MaxAudioChannels'];
   return [
     // The player switches audio tracks itself, so a file whose chosen track
     // isn't the first can still direct play.
@@ -98,10 +110,17 @@ String plexClientProfile(Map<String, dynamic>? profile) {
               if (_plexLimitation(condition) case final limit?)
                 'add-limitation(scope=videoCodec&scopeName=$codec&$limit'
                     '${condition['IsRequired'] == true ? '&isRequired=true' : ''})',
-    'add-transcode-target(type=videoProfile&context=streaming&protocol=hls'
-        '&container=mpegts'
-        '&videoCodec=${names(videoHls?['VideoCodec'], 'h264')}'
-        '&audioCodec=${names(videoHls?['AudioCodec'], 'aac')})',
+    // Plex can cap channels per audio codec, so a receiver can take 5.1 as
+    // AC3 while its AAC stays stereo.
+    if (maxChannels is Map)
+      for (final MapEntry(:key, :value) in maxChannels.entries)
+        'add-limitation(scope=videoAudioCodec&scopeName=$key'
+            '&type=upperBound&name=audio.channels&value=$value)',
+    'add-transcode-target(type=videoProfile&context=streaming'
+        '&protocol=${plexTarget?['Protocol'] ?? 'hls'}'
+        '&container=${names(plexTarget?['Container'], 'mpegts')}'
+        '&videoCodec=${names(videoTarget?['VideoCodec'], 'h264')}'
+        '&audioCodec=${names(videoTarget?['AudioCodec'], 'aac')})',
     'add-transcode-target(type=musicProfile&context=streaming&protocol=hls'
         '&container=mpegts'
         '&audioCodec=${names(hls('Audio')?['AudioCodec'], 'aac')})',
@@ -305,12 +324,17 @@ class PlexPlaybackApi implements PlaybackApi {
         subtitle['key'] == null &&
         subtitle['codec'] != 'none';
     final directStream = request['EnableDirectStream'] == false ? '0' : '1';
+    final profile = request['DeviceProfile'] as Map<String, dynamic>?;
+    // A track stays on HLS, since the profile's own conversion is a video one.
+    final protocol = item['type'] == 'track'
+        ? 'hls'
+        : plexTranscodingProfile(profile)?['Protocol'] as String? ?? 'hls';
     final params = {
       ..._identity,
       'path': '/library/metadata/$key',
       'mediaIndex': '$mediaIndex',
       'partIndex': '$partIndex',
-      'protocol': 'hls',
+      'protocol': protocol,
       'fastSeek': '1',
       'directPlay': request['EnableDirectPlay'] == false ? '0' : '1',
       'directStream': directStream,
@@ -319,9 +343,7 @@ class PlexPlaybackApi implements PlaybackApi {
         'maxVideoBitrate': '${bitrate ~/ 1000}',
       'subtitles': 'none',
       'X-Plex-Platform': 'Generic',
-      'X-Plex-Client-Profile-Extra': plexClientProfile(
-        request['DeviceProfile'] as Map<String, dynamic>?,
-      ),
+      'X-Plex-Client-Profile-Extra': plexClientProfile(profile),
     };
     // Plex turns down an HLS start for a track on the video transcoder.
     final transcoder = item['type'] == 'track'
@@ -378,7 +400,9 @@ class PlexPlaybackApi implements PlaybackApi {
           'SupportsDirectPlay': directPlay,
           'SupportsTranscoding': !directPlay,
           if (!directPlay) ...{
-            'TranscodingUrl': '$transcoder/start.m3u8?${_query(start)}',
+            'TranscodingUrl':
+                '$transcoder/start.${protocol == 'dash' ? 'mpd' : 'm3u8'}'
+                '?${_query(start)}',
             'TranscodeReasons': [?why],
           },
           'DefaultAudioStreamIndex': audio?['index'] ?? audio?['id'],
