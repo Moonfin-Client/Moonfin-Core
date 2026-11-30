@@ -21,9 +21,6 @@ class ConnectivityService extends ChangeNotifier {
   /// probes would each open a connection and each read the verdict from before
   /// either answered.
   Future<void>? _inFlightProbe;
-  // The server the in-flight probe asks. After a switch to another server,
-  // a check doesn't join the last server's probe.
-  String? _inFlightServerId;
 
   /// An unreachable verdict sends every browse call to the downloads catalog,
   /// and nothing else asks again until the network flips, so the verdict is
@@ -41,16 +38,12 @@ class ConnectivityService extends ChangeNotifier {
   /// run past startup's budget on a server that is fine.
   static const _freshAnswer = Duration(seconds: 10);
   DateTime? _answeredAt;
-  // The server that answered: an account switch to another server needs that
-  // server's own answer.
-  String? _answeredServerId;
 
   bool get _answeredRecently {
     final at = _answeredAt;
     return _serverReachable &&
         at != null &&
-        DateTime.now().difference(at) < _freshAnswer &&
-        _answeredServerId == _serverId;
+        DateTime.now().difference(at) < _freshAnswer;
   }
 
   bool _isOnline = true;
@@ -176,6 +169,9 @@ class ConnectivityService extends ChangeNotifier {
   /// client exists and a sign-in brings no reachability edge, so this is the
   /// moment that reconciles progress recorded offline.
   Future<void> onServerClientReady(String serverId) async {
+    // An answer from the last server says nothing about this one, so startup
+    // waits for this server's own probe.
+    if (serverId != _serverId) _answeredAt = null;
     _serverId = serverId;
     await _checkServerReachability();
     if (_serverReachable) _triggerSync();
@@ -259,16 +255,8 @@ class ConnectivityService extends ChangeNotifier {
         getIt<PlaybackManager>().state.isPlaying;
   }
 
-  Future<void> _checkServerReachability() {
-    final inFlight = _inFlightProbe;
-    if (inFlight != null && _inFlightServerId == _serverId) return inFlight;
-    final serverId = _inFlightServerId = _serverId;
-    late final Future<void> probe;
-    probe = _probeServer(serverId).whenComplete(() {
-      if (identical(_inFlightProbe, probe)) _inFlightProbe = null;
-    });
-    return _inFlightProbe = probe;
-  }
+  Future<void> _checkServerReachability() => _inFlightProbe ??= _probeServer()
+      .whenComplete(() => _inFlightProbe = null);
 
   /// Windows reports no network whenever it can't see the internet, even on a
   /// LAN that still reaches the server, and a server on this device answers
@@ -282,7 +270,7 @@ class ConnectivityService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _probeServer(String? serverId) async {
+  Future<void> _probeServer() async {
     if (!GetIt.instance.isRegistered<MediaServerClient>()) return;
     final client = GetIt.instance<MediaServerClient>();
     var reachable = false;
@@ -299,17 +287,11 @@ class ConnectivityService extends ChangeNotifier {
         // Ping shouldn't throw, but a client that does still means no answer.
       }
     }
-    // A switch to another server while the pings ran leaves the verdict to
-    // that server's own probe.
-    if (serverId != _serverId) return;
     // Read after the pings, since startup's budget can mark the server down
     // while they run.
     final wasReachable = _serverReachable;
     _serverReachable = reachable;
-    if (reachable) {
-      _answeredAt = DateTime.now();
-      _answeredServerId = serverId;
-    }
+    if (reachable) _answeredAt = DateTime.now();
     if (reachable) _isOnline = true;
     if (!_serverReachable && wasReachable) {
       ServerLog.network(

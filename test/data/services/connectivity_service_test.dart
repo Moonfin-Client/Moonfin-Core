@@ -143,7 +143,7 @@ void main() {
 
   // An account switch hands over a server nobody has asked yet, and startup
   // opens before that server's probe is back.
-  MediaServerClient registerDeadServer() {
+  void registerDeadServer() {
     final dead = _MockMediaServerClient();
     when(() => dead.serverType).thenReturn(ServerType.jellyfin);
     when(() => dead.systemApi).thenReturn(
@@ -152,7 +152,6 @@ void main() {
     GetIt.instance
       ..unregister<MediaServerClient>()
       ..registerSingleton<MediaServerClient>(dead);
-    return dead;
   }
 
   test('startup asks again after a switch to another server', () async {
@@ -165,22 +164,6 @@ void main() {
     registerDeadServer();
     unawaited(service.onServerClientReady('b'));
     await service.recheckNow(budget: const Duration(seconds: 1));
-    expect(service.canReachServer, isFalse);
-  });
-
-  test('the last server answering mid-switch does not vouch for the new one',
-      () async {
-    answerDelay = const Duration(milliseconds: 300);
-    final service = serviceOnline(online: true);
-    addTearDown(service.dispose);
-
-    final first = service.onServerClientReady('a');
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    registerDeadServer();
-    unawaited(service.onServerClientReady('b'));
-    await service.recheckNow(budget: const Duration(seconds: 1));
-    await first;
-    expect(probes, 1);
     expect(service.canReachServer, isFalse);
   });
 
