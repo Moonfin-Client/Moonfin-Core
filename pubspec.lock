@@ -1145,8 +1145,8 @@ packages:
     dependency: "direct main"
     description:
       path: "libs/windows/media_kit_libs_windows_video"
-      ref: "12e309645c22d34d8da84acc470a04cba0ff6daf"
-      resolved-ref: "12e309645c22d34d8da84acc470a04cba0ff6daf"
+      ref: "5c711f657ff1be50453f93a1bfb1b1912c55c852"
+      resolved-ref: "5c711f657ff1be50453f93a1bfb1b1912c55c852"
       url: "https://github.com/VibrantClouds/media-kit.git"
     source: git
     version: "1.0.12"
@@ -1154,8 +1154,8 @@ packages:
     dependency: "direct main"
     description:
       path: media_kit_video
-      ref: "12e309645c22d34d8da84acc470a04cba0ff6daf"
-      resolved-ref: "12e309645c22d34d8da84acc470a04cba0ff6daf"
+      ref: "5c711f657ff1be50453f93a1bfb1b1912c55c852"
+      resolved-ref: "5c711f657ff1be50453f93a1bfb1b1912c55c852"
       url: "https://github.com/VibrantClouds/media-kit.git"
     source: git
     version: "2.0.1"
