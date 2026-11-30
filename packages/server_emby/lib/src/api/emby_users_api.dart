@@ -47,19 +47,11 @@ class EmbyUsersApi implements UsersApi {
     _onConfigurationUpdated?.call();
   }
 
-  /// Emby lets a user change their own picture unless their policy turns
-  /// off preference access (admins always can).
   @override
-  Future<UserImageUpload?> userImageUpload(String userId) async {
-    final response = await _dio.get('/Users/$userId');
-    final policy = asJsonMap(asJsonMap(response.data)?['Policy']) ?? const {};
-    final allowed =
-        policy['IsAdministrator'] == true ||
-        policy['EnableUserPreferenceAccess'] != false;
-    return allowed ? UserImageUpload.jellyfinAndEmby : null;
-  }
+  Future<UserImageUpload?> userImageUpload(String userId) async =>
+      UserImageUpload.forJellyfinUser((await _dio.get('/Users/$userId')).data);
 
-  /// The body is the file in base64, as Emby reads it.
+  // Emby reads the body as base64.
   @override
   Future<void> uploadUserImage(
     String userId, {

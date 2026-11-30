@@ -1,5 +1,5 @@
-/// What a server takes as a user's profile picture: the image types it keeps
-/// and shows, and the largest file it takes.
+import '../network/json_body.dart';
+
 class UserImageUpload {
   const UserImageUpload({
     required this.contentTypes,
@@ -7,8 +7,8 @@ class UserImageUpload {
     this.removable = true,
   });
 
-  /// Jellyfin and Emby store any file they are sent, but only these come back
-  /// as a picture every Moonfin client can draw.
+  // Jellyfin and Emby store any file, but these are the types every Moonfin
+  // client can draw.
   static const jellyfinAndEmby = UserImageUpload(
     contentTypes: {
       'image/jpeg',
@@ -20,14 +20,23 @@ class UserImageUpload {
     maxBytes: 10 * 1024 * 1024,
   );
 
+  /// Jellyfin and Emby let a user change their own picture unless their
+  /// policy turns off preference access. Admins always can. [userJson] is the
+  /// user from `GET /Users/{id}`.
+  static UserImageUpload? forJellyfinUser(Object? userJson) {
+    final policy = asJsonMap(asJsonMap(userJson)?['Policy']) ?? const {};
+    return policy['IsAdministrator'] == true ||
+            policy['EnableUserPreferenceAccess'] != false
+        ? jellyfinAndEmby
+        : null;
+  }
+
   /// Lowercase MIME types, `image/jpeg` rather than `image/jpg`.
   final Set<String> contentTypes;
 
-  /// The largest file the server takes, in bytes.
   final int maxBytes;
 
-  /// Whether the user's current picture can be removed here. Silo removes
-  /// only an uploaded one, not a preset.
+  /// Silo can only remove an uploaded picture, not a preset.
   final bool removable;
 
   bool accepts(String contentType, int length) =>

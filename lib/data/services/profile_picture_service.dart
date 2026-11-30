@@ -10,22 +10,19 @@ import '../../auth/repositories/user_repository.dart';
 import '../../auth/store/authentication_store.dart';
 import '../../util/image_mime.dart';
 
-/// An image ready to send as a profile picture.
 typedef ProfilePictureFile = ({Uint8List bytes, String contentType});
 
-/// Why a picked file can't become the profile picture.
 class ProfilePictureUnsupported implements Exception {
   const ProfilePictureUnsupported();
 }
 
-/// The longest side a converted picture keeps. Avatars are drawn at most
-/// 180 px tall (twice that on a dense screen), so this leaves room to spare.
+// Avatars are drawn at most 180 px tall, twice that on a dense screen, so
+// this leaves plenty of room.
 const _convertedMaxSide = 1024;
 
-/// [bytes] as a file [rules] accepts: unchanged when the server takes its
-/// type and size, otherwise decoded on the device, scaled down to
-/// [_convertedMaxSide] and sent as PNG (an iPhone's HEIC photo, a TIFF, an
-/// image over the size limit). Null when the device can't read it either.
+/// Returns [bytes] as is when the server takes their type and size. Anything
+/// else, like an iPhone's HEIC photo or a file over the limit, is decoded
+/// here, scaled down and sent as PNG. Null when the device can't read it.
 Future<ProfilePictureFile?> prepareProfilePicture(
   Uint8List bytes,
   UserImageUpload rules,
@@ -37,8 +34,8 @@ Future<ProfilePictureFile?> prepareProfilePicture(
   if (!rules.contentTypes.contains('image/png')) return null;
   ui.Codec? codec;
   try {
-    // The size is picked inside the decode: an encoded image's size can't
-    // be read up front on the web.
+    // The size is picked inside the decode because the web can't read an
+    // encoded image's size up front.
     codec = await ui.instantiateImageCodecWithSize(
       await ui.ImmutableBuffer.fromUint8List(bytes),
       getTargetSize: (width, height) {
@@ -66,8 +63,9 @@ Future<ProfilePictureFile?> prepareProfilePicture(
   }
 }
 
-/// Changes the signed-in user's profile picture on their server, and keeps
-/// the stored user's image tag in step so every avatar shows the new one.
+/// Changes the signed-in user's picture and stores their new image tag. The
+/// avatar URLs carry the tag, so a new one makes them load the new picture
+/// instead of the cached one.
 class ProfilePictureService {
   ProfilePictureService(
     this._client,
@@ -83,13 +81,10 @@ class ProfilePictureService {
   final String serverId;
   final String userId;
 
-  /// What the server takes, or null when this user can't change their
-  /// picture there. Throws when it can't be read.
   Future<UserImageUpload?> rules() => _client.usersApi.userImageUpload(userId);
 
-  /// Asks for an image file and prepares it for [rules]. Null when nothing
-  /// was picked. Throws [ProfilePictureUnsupported] for a file that can't be
-  /// used.
+  /// Null when nothing was picked. Throws [ProfilePictureUnsupported] for a
+  /// file that can't be used.
   Future<ProfilePictureFile?> pick(UserImageUpload rules) async {
     final result = await FilePicker.pickFiles(
       type: FileType.image,
@@ -107,8 +102,8 @@ class ProfilePictureService {
     return prepared;
   }
 
-  /// Sends [file]. Throws only when the server didn't take it: once it has,
-  /// a failed refresh of the stored tag is logged, not reported.
+  /// Throws only when the server refuses the file. A failed tag refresh
+  /// afterwards is only logged.
   Future<void> upload(ProfilePictureFile file) async {
     await _client.usersApi.uploadUserImage(
       userId,
@@ -118,43 +113,35 @@ class ProfilePictureService {
     await _refreshImageTag();
   }
 
-  /// Removes the picture. Throws only when the server didn't.
   Future<void> remove() async {
     await _client.usersApi.deleteUserImage(userId);
     await _refreshImageTag();
   }
 
-  /// Reads the user's new image tag and stores it. The avatar URLs carry the
-  /// tag, so a new one loads the new picture instead of the cached one.
   Future<void> _refreshImageTag() async {
     try {
-      await _storeImageTag();
+      // The client is shared by every user of the server, so the tag is only
+      // stored when the server answered for this user.
+      final serverUser = await _client.usersApi.getCurrentUser();
+      if (serverUser.id != userId) return;
+      final stored = _store.getUser(serverId, userId);
+      if (stored == null) return;
+      final tag = serverUser.primaryImageTag;
+      final updated = stored.copyWith(
+        imageTag: tag,
+        clearImageTag: tag == null || tag.isEmpty,
+      );
+      await _store.putUser(updated);
+      final current = _users.currentUser;
+      if (current?.serverId == serverId && current?.id == userId) {
+        _users.setCurrentUser(updated);
+      }
     } catch (e) {
       ServerLog.network(
-        'Profile picture changed; its new tag is unreadable',
+        "Profile picture changed, but its new tag couldn't be read",
         level: ServerLogLevel.warning,
         error: e,
       );
-    }
-  }
-
-  /// The client is shared by every user of the server, so the tag is
-  /// stored only when the server answered for this user.
-  Future<void> _storeImageTag() async {
-    final serverUser = await _client.usersApi.getCurrentUser();
-    if (serverUser.id != userId) return;
-    final stored = _store.getUser(serverId, userId);
-    if (stored == null) return;
-    final tag = serverUser.primaryImageTag;
-    final updated = tag == null || tag.isEmpty
-        ? stored.copyWith(clearImageTag: true)
-        : stored.copyWith(imageTag: tag);
-    await _store.putUser(updated);
-    final current = _users.currentUser;
-    if (current != null &&
-        current.serverId == serverId &&
-        current.id == userId) {
-      _users.setCurrentUser(updated);
     }
   }
 }

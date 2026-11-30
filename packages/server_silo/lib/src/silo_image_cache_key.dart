@@ -7,9 +7,8 @@
 /// and path, the same picture is found in the memory and disk caches with
 /// any signature, and a changed picture has a new path.
 ///
-/// A profile avatar is the exception: Silo replaces it at the same path, so
-/// its URL carries a `#v=` fragment for the version (see
-/// `SiloImageRegistry.register`), and the fragment stays in the key.
+/// Profile avatars are the exception. Silo replaces one at the same path, so
+/// its URL carries a `#v=` version fragment, and the fragment stays in the key.
 ///
 /// Null for anything that isn't signed Silo artwork (an absolute TMDB URL,
 /// another server's image), which then keeps its usual key, the URL.

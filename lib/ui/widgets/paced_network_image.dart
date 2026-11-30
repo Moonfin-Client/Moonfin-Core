@@ -33,7 +33,6 @@ class PacedNetworkImage extends ImageProvider<PacedNetworkImage> {
     return PacedFrameCompleter(_loadCodec(key, decode), debugLabel: key.url);
   }
 
-  /// How images are downloaded; tests swap in a fake.
   @visibleForTesting
   static Future<http.Response> Function(
     Uri url, {
@@ -41,12 +40,9 @@ class PacedNetworkImage extends ImageProvider<PacedNetworkImage> {
   })
   httpGet = http.get;
 
-  /// Downloads in flight, by URL. One avatar is often drawn at several sizes
-  /// at once (the account switcher's big one, its row, the navigation bar),
-  /// each its own cache entry, and they share the download instead of asking
-  /// the server for the same picture several times at the same moment. Emby
-  /// answers one of several identical requests for a just-changed picture
-  /// with a 404.
+  // Loads of one URL at the same time share a download. The account switcher
+  // draws one avatar at several sizes at once, and Emby answers some of
+  // several identical requests for a just-changed picture with a 404.
   static final _inFlight = <String, Future<Uint8List>>{};
 
   static Future<Uint8List> _download(PacedNetworkImage key) {
@@ -54,8 +50,6 @@ class PacedNetworkImage extends ImageProvider<PacedNetworkImage> {
     if (pending != null) return pending;
     final download = _fetch(key);
     _inFlight[key.url] = download;
-    // Dropped once it settles (never sooner: the callback runs later), so a
-    // later load asks again.
     download.whenComplete(() => _inFlight.remove(key.url)).ignore();
     return download;
   }

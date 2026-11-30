@@ -43,14 +43,13 @@ class SiloProfile {
   /// The profile exactly as Silo sent it.
   final Map<String, dynamic> json;
 
-  /// The avatar is a picture someone uploaded, which Silo can remove (it
-  /// leaves a preset in place).
+  // Silo can remove an uploaded avatar but leaves a preset in place.
   bool get hasUploadedAvatar => json['avatar_source'] == 'upload';
 }
 
-/// Records [profile]'s avatar in [images] and returns its tag, or forgets the
-/// one it had when it has none now. An uploaded avatar is replaced at the
-/// same path, so the profile's last change tells one picture from the next.
+/// Records [profile]'s avatar in [images] and returns its tag, or forgets it
+/// when the profile has none now. Silo replaces an uploaded avatar at the same
+/// path, so the profile's `updated_at` tells one picture from the next.
 String? registerSiloProfileAvatar(
   SiloImageRegistry images,
   SiloProfile profile,
@@ -110,14 +109,13 @@ class SiloProfilesApi {
   /// Every profile on the signed-in account, in Silo's order. Asked as the
   /// account, without a profile ([siloNoProfileExtra]), so a profile that
   /// is selected but not (or no longer) unlocked doesn't get it refused.
-  Future<List<SiloProfile>> list() async => (await _read()).profiles;
+  Future<List<SiloProfile>> list() async =>
+      (await listWithAvatarUploads()).profiles;
 
-  /// The profiles, with whether Silo takes uploaded avatars
-  /// (`avatar_upload_enabled`: false when the server has no avatar store).
+  /// Also says whether the server takes uploaded avatars, which it doesn't
+  /// without an avatar store.
   Future<({List<SiloProfile> profiles, bool avatarUploads})>
-  listWithAvatarUploads() => _read();
-
-  Future<({List<SiloProfile> profiles, bool avatarUploads})> _read() async {
+  listWithAvatarUploads() async {
     final response = await _dio.get<dynamic>(
       '/api/v2/profiles',
       options: Options(extra: const {siloNoProfileExtra: true}),
@@ -138,8 +136,6 @@ class SiloProfilesApi {
     );
   }
 
-  /// Makes [bytes] the avatar of [profileId] (`PUT /profiles/{id}/avatar`,
-  /// multipart part `avatar`). Silo takes JPEG, PNG and WebP up to 10 MiB.
   Future<void> uploadAvatar(
     String profileId, {
     required List<int> bytes,
@@ -158,7 +154,6 @@ class SiloProfilesApi {
     );
   }
 
-  /// Clears the avatar of [profileId] (`DELETE /profiles/{id}/avatar`).
   Future<void> deleteAvatar(String profileId) async {
     await _dio.delete<dynamic>(
       '/api/v2/profiles/${Uri.encodeComponent(profileId)}/avatar',

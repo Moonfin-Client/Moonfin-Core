@@ -2,12 +2,9 @@ import 'package:server_core/server_core.dart';
 
 import '../auth/models/user.dart';
 
-/// [user]'s avatar URL with their image tag on servers with Jellyfin's user
-/// image path (Jellyfin and Emby; a Plex user has no tag), whose URL is
-/// otherwise the same for every picture: a changed picture gets a new tag, so
-/// it loads instead of the cached old one. It asks for quality 90 unless the
-/// URL already names one. Silo's URL already carries its
-/// version, and may be signed, so nothing is added to it.
+/// Jellyfin and Emby serve every picture of a user at the same URL, so the
+/// tag is added to make a new picture load instead of the cached one. Silo's
+/// URL already carries its version and may be signed, so it's left alone.
 String taggedUserImageUrl(MediaServerClient client, User user) {
   final url = client.imageApi.getUserImageUrl(user.id);
   final tag = user.imageTag;

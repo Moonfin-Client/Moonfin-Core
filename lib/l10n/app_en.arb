@@ -277,17 +277,31 @@
     "description": "Marks the account that is signed in now in the Switch User screen"
   },
   "profilePictureChange": "Change picture",
+  "@profilePictureChange": {
+    "description": "Menu item on the signed-in profile in the Switch User screen that opens a picker for a new profile picture"
+  },
   "profilePictureRemove": "Remove picture",
+  "@profilePictureRemove": {
+    "description": "Menu item on the signed-in profile in the Switch User screen that removes its profile picture"
+  },
   "profilePictureEditHint": "Change profile picture",
+  "@profilePictureEditHint": {
+    "description": "Tooltip and screen reader label of the camera button on the signed-in profile's avatar in the Switch User screen"
+  },
   "profilePictureUnsupported": "This image can't be used as a profile picture on {server}",
   "@profilePictureUnsupported": {
+    "description": "Error under the signed-in profile in the Switch User screen when the picked file can't be used. {server} is the server's product name",
     "placeholders": {
       "server": {
-        "type": "String"
+        "type": "String",
+        "example": "Jellyfin"
       }
     }
   },
   "profilePictureFailed": "Couldn't update the profile picture",
+  "@profilePictureFailed": {
+    "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
+  },
   "addUser": "Add User",
   "@addUser": {
     "description": "Button to add a new user on the server screen"

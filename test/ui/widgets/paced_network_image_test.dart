@@ -126,7 +126,7 @@ void main() {
     expect(decoded, 2);
     expect(shown, 2);
 
-    // Once it is done, a later load asks again.
+    // Once it's done, a later load downloads again.
     final later = avatar.loadImage(avatar, decode)..addListener(listener);
     expect(requests, hasLength(2));
 

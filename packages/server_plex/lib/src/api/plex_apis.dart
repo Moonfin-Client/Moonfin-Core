@@ -181,8 +181,8 @@ class PlexUsersApi implements UsersApi {
     return ServerUser(id: _userId(), policy: policy);
   }
 
-  /// Plex keeps profile pictures on plex.tv, which has no supported way to
-  /// change one.
+  // Plex keeps profile pictures on plex.tv, which has no supported way to
+  // change one.
   @override
   Future<UserImageUpload?> userImageUpload(String userId) async => null;
 

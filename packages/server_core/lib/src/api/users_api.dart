@@ -22,19 +22,15 @@ abstract class UsersApi {
   Future<UserConfiguration> getUserConfiguration();
   Future<void> updateUserConfiguration(UserConfiguration config);
 
-  /// What [uploadUserImage] takes for [userId], or null when the user can't
-  /// change their profile picture here (the server has no way to, or doesn't
-  /// let this user).
+  /// Null when the user can't change their picture on this server.
   Future<UserImageUpload?> userImageUpload(String userId);
 
-  /// Makes [bytes], an image of [contentType] that [userImageUpload] accepts,
-  /// the profile picture of [userId].
+  /// [bytes] must be a type and size that [userImageUpload] accepts.
   Future<void> uploadUserImage(
     String userId, {
     required List<int> bytes,
     required String contentType,
   });
 
-  /// Removes the profile picture of [userId].
   Future<void> deleteUserImage(String userId);
 }

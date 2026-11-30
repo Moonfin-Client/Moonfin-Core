@@ -56,7 +56,7 @@ void main() {
       final button = find.byIcon(Icons.photo_camera_outlined);
       double opacity() => tester
           .widget<AnimatedOpacity>(
-            // The nearest: the slot fades as well.
+            // The button's own fade, since the slot fades too.
             find
                 .ancestor(of: button, matching: find.byType(AnimatedOpacity))
                 .first,
@@ -238,10 +238,7 @@ void main() {
       final edits = <Offset>[];
       await tester.pumpWidget(hero(_editable, edits));
       final node = tester.getSemantics(find.byType(ProfileAvatar));
-      tester.binding.pipelineOwner.semanticsOwner!.performAction(
-        node.id,
-        SemanticsAction.longPress,
-      );
+      node.owner!.performAction(node.id, SemanticsAction.longPress);
       await tester.pumpAndSettle();
       expect(edits, [tester.getCenter(find.byType(ProfileAvatar))]);
       semantics.dispose();
@@ -277,7 +274,7 @@ void main() {
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(edits, hasLength(1));
-      // Used, it goes away again.
+      // Using it hides the button again.
       expect(opacity(), 0);
 
       await tester.tapAt(_hero(tester));

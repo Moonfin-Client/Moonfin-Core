@@ -92,17 +92,16 @@ class _AccountDialogState extends State<_AccountDialog> {
   bool _busy = false;
   final _carouselFocus = FocusNode();
 
-  /// Changes the signed-in profile's picture, with what its server takes;
-  /// both null when it can't be changed here (TV, Plex, not allowed).
+  // Both null when the picture can't be changed here, like on a TV, on Plex
+  // or when the server doesn't allow it.
   ProfilePictureService? _picture;
   UserImageUpload? _pictureRules;
 
-  /// A picture change is under way, from the picker to the refresh: other
-  /// actions wait, so the change can't land on a profile switched to
-  /// meanwhile.
+  // Set from the picker until the refresh is done. Other actions wait, so the
+  // change can't land on a profile switched to in the meantime.
   bool _pictureBusy = false;
 
-  /// The picture is being sent: the avatar shows a spinner.
+  // Only while sending, for the avatar's spinner.
   bool _pictureSending = false;
   String? _pictureError;
   int _selected = 0;
@@ -117,11 +116,10 @@ class _AccountDialogState extends State<_AccountDialog> {
     _loadPictureRules();
   }
 
-  /// TVs have no file picker, so the picture is changed on a phone or
-  /// computer.
   Future<void> _loadPictureRules() async {
     final serverId = _activeServerId;
     final userId = _activeUserId;
+    // TVs have no file picker.
     if (PlatformDetection.isTV ||
         serverId == null ||
         userId == null ||
@@ -140,9 +138,9 @@ class _AccountDialogState extends State<_AccountDialog> {
     try {
       rules = await service.rules();
     } catch (e) {
-      // Unreadable just now: what was read before (if anything) stands.
+      // Keeps whatever was read before.
       ServerLog.network(
-        'Profile picture support unreadable',
+        "Couldn't read profile picture support",
         level: ServerLogLevel.warning,
         error: e,
       );
@@ -173,8 +171,8 @@ class _AccountDialogState extends State<_AccountDialog> {
       _pictureError = null;
       _pictureBusy = true;
     });
-    // Busy until the new picture and what it allows (Silo removes only an
-    // upload) are read back, so the menu offers what fits it.
+    // Stays busy until the rules are read again, since Silo can only remove
+    // an uploaded picture.
     try {
       if (!await _sendPicture(service, rules, action, account)) return;
       if (mounted) await _loadAccounts();
@@ -184,8 +182,7 @@ class _AccountDialogState extends State<_AccountDialog> {
     }
   }
 
-  /// Sends the change. False when nothing was sent (no file picked) or it
-  /// failed, which is shown under the profile.
+  /// False when no file was picked or the change failed.
   Future<bool> _sendPicture(
     ProfilePictureService service,
     UserImageUpload rules,
@@ -1063,7 +1060,6 @@ class _ActionButtonState extends State<_ActionButton> {
   }
 }
 
-/// Change or remove the signed-in profile's picture.
 class _PictureMenu extends StatelessWidget {
   const _PictureMenu({required this.canRemove});
 

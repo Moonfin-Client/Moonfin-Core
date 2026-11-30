@@ -162,9 +162,6 @@ class SiloUsersApi implements UsersApi {
     return user;
   }
 
-  /// What Silo takes as a profile's avatar (`PUT /profiles/{id}/avatar`),
-  /// or null when the server has no avatar store. Only an uploaded avatar can
-  /// be removed: Silo leaves a preset in place.
   @override
   Future<UserImageUpload?> userImageUpload(String userId) async {
     final (:profiles, :avatarUploads) = await _profiles
@@ -178,8 +175,8 @@ class SiloUsersApi implements UsersApi {
     );
   }
 
-  /// The Moonfin user id is the profile id. The account read is dropped so
-  /// the next one records the new avatar.
+  // The Moonfin user id is the profile id. Forgetting the account read makes
+  // the next one pick up the new avatar.
   @override
   Future<void> uploadUserImage(
     String userId, {

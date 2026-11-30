@@ -92,7 +92,7 @@ class SiloSessionInterceptor extends Interceptor {
     try {
       // Replay a copy: the failed request stays exactly as it was sent, and
       // the header interceptor stamps the new bearer token on the copy. A
-      // multipart body can be sent only once, so the copy gets a clone.
+      // multipart body can only be sent once, so the copy gets a clone.
       final data = options.data;
       final replay = options.copyWith(
         data: data is FormData ? data.clone() : data,

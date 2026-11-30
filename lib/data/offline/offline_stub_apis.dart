@@ -44,7 +44,6 @@ class OfflineUsersApi implements UsersApi {
     throw offlineUnavailable('/Users/$userId');
   }
 
-  /// Nothing can be changed on a server that isn't there.
   @override
   Future<UserImageUpload?> userImageUpload(String userId) async => null;
 

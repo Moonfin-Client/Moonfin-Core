@@ -23,12 +23,7 @@ class ProfileEntry {
   final String name;
   final String? avatarUrl;
   final ProfileBadge badge;
-
-  /// Whether the picture can be changed from here (the signed-in profile, on
-  /// a server that lets it).
   final bool canEditPicture;
-
-  /// A new picture is being sent: the avatar shows a spinner.
   final bool pictureBusy;
 }
 
@@ -227,8 +222,6 @@ class ProfileStatusLine extends StatelessWidget {
   }
 }
 
-/// The round camera button shown on the signed-in profile's avatar while the
-/// pointer is over it. It reports where it was pressed, for the menu.
 class _EditPictureButton extends StatelessWidget {
   const _EditPictureButton({required this.label, required this.onPressed});
 
@@ -292,12 +285,10 @@ class ProfileCarousel extends StatefulWidget {
   final ValueChanged<int> onSelected;
   final ValueChanged<int> onActivate;
 
-  /// Opens the picture menu for the middle profile when its entry
-  /// [ProfileEntry.canEditPicture]: from the camera button that shows while
-  /// the pointer is over it, a right click or a long press, at that point.
+  /// Called with where to open the picture menu, for a middle profile that
+  /// can change its picture. It comes from the camera button, a right click,
+  /// a long press or the menu key.
   final void Function(int index, Offset position)? onEditPicture;
-
-  /// The camera button's label.
   final String editPictureLabel;
 
   /// Lines under the selected profile's name.
@@ -343,11 +334,10 @@ class _ProfileCarouselState extends State<ProfileCarousel> {
   FocusNode get _node => widget.focusNode ?? (_ownNode ??= FocusNode());
   bool _focused = false;
 
-  /// The slot under the pointer. Kept per slot, not for "the middle one", so
-  /// moving the selection doesn't leave the camera button out.
+  // Tracked per slot, so the camera button hides when the selection moves off
+  // the hovered avatar.
   int? _hovered;
 
-  /// Where the picture menu opens from the keyboard: the middle avatar.
   Offset _heroCenter() {
     final box = context.findRenderObject() as RenderBox?;
     if (box == null) return Offset.zero;
@@ -361,13 +351,11 @@ class _ProfileCarouselState extends State<ProfileCarousel> {
       index < widget.entries.length &&
       widget.entries[index].canEditPicture;
 
-  /// Whether this carousel turned the browser's own menu off, so a right
-  /// click opens only the picture menu.
   bool _browserMenuOff = false;
 
-  /// The browser menu is off only over the editable avatar, so a right click
-  /// on another profile still gets it. With the pointer on no avatar it
-  /// follows focus, so the menu key opens only the picture menu.
+  // On the web the browser menu is off only over the editable avatar, so a
+  // right click on another profile still gets it. With the pointer on no
+  // avatar it follows focus, so the menu key doesn't open both menus.
   void _syncBrowserMenu() {
     final selected = widget.selected;
     final off =
@@ -421,7 +409,6 @@ class _ProfileCarouselState extends State<ProfileCarousel> {
       widget.onActivate(widget.selected);
       return KeyEventResult.handled;
     }
-    // The menu key, or Shift+F10, as for a right click.
     final menuKey =
         key == LogicalKeyboardKey.contextMenu ||
         (key == LogicalKeyboardKey.f10 &&
@@ -553,8 +540,8 @@ class _ProfileCarouselState extends State<ProfileCarousel> {
           };
     final editable = distance == 0 && _canEdit(index);
     final shown = editable && _hovered == index;
-    // A screen reader's long press comes with no position: the avatar's
-    // middle stands in.
+    // A screen reader's long press has no position, so the avatar's middle
+    // stands in.
     void edit(Offset position) => widget.onEditPicture?.call(
       index,
       position == Offset.zero ? _heroCenter() : position,
@@ -732,12 +719,9 @@ class ProfileHero extends StatefulWidget {
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
 
-  /// Opens the picture menu, at the press, when the entry
-  /// [ProfileEntry.canEditPicture]: from a long press on the avatar, or from
-  /// the camera button a tap on the avatar shows.
+  /// Called with where to open the picture menu, from a long press on the
+  /// avatar or from the camera button a tap shows.
   final ValueChanged<Offset>? onEditPicture;
-
-  /// The camera button's label.
   final String editPictureLabel;
 
   @override
@@ -745,14 +729,11 @@ class ProfileHero extends StatefulWidget {
 }
 
 class _ProfileHeroState extends State<ProfileHero> {
-  /// The camera button is out: a tap on the avatar shows it, another tap
-  /// hides it, as hovering does on desktop.
   bool _editShown = false;
 
   @override
   void didUpdateWidget(covariant ProfileHero oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Another profile, or one that can no longer change its picture.
     if (oldWidget.entry.id != widget.entry.id || !widget.entry.canEditPicture) {
       _editShown = false;
     }
@@ -772,7 +753,7 @@ class _ProfileHeroState extends State<ProfileHero> {
         onLongPressStart: (details) {
           HapticFeedback.mediumImpact();
           var position = details.globalPosition;
-          // A screen reader's long press comes with no position.
+          // A screen reader's long press has no position.
           if (position == Offset.zero) {
             final box = context.findRenderObject() as RenderBox?;
             if (box != null) {

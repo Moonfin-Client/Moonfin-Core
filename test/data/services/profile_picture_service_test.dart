@@ -48,7 +48,7 @@ Future<Uint8List> _png(int width, int height) async {
   return data!.buffer.asUint8List();
 }
 
-/// A 2×2 24-bit BMP, which Silo doesn't take.
+/// A 2x2 24-bit BMP, which Silo doesn't take.
 Uint8List _bmp() {
   final data = ByteData(54 + 16);
   data
@@ -94,7 +94,7 @@ void main() {
         ]),
         'image/webp',
       );
-      // An iPhone photo: an ISO media file of brand heic.
+      // The start of an iPhone HEIC photo.
       expect(
         imageContentTypeForBytes([0, 0, 0, 24, ...'ftypheic'.codeUnits]),
         isNull,
@@ -190,7 +190,8 @@ void main() {
     });
 
     test('an answer for another user is not stored as this one', () async {
-      // The client is shared: a switch meanwhile makes it answer for B.
+      // The client is shared, so a switch in the meantime makes it answer
+      // for B.
       when(() => users.getCurrentUser()).thenAnswer(
         (_) async => const ServerUser(id: 'b', primaryImageTag: 'b'),
       );

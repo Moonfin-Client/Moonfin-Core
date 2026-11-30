@@ -553,10 +553,9 @@ class SessionRepository {
       final canManageLiveTv =
           serverUser.policy?.enableLiveTvManagement ?? false;
 
-      // The avatar URLs carry the tag, so a picture changed elsewhere (the
-      // server's web app, another device) shows. Plex reads no tag here. The
-      // client is shared by the server's users, so after a switch the reply
-      // can be another user's: the tag is kept then.
+      // The avatar URLs carry this tag, so syncing it shows a picture changed
+      // on another device. The client is shared by the server's users, so a
+      // reply for someone else keeps the stored tag.
       final imageTag =
           client.serverType == ServerType.plex || serverUser.id != user.id
           ? user.imageTag
@@ -569,8 +568,7 @@ class SessionRepository {
           canManageCollections != user.canManageCollections ||
           canManageLiveTv != user.canManageLiveTv ||
           imageTagChanged) {
-        // From the stored copy: a Silo profile's last-used time was set
-        // after [user] was read.
+        // The stored copy can be newer than [user].
         final stored = _authStore.getUser(serverId, user.id) ?? user;
         final updatedUser = stored.copyWith(
           isAdministrator: isAdmin,
@@ -582,7 +580,7 @@ class SessionRepository {
           clearImageTag: imageTag == null || imageTag.isEmpty,
         );
         await _authStore.putUser(updatedUser);
-        // A switch during the save leaves another user active.
+        // Another user may have signed in during the save.
         if (_activeServerId == serverId && _activeUserId == user.id) {
           _userRepository.setCurrentUser(updatedUser);
         }
@@ -799,13 +797,11 @@ class SessionRepository {
 
   bool _hasOtherSignedInUser(String? serverId, String? userId) =>
       _authStore.getServers().any(
-        (server) => _authStore
-            .getUsers(server.id)
-            .any(
-              (u) =>
-                  u.accessToken.isNotEmpty &&
-                  !(u.serverId == serverId && u.id == userId),
-            ),
+        (server) => _authStore.getUsers(server.id).any(
+          (u) =>
+              u.accessToken.isNotEmpty &&
+              !(u.serverId == serverId && u.id == userId),
+        ),
       );
 
   /// The other stored profiles of [userId]'s Silo account on [serverId].
@@ -1033,7 +1029,9 @@ class SessionRepository {
     _pluginSyncService.resetState();
     ItemMembershipService.instance.clearCache();
     if (GetIt.instance.isRegistered<SiloWatchPartyManager>()) {
-      GetIt.instance<SiloWatchPartyManager>().onSessionChanged(signedOut: true);
+      GetIt.instance<SiloWatchPartyManager>().onSessionChanged(
+        signedOut: true,
+      );
     }
     if (GetIt.instance.isRegistered<AchievementsService>()) {
       GetIt.instance<AchievementsService>().reset();
@@ -1129,9 +1127,7 @@ class SessionRepository {
         GetIt.instance<MoonfinAudioHandler>().notifyChildrenChanged();
       }
       if (GetIt.instance.isRegistered<CarPlayService>()) {
-        GetIt.instance<CarPlayService>().notifySignInChanged(
-          signedIn: signedIn,
-        );
+        GetIt.instance<CarPlayService>().notifySignInChanged(signedIn: signedIn);
       }
     } catch (_) {}
   }
@@ -1575,7 +1571,9 @@ class SessionRepository {
         item.type == 'AudioBook' ||
         mediaType == 'Audio';
 
-    _router.push(isAudio ? Destinations.audioPlayer : Destinations.videoPlayer);
+    _router.push(
+      isAudio ? Destinations.audioPlayer : Destinations.videoPlayer,
+    );
     return true;
   }
 
@@ -1811,7 +1809,8 @@ class SessionRepository {
           // Another controller's text has no Search to land in yet, so it
           // opens one. Edits from a phone whose input session ended stay
           // dropped.
-          final opened = RemoteSearchSession(null)..receive(message.arguments);
+          final opened = RemoteSearchSession(null)
+            ..receive(message.arguments);
           await _openRemoteSearch(manager, opened);
         }
       default:

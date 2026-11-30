@@ -13,9 +13,9 @@ String? imageContentTypeForFileName(String fileName) {
   };
 }
 
-/// The image MIME type of [bytes] from the file's own header, or null when it
-/// isn't JPEG, PNG, GIF, WebP or BMP. A picked file's name can say one thing
-/// while the file is another (an iPhone photo named .jpg can be HEIC).
+/// The image type read from the file header, or null when it isn't JPEG, PNG,
+/// GIF, WebP or BMP. The name can't be trusted, since an iPhone photo named
+/// .jpg can be HEIC.
 String? imageContentTypeForBytes(List<int> bytes) {
   bool startsWith(List<int> magic, [int offset = 0]) {
     if (bytes.length < offset + magic.length) return false;
