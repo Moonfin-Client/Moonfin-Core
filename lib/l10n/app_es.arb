@@ -13637,5 +13637,17 @@
     "adminTaskResultCancelled": "Cancelado",
     "adminPageDescDashboard": "Salud del servidor, sesiones y actividad reciente",
     "adminPageDescActivity": "Todo lo que sucedió en el servidor",
-    "adminPageDescTasks": "Escaneos, limpiezas y sus disparadores"
+    "adminPageDescTasks": "Escaneos, limpiezas y sus disparadores",
+    "siloSectionPickedFromYourHistory": "Seleccionado de tu historial",
+    "@siloSectionPickedFromYourHistory": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionPopularOnServer": "Popular en este Servidor",
+    "@siloSectionPopularOnServer": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRandomPicks": "Selecciones Aleatorias",
+    "@siloSectionRandomPicks": {
+        "description": "Title of a row a Silo server offers for Home"
+    }
 }
