@@ -199,6 +199,8 @@ void _replaceAutoDownloadService(
     )..attach();
   }
 
+  // The background worker runs its own check, which skips transcodes.
+  if (background) return;
   unawaited(
     recovered.whenComplete(() {
       // The account may have changed again while recovery ran.
