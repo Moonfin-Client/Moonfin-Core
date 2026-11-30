@@ -587,6 +587,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get recommendationSystemTmdb => 'Similitud de TMDb';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap =>
       'Aplica el límit de classificació d\'edat a les recomanacions';
 
@@ -3321,6 +3324,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get focusBorderColor => 'Color de la vora del focus';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => 'Indicadors de contingut vist';
 
   @override
@@ -3850,6 +3856,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'Personalitza quants botons d\'acció apareixen abans de plegar-se al menú Més accions.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (predeterminat del tema)';
 
   @override
@@ -4032,6 +4042,10 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB i xarxes socials';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Aparicions de convidats';
@@ -12993,6 +13007,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get themeStoreInvalidMessage => 'Aquest tema no s\'ha pogut carregar.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return 'Guardat \"$themeName\".';
   }
@@ -13011,12 +13029,12 @@ class AppLocalizationsCa extends AppLocalizations {
   String get savedThemesTitle => 'Temes desats';
 
   @override
-  String get savedThemesDescription =>
-      'Aquests són temes baixats del connector Moonfin per al servidor actual. En suprimir, només s\'elimina aquesta còpia local.';
-
-  @override
   String get savedThemesEmpty =>
       'No s\'ha trobat cap tema desat per a aquest servidor.';
+
+  @override
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -13029,6 +13047,34 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'Gestiona els temes de connectors baixats en aquest dispositiu';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => 'Keep';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
   String get themeEditor => 'Editor de temes';

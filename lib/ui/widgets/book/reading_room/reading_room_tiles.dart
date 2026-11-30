@@ -187,6 +187,7 @@ class ReadingRoomSeriesTile extends StatelessWidget {
             focused: focused,
             scale: 1.03,
             borderRadius: BorderRadius.circular(8),
+            ringOverPaints: true,
             child: SizedBox(
               width: coverWidth + fan * 2,
               height: coverHeight + fan * 0.8,

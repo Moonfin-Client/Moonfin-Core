@@ -586,6 +586,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get recommendationSystemTmdb => 'شباهت TMDb';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap => 'اعمال سقف رده‌بندی سنی؟';
 
   @override
@@ -3279,6 +3282,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get focusBorderColor => 'فوکوس رنگ حاشیه';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => 'شاخص های تماشا شده';
 
   @override
@@ -3800,6 +3806,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'Customize how many action buttons appear before folding into the More Actions menu.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
 
   @override
@@ -3981,6 +3991,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Guest appearances';
@@ -12709,6 +12723,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get themeStoreInvalidMessage => 'این تم بارگذاری نشد.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return '«$themeName» ذخیره شد.';
   }
@@ -12727,11 +12745,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get savedThemesTitle => 'تم های ذخیره شده';
 
   @override
-  String get savedThemesDescription =>
-      'اینها مضامینی هستند که از پلاگین Moonfin برای سرور فعلی دانلود شده‌اند. حذف فقط این کپی محلی را حذف می کند.';
+  String get savedThemesEmpty => 'هیچ تم ذخیره شده ای برای این سرور پیدا نشد.';
 
   @override
-  String get savedThemesEmpty => 'هیچ تم ذخیره شده ای برای این سرور پیدا نشد.';
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12744,6 +12762,34 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'مضامین بارگیری شده افزونه را در این دستگاه مدیریت کنید';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => 'Keep';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
   String get themeEditor => 'ویرایشگر تم';

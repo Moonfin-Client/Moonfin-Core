@@ -216,8 +216,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   /// Expanded Tabs preference: when on, tabs behave like the search pill, with
   /// the first tab expanded and focusing a tab showing its content. When off,
   /// tabs start collapsed and are opened or closed by pressing them.
-  bool get _expandedTabs =>
-      widget.prefs.get(UserPreferences.detailExpandedTabs);
+  bool get _expandedTabs => widget.prefs.effectiveDetailExpandedTabs;
 
   /// The sections the viewer left on, read once per build so the tabs, the
   /// hero and every focus hand-off agree on what is on screen.
@@ -800,7 +799,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   /// Right of the action buttons goes to the Up Next card when it's present,
   /// otherwise into the tab rail.
   void _focusRightOfActions() {
-    if (_upNextFocusNode.context != null) {
+    if (_upNextFocusNode.context?.mounted == true) {
       _upNextFocusNode.requestFocus();
     } else {
       _focusSelectedTab();
@@ -902,7 +901,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               break;
             case 'episodes':
               // Opens on the episode being viewed when it isn't the first one.
-              (_episodesCurrentFocusNode.context != null
+              (_episodesCurrentFocusNode.context?.mounted == true
                       ? _episodesCurrentFocusNode
                       : _episodesFirstFocusNode)
                   .requestFocus();
@@ -3485,12 +3484,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   }
 
   Widget _itemGrid(List<AggregatedItem> items, {double aspectRatio = 2 / 3, FocusNode? focusNode}) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final cardExpansion = widget.prefs.get(UserPreferences.cardFocusExpansion);
-    final focusColor = isNeon
-        ? AppColorScheme.accent
-        : Color(widget.prefs.get(UserPreferences.focusColor).colorValue);
-    final titleColor = isNeon ? AppColorScheme.accent : null;
+    final focusColor =
+        Color(widget.prefs.get(UserPreferences.focusColor).colorValue);
+    final titleColor =
+        AppColorScheme.accentTitles ? AppColorScheme.accent : null;
+    final edgeGlow = AppColorScheme.edgeGlow;
     final watchedBehavior =
         widget.prefs.get(UserPreferences.watchedIndicatorBehavior);
 
@@ -3554,7 +3553,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                 focusNode: i == 0 ? (focusNode ?? _gridFirstFocusNode) : null,
                 focusColor: focusColor,
                 cardFocusExpansion: cardExpansion,
-                suppressFocusGlow: isNeon,
+                suppressFocusGlow: edgeGlow,
                 imageUrl: _imageUrl(entry),
                 width: double.infinity,
                 aspectRatio: cardRatio,
@@ -3624,12 +3623,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   }) {
     if (items.isEmpty) return const SizedBox.shrink();
     const cardRatio = 2 / 3;
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final cardExpansion = widget.prefs.get(UserPreferences.cardFocusExpansion);
-    final focusColor = isNeon
-        ? AppColorScheme.accent
-        : Color(widget.prefs.get(UserPreferences.focusColor).colorValue);
-    final titleColor = isNeon ? AppColorScheme.accent : null;
+    final focusColor =
+        Color(widget.prefs.get(UserPreferences.focusColor).colorValue);
+    final titleColor =
+        AppColorScheme.accentTitles ? AppColorScheme.accent : null;
+    final edgeGlow = AppColorScheme.edgeGlow;
     final watchedBehavior =
         widget.prefs.get(UserPreferences.watchedIndicatorBehavior);
 
@@ -3679,7 +3678,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                       focusNode: i == 0 ? firstFocusNode : null,
                       focusColor: focusColor,
                       cardFocusExpansion: cardExpansion,
-                      suppressFocusGlow: isNeon,
+                      suppressFocusGlow: edgeGlow,
                       watchedBehavior: isSeerrItem
                           ? WatchedIndicatorBehavior.never
                           : watchedBehavior,
@@ -4069,13 +4068,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     );
   }
 
-  Color get _titleColor =>
-      ThemeRegistry.active.id == ThemeRegistry.neonPulseId
-          ? AppColorScheme.accent
-          : AppColorScheme.onBackground;
+  Color get _titleColor => AppColorScheme.accentTitles
+      ? AppColorScheme.accent
+      : AppColorScheme.onBackground;
 
-  List<Shadow>? _neonTextGlow(double blurRadius) =>
-      ThemeRegistry.active.id == ThemeRegistry.neonPulseId
+  List<Shadow>? _titleGlow(double blurRadius) =>
+      ThemeRegistry.active.textGlow.isNotEmpty
           ? [Shadow(color: AppColorScheme.accent, blurRadius: blurRadius)]
           : null;
 
@@ -4175,19 +4173,19 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final overview = cleanOverview(item.overview?.trim());
     final hideTitleAndLogo = _landscape && _buildUpNext(context, item) != null;
     final hasUpNext = _landscape && _buildUpNext(context, item) != null;
-    final showRatings = _vm.ratings.isNotEmpty ||
-        item.communityRating != null ||
-        item.criticRating != null ||
-        item.personalRating != null;
+    final showRatings = widget.prefs.effectiveShowDetailRatings &&
+        (_vm.ratings.isNotEmpty ||
+            item.communityRating != null ||
+            item.criticRating != null ||
+            item.personalRating != null);
 
     final desktopScale = _desktopUiScale(prefs: widget.prefs);
     final logoScaleFactor = desktopScale > 1.1 ? 0.70 : 1.0;
 
     if (item.type == 'Person') {
       final profileUrl = _imageUrl(item);
-      final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
-      final focusColor = Color(widget.prefs.get(UserPreferences.focusColor).colorValue);
-      final profileBorderColor = isNeon ? AppColorScheme.accent : focusColor;
+      final profileBorderColor =
+          Color(widget.prefs.get(UserPreferences.focusColor).colorValue);
 
 
       final avatar = Container(
@@ -4359,7 +4357,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               style: textTheme.displaySmall?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: _titleColor,
-                shadows: _neonTextGlow(12),
+                shadows: _titleGlow(12),
               ) ?? const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 28),
             ),
           ),
@@ -4434,7 +4432,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                         style: textTheme.titleMedium?.copyWith(
                           color: AppColorScheme.accent,
                           fontWeight: FontWeight.bold,
-                          shadows: _neonTextGlow(8),
+                          shadows: _titleGlow(8),
                         ),
                       ),
                     ),
@@ -4542,7 +4540,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     }
 
     final selectedSource = selectedMediaSourceForItem(item, widget.selectedMediaSourceId);
-    final showTech = widget.prefs.get(UserPreferences.detailShowTechnicalDetails);
+    final showTech = widget.prefs.effectiveDetailShowTechnicalDetails;
     final techRow = showTech ? _buildTechnicalDetailsRow(context, item, selectedSource) : null;
 
     final seriesLogoHeight = (_landscape ? 90.0 : 64.0) * logoScaleFactor;
@@ -4911,13 +4909,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   }
 
   Widget _techChip(ThemeData theme, String label) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         border: Border.fromBorderSide(
           ThemeRegistry.active.borders.chipBorder.copyWith(
-            color: isNeon
+            color: AppColorScheme.edgeGlow
                 ? AppColorScheme.accent.withValues(alpha: 0.7)
                 : Colors.white.withValues(alpha: 0.3),
           ),
@@ -4940,7 +4937,6 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     Map<String, dynamic>? selectedMediaSource,
   ) {
     final theme = Theme.of(context);
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final muted = AppColorScheme.onSurface.withValues(alpha: 0.75);
     final style = theme.textTheme.bodyMedium?.copyWith(color: muted);
 
@@ -4967,9 +4963,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           Text(
             ' · ',
             style: theme.textTheme.bodySmall?.copyWith(
-              color: isNeon
-                  ? AppColorScheme.onSurface.withValues(alpha: 0.6)
-                  : AppColorScheme.onBackground.withValues(alpha: 0.6),
+              color: AppColorScheme.onBackground.withValues(alpha: 0.6),
               shadows: const [Shadow(blurRadius: 4, color: Colors.black54)],
             ),
           ),
@@ -5081,9 +5075,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       minimal: isBoxSet,
       width: isBoxSet ? 200.0 : double.infinity,
       onNavigateLeft: () {
-        if (_overviewFocusNode.context != null && _overviewFocusNode.canRequestFocus) {
+        if (_overviewFocusNode.context?.mounted == true && _overviewFocusNode.canRequestFocus) {
           _overviewFocusNode.requestFocus();
-        } else if (_actionRowRightFocusNode.context != null && _actionRowRightFocusNode.canRequestFocus) {
+        } else if (_actionRowRightFocusNode.context?.mounted == true && _actionRowRightFocusNode.canRequestFocus) {
           _actionRowRightFocusNode.requestFocus();
         } else {
           widget.initialFocusNode?.requestFocus();
@@ -5145,8 +5139,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     return l10n.timeRemaining(formatRuntimeShort(remaining));
   }
 
-  /// Full-bleed cinematic backdrop owned by the Modern screen (deliberately
-  /// ignores the global backdrop-hide / blur prefs; no blur). In landscape the
+  /// Full-bleed cinematic backdrop owned by the Modern screen. The blur
+  /// preference darkens it rather than blurring it, and with the backdrop
+  /// switched off only the plain background is left. In landscape the
   /// image is right-aligned and embedded into the page with layered scrims: a
   /// strong left-to-right gradient keeping the left content readable, a
   /// bottom-to-top gradient blending the lower UI into the background, and a
@@ -5154,7 +5149,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   Widget _buildBackdrop(bool landscape, String? backdropUrl) {
     final base = AppColorScheme.background;
     final item = _vm.item;
-    final url = backdropUrl ?? (item?.type == 'Person' ? (_randomBackdropUrl ?? _imageUrl(item!)) : null);
+    final url = !widget.prefs.get(UserPreferences.detailsBackdropEnabled)
+        ? null
+        : backdropUrl ?? (item?.type == 'Person' ? (_randomBackdropUrl ?? _imageUrl(item!)) : null);
     final blurAmount = widget.prefs
         .get(UserPreferences.detailsBackgroundBlurAmount)
         .toDouble();
@@ -5190,16 +5187,14 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                         sigmaY: GlassSettings.capSigma(12),
                       ),
                       child: Container(
-                        color: Colors.black.withValues(alpha: 0.2),
+                        color: AppColorScheme.scrim.withValues(alpha: 0.2),
                       ),
                     )
-                  : Container(color: Colors.black.withValues(alpha: 0.35)),
+                  : Container(
+                      color: AppColorScheme.scrim.withValues(alpha: 0.35),
+                    ),
             ),
-          ColoredBox(
-            color: Colors.black.withValues(
-              alpha: alpha,
-            ),
-          ),
+          ColoredBox(color: AppColorScheme.scrim.withValues(alpha: alpha)),
         ],
         if (landscape) ...[
           BakedGradient(
@@ -5429,7 +5424,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           style: textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
             color: Colors.white,
-            shadows: _neonTextGlow(10),
+            shadows: _titleGlow(10),
           ),
         ),
       );
@@ -5456,10 +5451,11 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         : null;
     final logoId = logoTag != null ? (item.logoImageTag != null ? item.id : item.seriesId) : null;
 
-    final showRatings = _vm.ratings.isNotEmpty ||
-        item.communityRating != null ||
-        item.criticRating != null ||
-        item.personalRating != null;
+    final showRatings = widget.prefs.effectiveShowDetailRatings &&
+        (_vm.ratings.isNotEmpty ||
+            item.communityRating != null ||
+            item.criticRating != null ||
+            item.personalRating != null);
 
     final selectedSource = selectedMediaSourceForItem(item, widget.selectedMediaSourceId);
 
@@ -5635,7 +5631,6 @@ class _DetailsContainerState extends State<_DetailsContainer> with FocusStateMix
           .get(UserPreferences.focusColor)
           .colorValue,
     );
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
 
     return Focus(
       focusNode: widget.focusNode,
@@ -5750,7 +5745,7 @@ class _DetailsContainerState extends State<_DetailsContainer> with FocusStateMix
           borderRadius: AppRadius.circular(12),
           border: Border.all(
             color: showFocusBorder
-                ? (isNeon ? AppColorScheme.accent : focusColor)
+                ? focusColor
                 : Colors.white.withValues(alpha: 0.08),
             width: showFocusBorder ? 1.5 : 1.0,
           ),

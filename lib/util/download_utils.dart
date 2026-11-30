@@ -13,15 +13,29 @@ import 'platform_detection.dart';
 
 /// Whether download actions may be offered on this device at all.
 ///
-/// Android TV keeps them hidden until the user enables offline downloads in
-/// Settings -> Playback -> Offline Downloads. Every other platform that
-/// supports downloads offers them unconditionally. Existing downloads and the
-/// management screens are never affected by this gate.
-///
-/// Showing or hiding the Download action button writes that same setting, so
-/// the two places a user can reach this stay in step.
+/// Android TV keeps them hidden until the user switches the Download button
+/// on, in the Details screen's Action Buttons or with Enable Offline Downloads
+/// under Storage. Both write the synced TV button list, so every TV the user
+/// signs in on agrees. Every other platform that supports downloads offers
+/// them unconditionally. Existing downloads and the management screens are
+/// never affected by this gate.
 bool showsTvDownloadActions(UserPreferences prefs) =>
-    !PlatformDetection.isTV || prefs.get(UserPreferences.tvOfflineDownloads);
+    !PlatformDetection.isTV ||
+    (prefs.tvDownloadListDecides &&
+        !_hiddenTvButtons(prefs).contains('download'));
+
+/// Switches the TV Download button, and with it [showsTvDownloadActions].
+Future<void> setTvDownloadActionsShown(UserPreferences prefs, bool shown) {
+  final ids = _hiddenTvButtons(prefs)..remove('download');
+  if (!shown) ids.add('download');
+  return prefs.set(UserPreferences.hiddenDetailButtonsTv, ids.join(','));
+}
+
+List<String> _hiddenTvButtons(UserPreferences prefs) => prefs
+    .get(UserPreferences.hiddenDetailButtonsTv)
+    .split(',')
+    .where((id) => id.isNotEmpty)
+    .toList();
 
 /// Whether the signed in user may start a download here.
 ///

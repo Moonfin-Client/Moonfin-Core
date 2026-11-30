@@ -245,9 +245,7 @@ SliderThemeData osdSeekBarTheme({required bool thumbFocused}) =>
       ),
       overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
       activeTrackColor: AppColorScheme.rangeProgress,
-      secondaryActiveTrackColor: AppColorScheme.rangeTrack.withValues(
-        alpha: 0.8,
-      ),
+      secondaryActiveTrackColor: AppColorScheme.seekbarBuffered,
       inactiveTrackColor: AppColorScheme.rangeTrack,
       thumbColor: PlatformDetection.isTV && thumbFocused
           ? Colors.white

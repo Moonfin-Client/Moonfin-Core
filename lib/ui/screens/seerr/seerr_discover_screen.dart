@@ -41,6 +41,7 @@ import '../../widgets/quick_return_wrapper.dart';
 import '../../widgets/selector_builder.dart';
 import '../../../util/seerr_genre_art.dart';
 import '../../widgets/seerr/seerr_genre_label.dart';
+import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/skeleton/skeleton_home_row.dart';
 import '../../widgets/skeleton/skeleton_shimmer.dart';
 import '../../widgets/offline_aware_image.dart';
@@ -328,7 +329,9 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
         if (!mounted) return;
         final backdrop = item.backdropPath;
         setState(() {
-          _backdropUrl = backdrop != null ? '$_tmdbBackdropBase$backdrop' : null;
+          _backdropUrl = backdrop != null
+              ? seerrImageUrl(_tmdbBackdropBase, backdrop)
+              : null;
         });
       });
     });
@@ -886,14 +889,16 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
       '$rowIndex|${_modernKey(item)}';
 
   static String? _posterUrl(SeerrDiscoverItem item) =>
-      item.posterPath != null ? '$_tmdbPosterBase${item.posterPath}' : null;
+      item.posterPath != null
+      ? seerrImageUrl(_tmdbPosterBase, item.posterPath!)
+      : null;
 
   static String? _modernFocusedImageUrl(SeerrDiscoverItem item) {
     final thumb = seerrThumbUrl(type: item.mediaType, tmdbId: '${item.id}');
     if (thumb != null) return thumb;
     final backdrop = item.backdropPath;
     if (backdrop != null && backdrop.isNotEmpty) {
-      return '$_tmdbBackdropBase$backdrop';
+      return seerrImageUrl(_tmdbBackdropBase, backdrop);
     }
     return _posterUrl(item);
   }
@@ -1201,7 +1206,7 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
                 item: panelItem,
                 desktopScale: desktopScale,
                 backdropUrl: backdrop != null && backdrop.isNotEmpty
-                    ? '$_tmdbBackdropBase$backdrop'
+                    ? seerrImageUrl(_tmdbBackdropBase, backdrop)
                     : null,
                 ratings: CarouselPanel.homeRatings(
                   panelItem,
@@ -1289,7 +1294,9 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
           width: sizes.tileWidth,
           height: sizes.tileHeight,
           name: shortcut.label(l10n),
-          imageUrl: backdrop == null ? null : '$_tmdbBackdropBase$backdrop',
+          imageUrl: backdrop == null
+              ? null
+              : seerrImageUrl(_tmdbBackdropBase, backdrop),
           icon: shortcut.icon,
           externalIsFocused: isFocused,
           onTap: () => shortcut.open(context),
@@ -1630,13 +1637,16 @@ class _InfoPanel extends StatelessWidget {
     if (item == null) return const SizedBox(height: 120);
 
     final theme = Theme.of(context);
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final glow = ThemeRegistry.active.textGlow.isNotEmpty;
+    final accentTitles = AppColorScheme.accentTitles;
     final shadows = [
       Shadow(
         blurRadius: 4,
-        color: isNeon ? Colors.black : AppColorScheme.scrim.withValues(alpha: 0.54),
+        color: glow
+            ? Colors.black
+            : AppColorScheme.scrim.withValues(alpha: 0.54),
       ),
-      if (isNeon)
+      if (glow)
         const Shadow(
           blurRadius: 10,
           color: Colors.black,
@@ -1647,14 +1657,14 @@ class _InfoPanel extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final mediaType = item!.mediaType == 'tv' ? l10n.series : l10n.movie;
 
-    final secondaryColor = isNeon
-        ? AppColorScheme.onSurface
+    final secondaryColor = accentTitles
+        ? AppColorScheme.accentSecondary
         : AppColorScheme.onSurface.withValues(alpha: 0.7);
-    final tertiaryColor = isNeon
-        ? AppColorScheme.onSurface
+    final tertiaryColor = accentTitles
+        ? AppColorScheme.accentSecondary
         : AppColorScheme.onSurface.withValues(alpha: 0.54);
-    final overviewColor = isNeon
-        ? AppColorScheme.onSurface
+    final overviewColor = accentTitles
+        ? AppColorScheme.accentSecondary
         : AppColorScheme.onSurface.withValues(alpha: 0.8);
 
     return AnimatedSwitcher(

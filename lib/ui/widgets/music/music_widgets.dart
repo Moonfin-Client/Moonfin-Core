@@ -604,7 +604,17 @@ class MusicTile extends StatelessWidget {
       highlightOnHover: true,
       focusNode: focusNode,
       borderRadius: 14,
-      autoScroll: true,
+      // Scrolled at once like MusicGridCard. The wrapper's own scroll waits a
+      // frame, and then cuts off the page's scroll to this grid.
+      onFocusChange: (focused) {
+        if (!focused) return;
+        Scrollable.ensureVisible(
+          context,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeInOut,
+        );
+      },
       onSelect: onTap,
       onNavigateUp: edges.up,
       onNavigateDown: edges.down,

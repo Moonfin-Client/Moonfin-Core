@@ -79,9 +79,8 @@ class _MinimalistEpisodeCardState extends State<MinimalistEpisodeCard> {
                       color: _highlighted
                           ? AppColorScheme.onSurface
                           : widget.isCurrent
-                              ? (ThemeRegistry.active.id ==
-                                        ThemeRegistry.neonPulseId
-                                    ? const Color(0xFF00FFFF)
+                              ? (AppColorScheme.edgeGlow
+                                    ? AppColorScheme.accentSecondary
                                     : AppColorScheme.accent
                                           .withValues(alpha: 0.7))
                               : Colors.transparent,

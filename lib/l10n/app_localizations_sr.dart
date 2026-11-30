@@ -601,6 +601,9 @@ class AppLocalizationsSr extends AppLocalizations {
   String get recommendationSystemTmdb => 'Сличност према ТМДБ-у (TMDb)';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap =>
       'Применити ограничење према узрасној класификацији?';
 
@@ -3325,6 +3328,9 @@ class AppLocalizationsSr extends AppLocalizations {
   String get focusBorderColor => 'Боја оквира фокуса';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => 'Ознаке одгледаног';
 
   @override
@@ -3853,6 +3859,10 @@ class AppLocalizationsSr extends AppLocalizations {
       'Подесите колико ће се дугмади за радње приказивати пре него што пређу у мени „Још радњи“.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Аутоматски (подразумевано за тему)';
 
   @override
@@ -4037,6 +4047,10 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Гостовања';
@@ -12881,6 +12895,10 @@ class AppLocalizationsSr extends AppLocalizations {
   String get themeStoreInvalidMessage => 'Учитавање ове теме није успело.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return 'Тема „$themeName“ је сачувана.';
   }
@@ -12899,11 +12917,11 @@ class AppLocalizationsSr extends AppLocalizations {
   String get savedThemesTitle => 'Сачуване теме';
 
   @override
-  String get savedThemesDescription =>
-      'Ово су теме преузете из додатка Муфин (Moonfin) за тренутни сервер. Брисањем се уклања само локална копија.';
+  String get savedThemesEmpty => 'За овај сервер нису пронађене сачуване теме.';
 
   @override
-  String get savedThemesEmpty => 'За овај сервер нису пронађене сачуване теме.';
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12916,6 +12934,34 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'Управљај преузетим темама додатка на овом уређају';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => 'Keep';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
   String get themeEditor => 'Уређивач тема';

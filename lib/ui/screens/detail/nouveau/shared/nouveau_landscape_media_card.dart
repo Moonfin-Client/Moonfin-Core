@@ -236,7 +236,7 @@ class NouveauLandscapeMediaCardState
 
   bool requestDetailsFocus() {
     if (!_detailsFocusNode.canRequestFocus ||
-        _detailsFocusNode.context == null) {
+        _detailsFocusNode.context?.mounted != true) {
       return false;
     }
 

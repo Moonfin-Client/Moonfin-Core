@@ -76,7 +76,6 @@ class SeasonCard extends StatelessWidget {
     final radius = JellyfinTokens.shapes.mediumRadius;
     final cardWidth = width ?? (landscape ? 130.0 : 90.0);
     final cardHeight = height ?? (landscape ? 195.0 : 135.0);
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final seerrStyle = SeerrMediaStatus.hasDot(seerrStatus)
         ? seerrBadgeStyle()
         : null;
@@ -232,8 +231,8 @@ class SeasonCard extends StatelessWidget {
                       border: isNextUp
                           ? Border.fromBorderSide(
                               ThemeRegistry.active.borders.focusBorder.copyWith(
-                                color: isNeon
-                                    ? const Color(0xFF00FFFF)
+                                color: AppColorScheme.edgeGlow
+                                    ? AppColorScheme.accentSecondary
                                     : AppColorScheme.accent.withValues(
                                         alpha: 0.7,
                                       ),

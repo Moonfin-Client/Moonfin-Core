@@ -387,6 +387,12 @@ void main() {
         detailMetadataLayout.orderTv!,
         detailMetadataLayout.orderMobile!,
         detailMetadataLayout.orderDesktop!,
+        detailButtonLayout.hiddenTv,
+        detailButtonLayout.hiddenMobile,
+        detailButtonLayout.hiddenDesktop,
+        detailMetadataLayout.hiddenTv,
+        detailMetadataLayout.hiddenMobile,
+        detailMetadataLayout.hiddenDesktop,
       ])
         pref.key: SettingsPreviewScene.details,
     };
@@ -1453,6 +1459,16 @@ void main() {
         tester.getTopLeft(find.text(l10n.favorite)).dx,
         lessThan(tester.getTopLeft(find.text(l10n.audio)).dx),
       );
+
+      // A value being tried wins over the saved one.
+      controller.tryValue(detailButtonLayout.hiddenPreference.key, '');
+      await pumpPreview(tester, controller);
+      expect(find.text(l10n.subtitles), findsOneWidget);
+
+      // Stage fits Play and three more whatever the number says.
+      controller.tryValue('pref_detail_screen_style', DetailScreenStyle.stage);
+      await pumpPreview(tester, controller);
+      expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
       debugDefaultTargetPlatformOverride = null;
     });
 
@@ -1748,6 +1764,41 @@ void main() {
       controller.tryValue('trickplay_mode', TrickplayMode.full);
       await pumpPreview(tester, controller);
       expect(tester.widget<Trickplay>(find.byType(Trickplay)).fillFrame, true);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('the theme preview plays its sample title as itself', (
+      tester,
+    ) async {
+      SetupPreviewData.debugOverride = ValueNotifier(
+        _fakeItems(backdrops: true),
+      );
+      final controller = SettingsPreviewController()
+        ..tryValue('trickplay_mode', TrickplayMode.single);
+      final stills = find.descendant(
+        of: find.byType(Trickplay),
+        matching: find.byType(BoundedNetworkImage),
+      );
+      for (final asItem in [false, true]) {
+        await tester.pumpWidget(
+          host(
+            controller,
+            SizedBox(
+              width: 960,
+              height: 600,
+              child: SettingsPlayerPreview(
+                focusedKey: 'trickplay_mode',
+                asItem: asItem,
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+        expect(find.textContaining('S1:E3'), asItem ? findsNothing : findsOne);
+        expect(find.text('Sample Title 0'), findsOne);
+        expect(stills, asItem ? findsWidgets : findsNothing);
+      }
       debugDefaultTargetPlatformOverride = null;
     });
 
@@ -2187,6 +2238,11 @@ void main() {
       await prefs.set(detailMetadataLayout.hiddenPreference, 'year');
       await pumpPreview(tester, controller);
       expect(find.text('2020'), findsNothing);
+
+      // A value being tried wins over the saved one.
+      controller.tryValue(detailMetadataLayout.hiddenPreference.key, '');
+      await pumpPreview(tester, controller);
+      expect(find.text('2020'), findsOneWidget);
       debugDefaultTargetPlatformOverride = null;
     });
 

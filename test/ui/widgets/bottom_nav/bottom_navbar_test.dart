@@ -360,7 +360,7 @@ void main() {
         cycle[1 % cycle.length].withValues(alpha: 0.75),
       );
       expect(theme.indicatorColor(2), cycle[2 % cycle.length]);
-      expect(theme.neonEdge, isNotNull);
+      expect(theme.edgeGlow, isNotNull);
     });
 
     testWidgets('the pixel theme draws its own border', (tester) async {

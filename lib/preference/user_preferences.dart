@@ -15,6 +15,7 @@ import '../util/device_performance.dart';
 import '../util/idiom/app_ui_idiom.dart';
 import '../util/language_matching.dart';
 import '../util/platform_detection.dart';
+import '../preview/preview_mode.dart';
 import 'home_section_config.dart';
 import 'preference_constants.dart';
 import 'seerr_row_config.dart';
@@ -180,7 +181,76 @@ class UserPreferences extends ChangeNotifier {
     _seedClockFormatFromSystem();
     _migrateScreensaverPreferences();
     _migrateSystemImePreference();
+    _skipTvDownloadCarryOnFreshInstall();
     seedHideDescriptionTogglesFromLegacy();
+  }
+
+  // Android TV's download opt-in was once a switch of its own, kept on the
+  // device. Every Core device has been sending the synced TV button list
+  // without Download in it since July, so each account carries the old
+  // switch into that list once, after its first sync on this version. The
+  // switch is kept until every account stored on the device has done that.
+  static const _legacyTvOfflineDownloadsKey = 'tv_offline_downloads';
+  static final _tvDownloadOptInCarried = Preference(
+    key: 'tv_download_opt_in_carried',
+    defaultValue: false,
+  );
+  static final _tvDownloadCarryDone = Preference(
+    key: 'tv_download_opt_in_carry_done',
+    defaultValue: false,
+  );
+
+  // A device with no account yet has no old switch to carry.
+  void _skipTvDownloadCarryOnFreshInstall() {
+    if (_store.containsKey(_legacyTvOfflineDownloadsKey) ||
+        _activeProfileScopeSuffix() != null) {
+      return;
+    }
+    _store.set(_tvDownloadCarryDone, true);
+  }
+
+  /// Whether this account's TV button list alone decides the download
+  /// actions. Until the account has carried the old switch over, the switch
+  /// has to be on too.
+  bool get tvDownloadListDecides =>
+      get(_tvDownloadCarryDone) ||
+      get(_tvDownloadOptInCarried) ||
+      _store.getBool(_legacyTvOfflineDownloadsKey) == true;
+
+  /// Carries the old TV download switch into the active account's button
+  /// list, once, after the server's settings have been applied or found
+  /// absent. [storedScopes] are the server and user pairs stored on the
+  /// device, and the switch goes once all of them are done. True when the
+  /// list was written and should go back to the server.
+  Future<bool> carryTvDownloadOptIn(Iterable<String> storedScopes) async {
+    if (!PlatformDetection.isTV ||
+        _activeProfileScopeSuffix() == null ||
+        get(_tvDownloadCarryDone) ||
+        get(_tvDownloadOptInCarried)) {
+      return false;
+    }
+    final optedIn = _store.getBool(_legacyTvOfflineDownloadsKey) == true;
+    final ids = get(hiddenDetailButtonsTv)
+        .split(',')
+        .where((id) => id.isNotEmpty && id != 'download')
+        .toList();
+    // Opted in with nothing stored would leave the default, which hides it.
+    final write =
+        !optedIn ||
+        !containsPreference(hiddenDetailButtonsTv, scopedOnly: true);
+    if (write) {
+      if (!optedIn) ids.add('download');
+      await set(hiddenDetailButtonsTv, ids.join(','));
+    }
+    await set(_tvDownloadOptInCarried, true);
+    if (storedScopes.every(
+      (scope) =>
+          _store.getBool('${_tvDownloadOptInCarried.key}_$scope') == true,
+    )) {
+      await _store.set(_tvDownloadCarryDone, true);
+      await _store.remove(_legacyTvOfflineDownloadsKey);
+    }
+    return write;
   }
 
   // Carry over the pre-rename jellyseerr* preference keys to their seerr* names.
@@ -494,6 +564,8 @@ class UserPreferences extends ChangeNotifier {
     'smart_downloads_applied_keep_ready',
     // Per account but never synced: the profile this device syncs with.
     'pref_plugin_sync_profile',
+    // Per account but never synced: what a theme's layout replaced.
+    'pref_theme_layout_snapshot',
     // Per account but never synced: Mine or Everyone on the Recordings
     // screen, which only means something for that user on that server.
     'pref_livetv_recordings_scope',
@@ -524,6 +596,9 @@ class UserPreferences extends ChangeNotifier {
     'hiddenDetailButtonsDesktop',
     'hiddenDetailButtonsMobile',
     'hiddenDetailButtonsTv',
+    // Per account but never synced: whether the old TV download switch was
+    // carried into this account's button list.
+    'tv_download_opt_in_carried',
     'hiddenDetailMetadataDesktop',
     'hiddenDetailMetadataMobile',
     'hiddenDetailMetadataTv',
@@ -2203,10 +2278,19 @@ class UserPreferences extends ChangeNotifier {
   );
 
   /// Optional id of a plugin-supplied custom theme. When non-empty and the id
-  /// resolves to a registered custom theme, it overrides [visualTheme].
-  /// Empty string means "use the built-in [visualTheme] selection".
+  /// resolves to a registered custom theme, it overrides [visualTheme]. A
+  /// reserved built-in id picks that built-in. Empty string means "use the
+  /// built-in [visualTheme] selection".
   static final customThemeId = Preference(
     key: 'pref_custom_theme_id',
+    defaultValue: '',
+  );
+
+  /// The settings a theme's layout replaced on this device, as a JSON map of
+  /// synced keys to their wire values, for Restore my previous layout. Empty
+  /// when there is nothing to restore.
+  static final themeLayoutSnapshot = Preference(
+    key: 'pref_theme_layout_snapshot',
     defaultValue: '',
   );
 
@@ -2342,7 +2426,9 @@ class UserPreferences extends ChangeNotifier {
 
   static final navbarPosition = EnumPreference(
     key: 'pref_navbar_position',
-    defaultValue: PlatformDetection.useMobileUi && !PlatformDetection.isWeb
+    defaultValue:
+        PlatformDetection.useMobileUi &&
+            (!PlatformDetection.isWeb || PreviewMode.active)
         ? NavbarPosition.bottom
         : NavbarPosition.top,
     values: NavbarPosition.values,
@@ -3384,9 +3470,11 @@ class UserPreferences extends ChangeNotifier {
     key: 'osdButtonOrderDesktop',
     defaultValue: '',
   );
+  /// Android TV keeps its download actions hidden until the Download button is
+  /// switched on, so this list starts with it.
   static final hiddenDetailButtonsTv = Preference(
     key: 'hiddenDetailButtonsTv',
-    defaultValue: '',
+    defaultValue: 'download',
   );
   static final hiddenDetailButtonsMobile = Preference(
     key: 'hiddenDetailButtonsMobile',
@@ -4749,16 +4837,6 @@ class UserPreferences extends ChangeNotifier {
   /// Written by AutoDownloadService.
   static final autoDownloadStorageNoticeShown = Preference(
     key: 'auto_download_storage_notice_shown',
-    defaultValue: false,
-  );
-
-  // Android TV only: the detail page keeps its download, delete, and
-  // download-all actions hidden until the user opts in from
-  // Settings -> Playback -> Offline Downloads. Other platforms offer
-  // downloads unconditionally, and nothing about existing downloads or the
-  // management screens is gated by this.
-  static final tvOfflineDownloads = Preference(
-    key: 'tv_offline_downloads',
     defaultValue: false,
   );
 

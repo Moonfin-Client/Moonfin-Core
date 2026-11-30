@@ -586,6 +586,9 @@ class AppLocalizationsNb extends AppLocalizations {
   String get recommendationSystemTmdb => 'TMDb-likhet';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap =>
       'Begrens etter aldersgrense?';
 
@@ -3287,6 +3290,9 @@ class AppLocalizationsNb extends AppLocalizations {
   String get focusBorderColor => 'Fokuser kantfarge';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => 'Sette indikatorer';
 
   @override
@@ -3811,6 +3817,10 @@ class AppLocalizationsNb extends AppLocalizations {
       'Customize how many action buttons appear before folding into the More Actions menu.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
 
   @override
@@ -3992,6 +4002,10 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Guest appearances';
@@ -12758,6 +12772,10 @@ class AppLocalizationsNb extends AppLocalizations {
   String get themeStoreInvalidMessage => 'Dette temaet kunne ikke lastes inn.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return 'Lagret «$themeName».';
   }
@@ -12776,12 +12794,12 @@ class AppLocalizationsNb extends AppLocalizations {
   String get savedThemesTitle => 'Lagrede temaer';
 
   @override
-  String get savedThemesDescription =>
-      'Dette er temaer som er lastet ned fra Moonfin-tillegget for den gjeldende serveren. Sletting fjerner bare denne lokale kopien.';
-
-  @override
   String get savedThemesEmpty =>
       'Fant ingen lagrede temaer for denne serveren.';
+
+  @override
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12794,6 +12812,34 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'Administrer nedlastede tilleggstemaer på denne enheten';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => 'Keep';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
   String get themeEditor => 'Temaredigering';

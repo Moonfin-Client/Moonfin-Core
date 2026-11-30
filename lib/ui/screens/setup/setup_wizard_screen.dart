@@ -703,7 +703,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
   }
 
   Future<void> _applyTheme(VisualThemeId theme) async {
-    await _prefs.set(UserPreferences.visualTheme, theme);
+    await AppThemeScope.of(context).applyThemeSelection(_prefs, theme);
     if (mounted) setState(() {});
   }
 

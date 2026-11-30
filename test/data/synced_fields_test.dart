@@ -68,6 +68,7 @@ void main() {
     'detailButtonOrderDesktop',
     'detailButtonOrderMobile',
     'detailButtonOrderTv',
+    'detailButtonsMaxVisible',
     'detailExpandedTabs',
     'detailMetadataOrderDesktop',
     'detailMetadataOrderMobile',
@@ -443,6 +444,14 @@ void main() {
         expect(field.enumValues, isNotNull, reason: field.serverKey);
         expect(field.enumValues, isNotEmpty, reason: field.serverKey);
       }
+    });
+
+    test('the button count travels as the int the other apps send', () {
+      final field = syncedFields.singleWhere(
+        (f) => f.serverKey == 'detailButtonsMaxVisible',
+      );
+      expect(field.pref, UserPreferences.detailButtonsMaxVisible);
+      expect(field.codec, SyncCodec.integer);
     });
 
     test('only the API keys are receive-only', () {

@@ -1030,6 +1030,12 @@ abstract class AppLocalizations {
   /// **'TMDb Similarity'**
   String get recommendationSystemTmdb;
 
+  /// Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get recommendationSystemHybrid;
+
   /// Label for the toggle that controls whether similar suggestions are capped by target media parental rating
   ///
   /// In en, this message translates to:
@@ -5680,6 +5686,12 @@ abstract class AppLocalizations {
   /// **'Focus Border Color'**
   String get focusBorderColor;
 
+  /// Focus border color option that uses the active theme's own focus color
+  ///
+  /// In en, this message translates to:
+  /// **'Theme Default'**
+  String get focusColorThemeDefault;
+
   /// Setting for watched indicator display
   ///
   /// In en, this message translates to:
@@ -6658,6 +6670,12 @@ abstract class AppLocalizations {
   /// **'Customize how many action buttons appear before folding into the More Actions menu.'**
   String get actionButtonsOnScreenDescription;
 
+  /// Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row
+  ///
+  /// In en, this message translates to:
+  /// **'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.'**
+  String get actionButtonsOnScreenCappedDescription;
+
   /// Option showing theme default number of action buttons
   ///
   /// In en, this message translates to:
@@ -7005,6 +7023,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'IMDb, TMDB and social media'**
   String get detailSectionPersonLinksSubtitle;
+
+  /// Subtitle under a Details section switch that the Minimalist style only shows on the pages it leaves to the Spotlight style
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on pages Minimalist hands to Spotlight'**
+  String get detailSectionMinimalistFallbackSubtitle;
 
   /// Details screen section: a person's guest appearances
   ///
@@ -22396,6 +22420,12 @@ abstract class AppLocalizations {
   /// **'This theme couldn\'t be loaded.'**
   String get themeStoreInvalidMessage;
 
+  /// Shown when a Theme Store theme can't be downloaded because the network failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download this theme. Check your connection and try again.'**
+  String get themeStoreNetworkErrorMessage;
+
   /// Status message shown after saving a Theme Store theme
   ///
   /// In en, this message translates to:
@@ -22420,17 +22450,17 @@ abstract class AppLocalizations {
   /// **'Saved Themes'**
   String get savedThemesTitle;
 
-  /// No description provided for @savedThemesDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'These are themes downloaded from the Moonfin plugin for the current server. Deleting removes only this local copy.'**
-  String get savedThemesDescription;
-
   /// No description provided for @savedThemesEmpty.
   ///
   /// In en, this message translates to:
   /// **'No saved themes were found for this server.'**
   String get savedThemesEmpty;
+
+  /// Description at the top of the Saved Themes screen, which lists server and Theme Store themes
+  ///
+  /// In en, this message translates to:
+  /// **'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.'**
+  String get savedThemesListDescription;
 
   /// Subtitle showing the saved theme id when it is currently selected
   ///
@@ -22449,6 +22479,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage downloaded plugin themes on this device'**
   String get savedThemesManageSubtitle;
+
+  /// Button that draws a theme on screen without saving it
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get themePreview;
+
+  /// Button in the theme preview bar that picks the theme being previewed
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get themePreviewKeep;
+
+  /// Button in the theme preview bar that goes back to the theme shown before the preview
+  ///
+  /// In en, this message translates to:
+  /// **'Revert'**
+  String get themePreviewRevert;
+
+  /// Title of the question asked after picking a theme that comes with its own layout settings
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} has its own layout'**
+  String themeLayoutPromptTitle(String themeName);
+
+  /// Body of the theme layout question. settings is a comma separated list of the setting names it would change
+  ///
+  /// In en, this message translates to:
+  /// **'Use its layout on this device too? It changes: {settings}.'**
+  String themeLayoutPromptMessage(String settings);
+
+  /// Button that applies a picked theme's layout settings on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Use its layout'**
+  String get themeLayoutUse;
+
+  /// Button that keeps the user's own layout settings after picking a theme that has its own
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get themeLayoutKeepMine;
+
+  /// Theme screen action that puts back the layout settings a theme's layout replaced
+  ///
+  /// In en, this message translates to:
+  /// **'Restore my previous layout'**
+  String get themeLayoutRestore;
 
   /// No description provided for @themeEditor.
   ///

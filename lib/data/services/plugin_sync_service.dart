@@ -13,6 +13,7 @@ import 'package:server_plex/server_plex.dart' show plexItemToJellyfin;
 import 'package:server_silo/server_silo.dart';
 
 import '../../auth/services/silo_token_storage.dart';
+import '../../auth/store/authentication_store.dart';
 import '../../data/repositories/seerr_repository.dart';
 import 'seerr/seerr_discover_sliders.dart';
 import 'incomplete_recordings_service.dart';
@@ -22,7 +23,9 @@ import 'server_messages_service.dart';
 import 'settings_stream_transport.dart';
 import 'storage_path_service.dart';
 import 'synced_fields.dart';
+import 'theme_store_service.dart';
 import '../../ui/widgets/navigation_layout.dart';
+import '../../preview/preview_mode.dart';
 import '../../preference/home_section_config.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../../preference/preference_constants.dart' as prefs;
@@ -218,6 +221,7 @@ class PluginSyncService extends ChangeNotifier {
   int _settingsStreamReconnectAttempt = 0;
 
   bool _isSyncingFromServer = false;
+  final ThemeStoreService? _injectedThemeStore;
   Timer? _pushDebounceTimer;
   static const _pushDebounce = Duration(milliseconds: 1000);
 
@@ -229,8 +233,13 @@ class PluginSyncService extends ChangeNotifier {
   /// Set while sign-in is still working out what the server holds.
   bool _readingProfileOnSignIn = false;
 
-  PluginSyncService(this._prefs, this._store, {@visibleForTesting Dio? dio})
-    : _dio = dio ?? Dio(pluginRequestOptions()) {
+  PluginSyncService(
+    this._prefs,
+    this._store, {
+    @visibleForTesting Dio? dio,
+    @visibleForTesting ThemeStoreService? themeStore,
+  }) : _dio = dio ?? Dio(pluginRequestOptions()),
+       _injectedThemeStore = themeStore {
     // An injected Dio brings its own adapter, so only the one built here needs
     // the server interceptors.
     if (dio == null) {
@@ -653,6 +662,9 @@ class PluginSyncService extends ChangeNotifier {
           }
 
           unawaited(_startSettingsStream(client));
+        } else if (!_prefs.get(UserPreferences.pluginSyncEnabled) ||
+            availability == _PluginAvailabilityStatus.unavailable) {
+          await _carryTvDownloadOptIn(client);
         }
 
         if (availability == _PluginAvailabilityStatus.unknown) {
@@ -669,6 +681,7 @@ class PluginSyncService extends ChangeNotifier {
       if (availability != _PluginAvailabilityStatus.available) {
         await _prefs.set(syncInitializedPref, true);
         await _applyFallbackHomeRows();
+        await _carryTvDownloadOptIn(client);
         return;
       }
 
@@ -841,6 +854,7 @@ class PluginSyncService extends ChangeNotifier {
     // arrive at sign-in and on a manual sync. Don't loop on 501 reconnects
     // here.
     if (!client.features.supportsPluginSettingsStream) return;
+    if (PreviewMode.active) return;
 
     if (!_pluginAvailable || !_prefs.get(UserPreferences.pluginSyncEnabled)) {
       return;
@@ -1016,6 +1030,7 @@ class PluginSyncService extends ChangeNotifier {
     required String profile,
     bool force = false,
   }) async {
+    if (PreviewMode.active) return;
     if (!_pluginAvailable) return;
     if (!_prefs.get(UserPreferences.pluginSyncEnabled)) return;
 
@@ -1049,6 +1064,7 @@ class PluginSyncService extends ChangeNotifier {
   }
 
   Future<void> pushNotificationPrefs(MediaServerClient client) async {
+    if (PreviewMode.active) return;
     // Cleared once the server has them, so a change that never got there goes
     // up at the next sign-in instead of being replaced by the server's copy.
     await _seerrPrefs.setNotificationPrefsUnsynced(true);
@@ -1600,6 +1616,7 @@ class PluginSyncService extends ChangeNotifier {
     try {
       final response = await _dio.get(
         '${ep.base}/Moonfin/Themes',
+        queryParameters: const {'schemaVersion': 2},
         options: Options(headers: headers),
       );
       return response.data;
@@ -1703,7 +1720,7 @@ class PluginSyncService extends ChangeNotifier {
       desiredFileNames.add(fileName);
 
       final file = File('${cacheDirectory.path}/$fileName');
-      final json = encoder.convert(spec.toJson());
+      final json = encoder.convert(spec.toStoredJson());
       await file.writeAsString(json);
     }
 
@@ -1723,16 +1740,31 @@ class PluginSyncService extends ChangeNotifier {
     }
   }
 
-  void _clearMissingCustomThemeSelection() {
-    final customThemeId = _prefs.get(UserPreferences.customThemeId);
-    if (customThemeId.isNotEmpty &&
-        !ThemeRegistry.availableThemes.containsKey(customThemeId)) {
-      _store.set(
-        _prefs.getEffectivePreference(UserPreferences.customThemeId),
-        '',
-      );
-      _prefs.notifyPreferenceChanged();
+  /// Ids already looked up in the catalog this session.
+  final Set<String> _catalogThemeLookups = {};
+
+  /// A picked theme this device doesn't have, such as a store theme saved on
+  /// another device, is looked up in the catalog by id. The choice itself is
+  /// never cleared, so the built-in [UserPreferences.visualTheme] draws until
+  /// the theme turns up.
+  void _findMissingCustomTheme() {
+    final id = _prefs.get(UserPreferences.customThemeId);
+    if (id.isEmpty ||
+        ThemeRegistry.builtInIds.contains(id) ||
+        ThemeRegistry.availableThemes.containsKey(id) ||
+        !_catalogThemeLookups.add(id)) {
+      return;
     }
+    unawaited(() async {
+      try {
+        await (_injectedThemeStore ??
+                ThemeStoreService(GetIt.instance<StoragePathService>()))
+            .saveCatalogTheme(id);
+      } catch (_) {
+        // Offline or no catalog yet, so a later sync tries again.
+        _catalogThemeLookups.remove(id);
+      }
+    }());
   }
 
   Future<Directory?> _hydrateCachedThemes(
@@ -1764,7 +1796,7 @@ class PluginSyncService extends ChangeNotifier {
 
     final payload = await _fetchThemesPayload(client);
     if (payload == null) {
-      _clearMissingCustomThemeSelection();
+      _findMissingCustomTheme();
       return;
     }
 
@@ -1786,7 +1818,7 @@ class PluginSyncService extends ChangeNotifier {
       } catch (_) {}
     }
 
-    _clearMissingCustomThemeSelection();
+    _findMissingCustomTheme();
   }
 
   void _preserveLocalKeyWhenServerEmpty(
@@ -1824,6 +1856,7 @@ class PluginSyncService extends ChangeNotifier {
     } finally {
       _isSyncingFromServer = false;
     }
+    _findMissingCustomTheme();
 
     // Local now matches the server for every synced field, so a later push of
     // this same payload is the echo of this apply and gets skipped.
@@ -1832,6 +1865,25 @@ class PluginSyncService extends ChangeNotifier {
         _buildProfileFromLocal(),
       );
     } catch (_) {}
+    await _carryTvDownloadOptIn(client);
+  }
+
+  /// Runs [UserPreferences.carryTvDownloadOptIn] for the active account once
+  /// its settings are in, or known never to come, and sends the list back.
+  /// Forced, since the server may hold no list at all while the snapshot
+  /// already counts the default.
+  Future<void> _carryTvDownloadOptIn(MediaServerClient client) async {
+    final auth = GetIt.instance.isRegistered<AuthenticationStore>()
+        ? GetIt.instance<AuthenticationStore>()
+        : null;
+    final scopes = [
+      if (auth != null)
+        for (final server in auth.getServers())
+          for (final user in auth.getUsers(server.id)) '${server.id}_${user.id}',
+    ];
+    if (await _prefs.carryTvDownloadOptIn(scopes)) {
+      await pushSettings(client, force: true);
+    }
   }
 
   Future<void> _applyServerSettingsUnbatched(
@@ -2186,7 +2238,7 @@ class PluginSyncService extends ChangeNotifier {
             normalize: field.normalize);
       case SyncCodec.enumName:
         _applyString(data, field.serverKey, field.pref,
-            enumValues: field.enumValues);
+            enumValues: field.enumValues, normalize: field.normalize);
       case SyncCodec.intAsText:
         _applyString(data, field.serverKey, field.pref, intFromString: true);
       case SyncCodec.decimal:
@@ -2196,6 +2248,163 @@ class PluginSyncService extends ChangeNotifier {
       case SyncCodec.csvList:
         _applyStringList(
             data, field.serverKey, field.pref as Preference<String>);
+    }
+  }
+
+  /// Set while a theme layout is read. The synced field readers put their
+  /// values here instead of storing them.
+  Map<Preference<dynamic>, Object>? _layoutValues;
+
+  void _storeSynced<T>(Preference<T> pref, T value) {
+    final layoutValues = _layoutValues;
+    if (layoutValues != null) {
+      layoutValues[pref] = value as Object;
+    } else {
+      _store.set(_prefs.getEffectivePreference(pref), value);
+    }
+  }
+
+  /// SCHEMA.md's layout keys. Anything else in a theme's layout is ignored.
+  static const themeLayoutKeys = {
+    'navbarPosition',
+    'topNavbarStyle',
+    'sidebarStyle',
+    'bottomNavbarStyle',
+    'detailScreenStyle',
+    'homeRowsStyle',
+    'libraryStyle',
+    'musicLibraryStyle',
+    'bookLibraryStyle',
+    'calendarStyle',
+    'mediaBarMode',
+    'homeBackdropStyle',
+    'detailsBackdropEnabled',
+    'detailsScreenBlur',
+    'browsingBlur',
+    'detailExpandedTabs',
+    'posterSize',
+  };
+
+  /// The local values [wire] stands for, read the way a server pull reads
+  /// them, without storing anything.
+  Map<Preference<dynamic>, Object> _readLayout(Map<String, dynamic> wire) {
+    final values = <Preference<dynamic>, Object>{};
+    _layoutValues = values;
+    try {
+      for (final field in syncedFields) {
+        if (wire.containsKey(field.serverKey)) _applySyncedField(wire, field);
+      }
+      if (wire.containsKey('mediaBarMode')) _applyMediaBarMode(wire);
+    } finally {
+      _layoutValues = null;
+    }
+    // Home's backdrop switch follows the style, as the style picker writes them.
+    final backdrop = values[UserPreferences.homeBackdropStyle];
+    if (backdrop != null && !wire.containsKey('homeBackdropEnabled')) {
+      values[UserPreferences.homeBackdropEnabled] =
+          backdrop != UserPreferences.homeBackdropOff;
+    }
+    return values;
+  }
+
+  /// False for a value the readers would coerce instead of skipping, and for
+  /// a setting this device doesn't offer.
+  static bool _layoutValueSupported(String key, Object value) => switch (key) {
+    'mediaBarMode' => UserPreferences.mediaBarModeValues.contains(value),
+    'homeBackdropStyle' => const {
+      UserPreferences.homeBackdropOff,
+      UserPreferences.homeBackdropFullScreen,
+      UserPreferences.homeBackdropCorner,
+      UserPreferences.homeBackdropTop,
+    }.contains(value),
+    'bottomNavbarStyle' => NavigationLayout.allowBottomNavbar,
+    _ => true,
+  };
+
+  /// What a theme's [layout] sets on this device, as wire values by synced
+  /// key: `global`, then this device's own scope. A key or value this app
+  /// doesn't support is left out.
+  Map<String, Object> themeLayoutValues(Map<String, dynamic>? layout) {
+    Map<String, dynamic> scope(String name) {
+      final block = layout?[name];
+      return block is Map ? Map<String, dynamic>.from(block) : const {};
+    }
+
+    final merged = {...scope('global'), ...scope(currentDeviceProfile)};
+    final values = <String, Object>{};
+    for (final MapEntry(:key, :value) in merged.entries) {
+      if (!themeLayoutKeys.contains(key) || value == null) continue;
+      // A blur may come as a number, and this app carries it as text.
+      final Object wire = value is num ? '$value' : value;
+      if (!_layoutValueSupported(key, wire)) continue;
+      if (_readLayout({key: wire}).isEmpty) continue;
+      values[key] = wire;
+    }
+    return values;
+  }
+
+  /// What a theme's [layout] would change on this device, as
+  /// [themeLayoutValues] has it. Empty when nothing would change.
+  Map<String, Object> themeLayoutChanges(Map<String, dynamic>? layout) => {
+    for (final MapEntry(:key, :value) in themeLayoutValues(layout).entries)
+      if (_readLayout({
+        key: value,
+      }).entries.any((e) => _prefs.get(e.key) != e.value))
+        key: value,
+  };
+
+  /// This device's wire values for [keys], as a push would send them.
+  Map<String, Object?> localSyncedValues(Iterable<String> keys) {
+    final local = _buildProfileFromLocal();
+    return {for (final key in keys) key: local[key]};
+  }
+
+  /// Writes synced [wire] values the way a server pull reads them.
+  Future<void> writeSyncedValues(Map<String, dynamic> wire) =>
+      _prefs.batchNotifications(() => _writeLayout(wire));
+
+  bool get hasThemeLayoutSnapshot =>
+      _prefs.get(UserPreferences.themeLayoutSnapshot).isNotEmpty;
+
+  /// Keeps the values [changes] replace for [restoreThemeLayout], then writes
+  /// [changes] like a manual change, in one batch so they push once.
+  Future<void> applyThemeLayout(Map<String, Object> changes) async {
+    final local = _buildProfileFromLocal();
+    final before = {
+      for (final key in changes.keys) key: local[key],
+      if (changes.containsKey('homeBackdropStyle'))
+        'homeBackdropEnabled': local['homeBackdropEnabled'],
+    };
+    await _prefs.batchNotifications(() async {
+      await _prefs.set(UserPreferences.themeLayoutSnapshot, jsonEncode(before));
+      await _writeLayout(changes);
+    });
+  }
+
+  /// Writes back what the last theme layout replaced, and forgets it.
+  Future<void> restoreThemeLayout() async {
+    final raw = _prefs.get(UserPreferences.themeLayoutSnapshot);
+    if (raw.isEmpty) return;
+    Object? before;
+    try {
+      before = jsonDecode(raw);
+    } catch (_) {}
+    await _prefs.batchNotifications(() async {
+      await _prefs.set(UserPreferences.themeLayoutSnapshot, '');
+      if (before is Map) await _writeLayout(before.cast<String, dynamic>());
+    });
+  }
+
+  Future<void> _writeLayout(Map<String, dynamic> wire) async {
+    for (final MapEntry(:key, :value) in _readLayout(wire).entries) {
+      await _prefs.set(key, value);
+    }
+    if (wire.containsKey('navbarPosition')) {
+      // The nav chrome follows this notifier rather than the preference.
+      NavigationLayout.positionNotifier.value =
+          NavigationLayout.sanitizeNavbarPosition(
+            _prefs.get(UserPreferences.navbarPosition),
+          );
     }
   }
 
@@ -2218,7 +2427,7 @@ class PluginSyncService extends ChangeNotifier {
       case SyncCodec.decimal:
         return _prefs.get(field.pref);
       case SyncCodec.enumName:
-        return (_prefs.get(field.pref) as Enum).name;
+        return enumToWire(_prefs.get(field.pref) as Enum);
       case SyncCodec.intAsText:
         return _prefs.get(field.pref).toString();
       case SyncCodec.textAsInt:
@@ -2240,7 +2449,7 @@ class PluginSyncService extends ChangeNotifier {
     // JSON hands back an int when the value has no fractional part.
     final value = data[serverKey];
     if (value is num) {
-      _store.set(_prefs.getEffectivePreference(pref), value.toDouble());
+      _storeSynced(pref, value.toDouble());
     }
   }
 
@@ -2254,7 +2463,7 @@ class PluginSyncService extends ChangeNotifier {
 
     final parsed = _parseArgb(value);
     if (parsed == null) return;
-    _store.set(_prefs.getEffectivePreference(pref), parsed);
+    _storeSynced(pref, parsed);
   }
 
   /// Reads a #AARRGGBB or #RRGGBB colour, returning null for anything else.
@@ -2305,7 +2514,7 @@ class PluginSyncService extends ChangeNotifier {
   ) {
     final value = data[serverKey];
     if (value is bool) {
-      _store.set(_prefs.getEffectivePreference(pref), value);
+      _storeSynced(pref, value);
       if (pref == UserPreferences.seerrEnabled) {
         _seerrPrefs.setEnabled(value);
       }
@@ -2319,11 +2528,10 @@ class PluginSyncService extends ChangeNotifier {
   ) {
     final value = data[serverKey];
     if (value is int) {
-      final effective = _prefs.getEffectivePreference(pref);
-      if (effective.defaultValue is String) {
-        _store.set(effective as Preference<String>, value.toString());
+      if (pref.defaultValue is String) {
+        _storeSynced(pref as Preference<String>, value.toString());
       } else {
-        _store.set(effective as Preference<int>, value);
+        _storeSynced(pref as Preference<int>, value);
       }
     }
   }
@@ -2385,30 +2593,28 @@ class PluginSyncService extends ChangeNotifier {
       if (value == null) return;
     }
 
-    final effective = _prefs.getEffectivePreference(pref);
-
     if (intFromString && value is String) {
       final parsed = int.tryParse(value);
       if (parsed != null) {
-        _store.set(effective as Preference<int>, parsed);
+        _storeSynced(pref as Preference<int>, parsed);
       }
       return;
     }
 
-    if (enumValues != null && effective is EnumPreference) {
+    if (enumValues != null && pref is EnumPreference) {
       if (value is String) {
         final match = enumValues.cast<Enum>().where(
           (e) => e.name.toLowerCase() == value.toLowerCase(),
         );
         if (match.isNotEmpty) {
-          _store.set(effective, match.first as T);
+          _storeSynced(pref, match.first as T);
         }
       }
       return;
     }
 
     if (value is String) {
-      _store.set(effective as Preference<String>, value);
+      _storeSynced(pref as Preference<String>, value);
     }
   }
 
@@ -2419,10 +2625,7 @@ class PluginSyncService extends ChangeNotifier {
   ) {
     final value = data[serverKey];
     if (value is List) {
-      _store.set(
-        _prefs.getEffectivePreference(pref),
-        value.cast<String>().join(','),
-      );
+      _storeSynced(pref, value.cast<String>().join(','));
     }
   }
 
@@ -2430,12 +2633,9 @@ class PluginSyncService extends ChangeNotifier {
     final modeFromServer = _readString(data, 'mediaBarMode');
     if (modeFromServer != null && modeFromServer.trim().isNotEmpty) {
       final normalized = UserPreferences.normalizeMediaBarMode(modeFromServer);
-      _store.set(
-        _prefs.getEffectivePreference(UserPreferences.mediaBarMode),
-        normalized,
-      );
-      _store.set(
-        _prefs.getEffectivePreference(UserPreferences.mediaBarEnabled),
+      _storeSynced(UserPreferences.mediaBarMode, normalized);
+      _storeSynced(
+        UserPreferences.mediaBarEnabled,
         UserPreferences.isMediaBarModeEnabled(normalized),
       );
       return;
@@ -2443,12 +2643,9 @@ class PluginSyncService extends ChangeNotifier {
 
     final legacyEnabled = _readBool(data, 'mediaBarEnabled');
     if (legacyEnabled != null) {
-      _store.set(
-        _prefs.getEffectivePreference(UserPreferences.mediaBarEnabled),
-        legacyEnabled,
-      );
-      _store.set(
-        _prefs.getEffectivePreference(UserPreferences.mediaBarMode),
+      _storeSynced(UserPreferences.mediaBarEnabled, legacyEnabled);
+      _storeSynced(
+        UserPreferences.mediaBarMode,
         legacyEnabled
             ? UserPreferences.mediaBarModeMoonfin
             : UserPreferences.mediaBarModeOff,

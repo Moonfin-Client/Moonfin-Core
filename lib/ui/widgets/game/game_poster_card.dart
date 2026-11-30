@@ -196,9 +196,10 @@ class _GamePosterCardState extends State<GamePosterCard> {
     final borders = ThemeRegistry.active.borders;
     final baseTextStyle =
         Theme.of(context).textTheme.bodySmall ?? const TextStyle(fontSize: 12);
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final titleStyle = baseTextStyle.copyWith(
-      color: isNeon ? AppColorScheme.accent : baseTextStyle.color,
+      color: AppColorScheme.accentTitles
+          ? AppColorScheme.accent
+          : baseTextStyle.color,
       fontWeight: FontWeight.bold,
       fontSize: (baseTextStyle.fontSize ?? 12) + 1,
       shadows: const [Shadow(blurRadius: 4, color: Colors.black54)],

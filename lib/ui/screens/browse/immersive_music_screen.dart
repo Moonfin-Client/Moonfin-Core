@@ -248,7 +248,7 @@ class _ImmersiveMusicScreenState
             onNavigateRight: onExitRight ?? () {},
           );
 
-    return Row(
+    final row = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       children: [
         pill(
@@ -271,6 +271,15 @@ class _ImmersiveMusicScreenState
         if (favorite != null) ...[const SizedBox(width: 10), favorite],
       ],
     );
+    // Long labels, in some languages, can be wider than the room left
+    // beside the album's songs.
+    return expand
+        ? row
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: row,
+          );
   }
 
   Widget _headerButton(String id, IconData icon, String label, VoidCallback on,

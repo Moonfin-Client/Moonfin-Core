@@ -77,6 +77,7 @@ import '../models/user.dart';
 import 'server_repository.dart';
 import 'user_repository.dart';
 import '../../watch_party/silo_watch_party_manager.dart';
+import '../../preview/preview_mode.dart';
 
 enum SessionState { ready, restoring, switching }
 
@@ -1314,6 +1315,7 @@ class SessionRepository {
   }
 
   Future<void> _reportRemoteCapabilities(MediaServerClient client) async {
+    if (PreviewMode.active) return;
     try {
       await client.sessionApi.reportCapabilities({
         'PlayableMediaTypes': const ['Audio', 'Video'],
@@ -1353,6 +1355,14 @@ class SessionRepository {
       default:
         break;
     }
+  }
+
+  /// The theme preview's sample session, which has no server to sign in to.
+  /// The caller registers the sample client and user.
+  void startPreviewSession(String serverId, String userId) {
+    _activeServerId = serverId;
+    _activeUserId = userId;
+    _setState(SessionState.ready);
   }
 
   /// Marks [userId] on [serverId] as the active session without starting

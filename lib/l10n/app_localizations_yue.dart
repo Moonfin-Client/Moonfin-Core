@@ -583,6 +583,9 @@ class AppLocalizationsYue extends AppLocalizations {
   String get recommendationSystemTmdb => 'TMDb 相似度';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap => '套用家長分級上限？';
 
   @override
@@ -3242,6 +3245,9 @@ class AppLocalizationsYue extends AppLocalizations {
   String get focusBorderColor => '焦點邊框顏色';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => '觀察指標';
 
   @override
@@ -3755,6 +3761,10 @@ class AppLocalizationsYue extends AppLocalizations {
       'Customize how many action buttons appear before folding into the More Actions menu.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
 
   @override
@@ -3936,6 +3946,10 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Guest appearances';
@@ -12460,6 +12474,10 @@ class AppLocalizationsYue extends AppLocalizations {
   String get themeStoreInvalidMessage => '載入唔到呢個主題。';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return '已儲存「$themeName」。';
   }
@@ -12478,11 +12496,11 @@ class AppLocalizationsYue extends AppLocalizations {
   String get savedThemesTitle => '已儲存嘅主題';
 
   @override
-  String get savedThemesDescription =>
-      '呢啲係為目前伺服器由 Moonfin 外掛程式下載返嚟嘅主題。刪除淨係會移除呢個本機副本。';
+  String get savedThemesEmpty => '搵唔到呢部伺服器嘅已儲存主題。';
 
   @override
-  String get savedThemesEmpty => '搵唔到呢部伺服器嘅已儲存主題。';
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12494,6 +12512,34 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get savedThemesManageSubtitle => '管理呢部裝置度已下載嘅外掛程式主題';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => 'Keep';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
   String get themeEditor => '主題編輯器';
@@ -25393,10 +25439,6 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get savedThemesTitle => 'Saved themes';
 
   @override
-  String get savedThemesDescription =>
-      'These are themes downloaded from the Moonfin plugin for the current server. Deleting removes only this local copy.';
-
-  @override
   String get savedThemesEmpty => 'No saved themes were found for this server.';
 
   @override
@@ -32807,10 +32849,6 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get savedThemesTitle => 'Saved themes';
-
-  @override
-  String get savedThemesDescription =>
-      'These are themes downloaded from the Moonfin plugin for the current server. Deleting removes only this local copy.';
 
   @override
   String get savedThemesEmpty => 'No saved themes were found for this server.';

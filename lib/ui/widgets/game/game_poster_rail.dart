@@ -51,10 +51,9 @@ class GamePosterRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prefs = GetIt.instance<UserPreferences>();
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
-    final focusColor = isNeon
-        ? ThemeRegistry.active.borders.focusBorder.color
-        : Color(prefs.get(UserPreferences.focusColor).colorValue);
+    final focusColor =
+        Color(prefs.get(UserPreferences.focusColor).colorValue);
+    final edgeGlow = AppColorScheme.edgeGlow;
     final cardFocusExpansion = prefs.get(UserPreferences.cardFocusExpansion);
     final isMobile = PlatformDetection.useMobileUi;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
@@ -151,7 +150,7 @@ class GamePosterRail extends StatelessWidget {
                 autofocus: autofocusFirst && i == 0,
                 focusColor: focusColor,
                 cardFocusExpansion: cardFocusExpansion,
-                suppressFocusGlow: isNeon,
+                suppressFocusGlow: edgeGlow,
                 cacheManager: gameArtworkCacheManagerForScope(artworkScope),
                 loadArtwork: reference != null,
                 onArtworkLoadFinished: () => artworkDataSource

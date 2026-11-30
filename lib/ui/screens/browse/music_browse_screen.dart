@@ -426,7 +426,7 @@ class _MusicHeroState extends State<_MusicHero> with FocusStateMixin {
     final isMobile = PlatformDetection.useMobileUi;
     final height = isMobile ? 108.0 : (PlatformDetection.isTV ? 220.0 : 168.0);
     final activeTheme = ThemeRegistry.active;
-    final isNeon = activeTheme.id == ThemeRegistry.neonPulseId;
+    final edgeGlow = activeTheme.edgeGlow;
     final focusColor = this.focusColor;
 
     return Padding(
@@ -472,7 +472,7 @@ class _MusicHeroState extends State<_MusicHero> with FocusStateMixin {
                         ),
                       )
                     : null,
-                boxShadow: showFocusBorder && !isNeon
+                boxShadow: showFocusBorder && !edgeGlow
                     ? [
                         BoxShadow(
                           color: AppColorScheme.accent.withAlpha(120),
@@ -856,7 +856,7 @@ class _CategoryButtonState extends State<MusicCategoryButton>
     with FocusStateMixin {
   @override
   Widget build(BuildContext context) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final edgeGlow = AppColorScheme.edgeGlow;
     final active = showFocusBorder;
     final selected = widget.selected && !active;
     final fg = active
@@ -923,7 +923,7 @@ class _CategoryButtonState extends State<MusicCategoryButton>
                         ? Colors.transparent
                         : AppColorScheme.onSurface.withAlpha(22)),
               borderRadius: AppRadius.circular(widget.vertical ? 12 : 22),
-              boxShadow: active && !isNeon
+              boxShadow: active && !edgeGlow
                   ? [
                       BoxShadow(
                         color: AppColorScheme.accent.withAlpha(120),
@@ -1148,16 +1148,10 @@ class _MusicSquareCardState extends State<_MusicSquareCard>
       UserPreferences.cardFocusExpansion,
     );
     final activeTheme = ThemeRegistry.active;
-    final isNeon = activeTheme.id == ThemeRegistry.neonPulseId;
-    final focusColor = isNeon
-        ? activeTheme.borders.focusBorder.color
-        : Color(
-            GetIt.instance<UserPreferences>()
-                .get(UserPreferences.focusColor)
-                .colorValue,
-          );
+    final edgeGlow = activeTheme.edgeGlow;
+    final focusColor = this.focusColor;
 
-    final showGlow = showFocusBorder && !isNeon;
+    final showGlow = showFocusBorder && !edgeGlow;
     final imgRadius = widget.isCircular ? _cardSize / 2 : 12.0;
     final ringRadius = widget.isCircular ? _cardSize / 2 : 15.0;
 
@@ -1257,7 +1251,7 @@ class _MusicSquareCardState extends State<_MusicSquareCard>
                                   border: Border.fromBorderSide(
                                     activeTheme.borders.focusBorder.copyWith(
                                       color: focusColor,
-                                      width: isNeon ? 3.0 : 2.4,
+                                      width: edgeGlow ? 3.0 : 2.4,
                                     ),
                                   ),
                                 ),

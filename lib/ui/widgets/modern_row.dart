@@ -300,12 +300,11 @@ class ModernCardDetails extends StatelessWidget {
       return SizedBox(width: cardWidth);
     }
 
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final baseStyle =
         Theme.of(context).textTheme.bodySmall ?? const TextStyle(fontSize: 12);
     final overviewStyle = baseStyle.copyWith(
-      color: isNeon
-          ? AppColorScheme.onSurface
+      color: AppColorScheme.accentTitles
+          ? AppColorScheme.accentSecondary
           : Theme.of(context).colorScheme.onSurface.withAlpha(180),
       shadows: const [Shadow(blurRadius: 4, color: Colors.black54)],
       height: 1.4,

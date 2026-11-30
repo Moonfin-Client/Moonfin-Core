@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
+import '../../theme/focus_foreground.dart';
 import '../focus/focusable_wrapper.dart';
 import '../track_selector_dialog.dart';
 import 'seerr_status_dot.dart';
@@ -147,7 +148,7 @@ class SeerrChoiceChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: selected
-            ? AppColorScheme.accent
+            ? AppColorScheme.buttonActive
             : Colors.white.withValues(alpha: enabled ? 0.08 : 0.04),
         borderRadius: AppRadius.circular(999),
       ),
@@ -169,7 +170,7 @@ class SeerrChoiceChip extends StatelessWidget {
               color: !enabled
                   ? Colors.white38
                   : selected
-                      ? Colors.white
+                      ? inkOnButtonActive(builtIn: Colors.white)
                       : Colors.white70,
             ),
           ),

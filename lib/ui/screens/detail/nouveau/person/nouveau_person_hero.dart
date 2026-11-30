@@ -70,7 +70,7 @@ class NouveauPersonHeroState extends State<NouveauPersonHero> {
     return [
       _favoriteFocusNode,
       _displayFocusNode,
-    ].any((node) => node.canRequestFocus && node.context != null);
+    ].any((node) => node.canRequestFocus && node.context?.mounted == true);
   }
 
   bool focusBottom() {
@@ -79,7 +79,8 @@ class NouveauPersonHeroState extends State<NouveauPersonHero> {
     }
 
     final node =
-        _favoriteFocusNode.canRequestFocus && _favoriteFocusNode.context != null
+        _favoriteFocusNode.canRequestFocus &&
+            _favoriteFocusNode.context?.mounted == true
         ? _favoriteFocusNode
         : _displayFocusNode;
 

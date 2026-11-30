@@ -31,6 +31,7 @@ ThemeSpec applyOled(ThemeSpec base, OledTuning t) {
       surfaceVariant: k(c.surfaceVariant),
       card: k(c.card),
       inputBackground: k(c.inputBackground),
+      inputFocused: k(c.inputFocused),
       buttonNormal: k(c.buttonNormal),
       buttonDisabled: k(c.buttonDisabled),
       inputBorder: Color.lerp(c.inputBorder, _liftedBorder, crush * 0.5)!,

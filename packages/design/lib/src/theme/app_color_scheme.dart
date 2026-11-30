@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'theme_registry.dart';
+import 'theme_spec.dart';
 
 class AppColorScheme {
   const AppColorScheme._();
@@ -10,8 +11,31 @@ class AppColorScheme {
   /// surfaces + animated backdrop). Cheap check for glass-aware widgets.
   static bool get isGlass => ThemeRegistry.active.isGlass;
 
-  static bool get isNeonPulse =>
-      ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+  static bool get accentTitles => ThemeRegistry.active.accentTitles;
+  static bool get edgeGlow => ThemeRegistry.active.edgeGlow;
+  static bool get outlinePanels => ThemeRegistry.active.outlinePanels;
+
+  static ThemeNavSurface get navSurface => ThemeRegistry.active.navSurface;
+  static BorderSide? get navBorder => ThemeRegistry.active.borders.navBorder;
+
+  /// A nav bar's fill for [navSurface], given what the bar fills with when
+  /// solid. Glass leaves it empty because a glass pane draws there. A bar that
+  /// [keepsBacking] stays filled under transparent, as sidebars always were.
+  static Color navFill(Color solid, {bool keepsBacking = false}) =>
+      switch (navSurface) {
+        ThemeNavSurface.solid => solid,
+        ThemeNavSurface.translucent => solid.withValues(alpha: solid.a * 0.7),
+        ThemeNavSurface.transparent =>
+          keepsBacking ? solid : Colors.transparent,
+        ThemeNavSurface.glass => Colors.transparent,
+      };
+
+  /// The theme's focused card growth, or null for the app's own.
+  static double? get cardFocusScale => ThemeRegistry.active.cardFocusScale;
+
+  /// Whether a focused card draws the theme's focus glow around it.
+  static bool get cardFocusGlow =>
+      ThemeRegistry.active.cardFocusEffect == ThemeCardFocusEffect.glow;
 
   /// Whether the active theme uses the retro pixel-art treatment (blocky
   /// bevels, stair-step corners, hard shadows). Cheap check for pixel-aware
@@ -29,6 +53,8 @@ class AppColorScheme {
   // Accent
   static Color get accent => ThemeRegistry.active.colors.accent;
   static Color get onAccent => ThemeRegistry.active.colors.onAccent;
+  static Color get accentSecondary =>
+      ThemeRegistry.active.colors.accentSecondary;
 
   /// Ordered palette cycled across navbar icon slots. Empty means no cycling
   /// (icons keep their inherited colour). See [ThemeSpec.navColorCycle].

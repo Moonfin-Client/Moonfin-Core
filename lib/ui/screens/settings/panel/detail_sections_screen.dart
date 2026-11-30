@@ -64,7 +64,11 @@ class _DetailSectionsScreen extends StatelessWidget {
                             ButtonLayoutEntry(
                               id: section.id,
                               title: section.label(l10n),
-                              subtitle: section.subtitle(l10n),
+                              subtitle:
+                                  style == DetailScreenStyle.minimalist &&
+                                      !section.styles.contains(style)
+                                  ? l10n.detailSectionMinimalistFallbackSubtitle
+                                  : section.subtitle(l10n),
                               icon: section.icon,
                             ),
                         ],

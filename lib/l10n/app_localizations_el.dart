@@ -588,6 +588,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get recommendationSystemTmdb => 'Ομοιότητα TMDb';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap =>
       'Εφαρμογή ορίου γονικής διαβάθμισης;';
 
@@ -3314,6 +3317,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get focusBorderColor => 'Εστίαση χρώματος περιγράμματος';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => 'Παρακολούθησαν δείκτες';
 
   @override
@@ -3841,6 +3847,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Customize how many action buttons appear before folding into the More Actions menu.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
 
   @override
@@ -4022,6 +4032,10 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Guest appearances';
@@ -12902,6 +12916,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν ήταν δυνατή η φόρτωση αυτού του θέματος.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return 'Αποθηκεύτηκε το «$themeName».';
   }
@@ -12920,12 +12938,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get savedThemesTitle => 'Αποθηκευμένα θέματα';
 
   @override
-  String get savedThemesDescription =>
-      'Αυτά είναι θέματα που έχουν ληφθεί από την προσθήκη Moonfin για τον τρέχοντα διακομιστή. Η διαγραφή καταργεί μόνο αυτό το τοπικό αντίγραφο.';
-
-  @override
   String get savedThemesEmpty =>
       'Δεν βρέθηκαν αποθηκευμένα θέματα για αυτόν τον διακομιστή.';
+
+  @override
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12938,6 +12956,34 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'Διαχειριστείτε τα ληφθέντα θέματα προσθηκών σε αυτήν τη συσκευή';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => 'Keep';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
   String get themeEditor => 'Επεξεργαστής θεμάτων';

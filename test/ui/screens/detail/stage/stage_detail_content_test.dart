@@ -277,6 +277,28 @@ void main() {
     expect(count(), 10);
   });
 
+  testWidgets('All still fits only Play, three circles and More', (
+    tester,
+  ) async {
+    await prefs.set(UserPreferences.detailButtonsMaxVisible, -1);
+    await pumpContent(tester, viewModel('Movie', data: movieWithTracks()));
+
+    expect(
+      tester
+          .widget<DetailActionButtons>(find.byType(DetailActionButtons))
+          .maxVisibleButtonsOverride,
+      5,
+    );
+    expect(find.byIcon(Icons.more_horiz), findsOneWidget);
+    // All's own row scrolls sideways instead of folding into More.
+    expect(
+      find.byWidgetPredicate(
+        (w) => '${w.runtimeType}' == '_HorizontalActionRow',
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('a download in progress shows its status once', (tester) async {
     final seerr = _SeerrViewModel();
     when(() => seerr.state).thenReturn(

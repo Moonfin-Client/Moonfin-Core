@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get_it/get_it.dart';
-import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../../../util/platform_detection.dart';
 import '../../../../../util/idiom/glass_capability.dart';
+import '../../../../mixins/focus_state_mixin.dart';
+import '../../../../theme/focus_foreground.dart';
 import '../../../../widgets/focus/glass_focus_halo.dart';
 import '../../../../widgets/focus/step_scroll.dart';
 
@@ -172,21 +172,6 @@ class _DetailsTabItem extends StatefulWidget {
 class _DetailsTabItemState extends State<_DetailsTabItem> {
   bool _isFocused = false;
 
-  Color get _focusColor {
-    final activeTheme = ThemeRegistry.active;
-    if (activeTheme.id == ThemeRegistry.neonPulseId) {
-      return AppColorScheme.onButtonFocused;
-    }
-    if (activeTheme.id == ThemeRegistry.moonfinId) {
-      return Colors.white;
-    }
-    return Color(
-      GetIt.instance<UserPreferences>()
-          .get(UserPreferences.focusColor)
-          .colorValue,
-    );
-  }
-
   @override
   void initState() {
     super.initState();
@@ -273,7 +258,7 @@ class _DetailsTabItemState extends State<_DetailsTabItem> {
                 : AppRadius.circular(8),
             // Border is ALWAYS present with a fixed width to eliminate visual judder!
             border: Border.all(
-              color: _isFocused ? _focusColor : Colors.transparent,
+              color: _isFocused ? userFocusColor() : Colors.transparent,
               width: 1.5,
             ),
           ),
@@ -320,7 +305,11 @@ class _DetailsTabItemState extends State<_DetailsTabItem> {
     final glass = GlassCapability.glassLookActive;
     final onSurface = AppColorScheme.onSurface;
     final selected = widget.isSelected;
-    final selectedTextColor = glass ? onSurface : AppColorScheme.onAccent;
+    final selectedTextColor = glass ? onSurface : inkOnButtonActive();
+    final activeTheme = ThemeRegistry.active;
+    // The pixel face runs wide, so its labels sit smaller with less padding.
+    final bodyFont = activeTheme.bodyFontFamily ?? activeTheme.fontFamily;
+    final pixelFont = bodyFont == 'EightBitHero';
 
     return Focus(
       focusNode: widget.focusNode,
@@ -335,13 +324,13 @@ class _DetailsTabItemState extends State<_DetailsTabItem> {
               ? BorderRadius.zero
               : BorderRadius.circular(999),
           backgroundColor: Colors.transparent,
-          ringColor: _focusColor,
+          ringColor: userFocusColor(),
           child: SizedBox(
             height: 38,
             child: Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: AppColorScheme.isPixel ? 12 : 15,
+                  horizontal: pixelFont ? 12 : 15,
                 ),
                 child: Text(
                   widget.label,
@@ -349,7 +338,7 @@ class _DetailsTabItemState extends State<_DetailsTabItem> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: AppColorScheme.isPixel ? 11 : 13,
+                    fontSize: pixelFont ? 11 : 13,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     color: selected
                         ? selectedTextColor
@@ -511,9 +500,10 @@ class _PillTabBarState extends State<_PillTabBar> {
   Widget build(BuildContext context) {
     final glass = GlassCapability.glassLookActive;
     final onSurface = AppColorScheme.onSurface;
-    final accent = AppColorScheme.accent;
     final selectedIndex = _config.selectedIndex;
-    final thumbColor = glass ? onSurface.withValues(alpha: 0.22) : accent;
+    final thumbColor = glass
+        ? onSurface.withValues(alpha: 0.22)
+        : AppColorScheme.buttonActive;
 
     final hasThumb = selectedIndex >= 0 && selectedIndex < _widths.length;
     final isRtl = Directionality.of(context) == TextDirection.rtl;

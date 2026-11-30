@@ -54,6 +54,7 @@ import 'platform/flatpak_portals.dart';
 import 'platform/web_runtime_config.dart';
 import 'preference/preference_constants.dart';
 import 'preference/user_preferences.dart';
+import 'preview/preview_mode.dart';
 import 'util/fullscreen_helper.dart';
 import 'util/window_geometry.dart';
 import 'util/http_overrides_stub.dart'
@@ -867,6 +868,8 @@ Future<void> autoDownloadBackgroundMain() =>
     auto_download_bg.autoDownloadBackgroundMain();
 
 void main() async {
+  // Before anything opens the preferences, which preview mode keeps in memory.
+  await PreviewMode.init();
   if (PlatformDetection.isFlatpak) installFlatpakPortals();
   if (PlatformDetection.isSnap) installSnapPortals();
   configureHttpOverrides();
@@ -1020,9 +1023,9 @@ void main() async {
 
   // Register Theme Store themes before the active theme is resolved so a
   // store-saved theme applies on launch.
-  await ThemeStoreService(
-    GetIt.instance<StoragePathService>(),
-  ).loadAndRegister();
+  final themeStore = ThemeStoreService(GetIt.instance<StoragePathService>());
+  await themeStore.loadAndRegister();
+  unawaited(themeStore.refreshSavedThemesOnce());
 
   if (PlatformDetection.isDesktop) {
     await _restoreWindowGeometry();

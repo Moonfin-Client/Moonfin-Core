@@ -586,6 +586,9 @@ class AppLocalizationsBe extends AppLocalizations {
   String get recommendationSystemTmdb => 'Падабенства TMDb';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap =>
       'Ужываць абмежаванне па ўзроставым рэйтынгу?';
 
@@ -3302,6 +3305,9 @@ class AppLocalizationsBe extends AppLocalizations {
   String get focusBorderColor => 'Колер рамкі факусіроўкі';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => 'Глядзелі індыкатары';
 
   @override
@@ -3826,6 +3832,10 @@ class AppLocalizationsBe extends AppLocalizations {
       'Customize how many action buttons appear before folding into the More Actions menu.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
 
   @override
@@ -4007,6 +4017,10 @@ class AppLocalizationsBe extends AppLocalizations {
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Guest appearances';
@@ -12818,6 +12832,10 @@ class AppLocalizationsBe extends AppLocalizations {
   String get themeStoreInvalidMessage => 'Не ўдалося загрузіць гэтую тэму.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return 'Захавана «$themeName».';
   }
@@ -12836,12 +12854,12 @@ class AppLocalizationsBe extends AppLocalizations {
   String get savedThemesTitle => 'Захаваныя тэмы';
 
   @override
-  String get savedThemesDescription =>
-      'Гэта тэмы, спампаваныя з плагіна Moonfin для бягучага сервера. Выдаленне выдаляе толькі гэтую лакальную копію.';
-
-  @override
   String get savedThemesEmpty =>
       'Для гэтага сервера не знойдзена захаваных тэм.';
+
+  @override
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12854,6 +12872,34 @@ class AppLocalizationsBe extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'Кіруйце спампаванымі тэмамі плагінаў на гэтай прыладзе';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => 'Keep';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
   String get themeEditor => 'Рэдактар ​​тэм';

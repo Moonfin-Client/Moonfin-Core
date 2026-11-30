@@ -112,7 +112,8 @@ List<_SettingsSearchEntry> _filterSettingsIndex(
 /// so titles follow the language and the gates follow the device, matching
 /// what the source screens themselves check. Gates that depend on another
 /// preference are left out on purpose. The setting still exists either way,
-/// and the screen it lives on decides whether to draw it.
+/// and the screen it lives on decides whether to draw it. The details style
+/// is the exception, since a tile it hides does nothing in that style.
 List<_SettingsSearchEntry> _buildSettingsSearchIndex({
   required AppLocalizations l10n,
   required bool showAdmin,
@@ -122,6 +123,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
   required VoidCallback openThemeEditor,
 }) {
   final prefs = GetIt.instance<UserPreferences>();
+  final detailStyle = prefs.get(UserPreferences.detailScreenStyle);
   final seerrAvailable = GetIt.instance<PluginSyncService>().seerrAvailable;
   final tmdbAvailable = GetIt.instance<PluginSyncService>().tmdbAvailable;
   final pluginAvailable = GetIt.instance<PluginSyncService>().pluginAvailable;
@@ -641,7 +643,8 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         'force',
       ]),
     themes.screen(keywords: ['theme', 'color scheme', 'glass', 'neon']),
-    if (AppColorScheme.isGlass)
+    if (AppColorScheme.isGlass ||
+        AppColorScheme.navSurface == ThemeNavSurface.glass)
       style.leaf('pref_glass_quality', l10n.glassQuality, keywords: [
         'blur',
         'performance',
@@ -722,6 +725,11 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       'quick look',
       'frost',
     ]),
+    details.leaf(
+      'pref_personal_rating_style',
+      l10n.personalRatingStyle,
+      keywords: ['rating', 'thumbs', 'stars', 'numeric', 'score'],
+    ),
     if (GetIt.instance.isRegistered<MediaServerClient>() &&
         GetIt.instance<MediaServerClient>().features.supportsFractionalRatings &&
         prefs.get(UserPreferences.personalRatingStyle) !=
@@ -758,18 +766,33 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         keywords: ['interval', 'timer', 'cycle', 'slideshow', 'seconds', 'background'],
       ),
     ],
-    if (PlatformDetection.useMobileUi)
+    if (PlatformDetection.useMobileUi &&
+        _stylesWithBackdropSize.contains(detailStyle))
       details.leaf(
         'pref_details_backdrop_size',
         l10n.detailsBackdropSize,
         keywords: ['fit', 'zoom', 'crop'],
       ),
-    details.leaf('detailsBackgroundBlurAmount', l10n.detailsBackgroundBlur),
+    if (_blurSliderBlurs(detailStyle) case final blurs?)
+      details.leaf(
+        'detailsBackgroundBlurAmount',
+        blurs ? l10n.detailsBackgroundBlur : l10n.detailsBackgroundOpacity,
+        keywords: ['blur', 'opacity', 'dim'],
+      ),
     details.leaf(
-      'pref_detail_expanded_tabs',
-      l10n.expandedTabs,
-      subtitle: l10n.expandedTabsSubtitle,
+      'detailButtonsMaxVisible',
+      l10n.actionButtonsOnScreen,
+      subtitle: _cappedButtonStyles.contains(detailStyle)
+          ? l10n.actionButtonsOnScreenCappedDescription
+          : l10n.actionButtonsOnScreenDescription,
+      keywords: ['more', 'overflow', 'buttons', 'actions'],
     ),
+    if (_showsModernTabs(detailStyle))
+      details.leaf(
+        'pref_detail_expanded_tabs',
+        l10n.expandedTabs,
+        subtitle: l10n.expandedTabsSubtitle,
+      ),
     details.leaf(
       'pref_detail_show_technical_details',
       l10n.showTechnicalDetails,
@@ -800,12 +823,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       subtitle: l10n.trailerCaptionsDescription,
       keywords: ['subtitles'],
     ),
-    details.leaf(
-      'pref_detail_use_series_thumbnails',
-      l10n.detailUseSeriesThumbnails,
-      subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
-      keywords: ['spoiler', 'thumbnails', 'series artwork'],
-    ),
+    if (_seriesThumbnailStyles.contains(detailStyle))
+      details.leaf(
+        'pref_detail_use_series_thumbnails',
+        l10n.detailUseSeriesThumbnails,
+        subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
+        keywords: ['spoiler', 'thumbnails', 'series artwork'],
+      ),
     details.leaf(
       'pref_recommendation_system_source',
       l10n.recommendationSystem,
@@ -2240,11 +2264,19 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       keywords: ['trailers before movie'],
     ),
     automation.leaf(
-      'pref_cinema_mode_skip_enabled',
-      l10n.cinemaSkipPrerolls,
-      subtitle: l10n.cinemaSkipPrerollsDescription,
-      keywords: ['cinema mode trailer preroll pre-roll skip'],
+      'pref_enable_cinema_mode_episodes',
+      l10n.settingsCinemaModeEpisodes,
+      subtitle: l10n.settingsCinemaModeEpisodesSubtitle,
+      keywords: ['trailers before episode', 'preroll', 'pre-roll', 'tv'],
     ),
+    if (prefs.get(UserPreferences.cinemaModeEnabled) ||
+        prefs.get(UserPreferences.cinemaModeEpisodesEnabled))
+      automation.leaf(
+        'pref_cinema_mode_skip_enabled',
+        l10n.cinemaSkipPrerolls,
+        subtitle: l10n.cinemaSkipPrerollsDescription,
+        keywords: ['cinema mode trailer preroll pre-roll skip'],
+      ),
     for (final type in configurableMediaSegmentTypes)
       automation.leaf(
         'media_segment_actions_${type.name}',
