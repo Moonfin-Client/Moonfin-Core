@@ -282,6 +282,7 @@ void main() {
     String? openEpisodeId,
     Size size = const Size(1600, 2400),
     FocusNode? entryNode,
+    bool autoPlay = false,
   }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = size;
@@ -318,7 +319,7 @@ void main() {
               selectedMediaSourceId: null,
               onSelectedMediaSourceChanged: (_) {},
               initialFocusNode: entryNode,
-              autoPlay: false,
+              autoPlay: autoPlay,
               actionsExpanded: false,
               onActionsExpandedChanged: (_) {},
               onNavigateDown: onNavigateDown,
@@ -678,6 +679,24 @@ void main() {
     await settle(tester);
 
     expect(pickedIds(tester), ['episode-1-3']);
+  });
+
+  testWidgets('Play on a season plays the episode it opens on', (
+    tester,
+  ) async {
+    await pumpMarquee(tester, openSeasonId: 'season-2', autoPlay: true);
+
+    // The season opens where it was left, and Marquee plays that episode.
+    final hero = tester.widget<NouveauHero>(find.byType(NouveauHero));
+    expect(hero.item.id, 'episode-2-2');
+    // Leaving the autoplay address is the first step, and this test has no
+    // router for it.
+    expect('${tester.takeException()}', contains('GoRouter'));
+  });
+
+  testWidgets('without autoplay nothing starts on its own', (tester) async {
+    await pumpMarquee(tester, openSeasonId: 'season-2');
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('on TV an episode opened from Home has focus on its card', (

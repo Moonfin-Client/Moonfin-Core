@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../data/models/aggregated_item.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
@@ -13,6 +14,7 @@ import '../../../../preference/user_preferences.dart';
 import '../../../../util/item_watch_state.dart';
 import '../../../../util/overview_text.dart';
 import '../../../../util/platform_detection.dart';
+import '../../../navigation/destinations.dart';
 import '../../../navigation/route_lifecycle_observer.dart';
 import '../../../widgets/focus/can_claim_initial_focus.dart';
 import '../../../widgets/focus/context_menu_sheet.dart';
@@ -237,9 +239,54 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     }
   }
 
+  /// Play from a menu opens the page with autoplay. Marquee starts it once
+  /// what it plays is in the hero: the show, or the episode a season opens on.
+  void _maybeAutoPlay() {
+    if (!widget.autoPlay || _autoPlayStarted) return;
+    final hero = _hero;
+    final item = hero.item;
+    if (item == null || !_isLoaded(hero) || hero.itemId != _autoPlayItemId) {
+      return;
+    }
+    _autoPlayStarted = true;
+    final actions = _actionKeyFor(hero);
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        final state = actions.currentState;
+        if (!mounted || state == null) return;
+        // This page without autoplay, so back from the player does not play
+        // again. Not the episode's own page: its redirect to here would land
+        // on top of the player.
+        context.replace(
+          Destinations.item(
+            _seriesVm.itemId,
+            serverId: _seriesVm.item?.serverId,
+            openSeason: _target?.id,
+            openEpisode: _target?.pickedId,
+          ),
+        );
+        unawaited(
+          state.playItem(
+            context,
+            item,
+            resume: watchStateOf(item).hasProgress,
+          ),
+        );
+      })
+      ..ensureVisualUpdate();
+  }
+
+  bool _autoPlayStarted = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // The show may be in the hero already, with nothing left to load.
+    if (!_autoPlayStarted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _maybeAutoPlay();
+      });
+    }
     final route = ModalRoute.of(context);
     if (route == null || route == _observedRoute) return;
     if (_observedRoute != null) routeLifecycleObserver.unsubscribe(this);
@@ -364,6 +411,7 @@ class MarqueeHeaderState extends State<MarqueeHeader>
     if (retired != null) _retire(retired);
     setState(() {});
     _openPendingMenu();
+    _maybeAutoPlay();
   }
 
   /// Puts the selected season on screen once it, and the episode it opens on,
@@ -380,6 +428,8 @@ class MarqueeHeaderState extends State<MarqueeHeader>
       if (next != null) {
         target.pickedId = next.id;
         _episodeVm(target, next);
+        // Play on a season, from its menu, plays the episode it opens on.
+        if (_autoPlayItemId == target.id) _autoPlayItemId = next.id;
       }
     }
     final pick = target.pickedId;
@@ -821,7 +871,8 @@ class MarqueeHeaderState extends State<MarqueeHeader>
               heroVm.load(mediaSourceId: id);
             },
       initialFocusNode: _playNode,
-      autoPlay: widget.autoPlay && heroVm.itemId == _autoPlayItemId,
+      // Marquee starts it itself, see [_maybeAutoPlay].
+      autoPlay: false,
       actionsExpanded: widget.actionsExpanded,
       onActionsExpandedChanged: widget.onActionsExpandedChanged,
       actionButtonsKey: _actionKeyFor(heroVm),
