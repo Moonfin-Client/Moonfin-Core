@@ -773,7 +773,7 @@
     "@unwatched": {
         "description": "Filter label for unwatched items"
     },
-    "seriesStatus": "Serijos būsena",
+    "seriesStatus": "Serialo būsena",
     "@seriesStatus": {
         "description": "Section header for series status filter"
     },
@@ -1118,7 +1118,7 @@
     "@deleteDownloaded": {
         "description": "Action button label to delete downloaded album tracks"
     },
-    "goToSeries": "Eikite į seriją",
+    "goToSeries": "Eiti į serialą",
     "@goToSeries": {
         "description": "Action button label to navigate to the parent series"
     },
@@ -1317,7 +1317,7 @@
     "@originalFilesNoReencoding": {
         "description": "Subtitle for original quality batch download option"
     },
-    "noEpisodesLoaded": "Neįkelta jokių serijų",
+    "noEpisodesLoaded": "Epizodų neįkelta",
     "@noEpisodesLoaded": {
         "description": "Message when no episodes are available for download"
     },
@@ -1379,7 +1379,7 @@
             }
         }
     },
-    "totalEpisodes": "Serijų: {count}",
+    "totalEpisodes": "{count} Epizodų",
     "@totalEpisodes": {
         "description": "Season progress label showing total episodes",
         "placeholders": {
@@ -1400,7 +1400,7 @@
             }
         }
     },
-    "episodeLabel": "{number} serija",
+    "episodeLabel": "{number} epizodas",
     "@episodeLabel": {
         "description": "Label for an episode number",
         "placeholders": {
@@ -1556,7 +1556,7 @@
             }
         }
     },
-    "deleteSeriesFiles": "visos atsisiųstos „{name}“ serijos",
+    "deleteSeriesFiles": "visi atsisiųsti „{name}“ epizodai",
     "@deleteSeriesFiles": {
         "description": "Type label for series file deletion",
         "placeholders": {
@@ -1565,7 +1565,7 @@
             }
         }
     },
-    "deleteSeasonFiles": "visos atsisiųstos šio sezono serijos",
+    "deleteSeasonFiles": "visi atsisiųsti šio sezono epizodai",
     "@deleteSeasonFiles": {
         "description": "Type label for season file deletion"
     },
@@ -2224,7 +2224,7 @@
     "@failedToCancelRecording": {
         "description": "Error when cancelling a recording fails"
     },
-    "failedToLoadSeriesRecordings": "Nepavyko įkelti serijų įrašų",
+    "failedToLoadSeriesRecordings": "Nepavyko įkelti serialo įrašų",
     "@failedToLoadSeriesRecordings": {
         "description": "Error when series recordings fail to load"
     },
@@ -2232,11 +2232,11 @@
     "@noSeriesRecordings": {
         "description": "Empty state when no series recordings exist"
     },
-    "cancelSeriesRecording": "Atšaukti serijos įrašymą",
+    "cancelSeriesRecording": "Atšaukti serialo įrašymą",
     "@cancelSeriesRecording": {
         "description": "Button label to cancel a series recording"
     },
-    "cancelSeriesRecordingQuestion": "Atšaukti serijos įrašymą?",
+    "cancelSeriesRecordingQuestion": "Atšaukti serialo įrašymą?",
     "@cancelSeriesRecordingQuestion": {
         "description": "Dialog title for cancelling a series recording"
     },
@@ -2249,7 +2249,7 @@
             }
         }
     },
-    "failedToCancelSeriesRecording": "Nepavyko atšaukti serijos įrašymo",
+    "failedToCancelSeriesRecording": "Nepavyko atšaukti serialo įrašymo",
     "@failedToCancelSeriesRecording": {
         "description": "Error when cancelling a series recording fails"
     },
@@ -2363,15 +2363,15 @@
     "@season": {
         "description": "Fallback name for a season"
     },
-    "errorLoadingEpisodes": "Įkeliant serijas įvyko klaida",
+    "errorLoadingEpisodes": "Klaida įkeliant epizodus",
     "@errorLoadingEpisodes": {
         "description": "Error when loading episodes fails"
     },
-    "noDownloadedEpisodes": "Nėra atsisiųstų serijų",
+    "noDownloadedEpisodes": "Nėra atsisiųstų epizodų",
     "@noDownloadedEpisodes": {
         "description": "Shown when no episodes have been downloaded"
     },
-    "deleteEpisode": "Ištrinti seriją",
+    "deleteEpisode": "Ištrinti epizodą",
     "@deleteEpisode": {
         "description": "Dialog title for deleting an episode"
     },
@@ -2405,7 +2405,7 @@
             }
         }
     },
-    "episodeNumber": "{number} serija",
+    "episodeNumber": "{number} epizodas",
     "@episodeNumber": {
         "description": "Episode label with number",
         "placeholders": {
@@ -2414,15 +2414,15 @@
             }
         }
     },
-    "seriesNotFound": "Serija nerasta",
+    "seriesNotFound": "Serialas nerastas",
     "@seriesNotFound": {
         "description": "Shown when a series cannot be found"
     },
-    "errorLoadingSeries": "Įkeliant seriją įvyko klaida",
+    "errorLoadingSeries": "Klaida įkeliant serialus",
     "@errorLoadingSeries": {
         "description": "Error when loading a series fails"
     },
-    "downloadedEpisodes": "Atsisiųstos serijos",
+    "downloadedEpisodes": "Atsisiųsti epizodai",
     "@downloadedEpisodes": {
         "description": "Section title for downloaded episodes"
     },
@@ -2452,7 +2452,7 @@
     "@deleteSeason": {
         "description": "Dialog title for deleting a season"
     },
-    "deleteAllEpisodesInSeason": "Ištrinti visas atsisiųstas {season} serijas?",
+    "deleteAllEpisodesInSeason": "Ištrinti visus atsisiųstus epizodus iš {season}sezono ?",
     "@deleteAllEpisodesInSeason": {
         "description": "Confirmation to delete all episodes in a season",
         "placeholders": {
@@ -2461,7 +2461,7 @@
             }
         }
     },
-    "episodeCount": "{count, plural, one{{count} serija} few{{count} serijos} many{{count} serijos} other{{count} serijų}}",
+    "episodeCount": "{count, plural, =1{1 epizodas} other{{count} epizodai}}",
     "@episodeCount": {
         "description": "Number of episodes with pluralization",
         "placeholders": {
@@ -2689,11 +2689,11 @@
     "@showBackdropImages": {
         "description": "Description for background backdrops"
     },
-    "seriesThumbnails": "Serijos miniatiūros",
+    "seriesThumbnails": "Rodyti serialų miniatiūras",
     "@seriesThumbnails": {
         "description": "Setting for series thumbnails"
     },
-    "seriesThumbnailsDescription": "Televizijos serijoms naudokite pagrindę serialo iliustraciją, o ne serijos miniatiūrą.",
+    "seriesThumbnailsDescription": "TV serialams naudokite pagrindinį serialo paveikslėlį, o ne epizodo miniatiūrą.",
     "@seriesThumbnailsDescription": {
         "description": "Description for series thumbnails setting"
     },
@@ -3020,7 +3020,7 @@
     "@mediaQueuing": {
         "description": "Setting for media queuing"
     },
-    "autoQueueNextEpisodes": "Automatiškai įrašyti kitų serijų eilę",
+    "autoQueueNextEpisodes": "Automatiškai įtraukti kitus epizodus į eilę",
     "@autoQueueNextEpisodes": {
         "description": "Description for media queuing"
     },
@@ -3028,7 +3028,7 @@
     "@stillWatchingPrompt": {
         "description": "Setting for still watching prompt"
     },
-    "afterEpisodesAndHours": "Po {episodes} serijų / {hours} val.",
+    "afterEpisodesAndHours": "Po {episodes}epizodų / {hours} val.",
     "@afterEpisodesAndHours": {
         "description": "Still watching prompt interval",
         "placeholders": {
@@ -3596,7 +3596,7 @@
     "@episodePreview": {
         "description": "Setting for episode preview"
     },
-    "episodePreviewDescription": "Žaiskite 30 sekundžių eilutę sufokusuotomis, užvedus pelės žymeklį arba ilgai paspaustomis kortomis",
+    "episodePreviewDescription": "Leisti 30 sekundžių peržiūrą tiesiai kortelėje, kai ji pasirenkama, užvedama pelės žymekliu arba ilgai paspaudžiama",
     "@episodePreviewDescription": {
         "description": "Description for episode preview"
     },
@@ -3902,7 +3902,7 @@
     "@episodeRatings": {
         "description": "Setting for episode ratings"
     },
-    "showRatingsOnEpisodes": "Rodyti atskirų serijų įvertinimus",
+    "showRatingsOnEpisodes": "Rodyti atskirų epizodų įvertinimus",
     "@showRatingsOnEpisodes": {
         "description": "Description for episode ratings"
     },
@@ -3994,7 +3994,7 @@
     "@studios": {
         "description": "Seerr row: studios"
     },
-    "popularSeries": "Populiari serija",
+    "popularSeries": "Populiarūs serialai",
     "@popularSeries": {
         "description": "Seerr row: popular series"
     },
@@ -5546,7 +5546,7 @@
     "adminPrePadding": "Išankstinis užpildymas (min.)",
     "adminPostPadding": "Papildomas užpildymas (minutės)",
     "adminRecordingPath": "Įrašymo kelias",
-    "adminSeriesRecordingPath": "Serijos įrašymo kelias",
+    "adminSeriesRecordingPath": "Serialo įrašymo kelias",
     "adminRecordingSettingsSaved": "Įrašymo nustatymai išsaugoti",
     "adminSettingsSaveFailed": "Nepavyko išsaugoti nustatymų: {error}",
     "@adminSettingsSaveFailed": {
@@ -6466,7 +6466,7 @@
     "@contextMenuRemoveFromFavorites": {
         "description": "Context menu action to remove an item from favorites"
     },
-    "contextMenuGoToSeries": "Eikite į seriją",
+    "contextMenuGoToSeries": "Eiti į serialą",
     "@contextMenuGoToSeries": {
         "description": "Context menu action to navigate to the parent series of an episode"
     },
@@ -6599,14 +6599,14 @@
     "settingsSyncplayEnabledSubtitle": "Žiūrėkite su draugais šiame serveryje, visi vienu metu",
     "settingsSyncplayButton": "Bendro žiūrėjimo mygtukas",
     "settingsSyncplayButtonSubtitle": "Rodyti bendro žiūrėjimo mygtuką naršymo juostoje",
-    "settingsSyncplayAdvancedCorrection": "Išplėstinė korekcija",
-    "settingsSyncplayAdvancedCorrectionSubtitle": "Įgalinti tikslią sinchronizavimo logiką",
-    "settingsSyncplaySyncCorrection": "Sinchronizavimo taisymas",
-    "settingsSyncplaySyncCorrectionSubtitle": "Automatiškai koreguokite atkūrimą, kad jis būtų sinchronizuotas",
+    "settingsSyncplayAdvancedCorrection": "Išplėstinis koregavimas",
+    "settingsSyncplayAdvancedCorrectionSubtitle": "Vėlinimai ir papildomas poslinkis",
+    "settingsSyncplaySyncCorrection": "Sinchronizavimo korekcija",
+    "settingsSyncplaySyncCorrectionSubtitle": "Laikykite šį įrenginį sinchronizuotą su kambariu",
     "settingsSyncplaySpeedToSync": "Sinchronizavimo greitis",
-    "settingsSyncplaySpeedToSyncSubtitle": "Norėdami sinchronizuoti, naudokite atkūrimo greičio reguliavimą",
-    "settingsSyncplaySkipToSync": "Pereiti prie sinchronizavimo",
-    "settingsSyncplaySkipToSyncSubtitle": "Naudokite iešką sinchronizuoti",
+    "settingsSyncplaySpeedToSyncSubtitle": "Leiskite šiek tiek greičiau arba lėčiau, kad pasivytumėte",
+    "settingsSyncplaySkipToSync": "Peršokti, kad sutaptų",
+    "settingsSyncplaySkipToSyncSubtitle": "Peršokti į priekį, kai atsilikimas per didelis",
     "settingsSyncplayMinimumSpeedDelay": "Minimalus greičio delsimas",
     "settingsSyncplayMaximumSpeedDelay": "Maksimalaus greičio delsa",
     "settingsSyncplaySpeedDuration": "Greičio trukmė",
@@ -6627,7 +6627,7 @@
             }
         }
     },
-    "latestLibraryName": "Naujausias {libraryName}",
+    "latestLibraryName": "Neseniai pridėta: {libraryName}",
     "@latestLibraryName": {
         "description": "Row title for latest media in a specific library",
         "placeholders": {
@@ -6653,7 +6653,7 @@
     "@nextUpDisplay": {
         "description": "Setting for next up behavior"
     },
-    "settingsNextUpDisplayDescription": "Išplėstoje rodoma visa kortelė su epizodo iliustracija ir aprašu. Minimalus rodo kompaktišką atgalinės atskaitos perdangą. Išjungta visiškai paslepia raginimą.",
+    "settingsNextUpDisplayDescription": "Išplėstinis rodo pilną kortelę su epizodo paveikslėliu ir aprašu. Minimalus rodo kompaktišką atgalinio skaičiavimo kortelę. Išjungta visiškai paslepia raginimą.",
     "playerTooltipFloatOnTop": "Plūduriuoti ant viršaus",
     "@playerTooltipFloatOnTop": {
         "description": "Tooltip label for enabling always-on-top in desktop player"
@@ -6901,11 +6901,11 @@
     },
     "settingsPlaybackEngineMedia3Legacy": "Media3 (senas)",
     "settingsPlaybackEngineMpvRecommended": "mpv (rekomenduojama)",
-    "autoplayNextEpisode": "Automatiškai paleisti kitą seriją",
+    "autoplayNextEpisode": "Automatiškai paleisti kitą epizodą",
     "@autoplayNextEpisode": {
         "description": "Setting title: automatically start the next episode"
     },
-    "autoplayNextEpisodeSubtitle": "Automatiškai paleisti kitą seriją, kai ji pasiekiama.",
+    "autoplayNextEpisodeSubtitle": "Automatiškai paleisti kitą epizodą, kai jis pasiekiamas.",
     "@autoplayNextEpisodeSubtitle": {
         "description": "Setting subtitle for autoplay next episode"
     },
@@ -6933,11 +6933,11 @@
     "@disableTunnelingSubtitle": {
         "description": "Setting subtitle for disable tunneling"
     },
-    "mapDolbyVisionP7Title": "Susieti Dolby Vision profilį 7 su HEVC",
+    "mapDolbyVisionP7Title": "Visada leisti Dolby Vision 7 profilį kaip HDR10",
     "@mapDolbyVisionP7Title": {
         "description": "Setting title: play DV P7 as HDR10 HEVC on non-DV devices"
     },
-    "mapDolbyVisionP7Subtitle": "Leiskite Dolby Vision profilio 7 srautus kaip su HDR10 suderinamą HEVC ne DV įrenginiuose.",
+    "mapDolbyVisionP7Subtitle": "Praleisti 8 profilio konvertavimą ir iš Dolby Vision 7 profilio srautų pašalinti duomenis, paliekant su HDR10 suderinamą HEVC. Naudokite tai, jei konvertuoti srautai atrodo neteisingai.",
     "@mapDolbyVisionP7Subtitle": {
         "description": "Setting subtitle for DV P7 to HEVC mapping"
     },
@@ -6949,7 +6949,7 @@
     "@subtitlesUseEmbeddedStylesSubtitle": {
         "description": "Setting subtitle for embedded styles toggle"
     },
-    "subtitlesUseEmbeddedFontSizes": "Naudokite įterptųjų subtitrų šrifto dydžius",
+    "subtitlesUseEmbeddedFontSizes": "Naudoti įterptus subtitrų šriftų dydžius",
     "@subtitlesUseEmbeddedFontSizes": {
         "description": "Setting title: apply font sizes from the subtitle track"
     },
@@ -7015,7 +7015,7 @@
     "homeRowsStyleModern": "Modernus",
     "homeRowsSection": "Pradžios eilutės",
     "rowsType": "Eilučių tipas",
-    "rowsTypeDescription": "„Classic“ išlaiko kiekvienos eilutės vaizdo tipą ir informacijos perdangą. Modernus naudoja portreto ir fono eilutes.",
+    "rowsTypeDescription": "Klasikinis išlaiko kiekvienos eilutės vaizdo tipą ir informacijos sluoksnį. Modernus naudoja eilutes, kuriose portretiniai vaizdai keičiami fonu. Karuselė prideda išsamios informacijos skydelį po kiekviena eilute.",
     "displayFavoritesRows": "Rodyti mėgstamiausių eilutes",
     "displayFavoritesRowsSubtitle": "Rodyti mėgstamus filmus, serialus ir kitas mėgstamų įrašų eilutes pagrindinio ekrano skiltyse.",
     "favoritesRowSorting": "Mėgstamiausių eilutės rikiavimas",
@@ -7032,7 +7032,7 @@
     "genresRowItemsDescription": "Rodyti filmus, serialus arba abu žanrų eilutėse.",
     "appearance": "Išvaizda",
     "cardSize": "Kortelės dydis",
-    "externalPlayerApp": "Išorinio grotuvo programa",
+    "externalPlayerApp": "Išorinio leistuvo programėlė",
     "externalPlayerAskEachTimeSubtitle": "Rodyti programos parinkiklį, kai prasideda atkūrimas.",
     "loadingInstalledPlayers": "Įkeliami įdiegti grotuvai...",
     "connection": "Ryšys",
@@ -7049,9 +7049,9 @@
     "replaceSkipOutroWithNextUpDisplay": "Pakeiskite Skip Outro į kitą ekraną",
     "replaceSkipOutroWithNextUpDisplaySubtitle": "Vietoj mygtuko Skip Outro rodyti perdangą Next Up.",
     "playerRouting": "Leistuvo parinkimas",
-    "preferSoftwareDecoders": "Pirmenybę teikite programiniams dekoderiams",
+    "preferSoftwareDecoders": "Teikti pirmenybę programiniams dekoderiams",
     "preferSoftwareDecodersSubtitle": "Prieš aparatūros dekoderius naudokite FFmpeg (garso) ir libgav1 (AV1). Išjungti, jei nutrūksta HDMI garso perdavimas.",
-    "useExternalPlayer": "Naudokite išorinį grotuvą",
+    "useExternalPlayer": "Visada naudoti išorinį leistuvą",
     "useExternalPlayerSubtitle": "Atidarykite vaizdo įrašų atkūrimą pasirinktoje išorinėje programoje „Android TV“.",
     "automaticQueuing": "Automatinis eilių sudarymas",
     "preferSdhSubtitles": "Pirmenybė teikiama SDH subtitrams",
@@ -8102,11 +8102,11 @@
     "@whatsWrong": {
         "description": "Label for the issue description field"
     },
-    "allEpisodes": "Visos serijos",
+    "allEpisodes": "Visi epizodai",
     "@allEpisodes": {
         "description": "Episode dropdown option covering the whole season"
     },
-    "episode": "Serija",
+    "episode": "Epizodas",
     "@episode": {
         "description": "Episode dropdown label"
     },
@@ -8222,14 +8222,14 @@
     "adminLibRealtimeMonitorHint": "Aptikti failų pakeitimus ir apdoroti juos automatiškai.",
     "adminLibArchiveMediaFiles": "Laikyti archyvus medijos failais",
     "adminLibEnablePhotos": "Rodyti nuotraukas",
-    "adminLibSaveLocalMetadata": "Įrašyti viršelius į medijos aplankus",
+    "adminLibSaveLocalMetadata": "Saugoti paveikslėlius medijos aplankuose",
     "adminLibRefreshInterval": "Automatinis metaduomenų atnaujinimas",
     "adminLibRefreshNever": "Niekada",
     "adminLibDefault": "Numatytasis",
     "adminLibDisplayTitle": "Rodymas",
     "adminLibDisplaySection": "Bibliotekos rodymas",
     "adminLibFolderView": "Rodyti aplankų rodinį su paprastais medijos aplankais",
-    "adminLibSpecialsInSeasons": "Rodyti specialiąsias serijas tuose sezonuose, kuriuose jos buvo rodomos",
+    "adminLibSpecialsInSeasons": "Rodyti specialius epizodus tuose sezonuose, kuriuose jie buvo rodomos",
     "adminLibGroupMovies": "Grupuoti filmus į rinkinius",
     "adminLibGroupShows": "Grupuoti serialus į rinkinius",
     "adminLibExternalSuggestions": "Rodyti išorinį turinį pasiūlymuose",
@@ -8260,7 +8260,7 @@
     },
     "adminLibEmbeddedTitles": "Naudoti įterptuosius pavadinimus",
     "adminLibEmbeddedExtrasTitles": "Naudoti įterptuosius priedų pavadinimus",
-    "adminLibEmbeddedEpisodeInfos": "Naudoti įterptąją serijų informaciją",
+    "adminLibEmbeddedEpisodeInfos": "Naudoti įterptą epizodo informaciją",
     "adminLibAllowEmbeddedSubtitles": "Leisti įterptuosius subtitrus",
     "adminLibEmbeddedAllowAll": "Leisti visus",
     "adminLibEmbeddedAllowText": "Tik tekstinius",
@@ -8578,10 +8578,10 @@
     "mpvConfiguration": "MPV konfigūracija",
     "externalPlayerAppDescription": "Nustatykite išorinę leistuvę, kad įjungtumėte paleidimą ilgai spaudžiant",
     "crewContributionsSeerr": "Kūrybinės grupės darbai (Seerr)",
-    "changeArtwork": "Keisti viršelį",
+    "changeArtwork": "Keisti paveikslėlį",
     "missing": "Trūksta",
-    "clearAllArtworkButton": "Išvalyti visus viršelius?",
-    "clearAllArtworkWarning": "Ar tikrai norite išvalyti visus atsisiųstus viršelius?",
+    "clearAllArtworkButton": "Išvalyti visus paveikslėlius?",
+    "clearAllArtworkWarning": "Ar tikrai norite išvalyti visus atsisiųstus paveikslėlius?",
     "confirmClear": "Patvirtinti išvalymą",
     "confirmClearMessage": "Ar tikrai norite išvalyti šį elementą: {itemType}?",
     "@confirmClearMessage": {
@@ -8594,7 +8594,7 @@
     },
     "uploadButton": "Įkelti?",
     "resolutionLabel": "Raiška: ",
-    "onlyShowInterfaceLanguage": "Rodyti tik sąsajos kalbos viršelius",
+    "onlyShowInterfaceLanguage": "Rodyti tik sąsajos kalba pateiktus paveikslėlius",
     "confirmClearAll": "Patvirtinti visų išvalymą",
     "imageUploadSuccess": "Vaizdas sėkmingai įkeltas!",
     "imageUploadFailed": "Nepavyko įkelti vaizdo: {error}",
@@ -8621,7 +8621,7 @@
             }
         }
     },
-    "clearAllArtworkFailed": "Nepavyko išvalyti visų viršelių: {error}",
+    "clearAllArtworkFailed": "Nepavyko išvalyti visus paveikslėlius: {error}",
     "@clearAllArtworkFailed": {
         "placeholders": {
             "error": {
@@ -8806,7 +8806,7 @@
     "@libraryWriteAccessHowToFix": {
         "description": "Section header for write access troubleshooting"
     },
-    "libraryWriteAccessFixSteps": "1. Suteikite Jellyfin tarnybos naudotojui (pvz., jellyfin arba Docker PUID/PGID) rašymo teises į serveryje esančius medijos bibliotekos aplankus.\n\n2. Arba eikite į Jellyfin valdymo skydelį -> Bibliotekos, redaguokite šią biblioteką ir išjunkite parinktį „Įrašyti viršelius į medijos aplankus“, kad viršeliai būtų saugomi vidinėje Jellyfin duomenų bazėje.",
+    "libraryWriteAccessFixSteps": "1. Suteikite Jellyfin paslaugos naudotojui (pvz., jellyfin arba Docker PUID/PGID) rašymo teises į savo medijos bibliotekos aplankus serveryje.\n\n2. Arba eikite į Jellyfin valdymo skydelį → Bibliotekos, redaguokite šią biblioteką ir išjunkite parinktį „Saugoti paveikslėlius medijos aplankuose“, kad paveikslėliai būtų saugomi Jellyfin vidinėje duomenų bazėje.",
     "@libraryWriteAccessFixSteps": {
         "description": "Troubleshooting steps for write access issues"
     },
@@ -8814,7 +8814,7 @@
     "@dismiss": {
         "description": "Dismiss button text"
     },
-    "libraryWriteAccessProactiveBody": "Jūsų biblioteka „{libraryName}“ sukonfigūruota įrašyti viršelius tiesiai į medijos aplankus (įjungta parinktis „Įrašyti viršelius į medijos aplankus“). Tačiau Jellyfin patikrino rašymo teises ir neturi leidimo įrašyti failų į šį katalogą:\n\n{failedPath}",
+    "libraryWriteAccessProactiveBody": "Jūsų bibliotekoje „{libraryName}“ nustatyta saugoti paveikslėlius tiesiai medijos aplankuose (įjungta parinktis „Saugoti paveikslėlius medijos aplankuose“). Tačiau Jellyfin patikrino rašymo prieigą ir neturi leidimo rašyti failų į šį aplanką:\n\n{failedPath}",
     "@libraryWriteAccessProactiveBody": {
         "description": "Proactive warning message about server write access",
         "placeholders": {
@@ -8826,7 +8826,7 @@
             }
         }
     },
-    "libraryWriteAccessReactiveBody": "Panašu, kad Jellyfin nepavyko atnaujinti viršelio. Jūsų biblioteka sukonfigūruota įrašyti viršelius tiesiai į medijos aplankus (įjungta parinktis „Įrašyti viršelius į medijos aplankus“). Ši klaida paprastai atsiranda, kai Jellyfin serverio procesas neturi leidimo įrašyti failų į jūsų medijos katalogus.",
+    "libraryWriteAccessReactiveBody": "Atrodo, kad Jellyfin nepavyko atnaujinti paveikslėlių. Jūsų bibliotekoje nustatyta saugoti paveikslėlius tiesiai medijos aplankuose (įjungta parinktis „Saugoti paveikslėlius medijos aplankuose“). Ši klaida dažniausiai kyla, kai Jellyfin serverio procesas neturi leidimo rašyti failų į jūsų medijos aplankus.",
     "@libraryWriteAccessReactiveBody": {
         "description": "Reactive error warning message when artwork update fails"
     },
@@ -9097,7 +9097,7 @@
     "@animationSpeedOff": {
         "description": "Option label for turning animations off / instant transitions"
     },
-    "detailMetadataStatus": "Serijos būsena",
+    "detailMetadataStatus": "Serialo būsena",
     "@detailMetadataStatus": {
         "description": "Item label for series status badge in metadata row"
     },
@@ -9411,7 +9411,7 @@
     "adminExternalIdTypeBook": "Knyga",
     "adminImageTypeMenu": "Meniu",
     "adminGroupOverview": "Apžvalga",
-    "seriesRecordingAllEpisodes": "Visos serijos",
+    "seriesRecordingAllEpisodes": "Visi epizodai",
     "@seriesRecordingAllEpisodes": {
         "description": "Series recording choice that records every showing, repeats included"
     },
@@ -9741,7 +9741,7 @@
     "adminAreasLabel": "Administratoriaus sritys",
     "adminMetadataPersonKindAlbumArtist": "Albumo atlikėjas",
     "adminMetadataFieldAlbumArtists": "Albumo atlikėjai",
-    "downloadAllEpisodes": "Visas serijas",
+    "downloadAllEpisodes": "Visi epizodai",
     "@downloadAllEpisodes": {
         "description": "Download scope option: every episode of a series or season"
     },
@@ -9750,7 +9750,7 @@
     "@downloadAllMovies": {
         "description": "Download scope option: every movie in a collection"
     },
-    "sonarrCalendarShowEpisodeInfo": "Rodyti serijos informaciją",
+    "sonarrCalendarShowEpisodeInfo": "Rodyti epizodo informaciją",
     "@sonarrCalendarShowEpisodeInfo": {
         "description": "Shows the season and episode number in the Sonarr calendar row"
     },
@@ -9948,7 +9948,7 @@
     "@clientCertAddButton": {
         "description": "Button that opens the certificate import from the add-server and sign-in screens"
     },
-    "watchPartyVoteHelp": "Pridėkite filmų, už kuriuos visi galės balsuoti, tada paleiskite pasirinktą. Serialų serijas ir toliau pasirenkate jūs.",
+    "watchPartyVoteHelp": "Pridėkite filmų, už kuriuos visi galės balsuoti, tada paleiskite pasirinktą. Serialų epizodus ir toliau pasirenkate jūs.",
     "@watchPartyVoteHelp": {
         "description": "Under the host's vote list in a Watch Party"
     },
@@ -9980,7 +9980,7 @@
         "description": "Calendar style that lists episodes and movies day by day"
     },
     "adminDashboardAlerts": "Perspėjimai",
-    "downloadUnwatchedEpisodes": "Visos neperžiūrėtos serijos",
+    "downloadUnwatchedEpisodes": "Visi nežiūrėti epizodai",
     "@downloadUnwatchedEpisodes": {
         "description": "Download scope option: only episodes not yet marked as watched"
     },
@@ -10020,5 +10020,260 @@
     "sharedKeep": "Laikyti",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "homeScreenBackdropTop": "Viršuje",
+    "@homeScreenBackdropTop": {
+        "description": "Home Screen Backdrop option that shows the focused item's backdrop across the top half of the screen, fading into the background toward the bottom"
+    },
+    "homeScreenBackdrop": "Pagrindinio ekrano fonas",
+    "@homeScreenBackdrop": {
+        "description": "Setting to show or hide the backdrop image behind the home screen"
+    },
+    "homeScreenBackdropFullScreen": "Visas ekranas",
+    "@homeScreenBackdropFullScreen": {
+        "description": "Home Screen Backdrop option that fills the whole screen with the focused item's backdrop"
+    },
+    "homeScreenBackdropCorner": "Kampe",
+    "@homeScreenBackdropCorner": {
+        "description": "Home Screen Backdrop option that shows the focused item's backdrop in the top right corner, fading into the background like the Google TV home screen"
+    },
+    "appleTvHomeScreen": "Apple TV pagrindinis ekranas",
+    "@appleTvHomeScreen": {
+        "description": "Section header in Home Screen settings for options that affect the tvOS home screen outside the app"
+    },
+    "hideHomeMediaDescription": "Slėpti medijos aprašą",
+    "@hideHomeMediaDescription": {
+        "description": "Setting title to hide media description on home screen"
+    },
+    "hideHomeMediaDescriptionSubtitle": "Slėpti filmo ar epizodo aprašomąjį tekstą.",
+    "@hideHomeMediaDescriptionSubtitle": {
+        "description": "Description for setting to hide media description on home screen"
+    },
+    "spotlightSeasonsEpisodes": "Sezonai ir epizodai",
+    "@spotlightSeasonsEpisodes": {
+        "description": "Title of the spotlight summary card that opens the seasons grid modal for a series"
+    },
+    "spotlightMoreEpisodes": "Daugiau epizodų",
+    "@spotlightMoreEpisodes": {
+        "description": "Title of the spotlight summary card listing the other episodes of the season"
+    },
+    "episodeDirector": "Epizodo režisierius",
+    "@episodeDirector": {
+        "description": "Role label for an episode director"
+    },
+    "episodeDirectorWithRole": "{role} (Epizodo režisierius)",
+    "@episodeDirectorWithRole": {
+        "description": "Role label formatting an episode director with an existing role description",
+        "placeholders": {
+            "role": {
+                "type": "String"
+            }
+        }
+    },
+    "episodeWriter": "Epizodo scenaristas",
+    "@episodeWriter": {
+        "description": "Role label for an episode writer"
+    },
+    "episodeWriterWithRole": "{role} (Epizodo scenaristas)",
+    "@episodeWriterWithRole": {
+        "description": "Role label formatting an episode writer with an existing role description",
+        "placeholders": {
+            "role": {
+                "type": "String"
+            }
+        }
+    },
+    "noUpcomingSeriesRecording": "Serialo įrašymas suplanuotas, bet programų gide artimiausių epizodų nėra",
+    "@noUpcomingSeriesRecording": {
+        "description": "A series recording rule exists but no future episode timer is available"
+    },
+    "seriesRecordingEpisodesQuestion": "Kuriuos epizodus reikėtų įrašyti?",
+    "@seriesRecordingEpisodesQuestion": {
+        "description": "Prompt in the dialog that chooses which episodes a series recording takes"
+    },
+    "seriesRecordingAllEpisodesDescription": "Kiekvienas rodymas, įskaitant pakartojimus",
+    "@seriesRecordingAllEpisodesDescription": {
+        "description": "Explains the All Episodes series recording choice"
+    },
+    "seriesRecordingNotRecordedEpisodes": "Dar neįrašyti epizodai",
+    "@seriesRecordingNotRecordedEpisodes": {
+        "description": "Series recording choice that skips episodes already in the library"
+    },
+    "seriesRecordingNotRecordedEpisodesDescription": "Praleidžia epizodus, kurie jau yra jūsų bibliotekoje, ir kiekvieną epizodą įrašo tik vieną kartą",
+    "@seriesRecordingNotRecordedEpisodesDescription": {
+        "description": "Explains the Episodes Not Already Recorded series recording choice"
+    },
+    "seriesRecordingNewEpisodesOnly": "Tik nauji epizodai",
+    "@seriesRecordingNewEpisodesOnly": {
+        "description": "Series recording choice that records only first airings"
+    },
+    "seriesRecordingNewEpisodesOnlyDescription": "Tik pirmieji rodymai, be pakartojimų",
+    "@seriesRecordingNewEpisodesOnlyDescription": {
+        "description": "Explains the New Episodes Only series recording choice"
+    },
+    "recordCurrentEpisode": "Įrašyti šį epizodą",
+    "@recordCurrentEpisode": {
+        "description": "Live TV player action to record only the current episode"
+    },
+    "spotlightEpisodesCount": "{count, plural, =1{1 epizodas} other{{count} epizodai}}",
+    "@spotlightEpisodesCount": {
+        "description": "Count fragment on spotlight summary cards: episodes",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "savedMediaDeleteEpisodes": "{count, plural, =1{Ištrinti 1 epizodą} other{Ištrinti {count} epizodus}}",
+    "@savedMediaDeleteEpisodes": {
+        "description": "Menu action that removes every saved episode of one series",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "detailMetadataUpcomingEpisodeDate": "Būsimi epizodai",
+    "@detailMetadataUpcomingEpisodeDate": {
+        "description": "Item label for upcoming episode air date badge in metadata row"
+    },
+    "detailMetadataUpcomingEpisodeDateSubtitle": "Naudoja Sonarr ir TMDB būsimoms išleidimo datoms rodyti",
+    "@detailMetadataUpcomingEpisodeDateSubtitle": {
+        "description": "Subtitle describing data sources for upcoming episode air dates in metadata row"
+    },
+    "detailSectionMoreEpisodes": "Daugiau epizodų",
+    "@detailSectionMoreEpisodes": {
+        "description": "Details screen section: the other episodes of a show on an episode's page"
+    },
+    "detailSectionMoreEpisodesSubtitle": "Epizodų puslapiuose",
+    "@detailSectionMoreEpisodesSubtitle": {
+        "description": "Subtitle for the More episodes section switch"
+    },
+    "upcomingEpisodeNext": "Kitas: {date} (S{season}:E{episode})",
+    "@upcomingEpisodeNext": {
+        "description": "Formatted badge text for an upcoming episode release date",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            },
+            "season": {
+                "type": "int"
+            },
+            "episode": {
+                "type": "int"
+            }
+        }
+    },
+    "upcomingEpisodeTomorrow": "Rytoj",
+    "@upcomingEpisodeTomorrow": {
+        "description": "Upcoming episode airs tomorrow"
+    },
+    "sonarrCalendarHideDownloaded": "Slėpti epizodus, kurie jau yra serveryje",
+    "@sonarrCalendarHideDownloaded": {
+        "description": "Leaves out episodes Sonarr already downloaded from the calendar row"
+    },
+    "mediaBarNewReleaseDaysDescription": "Kiek laiko po epizodo rodymo jis dar laikomas nauju.",
+    "mediaBarNewEpisodes": "Nauji epizodai",
+    "@mediaBarNewEpisodes": {
+        "description": "Media bar label on a series with one or more episodes that aired recently"
+    },
+    "mediaBarNewReleaseBannerAllDescription": "Žymėti naujus serialus, sezonus, epizodus ir filmus.",
+    "@mediaBarNewReleaseBannerAllDescription": {
+        "description": "Description of the media bar new release label setting"
+    },
+    "mediaBarNewEpisodeDays": "Naujo epizodo trukmė",
+    "@mediaBarNewEpisodeDays": {
+        "description": "Setting for how many days an episode counts as new in the media bar"
+    },
+    "mediaBarNewMovieDaysDescription": "Kiek laiko filmas laikomas nauju po išleidimo. Kino teatruose rodomi filmai į serverius dažnai patenka kiek vėliau, todėl nustatykite ilgesnį laikotarpį nei epizodams.",
+    "@mediaBarNewMovieDaysDescription": {
+        "description": "Description of the new movie window setting"
+    },
+    "recentlyReleasedSeriesTypeDescription": "Rikiuoti neseniai išleistų serialų eilutes pagal serialą, naujausią sezoną arba naujausio epizodo rodymo datą",
+    "@recentlyReleasedSeriesTypeDescription": {
+        "description": "Description for recently released series type setting"
+    },
+    "recentlyReleasedSeriesType": "Neseniai išleistų serialų rikiavimas",
+    "@recentlyReleasedSeriesType": {
+        "description": "Setting for sorting series in recently released series row"
+    },
+    "seerrNextEpisodeOn": "Kitas epizodas {date}",
+    "@seerrNextEpisodeOn": {
+        "description": "Shown where the Seerr download bar would be, when Sonarr has every aired episode of the requested seasons and the next one airs on {date}. {date} is a short formatted date such as 'Nov 20'",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "adminMetadataFieldEpisodeNumber": "Epizodo numeris",
+    "adminMetadataFieldAirsBeforeEpisode": "Rodoma prieš epizodą",
+    "settingsCinemaModeEpisodes": "Kino teatro režimas epizodams",
+    "@settingsCinemaModeEpisodes": {
+        "description": "Settings toggle label. Extends Cinema Mode, which plays pre-roll videos before playback, to TV episodes as well as films. 'Cinema Mode' is the app's feature name."
+    },
+    "settingsCinemaModeEpisodesSubtitle": "Taip pat leisti įžangas prieš TV epizodus",
+    "@settingsCinemaModeEpisodesSubtitle": {
+        "description": "Subtitle for the Cinema Mode for episodes toggle. A 'preroll' is a short video (trailer, bumper) played before the main video starts."
+    },
+    "collectionsRowShowEpisodes": "Rodyti atskirus epizodus",
+    "playlistsRowShowEpisodes": "Rodyti atskirus epizodus",
+    "collectionsRowShowEpisodesSubtitle": "Išskleisti TV serialus, kad kiekvienas epizodas būtų rodomas atskirai.",
+    "playlistsRowShowEpisodesSubtitle": "Išskleisti serialus, kad kiekvienas epizodas būtų rodomas atskirai.",
+    "achievementsStatMostEpisodes": "Daugiausia epizodų per dieną",
+    "@achievementsStatMostEpisodes": {
+        "description": "Counter label"
+    },
+    "hideDetailsMediaDescriptionSubtitle": "Slėpti filmo ar epizodo aprašomąjį tekstą.",
+    "@hideDetailsMediaDescriptionSubtitle": {
+        "description": "Description for setting to hide media description on details page"
+    },
+    "hideMediaDescriptionEpisode": "Epizodų puslapiai",
+    "@hideMediaDescriptionEpisode": {
+        "description": "Setting title to hide descriptions on episode pages"
+    },
+    "hideMediaDescriptionEpisodeSubtitle": "Slėpti aprašus epizodų išsamios informacijos puslapiuose, sezono epizodų sąrašuose ir leistuvo šoniniame skydelyje",
+    "@hideMediaDescriptionEpisodeSubtitle": {
+        "description": "Setting description to hide descriptions on episode detail pages, season episode lists, and player drawer"
+    },
+    "hideHomeUnwatchedCountSubtitle": "Slėpti ženklelį, rodantį, kiek epizodų liko pažiūrėti.",
+    "@hideHomeUnwatchedCountSubtitle": {
+        "description": "Description for setting to hide the unwatched episode count badge on home screen and library posters"
+    },
+    "setupDetailMinimalistHint": "Paveikslėliai, vienas atkūrimo mygtukas ir epizodai.",
+    "@setupDetailMinimalistHint": {
+        "description": "What the minimalist detail screen style gives you"
+    },
+    "oledModeSubtitle": "Gilina juodą spalvą ir sodrina paveikslėlius. Geriausiai tinka OLED ekranams.",
+    "@oledModeSubtitle": {
+        "description": "Explanation under the OLED Mode setting"
+    },
+    "libraryCardTitlesDescription": "Bibliotekų tinkeliuose rodyti kiekvieno elemento pavadinimą ir informaciją po jo paveikslėliu.",
+    "@libraryCardTitlesDescription": {
+        "description": "Description of the Titles Under Posters setting"
+    },
+    "setupMediaBarMoonfinHint": "Didelis paveikslėlis, ant kurio uždėtas pavadinimas, informacija ir aprašas.",
+    "@setupMediaBarMoonfinHint": {
+        "description": "What the Moonfin media bar style looks like"
+    },
+    "setupMediaBarMakdHint": "Didelis paveikslėlis, kuriame pagrindinę vietą užima didelis pavadinimo logotipas.",
+    "@setupMediaBarMakdHint": {
+        "description": "What the MakD media bar style looks like"
+    },
+    "setupMediaBarAyaHint": "Pirmiausia paveikslėlis įrėmintame skydelyje, o tiesiai po juo jūsų eilutės.",
+    "@setupMediaBarAyaHint": {
+        "description": "What the Aya media bar style looks like"
+    },
+    "calendarSettingsImageTypeDescription": "Paveikslėlis „Atgalinio skaičiavimo“ eilutėse",
+    "@calendarSettingsImageTypeDescription": {
+        "description": "Description of the Card image calendar setting"
+    },
+    "topNavbarStyleAtlasHint": "Skirtukai atidaro skydelį su nuorodomis ir paveikslėliais",
+    "@topNavbarStyleAtlasHint": {
+        "description": "Hint under the Atlas top bar style option"
+    },
+    "sidebarStyleMosaicHint": "Skydelis iš plytelių su bibliotekų paveikslėliais",
+    "@sidebarStyleMosaicHint": {
+        "description": "Hint under the Mosaic sidebar style option"
     }
 }
