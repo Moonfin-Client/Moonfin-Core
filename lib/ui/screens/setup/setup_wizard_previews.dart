@@ -64,6 +64,7 @@ import '../../widgets/user_avatar_image.dart';
 import '../detail/detail_buttons.dart';
 import '../detail/detail_layout_metrics.dart';
 import '../detail/frost/frost_detail_content.dart' show frostStageSize;
+import '../detail/marquee/marquee_bulbs.dart';
 import '../home/home_backdrop.dart';
 
 /// The artwork behind every preview, shared with the home screen.
@@ -3411,8 +3412,7 @@ Widget detailStylePreview(DetailScreenStyle style) => _liveOrFallback(
       DetailScreenStyle.premiere => _premiereDetail(context, items.first),
       DetailScreenStyle.quickLook => _quickLookDetail(context, items),
       DetailScreenStyle.frost => _frostDetail(context, items.first),
-      // ponytail: Marquee previews as Nouveau until it has its own preview.
-      DetailScreenStyle.marquee => _nouveauDetail(context, items),
+      DetailScreenStyle.marquee => _marqueeDetail(context, items),
     };
   },
   fallback: _fallbackDetail(style),
@@ -5329,6 +5329,206 @@ Widget _nouveauDetail(BuildContext context, List<MediaBarSlideItem> items) {
   );
 }
 
+/// A show, since Marquee is about its tabs: Series and a tab per season, the
+/// selected one lit like a cinema sign, then the hero and the season posters.
+Widget _marqueeDetail(BuildContext context, List<MediaBarSlideItem> items) {
+  final l10n = AppLocalizations.of(context);
+  final item = items.firstWhere(
+    (item) => item.itemType == 'Series',
+    orElse: () => items.first,
+  );
+  final landscape = _detailLandscape;
+  final seasons = (item.childCount ?? 3).clamp(1, 99);
+
+  final metaStyle = TextStyle(
+    fontSize: 14,
+    color: AppColorScheme.onSurface.withValues(alpha: 0.75),
+  );
+  final detailMeta = _detailMeta(context, item);
+  final showGenres = detailMeta.any(
+    (part) => part.$1 == DetailMetadataItem.genres,
+  );
+  final metaParts = [
+    for (final (entry, text) in detailMeta)
+      if (entry != DetailMetadataItem.genres) text,
+  ];
+
+  Widget tab(String label, {bool selected = false}) {
+    final text = Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: landscape ? 16 : 12,
+        vertical: landscape ? 9 : 8,
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: landscape ? 14 : 12,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          color: AppColorScheme.onSurface.withValues(
+            alpha: selected ? 1 : 0.6,
+          ),
+        ),
+      ),
+    );
+    if (!selected) return text;
+    return Stack(
+      children: [
+        text,
+        // Lit and still, as the bulbs end up once the tab is picked.
+        Positioned.fill(
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: const MarqueeBulbs(chasing: false),
+          ),
+        ),
+      ],
+    );
+  }
+
+  final tabs = DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: AppRadius.circular(999),
+      border: Border.all(
+        color: AppColorScheme.onSurface.withValues(alpha: 0.16),
+      ),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(3),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          tab(l10n.marqueeSeriesTab, selected: true),
+          for (var number = 1; number <= (landscape ? 3 : 2); number++)
+            if (number <= seasons) tab(l10n.seasonNumber(number)),
+        ],
+      ),
+    ),
+  );
+
+  final posterWidth = landscape ? 92.0 : 74.0;
+  final seasonRow = Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        l10n.seasonCount(seasons),
+        style: TextStyle(
+          fontSize: landscape ? 22 : 18,
+          fontWeight: FontWeight.w700,
+          color: AppColorScheme.onSurface,
+        ),
+      ),
+      SizedBox(height: landscape ? 14 : 10),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const NeverScrollableScrollPhysics(),
+        child: Row(
+          children: [
+            for (var index = 0; index < seasons.clamp(1, 6); index++)
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: ClipRRect(
+                  borderRadius: AppRadius.circular(8),
+                  child: SizedBox(
+                    width: posterWidth,
+                    height: posterWidth * 3 / 2,
+                    child: _artwork(item.posterUrl),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  final hero = Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      tabs,
+      SizedBox(height: landscape ? 18 : 14),
+      _logoOrTitle(
+        item,
+        width: landscape ? 320 : 270,
+        height: landscape ? 82 : 70,
+        fallbackStyle: TextStyle(
+          fontSize: landscape ? 41 : 32,
+          fontWeight: FontWeight.w700,
+          color: AppColorScheme.onSurface,
+        ),
+      ),
+      // The genres sit under the logo, not above it as in Nouveau.
+      if (showGenres) ...[
+        const SizedBox(height: 12),
+        Text(
+          item.genres.take(3).join('   •   ').toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: landscape ? 13 : 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.7,
+            height: 1,
+            color: AppColorScheme.onSurface.withValues(alpha: 0.64),
+          ),
+        ),
+      ],
+      const SizedBox(height: 12),
+      Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          for (final (index, part) in metaParts.indexed) ...[
+            if (index > 0) Text('·', style: metaStyle),
+            Text(part, style: metaStyle),
+          ],
+        ],
+      ),
+      const SizedBox(height: 6),
+      _sampleRatings(
+        context,
+        item,
+        UserPreferences.detailsRatings,
+        personal: true,
+      ),
+      if (item.overview != null) ...[
+        const SizedBox(height: 10),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: Text(
+            item.overview!,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: landscape ? 16 : 14,
+              height: 1.45,
+              color: AppColorScheme.onSurface.withValues(alpha: 0.87),
+            ),
+          ),
+        ),
+      ],
+      SizedBox(height: landscape ? 24 : 20),
+      ..._detailActionRow(
+        context,
+        landscape: landscape,
+        buttons: _detailButtons(context, auto: 2),
+        gap: landscape ? 14 : 12,
+      ),
+      SizedBox(height: landscape ? 30 : 24),
+      seasonRow,
+    ],
+  );
+
+  return _detailPreviewScaffold(
+    context,
+    item: item,
+    landscape: landscape,
+    hero: hero,
+  );
+}
+
 Widget _spotlightDetail(BuildContext context, MediaBarSlideItem item) {
   final l10n = AppLocalizations.of(context);
   final landscape = _detailLandscape;
@@ -5853,7 +6053,36 @@ Widget _fallbackDetail(DetailScreenStyle style) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(flex: 4, child: _backdrop()),
+        Expanded(
+          flex: 4,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _backdrop(),
+              // Marquee's tabs, the first one selected.
+              if (style == DetailScreenStyle.marquee)
+                Positioned(
+                  left: 10,
+                  top: 8,
+                  child: Row(
+                    spacing: 5,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: _strong),
+                          borderRadius: AppRadius.circular(4),
+                        ),
+                        child: _bar(14, 3, _strong),
+                      ),
+                      _bar(12, 3, _weak),
+                      _bar(12, 3, _weak),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
         Expanded(
           flex: 6,
           child: Padding(

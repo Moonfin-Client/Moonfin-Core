@@ -7,6 +7,7 @@ import 'package:moonfin/data/models/media_bar_slide_item.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_bulbs.dart';
 import 'package:moonfin/ui/screens/settings/live_preview/settings_live_preview.dart';
 import 'package:moonfin/ui/screens/setup/setup_wizard_previews.dart';
 import 'package:moonfin/ui/widgets/settings/settings_preview_scope.dart';
@@ -127,6 +128,34 @@ void main() {
     await prefs.set(UserPreferences.hideDetailsMediaDescriptionShow, true);
     await pumpPreview(tester, detailStylePreview(DetailScreenStyle.premiere));
     expect(find.text('What the show is about'), findsNothing);
+  });
+
+  testWidgets('Marquee previews a show, with its tabs and season posters', (
+    tester,
+  ) async {
+    SetupPreviewData.debugOverride = ValueNotifier([
+      const MediaBarSlideItem(
+        itemId: 'film',
+        serverId: 'server',
+        title: 'Sample Film',
+        itemType: 'Movie',
+      ),
+      const MediaBarSlideItem(
+        itemId: 'show',
+        serverId: 'server',
+        title: 'Sample Show',
+        itemType: 'Series',
+        childCount: 2,
+      ),
+    ]);
+    await pumpPreview(tester, detailStylePreview(DetailScreenStyle.marquee));
+
+    expect(find.text('Sample Show'), findsOneWidget);
+    expect(find.text('Sample Film'), findsNothing);
+    expect(find.text('Series'), findsOneWidget);
+    expect(find.text('Season 1'), findsOneWidget);
+    expect(find.byType(MarqueeBulbs), findsOneWidget);
+    expect(find.text('2 Seasons'), findsOneWidget);
   });
 
   testWidgets('an iPad previews at its own size, not a phone\'s', (
