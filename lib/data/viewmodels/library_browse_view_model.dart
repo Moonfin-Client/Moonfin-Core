@@ -12,6 +12,7 @@ import '../../preference/user_preferences.dart';
 import '../../util/accent_folding.dart';
 import '../../util/network_errors.dart';
 import '../../util/parental_rating_severity.dart';
+import '../../util/trace.dart';
 import '../models/aggregated_item.dart';
 import '../utils/blocked_ratings.dart';
 import '../repositories/mdblist_repository.dart';
@@ -653,7 +654,9 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     return load();
   }
 
-  Future<void> load() async {
+  Future<void> load() => traceAsync('mf.library.load', _load);
+
+  Future<void> _load() async {
     // Any page walk still running belongs to the list we are about to drop.
     _pageWalkGeneration++;
     final generation = ++_listGeneration;
@@ -871,10 +874,13 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     final previouslyFetched = _fetchedCount;
     final generation = _listGeneration;
     try {
-      await _fetchPage(
-        _fetchedCount,
-        generation: generation,
-        pageSizeOverride: pageSizeOverride,
+      await traceAsync(
+        'mf.library.loadMore',
+        () => _fetchPage(
+          _fetchedCount,
+          generation: generation,
+          pageSizeOverride: pageSizeOverride,
+        ),
       );
       // Stop on a page the server had nothing left for, not on one that only
       // repeated what is already shown, which a random sort does by chance.

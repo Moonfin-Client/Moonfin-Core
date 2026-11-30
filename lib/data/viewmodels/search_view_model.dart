@@ -10,6 +10,7 @@ import 'package:server_plex/server_plex.dart'
 import '../../l10n/current_app_localizations.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/accent_folding.dart';
+import '../../util/trace.dart';
 import '../models/aggregated_item.dart';
 import '../repositories/multi_server_repository.dart';
 import '../repositories/search_repository.dart';
@@ -257,7 +258,10 @@ class SearchViewModel extends ChangeNotifier {
     _executeSearch(trimmed);
   }
 
-  Future<void> _executeSearch(String query) async {
+  Future<void> _executeSearch(String query) =>
+      traceAsync('mf.search.run', () => _runSearch(query));
+
+  Future<void> _runSearch(String query) async {
     if (query != _query) return;
     final run = ++_searchRun;
 

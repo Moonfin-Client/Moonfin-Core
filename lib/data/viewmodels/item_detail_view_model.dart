@@ -25,6 +25,7 @@ import '../utils/episode_cast_utils.dart';
 import '../utils/playlist_utils.dart';
 import '../../preference/seerr_preferences.dart';
 import '../../util/episode_playability.dart';
+import '../../util/trace.dart';
 import '../services/plugin_sync_service.dart';
 import '../services/user_data_sync.dart';
 import '../services/seerr/seerr_api_models.dart';
@@ -1010,7 +1011,10 @@ class ItemDetailViewModel extends ChangeNotifier {
             ),
       ];
 
-  Future<void> load({String? mediaSourceId}) async {
+  Future<void> load({String? mediaSourceId}) =>
+      traceAsync('mf.detail.load', () => _load(mediaSourceId: mediaSourceId));
+
+  Future<void> _load({String? mediaSourceId}) async {
     _similarInitialLoadComplete = false;
     _state = ItemDetailState.loading;
     _castLoadGeneration++;
@@ -1164,7 +1168,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       _state = ItemDetailState.ready;
       notifyListeners();
 
-      _loadSecondary();
+      traceAsync('mf.detail.loadSecondary', _loadSecondary);
     } catch (e) {
       _error = e;
       // The card was only standing in for the item, so a failed load drops it.

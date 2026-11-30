@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:get_it/get_it.dart';
 
 import '../../preference/seerr_preferences.dart';
+import '../../util/trace.dart';
 import '../repositories/seerr_repository.dart';
 import '../services/plugin_sync_service.dart';
 import '../services/seerr/arr_queue.dart';
@@ -712,7 +713,13 @@ class SeerrMediaDetailViewModel extends ChangeNotifier {
     return results.first;
   }
 
-  Future<void> load(String itemId, String mediaType, {String? title}) async {
+  Future<void> load(String itemId, String mediaType, {String? title}) =>
+      traceAsync(
+        'mf.seerr.detail',
+        () => _load(itemId, mediaType, title: title),
+      );
+
+  Future<void> _load(String itemId, String mediaType, {String? title}) async {
     _relatedLoadComplete = false;
     // Drops a queue fetch still on its way for the previous title.
     _arrQueueGeneration++;

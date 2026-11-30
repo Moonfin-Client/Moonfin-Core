@@ -10,6 +10,7 @@ import '../data/services/log_service.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
+import '../util/trace.dart';
 
 import 'buffer_ahead.dart';
 import 'device_profile_builder.dart';
@@ -1322,6 +1323,14 @@ class Media3PlayerBackend extends PlayerBackend
   Future<void> play(
     dynamic mediaItem, {
     Duration startPosition = Duration.zero,
+  }) => traceAsync(
+    'mf.player.open',
+    () => _play(mediaItem, startPosition: startPosition),
+  );
+
+  Future<void> _play(
+    dynamic mediaItem, {
+    required Duration startPosition,
   }) async {
     final payload = mediaItem is Map ? mediaItem : const <String, dynamic>{};
     final autoPlay = payload['autoPlay'] != false;

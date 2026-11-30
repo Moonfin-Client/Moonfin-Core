@@ -39,6 +39,7 @@ import '../../../util/locale_names.dart';
 import '../../util/home_row_title_localizer.dart';
 import '../../screensaver/screensaver_controller.dart';
 import '../../../util/overlay_color_palette.dart';
+import '../../../util/trace.dart';
 import '../../../util/game_cores.dart';
 import '../../../util/device_hinge.dart';
 import '../../../util/platform_detection.dart';
@@ -524,6 +525,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
   }
 
   void _showCategory(_SettingsCategory category) {
+    traceNextFrame('mf.settings.open');
     _describeCategory(category);
     _shownCategory = category.title;
     final screen = category.screen();

@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../util/idiom/app_ui_idiom.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/focus/dpad_keys.dart';
+import '../../../util/trace.dart';
 import 'preference_tiles.dart';
 import 'settings_preview_scope.dart';
 
@@ -251,6 +252,7 @@ extension SettingsPush on BuildContext {
     final path =
         previewPath ??
         [...SettingsPreviewPath.of(this), if (opener.isNotEmpty) opener];
+    traceNextFrame('mf.settings.open');
     return Navigator.of(this)
         .push(
           PageRouteBuilder(
