@@ -26,6 +26,7 @@ import 'episodes/nouveau_episodes_section.dart';
 import 'extras/nouveau_extras_section.dart';
 import 'books/nouveau_books_section.dart';
 import 'hero/nouveau_hero.dart';
+import 'hero/nouveau_track_summary.dart';
 import 'nouveau_landscape_layout.dart';
 import 'nouveau_portrait_layout.dart';
 import 'people/nouveau_people_section.dart';
@@ -33,6 +34,37 @@ import 'person/nouveau_person_content.dart';
 import 'person/nouveau_person_hero.dart';
 import 'reviews/nouveau_reviews_section.dart';
 import 'shared/nouveau_spacing.dart';
+
+/// What the details section at the bottom of the page describes, when it is
+/// not the page's own item.
+typedef NouveauDetailsSource = ({
+  ItemDetailViewModel viewModel,
+  String? mediaSourceId,
+});
+
+/// The media sections [NouveauDetailContent] stacks under its hero. The
+/// details section always comes last and is not part of the order.
+enum NouveauSection {
+  episodes,
+  chapters,
+  extras,
+  collection,
+  books,
+  discovery,
+  reviews,
+  people;
+
+  static const defaultOrder = [
+    episodes,
+    chapters,
+    extras,
+    collection,
+    books,
+    discovery,
+    reviews,
+    people,
+  ];
+}
 
 class NouveauDetailContent extends StatefulWidget {
   final ItemDetailViewModel viewModel;
@@ -47,6 +79,38 @@ class NouveauDetailContent extends StatefulWidget {
   final bool actionsExpanded;
   final ValueChanged<bool> onActionsExpandedChanged;
 
+  /// The order the media sections stack in, top to bottom. Sections left
+  /// out are not drawn. Defaults to [NouveauSection.defaultOrder].
+  final List<NouveauSection> sectionOrder;
+
+  /// Replaces the hero. It gets the key the page's focus chain reads, whose
+  /// state must implement [NouveauHeaderFocus], and the callback that moves
+  /// focus down into the first section.
+  final Widget Function(GlobalKey key, bool Function() onNavigateDown)?
+  headerBuilder;
+
+  /// Points the details section at another item, like the one a header has
+  /// picked. Null, or a null value, is the page's own item.
+  final ValueListenable<NouveauDetailsSource?>? detailsFrom;
+
+  /// How far down the landscape hero starts. Null keeps Nouveau's own inset.
+  final double? heroTop;
+
+  /// See [NouveauHero.showPlaybackProgress].
+  final bool showPlaybackProgress;
+
+  /// See [NouveauHero.trackSummary].
+  final NouveauTrackSummaryPlace? trackSummary;
+
+  /// See [NouveauHero.centeredOnPhone].
+  final bool centeredOnPhone;
+
+  /// See [NouveauHero.genresBelowLogo].
+  final bool genresBelowLogo;
+
+  /// See [NouveauHero.showEndTime].
+  final bool showEndTime;
+
   const NouveauDetailContent({
     super.key,
     required this.viewModel,
@@ -60,6 +124,15 @@ class NouveauDetailContent extends StatefulWidget {
     this.onPlayFromChapter,
     required this.actionsExpanded,
     required this.onActionsExpandedChanged,
+    this.sectionOrder = NouveauSection.defaultOrder,
+    this.headerBuilder,
+    this.detailsFrom,
+    this.heroTop,
+    this.showPlaybackProgress = true,
+    this.trackSummary,
+    this.centeredOnPhone = false,
+    this.genresBelowLogo = false,
+    this.showEndTime = false,
   });
 
   @override
@@ -72,8 +145,10 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
   final GlobalKey<DetailActionButtonsState> _actionButtonsKey =
       GlobalKey<DetailActionButtonsState>();
 
-  final GlobalKey<NouveauHeroState> _heroKey =
-      GlobalKey<NouveauHeroState>();
+  final GlobalKey _heroKey = GlobalKey();
+
+  NouveauHeaderFocus? get _heroFocus =>
+      _heroKey.currentState as NouveauHeaderFocus?;
 
   final GlobalKey<NouveauEpisodesSectionState> _episodesSectionKey =
       GlobalKey<NouveauEpisodesSectionState>();
@@ -178,7 +253,7 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
   List<GlobalKey> _focusableVerticalSections() {
     final sections = <GlobalKey>[];
 
-    final heroState = _heroKey.currentState;
+    final heroState = _heroFocus;
 
     if (heroState != null &&
         (heroState.canFocusBottom || heroState.hasFocusWithin)) {
@@ -227,7 +302,7 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
   }
 
   bool _focusHeroBottom() {
-    final hero = _heroKey.currentState;
+    final hero = _heroFocus;
 
     if (hero == null || !hero.canFocusBottom) {
       return false;
@@ -248,7 +323,7 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
         return;
       }
 
-      final currentHero = _heroKey.currentState;
+      final currentHero = _heroFocus;
 
       if (currentHero == null || currentHero.hasFocusWithin) {
         return;
@@ -792,7 +867,8 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
 
     final scale = nouveauHeroScale(size);
 
-    final heroTop = nouveauHeroTop(context, prefs: widget.prefs);
+    final heroTop =
+        widget.heroTop ?? nouveauHeroTop(context, prefs: widget.prefs);
 
     final horizontalInset = nouveauHorizontalInset(size);
 
@@ -1024,7 +1100,8 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
               onNavigateDown: _focusPersonTabs,
               onExternalFocusEntry: _handleExternalPersonHeroFocusEntry,
             )
-          : NouveauHero(
+          : widget.headerBuilder?.call(_heroKey, () => _moveDown(_heroKey)) ??
+                NouveauHero(
               key: _heroKey,
               item: item,
               viewModel: _vm,
@@ -1038,6 +1115,11 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
               onNavigateDown: () => _moveDown(_heroKey),
               prefs: widget.prefs,
               visibility: _visibility,
+              showPlaybackProgress: widget.showPlaybackProgress,
+              trackSummary: widget.trackSummary,
+              centeredOnPhone: widget.centeredOnPhone,
+              genresBelowLogo: widget.genresBelowLogo,
+              showEndTime: widget.showEndTime,
             ),
     );
 
@@ -1246,14 +1328,17 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
 
   List<GlobalKey> _orderedMediaSectionKeys(AggregatedItem item) {
     return <GlobalKey>[
-      _episodesSectionKey,
-      _chaptersSectionKey,
-      _extrasSectionKey,
-      _collectionSectionKey,
-      _booksSectionKey,
-      _discoverySectionKey,
-      _reviewsSectionKey,
-      _peopleSectionKey,
+      for (final section in widget.sectionOrder)
+        switch (section) {
+          NouveauSection.episodes => _episodesSectionKey,
+          NouveauSection.chapters => _chaptersSectionKey,
+          NouveauSection.extras => _extrasSectionKey,
+          NouveauSection.collection => _collectionSectionKey,
+          NouveauSection.books => _booksSectionKey,
+          NouveauSection.discovery => _discoverySectionKey,
+          NouveauSection.reviews => _reviewsSectionKey,
+          NouveauSection.people => _peopleSectionKey,
+        },
     ].where((key) => _sectionVisible(key, item)).toList();
   }
 
@@ -1532,16 +1617,50 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
   }
 
   Widget _buildDetailsSection(AggregatedItem item, EdgeInsets contentInsets) {
+    final detailsFrom = widget.detailsFrom;
+
+    if (detailsFrom == null) {
+      return _detailsSectionFor(
+        _vm,
+        item,
+        widget.selectedMediaSourceId,
+        contentInsets,
+      );
+    }
+
+    return ValueListenableBuilder<NouveauDetailsSource?>(
+      valueListenable: detailsFrom,
+      builder: (context, source, _) {
+        final vm = source?.viewModel ?? _vm;
+
+        return ListenableBuilder(
+          listenable: vm,
+          builder: (context, _) => _detailsSectionFor(
+            vm,
+            vm.item ?? item,
+            source == null
+                ? widget.selectedMediaSourceId
+                : source.mediaSourceId,
+            contentInsets,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _detailsSectionFor(
+    ItemDetailViewModel vm,
+    AggregatedItem item,
+    String? mediaSourceId,
+    EdgeInsets contentInsets,
+  ) {
     return NouveauDetailsSection(
       key: _detailsSectionKey,
       item: item,
-      viewModel: _vm,
+      viewModel: vm,
       visibility: _visibility,
       contentInsets: contentInsets,
-      selectedMediaSource: selectedMediaSourceForItem(
-        item,
-        widget.selectedMediaSourceId,
-      ),
+      selectedMediaSource: selectedMediaSourceForItem(item, mediaSourceId),
       onNavigateUp: _handleDetailsNavigateUp,
       onNavigateDown: _handleDetailsNavigateDown,
     );

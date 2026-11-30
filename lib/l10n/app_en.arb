@@ -581,6 +581,10 @@
   "@detailScreenStyleNouveau": {
     "description": "Detail screen style option: nouveau full-screen layout with integrated sections"
   },
+  "detailScreenStyleMarquee": "Marquee",
+  "@detailScreenStyleMarquee": {
+    "description": "Detail screen style option: one page per show, with a tab per season and the synopsis following the episode you pick"
+  },
   "detailScreenStyleMinimalist": "Minimalist",
   "@detailScreenStyleMinimalist": {
     "description": "Detail screen style option: artwork, one play button and the episodes, and the style Kids Mode always shows"
@@ -1089,6 +1093,10 @@
   "series": "Series",
   "@series": {
     "description": "Section header for TV series"
+  },
+  "marqueeSeriesTab": "Series",
+  "@marqueeSeriesTab": {
+    "description": "Tab that shows the whole show on the details page, next to one tab per season. Singular: this one show, not the Series library."
   },
   "noItemsFound": "No items found",
   "@noItemsFound": {
@@ -14904,6 +14912,14 @@
   "setupDetailNouveauHint": "Full-screen, with sections stacked instead of tabs.",
   "@setupDetailNouveauHint": {
     "description": "What the nouveau detail screen style gives you"
+  },
+  "setupStyleMarquee": "Marquee",
+  "@setupStyleMarquee": {
+    "description": "Name of the one page per show detail layout, offered in the setup wizard"
+  },
+  "setupDetailMarqueeHint": "One page per show, a tab per season, and the synopsis follows the episode you pick.",
+  "@setupDetailMarqueeHint": {
+    "description": "What the Marquee detail screen style gives you"
   },
   "setupStyleMinimalist": "Minimalist",
   "@setupStyleMinimalist": {

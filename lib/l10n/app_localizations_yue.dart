@@ -489,6 +489,9 @@ class AppLocalizationsYue extends AppLocalizations {
   String get detailScreenStyleNouveau => 'Nouveau';
 
   @override
+  String get detailScreenStyleMarquee => 'Marquee';
+
+  @override
   String get detailScreenStyleMinimalist => 'Minimalist';
 
   @override
@@ -879,6 +882,9 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get series => '劇集';
+
+  @override
+  String get marqueeSeriesTab => 'Series';
 
   @override
   String get noItemsFound => '沒有找到物品';
@@ -15684,6 +15690,13 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get setupDetailNouveauHint =>
       'Full-screen, with sections stacked instead of tabs.';
+
+  @override
+  String get setupStyleMarquee => 'Marquee';
+
+  @override
+  String get setupDetailMarqueeHint =>
+      'One page per show, a tab per season, and the synopsis follows the episode you pick.';
 
   @override
   String get setupStyleMinimalist => 'Minimalist';

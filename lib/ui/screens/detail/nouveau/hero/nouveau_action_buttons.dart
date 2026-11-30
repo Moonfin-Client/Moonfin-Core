@@ -77,18 +77,27 @@ class NouveauActionButtons extends StatefulWidget {
   final List<NouveauAction> secondaryActions;
   final int maxVisibleButtons;
 
+  /// Sits after the last button, on wide layouts only.
+  final Widget? trailing;
+
+  /// On a phone, the row under the primary button takes as many buttons as
+  /// fit across it, then More for the rest.
+  final bool fillPhoneRow;
+
   const NouveauActionButtons({
     super.key,
     required this.primaryAction,
     required this.secondaryActions,
     this.maxVisibleButtons = 0,
+    this.trailing,
+    this.fillPhoneRow = false,
   });
 
   @override
-  State<NouveauActionButtons> createState() => _NouveauActionButtonsState();
+  State<NouveauActionButtons> createState() => NouveauActionButtonsState();
 }
 
-class _NouveauActionButtonsState extends State<NouveauActionButtons> {
+class NouveauActionButtonsState extends State<NouveauActionButtons> {
   static const int _maxSecondaryActionsWithoutOverflow = 3;
   static const int _visibleSecondaryActionsWithOverflow = 2;
 
@@ -273,8 +282,18 @@ class _NouveauActionButtonsState extends State<NouveauActionButtons> {
     }
   }
 
-  Future<void> _showOverflowActions(BuildContext context) async {
-    final actions = _overflowActions;
+  /// Every action of the row in one menu, Play first, the way More lists
+  /// the ones that do not fit.
+  Future<void> showAllActions() => _showOverflowActions(context, [
+    ?widget.primaryAction,
+    ...widget.secondaryActions,
+  ]);
+
+  Future<void> _showOverflowActions(
+    BuildContext context, [
+    List<NouveauAction>? only,
+  ]) async {
+    final actions = only ?? _overflowActions;
 
     if (actions.isEmpty) {
       return;
@@ -307,6 +326,23 @@ class _NouveauActionButtonsState extends State<NouveauActionButtons> {
       return const SizedBox.shrink();
     }
 
+    if (_nouveauActionsUsePhoneLayout(context) && widget.fillPhoneRow) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final (visible, overflow, full) = _fillPhoneRow(
+            constraints.maxWidth,
+          );
+          return _buildPhoneLayout(
+            context,
+            primaryAction,
+            visible,
+            overflow,
+            spreadWidth: full ? constraints.maxWidth : null,
+          );
+        },
+      );
+    }
+
     if (_nouveauActionsUsePhoneLayout(context)) {
       return _buildPhoneLayout(
         context,
@@ -324,12 +360,26 @@ class _NouveauActionButtonsState extends State<NouveauActionButtons> {
     );
   }
 
+  /// See [NouveauActionButtons.fillPhoneRow]. Slots are the phone's 52 wide
+  /// circles and the 14 between them. Also says whether every slot is taken.
+  (List<NouveauAction>, List<NouveauAction>, bool) _fillPhoneRow(
+    double width,
+  ) {
+    const circle = 52.0;
+    const gap = 14.0;
+    final all = widget.secondaryActions;
+    final slots = ((width + gap) / (circle + gap)).floor().clamp(1, 99);
+    if (all.length <= slots) return (all, const [], all.length == slots);
+    return (all.take(slots - 1).toList(), all.skip(slots - 1).toList(), true);
+  }
+
   Widget _buildPhoneLayout(
     BuildContext context,
     NouveauAction? primaryAction,
     List<NouveauAction> visibleSecondaryActions,
-    List<NouveauAction> overflowActions,
-  ) {
+    List<NouveauAction> overflowActions, {
+    double? spreadWidth,
+  }) {
     final hasSecondary =
         visibleSecondaryActions.isNotEmpty || overflowActions.isNotEmpty;
 
@@ -359,8 +409,12 @@ class _NouveauActionButtonsState extends State<NouveauActionButtons> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
-              child: Row(
+              // A full row spreads its buttons out to Play's two edges.
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: spreadWidth ?? 0),
+                child: Row(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   for (
                     var index = 0;
@@ -392,7 +446,8 @@ class _NouveauActionButtonsState extends State<NouveauActionButtons> {
                     _NouveauMoreButton(
                       focusNode: _overflowFocusNode,
                       compact: true,
-                      onPressed: () => _showOverflowActions(context),
+                      onPressed: () =>
+                          _showOverflowActions(context, overflowActions),
                       onArrowUp:
                           _lastSecondaryAction?.onArrowUp ??
                           primaryAction?.onArrowUp,
@@ -410,6 +465,7 @@ class _NouveauActionButtonsState extends State<NouveauActionButtons> {
                     ),
                   ],
                 ],
+              ),
               ),
             ),
         ],
@@ -481,6 +537,12 @@ class _NouveauActionButtonsState extends State<NouveauActionButtons> {
               : null,
           onArrowRight: _lastSecondaryAction?.onArrowRight,
         ),
+      ],
+
+      if (widget.trailing case final trailing?) ...[
+        SizedBox(width: 2 * primaryGap),
+        // The row that does not scroll gives it whatever room is left.
+        if (scrolls) trailing else Flexible(child: trailing),
       ],
     ];
 

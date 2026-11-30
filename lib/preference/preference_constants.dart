@@ -413,7 +413,9 @@ enum VisualThemeId {
 /// under it. [quickLook] opens a drawer over the screen the title was picked
 /// on, with Modern a press away for the full page. [frost] floats the title in
 /// a glass window over a blurred copy of its art, with tabs under its buttons.
-/// Stored per server and user.
+/// [marquee] gives a show one page per season under a tab bar, with the
+/// synopsis and the buttons following the picked episode; everything else is
+/// drawn the Nouveau way. Stored per server and user.
 enum DetailScreenStyle {
   classic,
   modern,
@@ -423,7 +425,8 @@ enum DetailScreenStyle {
   stage,
   premiere,
   quickLook,
-  frost;
+  frost,
+  marquee;
 }
 
 /// Selectable header layout for the library browse screen.

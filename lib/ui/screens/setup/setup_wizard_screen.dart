@@ -591,6 +591,10 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
         l10n.setupStyleFrost,
         l10n.setupDetailFrostHint,
       ),
+      DetailScreenStyle.marquee: (
+        l10n.setupStyleMarquee,
+        l10n.setupDetailMarqueeHint,
+      ),
     };
     final selected =
         _detailStyle ?? _prefs.get(UserPreferences.detailScreenStyle);

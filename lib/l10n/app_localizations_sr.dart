@@ -505,6 +505,9 @@ class AppLocalizationsSr extends AppLocalizations {
   String get detailScreenStyleNouveau => 'Нови';
 
   @override
+  String get detailScreenStyleMarquee => 'Marquee';
+
+  @override
   String get detailScreenStyleMinimalist => 'Минималистички';
 
   @override
@@ -913,6 +916,9 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get series => 'Серије';
+
+  @override
+  String get marqueeSeriesTab => 'Series';
 
   @override
   String get noItemsFound => 'Ниједна ставка није пронађена';
@@ -16180,6 +16186,13 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get setupDetailNouveauHint =>
       'Преко целог екрана, са одељцима поређаним један испод другог уместо картица.';
+
+  @override
+  String get setupStyleMarquee => 'Marquee';
+
+  @override
+  String get setupDetailMarqueeHint =>
+      'One page per show, a tab per season, and the synopsis follows the episode you pick.';
 
   @override
   String get setupStyleMinimalist => 'Минималистички';

@@ -258,6 +258,10 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// lets the page go up at once while the full item loads behind it.
   AggregatedItem? _cardItem;
 
+  /// An episode whose season is already on screen: its list is handed in, and
+  /// the cast and similar titles are left to the page around it.
+  final List<AggregatedItem>? _seasonEpisodes;
+
   String? _resolvedEpisodesSeasonId;
 
   /// The season [episodes] was actually loaded from, so callers queue playback
@@ -773,7 +777,9 @@ class ItemDetailViewModel extends ChangeNotifier {
     required TmdbRepository tmdbRepository,
     String? libraryId,
     this._cardItem,
-  }) : _serverId = serverId,
+    List<AggregatedItem>? seasonEpisodes,
+  }) : _seasonEpisodes = seasonEpisodes,
+       _serverId = serverId,
        _libraryId = libraryId,
        _client = client,
        _mutations = mutations,
@@ -1299,9 +1305,16 @@ class ItemDetailViewModel extends ChangeNotifier {
     } else if (type == 'Episode') {
       unawaited(_syncSeriesTrackChoices());
       futures.add(_loadRatings());
-      futures.add(_loadEpisodes());
-      futures.add(_loadParentCast());
-      futures.add(_loadSimilar());
+      final seasonEpisodes = _seasonEpisodes;
+      if (seasonEpisodes != null) {
+        _episodes = seasonEpisodes;
+        _episodesLoaded = true;
+        _resolvedEpisodesSeasonId = contextSeasonId ?? _item?.seasonId;
+      } else {
+        futures.add(_loadEpisodes());
+        futures.add(_loadParentCast());
+        futures.add(_loadSimilar());
+      }
       futures.add(forActions(_loadFeatures()));
     } else if (type == 'MusicArtist') {
       futures.add(forActions(_loadAlbums()));

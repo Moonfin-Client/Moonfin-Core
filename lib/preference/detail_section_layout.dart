@@ -236,7 +236,7 @@ enum DetailSection {
   /// draws video and collection pages and hands every other page to
   /// Spotlight, so it also shows whatever Spotlight does on those. Stage,
   /// Premiere and Frost hand people to Modern the same way, and Quick Look's
-  /// full page is Modern.
+  /// full page is Modern. Marquee draws its sections with Nouveau's widgets.
   bool isAvailableIn(DetailScreenStyle style) =>
       styles.contains(style) ||
       (style == DetailScreenStyle.minimalist &&
@@ -244,6 +244,8 @@ enum DetailSection {
           styles.contains(DetailScreenStyle.spotlight)) ||
       (style == DetailScreenStyle.quickLook &&
           styles.contains(DetailScreenStyle.modern)) ||
+      (style == DetailScreenStyle.marquee &&
+          styles.contains(DetailScreenStyle.nouveau)) ||
       ((style == DetailScreenStyle.stage ||
               style == DetailScreenStyle.premiere ||
               style == DetailScreenStyle.frost) &&

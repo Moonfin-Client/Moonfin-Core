@@ -13,12 +13,15 @@ import 'context_action.dart';
 import 'focus_theme.dart';
 import 'menu_action_row.dart';
 
+/// [centered] opens the menu in the middle of the screen, like a dialog,
+/// even where a pointer asked for it.
 Future<void> showContextMenu(
   BuildContext context,
   AggregatedItem item, {
   VoidCallback? onChanged,
   CollectionRemovalContext? collectionRemoval,
   bool isContinueWatchingOrNextUp = false,
+  bool centered = false,
 }) {
   final service = ItemMembershipService.instance;
   final playlists = service.getCachedPlaylistsContaining(item);
@@ -34,12 +37,11 @@ Future<void> showContextMenu(
   ).isNotEmpty;
   if (!hasActions) return Future<void>.value();
 
-  final anchor = PlatformDetection.useDesktopUi
-      ? InputModeTracker.lastPointerDownPosition
-      : null;
   return OverlaySheetController.show<void>(
     context,
-    anchor: anchor,
+    anchor: PlatformDetection.useDesktopUi && !centered
+        ? InputModeTracker.lastPointerDownPosition
+        : null,
     builder: (sheetContext) => _ContextMenu(
       parentContext: context,
       item: item,

@@ -22,6 +22,12 @@ class NouveauSegmentedSelector<T> extends StatefulWidget {
   final double height;
   final double minimumSegmentWidth;
 
+  /// Reports a click or Select on the segment already selected too.
+  final bool activateSelected;
+
+  /// Drawn over the selected segment, edge to edge. It takes no input.
+  final Widget? selectedOverlay;
+
   const NouveauSegmentedSelector({
     super.key,
     required this.values,
@@ -36,6 +42,8 @@ class NouveauSegmentedSelector<T> extends StatefulWidget {
     this.selectOnFocus = false,
     this.height = 40,
     this.minimumSegmentWidth = 88,
+    this.activateSelected = false,
+    this.selectedOverlay,
   });
 
   @override
@@ -105,7 +113,7 @@ class NouveauSegmentedSelectorState<T>
   void _activate(T value) {
     requestFocusAt(value);
 
-    if (value != widget.selectedValue) {
+    if (widget.activateSelected || value != widget.selectedValue) {
       widget.onValueActivated(value);
     }
   }
@@ -308,7 +316,7 @@ class NouveauSegmentedSelectorState<T>
           child: AnimatedBuilder(
             animation: node,
             builder: (context, child) {
-              return AnimatedContainer(
+              final segment = AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 curve: Curves.easeOutCubic,
                 constraints: BoxConstraints(
@@ -364,6 +372,14 @@ class NouveauSegmentedSelectorState<T>
                     ),
                   ],
                 ),
+              );
+              final overlay = widget.selectedOverlay;
+              if (!selected || overlay == null) return segment;
+              return Stack(
+                children: [
+                  segment,
+                  Positioned.fill(child: IgnorePointer(child: overlay)),
+                ],
               );
             },
           ),

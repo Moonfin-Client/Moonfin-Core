@@ -486,6 +486,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get detailScreenStyleNouveau => '新潮';
 
   @override
+  String get detailScreenStyleMarquee => 'Marquee';
+
+  @override
   String get detailScreenStyleMinimalist => '极简';
 
   @override
@@ -869,6 +872,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get series => '剧集';
+
+  @override
+  String get marqueeSeriesTab => 'Series';
 
   @override
   String get noItemsFound => '未找到媒体项';
@@ -15350,6 +15356,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupDetailNouveauHint => '全屏布局，各版块自上而下堆叠，不使用标签页。';
+
+  @override
+  String get setupStyleMarquee => 'Marquee';
+
+  @override
+  String get setupDetailMarqueeHint =>
+      'One page per show, a tab per season, and the synopsis follows the episode you pick.';
 
   @override
   String get setupStyleMinimalist => '极简';

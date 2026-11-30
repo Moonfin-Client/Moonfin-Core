@@ -207,7 +207,8 @@ class Destinations {
   /// DisplaySpecialsWithinSeasons is listed under a regular season while still
   /// living in Specials. Carrying it keeps the episode list and the play queue
   /// on the season that was on screen. [full] opens the full page where Quick
-  /// Look would open its drawer.
+  /// Look would open its drawer. [openSeason] and [openEpisode] open a
+  /// series' Marquee page on that season, with that episode picked.
   static String item(
     String itemId, {
     String? serverId,
@@ -215,6 +216,8 @@ class Destinations {
     String? seasonContext,
     bool full = false,
     String? libraryId,
+    String? openSeason,
+    String? openEpisode,
   }) {
     // A book series id carries its name, which can hold a slash or a question
     // mark.
@@ -226,6 +229,8 @@ class Destinations {
         'seasonContext=${Uri.encodeQueryComponent(seasonContext)}',
       if (full) 'full=true',
       if (libraryId != null) 'libraryId=$libraryId',
+      if (openSeason != null) 'openSeason=$openSeason',
+      if (openEpisode != null) 'openEpisode=$openEpisode',
     ];
     return params.isEmpty ? base : '$base?${params.join('&')}';
   }

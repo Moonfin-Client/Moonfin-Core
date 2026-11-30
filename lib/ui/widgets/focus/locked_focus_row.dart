@@ -234,6 +234,17 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     _scrollToIndex(clamped);
   }
 
+  /// Moves the row's place to [index] without taking focus or scrolling, for
+  /// a card picked with the pointer, so focus coming back to the row later
+  /// lands there rather than where the keys last left it.
+  void syncIndex(int index) {
+    if (widget.items.isEmpty) return;
+    final clamped = index.clamp(0, widget.items.length - 1);
+    widget.glide?.jumpTo(clamped);
+    _focusedIndex = clamped;
+    HubFocusMemory.set(widget.hubKey, clamped);
+  }
+
   void requestFocusFromMemory() {
     final idx = HubFocusMemory.getForHub(widget.hubKey, widget.items.length);
     requestFocusAt(idx);

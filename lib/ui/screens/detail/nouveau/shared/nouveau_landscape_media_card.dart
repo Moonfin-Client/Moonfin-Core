@@ -41,6 +41,23 @@ class NouveauLandscapeMediaCard extends StatefulWidget {
 
   final ValueChanged<bool>? onDetailsFocusChange;
 
+  /// Outlines the artwork in the accent colour while it is not focused, for
+  /// a row where picking a card is not the same as focusing it.
+  final bool isSelected;
+
+  /// Makes the play button its own target, so a click elsewhere on the
+  /// artwork can mean something else.
+  final VoidCallback? onPlay;
+
+  /// Adds a ⋮ button next to the play button.
+  final VoidCallback? onMore;
+
+  /// Leaves out the title block under the artwork.
+  final bool hideDetails;
+
+  /// Shows the play and ⋮ buttons without hover or focus, for touch.
+  final bool alwaysShowControls;
+
   const NouveauLandscapeMediaCard({
     super.key,
     required this.item,
@@ -60,6 +77,11 @@ class NouveauLandscapeMediaCard extends StatefulWidget {
     this.onDetailsNavigateLeft,
     this.onDetailsNavigateRight,
     this.onDetailsFocusChange,
+    this.isSelected = false,
+    this.onPlay,
+    this.onMore,
+    this.alwaysShowControls = false,
+    this.hideDetails = false,
   });
 
   @override
@@ -288,8 +310,10 @@ class NouveauLandscapeMediaCardState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildArtworkCard(context),
-          SizedBox(height: widget.compactLayout ? 10 : 8),
-          _buildDetailsCard(context),
+          if (!widget.hideDetails) ...[
+            SizedBox(height: widget.compactLayout ? 10 : 8),
+            _buildDetailsCard(context),
+          ],
         ],
       ),
     );
@@ -310,7 +334,10 @@ class NouveauLandscapeMediaCardState
     final artworkRadius = compact ? 14.0 : 16.0;
     final playButtonSize = compact ? 42.0 : 44.0;
 
-    final showPlayButton = compact || _secondaryArtworkActive;
+    final showPlayButton =
+        compact || _secondaryArtworkActive || widget.alwaysShowControls;
+
+    final outlined = _artworkFocused || widget.isSelected;
 
     return MouseRegion(
       cursor: widget.onArtworkSelect != null
@@ -341,8 +368,10 @@ class NouveauLandscapeMediaCardState
               border: Border.all(
                 color: _artworkFocused
                     ? foreground.withValues(alpha: 0.92)
+                    : widget.isSelected
+                    ? theme.colorScheme.primary
                     : foreground.withValues(alpha: compact ? 0.10 : 0.08),
-                width: _artworkFocused ? 2 : 1,
+                width: outlined ? 2 : 1,
               ),
               boxShadow: _artworkActive && !compact
                   ? [
@@ -362,7 +391,7 @@ class NouveauLandscapeMediaCardState
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(
-                _artworkFocused ? artworkRadius - 2 : artworkRadius - 1,
+                outlined ? artworkRadius - 2 : artworkRadius - 1,
               ),
               child: Stack(
                 fit: StackFit.expand,
@@ -588,10 +617,22 @@ class NouveauLandscapeMediaCardState
                     ),
                   ),
 
+                  if (widget.onMore != null)
+                    Positioned(
+                      right: (compact ? 10 : 12) + playButtonSize + 8,
+                      bottom: compact ? 10 : 12,
+                      child: _NouveauCardMoreButton(
+                        visible: showPlayButton,
+                        size: playButtonSize,
+                        onTap: widget.onMore!,
+                      ),
+                    ),
+
                   Positioned(
                     right: compact ? 10 : 12,
                     bottom: compact ? 10 : 12,
-                    child: IgnorePointer(
+                    child: _PlayTarget(
+                      onPlay: widget.onPlay,
                       child: AnimatedOpacity(
                         opacity: showPlayButton ? 1.0 : 0.0,
                         duration: showPlayButton
@@ -933,6 +974,90 @@ class _NouveauFavoriteIndicator extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: const Icon(Icons.favorite_rounded, color: Colors.white, size: 17),
+    );
+  }
+}
+
+/// The card's play button. Without [onPlay] it is only a picture of one and
+/// the whole artwork takes the tap.
+class _PlayTarget extends StatelessWidget {
+  final VoidCallback? onPlay;
+  final Widget child;
+
+  const _PlayTarget({required this.onPlay, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final onPlay = this.onPlay;
+
+    if (onPlay == null) {
+      return IgnorePointer(child: child);
+    }
+
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context).play,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onPlay,
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class _NouveauCardMoreButton extends StatelessWidget {
+  final bool visible;
+  final double size;
+  final VoidCallback onTap;
+
+  const _NouveauCardMoreButton({
+    required this.visible,
+    required this.size,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = AppColorScheme.onSurface;
+
+    return AnimatedOpacity(
+      opacity: visible ? 1.0 : 0.0,
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOutCubic,
+      child: IgnorePointer(
+        ignoring: !visible,
+        child: Semantics(
+          button: true,
+          label: AppLocalizations.of(context).more,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.46),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: foreground.withValues(alpha: 0.22),
+                  ),
+                ),
+                child: Icon(
+                  Icons.more_vert_rounded,
+                  color: foreground,
+                  size: size * 0.52,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

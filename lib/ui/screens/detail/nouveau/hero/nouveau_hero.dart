@@ -21,7 +21,32 @@ import '../../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../../../widgets/seerr/seerr_status_pill.dart';
 import '../../detail_layout_metrics.dart';
+import 'nouveau_track_summary.dart';
 import '../../item_detail_screen.dart';
+
+/// The width the hero's text column can take.
+double nouveauHeroMaxWidth(Size size) {
+  if (size.height > size.width && size.width < 600) return size.width;
+  if (size.width < 700) return size.width * 0.90;
+  return (size.width * 0.36).clamp(540.0, 680.0);
+}
+
+/// The time of day [runtime] from now ends at, in the viewer's clock format.
+String formatEndTime(BuildContext context, Duration runtime) =>
+    MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay.fromDateTime(DateTime.now().add(runtime)),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+
+/// The one gap between the stacked lines of a [NouveauHero.dense] hero.
+const double nouveauDenseHeroGap = 14;
+
+/// What the page's vertical focus chain needs from the block at its top.
+abstract interface class NouveauHeaderFocus {
+  bool get canFocusBottom;
+  bool get hasFocusWithin;
+  bool focusBottom();
+}
 
 class NouveauHero extends StatefulWidget {
   final AggregatedItem item;
@@ -39,6 +64,76 @@ class NouveauHero extends StatefulWidget {
   final GlobalKey<DetailActionButtonsState> actionButtonsKey;
   final bool Function()? onNavigateDown;
 
+  /// Drawn between the overview and the action buttons, full width.
+  final Widget? aboveActions;
+
+  /// Where Up from the buttons and Down from the overview go when
+  /// [aboveActions] is set.
+  final FocusNode? aboveActionsFocusNode;
+
+  /// Where Up from the top of the hero goes instead of the navbar.
+  final FocusNode? upFocusNode;
+
+  /// Drawn in full under the logo, in place of a season's name beside it.
+  final String? titleBelowLogo;
+
+  /// Keeps the hero one height from one item to the next: two lines for the
+  /// title under the logo, a line for the technical badges even when there
+  /// are none (a series never has any, and keeps its status line instead),
+  /// and three for the overview, so whatever sits under the hero stays put
+  /// when [item] changes.
+  final bool steadyHeight;
+
+  /// Adds an episode's or a film's end time to its metadata, the way a
+  /// season has one.
+  final bool showEndTime;
+
+  /// See [DetailActionButtons.showPlaybackProgress].
+  final bool showPlaybackProgress;
+
+  /// Shown alone in the badge line as plain text, in place of the status
+  /// and the other badges.
+  final String? badgeLabel;
+
+  /// Replaces [item]'s overview.
+  final String? overviewText;
+
+  /// Points the action buttons at another item than [item].
+  final ItemDetailViewModel? actionsViewModel;
+
+  /// Fits a short screen, a TV's above all: a smaller logo, one line for the
+  /// title under it, two for the overview, no empty genre line, and the
+  /// metadata, the ratings and the technical badges on a single line.
+  final bool dense;
+
+  /// See [DetailActionButtons.claimFocus].
+  final bool claimActionsFocus;
+
+  /// False drops the genre line and the status and availability badges, for
+  /// an item whose show has its own page for those.
+  final bool showGenresAndStatus;
+
+  /// False drops the technical badges (resolution, codecs, size).
+  final bool showTechnicalDetails;
+
+  /// Shows the tracks that will play, the resolution and the size, and where.
+  /// [NouveauTrackSummaryPlace.withMetadata] takes the technical badges'
+  /// place, whatever their setting.
+  final NouveauTrackSummaryPlace? trackSummary;
+
+  /// The gap above the action buttons when nothing sits between them and the
+  /// overview.
+  final double? overviewToActionsGap;
+
+  /// On a phone held upright: the logo first, the genres under it,
+  /// everything centered, the overview justified, and the buttons under the
+  /// primary one filling their row.
+  final bool centeredOnPhone;
+
+  /// Puts the genre line under the logo instead of above it, on a wide
+  /// screen. [centeredOnPhone] does it on a phone.
+  final bool genresBelowLogo;
+
   const NouveauHero({
     super.key,
     required this.item,
@@ -53,13 +148,32 @@ class NouveauHero extends StatefulWidget {
     required this.onActionsExpandedChanged,
     required this.actionButtonsKey,
     this.onNavigateDown,
+    this.aboveActions,
+    this.aboveActionsFocusNode,
+    this.upFocusNode,
+    this.titleBelowLogo,
+    this.steadyHeight = false,
+    this.showEndTime = false,
+    this.showPlaybackProgress = true,
+    this.badgeLabel,
+    this.overviewText,
+    this.actionsViewModel,
+    this.dense = false,
+    this.claimActionsFocus = true,
+    this.showGenresAndStatus = true,
+    this.showTechnicalDetails = true,
+    this.trackSummary,
+    this.overviewToActionsGap,
+    this.centeredOnPhone = false,
+    this.genresBelowLogo = false,
   });
 
   @override
   State<NouveauHero> createState() => NouveauHeroState();
 }
 
-class NouveauHeroState extends State<NouveauHero> {
+class NouveauHeroState extends State<NouveauHero>
+    implements NouveauHeaderFocus {
   FocusNode? _lastFocusedAction;
   FocusNode? _primaryHeroAction;
 
@@ -138,6 +252,29 @@ class NouveauHeroState extends State<NouveauHero> {
     return true;
   }
 
+  /// Focuses the overview when it is long enough to scroll.
+  bool focusOverview() {
+    if (!_overviewFocusable || !_overviewFocusNode.canRequestFocus) {
+      return false;
+    }
+
+    _overviewFocusNode.requestFocus();
+
+    return true;
+  }
+
+  static bool _requestIfAttached(FocusNode? node) {
+    if (node == null || node.context?.mounted != true ||
+        !node.canRequestFocus) {
+      return false;
+    }
+
+    node.requestFocus();
+
+    return true;
+  }
+
+  @override
   bool focusBottom() {
     final last = _lastFocusedAction;
 
@@ -152,11 +289,13 @@ class NouveauHeroState extends State<NouveauHero> {
     return _requestActionFocus(_primaryHeroAction);
   }
 
+  @override
   bool get canFocusBottom {
     return _isCurrentActionNode(_lastFocusedAction) ||
         _isCurrentActionNode(_primaryHeroAction);
   }
 
+  @override
   bool get hasFocusWithin {
     return _isInsideHero(FocusManager.instance.primaryFocus);
   }
@@ -248,7 +387,9 @@ class NouveauHeroState extends State<NouveauHero> {
     final series = item.type == 'BookSeries' ? item : null;
     item = viewModel.seriesFeaturedBook ?? item;
 
-    final overview = cleanOverview(item.overview?.trim());
+    final overview = cleanOverview(
+      (widget.overviewText ?? item.overview)?.trim(),
+    );
 
     final hideOverview = hidesMediaDescription(
       itemType: item.type,
@@ -258,7 +399,9 @@ class NouveauHeroState extends State<NouveauHero> {
 
     final hiddenMetadata = detailMetadataLayout.hidden(widget.prefs);
 
-    final showGenres = !hiddenMetadata.contains(DetailMetadataItem.genres.id);
+    final showGenres =
+        widget.showGenresAndStatus &&
+        !hiddenMetadata.contains(DetailMetadataItem.genres.id);
     final genres = showGenres
         ? item.genres
             .take(3)
@@ -276,10 +419,15 @@ class NouveauHeroState extends State<NouveauHero> {
     // the first row under it
     final genreBottomSpacing = isPhonePortrait
         ? 64.0
+        : widget.dense
+        ? nouveauDenseHeroGap
         : (17.0 * scale).clamp(14.0, 19.0);
 
     final reserveGenreRow =
-        genres.isEmpty && (item.type == 'Episode' || item.type == 'Season');
+        widget.showGenresAndStatus &&
+        !widget.dense &&
+        genres.isEmpty &&
+        (item.type == 'Episode' || item.type == 'Season');
 
     final metadata = _metadataContent(context, item, scale);
 
@@ -287,14 +435,38 @@ class NouveauHeroState extends State<NouveauHero> {
       item: item,
       extraRatings: widget.viewModel.ratings,
       prefs: widget.prefs,
+      centered: isPhonePortrait && widget.centeredOnPhone,
     );
 
-    final technicalDetails = _technicalDetailsContent(item, scale);
+    // An invisible row of one rating, so a steady hero keeps the ratings line
+    // for an item that has none. Nothing when ratings are off.
+    final ratingsPlaceholder = widget.steadyHeight
+        ? RatingsRow.forDetailScreen(
+            item: AggregatedItem(
+              id: item.id,
+              serverId: item.serverId,
+              rawData: const {'CommunityRating': 5.0},
+            ),
+            extraRatings: const {},
+            prefs: widget.prefs,
+          )
+        : null;
 
-    final showStatus = !hiddenMetadata.contains(DetailMetadataItem.status.id);
+    final technicalDetails = switch (widget.trackSummary) {
+      NouveauTrackSummaryPlace.withMetadata => [?_trackSummary()],
+      NouveauTrackSummaryPlace.underActions => const <Widget>[],
+      _ when !widget.showTechnicalDetails => const <Widget>[],
+      _ => _technicalDetailsContent(item, scale),
+    };
+
+    final showStatus =
+        widget.showGenresAndStatus &&
+        !hiddenMetadata.contains(DetailMetadataItem.status.id);
     final status = showStatus ? _normalizedSeriesStatus(item) : null;
 
-    final showSeerr = !hiddenMetadata.contains(DetailMetadataItem.seerrAvailability.id);
+    final showSeerr =
+        widget.showGenresAndStatus &&
+        !hiddenMetadata.contains(DetailMetadataItem.seerrAvailability.id);
     final seerrStatus = showSeerr ? seerrItemStatus(viewModel) : null;
 
     final l10n = AppLocalizations.of(context);
@@ -317,13 +489,9 @@ class NouveauHeroState extends State<NouveauHero> {
         ? viewModel.upcomingEpisode!.format(context)
         : null;
 
-    final hasBadges = status != null || seerrPills.isNotEmpty || upcomingText != null;
+    final hasBadges = widget.badgeLabel != null || status != null || seerrPills.isNotEmpty || upcomingText != null;
 
-    final heroMaxWidth = isPhonePortrait
-        ? size.width
-        : isCompact
-        ? size.width * 0.90
-        : (size.width * 0.36).clamp(540.0, 680.0);
+    final heroMaxWidth = nouveauHeroMaxWidth(size);
 
     final descriptionMaxWidth = isPhonePortrait
         ? size.width
@@ -349,6 +517,8 @@ class NouveauHeroState extends State<NouveauHero> {
 
     final logoMaxHeight = isPhonePortrait
         ? 82.0
+        : widget.dense
+        ? 56.0
         : (106.0 * scale).clamp(92.0, 114.0);
 
     final titleStyle = textTheme.displaySmall?.copyWith(
@@ -378,24 +548,82 @@ class NouveauHeroState extends State<NouveauHero> {
           )
         : null;
 
-    final itemName = series?.name ?? item.name;
+    // With the item's own title under the logo, a missing logo falls back to
+    // the show's name, not the same title twice.
+    final itemName =
+        series?.name ??
+        (widget.titleBelowLogo != null ? item.seriesName : null) ??
+        item.name;
+
+    final centeredPhone = isPhonePortrait && widget.centeredOnPhone;
 
     final branding = _NouveauBranding(
       title: itemName,
       logoUrl: logoUrl,
-      companionTitle: isSeason ? item.name : null,
+      companionTitle: widget.titleBelowLogo == null && isSeason
+          ? item.name
+          : null,
       titleStyle: titleStyle,
       maxWidth: logoMaxWidth,
       maxHeight: logoMaxHeight,
       alignment: isPhonePortrait
-          ? Alignment.bottomLeft
+          ? (centeredPhone ? Alignment.bottomCenter : Alignment.bottomLeft)
           : Alignment.centerLeft,
     );
 
+    final titleBelowLogo = widget.titleBelowLogo;
+    final titleBelowLogoStyle = textTheme.headlineSmall?.copyWith(
+      color: foreground,
+      fontSize: isPhonePortrait ? 20 : (22.0 * scale).clamp(20.0, 24.0),
+      fontWeight: FontWeight.w700,
+      height: 1.15,
+    );
+    final brandingBlock = titleBelowLogo == null
+        ? branding
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: centeredPhone
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
+            children: [
+              branding,
+              SizedBox(
+                height: widget.dense
+                    ? nouveauDenseHeroGap
+                    : (14.0 * scale).clamp(12.0, 16.0),
+              ),
+              // Two lines kept whatever the title, like the overview, so the
+              // hero does not change height from one item to the next. A short
+              // title sits on the bottom line, next to the info under it.
+              SizedBox(
+                width: heroMaxWidth,
+                height: widget.steadyHeight
+                    ? MediaQuery.textScalerOf(
+                            context,
+                          ).scale(titleBelowLogoStyle!.fontSize!) *
+                          titleBelowLogoStyle.height! *
+                          (widget.dense ? 1 : 2)
+                    : null,
+                child: Align(
+                  alignment: centeredPhone
+                      ? Alignment.bottomCenter
+                      : Alignment.bottomLeft,
+                  child: Text(
+                    titleBelowLogo,
+                    textAlign: centeredPhone ? TextAlign.center : null,
+                    maxLines: widget.dense ? 1 : 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: titleBelowLogoStyle,
+                  ),
+                ),
+              ),
+            ],
+          );
+
     final actions = DetailActionButtons(
       key: widget.actionButtonsKey,
-      viewModel: viewModel,
-      itemId: item.id,
+      viewModel: widget.actionsViewModel ?? viewModel,
+      itemId: widget.actionsViewModel?.itemId ?? item.id,
       selectedMediaSourceId: widget.selectedMediaSourceId,
       onSelectedMediaSourceChanged: widget.onSelectedMediaSourceChanged,
       tvPlayFocusNode: widget.initialFocusNode,
@@ -405,7 +633,16 @@ class NouveauHeroState extends State<NouveauHero> {
       fullWidthPrimary: isPhonePortrait,
       actionsExpanded: widget.actionsExpanded,
       onActionsExpandedChanged: widget.onActionsExpandedChanged,
-      upTarget: _overviewFocusable && !hideOverview ? _overviewFocusNode : null,
+      showPlaybackProgress: widget.showPlaybackProgress,
+      claimFocus: widget.claimActionsFocus,
+      fillPhoneRow: widget.centeredOnPhone,
+      showTrackSummary:
+          widget.trackSummary == NouveauTrackSummaryPlace.afterActions,
+      upTarget:
+          widget.aboveActionsFocusNode ??
+          (_overviewFocusable && !hideOverview
+              ? _overviewFocusNode
+              : widget.upFocusNode),
     );
 
     return Focus(
@@ -421,6 +658,10 @@ class NouveauHeroState extends State<NouveauHero> {
 
         if (key == LogicalKeyboardKey.arrowUp &&
             primaryFocus == _overviewFocusNode) {
+          if (_requestIfAttached(widget.upFocusNode)) {
+            return KeyEventResult.handled;
+          }
+
           final focusNavbar = NavigationLayout.focusNavbarNotifier.value;
 
           if (focusNavbar != null) {
@@ -433,6 +674,10 @@ class NouveauHeroState extends State<NouveauHero> {
 
         if (key == LogicalKeyboardKey.arrowDown) {
           if (primaryFocus == _overviewFocusNode) {
+            if (_requestIfAttached(widget.aboveActionsFocusNode)) {
+              return KeyEventResult.handled;
+            }
+
             return focusBottom()
                 ? KeyEventResult.handled
                 : KeyEventResult.ignored;
@@ -456,7 +701,7 @@ class NouveauHeroState extends State<NouveauHero> {
                 constraints: BoxConstraints(maxWidth: heroMaxWidth),
                 child: _buildPhoneContent(
                   context: context,
-                  branding: branding,
+                  branding: brandingBlock,
                   metadata: metadata,
                   ratingsRow: ratingsRow,
                   status: status,
@@ -477,7 +722,7 @@ class NouveauHeroState extends State<NouveauHero> {
               )
             : _buildStandardContent(
                 context: context,
-                branding: branding,
+                branding: brandingBlock,
                 metadata: metadata,
                 ratingsRow: ratingsRow,
                 status: status,
@@ -493,6 +738,7 @@ class NouveauHeroState extends State<NouveauHero> {
                 descriptionMaxWidth: descriptionMaxWidth,
                 heroMaxWidth: heroMaxWidth,
                 ratingsMaxWidth: ratingsMaxWidth,
+                ratingsPlaceholder: ratingsPlaceholder,
                 overviewStyle: overviewStyle,
                 technicalDetails: technicalDetails,
                 actions: actions,
@@ -526,37 +772,50 @@ class NouveauHeroState extends State<NouveauHero> {
     required Widget actions,
   }) {
     final foreground = AppColorScheme.onSurface;
+    final centered = widget.centeredOnPhone;
+    final wrapAlignment = centered ? WrapAlignment.center : WrapAlignment.start;
+    final genreLine = Text(
+      genres,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: centered ? TextAlign.center : null,
+      style: TextStyle(
+        color: foreground.withValues(alpha: 0.64),
+        fontSize: genreRowHeight,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.4,
+        height: 1.0,
+      ),
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: centered
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
-        if (genres.isNotEmpty) ...[
-          Text(
-            genres,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: foreground.withValues(alpha: 0.64),
-              fontSize: genreRowHeight,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.4,
-              height: 1.0,
-            ),
-          ),
+        if (!centered && genres.isNotEmpty) ...[
+          genreLine,
           SizedBox(height: genreBottomSpacing),
         ],
 
-        if (reserveGenreRow)
+        if (!centered && reserveGenreRow)
           SizedBox(height: genreRowHeight + genreBottomSpacing),
 
         // Drawn smaller than the room it takes, resting on the bottom of it,
         // so it sits right on the info row and nothing under it moves
         Transform.scale(
           scale: 0.75,
-          alignment: Alignment.bottomLeft,
+          alignment: centered ? Alignment.bottomCenter : Alignment.bottomLeft,
           child: branding,
         ),
+
+        // Centered, the genres follow the logo instead of leading.
+        if (centered && genres.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          genreLine,
+          const SizedBox(height: 4),
+        ],
 
         const SizedBox(height: 8),
 
@@ -573,6 +832,7 @@ class NouveauHeroState extends State<NouveauHero> {
 
         if (metadata.isNotEmpty)
           Wrap(
+            alignment: wrapAlignment,
             spacing: 6,
             runSpacing: 5,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -589,6 +849,7 @@ class NouveauHeroState extends State<NouveauHero> {
         if (technicalDetails.isNotEmpty) ...[
           const SizedBox(height: 14),
           Wrap(
+            alignment: wrapAlignment,
             spacing: 6,
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -603,6 +864,7 @@ class NouveauHeroState extends State<NouveauHero> {
             child: _NouveauOverview(
               text: overview,
               maxLines: 3,
+              textAlign: centered ? TextAlign.justify : null,
               style: overviewStyle,
               focusNode: _overviewFocusNode,
               onFocusableChanged: _handleOverviewFocusableChanged,
@@ -612,7 +874,13 @@ class NouveauHeroState extends State<NouveauHero> {
 
         const SizedBox(height: 24),
 
+        if (widget.aboveActions != null) ...[
+          widget.aboveActions!,
+          const SizedBox(height: 16),
+        ],
+
         SizedBox(width: double.infinity, child: actions),
+        ..._summaryUnderActions(),
       ],
     );
   }
@@ -635,12 +903,34 @@ class NouveauHeroState extends State<NouveauHero> {
     required double descriptionMaxWidth,
     required double heroMaxWidth,
     required double ratingsMaxWidth,
+    required Widget? ratingsPlaceholder,
     required TextStyle overviewStyle,
     required List<Widget> technicalDetails,
     required Widget actions,
     required double scale,
   }) {
     final foreground = AppColorScheme.onSurface;
+    final steadySeries = widget.steadyHeight && widget.item.type == 'Series';
+    // Dense, the line under the badge already holds the gap before the info.
+    final badgeGap = widget.dense
+        ? nouveauDenseHeroGap
+        : (14.0 * scale).clamp(12.0, 15.0);
+
+    final genreLine = genres.isEmpty
+        ? (reserveGenreRow ? SizedBox(height: genreRowHeight) : null)
+        : Text(
+            genres,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: foreground.withValues(alpha: 0.64),
+              fontSize: genreRowHeight,
+              fontWeight: FontWeight.w700,
+              letterSpacing: (1.7 * scale).clamp(1.4, 1.9),
+              height: 1.0,
+            ),
+          );
+    final genresUnderLogo = widget.genresBelowLogo && genreLine != null;
 
     final textContent = ConstrainedBox(
       constraints: BoxConstraints(maxWidth: heroMaxWidth),
@@ -648,30 +938,35 @@ class NouveauHeroState extends State<NouveauHero> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (genres.isNotEmpty) ...[
-            Text(
-              genres,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: foreground.withValues(alpha: 0.64),
-                fontSize: genreRowHeight,
-                fontWeight: FontWeight.w700,
-                letterSpacing: (1.7 * scale).clamp(1.4, 1.9),
-                height: 1.0,
-              ),
-            ),
+          if (!widget.genresBelowLogo && genreLine != null) ...[
+            genreLine,
             SizedBox(height: genreBottomSpacing),
           ],
 
-          if (reserveGenreRow)
-            SizedBox(height: genreRowHeight + genreBottomSpacing),
-
           branding,
 
-          SizedBox(height: (28.0 * scale).clamp(24.0, 30.0)),
+          // Under the logo, the genres sit as close to the info as the
+          // other lines do.
+          if (genresUnderLogo) ...[
+            SizedBox(
+              height: widget.dense
+                  ? nouveauDenseHeroGap
+                  : (20.0 * scale).clamp(16.0, 22.0),
+            ),
+            genreLine,
+          ],
 
-          if (hasBadges) ...[
+          SizedBox(
+            height: widget.dense
+                ? nouveauDenseHeroGap
+                : genresUnderLogo
+                ? (13.0 * scale).clamp(11.0, 15.0)
+                : widget.titleBelowLogo == null
+                ? (28.0 * scale).clamp(24.0, 30.0)
+                : (12.0 * scale).clamp(10.0, 13.0),
+          ),
+
+          if (hasBadges && !steadySeries) ...[
             _badgeRow(
               context,
               status: status,
@@ -682,7 +977,32 @@ class NouveauHeroState extends State<NouveauHero> {
             SizedBox(height: (14.0 * scale).clamp(12.0, 15.0)),
           ],
 
-          if (metadata.isNotEmpty)
+          // A steady series keeps its badge line even with nothing in it,
+          // for a [NouveauHero.badgeLabel] that comes and goes.
+          if (steadySeries)
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: _statusBadgeHeight(scale) + badgeGap,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (hasBadges) ...[
+                    _badgeRow(
+                      context,
+                      status: status,
+                      upcomingText: upcomingText,
+                      seerrPills: seerrPills,
+                      scale: scale,
+                    ),
+                    SizedBox(height: badgeGap),
+                  ],
+                ],
+              ),
+            ),
+
+          if (metadata.isNotEmpty && (!widget.dense || steadySeries))
             Wrap(
               spacing: (7.0 * scale).clamp(6.0, 8.0),
               runSpacing: (6.0 * scale).clamp(5.0, 7.0),
@@ -701,7 +1021,8 @@ class NouveauHeroState extends State<NouveauHero> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (technicalDetails.isNotEmpty) ...[
+          // A steady hero puts them on the ratings line instead.
+          if (!widget.steadyHeight && technicalDetails.isNotEmpty) ...[
             SizedBox(height: (15.0 * scale).clamp(13.0, 17.0)),
             Wrap(
               spacing: (7.0 * scale).clamp(6.0, 8.0),
@@ -711,7 +1032,29 @@ class NouveauHeroState extends State<NouveauHero> {
             ),
           ],
 
-          if (overview.isNotEmpty && !hideOverview) ...[
+          if (widget.steadyHeight && !hideOverview) ...[
+            SizedBox(
+              height: widget.dense ? 10 : (22.0 * scale).clamp(19.0, 24.0),
+            ),
+            SizedBox(
+              width: descriptionMaxWidth,
+              height: _heldOverviewHeight(
+                context,
+                overviewStyle,
+                lines: widget.dense ? 2 : 3,
+              ),
+              child: overview.isEmpty
+                  ? null
+                  : _NouveauOverview(
+                      key: ValueKey<String>(overview),
+                      text: overview,
+                      maxLines: widget.dense ? 2 : 3,
+                      style: overviewStyle,
+                      focusNode: _overviewFocusNode,
+                      onFocusableChanged: _handleOverviewFocusableChanged,
+                    ),
+            ),
+          ] else if (overview.isNotEmpty && !hideOverview) ...[
             SizedBox(height: (22.0 * scale).clamp(19.0, 24.0)),
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: descriptionMaxWidth),
@@ -733,18 +1076,178 @@ class NouveauHeroState extends State<NouveauHero> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         textContent,
-        if (ratingsRow != null) ...[
+        if (widget.dense && steadySeries) ...[
+          // A show's ratings can be many, so they get a line of their own.
+          if (ratingsRow != null || ratingsPlaceholder != null) ...[
+            SizedBox(height: (13.0 * scale).clamp(11.0, 15.0)),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: ratingsMaxWidth),
+              child: Stack(
+                children: [
+                  if (ratingsPlaceholder != null)
+                    Visibility.maintain(
+                      visible: false,
+                      child: ExcludeSemantics(child: ratingsPlaceholder),
+                    ),
+                  ?ratingsRow,
+                ],
+              ),
+            ),
+          ],
+        ] else if (widget.dense) ...[
+          // The metadata, the ratings and the badges as one line that keeps
+          // its height. Whatever does not fit is cut, badges first.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: ratingsMaxWidth),
+            child: Stack(
+              children: [
+                if (ratingsPlaceholder != null)
+                  Visibility.maintain(
+                    visible: false,
+                    child: ExcludeSemantics(child: ratingsPlaceholder),
+                  ),
+                SizedBox(
+                  width: double.infinity,
+                  height: _technicalBadgeHeight(context, scale),
+                ),
+                Positioned.fill(
+                  child: Wrap(
+                    clipBehavior: Clip.hardEdge,
+                    spacing: (7.0 * scale).clamp(6.0, 8.0),
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      ...metadata,
+                      if (metadata.isNotEmpty &&
+                          (ratingsRow != null || technicalDetails.isNotEmpty))
+                        SizedBox(width: (10.0 * scale).clamp(8.0, 12.0)),
+                      ?ratingsRow,
+                      if (ratingsRow != null && technicalDetails.isNotEmpty)
+                        SizedBox(width: (10.0 * scale).clamp(8.0, 12.0)),
+                      ...technicalDetails,
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ] else if (widget.steadyHeight && !steadySeries) ...[
+          SizedBox(height: (13.0 * scale).clamp(11.0, 15.0)),
+          // The ratings, then the technical badges, on one line that keeps
+          // its height whether either is there or not. Badges past the line
+          // are cut rather than pushing everything below down.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: ratingsMaxWidth),
+            child: Stack(
+              alignment: AlignmentDirectional.centerStart,
+              children: [
+                if (ratingsPlaceholder != null)
+                  Visibility.maintain(
+                    visible: false,
+                    child: ExcludeSemantics(child: ratingsPlaceholder),
+                  ),
+                SizedBox(height: _technicalBadgeHeight(context, scale)),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ?ratingsRow,
+                    if (ratingsRow != null && technicalDetails.isNotEmpty)
+                      SizedBox(width: (14.0 * scale).clamp(12.0, 16.0)),
+                    if (technicalDetails.isNotEmpty)
+                      Flexible(
+                        child: ClipRect(
+                          child: SizedBox(
+                            height: _technicalBadgeHeight(context, scale),
+                            child: Wrap(
+                              spacing: (7.0 * scale).clamp(6.0, 8.0),
+                              runSpacing: (7.0 * scale).clamp(6.0, 8.0),
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: technicalDetails,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ] else if (ratingsRow != null || ratingsPlaceholder != null) ...[
           SizedBox(height: (13.0 * scale).clamp(11.0, 15.0)),
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: ratingsMaxWidth),
-            child: ratingsRow,
+            child: ratingsPlaceholder == null
+                ? ratingsRow
+                : Stack(
+                    children: [
+                      Visibility.maintain(
+                        visible: false,
+                        child: ExcludeSemantics(child: ratingsPlaceholder),
+                      ),
+                      ?ratingsRow,
+                    ],
+                  ),
           ),
         ],
         belowRatings,
-        SizedBox(height: (36.0 * scale).clamp(30.0, 38.0)),
+        if (widget.aboveActions != null) ...[
+          SizedBox(
+            height: widget.dense ? 12 : (32.0 * scale).clamp(26.0, 34.0),
+          ),
+          widget.aboveActions!,
+          SizedBox(
+            height: widget.dense ? 8 : (12.0 * scale).clamp(10.0, 14.0),
+          ),
+        ] else
+          SizedBox(
+            height:
+                widget.overviewToActionsGap ?? (36.0 * scale).clamp(30.0, 38.0),
+          ),
         actions,
+        ..._summaryUnderActions(),
       ],
     );
+  }
+
+  List<Widget> _summaryUnderActions() => [
+    if (widget.trackSummary == NouveauTrackSummaryPlace.underActions)
+      if (_trackSummary() case final summary?) ...[
+        const SizedBox(height: 16),
+        summary,
+      ],
+  ];
+
+  /// The action buttons work out which tracks will play, so their summary
+  /// shows up a frame after them.
+  Widget? _trackSummary() {
+    final actions = widget.actionButtonsKey.currentState;
+    if (actions == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.actionButtonsKey.currentState != null) {
+          setState(() {});
+        }
+      });
+      return null;
+    }
+    return actions.trackSummary(context);
+  }
+
+  /// What [_technicalBadge] measures: its text, its padding and its border.
+  double _technicalBadgeHeight(BuildContext context, double scale) {
+    final fontSize = MediaQuery.textScalerOf(
+      context,
+    ).scale((12.5 * scale).clamp(11.5, 13.5));
+
+    return fontSize + (5.0 * scale).clamp(4.5, 6.0) * 2 + 2 + 1;
+  }
+
+  double _heldOverviewHeight(
+    BuildContext context,
+    TextStyle style, {
+    int lines = 3,
+  }) {
+    final fontSize = MediaQuery.textScalerOf(context).scale(style.fontSize!);
+
+    return fontSize * (style.height ?? 1.2) * lines;
   }
 
   List<Widget> _technicalDetailsContent(AggregatedItem item, double scale) {
@@ -864,14 +1367,8 @@ class NouveauHeroState extends State<NouveauHero> {
     return item.runtime;
   }
 
-  String _seasonEndTime(BuildContext context, Duration runtime) {
-    final end = DateTime.now().add(runtime);
-
-    return MaterialLocalizations.of(context).formatTimeOfDay(
-      TimeOfDay.fromDateTime(end),
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
-  }
+  String _seasonEndTime(BuildContext context, Duration runtime) =>
+      formatEndTime(context, runtime);
 
   List<Widget> _metadataContent(
     BuildContext context,
@@ -976,6 +1473,20 @@ class NouveauHeroState extends State<NouveauHero> {
             if (item.type == 'Season') {
               addText(l10n.endsAt(_seasonEndTime(context, runtime)));
             }
+
+            if ((item.type == 'Episode' || item.type == 'Movie') &&
+                widget.showEndTime) {
+              // Part way through, it ends when what is left of it does.
+              final left = runtime - (item.playbackPosition ?? Duration.zero);
+              addText(
+                l10n.endsAt(
+                  _seasonEndTime(
+                    context,
+                    left > Duration.zero ? left : runtime,
+                  ),
+                ),
+              );
+            }
           }
         default:
           break;
@@ -992,6 +1503,8 @@ class NouveauHeroState extends State<NouveauHero> {
     required List<Widget> seerrPills,
     required double scale,
   }) {
+    final badgeLabel = widget.badgeLabel;
+    if (badgeLabel != null) return _labelBadge(badgeLabel, scale);
     final badges = <Widget>[];
     if (status != null) {
       badges.add(_statusBadge(context, status, scale));
@@ -1125,6 +1638,31 @@ class NouveauHeroState extends State<NouveauHero> {
     );
   }
 
+  double _statusBadgeHeight(double scale) => (30.0 * scale).clamp(27.0, 32.0);
+
+  /// Plain text in the status pill's room, so swapping one for the other
+  /// moves nothing.
+  Widget _labelBadge(String label, double scale) {
+    return SizedBox(
+      height: _statusBadgeHeight(scale),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        widthFactor: 1,
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: AppColorScheme.onSurface,
+            fontWeight: FontWeight.w600,
+            fontSize: (17.0 * scale).clamp(15.0, 18.0),
+            height: 1.0,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _statusBadge(BuildContext context, String status, double scale) {
     final l10n = AppLocalizations.of(context);
 
@@ -1135,7 +1673,7 @@ class NouveauHeroState extends State<NouveauHero> {
     final label = status == 'ended' ? l10n.ended : l10n.continuing;
 
     return Container(
-      height: (30.0 * scale).clamp(27.0, 32.0),
+      height: _statusBadgeHeight(scale),
       padding: EdgeInsets.symmetric(
         horizontal: (11.0 * scale).clamp(9.0, 12.0),
         vertical: 4,
@@ -1223,13 +1761,16 @@ class _NouveauOverview extends StatefulWidget {
   final TextStyle style;
   final FocusNode focusNode;
   final ValueChanged<bool> onFocusableChanged;
+  final TextAlign? textAlign;
 
   const _NouveauOverview({
+    super.key,
     required this.text,
     required this.maxLines,
     required this.style,
     required this.focusNode,
     required this.onFocusableChanged,
+    this.textAlign,
   });
 
   @override
@@ -1410,6 +1951,7 @@ class _NouveauOverviewState extends State<_NouveauOverview> {
                     widget.text,
                     maxLines: widget.maxLines,
                     overflow: TextOverflow.ellipsis,
+                    textAlign: widget.textAlign,
                     style: widget.style,
                   ),
                   if (_focused || _hovered)

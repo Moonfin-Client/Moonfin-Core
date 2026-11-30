@@ -20,6 +20,10 @@ class NouveauPosterCard extends StatefulWidget {
 
   final bool isFocused;
 
+  /// Outlines the poster in the accent colour while it is not focused, for a
+  /// row where picking a poster is not the same as focusing it.
+  final bool isSelected;
+
   final bool isFavorite;
   final bool isPlayed;
   final double progress;
@@ -39,6 +43,7 @@ class NouveauPosterCard extends StatefulWidget {
     required this.width,
     required this.height,
     required this.isFocused,
+    this.isSelected = false,
     this.isFavorite = false,
     this.isPlayed = false,
     this.progress = 0,
@@ -207,8 +212,10 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
             border: Border.all(
               color: widget.isFocused
                   ? foreground.withValues(alpha: 0.92)
+                  : widget.isSelected
+                  ? Theme.of(context).colorScheme.primary
                   : foreground.withValues(alpha: 0.08),
-              width: widget.isFocused ? 2 : 1,
+              width: widget.isFocused || widget.isSelected ? 2 : 1,
             ),
             boxShadow: _active
                 ? [

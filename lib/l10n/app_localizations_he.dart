@@ -490,6 +490,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get detailScreenStyleNouveau => 'Nouveau';
 
   @override
+  String get detailScreenStyleMarquee => 'Marquee';
+
+  @override
   String get detailScreenStyleMinimalist => 'Minimalist';
 
   @override
@@ -893,6 +896,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get series => 'סדרות';
+
+  @override
+  String get marqueeSeriesTab => 'Series';
 
   @override
   String get noItemsFound => 'לא נמצאו פריטים';
@@ -15914,6 +15920,13 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get setupDetailNouveauHint =>
       'Full-screen, with sections stacked instead of tabs.';
+
+  @override
+  String get setupStyleMarquee => 'Marquee';
+
+  @override
+  String get setupDetailMarqueeHint =>
+      'One page per show, a tab per season, and the synopsis follows the episode you pick.';
 
   @override
   String get setupStyleMinimalist => 'Minimalist';

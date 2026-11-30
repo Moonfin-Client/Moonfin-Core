@@ -487,6 +487,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get detailScreenStyleNouveau => 'Nouveau';
 
   @override
+  String get detailScreenStyleMarquee => 'Marquee';
+
+  @override
   String get detailScreenStyleMinimalist => 'Minimalist';
 
   @override
@@ -879,6 +882,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get series => '시리즈';
+
+  @override
+  String get marqueeSeriesTab => 'Series';
 
   @override
   String get noItemsFound => '항목을 찾을 수 없습니다';
@@ -15581,6 +15587,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get setupDetailNouveauHint => '전체 화면에 탭 대신 섹션을 차례로 쌓아 보여줍니다.';
+
+  @override
+  String get setupStyleMarquee => 'Marquee';
+
+  @override
+  String get setupDetailMarqueeHint =>
+      'One page per show, a tab per season, and the synopsis follows the episode you pick.';
 
   @override
   String get setupStyleMinimalist => 'Minimalist';

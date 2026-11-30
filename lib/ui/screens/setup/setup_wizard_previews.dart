@@ -3411,6 +3411,8 @@ Widget detailStylePreview(DetailScreenStyle style) => _liveOrFallback(
       DetailScreenStyle.premiere => _premiereDetail(context, items.first),
       DetailScreenStyle.quickLook => _quickLookDetail(context, items),
       DetailScreenStyle.frost => _frostDetail(context, items.first),
+      // ponytail: Marquee previews as Nouveau until it has its own preview.
+      DetailScreenStyle.marquee => _nouveauDetail(context, items),
     };
   },
   fallback: _fallbackDetail(style),
@@ -5846,7 +5848,8 @@ Widget _fallbackDetail(DetailScreenStyle style) {
     );
   }
 
-  if (style == DetailScreenStyle.nouveau) {
+  if (style == DetailScreenStyle.nouveau ||
+      style == DetailScreenStyle.marquee) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

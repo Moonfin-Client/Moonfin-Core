@@ -53,8 +53,10 @@ import '../../../preference/detail_section_layout.dart';
 import 'upcoming_episode_badge.dart';
 import 'detail_episode_images.dart';
 import 'minimalist/minimalist_detail_content.dart';
+import 'marquee/marquee_header.dart';
 import 'nouveau/nouveau_detail_content.dart';
 import 'nouveau/hero/nouveau_action_buttons.dart';
+import 'nouveau/hero/nouveau_track_summary.dart';
 import 'modern/modern_detail_content.dart';
 import 'spotlight/spotlight_detail_content.dart';
 import 'frost/frost_detail_content.dart';
@@ -330,6 +332,10 @@ class ItemDetailScreen extends StatefulWidget {
   /// item loads. A link or a reload has none and loads by id alone.
   final AggregatedItem? cardItem;
 
+  /// The season and episode Marquee opens a series' page on.
+  final String? openSeasonId;
+  final String? openEpisodeId;
+
   const ItemDetailScreen({
     super.key,
     required this.itemId,
@@ -340,6 +346,8 @@ class ItemDetailScreen extends StatefulWidget {
     this.quickLook = false,
     this.libraryId,
     this.cardItem,
+    this.openSeasonId,
+    this.openEpisodeId,
   });
 
   @override
@@ -349,15 +357,19 @@ class ItemDetailScreen extends StatefulWidget {
 class _ItemDetailScreenState extends State<ItemDetailScreen>
     with WidgetsBindingObserver, RouteAware {
   late final ItemDetailViewModel _viewModel;
+  late final MediaServerClient _client;
   final _backgroundService = GetIt.instance<BackgroundService>();
   final _themeMusicService = GetIt.instance<ThemeMusicService>();
   final _prefs = GetIt.instance<UserPreferences>();
   // Backdrop swaps (ambient service, focused-track scrubbing) are frequent;
   // driving them through a notifier repaints only the backdrop, not the tree.
   final ValueNotifier<String?> _backdropUrl = ValueNotifier<String?>(null);
+  // What Marquee's header has picked, for the details section to describe.
+  final _marqueeDetails = ValueNotifier<NouveauDetailsSource?>(null);
   StreamSubscription<String?>? _backgroundSub;
   bool _themeMusicStarted = false;
   bool _seerrRedirectDone = false;
+  bool _marqueeRedirectDone = false;
   String? _selectedMediaSourceId;
   bool _showNavbar = true;
   bool _actionsExpanded = false;
@@ -389,6 +401,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
         ? factory.getClientIfExists(widget.serverId!) ??
               GetIt.instance<MediaServerClient>()
         : GetIt.instance<MediaServerClient>();
+    _client = client;
     _viewModel = ItemDetailViewModel(
       itemId: widget.itemId,
       serverId: widget.serverId,
@@ -513,6 +526,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       _backgroundService.clearBackgrounds();
     }
     _backdropUrl.dispose();
+    _marqueeDetails.dispose();
     _viewModel.removeListener(_onChanged);
     _prefs.removeListener(_onPrefsChanged);
     try {
@@ -538,6 +552,14 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
         if (mounted) {
           context.pushReplacement(Destinations.item(resolvedLibraryId));
         }
+      });
+      return;
+    }
+    final showLocation = _marqueeShowLocation();
+    if (showLocation != null && !_marqueeRedirectDone) {
+      _marqueeRedirectDone = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.pushReplacement(showLocation);
       });
       return;
     }
@@ -623,6 +645,154 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
           .toString(),
     );
   }
+
+  Widget _buildNouveauContent({
+    List<NouveauSection> sectionOrder = NouveauSection.defaultOrder,
+    Widget Function(GlobalKey key, bool Function() onNavigateDown)?
+    headerBuilder,
+    ValueListenable<NouveauDetailsSource?>? detailsFrom,
+    double? heroTop,
+    bool showPlaybackProgress = true,
+    NouveauTrackSummaryPlace? trackSummary,
+    bool centeredOnPhone = false,
+    bool genresBelowLogo = false,
+    bool showEndTime = false,
+  }) {
+    return NouveauDetailContent(
+      key: _viewModel.isCardCopy ? null : _nouveauContentKey,
+      viewModel: _viewModel,
+      prefs: _prefs,
+      backdropUrl: _backdropUrl,
+      selectedMediaSourceId: _selectedMediaSourceId,
+      initialFocusNode: _ensureInitialFocusNode(),
+      onSelectedMediaSourceChanged: (id) {
+        setState(() => _selectedMediaSourceId = id);
+        _viewModel.load(mediaSourceId: id);
+      },
+      onBackdropItemFocused: _onBackdropItemFocused,
+      autoPlay: widget.autoPlay,
+      onPlayFromChapter: (position) => unawaited(
+        _playFromChapter(
+          context,
+          _viewModel.item!,
+          position,
+          _selectedMediaSourceId,
+        ),
+      ),
+      actionsExpanded: _actionsExpanded,
+      onActionsExpandedChanged: (val) =>
+          setState(() => _actionsExpanded = val),
+      sectionOrder: sectionOrder,
+      headerBuilder: headerBuilder,
+      detailsFrom: detailsFrom,
+      heroTop: heroTop,
+      showPlaybackProgress: showPlaybackProgress,
+      trackSummary: trackSummary,
+      centeredOnPhone: centeredOnPhone,
+      genresBelowLogo: genresBelowLogo,
+      showEndTime: showEndTime,
+    );
+  }
+
+  /// A series gets Marquee's header over Nouveau's sections. A season or an
+  /// episode is on its way to its series, and anything else is Nouveau with
+  /// Marquee's section order.
+  Widget _buildMarqueeContent() {
+    final item = _viewModel.item;
+    if (item == null || detailFallsBackToModern(item.type)) {
+      return _buildModernContent();
+    }
+    if (_viewModel.isSeerrOnly) return _buildNouveauContent();
+    if (_isMarqueeRedirected(item)) {
+      return DetailScreenSkeleton(style: _style, prefs: _prefs);
+    }
+    if (item.type != 'Series') {
+      return _buildNouveauContent(
+        sectionOrder: marqueeSectionOrder,
+        showPlaybackProgress: false,
+        // Under the buttons, but with the ratings on a TV.
+        trackSummary: PlatformDetection.isTV
+            ? NouveauTrackSummaryPlace.withMetadata
+            : NouveauTrackSummaryPlace.underActions,
+        centeredOnPhone: true,
+        genresBelowLogo: !PlatformDetection.isTV,
+        showEndTime: true,
+      );
+    }
+    return _buildNouveauContent(
+      sectionOrder: marqueeSectionOrder,
+      detailsFrom: _marqueeDetails,
+      heroTop: marqueeHeaderTop(context, _prefs),
+      headerBuilder: (key, onNavigateDown) => MarqueeHeader(
+        key: key,
+        seriesViewModel: _viewModel,
+        createViewModel: _createShowViewModel,
+        prefs: _prefs,
+        visibility: _sectionVisibility,
+        selectedMediaSourceId: _selectedMediaSourceId,
+        onSelectedMediaSourceChanged: (id) {
+          setState(() => _selectedMediaSourceId = id);
+          _viewModel.load(mediaSourceId: id);
+        },
+        initialFocusNode: _ensureInitialFocusNode(),
+        autoPlay: widget.autoPlay,
+        actionsExpanded: _actionsExpanded,
+        onActionsExpandedChanged: (val) =>
+            setState(() => _actionsExpanded = val),
+        onBackdropItemFocused: _onBackdropItemFocused,
+        onNavigateDown: onNavigateDown,
+        openSeasonId: widget.openSeasonId,
+        openEpisodeId: widget.openEpisodeId,
+        detailsFrom: _marqueeDetails,
+      ),
+    );
+  }
+
+  /// A season or an episode of the show on this page, on the same server.
+  ItemDetailViewModel _createShowViewModel(
+    String itemId, {
+    AggregatedItem? cardItem,
+    String? contextSeasonId,
+    List<AggregatedItem>? seasonEpisodes,
+  }) {
+    return ItemDetailViewModel(
+      itemId: itemId,
+      serverId: widget.serverId,
+      contextSeasonId: contextSeasonId,
+      client: _client,
+      mutations: ItemMutationRepository(_client),
+      mdbListRepository: GetIt.instance<MdbListRepository>(),
+      tmdbRepository: GetIt.instance<TmdbRepository>(),
+      cardItem: cardItem,
+      seasonEpisodes: seasonEpisodes,
+    );
+  }
+
+  /// Marquee has no season or episode page: both open their series' page on
+  /// that season, with the episode picked.
+  String? _marqueeShowLocation() {
+    final item = _viewModel.item;
+    if (item == null ||
+        _style != DetailScreenStyle.marquee ||
+        _viewModel.isSeerrOnly ||
+        !_isMarqueeRedirected(item)) {
+      return null;
+    }
+    final isEpisode = item.type == 'Episode';
+    return Destinations.item(
+      item.seriesId!,
+      serverId: widget.serverId,
+      autoPlay: widget.autoPlay,
+      openSeason: isEpisode
+          ? (widget.contextSeasonId ?? item.seasonId)
+          : item.id,
+      openEpisode: isEpisode ? item.id : null,
+    );
+  }
+
+  static bool _isMarqueeRedirected(AggregatedItem item) =>
+      (item.type == 'Season' || item.type == 'Episode') &&
+      (item.seriesId?.isNotEmpty ?? false);
 
   /// Quick Look's full page is Modern.
   DetailScreenStyle get _style {
@@ -978,31 +1148,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
         DetailScreenStyle.nouveau =>
           detailFallsBackToModern(_viewModel.item?.type)
             ? _buildModernContent()
-            : NouveauDetailContent(
-                key: _viewModel.isCardCopy ? null : _nouveauContentKey,
-                viewModel: _viewModel,
-                prefs: _prefs,
-                backdropUrl: _backdropUrl,
-                selectedMediaSourceId: _selectedMediaSourceId,
-                initialFocusNode: _ensureInitialFocusNode(),
-                onSelectedMediaSourceChanged: (id) {
-                  setState(() => _selectedMediaSourceId = id);
-                  _viewModel.load(mediaSourceId: id);
-                },
-                onBackdropItemFocused: _onBackdropItemFocused,
-                autoPlay: widget.autoPlay,
-                onPlayFromChapter: (position) => unawaited(
-                  _playFromChapter(
-                    context,
-                    _viewModel.item!,
-                    position,
-                    _selectedMediaSourceId,
-                  ),
-                ),
-                actionsExpanded: _actionsExpanded,
-                onActionsExpandedChanged: (val) =>
-                    setState(() => _actionsExpanded = val),
-              ),
+            : _buildNouveauContent(),
+
+        DetailScreenStyle.marquee => _buildMarqueeContent(),
 
         DetailScreenStyle.minimalist => MinimalistDetailContent(
           viewModel: _viewModel,
@@ -5034,6 +5182,21 @@ class DetailActionButtons extends StatefulWidget {
   /// take a lighter platter when focused, with the label floating above.
   final bool frosted;
 
+  /// Nouveau's Play pill also shows how far a started item got: a bar and
+  /// the time left. False keeps it to "Resume from …".
+  final bool showPlaybackProgress;
+
+  /// False leaves TV focus where it is when the row appears, rather than
+  /// moving it to Play.
+  final bool claimFocus;
+
+  /// See [NouveauActionButtons.fillPhoneRow].
+  final bool fillPhoneRow;
+
+  /// Nouveau's row ends with the audio and subtitle tracks picked, the
+  /// resolution and the file size.
+  final bool showTrackSummary;
+
   const DetailActionButtons({
     super.key,
     required this.viewModel,
@@ -5066,6 +5229,10 @@ class DetailActionButtons extends StatefulWidget {
     this.labelsUnderCircles = false,
     this.centerRow = false,
     this.frosted = false,
+    this.showPlaybackProgress = true,
+    this.claimFocus = true,
+    this.showTrackSummary = false,
+    this.fillPhoneRow = false,
   });
 
   @override
@@ -6195,6 +6362,13 @@ class _HorizontalActionRowState extends State<_HorizontalActionRow> {
 }
 
 class DetailActionButtonsState extends State<DetailActionButtons> {
+  final _nouveauRowKey = GlobalKey<NouveauActionButtonsState>();
+
+  /// Opens every action of the Nouveau row in one menu. Does nothing in the
+  /// other styles.
+  Future<void> showAllActions() async =>
+      _nouveauRowKey.currentState?.showAllActions();
+
   int? get _selectedAudioIndex => viewModel.selectedAudioIndex;
   set _selectedAudioIndex(int? value) => viewModel.selectedAudioIndex = value;
 
@@ -6671,7 +6845,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
   /// [node] defaults to Play's. A person page leads with Favorite instead.
   void _ensureTvPlayFocus(String itemId, {FocusNode? node}) {
-    if (PlatformDetection.useMobileUi) return;
+    if (PlatformDetection.useMobileUi || !widget.claimFocus) return;
     if (_tvPlayFocusAppliedForItemId == itemId) return;
     _tryRequestPlayFocus(itemId, 0, node);
   }
@@ -7289,7 +7463,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     // open panel, and without this guard the play button would autofocus and
     // pull focus off the panel and onto the media page.
     final autofocusPlay =
-        !PlatformDetection.useMobileUi && !SettingsPanel.isOpenNotifier.value;
+        widget.claimFocus &&
+        !PlatformDetection.useMobileUi &&
+        !SettingsPanel.isOpenNotifier.value;
 
     if (item.type == 'Person') {
       final canFavorite = viewModel.supportsPersonFavorites;
@@ -8084,6 +8260,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               l10n.timeRemaining('${remainingMinutes}m');
         }
       }
+      if (!widget.showPlaybackProgress) {
+        playbackProgress = null;
+        remainingLabel = null;
+      }
 
       final nouveauPrimaryAction = primaryButton == null
           ? null
@@ -8135,9 +8315,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       }).toList();
 
       final rowContent = NouveauActionButtons(
+        key: _nouveauRowKey,
         primaryAction: nouveauPrimaryAction,
         secondaryActions: secondaryActions,
         maxVisibleButtons: prefs.get(UserPreferences.detailButtonsMaxVisible),
+        trailing: widget.showTrackSummary ? _trackSummary(context, item) : null,
+        fillPhoneRow: widget.fillPhoneRow,
       );
 
       final downloads = seerrItemDownloads(viewModel);
@@ -11578,6 +11761,59 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       );
     }
     return choices;
+  }
+
+  /// The tracks that will play, the resolution and the size, for a style
+  /// that shows them away from the row.
+  Widget? trackSummary(BuildContext context) {
+    final item = viewModel.item;
+    return item == null ? null : _trackSummary(context, item);
+  }
+
+  /// See [DetailActionButtons.showTrackSummary].
+  Widget? _trackSummary(BuildContext context, AggregatedItem item) {
+    const videoTypes = {'Movie', 'Episode', 'Video', 'MusicVideo'};
+    if (!videoTypes.contains(item.type) || viewModel.isSeerrOnly) return null;
+    final l10n = AppLocalizations.of(context);
+    final source = selectedMediaSourceForItem(
+      item,
+      widget.selectedMediaSourceId,
+    );
+    final streams = _streamsForTrackSelectors(item, source);
+    final audio = streams.where((s) => s['Type'] == 'Audio').toList();
+    final subtitles = streams.where((s) => s['Type'] == 'Subtitle').toList();
+    Map<String, dynamic>? byIndex(List<Map<String, dynamic>> list, int? i) {
+      for (final s in list) {
+        if (s['Index'] == i) return s;
+      }
+      return null;
+    }
+
+    String language(Map<String, dynamic> stream) => streamLanguageLabel(
+      stream['Language'] as String?,
+      unknown: stream['DisplayTitle'] as String? ?? l10n.unknown,
+    );
+
+    final pickedAudio =
+        byIndex(audio, _effectiveAudioStreamIndex(audio)) ?? audio.firstOrNull;
+    final pickedSubtitle = byIndex(
+      subtitles,
+      _effectiveSubtitleStreamIndex(subtitles, audio),
+    );
+    final summary = NouveauTrackSummary(
+      audio: pickedAudio == null ? null : language(pickedAudio),
+      subtitles: subtitles.isEmpty
+          ? null
+          : pickedSubtitle == null
+          ? l10n.none
+          : language(pickedSubtitle),
+      resolution:
+          resolutionFromStreams(mediaStreamsForItem(item, source)) ??
+          item.videoResolution,
+      size: technicalDetailsFor(item, source).formattedSize,
+      scale: _desktopUiScale(),
+    );
+    return summary.isEmpty ? null : summary;
   }
 
   /// Opens the picker a [trackChoices] entry stands for.

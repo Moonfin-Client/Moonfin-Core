@@ -514,6 +514,8 @@ final appRouter = GoRouter(
         final autoPlay = state.uri.queryParameters['autoPlay'] == 'true';
         final contextSeasonId = state.uri.queryParameters['seasonContext'];
         final libraryId = state.uri.queryParameters['libraryId'];
+        final openSeason = state.uri.queryParameters['openSeason'];
+        final openEpisode = state.uri.queryParameters['openEpisode'];
         return ItemDetailScreen(
           // The browsed season decides which episode list this screen loads, so
           // a change of context has to remount rather than reuse the view model.
@@ -524,6 +526,8 @@ final appRouter = GoRouter(
           contextSeasonId: contextSeasonId,
           quickLook: quickLook,
           libraryId: libraryId,
+          openSeasonId: openSeason,
+          openEpisodeId: openEpisode,
           // Autoplay starts from the full item, so it waits for it.
           cardItem: autoPlay || state.extra is! AggregatedItem
               ? null
