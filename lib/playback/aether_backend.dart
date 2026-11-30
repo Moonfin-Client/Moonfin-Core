@@ -641,6 +641,7 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
   }) {
     final maxBitrate = int.tryParse(_prefs.get(UserPreferences.maxBitrate));
     final maxResolution = _prefs.get(UserPreferences.maxVideoResolution);
+    final softwareHevc = decodesHevcOnlyFromOriginalFile;
     final softwareAv1Uhd =
         PlatformDetection.offersAv1SoftwareUhd &&
         _prefs.get(UserPreferences.av1SoftwareUhdDirectPlay);
@@ -671,10 +672,11 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
       avcMainLevel: PlatformDetection.avcMainLevel,
       avcHigh10Level: PlatformDetection.avcHigh10Level,
       capsAvcRefFrames: false,
-      supportsHevc: PlatformDetection.supportsHevc,
-      supportsHevcMain10: PlatformDetection.supportsHevcMain10,
+      supportsHevc: PlatformDetection.supportsHevc || softwareHevc,
+      supportsHevcMain10: PlatformDetection.supportsHevcMain10 || softwareHevc,
       transcodeHevcAllowed: serverAllowsHevcTranscode(),
       hevcRequiresFmp4Hls: true,
+      hevcDirectPlayOnly: softwareHevc,
       hlsAudioForAvFoundation: true,
       hevcMainLevel: PlatformDetection.hevcMainLevel,
       supportsHevcDolbyVision: PlatformDetection.supportsHevcDolbyVision,
@@ -934,7 +936,9 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
   bool get demuxesEmbeddedSubtitles => true;
 
   @override
-  bool get decodesHevcOnlyFromOriginalFile => false;
+  bool get decodesHevcOnlyFromOriginalFile =>
+      PlatformDetection.offersHevcSoftwareDecode &&
+      _prefs.get(UserPreferences.hevcSoftwareDirectPlay);
 
   // Same engine as the Apple TV backend, so a seek costs the same reopen.
   // Provisional pending a trace of its own.
