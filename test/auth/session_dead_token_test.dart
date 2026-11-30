@@ -54,11 +54,13 @@ class _PingSystemApi extends Fake implements SystemApi {
   _PingSystemApi(this.answers);
 
   bool answers;
+  bool hangs = false;
   int pings = 0;
 
   @override
   Future<bool> ping() async {
     pings++;
+    if (hangs) return Completer<bool>().future;
     return answers;
   }
 }
@@ -256,51 +258,55 @@ void main() {
 
   // A link that reports up but routes nowhere would hold startup for the
   // client's whole connect timeout on the token check.
-  test('a server that does not answer the ping skips the token check',
-      () async {
-    final clientFactory = _TestClientFactory();
-    clientFactory.client.systemApiFake.answers = false;
-    final repo = SessionRepository(
-      _TestAuthStore(
-        PrivateUser(
-          id: 'user-1',
-          name: 'kis',
-          serverId: 'server-1',
-          accessToken: 'token',
-          lastUsed: DateTime.utc(2026, 8, 21),
+  for (final hangs in [false, true]) {
+    test('a server that does not answer the ping skips the token check'
+        '${hangs ? ' (ping never returns)' : ''}', () async {
+      final clientFactory = _TestClientFactory();
+      clientFactory.client.systemApiFake
+        ..answers = false
+        ..hangs = hangs;
+      final repo = SessionRepository(
+        _TestAuthStore(
+          PrivateUser(
+            id: 'user-1',
+            name: 'kis',
+            serverId: 'server-1',
+            accessToken: 'token',
+            lastUsed: DateTime.utc(2026, 8, 21),
+          ),
         ),
-      ),
-      _TestAuthPrefs(),
-      _TestCredentialStore(),
-      clientFactory,
-      _TestSocketHandler(),
-      _TestServerRepository(
-        Server(
-          id: 'server-1',
-          name: 'Test',
-          address: 'https://server.test',
-          version: '10.11.0',
-          serverType: ServerType.jellyfin,
-          dateAdded: DateTime.utc(2026, 8, 21),
+        _TestAuthPrefs(),
+        _TestCredentialStore(),
+        clientFactory,
+        _TestSocketHandler(),
+        _TestServerRepository(
+          Server(
+            id: 'server-1',
+            name: 'Test',
+            address: 'https://server.test',
+            version: '10.11.0',
+            serverType: ServerType.jellyfin,
+            dateAdded: DateTime.utc(2026, 8, 21),
+          ),
         ),
-      ),
-      _TestUserRepository(),
-      _TestPluginSyncService(),
-    );
-
-    try {
-      await repo.switchCurrentSession(
-        serverId: 'server-1',
-        userId: 'user-1',
-        validateToken: true,
+        _TestUserRepository(),
+        _TestPluginSyncService(),
       );
-    } catch (_) {
-      // The rest of the switch needs services this test doesn't stand up.
-    }
 
-    expect(clientFactory.client.systemApiFake.pings, 1);
-    expect(clientFactory.client.usersApiFake.calls, 0);
-  });
+      try {
+        await repo.switchCurrentSession(
+          serverId: 'server-1',
+          userId: 'user-1',
+          validateToken: true,
+        );
+      } catch (_) {
+        // The rest of the switch needs services this test doesn't stand up.
+      }
+
+      expect(clientFactory.client.systemApiFake.pings, 1);
+      expect(clientFactory.client.usersApiFake.calls, 0);
+    });
+  }
 
   test('account selection stays paused through overlapping switches', () async {
     final server = Server(

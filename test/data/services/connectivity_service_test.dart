@@ -121,7 +121,38 @@ void main() {
     await service.recheckNow(budget: const Duration(milliseconds: 100));
     expect(service.canReachServer, isFalse);
 
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    expect(service.canReachServer, isTrue);
+    expect(probes, 1);
+  });
+
+  // The probe the server client's arrival starts has usually just answered,
+  // and asking again behind the session's first requests could run past the
+  // budget on a server that is fine.
+  test('startup trusts an answer from a moment ago', () async {
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    await service.recheckNow();
+    expect(probes, 1);
+
+    await service.recheckNow(budget: const Duration(milliseconds: 100));
+    expect(probes, 1);
+    expect(service.canReachServer, isTrue);
+  });
+
+  // Startup's token check pinging into the void is the same verdict, and
+  // taking it keeps the session's next requests off the dead link.
+  test('an unanswered ping marks the server down until a retry answers',
+      () async {
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    service.reportServerUnanswered();
+    expect(service.canReachServer, isFalse);
+    expect(probes, 0);
+
+    await Future<void>.delayed(const Duration(milliseconds: 400));
     expect(service.canReachServer, isTrue);
     expect(probes, 1);
   });
