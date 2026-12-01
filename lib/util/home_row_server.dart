@@ -6,7 +6,8 @@ import 'server_url.dart';
 
 /// The addresses of the servers saved on this device other than the one at
 /// [activeBaseUrl], normalized, or null when they can't be read. Saved
-/// servers count whether or not they're signed in right now.
+/// servers count whether or not they're signed in right now, with every
+/// address they're known by (a Plex server's moves between home and away).
 Set<String>? otherSavedServerAddresses(String activeBaseUrl) {
   if (!GetIt.instance.isRegistered<AuthenticationStore>()) return null;
   try {
@@ -18,7 +19,12 @@ Set<String>? otherSavedServerAddresses(String activeBaseUrl) {
       for (final server in GetIt.instance<AuthenticationStore>().getServers())
         if (server.id != activeId &&
             normalizeServerBaseUrl(server.address) != active)
-          normalizeServerBaseUrl(server.address),
+          for (final address in [
+            server.address,
+            ?server.displayAddress,
+            ...server.candidateAddresses,
+          ])
+            normalizeServerBaseUrl(address),
     };
   } catch (_) {
     return null;

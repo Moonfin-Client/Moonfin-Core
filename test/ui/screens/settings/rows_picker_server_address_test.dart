@@ -115,6 +115,15 @@ void main() {
       saved('local', 'http://server'),
       saved('other-id', 'http://other'),
       saved('pin', 'http://pin'),
+      Server(
+        id: 'plex',
+        name: 'plex',
+        address: 'https://plex.example',
+        candidateAddresses: const ['http://10.0.0.9:32400'],
+        version: '1.0',
+        serverType: ServerType.plex,
+        dateAdded: DateTime(2026),
+      ),
     ]);
     when(() => authStore.getUsers(any())).thenReturn(const []);
     GetIt.instance.registerSingleton<AuthenticationStore>(authStore);
@@ -197,6 +206,18 @@ void main() {
       prefs.homeSectionsConfig.map((c) => c.stableId),
       contains('pluginDynamic:collections:http://pin:collection:Old'),
     );
+  });
+
+  testWidgets('leaves rows stamped with another server\'s other address '
+      'alone', (tester) async {
+    await prefs.setHomeSectionsConfig([
+      row('http://10.0.0.9:32400', 'Local'),
+    ]);
+    await pump(tester);
+
+    final rows = localRows();
+    expect(rows, hasLength(2));
+    expect(rows.map((r) => r.serverId), contains('http://10.0.0.9:32400'));
   });
 
   testWidgets('drops a row of this server\'s for a collection that is gone', (

@@ -1087,7 +1087,10 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     final folded = <String>{};
     final added = <HomeSectionConfig>[];
     var nextOrder = _sections.length;
+    final seen = <String>{};
     for (final item in items) {
+      // Paging while the library changes can list an item twice.
+      if (!seen.add(item.id)) continue;
       final matches = byItem[item.id];
       if (matches == null) {
         final cfg = HomeSectionConfig.pluginDynamic(
