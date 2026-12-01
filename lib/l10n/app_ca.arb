@@ -15294,7 +15294,7 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone and iPad for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "El reproductor natiu d'estil Apple no té enviament a altres dispositius, retard d'àudio ni botó de PiP, i el bloqueig de la rotació només hi és a TV en directe",
+    "settingsApplePlayerUiDescription": "El reproductor natiu d'estil Apple no té enviament a altres dispositius ni botó de PiP, i el bloqueig de la rotació només hi és a TV en directe",
     "@settingsApplePlayerUiDescription": {
         "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
     },
@@ -19770,5 +19770,35 @@
     "sharedChangeForEveryone": "Canvia per a tothom",
     "@sharedChangeForEveryone": {
         "description": "Button: change a shared series recording for all users"
+    },
+    "settingsAudioPassthroughSystemNote": "El teu dispositiu Apple decideix pel seu compte quin àudio arriba intacte al teu receptor. DTS i TrueHD sempre es descodifiquen primer al dispositiu.",
+    "@settingsAudioPassthroughSystemNote": {
+        "description": "Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls"
+    },
+    "profilePictureChange": "Canvia la imatge",
+    "@profilePictureChange": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that opens a picker for a new profile picture"
+    },
+    "profilePictureRemove": "Elimina la imatge",
+    "@profilePictureRemove": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that removes its profile picture"
+    },
+    "profilePictureEditHint": "Canvia la imatge de perfil",
+    "@profilePictureEditHint": {
+        "description": "Tooltip and screen reader label of the camera button on the signed-in profile's avatar in the Switch User screen"
+    },
+    "profilePictureUnsupported": "Aquesta imatge no es pot fer servir com a imatge de perfil a {server}",
+    "@profilePictureUnsupported": {
+        "description": "Error under the signed-in profile in the Switch User screen when the picked file can't be used. {server} is the server's product name",
+        "placeholders": {
+            "server": {
+                "type": "String",
+                "example": "Jellyfin"
+            }
+        }
+    },
+    "profilePictureFailed": "No s'ha pogut actualitzar la imatge de perfil",
+    "@profilePictureFailed": {
+        "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
     }
 }
