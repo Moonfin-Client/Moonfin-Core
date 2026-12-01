@@ -73,7 +73,7 @@ void main() {
   });
 
   test('a version the viewer picked plays as that version', () async {
-    final body = await started(version: '4602');
+    final body = await started(version: '4602', picked: true);
     expect(body['file_id'], '4602');
     expect(body['allow_alternate_versions'], isFalse);
     expect(siloSchemaErrors('PlaybackStartBody', body), isEmpty);

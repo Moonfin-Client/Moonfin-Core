@@ -6230,6 +6230,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   }
 
   bool _playLaunchInFlight = false;
+  // False while a play Details started on its own (autoPlay from a home row,
+  // search or a menu) launches: the viewer never saw the version, so Silo
+  // keeps its choice of version as for any play from outside Details.
+  bool _pinLaunchVersion = true;
   bool _autoPlayTriggered = false;
   bool _availableOffline = false;
   DownloadService? _downloadService;
@@ -7202,7 +7206,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
       final isPhoto = item.type == 'Photo';
       final ws = watchStateOf(item);
-      _play(context, item, resume: !isPhoto && ws.hasProgress);
+      _play(
+        context,
+        item,
+        resume: !isPhoto && ws.hasProgress,
+        pinVersion: false,
+      );
     });
   }
 
@@ -9361,9 +9370,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     int? forceMaxBitrateMbps,
     bool forceTranscode = false,
     bool openInExternalPlayer = false,
+    bool pinVersion = true,
   }) async {
     if (_playLaunchInFlight) return;
     _playLaunchInFlight = true;
+    _pinLaunchVersion = pinVersion;
     try {
       final manager = GetIt.instance<PlaybackManager>();
       manager.setBitrateOverride(forceMaxBitrateMbps);
@@ -9382,6 +9393,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       );
     } finally {
       _playLaunchInFlight = false;
+      _pinLaunchVersion = true;
     }
   }
 
@@ -9610,7 +9622,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       audioSelectionExplicit: applyNow && audioSelectionExplicit,
       subtitleSelectionExplicit: applyNow && subtitleSelectionExplicit,
       mediaSourceId: applyNow ? mediaSourceId : null,
-      pinMediaSource: applyNow,
+      pinMediaSource: _pinLaunchVersion,
       enableDirectPlay: directAllowed,
       enableDirectStream: directAllowed,
     );
@@ -9628,7 +9640,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         audioStreamIndex: audioStreamIndex,
         subtitleStreamIndex: subtitleStreamIndex,
         mediaSourceId: mediaSourceId,
-        pinMediaSource: true,
+        pinMediaSource: _pinLaunchVersion,
         audioSelectionExplicit: audioSelectionExplicit,
         subtitleSelectionExplicit: subtitleSelectionExplicit,
       );

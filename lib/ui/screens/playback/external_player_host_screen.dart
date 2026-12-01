@@ -168,6 +168,7 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
           subtitleStreamIndex: _manager.pendingSubtitleStreamIndex,
           startTimeTicks: startTicks,
           mediaSourceId: _manager.pendingMediaSourceId,
+          pinMediaSource: _manager.pendingMediaSourcePinned,
           enableDirectPlay: true,
           enableDirectStream: true,
         );

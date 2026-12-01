@@ -129,6 +129,7 @@ class _TestResolver extends MediaStreamResolver {
 
 const _movie = <String, dynamic>{'Id': 'movie-1', 'Type': 'Movie'};
 const _preroll = <String, dynamic>{'Id': 'preroll-1', 'Type': 'Trailer'};
+const _next = <String, dynamic>{'Id': 'movie-2', 'Type': 'Movie'};
 
 void main() {
   late _TestResolver resolver;
@@ -158,6 +159,34 @@ void main() {
     await manager.playItems(<dynamic>[_movie], mediaSourceId: 'version-1');
     await tester.pump();
     expect(resolver.asks, [('version-1', false), ('version-1', false)]);
+    manager.dispose();
+  });
+
+  testWidgets('an empty version is not pinned', (tester) async {
+    await manager.playItems(
+      <dynamic>[_movie],
+      mediaSourceId: '',
+      pinMediaSource: true,
+    );
+    await tester.pump();
+    expect(resolver.asks.map((ask) => ask.$2), everyElement(isFalse));
+    manager.dispose();
+  });
+
+  testWidgets('the pin stays with its item when the queue moves on', (
+    tester,
+  ) async {
+    await manager.playItems(
+      <dynamic>[_movie, _next],
+      mediaSourceId: 'version-1',
+      pinMediaSource: true,
+    );
+    await tester.pump();
+    resolver.asks.clear();
+    await manager.nextInQueue();
+    await tester.pump();
+    expect(resolver.asks, isNotEmpty);
+    expect(resolver.asks.map((ask) => ask.$2), everyElement(isFalse));
     manager.dispose();
   });
 

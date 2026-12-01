@@ -209,8 +209,8 @@ class PlaybackManager implements AudioOwnable {
 
   /// The version the viewer picked for the item playing, which the server
   /// must play rather than another it plans better. Pinned only while
-  /// [_mediaSourceId] still names it, so a version the server chose and a
-  /// later item stay unpinned.
+  /// [_mediaSourceId] still names it, so a version the server chose stays
+  /// unpinned, and dropped when the queue moves.
   String? _pinnedMediaSourceId;
   bool get _mediaSourcePinned =>
       _pinnedMediaSourceId != null && _pinnedMediaSourceId == _mediaSourceId;
@@ -893,6 +893,7 @@ class PlaybackManager implements AudioOwnable {
   int? get pendingAudioStreamIndex => _pendingItemAudioStreamIndex;
   int? get pendingSubtitleStreamIndex => _pendingItemSubtitleStreamIndex;
   String? get pendingMediaSourceId => _mediaSourceId;
+  bool get pendingMediaSourcePinned => _mediaSourcePinned;
   bool get audioSelectionExplicit => _audioSelectionExplicit;
   bool get subtitleSelectionExplicit => _subtitleSelectionExplicit;
   String? get lastExplicitAudioLanguage => _lastExplicitAudioLanguage;
@@ -1692,6 +1693,7 @@ class PlaybackManager implements AudioOwnable {
       _logCompletion('stop');
       _isAutoNexting = true;
       _mediaSourceId = null;
+      _pinnedMediaSourceId = null;
       _stopAndReportCurrent(skipQueueChange: true).whenComplete(() {
         _isAutoNexting = false;
         _notifySessionEnded();
@@ -2068,6 +2070,7 @@ class PlaybackManager implements AudioOwnable {
     final resolution = _currentResolution ?? _lastPlaybackResolution;
     _isAutoNexting = true;
     _mediaSourceId = null;
+    _pinnedMediaSourceId = null;
     try {
       await _stopAndReportCurrent(skipQueueChange: true);
     } catch (_) {
@@ -2097,6 +2100,7 @@ class PlaybackManager implements AudioOwnable {
     _suppressNextGenericBackendError = true;
     _isAutoNexting = true;
     _mediaSourceId = null;
+    _pinnedMediaSourceId = null;
     try {
       await _stopAndReportCurrent(skipQueueChange: true);
     } catch (_) {
@@ -2121,6 +2125,7 @@ class PlaybackManager implements AudioOwnable {
     final intent = _viewerIntentGeneration;
     _isAutoNexting = true;
     _mediaSourceId = null;
+    _pinnedMediaSourceId = null;
     try {
       await _stopAndReportCurrent(
         skipQueueChange: true,
@@ -2949,6 +2954,7 @@ class PlaybackManager implements AudioOwnable {
     _beginNewPlaybackSource('the queue advanced to another item');
     _requestReplacement(_queuedNextItem);
     _mediaSourceId = null;
+    _pinnedMediaSourceId = null;
     if (_isOfflinePlayback) {
       await _stopAndReportCurrent(skipQueueChange: true);
       final hadNext = queueService.next();
@@ -3124,7 +3130,10 @@ class PlaybackManager implements AudioOwnable {
       _subtitleSelectionExplicit = subtitleSelectionExplicit;
     }
     _mediaSourceId = mediaSourceId;
-    _pinnedMediaSourceId = pinMediaSource ? mediaSourceId : null;
+    _pinnedMediaSourceId =
+        pinMediaSource && (mediaSourceId?.isNotEmpty ?? false)
+            ? mediaSourceId
+            : null;
     _forceTranscodeForQueue = !enableDirectPlay && !enableDirectStream;
     _directPlayAllowedForQueue = enableDirectPlay;
     _streamFromServerForQueue =
@@ -4726,6 +4735,7 @@ class PlaybackManager implements AudioOwnable {
     _requestReplacement(_queuedNextItem);
     _isManualNexting = true;
     _mediaSourceId = null;
+    _pinnedMediaSourceId = null;
     try {
       await _stopAndReportCurrent(skipQueueChange: true, finished: finished);
       _resetBackendSelectionLock();
@@ -4759,6 +4769,7 @@ class PlaybackManager implements AudioOwnable {
       index > 0 ? queued[index - 1] : (queued.isEmpty ? null : queued.last),
     );
     _mediaSourceId = null;
+    _pinnedMediaSourceId = null;
     await _stopAndReportCurrent(skipQueueChange: true);
     _resetBackendSelectionLock();
     queueService.previous();
@@ -4772,6 +4783,7 @@ class PlaybackManager implements AudioOwnable {
       index >= 0 && index < queued.length ? queued[index] : null,
     );
     _mediaSourceId = null;
+    _pinnedMediaSourceId = null;
     await _stopAndReportCurrent(skipQueueChange: true);
     _resetBackendSelectionLock();
     queueService.jumpTo(index);
