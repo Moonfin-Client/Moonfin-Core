@@ -480,13 +480,11 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
     ];
 
     final showName = partOfShow ? (item.seriesName ?? item.name) : item.name;
-    final origMode = widget.prefs.get(UserPreferences.detailOriginalTitleMode);
-    final origTitle = eligibleOriginalTitle(item);
     final hasLogo = logoTag != null && logoId != null && logoId.isNotEmpty;
-    final origSubtitle = detailOriginalTitleSubtitle(
-      showName,
-      origTitle,
-      origMode,
+    final origSubtitle = detailOriginalTitleLine(
+      widget.prefs,
+      item,
+      title: showName,
       hasLogo: hasLogo,
     );
     final Widget mark = hasLogo
@@ -500,7 +498,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
             maxHeight: landscape ? math.min(150.0, size.height * 0.22) : 110,
           )
         : Text(
-            formatInlineTitle(showName, origTitle, origMode).toUpperCase(),
+            detailHeading(widget.prefs, item, title: showName).toUpperCase(),
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,

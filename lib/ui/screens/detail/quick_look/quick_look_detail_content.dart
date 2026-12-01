@@ -460,12 +460,9 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
   Widget _title(AggregatedItem item, bool landscape) {
     final partOfShow = item.type == 'Episode' || item.type == 'Season';
     final number = item.type == 'Episode' ? episodeNumber(item) : null;
-    final origMode = widget.prefs.get(UserPreferences.detailOriginalTitleMode);
-    final origTitle = eligibleOriginalTitle(item);
-    final origSubtitle = detailOriginalTitleSubtitle(
-      item.name,
-      origTitle,
-      origMode,
+    final origSubtitle = detailOriginalTitleLine(
+      widget.prefs,
+      item,
       hasLogo: false,
     );
     return Column(
@@ -475,7 +472,7 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
         Text(
           partOfShow
               ? (item.seriesName ?? item.name)
-              : formatInlineTitle(item.name, origTitle, origMode),
+              : detailHeading(widget.prefs, item),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
@@ -489,7 +486,6 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
           const SizedBox(height: 2),
           OriginalTitleSubtitle(
             text: origSubtitle,
-            color: AppColorScheme.onBackground.withValues(alpha: 0.72),
             fontSize: landscape ? 15 : 13,
           ),
         ],

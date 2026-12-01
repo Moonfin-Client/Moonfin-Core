@@ -1222,9 +1222,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                     padding: EdgeInsets.symmetric(
                       horizontal: _horizontalPadding * scale,
                     ),
-                    // The HUD keeps the bounded width so MarqueeText can detect
-                    // overflow and scroll, while RatingsRow scales down inside
-                    // _FocusedItemHud when the docked panel narrows the row.
+                    // The HUD gets the panel's width so a long title can scroll.
                     child: model.hud,
                   ),
                 Expanded(child: _buildGridArea(context)),
@@ -2607,7 +2605,13 @@ class _FocusedItemHud extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  _MetadataRow(item: item!),
+                  // The HUD's height is fixed, so these rows shrink to fit a
+                  // narrow panel instead of wrapping out of it.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: _MetadataRow(item: item!),
+                  ),
                   const SizedBox(height: 4),
                   FittedBox(
                     fit: BoxFit.scaleDown,

@@ -177,19 +177,7 @@ class _LibrariesCategoryScreen extends StatelessWidget {
                 title: l10n.showOriginalTitle,
                 description: l10n.showOriginalTitleLibraryDescription,
                 icon: Icons.translate_outlined,
-                values: const [
-                  OriginalTitleDisplay.off,
-                  OriginalTitleDisplay.replace,
-                  OriginalTitleDisplay.parentheses,
-                ],
-                labelOf: (v) => switch (v) {
-                  OriginalTitleDisplay.off => l10n.originalTitleModeOff,
-                  OriginalTitleDisplay.replace => l10n.originalTitleModeReplace,
-                  OriginalTitleDisplay.subtitle =>
-                    l10n.originalTitleModeSubtitle,
-                  OriginalTitleDisplay.parentheses =>
-                    l10n.originalTitleModeParentheses,
-                },
+                labelOf: (mode) => originalTitleModeLabel(l10n, mode),
                 onChanged: _pushPersonalizationSync,
               ),
               SwitchPreferenceTile(

@@ -578,13 +578,11 @@ class _StageDetailContentState extends State<StageDetailContent>
     );
 
     final showName = partOfShow ? (item.seriesName ?? item.name) : item.name;
-    final origMode = widget.prefs.get(UserPreferences.detailOriginalTitleMode);
-    final origTitle = eligibleOriginalTitle(item);
     final hasLogo = logoTag != null && logoId != null && logoId.isNotEmpty;
-    final origSubtitle = detailOriginalTitleSubtitle(
-      showName,
-      origTitle,
-      origMode,
+    final origSubtitle = detailOriginalTitleLine(
+      widget.prefs,
+      item,
+      title: showName,
       hasLogo: hasLogo,
     );
     final Widget mark = hasLogo
@@ -598,7 +596,7 @@ class _StageDetailContentState extends State<StageDetailContent>
             maxHeight: landscape ? math.min(110.0, size.height * 0.16) : 90,
           )
         : Text(
-            formatInlineTitle(showName, origTitle, origMode),
+            detailHeading(widget.prefs, item, title: showName),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: titleStyle,
@@ -614,7 +612,6 @@ class _StageDetailContentState extends State<StageDetailContent>
           const SizedBox(height: 4),
           OriginalTitleSubtitle(
             text: origSubtitle,
-            color: AppColorScheme.onBackground.withValues(alpha: 0.72),
             fontSize: landscape ? 16 : 14,
           ),
         ],

@@ -237,15 +237,7 @@ class _DetailsScreenSettingsScreenState
                     title: l10n.showOriginalTitle,
                     description: l10n.showOriginalTitleDetailsDescription,
                     icon: Icons.translate_outlined,
-                    labelOf: (v) => switch (v) {
-                      OriginalTitleDisplay.off => l10n.originalTitleModeOff,
-                      OriginalTitleDisplay.replace =>
-                        l10n.originalTitleModeReplace,
-                      OriginalTitleDisplay.subtitle =>
-                        l10n.originalTitleModeSubtitle,
-                      OriginalTitleDisplay.parentheses =>
-                        l10n.originalTitleModeParentheses,
-                    },
+                    labelOf: (mode) => originalTitleModeLabel(l10n, mode),
                     onChanged: _pushPersonalizationSync,
                   ),
                   SwitchPreferenceTile(

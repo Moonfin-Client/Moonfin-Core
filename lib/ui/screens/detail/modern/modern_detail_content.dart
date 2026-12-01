@@ -4334,13 +4334,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               : item.albumArtist
           : item.name;
 
-      final itemName = series?.name ?? item.name;
-      final origMode = widget.prefs.get(UserPreferences.detailOriginalTitleMode);
-      final origTitle = eligibleOriginalTitle(series ?? item);
-      final origSubtitle = detailOriginalTitleSubtitle(
-        itemName,
-        origTitle,
-        origMode,
+      final origSubtitle = detailOriginalTitleLine(
+        widget.prefs,
+        series ?? item,
         hasLogo: false,
       );
 
@@ -4353,7 +4349,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               maxWidth: _landscape ? 600 : (MediaQuery.sizeOf(context).width - 40),
             ),
             child: MarqueeText(
-              text: formatInlineTitle(itemName, origTitle, origMode),
+              text: detailHeading(widget.prefs, series ?? item),
               style: textTheme.displaySmall?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: _titleColor,
@@ -4369,7 +4365,6 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               ),
               child: OriginalTitleSubtitle(
                 text: origSubtitle,
-                color: AppColorScheme.onBackground.withValues(alpha: 0.72),
                 fontSize: _landscape ? 16 : 14,
               ),
             ),
@@ -4638,18 +4633,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                 ),
               ),
             ),
-            if (detailOriginalTitleSubtitle(
-                  item.name,
-                  eligibleOriginalTitle(item),
-                  widget.prefs.get(UserPreferences.detailOriginalTitleMode),
-                  hasLogo: true,
-                )
+            if (detailOriginalTitleLine(widget.prefs, item, hasLogo: true)
                 case final origSubtitle?)
               Padding(
                 padding: const EdgeInsets.only(top: 2, bottom: 2),
                 child: OriginalTitleSubtitle(
                   text: origSubtitle,
-                  color: AppColorScheme.onBackground.withValues(alpha: 0.72),
                   fontSize: _landscape ? 16 : 14,
                 ),
               ),
@@ -4660,11 +4649,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               children: [
                 Flexible(
                   child: Text(
-                    formatInlineTitle(
-                      item.name,
-                      eligibleOriginalTitle(item),
-                      widget.prefs.get(UserPreferences.detailOriginalTitleMode),
-                    ),
+                    detailHeading(widget.prefs, item),
                     style: (_landscape
                             ? textTheme.displaySmall
                             : textTheme.headlineMedium)
@@ -4674,18 +4659,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                 ..._versionBadge(item, selectedSource, textTheme),
               ],
             ),
-            if (detailOriginalTitleSubtitle(
-                  item.name,
-                  eligibleOriginalTitle(item),
-                  widget.prefs.get(UserPreferences.detailOriginalTitleMode),
-                  hasLogo: false,
-                )
+            if (detailOriginalTitleLine(widget.prefs, item, hasLogo: false)
                 case final origSubtitle?)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: OriginalTitleSubtitle(
                   text: origSubtitle,
-                  color: AppColorScheme.onBackground.withValues(alpha: 0.72),
                   fontSize: _landscape ? 16 : 14,
                 ),
               ),
@@ -5517,19 +5496,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                     ],
                   ),
                 ),
-                if (detailOriginalTitleSubtitle(
-                      item.name,
-                      eligibleOriginalTitle(item),
-                      widget.prefs.get(UserPreferences.detailOriginalTitleMode),
-                      hasLogo: true,
-                    )
+                if (detailOriginalTitleLine(widget.prefs, item, hasLogo: true)
                     case final origSubtitle?) ...[
                   const SizedBox(height: 4),
-                  OriginalTitleSubtitle(
-                    text: origSubtitle,
-                    color: AppColorScheme.onBackground.withValues(alpha: 0.72),
-                    fontSize: 16,
-                  ),
+                  OriginalTitleSubtitle(text: origSubtitle),
                 ],
                 const SizedBox(height: 6),
               ] else ...[
@@ -5539,30 +5509,17 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                   children: [
                     Flexible(
                       child: Text(
-                        formatInlineTitle(
-                          item.name,
-                          eligibleOriginalTitle(item),
-                          widget.prefs.get(UserPreferences.detailOriginalTitleMode),
-                        ),
+                        detailHeading(widget.prefs, item),
                         style: textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w700, color: _titleColor),
                       ),
                     ),
                     ..._versionBadge(item, selectedSource, textTheme),
                   ],
                 ),
-                if (detailOriginalTitleSubtitle(
-                      item.name,
-                      eligibleOriginalTitle(item),
-                      widget.prefs.get(UserPreferences.detailOriginalTitleMode),
-                      hasLogo: false,
-                    )
+                if (detailOriginalTitleLine(widget.prefs, item, hasLogo: false)
                     case final origSubtitle?) ...[
                   const SizedBox(height: 4),
-                  OriginalTitleSubtitle(
-                    text: origSubtitle,
-                    color: AppColorScheme.onBackground.withValues(alpha: 0.72),
-                    fontSize: 16,
-                  ),
+                  OriginalTitleSubtitle(text: origSubtitle),
                 ],
                 const SizedBox(height: 6),
               ],

@@ -1,7 +1,10 @@
 import 'package:flutter/widgets.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 
 import '../data/models/aggregated_item.dart';
+import '../l10n/app_localizations.dart';
 import '../preference/preference_constants.dart';
+import '../preference/user_preferences.dart';
 import 'accent_folding.dart';
 
 /// Returns [item.originalTitle] for item types that can display an original
@@ -59,11 +62,47 @@ String? detailOriginalTitleSubtitle(
   return mode == OriginalTitleDisplay.subtitle ? distinct : null;
 }
 
+/// [item]'s heading as the Details Page setting shows it. [title] stands in
+/// for the item's own name, such as a series name over its featured book.
+String detailHeading(
+  UserPreferences prefs,
+  AggregatedItem item, {
+  String? title,
+}) => formatInlineTitle(
+  title ?? item.name,
+  eligibleOriginalTitle(item),
+  prefs.get(UserPreferences.detailOriginalTitleMode),
+);
+
+/// The original title line under [item]'s heading, or under its logo when
+/// [hasLogo], or null when the Details Page setting shows none.
+String? detailOriginalTitleLine(
+  UserPreferences prefs,
+  AggregatedItem item, {
+  String? title,
+  required bool hasLogo,
+}) => detailOriginalTitleSubtitle(
+  title ?? item.name,
+  eligibleOriginalTitle(item),
+  prefs.get(UserPreferences.detailOriginalTitleMode),
+  hasLogo: hasLogo,
+);
+
+String originalTitleModeLabel(
+  AppLocalizations l10n,
+  OriginalTitleDisplay mode,
+) => switch (mode) {
+  OriginalTitleDisplay.off => l10n.originalTitleModeOff,
+  OriginalTitleDisplay.replace => l10n.originalTitleModeReplace,
+  OriginalTitleDisplay.subtitle => l10n.originalTitleModeSubtitle,
+  OriginalTitleDisplay.parentheses => l10n.originalTitleModeParentheses,
+};
+
 /// Compact single-line subtitle widget for displaying an item's original title
 /// underneath a detail screen's title or logo.
 class OriginalTitleSubtitle extends StatelessWidget {
   final String text;
-  final Color color;
+  final Color? color;
   final double fontSize;
   final TextAlign? textAlign;
   final List<Shadow>? shadows;
@@ -71,7 +110,7 @@ class OriginalTitleSubtitle extends StatelessWidget {
   const OriginalTitleSubtitle({
     super.key,
     required this.text,
-    required this.color,
+    this.color,
     this.fontSize = 16,
     this.textAlign,
     this.shadows,
@@ -85,7 +124,7 @@ class OriginalTitleSubtitle extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       textAlign: textAlign,
       style: TextStyle(
-        color: color,
+        color: color ?? AppColorScheme.onBackground.withValues(alpha: 0.72),
         fontSize: fontSize,
         fontWeight: FontWeight.w500,
         height: 1.2,

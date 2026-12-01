@@ -379,22 +379,17 @@ class NouveauHeroState extends State<NouveauHero> {
           )
         : null;
 
-    final itemName = series?.name ?? item.name;
-    final origMode = widget.prefs.get(UserPreferences.detailOriginalTitleMode);
-    final origTitle = eligibleOriginalTitle(series ?? item);
-
+    final titleItem = series ?? item;
     final branding = _NouveauBranding(
-      title: formatInlineTitle(itemName, origTitle, origMode),
-      logoSubtitle: detailOriginalTitleSubtitle(
-        itemName,
-        origTitle,
-        origMode,
+      title: detailHeading(widget.prefs, titleItem),
+      logoSubtitle: detailOriginalTitleLine(
+        widget.prefs,
+        titleItem,
         hasLogo: true,
       ),
-      fallbackSubtitle: detailOriginalTitleSubtitle(
-        itemName,
-        origTitle,
-        origMode,
+      fallbackSubtitle: detailOriginalTitleLine(
+        widget.prefs,
+        titleItem,
         hasLogo: false,
       ),
       subtitleFontSize: isPhonePortrait ? 14 : 16,
@@ -1701,7 +1696,6 @@ class _NouveauBrandingState extends State<_NouveauBranding> {
         const SizedBox(height: 4),
         OriginalTitleSubtitle(
           text: subtitle,
-          color: AppColorScheme.onBackground.withValues(alpha: 0.72),
           fontSize: widget.subtitleFontSize,
         ),
       ],

@@ -242,13 +242,10 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
         ? math.min(160.0, MediaQuery.sizeOf(context).height * 0.21)
         : 110.0;
 
-    final origMode = widget.prefs.get(UserPreferences.detailOriginalTitleMode);
-    final origTitle = eligibleOriginalTitle(item);
     final hasLogo = logoTag != null && logoId != null && logoId.isNotEmpty;
-    final origSubtitle = detailOriginalTitleSubtitle(
-      item.name,
-      origTitle,
-      origMode,
+    final origSubtitle = detailOriginalTitleLine(
+      widget.prefs,
+      item,
       hasLogo: hasLogo,
     );
 
@@ -267,7 +264,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
       showMark = Text(
         isEpisodeOrSeason
             ? (item.seriesName ?? item.name)
-            : formatInlineTitle(item.name, origTitle, origMode),
+            : detailHeading(widget.prefs, item),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: _titleStyle(landscape),

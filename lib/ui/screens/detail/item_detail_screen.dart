@@ -4169,6 +4169,11 @@ class _HeaderSection extends StatelessWidget {
     final isCollection = item.type == 'BoxSet';
     final seerrStatus = seerrItemStatus(viewModel);
     final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final hasLogo =
+        !isEpisode &&
+        item.logoImageTag != null &&
+        visibility.shows(DetailSection.logo);
+    final origSubtitle = detailOriginalTitleLine(prefs, item, hasLogo: hasLogo);
 
     final infoColumn = Column(
       crossAxisAlignment: isMobile
@@ -4216,71 +4221,55 @@ class _HeaderSection extends StatelessWidget {
               ],
             ),
           ),
-        ...() {
-          final origMode = prefs.get(UserPreferences.detailOriginalTitleMode);
-          final origTitle = eligibleOriginalTitle(item);
-          final hasLogo = !isEpisode &&
-              item.logoImageTag != null &&
-              visibility.shows(DetailSection.logo);
-          final origSubtitle = detailOriginalTitleSubtitle(
-            item.name,
-            origTitle,
-            origMode,
-            hasLogo: hasLogo,
-          );
-          return <Widget>[
-            if (hasLogo)
-              Padding(
-                padding: EdgeInsets.only(bottom: origSubtitle != null ? 6 : 12),
-                child: isMobile
-                    ? Center(
-                        child: LogoView(
-                          imageUrl: imageApi.getLogoImageUrl(
-                            item.id,
-                            maxWidth: 240,
-                            tag: item.logoImageTag,
-                          ),
-                          maxHeight: 56,
-                          maxWidth: 240,
-                        ),
-                      )
-                    : LogoView(
-                        imageUrl: imageApi.getLogoImageUrl(
-                          item.id,
-                          maxWidth: 350,
-                          tag: item.logoImageTag,
-                        ),
-                        maxHeight: 80,
-                        maxWidth: 350,
+        if (hasLogo)
+          Padding(
+            padding: EdgeInsets.only(bottom: origSubtitle != null ? 6 : 12),
+            child: isMobile
+                ? Center(
+                    child: LogoView(
+                      imageUrl: imageApi.getLogoImageUrl(
+                        item.id,
+                        maxWidth: 240,
+                        tag: item.logoImageTag,
                       ),
-              )
-            else
-              Text(
-                formatInlineTitle(item.name, origTitle, origMode),
-                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                  color: isNeon
-                      ? AppColorScheme.accent
-                      : AppColorScheme.onBackground,
-                  fontWeight: FontWeight.bold,
-                  shadows: _textShadows,
-                  fontSize: isMobile ? 24 : null,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: isMobile ? TextAlign.center : null,
-              ),
-            if (origSubtitle != null) ...[
-              const SizedBox(height: 4),
-              OriginalTitleSubtitle(
-                text: origSubtitle,
-                color: AppColorScheme.onBackground.withValues(alpha: 0.72),
-                fontSize: isMobile ? 14 : 16,
-                textAlign: isMobile ? TextAlign.center : null,
-                shadows: _textShadows,
-              ),
-            ],
-          ];
-        }(),
+                      maxHeight: 56,
+                      maxWidth: 240,
+                    ),
+                  )
+                : LogoView(
+                    imageUrl: imageApi.getLogoImageUrl(
+                      item.id,
+                      maxWidth: 350,
+                      tag: item.logoImageTag,
+                    ),
+                    maxHeight: 80,
+                    maxWidth: 350,
+                  ),
+          )
+        else
+          Text(
+            detailHeading(prefs, item),
+            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+              color: isNeon
+                  ? AppColorScheme.accent
+                  : AppColorScheme.onBackground,
+              fontWeight: FontWeight.bold,
+              shadows: _textShadows,
+              fontSize: isMobile ? 24 : null,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: isMobile ? TextAlign.center : null,
+          ),
+        if (origSubtitle != null) ...[
+          const SizedBox(height: 4),
+          OriginalTitleSubtitle(
+            text: origSubtitle,
+            fontSize: isMobile ? 14 : 16,
+            textAlign: isMobile ? TextAlign.center : null,
+            shadows: _textShadows,
+          ),
+        ],
         const SizedBox(height: 8),
         DetailMetadataRow(
           item: item,

@@ -708,11 +708,10 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
         ? (item.logoImageTag != null ? item.id : item.seriesId)
         : null;
     final itemName = realName ?? item.name;
-    final origMode = widget.prefs.get(UserPreferences.detailOriginalTitleMode);
-    final origTitle = eligibleOriginalTitle(titleItem ?? item);
+    final titleSource = titleItem ?? item;
 
     final titleText = Text(
-      formatInlineTitle(itemName, origTitle, origMode),
+      detailHeading(widget.prefs, titleSource, title: itemName),
       style: (_landscape ? textTheme.displaySmall : textTheme.headlineMedium)
           ?.copyWith(fontWeight: FontWeight.w700, color: _titleColor),
     );
@@ -825,10 +824,10 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     if (logoTag != null && logoId != null) {
       final itemLogoHeight = (_landscape ? 90.0 : 64.0) * logoScaleFactor;
       final itemLogoWidth = (_landscape ? 360.0 : 260.0) * logoScaleFactor;
-      final origSubtitle = detailOriginalTitleSubtitle(
-        itemName,
-        origTitle,
-        origMode,
+      final origSubtitle = detailOriginalTitleLine(
+        widget.prefs,
+        titleSource,
+        title: itemName,
         hasLogo: true,
       );
       final logoRow = SizedBox(
@@ -862,23 +861,21 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
           const SizedBox(height: 4),
           OriginalTitleSubtitle(
             text: origSubtitle,
-            color: AppColorScheme.onBackground.withValues(alpha: 0.72),
             fontSize: _landscape ? 16 : 14,
           ),
         ],
       );
     }
 
-    final origSubtitle = detailOriginalTitleSubtitle(
-      itemName,
-      origTitle,
-      origMode,
+    final origSubtitle = detailOriginalTitleLine(
+      widget.prefs,
+      titleSource,
+      title: itemName,
       hasLogo: false,
     );
     final Widget heading = hasMultipleVersions
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(child: titleText),
               const SizedBox(width: 16),
@@ -895,7 +892,6 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
         const SizedBox(height: 4),
         OriginalTitleSubtitle(
           text: origSubtitle,
-          color: AppColorScheme.onBackground.withValues(alpha: 0.72),
           fontSize: _landscape ? 16 : 14,
         ),
       ],

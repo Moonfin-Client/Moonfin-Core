@@ -749,11 +749,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    formatInlineTitle(
-                      item.name,
-                      eligibleOriginalTitle(item),
-                      widget.prefs.get(UserPreferences.detailOriginalTitleMode),
-                    ),
+                    detailHeading(widget.prefs, item),
                     style: TextStyle(
                       color: _ink(),
                       fontSize: 30,
@@ -971,11 +967,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        formatInlineTitle(
-                          item.name,
-                          eligibleOriginalTitle(item),
-                          widget.prefs.get(UserPreferences.detailOriginalTitleMode),
-                        ).toUpperCase(),
+                        detailHeading(widget.prefs, item).toUpperCase(),
                         style: TextStyle(
                           color: _muted,
                           fontSize: 14,
@@ -1489,11 +1481,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           Text(
-            formatInlineTitle(
-              item.name,
-              eligibleOriginalTitle(item),
-              widget.prefs.get(UserPreferences.detailOriginalTitleMode),
-            ),
+            detailHeading(widget.prefs, item),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -1504,12 +1492,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               letterSpacing: -1.6,
             ),
           ),
-          if (detailOriginalTitleSubtitle(
-                item.name,
-                eligibleOriginalTitle(item),
-                widget.prefs.get(UserPreferences.detailOriginalTitleMode),
-                hasLogo: false,
-              )
+          if (detailOriginalTitleLine(widget.prefs, item, hasLogo: false)
               case final origSubtitle?) ...[
             const SizedBox(height: 4),
             OriginalTitleSubtitle(
@@ -2659,11 +2642,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
             ),
             const SizedBox(height: 4),
             Text(
-              formatInlineTitle(
-                item.name,
-                eligibleOriginalTitle(item),
-                widget.prefs.get(UserPreferences.detailOriginalTitleMode),
-              ),
+              detailHeading(widget.prefs, item),
               style: TextStyle(
                 color: _ink(),
                 fontSize: 30,
@@ -2672,12 +2651,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                 letterSpacing: -0.6,
               ),
             ),
-            if (detailOriginalTitleSubtitle(
-                  item.name,
-                  eligibleOriginalTitle(item),
-                  widget.prefs.get(UserPreferences.detailOriginalTitleMode),
-                  hasLogo: false,
-                )
+            if (detailOriginalTitleLine(widget.prefs, item, hasLogo: false)
                 case final origSubtitle?) ...[
               const SizedBox(height: 2),
               OriginalTitleSubtitle(
