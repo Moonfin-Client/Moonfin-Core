@@ -61,12 +61,13 @@ class QuickReturnWrapper extends StatefulWidget {
 }
 
 class _QuickReturnWrapperState extends State<QuickReturnWrapper>
-    with RouteAware {
+    with RouteAware, WidgetsBindingObserver {
   bool _isScrolledAway = false;
   bool _interceptorRegistered = false;
   bool _routeIsOnTop = true;
   ModalRoute<dynamic>? _observedRoute;
   VoidCallback? _detachQuickReturn;
+  bool _quickReturnAttached = false;
 
   @override
   void initState() {
@@ -79,10 +80,14 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _detachQuickReturn ??= NavigationLayout.attachQuickReturn(
-      context,
-      _returnIfAway,
-    );
+    if (!_quickReturnAttached) {
+      _quickReturnAttached = true;
+      _detachQuickReturn = NavigationLayout.attachQuickReturn(
+        context,
+        _returnIfAway,
+      );
+      if (_detachQuickReturn == null) WidgetsBinding.instance.addObserver(this);
+    }
     final route = ModalRoute.of(context);
     if (route == null || route == _observedRoute) return;
     if (_observedRoute != null) routeLifecycleObserver.unsubscribe(this);
@@ -113,6 +118,7 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
   @override
   void dispose() {
     _detachQuickReturn?.call();
+    WidgetsBinding.instance.removeObserver(this);
     _unregisterInterceptor();
     if (_observedRoute != null) routeLifecycleObserver.unsubscribe(this);
     widget.scrollController?.removeListener(_updateScrollState);
@@ -158,6 +164,12 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
     if (widget.topFocusNode?.hasFocus ?? false) return false;
     _returnToStart();
     return true;
+  }
+
+  // Only registered when no NavigationLayout above handles the tap.
+  @override
+  void handleStatusBarTap() {
+    if (mounted && _routeIsOnTop) _returnIfAway();
   }
 
   bool _returnIfAway() {

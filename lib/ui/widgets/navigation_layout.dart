@@ -134,12 +134,13 @@ class NavigationLayout extends StatefulWidget {
       false;
 
   /// Sends scroll-to-top taps to [returnToStart]. Call the result to detach.
-  static VoidCallback attachQuickReturn(
+  /// Returns null when [context] has no layout above it.
+  static VoidCallback? attachQuickReturn(
     BuildContext context,
     bool Function() returnToStart,
   ) {
     final state = context.findAncestorStateOfType<_NavigationLayoutState>();
-    if (state == null) return () {};
+    if (state == null) return null;
     state._quickReturn = returnToStart;
     return () {
       if (state._quickReturn == returnToStart) state._quickReturn = null;
@@ -175,8 +176,8 @@ class _NavigationLayoutState extends State<NavigationLayout>
   bool _userScrolling = false;
   double _scrollTravel = 0;
   ModalRoute<dynamic>? _observedRoute;
-  // The outermost vertical scrollable that last moved.
-  ScrollableState? _mainScrollable;
+  // Outermost vertical scrollables that have moved.
+  final _pageScrollables = <ScrollableState>{};
   bool Function()? _quickReturn;
   final _playbackManager = GetIt.instance<PlaybackManager>();
   StreamSubscription? _playSub;
@@ -233,29 +234,32 @@ class _NavigationLayoutState extends State<NavigationLayout>
     _bottomMinimized.value = false;
   }
 
-  bool _trackMainScrollable(ScrollNotification n) {
+  bool _trackPageScrollable(ScrollNotification n) {
     if (n.metrics.axis != Axis.vertical || n.depth > 1) return false;
     final notificationContext = n.context;
     if (notificationContext == null) return false;
     final scrollable = Scrollable.maybeOf(notificationContext);
-    if (scrollable != null) _mainScrollable = scrollable;
+    if (scrollable != null) _pageScrollables.add(scrollable);
     return false;
   }
 
   bool _scrollContentToTop() {
     if (_quickReturn?.call() ?? false) return true;
-    final scrollable = _mainScrollable;
-    if (scrollable == null || !scrollable.mounted) return false;
-    final position = scrollable.position;
-    if (!position.hasPixels || position.pixels <= position.minScrollExtent) {
-      return false;
+    _pageScrollables.removeWhere((scrollable) => !scrollable.mounted);
+    var moved = false;
+    for (final scrollable in _pageScrollables) {
+      final position = scrollable.position;
+      if (!position.hasPixels || position.pixels <= position.minScrollExtent) {
+        continue;
+      }
+      position.animateTo(
+        position.minScrollExtent,
+        duration: const Duration(milliseconds: 1000),
+        curve: Curves.easeOutCirc,
+      );
+      moved = true;
     }
-    position.animateTo(
-      position.minScrollExtent,
-      duration: const Duration(milliseconds: 1000),
-      curve: Curves.easeOutCirc,
-    );
-    return true;
+    return moved;
   }
 
   // Scaffold only scrolls PrimaryScrollController, which most pages don't use.
@@ -386,7 +390,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
   Widget get _content => KeyedSubtree(
     key: _contentKey,
     child: NotificationListener<ScrollNotification>(
-      onNotification: _trackMainScrollable,
+      onNotification: _trackPageScrollable,
       child: Focus(
         focusNode: _contentFocusNode,
         skipTraversal: true,
