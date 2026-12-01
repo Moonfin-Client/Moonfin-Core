@@ -1,0 +1,144 @@
+name: "Bug: Other"
+description: Crashes, sign-in, downloads, games, casting, sync and anything that isn't playback, UI or Seerr
+title: "[Bug] "
+labels: ["Bug"]
+body:
+  - type: input
+    id: app_version
+    attributes:
+      label: Moonfin version
+      description: The app version / release tag (e.g., 3.1.1)
+      placeholder: 3.1.1
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android
+        - Android TV
+        - Fire TV (Fire OS)
+        - iOS
+        - tvOS
+        - Web
+        - macOS
+        - Windows
+        - Linux
+    validations:
+      required: true
+
+  - type: input
+    id: platform_version
+    attributes:
+      label: OS version
+      description: "e.g. Android 14, iOS 17.4, macOS 15.1, Windows 11 23H2, Ubuntu 24.04"
+      placeholder: e.g. Android 14
+    validations:
+      required: true
+
+  - type: input
+    id: device_model
+    attributes:
+      label: Device model
+      description: "e.g. Pixel 8, iPhone 15, MacBook Air M2, etc."
+    validations:
+      required: false
+
+  - type: dropdown
+    id: server_type
+    attributes:
+      label: Server
+      description: The media server Moonfin is signed in to
+      options:
+        - Jellyfin
+        - Emby
+        - Plex
+        - Silo
+        - Audiobookshelf
+    validations:
+      required: true
+
+  - type: input
+    id: server_version
+    attributes:
+      label: Server version
+      description: "e.g. 10.10.0 for Jellyfin, 4.8.11.0 for Emby or 1.43.0 for Plex"
+      placeholder: e.g. 10.10.0
+    validations:
+      required: true
+
+  - type: input
+    id: moonbase_version
+    attributes:
+      label: Moonbase version
+      description: "The Moonbase server plugin's version, shown on your server's plugins page. On Plex it's the Moonbase for Plex companion's version. Leave it blank if the server doesn't run Moonbase."
+      placeholder: e.g. 3.1.1.0
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - App crashes or won't start
+        - Sign-in / adding a server
+        - Downloads / offline
+        - Games / RomM
+        - Books / reader
+        - Casting / remote control
+        - Watch Party / SyncPlay
+        - Notifications
+        - Settings sync
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: Describe the problem and what you expected instead. Type out any error message exactly as it appears.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Frequency
+      options:
+        - Always
+        - Sometimes
+        - Once
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Diagnostic log
+      description: |
+        A log is usually what gets a bug like this fixed. Diagnostic logging is off by default and is kept in memory only, so turn it on before you reproduce the problem.
+
+        1. Settings > About > Diagnostics & Logging
+        2. Turn on "Diagnostic Logging"
+        3. Reproduce the problem, and don't restart the app afterwards, restarting clears the buffer
+        4. Press "Copy all logs" and paste the result here
+
+        If the app crashes before you can copy anything, say so here. Full instructions are on the [Collecting Logs](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Collecting-Logs) wiki page.
+      render: shell
+    validations:
+      required: false

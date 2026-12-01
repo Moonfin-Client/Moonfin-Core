@@ -17521,7 +17521,7 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "Apples inbyggda spelare har varken casting, ljudfördröjning eller PiP-knapp, och rotationslåset fungerar endast i Live TV",
+    "settingsApplePlayerUiDescription": "Apples inbyggda spelare har ingen knapp för casting eller PiP, och rotationslåset fungerar endast i Live TV",
     "@settingsApplePlayerUiDescription": {
         "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
     },
@@ -19655,5 +19655,9 @@
     "sharedChangeForEveryone": "Förändring för alla",
     "@sharedChangeForEveryone": {
         "description": "Button: change a shared series recording for all users"
+    },
+    "settingsAudioPassthroughSystemNote": "Din Apple enhet avgör själv vilket ljud som ska skickas vidare till din mottagare utan att bearbetas. DTS och TrueHD avkodas alltid först på enheten.",
+    "@settingsAudioPassthroughSystemNote": {
+        "description": "Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls"
     }
 }

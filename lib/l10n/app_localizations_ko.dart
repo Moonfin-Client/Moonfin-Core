@@ -196,6 +196,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get accountActive => '사용 중';
 
   @override
+  String get profilePictureChange => 'Change picture';
+
+  @override
+  String get profilePictureRemove => 'Remove picture';
+
+  @override
+  String get profilePictureEditHint => 'Change profile picture';
+
+  @override
+  String profilePictureUnsupported(String server) {
+    return 'This image can\'t be used as a profile picture on $server';
+  }
+
+  @override
+  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+
+  @override
   String get addUser => '사용자 추가';
 
   @override

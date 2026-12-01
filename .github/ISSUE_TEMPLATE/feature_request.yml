@@ -30,6 +30,7 @@ body:
       options:
         - Android
         - Android TV
+        - Fire TV (Fire OS)
         - iOS
         - tvOS
         - Web
@@ -45,10 +46,14 @@ body:
     attributes:
       label: Server
       description: Which server(s) does this apply to?
+      multiple: true
       options:
         - Jellyfin
         - Emby
-        - Both / Not server-specific
+        - Plex
+        - Silo
+        - Audiobookshelf
+        - All / Not server-specific
     validations:
       required: true
 

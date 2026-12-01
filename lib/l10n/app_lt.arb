@@ -2452,7 +2452,7 @@
     "@deleteSeason": {
         "description": "Dialog title for deleting a season"
     },
-    "deleteAllEpisodesInSeason": "Ištrinti visus atsisiųstus epizodus iš {season}sezono ?",
+    "deleteAllEpisodesInSeason": "Ištrinti visus atsisiųstus epizodus iš {season} sezono ?",
     "@deleteAllEpisodesInSeason": {
         "description": "Confirmation to delete all episodes in a season",
         "placeholders": {
@@ -3028,7 +3028,7 @@
     "@stillWatchingPrompt": {
         "description": "Setting for still watching prompt"
     },
-    "afterEpisodesAndHours": "Po {episodes}epizodų / {hours} val.",
+    "afterEpisodesAndHours": "Po {episodes} epizodų / {hours} val.",
     "@afterEpisodesAndHours": {
         "description": "Still watching prompt interval",
         "placeholders": {
@@ -10275,5 +10275,121 @@
     "sidebarStyleMosaicHint": "Skydelis iš plytelių su bibliotekų paveikslėliais",
     "@sidebarStyleMosaicHint": {
         "description": "Hint under the Mosaic sidebar style option"
+    },
+    "autoDownloadNewEpisodes": "Automatiškai atsisiųsti naujus epizodus",
+    "@autoDownloadNewEpisodes": {
+        "description": "Row in the download sheet of a series that subscribes it to automatic downloads"
+    },
+    "downloadNotificationSeriesEpisodes": "{series}: {count, plural, =1{1 epizodas} other{{count} epizodai}}",
+    "@downloadNotificationSeriesEpisodes": {
+        "description": "System notification body for a finished batch that all belongs to one series",
+        "placeholders": {
+            "series": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "smartDownloadsEnable": "Atsisiųsti kitus epizodus",
+    "@smartDownloadsEnable": {
+        "description": "Switch that swaps a watched downloaded episode for the next episodes of the series"
+    },
+    "autoDownloadKeepUnwatched": "Palikti nežiūrėtus epizodus",
+    "@autoDownloadKeepUnwatched": {
+        "description": "Setting that caps how many unwatched episodes per series stay downloaded"
+    },
+    "autoDownloadDelete": "Ištrinti atsisiųstus epizodus",
+    "@autoDownloadDelete": {
+        "description": "Setting that picks how soon an auto-downloaded episode is removed after it was watched"
+    },
+    "autoDownloadStorageFullTitle": "Nepakanka vietos naujiems epizodams",
+    "@autoDownloadStorageFullTitle": {
+        "description": "System notification title when the automatic check has to hold new episodes back"
+    },
+    "librarySortDateEpisodeAdded": "Epizodo pridėjimo data",
+    "@librarySortDateEpisodeAdded": {
+        "description": "Sort option for series: when the newest episode was added"
+    },
+    "recordPromptSameEpisode": "Tas pats epizodas (S{season}E{episode})",
+    "@recordPromptSameEpisode": {
+        "description": "Note under the future showing when its season and episode match the program airing now",
+        "placeholders": {
+            "season": {
+                "type": "int"
+            },
+            "episode": {
+                "type": "int"
+            }
+        }
+    },
+    "settingsPreviewShowEpisodesNote": "Tai keičia tik vienos kolekcijos eilutes pridėtas eilutes. Kolekcijų eilutės atrodo taip pat.",
+    "@settingsPreviewShowEpisodesNote": {
+        "description": "Note over the Settings live preview while the Show Individual Episodes setting in Row Options has focus, explaining that it doesn't change the Collections row the preview shows"
+    },
+    "showCalendarButtonSubtitle": "Rodyti būsimų epizodų ir filmų kalendorių naršymo juostoje",
+    "@showCalendarButtonSubtitle": {
+        "description": "Subtitle of the Show Calendar Button setting"
+    },
+    "calendarSettingsUnmonitoredSubtitle": "Taip pat rodyti epizodus ir filmus, kurių Sonarr ir Radarr nėra nustatyti atsisiųsti",
+    "@calendarSettingsUnmonitoredSubtitle": {
+        "description": "Subtitle of the Include unmonitored calendar setting"
+    },
+    "calendarSettingsSpecialsSubtitle": "0 sezono epizodai, pavyzdžiui, papildomi epizodai ir šventiniai specialieji epizodai",
+    "@calendarSettingsSpecialsSubtitle": {
+        "description": "Subtitle of the Specials calendar setting"
+    },
+    "calendarSettingsColorByDescription": "Tipas atskiria epizodus nuo filmų. Būsena rodo, kas yra jūsų bibliotekoje, kas netrukus pasirodys, o ko trūksta.",
+    "@calendarSettingsColorByDescription": {
+        "description": "Description of the Color by calendar setting"
+    },
+    "calendarSettingsSpoilerSafeSubtitle": "Slėpti epizodų pavadinimus ir miniatiūras, kuriuos dar nežiūrėjote",
+    "@calendarSettingsSpoilerSafeSubtitle": {
+        "description": "Subtitle of the Spoiler safe calendar setting"
+    },
+    "showNextAirDateSubtitle": "Kai kito epizodo jūsų bibliotekoje dar nėra, epizodo pabaigos kortelėje nurodoma, kada jis bus rodomas",
+    "@showNextAirDateSubtitle": {
+        "description": "Subtitle of the Next air date at the end setting"
+    },
+    "siloSectionRecentlyReleasedEpisodesIn": "Neseniai išleisti epizodai bibliotekoje „{library}“",
+    "@siloSectionRecentlyReleasedEpisodesIn": {
+        "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
+        "placeholders": {
+            "library": {
+                "type": "String"
+            }
+        }
+    },
+    "autoDownloadStorageFullBody": "{count, plural, =1{{name} reikia {size}.} other{{count} ėpizodų laukia vietos.}} Atlaisvinkite vietos arba padidinkite atsisiuntimo limitą.",
+    "@autoDownloadStorageFullBody": {
+        "description": "System notification body when the automatic check has to hold new episodes back; name is the label of the first one (for example Series S1E1) and size its formatted size",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "name": {
+                "type": "String"
+            },
+            "size": {
+                "type": "String"
+            }
+        }
+    },
+    "hideDetailsMediaDescription": "Slėpti medijos aprašą",
+    "@hideDetailsMediaDescription": {
+        "description": "Setting title to hide media description on details screen"
+    },
+    "trickplayModeFull": "Visas ekranas",
+    "@trickplayModeFull": {
+        "description": "Trickplay mode option: temporarily replaces the video with the trickplay image while scrubbing"
+    },
+    "recordPromptTomorrow": "Rytoj",
+    "@recordPromptTomorrow": {
+        "description": "When the future showing airs, used in the Record Now and ... button"
+    },
+    "detailsBackdropFullScreen": "Visas ekranas",
+    "@detailsBackdropFullScreen": {
+        "description": "Backdrop Size option that zooms the backdrop to fill the whole details screen"
     }
 }

@@ -3295,7 +3295,7 @@
     "@calculating": {
         "description": "Label while calculating"
     },
-    "downloadLocation": "Lataa sijainti",
+    "downloadLocation": "Latausten Sijainti",
     "@downloadLocation": {
         "description": "Setting for download location"
     },
@@ -15298,7 +15298,7 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone and iPad for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "Applen omassa soittimessa ei ole suoratoistotoimintoa, äänen viivettä eikä PiP-painiketta, ja sen kiertolukitus toimii vain Live TV -tilassa",
+    "settingsApplePlayerUiDescription": "Applen omassa soittimessa ei ole casting- tai PiP-painiketta, ja sen kiertolukitus toimii vain Live TV -tilassa",
     "@settingsApplePlayerUiDescription": {
         "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
     },
@@ -19794,5 +19794,9 @@
     "sharedChangeForEveryone": "Muutos kaikille",
     "@sharedChangeForEveryone": {
         "description": "Button: change a shared series recording for all users"
+    },
+    "settingsAudioPassthroughSystemNote": "Apple laitteesi päättää itse, mikä ääni välitetään vahvistimeesi muuttamattomana. DTS- ja TrueHD-ääniformaatit dekoodataan aina ensin laitteessa.",
+    "@settingsAudioPassthroughSystemNote": {
+        "description": "Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls"
     }
 }
