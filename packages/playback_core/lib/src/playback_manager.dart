@@ -205,6 +205,15 @@ class PlaybackManager implements AudioOwnable {
   bool _isMuted = false;
   int? _pendingItemSubtitleStreamIndex;
   String? _pendingItemMediaSourceId;
+  bool _pendingItemMediaSourcePinned = false;
+
+  /// The version the viewer picked for the item playing, which the server
+  /// must play rather than another it plans better. Pinned only while
+  /// [_mediaSourceId] still names it, so a version the server chose and a
+  /// later item stay unpinned.
+  String? _pinnedMediaSourceId;
+  bool get _mediaSourcePinned =>
+      _pinnedMediaSourceId != null && _pinnedMediaSourceId == _mediaSourceId;
   String? _lastItemId;
   String? _lastExplicitAudioLanguage;
   int? _lastExplicitAudioIndex;
@@ -977,6 +986,7 @@ class PlaybackManager implements AudioOwnable {
     int? audioStreamIndex,
     int? subtitleStreamIndex,
     String? mediaSourceId,
+    bool pinMediaSource = false,
     bool audioSelectionExplicit = false,
     bool subtitleSelectionExplicit = false,
   }) {
@@ -992,6 +1002,7 @@ class PlaybackManager implements AudioOwnable {
     _pendingItemMediaSourceId = mediaSourceId == null || mediaSourceId.isEmpty
         ? null
         : mediaSourceId;
+    _pendingItemMediaSourcePinned = pinMediaSource;
     _pendingItemAudioSelectionExplicit = audioSelectionExplicit;
     _pendingItemSubtitleSelectionExplicit = subtitleSelectionExplicit;
   }
@@ -2141,6 +2152,7 @@ class PlaybackManager implements AudioOwnable {
     _pendingItemAudioStreamIndex = null;
     _pendingItemSubtitleStreamIndex = null;
     _pendingItemMediaSourceId = null;
+    _pendingItemMediaSourcePinned = false;
   }
 
   void _notifySessionEnded() {
@@ -2159,6 +2171,8 @@ class PlaybackManager implements AudioOwnable {
     _audioSelectionExplicit = _pendingItemAudioSelectionExplicit;
     _subtitleSelectionExplicit = _pendingItemSubtitleSelectionExplicit;
     _mediaSourceId = _pendingItemMediaSourceId;
+    _pinnedMediaSourceId =
+        _pendingItemMediaSourcePinned ? _pendingItemMediaSourceId : null;
     _clearPendingItemOverrides();
     return true;
   }
@@ -3033,6 +3047,9 @@ class PlaybackManager implements AudioOwnable {
     int? audioStreamIndex,
     int? subtitleStreamIndex,
     String? mediaSourceId,
+    // True when the viewer picked [mediaSourceId] (Details), so the server
+    // plays that version and no other.
+    bool pinMediaSource = false,
     bool audioSelectionExplicit = false,
     bool subtitleSelectionExplicit = false,
     bool enableDirectPlay = true,
@@ -3107,6 +3124,7 @@ class PlaybackManager implements AudioOwnable {
       _subtitleSelectionExplicit = subtitleSelectionExplicit;
     }
     _mediaSourceId = mediaSourceId;
+    _pinnedMediaSourceId = pinMediaSource ? mediaSourceId : null;
     _forceTranscodeForQueue = !enableDirectPlay && !enableDirectStream;
     _directPlayAllowedForQueue = enableDirectPlay;
     _streamFromServerForQueue =
@@ -3433,6 +3451,7 @@ class PlaybackManager implements AudioOwnable {
           subtitleStreamIndex: _subtitleStreamIndex,
           startTimeTicks: startTicks,
           mediaSourceId: _mediaSourceId,
+          pinMediaSource: _mediaSourcePinned,
           enableDirectPlay: enableDirectPlay,
           enableDirectStream: enableDirectStream && !originalFile,
           enableTranscoding: enableTranscoding && !originalFile,

@@ -1491,6 +1491,8 @@ class SiloWatchPartyManager extends ChangeNotifier {
           milliseconds: (room.anchorPositionSeconds * 1000).round(),
         ),
         mediaSourceId: room.selectedFileId,
+        // Everyone in the room watches this file, so Silo may not swap it.
+        pinMediaSource: true,
         subtitleStreamIndex: subtitles,
         subtitleSelectionExplicit: subtitles != null,
         autoPlay: false,

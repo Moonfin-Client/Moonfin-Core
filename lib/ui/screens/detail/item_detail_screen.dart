@@ -842,6 +842,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
               [item],
               startPosition: startPosition,
               mediaSourceId: mediaSourceId,
+              pinMediaSource: true,
               enableDirectPlay: !forceTranscode,
               enableDirectStream: !forceTranscode,
             ),
@@ -2978,6 +2979,7 @@ class _DetailContentState extends State<_DetailContent> {
               [item],
               startPosition: startPosition,
               mediaSourceId: mediaSourceId,
+              pinMediaSource: true,
               enableDirectPlay: !forceTranscode,
               enableDirectStream: !forceTranscode,
             ),
@@ -9608,6 +9610,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       audioSelectionExplicit: applyNow && audioSelectionExplicit,
       subtitleSelectionExplicit: applyNow && subtitleSelectionExplicit,
       mediaSourceId: applyNow ? mediaSourceId : null,
+      pinMediaSource: applyNow,
       enableDirectPlay: directAllowed,
       enableDirectStream: directAllowed,
     );
@@ -9625,6 +9628,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         audioStreamIndex: audioStreamIndex,
         subtitleStreamIndex: subtitleStreamIndex,
         mediaSourceId: mediaSourceId,
+        pinMediaSource: true,
         audioSelectionExplicit: audioSelectionExplicit,
         subtitleSelectionExplicit: subtitleSelectionExplicit,
       );
