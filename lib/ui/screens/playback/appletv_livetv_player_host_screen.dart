@@ -1062,8 +1062,11 @@ class _AppleTvLiveTvPlayerHostScreenState
     final updated = GuideChannel.withSyncedUserDataAll(_syncedChannels, favoritesFirst: _favoritesFirst);
     final playing = _currentChannel.withSyncedUserData();
     if (updated == null && identical(playing, _currentChannel)) return;
+    final orderChanged = updated != null &&
+        !GuideChannel.sameStationOrder(_syncedChannels, updated);
     if (updated != null) _activeLineup = (channels: updated, filter: _activeLineup.filter);
     _currentChannel = playing;
+    if (orderChanged && _carouselPrewarm != null) _warmSchedule();
     _pushMetadata();
   }
 

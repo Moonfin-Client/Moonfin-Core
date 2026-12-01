@@ -1459,7 +1459,10 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   }
 
   void _scheduleGuideWindowUpdate(Duration window) {
-    if (_vm.state != GuideState.ready) return;
+    if (ModalRoute.isCurrentOf(context) == false ||
+        _vm.state != GuideState.ready) {
+      return;
+    }
     final changed = _lastLayoutWindow != window;
     _lastLayoutWindow = window;
     // A pending resize owns the request slot. Its completion will reconcile
@@ -1752,7 +1755,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     }
     _suppressPickerRestorePrefetch = false;
     setState(() => _categoryDisplay = mode);
-    if ((_vm.selectedGroup != null && !_usesPicker) ||
+    if ((_vm.selectedGroup != null && mode == LiveTvCategoryDisplay.programmes) ||
         (_usesPicker &&
             mode == LiveTvCategoryDisplay.groups &&
             _vm.filter.isProgrammeCategory)) {
@@ -3885,6 +3888,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       );
       if (handled != false || !mounted) return;
     }
+    _lastLayoutWindow = null;
     _vm.resetWindowOnExit(windowStart: guideLeftEdge(widget.now()));
     // With the setting off nothing is awaited, so the built-in player still
     // opens on this frame.

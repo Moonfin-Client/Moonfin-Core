@@ -1100,16 +1100,27 @@ void main() {
       expect(vm.surfingChannels.map((channel) => channel.id), ['fox']);
 
       final target = vm.windowEnd;
+      var foxFailed = true;
       final requests = <List<String>>[];
       when(() => _guide(liveTv, category: sports, start: target)).thenAnswer((call) async {
         final ids = _requestedIds(call);
         requests.add(ids);
+        if (foxFailed && ids.contains('fox')) {
+          return {'Items': [], 'FailedChannelIds': ['fox']};
+        }
         return {
           'Items': [
             for (final id in ids) _program('late-$id', id, start: target, isSports: true),
           ],
         };
       });
+      expect(await vm.setWindowStart(target), isFalse);
+      expect(vm.windowStart, start);
+      expect(vm.programsForChannel('fox').single.id, 'early-fox');
+      expect(requests, [['fox'], ['espn']]);
+
+      foxFailed = false;
+      requests.clear();
       expect(await vm.setWindowStart(target), isTrue);
 
       expect(vm.filteredChannels.map((channel) => channel.id), ['fox']);
