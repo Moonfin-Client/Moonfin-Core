@@ -930,7 +930,7 @@
     "@episodes": {
         "description": "Section header for episodes"
     },
-    "nextUp": "Kitas",
+    "nextUp": "Toliau",
     "@nextUp": {
         "description": "Home section: next up"
     },
@@ -2991,7 +2991,7 @@
     "@hardwareDecodingSubtitle": {
         "description": "Description for hardware decoding toggle"
     },
-    "nextUpAndQueuing": "Kitas ir eilėje",
+    "nextUpAndQueuing": "Toliau ir Eilėje",
     "@nextUpAndQueuing": {
         "description": "Section title for next up and queuing"
     },
@@ -3003,7 +3003,7 @@
     "@minimal": {
         "description": "Option: minimal"
     },
-    "nextUpTimeout": "Kitas skirtasis laikas",
+    "nextUpTimeout": "„Toliau“ skirtasis laikas",
     "@nextUpTimeout": {
         "description": "Setting for next up timeout"
     },
@@ -3624,7 +3624,7 @@
     "@myMediaSmall": {
         "description": "Home section: my media small"
     },
-    "continueWatching": "Žiūrėti toliau",
+    "continueWatching": "Tęsti žiūrėjimą",
     "@continueWatching": {
         "description": "Home section: continue watching"
     },
@@ -3668,7 +3668,7 @@
     "@configureImageTypeForEachRow": {
         "description": "Description for per-row image type selection"
     },
-    "mergeContinueWatchingAndNextUp": "Sujungti Tęsti žiūrėjimą ir Kitas",
+    "mergeContinueWatchingAndNextUp": "Sujungti „Tęsti žiūrėjimą“ ir „Toliau“",
     "@mergeContinueWatchingAndNextUp": {
         "description": "Setting for merging continue watching and next up"
     },
@@ -4430,7 +4430,7 @@
     "@notRequestedStatus": {
         "description": "Request status label when no request exists"
     },
-    "blocklistedStatus": "Įtrauktas į blokų sąrašą",
+    "blocklistedStatus": "Juodajame sąraše",
     "@blocklistedStatus": {
         "description": "Request status label for blocklisted media"
     },
@@ -6371,7 +6371,7 @@
     "playlistNoneFound": "Nerasta jokių grojaraščių",
     "addToPlaylist": "Pridėti į grojaraštį",
     "lyricsNotAvailable": "Dainų žodžių nėra",
-    "upNext": "Aukštyn Kitas",
+    "upNext": "Toliau",
     "playNext": "Leisti toliau",
     "stillWatchingContent": "Atkūrimas buvo pristabdytas. Ar vis dar žiūrite?",
     "stillWatchingStop": "Stabdyti",
@@ -6385,7 +6385,7 @@
         }
     },
     "liveTv": "Tiesioginė televizija",
-    "continueWatchingAndNextUp": "Žiūrėti toliau ir toliau",
+    "continueWatchingAndNextUp": "Tęsti žiūrėjimą ir Toliau",
     "downloadingBatchProgress": "Atsisiunčiama {current}/{total} — {fileName}",
     "@downloadingBatchProgress": {
         "placeholders": {
@@ -6649,7 +6649,7 @@
     "@desktopUiScale": {
         "description": "Setting for desktop UI scale"
     },
-    "nextUpDisplay": "Kitas ekranas",
+    "nextUpDisplay": "„Toliau“ rodymas",
     "@nextUpDisplay": {
         "description": "Setting for next up behavior"
     },
@@ -7046,8 +7046,8 @@
     "mediaPlayerBehavior": "Media Player elgesys",
     "playbackEnhancements": "Atkūrimo patobulinimai",
     "alwaysOn": "Visada įjungta.",
-    "replaceSkipOutroWithNextUpDisplay": "Pakeiskite Skip Outro į kitą ekraną",
-    "replaceSkipOutroWithNextUpDisplaySubtitle": "Vietoj mygtuko Skip Outro rodyti perdangą Next Up.",
+    "replaceSkipOutroWithNextUpDisplay": "„Praleisti pabaigos titrus“ pakeisti „Toliau“ rodymu",
+    "replaceSkipOutroWithNextUpDisplaySubtitle": "Rodyti „Toliau“ kortelę vietoj mygtuko „Praleisti pabaigos titrus“.",
     "playerRouting": "Leistuvo parinkimas",
     "preferSoftwareDecoders": "Teikti pirmenybę programiniams dekoderiams",
     "preferSoftwareDecodersSubtitle": "Prieš aparatūros dekoderius naudokite FFmpeg (garso) ir libgav1 (AV1). Išjungti, jei nutrūksta HDMI garso perdavimas.",
@@ -9161,7 +9161,7 @@
     "@detailSectionPoster": {
         "description": "Details screen section: the poster image beside the title"
     },
-    "detailSectionUpNext": "Kitas",
+    "detailSectionUpNext": "Toliau",
     "@detailSectionUpNext": {
         "description": "Details screen section: the next up or next episode card"
     },
@@ -10391,5 +10391,170 @@
     "detailsBackdropFullScreen": "Visas ekranas",
     "@detailsBackdropFullScreen": {
         "description": "Backdrop Size option that zooms the backdrop to fill the whole details screen"
-    }
+    },
+    "autoDownloadNoSubscriptions": "Atidarykite serialą ir atsisiuntimo meniu pasirinkite „Automatiškai atsisiųsti naujus epizodus“",
+    "@autoDownloadNoSubscriptions": {
+        "description": "Shown in settings when no series is followed"
+    },
+    "autoDownloadEnableSubtitle": "Atsisiunčia naujus jūsų sekamų serialų epizodus. Jau esamus epizodus vis tiek galima atsisiųsti rankiniu būdu.",
+    "@autoDownloadEnableSubtitle": {
+        "description": "Explains the master switch"
+    },
+    "smartDownloadsEnableDescription": "Kai baigiate žiūrėti epizodą bet kuriame įrenginyje, Moonfin atsisiunčia kitus epizodus. Atsisiųsti epizodai ištrinami, kai juos peržiūrite.",
+    "@smartDownloadsEnableDescription": {
+        "description": "Explains the smart downloads switch, including that watched episodes are deleted"
+    },
+    "smartDownloadsKeepReady": "Epizodai, kuriuos reikia laikyti atsisiųstus",
+    "@smartDownloadsKeepReady": {
+        "description": "Setting for how many unwatched episodes of a series stay downloaded after one is watched"
+    },
+    "smartDownloadsKeepReadyLowered": "Jau atsisiųsti epizodai lieka jūsų įrenginyje. Naujas skaičius taikomas būsimiems atsisiuntimams.",
+    "@smartDownloadsKeepReadyLowered": {
+        "description": "Shown after lowering the episodes to keep downloaded, explaining nothing is deleted"
+    },
+    "autoDownloadDeleteFollowedSubtitle": "Kada pašalinti jūsų sekamų serialų atsisiųstus epizodus, kai juos peržiūrite",
+    "@autoDownloadDeleteFollowedSubtitle": {
+        "description": "Explains the delete-after-watching setting"
+    },
+    "removeWatchedDownloadsSubtitle": "Kada pašalinti pačių atsisiųstus epizodus ir filmus. Pašalinami tik tie, kuriuos peržiūrite įjungę šią parinktį",
+    "@removeWatchedDownloadsSubtitle": {
+        "description": "Explains the remove-watched-downloads setting"
+    },
+    "autoDownloadBackgroundRefreshSubtitle": "Leisti sistemai periodiškai tikrinti, ar yra naujų epizodų, kai Moonfin uždaryta",
+    "@autoDownloadBackgroundRefreshSubtitle": {
+        "description": "Explains the background refresh setting"
+    },
+    "autoDownloadKeepUnwatchedSubtitle": "{count, plural, =0{Atsisiunčia kiekvieną naują epizodą} =1{Atsisiunčia naujus epizodus, kol įrenginyje yra ne daugiau kaip 1 nežiūrėtas} other{Atsisiunčia naujus epizodus, iki {count} nežiūrėtų}}",
+    "@autoDownloadKeepUnwatchedSubtitle": {
+        "description": "Subtitle under the auto-download row explaining the keep-unwatched rule",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "smartDownloadsKeepReadySubtitle": "{count, plural, =1{Laiko atsisiųstą kitą epizodą} other{Laiko atsisiųstus kitus {count} epizodus}}",
+    "@smartDownloadsKeepReadySubtitle": {
+        "description": "Subtitle under the episodes to keep ready setting",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "autoDownloadLastCheck": "Paskutinį kartą tikrinta {when}: {queued, plural, =0{nieko naujo} =1{1 epizodas įtrauktas į eilę} other{{queued} epizodai įtraukta į eilę}}",
+    "@autoDownloadLastCheck": {
+        "description": "Subtitle summarising the last subscription check",
+        "placeholders": {
+            "when": {
+                "type": "String"
+            },
+            "queued": {
+                "type": "int"
+            }
+        }
+    },
+    "absApiKey": "API raktas",
+    "@absApiKey": {
+        "description": "Audiobookshelf sign-in: the button and field for signing in with an API key instead of a password"
+    },
+    "absOpenIdOpenAgain": "Atidaryti dar kartą",
+    "@absOpenIdOpenAgain": {
+        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page again, after it was opened once"
+    },
+    "absOpenIdOpen": "Atidaryti prisijungimo puslapį",
+    "@absOpenIdOpen": {
+        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page in the browser"
+    },
+    "gameSavingBeforeExit": "Išsaugoma…",
+    "@gameSavingBeforeExit": {
+        "description": "Shown over the paused game while it saves on the way out"
+    },
+    "achievementsShop": "Parduotuvė",
+    "@achievementsShop": {
+        "description": "Screen selling power-ups for score"
+    },
+    "keyboardSpace": "tarpas",
+    "@keyboardSpace": {
+        "description": "Label on the on-screen keyboard's space bar, lowercase like a printed key"
+    },
+    "scrollDirectionHorizontal": "Horizontaliai",
+    "@scrollDirectionHorizontal": {
+        "description": "Library scroll direction option: horizontal grid for ultrawide displays"
+    },
+    "oledModeVivid": "Ryškus",
+    "@oledModeVivid": {
+        "description": "OLED Mode level that uses pure black surfaces and the strongest artwork enrichment"
+    },
+    "oledModeSubtle": "Švelnus",
+    "@oledModeSubtle": {
+        "description": "OLED Mode level that darkens surfaces gently and lightly enriches artwork"
+    },
+    "portrait": "Stačias",
+    "@portrait": {
+        "description": "Orientation choice: the device held upright"
+    },
+    "holidayEaster": "Velykos",
+    "@holidayEaster": {
+        "description": "Seasonal row title for Easter"
+    },
+    "landscape": "Gulsčias",
+    "@landscape": {
+        "description": "Orientation choice: the device held sideways"
+    },
+    "keyboardStyleNative": "Sistemos",
+    "@keyboardStyleNative": {
+        "description": "Keyboard style option: the TV or device's own system keyboard"
+    },
+    "uiScaleGrandparents": "Seneliai",
+    "@uiScaleGrandparents": {
+        "description": "UI scaling option above extra large"
+    },
+    "detailScreenStyleMinimalist": "Minimalistinis",
+    "@detailScreenStyleMinimalist": {
+        "description": "Detail screen style option: artwork, one play button and the episodes, and the style Kids Mode always shows"
+    },
+    "detailScreenStyleStage": "Scena",
+    "@detailScreenStyleStage": {
+        "description": "Detail screen style option: the poster leads, with play under it and the details beside it"
+    },
+    "rendererModeSkia": "Skia",
+    "@rendererModeSkia": {
+        "description": "Renderer option: always use the Skia renderer"
+    },
+    "animeMarkerSubbed": "Su subtitrais",
+    "@animeMarkerSubbed": {
+        "description": "Badge on an anime episode or season whose only audio is Japanese, so it is watched with subtitles"
+    },
+    "watchPartyUpNextLabel": "Toliau",
+    "@watchPartyUpNextLabel": {
+        "description": "Label over the title a Watch Party host has staged"
+    },
+    "watchPartyUpNext": "Toliau: {title}",
+    "@watchPartyUpNext": {
+        "description": "The item a Watch Party host has staged",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "continueWatchingAndNextUpHeader": "Tęsti žiūrėjimą ir Toliau",
+    "@continueWatchingAndNextUpHeader": {
+        "description": "Header for settings section containing Continue Watching and Next Up options"
+    },
+    "nextUpMaxDays": "Daugiausia dienų skiltyje „Toliau“",
+    "@nextUpMaxDays": {
+        "description": "Setting for how far back the Next Up row reaches"
+    },
+    "continueWatchingDefaultActionDescription": "Ką daro pasirinktas „Tęsti žiūrėjimą“ ar „Toliau“ elementas",
+    "@continueWatchingDefaultActionDescription": {
+        "description": "Description for Continue Watching and Next Up default click action setting"
+    },
+    "nextUpMaxDaysDescription": "Kiek laiko serialas lieka skiltyje „Toliau“ po paskutinio žiūrėjimo",
+    "@nextUpMaxDaysDescription": {
+        "description": "Description for the Next Up window setting"
+    },
+    "adminDatabaseVacuum": "Kitą kartą paleidus išvalyti duomenų bazę",
+    "adminExternalIdTypeReleaseGroup": "Išleidimo grupė"
 }
