@@ -12,6 +12,10 @@ class PlaySessionService implements PlayerService {
   /// report too so the server releases the stream.
   final _reportedLiveStreamIds = Expando<String>();
 
+  /// Sessions that have stopped, so a start or progress report that finishes
+  /// late can't arm the exit beacon again.
+  final _stopped = Expando<bool>();
+
   PlaySessionService(this._client);
 
   @override
@@ -76,6 +80,7 @@ class PlaySessionService implements PlayerService {
     Duration position, {
     bool releaseLiveStream = true,
   }) async {
+    _stopped[resolution] = true;
     PlaybackExitBeacon.disarm();
     final reportedLiveStreamId = _reportedLiveStreamIds[resolution];
     final report = _stopReport(
@@ -88,7 +93,15 @@ class PlaySessionService implements PlayerService {
     StackTrace? reportStackTrace;
     try {
       if (!_isAudiobook(mediaItem)) {
-        await _client.playbackApi.reportPlaybackStopped(report.toJson());
+        try {
+          await _client.playbackApi.reportPlaybackStopped(report.toJson());
+        } catch (_) {
+          if (report.liveStreamId == null) rethrow;
+          // Nothing else is sure to release the stream. Closing it instead
+          // would leave it listed under this session, so it could be released
+          // twice and cut off another viewer.
+          await _client.playbackApi.reportPlaybackStopped(report.toJson());
+        }
       }
     } catch (error, stackTrace) {
       reportError = error;
@@ -137,7 +150,9 @@ class PlaySessionService implements PlayerService {
     StreamResolutionResult resolution,
     int positionTicks,
   ) {
-    if (!PlaybackExitBeacon.supported || _isAudiobook(mediaItem)) {
+    if (!PlaybackExitBeacon.supported ||
+        _stopped[resolution] == true ||
+        _isAudiobook(mediaItem)) {
       return;
     }
     final token = _client.accessToken;

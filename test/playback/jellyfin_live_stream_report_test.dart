@@ -7,6 +7,9 @@ class _FakePlaybackApi extends Fake implements PlaybackApi {
   /// Each request, with the live stream id it carried.
   final List<(String, Object?)> requests = [];
 
+  /// How many of the next stop reports fail.
+  int failingStops = 0;
+
   @override
   Future<void> reportPlaybackStart(Map<String, dynamic> info) async =>
       requests.add(('start', info['LiveStreamId']));
@@ -16,8 +19,13 @@ class _FakePlaybackApi extends Fake implements PlaybackApi {
       requests.add(('progress', info['LiveStreamId']));
 
   @override
-  Future<void> reportPlaybackStopped(Map<String, dynamic> info) async =>
-      requests.add(('stop', info['LiveStreamId']));
+  Future<void> reportPlaybackStopped(Map<String, dynamic> info) async {
+    requests.add(('stop', info['LiveStreamId']));
+    if (failingStops > 0) {
+      failingStops--;
+      throw Exception('stop failed');
+    }
+  }
 
   @override
   Future<void> closeLiveStream(String liveStreamId) async =>
@@ -82,6 +90,35 @@ void main() {
       ('start', 'live-1'),
       ('stop', 'live-1'),
       ('stop', null),
+    ]);
+  });
+
+  test('a failed stop that releases the channel is sent again', () async {
+    final resolution = _resolution(StreamPlayMethod.directStream);
+    await service.onPlaybackStart(_channel, resolution);
+    client.playbackApi.failingStops = 1;
+    await service.onPlaybackStop(_channel, resolution, Duration.zero);
+
+    expect(client.playbackApi.requests, [
+      ('start', 'live-1'),
+      ('stop', 'live-1'),
+      ('stop', 'live-1'),
+    ]);
+  });
+
+  test('a failed stop is only sent again once', () async {
+    final resolution = _resolution(StreamPlayMethod.directStream);
+    await service.onPlaybackStart(_channel, resolution);
+    client.playbackApi.failingStops = 2;
+    await expectLater(
+      service.onPlaybackStop(_channel, resolution, Duration.zero),
+      throwsException,
+    );
+
+    expect(client.playbackApi.requests, [
+      ('start', 'live-1'),
+      ('stop', 'live-1'),
+      ('stop', 'live-1'),
     ]);
   });
 
