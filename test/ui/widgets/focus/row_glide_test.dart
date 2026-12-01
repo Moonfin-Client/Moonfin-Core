@@ -22,7 +22,7 @@ void main() {
 
   tearDown(() => glide.dispose());
 
-  Future<void> pumpRow(WidgetTester tester) async {
+  Future<void> pumpRow(WidgetTester tester, {bool focus = true}) async {
     tester.view.physicalSize = const Size(400, 200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -48,7 +48,7 @@ void main() {
         ),
       ),
     );
-    node.requestFocus();
+    if (focus) node.requestFocus();
     await tester.pumpAndSettle();
   }
 
@@ -96,6 +96,19 @@ void main() {
     await pumpRow(tester);
     node.unfocus();
     await tester.pumpAndSettle();
+    expect(card(tester, 0).width, 40);
+
+    node.requestFocus();
+    await tester.pumpAndSettle();
+    expect(card(tester, 0).width, 120);
+  });
+
+  testWidgets('a row built again without focus starts folded', (tester) async {
+    await pumpRow(tester);
+    expect(card(tester, 0).width, 120);
+
+    await tester.pumpWidget(const SizedBox());
+    await pumpRow(tester, focus: false);
     expect(card(tester, 0).width, 40);
 
     node.requestFocus();
