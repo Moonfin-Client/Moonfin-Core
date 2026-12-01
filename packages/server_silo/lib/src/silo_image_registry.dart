@@ -63,8 +63,9 @@ bool siloUrlExpired(
   DateTime? now,
 }) {
   final exp = int.tryParse(Uri.tryParse(url)?.queryParameters['exp'] ?? '');
-  // Seconds, within what a DateTime can hold.
-  if (exp == null || exp <= 0 || exp > 8640000000000) return false;
+  if (exp == null) return false;
+  // Seconds; beyond what a DateTime can hold is far in the future.
+  if (exp > 8640000000000) return false;
   final expires = DateTime.fromMillisecondsSinceEpoch(exp * 1000);
   return !expires.isAfter((now ?? DateTime.now()).add(margin));
 }

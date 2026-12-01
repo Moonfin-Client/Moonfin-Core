@@ -173,10 +173,13 @@ Future<bool> _refreshSiloAvatars(
           ),
         )!;
         client.session.setTokens(pair);
-        // Silo rotates refresh tokens, so a refresh here is kept.
+        // Silo rotates refresh tokens, so a refresh here is kept, but only
+        // over the login it came from: not one signed out, or signed in
+        // anew, meanwhile.
+        var from = pair.refreshToken;
         client.session.onTokensChanged = (refreshed) {
-          // Not for a login signed out meanwhile: saving would bring it back.
-          if (!store.getSiloAccountIds(server.id).contains(accountId)) return;
+          if (tokens.read(server.id, accountId)?.refreshToken != from) return;
+          from = refreshed.refreshToken;
           tokens.save(server.id, accountId, refreshed).ignore();
         };
       }

@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 import 'package:server_silo/server_silo.dart';
 import 'package:test/test.dart';
@@ -12,6 +15,23 @@ const _device = DeviceInfo(
   appName: 'Moonfin',
   appVersion: '1',
 );
+
+/// Answers each request with [answer], which may hold it back.
+class _HeldAdapter implements HttpClientAdapter {
+  _HeldAdapter(this.answer);
+
+  final Future<ResponseBody> Function(RequestOptions) answer;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) => answer(options);
+
+  @override
+  void close({bool force = false}) {}
+}
 
 SiloMediaServerClient _client(FixtureServer server) => SiloMediaServerClient(
   baseUrl: 'https://silo.example',
@@ -205,6 +225,54 @@ void main() {
       client.dispose();
     });
 
+    test('a profile read from before a switch isn\'t joined after it', () async {
+      final held = Completer<ResponseBody>();
+      var calls = 0;
+      final client = SiloMediaServerClient(
+        baseUrl: 'https://silo.example',
+        deviceInfo: _device,
+        httpClientAdapter: _HeldAdapter((_) {
+          calls++;
+          if (calls == 1) return held.future;
+          return Future.value(
+            FixtureServer.json(
+              200,
+              '{"items":[{"id":"bbbb-cccc","name":"B","is_primary":true,'
+              '"avatar_url":"/avatars/presets/owl.png"}]}',
+            ),
+          );
+        }),
+      )..session.setAccessToken('first');
+      addTearDown(client.dispose);
+
+      final old = SiloImageResolution.resolve(
+        client.imageApi.getUserImageUrl('aaaa-bbbb'),
+      );
+      client.session.setAccessToken('second');
+      expect(
+        await SiloImageResolution.resolve(
+          client.imageApi.getUserImageUrl('bbbb-cccc'),
+        ),
+        'https://silo.example/avatars/presets/owl.png',
+      );
+      held.complete(FixtureServer.json(200, '{"items":[]}'));
+      expect(await old, isNull);
+    });
+
+    test('genre and studio ids load nothing', () async {
+      final server = FixtureServer({});
+      final client = _client(server);
+      addTearDown(client.dispose);
+
+      expect(
+        await SiloImageResolution.resolve(
+          client.imageApi.getPrimaryImageUrl('silo-genre:Action'),
+        ),
+        isNull,
+      );
+      expect(server.requests, isEmpty);
+    });
+
     test('a failed load gives null and is not retried for a while', () async {
       final server = FixtureServer({});
       final client = _client(server);
@@ -319,6 +387,27 @@ void main() {
       // That failure belonged to the previous login: asking again loads.
       await resolver.resolve(url);
       expect(calls, 2);
+    });
+
+    test('an expired registered URL is read again', () async {
+      var calls = 0;
+      final registry = SiloImageRegistry(() => 'https://silo.example');
+      final resolver = SiloImageResolver(
+        registry: registry,
+        baseUrl: () => 'https://silo.example',
+        load: (id) async {
+          calls++;
+          registry.register(id, SiloImageType.primary, '/a.webp?exp=4102444800');
+        },
+      );
+      registry.register('m', SiloImageType.primary, '/a.webp?exp=1000');
+      final url = siloImagePlaceholderUrl(
+        'https://silo.example',
+        'm',
+        SiloImageType.primary,
+      );
+      expect(await resolver.resolve(url), 'https://silo.example/a.webp?exp=4102444800');
+      expect(calls, 1);
     });
 
     test('retryAfterFor shortens the wait for some items', () async {

@@ -80,7 +80,7 @@ class SiloMediaServerClient extends MediaServerClient
       _profileId = null;
       _profileToken = null;
       (usersApi as SiloUsersApi).forgetAccount();
-      imageResolver.forget();
+      _forgetImageLoads();
       _forgetProfileReads();
     });
     for (final dio in [_dio, _authDio]) {
@@ -121,8 +121,15 @@ class SiloMediaServerClient extends MediaServerClient
     // previous one (its rows, libraries, settings, permissions) don't
     // apply. Picking a first profile has nothing else to forget, but
     // images that failed while acting as the bare account may load now.
-    imageResolver.forget();
+    _forgetImageLoads();
     if (previous != null) _forgetProfileReads();
+  }
+
+  /// Image failures and loads of the previous login or profile: what was
+  /// read as it may differ now.
+  void _forgetImageLoads() {
+    imageResolver.forget();
+    _profileAvatarsLoad = null;
   }
 
   void _forgetProfileReads() {
@@ -150,7 +157,7 @@ class SiloMediaServerClient extends MediaServerClient
     _profileToken = token;
     session.identityChanged();
     // Images refused while the proof was missing or rejected load now.
-    if (token != null) imageResolver.forget();
+    if (token != null) _forgetImageLoads();
   }
 
   // Progress goes out every few seconds and would fill the report inside an
@@ -338,14 +345,17 @@ class SiloMediaServerClient extends MediaServerClient
 
   Future<void>? _profileAvatarsLoad;
 
-  Future<void> _loadProfileAvatars() async {
-    try {
+  Future<void> _loadProfileAvatars() {
+    late final Future<void> loading;
+    loading = () async {
       for (final profile in await profilesApi.list()) {
         registerSiloProfileAvatar(images, profile);
       }
-    } finally {
-      _profileAvatarsLoad = null;
-    }
+    }().whenComplete(() {
+      // Only this read: after a switch a newer one may sit there.
+      if (identical(_profileAvatarsLoad, loading)) _profileAvatarsLoad = null;
+    });
+    return loading;
   }
 
   /// Profile ids are UUIDs, person and library ids are numbers, and genre
@@ -367,6 +377,8 @@ class SiloMediaServerClient extends MediaServerClient
       await itemsApi.getItem(id);
       return;
     }
+    // Genres and studios have no artwork on Silo.
+    if (isSyntheticSiloId(id)) return;
     if (_isProfileId(id)) {
       // One read serves every avatar asked for meanwhile.
       await (_profileAvatarsLoad ??= _loadProfileAvatars());

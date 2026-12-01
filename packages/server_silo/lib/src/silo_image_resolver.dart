@@ -103,7 +103,11 @@ class SiloImageResolver {
     final request = parseSiloImagePlaceholder(url);
     if (request == null) return null;
     final known = _lookup(request);
-    if (known != null) return known;
+    if (known != null && !siloUrlExpired(known)) return known;
+    // A signed URL that has expired is read anew, so a retry gets a fresh one.
+    if (known != null) {
+      registry.forgetSeen(request.itemId, request.type, index: request.index);
+    }
 
     final failed = _failedAt[request.itemId];
     final wait = retryAfterFor?.call(request.itemId) ?? retryAfter;
