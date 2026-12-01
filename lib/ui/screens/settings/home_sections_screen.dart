@@ -25,6 +25,7 @@ import '../../../util/extensions.dart';
 import '../../../util/focus/scroll_utils.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/server_section_title.dart';
+import '../../../util/home_row_server.dart';
 import '../../../util/server_url.dart';
 import '../../widgets/skeleton/skeleton_shimmer.dart';
 import '../../widgets/settings/clean_settings_typography.dart';
@@ -125,10 +126,6 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
   /// The names of the other servers signed in on this device, by address, so
   /// a collection picked from one of them says where it's from.
   Map<String, String> _otherServerNames = const {};
-
-  /// The addresses of the other servers signed in on this device, normalized,
-  /// or null when they couldn't be read.
-  Set<String>? _otherServerAddresses;
 
   String? _otherServerName(HomeSectionConfig section) =>
       _otherServerNames[normalizeServerBaseUrl(section.serverId ?? '')];
@@ -958,7 +955,6 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
   _fetchCollectionsPerServer() async {
     final active = GetIt.instance<MediaServerClient>();
     var others = const <ServerUserSession>[];
-    var othersKnown = false;
     try {
       others = [
         for (final session in await GetIt.instance<MultiServerRepository>()
@@ -967,13 +963,11 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
               normalizeServerBaseUrl(active.baseUrl))
             session,
       ];
-      othersKnown = true;
     } catch (_) {}
     _otherServerNames = {
       for (final session in others)
         normalizeServerBaseUrl(session.client.baseUrl): session.server.name,
     };
-    _otherServerAddresses = othersKnown ? _otherServerNames.keys.toSet() : null;
 
     final clients = [
       active,
@@ -1043,33 +1037,32 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     }
   }
 
-  /// Whether a row stamped with [rowServerId] is on the server at [serverId].
-  ///
-  /// Moonbase stamps the rows it saves with whatever address its config page
-  /// was opened at, which is often not the one this client uses (a LAN
-  /// address against a public domain, a trailing slash). So besides the same
-  /// address however it's spelled, a row whose address none of the other
-  /// signed-in servers has is the active server's, as on Home. While the
-  /// other servers are unknown, only the same address counts.
-  bool _isRowOnServer(String? rowServerId, String serverId) {
-    final row = normalizeServerBaseUrl(rowServerId ?? '');
-    final server = normalizeServerBaseUrl(serverId);
-    if (row == server) return true;
-    final others = _otherServerAddresses;
-    return others != null &&
-        server ==
-            normalizeServerBaseUrl(
-              GetIt.instance<MediaServerClient>().baseUrl,
-            ) &&
-        !others.contains(row);
+  /// Whether a row stamped with [rowServerId] is on the server at
+  /// [serverId], spelled the same way or not. A row of the active server's
+  /// may also be stamped with an address no other saved server has
+  /// ([isActiveServerRow]), so [otherServers] widens the match for it.
+  bool _isRowOnServer(
+    String? rowServerId,
+    String serverId, {
+    Set<String>? otherServers,
+  }) {
+    final active = GetIt.instance<MediaServerClient>().baseUrl;
+    if (otherServers != null &&
+        normalizeServerBaseUrl(serverId) == normalizeServerBaseUrl(active)) {
+      return isActiveServerRow(rowServerId, active, otherServers);
+    }
+    return normalizeServerBaseUrl(rowServerId ?? '') ==
+        normalizeServerBaseUrl(serverId);
   }
 
   /// Lists [items] as [source] rows of [section] for the server at
-  /// [serverId]: keeps the rows already there (a row saved under another
-  /// spelling of the address included) with their names kept current, adds
-  /// the new ones switched off, and drops the ones the server no longer has.
-  /// Two rows for the same item, left by older versions that missed the
-  /// match, become one, the switched-on one if either is.
+  /// [serverId]: keeps the rows already there (a row Moonbase saved under
+  /// another address of this server's included) with their names kept
+  /// current, adds the new ones switched off, and drops the ones the server
+  /// no longer has. Two rows for the same item, left by older versions that
+  /// missed the match, become one, the switched-on one if either is. Only rows
+  /// stamped with the server's own address are ever dropped as gone, so a row
+  /// of a server that isn't signed in now is left alone.
   bool _mergePickedRows({
     required String serverId,
     required HomeSectionPluginSource source,
@@ -1077,22 +1070,26 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     required List<({String id, String name})> items,
   }) {
     var changed = false;
-    bool isOwn(HomeSectionConfig s) =>
-        s.isPluginDynamic &&
-        s.pluginSource == source &&
-        _isRowOnServer(s.serverId, serverId);
+    final otherServers = otherSavedServerAddresses(
+      GetIt.instance<MediaServerClient>().baseUrl,
+    );
+    final byItem = <String, List<int>>{};
+    for (final (i, s) in _sections.indexed) {
+      if (s.isPluginDynamic &&
+          s.pluginSource == source &&
+          s.pluginSection == section &&
+          _isRowOnServer(s.serverId, serverId, otherServers: otherServers)) {
+        (byItem[s.pluginAdditionalData ?? ''] ??= []).add(i);
+      }
+    }
 
     final keptIds = <String>{};
+    final folded = <String>{};
+    final added = <HomeSectionConfig>[];
     var nextOrder = _sections.length;
     for (final item in items) {
-      final matches = [
-        for (final (i, s) in _sections.indexed)
-          if (isOwn(s) &&
-              s.pluginSection == section &&
-              s.pluginAdditionalData == item.id)
-            i,
-      ];
-      if (matches.isEmpty) {
+      final matches = byItem[item.id];
+      if (matches == null) {
         final cfg = HomeSectionConfig.pluginDynamic(
           serverId: serverId,
           pluginSection: section,
@@ -1103,8 +1100,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
           order: nextOrder++,
         );
         keptIds.add(cfg.stableId);
-        _addSection(cfg);
-        changed = true;
+        added.add(cfg);
         continue;
       }
       final keep = matches.firstWhere(
@@ -1118,10 +1114,24 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         changed = true;
       }
       keptIds.add(_sections[keep].stableId);
+      for (final i in matches) {
+        if (i != keep) folded.add(_sections[i].stableId);
+      }
+    }
+    for (final cfg in added) {
+      _addSection(cfg);
+      changed = true;
     }
 
     final before = _sections.length;
-    _sections.removeWhere((s) => isOwn(s) && !keptIds.contains(s.stableId));
+    _sections.removeWhere(
+      (s) =>
+          !keptIds.contains(s.stableId) &&
+          (folded.contains(s.stableId) ||
+              (s.isPluginDynamic &&
+                  s.pluginSource == source &&
+                  _isRowOnServer(s.serverId, serverId))),
+    );
     if (_sections.length != before) changed = true;
 
     return changed;
@@ -1281,10 +1291,17 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     var changed = false;
     _serverSections.clear();
 
-    bool isOwn(HomeSectionConfig s) =>
+    // Only rows stamped with this server's own address are dropped as gone;
+    // one Moonbase saved under another of its addresses is still matched.
+    final otherServers = otherSavedServerAddresses(serverId);
+    bool isOwn(HomeSectionConfig s, {bool widened = false}) =>
         s.isPluginDynamic &&
         s.pluginSource == HomeSectionPluginSource.server &&
-        _isRowOnServer(s.serverId, serverId);
+        _isRowOnServer(
+          s.serverId,
+          serverId,
+          otherServers: widened ? otherServers : null,
+        );
 
     // A row Moonbase's admin defaults added by type ("type:<kind>") already
     // stands for this server's first row of that kind, so only that one
@@ -1297,11 +1314,16 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
       for (final s in _sections)
         if (isType(s) &&
             ((s.serverId ?? '').isEmpty ||
-                _isRowOnServer(s.serverId, serverId)))
+                _isRowOnServer(
+                  s.serverId,
+                  serverId,
+                  otherServers: otherServers,
+                )))
           s.pluginSection,
     };
 
     final freshIds = <String>{};
+    final folded = <String>{};
     var nextOrder = _sections.length;
     for (final section in discovered) {
       final standsIn = byType.remove('type:${section.kind}');
@@ -1313,7 +1335,11 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
           if (isType(s) &&
               s.pluginSection == 'type:${section.kind}' &&
               ((s.serverId ?? '').isEmpty ||
-                  _isRowOnServer(s.serverId, serverId)) &&
+                  _isRowOnServer(
+                    s.serverId,
+                    serverId,
+                    otherServers: otherServers,
+                  )) &&
               (s.pluginDisplayText ?? '').toLowerCase() ==
                   section.title.toLowerCase()) {
             _serverSections[s.stableId] = section;
@@ -1328,12 +1354,12 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         enabled: false,
         order: nextOrder++,
       );
-      // A row Moonbase saved under another spelling of the address is the
+      // A row Moonbase saved under another address of this server's is the
       // same row. Two of them, left by older versions that missed the match,
       // become one, the switched-on one if either is.
       final matches = [
         for (final (i, s) in _sections.indexed)
-          if (isOwn(s) && s.pluginSection == section.id) i,
+          if (isOwn(s, widened: true) && s.pluginSection == section.id) i,
       ];
       if (matches.isNotEmpty) {
         final idx = matches.firstWhere(
@@ -1348,6 +1374,9 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         }
         freshIds.add(_sections[idx].stableId);
         _serverSections[_sections[idx].stableId] = section;
+        for (final i in matches) {
+          if (i != idx) folded.add(_sections[i].stableId);
+        }
       } else {
         freshIds.add(cfg.stableId);
         _serverSections[cfg.stableId] = section;
@@ -1360,7 +1389,9 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
 
     final before = _sections.length;
     _sections.removeWhere(
-      (s) => isOwn(s) && !isType(s) && !freshIds.contains(s.stableId),
+      (s) =>
+          !freshIds.contains(s.stableId) &&
+          (folded.contains(s.stableId) || (isOwn(s) && !isType(s))),
     );
     if (_sections.length != before) changed = true;
 

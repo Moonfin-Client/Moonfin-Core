@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/models/server.dart';
+import 'package:moonfin/auth/store/authentication_store.dart';
 import 'package:moonfin/data/repositories/multi_server_repository.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
@@ -21,6 +22,17 @@ class _MockItemsApi extends Mock implements ItemsApi {}
 class _MockMultiServer extends Mock implements MultiServerRepository {}
 
 class _MockSyncService extends Mock implements PluginSyncService {}
+
+class _MockAuthStore extends Mock implements AuthenticationStore {}
+
+Server saved(String id, String address) => Server(
+  id: id,
+  name: id,
+  address: address,
+  version: '10.10',
+  serverType: ServerType.jellyfin,
+  dateAdded: DateTime(2026),
+);
 
 MediaServerClient client(String baseUrl, String collection) {
   final items = _MockItemsApi();
@@ -63,6 +75,7 @@ HomeSectionConfig row(String serverId, String id, {bool enabled = true}) =>
 void main() {
   late UserPreferences prefs;
   late _MockMultiServer multiServer;
+  late _MockAuthStore authStore;
 
   setUp(() async {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
@@ -94,6 +107,17 @@ void main() {
       ],
     );
     GetIt.instance.registerSingleton<MultiServerRepository>(multiServer);
+
+    // "pin" is saved but not signed in now, as with a Silo server whose
+    // profiles all need a PIN.
+    authStore = _MockAuthStore();
+    when(() => authStore.getServers()).thenReturn([
+      saved('local', 'http://server'),
+      saved('other-id', 'http://other'),
+      saved('pin', 'http://pin'),
+    ]);
+    when(() => authStore.getUsers(any())).thenReturn(const []);
+    GetIt.instance.registerSingleton<AuthenticationStore>(authStore);
 
     final sync = _MockSyncService();
     when(() => sync.pluginAvailable).thenReturn(false);
@@ -162,10 +186,23 @@ void main() {
     expect(rows.single.enabled, isTrue);
   });
 
-  testWidgets('drops a LAN-address row for a collection that is gone', (
+  testWidgets('leaves rows of a saved server that is not signed in alone', (
     tester,
   ) async {
-    await prefs.setHomeSectionsConfig([row('http://192.168.1.5:8096', 'Gone')]);
+    when(() => multiServer.getLoggedInServers()).thenAnswer((_) async => []);
+    await prefs.setHomeSectionsConfig([row('http://pin', 'Old')]);
+    await pump(tester);
+
+    expect(
+      prefs.homeSectionsConfig.map((c) => c.stableId),
+      contains('pluginDynamic:collections:http://pin:collection:Old'),
+    );
+  });
+
+  testWidgets('drops a row of this server\'s for a collection that is gone', (
+    tester,
+  ) async {
+    await prefs.setHomeSectionsConfig([row('http://server/', 'Gone')]);
     await pump(tester);
 
     expect(
@@ -184,12 +221,16 @@ void main() {
     );
   });
 
-  testWidgets('only matches the same address while the other servers are '
+  testWidgets('only matches the same address while the saved servers are '
       'unknown', (tester) async {
-    when(() => multiServer.getLoggedInServers()).thenThrow(Exception('down'));
-    await prefs.setHomeSectionsConfig([row('http://192.168.1.5:8096', 'Gone')]);
+    GetIt.instance.unregister<AuthenticationStore>();
+    await prefs.setHomeSectionsConfig([
+      row('http://192.168.1.5:8096', 'Local'),
+      row('http://192.168.1.5:8096', 'Gone'),
+    ]);
     await pump(tester);
 
+    expect(localRows(), hasLength(2));
     expect(
       prefs.homeSectionsConfig.where((c) => c.pluginAdditionalData == 'Gone'),
       hasLength(1),
