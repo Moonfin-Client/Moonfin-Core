@@ -7933,10 +7933,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _manager.disableSubtitles,
       );
       if (!changed) return;
-      if (_subtitleQuickOffGeneration == generation) {
-        _subtitleIndexBeforeQuickOff = activeIndex;
-      }
       _syncSubtitleActive();
+      if (generation != _subtitleQuickOffGeneration) return;
+      _subtitleIndexBeforeQuickOff = activeIndex;
       if (showToast && mounted) {
         _showPlayerToast(AppLocalizations.of(context).playerSubtitlesOff);
       }
@@ -7992,6 +7991,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     );
     if (!changed) return;
     _syncSubtitleActive();
+    if (generation != _subtitleQuickOffGeneration) return;
     if (showToast && mounted) {
       final l10n = AppLocalizations.of(context);
       final stream = usable.firstWhere(
