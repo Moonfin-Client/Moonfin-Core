@@ -19798,5 +19798,31 @@
     "settingsAudioPassthroughSystemNote": "Apple laitteesi päättää itse, mikä ääni välitetään vahvistimeesi muuttamattomana. DTS- ja TrueHD-ääniformaatit dekoodataan aina ensin laitteessa.",
     "@settingsAudioPassthroughSystemNote": {
         "description": "Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls"
+    },
+    "profilePictureChange": "Vaihda kuva",
+    "@profilePictureChange": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that opens a picker for a new profile picture"
+    },
+    "profilePictureRemove": "Poista kuva",
+    "@profilePictureRemove": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that removes its profile picture"
+    },
+    "profilePictureEditHint": "Vaihda profiilikuva",
+    "@profilePictureEditHint": {
+        "description": "Tooltip and screen reader label of the camera button on the signed-in profile's avatar in the Switch User screen"
+    },
+    "profilePictureUnsupported": "Tätä kuvaa ei voi käyttää profiilikuvana palvelimella {server}",
+    "@profilePictureUnsupported": {
+        "description": "Error under the signed-in profile in the Switch User screen when the picked file can't be used. {server} is the server's product name",
+        "placeholders": {
+            "server": {
+                "type": "String",
+                "example": "Jellyfin"
+            }
+        }
+    },
+    "profilePictureFailed": "Profiilikuvaa ei voitu päivittää",
+    "@profilePictureFailed": {
+        "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
     }
 }
