@@ -280,9 +280,11 @@ void main() {
       availableHeight: area.height,
     );
 
-    final search = tester.getRect(find.byType(TextField));
     final tv = layout == InterfaceLayout.tv;
     expect(find.byType(CustomTVTextField), tv ? findsOneWidget : findsNothing);
+    final search = tester.getRect(
+      tv ? find.byType(CustomTVTextField) : find.byType(TextField),
+    );
     final minimumSearchHeight = tv ? 38.0 : kMinInteractiveDimension;
     if (tv) expect(rail.height, 38);
     expect(search.left, greaterThanOrEqualTo(rail.right));

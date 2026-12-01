@@ -301,22 +301,9 @@ void main() {
   const events = MethodChannel('moonfin/native_apple_player_events');
   const sports = (GuideFilter.all, 'Sports');
 
-  Map<dynamic, dynamic> prepareNativePlayer(WidgetTester tester, {
+  void stubProgramListings({
     Future<void> Function(List<String>)? beforeListings,
-    ValueChanged<Map>? onMessage,
   }) {
-    useSavedPlexAccount();
-    final messenger = tester.binding.defaultBinaryMessenger;
-    const control = MethodChannel('moonfin/native_apple_player_control');
-    messenger.setMockMethodCallHandler(events, (_) async => null);
-    final metadata = <dynamic, dynamic>{};
-    messenger.setMockMethodCallHandler(control, (call) async {
-      if (call.method == 'setUiMetadata') {
-        metadata..clear()..addAll(call.arguments as Map);
-      }
-      if (call.method == 'showMessage') onMessage?.call(call.arguments as Map);
-      return null;
-    });
     final api = GetIt.instance<MediaServerClient>().liveTvApi;
     final now = DateTime.now().toUtc();
     when(() => api.getGuide(
@@ -334,6 +321,25 @@ void main() {
         },
       ]};
     });
+  }
+
+  Map<dynamic, dynamic> prepareNativePlayer(WidgetTester tester, {
+    Future<void> Function(List<String>)? beforeListings,
+    ValueChanged<Map>? onMessage,
+  }) {
+    useSavedPlexAccount();
+    final messenger = tester.binding.defaultBinaryMessenger;
+    const control = MethodChannel('moonfin/native_apple_player_control');
+    messenger.setMockMethodCallHandler(events, (_) async => null);
+    final metadata = <dynamic, dynamic>{};
+    messenger.setMockMethodCallHandler(control, (call) async {
+      if (call.method == 'setUiMetadata') {
+        metadata..clear()..addAll(call.arguments as Map);
+      }
+      if (call.method == 'showMessage') onMessage?.call(call.arguments as Map);
+      return null;
+    });
+    stubProgramListings(beforeListings: beforeListings);
     final native = NativeApplePlayerBackend(GetIt.instance<UserPreferences>());
     GetIt.instance.registerSingleton<NativeApplePlayerBackend>(native);
     addTearDown(() {
@@ -418,6 +424,50 @@ void main() {
     expect(metadata.containsKey('channelCarouselOrder'), isFalse);
     await tester.pumpWidget(const SizedBox());
   });
+
+  for (final native in [false, true]) {
+    final player = native ? 'native' : 'Flutter';
+    testWidgets('$player prewarm follows a Favorites First reorder', (tester) async {
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.liveTvChannelSortBy, ChannelSortBy.favoritesFirst);
+      final requestedIds = <String>{};
+      Future<void> recordListings(List<String> ids) async => requestedIds.addAll(ids);
+
+      final metadata = native
+          ? prepareNativePlayer(tester, beforeListings: recordListings)
+          : null;
+      final client = GetIt.instance<MediaServerClient>();
+      final channels = [
+        for (var i = 1; i <= 20; i++)
+          GuideChannel(
+            id: 'ch$i',
+            name: 'Channel $i',
+            number: '$i',
+            rawData: withServerChannelKey(client, {'Id': 'ch$i'}),
+          ),
+      ];
+      if (metadata == null) {
+        stubProgramListings(beforeListings: recordListings);
+        await pumpPlayer(tester, channels: channels);
+      } else {
+        await pumpNativeHost(tester, channels);
+      }
+      await tester.pump(const Duration(seconds: 1));
+      expect(requestedIds, contains('ch1'));
+      expect(requestedIds, isNot(contains('ch10')));
+
+      userDataSync.publish(serverChannelKeyFor(client, 'ch10'), {'IsFavorite': true});
+      await tester.pump(const Duration(seconds: 2));
+      expect(requestedIds, contains('ch10'));
+      if (metadata != null) {
+        await sendNativeAction(tester, {'event': 'requestChannelList'});
+        final first = (metadata['channelList'] as List).first as Map;
+        expect(first['id'], 'ch10');
+        expect(first['programName'], 'Now on ch10');
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('a native lineup request gets a full snapshot after a partial update', (tester) async {
     final metadata = prepareNativePlayer(tester);

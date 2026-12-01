@@ -868,10 +868,19 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     final updated = GuideChannel.withSyncedUserDataAll(_syncedChannels, favoritesFirst: _favoritesFirst);
     final playing = _currentChannel.withSyncedUserData();
     if (updated == null && identical(playing, _currentChannel)) return;
+    final orderChanged = updated != null &&
+        !GuideChannel.sameStationOrder(_syncedChannels, updated);
     setState(() {
       if (updated != null) _activeLineup = (channels: updated, filter: _activeLineup.filter);
       _currentChannel = playing;
     });
+    if (orderChanged) {
+      _carouselPrewarm?.tuned(
+        _syncedChannels,
+        _currentChannel.id,
+        tuneSucceeded: false,
+      );
+    }
   }
 
   Future<void> _toggleChannelFavorite() async {

@@ -384,7 +384,7 @@ void main() {
         when(() => fake.client.baseUrl).thenReturn('http://media.test');
         const ids = ['news'];
         final key = serverChannelKeyFor(fake.client, ids.single);
-        sync.publish(key, {'IsFavorite': true});
+        expect(sync.favoriteFor(key), isNull);
         final replies = <Completer<Map<String, dynamic>>>[];
         when(() => fake.itemsApi.getItems(
           ids: ids, fields: 'UserData', recursive: true, limit: 1, enableTotalRecordCount: false,

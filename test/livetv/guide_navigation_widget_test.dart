@@ -512,7 +512,7 @@ void main() {
     expect(tester.widget<EpgHeroPreview>(find.byType(EpgHeroPreview)).title, 'Channel 0');
   });
 
-  testWidgets('a searched channel keeps its group when the playback guide opens', (
+  testWidgets('a searched channel keeps its group in the playback guide', (
     tester,
   ) async {
     useTvLayout();
@@ -577,6 +577,12 @@ void main() {
     );
     expect(_focusedLabel(), 'GuideChannel:2');
     expect(picked, isNull);
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.liveTvCategoryDisplay,
+      LiveTvCategoryDisplay.groups,
+    );
+    await _pumpFrames(tester);
+    expect(guideModel(tester).filterChoice, (GuideFilter.all, 'Local'));
     await tapAndPump(tester, find.byWidgetPredicate((w) => w is EpgChannelCell && w.name == 'Channel 46'));
     expect(picked, 'ch46');
   });
@@ -605,6 +611,49 @@ void main() {
     final index = rows.indexWhere((channel) => channel.id == 'ch250');
     expect(index, greaterThan(0));
     expect(_focusedLabel(), 'GuideChannel:$index');
+  });
+
+  testWidgets('a queued Guide resize waits for the player to close', (tester) async {
+    useLayout(InterfaceLayout.desktop);
+    channelCount = 2;
+    final now = DateTime(2026, 9, 11, 10, 10);
+    _fixtureWindowStart = guideLeftEdge(now);
+    final router = GoRouter(routes: [
+      GoRoute(path: '/', builder: (_, _) => LiveTvGuideScreen(now: () => now)),
+      GoRoute(
+        path: Destinations.liveTvPlayer,
+        builder: (_, _) => const Scaffold(body: Text('Playing test station')),
+      ),
+    ]);
+    await pumpRoutedGuide(tester, const Size(900, 700), router);
+    final vm = guideModel(tester);
+    final originalWindow = vm.guideWindow;
+    final pending = Completer<Map<String, dynamic>>();
+    final response = {'Items': _programsFor('ch0')};
+    var resizeReads = 0;
+    when(() => _guideRequest(liveTvApi)).thenAnswer((_) {
+      resizeReads++;
+      return resizeReads == 1 ? pending.future : Future.value(response);
+    });
+
+    tester.view.physicalSize = const Size(1300, 700);
+    await _pumpFrames(tester);
+    expect(vm.pendingWindowResult, isNotNull);
+    tester.view.physicalSize = const Size(1800, 800);
+    await _pumpFrames(tester);
+
+    await focusGuideNode(tester, 'GuideChannel:0');
+    await _sendKeyAndPump(tester, LogicalKeyboardKey.enter);
+    expect(find.text('Playing test station'), findsOneWidget);
+    pending.complete(response);
+    await _pumpFrames(tester);
+    expect(resizeReads, 1);
+    expect(vm.guideWindow, originalWindow);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(resizeReads, 2);
+    expect(vm.guideWindow, const Duration(hours: 4));
   });
 
   testWidgets('mobile filter picker changes the visible channel group', (

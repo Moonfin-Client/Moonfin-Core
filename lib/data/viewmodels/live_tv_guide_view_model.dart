@@ -1841,6 +1841,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   /// date, so the next entry starts live instead of wherever it wandered to.
   void resetWindowOnExit({DateTime? windowStart}) {
     _windowRequest++;
+    _requestedGuideWindow = _guideWindow;
     _finishPendingWindow();
     final now = _now();
     final nextStart =
@@ -2050,6 +2051,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
           recordingRevision == liveTvRecordingRevision.value &&
           (windowStart == null || span == _requestedGuideWindow);
       final category = _filter.isProgrammeCategory ? _filter : null;
+      final categorySearch = category != null && _channelQuery.isNotEmpty;
       final readOrder = category != null && windowStart == null ? ++_categoryReadOrder : null;
       // Carry over rows already loaded or requested within the active filter.
       final requestedRows = windowStart != null && category == null
@@ -2120,7 +2122,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         failed.addAll(reached.skip(end).map((channel) => channel.id));
         ids.addAll(rows.take(end).map((channel) => channel.id));
         requestedIds.addAll(ids);
-        if (windowStart != null && category != null && _channelQuery.isNotEmpty) {
+        if (windowStart != null && categorySearch) {
           // Search limits the displayed stations. Surfing uses the category
           // lineup for the new time, including stations outside the search.
           final lineup = _channelRows('');
@@ -2167,10 +2169,11 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         );
         reachedDepth = max(reachedDepth, lastRequested + 1);
       }
-      // Keep the current listings and time if every channel request failed.
+      // Background surfing results cannot replace failed search listings.
+      final moveIds = categorySearch && ids.isNotEmpty ? ids : requestedIds;
       if (windowStart != null &&
-          requestedIds.isNotEmpty &&
-          requestedIds.every(failed.contains)) {
+          moveIds.isNotEmpty &&
+          moveIds.every(failed.contains)) {
         _failedWindowMoveRevision++;
         return false;
       }
