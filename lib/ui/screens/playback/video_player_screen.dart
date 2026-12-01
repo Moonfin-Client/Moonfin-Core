@@ -7927,7 +7927,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   /// picks the best track for the viewer's language preferences.
   Future<void> _toggleSubtitlesQuick() async {
     if (_isPlayerMutationInFlight) {
-      _pendingQuickSubtitleToggleGeneration = _subtitleQuickOffGeneration;
+      _pendingQuickSubtitleToggleGeneration =
+          _pendingQuickSubtitleToggleGeneration == _subtitleQuickOffGeneration
+          ? null
+          : _subtitleQuickOffGeneration;
       return;
     }
     final generation = _subtitleQuickOffGeneration;
