@@ -26,6 +26,7 @@ import '../../../../util/overview_text.dart';
 import '../../../../util/seerr_credits.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../util/original_title.dart';
+import '../../../../util/wheel_scroll_controller.dart';
 import '../../../navigation/destinations.dart';
 import '../../../navigation/playback_launcher.dart';
 import '../../../widgets/focus/can_claim_initial_focus.dart';
@@ -103,7 +104,7 @@ class SpotlightDetailContent extends StatefulWidget {
 class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
   bool _landscape = true;
   bool _modalOpen = false;
-  final _scrollController = ScrollController();
+  final _scrollController = WheelScrollController();
   final _cardsScrollController = ScrollController();
   final _overviewFocusNode = FocusNode(debugLabel: 'SpotlightOverview');
   final _collectionSortFocusNode = FocusNode(debugLabel: 'SpotlightCollectionSort');
