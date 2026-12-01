@@ -159,6 +159,49 @@ void main() {
       client.dispose();
     });
 
+    test('a profile avatar skips the library list', () async {
+      final server = FixtureServer({
+        '/api/v2/profiles': (_) => FixtureServer.json(
+          200,
+          '{"items":[{"id":"aaaa-bbbb","name":"P","is_primary":true,'
+          '"avatar_url":"/avatars/presets/fox.png"}]}',
+        ),
+      });
+      final client = _client(server);
+
+      await SiloImageResolution.resolve(
+        client.imageApi.getUserImageUrl('aaaa-bbbb'),
+      );
+      expect(server.requests.map((r) => r.uri.path), ['/api/v2/profiles']);
+      client.dispose();
+    });
+
+    test('an expired avatar URL is read again', () async {
+      final server = FixtureServer({
+        '/api/v2/profiles': (_) => FixtureServer.json(
+          200,
+          '{"items":[{"id":"aaaa-bbbb","name":"P","is_primary":true,'
+          '"avatar_url":"/profile-avatars/u/aaaa-bbbb/a.webp'
+          '?exp=4102444800&sig=new"}]}',
+        ),
+      });
+      final client = _client(server);
+      client.images.register(
+        'aaaa-bbbb',
+        SiloImageType.primary,
+        '/profile-avatars/u/aaaa-bbbb/a.webp?exp=1000&sig=old',
+      );
+
+      final url = client.imageApi.getUserImageUrl('aaaa-bbbb');
+      expect(parseSiloImagePlaceholder(url)?.itemId, 'aaaa-bbbb');
+      expect(
+        await SiloImageResolution.resolve(url),
+        'https://silo.example/profile-avatars/u/aaaa-bbbb/a.webp'
+        '?exp=4102444800&sig=new',
+      );
+      client.dispose();
+    });
+
     test('a failed load gives null and is not retried for a while', () async {
       final server = FixtureServer({});
       final client = _client(server);
@@ -273,6 +316,33 @@ void main() {
       // That failure belonged to the previous login: asking again loads.
       await resolver.resolve(url);
       expect(calls, 2);
+    });
+
+    test('retryAfterFor shortens the wait for some items', () async {
+      var now = DateTime.utc(2026);
+      final calls = <String>[];
+      final resolver = SiloImageResolver(
+        registry: SiloImageRegistry(() => 'https://silo.example'),
+        baseUrl: () => 'https://silo.example',
+        load: (id) async {
+          calls.add(id);
+          throw StateError('offline');
+        },
+        retryAfterFor: (id) =>
+            id == 'avatar' ? const Duration(seconds: 15) : null,
+        clock: () => now,
+      );
+      String url(String id) => siloImagePlaceholderUrl(
+        'https://silo.example',
+        id,
+        SiloImageType.primary,
+      );
+      await resolver.resolve(url('avatar'));
+      await resolver.resolve(url('movie'));
+      now = now.add(const Duration(seconds: 16));
+      await resolver.resolve(url('avatar'));
+      await resolver.resolve(url('movie'));
+      expect(calls, ['avatar', 'movie', 'avatar']);
     });
 
     test('owns only its own server\'s placeholders', () {
