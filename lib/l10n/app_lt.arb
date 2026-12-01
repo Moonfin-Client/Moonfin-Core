@@ -10375,5 +10375,21 @@
                 "type": "String"
             }
         }
+    },
+    "hideDetailsMediaDescription": "Slėpti medijos aprašą",
+    "@hideDetailsMediaDescription": {
+        "description": "Setting title to hide media description on details screen"
+    },
+    "trickplayModeFull": "Visas ekranas",
+    "@trickplayModeFull": {
+        "description": "Trickplay mode option: temporarily replaces the video with the trickplay image while scrubbing"
+    },
+    "recordPromptTomorrow": "Rytoj",
+    "@recordPromptTomorrow": {
+        "description": "When the future showing airs, used in the Record Now and ... button"
+    },
+    "detailsBackdropFullScreen": "Visas ekranas",
+    "@detailsBackdropFullScreen": {
+        "description": "Backdrop Size option that zooms the backdrop to fill the whole details screen"
     }
 }
