@@ -2073,6 +2073,22 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         subtitle: l10n.rewindSubtitlesDescription,
         keywords: ['rewind', 'skip back', 'captions', 'dialogue'],
       ),
+    subtitles.leaf(
+      'pref_quick_subtitle_toggle',
+      l10n.quickSubtitleToggle,
+      subtitle: PlatformDetection.isTV
+          ? l10n.quickSubtitleToggleDescriptionTv
+          : PlatformDetection.useDesktopUi
+          ? l10n.quickSubtitleToggleDescriptionDesktop
+          : l10n.quickSubtitleToggleDescriptionMobile,
+      keywords: ['quick toggle', 'captions', 'cc', 'dpad', 'shortcut'],
+    ),
+    subtitles.leaf(
+      'pref_quick_subtitle_toggle_toast',
+      l10n.quickSubtitleToggleToast,
+      subtitle: l10n.quickSubtitleToggleToastDescription,
+      keywords: ['toast', 'notification', 'captions', 'cc'],
+    ),
     subtitles.leaf('pref_subtitle_language', l10n.defaultSubtitleLanguage),
     subtitles.leaf(
       'pref_subtitle_download_languages',

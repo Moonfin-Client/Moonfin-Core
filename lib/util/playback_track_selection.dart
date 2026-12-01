@@ -153,8 +153,10 @@ int? selectRewindSubtitleIndex({
 }
 
 /// The track a quick toggle brings up when no subtitle was active yet: the
-/// best full track for the viewer's subtitle, UI, or audio language, falling
-/// back to a forced track only when no full track exists.
+/// best full track matching (in order) configured subtitle language, fallback
+/// subtitle language, UI language, or active audio language, falling back to
+/// the ranker's English/default tie-breaker, and to a forced track only when
+/// no full track exists.
 int? selectQuickToggleSubtitleIndex({
   required List<Map<String, dynamic>> subtitleStreams,
   required UserPreferences prefs,
@@ -167,24 +169,29 @@ int? selectQuickToggleSubtitleIndex({
       .toList();
   final pool = full.isNotEmpty ? full : subtitleStreams;
 
+  bool hasTrackFor(String lang) {
+    final norm = normalizeLanguage(lang);
+    if (norm.isEmpty || norm == 'none') return false;
+    final iso3 = toIso3Language(norm);
+    return pool.any(
+      (s) => languageMatchesPreferred(s['Language'] as String?, norm, iso3),
+    );
+  }
+
   final configured =
       (prefs.get(UserPreferences.defaultSubtitleLanguage) as String? ?? '')
           .trim();
-  String preferred;
-  if (configured.isNotEmpty && configured != 'none') {
-    preferred = configured;
-  } else {
-    final ui = normalizeLanguage(uiLanguage);
-    final uiMatches = ui.isNotEmpty &&
-        pool.any(
-          (s) => languageMatchesPreferred(
-            s['Language'] as String?,
-            ui,
-            toIso3Language(ui),
-          ),
-        );
-    preferred = uiMatches ? ui : (activeAudioLanguage?.trim() ?? '');
-  }
+  final fallback =
+      (prefs.get(UserPreferences.fallbackSubtitleLanguage) as String? ?? '')
+          .trim();
+  // Explicit priority: configured -> fallback -> UI -> active audio.
+  final preferred = [
+    configured,
+    fallback,
+    uiLanguage?.trim() ?? '',
+    activeAudioLanguage?.trim() ?? '',
+  ].firstWhere(hasTrackFor, orElse: () => '');
+
   final picked = _rankSubtitles(
     subtitleStreams: pool,
     prefs: prefs,

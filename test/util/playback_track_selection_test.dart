@@ -169,6 +169,33 @@ void main() {
       );
     });
 
+    test('falls back from missing configured language to fallback then UI', () async {
+      // Configured language is 'ita', which is absent from these tracks.
+      final noItaSubs = <Map<String, dynamic>>[
+        {'Type': 'Subtitle', 'Index': 11, 'Language': 'fra', 'Codec': 'subrip'},
+        {'Type': 'Subtitle', 'Index': 12, 'Language': 'eng', 'Codec': 'subrip'},
+      ];
+      expect(
+        selectQuickToggleSubtitleIndex(
+          subtitleStreams: noItaSubs,
+          prefs: prefs,
+          uiLanguage: 'fr',
+          activeAudioLanguage: 'eng',
+        ),
+        11,
+      );
+      await prefs.set(UserPreferences.fallbackSubtitleLanguage, 'fra');
+      expect(
+        selectQuickToggleSubtitleIndex(
+          subtitleStreams: noItaSubs,
+          prefs: prefs,
+          uiLanguage: 'en',
+          activeAudioLanguage: 'eng',
+        ),
+        11,
+      );
+    });
+
     test('falls back to forced track only when no full track exists', () {
       expect(
         selectQuickToggleSubtitleIndex(

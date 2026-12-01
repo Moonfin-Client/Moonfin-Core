@@ -1091,6 +1091,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         // Stream indexes belong to the file they came from, so the next item
         // must not have a track from the last one put back on it.
         _subtitleIndexBeforeQuickOff = null;
+        _ccLongPressTimer?.cancel();
+        _ccLongPressTimer = null;
         _rewindSubtitles.reset();
         if (isPreroll) {
           _controlsVisible = false;
@@ -4236,6 +4238,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           return KeyEventResult.handled;
         case LogicalKeyboardKey.mediaAudioTrack:
           if (event is KeyDownEvent) {
+            _ccLongPressTimer?.cancel();
+            _ccLongPressTimer = null;
             _showTrackSelector(audio: true, closeKeys: {event.logicalKey});
           }
           return KeyEventResult.handled;
@@ -7903,12 +7907,15 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final showToast = _prefs.get(UserPreferences.quickSubtitleToggleToast);
     final activeIndex = _manager.subtitleStreamIndex ?? -1;
     if (activeIndex >= 0) {
+      final itemId = _itemIdForQueueItem(_queue.currentItem);
       final changed = await _runSinglePlayerMutation(
         'subtitles_off',
         _manager.disableSubtitles,
       );
       if (!changed) return;
-      _subtitleIndexBeforeQuickOff = activeIndex;
+      if (_itemIdForQueueItem(_queue.currentItem) == itemId) {
+        _subtitleIndexBeforeQuickOff = activeIndex;
+      }
       _syncSubtitleActive();
       if (showToast && mounted) {
         _showPlayerToast(AppLocalizations.of(context).playerSubtitlesOff);
