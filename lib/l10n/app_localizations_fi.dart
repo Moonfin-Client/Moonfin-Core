@@ -200,6 +200,23 @@ class AppLocalizationsFi extends AppLocalizations {
   String get accountActive => 'Aktiivinen';
 
   @override
+  String get profilePictureChange => 'Change picture';
+
+  @override
+  String get profilePictureRemove => 'Remove picture';
+
+  @override
+  String get profilePictureEditHint => 'Change profile picture';
+
+  @override
+  String profilePictureUnsupported(String server) {
+    return 'This image can\'t be used as a profile picture on $server';
+  }
+
+  @override
+  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+
+  @override
   String get addUser => 'Lisää Käyttäjä';
 
   @override
@@ -2805,11 +2822,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get watchChannelLive => 'Katso kanavaa suorana';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => 'Katso alusta alkaen';
 
   @override
   String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+      'Tämä ohjelma nauhoitetaan, joten voit katsoa sen alusta alkaen.';
 
   @override
   String get close => 'Sulje';
@@ -13311,14 +13328,14 @@ class AppLocalizationsFi extends AppLocalizations {
   String get loudnessTargetLoud => 'Loud (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => 'Bufferin Pituus';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      'Kuinka pitkälle video ladataan etukäteen toiston aikana. Suurempi arvo auttaa heikossa verkkoyhteydessä, mutta vie enemmän tallennustilaa. Tämä ei vaikuta suoratoistettaviin TV-lähetyksiin eikä transkoodattuihin videoihin.';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => 'Koko video';
 
   @override
   String get cadenceTipTitle => 'Ota käyttöön kuvataajuuden täsmäys';
@@ -18614,7 +18631,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get afterHoursCastBrick => 'Power Brick';
 
   @override
-  String get afterHoursCastBrickLine => '2 × 2-lohko joka viides signaali.';
+  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
 
   @override
   String get afterHoursCastGhost => 'Aave';
@@ -18697,7 +18714,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'Kahdeksan sekunnin ajan kaksi kertaa niin leveä scrubber.';
 
   @override
-  String get afterHoursCastBufferNet => 'Puskuri';
+  String get afterHoursCastBufferNet => 'Bufferi';
 
   @override
   String get afterHoursCastBufferNetLine =>
@@ -19016,34 +19033,35 @@ class AppLocalizationsFi extends AppLocalizations {
   String get siloSectionTrendingThisWeek => 'Tämän viikon trendit';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => 'Minun';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => 'Kaikkien';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => 'Omat Tallenteeni';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty =>
+      'Tänne näkyvät tallennukset, jotka olet aikatauluttanut.';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => 'Lisää omiin tallenteisiini';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => 'Lisätty Omiin tallenteisiini';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings => 'Lisää sarja Omiin tallenteisiini';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return '$name tallentaa tätä';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return '$first ja $second nauhoittavat tätä';
   }
 
   @override
@@ -19051,19 +19069,19 @@ class AppLocalizationsFi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: '$count muut käyttäjät tallentavat tätä',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return '$name odottaa myös tätä';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return '$first and $second odottavat myös tätä';
   }
 
   @override
@@ -19071,19 +19089,19 @@ class AppLocalizationsFi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: '$count myös muut käyttäjät odottavat tätä',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return '$name tämä näkyy myös kohdassa ”Omat tallenteet”. Peruuttaminen keskeyttää sen kaikille.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return '$first and $second Tämä löytyy myös kohdasta ”Omat tallenteet”. Peruuttaminen keskeyttää sen kaikille.';
   }
 
   @override
@@ -19092,19 +19110,19 @@ class AppLocalizationsFi extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+          '$count Myös muilla käyttäjillä on tämä kohdassa ”Omat tallenteet”. Peruuttaminen lopettaa sen kaikille.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return '$name Tämä näkyy myös kohdassa ”Omat tallenteet”. Poistamalla se poistetaan kaikilta.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return '$first and $second Tämä näkyy myös kohdassa ”Omat tallenteet”. Poistamalla se poistetaan kaikilta.';
   }
 
   @override
@@ -19113,7 +19131,7 @@ class AppLocalizationsFi extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+          '$count Myös muilla käyttäjillä on tämä kohde Omat tallenteet -kohdassa. Poistaminen poistaa sen kaikilta.',
     );
     return '$_temp0';
   }
@@ -19122,18 +19140,18 @@ class AppLocalizationsFi extends AppLocalizations {
   String get sharedKeep => 'Säilytä';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => 'Peruuta kaikille';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => 'Poista kaikilta';
 
   @override
   String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+      'Myös muut käyttäjät tallentavat tämän sarjan. Muutokset koskevat kaikkia.';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => 'Säilytä ennallaan';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => 'Muutos kaikille';
 }

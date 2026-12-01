@@ -69,32 +69,32 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get absApiKey => 'API Key';
+  String get absApiKey => 'API Anahtarı';
 
   @override
   String get absApiKeyHint =>
-      'Make one in Audiobookshelf under Settings > API Keys, then paste it here.';
+      'Audiobookshelf\'te Ayarlar > API Anahtarları bölümünden bir anahtar oluşturun, ardından buraya yapıştırın.';
 
   @override
   String get absOpenId => 'OpenID';
 
   @override
   String get absOpenIdIntro =>
-      'Sign in on your server\'s sign-in page in the browser. Moonfin finishes signing in once the page sends you back.';
+      'Tarayıcıda sunucunuzun oturum açma sayfasından oturum açın. Sayfa sizi geri yönlendirdiğinde Moonfin oturum açma işlemini tamamlar.';
 
   @override
   String get absOpenIdWaiting =>
-      'Finish signing in on the page that opened in your browser.';
+      'Tarayıcınızda açılan sayfada oturum açma işlemini tamamlayın.';
 
   @override
-  String get absOpenIdOpen => 'Open Sign-in Page';
+  String get absOpenIdOpen => 'Oturum Açma Sayfasını Aç';
 
   @override
-  String get absOpenIdOpenAgain => 'Open It Again';
+  String get absOpenIdOpenAgain => 'Tekrar Aç';
 
   @override
   String absOpenIdRedirectRefused(String address) {
-    return 'Audiobookshelf didn\'t accept Moonfin\'s sign-in address. An admin has to add $address to Allowed Mobile Redirect URIs in Audiobookshelf\'s authentication settings.';
+    return 'Audiobookshelf, Moonfin\'in oturum açma adresini kabul etmedi. Bir yöneticinin $address adresini Audiobookshelf\'in Kimlik Doğrulama ayarlarındaki İzin Verilen Mobil Yönlendirme URI\'leri (Allowed Mobile Redirect URIs) alanına eklemesi gerekiyor.';
   }
 
   @override
@@ -197,6 +197,23 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get accountActive => 'Etkin';
+
+  @override
+  String get profilePictureChange => 'Change picture';
+
+  @override
+  String get profilePictureRemove => 'Remove picture';
+
+  @override
+  String get profilePictureEditHint => 'Change profile picture';
+
+  @override
+  String profilePictureUnsupported(String server) {
+    return 'This image can\'t be used as a profile picture on $server';
+  }
+
+  @override
+  String get profilePictureFailed => 'Couldn\'t update the profile picture';
 
   @override
   String get addUser => 'Kullanıcı Ekle';
@@ -2787,11 +2804,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get watchChannelLive => 'Kanalı canlı izle';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => 'Baştan izle';
 
   @override
   String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+      'Bu program kaydediliyor, bu yüzden baştan izleyebilirsiniz.';
 
   @override
   String get close => 'Kapat';
@@ -3714,11 +3731,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Parlaklığı değiştirmek için sol tarafta, sesi değiştirmek için sağ tarafta oynatıcı üzerinde yukarı veya aşağı kaydırın';
 
   @override
-  String get playerSwipeSeek => 'Swipe to Seek';
+  String get playerSwipeSeek => 'Kaydırarak Sar';
 
   @override
   String get playerSwipeSeekDescription =>
-      'Slide left or right on the player to go back or ahead while the controls are hidden';
+      'Kontroller gizliyken oynatıcıda sola veya sağa kaydırarak geri ya da ileri sarın';
 
   @override
   String get invertGestureIndicators => 'Hareket Göstergelerini Ters Çevir';
@@ -4300,23 +4317,23 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App packer for TrueHD only';
+      'Yalnızca TrueHD için uygulama paketleyici';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdLabel =>
-      'App (TrueHD only)';
+      'Uygulama (yalnızca TrueHD)';
 
   @override
   String get settingsAudioPassthroughOutputPlatformHint =>
-      'Works with most TVs and receivers. Start here.';
+      'Çoğu TV ve AV alıcıyla çalışır. Buradan başlayın.';
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Try this if passthrough is silent or glitchy with Automatic.';
+      'Otomatik ile passthrough sessiz veya bozuk çalışıyorsa bunu deneyin.';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+      'Otomatik seçeneğinde TrueHD, Atmos olmadan çalıyor ancak diğer biçimler uygulama paketleyiciyle başlamıyorsa bunu deneyin.';
 
   @override
   String get settingsAudioPassthroughFallback => 'Sessiz Passthrough\'u Çöz';
@@ -13202,62 +13219,63 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kare Hızı Eşleştirme kapalıyken 24 fps videoyu %0,1 daha yavaş oynatır; böylece video TV\'ye kare atlamadan uyum sağlar. Ses bir AV alıcıya doğrudan aktarılıyorsa kullanılmaz.';
 
   @override
-  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+  String get upscaleLowResolutionVideo => '1080p altı videoyu yukarı ölçekle';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+      'SD ve 720p videoyu netleştirerek ekranınıza uydurur. iOS 26, tvOS 26 veya macOS 26 gerektirir ve daha fazla güç tüketir. HDR ve Dolby Vision her zamanki gibi oynatılır.';
 
   @override
-  String get upscaleFullHdVideo => 'Upscale 1080p video';
+  String get upscaleFullHdVideo => '1080p videoyu yukarı ölçekle';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      '4K TV gibi 1080p üzeri ekranlarda 1080p videoyu netleştirir. iOS 26, tvOS 26 veya macOS 26 gerektirir ve daha fazla güç tüketir. Apple TV\'de Dolby Digital Plus içindeki Dolby Atmos standart surround olarak çalınır.';
 
   @override
-  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+  String get upscaleAnimationLineArt =>
+      'Animeyi çizgi sanatıyla yukarı ölçekle';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
-      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+      'Animasyon türündeki dizilerde ve Anime türündeki her içerikte, 1080p\'ye kadar, çizimle yapılmış animasyonlar için geliştirilmiş bir ölçekleyici kullanır. iOS 26, tvOS 26 veya macOS 26 gerektirir ve daha fazla güç tüketir.';
 
   @override
-  String get hdrToneMapping => 'HDR tone mapping';
+  String get hdrToneMapping => 'HDR ton eşleme';
 
   @override
   String get hdrToneMappingDescription =>
-      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Bunu ekranınızın tepe parlaklığına ayarlayın; böylece daha yüksek parlaklıkta masterlanmış HDR10 içerikler, ekran yerine Moonfin\'de bu parlaklığa göre ton eşlemeden geçirilir. tvOS 26 veya macOS 26 gerektirir. Dolby Vision ve HDR10+ her zamanki gibi oynatılır. Apple TV\'de Dolby Digital Plus içindeki Dolby Atmos standart surround olarak çalınır.';
 
   @override
-  String get binauralHeadphones => 'Binaural audio for headphones';
+  String get binauralHeadphones => 'Kulaklıklar için binaural ses';
 
   @override
   String get binauralHeadphonesSubtitle =>
-      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+      '5.1 ve 7.1 sesi 3B stereo olarak çalar; böylece surround ses etrafınızdan geliyormuş gibi duyulur. Yalnızca kulaklık bağlıyken kullanılır.';
 
   @override
-  String get loudnessTarget => 'Loudness target';
+  String get loudnessTarget => 'Ses seviyesi hedefi';
 
   @override
   String get loudnessTargetDescription =>
-      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+      'Sessiz miksajlı film ve dizileri dengeli bir ses seviyesine yükseltir. Hiçbir içeriğin sesini kısmaz. Açıkken Atmos standart surround olarak çalınır ve passthrough kapalı olur.';
 
   @override
-  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+  String get loudnessTargetStandard => 'Standart (-24 LUFS)';
 
   @override
-  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+  String get loudnessTargetLoud => 'Yüksek (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => 'Önceden Arabelleğe Alma';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      'Oynatma sırasında videonun ne kadar ilerisinin yükleneceğini belirler. Daha fazlası zayıf bağlantıda işe yarar ancak daha fazla depolama alanı kullanır. Canlı TV ve kod dönüştürülen videolar etkilenmez.';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => 'Videonun tamamı';
 
   @override
   String get cadenceTipTitle => 'Kare Hızını Eşleştirmeyi Açın';
@@ -13309,11 +13327,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Harici altyazı dosyalarına gömülü izlerden öncelik verir.';
 
   @override
-  String get rewindSubtitles => 'Subtitles on Short Rewind';
+  String get rewindSubtitles => 'Kısa Geri Sarmada Altyazı';
 
   @override
   String get rewindSubtitlesDescription =>
-      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+      'Altyazılar kapalıyken 30 saniye veya daha kısa süre geri gidildiğinde, oynatma yetişene kadar altyazılar gösterilir.';
 
   @override
   String get webDiagnostics => 'Web Tanılama';
@@ -15948,49 +15966,49 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get toggleMediaDescriptionVisibility =>
-      'Toggle Media Description Visibility';
+      'Medya Açıklaması Görünürlüğünü Değiştir';
 
   @override
   String get toggleMediaDescriptionVisibilityDescription =>
-      'Hide media descriptions from various detail pages.';
+      'Çeşitli ayrıntı sayfalarındaki medya açıklamalarını gizleyin.';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+  String get mediaDescriptionVisibilityTitle => 'Medya Açıklaması Görünürlüğü';
 
   @override
-  String get hideMediaDescriptionMovie => 'Movie Pages';
+  String get hideMediaDescriptionMovie => 'Film Sayfaları';
 
   @override
   String get hideMediaDescriptionMovieSubtitle =>
-      'Hide descriptions on movie detail pages';
+      'Film ayrıntı sayfalarındaki açıklamaları gizle';
 
   @override
-  String get hideMediaDescriptionShow => 'Show Pages';
+  String get hideMediaDescriptionShow => 'Dizi Sayfaları';
 
   @override
   String get hideMediaDescriptionShowSubtitle =>
-      'Hide descriptions on TV show detail pages';
+      'Dizi ayrıntı sayfalarındaki açıklamaları gizle';
 
   @override
-  String get hideMediaDescriptionSeason => 'Season Pages';
+  String get hideMediaDescriptionSeason => 'Sezon Sayfaları';
 
   @override
   String get hideMediaDescriptionSeasonSubtitle =>
-      'Hide descriptions on season detail pages';
+      'Sezon ayrıntı sayfalarındaki açıklamaları gizle';
 
   @override
-  String get hideMediaDescriptionEpisode => 'Episode Pages';
+  String get hideMediaDescriptionEpisode => 'Bölüm Sayfaları';
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+      'Bölüm ayrıntı sayfalarındaki, sezon bölüm listelerindeki ve oynatıcı panelindeki açıklamaları gizle';
 
   @override
-  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+  String get hideMediaDescriptionBoxSet => 'Koleksiyon Sayfaları';
 
   @override
   String get hideMediaDescriptionBoxSetSubtitle =>
-      'Hide descriptions on collection and box set pages';
+      'Koleksiyon ve box set sayfalarındaki açıklamaları gizle';
 
   @override
   String get detailUseSeriesThumbnails => 'Dizi Küçük Resimlerini Kullan';
@@ -17599,7 +17617,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get siloPlaybackStoppedOnServer =>
-      'Playback was stopped on the Silo server.';
+      'Oynatma Silo sunucusunda durduruldu.';
 
   @override
   String siloPinTitle(String name) {
@@ -18931,34 +18949,34 @@ class AppLocalizationsTr extends AppLocalizations {
   String get siloSectionTrendingThisWeek => 'Bu Hafta Trend Olanlar';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => 'Benimkiler';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => 'Herkes';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => 'Kayıtlarım';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty => 'Zamanladığınız kayıtlar burada görünecek.';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => 'Kayıtlarıma Ekle';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => 'Kayıtlarıma Eklendi';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings => 'Diziyi Kayıtlarıma Ekle';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return '$name bunu kaydediyor';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return '$first ve $second bunu kaydediyor';
   }
 
   @override
@@ -18966,19 +18984,19 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: 'Diğer $count kullanıcı bunu kaydediyor',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return '$name kullanıcısı da bunu bekliyor';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return '$first ve $second kullanıcıları da bunu bekliyor';
   }
 
   @override
@@ -18986,19 +19004,19 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: 'Diğer $count kullanıcı da bunu bekliyor',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return 'Bu kayıt $name kullanıcısının Kayıtlarım listesinde de var. İptal ederseniz kayıt herkes için durdurulur.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return 'Bu kayıt $first ve $second kullanıcılarının Kayıtlarım listesinde de var. İptal ederseniz kayıt herkes için durdurulur.';
   }
 
   @override
@@ -19007,19 +19025,19 @@ class AppLocalizationsTr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+          'Bu kayıt diğer $count kullanıcının Kayıtlarım listesinde de var. İptal ederseniz kayıt herkes için durdurulur.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return 'Bu kayıt $name kullanıcısının Kayıtlarım listesinde de var. Silerseniz kayıt herkes için kaldırılır.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return 'Bu kayıt $first ve $second kullanıcılarının Kayıtlarım listesinde de var. Silerseniz kayıt herkes için kaldırılır.';
   }
 
   @override
@@ -19028,7 +19046,7 @@ class AppLocalizationsTr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+          'Bu kayıt diğer $count kullanıcının Kayıtlarım listesinde de var. Silerseniz kayıt herkes için kaldırılır.',
     );
     return '$_temp0';
   }
@@ -19037,18 +19055,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sharedKeep => 'Sakla';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => 'Herkes İçin İptal Et';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => 'Herkes İçin Sil';
 
   @override
   String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+      'Diğer kullanıcılar da bu diziyi kaydediyor. Değişiklikler herkes için geçerli olur.';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => 'Olduğu Gibi Bırak';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => 'Herkes İçin Değiştir';
 }

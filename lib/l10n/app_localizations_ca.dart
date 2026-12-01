@@ -199,6 +199,23 @@ class AppLocalizationsCa extends AppLocalizations {
   String get accountActive => 'Actiu';
 
   @override
+  String get profilePictureChange => 'Change picture';
+
+  @override
+  String get profilePictureRemove => 'Remove picture';
+
+  @override
+  String get profilePictureEditHint => 'Change profile picture';
+
+  @override
+  String profilePictureUnsupported(String server) {
+    return 'This image can\'t be used as a profile picture on $server';
+  }
+
+  @override
+  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+
+  @override
   String get addUser => 'Afegeix usuari';
 
   @override
@@ -2817,11 +2834,11 @@ class AppLocalizationsCa extends AppLocalizations {
   String get watchChannelLive => 'Mira el canal en directe';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => 'Mira-ho des del principi';
 
   @override
   String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+      'S\'està enregistrant aquest programa, així que el pots veure des del principi.';
 
   @override
   String get close => 'Tanca';
@@ -13451,14 +13468,14 @@ class AppLocalizationsCa extends AppLocalizations {
   String get loudnessTargetLoud => 'Fort (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => 'Búfer anticipat';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      'Fins on es carrega per endavant un vídeo mentre es reprodueix. Un valor més alt ajuda amb una connexió feble, però fa servir més emmagatzematge. No afecta la TV en directe ni els vídeos transcodificats.';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => 'Vídeo sencer';
 
   @override
   String get cadenceTipTitle => 'Activa Match Frame Rate';
@@ -19198,34 +19215,36 @@ class AppLocalizationsCa extends AppLocalizations {
   String get siloSectionTrendingThisWeek => 'Tendències d\'aquesta setmana';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => 'Els meus';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => 'Tothom';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => 'Els meus enregistraments';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty =>
+      'Els enregistraments que programis es mostraran aquí.';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => 'Afegeix als meus enregistraments';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => 'S\'ha afegit als meus enregistraments';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings =>
+      'Afegeix la sèrie als meus enregistraments';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return '$name ho està enregistrant';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return '$first i $second ho estan enregistrant';
   }
 
   @override
@@ -19233,19 +19252,19 @@ class AppLocalizationsCa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: '$count altres usuaris ho estan enregistrant',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return '$name també ho està esperant';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return '$first i $second també ho estan esperant';
   }
 
   @override
@@ -19253,19 +19272,19 @@ class AppLocalizationsCa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: '$count altres usuaris també ho estan esperant',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return '$name també té això a «Els meus enregistraments». Si ho cancel·les, s\'aturarà per a tothom.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return '$first i $second també tenen això a «Els meus enregistraments». Si ho cancel·les, s\'aturarà per a tothom.';
   }
 
   @override
@@ -19274,19 +19293,19 @@ class AppLocalizationsCa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+          '$count usuaris més també tenen això a «Els meus enregistraments». Si ho cancel·les, s\'aturarà per a tothom.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return '$name també té això a «Els meus enregistraments». Si ho suprimeixes, s\'eliminarà per a tothom.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return '$first i $second també tenen això a «Els meus enregistraments». Si ho suprimeixes, s\'eliminarà per a tothom.';
   }
 
   @override
@@ -19295,7 +19314,7 @@ class AppLocalizationsCa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+          '$count usuaris més també tenen això a «Els meus enregistraments». Si ho suprimeixes, s\'eliminarà per a tothom.',
     );
     return '$_temp0';
   }
@@ -19304,18 +19323,18 @@ class AppLocalizationsCa extends AppLocalizations {
   String get sharedKeep => 'Mantenir';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => 'Cancel·la per a tothom';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => 'Suprimeix per a tothom';
 
   @override
   String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+      'Altres usuaris també enregistren aquesta sèrie. Els canvis s\'aplicaran a tothom.';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => 'Deixa-ho tal com està';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => 'Canvia per a tothom';
 }
