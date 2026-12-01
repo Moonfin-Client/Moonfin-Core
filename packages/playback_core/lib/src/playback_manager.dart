@@ -2149,6 +2149,11 @@ class PlaybackManager implements AudioOwnable {
     );
   }
 
+  /// Lets the next resolve choose the version again, for a caller that moves
+  /// the queue itself (the external player), so the next item doesn't get
+  /// this one's version and pin.
+  void forgetMediaSource() => _forgetMediaSource();
+
   /// Lets the next resolve choose the version again, and drops its pin.
   void _forgetMediaSource() {
     _mediaSourceId = null;

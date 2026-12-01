@@ -205,4 +205,17 @@ void main() {
     await manager.changeAudioTrack(1);
     expect(resolver.asks, [('default', false)]);
   });
+
+  test('forgetting the version drops it and its pin', () async {
+    // The external player moves the queue itself and resolves with these.
+    start();
+    await manager.playItems(
+      <dynamic>[_movie, _next],
+      mediaSourceId: 'version-1',
+      pinMediaSource: true,
+    );
+    manager.forgetMediaSource();
+    expect(manager.pendingMediaSourceId, isNull);
+    expect(manager.pendingMediaSourcePinned, isFalse);
+  });
 }

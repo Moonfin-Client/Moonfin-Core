@@ -264,6 +264,7 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
           break;
         }
 
+        _manager.forgetMediaSource();
         final hasNext = _manager.queueService.next();
         if (!hasNext) {
           break;
