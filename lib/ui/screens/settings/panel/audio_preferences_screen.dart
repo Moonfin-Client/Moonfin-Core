@@ -278,7 +278,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
               SwitchPreferenceTile(
                 preference: UserPreferences.preferDefaultAudioTrack,
                 title: l10n.preferDefaultAudioTrack,
-                subtitle: l10n.preferDefaultAudioTrackDescription,
+                subtitle: l10n.preferFileDefaultAudioTrackDescription,
                 icon: Icons.audiotrack,
               ),
               SwitchPreferenceTile(

@@ -994,7 +994,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
         _SettingRow(
           order: 12,
           label: l10n.preferDefaultAudioTrack,
-          hint: l10n.preferDefaultAudioTrackDescription,
+          hint: l10n.preferFileDefaultAudioTrackDescription,
           // The row takes the press and the focus; the switch only shows the
           // state, so it doesn't become a second stop for the remote.
           trailing: ExcludeFocus(

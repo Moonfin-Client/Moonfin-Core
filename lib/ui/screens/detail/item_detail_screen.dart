@@ -9014,6 +9014,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         UserPreferences.preferDefaultAudioTrack,
       ),
       preferAudioDescription: prefs.get(UserPreferences.preferAudioDescription),
+      originalLanguage: widget.viewModel.item?.originalLanguage,
       explicitAudioIndex: null,
       lastExplicitAudioIndex: manager.lastExplicitAudioIndex,
       lastExplicitAudioTitle: manager.lastExplicitAudioTitle,

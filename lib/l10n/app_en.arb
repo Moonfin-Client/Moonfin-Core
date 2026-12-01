@@ -5471,9 +5471,9 @@
   "@preferDefaultAudioTrack": {
     "description": "Setting for preferring default audio track"
   },
-  "preferDefaultAudioTrackDescription": "Pick the track the file marks as default before matching languages.",
-  "@preferDefaultAudioTrackDescription": {
-    "description": "Description for preferring default audio track setting"
+  "preferFileDefaultAudioTrackDescription": "Pick the track the file marks as default before matching languages.",
+  "@preferFileDefaultAudioTrackDescription": {
+    "description": "Description for the Prefer Default Audio Track setting, which picks the track the file flags as default before any language matching"
   },
   "preferAudioDescription": "Prefer Audio Description Tracks",
   "@preferAudioDescription": {
