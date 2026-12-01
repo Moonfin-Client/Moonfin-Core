@@ -15,6 +15,8 @@ import '../util/error_message.dart';
 import '../../util/audio_labels.dart';
 import 'overlay_sheet.dart';
 
+/// The cast sheet that's open. The controls and track sheets share it so they
+/// never stack, since the mini player stays tappable over the router's sheets.
 Object? _activeCastControlsToken;
 
 String _formatCastDuration(Duration d) {
@@ -250,10 +252,7 @@ class _CastMiniPlayerContentState extends State<_CastMiniPlayerContent> {
   bool _isSeeking = false;
   double _seekValue = 0;
 
-  /// The track sheet opens on the router's navigator, whose barrier doesn't
-  /// cover the mini player, so the buttons stay tappable while it is open.
-  bool _trackSheetOpen = false;
-  BuildContext? _trackSheetContext;
+  GlobalKey? _trackSheetKey;
 
   CastService get _castService => widget.castService;
   CastTargetKind get _kind => widget.kind;
@@ -267,9 +266,9 @@ class _CastMiniPlayerContentState extends State<_CastMiniPlayerContent> {
   @override
   void dispose() {
     _castService.remoteErrorNotifier.removeListener(_onRemoteError);
-    // The mini player goes away when its cast ends; its track sheet lives on
-    // the router's navigator and would stay open for a cast that is gone.
-    final sheet = _trackSheetContext;
+    // The mini player goes away when its cast ends, but its track sheet lives
+    // on the router's navigator and would stay open for a cast that's gone.
+    final sheet = _trackSheetKey?.currentContext;
     if (sheet != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!sheet.mounted) return;
@@ -323,7 +322,7 @@ class _CastMiniPlayerContentState extends State<_CastMiniPlayerContent> {
   }
 
   void _showTrackSelector({required bool audio}) {
-    if (_trackSheetOpen) return;
+    if (_activeCastControlsToken != null) return;
     final l10n = AppLocalizations.of(context);
     final item = _castService.castItemNotifier.value;
     if (item == null) return;
@@ -340,14 +339,16 @@ class _CastMiniPlayerContentState extends State<_CastMiniPlayerContent> {
         clientFactory.getClientIfExists(item.serverId) ??
             GetIt.instance<MediaServerClient>();
 
-    _trackSheetOpen = true;
+    final token = Object();
+    _activeCastControlsToken = token;
+    // A new key each time, since a closing sheet can still be on screen.
+    final sheetKey = _trackSheetKey = GlobalKey();
     showFocusRestoringModalBottomSheet<void>(
       context: _sheetContext,
       backgroundColor: AppColorScheme.surface,
       isScrollControlled: true,
-      builder: (sheetCtx) {
-        _trackSheetContext = sheetCtx;
-        return DraggableScrollableSheet(
+      builder: (sheetCtx) => DraggableScrollableSheet(
+        key: sheetKey,
         initialChildSize: 0.5,
         maxChildSize: 0.8,
         minChildSize: 0.3,
@@ -424,11 +425,11 @@ class _CastMiniPlayerContentState extends State<_CastMiniPlayerContent> {
             ],
           ),
         ),
-        );
-      },
+      ),
     ).whenComplete(() {
-      _trackSheetOpen = false;
-      _trackSheetContext = null;
+      if (identical(_activeCastControlsToken, token)) {
+        _activeCastControlsToken = null;
+      }
     });
   }
 
