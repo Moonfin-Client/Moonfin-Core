@@ -107,6 +107,7 @@ import '../../widgets/keyboard_shortcuts/keyboard_shortcut_reference.dart';
 import '../../../playback/player_key_bindings.dart';
 import '../../../playback/paused_background_exit.dart';
 import '../../../playback/rewind_subtitles.dart';
+import '../../../util/playback_track_selection.dart';
 import '../../widgets/syncplay/syncplay_player_button.dart';
 import '../../widgets/syncplay/watch_party_player_button.dart';
 import '../../../syncplay/syncplay_manager.dart';
@@ -374,6 +375,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   late ZoomMode _zoomMode;
   bool _subtitleActive = false;
   int? _subtitleIndexBeforeQuickOff;
+  Timer? _ccLongPressTimer;
   bool _subtitleReapplyRetryScheduled = false;
   bool _isStopping = false;
   bool _readyToPop = false;
@@ -1225,6 +1227,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _clockTick.dispose();
     _volumeOverlayTimer?.cancel();
     _brightnessOverlayTimer?.cancel();
+    _ccLongPressTimer?.cancel();
     _zoomModeToastTimer?.cancel();
     _removeZoomModeToastOverlay();
     _skipForwardTimer?.cancel();
@@ -3980,6 +3983,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (PlatformDetection.isTV && _controlsVisible && !_isOsdLocked) {
         _scheduleHide();
       }
+      if (event.logicalKey == LogicalKeyboardKey.closedCaptionToggle &&
+          _ccLongPressTimer != null) {
+        _ccLongPressTimer?.cancel();
+        _ccLongPressTimer = null;
+        unawaited(_toggleSubtitlesQuick());
+        return KeyEventResult.handled;
+      }
       if (event.logicalKey == LogicalKeyboardKey.arrowLeft ||
           event.logicalKey == LogicalKeyboardKey.arrowRight) {
         _resetSeekAcceleration();
@@ -4137,6 +4147,20 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           }
           return KeyEventResult.ignored;
         case LogicalKeyboardKey.arrowUp:
+          if (_showNextUp) {
+            return KeyEventResult.ignored;
+          }
+          if (!_controlsVisible) {
+            if (_prefs.get(UserPreferences.quickSubtitleToggle)) {
+              if (event is! KeyRepeatEvent) {
+                unawaited(_toggleSubtitlesQuick());
+              }
+              return KeyEventResult.handled;
+            }
+            _showControls(focusSeekbar: true);
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
         case LogicalKeyboardKey.arrowDown:
           if (_showNextUp) {
             return KeyEventResult.ignored;
@@ -4188,6 +4212,24 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           _showControls(focusSeekbar: PlatformDetection.isTV);
           return KeyEventResult.handled;
         case LogicalKeyboardKey.closedCaptionToggle:
+          if (_prefs.get(UserPreferences.quickSubtitleToggle)) {
+            if (event is KeyDownEvent) {
+              _ccLongPressTimer?.cancel();
+              _ccLongPressTimer = Timer(
+                const Duration(milliseconds: 450),
+                () {
+                  _ccLongPressTimer = null;
+                  if (mounted && _hasSubtitleChoices) {
+                    _showTrackSelector(
+                      audio: false,
+                      closeKeys: {LogicalKeyboardKey.closedCaptionToggle},
+                    );
+                  }
+                },
+              );
+            }
+            return KeyEventResult.handled;
+          }
           if (event is KeyDownEvent && _hasSubtitleChoices) {
             _showTrackSelector(audio: false, closeKeys: {event.logicalKey});
           }
@@ -4283,7 +4325,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _showControls();
         return KeyEventResult.handled;
       case PlayerAction.toggleSubtitles:
-        unawaited(_toggleSubtitlesQuick());
+        if (event is! KeyRepeatEvent) {
+          unawaited(_toggleSubtitlesQuick());
+        }
         return KeyEventResult.handled;
       case PlayerAction.slowDown:
         _stepPlaybackSpeed(-1);
@@ -6433,7 +6477,20 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           if (showSubtitleButton && shows(OsdButton.subtitles))
             OsdButton.subtitles: _controlButton(
               subtitleButtonIcon,
-              onPressed: () => _showTrackSelector(audio: false),
+              onPressed: () {
+                if (!PlatformDetection.isTV &&
+                    _hasSubtitleStreams &&
+                    _prefs.get(UserPreferences.quickSubtitleToggle)) {
+                  unawaited(_toggleSubtitlesQuick());
+                } else {
+                  _showTrackSelector(audio: false);
+                }
+              },
+              onLongPress: !PlatformDetection.isTV &&
+                      _hasSubtitleStreams &&
+                      _prefs.get(UserPreferences.quickSubtitleToggle)
+                  ? () => _showTrackSelector(audio: false)
+                  : null,
               size: secondaryIconSize,
               extent: secondaryExtent,
               tooltip: l10n.subtitles,
@@ -7604,6 +7661,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   Widget _controlButton(
     IconData icon, {
     required VoidCallback onPressed,
+    VoidCallback? onLongPress,
     double size = 24,
     double extent = 48,
     String? tooltip,
@@ -7621,7 +7679,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         child: AdaptiveIcon(icon, color: iconColor, size: size),
       );
     }
-    return SizedBox(
+    final button = SizedBox(
       width: extent,
       height: extent,
       child: IconButton(
@@ -7632,6 +7690,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints(),
       ),
+    );
+    if (onLongPress == null) return button;
+    return GestureDetector(
+      onLongPress: () => _handleControlButtonPress(onLongPress),
+      child: button,
     );
   }
 
@@ -7833,30 +7896,91 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _showControls();
   }
 
-  /// One key that puts the subtitles out and back. Turning them off remembers
-  /// the track, turning them on brings that track back, and with nothing to
-  /// bring back the selector opens so there is always a visible response.
+  /// One press that puts subtitles off and back on without opening the OSD.
+  /// Turning them off remembers the track; turning them on restores it or
+  /// picks the best track for the viewer's language preferences.
   Future<void> _toggleSubtitlesQuick() async {
+    final showToast = _prefs.get(UserPreferences.quickSubtitleToggleToast);
     final activeIndex = _manager.subtitleStreamIndex ?? -1;
     if (activeIndex >= 0) {
-      _subtitleIndexBeforeQuickOff = activeIndex;
-      await _runSinglePlayerMutation(
+      final changed = await _runSinglePlayerMutation(
         'subtitles_off',
         _manager.disableSubtitles,
       );
-    } else {
-      final remembered = _subtitleIndexBeforeQuickOff;
-      if (remembered == null || remembered < 0) {
-        _showTrackSelector(audio: false);
-        return;
+      if (!changed) return;
+      _subtitleIndexBeforeQuickOff = activeIndex;
+      _syncSubtitleActive();
+      if (showToast && mounted) {
+        _showPlayerToast(AppLocalizations.of(context).playerSubtitlesOff);
       }
-      await _runSinglePlayerMutation(
-        'subtitles_on_$remembered',
-        () => _manager.changeSubtitleTrack(remembered),
+      return;
+    }
+
+    final streams = _currentPlaybackMediaStreams();
+    final secondary = _manager.secondarySubtitleStreamIndex;
+    final usable = streams
+        .where(
+          (s) =>
+              s['Type'] == 'Subtitle' &&
+              s['Index'] is int &&
+              s['Index'] != secondary,
+        )
+        .toList();
+
+    int? targetIndex;
+    final remembered = _subtitleIndexBeforeQuickOff;
+    if (remembered != null &&
+        remembered >= 0 &&
+        usable.any((s) => s['Index'] == remembered)) {
+      targetIndex = remembered;
+    } else {
+      final audioIndex = _manager.audioStreamIndex;
+      final activeAudio = streams.firstWhere(
+        (s) => s['Type'] == 'Audio' && s['Index'] == audioIndex,
+        orElse: () => const <String, dynamic>{},
+      );
+      targetIndex = selectQuickToggleSubtitleIndex(
+        subtitleStreams: usable,
+        prefs: _prefs,
+        activeAudioLanguage: activeAudio['Language'] as String?,
+        uiLanguage: mounted
+            ? Localizations.maybeLocaleOf(context)?.languageCode
+            : null,
       );
     }
+
+    if (targetIndex == null || targetIndex < 0) {
+      if (showToast && mounted) {
+        _showPlayerToast(
+          AppLocalizations.of(context).playerNoSubtitlesAvailable,
+        );
+      }
+      return;
+    }
+
+    final chosen = targetIndex;
+    final changed = await _runSinglePlayerMutation(
+      'subtitles_on_$chosen',
+      () => _manager.changeSubtitleTrack(chosen),
+    );
+    if (!changed) return;
     _syncSubtitleActive();
-    _showControls();
+    if (showToast && mounted) {
+      final l10n = AppLocalizations.of(context);
+      final stream = usable.firstWhere(
+        (s) => s['Index'] == chosen,
+        orElse: () => const <String, dynamic>{},
+      );
+      final label = [
+        stream['DisplayTitle'],
+        stream['Title'],
+        stream['Language'],
+      ].whereType<String>().map((s) => s.trim()).firstWhere(
+            (s) => s.isNotEmpty,
+            orElse: () => l10n.subtitles,
+          );
+      _showPlayerToast(l10n.playerSubtitlesOn(label));
+    }
   }
 
   void _showSpeedSelector() {

@@ -259,6 +259,8 @@ void main() {
     'preferTextSubtitles',
     'previewAudioEnabled',
     'previewVolume',
+    'quickSubtitleToggle',
+    'quickSubtitleToggleToast',
     'radarrCalendarShowCinema',
     'radarrCalendarShowDate',
     'radarrCalendarHideDownloaded',

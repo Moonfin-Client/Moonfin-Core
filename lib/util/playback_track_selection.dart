@@ -2,6 +2,7 @@ import '../data/models/series_track_preference.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import 'audio_track_logic.dart';
+import 'language_matching.dart';
 import 'subtitle_track_logic.dart';
 
 /// What the viewer already picked during this playback session, as the
@@ -149,6 +150,50 @@ int? selectRewindSubtitleIndex({
         prefs.get(UserPreferences.defaultSubtitleLanguage) as String? ?? '',
     activeAudioLanguage: null,
   );
+}
+
+/// The track a quick toggle brings up when no subtitle was active yet: the
+/// best full track for the viewer's subtitle, UI, or audio language, falling
+/// back to a forced track only when no full track exists.
+int? selectQuickToggleSubtitleIndex({
+  required List<Map<String, dynamic>> subtitleStreams,
+  required UserPreferences prefs,
+  String? activeAudioLanguage,
+  String? uiLanguage,
+}) {
+  if (subtitleStreams.isEmpty) return null;
+  final full = subtitleStreams
+      .where((s) => !isForcedSubtitleStream(s))
+      .toList();
+  final pool = full.isNotEmpty ? full : subtitleStreams;
+
+  final configured =
+      (prefs.get(UserPreferences.defaultSubtitleLanguage) as String? ?? '')
+          .trim();
+  String preferred;
+  if (configured.isNotEmpty && configured != 'none') {
+    preferred = configured;
+  } else {
+    final ui = normalizeLanguage(uiLanguage);
+    final uiMatches = ui.isNotEmpty &&
+        pool.any(
+          (s) => languageMatchesPreferred(
+            s['Language'] as String?,
+            ui,
+            toIso3Language(ui),
+          ),
+        );
+    preferred = uiMatches ? ui : (activeAudioLanguage?.trim() ?? '');
+  }
+  final picked = _rankSubtitles(
+    subtitleStreams: pool,
+    prefs: prefs,
+    subtitleMode: SubtitleMode.always,
+    preferredLanguage: preferred,
+    activeAudioLanguage: activeAudioLanguage,
+  );
+  if (picked != null && picked >= 0) return picked;
+  return pool.first['Index'] as int?;
 }
 
 int? _rankSubtitles({

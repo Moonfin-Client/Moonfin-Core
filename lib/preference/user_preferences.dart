@@ -722,6 +722,8 @@ class UserPreferences extends ChangeNotifier {
     'prefer_text_subtitles',
     'prefer_external_subtitles',
     'pref_rewind_subtitles',
+    'pref_quick_subtitle_toggle',
+    'pref_quick_subtitle_toggle_toast',
     'app_theme_id',
     'pref_custom_theme_id',
     'pref_glass_quality',
@@ -3174,6 +3176,16 @@ class UserPreferences extends ChangeNotifier {
   static final rewindSubtitles = Preference(
     key: 'pref_rewind_subtitles',
     defaultValue: false,
+  );
+
+  static final quickSubtitleToggle = Preference(
+    key: 'pref_quick_subtitle_toggle',
+    defaultValue: false,
+  );
+
+  static final quickSubtitleToggleToast = Preference(
+    key: 'pref_quick_subtitle_toggle_toast',
+    defaultValue: true,
   );
 
   static final mediaSegmentActions = Preference(

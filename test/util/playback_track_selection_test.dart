@@ -106,4 +106,84 @@ void main() {
       );
     });
   });
+
+  group('selectQuickToggleSubtitleIndex', () {
+    final multiSubs = <Map<String, dynamic>>[
+      {
+        'Type': 'Subtitle',
+        'Index': 10,
+        'Language': 'eng',
+        'Codec': 'subrip',
+        'IsForced': true,
+      },
+      {'Type': 'Subtitle', 'Index': 11, 'Language': 'fra', 'Codec': 'subrip'},
+      {'Type': 'Subtitle', 'Index': 12, 'Language': 'eng', 'Codec': 'subrip'},
+      {'Type': 'Subtitle', 'Index': 13, 'Language': 'ita', 'Codec': 'subrip'},
+    ];
+
+    test('prefers configured subtitle language over UI and audio', () {
+      expect(
+        selectQuickToggleSubtitleIndex(
+          subtitleStreams: multiSubs,
+          prefs: prefs,
+          uiLanguage: 'fr',
+          activeAudioLanguage: 'eng',
+        ),
+        13,
+      );
+    });
+
+    test('falls back to UI language then audio language when unset', () async {
+      await prefs.set(UserPreferences.defaultSubtitleLanguage, '');
+      expect(
+        selectQuickToggleSubtitleIndex(
+          subtitleStreams: multiSubs,
+          prefs: prefs,
+          uiLanguage: 'fr',
+          activeAudioLanguage: 'eng',
+        ),
+        11,
+      );
+      expect(
+        selectQuickToggleSubtitleIndex(
+          subtitleStreams: multiSubs,
+          prefs: prefs,
+          uiLanguage: null,
+          activeAudioLanguage: 'eng',
+        ),
+        12,
+      );
+      // When UI language has no track in the file, fall back to active audio.
+      final nonEngSubs = <Map<String, dynamic>>[
+        {'Type': 'Subtitle', 'Index': 20, 'Language': 'spa', 'Codec': 'subrip'},
+        {'Type': 'Subtitle', 'Index': 21, 'Language': 'jpn', 'Codec': 'subrip'},
+      ];
+      expect(
+        selectQuickToggleSubtitleIndex(
+          subtitleStreams: nonEngSubs,
+          prefs: prefs,
+          uiLanguage: 'de',
+          activeAudioLanguage: 'jpn',
+        ),
+        21,
+      );
+    });
+
+    test('falls back to forced track only when no full track exists', () {
+      expect(
+        selectQuickToggleSubtitleIndex(
+          subtitleStreams: [multiSubs.first],
+          prefs: prefs,
+        ),
+        10,
+      );
+      expect(
+        selectQuickToggleSubtitleIndex(
+          subtitleStreams: const [],
+          prefs: prefs,
+        ),
+        isNull,
+      );
+    });
+  });
 }

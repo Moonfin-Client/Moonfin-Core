@@ -382,6 +382,8 @@ final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('preferSdhSubtitles', UserPreferences.preferSdhSubtitles, SyncCodec.boolean),
   SyncedField('preferTextSubtitles', UserPreferences.preferTextSubtitles, SyncCodec.boolean),
   SyncedField('preferExternalSubtitles', UserPreferences.preferExternalSubtitles, SyncCodec.boolean),
+  SyncedField('quickSubtitleToggle', UserPreferences.quickSubtitleToggle, SyncCodec.boolean),
+  SyncedField('quickSubtitleToggleToast', UserPreferences.quickSubtitleToggleToast, SyncCodec.boolean),
   SyncedField('keyboardStyle', UserPreferences.keyboardStyle, SyncCodec.enumName, enumValues: KeyboardStyle.values),
   SyncedField('radarrCalendarShowCinema', UserPreferences.radarrCalendarShowCinema, SyncCodec.boolean),
   SyncedField('radarrCalendarShowDate', UserPreferences.radarrCalendarShowDate, SyncCodec.boolean),
