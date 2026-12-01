@@ -7,8 +7,8 @@ body:
     id: app_version
     attributes:
       label: Moonfin version
-      description: The app version / release tag (e.g., 1.0.0)
-      placeholder: 1.0.0
+      description: The app version / release tag (e.g., 3.1.1)
+      placeholder: 3.1.1
     validations:
       required: true
 
@@ -19,6 +19,7 @@ body:
       options:
         - Android
         - Android TV
+        - Fire TV (Fire OS)
         - iOS
         - tvOS
         - Web
@@ -49,33 +50,35 @@ body:
     id: server_type
     attributes:
       label: Server
-      description: The media server Moonfin is signed in to
+      description: The media server Moonfin is signed in to. Silo uses its own Requests in place of Seerr, so pick Silo if that's what's broken.
       options:
         - Jellyfin
         - Emby
+        - Plex
+        - Silo
     validations:
       required: true
 
-  - type: dropdown
-    id: connection_type
+  - type: input
+    id: moonbase_version
     attributes:
-      label: How are you connecting?
-      options:
-        - Local network (http://IP:5055)
-        - Domain + reverse proxy
-        - Remote access (port forward)
-        - Not sure
+      label: Moonbase version
+      description: "The Moonbase server plugin's version, shown on your server's plugins page. On Plex it's the Moonbase for Plex companion's version. Leave it blank if the server doesn't run Moonbase."
+      placeholder: e.g. 3.1.1.0
     validations:
-      required: true
+      required: false
 
   - type: dropdown
-    id: https
+    id: seerr_setup
     attributes:
-      label: Using HTTPS?
+      label: Seerr in Moonbase
+      description: Moonfin reaches Seerr through Moonbase, never directly, so this is the connection that matters. An admin can check it in Moonbase's settings on the server.
       options:
-        - "Yes"
-        - "No"
-        - "Not sure"
+        - Set up and connected
+        - Set up, but it shows an error
+        - Not set up
+        - Not sure / I'm not the server admin
+        - Doesn't apply, this is Silo's own Requests
     validations:
       required: true
 

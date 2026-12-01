@@ -12,8 +12,8 @@ body:
     id: app_version
     attributes:
       label: Moonfin version
-      description: The app version / release tag (e.g., 1.0.0)
-      placeholder: 1.0.0
+      description: The app version / release tag (e.g., 3.1.1)
+      placeholder: 3.1.1
     validations:
       required: true
 
@@ -24,6 +24,7 @@ body:
       options:
         - Android
         - Android TV
+        - Fire TV (Fire OS)
         - iOS
         - tvOS
         - Web
@@ -64,6 +65,20 @@ body:
       required: true
 
   - type: dropdown
+    id: player
+    attributes:
+      label: Player
+      description: Android can switch between Media3 and mpv, and iPhone, iPad and Apple TV between Standard and Native Apple style, under Settings > Playback > Player. Pick Default if you never changed it.
+      options:
+        - Default
+        - "Android: mpv (legacy)"
+        - "iPhone, iPad or Apple TV: Native Apple style"
+        - External player app
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
     id: server_type
     attributes:
       label: Server
@@ -71,6 +86,9 @@ body:
       options:
         - Jellyfin
         - Emby
+        - Plex
+        - Silo
+        - Audiobookshelf
     validations:
       required: true
 
@@ -78,8 +96,8 @@ body:
     id: server_version
     attributes:
       label: Server version
-      description: "e.g. 10.10.0 for Jellyfin or 4.8.11.0 for Emby"
-      placeholder: 10.x.x / 4.x.x
+      description: "e.g. 10.10.0 for Jellyfin, 4.8.11.0 for Emby or 1.43.0 for Plex"
+      placeholder: e.g. 10.10.0
     validations:
       required: true
 
@@ -91,7 +109,10 @@ body:
         - Movie
         - Episode
         - Live TV
+        - Recording
+        - Trailer or pre-roll
         - Music
+        - Music video
         - Audiobook
         - Other
     validations:
@@ -119,8 +140,10 @@ body:
       label: Playback path
       options:
         - Direct Play
+        - Direct Stream (remux)
         - Transcode
         - Downloaded / Offline
+        - Casting (Google Cast, DLNA, AirPlay)
         - Not sure
     validations:
       required: true
@@ -136,6 +159,8 @@ body:
         - label: A/V sync issues
         - label: Seeking/scrubbing broken
         - label: Subtitles missing or incorrect
+        - label: Wrong colors (HDR or Dolby Vision looks washed out, green or purple)
+        - label: No audio, or passthrough to a receiver fails
         - label: Unexpected forced transcode
         - label: App crashes / exits
 

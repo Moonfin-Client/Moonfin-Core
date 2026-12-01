@@ -38,6 +38,14 @@ List the key changes included in this PR.
 - [ ] Linux
 - [ ] All / Shared code
 
+## Server
+- [ ] Jellyfin
+- [ ] Emby
+- [ ] Plex
+- [ ] Silo
+- [ ] Audiobookshelf
+- [ ] Not server-specific
+
 ## Testing
 Describe how this change was tested.
 
@@ -56,6 +64,8 @@ Include screenshots or recordings for UI changes.
 
 ## Checklist
 - [ ] Code builds successfully
+- [ ] `flutter analyze` is clean and `flutter test` passes
 - [ ] Code follows project style and conventions
 - [ ] No unnecessary commented-out code
-- [ ] No new warnings introduced
+- [ ] New strings only go in `lib/l10n/app_en.arb`, other locales are left to Weblate
+- [ ] If an AI assistant helped, the description says so
