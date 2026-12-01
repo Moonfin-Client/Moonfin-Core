@@ -346,7 +346,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     final l10n = AppLocalizations.of(context);
     final message = l10n.failedToPlayChannel(channelName);
     final backend = _backend;
-    if (backend != null && backend.isPlayerPresented && !_inGuide) {
+    if (backend != null && backend.isPlayerOnScreen) {
       unawaited(
         backend.showMessage(
           message,
