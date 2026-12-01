@@ -157,12 +157,12 @@ class PlexPlaybackApi implements PlaybackApi {
     ({String source, String channel}) channel,
     Map<String, dynamic> request,
   ) async {
-    Map<String, dynamic> source(String url) => {
+    Map<String, dynamic> source(String url, {String container = 'ts'}) => {
       'Id': itemId,
       'SupportsDirectPlay': false,
       'SupportsTranscoding': true,
       'TranscodingUrl': url,
-      'Container': 'ts',
+      'Container': container,
       'MediaStreams': const <Map<String, dynamic>>[],
     };
     if (channel.source == plexCloudSource) {
@@ -194,13 +194,18 @@ class PlexPlaybackApi implements PlaybackApi {
         container?['message'] as String? ?? "Plex couldn't tune $itemId",
       );
     }
+    final profile = request['DeviceProfile'] as Map<String, dynamic>?;
+    // A receiver that asks Plex for DASH gets its channels that way too,
+    // since its profile then has no HLS conversion for Plex to pick.
+    final protocol =
+        plexTranscodingProfile(profile)?['Protocol'] as String? ?? 'hls';
     final params = {
       ..._identity,
       'path': path,
       'hasMDE': '1',
       'mediaIndex': '0',
       'partIndex': '0',
-      'protocol': 'hls',
+      'protocol': protocol,
       'fastSeek': '1',
       'directPlay': '0',
       'directStream': '1',
@@ -212,9 +217,7 @@ class PlexPlaybackApi implements PlaybackApi {
       'session': session,
       'X-Plex-Session-Identifier': session,
       'X-Plex-Platform': 'Generic',
-      'X-Plex-Client-Profile-Extra': plexClientProfile(
-        request['DeviceProfile'] as Map<String, dynamic>?,
-      ),
+      'X-Plex-Client-Profile-Extra': plexClientProfile(profile),
     };
     // Plex refuses a start whose session has no decision of its own.
     await _dio.get<dynamic>(
@@ -224,7 +227,14 @@ class PlexPlaybackApi implements PlaybackApi {
     return {
       'PlaySessionId': session,
       'MediaSources': [
-        source('/video/:/transcode/universal/start.m3u8?${_query(params)}'),
+        protocol == 'dash'
+            ? source(
+                '/video/:/transcode/universal/start.mpd?${_query(params)}',
+                container: 'mp4',
+              )
+            : source(
+                '/video/:/transcode/universal/start.m3u8?${_query(params)}',
+              ),
       ],
     };
   }
