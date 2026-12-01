@@ -322,14 +322,20 @@ Map<String, dynamic> _imageFields(
       ? backdropUrls
       : [?jsonText(item['backdrop_url'])];
   if (isEpisode && item['backdrop_is_episode_still'] != true) {
-    // The series' backdrop, sent along with the episode.
-    if (seriesId != null && backdrops.isNotEmpty) {
-      _registerIfMissing(
-        images,
-        seriesId,
-        SiloImageType.backdrop,
-        backdrops.first,
-      );
+    // The series' backdrops, sent along with the episode. They fill the
+    // series' empty slots, but never mix into a series mapped with its own.
+    if (seriesId != null &&
+        !(images.knows(seriesId) &&
+            images.urlFor(seriesId, SiloImageType.backdrop) != null)) {
+      for (var i = 0; i < backdrops.length; i++) {
+        _registerIfMissing(
+          images,
+          seriesId,
+          SiloImageType.backdrop,
+          backdrops[i],
+          index: i,
+        );
+      }
     }
     backdrops = const [];
   }
@@ -374,10 +380,11 @@ void _registerIfMissing(
   SiloImageRegistry images,
   String seriesId,
   SiloImageType type,
-  String url,
-) {
-  if (images.urlFor(seriesId, type) == null) {
-    images.register(seriesId, type, url);
+  String url, {
+  int index = 0,
+}) {
+  if (images.urlFor(seriesId, type, index: index) == null) {
+    images.register(seriesId, type, url, index: index);
   }
 }
 
