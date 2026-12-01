@@ -107,6 +107,28 @@ void main() {
     expect(ids(SetupPreviewData.keepDrawn(const [], reloaded)), ids(reloaded));
   });
 
+  testWidgets('a show in the detail preview follows the Show switch only', (
+    tester,
+  ) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    SetupPreviewData.debugOverride = ValueNotifier([
+      const MediaBarSlideItem(
+        itemId: 'show',
+        serverId: 'server',
+        title: 'Sample Show',
+        overview: 'What the show is about',
+        itemType: 'Series',
+      ),
+    ]);
+    await prefs.set(UserPreferences.hideDetailsMediaDescriptionMovie, true);
+    await pumpPreview(tester, detailStylePreview(DetailScreenStyle.premiere));
+    expect(find.text('What the show is about'), findsOneWidget);
+
+    await prefs.set(UserPreferences.hideDetailsMediaDescriptionShow, true);
+    await pumpPreview(tester, detailStylePreview(DetailScreenStyle.premiere));
+    expect(find.text('What the show is about'), findsNothing);
+  });
+
   testWidgets('an iPad previews at its own size, not a phone\'s', (
     tester,
   ) async {

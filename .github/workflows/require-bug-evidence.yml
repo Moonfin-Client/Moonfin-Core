@@ -81,17 +81,20 @@ jobs:
             const FORM_FIELDS = new Set([
               // In more than one form
               'Moonfin version', 'Platform', 'OS version', 'Device model', 'Server',
-              'Input method', 'Steps to reproduce',
+              'Input method', 'Steps to reproduce', 'Server version', 'Moonbase version',
+              'Frequency', 'Diagnostic log',
               // Bug: Playback
-              'Server version', 'Content type',
+              'Player', 'Content type',
               'Media details (as much as you know, check the info button at the bottom right of the player)',
-              'Playback path', 'Symptoms (check all that apply)', 'Frequency', 'Diagnostic log',
+              'Playback path', 'Symptoms (check all that apply)',
               // Bug: UI
               'Where does it happen?', 'Screenshots / recordings',
               // Bug: Seerr
-              'How are you connecting?', 'Using HTTPS?', 'Error message / what happens',
+              'Seerr in Moonbase', 'Error message / what happens',
               'Does Seerr work from a phone/PC browser on the same network?',
               'Logs / extra context (optional)',
+              // Bug: Other
+              'Area', 'What happened',
               // Feature request
               'What problem does this solve?', 'Proposed solution', 'Alternatives considered',
               'Additional context',
@@ -220,6 +223,7 @@ jobs:
               '- **Bug: Playback** for video or audio, which needs a diagnostic log',
               '- **Bug: UI** for anything visual, which needs a screenshot or recording',
               '- **Bug: Seerr** for requests and discovery',
+              '- **Bug: Other** for crashes, sign-in, downloads, games and everything else',
               '- **Feature request** for something new',
             ].join('\n');
 

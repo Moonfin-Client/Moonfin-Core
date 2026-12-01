@@ -242,6 +242,7 @@ final class AetherVideoChannel: NSObject, FlutterStreamHandler {
                 externalSubtitles: AetherPlayerWrapper.externalSubtitleTracks(
                     from: args["externalSubtitles"]),
                 subtitleDelay: ((args["subtitleDelayMs"] as? NSNumber)?.doubleValue ?? 0) / 1000,
+                audioDelay: ms(args["audioDelayMs"]),
                 secondarySubtitle: AetherPlayerWrapper.secondarySubtitleConfiguration(from: args),
                 cadenceSlowdown: (args["cadenceSlowdown"] as? Bool) ?? false,
                 cadenceTip: AetherPlayerWrapper.cadenceTip(from: args),

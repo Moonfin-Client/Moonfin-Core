@@ -558,6 +558,17 @@ class ItemDetailViewModel extends ChangeNotifier {
   List<AggregatedItem> _features = const [];
   List<AggregatedItem> get features => _features;
 
+  /// What the extras rows show. On a show's page that's the show's own, then
+  /// those of the season picked there, since a season folder can hold extras
+  /// of its own.
+  List<AggregatedItem> get extras => _pickedSeasonExtras.isEmpty
+      ? _features
+      : [..._features, ..._pickedSeasonExtras];
+
+  int? _pickedSeason;
+  List<AggregatedItem> _pickedSeasonExtras = const [];
+  final _seasonExtras = <String, List<AggregatedItem>>{};
+
   LyricsData _lyrics = LyricsData.empty;
   LyricsData get lyrics => _lyrics;
 
@@ -1344,7 +1355,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     try {
       final data = await _client.itemsApi.getSeasons(
         itemId,
-        fields: 'ChildCount,UserData',
+        fields: 'ChildCount,UserData,SpecialFeatureCount',
       );
       final items = (data['Items'] as List?) ?? [];
       _seasons = _mapItems(items, fallbackRating: _item?.officialRating);
@@ -1353,6 +1364,38 @@ class ItemDetailViewModel extends ChangeNotifier {
       _seasonsLoaded = true;
       notifyListeners();
     }
+    // A season picked before the seasons arrived has its extras looked up now.
+    if (_pickedSeason != null) unawaited(_loadPickedSeasonExtras());
+  }
+
+  /// The season a show's page has picked, by number. Safe to call while
+  /// building, since the lookup waits until the frame is done.
+  void pickSeason(int? number) {
+    if (_item?.type != 'Series' || number == _pickedSeason) return;
+    _pickedSeason = number;
+    scheduleMicrotask(_loadPickedSeasonExtras);
+  }
+
+  /// Asks only for a season the server says has extras, and each one once.
+  Future<void> _loadPickedSeasonExtras() async {
+    final number = _pickedSeason;
+    final season = _seasons.where((s) => s.indexNumber == number).firstOrNull;
+    var extras = const <AggregatedItem>[];
+    if (season != null &&
+        ((season.rawData['SpecialFeatureCount'] as num?) ?? 0) > 0) {
+      extras = _seasonExtras[season.id] ?? const [];
+      if (!_seasonExtras.containsKey(season.id)) {
+        try {
+          final items = await _client.itemsApi.getSpecialFeatures(season.id);
+          extras = _mapItems(items)..sort(compareFeatures);
+          _seasonExtras[season.id] = extras;
+        } catch (_) {}
+      }
+    }
+    if (number != _pickedSeason) return;
+    if (extras.isEmpty && _pickedSeasonExtras.isEmpty) return;
+    _pickedSeasonExtras = extras;
+    notifyListeners();
   }
 
   Future<void> _loadEpisodes() async {

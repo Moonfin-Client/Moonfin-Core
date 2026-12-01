@@ -199,6 +199,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accountActive => 'Aktiv';
 
   @override
+  String get profilePictureChange => 'Change picture';
+
+  @override
+  String get profilePictureRemove => 'Remove picture';
+
+  @override
+  String get profilePictureEditHint => 'Change profile picture';
+
+  @override
+  String profilePictureUnsupported(String server) {
+    return 'This image can\'t be used as a profile picture on $server';
+  }
+
+  @override
+  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+
+  @override
   String get addUser => 'Benutzer hinzufügen';
 
   @override
@@ -4368,6 +4385,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsAudioPassthroughModeManual =>
       'manuell (Formate unten auswählen)';
+
+  @override
+  String get settingsAudioPassthroughSystemNote =>
+      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
 
   @override
   String get settingsAudioPassthroughOutput => 'Passthrough-Ausgabe';

@@ -87,7 +87,10 @@ jobs:
 
             const SERVERS = [
               ['Jellyfin', /\bJellyfin\b/i],
-              ['Emby', /\bEmby\b/i]
+              ['Emby', /\bEmby\b/i],
+              ['Plex', /\bPlex\b/i],
+              ['Silo', /\bSilo\b/i],
+              ['Audiobookshelf', /\bAudiobookshelf\b/i]
             ];
 
             const TYPES = [
@@ -134,13 +137,13 @@ jobs:
               apply(PLATFORMS, isAll ? [] : items);
             }
 
-            // "Both" on the feature request form gets both labels, so filtering by
-            // either server still finds it.
+            // "All" on the feature request form gets every server label, so filtering
+            // by any server still finds it. "Both" is what older issues say.
             const serverLines = section(body, /^server$/i);
             if (serverLines) {
               const items = selected(serverLines);
-              const both = items.some(i => /^both\b/i.test(i));
-              apply(SERVERS, both ? ['Jellyfin', 'Emby'] : items);
+              const all = items.some(i => /^(all|both)\b/i.test(i));
+              apply(SERVERS, all ? SERVERS.map(([label]) => label) : items);
             }
 
             const typeLines = section(body, /^type of change\b/i);

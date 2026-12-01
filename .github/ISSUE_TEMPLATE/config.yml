@@ -3,3 +3,12 @@ contact_links:
   - name: Questions / Discussion
     url: https://github.com/Moonfin-Client/Moonfin-Core/discussions
     about: Please ask usage questions here instead of opening an issue.
+  - name: Samsung, LG, Fire TV (Vega OS) or Xbox app
+    url: https://github.com/Moonfin-Client/Smart-TV/issues/new/choose
+    about: Those apps live in the Smart-TV repo, so report their bugs there.
+  - name: Roku app
+    url: https://github.com/Moonfin-Client/Roku/issues/new/choose
+    about: The Roku app lives in its own repo, so report its bugs there.
+  - name: Moonbase server plugin
+    url: https://github.com/Moonfin-Client/Plugin/issues/new/choose
+    about: Problems with Moonbase itself, like its settings page, ratings, home rows or the Seerr setup on the server.

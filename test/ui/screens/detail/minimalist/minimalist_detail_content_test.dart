@@ -600,6 +600,41 @@ void main() {
     expect(find.byKey(const ValueKey('minimalist-episode-rail')), findsOneWidget);
   });
 
+  testWidgets('a show offers the extras of the season its rail is on', (
+    tester,
+  ) async {
+    final vm = seriesWithSeasons(1);
+    when(() => itemsApi.getSeasons('item-1', fields: any(named: 'fields')))
+        .thenAnswer(
+          (_) async => {
+            'Items': [
+              {
+                'Id': 'season-1',
+                'Type': 'Season',
+                'IndexNumber': 1,
+                'SpecialFeatureCount': 1,
+              },
+            ],
+          },
+        );
+    when(() => itemsApi.getSpecialFeatures('season-1')).thenAnswer(
+      (_) async => [
+        {
+          'Id': 'gag-1',
+          'Type': 'Video',
+          'ExtraType': 'BehindTheScenes',
+          'Name': 'Gag reel',
+        },
+      ],
+    );
+    await pumpContent(tester, vm);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.tap(find.byIcon(Icons.video_library_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Gag reel'), findsOneWidget);
+  });
+
   testWidgets('with the tabs gone the rail takes over as the way in', (
     tester,
   ) async {

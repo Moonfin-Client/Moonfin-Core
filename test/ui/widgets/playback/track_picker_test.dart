@@ -187,6 +187,21 @@ void main() {
     expect(events, [true, false, true, false]);
   });
 
+  testWidgets('closing the player clears the audio delay the backend holds', (
+    tester,
+  ) async {
+    final backend = _Backend();
+    GetIt.instance.registerSingleton<PlaybackManager>(_Manager(backend));
+    TrackPicker.audioDelay = 0.2;
+
+    TrackPicker.resetDelays();
+    expect(backend.audioDelays, [0.0]);
+    expect(TrackPicker.audioDelay, 0);
+
+    TrackPicker.resetDelays();
+    expect(backend.audioDelays, [0.0]);
+  });
+
   testWidgets('the secondary subtitle delay opens in the subtitle delay panel', (
     tester,
   ) async {

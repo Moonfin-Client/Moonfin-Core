@@ -53,12 +53,21 @@ void main() {
     expect(PlatformDetection.supportsOfflineDownloads, isTrue);
   });
 
-  test('offline downloads remain unavailable on other TV layouts', () {
-    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+  test('a desktop in the TV layout keeps offline downloads', () {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
-
-    expect(PlatformDetection.isTV, isTrue);
-    expect(PlatformDetection.supportsOfflineDownloads, isFalse);
+    for (final platform in [
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+    ]) {
+      debugDefaultTargetPlatformOverride = platform;
+      expect(PlatformDetection.isTV, isTrue, reason: '$platform');
+      expect(
+        PlatformDetection.supportsOfflineDownloads,
+        isTrue,
+        reason: '$platform',
+      );
+    }
   });
 
   test('desktop keeps a misdetected desktop out of the TV UI', () {

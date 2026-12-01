@@ -987,7 +987,7 @@
     "@noBiographyAvailable": {
         "description": "Placeholder when no biography text is available"
     },
-    "noBooksFound": "Inga böcker hittades för denna författare.",
+    "noBooksFound": "Inga böcker hittades",
     "@noBooksFound": {
         "description": "Placeholder when no books are found for an author"
     },
@@ -1255,7 +1255,7 @@
     "@downloadSubtitlesLabel": {
         "description": "Label for the download subtitles option"
     },
-    "searchOpenSubtitlesPlugin": "Sök med insticksprogrammet OpenSubtitles",
+    "searchOpenSubtitlesPlugin": "Sök med OpenSubtitles",
     "@searchOpenSubtitlesPlugin": {
         "description": "Subtitle for the download subtitles option"
     },
@@ -2667,7 +2667,7 @@
     "@seriesThumbnails": {
         "description": "Setting for series thumbnails"
     },
-    "seriesThumbnailsDescription": "Endast avsnitt: använd seriebilder som matchar varje radbildstyp",
+    "seriesThumbnailsDescription": "Endast avsnitt: använd seriebilder som matchar varje radbildstyp.",
     "@seriesThumbnailsDescription": {
         "description": "Description for series thumbnails setting"
     },
@@ -2773,7 +2773,7 @@
     "@fit": {
         "description": "Zoom mode: fit"
     },
-    "autoCrop": "Autobeskärning",
+    "autoCrop": "Zooma för att fylla bilden",
     "@autoCrop": {
         "description": "Zoom mode: auto crop"
     },
@@ -3249,7 +3249,7 @@
     "@defaultLabel": {
         "description": "Option: default"
     },
-    "saveToDownloadsFolder": "Spara i mappen Nedladdningar",
+    "saveToDownloadsFolder": "Spara i mappen ”Nedladdningar”",
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
@@ -3425,7 +3425,7 @@
     "@showInNavigation": {
         "description": "Toggle for showing library in navigation"
     },
-    "showInLatestMedia": "Visa i senaste media",
+    "showInLatestMedia": "Visa bland nyligen tillagda/släppta medier",
     "@showInLatestMedia": {
         "description": "Toggle for showing library in latest media"
     },
@@ -3546,7 +3546,7 @@
     "@previewAudio": {
         "description": "Setting for preview audio"
     },
-    "enablePreviewAudio": "Aktivera ljud för förhandsvisningar av trailer och avsnitt",
+    "enablePreviewAudio": "Aktivera ljud för medieförhandsvisningar",
     "@enablePreviewAudio": {
         "description": "Description for preview audio"
     },
@@ -3574,7 +3574,7 @@
     "@resumeAudio": {
         "description": "Home section: resume audio"
     },
-    "resumeBooks": "CV Böcker",
+    "resumeBooks": "Sammanfattningsböcker",
     "@resumeBooks": {
         "description": "Home section: resume books"
     },
@@ -5131,7 +5131,7 @@
     "adminCachePath": "Cache-väg",
     "adminMetadataPath": "Metadatasökväg",
     "adminLibraryScanConcurrency": "Biblioteksskanning samtidigt",
-    "adminParallelImageEncodingLimit": "Gräns ​​för kodning av parallella bilder",
+    "adminParallelImageEncodingLimit": "Gräns för kodning av parallella bilder",
     "adminSlowResponseThreshold": "Tröskel för långsamt svar (ms)",
     "adminBrandingSaved": "Varumärkesinställningar har sparats",
     "adminBrandingLoadFailed": "Det gick inte att läsa in varumärkesinställningar",
@@ -5178,7 +5178,7 @@
     "adminResumeSaved": "Återuppta inställningarna sparade",
     "adminResumeLoadFailed": "Det gick inte att läsa in inställningarna för återuppta",
     "adminResumeDescription": "Konfigurera när innehåll ska markeras som delvis uppspelat eller helt uppspelat.",
-    "adminMinResumePercentage": "Minsta CV procentsats",
+    "adminMinResumePercentage": "Lägsta andel återanvändning",
     "adminMinResumeSubtitle": "Innehåll måste spelas förbi denna procentsats för att spara framsteg",
     "adminMaxResumePercentage": "Maximal återuppta procent",
     "adminMaxResumeSubtitle": "Innehållet anses vara fullt uppspelat efter denna procentandel",
@@ -5712,7 +5712,7 @@
     "adminGeneralMetadataCountry": "Önskat land för metadata",
     "adminGeneralMetadataCountryHint": "till exempel USA, DE, FR",
     "adminGeneralLibraryScanConcurrency": "Biblioteksskanning samtidigt",
-    "adminGeneralImageEncodingLimit": "Gräns ​​för kodning av parallella bilder",
+    "adminGeneralImageEncodingLimit": "Gräns för kodning av parallella bilder",
     "adminUnknownError": "Okänt fel",
     "adminBrowse": "Bläddra",
     "adminCloseBrowser": "Stäng webbläsaren",
@@ -5910,7 +5910,7 @@
     "adminPlaybackSegmentDeletion": "Tillåt radering av segment",
     "adminPlaybackSegmentKeep": "Segmentbehåll (sekunder)",
     "adminPlaybackThrottleBuffering": "Gasspjällsbuffring",
-    "adminResumeMinPct": "Minsta CV procentsats",
+    "adminResumeMinPct": "Lägsta andel återanvändning",
     "adminResumeMinPctSubtitle": "Innehåll måste spelas förbi denna procentsats för att spara framsteg",
     "adminResumeMaxPct": "Maximal återuppta procent",
     "adminResumeMaxPctSubtitle": "Innehållet anses vara fullt uppspelat efter denna procentandel",
@@ -5966,7 +5966,7 @@
     "offlineServerUnavailable": "Ansluten till internet, men den aktuella servern är inte tillgänglig.",
     "offlineNoInternet": "Du är offline. Endast nedladdat innehåll är tillgängligt.",
     "offlineSwitchServer": "Byt server",
-    "offlineSavedMedia": "Sparade media",
+    "offlineSavedMedia": "Nedladdningar",
     "castGoogleCast": "Google Cast",
     "castAirPlay": "AirPlay",
     "castDlna": "DLNA",
@@ -6384,7 +6384,7 @@
     "syncPlayServerUnsupportedMessage": "SyncPlay kräver en Jellyfin-server. Den aktuella servern stöder inte det.",
     "syncPlayGroupFallbackName": "SyncPlay Grupp",
     "syncPlayGroupTooltip": "SyncPlay grupp",
-    "syncPlayParticipantCount": "{count, plural, one {# deltagare} other {# deltagare}}",
+    "syncPlayParticipantCount": "{count, plural, one {{count} participant} other {{count} participants}}",
     "@syncPlayParticipantCount": {
         "description": "Participant count label shown in SyncPlay UI",
         "placeholders": {
@@ -6557,7 +6557,7 @@
     "settingsAutomationAndQueue": "Automation & kö",
     "settingsAutomationAndQueueSubtitle": "Automatiserad uppspelning och sekvensering",
     "settingsOfflineDownloadsSubtitle": "Nedladdningskvalitet, lagringsgränser och köstorlek",
-    "settingsSyncplaySubtitle": "Synkroniseringslogik för gruppsessioner",
+    "settingsSyncplaySubtitle": "Spela med vännerna på den här servern – alla i samma takt",
     "settingsAdvancedOptionsSubtitle": "Specialiserade spelarfunktioner. Använd med försiktighet, eftersom vissa alternativ kan orsaka uppspelningsproblem",
     "settingsSkipIntrosAndOutros": "Hoppa över Intros och Outros?",
     "settingsPromptUser": "Fråga användare",
@@ -6565,7 +6565,7 @@
     "settingsDoNothing": "Gör ingenting",
     "settingsMaxBitrateDescription": "Begränsa strömningsbithastigheten. Innehåll över denna tröskel kommer att omkodas för att passa.",
     "settingsMaxResolutionDescription": "Begränsa den maximala upplösningen som spelaren kommer att begära. Innehåll med högre upplösning kommer att omkodas ned.",
-    "settingsPlayerZoomDescription": "Hur video ska skalas för att passa skärmen.",
+    "settingsPlayerZoomDescription": "Hur videon anpassas till skärmen. Funktionen ”Zoom to Fill” förstorar bilden tills den fyller skärmen och beskär kanterna. Den känner inte av svarta fält.",
     "settingsPlaybackEngineAndroidTv": "Uppspelningsmotor (Android TV)",
     "settingsPlaybackEngineAndroidTvDescription": "Välj standarduppspelningsmotorn på Android TV-enheter. Ändringar gäller för nästa uppspelningssession.",
     "settingsPlaybackEngineMedia3Recommended": "Media3 (rekommenderas)",
@@ -6605,22 +6605,22 @@
             }
         }
     },
-    "settingsLiveTvDirect": "Direktsänd TV",
+    "settingsLiveTvDirect": "Direktsänd TV – direktuppspelning",
     "settingsLiveTvDirectSubtitle": "Aktivera direktuppspelning för live-tv",
-    "settingsOpenGroups": "Öppna grupper",
-    "settingsOpenGroupsSubtitle": "Skapa, gå med i eller hantera SyncPlay grupper",
+    "settingsOpenGroups": "Öppna Watch Parties",
+    "settingsOpenGroupsSubtitle": "Starta en eller gå med i en som redan pågår",
     "settingsSyncplayEnabled": "Watch Parties",
-    "settingsSyncplayEnabledSubtitle": "Aktivera funktioner för gruppvisning",
-    "settingsSyncplayButton": "SyncPlay-knapp",
-    "settingsSyncplayButtonSubtitle": "Visa knappen SyncPlay i navigeringsfältet",
+    "settingsSyncplayEnabledSubtitle": "Spela med vänner på den här servern – alla i samma takt",
+    "settingsSyncplayButton": "Watch Parties knapp",
+    "settingsSyncplayButtonSubtitle": "Visa Watch Parties knappen i navigeringsfältet",
     "settingsSyncplayAdvancedCorrection": "Avancerad korrigering",
-    "settingsSyncplayAdvancedCorrectionSubtitle": "Aktivera finkornig synkroniseringslogik",
+    "settingsSyncplayAdvancedCorrectionSubtitle": "Förseningar och extra kompensation",
     "settingsSyncplaySyncCorrection": "Synkroniseringskorrigering",
-    "settingsSyncplaySyncCorrectionSubtitle": "Justera uppspelningen automatiskt för att förbli synkroniserad",
-    "settingsSyncplaySpeedToSync": "Hastighet att synkronisera",
-    "settingsSyncplaySpeedToSyncSubtitle": "Använd uppspelningshastighetsjustering för att synkronisera",
-    "settingsSyncplaySkipToSync": "Hoppa till Sync",
-    "settingsSyncplaySkipToSyncSubtitle": "Använd söka för att synkronisera",
+    "settingsSyncplaySyncCorrectionSubtitle": "Se till att enheten smälter in i rummet",
+    "settingsSyncplaySpeedToSync": "Synkroniseringshastighet",
+    "settingsSyncplaySpeedToSyncSubtitle": "Spela lite snabbare eller långsammare för att hinna ikapp",
+    "settingsSyncplaySkipToSync": "Hoppa till synkronisering",
+    "settingsSyncplaySkipToSyncSubtitle": "Hoppa framåt när det är för långt bort",
     "settingsSyncplayMinimumSpeedDelay": "Minsta hastighetsfördröjning",
     "settingsSyncplayMaximumSpeedDelay": "Maximal hastighetsfördröjning",
     "settingsSyncplaySpeedDuration": "Hastighet Varaktighet",
@@ -6909,7 +6909,7 @@
     "@autoplayNextEpisodeSubtitle": {
         "description": "Setting subtitle for autoplay next episode"
     },
-    "skipSilenceTitle": "Hoppa över tystnad",
+    "skipSilenceTitle": "Hoppa över tystnaden",
     "@skipSilenceTitle": {
         "description": "Setting title: skip silent audio segments during playback"
     },
@@ -6933,15 +6933,15 @@
     "@disableTunnelingSubtitle": {
         "description": "Setting subtitle for disable tunneling"
     },
-    "mapDolbyVisionP7Title": "Mappa Dolby Vision-profil 7 till HEVC",
+    "mapDolbyVisionP7Title": "Spela alltid upp Dolby Vision Profil 7 som HDR10",
     "@mapDolbyVisionP7Title": {
         "description": "Setting title: play DV P7 as HDR10 HEVC on non-DV devices"
     },
-    "mapDolbyVisionP7Subtitle": "Spela upp strömmar med Dolby Vision-profil 7 som HDR10-kompatibel HEVC på enheter utan DV-stöd.",
+    "mapDolbyVisionP7Subtitle": "Hoppa över konverteringen till profil 8 och omvandla Dolby Vision-strömmar med profil 7 till HDR10-kompatibelt HEVC. Använd detta om de konverterade strömmarna ser fel ut.",
     "@mapDolbyVisionP7Subtitle": {
         "description": "Setting subtitle for DV P7 to HEVC mapping"
     },
-    "subtitlesUseEmbeddedStyles": "Använd inbäddade undertextstilar",
+    "subtitlesUseEmbeddedStyles": "Använd inbyggda undertextstilar",
     "@subtitlesUseEmbeddedStyles": {
         "description": "Setting title: apply colours/positioning from the subtitle track"
     },
@@ -6949,7 +6949,7 @@
     "@subtitlesUseEmbeddedStylesSubtitle": {
         "description": "Setting subtitle for embedded styles toggle"
     },
-    "subtitlesUseEmbeddedFontSizes": "Använd inbäddade teckenstorlekar för undertexter",
+    "subtitlesUseEmbeddedFontSizes": "Använd teckenstorlekar för inbäddade undertexter",
     "@subtitlesUseEmbeddedFontSizes": {
         "description": "Setting title: apply font sizes from the subtitle track"
     },
@@ -6993,7 +6993,7 @@
             }
         }
     },
-    "savedThemesTitle": "Sparade teman",
+    "savedThemesTitle": "Spara teman",
     "savedThemesDescription": "Det här är teman som laddats ner från Moonfin-pluginet för den aktuella servern. Borttagning tar endast bort den lokala kopian.",
     "savedThemesEmpty": "Inga sparade teman hittades för den här servern.",
     "savedThemesCurrentThemeId": "{themeId} • Används nu",
@@ -7015,7 +7015,7 @@
     "homeRowsStyleModern": "Modern",
     "homeRowsSection": "Hemrader",
     "rowsType": "Rows Type",
-    "rowsTypeDescription": "Klassisk behåller bildtyp per rad och infoöverlägg. Modern använder rader som går från stående format till bakgrundsbild.",
+    "rowsTypeDescription": "I läget ”Klassisk” behålls bildtypen och informationsöverlägget per rad. I läget ”Modern” används rader med porträttbilder som bakgrund. I läget ”Karusell” läggs en detaljpanel till under varje rad.",
     "displayFavoritesRows": "Visa favoritrader",
     "displayFavoritesRowsSubtitle": "Visa favoritfilmer, favoritserier och andra favoritrader i hemsektionerna.",
     "favoritesRowSorting": "Sortering av favoritrader",
@@ -7031,8 +7031,8 @@
     "genresRowItems": "Objekt på genrerader",
     "genresRowItemsDescription": "Visa filmer, serier eller båda på genrerader.",
     "appearance": "Utseende",
-    "cardSize": "Card Size",
-    "externalPlayerApp": "Extern spelarapp",
+    "cardSize": "Kortstorlek",
+    "externalPlayerApp": "App för extern spelare",
     "externalPlayerAskEachTimeSubtitle": "Visa appväljaren när uppspelningen startar.",
     "loadingInstalledPlayers": "Läser in installerade spelare...",
     "connection": "Anslutning",
@@ -7049,9 +7049,9 @@
     "replaceSkipOutroWithNextUpDisplay": "Ersätt Hoppa över outro med Näst på tur",
     "replaceSkipOutroWithNextUpDisplaySubtitle": "Visa överlägget Näst på tur i stället för knappen Hoppa över outro.",
     "playerRouting": "Spelardirigering",
-    "preferSoftwareDecoders": "Föredra mjukvaruavkodare",
+    "preferSoftwareDecoders": "Föredra programvarubaserade avkodare",
     "preferSoftwareDecodersSubtitle": "Använd FFmpeg (ljud) och libgav1 (AV1) före hårdvaruavkodare. Inaktivera om HDMI-ljudpassthrough slutar fungera.",
-    "useExternalPlayer": "Use external player",
+    "useExternalPlayer": "Använd alltid en extern spelare",
     "useExternalPlayerSubtitle": "Öppna videouppspelning i din valda externa app på Android TV.",
     "automaticQueuing": "Automatisk kö",
     "preferSdhSubtitles": "Föredra SDH-undertexter",
@@ -7308,7 +7308,7 @@
     "@expandedTabsSubtitle": {
         "description": "Explanation under the expanded tabs setting"
     },
-    "showTechnicalDetails": "Visa tekniska detaljer?",
+    "showTechnicalDetails": "Visa tekniska detaljer",
     "@showTechnicalDetails": {
         "description": "Label for the detail screen setting to show stream/codec technical details"
     },
@@ -7619,7 +7619,7 @@
     "@loopThemeMusicSubtitle": {
         "description": "Description for the loop theme music setting"
     },
-    "settingsScrollWheelAction": "Mushjul",
+    "settingsScrollWheelAction": "Rullhjul på musen",
     "@settingsScrollWheelAction": {
         "description": "Setting title for the mouse scroll wheel action during playback"
     },
@@ -7877,7 +7877,7 @@
     "@seerrNotificationsSection": {
         "description": "Header for the Seerr notifications settings section"
     },
-    "seerrNotifyNewRequestsTitle": "Aviseringar om nya förfrågningar",
+    "seerrNotifyNewRequestsTitle": "Meddelanden om nya förfrågningar",
     "@seerrNotifyNewRequestsTitle": {
         "description": "Title for the toggle that notifies approvers of new Seerr requests"
     },
@@ -7893,7 +7893,7 @@
     "@seerrNotifyLibraryAddedSubtitle": {
         "description": "Subtitle for the library-added notifications toggle"
     },
-    "seerrNotifyIssuesTitle": "Uppdateringar om problem",
+    "seerrNotifyIssuesTitle": "Uppdateringar om ärendet",
     "@seerrNotifyIssuesTitle": {
         "description": "Title for the issue notifications toggle"
     },
@@ -10143,7 +10143,7 @@
     "@downloadingSubtitle": {
         "description": "Shown while a chosen subtitle is downloaded and the server is picking it up"
     },
-    "downloadScopeTitle": "Vad ska man ladda ner?",
+    "downloadScopeTitle": "Vad ska man ladda ner",
     "@downloadScopeTitle": {
         "description": "Title of the sheet asking whether to download all or only unwatched items"
     },
@@ -10307,7 +10307,7 @@
     "@keyboardShortcutsSubtitle": {
         "description": "Subtitle of the About tile that opens the keyboard shortcut list"
     },
-    "keyboardShortcutsPlayerHint": "Tangenter för appen, videospelaren och läsaren",
+    "keyboardShortcutsPlayerHint": "Tangenter för appen, videospelaren och läsaren.",
     "@keyboardShortcutsPlayerHint": {
         "description": "Footnote on the keyboard shortcuts settings screen"
     },
@@ -10443,7 +10443,7 @@
     "@shortcutPlaybackInfo": {
         "description": "Player shortcut action"
     },
-    "shortcutMpvStats": "Aktivera eller inaktivera MPV-statistik",
+    "shortcutMpvStats": "Aktivera eller inaktivera mpv statistik",
     "@shortcutMpvStats": {
         "description": "Player shortcut action, Windows only"
     },
@@ -11310,7 +11310,7 @@
     "@detailSectionMoreLikeThisSubtitle": {
         "description": "Subtitle for the More Like This section switch"
     },
-    "detailSectionMoreEpisodes": "More episodes",
+    "detailSectionMoreEpisodes": "Fler avsnitt",
     "@detailSectionMoreEpisodes": {
         "description": "Details screen section: the other episodes of a show on an episode's page"
     },
@@ -11549,7 +11549,7 @@
     "@preferredSecondarySubtitleLanguage": {
         "description": "Preferred language used to sort secondary subtitle tracks in the picker. It doesn't turn subtitles on."
     },
-    "secondarySubtitlesEnabledSubtitle": "Visa ett andra undertextspår samtidigt. I undertextmenyn frågas man då först vilket spår som ska vara det primära och vilket det sekundära.",
+    "secondarySubtitlesEnabledSubtitle": "Visa ett andra undertextspår samtidigt. I undertextmenyn frågas man då först vilket spår som ska vara det primära och vilket det sekundära",
     "@secondarySubtitlesEnabledSubtitle": {
         "description": "Subtitle of the setting that turns secondary subtitles on, explaining the extra step it adds to the subtitle menu"
     },
@@ -11900,7 +11900,7 @@
     "@mediaBarNewReleaseBanner": {
         "description": "Setting that flags new series, seasons, episodes and movies in the media bar"
     },
-    "mediaBarNewReleaseDaysDescription": "Hur länge efter att ett avsnitt har sänts räknas det fortfarande som nytt?",
+    "mediaBarNewReleaseDaysDescription": "Hur länge efter att ett avsnitt har sänts räknas det fortfarande som nytt.",
     "mediaBarNewSeries": "Ny serie",
     "@mediaBarNewSeries": {
         "description": "Media bar label on a series whose first season was released recently"
@@ -12074,7 +12074,7 @@
     "@screensaverLibraryContent": {
         "description": "Section header for screensaver library content"
     },
-    "screensaverBackdropCalm": "Calm",
+    "screensaverBackdropCalm": "Lugn",
     "@screensaverBackdropCalm": {
         "description": "Screensaver backdrop: Calm"
     },
@@ -12251,7 +12251,7 @@
     "@seerrNotifyNewMediaTitle": {
         "description": "Title for the toggle that notifies about anything newly added to the server library, not just requested media"
     },
-    "seerrNotifyNewMediaSubtitle": "Har något nytt lagts till i serverbiblioteket?",
+    "seerrNotifyNewMediaSubtitle": "Har något nytt lagts till i serverbiblioteket",
     "@seerrNotifyNewMediaSubtitle": {
         "description": "Subtitle for the new media notifications toggle"
     },
@@ -12689,7 +12689,7 @@
     "adminDrawerConversions": "Konverteringar",
     "adminPageDescConversions": "Konverterade mediefiler och nedladdningar",
     "adminConversionsTempPath": "Mapp för tillfälliga filer",
-    "adminConversionsTempPathHelp": "Var lagras mediefilerna under konverteringen?",
+    "adminConversionsTempPathHelp": "Var lagras mediefilerna under konverteringen.",
     "adminConversionsFullSpeed": "Konvertera i full fart",
     "adminConversionsFullSpeedHelp": "Konverteringar körs som standard i långsam takt för att minska belastningen.",
     "adminDrawerPremiere": "Emby Premiere",
@@ -12827,7 +12827,7 @@
     "adminLiveTvAddProvider": "Lägg till leverantör",
     "adminLiveTvRefreshGuide": "Uppdatera guidens data",
     "adminLiveTvMapChannels": "Kartkanaler",
-    "adminLiveTvNoTunerChannels": "Inga TV-kanaler hittades",
+    "adminLiveTvNoTunerChannels": "Inga kanaler hittades",
     "adminLiveTvXmltvPathHelp": "En sökväg eller URL till en XMLTV-fil. Servern läser filen och kontrollerar om det finns uppdateringar. Det är du som ansvarar för att skapa och uppdatera filen.",
     "adminLiveTvSdCreateAccount": "Skapa ett konto på {url}",
     "@adminLiveTvSdCreateAccount": {
@@ -13103,7 +13103,7 @@
     "adminPageDescBranding": "Inloggningsmeddelande, anpassad CSS, startskärm",
     "adminPageDescNetworking": "Portar, HTTPS, LAN och fjärråtkomst",
     "adminPageDescPlugins": "Installerade tillägg och katalogen",
-    "adminPageDescRepositories": "Varifrån kommer tillägg?",
+    "adminPageDescRepositories": "Varifrån kommer tillägg",
     "adminPageDescBackups": "Skapa och återställa säkerhetskopior av servern",
     "adminPageDescLogs": "Serverloggfiler",
     "adminSearchSettingsHint": "Sök {count} inställningar",
@@ -13129,7 +13129,7 @@
     "adminMetadataDisplayOrderDvd": "DVD",
     "adminMetadataDisplayOrderStoryArc": "Handlingsbåge",
     "adminMetadataDisplayOrderProduction": "Produktion",
-    "adminMetadataDisplayOrderAlternate": "Alternate",
+    "adminMetadataDisplayOrderAlternate": "Alternativ",
     "adminMetadataDisplayOrderRegional": "Regionalt",
     "adminMetadataDisplayOrderAlternateDvd": "Alternativ DVD",
     "adminMetadataDisplayOrderDateModified": "Ändringsdatum",
@@ -13604,7 +13604,7 @@
     "@libraryCardTitlesDescription": {
         "description": "Description of the Titles Under Posters setting"
     },
-    "homeRowsStyleCarousel": "Carousel",
+    "homeRowsStyleCarousel": "Karusell",
     "@homeRowsStyleCarousel": {
         "description": "Name of the home row style that shows a large details panel under each row's posters"
     },
@@ -13815,7 +13815,7 @@
     "@watchPartyStartForEveryone": {
         "description": "Host button that starts the staged item for the whole Watch Party"
     },
-    "watchPartyResumeAt": "CV på {time}",
+    "watchPartyResumeAt": "Sammanfattning kl {time}",
     "@watchPartyResumeAt": {
         "description": "Host button that starts the staged item for the whole Watch Party part way through, at the earliest point any member reached. The time is a position like 42:10",
         "placeholders": {
@@ -13973,7 +13973,7 @@
     "@watchPartyRoomsHint": {
         "description": "Note under the room list on the Watch Parties screen"
     },
-    "watchPartyRoomsEmpty": "De fester du kan titta på visas här. Har du fått en kod av någon? Välj  Gå med med en kod.",
+    "watchPartyRoomsEmpty": "Parties Du kan se programmet här. Har du fått en kod av någon? Välj ”Gå med en kod”.",
     "@watchPartyRoomsEmpty": {
         "description": "Empty room list on the Watch Parties screen"
     },
@@ -14934,7 +14934,7 @@
     "@friendsAddSubtitle": {
         "description": "Subtitle of the Add friends entry"
     },
-    "friendsPrivacy": "Privacy",
+    "friendsPrivacy": "Integritet",
     "@friendsPrivacy": {
         "description": "Entry that opens the friends privacy settings"
     },
@@ -15018,7 +15018,7 @@
             }
         }
     },
-    "friendsCancelRequestBody": "Take back the request you sent to {name}?",
+    "friendsCancelRequestBody": "Vill du återkalla den förfrågan du skickade till {name}?",
     "@friendsCancelRequestBody": {
         "description": "Body of the dialog cancelling a sent friend request",
         "placeholders": {
@@ -16109,7 +16109,7 @@
     "@autoDownloadStop": {
         "description": "Row in the download sheet of a series that is already subscribed; tapping removes the subscription"
     },
-    "autoDownloadKeepUnwatchedSubtitle": "{count, plural, =0{Downloads every new episode} =1{Downloads new episodes, up to 1 unwatched at a time} other{Downloads new episodes, up to {count} unwatched at a time}}",
+    "autoDownloadKeepUnwatchedSubtitle": "{count, plural, =0{Laddar ner varje nytt avsnitt} =1{Laddar ner nya avsnitt, högst ett avsnitt som inte har visats åt gången} other{Laddar ner nya avsnitt, upp till {count} en i taget}}",
     "@autoDownloadKeepUnwatchedSubtitle": {
         "description": "Subtitle under the auto-download row explaining the keep-unwatched rule",
         "placeholders": {
@@ -16210,7 +16210,7 @@
     "@autoDownloadDelete": {
         "description": "Setting that picks how soon an auto-downloaded episode is removed after it was watched"
     },
-    "autoDownloadDeleteFollowedSubtitle": "När ska man ta bort avsnitt som man har laddat ner från serier man följer, efter att man har sett dem?",
+    "autoDownloadDeleteFollowedSubtitle": "När ska man ta bort avsnitt som man har laddat ner från serier man följer, efter att man har sett dem",
     "@autoDownloadDeleteFollowedSubtitle": {
         "description": "Explains the delete-after-watching setting"
     },
@@ -16327,7 +16327,7 @@
     "@autoDownloadRemove": {
         "description": "Tooltip on the button that removes a followed series"
     },
-    "autoDownloadStorageFull": "Not enough storage",
+    "autoDownloadStorageFull": "För lite lagringsutrymme",
     "@autoDownloadStorageFull": {
         "description": "Appended to the last-check summary when the storage limit stopped queueing"
     },
@@ -16383,7 +16383,7 @@
             }
         }
     },
-    "downloadNotificationCompleteTitle": "{count, plural, =1{Download complete} other{Downloads complete}}",
+    "downloadNotificationCompleteTitle": "{count, plural, =1{Ladda ner hela filen} other{Nedladdningarna är klara}}",
     "@downloadNotificationCompleteTitle": {
         "description": "System notification title once a download or a batch has finished",
         "placeholders": {
@@ -16401,7 +16401,7 @@
             }
         }
     },
-    "downloadNotificationSavedCount": "{count, plural, =1{1 item saved for offline} other{{count} items saved for offline}}",
+    "downloadNotificationSavedCount": "{count, plural, =1{1 objekt sparat för offlinebruk} other{{count} objekt som sparats för användning offline}}",
     "@downloadNotificationSavedCount": {
         "description": "System notification body for a finished batch of mixed items",
         "placeholders": {
@@ -17521,7 +17521,7 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "Apples inbyggda spelare har varken casting, ljudfördröjning eller PiP-knapp, och rotationslåset fungerar endast i Live TV",
+    "settingsApplePlayerUiDescription": "Apples inbyggda spelare har ingen knapp för casting eller PiP, och rotationslåset fungerar endast i Live TV",
     "@settingsApplePlayerUiDescription": {
         "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
     },
@@ -17608,7 +17608,7 @@
             }
         }
     },
-    "recordPromptStarted": "{minutes, plural, =1{This showing started 1 minute ago, so the recording will miss the start.} other{This showing started {minutes} minutes ago, so the recording will miss the start.}}",
+    "recordPromptStarted": "{minutes, plural, =1{Den här visningen började för 1 minut sedan, så inspelningen kommer inte att få med början.} other{Denna föreställning började {minutes} för några minuter sedan, så inspelningen kommer inte att få med början.}}",
     "@recordPromptStarted": {
         "description": "First line of the Record prompt, saying how long ago the program started",
         "placeholders": {
@@ -18852,7 +18852,7 @@
     "@afterHoursBackToGame": {
         "description": "Button on the How to play card opened from the pause menu, which returns to the paused game"
     },
-    "afterHoursEnemies": "Enemies",
+    "afterHoursEnemies": "Fiender",
     "@afterHoursEnemies": {
         "description": "Heading over the enemies on an arcade game's How to play card"
     },
@@ -18940,7 +18940,7 @@
     "@afterHoursCastVelvetRopeLine": {
         "description": "What the Velvet Rope does in the Fast Forward arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
     },
-    "afterHoursCastPopcornCart": "Popcorn Cart",
+    "afterHoursCastPopcornCart": "Popcorn Varukorg",
     "@afterHoursCastPopcornCart": {
         "description": "Name of an obstacle in the Fast Forward arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column"
     },
@@ -18959,5 +18959,705 @@
     "afterHoursCastMagnetLine": "Hämtar biljetter från alla filer under åtta sekunder.",
     "@afterHoursCastMagnetLine": {
         "description": "What the Magnet does in the Fast Forward arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastTicket": "Biljett",
+    "@afterHoursCastTicket": {
+        "description": "Name of a collectible cinema ticket in the Fast Forward arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastBug": "Avlyssningsenhet",
+    "@afterHoursCastBug": {
+        "description": "Name of an enemy in the Cable Crawl arcade game, shown on its How to play card. A bug causing signal interference. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastBugLine": "Vandrar omkring på måfå.",
+    "@afterHoursCastBugLine": {
+        "description": "What the Interference Bug does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastTangle": "Tangle",
+    "@afterHoursCastTangle": {
+        "description": "Name of an enemy in the Cable Crawl arcade game, shown on its How to play card. A tangle of cable. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastTangleLine": "Den jagar långsamt din plugg.",
+    "@afterHoursCastTangleLine": {
+        "description": "What the Tangle does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastStaticLine": "En död cell. En dyker upp var tredje signal.",
+    "@afterHoursCastStaticLine": {
+        "description": "What the Static block does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastBrick": "Power Brick",
+    "@afterHoursCastBrick": {
+        "description": "Name of an obstacle in the Cable Crawl arcade game, shown on its How to play card. A power supply brick. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastBrickLine": "A 2 by 2 block every fifth signal.",
+    "@afterHoursCastBrickLine": {
+        "description": "What the Power Brick does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastGhost": "Spöke",
+    "@afterHoursCastGhost": {
+        "description": "Name of a powerup in the Cable Crawl arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastGhostLine": "Fem sekunder då man passerar genom allt utom kanten.",
+    "@afterHoursCastGhostLine": {
+        "description": "What the Ghost powerup does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastSnip": "Snip",
+    "@afterHoursCastSnip": {
+        "description": "Name of a powerup in the Cable Crawl arcade game, shown on its How to play card. A cut with scissors. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastSnipLine": "Skär av kabeln på mitten för extrapoäng.",
+    "@afterHoursCastSnipLine": {
+        "description": "What the Snip powerup does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastSignal": "Signal",
+    "@afterHoursCastSignal": {
+        "description": "Name of the pickup in the Cable Crawl arcade game, bars of signal strength, shown on its How to play card. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastSignalLine": "Poäng och ytterligare två avsnitt.",
+    "@afterHoursCastSignalLine": {
+        "description": "What the Signal pickup does in the Cable Crawl arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastShelfCat": "Hyllkatten",
+    "@afterHoursCastShelfCat": {
+        "description": "Name of an enemy in the Case Stack arcade game, shown on its How to play card. A cat on the shelf. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastShelfCatLine": "Slag på bollen när den kommer, så att den glider snabbare.",
+    "@afterHoursCastShelfCatLine": {
+        "description": "What the Shelf Cat does in the Case Stack arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastBluCase": "Blu-ray-fodral",
+    "@afterHoursCastBluCase": {
+        "description": "Name of an obstacle in the Case Stack arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastBluCaseLine": "En titel från ditt bibliotek. Det överhängande avsnittet klipps bort.",
+    "@afterHoursCastBluCaseLine": {
+        "description": "What the Blu-ray Case does in the Case Stack arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastSteelbook": "Steelbook",
+    "@afterHoursCastSteelbook": {
+        "description": "Name of an obstacle in the Case Stack arcade game, shown on its How to play card. A metal disc case. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastSteelbookLine": "Vart tionde fall. Går mycket snabbare.",
+    "@afterHoursCastSteelbookLine": {
+        "description": "What the Steelbook does in the Case Stack arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastPerfect": "Perfekt kast",
+    "@afterHoursCastPerfect": {
+        "description": "Name of a powerup in the Case Stack arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastPerfectLine": "Träffar du precis rätt blir stapeln lite bredare.",
+    "@afterHoursCastPerfectLine": {
+        "description": "What the Perfect Drop does in the Case Stack arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastBoxSet": "Box-set",
+    "@afterHoursCastBoxSet": {
+        "description": "Name of a powerup in the Case Stack arcade game, shown on its How to play card. A box set of discs. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastBoxSetLine": "Tre perfekta kast i rad gör att det blir betydligt bredare.",
+    "@afterHoursCastBoxSetLine": {
+        "description": "What the Box Set does in the Case Stack arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastDeadPixel": "Död pixel",
+    "@afterHoursCastDeadPixel": {
+        "description": "Name of an enemy in the Pixel Purge arcade game, shown on its How to play card. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastDeadPixelLine": "Faller från rensade block. När man fångar upp det krymper skrubbern.",
+    "@afterHoursCastDeadPixelLine": {
+        "description": "What the Dead Pixel does in the Pixel Purge arcade game, one line on its How to play card. The scrubber is the seek bar used as the paddle. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastMacroblock": "Makroblock",
+    "@afterHoursCastMacroblock": {
+        "description": "Name of an obstacle in the Pixel Purge arcade game, shown on its How to play card. A blocky video compression artifact. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastMacroblockLine": "Ett träff räcker för att rensa bort det.",
+    "@afterHoursCastMacroblockLine": {
+        "description": "What the Macroblock does in the Pixel Purge arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastKeyframe": "Nyckelbild",
+    "@afterHoursCastKeyframe": {
+        "description": "Name of an obstacle in the Pixel Purge arcade game, shown on its How to play card. A video keyframe. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastKeyframeLine": "Tar emot tre träffar och släpper en power-up.",
+    "@afterHoursCastKeyframeLine": {
+        "description": "What the Keyframe does in the Pixel Purge arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastHdrLine": "En skrubb som är dubbelt så bred i åtta sekunder.",
+    "@afterHoursCastHdrLine": {
+        "description": "What the HDR powerup does in the Pixel Purge arcade game, one line on its How to play card. The scrubber is the seek bar used as the paddle. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursCastBufferNet": "Buffert",
+    "@afterHoursCastBufferNet": {
+        "description": "Name of a powerup in the Pixel Purge arcade game, shown on its How to play card. A safety net named after video buffering. Keep it short, it shows as a heading in a small column"
+    },
+    "afterHoursCastBufferNetLine": "Ett nät under skrubbern som räddar en miss.",
+    "@afterHoursCastBufferNetLine": {
+        "description": "What the Buffer powerup does in the Pixel Purge arcade game, one line on its How to play card. Keep under about 60 characters, it shows in a small column"
+    },
+    "afterHoursBufferRunCardTouch": "Tryck för att hoppa, och tryck igen mitt i luften för att byta sida. Svep mot din sida för att glida.",
+    "@afterHoursBufferRunCardTouch": {
+        "description": "Short touchscreen controls of the Buffer Run arcade game on its How to play card. Flip means turning gravity over onto the ceiling. Keep under about 90 characters, it shows as one line"
+    },
+    "afterHoursPixelPurgeCardRemote": "Dra skrubben åt vänster och höger.",
+    "@afterHoursPixelPurgeCardRemote": {
+        "description": "Short remote controls of the Pixel Purge arcade game on its How to play card. The scrubber is the seek bar used as the paddle. Keep under about 90 characters, it shows as one line"
+    },
+    "remoteMediaNotificationTitle": "Meddelande om fjärruppspelning",
+    "@remoteMediaNotificationTitle": {
+        "description": "Toggle in General settings on Android mobile to show a system media notification when another device on the same account is playing"
+    },
+    "remoteMediaNotificationSubtitle": "Visa systemets mediekontroller när du tittar på en annan enhet",
+    "@remoteMediaNotificationSubtitle": {
+        "description": "Subtitle for the remote playback notification toggle in General settings on Android mobile"
+    },
+    "remoteActivityWatching": "Titta på Moonfin",
+    "@remoteActivityWatching": {
+        "description": "Line in the Android media notification that mirrors a video another device on the same account is playing. Moonfin is the app name"
+    },
+    "remoteActivityListening": "Lyssna på Moonfin",
+    "@remoteActivityListening": {
+        "description": "Line in the Android media notification that mirrors music or an audiobook another device on the same account is playing. Moonfin is the app name"
+    },
+    "clickpadSeeking": "Tillåt sökning med klickplattan",
+    "@clickpadSeeking": {
+        "description": "Apple TV video playback setting label for when clicks and swipes on the Siri Remote clickpad may jump through the video"
+    },
+    "clickpadSeekingDescription": "När man sveper åt vänster, höger eller på pekplattan kan man bläddra. I övriga fall visas kontrollerna när man sveper första gången.",
+    "@clickpadSeekingDescription": {
+        "description": "Subtitle of the Apple TV clickpad seeking setting. Explains that when seeking isn't allowed, a click or swipe only shows the player controls"
+    },
+    "clickpadSeekingControlsVisible": "När kontrollerna visas",
+    "@clickpadSeekingControlsVisible": {
+        "description": "Option of the Apple TV clickpad seeking setting: the remote seeks only while the player controls are on screen"
+    },
+    "clickpadSeekingPausedOnly": "Endast när den är pausad",
+    "@clickpadSeekingPausedOnly": {
+        "description": "Option of the Apple TV clickpad seeking setting: the remote seeks only while playback is paused and the controls are on screen"
+    },
+    "topNavbarStyle": "Topp Barstil",
+    "@topNavbarStyle": {
+        "description": "Settings title for choosing how the top navigation bar looks"
+    },
+    "topNavbarStyleTabline": "Tabellrubrik",
+    "@topNavbarStyleTabline": {
+        "description": "Top bar style: text tabs with an underline and no container"
+    },
+    "topNavbarStyleAtlas": "Atlas",
+    "@topNavbarStyleAtlas": {
+        "description": "Top bar style: a solid bar whose tabs open a panel of shortcuts and artwork"
+    },
+    "topNavbarStyleClassicHint": "Standardbaren",
+    "@topNavbarStyleClassicHint": {
+        "description": "Hint under the Classic top bar style option"
+    },
+    "topNavbarStyleTablineHint": "Textflikar med understrykning, utan pill",
+    "@topNavbarStyleTablineHint": {
+        "description": "Hint under the Tabline top bar style option"
+    },
+    "topNavbarStyleAtlasHint": "Flikarna öppnar en panel med genvägar och illustrationer",
+    "@topNavbarStyleAtlasHint": {
+        "description": "Hint under the Atlas top bar style option"
+    },
+    "sidebarStyle": "Sidfältets utseende",
+    "@sidebarStyle": {
+        "description": "Settings title for choosing how the left sidebar looks"
+    },
+    "sidebarStyleReel": "Reel",
+    "@sidebarStyleReel": {
+        "description": "Sidebar style: a wheel of destinations that turns through a fixed focus window"
+    },
+    "sidebarStyleMosaic": "Mosaic",
+    "@sidebarStyleMosaic": {
+        "description": "Sidebar style: a panel of tiles with each library shown by its artwork"
+    },
+    "sidebarStyleClassicHint": "Standard-sidomenyn",
+    "@sidebarStyleClassicHint": {
+        "description": "Hint under the Classic sidebar style option"
+    },
+    "sidebarStyleReelHint": "Ett hjul som snurrar genom resmålen",
+    "@sidebarStyleReelHint": {
+        "description": "Hint under the Reel sidebar style option"
+    },
+    "sidebarStyleMosaicHint": "En kakelpanel med konstverk från biblioteket",
+    "@sidebarStyleMosaicHint": {
+        "description": "Hint under the Mosaic sidebar style option"
+    },
+    "navContinueIn": "Fortsätt i {section}",
+    "@navContinueIn": {
+        "description": "Heading over the items to resume in one library, shown in the Atlas top bar panel",
+        "placeholders": {
+            "section": {
+                "type": "String"
+            }
+        }
+    },
+    "navFeatured": "I fokus: {title}",
+    "@navFeatured": {
+        "description": "Caption on the Home tile of the Mosaic sidebar naming what the home screen features",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "navOpenMenu": "Öppna menyn",
+    "@navOpenMenu": {
+        "description": "Accessibility label of the button that opens the Reel or Mosaic sidebar"
+    },
+    "navReelSwipeHint": "Svep för att vrida den, tryck i mitten för att gå vidare",
+    "@navReelSwipeHint": {
+        "description": "Hint at the bottom of the Reel sidebar on phones"
+    },
+    "siloSectionBecauseYouEnjoy": "Eftersom du gillar {genres}",
+    "@siloSectionBecauseYouEnjoy": {
+        "description": "Title of a row a Silo server offers for Home. {genres}: one or more genre names joined by the server, not translated",
+        "placeholders": {
+            "genres": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionBecauseYouWatched": "Eftersom du tittade",
+    "@siloSectionBecauseYouWatched": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionBecauseYouWatchedTitle": "Eftersom du tittade {title}",
+    "@siloSectionBecauseYouWatchedTitle": {
+        "description": "Title of a row a Silo server offers for Home. {title}: the title of a movie or show the profile watched",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionForYou": "Till dig",
+    "@siloSectionForYou": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionHiddenGems": "Dolda pärlor",
+    "@siloSectionHiddenGems": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionHighlyRatedInLibrary": "Högt rankade i ditt bibliotek",
+    "@siloSectionHighlyRatedInLibrary": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionNextInYourSeries": "Nästa del i din serie",
+    "@siloSectionNextInYourSeries": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionPickedFromYourHistory": "Hämtat från din historik",
+    "@siloSectionPickedFromYourHistory": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionPopularOnServer": "Populärt på den här servern",
+    "@siloSectionPopularOnServer": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionProfilesLikeYouEnjoyed": "Profiler som du har gillat",
+    "@siloSectionProfilesLikeYouEnjoyed": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRandomPicks": "Slumpmässiga val",
+    "@siloSectionRandomPicks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedAudiobooks": "Nyligen tillagda ljudböcker",
+    "@siloSectionRecentlyAddedAudiobooks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedEbooks": "Nyligen tillagda e-böcker",
+    "@siloSectionRecentlyAddedEbooks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedIn": "Nyligen tillagda i {library}",
+    "@siloSectionRecentlyAddedIn": {
+        "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
+        "placeholders": {
+            "library": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionRecentlyAddedManga": "Nyligen tillagda mangor",
+    "@siloSectionRecentlyAddedManga": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedMovies": "Nyligen tillagda filmer",
+    "@siloSectionRecentlyAddedMovies": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedTv": "Nyligen tillagda TV-program",
+    "@siloSectionRecentlyAddedTv": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedAudiobooks": "Nyligen utgivna ljudböcker",
+    "@siloSectionRecentlyReleasedAudiobooks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedEbooks": "Nyligen utgivna e-böcker",
+    "@siloSectionRecentlyReleasedEbooks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedEpisodesIn": "Nyligen släppta avsnitt i {library}",
+    "@siloSectionRecentlyReleasedEpisodesIn": {
+        "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
+        "placeholders": {
+            "library": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionRecentlyReleasedIn": "Nyligen släppt i {library}",
+    "@siloSectionRecentlyReleasedIn": {
+        "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
+        "placeholders": {
+            "library": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionRecentlyReleasedManga": "Nyligen utgivna mangor",
+    "@siloSectionRecentlyReleasedManga": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedMovies": "Nyligen släppta filmer",
+    "@siloSectionRecentlyReleasedMovies": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecommendedForYou": "Rekommendationer för dig",
+    "@siloSectionRecommendedForYou": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionReturningShows": "Serier som återkommer",
+    "@siloSectionReturningShows": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionSeasonalChristmasClassics": "Julklassiker",
+    "@siloSectionSeasonalChristmasClassics": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasComedies": "Julkomedier",
+    "@siloSectionSeasonalChristmasComedies": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasFamily": "Familjejul",
+    "@siloSectionSeasonalChristmasFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasFavorites": "Julklassiker",
+    "@siloSectionSeasonalChristmasFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasHallmark": "Hallmark-jul",
+    "@siloSectionSeasonalChristmasHallmark": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasRomcoms": "Romantiska komedier med jul-tema",
+    "@siloSectionSeasonalChristmasRomcoms": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalEasterFaith": "Påskberättelser",
+    "@siloSectionSeasonalEasterFaith": {
+        "description": "Title of a seasonal row on a Silo server's Home (easter)"
+    },
+    "siloSectionSeasonalEasterFamily": "Påskfilmer",
+    "@siloSectionSeasonalEasterFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (easter)"
+    },
+    "siloSectionSeasonalFamilyMovieNightFavorites": "Familjens favoriter",
+    "@siloSectionSeasonalFamilyMovieNightFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
+    },
+    "siloSectionSeasonalFamilyMovieNight": "Filmkväll med familjen",
+    "@siloSectionSeasonalFamilyMovieNight": {
+        "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
+    },
+    "siloSectionSeasonalHalloweenAnimated": "Animerad Halloween",
+    "@siloSectionSeasonalHalloweenAnimated": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenFamily": "Halloween med familjen",
+    "@siloSectionSeasonalHalloweenFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenFavorites": "Halloween-favoriter",
+    "@siloSectionSeasonalHalloweenFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenHorror": "Halloween-skräck",
+    "@siloSectionSeasonalHalloweenHorror": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenTv": "Halloween på TV",
+    "@siloSectionSeasonalHalloweenTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalNewYearFavorites": "Nyårsfilmer",
+    "@siloSectionSeasonalNewYearFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (newYear)"
+    },
+    "siloSectionSeasonalSaturdayMorningCartoons": "Tecknade filmer på lördagsmorgonen",
+    "@siloSectionSeasonalSaturdayMorningCartoons": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalSaturdayMorningModern": "Favoriter på lördagsmorgonen",
+    "@siloSectionSeasonalSaturdayMorningModern": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalSaturdayMorningNineties": "Lördagmorgnar på 90-talet",
+    "@siloSectionSeasonalSaturdayMorningNineties": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalStPatricksIrishFilm": "Irländsk film",
+    "@siloSectionSeasonalStPatricksIrishFilm": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "siloSectionSeasonalStPatricksIrishTv": "Irländsk TV",
+    "@siloSectionSeasonalStPatricksIrishTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "siloSectionSeasonalSummerBlockbusters": "Sommarens storfilmer",
+    "@siloSectionSeasonalSummerBlockbusters": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalSummerClassicSummer": "Klassiska sommarfilmer",
+    "@siloSectionSeasonalSummerClassicSummer": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalSummerNostalgia": "Sommarnostalgi",
+    "@siloSectionSeasonalSummerNostalgia": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalThanksgivingFavorites": "Filmer om Thanksgiving",
+    "@siloSectionSeasonalThanksgivingFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
+    },
+    "siloSectionSeasonalThanksgivingFeelGood": "Favoriter som ger en skön känsla",
+    "@siloSectionSeasonalThanksgivingFeelGood": {
+        "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
+    },
+    "siloSectionSeasonalValentinesFavorites": "Favoriter till alla hjärtans dag",
+    "@siloSectionSeasonalValentinesFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalValentinesLoveStories": "Klassiska kärlekshistorier",
+    "@siloSectionSeasonalValentinesLoveStories": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalValentinesRomanticDramas": "Romantiska draman",
+    "@siloSectionSeasonalValentinesRomanticDramas": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalValentinesRomcoms": "Romantiska komedier till alla hjärtans dag",
+    "@siloSectionSeasonalValentinesRomcoms": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalPicks": "Säsongens favoriter",
+    "@siloSectionSeasonalPicks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTopGenre": "Topp {genre}",
+    "@siloSectionTopGenre": {
+        "description": "Title of a row a Silo server offers for Home. {genre}: a genre name as the server sends it, not translated",
+        "placeholders": {
+            "genre": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionTopPicksToday": "Dagens bästa val",
+    "@siloSectionTopPicksToday": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTopRated": "Högst rankade",
+    "@siloSectionTopRated": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTopRatedMovies": "De högst rankade filmerna",
+    "@siloSectionTopRatedMovies": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTopRatedTv": "Högst rankade TV-apparater",
+    "@siloSectionTopRatedTv": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTrendingOnServer": "Trender på servern",
+    "@siloSectionTrendingOnServer": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTrendingThisWeek": "Veckans trender",
+    "@siloSectionTrendingThisWeek": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "recordingsScopeMine": "Min",
+    "@recordingsScopeMine": {
+        "description": "Live TV recordings scope toggle: only recordings the signed-in user asked for"
+    },
+    "recordingsScopeEveryone": "Alla",
+    "@recordingsScopeEveryone": {
+        "description": "Live TV recordings scope toggle: every recording on the server"
+    },
+    "myRecordings": "Mina inspelningar",
+    "@myRecordings": {
+        "description": "Title of the list of recordings the signed-in user scheduled"
+    },
+    "myRecordingsEmpty": "De inspelningar du bokar kommer att visas här.",
+    "@myRecordingsEmpty": {
+        "description": "Empty state of My Recordings"
+    },
+    "addToMyRecordings": "Lägg till i Mina inspelningar",
+    "@addToMyRecordings": {
+        "description": "Action: join a recording another user already scheduled"
+    },
+    "addedToMyRecordings": "Lagt till i ”Mina inspelningar”",
+    "@addedToMyRecordings": {
+        "description": "Confirmation after the user adds a recording, or one being scheduled, to their own recordings"
+    },
+    "addSeriesToMyRecordings": "Lägg till serien i Mina inspelningar",
+    "@addSeriesToMyRecordings": {
+        "description": "Action: join a series recording another user already scheduled"
+    },
+    "ownerRecordingOne": "{name} spelar in detta",
+    "@ownerRecordingOne": {
+        "description": "Names the other users who are recording this (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerRecordingTwo": "{first} och {second} spelar in detta",
+    "@ownerRecordingTwo": {
+        "description": "Names the other users who are recording this (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerRecordingMany": "{count, plural, other{{count} andra användare spelar in detta}}",
+    "@ownerRecordingMany": {
+        "description": "Names the other users who are recording this (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ownerWaitingOne": "{name} väntar också på detta",
+    "@ownerWaitingOne": {
+        "description": "Names the other users also waiting for this incomplete recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerWaitingTwo": "{first} och {second} väntar också på detta",
+    "@ownerWaitingTwo": {
+        "description": "Names the other users also waiting for this incomplete recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerWaitingMany": "{count, plural, other{{count} Andra användare väntar också på detta}}",
+    "@ownerWaitingMany": {
+        "description": "Names the other users also waiting for this incomplete recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedCancelOne": "{name} Det finns också i ”Mina inspelningar”. Om du avbryter stoppas det för alla.",
+    "@sharedCancelOne": {
+        "description": "Warning before cancelling a shared recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedCancelTwo": "{first} och {second} har också detta i ”Mina inspelningar”. Om du avbryter stoppas det för alla.",
+    "@sharedCancelTwo": {
+        "description": "Warning before cancelling a shared recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedCancelMany": "{count, plural, other{{count} Andra användare har också detta i ”Mina inspelningar”. Om du avbryter stoppas det för alla.}}",
+    "@sharedCancelMany": {
+        "description": "Warning before cancelling a shared recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedDeleteOne": "{name} Det finns även här i ”Mina inspelningar”. Om du tar bort det försvinner det för alla.",
+    "@sharedDeleteOne": {
+        "description": "Warning before deleting a shared recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedDeleteTwo": "{first} and {second} Det här finns också i ”Mina inspelningar”. Om du tar bort det försvinner det för alla.",
+    "@sharedDeleteTwo": {
+        "description": "Warning before deleting a shared recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedDeleteMany": "{count, plural, other{{count} Andra användare har också detta i ”Mina inspelningar”. Om du tar bort det försvinner det för alla.}}",
+    "@sharedDeleteMany": {
+        "description": "Warning before deleting a shared recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedCancelForEveryone": "Avbryt för alla",
+    "@sharedCancelForEveryone": {
+        "description": "Button: cancel a shared recording for all users"
+    },
+    "sharedDeleteForEveryone": "Ta bort för alla",
+    "@sharedDeleteForEveryone": {
+        "description": "Button: delete a shared recording for all users"
+    },
+    "sharedSeriesChange": "Även andra användare spelar in den här serien. Ändringarna gäller alla.",
+    "@sharedSeriesChange": {
+        "description": "Warning before changing a series recording other users share"
+    },
+    "sharedKeepAsIs": "Behåll som det är",
+    "@sharedKeepAsIs": {
+        "description": "Button: leave the shared series recording unchanged"
+    },
+    "sharedChangeForEveryone": "Förändring för alla",
+    "@sharedChangeForEveryone": {
+        "description": "Button: change a shared series recording for all users"
+    },
+    "settingsAudioPassthroughSystemNote": "Din Apple enhet avgör själv vilket ljud som ska skickas vidare till din mottagare utan att bearbetas. DTS och TrueHD avkodas alltid först på enheten.",
+    "@settingsAudioPassthroughSystemNote": {
+        "description": "Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls"
     }
 }

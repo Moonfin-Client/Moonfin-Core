@@ -544,6 +544,36 @@ abstract class AppLocalizations {
   /// **'Active'**
   String get accountActive;
 
+  /// Menu item on the signed-in profile in the Switch User screen that opens a picker for a new profile picture
+  ///
+  /// In en, this message translates to:
+  /// **'Change picture'**
+  String get profilePictureChange;
+
+  /// Menu item on the signed-in profile in the Switch User screen that removes its profile picture
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture'**
+  String get profilePictureRemove;
+
+  /// Tooltip and screen reader label of the camera button on the signed-in profile's avatar in the Switch User screen
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile picture'**
+  String get profilePictureEditHint;
+
+  /// Error under the signed-in profile in the Switch User screen when the picked file can't be used. {server} is the server's product name
+  ///
+  /// In en, this message translates to:
+  /// **'This image can\'t be used as a profile picture on {server}'**
+  String profilePictureUnsupported(String server);
+
+  /// Error under the signed-in profile in the Switch User screen when changing or removing its picture failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the profile picture'**
+  String get profilePictureFailed;
+
   /// Button to add a new user on the server screen
   ///
   /// In en, this message translates to:
@@ -7533,6 +7563,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manual (choose formats below)'**
   String get settingsAudioPassthroughModeManual;
+
+  /// Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls
+  ///
+  /// In en, this message translates to:
+  /// **'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.'**
+  String get settingsAudioPassthroughSystemNote;
 
   /// Title of the RAW-vs-IEC passthrough packer selector (Android TV, Media3 engine)
   ///
@@ -29982,7 +30018,7 @@ abstract class AppLocalizations {
   /// Settings description for the video player choice, listing what the native Apple style player lacks
   ///
   /// In en, this message translates to:
-  /// **'The native Apple style player has no casting, audio delay or PiP button, and its rotation lock is only in Live TV'**
+  /// **'The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV'**
   String get settingsApplePlayerUiDescription;
 
   /// Option for the regular Moonfin video player on iPhone and iPad

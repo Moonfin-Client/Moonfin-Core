@@ -196,6 +196,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get accountActive => '사용 중';
 
   @override
+  String get profilePictureChange => 'Change picture';
+
+  @override
+  String get profilePictureRemove => 'Remove picture';
+
+  @override
+  String get profilePictureEditHint => 'Change profile picture';
+
+  @override
+  String profilePictureUnsupported(String server) {
+    return 'This image can\'t be used as a profile picture on $server';
+  }
+
+  @override
+  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+
+  @override
   String get addUser => '사용자 추가';
 
   @override
@@ -4191,6 +4208,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughModeManual => '수동(아래에서 형식 선택)';
+
+  @override
+  String get settingsAudioPassthroughSystemNote =>
+      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
 
   @override
   String get settingsAudioPassthroughOutput => '패스스루 출력';

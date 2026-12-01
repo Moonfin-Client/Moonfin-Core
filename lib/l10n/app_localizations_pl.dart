@@ -199,6 +199,23 @@ class AppLocalizationsPl extends AppLocalizations {
   String get accountActive => 'Aktywny';
 
   @override
+  String get profilePictureChange => 'Change picture';
+
+  @override
+  String get profilePictureRemove => 'Remove picture';
+
+  @override
+  String get profilePictureEditHint => 'Change profile picture';
+
+  @override
+  String profilePictureUnsupported(String server) {
+    return 'This image can\'t be used as a profile picture on $server';
+  }
+
+  @override
+  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+
+  @override
   String get addUser => 'Dodaj użytkownika';
 
   @override
@@ -4445,6 +4462,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get settingsAudioPassthroughModeManual =>
       'Ręcznie (wybierz formaty poniżej)';
+
+  @override
+  String get settingsAudioPassthroughSystemNote =>
+      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
 
   @override
   String get settingsAudioPassthroughOutput => 'Wyjście przekazywania dźwięku';
@@ -17655,7 +17676,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUiDescription =>
-      'The native Apple style player has no casting, audio delay or PiP button, and its rotation lock is only in Live TV';
+      'The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV';
 
   @override
   String get settingsApplePlayerUiStandard => 'Standard';

@@ -153,6 +153,7 @@ class MediaBarViewModel extends ChangeNotifier {
   String _sources() => [
     ...[
       UserPreferences.mediaBarSourceType,
+      UserPreferences.mediaBarSortOrder,
       UserPreferences.mediaBarLibraryIds,
       UserPreferences.mediaBarCollectionIds,
       UserPreferences.mediaBarExcludedGenres,
@@ -163,6 +164,7 @@ class MediaBarViewModel extends ChangeNotifier {
     _prefs.get(UserPreferences.mediaBarNewReleaseKinds),
     _prefs.get(UserPreferences.mediaBarNewMovieDays),
     _prefs.get(UserPreferences.mediaBarNewMovieDetail),
+    _prefs.get(UserPreferences.mediaBarFollowedFirst),
     _prefs.get(UserPreferences.hideWatchedInRecentRows),
     _prefs.get(UserPreferences.recentlyReleasedSeriesType),
   ].join('|');

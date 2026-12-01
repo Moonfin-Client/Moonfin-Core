@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 
@@ -70,5 +72,28 @@ class JellyfinUsersApi implements UsersApi {
       }
       rethrow;
     }
+  }
+
+  @override
+  Future<UserImageUpload?> userImageUpload(String userId) async =>
+      UserImageUpload.forJellyfinUser((await _dio.get('/Users/$userId')).data);
+
+  // Jellyfin reads the body as base64.
+  @override
+  Future<void> uploadUserImage(
+    String userId, {
+    required List<int> bytes,
+    required String contentType,
+  }) async {
+    await _dio.post(
+      '/Users/$userId/Images/Primary',
+      data: base64Encode(bytes),
+      options: Options(contentType: contentType),
+    );
+  }
+
+  @override
+  Future<void> deleteUserImage(String userId) async {
+    await _dio.delete('/Users/$userId/Images/Primary');
   }
 }

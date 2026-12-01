@@ -329,6 +329,39 @@ void main() {
     verifyNever(episodes);
   });
 
+  testWidgets('the Extras tab adds the extras of the season it opens on before '
+      'the Episodes tab loads anything', (tester) async {
+    final vm = viewModel('Series');
+    addTearDown(vm.dispose);
+    when(() => itemsApi.getSeasons('item-1', fields: any(named: 'fields')))
+        .thenAnswer(
+          (_) async => {
+            'Items': [
+              {
+                'Id': 'season-1',
+                'Type': 'Season',
+                'IndexNumber': 1,
+                'SpecialFeatureCount': 1,
+              },
+            ],
+          },
+        );
+    when(() => itemsApi.getSpecialFeatures('season-1')).thenAnswer(
+      (_) async => [
+        {'Id': 'gag-reel', 'Name': 'Gag reel', 'Type': 'Video'},
+      ],
+    );
+
+    await pumpContent(tester, vm);
+    await tester.pump();
+    await tester.tap(find.text('Extras'));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Gag reel'), findsOneWidget);
+    verifyNever(
+      () => itemsApi.getEpisodes('item-1', fields: any(named: 'fields')),
+    );
+  });
+
   testWidgets('Windows Frost applies the configured backdrop blur', (
     tester,
   ) async {

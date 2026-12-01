@@ -41,6 +41,11 @@ abstract final class TrackPicker {
   static double audioDelay = 0;
 
   static void resetDelays() {
+    // Backends outlive the player, so the next playback would otherwise keep
+    // this delay while the picker shows none.
+    if (audioDelay != 0 && GetIt.instance.isRegistered<PlaybackManager>()) {
+      unawaited(GetIt.instance<PlaybackManager>().backend?.setAudioDelay(0));
+    }
     audioDelay = 0;
   }
 

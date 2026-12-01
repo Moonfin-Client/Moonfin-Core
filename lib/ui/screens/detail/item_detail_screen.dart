@@ -153,6 +153,7 @@ import '../../../util/subtitle_track_logic.dart';
 import '../../../util/audio_track_logic.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/original_title.dart';
 import '../../../util/signed_in_server_features.dart';
 import '../../../util/wheel_scroll_controller.dart';
 import 'detail_layout_metrics.dart';
@@ -4170,6 +4171,11 @@ class _HeaderSection extends StatelessWidget {
     final isCollection = item.type == 'BoxSet';
     final seerrStatus = seerrItemStatus(viewModel);
     final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final hasLogo =
+        !isEpisode &&
+        item.logoImageTag != null &&
+        visibility.shows(DetailSection.logo);
+    final origSubtitle = detailOriginalTitleLine(prefs, item, hasLogo: hasLogo);
 
     final infoColumn = Column(
       crossAxisAlignment: isMobile
@@ -4217,11 +4223,9 @@ class _HeaderSection extends StatelessWidget {
               ],
             ),
           ),
-        if (!isEpisode &&
-            item.logoImageTag != null &&
-            visibility.shows(DetailSection.logo))
+        if (hasLogo)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: EdgeInsets.only(bottom: origSubtitle != null ? 6 : 12),
             child: isMobile
                 ? Center(
                     child: LogoView(
@@ -4246,7 +4250,7 @@ class _HeaderSection extends StatelessWidget {
           )
         else
           Text(
-            item.name,
+            detailHeading(prefs, item),
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
               color: isNeon
                   ? AppColorScheme.accent
@@ -4259,6 +4263,15 @@ class _HeaderSection extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textAlign: isMobile ? TextAlign.center : null,
           ),
+        if (origSubtitle != null) ...[
+          const SizedBox(height: 4),
+          OriginalTitleSubtitle(
+            text: origSubtitle,
+            fontSize: isMobile ? 14 : 16,
+            textAlign: isMobile ? TextAlign.center : null,
+            shadows: _textShadows,
+          ),
+        ],
         const SizedBox(height: 8),
         DetailMetadataRow(
           item: item,
@@ -5020,6 +5033,9 @@ class DetailActionButtons extends StatefulWidget {
   /// [DetailActionButtonsState.trackChoices].
   final bool omitTrackButtons;
 
+  /// Leaves out the download status when the page shows its own.
+  final bool omitDownloads;
+
   /// A focused circle keeps its resting size and shows its label under it
   /// instead of growing to fit it, for a row too narrow for a circle to grow.
   final bool labelsUnderCircles;
@@ -5060,6 +5076,7 @@ class DetailActionButtons extends StatefulWidget {
     this.onCollectionsPressed,
     this.collectionsLabel,
     this.omitTrackButtons = false,
+    this.omitDownloads = false,
     this.labelsUnderCircles = false,
     this.centerRow = false,
     this.frosted = false,
@@ -8657,8 +8674,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     // Under the row rather than in it, so a bar never takes a focus slot. The
     // row is left exactly as it was when nothing is downloading, since a Column
     // around it would re-align it.
-    // Frost shows them in its own status line.
-    final downloads = widget.frosted ? null : seerrItemDownloads(viewModel);
+    // Frost, Premiere and Stage show their own.
+    final downloads = widget.frosted || widget.omitDownloads
+        ? null
+        : seerrItemDownloads(viewModel);
     final withDownloads = downloads == null
         ? rowContent
         : Column(

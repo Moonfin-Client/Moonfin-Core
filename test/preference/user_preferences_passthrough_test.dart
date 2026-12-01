@@ -106,6 +106,47 @@ void main() {
       expect(prefs.resolveAc3PassthroughEnabled(incapable), isFalse);
     });
 
+    test('Apple ignores a saved mode and follows the detection', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final prefs = await _prefs();
+      final capable = _profile(canPassthroughAc3: true);
+      await prefs.set(UserPreferences.trueHdPassthroughEnabled, true);
+
+      for (final mode in AudioPassthroughMode.values) {
+        await prefs.set(UserPreferences.audioPassthroughMode, mode);
+        expect(prefs.resolveAc3PassthroughEnabled(capable), isTrue);
+        expect(prefs.resolveTrueHdPassthroughEnabled(capable), isFalse);
+      }
+    });
+
+    test('other platforms still follow the saved mode', () async {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final capable = _profile(canPassthroughAc3: true);
+
+      for (final platform in [
+        TargetPlatform.android,
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+      ]) {
+        debugDefaultTargetPlatformOverride = platform;
+        final prefs = await _prefs();
+        await prefs.set(UserPreferences.trueHdPassthroughEnabled, true);
+
+        await prefs.set(
+          UserPreferences.audioPassthroughMode,
+          AudioPassthroughMode.disabled,
+        );
+        expect(prefs.resolveAc3PassthroughEnabled(capable), isFalse);
+
+        await prefs.set(
+          UserPreferences.audioPassthroughMode,
+          AudioPassthroughMode.manual,
+        );
+        expect(prefs.resolveTrueHdPassthroughEnabled(capable), isTrue);
+      }
+    });
+
     test('manual DTS-HD requires the DTS core toggle too', () async {
       final prefs = await _prefs();
       await prefs.set(

@@ -130,6 +130,29 @@ class _DetailsScreenSettingsScreenState
                     icon: Icons.photo,
                     onChanged: _pushPersonalizationSync,
                   ),
+                  if (prefs.get(UserPreferences.detailsBackdropEnabled) &&
+                      GetIt.instance<MediaServerClient>().serverType !=
+                          ServerType.plex) ...[
+                    SwitchPreferenceTile(
+                      preference: UserPreferences.detailsBackdropShuffle,
+                      title: l10n.shuffleBackdrops,
+                      subtitle: l10n.shuffleBackdropsDescription,
+                      icon: Icons.shuffle,
+                      onChanged: _pushPersonalizationSync,
+                    ),
+                    IntPickerPreferenceTile(
+                      preference: UserPreferences.detailsBackdropIntervalMs,
+                      title: l10n.backdropDuration,
+                      icon: Icons.timer,
+                      options: {
+                        5000: l10n.fiveSeconds,
+                        10000: l10n.tenSeconds,
+                        15000: l10n.fifteenSeconds,
+                        30000: l10n.thirtySeconds,
+                      },
+                      onChanged: _pushPersonalizationSync,
+                    ),
+                  ],
                   if (PlatformDetection.useMobileUi)
                     StringPickerPreferenceTile(
                       preference: UserPreferences.detailsBackdropSize,
@@ -229,6 +252,15 @@ class _DetailsScreenSettingsScreenState
                     title: l10n.showTechnicalDetails,
                     subtitle: l10n.showTechnicalDetailsSubtitle,
                     icon: Icons.info_outline,
+                    onChanged: _pushPersonalizationSync,
+                  ),
+                  EnumPreferenceTile<OriginalTitleDisplay>(
+                    key: const ValueKey('pref_detail_original_title_mode'),
+                    preference: UserPreferences.detailOriginalTitleMode,
+                    title: l10n.showOriginalTitle,
+                    description: l10n.showOriginalTitleDetailsDescription,
+                    icon: Icons.translate_outlined,
+                    labelOf: (mode) => originalTitleModeLabel(l10n, mode),
                     onChanged: _pushPersonalizationSync,
                   ),
                   SwitchPreferenceTile(

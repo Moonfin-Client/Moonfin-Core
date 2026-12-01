@@ -106,7 +106,15 @@ Map<String, dynamic>? siloItemToBaseItemDto(
       'CriticRating': critic,
     if (_runTimeTicks(item) case final ticks?) 'RunTimeTicks': ticks,
     'ProviderIds': _providerIds(item, id),
-    if (_dateAdded(item['versions']) case final added?) 'DateCreated': added,
+    // Silo sorts Date Added on the title's added_at, which catalog pages carry
+    // without the files, and Date Episode Added on latest_episode_added.
+    'DateCreated':
+        ?(_siloTimestamp(item['added_at']) ?? _dateAdded(item['versions'])),
+    'DateLastMediaAdded':
+        ?(_siloTimestamp(item['latest_episode_added']) ??
+        _siloTimestamp(
+          asJsonMap(item['sort_metrics'])?['latest_episode_added'],
+        )),
     ..._imageFields(id, itemType.siloType, item, images),
     ..._seriesFields(id, itemType.siloType, item, images, series),
     'UserData': _userData(itemType, item),
@@ -191,6 +199,14 @@ String _jellyfinDate(DateTime utc) {
   return '${utc.year.toString().padLeft(4, '0')}-${two(utc.month)}-'
       '${two(utc.day)}T${two(utc.hour)}:${two(utc.minute)}:'
       '${two(utc.second)}.0000000Z';
+}
+
+/// A Silo timestamp in UTC, keeping the fraction so imports a moment apart
+/// don't tie.
+String? _siloTimestamp(Object? value) {
+  final text = jsonText(value);
+  if (text == null) return null;
+  return DateTime.tryParse(text)?.toUtc().toIso8601String();
 }
 
 /// When the item was added: the earliest `added_at` among its files, as
@@ -322,14 +338,20 @@ Map<String, dynamic> _imageFields(
       ? backdropUrls
       : [?jsonText(item['backdrop_url'])];
   if (isEpisode && item['backdrop_is_episode_still'] != true) {
-    // The series' backdrop, sent along with the episode.
-    if (seriesId != null && backdrops.isNotEmpty) {
-      _registerIfMissing(
-        images,
-        seriesId,
-        SiloImageType.backdrop,
-        backdrops.first,
-      );
+    // The series' backdrops, sent along with the episode. They fill the
+    // series' empty slots, but never mix into a series mapped with its own.
+    if (seriesId != null &&
+        !(images.knows(seriesId) &&
+            images.urlFor(seriesId, SiloImageType.backdrop) != null)) {
+      for (var i = 0; i < backdrops.length; i++) {
+        _registerIfMissing(
+          images,
+          seriesId,
+          SiloImageType.backdrop,
+          backdrops[i],
+          index: i,
+        );
+      }
     }
     backdrops = const [];
   }
@@ -374,10 +396,11 @@ void _registerIfMissing(
   SiloImageRegistry images,
   String seriesId,
   SiloImageType type,
-  String url,
-) {
-  if (images.urlFor(seriesId, type) == null) {
-    images.register(seriesId, type, url);
+  String url, {
+  int index = 0,
+}) {
+  if (images.urlFor(seriesId, type, index: index) == null) {
+    images.register(seriesId, type, url, index: index);
   }
 }
 

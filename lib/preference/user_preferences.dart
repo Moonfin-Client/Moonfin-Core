@@ -130,6 +130,23 @@ class UserPreferences extends ChangeNotifier {
     mediaBarSourceNewReleases,
   };
 
+  // Display order applied to the selected media bar slides after the source
+  // chooses them. 'default' leaves the source's own order untouched.
+  static const mediaBarSortDefault = 'default';
+  static const mediaBarSortRandom = 'random';
+  static const mediaBarSortDateAddedDesc = 'dateAddedDesc';
+  static const mediaBarSortDateAddedAsc = 'dateAddedAsc';
+  static const mediaBarSortReleaseDateDesc = 'releaseDateDesc';
+  static const mediaBarSortReleaseDateAsc = 'releaseDateAsc';
+  static const mediaBarSortOrderValues = <String>{
+    mediaBarSortDefault,
+    mediaBarSortRandom,
+    mediaBarSortDateAddedDesc,
+    mediaBarSortDateAddedAsc,
+    mediaBarSortReleaseDateDesc,
+    mediaBarSortReleaseDateAsc,
+  };
+
   // What a focused home card plays. episodePreviewEnabled says whether it
   // plays anything, which older apps also read, and mediaPreviewMode says
   // which kind.
@@ -614,6 +631,8 @@ class UserPreferences extends ChangeNotifier {
     'hidden_next_up_series',
     'pref_recommendation_system_source',
     'pref_detail_screen_style',
+    'pref_detail_original_title_mode',
+    'pref_library_original_title_mode',
     'pref_library_style',
     'pref_book_library_style',
     'pref_music_library_style',
@@ -784,11 +803,13 @@ class UserPreferences extends ChangeNotifier {
     'mediaBarContentType',
     'mediaBarSourceType',
     'mediaBarItemCount',
+    'mediaBarSortOrder',
     'mediaBarNewReleaseBanner',
     'mediaBarNewReleaseDays',
     'mediaBarNewReleaseKinds',
     'mediaBarNewMovieDays',
     'mediaBarNewMovieDetail',
+    'mediaBarFollowedFirst',
     'mediaBarOverlayOpacity',
     'mediaBarOverlayColor',
     'navbarOpacity',
@@ -820,6 +841,8 @@ class UserPreferences extends ChangeNotifier {
     'pref_home_backdrop_style',
     'pref_show_details_backdrop',
     'pref_details_backdrop_size',
+    'pref_details_backdrop_shuffle',
+    'pref_details_backdrop_interval_ms',
     'detailsBackgroundBlurAmount',
     'browsingBackgroundBlurAmount',
     'enableAdditionalRatings',
@@ -1133,7 +1156,10 @@ class UserPreferences extends ChangeNotifier {
     AudioCapabilityProfile? profile, {
     bool? appPacked,
   }) {
-    switch (get(audioPassthroughMode)) {
+    final mode = PlatformDetection.systemDecidesPassthrough
+        ? AudioPassthroughMode.auto
+        : get(audioPassthroughMode);
+    switch (mode) {
       case AudioPassthroughMode.disabled:
         return false;
       case AudioPassthroughMode.auto:
@@ -1373,6 +1399,14 @@ class UserPreferences extends ChangeNotifier {
     );
   }
 
+  static String normalizeMediaBarSortOrder(String? sortOrder) {
+    final normalized = (sortOrder ?? '').trim().toLowerCase();
+    return mediaBarSortOrderValues.firstWhere(
+      (value) => value.toLowerCase() == normalized,
+      orElse: () => mediaBarSortDefault,
+    );
+  }
+
   static final posterSize = EnumPreference(
     key: 'poster_size',
     defaultValue: PosterSize.medium,
@@ -1492,6 +1526,16 @@ class UserPreferences extends ChangeNotifier {
   static final detailsBackdropSize = Preference(
     key: 'pref_details_backdrop_size',
     defaultValue: detailsBackdropFullScreen,
+  );
+
+  static final detailsBackdropShuffle = Preference(
+    key: 'pref_details_backdrop_shuffle',
+    defaultValue: true,
+  );
+
+  static final detailsBackdropIntervalMs = Preference(
+    key: 'pref_details_backdrop_interval_ms',
+    defaultValue: 15000,
   );
 
   /// Plays retro games through the native libretro backend instead of the
@@ -1967,6 +2011,26 @@ class UserPreferences extends ChangeNotifier {
         ? DetailScreenStyle.modern
         : DetailScreenStyle.frost,
     values: DetailScreenStyle.values,
+  );
+
+  /// How original titles are shown on item detail pages when they differ from
+  /// the localized title. Stored per server like [detailScreenStyle].
+  static final detailOriginalTitleMode = EnumPreference(
+    key: 'pref_detail_original_title_mode',
+    defaultValue: OriginalTitleDisplay.off,
+    values: OriginalTitleDisplay.values,
+  );
+
+  /// How original titles are shown on library cards and HUD when they differ
+  /// from the localized title. Stored per server like [detailScreenStyle].
+  static final libraryOriginalTitleMode = EnumPreference(
+    key: 'pref_library_original_title_mode',
+    defaultValue: OriginalTitleDisplay.off,
+    values: const [
+      OriginalTitleDisplay.off,
+      OriginalTitleDisplay.replace,
+      OriginalTitleDisplay.parentheses,
+    ],
   );
 
   /// When on, the modern detail tabs behave like the search tabs: the first
@@ -3400,6 +3464,11 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: '10',
   );
 
+  static final mediaBarSortOrder = Preference(
+    key: 'mediaBarSortOrder',
+    defaultValue: mediaBarSortDefault,
+  );
+
   /// Flags a series slide whose episodes aired lately as a new season or new
   /// episodes, whatever source put it on the bar.
   static final mediaBarNewReleaseBanner = Preference(
@@ -3438,6 +3507,13 @@ class UserPreferences extends ChangeNotifier {
   static final mediaBarNewMovieDetail = Preference(
     key: 'mediaBarNewMovieDetail',
     defaultValue: true,
+  );
+
+  /// Series the user has started or marked as favorite go to the front of
+  /// the bar.
+  static final mediaBarFollowedFirst = Preference(
+    key: 'mediaBarFollowedFirst',
+    defaultValue: false,
   );
 
   static final navbarOpacity = Preference(

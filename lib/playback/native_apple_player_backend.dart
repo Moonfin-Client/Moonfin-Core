@@ -126,6 +126,8 @@ class NativeApplePlayerBackend
     if (_disposed || _playerPresented) return;
     _playerPresented = true;
     _audioOnly = audioOnly;
+    // An audio delay only lasts for one player screen.
+    _audioDelaySeconds = 0;
     await _invoke<void>('present', {'audioOnly': audioOnly});
   }
 
@@ -614,6 +616,7 @@ class NativeApplePlayerBackend
       maxResolution: maxResolution,
       pgsDirectPlay: _prefs.get(UserPreferences.pgsDirectPlay),
       assDirectPlay: _prefs.get(UserPreferences.assDirectPlay),
+      supportsTtmlSubtitles: false,
       supportsAvc: PlatformDetection.supportsAvc,
       supportsAvcHigh10: PlatformDetection.supportsAvcHigh10,
       avcMainLevel: PlatformDetection.avcMainLevel,

@@ -962,6 +962,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         /// when a load begins and only re-seats what the load itself declared.
         var externalSubtitles: [ExternalSubtitleTrack] = []
         var subtitleDelay: Double = 0
+        var audioDelay: Double = 0
         var secondarySubtitle = SecondarySubtitleConfiguration()
         var cadenceSlowdown = false
         var cadenceTip: CadenceTip?
@@ -1148,6 +1149,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             engine.stop(resetDisplayCriteria: false)
         }
         isAudioOnlySession = audioOnly
+        applyVolume()
         #if os(iOS) || os(tvOS)
             if audioOnly, let pending = pendingAudioMetadata {
                 applyNowPlayingMetadata(pending)
@@ -1225,10 +1227,12 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             externalSubtitles: sourceConfiguration.externalSubtitles,
             forwardBufferSegments: isLiveSession ? nil : sourceConfiguration.forwardBufferSegments,
             autoplay: sourceConfiguration.autoPlay,
+            audioDelaySeconds: sourceConfiguration.audioDelay,
             audioShaping: AudioShaping(
                 compressor: sourceConfiguration.nightMode ? .night : nil,
                 loudnessTargetLUFS: audioOnly ? nil : sourceConfiguration.loudnessTargetLUFS,
-                binaural: sourceConfiguration.binaural && outputIsHeadphones)
+                binaural: sourceConfiguration.binaural && outputIsHeadphones),
+            normalizationGainDB: audioOnly ? replayGainDb : nil
         )
 
         // Nothing else bounds the open. A load wedged on the network keeps
@@ -1590,7 +1594,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     // MARK: - Volume / ReplayGain
 
     private var userVolume: Float = 1
-    private var replayGainScalar: Float = 1
+    private var replayGainDb: Double?
 
     /// 0.0 to 1.0. On iOS the Dart side pins this to 1.0 and drives the
     /// system volume instead. It still participates so ReplayGain composes.
@@ -1599,20 +1603,18 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         applyVolume()
     }
 
-    /// ReplayGain from the server (`normalizationGainDb`). Negative gains map
-    /// exactly and positive gains clamp at unity, since there is no pre-amp
-    /// headroom on the AVPlayer path. Pass nil to reset.
+    /// ReplayGain from the server (`normalizationGainDb`) for the next play. An
+    /// audio-only load hands it to the engine, which can also lift a quiet
+    /// track. Video has no such stage, so there it only cuts, through the volume.
     func setReplayGainDb(_ db: Double?) {
-        if let db {
-            replayGainScalar = Float(min(1.0, pow(10.0, db / 20.0)))
-        } else {
-            replayGainScalar = 1
-        }
-        applyVolume()
+        replayGainDb = db
     }
 
     private func applyVolume() {
-        Self.sharedEngine()?.volume = userVolume * replayGainScalar
+        let cut: Float = isAudioOnlySession
+            ? 1
+            : replayGainDb.map { Float(min(1.0, pow(10.0, $0 / 20.0))) } ?? 1
+        Self.sharedEngine()?.volume = userVolume * cut
     }
 
     // MARK: - Tracks
@@ -2420,8 +2422,14 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         #endif
     }
 
-    /// No audio-delay control exists on the AVFoundation path.
-    func setAudioDelay(_ interval: TimeInterval) {}
+    var audioDelaySeconds: TimeInterval { sourceConfiguration.audioDelay }
+
+    /// Positive plays audio later. The value also carries into the next load.
+    func setAudioDelay(_ interval: TimeInterval) {
+        sourceConfiguration.audioDelay = interval
+        guard ownsEngine, let engine = Self.sharedEngine() else { return }
+        engine.setAudioDelay(interval)
+    }
 
     // MARK: - Zoom
 
