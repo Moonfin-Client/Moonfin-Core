@@ -106,18 +106,15 @@ Map<String, dynamic>? siloItemToBaseItemDto(
       'CriticRating': critic,
     if (_runTimeTicks(item) case final ticks?) 'RunTimeTicks': ticks,
     'ProviderIds': _providerIds(item, id),
-    // What Silo sorts Date Added on is the title's added_at, which catalog
-    // pages carry without the files.
-    if (_siloTimestamp(item['added_at']) ?? _dateAdded(item['versions'])
-        case final added?)
-      'DateCreated': added,
-    // And a show's Date Episode Added on latest_episode_added.
-    if (_siloTimestamp(item['latest_episode_added']) ??
-            _siloTimestamp(
-              asJsonMap(item['sort_metrics'])?['latest_episode_added'],
-            )
-        case final episodeAdded?)
-      'DateLastMediaAdded': episodeAdded,
+    // Silo sorts Date Added on the title's added_at, which catalog pages carry
+    // without the files, and Date Episode Added on latest_episode_added.
+    'DateCreated':
+        ?(_siloTimestamp(item['added_at']) ?? _dateAdded(item['versions'])),
+    'DateLastMediaAdded':
+        ?(_siloTimestamp(item['latest_episode_added']) ??
+        _siloTimestamp(
+          asJsonMap(item['sort_metrics'])?['latest_episode_added'],
+        )),
     ..._imageFields(id, itemType.siloType, item, images),
     ..._seriesFields(id, itemType.siloType, item, images, series),
     'UserData': _userData(itemType, item),
@@ -204,15 +201,17 @@ String _jellyfinDate(DateTime utc) {
       '${two(utc.second)}.0000000Z';
 }
 
-/// When the item was added: the earliest `added_at` among its files, as
-/// Jellyfin's `DateCreated`. Silo puts the date on each file version rather
-/// than on the item.
+/// A Silo timestamp in UTC, keeping the fraction so imports a moment apart
+/// don't tie.
 String? _siloTimestamp(Object? value) {
   final text = jsonText(value);
   if (text == null) return null;
   return DateTime.tryParse(text)?.toUtc().toIso8601String();
 }
 
+/// When the item was added: the earliest `added_at` among its files, as
+/// Jellyfin's `DateCreated`. Silo puts the date on each file version rather
+/// than on the item.
 String? _dateAdded(Object? versions) {
   if (versions is! List) return null;
   DateTime? earliest;

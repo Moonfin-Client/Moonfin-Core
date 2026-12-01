@@ -41,6 +41,7 @@ void main() {
     required int itemCount,
     required Map<String, List<Map<String, dynamic>>> libraryItems,
     Map<String, String> libraryTypes = const {},
+    bool followedFirst = false,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final store = PreferenceStore();
@@ -51,6 +52,7 @@ void main() {
     await prefs.set(UserPreferences.mediaBarSourceType, source);
     await prefs.set(UserPreferences.mediaBarSortOrder, sortOrder);
     await prefs.set(UserPreferences.mediaBarNewReleaseBanner, false);
+    await prefs.set(UserPreferences.mediaBarFollowedFirst, followedFirst);
 
     List<Map<String, dynamic>> filterByTypes(
       List<Map<String, dynamic>> items,
@@ -297,6 +299,31 @@ void main() {
       expect(desc, ['long_running_series', 'recent_movie']);
     });
 
+    test('followed series stay first under a date sort', () async {
+      final mixed = {
+        'lib': [
+          {
+            'Id': 'followed_series',
+            'Type': 'Series',
+            'BackdropImageTags': const ['b'],
+            'DateCreated': '2021-11-14T00:00:00Z',
+            'UserData': {'IsFavorite': true},
+          },
+          _movie('newer_movie', dateCreated: '2026-11-20T12:00:00Z'),
+        ],
+      };
+
+      final ids = await loadBar(
+        source: UserPreferences.mediaBarSourceRandom,
+        sortOrder: UserPreferences.mediaBarSortDateAddedDesc,
+        itemCount: 2,
+        libraryItems: mixed,
+        libraryTypes: const {'lib': 'mixed'},
+        followedFirst: true,
+      );
+      expect(ids, ['followed_series', 'newer_movie']);
+    });
+
     test('Recently Added carries DateLastMediaAdded from list entry across _withSeries', () async {
       SharedPreferences.setMockInitialValues({});
       final store = PreferenceStore();
@@ -411,6 +438,12 @@ void main() {
         'lib': [
           _movie('undated', name: 'A Undated'),
           _movie(
+            'placeholder',
+            name: 'B Placeholder',
+            dateCreated: '0001-01-01T00:00:00.0000000Z',
+            premiereDate: '0001-01-01T00:00:00.0000000Z',
+          ),
+          _movie(
             'older',
             dateCreated: '2026-01-01T00:00:00Z',
             premiereDate: '2020-01-01T00:00:00Z',
@@ -426,19 +459,19 @@ void main() {
       final desc = await loadBar(
         source: UserPreferences.mediaBarSourceRandom,
         sortOrder: UserPreferences.mediaBarSortDateAddedDesc,
-        itemCount: 3,
+        itemCount: 4,
         libraryItems: undated,
       );
-      expect(desc, ['newer', 'older', 'undated']);
+      expect(desc, ['newer', 'older', 'undated', 'placeholder']);
 
       await GetIt.instance.reset();
       final asc = await loadBar(
         source: UserPreferences.mediaBarSourceRandom,
         sortOrder: UserPreferences.mediaBarSortDateAddedAsc,
-        itemCount: 3,
+        itemCount: 4,
         libraryItems: undated,
       );
-      expect(asc, ['older', 'newer', 'undated']);
+      expect(asc, ['older', 'newer', 'undated', 'placeholder']);
     });
   });
 }

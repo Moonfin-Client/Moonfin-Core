@@ -35,9 +35,8 @@ class MediaBarRepository {
       'Overview,ProviderIds,PremiereDate,DateCreated,DateLastMediaAdded,'
       'Taglines,ChildCount';
 
-  /// Synthetic keys attached to Series items resolved from child episodes or
-  /// seasons so post-selection sorting uses the latest episode air/added date
-  /// rather than the series' original premiere or creation date.
+  // A series reached through its episodes or seasons carries their newest
+  // dates under these keys, so the sort order uses them over its own.
   static const _effectivePremiereDateKey = '_moonfinEffectivePremiereDate';
   static const _effectiveDateCreatedKey = '_moonfinEffectiveDateCreated';
 
@@ -277,6 +276,7 @@ class MediaBarRepository {
           ? _newMovies(selected)
           : const <String, MediaBarNewReleaseInfo>{};
 
+      final followed = _followedIds(selected);
       final items = _applySortOrderToSlides(
         await _mixInExternal(
           [
@@ -286,12 +286,10 @@ class MediaBarRepository {
           externalPool,
           maxItems,
           excludedGenres,
-          followed: {
-            for (final item in selected)
-              if (mediaBarIsFollowedSeries(item)) '${item['Id']}',
-          },
+          followed: followed,
         ),
         sortOrder,
+        followed: followed,
       );
       if (items.isEmpty) {
         return const MediaBarError('No items with backdrop images found');
@@ -313,6 +311,7 @@ class MediaBarRepository {
           _applySortOrderToSlides(
             selected.map(_toSlideItem).toList(),
             sortOrder,
+            followed: _followedIds(selected),
           ),
         );
       }
@@ -340,19 +339,36 @@ class MediaBarRepository {
       _prefs.get(UserPreferences.mediaBarSourceType) !=
       UserPreferences.mediaBarSourceRandom;
 
+  static Set<String> _followedIds(List<Map<String, dynamic>> items) => {
+    for (final item in items)
+      if (mediaBarIsFollowedSeries(item)) '${item['Id']}',
+  };
+
   List<MediaBarSlideItem> _applySortOrderToSlides(
     List<MediaBarSlideItem> slides,
-    String sortOrder,
-  ) {
+    String sortOrder, {
+    Set<String> followed = const {},
+  }) {
     if (sortOrder == UserPreferences.mediaBarSortDefault || slides.length < 2) {
       return slides;
     }
     final ordered = slides.toList();
     if (sortOrder == UserPreferences.mediaBarSortRandom) {
       ordered.shuffle(_random);
-      return ordered;
+    } else {
+      _sortByDate(ordered, sortOrder);
     }
+    // The order applies within the followed series and within the rest, so
+    // Followed Series First still holds.
+    return mediaBarOrder(
+      ordered,
+      isFollowed: (slide) => followed.contains(slide.itemId),
+      followedFirst: _followedFirst,
+      maxItems: ordered.length,
+    );
+  }
 
+  static void _sortByDate(List<MediaBarSlideItem> slides, String sortOrder) {
     final descending =
         sortOrder == UserPreferences.mediaBarSortDateAddedDesc ||
         sortOrder == UserPreferences.mediaBarSortReleaseDateDesc;
@@ -360,7 +376,7 @@ class MediaBarRepository {
         sortOrder == UserPreferences.mediaBarSortDateAddedDesc ||
         sortOrder == UserPreferences.mediaBarSortDateAddedAsc;
 
-    ordered.sort((a, b) {
+    slides.sort((a, b) {
       final primary = _compareNullableDates(
         byDateAdded ? a.dateAdded : a.releaseDate,
         byDateAdded ? b.dateAdded : b.releaseDate,
@@ -375,7 +391,6 @@ class MediaBarRepository {
       if (secondary != 0) return secondary;
       return a.title.toLowerCase().compareTo(b.title.toLowerCase());
     });
-    return ordered;
   }
 
   static int _compareNullableDates(
@@ -390,30 +405,21 @@ class MediaBarRepository {
   }
 
   static DateTime? _dateAddedOf(Map<String, dynamic> item) {
-    final effective = DateTime.tryParse(
-      item[_effectiveDateCreatedKey] as String? ?? '',
-    )?.toUtc();
-    final lastMediaAdded = DateTime.tryParse(
-      item['DateLastMediaAdded'] as String? ?? '',
-    )?.toUtc();
-    if (effective != null &&
-        (lastMediaAdded == null || effective.isAfter(lastMediaAdded))) {
-      return effective;
+    final effective = parseServerDate(item[_effectiveDateCreatedKey]);
+    final lastMediaAdded = parseServerDate(item['DateLastMediaAdded']);
+    if (effective == null || lastMediaAdded == null) {
+      return effective ??
+          lastMediaAdded ??
+          parseServerDate(item['DateCreated']);
     }
-    if (lastMediaAdded != null) return lastMediaAdded;
-    return DateTime.tryParse(item['DateCreated'] as String? ?? '')?.toUtc();
+    return effective.isAfter(lastMediaAdded) ? effective : lastMediaAdded;
   }
 
   static DateTime? _releaseDateOf(Map<String, dynamic> item) {
-    final effective = DateTime.tryParse(
-      item[_effectivePremiereDateKey] as String? ?? '',
-    );
-    if (effective != null) return effective.toUtc();
-    final premiere = DateTime.tryParse(item['PremiereDate'] as String? ?? '');
-    if (premiere != null) return premiere.toUtc();
-    final year = (item['ProductionYear'] as num?)?.toInt();
-    if (year != null && year > 0) return DateTime.utc(year);
-    return null;
+    final year = (item['ProductionYear'] as num?)?.toInt() ?? 0;
+    return parseServerDate(item[_effectivePremiereDateKey]) ??
+        parseServerDate(item['PremiereDate']) ??
+        (year > 0 ? DateTime.utc(year) : null);
   }
 
   /// The check an item has to pass to go on the bar.
@@ -629,11 +635,7 @@ class MediaBarRepository {
           seriesIds = _seriesIdsOf(sourceChildren);
         } catch (_) {}
       }
-      return _fetchSeries(
-        seriesIds,
-        effectivePremiereDates: _latestChildDates(sourceChildren, 'PremiereDate'),
-        effectiveDateAdded: _latestChildDates(sourceChildren, 'DateCreated'),
-      );
+      return _fetchSeries(seriesIds, children: sourceChildren);
     }
 
     final batches = await Future.wait([
@@ -768,11 +770,7 @@ class MediaBarRepository {
     if (itemTypes != null && !itemTypes.contains('Series')) return const [];
     try {
       final episodes = await _recentEpisodes(parentId: parentId, limit: 300);
-      return await _fetchSeries(
-        _seriesIdsOf(episodes),
-        effectivePremiereDates: _latestChildDates(episodes, 'PremiereDate'),
-        effectiveDateAdded: _latestChildDates(episodes, 'DateCreated'),
-      );
+      return await _fetchSeries(_seriesIdsOf(episodes), children: episodes);
     } catch (error) {
       // A server that fails falls back to random titles, so the bar doesn't
       // vanish as if nothing aired.
@@ -800,21 +798,22 @@ class MediaBarRepository {
     return ids;
   }
 
-  /// Latest [field] timestamp per series id from child episodes or seasons.
+  /// The newest of [fields] among [children], by series.
   static Map<String, DateTime> _latestChildDates(
     List<Map<String, dynamic>> children,
-    String field,
+    List<String> fields,
   ) {
     final latest = <String, DateTime>{};
     for (final child in children) {
       final id = (child['Type'] == 'Series' ? child['Id'] : child['SeriesId'])
           ?.toString();
       if (id == null) continue;
-      final date = DateTime.tryParse(child[field] as String? ?? '')?.toUtc();
-      if (date == null) continue;
-      final existing = latest[id];
-      if (existing == null || date.isAfter(existing)) {
-        latest[id] = date;
+      for (final field in fields) {
+        final date = parseServerDate(child[field]);
+        final existing = latest[id];
+        if (date != null && (existing == null || date.isAfter(existing))) {
+          latest[id] = date;
+        }
       }
     }
     return latest;
@@ -824,8 +823,7 @@ class MediaBarRepository {
   /// own order and the bar keeps the newest first.
   Future<List<Map<String, dynamic>>> _fetchSeries(
     List<String> ids, {
-    Map<String, DateTime> effectivePremiereDates = const {},
-    Map<String, DateTime> effectiveDateAdded = const {},
+    List<Map<String, dynamic>> children = const [],
   }) async {
     if (ids.isEmpty) return const [];
     final response = await _client.itemsApi
@@ -836,53 +834,24 @@ class MediaBarRepository {
           enableImageTypes: 'Backdrop,Logo,Banner',
         )
         .timeout(const Duration(seconds: 15));
-    var items = (response['Items'] as List? ?? [])
-        .cast<Map<String, dynamic>>()
-        .toList();
-    if (effectivePremiereDates.isNotEmpty || effectiveDateAdded.isNotEmpty) {
-      items = [
-        for (final item in items)
-          () {
-            final id = item['Id']?.toString();
-            final aired = id == null ? null : effectivePremiereDates[id];
-            final added = id == null ? null : effectiveDateAdded[id];
-            if (aired == null && added == null) return item;
-            return {
-              ...item,
-              if (aired != null)
-                _effectivePremiereDateKey: aired.toIso8601String(),
-              if (added != null)
-                _effectiveDateCreatedKey: added.toIso8601String(),
-            };
-          }(),
-      ];
-    }
+    final aired = _latestChildDates(children, const ['PremiereDate']);
+    final added = _latestChildDates(children, const [
+      'DateLastMediaAdded',
+      'DateCreated',
+    ]);
+    final items = [
+      for (final item in (response['Items'] as List? ?? [])
+          .cast<Map<String, dynamic>>())
+        {
+          ...item,
+          _effectivePremiereDateKey: ?aired[item['Id']]?.toIso8601String(),
+          _effectiveDateCreatedKey: ?added[item['Id']]?.toIso8601String(),
+        },
+    ];
     final rank = {for (var i = 0; i < ids.length; i++) ids[i]: i};
     int rankOf(Map<String, dynamic> item) =>
         rank[item['Id']?.toString()] ?? ids.length;
     return items..sort((a, b) => rankOf(a).compareTo(rankOf(b)));
-  }
-
-  /// Latest added timestamp per series id from child episodes, seasons, or
-  /// list entries (carrying forward both DateLastMediaAdded and DateCreated).
-  static Map<String, DateTime> _latestChildDateAdded(
-    List<Map<String, dynamic>> items,
-  ) {
-    final latest = <String, DateTime>{};
-    for (final item in items) {
-      final id = (item['Type'] == 'Series' ? item['Id'] : item['SeriesId'])
-          ?.toString();
-      if (id == null) continue;
-      for (final field in const ['DateLastMediaAdded', 'DateCreated']) {
-        final date = DateTime.tryParse(item[field] as String? ?? '')?.toUtc();
-        if (date == null) continue;
-        final existing = latest[id];
-        if (existing == null || date.isAfter(existing)) {
-          latest[id] = date;
-        }
-      }
-    }
-    return latest;
   }
 
   /// [items] with each episode or season swapped for its series and anything
@@ -894,8 +863,7 @@ class MediaBarRepository {
     final series = {
       for (final item in await _fetchSeries(
         _seriesIdsOf(items),
-        effectivePremiereDates: _latestChildDates(items, 'PremiereDate'),
-        effectiveDateAdded: _latestChildDateAdded(items),
+        children: items,
       ))
         item['Id']: item,
     };
