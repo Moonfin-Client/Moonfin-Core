@@ -295,7 +295,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         }
         let restore = Task { @MainActor [weak self] () -> Bool in
             guard let self else { return false }
-            return await self.reloadAfterBackgroundTeardown(engine)
+            return await self.reloadAfterBackgroundTeardown(engine, generation: generation)
         }
         foregroundRestore = (generation, restore)
         let restored = await restore.value
@@ -303,10 +303,12 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         return restored
     }
 
-    private func reloadAfterBackgroundTeardown(_ engine: AetherEngine) async -> Bool {
+    private func reloadAfterBackgroundTeardown(
+        _ engine: AetherEngine, generation: UInt64
+    ) async -> Bool {
+        guard ownsEngine, generation == loadGeneration else { return false }
         // The engine's reload restores an older subtitle snapshot after its
         // async load. Re-assert the latest host choice only once that completes.
-        let generation = loadGeneration
         secondaryReloadSelection.beginReload(previouslyActive: lastReadySecondaryActive)
         primaryReloadSelection.beginReload(previouslyActive: lastReadyPrimaryActive)
         do {
@@ -344,7 +346,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         let generation = loadGeneration
         Task { @MainActor in
             guard await self.restoreAfterBackgroundTeardown(),
-                generation == self.loadGeneration
+                self.ownsEngine, generation == self.loadGeneration
             else { return }
             await action(engine)
         }
