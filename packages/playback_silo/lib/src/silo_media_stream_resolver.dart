@@ -95,7 +95,9 @@ class SiloMediaStreamResolver
       // A version the viewer picked plays as that version, on a server that
       // can keep an attempt on one file.
       final pinned =
-          file.pinned(picked: pinMediaSource) &&
+          file.pinned(
+            picked: pinMediaSource && (mediaSourceId?.isNotEmpty ?? false),
+          ) &&
           playable.has('fixed_media_file_v1');
       return {
         'protocol_version': 3,

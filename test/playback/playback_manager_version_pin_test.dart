@@ -86,10 +86,13 @@ class _TestBackend extends Fake implements PlayerBackend {
   void dispose() {}
 }
 
-/// Records which version each resolve names and whether it pins it. HEVC
-/// copied into HLS makes the player ask again for the original file, so a
-/// movie is resolved twice.
+/// Records which version each resolve names and whether it pins it. It
+/// answers with the version asked for, or `default`. HEVC copied into HLS
+/// (the default) makes the player ask again for the original file.
 class _TestResolver extends MediaStreamResolver {
+  _TestResolver({this.hevcCopy = true});
+
+  final bool hevcCopy;
   final List<(String?, bool)> asks = <(String?, bool)>[];
 
   @override
@@ -107,21 +110,23 @@ class _TestResolver extends MediaStreamResolver {
     bool enableTranscoding = true,
   }) async {
     asks.add((mediaSourceId, pinMediaSource));
-    final transcode = enableTranscoding && enableDirectStream;
+    final transcode = hevcCopy && enableTranscoding && enableDirectStream;
     return StreamResolutionResult(
-      streamUrl: transcode
-          ? 'https://example.test/master.m3u8'
-          : 'https://example.test/stream?Static=true',
+      streamUrl: 'https://example.test/stream-${asks.length}',
       mediaSourceId: mediaSourceId ?? 'default',
       playSessionId: 'session-${asks.length}',
       playMethod: transcode
           ? StreamPlayMethod.transcode
-          : StreamPlayMethod.directPlay,
+          : StreamPlayMethod.directStream,
       transcodingReasons: transcode
           ? const ['AudioCodecNotSupported']
           : const [],
-      mediaStreams: const <Map<String, dynamic>>[
-        <String, dynamic>{'Type': 'Video', 'Index': 0, 'Codec': 'hevc'},
+      mediaStreams: <Map<String, dynamic>>[
+        <String, dynamic>{
+          'Type': 'Video',
+          'Index': 0,
+          'Codec': hevcCopy ? 'hevc' : 'h264',
+        },
       ],
     );
   }
@@ -135,62 +140,44 @@ void main() {
   late _TestResolver resolver;
   late PlaybackManager manager;
 
-  setUp(() {
-    resolver = _TestResolver();
+  void start({bool hevcCopy = true}) {
+    resolver = _TestResolver(hevcCopy: hevcCopy);
     manager = PlaybackManager()
       ..setBackend(_TestBackend(hevcFromFileOnly: true))
       ..setResolver(resolver);
-  });
+  }
 
-  testWidgets('a picked version stays pinned when asked again', (
-    tester,
-  ) async {
+  tearDown(() => manager.dispose());
+
+  test('a picked version stays pinned when asked again', () async {
+    start();
     await manager.playItems(
       <dynamic>[_movie],
       mediaSourceId: 'version-1',
       pinMediaSource: true,
     );
-    await tester.pump();
     expect(resolver.asks, [('version-1', true), ('version-1', true)]);
-    manager.dispose();
   });
 
-  testWidgets('a version named without a pick is not pinned', (tester) async {
+  test('a version named without a pick is not pinned', () async {
+    start();
     await manager.playItems(<dynamic>[_movie], mediaSourceId: 'version-1');
-    await tester.pump();
     expect(resolver.asks, [('version-1', false), ('version-1', false)]);
-    manager.dispose();
   });
 
-  testWidgets('an empty version is not pinned', (tester) async {
+  test('an empty version is not pinned', () async {
+    start();
     await manager.playItems(
       <dynamic>[_movie],
       mediaSourceId: '',
       pinMediaSource: true,
     );
-    await tester.pump();
-    expect(resolver.asks.map((ask) => ask.$2), everyElement(isFalse));
-    manager.dispose();
-  });
-
-  testWidgets('the pin stays with its item when the queue moves on', (
-    tester,
-  ) async {
-    await manager.playItems(
-      <dynamic>[_movie, _next],
-      mediaSourceId: 'version-1',
-      pinMediaSource: true,
-    );
-    await tester.pump();
-    resolver.asks.clear();
-    await manager.nextInQueue();
-    await tester.pump();
     expect(resolver.asks, isNotEmpty);
     expect(resolver.asks.map((ask) => ask.$2), everyElement(isFalse));
-    manager.dispose();
   });
 
-  testWidgets('a pick held back for a preroll pins its item', (tester) async {
+  test('a pick held back for a preroll pins its item', () async {
+    start();
     final playing = manager.playItems(<dynamic>[_preroll, _movie]);
     manager.setPendingItemOverrides(
       itemId: 'movie-1',
@@ -198,11 +185,24 @@ void main() {
       pinMediaSource: true,
     );
     await playing;
-    await tester.pump();
     resolver.asks.clear();
     await manager.nextInQueue();
-    await tester.pump();
     expect(resolver.asks.first, ('version-1', true));
-    manager.dispose();
+  });
+
+  test('coming back to an item through the queue does not pin it again', () async {
+    // The default version picked, so the server hands back that same id when
+    // the item plays again unpinned.
+    start(hevcCopy: false);
+    await manager.playItems(
+      <dynamic>[_movie, _next],
+      mediaSourceId: 'default',
+      pinMediaSource: true,
+    );
+    await manager.nextInQueue();
+    await manager.playFromQueue(0);
+    resolver.asks.clear();
+    await manager.changeAudioTrack(1);
+    expect(resolver.asks, [('default', false)]);
   });
 }

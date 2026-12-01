@@ -94,6 +94,18 @@ void main() {
     }
   });
 
+  test('a version played before stays pinned when asked again', () async {
+    // A re-resolve names the version last played without a pick.
+    final body = await started(version: '4602');
+    expect(body['allow_alternate_versions'], isFalse);
+  });
+
+  test('a pick that names no version pins nothing', () async {
+    final body = await started(picked: true);
+    expect(body['file_id'], '4603');
+    expect(body, isNot(contains('allow_alternate_versions')));
+  });
+
   test('a server that can\'t keep one file isn\'t asked to', () async {
     final body = await started(version: '4602', fixed: false);
     expect(body['file_id'], '4602');

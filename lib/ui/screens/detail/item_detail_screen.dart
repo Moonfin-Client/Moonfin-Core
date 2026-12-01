@@ -6235,6 +6235,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   // keeps its choice of version as for any play from outside Details.
   bool _pinLaunchVersion = true;
   bool _autoPlayTriggered = false;
+  // Auto play asked for again on this open screen (its own episode card) plays
+  // the version it shows, so that play pins; one that opened the screen
+  // doesn't.
+  bool _autoPlayFromScreen = false;
   bool _availableOffline = false;
   DownloadService? _downloadService;
   StreamSubscription<Object?>? _userSub;
@@ -7165,7 +7169,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       _loadRecordingOwners();
     }
     // Auto play can be asked for again once the first has been used up.
-    if (widget.autoPlay && !oldWidget.autoPlay) _autoPlayTriggered = false;
+    if (widget.autoPlay && !oldWidget.autoPlay) {
+      _autoPlayTriggered = false;
+      _autoPlayFromScreen = true;
+    }
     _maybeTriggerAutoPlay();
   }
 
@@ -7206,11 +7213,13 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
       final isPhoto = item.type == 'Photo';
       final ws = watchStateOf(item);
+      final fromScreen = _autoPlayFromScreen;
+      _autoPlayFromScreen = false;
       _play(
         context,
         item,
         resume: !isPhoto && ws.hasProgress,
-        pinVersion: false,
+        pinVersion: fromScreen,
       );
     });
   }

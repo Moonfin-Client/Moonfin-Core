@@ -210,10 +210,11 @@ class PlaybackManager implements AudioOwnable {
   /// The version the viewer picked for the item playing, which the server
   /// must play rather than another it plans better. Pinned only while
   /// [_mediaSourceId] still names it, so a version the server chose stays
-  /// unpinned, and dropped when the queue moves.
+  /// unpinned, and dropped with it ([_forgetMediaSource]).
   String? _pinnedMediaSourceId;
   bool get _mediaSourcePinned =>
       _pinnedMediaSourceId != null && _pinnedMediaSourceId == _mediaSourceId;
+
   String? _lastItemId;
   String? _lastExplicitAudioLanguage;
   int? _lastExplicitAudioIndex;
@@ -1692,8 +1693,7 @@ class PlaybackManager implements AudioOwnable {
     if (!autoAdvanceEnabled && !_isPreroll(queueService.currentItem)) {
       _logCompletion('stop');
       _isAutoNexting = true;
-      _mediaSourceId = null;
-      _pinnedMediaSourceId = null;
+      _forgetMediaSource();
       _stopAndReportCurrent(skipQueueChange: true).whenComplete(() {
         _isAutoNexting = false;
         _notifySessionEnded();
@@ -2069,8 +2069,7 @@ class PlaybackManager implements AudioOwnable {
     final item = queueService.currentItem ?? _lastPlaybackItem;
     final resolution = _currentResolution ?? _lastPlaybackResolution;
     _isAutoNexting = true;
-    _mediaSourceId = null;
-    _pinnedMediaSourceId = null;
+    _forgetMediaSource();
     try {
       await _stopAndReportCurrent(skipQueueChange: true);
     } catch (_) {
@@ -2099,8 +2098,7 @@ class PlaybackManager implements AudioOwnable {
     final resolution = _currentResolution ?? _lastPlaybackResolution;
     _suppressNextGenericBackendError = true;
     _isAutoNexting = true;
-    _mediaSourceId = null;
-    _pinnedMediaSourceId = null;
+    _forgetMediaSource();
     try {
       await _stopAndReportCurrent(skipQueueChange: true);
     } catch (_) {
@@ -2124,8 +2122,7 @@ class PlaybackManager implements AudioOwnable {
     final resolution = _currentResolution ?? _lastPlaybackResolution;
     final intent = _viewerIntentGeneration;
     _isAutoNexting = true;
-    _mediaSourceId = null;
-    _pinnedMediaSourceId = null;
+    _forgetMediaSource();
     try {
       await _stopAndReportCurrent(
         skipQueueChange: true,
@@ -2150,6 +2147,12 @@ class PlaybackManager implements AudioOwnable {
         error: error.trim().isEmpty ? 'Playback failed.' : error.trim(),
       ),
     );
+  }
+
+  /// Lets the next resolve choose the version again, and drops its pin.
+  void _forgetMediaSource() {
+    _mediaSourceId = null;
+    _pinnedMediaSourceId = null;
   }
 
   void _clearPendingItemOverrides() {
@@ -2953,8 +2956,7 @@ class PlaybackManager implements AudioOwnable {
     if (await _maybeIntercept(TransportAction.next)) return;
     _beginNewPlaybackSource('the queue advanced to another item');
     _requestReplacement(_queuedNextItem);
-    _mediaSourceId = null;
-    _pinnedMediaSourceId = null;
+    _forgetMediaSource();
     if (_isOfflinePlayback) {
       await _stopAndReportCurrent(skipQueueChange: true);
       final hadNext = queueService.next();
@@ -3183,7 +3185,7 @@ class PlaybackManager implements AudioOwnable {
     if (freshResolution) {
       // A background timeout has ended ownership of the old source. Do not
       // carry its selected source into the new PlaybackInfo request.
-      _mediaSourceId = null;
+      _forgetMediaSource();
     }
     await _playCurrentItem(
       startPosition: startPosition,
@@ -4734,8 +4736,7 @@ class PlaybackManager implements AudioOwnable {
     _beginNewPlaybackSource('the viewer advanced the queue');
     _requestReplacement(_queuedNextItem);
     _isManualNexting = true;
-    _mediaSourceId = null;
-    _pinnedMediaSourceId = null;
+    _forgetMediaSource();
     try {
       await _stopAndReportCurrent(skipQueueChange: true, finished: finished);
       _resetBackendSelectionLock();
@@ -4768,8 +4769,7 @@ class PlaybackManager implements AudioOwnable {
     _requestReplacement(
       index > 0 ? queued[index - 1] : (queued.isEmpty ? null : queued.last),
     );
-    _mediaSourceId = null;
-    _pinnedMediaSourceId = null;
+    _forgetMediaSource();
     await _stopAndReportCurrent(skipQueueChange: true);
     _resetBackendSelectionLock();
     queueService.previous();
@@ -4782,8 +4782,7 @@ class PlaybackManager implements AudioOwnable {
     _requestReplacement(
       index >= 0 && index < queued.length ? queued[index] : null,
     );
-    _mediaSourceId = null;
-    _pinnedMediaSourceId = null;
+    _forgetMediaSource();
     await _stopAndReportCurrent(skipQueueChange: true);
     _resetBackendSelectionLock();
     queueService.jumpTo(index);

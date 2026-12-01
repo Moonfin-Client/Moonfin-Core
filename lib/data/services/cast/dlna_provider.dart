@@ -304,7 +304,6 @@ class DlnaProvider
       audioStreamIndex: audioStreamIndex,
       subtitleStreamIndex: subtitleStreamIndex,
       mediaSourceId: mediaSourceId,
-      pinMediaSource: pinMediaSource,
       directAllowed: !hasExplicitIndices,
     );
     final cast = _cast!;
@@ -451,7 +450,6 @@ class DlnaProvider
                     subtitleStreamIndex: cast.subtitleStreamIndex,
                     startTimeTicks: target,
                     mediaSourceId: cast.mediaSourceId,
-                    pinMediaSource: cast.pinMediaSource,
                     enableDirectPlay: cast.directAllowed,
                     enableDirectStream: cast.directAllowed,
                   ),
@@ -612,7 +610,6 @@ class _DlnaCast {
     required this.audioStreamIndex,
     required this.subtitleStreamIndex,
     required this.mediaSourceId,
-    required this.pinMediaSource,
     required this.directAllowed,
   });
 
@@ -643,6 +640,5 @@ class _DlnaCast {
   final int? audioStreamIndex;
   final int? subtitleStreamIndex;
   final String? mediaSourceId;
-  final bool pinMediaSource;
   final bool directAllowed;
 }
