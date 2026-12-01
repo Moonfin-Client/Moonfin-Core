@@ -374,6 +374,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       final effectiveAudio = highlightedAudioIndex(
         audioStreams: audioStreams,
         seriesId: item.seriesId,
+        originalLanguage: item.originalLanguage,
         selectedIndex: _vm.selectedAudioIndex,
         activePlaybackIndex: isPlayingThisItem ? manager.audioStreamIndex : null,
       );
@@ -3088,6 +3089,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final activeAudioIndex = highlightedAudioIndex(
       audioStreams: audioStreams,
       seriesId: item.seriesId,
+      originalLanguage: item.originalLanguage,
       selectedIndex: _vm.selectedAudioIndex,
       activePlaybackIndex: isPlayingThisItem ? manager.audioStreamIndex : null,
     );

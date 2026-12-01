@@ -894,4 +894,36 @@ void main() {
       expect(mapSubtitleResultToStreamIndex(-5, streams), null);
     });
   });
+
+  test('SubtitleMode.foreign treats originallanguage like auto (system locale)', () {
+    final nativeResult = computeEffectiveSubtitleIndex(
+      subtitleStreams: streams,
+      selectedSubtitleIndex: null,
+      activePlaybackSubtitleIndex: null,
+      subtitleMode: SubtitleMode.foreign,
+      preferredLanguage: 'eng',
+      fallbackLanguage: '',
+      preferSdh: false,
+      pgsDirectPlay: true,
+      assDirectPlay: true,
+      preferredAudioLanguage: 'originallanguage',
+      activeAudioLanguage: 'eng',
+    );
+    expect(nativeResult, -1);
+
+    final foreignResult = computeEffectiveSubtitleIndex(
+      subtitleStreams: streams,
+      selectedSubtitleIndex: null,
+      activePlaybackSubtitleIndex: null,
+      subtitleMode: SubtitleMode.foreign,
+      preferredLanguage: 'eng',
+      fallbackLanguage: '',
+      preferSdh: false,
+      pgsDirectPlay: true,
+      assDirectPlay: true,
+      preferredAudioLanguage: 'originallanguage',
+      activeAudioLanguage: 'fre',
+    );
+    expect(foreignResult, isNot(-1));
+  });
 }

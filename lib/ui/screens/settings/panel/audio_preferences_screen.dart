@@ -230,6 +230,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
     final languages = supportedLanguageOptions;
     final defaultAudioLangOptions = {
       'auto': l10n.autoServerDefault,
+      'originallanguage': l10n.originalLanguageLabel,
       ...languages,
     };
     final fallbackAudioLangOptions = {'': l10n.none, ...languages};
@@ -279,7 +280,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
               SwitchPreferenceTile(
                 preference: UserPreferences.preferDefaultAudioTrack,
                 title: l10n.preferDefaultAudioTrack,
-                subtitle: l10n.preferDefaultAudioTrackDescription,
+                subtitle: l10n.preferFileDefaultAudioTrackDescription,
                 icon: Icons.audiotrack,
               ),
               SwitchPreferenceTile(

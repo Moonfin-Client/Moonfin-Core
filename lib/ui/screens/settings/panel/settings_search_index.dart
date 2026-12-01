@@ -2010,7 +2010,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
     audio.leaf(
       'pref_prefer_default_audio_track',
       l10n.preferDefaultAudioTrack,
-      subtitle: l10n.preferDefaultAudioTrackDescription,
+      subtitle: l10n.preferFileDefaultAudioTrackDescription,
     ),
     audio.leaf(
       'pref_prefer_audio_description',

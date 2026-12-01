@@ -31,6 +31,7 @@ int? selectPlaybackAudioIndex({
   required List<Map<String, dynamic>> audioStreams,
   required UserPreferences prefs,
   String? seriesId,
+  String? originalLanguage,
   SessionTrackChoices session = const SessionTrackChoices(),
 }) {
   final explicitIndex = session.explicitAudioIndex;
@@ -61,6 +62,7 @@ int? selectPlaybackAudioIndex({
         prefs.get(UserPreferences.preferDefaultAudioTrack) as bool? ?? false,
     preferAudioDescription:
         prefs.get(UserPreferences.preferAudioDescription) as bool? ?? false,
+    originalLanguage: originalLanguage,
     lastExplicitAudioIndex: session.audioIndex,
     lastExplicitAudioTitle: session.audioTitle,
   );
@@ -75,6 +77,7 @@ int? selectPlaybackSubtitleIndex({
   required List<Map<String, dynamic>> audioStreams,
   required UserPreferences prefs,
   String? seriesId,
+  String? originalLanguage,
   SessionTrackChoices session = const SessionTrackChoices(),
 }) {
   final seriesSubPref = seriesId != null && seriesId.isNotEmpty
@@ -93,6 +96,7 @@ int? selectPlaybackSubtitleIndex({
     audioStreams: audioStreams,
     prefs: prefs,
     seriesId: seriesId,
+    originalLanguage: originalLanguage,
     session: session,
   );
 
