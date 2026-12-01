@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/auth/models/server.dart';
+import 'package:moonfin/data/repositories/multi_server_repository.dart';
+import 'package:moonfin/data/services/plugin_sync_service.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/home_section_config.dart';
+import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/screens/settings/home_sections_screen.dart';
+import 'package:moonfin/util/platform_detection.dart';
+import 'package:server_core/server_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _MockClient extends Mock implements MediaServerClient {}
+
+class _MockItemsApi extends Mock implements ItemsApi {}
+
+class _MockMultiServer extends Mock implements MultiServerRepository {}
+
+class _MockSyncService extends Mock implements PluginSyncService {}
+
+MediaServerClient client(String baseUrl, String collection) {
+  final items = _MockItemsApi();
+  when(
+    () => items.getItems(
+      includeItemTypes: const ['BoxSet'],
+      sortBy: 'SortName',
+      sortOrder: 'Ascending',
+      recursive: true,
+      startIndex: 0,
+      limit: 250,
+    ),
+  ).thenAnswer(
+    (_) async => {
+      'Items': [
+        {'Id': collection, 'Name': collection},
+      ],
+      'TotalRecordCount': 1,
+    },
+  );
+  final client = _MockClient();
+  when(() => client.userId).thenReturn('user');
+  when(() => client.baseUrl).thenReturn(baseUrl);
+  when(() => client.itemsApi).thenReturn(items);
+  return client;
+}
+
+HomeSectionConfig row(String serverId, String id, {bool enabled = true}) =>
+    HomeSectionConfig.pluginDynamic(
+      serverId: serverId,
+      pluginSection: 'collection',
+      pluginAdditionalData: id,
+      pluginDisplayText: id,
+      enabled: enabled,
+    );
+
+// Moonbase stamps the rows it saves with the address its config page was
+// opened at, so the Rows picker must find them under another spelling of
+// this server's address instead of listing a second copy.
+void main() {
+  late UserPreferences prefs;
+  late _MockMultiServer multiServer;
+
+  setUp(() async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferenceStore();
+    await store.init();
+    prefs = UserPreferences(store);
+    await prefs.set(UserPreferences.displayCollectionsRows, true);
+    GetIt.instance.registerSingleton<UserPreferences>(prefs);
+    GetIt.instance.registerSingleton<MediaServerClient>(
+      client('http://server', 'Local'),
+    );
+
+    multiServer = _MockMultiServer();
+    when(() => multiServer.getLoggedInServers()).thenAnswer(
+      (_) async => [
+        ServerUserSession(
+          server: Server(
+            id: 'other-id',
+            name: 'Other',
+            address: 'http://other',
+            version: '4.10',
+            serverType: ServerType.emby,
+            dateAdded: DateTime(2026),
+          ),
+          userId: 'user',
+          client: client('http://other', 'Marvel'),
+        ),
+      ],
+    );
+    GetIt.instance.registerSingleton<MultiServerRepository>(multiServer);
+
+    final sync = _MockSyncService();
+    when(() => sync.pluginAvailable).thenReturn(false);
+    when(() => sync.seerrAvailable).thenReturn(false);
+    GetIt.instance.registerSingleton<PluginSyncService>(sync);
+  });
+
+  tearDown(() async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
+    await GetIt.instance.reset();
+  });
+
+  Future<void> pump(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1200, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const HomeSectionsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  List<HomeSectionConfig> localRows() => [
+    for (final c in prefs.homeSectionsConfig)
+      if (c.pluginAdditionalData == 'Local') c,
+  ];
+
+  testWidgets('keeps a row saved with a trailing slash and another case', (
+    tester,
+  ) async {
+    await prefs.setHomeSectionsConfig([row('HTTP://Server/', 'Local')]);
+    await pump(tester);
+
+    final rows = localRows();
+    expect(rows, hasLength(1));
+    expect(rows.single.serverId, 'HTTP://Server/');
+    expect(rows.single.enabled, isTrue);
+  });
+
+  testWidgets('keeps a row saved under a LAN address no other server has', (
+    tester,
+  ) async {
+    await prefs.setHomeSectionsConfig([row('http://192.168.1.5:8096', 'Local')]);
+    await pump(tester);
+
+    final rows = localRows();
+    expect(rows, hasLength(1));
+    expect(rows.single.serverId, 'http://192.168.1.5:8096');
+    expect(rows.single.enabled, isTrue);
+  });
+
+  testWidgets('folds a duplicate into the switched-on row', (tester) async {
+    await prefs.setHomeSectionsConfig([
+      row('http://server', 'Local', enabled: false),
+      row('http://192.168.1.5:8096', 'Local'),
+    ]);
+    await pump(tester);
+
+    final rows = localRows();
+    expect(rows, hasLength(1));
+    expect(rows.single.serverId, 'http://192.168.1.5:8096');
+    expect(rows.single.enabled, isTrue);
+  });
+
+  testWidgets('drops a LAN-address row for a collection that is gone', (
+    tester,
+  ) async {
+    await prefs.setHomeSectionsConfig([row('http://192.168.1.5:8096', 'Gone')]);
+    await pump(tester);
+
+    expect(
+      prefs.homeSectionsConfig.where((c) => c.pluginAdditionalData == 'Gone'),
+      isEmpty,
+    );
+  });
+
+  testWidgets('leaves another signed-in server\'s rows alone', (tester) async {
+    await prefs.setHomeSectionsConfig([row('http://other', 'Old')]);
+    await pump(tester);
+
+    expect(
+      prefs.homeSectionsConfig.map((c) => c.stableId),
+      contains('pluginDynamic:collections:http://other:collection:Old'),
+    );
+  });
+
+  testWidgets('only matches the same address while the other servers are '
+      'unknown', (tester) async {
+    when(() => multiServer.getLoggedInServers()).thenThrow(Exception('down'));
+    await prefs.setHomeSectionsConfig([row('http://192.168.1.5:8096', 'Gone')]);
+    await pump(tester);
+
+    expect(
+      prefs.homeSectionsConfig.where((c) => c.pluginAdditionalData == 'Gone'),
+      hasLength(1),
+    );
+  });
+}

@@ -176,4 +176,70 @@ void main() {
     expect(vm.rows, isEmpty);
     verifyActiveServerUnused();
   });
+
+  // Moonbase stamps the rows it saves with the address its config page was
+  // opened at, which no signed-in server may have.
+  group('a row stamped with an address no signed-in server has', () {
+    setUp(() async {
+      await prefs.setHomeSectionsConfig([
+        ...prefs.homeSectionsConfig,
+        HomeSectionConfig.pluginDynamic(
+          serverId: 'http://192.168.1.5:8096',
+          pluginSection: 'playlist',
+          pluginAdditionalData: 'mix',
+          pluginDisplayText: 'Mix',
+          pluginSource: HomeSectionPluginSource.playlists,
+        ),
+      ]);
+      await prefs.set(UserPreferences.displayPlaylistsRows, true);
+      when(
+        () => source.loadDynamicSection(
+          rowId: any(named: 'rowId'),
+          section: any(named: 'section'),
+          title: any(named: 'title'),
+          serverId: any(named: 'serverId'),
+          additionalData: any(named: 'additionalData'),
+          pluginSource: any(named: 'pluginSource'),
+          forceRefresh: any(named: 'forceRefresh'),
+        ),
+      ).thenAnswer(
+        (inv) async => HomeRow(
+          id: inv.namedArguments[#rowId] as String,
+          title: 'Mix',
+          rowType: HomeRowType.latestMedia,
+        ),
+      );
+    });
+
+    void verifyLoadedHere() => verify(
+      () => source.loadDynamicSection(
+        rowId: any(named: 'rowId'),
+        section: 'playlist',
+        title: any(named: 'title'),
+        serverId: 'http://server',
+        additionalData: 'mix',
+        pluginSource: HomeSectionPluginSource.playlists,
+        forceRefresh: any(named: 'forceRefresh'),
+      ),
+    ).called(1);
+
+    test('loads from this server with multi-server libraries on', () async {
+      await prefs.set(UserPreferences.enableMultiServerLibraries, true);
+      await model().load();
+      verifyLoadedHere();
+    });
+
+    test('loads from this server with multi-server libraries off', () async {
+      await prefs.set(UserPreferences.enableMultiServerLibraries, false);
+      await model().load();
+      verifyLoadedHere();
+    });
+
+    test('stays off Home while the signed-in servers are unknown', () async {
+      when(() => multiServer.getLoggedInServers()).thenThrow(Exception('x'));
+      await prefs.set(UserPreferences.enableMultiServerLibraries, true);
+      await model().load();
+      verifyActiveServerUnused();
+    });
+  });
 }

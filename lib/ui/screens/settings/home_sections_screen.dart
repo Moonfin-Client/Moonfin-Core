@@ -126,6 +126,10 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
   /// a collection picked from one of them says where it's from.
   Map<String, String> _otherServerNames = const {};
 
+  /// The addresses of the other servers signed in on this device, normalized,
+  /// or null when they couldn't be read.
+  Set<String>? _otherServerAddresses;
+
   String? _otherServerName(HomeSectionConfig section) =>
       _otherServerNames[normalizeServerBaseUrl(section.serverId ?? '')];
 
@@ -954,6 +958,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
   _fetchCollectionsPerServer() async {
     final active = GetIt.instance<MediaServerClient>();
     var others = const <ServerUserSession>[];
+    var othersKnown = false;
     try {
       others = [
         for (final session in await GetIt.instance<MultiServerRepository>()
@@ -962,11 +967,13 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
               normalizeServerBaseUrl(active.baseUrl))
             session,
       ];
+      othersKnown = true;
     } catch (_) {}
     _otherServerNames = {
       for (final session in others)
         normalizeServerBaseUrl(session.client.baseUrl): session.server.name,
     };
+    _otherServerAddresses = othersKnown ? _otherServerNames.keys.toSet() : null;
 
     final clients = [
       active,
@@ -1036,65 +1043,99 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     }
   }
 
-  bool _mergeCollectionSections(
-    String serverId,
-    List<_DiscoveredCollectionRow> discovered,
-  ) {
+  /// Whether a row stamped with [rowServerId] is on the server at [serverId].
+  ///
+  /// Moonbase stamps the rows it saves with whatever address its config page
+  /// was opened at, which is often not the one this client uses (a LAN
+  /// address against a public domain, a trailing slash). So besides the same
+  /// address however it's spelled, a row whose address none of the other
+  /// signed-in servers has is the active server's, as on Home. While the
+  /// other servers are unknown, only the same address counts.
+  bool _isRowOnServer(String? rowServerId, String serverId) {
+    final row = normalizeServerBaseUrl(rowServerId ?? '');
+    final server = normalizeServerBaseUrl(serverId);
+    if (row == server) return true;
+    final others = _otherServerAddresses;
+    return others != null &&
+        server ==
+            normalizeServerBaseUrl(
+              GetIt.instance<MediaServerClient>().baseUrl,
+            ) &&
+        !others.contains(row);
+  }
+
+  /// Lists [items] as [source] rows of [section] for the server at
+  /// [serverId]: keeps the rows already there (a row saved under another
+  /// spelling of the address included) with their names kept current, adds
+  /// the new ones switched off, and drops the ones the server no longer has.
+  /// Two rows for the same item, left by older versions that missed the
+  /// match, become one, the switched-on one if either is.
+  bool _mergePickedRows({
+    required String serverId,
+    required HomeSectionPluginSource source,
+    required String section,
+    required List<({String id, String name})> items,
+  }) {
     var changed = false;
+    bool isOwn(HomeSectionConfig s) =>
+        s.isPluginDynamic &&
+        s.pluginSource == source &&
+        _isRowOnServer(s.serverId, serverId);
 
-    final existing = <String, HomeSectionConfig>{
-      for (final cfg in _sections.where(
-        (c) =>
-            c.isPluginDynamic &&
-            c.pluginSource == HomeSectionPluginSource.collections &&
-            c.serverId == serverId,
-      ))
-        cfg.stableId: cfg,
-    };
-
-    final freshIds = <String>{};
+    final keptIds = <String>{};
     var nextOrder = _sections.length;
-    for (final collection in discovered) {
-      final cfg = HomeSectionConfig.pluginDynamic(
-        serverId: serverId,
-        pluginSection: 'collection',
-        pluginAdditionalData: collection.id,
-        pluginDisplayText: collection.name,
-        pluginSource: HomeSectionPluginSource.collections,
-        enabled:
-            existing['pluginDynamic:collections:$serverId:collection:${collection.id}']
-                ?.enabled ??
-            false,
-        order: nextOrder++,
-      );
-      freshIds.add(cfg.stableId);
-      final idx = _sections.indexWhere((s) => s.stableId == cfg.stableId);
-      if (idx >= 0) {
-        final updated = _sections[idx].copyWith(
-          pluginDisplayText: cfg.pluginDisplayText,
+    for (final item in items) {
+      final matches = [
+        for (final (i, s) in _sections.indexed)
+          if (isOwn(s) &&
+              s.pluginSection == section &&
+              s.pluginAdditionalData == item.id)
+            i,
+      ];
+      if (matches.isEmpty) {
+        final cfg = HomeSectionConfig.pluginDynamic(
+          serverId: serverId,
+          pluginSection: section,
+          pluginAdditionalData: item.id,
+          pluginDisplayText: item.name,
+          pluginSource: source,
+          enabled: false,
+          order: nextOrder++,
         );
-        if (_sections[idx].pluginDisplayText != updated.pluginDisplayText) {
-          _sections[idx] = updated;
-          changed = true;
-        }
-      } else {
+        keptIds.add(cfg.stableId);
         _addSection(cfg);
         changed = true;
+        continue;
       }
+      final keep = matches.firstWhere(
+        (i) => _sections[i].enabled,
+        orElse: () => matches.first,
+      );
+      if (_sections[keep].pluginDisplayText != item.name) {
+        _sections[keep] = _sections[keep].copyWith(
+          pluginDisplayText: item.name,
+        );
+        changed = true;
+      }
+      keptIds.add(_sections[keep].stableId);
     }
 
     final before = _sections.length;
-    _sections.removeWhere(
-      (s) =>
-          s.isPluginDynamic &&
-          s.pluginSource == HomeSectionPluginSource.collections &&
-          s.serverId == serverId &&
-          !freshIds.contains(s.stableId),
-    );
+    _sections.removeWhere((s) => isOwn(s) && !keptIds.contains(s.stableId));
     if (_sections.length != before) changed = true;
 
     return changed;
   }
+
+  bool _mergeCollectionSections(
+    String serverId,
+    List<_DiscoveredCollectionRow> discovered,
+  ) => _mergePickedRows(
+    serverId: serverId,
+    source: HomeSectionPluginSource.collections,
+    section: 'collection',
+    items: [for (final c in discovered) (id: c.id, name: c.name)],
+  );
 
   Future<List<_DiscoveredGenreRow>> _fetchGenresForHomeSections() async {
     final showGenresRows = _prefs.get(UserPreferences.displayGenresRows);
@@ -1203,123 +1244,21 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     }
   }
 
-  bool _mergePlaylistSections(List<_DiscoveredPlaylistRow> discovered) {
-    final client = GetIt.instance<MediaServerClient>();
-    final serverId = client.baseUrl;
-    var changed = false;
-
-    final existing = <String, HomeSectionConfig>{
-      for (final cfg in _sections.where(
-        (c) =>
-            c.isPluginDynamic &&
-            c.pluginSource == HomeSectionPluginSource.playlists &&
-            c.serverId == serverId,
-      ))
-        cfg.stableId: cfg,
-    };
-
-    final freshIds = <String>{};
-    var nextOrder = _sections.length;
-    for (final playlist in discovered) {
-      final cfg = HomeSectionConfig.pluginDynamic(
-        serverId: serverId,
-        pluginSection: 'playlist',
-        pluginAdditionalData: playlist.id,
-        pluginDisplayText: playlist.name,
-        pluginSource: HomeSectionPluginSource.playlists,
-        enabled:
-            existing['pluginDynamic:playlists:$serverId:playlist:${playlist.id}']
-                ?.enabled ??
-            false,
-        order: nextOrder++,
+  bool _mergePlaylistSections(List<_DiscoveredPlaylistRow> discovered) =>
+      _mergePickedRows(
+        serverId: GetIt.instance<MediaServerClient>().baseUrl,
+        source: HomeSectionPluginSource.playlists,
+        section: 'playlist',
+        items: [for (final p in discovered) (id: p.id, name: p.name)],
       );
-      freshIds.add(cfg.stableId);
-      final idx = _sections.indexWhere((s) => s.stableId == cfg.stableId);
-      if (idx >= 0) {
-        final updated = _sections[idx].copyWith(
-          pluginDisplayText: cfg.pluginDisplayText,
-        );
-        if (_sections[idx].pluginDisplayText != updated.pluginDisplayText) {
-          _sections[idx] = updated;
-          changed = true;
-        }
-      } else {
-        _addSection(cfg);
-        changed = true;
-      }
-    }
 
-    final before = _sections.length;
-    _sections.removeWhere(
-      (s) =>
-          s.isPluginDynamic &&
-          s.pluginSource == HomeSectionPluginSource.playlists &&
-          s.serverId == serverId &&
-          !freshIds.contains(s.stableId),
-    );
-    if (_sections.length != before) changed = true;
-
-    return changed;
-  }
-
-  bool _mergeGenreSections(List<_DiscoveredGenreRow> discovered) {
-    final client = GetIt.instance<MediaServerClient>();
-    final serverId = client.baseUrl;
-    var changed = false;
-
-    final existing = <String, HomeSectionConfig>{
-      for (final cfg in _sections.where(
-        (c) =>
-            c.isPluginDynamic &&
-            c.pluginSource == HomeSectionPluginSource.genres &&
-            c.serverId == serverId,
-      ))
-        cfg.stableId: cfg,
-    };
-
-    final freshIds = <String>{};
-    var nextOrder = _sections.length;
-    for (final genre in discovered) {
-      final cfg = HomeSectionConfig.pluginDynamic(
-        serverId: serverId,
-        pluginSection: 'genre',
-        pluginAdditionalData: genre.id,
-        pluginDisplayText: genre.name,
-        pluginSource: HomeSectionPluginSource.genres,
-        enabled:
-            existing['pluginDynamic:genres:$serverId:genre:${genre.id}']
-                ?.enabled ??
-            false,
-        order: nextOrder++,
+  bool _mergeGenreSections(List<_DiscoveredGenreRow> discovered) =>
+      _mergePickedRows(
+        serverId: GetIt.instance<MediaServerClient>().baseUrl,
+        source: HomeSectionPluginSource.genres,
+        section: 'genre',
+        items: [for (final g in discovered) (id: g.id, name: g.name)],
       );
-      freshIds.add(cfg.stableId);
-      final idx = _sections.indexWhere((s) => s.stableId == cfg.stableId);
-      if (idx >= 0) {
-        final updated = _sections[idx].copyWith(
-          pluginDisplayText: cfg.pluginDisplayText,
-        );
-        if (_sections[idx].pluginDisplayText != updated.pluginDisplayText) {
-          _sections[idx] = updated;
-          changed = true;
-        }
-      } else {
-        _addSection(cfg);
-        changed = true;
-      }
-    }
-
-    final before = _sections.length;
-    _sections.removeWhere(
-      (s) =>
-          s.isPluginDynamic &&
-          s.pluginSource == HomeSectionPluginSource.genres &&
-          s.serverId == serverId &&
-          !freshIds.contains(s.stableId),
-    );
-    if (_sections.length != before) changed = true;
-
-    return changed;
-  }
 
   /// The rows the active server curates itself (Silo's home sections), or
   /// null when it has none to offer or they couldn't be read, in which case
@@ -1345,7 +1284,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     bool isOwn(HomeSectionConfig s) =>
         s.isPluginDynamic &&
         s.pluginSource == HomeSectionPluginSource.server &&
-        s.serverId == serverId;
+        _isRowOnServer(s.serverId, serverId);
 
     // A row Moonbase's admin defaults added by type ("type:<kind>") already
     // stands for this server's first row of that kind, so only that one
@@ -1356,7 +1295,9 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         (s.pluginSection ?? '').startsWith('type:');
     final byType = {
       for (final s in _sections)
-        if (isType(s) && ((s.serverId ?? '').isEmpty || s.serverId == serverId))
+        if (isType(s) &&
+            ((s.serverId ?? '').isEmpty ||
+                _isRowOnServer(s.serverId, serverId)))
           s.pluginSection,
     };
 
@@ -1371,7 +1312,8 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         for (final s in _sections) {
           if (isType(s) &&
               s.pluginSection == 'type:${section.kind}' &&
-              ((s.serverId ?? '').isEmpty || s.serverId == serverId) &&
+              ((s.serverId ?? '').isEmpty ||
+                  _isRowOnServer(s.serverId, serverId)) &&
               (s.pluginDisplayText ?? '').toLowerCase() ==
                   section.title.toLowerCase()) {
             _serverSections[s.stableId] = section;
@@ -1386,19 +1328,33 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         enabled: false,
         order: nextOrder++,
       );
-      freshIds.add(cfg.stableId);
-      _serverSections[cfg.stableId] = section;
-      final idx = _sections.indexWhere((s) => s.stableId == cfg.stableId);
-      if (idx >= 0) {
+      // A row Moonbase saved under another spelling of the address is the
+      // same row. Two of them, left by older versions that missed the match,
+      // become one, the switched-on one if either is.
+      final matches = [
+        for (final (i, s) in _sections.indexed)
+          if (isOwn(s) && s.pluginSection == section.id) i,
+      ];
+      if (matches.isNotEmpty) {
+        final idx = matches.firstWhere(
+          (i) => _sections[i].enabled,
+          orElse: () => matches.first,
+        );
         if (_sections[idx].pluginDisplayText != section.title) {
           _sections[idx] = _sections[idx].copyWith(
             pluginDisplayText: section.title,
           );
           changed = true;
         }
-      } else if (!standsIn) {
-        _addSection(cfg);
-        changed = true;
+        freshIds.add(_sections[idx].stableId);
+        _serverSections[_sections[idx].stableId] = section;
+      } else {
+        freshIds.add(cfg.stableId);
+        _serverSections[cfg.stableId] = section;
+        if (!standsIn) {
+          _addSection(cfg);
+          changed = true;
+        }
       }
     }
 
@@ -1435,7 +1391,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     // Another server's Seerr may number its sliders the same way, so only
     // this server's rows are matched against the list.
     bool isOwnSlider(HomeSectionConfig s) =>
-        isSeerrSliderSection(s) && s.serverId == serverId;
+        isSeerrSliderSection(s) && _isRowOnServer(s.serverId, serverId);
 
     for (var i = 0; i < _sections.length; i++) {
       if (!isOwnSlider(_sections[i])) continue;

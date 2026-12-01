@@ -165,39 +165,58 @@ class HomeViewModel extends ChangeNotifier {
   /// address against a public domain never matches however it is spelled. With
   /// one server there is nowhere else the row could belong, so keep it anyway.
   /// A collection picked from another signed-in server shows only while
-  /// multi-server libraries are on.
+  /// multi-server libraries are on. With several servers, a row stamped with
+  /// an address none of the other signed-in servers has can only be this
+  /// server's.
   bool _belongsToThisServer(HomeSectionConfig cfg) {
     if (cfg.isBuiltin || cfg.pluginSource == HomeSectionPluginSource.custom) {
       return true;
     }
     if (_otherServerRows.containsKey(cfg.stableId)) return _multiServerEnabled;
     if (!_multiServerEnabled) return true;
-    return _isThisServer(cfg.serverId);
+    if (_isThisServer(cfg.serverId)) return true;
+    final others = _otherServerAddresses;
+    return others != null &&
+        !others.contains(normalizeServerBaseUrl(cfg.serverId ?? ''));
   }
 
   /// The signed-in server each collection row picked from another server
   /// loads and pages from, by row id.
   Map<String, ServerUserSession> _otherServerRows = const {};
 
+  /// The addresses of the other servers signed in on this device, normalized,
+  /// or null when they couldn't be read.
+  Set<String>? _otherServerAddresses = const {};
+
   Future<Map<String, ServerUserSession>> _findOtherServerRows(
     List<HomeSectionConfig> configs,
   ) async {
+    _otherServerAddresses = const {};
+    // Only with multi-server libraries on does it matter which server a row
+    // other than a collection is stamped with.
     final foreign = configs.where(
       (c) =>
-          c.pluginSource == HomeSectionPluginSource.collections &&
+          c.isPluginDynamic &&
+          (c.pluginSource == HomeSectionPluginSource.collections ||
+              (_multiServerEnabled &&
+                  c.pluginSource != HomeSectionPluginSource.custom)) &&
           !_isThisServer(c.serverId),
     );
     if (foreign.isEmpty) return const {};
     try {
       final sessions = {
         for (final s in await _multiServerRepo.getLoggedInServers())
-          normalizeServerBaseUrl(s.client.baseUrl): s,
+          if (!_isThisServer(s.client.baseUrl))
+            normalizeServerBaseUrl(s.client.baseUrl): s,
       };
+      _otherServerAddresses = sessions.keys.toSet();
       return {
         for (final c in foreign)
-          c.stableId: ?sessions[normalizeServerBaseUrl(c.serverId ?? '')],
+          if (c.pluginSource == HomeSectionPluginSource.collections)
+            c.stableId: ?sessions[normalizeServerBaseUrl(c.serverId ?? '')],
       };
     } catch (_) {
+      _otherServerAddresses = null;
       return const {};
     }
   }
