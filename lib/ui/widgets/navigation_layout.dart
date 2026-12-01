@@ -258,6 +258,13 @@ class _NavigationLayoutState extends State<NavigationLayout>
     return true;
   }
 
+  // Scaffold only scrolls PrimaryScrollController, which most pages don't use.
+  @override
+  void handleStatusBarTap() {
+    if (!mounted || !(_observedRoute?.isCurrent ?? true)) return;
+    _scrollContentToTop();
+  }
+
   bool _onBottomScroll(ScrollNotification n) {
     if (_bottomStyle != BottomNavbarStyle.split) return false;
     // Rows of cards scroll sideways and a nested list isn't the page.
