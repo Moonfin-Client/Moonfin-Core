@@ -4,231 +4,180 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/services/background_service.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class _Client extends Mock implements MediaServerClient {}
+
+class _Factory extends Mock implements MediaServerClientFactory {}
+
+class _ImageApi extends Fake implements ImageApi {
+  @override
+  String getBackdropImageUrl(
+    String itemId, {
+    int? maxWidth,
+    int? index,
+    String? tag,
+  }) => 'backdrop/$itemId/$index';
+}
+
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
+  late UserPreferences prefs;
 
-  const urls = [
-    'http://server/Items/1/Images/Backdrop/0',
-    'http://server/Items/1/Images/Backdrop/1',
-    'http://server/Items/1/Images/Backdrop/2',
-    'http://server/Items/1/Images/Backdrop/3',
-  ];
+  const tags = ['a', 'b', 'c', 'd'];
+  final urls = [for (var i = 0; i < tags.length; i++) 'backdrop/m1/$i'];
+  final movie = AggregatedItem(
+    id: 'm1',
+    serverId: 'server',
+    rawData: const {'Id': 'm1', 'BackdropImageTags': tags},
+  );
 
-  group('BackgroundService details cycling', () {
-    test('shuffles without replacement across full cycles and avoids boundary repeats', () {
-      fakeAsync((async) {
-        final service = BackgroundService(
-          random: Random(42),
-          shuffleDetails: () => true,
-          detailsDuration: () => const Duration(seconds: 15),
-        );
-        final seen = <String?>[];
-        final sub = service.backgroundStream.listen(seen.add);
+  AggregatedItem episode(String id) => AggregatedItem(
+    id: id,
+    serverId: 'server',
+    rawData: {
+      'Id': id,
+      'Type': 'Episode',
+      'ParentBackdropItemId': 's1',
+      'ParentBackdropImageTags': tags,
+    },
+  );
 
-        service.setBackgroundUrls(urls, context: BlurContext.details);
-        // Advance through 3 full passes (12 total displays: 1 initial + 11 ticks).
-        for (var i = 0; i < 11; i++) {
-          async.elapse(const Duration(seconds: 15));
-        }
+  setUp(() async {
+    await GetIt.instance.reset();
+    final client = _Client();
+    when(() => client.imageApi).thenReturn(_ImageApi());
+    final factory = _Factory();
+    when(() => factory.clientForServerOrActive(any())).thenReturn(client);
+    GetIt.instance.registerSingleton<MediaServerClientFactory>(factory);
 
-        expect(seen, hasLength(12));
-        for (var pass = 0; pass < 3; pass++) {
-          final slice = seen.sublist(pass * 4, (pass + 1) * 4);
-          expect(slice.toSet(), equals(urls.toSet()));
-        }
-        // No immediate repeat across cycle boundaries.
-        for (var i = 1; i < seen.length; i++) {
-          expect(seen[i], isNot(equals(seen[i - 1])));
-        }
-
-        sub.cancel();
-        service.dispose();
-      });
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'pref_last_server_id': 'srv1',
+      'pref_last_user_id': 'usr1',
     });
-
-    test('cycles strictly in server order when shuffle is disabled', () {
-      fakeAsync((async) {
-        final service = BackgroundService(
-          random: Random(1),
-          shuffleDetails: () => false,
-          detailsDuration: () => const Duration(seconds: 5),
-        );
-        final seen = <String?>[];
-        final sub = service.backgroundStream.listen(seen.add);
-
-        service.setBackgroundUrls(urls, context: BlurContext.details);
-        for (var i = 0; i < 5; i++) {
-          async.elapse(const Duration(seconds: 5));
-        }
-
-        expect(seen, [urls[0], urls[1], urls[2], urls[3], urls[0], urls[1]]);
-
-        sub.cancel();
-        service.dispose();
-      });
-    });
-
-    test('uses configured details duration and defaults to 15 seconds', () {
-      fakeAsync((async) {
-        final service = BackgroundService(
-          shuffleDetails: () => false,
-        );
-        final seen = <String?>[];
-        final sub = service.backgroundStream.listen(seen.add);
-
-        service.setBackgroundUrls(urls, context: BlurContext.details);
-        async.flushMicrotasks();
-        expect(seen, [urls[0]]);
-
-        async.elapse(const Duration(seconds: 14));
-        expect(seen, [urls[0]]);
-
-        async.elapse(const Duration(seconds: 1));
-        expect(seen, [urls[0], urls[1]]);
-
-        sub.cancel();
-        service.dispose();
-      });
-    });
-
-    test('browsing context ignores details shuffle and keeps 30s server order', () {
-      fakeAsync((async) {
-        final service = BackgroundService(
-          random: Random(7),
-          shuffleDetails: () => true,
-          detailsDuration: () => const Duration(seconds: 5),
-        );
-        final seen = <String?>[];
-        final sub = service.backgroundStream.listen(seen.add);
-
-        service.setBackgroundUrls(urls, context: BlurContext.browsing);
-        async.flushMicrotasks();
-        expect(seen, [urls[0]]);
-
-        async.elapse(const Duration(seconds: 29));
-        expect(seen, [urls[0]]);
-
-        async.elapse(const Duration(seconds: 1));
-        expect(seen, [urls[0], urls[1]]);
-
-        sub.cancel();
-        service.dispose();
-      });
-    });
-
-    test('single backdrop does not schedule cycling', () {
-      fakeAsync((async) {
-        final service = BackgroundService(
-          shuffleDetails: () => true,
-          detailsDuration: () => const Duration(seconds: 5),
-        );
-        final seen = <String?>[];
-        final sub = service.backgroundStream.listen(seen.add);
-
-        service.setBackgroundUrls([urls.first], context: BlurContext.details);
-        async.elapse(const Duration(minutes: 2));
-
-        expect(seen, [urls.first]);
-
-        sub.cancel();
-        service.dispose();
-      });
-    });
+    final store = PreferenceStore();
+    await store.init();
+    prefs = UserPreferences(store);
+    GetIt.instance.registerSingleton<UserPreferences>(prefs);
   });
 
-  group('BackgroundService saved UserPreferences', () {
-    late UserPreferences prefs;
+  tearDown(() => GetIt.instance.reset());
 
-    setUp(() async {
-      await GetIt.instance.reset();
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        'pref_last_server_id': 'srv1',
-        'pref_last_user_id': 'usr1',
-      });
-      final store = PreferenceStore();
-      await store.init();
-      prefs = UserPreferences(store);
-      GetIt.instance.registerSingleton<UserPreferences>(prefs);
+  List<String?> shown(
+    AggregatedItem item, {
+    BlurContext context = BlurContext.details,
+    Duration slide = const Duration(seconds: 15),
+    int ticks = 0,
+    int seed = 1,
+  }) {
+    final seen = <String?>[];
+    fakeAsync((async) {
+      final service = BackgroundService(random: Random(seed));
+      final sub = service.backgroundStream.listen(seen.add);
+      service.setBackground(item, context: context);
+      for (var i = 0; i < ticks; i++) {
+        async.elapse(slide);
+      }
+      sub.cancel();
+      service.dispose();
     });
+    return seen;
+  }
 
-    tearDown(() async {
-      await GetIt.instance.reset();
-    });
+  test('shuffles every backdrop once per pass with no repeat at the seams', () {
+    final seen = shown(movie, ticks: 11, seed: 42);
 
-    test('reads saved detailsBackdropShuffle=false from scoped preferences', () async {
-      await prefs.set(UserPreferences.detailsBackdropShuffle, false);
-      await prefs.set(UserPreferences.detailsBackdropIntervalMs, 5000);
-
-      fakeAsync((async) {
-        final service = BackgroundService(random: Random(99));
-        final seen = <String?>[];
-        final sub = service.backgroundStream.listen(seen.add);
-
-        service.setBackgroundUrls(urls, context: BlurContext.details);
-        async.flushMicrotasks();
-        for (var i = 0; i < 4; i++) {
-          async.elapse(const Duration(seconds: 5));
-        }
-
-        expect(seen, [urls[0], urls[1], urls[2], urls[3], urls[0]]);
-
-        sub.cancel();
-        service.dispose();
-      });
-    });
-
-    for (final intervalMs in [5000, 10000, 15000, 30000]) {
-      test('honors saved detailsBackdropIntervalMs=$intervalMs', () async {
-        await prefs.set(UserPreferences.detailsBackdropShuffle, false);
-        await prefs.set(UserPreferences.detailsBackdropIntervalMs, intervalMs);
-
-        fakeAsync((async) {
-          final service = BackgroundService();
-          final seen = <String?>[];
-          final sub = service.backgroundStream.listen(seen.add);
-
-          service.setBackgroundUrls(urls, context: BlurContext.details);
-          async.flushMicrotasks();
-          expect(seen, [urls[0]]);
-
-          async.elapse(Duration(milliseconds: intervalMs - 1));
-          expect(seen, [urls[0]]);
-
-          async.elapse(const Duration(milliseconds: 1));
-          expect(seen, [urls[0], urls[1]]);
-
-          sub.cancel();
-          service.dispose();
-        });
-      });
+    expect(seen, hasLength(12));
+    for (var pass = 0; pass < 3; pass++) {
+      expect(seen.sublist(pass * 4, pass * 4 + 4).toSet(), urls.toSet());
     }
+    for (var i = 1; i < seen.length; i++) {
+      expect(seen[i], isNot(seen[i - 1]));
+    }
+  });
 
-    test('falls back to 15 seconds for an invalid saved interval', () async {
+  test('cycles in server order with shuffle off', () async {
+    await prefs.set(UserPreferences.detailsBackdropShuffle, false);
+    await prefs.set(UserPreferences.detailsBackdropIntervalMs, 5000);
+
+    expect(shown(movie, slide: const Duration(seconds: 5), ticks: 5), [
+      ...urls,
+      urls[0],
+      urls[1],
+    ]);
+  });
+
+  for (final ms in [5000, 10000, 15000, 30000]) {
+    test('shows each backdrop for the saved $ms ms', () async {
       await prefs.set(UserPreferences.detailsBackdropShuffle, false);
-      await prefs.set(UserPreferences.detailsBackdropIntervalMs, 9999);
+      await prefs.set(UserPreferences.detailsBackdropIntervalMs, ms);
 
-      fakeAsync((async) {
-        final service = BackgroundService();
-        final seen = <String?>[];
-        final sub = service.backgroundStream.listen(seen.add);
-
-        service.setBackgroundUrls(urls, context: BlurContext.details);
-        async.flushMicrotasks();
-        expect(seen, [urls[0]]);
-
-        async.elapse(const Duration(seconds: 14));
-        expect(seen, [urls[0]]);
-
-        async.elapse(const Duration(seconds: 1));
-        expect(seen, [urls[0], urls[1]]);
-
-        sub.cancel();
-        service.dispose();
-      });
+      expect(shown(movie, slide: Duration(milliseconds: ms - 1), ticks: 1), [
+        urls[0],
+      ]);
+      expect(shown(movie, slide: Duration(milliseconds: ms), ticks: 1), [
+        urls[0],
+        urls[1],
+      ]);
     });
+  }
+
+  test('falls back to 15 seconds for an unknown saved duration', () async {
+    await prefs.set(UserPreferences.detailsBackdropShuffle, false);
+    await prefs.set(UserPreferences.detailsBackdropIntervalMs, 9999);
+
+    expect(shown(movie, slide: const Duration(seconds: 14), ticks: 1), [urls[0]]);
+    expect(shown(movie, ticks: 1), [urls[0], urls[1]]);
+  });
+
+  test('browsing keeps 30 second server order whatever details uses', () async {
+    await prefs.set(UserPreferences.detailsBackdropIntervalMs, 5000);
+
+    expect(
+      shown(
+        movie,
+        context: BlurContext.browsing,
+        slide: const Duration(seconds: 29),
+        ticks: 1,
+      ),
+      [urls[0]],
+    );
+    expect(
+      shown(
+        movie,
+        context: BlurContext.browsing,
+        slide: const Duration(seconds: 30),
+        ticks: 1,
+      ),
+      [urls[0], urls[1]],
+    );
+  });
+
+  test('a single backdrop never cycles', () {
+    final single = AggregatedItem(
+      id: 'm1',
+      serverId: 'server',
+      rawData: const {
+        'Id': 'm1',
+        'BackdropImageTags': ['a'],
+      },
+    );
+    expect(shown(single, ticks: 8), [urls[0]]);
+  });
+
+  test('moving to an episode with the same series backdrops keeps the one on screen', () {
+    for (var seed = 0; seed < 20; seed++) {
+      final service = BackgroundService(random: Random(seed));
+      service.setBackground(episode('e1'), context: BlurContext.details);
+      final onScreen = service.currentUrl;
+      service.setBackground(episode('e2'), context: BlurContext.details);
+      expect(service.currentUrl, onScreen, reason: 'seed $seed');
+      service.dispose();
+    }
   });
 }

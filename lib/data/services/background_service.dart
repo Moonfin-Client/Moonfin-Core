@@ -30,26 +30,15 @@ class BackgroundService {
   // explicit widths.
   static const backdropBlurredDecodeWidth = 640;
   static const slideshowDuration = Duration(seconds: 30);
-  static const defaultDetailsSlideshowDuration = Duration(seconds: 15);
-  static const validDetailsIntervalsMs = {5000, 10000, 15000, 30000};
+  static const _detailsIntervalsMs = {5000, 10000, 15000, 30000};
   static const transitionDuration = Duration(milliseconds: 800);
 
+  BackgroundService({Random? random}) : _random = random ?? Random();
+
   final Random _random;
-  final bool Function()? _shuffleDetailsOverride;
-  final Duration Function()? _detailsDurationOverride;
-
-  BackgroundService({
-    Random? random,
-    bool Function()? shuffleDetails,
-    Duration Function()? detailsDuration,
-  }) : _random = random ?? Random(),
-       _shuffleDetailsOverride = shuffleDetails,
-       _detailsDurationOverride = detailsDuration;
-
   final _backgroundController = StreamController<String?>.broadcast();
   final _blurContextController = StreamController<BlurContext>.broadcast();
 
-  List<String> _sourceBackgrounds = [];
   List<String> _backgrounds = [];
   int _currentIndex = 0;
   Timer? _slideshowTimer;
@@ -170,88 +159,56 @@ class BackgroundService {
     _loadBackgrounds([url]);
   }
 
-  /// Exposed for tests and callers that already hold resolved backdrop URLs.
-  void setBackgroundUrls(
-    List<String> urls, {
-    BlurContext context = BlurContext.details,
-  }) {
-    _blurContext = context;
-    _blurContextController.add(context);
-    _loadBackgrounds(urls);
-  }
-
   void clearBackgrounds() {
-    final previousUrls = List<String>.from(_sourceBackgrounds);
+    final previousUrls = List<String>.from(_backgrounds);
     _slideshowTimer?.cancel();
-    _sourceBackgrounds = [];
     _backgrounds = [];
     _currentUrl = null;
     _backgroundController.add(null);
     _evictBackgrounds(previousUrls);
   }
 
-  bool get _shouldShuffleDetails {
-    if (_blurContext != BlurContext.details) return false;
-    if (_shuffleDetailsOverride != null) return _shuffleDetailsOverride();
-    if (GetIt.instance.isRegistered<UserPreferences>()) {
-      return GetIt.instance<UserPreferences>().get(
-        UserPreferences.detailsBackdropShuffle,
-      );
-    }
-    return true;
+  UserPreferences? get _prefs => GetIt.instance.isRegistered<UserPreferences>()
+      ? GetIt.instance<UserPreferences>()
+      : null;
+
+  bool get _shufflesDetails {
+    final pref = UserPreferences.detailsBackdropShuffle;
+    return _blurContext == BlurContext.details &&
+        (_prefs?.get(pref) ?? pref.defaultValue);
   }
 
-  Duration get _activeSlideshowDuration {
+  Duration get _slideDuration {
     if (_blurContext != BlurContext.details) return slideshowDuration;
-    if (_detailsDurationOverride != null) return _detailsDurationOverride();
-    if (GetIt.instance.isRegistered<UserPreferences>()) {
-      final ms = GetIt.instance<UserPreferences>().get(
-        UserPreferences.detailsBackdropIntervalMs,
-      );
-      if (validDetailsIntervalsMs.contains(ms)) {
-        return Duration(milliseconds: ms);
-      }
-    }
-    return defaultDetailsSlideshowDuration;
+    final pref = UserPreferences.detailsBackdropIntervalMs;
+    final ms = _prefs?.get(pref) ?? pref.defaultValue;
+    return Duration(
+      milliseconds: _detailsIntervalsMs.contains(ms) ? ms : pref.defaultValue,
+    );
   }
 
-  List<String> _buildCycleOrder(List<String> source, {String? avoidFirst}) {
-    final order = List<String>.from(source);
-    if (!_shouldShuffleDetails || order.length <= 1) return order;
-    // Fisher-Yates shuffle without replacement so every backdrop is shown once
-    // before the set repeats.
-    for (var i = order.length - 1; i > 0; i--) {
-      final j = _random.nextInt(i + 1);
-      final tmp = order[i];
-      order[i] = order[j];
-      order[j] = tmp;
-    }
-    if (avoidFirst != null && order.first == avoidFirst) {
-      final swapIdx = 1 + _random.nextInt(order.length - 1);
-      final tmp = order[0];
-      order[0] = order[swapIdx];
-      order[swapIdx] = tmp;
-    }
-    return order;
+  // Keeping the backdrop on screen first stops it jumping when focus moves
+  // between episodes that share their series' backdrops.
+  void _shuffle({String? keep, String? avoid}) {
+    if (!_shufflesDetails || _backgrounds.length < 2) return;
+    _backgrounds.shuffle(_random);
+    if (keep != null && _backgrounds.remove(keep)) _backgrounds.insert(0, keep);
+    if (_backgrounds.first == avoid) _backgrounds.add(_backgrounds.removeAt(0));
   }
 
   void _loadBackgrounds(List<String> urls) {
     final uniqueUrls = urls.where((u) => u.isNotEmpty).toSet().toList();
     if (uniqueUrls.isEmpty) return clearBackgrounds();
     _slideshowTimer?.cancel();
-    _sourceBackgrounds = uniqueUrls;
-    _backgrounds = _buildCycleOrder(_sourceBackgrounds);
+    _backgrounds = uniqueUrls;
+    _shuffle(keep: _currentUrl);
     _currentIndex = 0;
     _update();
   }
 
   void _update() {
     if (_currentIndex >= _backgrounds.length) {
-      final lastShown = _currentUrl;
-      _backgrounds = _buildCycleOrder(
-        _sourceBackgrounds,
-        avoidFirst: lastShown,
-      );
+      _shuffle(avoid: _currentUrl);
       _currentIndex = 0;
     }
     _currentUrl = _backgrounds[_currentIndex];
@@ -259,7 +216,7 @@ class BackgroundService {
 
     if (_backgrounds.length > 1) {
       _slideshowTimer?.cancel();
-      _slideshowTimer = Timer(_activeSlideshowDuration, () {
+      _slideshowTimer = Timer(_slideDuration, () {
         _currentIndex++;
         _update();
       });

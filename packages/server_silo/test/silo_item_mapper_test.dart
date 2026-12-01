@@ -483,7 +483,10 @@ void main() {
         images.urlFor('series-y', SiloImageType.backdrop, index: 0),
         'https://silo.example/own-bg0.webp',
       );
-      expect(images.urlFor('series-y', SiloImageType.backdrop, index: 1), isNull);
+      expect(
+        images.urlFor('series-y', SiloImageType.backdrop, index: 1),
+        isNull,
+      );
     });
 
     test('episode detail fills remaining series backdrops after a single-backdrop search seed', () {
@@ -511,6 +514,25 @@ void main() {
       expect(
         images.urlFor('series-s', SiloImageType.backdrop, index: 2),
         'https://silo.example/bg2.webp',
+      );
+    });
+
+    test('a series mapped without a backdrop still takes the episode one', () {
+      siloItemToBaseItemDto({
+        'type': 'series',
+        'content_id': 'series-z',
+        'poster_url': '/own.webp',
+      }, images: images);
+      siloItemToBaseItemDto({
+        'type': 'episode',
+        'content_id': 'episode-z-1-1',
+        'series_id': 'series-z',
+        'backdrop_urls': ['/bg0.webp', '/bg1.webp'],
+        'backdrop_is_episode_still': false,
+      }, images: images);
+      expect(
+        images.urlFor('series-z', SiloImageType.backdrop, index: 1),
+        'https://silo.example/bg1.webp',
       );
     });
 
