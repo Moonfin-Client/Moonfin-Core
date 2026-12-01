@@ -375,6 +375,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   late ZoomMode _zoomMode;
   bool _subtitleActive = false;
   int? _subtitleIndexBeforeQuickOff;
+  String? _subtitleQuickOffMediaSourceId;
   int _subtitleQuickOffGeneration = 0;
   int? _pendingQuickSubtitleToggleGeneration;
   Timer? _ccLongPressTimer;
@@ -1093,6 +1094,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         // Stream indexes belong to the file they came from, so the next item
         // must not have a track from the last one put back on it.
         _subtitleIndexBeforeQuickOff = null;
+        _subtitleQuickOffMediaSourceId = null;
         _subtitleQuickOffGeneration++;
         _pendingQuickSubtitleToggleGeneration = null;
         _ccLongPressTimer?.cancel();
@@ -3520,7 +3522,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       from,
       to,
       streams: _currentPlaybackMediaStreams(),
-      preferredIndex: _subtitleIndexBeforeQuickOff,
+      preferredIndex:
+          _subtitleQuickOffMediaSourceId ==
+              _manager.currentResolution?.mediaSourceId
+          ? _subtitleIndexBeforeQuickOff
+          : null,
     );
   }
 
@@ -7925,6 +7931,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       return;
     }
     final generation = _subtitleQuickOffGeneration;
+    final mediaSourceId = _manager.currentResolution?.mediaSourceId;
     final showToast = _prefs.get(UserPreferences.quickSubtitleToggleToast);
     final activeIndex = _manager.subtitleStreamIndex ?? -1;
     if (activeIndex >= 0) {
@@ -7936,6 +7943,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _syncSubtitleActive();
       if (generation != _subtitleQuickOffGeneration) return;
       _subtitleIndexBeforeQuickOff = activeIndex;
+      _subtitleQuickOffMediaSourceId = mediaSourceId;
       if (showToast && mounted) {
         _showPlayerToast(AppLocalizations.of(context).playerSubtitlesOff);
       }
@@ -7957,6 +7965,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final remembered = _subtitleIndexBeforeQuickOff;
     if (remembered != null &&
         remembered >= 0 &&
+        _subtitleQuickOffMediaSourceId == mediaSourceId &&
         usable.any((s) => s['Index'] == remembered)) {
       targetIndex = remembered;
     } else {
@@ -8117,6 +8126,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           final current = _manager.subtitleStreamIndex ?? -1;
           if (current >= 0) {
             _subtitleIndexBeforeQuickOff = current;
+            _subtitleQuickOffMediaSourceId =
+                _manager.currentResolution?.mediaSourceId;
           }
           if (mounted) _syncSubtitleActive();
         },
