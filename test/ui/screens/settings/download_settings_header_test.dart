@@ -158,6 +158,39 @@ void main() {
     expect(prefs.get(UserPreferences.imageCacheLimitMb), 0);
   });
 
+  testWidgets('phone picker that fits closes when its options are swiped', (
+    tester,
+  ) async {
+    PlatformDetection.setTvMode(false);
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [storageUsedProvider.overrideWith((_) => Stream.value(0))],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const DownloadSettingsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tile = find.text('Remove Watched Downloads');
+    await tester.scrollUntilVisible(tile, 200);
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+
+    await tester.fling(find.text('Ask me'), const Offset(0, 300), 1000);
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
   testWidgets('TV quality picker scrolls focused options into view', (
     tester,
   ) async {
