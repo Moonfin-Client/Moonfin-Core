@@ -375,6 +375,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   late ZoomMode _zoomMode;
   bool _subtitleActive = false;
   int? _subtitleIndexBeforeQuickOff;
+  int _subtitleQuickOffGeneration = 0;
   Timer? _ccLongPressTimer;
   bool _subtitleReapplyRetryScheduled = false;
   bool _isStopping = false;
@@ -1091,6 +1092,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         // Stream indexes belong to the file they came from, so the next item
         // must not have a track from the last one put back on it.
         _subtitleIndexBeforeQuickOff = null;
+        _subtitleQuickOffGeneration++;
         _ccLongPressTimer?.cancel();
         _ccLongPressTimer = null;
         _rewindSubtitles.reset();
@@ -4238,8 +4240,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           return KeyEventResult.handled;
         case LogicalKeyboardKey.mediaAudioTrack:
           if (event is KeyDownEvent) {
-            _ccLongPressTimer?.cancel();
-            _ccLongPressTimer = null;
             _showTrackSelector(audio: true, closeKeys: {event.logicalKey});
           }
           return KeyEventResult.handled;
@@ -7907,13 +7907,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final showToast = _prefs.get(UserPreferences.quickSubtitleToggleToast);
     final activeIndex = _manager.subtitleStreamIndex ?? -1;
     if (activeIndex >= 0) {
-      final itemId = _itemIdForQueueItem(_queue.currentItem);
+      final generation = _subtitleQuickOffGeneration;
       final changed = await _runSinglePlayerMutation(
         'subtitles_off',
         _manager.disableSubtitles,
       );
       if (!changed) return;
-      if (_itemIdForQueueItem(_queue.currentItem) == itemId) {
+      if (_subtitleQuickOffGeneration == generation) {
         _subtitleIndexBeforeQuickOff = activeIndex;
       }
       _syncSubtitleActive();
@@ -8072,6 +8072,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     bool secondary = false,
     Set<LogicalKeyboardKey> closeKeys = const {},
   }) {
+    _ccLongPressTimer?.cancel();
+    _ccLongPressTimer = null;
     unawaited(
       TrackPicker.show(
         context,
