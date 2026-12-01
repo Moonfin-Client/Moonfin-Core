@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:server_silo/server_silo.dart';
 
 import '../../data/services/media_server_client_factory.dart';
+import '../models/server.dart';
 import '../models/user.dart';
 import '../store/authentication_store.dart';
 import 'silo_token_storage.dart';
@@ -117,4 +119,62 @@ String? siloProfileImageUrl(
       ?.imageApi
       .getUserImageUrl(userId);
   return url == null || url.isEmpty ? null : url;
+}
+
+/// Reads the profiles of every Silo account stored for [server], each with
+/// its own login, and records their avatars on the server's client.
+///
+/// Silo lists only the calling account's profiles, so the client knows the
+/// avatars of the account it is signed in as. Another account's profiles
+/// stay unknown, and their pictures can't load in the account switcher or
+/// the user grid. Reading again also replaces signed avatar URLs that have
+/// expired. Returns whether anything was recorded; failures are skipped.
+Future<bool> refreshSiloAvatars(
+  MediaServerClientFactory clients,
+  AuthenticationStore store,
+  Server server,
+) async {
+  final existing = clients.getClientIfExists(server.id);
+  final shared = existing == null ? null : siloClientOf(existing);
+  if (shared == null) return false;
+  final tokens = SiloTokenStorage(store);
+  var recorded = false;
+  for (final accountId in store.getSiloAccountIds(server.id)) {
+    final pair = tokens.read(server.id, accountId);
+    if (pair == null) continue;
+    final own = shared.session.tokens?.refreshToken == pair.refreshToken;
+    SiloMediaServerClient? other;
+    try {
+      final SiloMediaServerClient client;
+      if (own) {
+        client = shared;
+      } else {
+        client = other = siloClientOf(
+          clients.createStandaloneClient(
+            serverId: server.id,
+            serverType: server.serverType,
+            baseUrl: server.address,
+          ),
+        )!;
+        client.session.setTokens(pair);
+        // Silo rotates refresh tokens, so a refresh here is kept.
+        client.session.onTokensChanged = (refreshed) {
+          if (store.getServer(server.id) == null) return;
+          tokens.save(server.id, accountId, refreshed).ignore();
+        };
+      }
+      final profiles = await client.profilesApi.list().timeout(
+        const Duration(seconds: 10),
+      );
+      for (final profile in profiles) {
+        registerSiloProfileAvatar(shared.images, profile);
+      }
+      recorded = true;
+    } catch (_) {
+      // The switcher shows initials for this account, as before.
+    } finally {
+      other?.dispose();
+    }
+  }
+  return recorded;
 }

@@ -14,6 +14,7 @@ import '../../../auth/repositories/server_user_repository.dart';
 import '../../../auth/repositories/session_repository.dart';
 import '../../../auth/services/silo_household.dart';
 import '../../../auth/store/authentication_preferences.dart';
+import '../../../auth/store/authentication_store.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/services/pin_guard.dart';
 import '../../../data/services/server_pin_service.dart';
@@ -107,6 +108,15 @@ class _ServerScreenState extends State<ServerScreen> {
         _isLoading = false;
         _errorMessage = null;
       });
+      if (server.serverType == ServerType.silo) {
+        refreshSiloAvatars(
+          _clientFactory,
+          GetIt.instance<AuthenticationStore>(),
+          server,
+        ).then((recorded) {
+          if (recorded && mounted) setState(() {});
+        });
+      }
 
       if (allUsers.isNotEmpty && !PlatformDetection.useMobileUi) {
         WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -62,6 +62,7 @@ class SiloImageResolver {
     required this.baseUrl,
     required this.load,
     this.retryAfter = const Duration(minutes: 10),
+    this.retryAfterFor,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -72,6 +73,9 @@ class SiloImageResolver {
 
   final SiloArtworkLoader load;
   final Duration retryAfter;
+
+  /// A wait other than [retryAfter] for some items, or null for the usual.
+  final Duration? Function(String itemId)? retryAfterFor;
   final DateTime Function() _clock;
 
   final Map<String, Future<void>> _loading = {};
@@ -102,7 +106,8 @@ class SiloImageResolver {
     if (known != null) return known;
 
     final failed = _failedAt[request.itemId];
-    if (failed != null && _clock().difference(failed) < retryAfter) {
+    final wait = retryAfterFor?.call(request.itemId) ?? retryAfter;
+    if (failed != null && _clock().difference(failed) < wait) {
       return null;
     }
     final generation = _generation;

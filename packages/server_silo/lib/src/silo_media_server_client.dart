@@ -332,7 +332,18 @@ class SiloMediaServerClient extends MediaServerClient
     registry: images,
     baseUrl: () => _baseUrl,
     load: _loadArtwork,
+    // An avatar that failed is tried again soon: the switcher and the top
+    // bar show it on every visit, and it fails mostly while a switch is
+    // still settling.
+    retryAfterFor: (id) =>
+        _isProfileId(id) ? const Duration(seconds: 15) : null,
   );
+
+  /// Profile ids are UUIDs, and person and library ids are numbers.
+  static bool _isProfileId(String id) =>
+      id.contains('-') &&
+      parseSiloCollectionId(id) == null &&
+      siloTypeOfId(id) == null;
 
   /// Reads what Silo has on [id] so its artwork is registered: a catalog
   /// item by its content id, otherwise a library, a profile (avatars) or a
@@ -345,16 +356,15 @@ class SiloMediaServerClient extends MediaServerClient
       await itemsApi.getItem(id);
       return;
     }
-    // Library posters register as the list is read (kept five minutes).
-    await userViewsApi.getUserViews(includeHidden: true);
-    if (images.knows(id)) return;
-    if (id.contains('-')) {
-      // Profile ids are UUIDs, and person and library ids are numbers.
+    if (_isProfileId(id)) {
       for (final profile in await profilesApi.list()) {
         registerSiloProfileAvatar(images, profile);
       }
       return;
     }
+    // Library posters register as the list is read (kept five minutes).
+    await userViewsApi.getUserViews(includeHidden: true);
+    if (images.knows(id)) return;
     final person = await _dio.get<dynamic>(
       '/api/v2/catalog/people/${Uri.encodeComponent(id)}',
     );

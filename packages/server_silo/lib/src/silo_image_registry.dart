@@ -55,6 +55,19 @@ String siloImageTag(String url) {
       .substring(0, 16);
 }
 
+/// Whether signed Silo [url] (`?exp=<unix seconds>&sig=…`) has expired, or
+/// will within [margin]. False for a URL that isn't signed.
+bool siloUrlExpired(
+  String url, {
+  Duration margin = const Duration(minutes: 1),
+  DateTime? now,
+}) {
+  final exp = int.tryParse(Uri.tryParse(url)?.queryParameters['exp'] ?? '');
+  if (exp == null) return false;
+  final expires = DateTime.fromMillisecondsSinceEpoch(exp * 1000);
+  return !expires.isAfter((now ?? DateTime.now()).add(margin));
+}
+
 /// Turns a URL from a Silo answer (artwork, a theme song's stream, a
 /// playback plan's media) into one Moonfin can load.
 ///
