@@ -422,9 +422,10 @@ class PlatformDetection {
   static bool get useDesktopUi => !_hasMobileFormFactor && !isTV;
   static bool get useMobileUi => _hasMobileFormFactor && !isTV;
 
-  /// Offline media is available on phones, tablets, desktops, and Android TV.
-  /// Other TV platforms do not currently provide the download backend.
-  static bool get supportsOfflineDownloads => !isTV || isAndroid || isForcedTv;
+  /// Offline media is available on phones, tablets, desktops in any layout,
+  /// and Android TV. Other TV platforms don't provide the download backend.
+  static bool get supportsOfflineDownloads =>
+      !isTV || isAndroid || isDesktop || isForcedTv;
 
   static bool get useNativeVideoSurface => isAndroid && isTV;
 
