@@ -6,9 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'platform_detection.dart';
 import 'scroll_sensitivity_binding.dart';
 
-/// Glides to where a mouse wheel notch lands on Linux and Windows, where
-/// Flutter jumps there in one frame. Every other platform keeps Flutter's own
-/// scroll position.
+/// Glides to where a mouse wheel notch lands on desktop, where Flutter jumps
+/// there in one frame. Every other platform keeps Flutter's own scroll
+/// position.
 class WheelScrollController extends ScrollController {
   /// Where a running glide will stop, or null when there isn't one.
   double? get glideTarget {
@@ -21,7 +21,7 @@ class WheelScrollController extends ScrollController {
     ScrollPhysics physics,
     ScrollContext context,
     ScrollPosition? oldPosition,
-  ) => PlatformDetection.isLinux || PlatformDetection.isWindows
+  ) => PlatformDetection.isDesktop
       ? _WheelScrollPosition(
           physics: physics,
           context: context,

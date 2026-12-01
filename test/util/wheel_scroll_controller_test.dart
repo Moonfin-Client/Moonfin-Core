@@ -5,10 +5,7 @@ import 'package:moonfin/util/wheel_scroll_controller.dart';
 
 void main() {
   const frame = Duration(milliseconds: 16);
-  final linuxAndWindows = TargetPlatformVariant({
-    TargetPlatform.linux,
-    TargetPlatform.windows,
-  });
+  final desktop = TargetPlatformVariant.desktop();
 
   late WheelScrollController controller;
 
@@ -51,7 +48,7 @@ void main() {
     expect(steps.every((s) => s >= 0 && s < 25), isTrue, reason: '$steps');
     expect(controller.offset, 53);
     expect(controller.glideTarget, isNull);
-  }, variant: linuxAndWindows);
+  }, variant: desktop);
 
   testWidgets('a fast spin moves on every frame and keeps the total', (
     tester,
@@ -67,7 +64,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(controller.offset, 530);
-  }, variant: linuxAndWindows);
+  }, variant: desktop);
 
   testWidgets('a steady spin keeps an even speed', (tester) async {
     await pumpList(tester);
@@ -84,7 +81,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(controller.offset, 530);
-  }, variant: linuxAndWindows);
+  }, variant: desktop);
 
   testWidgets('a reversal turns back within two frames', (tester) async {
     await pumpList(tester);
@@ -101,7 +98,7 @@ void main() {
     expect(controller.offset, lessThan(peak));
     await tester.pumpAndSettle();
     expect(controller.offset, closeTo(turned - 53, 0.01));
-  }, variant: linuxAndWindows);
+  }, variant: desktop);
 
   testWidgets('it stops at both ends', (tester) async {
     await pumpList(tester);
@@ -111,7 +108,7 @@ void main() {
     await wheel(tester, -99999);
     await tester.pumpAndSettle();
     expect(controller.offset, 0);
-  }, variant: linuxAndWindows);
+  }, variant: desktop);
 
   testWidgets('a small step moves at once, but adds to a running glide', (
     tester,
@@ -126,7 +123,7 @@ void main() {
     await wheel(tester, -2);
     await tester.pumpAndSettle();
     expect(controller.offset, 63);
-  }, variant: linuxAndWindows);
+  }, variant: desktop);
 
   testWidgets('a layout correction stays during a glide', (tester) async {
     await pumpList(tester);
@@ -137,7 +134,7 @@ void main() {
     controller.position.correctBy(100);
     await tester.pumpAndSettle();
     expect(controller.offset, 547);
-  }, variant: linuxAndWindows);
+  }, variant: desktop);
 
   testWidgets('reduced motion keeps the jump', (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -148,12 +145,12 @@ void main() {
     await pumpList(tester);
     await wheel(tester, 53);
     expect(controller.offset, 53);
-  }, variant: linuxAndWindows);
+  }, variant: desktop);
 
   testWidgets("other platforms keep Flutter's own position", (tester) async {
     await pumpList(tester);
     expect(controller.position.runtimeType, ScrollPositionWithSingleContext);
     await wheel(tester, 53);
     expect(controller.offset, 53);
-  }, variant: TargetPlatformVariant.all(excluding: linuxAndWindows.values));
+  }, variant: TargetPlatformVariant.all(excluding: desktop.values));
 }
