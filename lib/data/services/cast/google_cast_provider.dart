@@ -75,6 +75,7 @@ class GoogleCastProvider
     MediaServerClient client,
     AggregatedItem item, {
     String? mediaSourceId,
+    bool pinMediaSource = false,
     int? audioStreamIndex,
     int? subtitleStreamIndex,
   }) async {
@@ -91,6 +92,7 @@ class GoogleCastProvider
             maxBitrateMbps: _maxBitrateMbps,
           ),
           mediaSourceId: mediaSourceId,
+          pinMediaSource: pinMediaSource,
           audioStreamIndex: audioStreamIndex,
           subtitleStreamIndex: subtitleStreamIndex,
           enableDirectPlay: open || !hasExplicitIndices,
@@ -172,6 +174,7 @@ class GoogleCastProvider
     List<AggregatedItem>? queueItems,
     int? startPositionTicks,
     String? mediaSourceId,
+    bool pinMediaSource = false,
     int? audioStreamIndex,
     int? subtitleStreamIndex,
   }) async {
@@ -181,6 +184,7 @@ class GoogleCastProvider
       client,
       item,
       mediaSourceId: mediaSourceId,
+      pinMediaSource: pinMediaSource,
       audioStreamIndex: audioStreamIndex,
       subtitleStreamIndex: subtitleStreamIndex,
     );
