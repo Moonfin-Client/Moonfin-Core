@@ -44,7 +44,6 @@ void main() {
     when(() => repository.peekItem(itemId)).thenReturn(audio);
     when(() => repository.getForItem(itemId)).thenAnswer((_) async => audio);
     when(() => repository.labelStyle).thenReturn(AnimeAudioLabelStyle.full);
-    when(() => repository.posterLook).thenReturn(AnimePosterLook.labels);
     GetIt.instance.registerSingleton<AnimeMarkerRepository>(repository);
     addTearDown(() => GetIt.instance.reset());
   }

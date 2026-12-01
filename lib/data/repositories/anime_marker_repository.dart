@@ -35,15 +35,6 @@ AnimeAudioLabelStyle parseAnimeAudioLabelStyle(Object? raw) => switch (raw) {
   _ => AnimeAudioLabelStyle.full,
 };
 
-/// How the pills over posters look, as the admin picked: in the look of the poster
-/// labels beside them, or in the anime markers' own original look.
-enum AnimePosterLook { labels, original }
-
-AnimePosterLook parseAnimePosterLook(Object? raw) => switch (raw) {
-  'original' => AnimePosterLook.original,
-  _ => AnimePosterLook.labels,
-};
-
 /// The marker for a single episode.
 ///
 /// The two halves are independent: an episode can have a subbed/dubbed verdict without
@@ -102,8 +93,6 @@ class AnimeMarkerRepository {
   AnimeMarkerPlacement placement = AnimeMarkerPlacement.below;
 
   AnimeAudioLabelStyle labelStyle = AnimeAudioLabelStyle.full;
-
-  AnimePosterLook posterLook = AnimePosterLook.labels;
 
   /// Series the plugin matched but hasnt fetched a table for yet. Not a cache: it becomes
   /// a real verdict on its own once the nightly task reaches the show.
@@ -266,7 +255,6 @@ class AnimeMarkerRepository {
 
       placement = parseAnimeMarkerPlacement(data['placement']);
       labelStyle = parseAnimeAudioLabelStyle(data['labelStyle']);
-      posterLook = parseAnimePosterLook(data['posterLook']);
 
       final rawSeasons = data['seasons'];
       final seasons = <String, AnimeAudioKind>{};
@@ -381,7 +369,6 @@ class AnimeMarkerRepository {
       if (data is Map<String, dynamic>) {
         placement = parseAnimeMarkerPlacement(data['placement']);
         labelStyle = parseAnimeAudioLabelStyle(data['labelStyle']);
-        posterLook = parseAnimePosterLook(data['posterLook']);
 
         if (data['items'] is Map) {
           (data['items'] as Map).forEach((key, value) {

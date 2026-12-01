@@ -137,7 +137,6 @@ class _AnimeMarkerBadgeState extends State<AnimeMarkerBadge> {
             color: const Color(0xFF8B949E),
             scale: scale,
             filled: widget.filled,
-            itemId: widget.episodeId,
           ),
         );
       }
@@ -153,28 +152,24 @@ class _AnimeMarkerBadgeState extends State<AnimeMarkerBadge> {
             color: const Color(0xFFE53935),
             scale: scale,
             filled: widget.filled,
-            itemId: widget.episodeId,
           ),
           AnimeEpisodeKind.mixed => _Pill(
             label: l10n.animeMarkerMixed,
             color: const Color(0xFFD29922),
             scale: scale,
             filled: widget.filled,
-            itemId: widget.episodeId,
           ),
           AnimeEpisodeKind.animeCanon => _Pill(
             label: l10n.animeMarkerAnimeCanon,
             color: const Color(0xFF3FB950),
             scale: scale,
             filled: widget.filled,
-            itemId: widget.episodeId,
           ),
           AnimeEpisodeKind.mangaCanon => _Pill(
             label: l10n.animeMarkerMangaCanon,
             color: const Color(0xFF58A6FF),
             scale: scale,
             filled: widget.filled,
-            itemId: widget.episodeId,
           ),
         },
       if (marker.recap)
@@ -183,16 +178,9 @@ class _AnimeMarkerBadgeState extends State<AnimeMarkerBadge> {
           color: const Color(0xFFFFA726),
           scale: scale,
           filled: widget.filled,
-          itemId: widget.episodeId,
         ),
       if (marker.audio case final audio?)
-        animeAudioPill(
-          l10n,
-          audio,
-          scale,
-          filled: widget.filled,
-          itemId: widget.episodeId,
-        ),
+        animeAudioPill(l10n, audio, scale, filled: widget.filled),
     ];
 
     return Padding(
@@ -208,14 +196,11 @@ class _AnimeMarkerBadgeState extends State<AnimeMarkerBadge> {
 }
 
 /// The subbed/dubbed pill, shared by the episode badge and the season badge.
-/// [itemId] is the item whose poster the pill sits on, so a filled pill can take
-/// the look of the poster labels beside it.
 Widget animeAudioPill(
   AppLocalizations l10n,
   AnimeAudioKind audio,
   double scale, {
   bool filled = false,
-  String? itemId,
 }) {
   final short =
       GetIt.instance<AnimeMarkerRepository>().labelStyle ==
@@ -227,14 +212,12 @@ Widget animeAudioPill(
       color: const Color(0xFF1F6FEB),
       scale: scale,
       filled: filled,
-      itemId: itemId,
     ),
     AnimeAudioKind.dubbed => _Pill(
       label: short ? l10n.animeMarkerDubbedShort : l10n.animeMarkerDubbed,
       color: const Color(0xFF238636),
       scale: scale,
       filled: filled,
-      itemId: itemId,
     ),
     AnimeAudioKind.subbedAndDubbed => _Pill(
       label: short
@@ -243,7 +226,6 @@ Widget animeAudioPill(
       color: const Color(0xFF8957E5),
       scale: scale,
       filled: filled,
-      itemId: itemId,
     ),
   };
 }
@@ -334,7 +316,6 @@ class _AnimeSeasonAudioBadgeState extends State<AnimeSeasonAudioBadge> {
         audio,
         widget.scale,
         filled: true,
-        itemId: widget.seasonId,
       ),
     );
   }
@@ -408,7 +389,6 @@ class _AnimeItemAudioBadgeState extends State<AnimeItemAudioBadge> {
         audio,
         widget.scale,
         filled: widget.filled,
-        itemId: widget.itemId,
       ),
     );
   }
@@ -419,20 +399,17 @@ class _Pill extends StatelessWidget {
   final Color color;
   final double scale;
 
-  /// Whether the pill sits over artwork rather than on a plain background. While the
-  /// admin has the pills follow the poster labels, both are drawn in the labels' look;
-  /// with the original look, it picks between the solid and the outlined pill.
+  /// Whether the pill sits over artwork. Every pill is drawn as a poster label in the
+  /// admin's default look, so it matches the labels on the same screen. A server that
+  /// doesnt send the look leaves a solid label over artwork and an outlined pill
+  /// elsewhere.
   final bool filled;
-
-  /// The item the pill belongs to, whose poster labels it takes its look from.
-  final String? itemId;
 
   const _Pill({
     required this.label,
     required this.color,
     required this.scale,
     this.filled = false,
-    this.itemId,
   });
 
   String get _hex =>
@@ -440,29 +417,29 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final getIt = GetIt.instance;
-    final look = getIt.isRegistered<AnimeMarkerRepository>()
-        ? getIt<AnimeMarkerRepository>().posterLook
-        : AnimePosterLook.labels;
-
-    if (look == AnimePosterLook.labels &&
-        getIt.isRegistered<PosterBadgeRepository>()) {
-      return _LabelLookPill(
-        label: label,
-        color: _hex,
-        scale: scale,
-        itemId: itemId,
-      );
-    }
-    if (filled) {
-      return look == AnimePosterLook.original
-          ? _OriginalPosterPill(label: label, color: color, scale: scale)
-          : PosterBadgePill(
+    if (!GetIt.instance.isRegistered<PosterBadgeRepository>()) {
+      return filled
+          ? PosterBadgePill(
               badge: PosterBadge(label: label, color: _hex),
               scale: scale,
-            );
+            )
+          : _outlined();
     }
+    final labels = GetIt.instance<PosterBadgeRepository>();
+    if (labels.defaultLook.value == null) unawaited(labels.checkAvailable());
+    return ValueListenableBuilder<PosterBadgeLook?>(
+      valueListenable: labels.defaultLook,
+      builder: (context, look, _) {
+        if (look == null && !filled) return _outlined();
+        return PosterBadgePill(
+          badge: (look ?? const PosterBadgeLook()).badge(label, _hex),
+          scale: scale,
+        );
+      },
+    );
+  }
 
+  Widget _outlined() {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 2 * scale),
       decoration: BoxDecoration(
@@ -479,130 +456,6 @@ class _Pill extends StatelessWidget {
           letterSpacing: 0.5,
         ),
       ),
-    );
-  }
-}
-
-/// The anime pill over artwork in its own original look, for admins who keep it:
-/// solid in its tone with white capitals and a soft shadow.
-class _OriginalPosterPill extends StatelessWidget {
-  final String label;
-  final Color color;
-  final double scale;
-
-  const _OriginalPosterPill({
-    required this.label,
-    required this.color,
-    required this.scale,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 2 * scale),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: AppRadius.circular(4 * scale),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.35),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
-          ),
-        ],
-      ),
-      child: Text(
-        label.toUpperCase(),
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 10 * scale,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.5,
-        ),
-      ),
-    );
-  }
-}
-
-/// An anime pill over artwork, drawn as a poster label in the look of the labels
-/// beside it. In order: the label on the same poster, the admin's default look when
-/// the server sends it, the look most labels have had so far, and last the solid one.
-class _LabelLookPill extends StatefulWidget {
-  final String label;
-  final String color;
-  final double scale;
-  final String? itemId;
-
-  const _LabelLookPill({
-    required this.label,
-    required this.color,
-    required this.scale,
-    required this.itemId,
-  });
-
-  @override
-  State<_LabelLookPill> createState() => _LabelLookPillState();
-}
-
-class _LabelLookPillState extends State<_LabelLookPill> {
-  final _labels = GetIt.instance<PosterBadgeRepository>();
-  PosterBadgeLook? _neighbor;
-
-  @override
-  void initState() {
-    super.initState();
-    _labels.rulesChanged.addListener(_load);
-    _load();
-  }
-
-  @override
-  void didUpdateWidget(_LabelLookPill oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Cards are recycled while scrolling, so a new item drops the old look.
-    if (oldWidget.itemId != widget.itemId) {
-      _neighbor = null;
-      _load();
-    }
-  }
-
-  @override
-  void dispose() {
-    _labels.rulesChanged.removeListener(_load);
-    super.dispose();
-  }
-
-  Future<void> _load() async {
-    final itemId = widget.itemId;
-    if (itemId == null || itemId.isEmpty) return;
-
-    final known = _labels.neighborLook(itemId);
-    if (known != null || _labels.peek(itemId) != null) {
-      if (mounted && known != _neighbor) setState(() => _neighbor = known);
-      return;
-    }
-    // Shares the request the poster's own labels make, so it costs nothing extra.
-    await _labels.getForItem(itemId);
-    if (!mounted || itemId != widget.itemId) return;
-    final look = _labels.neighborLook(itemId);
-    if (look != _neighbor) setState(() => _neighbor = look);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_labels.defaultLook.value == null) unawaited(_labels.checkAvailable());
-    return ListenableBuilder(
-      listenable: Listenable.merge([_labels.defaultLook, _labels.commonLook]),
-      builder: (context, _) {
-        final look =
-            _neighbor ??
-            _labels.defaultLook.value ??
-            _labels.commonLook.value ??
-            const PosterBadgeLook();
-        return PosterBadgePill(
-          badge: look.badge(widget.label, widget.color),
-          scale: widget.scale,
-        );
-      },
     );
   }
 }
