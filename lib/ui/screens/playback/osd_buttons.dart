@@ -20,6 +20,7 @@ enum OsdButton {
   speed('speed'),
   chapters('chapters'),
   episodes('episodes'),
+  queue('queue'),
   subtitles('subtitles'),
   audio('audio'),
   castAndCrew('castAndCrew'),
@@ -44,6 +45,7 @@ enum OsdButton {
   /// never gets drawn here isn't worth offering a switch for.
   bool get isOffered => switch (this) {
     OsdButton.castControls => false,
+    OsdButton.queue => !PlatformDetection.isAppleTV,
     OsdButton.cast => !PlatformDetection.isTV,
     OsdButton.volume => PlatformDetection.useDesktopUi,
     OsdButton.orientation => PlatformDetection.isMobile,
@@ -62,6 +64,7 @@ enum OsdButton {
     OsdButton.speed => Icons.speed_rounded,
     OsdButton.chapters => Icons.bookmark_outline_rounded,
     OsdButton.episodes => Icons.video_library_outlined,
+    OsdButton.queue => Icons.playlist_play_rounded,
     OsdButton.subtitles => Icons.subtitles_outlined,
     OsdButton.audio => Icons.audiotrack_outlined,
     OsdButton.castAndCrew => Icons.people_outline_rounded,
@@ -83,6 +86,7 @@ enum OsdButton {
     OsdButton.speed => l10n.playerTooltipPlaybackSpeed,
     OsdButton.chapters => l10n.chapters,
     OsdButton.episodes => l10n.episodes,
+    OsdButton.queue => l10n.playerQueue,
     OsdButton.subtitles => l10n.subtitles,
     OsdButton.audio => l10n.audio,
     OsdButton.castAndCrew => l10n.castAndCrew,

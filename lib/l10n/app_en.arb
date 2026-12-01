@@ -2918,6 +2918,12 @@
       }
     }
   },
+  "playerQueue": "Playback queue",
+  "@playerQueue": {"description": "Video player control and dialog title for the active playback queue"},
+  "playerPreviousQueueItem": "Previous queue item",
+  "@playerPreviousQueueItem": {"description": "Go to the previous queued media item, not a chapter"},
+  "playerNextQueueItem": "Next queue item",
+  "@playerNextQueueItem": {"description": "Go to the next queued media item, not a chapter"},
   "queueIsEmpty": "Queue is empty",
   "@queueIsEmpty": {
     "description": "Empty state text for playback queue"

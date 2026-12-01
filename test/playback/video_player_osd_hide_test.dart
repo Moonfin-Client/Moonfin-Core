@@ -25,6 +25,7 @@ import 'package:moonfin/playback/playback_lifecycle_handler.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/playback/video_player_screen.dart';
+import 'package:moonfin/ui/screens/playback/video_queue_panel.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/ui/widgets/marquee_text.dart';
 import 'package:moonfin/ui/widgets/playback/next_up_overlay.dart';
@@ -154,6 +155,12 @@ class _Users extends Fake implements UserRepository {
 }
 
 class _Manager extends PlaybackManager {
+  final selectedQueueIndices = <int>[];
+  @override
+  Future<void> playFromQueue(int index) async {
+    selectedQueueIndices.add(index);
+    queueService.jumpTo(index);
+  }
   final transport = <String>[];
   final seeks = <Duration>[];
   final speeds = <double>[];
@@ -321,6 +328,103 @@ void main() {
     router.push('/play');
     await tester.pumpAndSettle();
   }
+
+  testWidgets(
+    'video queue control uses existing queue navigation and closes on clear',
+    (tester) async {
+      final repeated = AggregatedItem(
+        id: 'a',
+        serverId: 'server',
+        rawData: {'Id': 'a', 'Name': 'Repeated', 'Type': 'Movie'},
+      );
+      final original = [
+        repeated,
+        AggregatedItem(
+          id: 'e',
+          serverId: 'server',
+          rawData: {'Id': 'e', 'Name': 'Episode', 'Type': 'Episode'},
+        ),
+        repeated,
+      ];
+      manager.queueService.setQueue(original);
+      manager.state.setDuration(const Duration(minutes: 20));
+      manager.state.setPosition(const Duration(minutes: 2));
+      manager.setChapterStarts([Duration.zero, const Duration(minutes: 5)]);
+      await mountPlayer(tester);
+      expect(find.byIcon(Icons.playlist_play_rounded), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.playlist_play_rounded));
+      await tester.pumpAndSettle();
+      expect(find.byType(VideoQueuePanel), findsOneWidget);
+      expect(DefaultTextStyle.of(tester.element(find.text('Episode'))).style.color, Colors.white);
+      expect(tester.widget<VideoQueuePanel>(find.byType(VideoQueuePanel)).imageUrlForItem, isNotNull);
+      await tester.tap(find.byTooltip('Next queue item'));
+      await tester.pumpAndSettle();
+      expect(manager.nextInQueueCalls, 1);
+      expect(manager.seeks, isEmpty);
+      expect(manager.queueService.currentIndex, 1);
+      expect(find.byType(VideoQueuePanel), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('queue-item-2')));
+      await tester.pumpAndSettle();
+      expect(manager.selectedQueueIndices, [2]);
+      expect(manager.queueService.items, orderedEquals(original));
+      manager.queueService.clear();
+      await tester.pumpAndSettle();
+      expect(find.byType(VideoQueuePanel), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('video queue dialog fits a narrow touch viewport with docked transport', (tester) async {
+    // Isolate modal geometry from the existing centered transport's minimum width.
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.playerTransportPosition, PlayerTransportPosition.docked,
+    );
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    manager.queueService.setQueue([
+      const AggregatedItem(id: 'movie', serverId: 'server', rawData: {'Id': 'movie', 'Name': 'Movie', 'Type': 'Movie'}),
+    ]);
+    await mountPlayer(tester);
+    await tester.tap(find.byIcon(Icons.playlist_play_rounded));
+    await tester.pumpAndSettle();
+    final panel = find.byWidgetPredicate((w) => w is Container && w.constraints?.maxWidth == 760);
+    final rect = tester.getRect(panel);
+    expect(rect.left, greaterThanOrEqualTo(0));
+    expect(rect.right, lessThanOrEqualTo(360));
+    expect(rect.height, lessThan(500));
+    expect(find.text('Playback queue'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(VideoQueuePanel), findsNothing);
+    expect(manager.stopCalls, 0);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('video queue Back dismisses only the queue dialog', (
+    tester,
+  ) async {
+    manager.queueService.setQueue([
+      const AggregatedItem(
+        id: 'movie',
+        serverId: 'server',
+        rawData: {'Id': 'movie', 'Name': 'Movie', 'Type': 'Movie'},
+      ),
+    ]);
+    await mountPlayer(tester);
+    await tester.tap(find.byIcon(Icons.playlist_play_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(VideoQueuePanel), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(VideoQueuePanel), findsNothing);
+    expect(find.byType(VideoPlayerScreen), findsOneWidget);
+    expect(manager.stopCalls, 0);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('desktop Escape and Cinema Skip dismiss keys', (tester) async {
     var fullscreen = true;

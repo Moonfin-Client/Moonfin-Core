@@ -4754,6 +4754,28 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
+  /// Straight to the previous queued occurrence, without chapter stepping or
+  /// restarting the current item based on its playback position.
+  Future<void> previousInQueue() async {
+    if (await _maybeIntercept(TransportAction.previous)) return;
+    if (!queueService.hasPrevious || _isManualNexting || _isAutoNexting) return;
+    _beginNewPlaybackSource('the viewer moved to the previous queued item');
+    final queued = queueService.items;
+    final index = queueService.currentIndex;
+    _requestReplacement(index > 0 ? queued[index - 1] : queued.last);
+    _isManualNexting = true;
+    _mediaSourceId = null;
+    try {
+      await _stopAndReportCurrent(skipQueueChange: true);
+      _resetBackendSelectionLock();
+      if (queueService.previous()) {
+        await _playCurrentItem();
+      }
+    } finally {
+      _isManualNexting = false;
+    }
+  }
+
   Future<void> previous() async {
     if (await _maybeIntercept(TransportAction.previous)) return;
     final chapter =
@@ -4782,16 +4804,22 @@ class PlaybackManager implements AudioOwnable {
   }
 
   Future<void> playFromQueue(int index) async {
+    if (_isManualNexting || _isAutoNexting || index < 0 || index >= queueService.length) {
+      return;
+    }
     _beginNewPlaybackSource('the viewer selected another queued item');
     final queued = queueService.items;
-    _requestReplacement(
-      index >= 0 && index < queued.length ? queued[index] : null,
-    );
+    _requestReplacement(queued[index]);
+    _isManualNexting = true;
     _forgetMediaSource();
-    await _stopAndReportCurrent(skipQueueChange: true);
-    _resetBackendSelectionLock();
-    queueService.jumpTo(index);
-    await _playCurrentItem();
+    try {
+      await _stopAndReportCurrent(skipQueueChange: true);
+      _resetBackendSelectionLock();
+      queueService.jumpTo(index);
+      await _playCurrentItem();
+    } finally {
+      _isManualNexting = false;
+    }
   }
 
   void toggleRepeat() {
