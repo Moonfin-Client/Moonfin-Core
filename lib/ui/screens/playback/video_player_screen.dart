@@ -376,7 +376,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   bool _subtitleActive = false;
   int? _subtitleIndexBeforeQuickOff;
   int _subtitleQuickOffGeneration = 0;
-  bool _pendingQuickSubtitleToggle = false;
+  int? _pendingQuickSubtitleToggleGeneration;
   Timer? _ccLongPressTimer;
   bool _subtitleReapplyRetryScheduled = false;
   bool _isStopping = false;
@@ -1094,7 +1094,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         // must not have a track from the last one put back on it.
         _subtitleIndexBeforeQuickOff = null;
         _subtitleQuickOffGeneration++;
-        _pendingQuickSubtitleToggle = false;
+        _pendingQuickSubtitleToggleGeneration = null;
         _ccLongPressTimer?.cancel();
         _ccLongPressTimer = null;
         _rewindSubtitles.reset();
@@ -1591,6 +1591,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       await Future<void>.sync(action);
     } finally {
       _isPlayerMutationInFlight = false;
+      if (_pendingQuickSubtitleToggleGeneration != null) {
+        scheduleMicrotask(_flushPendingQuickSubtitleToggle);
+      }
     }
     return true;
   }
@@ -7918,7 +7921,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   /// picks the best track for the viewer's language preferences.
   Future<void> _toggleSubtitlesQuick() async {
     if (_isPlayerMutationInFlight) {
-      _pendingQuickSubtitleToggle = true;
+      _pendingQuickSubtitleToggleGeneration = _subtitleQuickOffGeneration;
       return;
     }
     final generation = _subtitleQuickOffGeneration;
@@ -7937,7 +7940,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (showToast && mounted) {
         _showPlayerToast(AppLocalizations.of(context).playerSubtitlesOff);
       }
-      _flushPendingQuickSubtitleToggle(generation);
       return;
     }
 
@@ -8006,13 +8008,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           );
       _showPlayerToast(l10n.playerSubtitlesOn(label));
     }
-    _flushPendingQuickSubtitleToggle(generation);
   }
 
-  void _flushPendingQuickSubtitleToggle(int generation) {
-    if (!_pendingQuickSubtitleToggle) return;
-    _pendingQuickSubtitleToggle = false;
-    if (mounted && _subtitleQuickOffGeneration == generation) {
+  void _flushPendingQuickSubtitleToggle() {
+    final pendingGeneration = _pendingQuickSubtitleToggleGeneration;
+    if (pendingGeneration == null) return;
+    _pendingQuickSubtitleToggleGeneration = null;
+    if (mounted && pendingGeneration == _subtitleQuickOffGeneration) {
       unawaited(_toggleSubtitlesQuick());
     }
   }
