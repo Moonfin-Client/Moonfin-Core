@@ -43,6 +43,9 @@ class _FakeManager extends Fake implements PlaybackManager {
 
   @override
   StreamResolutionResult? currentResolution;
+
+  @override
+  bool playbackDeferredToExternalPlayer = false;
 }
 
 void main() {
@@ -93,6 +96,20 @@ void main() {
     fakeAsync((async) {
       manager.currentResolution = _FakeResolution();
       repository.onAppBackgrounded();
+      async.elapse(const Duration(seconds: 61));
+      expect(socket.disconnects, 1);
+    });
+  });
+
+  test('a phone keeps the socket open while an external player plays', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    fakeAsync((async) {
+      manager.playbackDeferredToExternalPlayer = true;
+      repository.onAppBackgrounded();
+      async.elapse(const Duration(minutes: 5));
+      expect(socket.disconnects, 0);
+
+      manager.playbackDeferredToExternalPlayer = false;
       async.elapse(const Duration(seconds: 61));
       expect(socket.disconnects, 1);
     });

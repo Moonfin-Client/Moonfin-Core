@@ -8,6 +8,10 @@ import 'playback_exit_beacon.dart';
 class PlaySessionService implements PlayerService {
   final MediaServerClient _client;
 
+  /// The live stream id each session's start reported, which its stop has to
+  /// report too so the server releases the stream.
+  final _reportedLiveStreamIds = Expando<String>();
+
   PlaySessionService(this._client);
 
   @override
@@ -18,10 +22,17 @@ class PlaySessionService implements PlayerService {
     int? audioStreamIndex,
     int? subtitleStreamIndex,
   }) async {
+    // A direct-played live stream is closed separately, so the server mustn't
+    // release it again when the app disconnects.
+    if (resolution.playMethod != StreamPlayMethod.directPlay &&
+        (resolution.liveStreamId?.isNotEmpty ?? false)) {
+      _reportedLiveStreamIds[resolution] = resolution.liveStreamId;
+    }
     final report = PlaybackStartReport(
       itemId: MediaStreamResolver.extractItemId(mediaItem),
       mediaSourceId: resolution.mediaSourceId,
       playSessionId: resolution.playSessionId,
+      liveStreamId: _reportedLiveStreamIds[resolution],
       playMethod: _toPlayMethod(resolution.playMethod),
       positionTicks: positionTicks,
       audioStreamIndex: audioStreamIndex,
@@ -46,6 +57,7 @@ class PlaySessionService implements PlayerService {
       itemId: MediaStreamResolver.extractItemId(mediaItem),
       mediaSourceId: resolution.mediaSourceId,
       playSessionId: resolution.playSessionId,
+      liveStreamId: _reportedLiveStreamIds[resolution],
       positionTicks: position.inMicroseconds * 10,
       isPaused: isPaused,
       audioStreamIndex: audioStreamIndex,
@@ -65,10 +77,12 @@ class PlaySessionService implements PlayerService {
     bool releaseLiveStream = true,
   }) async {
     PlaybackExitBeacon.disarm();
+    final reportedLiveStreamId = _reportedLiveStreamIds[resolution];
     final report = _stopReport(
       mediaItem,
       resolution,
       position.inMicroseconds * 10,
+      liveStreamId: releaseLiveStream ? reportedLiveStreamId : null,
     );
     Object? reportError;
     StackTrace? reportStackTrace;
@@ -81,8 +95,13 @@ class PlaySessionService implements PlayerService {
       reportStackTrace = stackTrace;
     }
 
+    // Once the start has reported the stream, the stop report is what releases
+    // it. Closing it here too could count out another viewer of the channel.
     final liveStreamId = resolution.liveStreamId;
-    if (releaseLiveStream && liveStreamId != null && liveStreamId.isNotEmpty) {
+    if (releaseLiveStream &&
+        reportedLiveStreamId == null &&
+        liveStreamId != null &&
+        liveStreamId.isNotEmpty) {
       try {
         await _client.playbackApi.closeLiveStream(liveStreamId);
       } catch (_) {}
@@ -125,7 +144,12 @@ class PlaySessionService implements PlayerService {
     if (token == null || token.isEmpty) {
       return;
     }
-    final report = _stopReport(mediaItem, resolution, positionTicks);
+    final report = _stopReport(
+      mediaItem,
+      resolution,
+      positionTicks,
+      liveStreamId: _reportedLiveStreamIds[resolution],
+    );
     PlaybackExitBeacon.arm(
       url: '${_client.baseUrl}/Sessions/Playing/Stopped?ApiKey=$token',
       body: jsonEncode(report.toJson()),
@@ -135,12 +159,14 @@ class PlaySessionService implements PlayerService {
   PlaybackStopReport _stopReport(
     dynamic mediaItem,
     StreamResolutionResult resolution,
-    int positionTicks,
-  ) {
+    int positionTicks, {
+    String? liveStreamId,
+  }) {
     return PlaybackStopReport(
       itemId: MediaStreamResolver.extractItemId(mediaItem),
       mediaSourceId: resolution.mediaSourceId,
       playSessionId: resolution.playSessionId,
+      liveStreamId: liveStreamId,
       positionTicks: positionTicks,
     );
   }
