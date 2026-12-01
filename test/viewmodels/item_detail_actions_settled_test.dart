@@ -18,6 +18,8 @@ class _Client extends Mock implements MediaServerClient {}
 
 class _ItemsApi extends Mock implements ItemsApi {}
 
+class _UserLibraryApi extends Mock implements UserLibraryApi {}
+
 class _PluginSyncService extends Mock implements PluginSyncService {}
 
 void main() {
@@ -62,9 +64,9 @@ void main() {
     ).thenAnswer((_) => answer());
   }
 
-  Future<ItemDetailViewModel> loadSeries() async {
+  Future<ItemDetailViewModel> loadItem(String itemId) async {
     final vm = ItemDetailViewModel(
-      itemId: 'series-1',
+      itemId: itemId,
       client: client,
       mutations: ItemMutationRepository(client),
       mdbListRepository: MdbListRepository(client, TmdbRepository(client)),
@@ -75,10 +77,36 @@ void main() {
     return vm;
   }
 
+  test('a live channel favorite updates the scoped value from item details', () async {
+    const id = 'news';
+    var favorite = false;
+    when(() => itemsApi.getItem(id, mediaSourceId: any(named: 'mediaSourceId')))
+        .thenAnswer((_) async => {
+          'Id': id,
+          'Type': 'TvChannel',
+          'UserData': {'IsFavorite': favorite},
+        });
+    final userLibrary = _UserLibraryApi();
+    when(() => client.userLibraryApi).thenReturn(userLibrary);
+    when(() => userLibrary.markFavorite(id)).thenAnswer((_) async {
+      favorite = true;
+    });
+    final key = serverChannelKeyFor(client, id);
+    userDataSync.publish(key, {'IsFavorite': false});
+    final vm = await loadItem(id);
+    expect(vm.item?.isFavorite, isFalse);
+
+    await vm.toggleFavorite();
+
+    verify(() => userLibrary.markFavorite(id)).called(1);
+    expect(userDataSync.favoriteFor(key), isTrue);
+    expect(vm.item?.isFavorite, isTrue);
+  });
+
   test('the action row shows once its wait runs out', () async {
     // Next Up never answers, like a server that's slow to.
     answerNextUp(() => Completer<Map<String, dynamic>>().future);
-    final vm = await loadSeries();
+    final vm = await loadItem('series-1');
     expect(vm.actionsSettled, isFalse);
 
     await Future<void>.delayed(
@@ -94,7 +122,7 @@ void main() {
     when(
       () => itemsApi.getSeasons('series-1', fields: any(named: 'fields')),
     ).thenAnswer((_) => seasons.future);
-    final vm = await loadSeries();
+    final vm = await loadItem('series-1');
     await pumpEventQueue();
     expect(vm.actionsSettled, isFalse);
 

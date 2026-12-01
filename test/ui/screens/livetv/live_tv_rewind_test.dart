@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,21 +16,31 @@ import 'package:moonfin/auth/models/user.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/services/log_service.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/user_data_sync.dart';
 import 'package:moonfin/data/viewmodels/live_tv_guide_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/platform/pip_service.dart';
+import 'package:moonfin/playback/native_apple_player_backend.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
+import 'package:moonfin/ui/screens/livetv/epg/widgets/epg_channel_cell.dart';
+import 'package:moonfin/ui/screens/livetv/live_tv_guide_screen.dart';
 import 'package:moonfin/ui/screens/livetv/live_tv_player_screen.dart';
+import 'package:moonfin/ui/screens/playback/appletv_livetv_player_host_screen.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/ui/widgets/live_tv/channel_carousel.dart';
+import 'package:moonfin/ui/widgets/live_tv/channel_carousel_card.dart';
 import 'package:moonfin/util/platform_detection.dart';
 
 class _Client extends Mock implements MediaServerClient {}
 
+class _Factory extends Mock implements MediaServerClientFactory {}
+
 class _LiveTvApi extends Mock implements LiveTvApi {}
+
+class _GroupedLiveTvApi extends _LiveTvApi implements ChannelGroupApi {}
 
 class _UserLibraryApi extends Mock implements UserLibraryApi {}
 
@@ -43,6 +54,9 @@ class _Log extends Fake implements LogService {
 }
 
 class _Screensaver extends Fake implements ScreensaverController {
+  @override
+  void setNativePlayerPresented(bool presented) {}
+
   @override
   void setPlaybackActive(bool active) {}
 }
@@ -85,6 +99,9 @@ class _Manager extends PlaybackManager {
   final _Backend fakeBackend;
   final seeks = <Duration>[];
   final playedChannelIds = <String>[];
+  String? playedServerId;
+  String? failedChannel;
+  Completer<void>? failedTune;
   final resumes = <bool>[];
   var stops = 0;
   final _bringup = StreamController<PlaybackBringupState>.broadcast();
@@ -119,8 +136,11 @@ class _Manager extends PlaybackManager {
     bool carryTrackSelections = false,
     bool stopCurrentAsFinished = false,
   }) async {
-    final id = (items.first as AggregatedItem).id;
+    final item = items.first as AggregatedItem;
+    final id = item.id;
+    playedServerId = item.serverId;
     playedChannelIds.add(id);
+    if (id == failedChannel) await failedTune?.future;
     _bringup
       ..add(
         PlaybackBringupState(
@@ -131,12 +151,12 @@ class _Manager extends PlaybackManager {
       )
       ..add(
         PlaybackBringupState(
-          phase: PlaybackBringupPhase.ready,
+          phase: id == failedChannel ? PlaybackBringupPhase.failed : PlaybackBringupPhase.ready,
           sessionToken: 1,
           itemId: id,
         ),
       );
-    state.setPlaying(true);
+    state.setPlaying(id != failedChannel);
   }
 
   @override
@@ -194,6 +214,7 @@ void main() {
     when(() => userLibrary.markFavorite(any())).thenAnswer((_) async {});
     when(() => userLibrary.unmarkFavorite(any())).thenAnswer((_) async {});
     final client = _Client();
+    when(() => client.serverType).thenReturn(ServerType.jellyfin);
     when(() => client.userLibraryApi).thenReturn(userLibrary);
     when(() => client.baseUrl).thenReturn('http://server');
     when(() => client.userId).thenReturn('user');
@@ -229,7 +250,20 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  Future<void> pumpPlayer(WidgetTester tester) async {
+  const ard = GuideChannel(
+    id: 'ard',
+    name: 'Das Erste',
+    rawData: {'ChannelFavoriteSyncKey': (key: 'channel:http://server\u0000ard')},
+  );
+  const zdf = GuideChannel(
+    id: 'zdf',
+    name: 'ZDF',
+    rawData: {'ChannelFavoriteSyncKey': (key: 'channel:http://server\u0000zdf')},
+  );
+  Future<void> pumpPlayer(WidgetTester tester, {
+    List<GuideChannel> channels = const [ard, zdf],
+    GuideFilterChoice guideFilter = (GuideFilter.all, null),
+  }) async {
     tester.view.physicalSize = const Size(1920, 1080);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -237,17 +271,21 @@ void main() {
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en')],
-        home: const LiveTvPlayerScreen(
-          channels: [
-            GuideChannel(id: 'ard', name: 'Das Erste', rawData: {}),
-            GuideChannel(id: 'zdf', name: 'ZDF', rawData: {}),
-          ],
-          startIndex: 0,
+        home: LiveTvPlayerScreen(
+          channels: channels, startIndex: 0, guideFilter: guideFilter,
         ),
       ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  void useSavedPlexAccount() {
+    final client = GetIt.instance<MediaServerClient>();
+    when(() => client.baseUrl).thenReturn('https://plex.tv');
+    final factory = _Factory();
+    when(() => factory.serverIdOf(client)).thenReturn('plex-cloud-viewer');
+    GetIt.instance.registerSingleton<MediaServerClientFactory>(factory);
   }
 
   Future<void> hideControls(WidgetTester tester) async {
@@ -260,10 +298,211 @@ void main() {
     await tester.pump();
   }
 
+  const events = MethodChannel('moonfin/native_apple_player_events');
+  const sports = (GuideFilter.all, 'Sports');
+
+  void stubProgramListings({
+    Future<void> Function(List<String>)? beforeListings,
+  }) {
+    final api = GetIt.instance<MediaServerClient>().liveTvApi;
+    final now = DateTime.now().toUtc();
+    when(() => api.getGuide(
+      channelIds: any(named: 'channelIds'), startDate: any(named: 'startDate'),
+      endDate: any(named: 'endDate'), userId: any(named: 'userId'),
+      fields: 'Overview', enableTotalRecordCount: false, enableImages: false, enableUserData: false,
+    )).thenAnswer((inv) async {
+      final ids = inv.namedArguments[#channelIds] as List<String>;
+      if (beforeListings != null) await beforeListings(ids);
+      return {'Items': [
+        for (final id in ids) {
+          'Id': 'program-$id', 'Name': 'Now on $id', 'ChannelId': id,
+          'StartDate': now.subtract(const Duration(minutes: 10)).toIso8601String(),
+          'EndDate': now.add(const Duration(hours: 1)).toIso8601String(),
+        },
+      ]};
+    });
+  }
+
+  Map<dynamic, dynamic> prepareNativePlayer(WidgetTester tester, {
+    Future<void> Function(List<String>)? beforeListings,
+    ValueChanged<Map>? onMessage,
+  }) {
+    useSavedPlexAccount();
+    final messenger = tester.binding.defaultBinaryMessenger;
+    const control = MethodChannel('moonfin/native_apple_player_control');
+    messenger.setMockMethodCallHandler(events, (_) async => null);
+    final metadata = <dynamic, dynamic>{};
+    messenger.setMockMethodCallHandler(control, (call) async {
+      if (call.method == 'setUiMetadata') {
+        metadata..clear()..addAll(call.arguments as Map);
+      }
+      if (call.method == 'showMessage') onMessage?.call(call.arguments as Map);
+      return null;
+    });
+    stubProgramListings(beforeListings: beforeListings);
+    final native = NativeApplePlayerBackend(GetIt.instance<UserPreferences>());
+    GetIt.instance.registerSingleton<NativeApplePlayerBackend>(native);
+    addTearDown(() {
+      native.dispose();
+      messenger.setMockMethodCallHandler(events, null);
+      messenger.setMockMethodCallHandler(control, null);
+    });
+    return metadata;
+  }
+
+  Future<void> sendNativeAction(WidgetTester tester, Map<String, Object> action) async {
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(events.name,
+        const StandardMethodCodec().encodeSuccessEnvelope(action), (_) {});
+    await tester.pump();
+  }
+
+  Future<void> pumpNativeHost(WidgetTester tester, List<GuideChannel> channels) async {
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: AppleTvLiveTvPlayerHostScreen(
+        channels: channels, startIndex: 0, guideFilter: sports,
+      ),
+    ));
+    await tester.pump();
+  }
+
+  testWidgets('a failed native Guide tune keeps the listings denial until Retry succeeds', (tester) async {
+    final api = _GroupedLiveTvApi();
+    when(() => GetIt.instance<MediaServerClient>().liveTvApi).thenReturn(api);
+    when(() => api.getChannelGroups(userId: 'user')).thenAnswer((_) async => ChannelGroupLineup(
+      {ard.id: {'Sports'}, zdf.id: {'Local'}},
+      channels: [
+        for (final channel in [ard, zdf]) {'Id': channel.id, 'Name': channel.name},
+      ],
+    ));
+    final request = RequestOptions();
+    var reads = 0;
+    prepareNativePlayer(tester, beforeListings: (_) async {
+      if (++reads == 1) {
+        throw DioException(requestOptions: request, response: Response(requestOptions: request, statusCode: 403));
+      }
+    });
+    await pumpNativeHost(tester, [ard]);
+    await tester.pump(const Duration(seconds: 1));
+    expect(reads, 1);
+
+    await sendNativeAction(tester, {'event': 'openGuide'});
+    await tester.pumpAndSettle();
+    final guide = find.byType(LiveTvGuideScreen);
+    final vm = (tester.state(guide) as dynamic).debugGuideViewModel as LiveTvGuideViewModel;
+    vm.setGroup('Local');
+    await tester.pumpAndSettle();
+    final readsBeforeSelection = reads;
+    manager.failedChannel = zdf.id;
+    await tester.tap(find.byWidgetPredicate((w) => w is EpgChannelCell && w.name == zdf.name));
+    await tester.pumpAndSettle();
+    expect(guide, findsNothing);
+    expect(manager.playedChannelIds, [ard.id, zdf.id]);
+    expect(reads, readsBeforeSelection);
+    await tester.pump(const Duration(seconds: 1));
+    expect(reads, readsBeforeSelection);
+
+    manager.failedChannel = null;
+    await sendNativeAction(tester, {'event': 'selectChannel', 'channelId': zdf.id});
+    await tester.pump(const Duration(seconds: 1));
+    expect(manager.playedChannelIds, [ard.id, zdf.id, zdf.id]);
+    expect(reads, greaterThan(readsBeforeSelection));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the native Up strip shares the Guide lineup and keeps its selected ID', (tester) async {
+    await GetIt.instance<UserPreferences>().set(UserPreferences.liveTvChannelSortBy, ChannelSortBy.favoritesFirst);
+    const eleven = GuideChannel(id: 'eleven', name: 'Eleven', number: '11', isFavorite: true, rawData: {});
+    const ten = GuideChannel(id: 'ten', name: 'Ten', number: '10', rawData: {});
+    final metadata = prepareNativePlayer(tester);
+    await pumpNativeHost(tester, [eleven, ten]);
+    await tester.pump();
+    final cards = (metadata['channelList'] as List).cast<Map>();
+    expect(cards.map((card) => card['id']), ['eleven', 'ten']);
+    expect(cards.first['isFavorite'], isTrue);
+    expect(cards.singleWhere((card) => card['selected'] == true)['id'], 'eleven');
+    expect(metadata.containsKey('channelCarouselOrder'), isFalse);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final native in [false, true]) {
+    final player = native ? 'native' : 'Flutter';
+    testWidgets('$player prewarm follows a Favorites First reorder', (tester) async {
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.liveTvChannelSortBy, ChannelSortBy.favoritesFirst);
+      final requestedIds = <String>{};
+      Future<void> recordListings(List<String> ids) async => requestedIds.addAll(ids);
+
+      final metadata = native
+          ? prepareNativePlayer(tester, beforeListings: recordListings)
+          : null;
+      final client = GetIt.instance<MediaServerClient>();
+      final channels = [
+        for (var i = 1; i <= 20; i++)
+          GuideChannel(
+            id: 'ch$i',
+            name: 'Channel $i',
+            number: '$i',
+            rawData: withServerChannelKey(client, {'Id': 'ch$i'}),
+          ),
+      ];
+      if (metadata == null) {
+        stubProgramListings(beforeListings: recordListings);
+        await pumpPlayer(tester, channels: channels);
+      } else {
+        await pumpNativeHost(tester, channels);
+      }
+      await tester.pump(const Duration(seconds: 1));
+      expect(requestedIds, contains('ch1'));
+      expect(requestedIds, isNot(contains('ch10')));
+
+      userDataSync.publish(serverChannelKeyFor(client, 'ch10'), {'IsFavorite': true});
+      await tester.pump(const Duration(seconds: 2));
+      expect(requestedIds, contains('ch10'));
+      if (metadata != null) {
+        await sendNativeAction(tester, {'event': 'requestChannelList'});
+        final first = (metadata['channelList'] as List).first as Map;
+        expect(first['id'], 'ch10');
+        expect(first['programName'], 'Now on ch10');
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('a native lineup request gets a full snapshot after a partial update', (tester) async {
+    final metadata = prepareNativePlayer(tester);
+    const third = GuideChannel(id: 'third', name: 'Third', rawData: {});
+    final lineup = [ard, zdf, third, for (var i = 3; i < 18; i++) GuideChannel(id: 'ch$i', name: 'Channel $i', rawData: const {})];
+    List<dynamic> cardIds() => [for (final card in metadata['channelList'] as List) card['id']];
+    await pumpNativeHost(tester, lineup);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(metadata['partialChannelList'], isTrue);
+    expect(cardIds(), containsAll([ard.id, zdf.id, third.id]));
+    expect(cardIds(), isNot(contains('ch9')));
+    final warmed = (metadata['channelList'] as List).cast<Map>();
+    expect(warmed.singleWhere((card) => card['id'] == zdf.id)['programName'], 'Now on zdf');
+
+    await sendNativeAction(tester, {'event': 'requestChannelList'});
+    expect(metadata.containsKey('partialChannelList'), isFalse);
+    expect(cardIds(), lineup.map((channel) => channel.id));
+    final cards = (metadata['channelList'] as List).cast<Map>();
+    expect(cards.singleWhere((card) => card['selected'] == true)['id'], ard.id);
+    expect(cards.singleWhere((card) => card['id'] == third.id)['programName'], 'Now on ${third.id}');
+
+    await sendNativeAction(tester, {'event': 'visibleChannelsChanged', 'channelIds': [third.id]});
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(metadata['partialChannelList'], isTrue);
+    expect(cardIds(), [ard.id, third.id]);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('favorite control toggles the channel and follows tuning', (
     tester,
   ) async {
-    await pumpPlayer(tester);
+    await pumpPlayer(tester, channels: const [ard]);
+    await pumpPlayer(tester, channels: const [zdf, ard]);
     final favorite = find.byTooltip(l10n.favoriteChannel);
     expect(favorite, findsOneWidget);
     expect(tester.widget<Icon>(find.descendant(
@@ -286,11 +525,143 @@ void main() {
     await press(tester, LogicalKeyboardKey.channelUp);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byTooltip(l10n.unfavoriteChannel), findsOneWidget);
+    // Removing the playing channel from the guide must still unpin that channel.
+    await pumpPlayer(tester, channels: const [zdf]);
     await tester.tap(find.byTooltip(l10n.unfavoriteChannel));
     await tester.pump();
     verify(() => userLibrary.unmarkFavorite('ard')).called(1);
     expect(find.byTooltip(l10n.favoriteChannel), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
+
+  Future<void> pickFromGuide(
+    WidgetTester tester, GuideChannel station, {
+    GuideFilterChoice expectedFilter = (GuideFilter.all, null),
+    GuideFilterChoice selectedFilter = (GuideFilter.all, null),
+  }) async {
+    await tester.tap(find.byTooltip(l10n.guide));
+    await tester.pump();
+    final guide = tester.widget<LiveTvGuideScreen>(find.byType(LiveTvGuideScreen));
+    expect(guide.initialFilter, expectedFilter);
+    guide.onChannelSelected!(station.id, (channels: [station], filter: selectedFilter));
+  }
+
+  testWidgets('the warm Up strip and channel buttons share the new Favorites First order', (tester) async {
+    const ten = GuideChannel(id: 'ten', name: 'Ten', number: '10', rawData: {});
+    const eleven = GuideChannel(id: 'eleven', name: 'Eleven', number: '11', isFavorite: true, rawData: {});
+    const twelve = GuideChannel(id: 'twelve', name: 'Twelve', number: '12', rawData: {});
+    final liveTv = GetIt.instance<MediaServerClient>().liveTvApi;
+    final now = DateTime.now().toUtc();
+    Future<Map<String, dynamic>> readListings() => liveTv.getGuide(
+      channelIds: any(named: 'channelIds'),
+      startDate: any(named: 'startDate'),
+      endDate: any(named: 'endDate'),
+      userId: any(named: 'userId'),
+      fields: 'Overview',
+      enableTotalRecordCount: false,
+      enableImages: false,
+      enableUserData: false,
+    );
+    when(readListings).thenAnswer((_) async => {
+      'Items': [{
+        'Id': 'ten-show',
+        'Name': 'Now on Ten',
+        'ChannelId': ten.id,
+        'StartDate': now.subtract(const Duration(minutes: 10)).toIso8601String(),
+        'EndDate': now.add(const Duration(hours: 1)).toIso8601String(),
+      }],
+    });
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.liveTvChannelSortBy, ChannelSortBy.number);
+    await pumpPlayer(tester, channels: const [ten, eleven, twelve]);
+    await tester.pump(const Duration(seconds: 1));
+    verify(readListings).called(1);
+    await prefs.set(UserPreferences.liveTvChannelSortBy, ChannelSortBy.favoritesFirst);
+    await tester.tap(find.byTooltip(l10n.guide));
+    await tester.pump();
+    final guide = tester.widget<LiveTvGuideScreen>(find.byType(LiveTvGuideScreen));
+    guide.onChannelSelected!(ten.id, (channels: const [eleven, ten, twelve], filter: (GuideFilter.all, null)));
+    await tester.pump();
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    await tester.pump(const Duration(milliseconds: 200));
+    final strip = tester.widget<ChannelCarousel>(find.byType(ChannelCarousel));
+    expect(strip.channels.map((channel) => channel.channelId), ['eleven', 'ten', 'twelve']);
+    expect(strip.channels.singleWhere((channel) => channel.channelId == ten.id).programTitle, 'Now on Ten');
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    final centered = find.byWidgetPredicate((widget) => widget is ChannelCarouselCard && widget.centered);
+    expect(tester.widget<ChannelCarouselCard>(centered).channelName, twelve.name);
+    await press(tester, LogicalKeyboardKey.escape);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(ChannelCarousel), findsNothing);
+    await press(tester, LogicalKeyboardKey.channelUp);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(manager.playedChannelIds.last, twelve.id);
+    await press(tester, LogicalKeyboardKey.channelDown);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(manager.playedChannelIds.last, ten.id);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a held arrow stops when the guide tune removes the highlighted station', (tester) async {
+    const third = GuideChannel(id: 'third', name: 'Third', rawData: {});
+    const last = GuideChannel(id: 'last', name: 'Last', rawData: {});
+    manager.failedChannel = ard.id;
+    final starting = manager.failedTune = Completer<void>();
+    await pumpPlayer(tester, channels: const [ard, zdf, third]);
+    await tester.tap(find.byTooltip(l10n.guide));
+    await tester.pump();
+    final guide = tester.widget<LiveTvGuideScreen>(find.byType(LiveTvGuideScreen));
+    guide.onChannelSelected!(ard.id, (channels: const [third, ard, last], filter: sports));
+    await tester.pump();
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    await tester.pump(const Duration(milliseconds: 200));
+    String? centered() => tester.widget<ChannelCarouselCard>(
+      find.byWidgetPredicate((widget) => widget is ChannelCarouselCard && widget.centered),
+    ).channelName;
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(centered(), zdf.name);
+    manager.failedChannel = null;
+    starting.complete();
+    await tester.pump();
+    expect(centered(), ard.name);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(centered(), ard.name);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    expect(centered(), last.name);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final attempt in ['success', 'failure', 'retry']) {
+    testWidgets('filtered lineup follows a successful guide tune ($attempt)', (tester) async {
+      const sports = (GuideFilter.all, 'Sports');
+      const favorites = (GuideFilter.favorites, null);
+      await pumpPlayer(tester, channels: const [ard], guideFilter: sports);
+      if (attempt != 'success') manager.failedChannel = zdf.id;
+      await pickFromGuide(tester, zdf, expectedFilter: sports, selectedFilter: favorites);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      if (attempt == 'retry') {
+        manager.failedChannel = null;
+        await tester.tap(find.text(l10n.retry));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await press(tester, LogicalKeyboardKey.channelUp);
+      expect(manager.playedChannelIds, [
+        'ard', 'zdf', if (attempt == 'retry') 'zdf', if (attempt == 'failure') 'ard',
+      ]);
+      await tester.tap(find.byTooltip(l10n.guide));
+      await tester.pump();
+      final guide = tester.widget<LiveTvGuideScreen>(find.byType(LiveTvGuideScreen));
+      expect(guide.initialFilter, attempt == 'failure' ? sports : favorites);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('Channel Up works off TV too', (tester) async {
     PlatformDetection.setTvMode(false);

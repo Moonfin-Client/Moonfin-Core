@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:custom_tv_text_field/custom_tv_text_field.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/ui/screens/livetv/epg/widgets/epg_channel_cell.dart';
 import 'package:moonfin/ui/screens/livetv/epg/widgets/epg_filter_rail.dart';
 import 'package:moonfin/ui/screens/livetv/epg/widgets/epg_hero_preview.dart';
@@ -83,6 +85,7 @@ void main() {
     liveTvApi = _MockLiveTvApi();
     imageApi = _MockImageApi();
     when(() => client.liveTvApi).thenReturn(liveTvApi);
+    when(() => client.baseUrl).thenReturn('https://jellyfin.test');
     when(() => client.serverType).thenReturn(ServerType.jellyfin);
     when(() => client.imageApi).thenReturn(imageApi);
     when(
@@ -255,9 +258,7 @@ void main() {
     );
   });
 
-  testWidgets('compact landscape chrome leaves five full guide rows visible', (
-    tester,
-  ) async {
+  Future<void> checkCompactGuide(WidgetTester tester, InterfaceLayout layout) async {
     const surface = Size(960, 540);
     await pumpGuide(tester, surface: surface);
 
@@ -279,16 +280,57 @@ void main() {
       availableHeight: area.height,
     );
 
-    expect(hero.height, closeTo(EpgHeroPreview.compactHeight, 0.1));
-    expect(hero.top - rail.bottom, lessThanOrEqualTo(8));
+    final tv = layout == InterfaceLayout.tv;
+    expect(find.byType(CustomTVTextField), tv ? findsOneWidget : findsNothing);
+    final search = tester.getRect(
+      tv ? find.byType(CustomTVTextField) : find.byType(TextField),
+    );
+    final minimumSearchHeight = tv ? 38.0 : kMinInteractiveDimension;
+    if (tv) expect(rail.height, 38);
+    expect(search.left, greaterThanOrEqualTo(rail.right));
+    expect(search.right, lessThanOrEqualTo(surface.width));
+    final queryViewport = tv
+        ? find.descendant(
+            of: find.byType(CustomTVTextField),
+            matching: find.byWidgetPredicate(
+              (widget) => widget is SingleChildScrollView && widget.scrollDirection == Axis.horizontal,
+            ),
+          )
+        : find.byType(EditableText);
+    expect(tester.getSize(queryViewport).width, greaterThanOrEqualTo(48));
+    expect(search.top, greaterThanOrEqualTo(0));
+    expect(search.bottom, lessThanOrEqualTo(hero.top));
+    expect(search.height, greaterThanOrEqualTo(minimumSearchHeight));
+    final toolbarBottom = rail.bottom > search.bottom ? rail.bottom : search.bottom;
+    final toolbarTop = rail.top < search.top ? rail.top : search.top;
+    expect(hero.height + toolbarBottom - toolbarTop,
+        closeTo(EpgHeroPreview.compactHeight + 36, 0.1));
+    expect(hero.top - toolbarBottom, inInclusiveRange(0, 8));
     expect(now.top - hero.bottom, lessThanOrEqualTo(8));
-    expect(channelCells.evaluate().length, greaterThanOrEqualTo(5));
-
-    final fifth = tester.getRect(channelCells.at(4));
+    final mountedRows = channelCells.evaluate().length;
+    expect(mountedRows, greaterThanOrEqualTo(5));
+    final viewport = tester.getRect(find.ancestor(of: channelCells.first, matching: find.byType(Viewport)));
+    final visibleArea = viewport.intersect(Offset.zero & surface);
+    final visibleRows = <Rect>[];
+    for (var i = 0; i < mountedRows; i++) {
+      final row = tester.getRect(channelCells.at(i));
+      if (row.top >= visibleArea.top && row.bottom <= visibleArea.bottom) {
+        visibleRows.add(row);
+      }
+    }
+    expect(visibleRows, hasLength(greaterThanOrEqualTo(5)));
     // The parent row reserves one pixel for its bottom divider.
-    expect(fifth.height, closeTo(profile.rowHeight - 1, 0.1));
-    expect(fifth.bottom, lessThanOrEqualTo(surface.height - 16));
-  });
+    expect(visibleRows[4].height, closeTo(profile.rowHeight - 1, 0.1));
+  }
+
+  for (final layout in [InterfaceLayout.phone, InterfaceLayout.tv]) {
+    group('compact landscape on ${layout.name}', () {
+      setUp(() => PlatformDetection.setInterfaceLayout(layout));
+      tearDown(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic));
+      testWidgets('the search and five full guide rows fit',
+          (tester) => checkCompactGuide(tester, layout));
+    });
+  }
 
   /// The canvas every television lays out on, and a panel small enough that
   /// the guide has to give something up. It has to hold together on both, and

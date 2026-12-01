@@ -365,7 +365,7 @@ class _MoonfinAppState extends State<MoonfinApp> {
                         // the same focus subtree.
                         return GamepadNavigationScope(
                           child: InputModeTracker(
-                            child: _GlobalShortcutScope(
+                            child: GlobalShortcutScope(
                               child: Material(
                                 type: MaterialType.transparency,
                                 child: CupertinoTheme(
@@ -424,16 +424,16 @@ class _MoonfinAppState extends State<MoonfinApp> {
   }
 }
 
-class _GlobalShortcutScope extends StatefulWidget {
+class GlobalShortcutScope extends StatefulWidget {
   final Widget child;
 
-  const _GlobalShortcutScope({required this.child});
+  const GlobalShortcutScope({super.key, required this.child});
 
   @override
-  State<_GlobalShortcutScope> createState() => _GlobalShortcutScopeState();
+  State<GlobalShortcutScope> createState() => _GlobalShortcutScopeState();
 }
 
-class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
+class _GlobalShortcutScopeState extends State<GlobalShortcutScope>
     with WindowListener, WidgetsBindingObserver {
   static const _maxRouteHistoryEntries = 200;
   static const _mouseThumbNavDebounce = Duration(milliseconds: 180);
@@ -824,10 +824,7 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
       // than navigate. This runs ahead of the focus tree and the field has no
       // key handling of its own, so without it the route pops out from under
       // an open keyboard.
-      if (CustomTVTextField.closeTopKeyboard()) {
-        if (PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack) {
-          DialogBackSuppressor.markDismissed();
-        }
+      if (DialogBackSuppressor.handleAppKeyboardBack(event, isAndroid: PlatformDetection.isAndroid)) {
         return true;
       }
       // Dismiss a receiving phone's keyboard before leaving its page.
