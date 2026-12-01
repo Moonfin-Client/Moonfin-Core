@@ -1666,6 +1666,15 @@ class AppLocalizationsDa extends AppLocalizations {
   String get goToSeries => 'Gå til serie';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Rediger metadata';
 
   @override

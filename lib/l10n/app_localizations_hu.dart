@@ -1670,6 +1670,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get goToSeries => 'Ugrás a sorozathoz';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Metaadatok szerkesztése';
 
   @override

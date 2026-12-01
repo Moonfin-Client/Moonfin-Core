@@ -1670,6 +1670,15 @@ class AppLocalizationsEt extends AppLocalizations {
   String get goToSeries => 'Minge seeriasse';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Redigeeri metaandmeid';
 
   @override

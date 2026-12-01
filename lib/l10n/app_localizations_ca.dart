@@ -1677,6 +1677,15 @@ class AppLocalizationsCa extends AppLocalizations {
   String get goToSeries => 'Ves a la sèrie';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Edita les metadades';
 
   @override

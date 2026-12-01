@@ -1663,6 +1663,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get goToSeries => 'ไปที่ซีรีส์';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'แก้ไขข้อมูลเมตา';
 
   @override

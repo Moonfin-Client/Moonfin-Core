@@ -235,6 +235,32 @@ class AggregatedItem {
   List<Map<String, dynamic>> get albumArtists =>
       _toListOfMaps(rawData['AlbumArtists']);
 
+  /// The album a track can link to, or null when the server sent no id.
+  String? get albumLinkId => _linkId(rawData['AlbumId']);
+
+  /// The artists a track can link to, each once. The track's own artists
+  /// come first, then its album artists, and entries without an id are
+  /// left out.
+  List<({String id, String name})> get artistLinks {
+    final seen = <String>{};
+    return [
+      for (final entry in [
+        ..._toListOfMaps(rawData['ArtistItems']),
+        ...albumArtists,
+      ])
+        if ((_linkId(entry['Id']), entry['Name'])
+            case (final String id, final String name)
+            when name.isNotEmpty && seen.add(id))
+          (id: id, name: name),
+    ];
+  }
+
+  // Mappers that interpolate a missing id produce the string "null".
+  static String? _linkId(Object? value) {
+    final id = value?.toString();
+    return id == null || id.isEmpty || id == 'null' ? null : id;
+  }
+
   Map<String, String> get providerIds {
     final ids = rawData['ProviderIds'] as Map?;
     if (ids == null) return const {};

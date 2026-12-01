@@ -1670,6 +1670,15 @@ class AppLocalizationsKn extends AppLocalizations {
   String get goToSeries => 'ಸರಣಿಗೆ ಹೋಗಿ';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'ಮೆಟಾಡೇಟಾ ಸಂಪಾದಿಸಿ';
 
   @override

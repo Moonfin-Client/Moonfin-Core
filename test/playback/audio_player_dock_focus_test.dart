@@ -7,6 +7,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/repositories/item_mutation_repository.dart';
 import 'package:moonfin/data/services/cast/cast_service.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
@@ -61,6 +62,13 @@ void main() {
   Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
     await tester.sendKeyEvent(key);
     await tester.pump();
+  }
+
+  // The playing track's marquee never settles, so time is pumped instead.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
 
   // Every control sits in one dock row, so left and right reach all of them
@@ -130,6 +138,61 @@ void main() {
       'resume',
       'resume',
     ]);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the D-pad opens the playing track\'s artist from the dock', (
+    tester,
+  ) async {
+    manager.queueService.setQueue([
+      const AggregatedItem(
+        id: 't1',
+        serverId: 'srv',
+        rawData: {
+          'Type': 'Audio',
+          'MediaType': 'Audio',
+          'Name': 'Get Lucky',
+          'Album': 'Random Access Memories',
+          'AlbumId': 'al1',
+          'ArtistItems': [
+            {'Name': 'Daft Punk', 'Id': 'ar1'},
+          ],
+        },
+      ),
+    ]);
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en')],
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(path: '/', builder: (_, _) => const AudioPlayerScreen()),
+            GoRoute(
+              path: '/item/:itemId',
+              builder: (_, state) =>
+                  Text('detail ${state.pathParameters['itemId']}'),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // Play, previous and shuffle sit between play and the Go To button.
+    for (var i = 0; i < 3; i++) {
+      await press(tester, LogicalKeyboardKey.arrowLeft);
+    }
+    await press(tester, LogicalKeyboardKey.select);
+    await settle(tester);
+
+    // The sheet opens on the album, with the artist under it.
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.select);
+    await settle(tester);
+
+    expect(find.text('detail ar1'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });

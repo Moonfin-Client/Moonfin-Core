@@ -1666,6 +1666,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get goToSeries => 'श्रृंखला पर जाएँ';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'मेटाडेटा संपादित करें';
 
   @override

@@ -1673,6 +1673,15 @@ class AppLocalizationsBe extends AppLocalizations {
   String get goToSeries => 'Перайсці да серыі';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Рэдагаваць метаданыя';
 
   @override

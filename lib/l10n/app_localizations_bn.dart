@@ -1663,6 +1663,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get goToSeries => 'সিরিজে যান';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'মেটাডেটা সম্পাদনা করুন';
 
   @override

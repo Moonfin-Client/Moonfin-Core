@@ -1738,6 +1738,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get goToSeries => 'Zur gesamten Serie';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Metadaten bearbeiten';
 
   @override

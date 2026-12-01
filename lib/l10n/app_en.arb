@@ -2137,6 +2137,18 @@
   "@goToSeries": {
     "description": "Action button label to navigate to the parent series"
   },
+  "goToAlbum": "Go to Album",
+  "@goToAlbum": {
+    "description": "Now Playing menu entry that opens the album of the playing track"
+  },
+  "goToArtist": "Go to Artist",
+  "@goToArtist": {
+    "description": "Now Playing menu entry that opens the artist of the playing track"
+  },
+  "goToAlbumOrArtist": "Go to Album or Artist",
+  "@goToAlbumOrArtist": {
+    "description": "Tooltip of the Now Playing button that lists the playing track's album and artists to open"
+  },
   "editMetadata": "Edit Metadata",
   "@editMetadata": {
     "description": "Action button label to edit item metadata"

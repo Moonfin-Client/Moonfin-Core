@@ -29,6 +29,7 @@ import '../../../util/playback_time_label.dart';
 import '../../widgets/adaptive/sf_symbol.dart';
 import '../../widgets/add_to_playlist_dialog.dart';
 import '../../widgets/marquee_text.dart';
+import '../../widgets/music/music_navigation.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/player_volume_control.dart';
 import '../../widgets/remote_play_to_session_dialog.dart';
@@ -51,6 +52,7 @@ enum _TvAudioFocusArea { panelBody, progress, dock }
 enum _DockAction {
   favorite,
   addToPlaylist,
+  goTo,
   shuffle,
   previous,
   playPause,
@@ -201,6 +203,9 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   List<_DockAction> _dockActions(AggregatedItem? item) => [
     if (item != null) _DockAction.favorite,
     if (item != null && !_manager.isOfflinePlayback) _DockAction.addToPlaylist,
+    if (item != null &&
+        (item.albumLinkId != null || item.artistLinks.isNotEmpty))
+      _DockAction.goTo,
     ..._transportActions,
     // Without lyrics Up Next is the only panel, so there's nothing to toggle.
     if (_tvLyricsAvailable) ...[_DockAction.lyrics, _DockAction.queue],
@@ -329,6 +334,8 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
             ),
           );
         }
+      case _DockAction.goTo:
+        if (item != null) unawaited(showTrackLinksSheet(context, item));
       case _DockAction.shuffle:
         _manager.toggleShuffle();
       case _DockAction.previous:
@@ -649,6 +656,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
       '60 min': Duration(minutes: 60),
     };
 
+    final l10n = AppLocalizations.of(context);
     await showFocusRestoringModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColorScheme.surface,
@@ -719,6 +727,36 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
+                  if (item.albumLinkId != null)
+                    ListTile(
+                      leading: AdaptiveIcon(
+                        Icons.album_rounded,
+                        color: AppColorScheme.onSurface,
+                      ),
+                      title: Text(
+                        l10n.goToAlbum,
+                        style: TextStyle(color: AppColorScheme.onSurface),
+                      ),
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        openTrackAlbum(context, item);
+                      },
+                    ),
+                  if (item.artistLinks.isNotEmpty)
+                    ListTile(
+                      leading: AdaptiveIcon(
+                        Icons.person_rounded,
+                        color: AppColorScheme.onSurface,
+                      ),
+                      title: Text(
+                        l10n.goToArtist,
+                        style: TextStyle(color: AppColorScheme.onSurface),
+                      ),
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        unawaited(openTrackArtist(context, item));
+                      },
+                    ),
                   ListTile(
                     leading: AdaptiveIcon(
                       Icons.playlist_add_rounded,
@@ -1131,19 +1169,28 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
             color: AppColorScheme.onSurface,
           ),
         ),
-        Text(
-          _artistLine(item),
+        _MetaLink(
+          onTap: item != null && item.artistLinks.isNotEmpty
+              ? () => unawaited(openTrackArtist(context, item))
+              : null,
+          builder: (style) => Text(
+            _artistLine(item),
+            style: style,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w500,
             color: AppColorScheme.accent,
           ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         ),
-        if (item?.album != null)
-          MarqueeText(
-            text: item!.album!,
+        if (item != null && item.album != null)
+          _MetaLink(
+            onTap: item.albumLinkId != null
+                ? () => openTrackAlbum(context, item)
+                : null,
+            builder: (style) => MarqueeText(text: item.album!, style: style),
             style: TextStyle(
               fontSize: 16,
               color: AppColorScheme.onSurface.withValues(alpha: 0.5),
@@ -1366,6 +1413,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                             children: slots([
                               _DockAction.favorite,
                               _DockAction.addToPlaylist,
+                              _DockAction.goTo,
                             ]),
                           ),
                         ),
@@ -2058,6 +2106,10 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         Icons.playlist_add,
         tooltip: l10n.addToPlaylist,
       ),
+      _DockAction.goTo => button(
+        Icons.album_outlined,
+        tooltip: l10n.goToAlbumOrArtist,
+      ),
       _DockAction.shuffle => button(
         Icons.shuffle,
         color: _queue.isShuffled ? accent : dim,
@@ -2245,6 +2297,54 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         setState(() => _queue.reorder(oldIndex, newIndex));
       },
       itemBuilder: (context, index) => buildTile(index),
+    );
+  }
+}
+
+/// A line of the title block that opens a page when it has one to open,
+/// underlined while the pointer is over it. It stays out of focus traversal,
+/// since the D-pad reaches the same pages through the dock.
+class _MetaLink extends StatefulWidget {
+  final VoidCallback? onTap;
+  final TextStyle style;
+  final Widget Function(TextStyle style) builder;
+
+  const _MetaLink({
+    required this.onTap,
+    required this.style,
+    required this.builder,
+  });
+
+  @override
+  State<_MetaLink> createState() => _MetaLinkState();
+}
+
+class _MetaLinkState extends State<_MetaLink> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final onTap = widget.onTap;
+    if (onTap == null) return widget.builder(widget.style);
+    return Semantics(
+      link: true,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: widget.builder(
+            _hovered
+                ? widget.style.copyWith(
+                    decoration: TextDecoration.underline,
+                    decorationColor: widget.style.color,
+                  )
+                : widget.style,
+          ),
+        ),
+      ),
     );
   }
 }

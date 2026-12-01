@@ -1673,6 +1673,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get goToSeries => 'தொடருக்குச் செல்லவும்';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'மெட்டாடேட்டாவைத் திருத்தவும்';
 
   @override

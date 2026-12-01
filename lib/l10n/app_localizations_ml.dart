@@ -1672,6 +1672,15 @@ class AppLocalizationsMl extends AppLocalizations {
   String get goToSeries => 'സീരീസിലേക്ക് പോകുക';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'മെറ്റാഡാറ്റ എഡിറ്റ് ചെയ്യുക';
 
   @override

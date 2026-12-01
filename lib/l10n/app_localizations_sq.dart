@@ -1674,6 +1674,15 @@ class AppLocalizationsSq extends AppLocalizations {
   String get goToSeries => 'Shkoni te Seria';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Redakto të dhënat meta';
 
   @override

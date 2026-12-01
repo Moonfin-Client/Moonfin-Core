@@ -1670,6 +1670,15 @@ class AppLocalizationsTe extends AppLocalizations {
   String get goToSeries => 'సిరీస్‌కి వెళ్లండి';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'మెటాడేటాను సవరించండి';
 
   @override
