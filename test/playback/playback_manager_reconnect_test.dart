@@ -1016,6 +1016,44 @@ void main() {
       });
     });
 
+    test('play pressed while the reopen is resolving plays once it opens', () {
+      final resolver = _Resolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        unawaited(manager.pause());
+        async.flushMicrotasks();
+        final gate = resolver.replanGate = Completer<void>();
+        backend.errors.add(reloadFailed());
+        async.elapse(const Duration(seconds: 1));
+        expect(resolver.requests, hasLength(1));
+
+        unawaited(manager.resume());
+        async.flushMicrotasks();
+        gate.complete();
+        async.flushMicrotasks();
+
+        expect(backend.playAutoPlays.last, isTrue);
+      });
+    });
+
+    test('a stop while the reopen is resolving keeps it closed', () {
+      final resolver = _Resolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        final gate = resolver.replanGate = Completer<void>();
+        backend.errors.add(reloadFailed());
+        async.elapse(const Duration(seconds: 1));
+        expect(resolver.requests, hasLength(1));
+        final starts = backend.playStarts.length;
+
+        unawaited(manager.stop());
+        async.flushMicrotasks();
+        gate.complete();
+        async.elapse(const Duration(seconds: 5));
+
+        expect(backend.playStarts, hasLength(starts));
+        expect(manager.isReconnecting, isFalse);
+      });
+    });
+
     test('play reopens a stream that failed after a stall', () {
       final resolver = _Resolver();
       _withPlayback(resolver, (async, manager, backend, service) {

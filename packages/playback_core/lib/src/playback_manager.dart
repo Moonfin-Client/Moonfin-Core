@@ -2482,6 +2482,10 @@ class PlaybackManager implements AudioOwnable {
         reason: 'connection-lost',
         allowStartupRecovery: false,
         autoPlay: !_viewerPaused,
+        shouldProceed: () =>
+            generation == _reconnectGeneration &&
+            identical(item, queueService.currentItem),
+        autoPlayIntent: () => !_viewerPaused,
       );
     } catch (error) {
       failed = true;
