@@ -244,10 +244,14 @@ class _MoonfinAppState extends State<MoonfinApp> {
         child: AnimatedBuilder(
           animation: _themeController,
           builder: (context, _) {
+            final theme = AppTheme.buildTheme(_themeController.activeSpec);
             return MaterialApp.router(
               onGenerateTitle: (context) =>
                   AppLocalizations.of(context).appTitle,
-              theme: AppTheme.buildTheme(_themeController.activeSpec),
+              // The title color must be opaque, and translucent themes like
+              // Glass derive primaryColor from their translucent surface.
+              color: theme.primaryColor.withValues(alpha: 1),
+              theme: theme,
               routerConfig: appRouter,
               debugShowCheckedModeBanner: false,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
