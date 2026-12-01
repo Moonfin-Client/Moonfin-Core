@@ -4,6 +4,18 @@ import 'dart:math';
 /// library views carry this prefix to keep the two apart.
 const plexSectionPrefix = 'section-';
 
+/// Account-scoped virtual library, outside Plex section and numeric item IDs.
+const plexPlaylistsViewId = 'plex-playlists';
+
+Map<String, dynamic> plexPlaylistsView() => {
+  'Id': plexPlaylistsViewId,
+  'Name': 'Playlists',
+  'Type': 'CollectionFolder',
+  'CollectionType': 'playlists',
+  'IsFolder': true,
+  'ImageTags': <String, dynamic>{},
+};
+
 /// Cast and crew are Plex tags, whose ids also overlap item ratingKeys.
 const plexPersonPrefix = 'person-';
 

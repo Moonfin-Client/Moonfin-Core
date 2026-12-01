@@ -147,8 +147,21 @@ class PlexItemsApi implements ItemsApi {
         (genreIds ?? const []).any((id) => _genreKey(id) == null) ||
         (filters ?? const []).any((f) => !_filters.containsKey(f));
     if (unsupported) return plexItemsResult([]);
+    if (parentId == plexPlaylistsViewId &&
+        includeItemTypes != null &&
+        includeItemTypes.isNotEmpty &&
+        !includeItemTypes.contains('Playlist')) {
+      return plexItemsResult([]);
+    }
 
     if (ids != null && ids.isNotEmpty) {
+      if (ids.contains(plexPlaylistsViewId)) {
+        return plexItemsResult(
+          await Future.wait([
+            for (final id in ids) getItem(id, fields: fields),
+          ]),
+        );
+      }
       final container = await plexContainer(
         _dio,
         '/library/metadata/${ids.join(',')}',
@@ -205,7 +218,8 @@ class PlexItemsApi implements ItemsApi {
     final sectionKey = _sectionKey(parent);
     final String path;
     // Playlists sit outside the libraries, filed by where their items live.
-    if (includeItemTypes?.singleOrNull == 'Playlist') {
+    if (parent == plexPlaylistsViewId ||
+        includeItemTypes?.singleOrNull == 'Playlist') {
       path = '/playlists';
     } else if (parent == null) {
       if (types.isEmpty) return plexItemsResult([]);
@@ -381,6 +395,7 @@ class PlexItemsApi implements ItemsApi {
     String? mediaSourceId,
     String? fields,
   }) async {
+    if (itemId == plexPlaylistsViewId) return plexPlaylistsView();
     final sectionKey = _sectionKey(itemId);
     if (sectionKey != null) {
       final sections = await plexContainer(_dio, '/library/sections');
