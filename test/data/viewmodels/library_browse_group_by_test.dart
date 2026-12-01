@@ -117,6 +117,9 @@ class _FakeClient implements MediaServerClient {
   String get baseUrl => 'http://server';
 
   @override
+  ServerType get serverType => ServerType.jellyfin;
+
+  @override
   String? get userId => 'user';
 
   @override

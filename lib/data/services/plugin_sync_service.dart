@@ -16,6 +16,7 @@ import '../../auth/services/silo_token_storage.dart';
 import '../../data/repositories/seerr_repository.dart';
 import 'seerr/seerr_discover_sliders.dart';
 import 'incomplete_recordings_service.dart';
+import 'recording_owners_service.dart';
 import 'moonbase_endpoint.dart';
 import 'server_messages_service.dart';
 import 'settings_stream_transport.dart';
@@ -71,6 +72,11 @@ class PluginSyncService extends ChangeNotifier {
       ? GetIt.instance<IncompleteRecordingsService>()
       : null;
 
+  RecordingOwnersService? get _recordingOwners =>
+      GetIt.instance.isRegistered<RecordingOwnersService>()
+      ? GetIt.instance<RecordingOwnersService>()
+      : null;
+
   bool _pluginAvailable = false;
   bool get pluginAvailable => _pluginAvailable;
 
@@ -79,6 +85,7 @@ class PluginSyncService extends ChangeNotifier {
 
   int _syncRetryCount = 0;
   Timer? _syncRetryTimer;
+  bool _lastPingNotFound = false;
 
   String? _seerrUrl;
   String? get seerrUrl => _seerrUrl;
@@ -333,6 +340,7 @@ class PluginSyncService extends ChangeNotifier {
     _clientLogSupported = false;
     _pushSupported = false;
     if (!keepIncompleteRecordings) _incompleteRecordings?.setSupported(false);
+    if (!keepIncompleteRecordings) _recordingOwners?.setSupported(false);
     _activeThemeCacheServerId = null;
     if (notify) {
       _siloRequestsAvailable = false;
@@ -381,6 +389,7 @@ class PluginSyncService extends ChangeNotifier {
     if (!client.features.supportsMoonfinPlugin) {
       _stopSettingsStream();
       _messages?.setSupported(false);
+      _recordingOwners?.setSupported(false);
       _setPluginSeerrEnabled(client, false);
       notifyListeners();
       return _PluginAvailabilityStatus.unavailable;
@@ -390,6 +399,7 @@ class PluginSyncService extends ChangeNotifier {
       final pingResult = await _ping(client);
       if (pingResult == null && moonbaseKnownMissing(client)) {
         _incompleteRecordings?.setSupported(false);
+        _recordingOwners?.setSupported(false);
         _stopSettingsStream();
         _messages?.setSupported(false);
         _setPluginSeerrEnabled(client, false);
@@ -398,6 +408,7 @@ class PluginSyncService extends ChangeNotifier {
       }
       if (pingResult == null) {
         _incompleteRecordings?.setSupported(false);
+        _recordingOwners?.setSupported(false);
         _stopSettingsStream();
         notifyListeners();
         return _PluginAvailabilityStatus.unknown;
@@ -406,6 +417,7 @@ class PluginSyncService extends ChangeNotifier {
       final installed = _readBool(pingResult, 'installed');
       if (installed != null && !installed) {
         _incompleteRecordings?.setSupported(false);
+        _recordingOwners?.setSupported(false);
         _stopSettingsStream();
         _setPluginSeerrEnabled(client, false);
         notifyListeners();
@@ -415,6 +427,7 @@ class PluginSyncService extends ChangeNotifier {
       final syncEnabled = _readBool(pingResult, 'settingsSyncEnabled');
       if (syncEnabled != null && !syncEnabled) {
         _incompleteRecordings?.setSupported(false);
+        _recordingOwners?.setSupported(false);
         _stopSettingsStream();
         _setPluginSeerrEnabled(client, false);
         notifyListeners();
@@ -456,6 +469,9 @@ class PluginSyncService extends ChangeNotifier {
       _incompleteRecordings?.setSupported(
         _readBool(pingResult, 'incompleteRecordingsSupported') ?? false,
         extended: _readBool(pingResult, 'extendedCompleteShowingsSupported') ?? false,
+      );
+      _recordingOwners?.setSupported(
+        _readBool(pingResult, 'recordingOwnersSupported') ?? false,
       );
 
       // On Silo, requests are Silo's own (see configureSeerr), and Moonbase
@@ -540,6 +556,35 @@ class PluginSyncService extends ChangeNotifier {
     return _prefs.get(syncInitializedPref);
   }
 
+  /// Whether the server answered its last plugin ping with 404, so sign-in has
+  /// no first sync worth holding Home for. The first sync itself still runs
+  /// whenever the plugin turns up.
+  bool isPluginKnownMissingForServer(
+    MediaServerClient client, {
+    String? serverId,
+  }) => _prefs.get(
+    UserPreferences.pluginMissingOnServer(
+      _serverSyncKey(client, serverId: serverId),
+    ),
+  );
+
+  /// A ping that got no answer at all says nothing either way, so it leaves
+  /// the mark as it was.
+  Future<void> _notePluginMissing(
+    MediaServerClient client,
+    String? serverId,
+    _PluginAvailabilityStatus availability,
+  ) async {
+    final pref = UserPreferences.pluginMissingOnServer(
+      _serverSyncKey(client, serverId: serverId),
+    );
+    if (availability == _PluginAvailabilityStatus.available) {
+      if (_prefs.get(pref)) await _prefs.set(pref, false);
+    } else if (_lastPingNotFound && !_prefs.get(pref)) {
+      await _prefs.set(pref, true);
+    }
+  }
+
   /// Picking the device's own profile goes back to following it.
   Future<void> setSyncProfile(String profile) async {
     if (!supportedProfiles.contains(profile)) return;
@@ -587,6 +632,7 @@ class PluginSyncService extends ChangeNotifier {
       if (availability == _PluginAvailabilityStatus.available) {
         _syncRetryCount = 0;
       }
+      await _notePluginMissing(client, serverId, availability);
 
       // Reads the cache first, so messages are there even with no connection.
       await _messages?.refresh(client, serverId: serverId);
@@ -1380,6 +1426,7 @@ class PluginSyncService extends ChangeNotifier {
   }
 
   Future<Map<String, dynamic>?> _ping(MediaServerClient client) async {
+    _lastPingNotFound = false;
     final ep = await moonbaseEndpoint(client, _dio);
     if (ep == null) return null;
     final headers = ep.headers;
@@ -1395,7 +1442,11 @@ class PluginSyncService extends ChangeNotifier {
     } on DioException catch (e) {
       // On Silo a 404 can mean Moonbase was removed or reinstalled under a
       // new installation id, so look it up again next time.
-      if (e.response?.statusCode == 404) forgetMoonbaseEndpoint(client);
+      if (e.response?.statusCode == 404) {
+        forgetMoonbaseEndpoint(client);
+        _lastPingNotFound = client.serverType == ServerType.jellyfin ||
+            client.serverType == ServerType.emby;
+      }
     } catch (_) {}
     return null;
   }
@@ -2148,6 +2199,16 @@ class PluginSyncService extends ChangeNotifier {
     }
   }
 
+  /// An unset Movie or Episode toggle still follows the old single switch, so
+  /// sending its default would turn that off on the other devices.
+  bool _shouldExportSyncedField(SyncedField field) {
+    if (field.pref == UserPreferences.hideDetailsMediaDescriptionMovie ||
+        field.pref == UserPreferences.hideDetailsMediaDescriptionEpisode) {
+      return _prefs.containsPreference(field.pref);
+    }
+    return true;
+  }
+
   /// Serializes one table-driven field for the outgoing profile.
   dynamic _encodeSyncedField(SyncedField field) {
     switch (field.codec) {
@@ -2444,7 +2505,8 @@ class PluginSyncService extends ChangeNotifier {
       // Everything the field table describes. The bespoke entries below cover the
       // settings that need real logic rather than a straight codec.
       for (final field in syncedFields)
-        if (!field.receiveOnly) field.serverKey: _encodeSyncedField(field),
+        if (!field.receiveOnly && _shouldExportSyncedField(field))
+          field.serverKey: _encodeSyncedField(field),
       'sinceYouWatchedNumRows': _prefs.get(UserPreferences.sinceYouWatchedNumRows).value,
       'mediaBarEnabled': mediaBarEnabled,
       'mediaBarMode': mediaBarMode,
@@ -2549,8 +2611,6 @@ class PluginSyncService extends ChangeNotifier {
         UserPreferences.imdbMostPopularTvShowsEnabled,
       prefs.HomeSectionType.imdbLowestRatedMovies =>
         UserPreferences.imdbLowestRatedMoviesEnabled,
-      prefs.HomeSectionType.imdbTopEnglishMovies =>
-        UserPreferences.imdbTopEnglishMoviesEnabled,
       prefs.HomeSectionType.radarrCalendar =>
         UserPreferences.enableRadarrCalendar,
       prefs.HomeSectionType.sonarrCalendar =>

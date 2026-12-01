@@ -1,3 +1,4 @@
+import MediaPlayer
 import UIKit
 import QuartzCore
 import XCTest
@@ -678,5 +679,213 @@ final class DisplayCadenceTests: XCTestCase {
         XCTAssertFalse(slows(25, 60000.0 / 1001))
         XCTAssertFalse(fits(50, 60))
         XCTAssertFalse(slows(50, 60))
+    }
+}
+
+final class NowPlayingSubtitleTrackTests: XCTestCase {
+    private let tracks = [
+        NowPlayingSubtitleTrack(index: 2, label: "French Forced", language: "fre", forced: true),
+        NowPlayingSubtitleTrack(index: 3, label: "English", language: "eng"),
+        NowPlayingSubtitleTrack(index: 4, label: "French", language: "fre", hearingImpaired: true),
+    ]
+
+    private func option(_ id: String, type: MPNowPlayingInfoLanguageOptionType = .legible)
+        -> MPNowPlayingInfoLanguageOption
+    {
+        MPNowPlayingInfoLanguageOption(
+            type: type, languageTag: "en", characteristics: nil, displayName: id, identifier: id)
+    }
+
+    func testParsesFlutterTracks() {
+        let parsed = NowPlayingSubtitleTrack.parse([
+            ["index": 3, "label": "English", "language": "eng", "selected": false],
+            ["index": 4, "label": "French", "forced": true, "hearingImpaired": true, "selected": true],
+            ["label": "No index"],
+            ["index": -1, "label": "Missing stream index"],
+        ])
+
+        XCTAssertEqual(parsed.tracks, [
+            NowPlayingSubtitleTrack(index: 3, label: "English", language: "eng"),
+            NowPlayingSubtitleTrack(
+                index: 4, label: "French", forced: true, hearingImpaired: true),
+        ])
+        XCTAssertEqual(parsed.selected, 4)
+        XCTAssertNil(NowPlayingSubtitleTrack.parse(nil).selected)
+    }
+
+    func testLanguageOptionUsesCanonicalTagAndCharacteristics() {
+        let forced = tracks[0].languageOption
+        XCTAssertEqual(forced.languageTag, "fr")
+        XCTAssertEqual(forced.identifier, "2")
+        XCTAssertEqual(forced.displayName, "French Forced")
+        XCTAssertEqual(forced.languageOptionType, .legible)
+        XCTAssertEqual(
+            forced.languageOptionCharacteristics,
+            [MPLanguageOptionCharacteristicContainsOnlyForcedSubtitles])
+
+        let sdh = tracks[2].languageOption
+        XCTAssertEqual(
+            sdh.languageOptionCharacteristics,
+            [
+                MPLanguageOptionCharacteristicTranscribesSpokenDialog,
+                MPLanguageOptionCharacteristicDescribesMusicAndSound,
+            ])
+        XCTAssertNil(tracks[1].languageOption.languageOptionCharacteristics)
+        XCTAssertEqual(NowPlayingSubtitleTrack(index: 9, label: "Unknown").languageTag, "und")
+    }
+
+    func testChosenOptionMapsBackToItsTrack() {
+        XCTAssertEqual(NowPlayingSubtitleTrack.index(for: option("4"), in: tracks), 4)
+        XCTAssertNil(NowPlayingSubtitleTrack.index(for: option("7"), in: tracks))
+        XCTAssertNil(NowPlayingSubtitleTrack.index(for: option("3", type: .audible), in: tracks))
+    }
+
+    func testAutomaticChoicePrefersAFullTrackInThePreferredLanguage() {
+        XCTAssertEqual(
+            NowPlayingSubtitleTrack.automaticIndex(in: tracks, preferredLanguages: ["fr-CA", "en"]),
+            4)
+        XCTAssertEqual(
+            NowPlayingSubtitleTrack.automaticIndex(in: tracks, preferredLanguages: ["de", "en-GB"]),
+            3)
+        XCTAssertEqual(NowPlayingSubtitleTrack.automaticIndex(in: tracks, preferredLanguages: ["de"]), 3)
+        XCTAssertEqual(
+            NowPlayingSubtitleTrack.automaticIndex(in: [tracks[0]], preferredLanguages: ["de"]), 2)
+        XCTAssertNil(NowPlayingSubtitleTrack.automaticIndex(in: [], preferredLanguages: ["en"]))
+    }
+
+    func testAutomaticChoiceReadsTheAppsThreeLetterLanguages() {
+        XCTAssertEqual(
+            NowPlayingSubtitleTrack.automaticIndex(in: tracks, preferredLanguages: ["fre", "en"]),
+            4)
+        XCTAssertEqual(
+            NowPlayingSubtitleTrack.automaticIndex(in: tracks, preferredLanguages: ["eng", "fr"]),
+            3)
+    }
+
+    func testAutomaticChoicePrefersTheTrackThatWasLastOn() {
+        XCTAssertEqual(
+            NowPlayingSubtitleTrack.automaticIndex(
+                in: tracks, previous: tracks[2], preferredLanguages: ["en"]),
+            4)
+        let earlierEpisode = NowPlayingSubtitleTrack(
+            index: 9, label: "French SDH", language: "fra", hearingImpaired: true)
+        XCTAssertEqual(
+            NowPlayingSubtitleTrack.automaticIndex(
+                in: tracks, previous: earlierEpisode, preferredLanguages: ["en"]),
+            4)
+        let frenchFirst = [
+            NowPlayingSubtitleTrack(index: 6, label: "French", language: "fre"),
+            NowPlayingSubtitleTrack(index: 7, label: "French SDH", language: "fre", hearingImpaired: true),
+        ]
+        XCTAssertEqual(
+            NowPlayingSubtitleTrack.automaticIndex(
+                in: frenchFirst, previous: earlierEpisode, preferredLanguages: ["en"]),
+            7)
+        let plainFrench = NowPlayingSubtitleTrack(index: 9, label: "Français", language: "fra")
+        XCTAssertEqual(
+            NowPlayingSubtitleTrack.automaticIndex(
+                in: [tracks[2]], previous: plainFrench, preferredLanguages: ["en"]),
+            4)
+        let german = NowPlayingSubtitleTrack(index: 9, label: "German", language: "ger")
+        XCTAssertEqual(
+            NowPlayingSubtitleTrack.automaticIndex(
+                in: tracks, previous: german, preferredLanguages: ["en"]),
+            3)
+    }
+
+    @MainActor
+    func testRemoteChoiceReachesThePlayer() {
+        let controller = NowPlayingController()
+        controller.setSubtitleTracks(tracks, selected: nil)
+        var chosen: [Int] = []
+        controller.onSelectSubtitle = { index in
+            chosen.append(index)
+            return true
+        }
+
+        XCTAssertEqual(controller.selectLanguageOption(option("4"), enable: true), .success)
+        XCTAssertEqual(controller.selectLanguageOption(option("4"), enable: false), .success)
+        XCTAssertEqual(chosen, [4, -1])
+        XCTAssertEqual(controller.selectLanguageOption(option("7"), enable: true), .noSuchContent)
+        XCTAssertEqual(
+            controller.selectLanguageOption(option("3", type: .audible), enable: false),
+            .noSuchContent)
+        XCTAssertEqual(chosen, [4, -1])
+    }
+
+    @MainActor
+    func testRemoteChoiceFailsWithoutAPlayer() {
+        let controller = NowPlayingController()
+        controller.setSubtitleTracks(tracks, selected: 3)
+        XCTAssertEqual(
+            controller.selectLanguageOption(option("4"), enable: true),
+            .noActionableNowPlayingItem)
+
+        controller.onSelectSubtitle = { _ in false }
+        XCTAssertEqual(
+            controller.selectLanguageOption(option("4"), enable: true),
+            .noActionableNowPlayingItem)
+
+        controller.onSelectSubtitle = { _ in true }
+        controller.teardown()
+        XCTAssertEqual(controller.selectLanguageOption(option("4"), enable: true), .noSuchContent)
+    }
+}
+
+final class SubtitleFallbackFontTests: XCTestCase {
+    /// One line in a style font the file never attached and the device doesn't
+    /// have, the usual case for fansubs.
+    private func render(_ text: String) -> Data? {
+        let header = """
+            [Script Info]
+            ScriptType: v4.00+
+            PlayResX: 1200
+            PlayResY: 200
+
+            [V4+ Styles]
+            Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, \
+            BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, \
+            BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+            Style: Default,Missing Font,60,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,\
+            0,0,0,0,100,100,0,0,1,0,0,7,10,10,10,1
+
+            [Events]
+            Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+            """
+        let renderer = AssRenderer()
+        guard renderer.configure(header: header.data(using: .utf8)) else { return nil }
+        renderer.setFrameSize(width: 1200, height: 200)
+        renderer.processEvent(
+            "0,0,Default,,0,0,0,,{\\pos(20,20)}\(text)", startMs: 0, durationMs: 5000)
+        guard case .image(let image) = renderer.render(atTimeMs: 1000) else { return nil }
+        return image.dataProvider?.data as Data?
+    }
+
+    func testEveryBundledScriptDrawsWithItsOwnFont() {
+        let samples = [
+            ("Noto Sans", "Subtitles 0123"),
+            ("Noto Sans CJK SC", "中文字幕，繁體한국어カタカナ"),
+            ("Noto Sans Thai", "ภาษาไทย"),
+            ("Noto Sans Arabic", "العربية"),
+            ("Noto Sans Hebrew", "עברית"),
+            ("Noto Sans Devanagari", "हिन्दी"),
+            ("Noto Sans Telugu", "తెలుగు"),
+            ("Noto Sans Malayalam", "മലയാളം"),
+            ("Noto Sans Sinhala", "සිංහල"),
+            ("Noto Sans Khmer", "ភាសាខ្មែរ"),
+            ("Noto Sans Myanmar", "မြန်မာ"),
+            ("Noto Sans Georgian", "ქართული"),
+            ("Noto Sans Armenian", "Հայերեն"),
+            ("Noto Sans Ethiopic", "አማርኛ"),
+            ("Noto Sans Symbols 2", "✗✘"),
+            ("Noto Music", "𝄞𝄢"),
+        ]
+        for (family, text) in samples {
+            let fallback = render(text)
+            XCTAssertNotNil(fallback, family)
+            XCTAssertEqual(fallback, render("{\\fn\(family)}\(text)"), family)
+            // Missing glyphs all draw the same box, so only real ones change when reversed.
+            XCTAssertNotEqual(fallback, render(String(text.reversed())), family)
+        }
     }
 }

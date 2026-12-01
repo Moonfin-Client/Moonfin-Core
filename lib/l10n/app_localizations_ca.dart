@@ -69,6 +69,35 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get absApiKey => 'Clau de l\'API';
+
+  @override
+  String get absApiKeyHint =>
+      'Crea\'n una a Audiobookshelf a Settings > API Keys i enganxa-la aquí.';
+
+  @override
+  String get absOpenId => 'OpenID';
+
+  @override
+  String get absOpenIdIntro =>
+      'Inicia la sessió a la pàgina d\'inici de sessió del teu servidor, al navegador. Moonfin acaba d\'iniciar la sessió quan la pàgina et torna a l\'app.';
+
+  @override
+  String get absOpenIdWaiting =>
+      'Acaba d\'iniciar la sessió a la pàgina que s\'ha obert al navegador.';
+
+  @override
+  String get absOpenIdOpen => 'Obre la pàgina d\'inici de sessió';
+
+  @override
+  String get absOpenIdOpenAgain => 'Torna-la a obrir';
+
+  @override
+  String absOpenIdRedirectRefused(String address) {
+    return 'Audiobookshelf no ha acceptat l\'adreça d\'inici de sessió de Moonfin. Un administrador ha d\'afegir $address a Allowed Mobile Redirect URIs, a la configuració d\'autenticació d\'Audiobookshelf.';
+  }
+
+  @override
   String get quickConnect => 'Quick Connect';
 
   @override
@@ -168,6 +197,23 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get accountActive => 'Actiu';
+
+  @override
+  String get profilePictureChange => 'Change picture';
+
+  @override
+  String get profilePictureRemove => 'Remove picture';
+
+  @override
+  String get profilePictureEditHint => 'Change profile picture';
+
+  @override
+  String profilePictureUnsupported(String server) {
+    return 'This image can\'t be used as a profile picture on $server';
+  }
+
+  @override
+  String get profilePictureFailed => 'Couldn\'t update the profile picture';
 
   @override
   String get addUser => 'Afegeix usuari';
@@ -499,6 +545,13 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get showTechnicalDetailsSubtitle =>
       'Mostra el còdec, la resolució i la informació del flux al resum del bàner';
+
+  @override
+  String get detailShowFullDate => 'Mostra la data completa';
+
+  @override
+  String get detailShowFullDateSubtitle =>
+      'Mostra la data completa d\'estrena o d\'emissió en lloc de només l\'any a les pàgines de detalls';
 
   @override
   String get recommendationSystem => 'Sistema de recomanacions';
@@ -1973,13 +2026,13 @@ class AppLocalizationsCa extends AppLocalizations {
   String get carServerUnreachable => 'No es pot connectar amb el teu servidor';
 
   @override
-  String get carListenNow => 'Listen Now';
+  String get carListenNow => 'Escolta ara';
 
   @override
-  String get carRecentlyPlayed => 'Recently Played';
+  String get carRecentlyPlayed => 'Reproduït recentment';
 
   @override
-  String get carInstantMix => 'Instant Mix';
+  String get carInstantMix => 'Mescla instantània';
 
   @override
   String downloadsCount(int count) {
@@ -2172,6 +2225,24 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get hideMpvStats => 'Amaga les estadístiques de mpv (Shift+I)';
+
+  @override
+  String get showPlaybackStats => 'Mostra les estadístiques de reproducció';
+
+  @override
+  String get hidePlaybackStats => 'Amaga les estadístiques de reproducció';
+
+  @override
+  String get playbackStatsNetworkActivity => 'Activitat de xarxa';
+
+  @override
+  String get playbackStatsBufferHealth => 'Estat del búfer';
+
+  @override
+  String get playbackStatsBufferMemory => 'Memòria del búfer';
+
+  @override
+  String get playbackStatsRebuffers => 'Recàrregues del búfer';
 
   @override
   String get keyboardShortcutsTitle => 'Dreceres de teclat';
@@ -2761,6 +2832,13 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get watchChannelLive => 'Mira el canal en directe';
+
+  @override
+  String get liveTvWatchFromStart => 'Mira-ho des del principi';
+
+  @override
+  String get liveTvRecordingFromStartPrompt =>
+      'S\'està enregistrant aquest programa, així que el pots veure des del principi.';
 
   @override
   String get close => 'Tanca';
@@ -3698,6 +3776,13 @@ class AppLocalizationsCa extends AppLocalizations {
       'Desplaça el controlador cap amunt o cap avall per canviar la brillantor a l\'esquerra i el volum a la dreta';
 
   @override
+  String get playerSwipeSeek => 'Llisca per avançar o retrocedir';
+
+  @override
+  String get playerSwipeSeekDescription =>
+      'Llisca cap a l\'esquerra o cap a la dreta al reproductor per retrocedir o avançar mentre els controls estan amagats';
+
+  @override
   String get invertGestureIndicators => 'Inverteix els indicadors de gestos';
 
   @override
@@ -4254,6 +4339,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'Manual (trieu els formats a continuació)';
 
   @override
+  String get settingsAudioPassthroughSystemNote =>
+      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+
+  @override
   String get settingsAudioPassthroughOutput => 'Sortida del passthrough';
 
   @override
@@ -4270,6 +4359,34 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughOutputIecLabel => 'Aplicació (IEC)';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHd =>
+      'Empaquetador de l\'app només per a TrueHD';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHdLabel =>
+      'App (només TrueHD)';
+
+  @override
+  String get settingsAudioPassthroughOutputPlatformHint =>
+      'Funciona amb la majoria de televisors i receptors. Comença per aquí.';
+
+  @override
+  String get settingsAudioPassthroughOutputIecHint =>
+      'Prova-ho si el passthrough no fa so o falla amb «Automàtic».';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHdHint =>
+      'Prova-ho si el TrueHD es reprodueix sense Atmos amb «Automàtic», però els altres formats no s\'inicien amb l\'empaquetador de l\'app.';
+
+  @override
+  String get settingsAudioPassthroughFallback =>
+      'Descodifica el passthrough silenciós';
+
+  @override
+  String get settingsAudioPassthroughFallbackDescription =>
+      'Si la sortida no pot reproduir una pista de passthrough i queda en silenci, descodifica-la en aquest dispositiu.';
 
   @override
   String get settingsDownmixToStereoDescription =>
@@ -6228,6 +6345,27 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get keep => 'Mantenir';
+
+  @override
+  String get removeRequest => 'Elimina la sol·licitud';
+
+  @override
+  String removeFailedRequestForTitle(String title) {
+    return 'La teva sol·licitud fallida de «$title» s\'eliminarà. La pots tornar a sol·licitar més tard.';
+  }
+
+  @override
+  String get removeFailedRequestRefused =>
+      'La sol·licitud no s\'ha eliminat. S\'ha tornat a provar o n\'ha arribat una part.';
+
+  @override
+  String removeOthersFailedRequestForTitle(String title, String name) {
+    return 'La sol·licitud fallida de «$title» feta per $name s\'eliminarà. La podrà tornar a sol·licitar més tard.';
+  }
+
+  @override
+  String get removeFailedRequestError =>
+      'No s\'ha pogut eliminar la sol·licitud. Torna-ho a provar.';
 
   @override
   String get itemNotFoundInLibrary =>
@@ -13280,6 +13418,66 @@ class AppLocalizationsCa extends AppLocalizations {
       'Quan Match Frame Rate està desactivat, reprodueix el vídeo de 24 fps un 0,1 % més lent perquè s\'ajusti al televisor sense perdre fotogrames. No s\'utilitza quan l\'àudio passa directament a un receptor.';
 
   @override
+  String get upscaleLowResolutionVideo =>
+      'Augmenta la resolució del vídeo per sota de 1080p';
+
+  @override
+  String get upscaleLowResolutionVideoSubtitle =>
+      'Fa més nítid el vídeo SD i 720p perquè s\'ajusti a la pantalla. Requereix iOS, tvOS o macOS 26 i consumeix més energia. L\'HDR i el Dolby Vision es reprodueixen com sempre.';
+
+  @override
+  String get upscaleFullHdVideo => 'Augmenta la resolució del vídeo 1080p';
+
+  @override
+  String get upscaleFullHdVideoSubtitle =>
+      'Fa més nítid el vídeo 1080p en pantalles de resolució superior a 1080p, com ara un televisor 4K. Requereix iOS, tvOS o macOS 26 i consumeix més energia. A l\'Apple TV, el Dolby Atmos dins de Dolby Digital Plus es reprodueix com a so envoltant normal.';
+
+  @override
+  String get upscaleAnimationLineArt =>
+      'Augmenta la resolució de l\'anime amb un escalador per a dibuix lineal';
+
+  @override
+  String get upscaleAnimationLineArtSubtitle =>
+      'Fa servir un escalador pensat per a l\'animació dibuixada a les sèries d\'animació i a tot el que sigui del gènere Anime, fins a 1080p. Requereix iOS, tvOS o macOS 26 i consumeix més energia.';
+
+  @override
+  String get hdrToneMapping => 'Mapatge de tons HDR';
+
+  @override
+  String get hdrToneMappingDescription =>
+      'Estableix aquí la brillantor màxima de la pantalla, i Moonfin aplicarà el mapatge de tons als títols HDR10 masteritzats amb més brillantor, en lloc de fer-ho la pantalla. Requereix tvOS o macOS 26. El Dolby Vision i l\'HDR10+ es reprodueixen com sempre. A l\'Apple TV, el Dolby Atmos en Dolby Digital Plus es reprodueix com a so envoltant normal.';
+
+  @override
+  String get binauralHeadphones => 'Àudio binaural per als auriculars';
+
+  @override
+  String get binauralHeadphonesSubtitle =>
+      'Reprodueix l\'àudio 5.1 i 7.1 com a estèreo 3D, de manera que el so envoltant t\'arriba de tot arreu. Només s\'utilitza mentre hi ha auriculars connectats.';
+
+  @override
+  String get loudnessTarget => 'Sonoritat objectiu';
+
+  @override
+  String get loudnessTargetDescription =>
+      'Apuja les pel·lícules i les sèries mesclades amb poc volum fins a una sonoritat uniforme. Mai no abaixa res. Mentre està activat, l\'Atmos es reprodueix com a so envoltant normal i el passthrough es desactiva.';
+
+  @override
+  String get loudnessTargetStandard => 'Estàndard (-24 LUFS)';
+
+  @override
+  String get loudnessTargetLoud => 'Fort (-16 LUFS)';
+
+  @override
+  String get bufferAhead => 'Búfer anticipat';
+
+  @override
+  String get bufferAheadDescription =>
+      'Fins on es carrega per endavant un vídeo mentre es reprodueix. Un valor més alt ajuda amb una connexió feble, però fa servir més emmagatzematge. No afecta la TV en directe ni els vídeos transcodificats.';
+
+  @override
+  String get bufferAheadWholeVideo => 'Vídeo sencer';
+
+  @override
   String get cadenceTipTitle => 'Activa Match Frame Rate';
 
   @override
@@ -13327,6 +13525,13 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get preferExternalSubtitlesSubtitle =>
       'Prioritza els fitxers de subtítols externs per sobre de les pistes incrustades.';
+
+  @override
+  String get rewindSubtitles => 'Subtítols en els retrocessos curts';
+
+  @override
+  String get rewindSubtitlesDescription =>
+      'Amb els subtítols desactivats, si tornes enrere 30 segons o menys, es mostren fins que la reproducció arriba al punt on eres.';
 
   @override
   String get webDiagnostics => 'Diagnòstic web';
@@ -15826,6 +16031,18 @@ class AppLocalizationsCa extends AppLocalizations {
   String get personalRatingNumeric => 'Puntuació numèrica d\'1 a 10';
 
   @override
+  String get personalRatingIntervals => 'Intervals de valoració';
+
+  @override
+  String get personalRatingIntervalWhole => 'Enter (1)';
+
+  @override
+  String get personalRatingIntervalHalf => 'Mig (0,5)';
+
+  @override
+  String get personalRatingIntervalQuarter => 'Quart (0,25)';
+
+  @override
   String get rate => 'Puntuar';
 
   @override
@@ -15973,6 +16190,53 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get hideDetailsMediaDescriptionSubtitle =>
       'Amaga el text descriptiu de la pel·lícula o de l\'episodi.';
+
+  @override
+  String get toggleMediaDescriptionVisibility =>
+      'Commuta la visibilitat de les descripcions dels mitjans';
+
+  @override
+  String get toggleMediaDescriptionVisibilityDescription =>
+      'Amaga les descripcions dels mitjans a diverses pàgines de detalls.';
+
+  @override
+  String get mediaDescriptionVisibilityTitle =>
+      'Visibilitat de les descripcions dels mitjans';
+
+  @override
+  String get hideMediaDescriptionMovie => 'Pàgines de pel·lícules';
+
+  @override
+  String get hideMediaDescriptionMovieSubtitle =>
+      'Amaga les descripcions a les pàgines de detalls de les pel·lícules';
+
+  @override
+  String get hideMediaDescriptionShow => 'Pàgines de sèries';
+
+  @override
+  String get hideMediaDescriptionShowSubtitle =>
+      'Amaga les descripcions a les pàgines de detalls de les sèries';
+
+  @override
+  String get hideMediaDescriptionSeason => 'Pàgines de temporades';
+
+  @override
+  String get hideMediaDescriptionSeasonSubtitle =>
+      'Amaga les descripcions a les pàgines de detalls de les temporades';
+
+  @override
+  String get hideMediaDescriptionEpisode => 'Pàgines d\'episodis';
+
+  @override
+  String get hideMediaDescriptionEpisodeSubtitle =>
+      'Amaga les descripcions a les pàgines de detalls dels episodis, a les llistes d\'episodis de les temporades i al calaix del reproductor';
+
+  @override
+  String get hideMediaDescriptionBoxSet => 'Pàgines de col·leccions';
+
+  @override
+  String get hideMediaDescriptionBoxSetSubtitle =>
+      'Amaga les descripcions a les pàgines de col·leccions i de recopilatoris';
 
   @override
   String get detailUseSeriesThumbnails => 'Utilitza les miniatures de la sèrie';
@@ -17610,6 +17874,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'S\'ha finalitzat la reproducció al servidor Silo.';
 
   @override
+  String get siloPlaybackStoppedOnServer =>
+      'S\'ha aturat la reproducció al servidor Silo.';
+
+  @override
   String siloPinTitle(String name) {
     return 'PIN de $name';
   }
@@ -18664,10 +18932,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get clickpadSeekingPausedOnly => 'Només en pausa';
 
   @override
-  String get topNavbarStyle => 'Top Bar Style';
+  String get topNavbarStyle => 'Estil de la barra superior';
 
   @override
-  String get topNavbarStyleClassic => 'Classic';
+  String get topNavbarStyleClassic => 'Clàssic';
 
   @override
   String get topNavbarStyleTabline => 'Tabline';
@@ -18676,51 +18944,397 @@ class AppLocalizationsCa extends AppLocalizations {
   String get topNavbarStyleAtlas => 'Atlas';
 
   @override
-  String get topNavbarStyleClassicHint => 'The standard bar';
+  String get topNavbarStyleClassicHint => 'La barra estàndard';
 
   @override
   String get topNavbarStyleTablineHint =>
-      'Text tabs with an underline, no pill';
+      'Pestanyes de text amb un subratllat, sense píndola';
 
   @override
   String get topNavbarStyleAtlasHint =>
-      'Tabs open a panel with shortcuts and artwork';
+      'Les pestanyes obren un panell amb dreceres i il·lustracions';
 
   @override
-  String get sidebarStyle => 'Sidebar Style';
+  String get sidebarStyle => 'Estil de la barra lateral';
 
   @override
-  String get sidebarStyleClassic => 'Classic';
+  String get sidebarStyleClassic => 'Clàssic';
 
   @override
-  String get sidebarStyleReel => 'Reel';
+  String get sidebarStyleReel => 'Bobina';
 
   @override
   String get sidebarStyleMosaic => 'Mosaic';
 
   @override
-  String get sidebarStyleClassicHint => 'The standard sidebar';
+  String get sidebarStyleClassicHint => 'La barra lateral estàndard';
 
   @override
-  String get sidebarStyleReelHint =>
-      'A wheel that turns through the destinations';
+  String get sidebarStyleReelHint => 'Una roda que gira entre les destinacions';
 
   @override
-  String get sidebarStyleMosaicHint => 'A panel of tiles with library artwork';
+  String get sidebarStyleMosaicHint =>
+      'Un panell de requadres amb il·lustracions de les biblioteques';
 
   @override
   String navContinueIn(String section) {
-    return 'Continue in $section';
+    return 'Continua a $section';
   }
 
   @override
   String navFeatured(String title) {
-    return 'Featured: $title';
+    return 'Destacat: $title';
   }
 
   @override
-  String get navOpenMenu => 'Open menu';
+  String get navOpenMenu => 'Obre el menú';
 
   @override
-  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+  String get navReelSwipeHint =>
+      'Llisca per fer-la girar i toca el centre per anar-hi';
+
+  @override
+  String siloSectionBecauseYouEnjoy(String genres) {
+    return 'Perquè t\'agraden $genres';
+  }
+
+  @override
+  String get siloSectionBecauseYouWatched => 'Perquè vas veure';
+
+  @override
+  String siloSectionBecauseYouWatchedTitle(String title) {
+    return 'Perquè vas veure $title';
+  }
+
+  @override
+  String get siloSectionForYou => 'Per a tu';
+
+  @override
+  String get siloSectionHiddenGems => 'Joies amagades';
+
+  @override
+  String get siloSectionHighlyRatedInLibrary =>
+      'Molt ben valorat a la teva biblioteca';
+
+  @override
+  String get siloSectionNextInYourSeries => 'El següent de les teves sèries';
+
+  @override
+  String get siloSectionPickedFromYourHistory => 'Triat del teu historial';
+
+  @override
+  String get siloSectionPopularOnServer => 'Popular en aquest servidor';
+
+  @override
+  String get siloSectionProfilesLikeYouEnjoyed =>
+      'Han agradat a perfils com el teu';
+
+  @override
+  String get siloSectionRandomPicks => 'Seleccions aleatòries';
+
+  @override
+  String get siloSectionRecentlyAddedAudiobooks =>
+      'Audiollibres afegits recentment';
+
+  @override
+  String get siloSectionRecentlyAddedEbooks =>
+      'Llibres electrònics afegits recentment';
+
+  @override
+  String siloSectionRecentlyAddedIn(String library) {
+    return 'Afegit recentment a $library';
+  }
+
+  @override
+  String get siloSectionRecentlyAddedManga => 'Manga afegit recentment';
+
+  @override
+  String get siloSectionRecentlyAddedMovies =>
+      'Pel·lícules afegides recentment';
+
+  @override
+  String get siloSectionRecentlyAddedTv => 'TV afegida recentment';
+
+  @override
+  String get siloSectionRecentlyReleasedAudiobooks =>
+      'Audiollibres publicats recentment';
+
+  @override
+  String get siloSectionRecentlyReleasedEbooks =>
+      'Llibres electrònics publicats recentment';
+
+  @override
+  String siloSectionRecentlyReleasedEpisodesIn(String library) {
+    return 'Episodis publicats recentment a $library';
+  }
+
+  @override
+  String siloSectionRecentlyReleasedIn(String library) {
+    return 'Publicat recentment a $library';
+  }
+
+  @override
+  String get siloSectionRecentlyReleasedManga => 'Manga publicat recentment';
+
+  @override
+  String get siloSectionRecentlyReleasedMovies =>
+      'Pel·lícules publicades recentment';
+
+  @override
+  String get siloSectionRecommendedForYou => 'Recomanat per a tu';
+
+  @override
+  String get siloSectionReturningShows => 'Sèries en emissió';
+
+  @override
+  String get siloSectionSeasonalChristmasClassics => 'Clàssics de Nadal';
+
+  @override
+  String get siloSectionSeasonalChristmasComedies => 'Comèdies de Nadal';
+
+  @override
+  String get siloSectionSeasonalChristmasFamily => 'Nadal en família';
+
+  @override
+  String get siloSectionSeasonalChristmasFavorites => 'Preferits de Nadal';
+
+  @override
+  String get siloSectionSeasonalChristmasHallmark => 'Nadal de Hallmark';
+
+  @override
+  String get siloSectionSeasonalChristmasRomcoms =>
+      'Comèdies romàntiques de Nadal';
+
+  @override
+  String get siloSectionSeasonalEasterFaith => 'Històries de Pasqua';
+
+  @override
+  String get siloSectionSeasonalEasterFamily => 'Pel·lícules de Pasqua';
+
+  @override
+  String get siloSectionSeasonalFamilyMovieNightFavorites =>
+      'Preferits de la família';
+
+  @override
+  String get siloSectionSeasonalFamilyMovieNight => 'Nit de cinema en família';
+
+  @override
+  String get siloSectionSeasonalHalloweenAnimated => 'Halloween animat';
+
+  @override
+  String get siloSectionSeasonalHalloweenFamily => 'Halloween en família';
+
+  @override
+  String get siloSectionSeasonalHalloweenFavorites => 'Preferits de Halloween';
+
+  @override
+  String get siloSectionSeasonalHalloweenHorror => 'Terror de Halloween';
+
+  @override
+  String get siloSectionSeasonalHalloweenTv => 'TV de Halloween';
+
+  @override
+  String get siloSectionSeasonalNewYearFavorites => 'Pel·lícules de Cap d\'Any';
+
+  @override
+  String get siloSectionSeasonalSaturdayMorningCartoons =>
+      'Dibuixos animats de dissabte al matí';
+
+  @override
+  String get siloSectionSeasonalSaturdayMorningModern =>
+      'Preferits de dissabte al matí';
+
+  @override
+  String get siloSectionSeasonalSaturdayMorningNineties =>
+      'Matins de dissabte dels anys 90';
+
+  @override
+  String get siloSectionSeasonalStPatricksIrishFilm => 'Cinema irlandès';
+
+  @override
+  String get siloSectionSeasonalStPatricksIrishTv => 'TV irlandesa';
+
+  @override
+  String get siloSectionSeasonalSummerBlockbusters =>
+      'Èxits de taquilla d\'estiu';
+
+  @override
+  String get siloSectionSeasonalSummerClassicSummer =>
+      'Pel·lícules clàssiques d\'estiu';
+
+  @override
+  String get siloSectionSeasonalSummerNostalgia => 'Nostàlgia d\'estiu';
+
+  @override
+  String get siloSectionSeasonalThanksgivingFavorites =>
+      'Pel·lícules d\'Acció de Gràcies';
+
+  @override
+  String get siloSectionSeasonalThanksgivingFeelGood =>
+      'Preferits que et fan sentir bé';
+
+  @override
+  String get siloSectionSeasonalValentinesFavorites =>
+      'Preferits de Sant Valentí';
+
+  @override
+  String get siloSectionSeasonalValentinesLoveStories =>
+      'Històries d\'amor clàssiques';
+
+  @override
+  String get siloSectionSeasonalValentinesRomanticDramas => 'Drames romàntics';
+
+  @override
+  String get siloSectionSeasonalValentinesRomcoms =>
+      'Comèdies romàntiques de Sant Valentí';
+
+  @override
+  String get siloSectionSeasonalPicks => 'Seleccions de temporada';
+
+  @override
+  String siloSectionTopGenre(String genre) {
+    return 'El millor de $genre';
+  }
+
+  @override
+  String get siloSectionTopPicksToday => 'Millors recomanacions d\'avui';
+
+  @override
+  String get siloSectionTopRated => 'Els més valorats';
+
+  @override
+  String get siloSectionTopRatedMovies => 'Pel·lícules més valorades';
+
+  @override
+  String get siloSectionTopRatedTv => 'Sèries més valorades';
+
+  @override
+  String get siloSectionTrendingOnServer => 'Tendències al servidor';
+
+  @override
+  String get siloSectionTrendingThisWeek => 'Tendències d\'aquesta setmana';
+
+  @override
+  String get recordingsScopeMine => 'Els meus';
+
+  @override
+  String get recordingsScopeEveryone => 'Tothom';
+
+  @override
+  String get myRecordings => 'Els meus enregistraments';
+
+  @override
+  String get myRecordingsEmpty =>
+      'Els enregistraments que programis es mostraran aquí.';
+
+  @override
+  String get addToMyRecordings => 'Afegeix als meus enregistraments';
+
+  @override
+  String get addedToMyRecordings => 'S\'ha afegit als meus enregistraments';
+
+  @override
+  String get addSeriesToMyRecordings =>
+      'Afegeix la sèrie als meus enregistraments';
+
+  @override
+  String ownerRecordingOne(String name) {
+    return '$name ho està enregistrant';
+  }
+
+  @override
+  String ownerRecordingTwo(String first, String second) {
+    return '$first i $second ho estan enregistrant';
+  }
+
+  @override
+  String ownerRecordingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count altres usuaris ho estan enregistrant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ownerWaitingOne(String name) {
+    return '$name també ho està esperant';
+  }
+
+  @override
+  String ownerWaitingTwo(String first, String second) {
+    return '$first i $second també ho estan esperant';
+  }
+
+  @override
+  String ownerWaitingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count altres usuaris també ho estan esperant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedCancelOne(String name) {
+    return '$name també té això a «Els meus enregistraments». Si ho cancel·les, s\'aturarà per a tothom.';
+  }
+
+  @override
+  String sharedCancelTwo(String first, String second) {
+    return '$first i $second també tenen això a «Els meus enregistraments». Si ho cancel·les, s\'aturarà per a tothom.';
+  }
+
+  @override
+  String sharedCancelMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count usuaris més també tenen això a «Els meus enregistraments». Si ho cancel·les, s\'aturarà per a tothom.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedDeleteOne(String name) {
+    return '$name també té això a «Els meus enregistraments». Si ho suprimeixes, s\'eliminarà per a tothom.';
+  }
+
+  @override
+  String sharedDeleteTwo(String first, String second) {
+    return '$first i $second també tenen això a «Els meus enregistraments». Si ho suprimeixes, s\'eliminarà per a tothom.';
+  }
+
+  @override
+  String sharedDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count usuaris més també tenen això a «Els meus enregistraments». Si ho suprimeixes, s\'eliminarà per a tothom.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sharedKeep => 'Mantenir';
+
+  @override
+  String get sharedCancelForEveryone => 'Cancel·la per a tothom';
+
+  @override
+  String get sharedDeleteForEveryone => 'Suprimeix per a tothom';
+
+  @override
+  String get sharedSeriesChange =>
+      'Altres usuaris també enregistren aquesta sèrie. Els canvis s\'aplicaran a tothom.';
+
+  @override
+  String get sharedKeepAsIs => 'Deixa-ho tal com està';
+
+  @override
+  String get sharedChangeForEveryone => 'Canvia per a tothom';
 }

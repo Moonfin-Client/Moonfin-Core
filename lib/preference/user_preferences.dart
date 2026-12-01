@@ -180,6 +180,7 @@ class UserPreferences extends ChangeNotifier {
     _seedClockFormatFromSystem();
     _migrateScreensaverPreferences();
     _migrateSystemImePreference();
+    seedHideDescriptionTogglesFromLegacy();
   }
 
   // Carry over the pre-rename jellyseerr* preference keys to their seerr* names.
@@ -364,6 +365,20 @@ class UserPreferences extends ChangeNotifier {
     if (_store.get(legacy)) _store.set(style, KeyboardStyle.native);
   }
 
+  /// Carries the old single switch into the Movie and Episode toggles that
+  /// replaced it, unless they were already set.
+  void seedHideDescriptionTogglesFromLegacy() {
+    if (!get(hideDetailsMediaDescription)) return;
+    for (final pref in [
+      hideDetailsMediaDescriptionMovie,
+      hideDetailsMediaDescriptionEpisode,
+    ]) {
+      if (!containsPreference(pref)) {
+        _store.set(getEffectivePreference(pref), true);
+      }
+    }
+  }
+
   // On first run, default the 12h/24h clock to the device's locale so users in
   // 24h regions aren't stuck on 12h. Runs once; an explicit choice is kept.
   void _seedClockFormatFromSystem() {
@@ -479,6 +494,9 @@ class UserPreferences extends ChangeNotifier {
     'smart_downloads_applied_keep_ready',
     // Per account but never synced: the profile this device syncs with.
     'pref_plugin_sync_profile',
+    // Per account but never synced: Mine or Everyone on the Recordings
+    // screen, which only means something for that user on that server.
+    'pref_livetv_recordings_scope',
     // Newly synced settings. Anything that goes to the server profile has to be stored
     // per server and user, or one server's value is read back on the next.
     'all_genres_image_type',
@@ -520,7 +538,6 @@ class UserPreferences extends ChangeNotifier {
     'imdb_most_popular_tv_shows_enabled',
     'imdb_top_250_movies_enabled',
     'imdb_top_250_tv_shows_enabled',
-    'imdb_top_english_movies_enabled',
     'live_tv_channel_sort_by',
     'live_tv_last_channel_id',
     'music_playback_time_display',
@@ -619,8 +636,14 @@ class UserPreferences extends ChangeNotifier {
     'pref_music_library_style',
     'pref_detail_expanded_tabs',
     'pref_detail_show_technical_details',
+    'pref_detail_show_full_date',
     'pref_detail_trailers_external',
     'pref_hide_details_media_description',
+    'pref_hide_details_media_description_movie',
+    'pref_hide_details_media_description_show',
+    'pref_hide_details_media_description_season',
+    'pref_hide_details_media_description_episode',
+    'pref_hide_details_media_description_box_set',
     'pref_detail_use_series_thumbnails',
     'pref_hide_home_media_description',
     'pref_hide_home_watch_progress',
@@ -715,6 +738,7 @@ class UserPreferences extends ChangeNotifier {
     'prefer_sdh_subtitles',
     'prefer_text_subtitles',
     'prefer_external_subtitles',
+    'pref_rewind_subtitles',
     'app_theme_id',
     'pref_custom_theme_id',
     'pref_glass_quality',
@@ -783,6 +807,7 @@ class UserPreferences extends ChangeNotifier {
     'mediaBarNewReleaseKinds',
     'mediaBarNewMovieDays',
     'mediaBarNewMovieDetail',
+    'mediaBarFollowedFirst',
     'mediaBarOverlayOpacity',
     'mediaBarOverlayColor',
     'navbarOpacity',
@@ -814,6 +839,8 @@ class UserPreferences extends ChangeNotifier {
     'pref_home_backdrop_style',
     'pref_show_details_backdrop',
     'pref_details_backdrop_size',
+    'pref_details_backdrop_shuffle',
+    'pref_details_backdrop_interval_ms',
     'detailsBackgroundBlurAmount',
     'browsingBackgroundBlurAmount',
     'enableAdditionalRatings',
@@ -822,6 +849,7 @@ class UserPreferences extends ChangeNotifier {
     'showRatingBadges',
     'enableEpisodeRatings',
     'pref_personal_rating_style',
+    'pref_personal_rating_intervals',
     'tmdbApiKey',
     'seerrBlockNsfw',
     'seerrShowMissingCollectionItems',
@@ -1097,14 +1125,19 @@ class UserPreferences extends ChangeNotifier {
         )
       : const AudioCapabilityProfile.optimistic();
 
-  /// Whether the IEC app packer is the active output path: the preference is
-  /// set, the engine is Media3, and this is Android TV. The single choke
-  /// point that keeps every other engine and platform untouched.
-  bool get media3IecPackerSelected =>
-      get(audioPassthroughOutput) == AudioPassthroughOutput.iecPacker &&
+  /// The live passthrough output: the preference when the engine is Media3
+  /// on Android TV, otherwise [AudioPassthroughOutput.platform]. The single
+  /// choke point that keeps every other engine and platform untouched.
+  AudioPassthroughOutput get media3PassthroughOutput =>
       get(playbackEnginePreference) == PlaybackEnginePreference.media3 &&
-      PlatformDetection.isAndroid &&
-      PlatformDetection.isTV;
+          PlatformDetection.isAndroid &&
+          PlatformDetection.isTV
+      ? get(audioPassthroughOutput)
+      : AudioPassthroughOutput.platform;
+
+  /// Whether the IEC app packer carries every eligible codec.
+  bool get media3IecPackerSelected =>
+      media3PassthroughOutput == AudioPassthroughOutput.iecPacker;
 
   // Mode-aware passthrough resolution. Disabled bitstreams nothing, auto
   // follows the detected hardware capability, and manual follows the stored
@@ -1112,19 +1145,24 @@ class UserPreferences extends ChangeNotifier {
   // the live detected profile is used. Under the IEC packer the capability
   // predicate is the codec's IEC carrier eligibility instead of the raw
   // passthrough encoding, so auto mode and the advertised server profile
-  // follow what the IEC path can actually carry.
+  // follow what the IEC path can actually carry. [appPacked] overrides that
+  // per codec, for the TrueHD-only packer.
   bool _resolvePassthrough(
     Preference<bool> pref,
     bool Function(AudioCapabilityProfile) capabilityOf,
     bool Function(AudioCapabilityProfile) iecCapabilityOf,
-    AudioCapabilityProfile? profile,
-  ) {
-    switch (get(audioPassthroughMode)) {
+    AudioCapabilityProfile? profile, {
+    bool? appPacked,
+  }) {
+    final mode = PlatformDetection.systemDecidesPassthrough
+        ? AudioPassthroughMode.auto
+        : get(audioPassthroughMode);
+    switch (mode) {
       case AudioPassthroughMode.disabled:
         return false;
       case AudioPassthroughMode.auto:
         final capabilities = profile ?? detectedAudioCapabilities;
-        return media3IecPackerSelected
+        return (appPacked ?? media3IecPackerSelected)
             ? iecCapabilityOf(capabilities)
             : capabilityOf(capabilities);
       case AudioPassthroughMode.manual:
@@ -1173,6 +1211,7 @@ class UserPreferences extends ChangeNotifier {
         (p) => p.canPassthroughTrueHd,
         (p) => p.canIecTrueHd,
         profile,
+        appPacked: media3PassthroughOutput != AudioPassthroughOutput.platform,
       );
 
   /// The effective passthrough codec set for the current mode, in wire form
@@ -1485,6 +1524,16 @@ class UserPreferences extends ChangeNotifier {
   static final detailsBackdropSize = Preference(
     key: 'pref_details_backdrop_size',
     defaultValue: detailsBackdropFullScreen,
+  );
+
+  static final detailsBackdropShuffle = Preference(
+    key: 'pref_details_backdrop_shuffle',
+    defaultValue: true,
+  );
+
+  static final detailsBackdropIntervalMs = Preference(
+    key: 'pref_details_backdrop_interval_ms',
+    defaultValue: 15000,
   );
 
   /// Plays retro games through the native libretro backend instead of the
@@ -1978,6 +2027,13 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: false,
   );
 
+  /// When on, details pages display the full release or air date instead of
+  /// only the production year. Stored per server like [detailScreenStyle].
+  static final detailShowFullDate = Preference(
+    key: 'pref_detail_show_full_date',
+    defaultValue: false,
+  );
+
   /// When on, the details screen hands remote trailers to the system, the
   /// YouTube app on TV or the browser elsewhere, instead of the in-app
   /// player. Local trailers are server files only this app can stream, so
@@ -1990,6 +2046,36 @@ class UserPreferences extends ChangeNotifier {
   /// When on, media description paragraph on the details page is hidden.
   static final hideDetailsMediaDescription = Preference(
     key: 'pref_hide_details_media_description',
+    defaultValue: false,
+  );
+
+  /// Hides the description on movie detail pages.
+  static final hideDetailsMediaDescriptionMovie = Preference(
+    key: 'pref_hide_details_media_description_movie',
+    defaultValue: false,
+  );
+
+  /// Hides the description on show detail pages.
+  static final hideDetailsMediaDescriptionShow = Preference(
+    key: 'pref_hide_details_media_description_show',
+    defaultValue: false,
+  );
+
+  /// Hides the description on season detail pages.
+  static final hideDetailsMediaDescriptionSeason = Preference(
+    key: 'pref_hide_details_media_description_season',
+    defaultValue: false,
+  );
+
+  /// Hides the description on episode detail pages and in episode lists.
+  static final hideDetailsMediaDescriptionEpisode = Preference(
+    key: 'pref_hide_details_media_description_episode',
+    defaultValue: false,
+  );
+
+  /// Hides the description on collection detail pages.
+  static final hideDetailsMediaDescriptionBoxSet = Preference(
+    key: 'pref_hide_details_media_description_box_set',
     defaultValue: false,
   );
 
@@ -2054,9 +2140,14 @@ class UserPreferences extends ChangeNotifier {
       get(kidsModeEnabled) ? false : get(detailTrailersExternal);
 
   /// True means hidden. The preference is named for hiding, so Kids Mode
-  /// forces it on rather than off to leave the description out.
-  bool get effectiveHideDetailsMediaDescription =>
-      get(kidsModeEnabled) ? true : get(hideDetailsMediaDescription);
+  /// forces it on rather than off to leave the description out. Otherwise it
+  /// follows the Episode toggle, or the old single switch while that toggle
+  /// was never set.
+  bool get effectiveHideDetailsMediaDescription => get(kidsModeEnabled)
+      ? true
+      : (containsPreference(hideDetailsMediaDescriptionEpisode)
+            ? get(hideDetailsMediaDescriptionEpisode)
+            : get(hideDetailsMediaDescription));
 
   bool get effectiveDetailUseSeriesThumbnails =>
       get(kidsModeEnabled) ? false : get(detailUseSeriesThumbnails);
@@ -2380,6 +2471,11 @@ class UserPreferences extends ChangeNotifier {
     values: MaxVideoResolution.values,
   );
 
+  static final bufferAhead = Preference(
+    key: 'buffer_ahead',
+    defaultValue: 'default',
+  );
+
   static final mediaQueuingEnabled = Preference(
     key: 'pref_enable_tv_queuing',
     defaultValue: true,
@@ -2584,6 +2680,26 @@ class UserPreferences extends ChangeNotifier {
   static final cadenceSlowdown = Preference(
     key: 'cadence_slowdown',
     defaultValue: false,
+  );
+
+  static final upscaleLowResolutionVideo = Preference(
+    key: 'upscale_low_resolution_video',
+    defaultValue: false,
+  );
+
+  static final upscaleFullHdVideo = Preference(
+    key: 'upscale_full_hd_video',
+    defaultValue: false,
+  );
+
+  static final upscaleAnimationLineArt = Preference(
+    key: 'upscale_animation_line_art',
+    defaultValue: false,
+  );
+
+  static final hdrToneMapPeakNits = Preference(
+    key: 'hdr_tone_map_peak_nits',
+    defaultValue: 'off',
   );
 
   static final media3SkipSilence = Preference(
@@ -2817,6 +2933,16 @@ class UserPreferences extends ChangeNotifier {
   static final audioNightMode = Preference(
     key: 'audio_night_mode',
     defaultValue: false,
+  );
+
+  static final binauralHeadphones = Preference(
+    key: 'binaural_headphones',
+    defaultValue: false,
+  );
+
+  static final loudnessTargetLufs = Preference(
+    key: 'loudness_target_lufs',
+    defaultValue: 'off',
   );
 
   static final customMpvConfEnabled = Preference(
@@ -3084,6 +3210,11 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: false,
   );
 
+  static final rewindSubtitles = Preference(
+    key: 'pref_rewind_subtitles',
+    defaultValue: false,
+  );
+
   static final mediaSegmentActions = Preference(
     key: 'media_segment_actions',
     defaultValue: 'intro:askToSkip,outro:askToSkip',
@@ -3179,6 +3310,13 @@ class UserPreferences extends ChangeNotifier {
   );
   static final playerSwipeGestures = Preference(
     key: 'playerSwipeGestures',
+    defaultValue: true,
+  );
+
+  /// Kept on the device rather than synced, since it tunes the local touch
+  /// screen.
+  static final playerSwipeSeek = Preference(
+    key: 'pref_player_swipe_seek',
     defaultValue: true,
   );
 
@@ -3347,6 +3485,13 @@ class UserPreferences extends ChangeNotifier {
   static final mediaBarNewMovieDetail = Preference(
     key: 'mediaBarNewMovieDetail',
     defaultValue: true,
+  );
+
+  /// Series the user has started or marked as favorite go to the front of
+  /// the bar.
+  static final mediaBarFollowedFirst = Preference(
+    key: 'mediaBarFollowedFirst',
+    defaultValue: false,
   );
 
   static final navbarOpacity = Preference(
@@ -3523,6 +3668,11 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: PersonalRatingStyle.thumbs,
   );
 
+  static final personalRatingIntervals = Preference<int>(
+    key: 'pref_personal_rating_intervals',
+    defaultValue: 11,
+  );
+
   static final tmdbApiKey = Preference(key: 'tmdbApiKey', defaultValue: '');
 
   static final showRatingLabels = Preference(
@@ -3672,11 +3822,6 @@ class UserPreferences extends ChangeNotifier {
 
   static final imdbLowestRatedMoviesEnabled = Preference(
     key: 'imdb_lowest_rated_movies_enabled',
-    defaultValue: false,
-  );
-
-  static final imdbTopEnglishMoviesEnabled = Preference(
-    key: 'imdb_top_english_movies_enabled',
     defaultValue: false,
   );
 
@@ -4155,9 +4300,25 @@ class UserPreferences extends ChangeNotifier {
   static Preference<String> moonbaseUrlForServer(String serverId) =>
       Preference(key: 'pref_moonbase_url_$serverId', defaultValue: '');
 
+  /// A Plex user's Library Visibility and Library Order, as JSON, since Plex
+  /// has nowhere to keep them. Empty until the user saves one.
+  static Preference<String> plexUserConfiguration(
+    String serverId,
+    String userId,
+  ) => Preference(
+    key: 'pref_plex_user_configuration_${serverId}_$userId',
+    defaultValue: '',
+  );
+
   static Preference<bool> pluginSyncInitializedForServer(String serverKey) =>
       Preference(
         key: 'pref_plugin_sync_initialized_$serverKey',
+        defaultValue: false,
+      );
+
+  static Preference<bool> pluginMissingOnServer(String serverKey) =>
+      Preference(
+        key: 'pref_plugin_missing_$serverKey',
         defaultValue: false,
       );
 
@@ -4298,6 +4459,13 @@ class UserPreferences extends ChangeNotifier {
   /// scoped to the active server and user, so this preference is scoped too.
   static final liveTvLastChannelId = Preference(
     key: 'live_tv_last_channel_id',
+    defaultValue: '',
+  );
+
+  /// Mine or Everyone on the Live TV Recordings screen: '' until the user has
+  /// chosen, then 'mine' or 'everyone'. Scoped per server and user.
+  static const recordingsScope = Preference<String>(
+    key: 'pref_livetv_recordings_scope',
     defaultValue: '',
   );
 

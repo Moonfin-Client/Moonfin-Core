@@ -168,7 +168,7 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "Usa un tema completamente personalizado y cambia entre interfaces de usuario inspiradas en Apple o Material",
+    "settingsAppearanceThemeSubtitle": "Aplica un tema completamente personalizado y cambia entre interfaces de usuario inspiradas en Apple o Material.",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
@@ -497,7 +497,7 @@
     "@justNow": {
         "description": "Relative time for less than a minute ago"
     },
-    "minutesAgo": "{count}hace m",
+    "minutesAgo": "hace {count}m",
     "@minutesAgo": {
         "description": "Relative time in minutes",
         "placeholders": {
@@ -506,7 +506,7 @@
             }
         }
     },
-    "hoursAgo": "{count}hace h",
+    "hoursAgo": "hace {count}h",
     "@hoursAgo": {
         "description": "Relative time in hours",
         "placeholders": {
@@ -515,7 +515,7 @@
             }
         }
     },
-    "daysAgo": "{count}hace d",
+    "daysAgo": "hace {count}d",
     "@daysAgo": {
         "description": "Relative time in days",
         "placeholders": {
@@ -2367,7 +2367,7 @@
             }
         }
     },
-    "durationMinutes": "{minutes} min.",
+    "durationMinutes": "{minutes} min",
     "@durationMinutes": {
         "description": "Duration in minutes",
         "placeholders": {
@@ -2667,7 +2667,7 @@
     "@seriesThumbnails": {
         "description": "Setting for series thumbnails"
     },
-    "seriesThumbnailsDescription": "Mostrar imágenes de episodios en tarjetas de series",
+    "seriesThumbnailsDescription": "Para las series de TV, usa el arte de portada de la serie principal en lugar de la miniatura del episodio.",
     "@seriesThumbnailsDescription": {
         "description": "Description for series thumbnails setting"
     },
@@ -3293,7 +3293,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "El contenido descargado se guardará en Descargas/Moonfin en tu dispositivo. Estos archivos serán visibles para otras apps como tu galería o reproductor de música.",
+    "saveToDownloadsFolderDescription": "El contenido descargado se guardará en Descargas/Moonfin en tu dispositivo. Estos archivos serán visibles para otras aplicaciones como tu galería o reproductor de música.\n\nLa descargas existentes permanecerán en sus respectivas ubicaciones.",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3754,7 +3754,7 @@
     "@timeout": {
         "description": "Setting for timeout"
     },
-    "minutesShort": "{minutes} mín.",
+    "minutesShort": "{minutes} min",
     "@minutesShort": {
         "description": "Minutes duration short format",
         "placeholders": {
@@ -5501,7 +5501,7 @@
     "adminLogsNewestFirst": "Más reciente primero",
     "adminLogsOldestFirst": "Más antiguo primero",
     "adminLogsJustNow": "Ahora mismo",
-    "adminLogsMinutesAgo": "{minutes}hace m",
+    "adminLogsMinutesAgo": "hace {minutes}m",
     "@adminLogsMinutesAgo": {
         "placeholders": {
             "minutes": {
@@ -5509,7 +5509,7 @@
             }
         }
     },
-    "adminLogsHoursAgo": "{hours}hace h",
+    "adminLogsHoursAgo": "hace {hours}h",
     "@adminLogsHoursAgo": {
         "placeholders": {
             "hours": {
@@ -5517,7 +5517,7 @@
             }
         }
     },
-    "adminLogsDaysAgo": "{days}hace d",
+    "adminLogsDaysAgo": "hace {days}d",
     "@adminLogsDaysAgo": {
         "placeholders": {
             "days": {
@@ -5868,7 +5868,7 @@
     "adminActivityToday": "Hoy",
     "adminActivityYesterday": "Ayer",
     "adminActivityOlder": "Más antiguo",
-    "adminActivityDaysAgo": "{days}hace d",
+    "adminActivityDaysAgo": "hace {days}d",
     "@adminActivityDaysAgo": {
         "placeholders": {
             "days": {
@@ -5876,7 +5876,7 @@
             }
         }
     },
-    "adminActivityHoursAgo": "{hours}hace h",
+    "adminActivityHoursAgo": "hace {hours}h",
     "@adminActivityHoursAgo": {
         "placeholders": {
             "hours": {
@@ -5884,7 +5884,7 @@
             }
         }
     },
-    "adminActivityMinutesAgo": "{minutes}hace m",
+    "adminActivityMinutesAgo": "hace {minutes}m",
     "@adminActivityMinutesAgo": {
         "placeholders": {
             "minutes": {
@@ -5893,7 +5893,7 @@
         }
     },
     "adminActivityNow": "ahora",
-    "adminActivityMinutesShort": "{minutes} min",
+    "adminActivityMinutesShort": "{minutes}m",
     "@adminActivityMinutesShort": {
         "placeholders": {
             "minutes": {
@@ -6386,7 +6386,7 @@
     "adminLibraryAccess": "Acceso a la biblioteca",
     "adminDeviceAndChannelAccess": "Acceso a dispositivos y canales",
     "adminEnableAllDevices": "Habilitar el acceso a todos los dispositivos",
-    "adminEnableAllChannels": "Habilitar el acceso a todos los canales.",
+    "adminEnableAllChannels": "Habilitar el acceso a todos los canales",
     "adminResetPasswordWarning": "Esto eliminará la contraseña. El usuario podrá iniciar sesión sin contraseña.",
     "adminServerReturnedHttp": "El servidor devolvió HTTP {status}",
     "@adminServerReturnedHttp": {
@@ -6525,7 +6525,7 @@
     "settingsPlaybackSyncplay": "Reproducción y SyncPlay",
     "settingsPlaybackSyncplaySubtitle": "Configuración de audio/vídeo, subtítulos, descargas y controles de SyncPlay",
     "settingsIntegrationsSubtitle": "Sincronización de complementos, Seerr, calificaciones y más",
-    "settingsAboutSubtitle": "Versión de la aplicación, información legal y créditos.",
+    "settingsAboutSubtitle": "Versión de la aplicación, información legal y créditos",
     "settingsAuthenticationSection": "AUTENTICACIÓN",
     "settingsSortServersBy": "Ordenar servidores por",
     "settingsLastUsed": "Usado por última vez",
@@ -6628,7 +6628,7 @@
     "settingsLong": "Largo",
     "settingsVeryLong": "muy largo",
     "settingsVideoStartDelay": "Retraso de inicio de vídeo",
-    "settingsMillisecondsValue": "{value} miliseg.",
+    "settingsMillisecondsValue": "{value} ms",
     "@settingsMillisecondsValue": {
         "description": "Milliseconds duration label",
         "placeholders": {
@@ -7284,7 +7284,7 @@
     "@empty": {
         "description": "Label indicating a section or category is empty"
     },
-    "detailScreenStyle": "Estilo de la pantalla de detalles",
+    "detailScreenStyle": "Estilo de la Pantalla de Detalles",
     "@detailScreenStyle": {
         "description": "Label for the media detail screen layout style setting"
     },
@@ -7324,7 +7324,7 @@
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "recommendationSystemMoonfin": "Moonfin Recommends",
+    "recommendationSystemMoonfin": "Recomendaciones de Moonfin",
     "@recommendationSystemMoonfin": {
         "description": "Recommendation system option: Moonfin Recommends"
     },
@@ -8977,19 +8977,19 @@
     "@homeRowsPaddingDescription": {
         "description": "Description for home rows padding setting"
     },
-    "animeMarkerFiller": "Insignia en un episodio de anime que es de relleno, lo que significa que no está adaptada del manga original",
+    "animeMarkerFiller": "Relleno",
     "@animeMarkerFiller": {
         "description": "Badge on an anime episode that is filler, meaning it is not adapted from the source manga"
     },
-    "animeMarkerMixed": "Insignia en un episodio de anime que mezcla material original con relleno, por lo que aún contiene historia",
+    "animeMarkerMixed": "Mixto",
     "@animeMarkerMixed": {
         "description": "Badge on an anime episode that mixes source material with filler, so it still contains story"
     },
-    "animeMarkerAnimeCanon": "Insignia en un episodio de anime que no está en el manga original pero que es parte de la propia continuidad del anime",
+    "animeMarkerAnimeCanon": "Canon del Anime",
     "@animeMarkerAnimeCanon": {
         "description": "Badge on an anime episode that is not in the source manga but is part of the anime's own continuity"
     },
-    "animeMarkerMangaCanon": "Insignia en un episodio de anime adaptado del manga original",
+    "animeMarkerMangaCanon": "Canon del Manga",
     "@animeMarkerMangaCanon": {
         "description": "Badge on an anime episode adapted from the source manga"
     },
@@ -9017,7 +9017,7 @@
     "@animeMarkerPending": {
         "description": "Badge on an anime episode whose filler information the server has matched but not downloaded yet"
     },
-    "animeMarkerRecap": "Recapitulación",
+    "animeMarkerRecap": "Recap",
     "@animeMarkerRecap": {
         "description": "Badge on an anime episode that recaps earlier episodes"
     },
@@ -9153,11 +9153,11 @@
     "@detailScreenStyleMinimalist": {
         "description": "Detail screen style option: artwork, one play button and the episodes, and the style Kids Mode always shows"
     },
-    "recommendationSystemJellyfin": "Server Recommends",
+    "recommendationSystemJellyfin": "Recomendaciones del servidor",
     "@recommendationSystemJellyfin": {
         "description": "Recommendation system option: Jellyfin Recommends"
     },
-    "interfaceLayout": "Diseño de interfaz",
+    "interfaceLayout": "Diseño de la interfaz",
     "@interfaceLayout": {
         "description": "Setting to override which UI layout the app uses"
     },
@@ -10597,7 +10597,7 @@
     "@watchPartyReplyHaha": {
         "description": "TV quick reply in a watch party chat"
     },
-    "watchPartyReplyBrb": "Brb",
+    "watchPartyReplyBrb": "Afk",
     "@watchPartyReplyBrb": {
         "description": "TV quick reply in a watch party chat, short for be right back"
     },
@@ -10605,7 +10605,7 @@
     "@watchPartyReplyAgain": {
         "description": "TV quick reply in a watch party chat"
     },
-    "watchPartyReactionHaha": "Haha",
+    "watchPartyReactionHaha": "Jaja",
     "@watchPartyReactionHaha": {
         "description": "Name of a watch party reaction"
     },
@@ -11107,7 +11107,7 @@
     "@actionButtonsOnScreenAuto": {
         "description": "Option showing theme default number of action buttons"
     },
-    "actionButtonsOnScreenPlayOnly": "1 (Play only)",
+    "actionButtonsOnScreenPlayOnly": "1 (Solo reproducir)",
     "@actionButtonsOnScreenPlayOnly": {
         "description": "Option showing only the play action button on screen"
     },
@@ -11875,8 +11875,8 @@
     "@setupStyleFrost": {
         "description": "Name of the detail layout that floats the title in a glass window, offered in the setup wizard"
     },
-    "sinceYouWatchedSourceLocal": "Moonfin Recommends",
-    "sinceYouWatchedSourceServer": "Server Recommends",
+    "sinceYouWatchedSourceLocal": "Recomendaciones de Moonfin",
+    "sinceYouWatchedSourceServer": "Recomendaciones del servidor",
     "sinceYouWatchedSourceOnline": "Similitud de TMDb",
     "calendarFullCalendar": "Calendario completo",
     "@calendarFullCalendar": {
@@ -12209,7 +12209,7 @@
     "adminCinemaIntrosParentalHelp": "Solo seleccionar trailers con una calificación igual o inferior a la del vídeo que se está viendo.",
     "adminCinemaIntrosSimilarOnly": "Reproducir solo trailers similares a lo que se está viendo",
     "adminCinemaIntrosCustomPathHelp": "Una carpeta con vídeos. Se elige uno al azar y se reproduce después de los tráileres.",
-    "adminPageDescAnalytics": "Tamaños, códecs y formatos de las Bibliotecas",
+    "adminPageDescAnalytics": "Tamaños, códecs y formatos de las bibliotecas",
     "showAlphabeticalFilters": "Mostrar Alfabéticamente",
     "@showAlphabeticalFilters": {
         "description": "Checkbox label for toggling alphabetical picker visibility in Sort and Filter options"
@@ -13479,5 +13479,175 @@
                 "type": "int"
             }
         }
+    },
+    "siloSectionBecauseYouEnjoy": "Porque te gustan los {genres}",
+    "@siloSectionBecauseYouEnjoy": {
+        "description": "Title of a row a Silo server offers for Home. {genres}: one or more genre names joined by the server, not translated",
+        "placeholders": {
+            "genres": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionBecauseYouWatched": "Porque viste",
+    "@siloSectionBecauseYouWatched": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionBecauseYouWatchedTitle": "Porque viste {title}",
+    "@siloSectionBecauseYouWatchedTitle": {
+        "description": "Title of a row a Silo server offers for Home. {title}: the title of a movie or show the profile watched",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionForYou": "Para ti",
+    "@siloSectionForYou": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionSeasonalChristmasClassics": "Clásicos Navideños",
+    "@siloSectionSeasonalChristmasClassics": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasComedies": "Comedias Navideñas",
+    "@siloSectionSeasonalChristmasComedies": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasFamily": "Navidad en Familia",
+    "@siloSectionSeasonalChristmasFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasFavorites": "Favoritos de Navidad",
+    "@siloSectionSeasonalChristmasFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasHallmark": "Navidad de Hallmark",
+    "@siloSectionSeasonalChristmasHallmark": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasRomcoms": "Comedias Románticas Navideñas",
+    "@siloSectionSeasonalChristmasRomcoms": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalEasterFaith": "Cuentos de Pascua",
+    "@siloSectionSeasonalEasterFaith": {
+        "description": "Title of a seasonal row on a Silo server's Home (easter)"
+    },
+    "siloSectionSeasonalEasterFamily": "Películas de Pascua",
+    "@siloSectionSeasonalEasterFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (easter)"
+    },
+    "siloSectionSeasonalFamilyMovieNightFavorites": "Favoritos de la familia",
+    "@siloSectionSeasonalFamilyMovieNightFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
+    },
+    "siloSectionSeasonalFamilyMovieNight": "Noche de cine en Familia",
+    "@siloSectionSeasonalFamilyMovieNight": {
+        "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
+    },
+    "siloSectionSeasonalHalloweenAnimated": "Halloween animado",
+    "@siloSectionSeasonalHalloweenAnimated": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenFamily": "Halloween en Familia",
+    "@siloSectionSeasonalHalloweenFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenFavorites": "Favoritos de Halloween",
+    "@siloSectionSeasonalHalloweenFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenHorror": "Terror de Halloween",
+    "@siloSectionSeasonalHalloweenHorror": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalSaturdayMorningNineties": "Mañanas de sábado de los 90",
+    "@siloSectionSeasonalSaturdayMorningNineties": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalSummerClassicSummer": "Películas Clásicas de Verano",
+    "@siloSectionSeasonalSummerClassicSummer": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalThanksgivingFeelGood": "Favoritos para sentirse bien",
+    "@siloSectionSeasonalThanksgivingFeelGood": {
+        "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
+    },
+    "siloSectionSeasonalValentinesLoveStories": "Historias de Amor Clásicas",
+    "@siloSectionSeasonalValentinesLoveStories": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "watchPartyReactionLove": "Amor",
+    "@watchPartyReactionLove": {
+        "description": "Name of a watch party reaction"
+    },
+    "siloSectionHiddenGems": "Joyas ocultas",
+    "@siloSectionHiddenGems": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionHighlyRatedInLibrary": "Altamente calificado en tu Biblioteca",
+    "@siloSectionHighlyRatedInLibrary": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionNextInYourSeries": "Siguiente en tu Serie",
+    "@siloSectionNextInYourSeries": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionSeasonalHalloweenTv": "TV de Halloween",
+    "@siloSectionSeasonalHalloweenTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalNewYearFavorites": "Películas de Año Nuevo",
+    "@siloSectionSeasonalNewYearFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (newYear)"
+    },
+    "siloSectionSeasonalStPatricksIrishFilm": "Cine irlandés",
+    "@siloSectionSeasonalStPatricksIrishFilm": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "siloSectionSeasonalStPatricksIrishTv": "TV irlandesa",
+    "@siloSectionSeasonalStPatricksIrishTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "sharedKeep": "Mantener",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
+    },
+    "adminTaskLastRan": "Última ejecución {time}, tardando {duration}.",
+    "@adminTaskLastRan": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            },
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "adminSearchSettingsHint": "Buscar {count} opciones",
+    "@adminSearchSettingsHint": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "adminLiveTvRefreshGuide": "Actualizar datos de la guía",
+    "adminTaskResultCancelled": "Cancelado",
+    "adminPageDescDashboard": "Salud del servidor, sesiones y actividad reciente",
+    "adminPageDescActivity": "Todo lo que sucedió en el servidor",
+    "adminPageDescTasks": "Escaneos, limpiezas y sus disparadores",
+    "siloSectionPickedFromYourHistory": "Seleccionado de tu historial",
+    "@siloSectionPickedFromYourHistory": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionPopularOnServer": "Popular en este Servidor",
+    "@siloSectionPopularOnServer": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRandomPicks": "Selecciones Aleatorias",
+    "@siloSectionRandomPicks": {
+        "description": "Title of a row a Silo server offers for Home"
     }
 }

@@ -235,6 +235,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     final selected = _selectedSeason != null && seasons.contains(_selectedSeason)
         ? _selectedSeason!
         : fallback;
+    _vm.pickSeason(selected);
 
     // The server lists specials where they aired among the seasons, so the
     // Specials tab would come out of number order without this.

@@ -155,14 +155,52 @@ class SiloUsersApi implements UsersApi {
     final user = siloProfileToUserDto(profile: profile.json, account: account);
     // The avatar, when the profile has one to fetch (`avatar_url`: a preset
     // or an upload), under the profile id, which is the Moonfin user id.
-    images?.note(profile.id);
-    final avatarTag = images?.register(
-      profile.id,
-      SiloImageType.primary,
-      profile.json['avatar_url'] as String?,
-    );
+    final avatarTag = images == null
+        ? null
+        : registerSiloProfileAvatar(images!, profile);
     if (avatarTag != null) user['PrimaryImageTag'] = avatarTag;
     return user;
+  }
+
+  @override
+  Future<UserImageUpload?> userImageUpload(String userId) async {
+    final (:profiles, :avatarUploads) = await _profiles
+        .listWithAvatarUploads();
+    if (!avatarUploads) return null;
+    final profile = profiles.where((p) => p.id == userId).firstOrNull;
+    return UserImageUpload(
+      contentTypes: const {'image/jpeg', 'image/png', 'image/webp'},
+      maxBytes: 10 * 1024 * 1024,
+      removable: profile?.hasUploadedAvatar ?? false,
+    );
+  }
+
+  // The Moonfin user id is the profile id. Forgetting the account read makes
+  // the next one pick up the new avatar.
+  @override
+  Future<void> uploadUserImage(
+    String userId, {
+    required List<int> bytes,
+    required String contentType,
+  }) async {
+    try {
+      await _profiles.uploadAvatar(
+        userId,
+        bytes: bytes,
+        contentType: contentType,
+      );
+    } finally {
+      forgetAccount();
+    }
+  }
+
+  @override
+  Future<void> deleteUserImage(String userId) async {
+    try {
+      await _profiles.deleteAvatar(userId);
+    } finally {
+      forgetAccount();
+    }
   }
 
   /// Silo has no access schedules (Jellyfin's allowed hours per user), so

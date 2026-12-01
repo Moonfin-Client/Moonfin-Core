@@ -124,8 +124,10 @@ class LogService extends ChangeNotifier {
     r'(/home/|/Users/|\\Users\\)(?![0-9a-fA-F]{32}\b|[0-9a-fA-F-]{36}\b)[^/\\\s]+',
   );
 
+  // An AV1 codec string carries four dotted numbers after its level, so a
+  // match can't start right after a dot.
   static final _ipv4Regex = RegExp(
-    r'\b(?:\d{1,3}\.){3}\d{1,3}\b',
+    r'(?<![.\w])(?:\d{1,3}\.){3}\d{1,3}\b',
   );
 
   static final _ipv6Regex = RegExp(

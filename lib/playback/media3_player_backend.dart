@@ -11,16 +11,21 @@ import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 
+import 'buffer_ahead.dart';
 import 'device_profile_builder.dart';
 import 'known_defects.dart';
 import 'media3_letterbox_crop.dart';
 import 'media3_playback_status.dart';
+import 'playback_network_stats.dart';
 import 'server_transcode_capabilities.dart';
 import 'subtitle_fonts.dart';
 
 class Media3PlayerBackend extends PlayerBackend
     with SubtitleDelayState
-    implements SubtitleLoadingBackend, SecondarySubtitleBackend {
+    implements
+        SubtitleLoadingBackend,
+        SecondarySubtitleBackend,
+        PlaybackNetworkStatsSource {
   @override
   bool get supportsSecondarySubtitleDelay => true;
   @override
@@ -64,24 +69,31 @@ class Media3PlayerBackend extends PlayerBackend
   static Map<String, dynamic> audioDecoderPreferencesPayload(
     UserPreferences prefs,
   ) {
+    // A bitstream skips the processor chain, so Night Mode turns passthrough
+    // off to get decoded audio it can compress.
+    final nightMode = prefs.get(UserPreferences.audioNightMode);
     return <String, dynamic>{
-      'passthroughMode': prefs.get(UserPreferences.audioPassthroughMode).name,
-      'passthroughCodecs': prefs
-          .resolvedPassthroughCodecs()
-          .map((codec) => codec.wireName)
-          .toList(growable: false),
+      'passthroughMode': nightMode
+          ? AudioPassthroughMode.disabled.name
+          : prefs.get(UserPreferences.audioPassthroughMode).name,
+      'passthroughCodecs': nightMode
+          ? const <String>[]
+          : prefs
+                .resolvedPassthroughCodecs()
+                .map((codec) => codec.wireName)
+                .toList(growable: false),
       // 'platform' has the HAL pack raw encodings, 'iec' packs IEC 61937 in
-      // the app. Only sent as 'iec' when the choke-point getter says the
-      // mode is actually live here.
-      'passthroughOutput': prefs.media3IecPackerSelected
-          ? AudioPassthroughOutput.iecPacker.wireName
-          : AudioPassthroughOutput.platform.wireName,
+      // the app and 'iec-truehd' packs only TrueHD there. Only sent as an IEC
+      // mode when the choke-point getter says it is actually live here.
+      'passthroughOutput': prefs.media3PassthroughOutput.wireName,
       'downmixToStereo': prefs.get(UserPreferences.downmixToStereo),
+      'nightMode': nightMode,
     };
   }
 
-  /// How the native side should treat a Dolby Vision profile 7 stream.
-  @visibleForTesting
+  /// How the native side should treat a Dolby Vision profile 7 stream. A
+  /// Silo start tells Silo the same (`siloMedia3DoviMode`), except a strip
+  /// the viewer turned down for a transcode.
   static Media3DoviCompatMode doviCompatMode(
     UserPreferences prefs, {
     bool? supportsP7,
@@ -213,6 +225,10 @@ class Media3PlayerBackend extends PlayerBackend
   /// What the native player decided and is putting out for this source.
   final Media3PlaybackStatus playbackStatus = Media3PlaybackStatus();
 
+  @override
+  PlaybackNetworkStats? get networkStats => _networkStats;
+  PlaybackNetworkStats? _networkStats;
+
   /// The frame rate the display is switching to while the start or a live
   /// correction waits for it, otherwise null. Never disposed: a screen can
   /// still be listening for a frame after the backend is replaced.
@@ -273,6 +289,22 @@ class Media3PlayerBackend extends PlayerBackend
     return false;
   }
 
+  PlaybackNetworkStats _networkStatsFrom(Map<String, dynamic> map) {
+    int? optional(String key) => map[key] == null ? null : _toInt(map[key]);
+    final maxBufferMs = optional('maxBufferMs');
+    final ahead = _toInt(map['bufferedMs']) - _toInt(map['positionMs']);
+    return PlaybackNetworkStats(
+      bufferAhead: Duration(milliseconds: ahead < 0 ? 0 : ahead),
+      activityBitsPerSecond: optional('networkActivityBps'),
+      bufferCeiling: maxBufferMs == null
+          ? null
+          : Duration(milliseconds: maxBufferMs),
+      bufferedBytes: optional('bufferedBytes'),
+      targetBufferBytes: optional('targetBufferBytes'),
+      rebuffers: optional('rebuffers'),
+    );
+  }
+
   void _handleEvent(dynamic event) {
     if (_disposed || event is! Map) return;
     final map = event.map((k, v) => MapEntry(k.toString(), v));
@@ -289,6 +321,7 @@ class Media3PlayerBackend extends PlayerBackend
         _position = reported;
         _duration = Duration(milliseconds: _toInt(map['durationMs']));
         _buffer = Duration(milliseconds: _toInt(map['bufferedMs']));
+        _networkStats = _networkStatsFrom(map);
         _isPlaying = _toBool(map['isPlaying']);
         _isBuffering = _toBool(map['isBuffering']);
         _setSubtitleLoading(_toBool(map['isSubtitleLoading']));
@@ -605,7 +638,12 @@ class Media3PlayerBackend extends PlayerBackend
           'Media3: buffer target '
           '${_toInt(map['targetBufferBytes']) ~/ 1048576}MB '
           '(heap limit ${_toInt(map['maxHeapBytes']) ~/ 1048576}MB, '
-          'lowRam=${map['lowRam'] == true})',
+          'lowRam=${map['lowRam'] == true}, '
+          'buffer ahead ${switch (_toInt(map['bufferAheadSeconds'])) {
+            0 => 'default',
+            bufferAheadWhole => 'whole video',
+            final seconds => '${seconds}s',
+          }})',
         );
       case 'videoDecoderInit':
         _diag('Media3: video decoder initialized (${map['decoder'] ?? ''})');
@@ -766,6 +804,8 @@ class Media3PlayerBackend extends PlayerBackend
     final applied = map['mode']?.toString() ?? 'none';
     final requested = map['requestedMode']?.toString() ?? 'none';
     final detail = map['detail']?.toString();
+    final fold = map['fold']?.toString();
+    final enhancementLayer = map['enhancementLayer']?.toString();
     final codecs = map['codecs']?.toString() ?? '';
     final profile = codecs.startsWith('dvhe.08') || codecs.startsWith('dvh1.08')
         ? 'P8'
@@ -776,6 +816,9 @@ class Media3PlayerBackend extends PlayerBackend
       'progress' => 'DoVi $profile still handled as $applied',
       'converterFailed' => 'DoVi $profile conversion stopped working',
       'disarmed' => 'DoVi $profile rewriting stood down',
+      'foldStarted' => 'DoVi $profile FEL curve fold fitted its first scene',
+      'foldStopped' => 'DoVi $profile FEL curve fold stopped',
+      'ended' => 'DoVi $profile reached the end as $applied',
       _ =>
         applied == requested
             ? 'DoVi $profile handled as $applied'
@@ -796,9 +839,14 @@ class Media3PlayerBackend extends PlayerBackend
       'Media3: $headline${detail == null ? '' : ' ($detail)'}. '
       'Codecs ${map['codecs']}, RPU source ${map['rpuSource']}, '
       'converter ${map['converterStatus']}. $counts. '
-      'NAL types ${map['nalCensus']}, layout ${map['sampleLayout']}. '
-      'Format ${map['formatSummary']}',
-      level: reason == 'converterFailed' || reason == 'disarmed'
+      'NAL types ${map['nalCensus']}, layout ${map['sampleLayout']}'
+      '${enhancementLayer == null ? '' : ', EL $enhancementLayer'}. '
+      'Format ${map['formatSummary']}'
+      '${fold == null ? '' : '. FEL fold $fold'}',
+      level:
+          reason == 'converterFailed' ||
+              reason == 'disarmed' ||
+              reason == 'foldStopped'
           ? LogLevel.warning
           : LogLevel.info,
     );
@@ -1378,6 +1426,7 @@ class Media3PlayerBackend extends PlayerBackend
     });
     _lastFrameRateLine = null;
     playbackStatus.reset();
+    _networkStats = null;
     displayMatchFps.value = null;
     _liveEdge = null;
     _sourceIsLive = payload['isLive'] == true;
@@ -1403,6 +1452,12 @@ class Media3PlayerBackend extends PlayerBackend
       'videoWidth': (payload['videoWidth'] as num?)?.toInt(),
       'videoHeight': (payload['videoHeight'] as num?)?.toInt(),
       'isLive': _sourceIsLive,
+      // The native side keeps it to main video that isn't live, a transcode
+      // or a preview.
+      'bufferAheadSeconds': bufferAheadSeconds(
+        _prefs.get(UserPreferences.bufferAhead),
+      ),
+      'sourceBitrate': payload['sourceBitrate'],
       'normalizationGainDb': normalizationGainDb,
       'skipSilenceEnabled': _skipSilenceEnabled,
       'preferredAudioLanguage': preferredAudioLanguage,
@@ -1579,16 +1634,21 @@ class Media3PlayerBackend extends PlayerBackend
     final maxBitrate = int.tryParse(_prefs.get(UserPreferences.maxBitrate));
     final maxResolution = _prefs.get(UserPreferences.maxVideoResolution);
     final audioCapabilityProfile = _prefs.detectedAudioCapabilities;
+    // Night Mode turns passthrough off, so the server profile has to match.
+    final bitstream = !_prefs.get(UserPreferences.audioNightMode);
 
     return DeviceProfileBuilder.build(
       maxBitrateMbps: maxBitrate,
       audioCapabilityProfile: audioCapabilityProfile,
       audioFallbackCodec: _prefs.resolveAudioFallbackCodec(),
       transcodeAudioCodecs: _prefs.resolveTranscodeAudioCodecs(),
-      ac3PassthroughEnabled: _prefs.resolveAc3PassthroughEnabled(),
-      eac3PassthroughEnabled: _prefs.resolveEac3PassthroughEnabled(),
-      dtsCorePassthroughEnabled: _prefs.resolveDtsCorePassthroughEnabled(),
-      trueHdPassthroughEnabled: _prefs.resolveTrueHdPassthroughEnabled(),
+      ac3PassthroughEnabled: bitstream && _prefs.resolveAc3PassthroughEnabled(),
+      eac3PassthroughEnabled:
+          bitstream && _prefs.resolveEac3PassthroughEnabled(),
+      dtsCorePassthroughEnabled:
+          bitstream && _prefs.resolveDtsCorePassthroughEnabled(),
+      trueHdPassthroughEnabled:
+          bitstream && _prefs.resolveTrueHdPassthroughEnabled(),
       // The bundled FFmpeg decoder leaves the channel layout unset for stereo
       // TrueHD, so every packet is rejected and playback sits at 0ms with a
       // black screen. Surround decodes fine. See androidx/media#1843.

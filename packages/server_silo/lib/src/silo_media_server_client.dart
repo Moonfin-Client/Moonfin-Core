@@ -8,7 +8,6 @@ import 'api/silo_admin_items_api.dart';
 import 'api/silo_instant_mix_api.dart';
 import 'api/silo_items_api.dart';
 import 'api/silo_user_library_api.dart';
-import 'api/silo_live_tv_api.dart';
 import 'api/silo_auth_api.dart';
 import 'api/silo_image_api.dart';
 import 'api/silo_display_preferences_api.dart';
@@ -18,6 +17,7 @@ import 'api/silo_watch_party_api.dart';
 import 'api/silo_images_api.dart';
 import 'api/silo_unsupported.dart';
 import 'api/silo_playback_api.dart';
+import 'api/silo_playback_control_api.dart';
 import 'api/silo_profiles_api.dart';
 import 'api/silo_system_api.dart';
 import 'api/silo_user_views_api.dart';
@@ -127,6 +127,7 @@ class SiloMediaServerClient extends MediaServerClient
     itemsApi.noteProfileChanged();
     downloadsApi.invalidateCapability();
     playbackApi.forgetCapabilities();
+    playbackControlApi.forget();
   }
 
   /// Proof that a PIN-locked profile was unlocked (`X-Profile-Token`).
@@ -342,12 +343,7 @@ class SiloMediaServerClient extends MediaServerClient
     if (id.contains('-')) {
       // Profile ids are UUIDs, and person and library ids are numbers.
       for (final profile in await profilesApi.list()) {
-        images.note(profile.id);
-        images.register(
-          profile.id,
-          SiloImageType.primary,
-          profile.json['avatar_url'] as String?,
-        );
+        registerSiloProfileAvatar(images, profile);
       }
       return;
     }
@@ -378,6 +374,13 @@ class SiloMediaServerClient extends MediaServerClient
   /// Silo's realtime events socket: its capability and tickets (no Moonfin
   /// interface, see [SiloEventsApi]).
   late final SiloEventsApi eventsApi = SiloEventsApi(
+    _dio,
+    baseUrl: () => _baseUrl,
+  );
+
+  /// Silo's playback control socket: its capability, tickets and URL (no
+  /// Moonfin interface, see [SiloPlaybackControlApi]).
+  late final SiloPlaybackControlApi playbackControlApi = SiloPlaybackControlApi(
     _dio,
     baseUrl: () => _baseUrl,
   );
@@ -431,7 +434,7 @@ class SiloMediaServerClient extends MediaServerClient
   );
 
   @override
-  final LiveTvApi liveTvApi = const SiloLiveTvApi();
+  final LiveTvApi liveTvApi = const NoLiveTvApi();
 
   @override
   final InstantMixApi instantMixApi = const SiloInstantMixApi();

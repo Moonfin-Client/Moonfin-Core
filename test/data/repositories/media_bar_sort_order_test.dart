@@ -122,6 +122,7 @@ void main() {
         enableImageTypes: any(named: 'enableImageTypes'),
         minPremiereDate: any(named: 'minPremiereDate'),
         filters: any(named: 'filters'),
+        collapseBoxSetItems: any(named: 'collapseBoxSetItems'),
       ),
     ).thenAnswer((inv) async {
       final parentId = inv.namedArguments[#parentId] as String?;

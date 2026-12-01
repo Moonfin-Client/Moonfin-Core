@@ -464,6 +464,7 @@ void main() {
         'type': 'series',
         'content_id': 'series-y',
         'poster_url': '/own.webp',
+        'backdrop_urls': ['/own-bg0.webp'],
       }, images: images);
       siloItemToBaseItemDto({
         'type': 'episode',
@@ -471,10 +472,67 @@ void main() {
         'series_id': 'series-y',
         'poster_url': '/borrowed.webp',
         'poster_is_episode_still': false,
+        'backdrop_urls': ['/borrowed-bg0.webp', '/borrowed-bg1.webp'],
+        'backdrop_is_episode_still': false,
       }, images: images);
       expect(
         images.urlFor('series-y', SiloImageType.primary),
         'https://silo.example/own.webp',
+      );
+      expect(
+        images.urlFor('series-y', SiloImageType.backdrop, index: 0),
+        'https://silo.example/own-bg0.webp',
+      );
+      expect(
+        images.urlFor('series-y', SiloImageType.backdrop, index: 1),
+        isNull,
+      );
+    });
+
+    test('episode detail fills remaining series backdrops after a single-backdrop search seed', () {
+      // Compact search entry seeds index 0 only without marking the series known.
+      siloItemToBaseItemDto({
+        'type': 'episode',
+        'content_id': 'episode-s-1-1',
+        'series_id': 'series-s',
+        'backdrop_url': '/bg0.webp',
+        'backdrop_is_episode_still': false,
+      }, images: images);
+      // Later episode detail carries the full series backdrop_urls set.
+      final detail = siloItemToBaseItemDto({
+        'type': 'episode',
+        'content_id': 'episode-s-1-1',
+        'series_id': 'series-s',
+        'backdrop_urls': ['/bg0.webp', '/bg1.webp', '/bg2.webp'],
+        'backdrop_is_episode_still': false,
+      }, images: images)!;
+      expect(detail['ParentBackdropImageTags'], hasLength(3));
+      expect(
+        images.urlFor('series-s', SiloImageType.backdrop, index: 1),
+        'https://silo.example/bg1.webp',
+      );
+      expect(
+        images.urlFor('series-s', SiloImageType.backdrop, index: 2),
+        'https://silo.example/bg2.webp',
+      );
+    });
+
+    test('a series mapped without a backdrop still takes the episode one', () {
+      siloItemToBaseItemDto({
+        'type': 'series',
+        'content_id': 'series-z',
+        'poster_url': '/own.webp',
+      }, images: images);
+      siloItemToBaseItemDto({
+        'type': 'episode',
+        'content_id': 'episode-z-1-1',
+        'series_id': 'series-z',
+        'backdrop_urls': ['/bg0.webp', '/bg1.webp'],
+        'backdrop_is_episode_still': false,
+      }, images: images);
+      expect(
+        images.urlFor('series-z', SiloImageType.backdrop, index: 1),
+        'https://silo.example/bg1.webp',
       );
     });
 
@@ -621,9 +679,19 @@ void main() {
       expect(ud['LastPlayedDate'], '2026-10-09T01:54:33.0000000Z');
     });
 
-    test('a played item has no resume position', () {
+    test('a played item being rewatched keeps its position', () {
       final ud = userData({
         'user_data': {'position_seconds': 600, 'duration_seconds': 2400},
+        'user_state': {'played': true},
+      });
+      expect(ud['PlaybackPositionTicks'], secondsToTicks(600));
+      expect(ud['PlayedPercentage'], 25);
+      expect(ud['Played'], isTrue);
+    });
+
+    test('a played item with no position has none', () {
+      final ud = userData({
+        'user_data': {'duration_seconds': 2400},
         'user_state': {'played': true},
       });
       expect(ud['PlaybackPositionTicks'], 0);
@@ -659,7 +727,7 @@ void main() {
 
     test('a completed progress entry is played, at 0', () {
       final ud = siloProgressToUserData({
-        'position_seconds': 2800,
+        'position_seconds': 0,
         'duration_seconds': 2832,
         'completed': true,
       });
@@ -667,6 +735,17 @@ void main() {
       expect(ud['PlayCount'], 1);
       expect(ud['PlaybackPositionTicks'], 0);
       expect(ud.containsKey('PlayedPercentage'), isFalse);
+    });
+
+    test('a completed progress entry being rewatched keeps its position', () {
+      final ud = siloProgressToUserData({
+        'position_seconds': 708,
+        'duration_seconds': 2832,
+        'completed': true,
+      });
+      expect(ud['Played'], isTrue);
+      expect(ud['PlaybackPositionTicks'], secondsToTicks(708));
+      expect(ud['PlayedPercentage'], 25);
     });
   });
 

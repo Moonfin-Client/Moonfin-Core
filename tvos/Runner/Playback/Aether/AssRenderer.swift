@@ -19,7 +19,9 @@ final class AssRenderer {
     private var frameWidth: Int32 = 0
     private var frameHeight: Int32 = 0
 
-    func configure(header: Data?, fontsDir: String? = nil) -> Bool {
+    /// The file's own fonts go in before the bundled ones, so a file font
+    /// that shares a bundled font's name wins.
+    func configure(header: Data?, attachments: [(filename: String, data: Data)] = []) -> Bool {
         close()
         guard let library = ass_library_init() else { return false }
         self.library = library
@@ -28,21 +30,14 @@ final class AssRenderer {
             return false
         }
         self.renderer = renderer
-        // Falling back to bundledFontsDirectory() here would drop embedded fonts,
-        // mis-rendering any \fn-styled subtitle line with a substituted system font.
-        if let fontsDir = fontsDir ?? SubtitleFontLocator.bundledFontsDirectory() {
-            ass_set_fonts_dir(library, fontsDir)
-            ass_set_fonts(
-                renderer,
-                "\(fontsDir)/NotoSans-Regular.ttf",
-                SubtitleFontLocator.fontFamily,
-                1,
-                nil,
-                1
-            )
-        } else {
-            ass_set_fonts(renderer, nil, "Sans", 1, nil, 1)
+        for font in attachments + SubtitleFontLocator.bundledFonts() {
+            font.data.withUnsafeBytes { raw in
+                ass_add_font(
+                    library, font.filename, raw.bindMemory(to: CChar.self).baseAddress,
+                    Int32(raw.count))
+            }
         }
+        ass_set_fonts(renderer, nil, SubtitleFontLocator.fallbackFamily, 1, nil, 1)
         guard let track = ass_new_track(library) else {
             close()
             return false
@@ -207,7 +202,9 @@ final class AssRenderer {
         }
     }
 #else
-    func configure(header: Data?, fontsDir: String? = nil) -> Bool { false }
+    func configure(header: Data?, attachments: [(filename: String, data: Data)] = []) -> Bool {
+        false
+    }
     func setFrameSize(width: Int32, height: Int32) {}
     func processEvent(_ assLine: String, startMs: Int64, durationMs: Int64) {}
     func render(atTimeMs ms: Int64) -> AssRenderResult { .unchanged }

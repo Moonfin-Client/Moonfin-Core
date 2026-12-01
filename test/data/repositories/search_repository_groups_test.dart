@@ -35,6 +35,7 @@ void main() {
     recursive: any(named: 'recursive'),
     fields: any(named: 'fields'),
     studios: any(named: 'studios'),
+    enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
   );
 
   setUp(() {
@@ -97,8 +98,8 @@ void main() {
         .thenThrow(Exception('down'));
 
     // Jellyfin finds no programs when asked for them by type, so the one on
-    // the page stays, and the movie it already had isn't counted twice. A
-    // refill that fails leaves the rest.
+    // the page stays and isn't asked for again. The movie it already had
+    // isn't counted twice, and a refill that fails leaves the rest.
     expect(await searchGroups(), {
       'Episode': 238,
       'Program': 1,
@@ -106,6 +107,7 @@ void main() {
       'Series': 1,
     });
     verifyNever(() => searchFor(['Episode']));
+    verifyNever(() => searchFor(['Program']));
     verify(() => searchFor(['Folder', 'CollectionFolder', 'UserView']))
         .called(1);
   });

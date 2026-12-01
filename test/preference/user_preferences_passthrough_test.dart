@@ -106,6 +106,47 @@ void main() {
       expect(prefs.resolveAc3PassthroughEnabled(incapable), isFalse);
     });
 
+    test('Apple ignores a saved mode and follows the detection', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final prefs = await _prefs();
+      final capable = _profile(canPassthroughAc3: true);
+      await prefs.set(UserPreferences.trueHdPassthroughEnabled, true);
+
+      for (final mode in AudioPassthroughMode.values) {
+        await prefs.set(UserPreferences.audioPassthroughMode, mode);
+        expect(prefs.resolveAc3PassthroughEnabled(capable), isTrue);
+        expect(prefs.resolveTrueHdPassthroughEnabled(capable), isFalse);
+      }
+    });
+
+    test('other platforms still follow the saved mode', () async {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final capable = _profile(canPassthroughAc3: true);
+
+      for (final platform in [
+        TargetPlatform.android,
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+      ]) {
+        debugDefaultTargetPlatformOverride = platform;
+        final prefs = await _prefs();
+        await prefs.set(UserPreferences.trueHdPassthroughEnabled, true);
+
+        await prefs.set(
+          UserPreferences.audioPassthroughMode,
+          AudioPassthroughMode.disabled,
+        );
+        expect(prefs.resolveAc3PassthroughEnabled(capable), isFalse);
+
+        await prefs.set(
+          UserPreferences.audioPassthroughMode,
+          AudioPassthroughMode.manual,
+        );
+        expect(prefs.resolveTrueHdPassthroughEnabled(capable), isTrue);
+      }
+    });
+
     test('manual DTS-HD requires the DTS core toggle too', () async {
       final prefs = await _prefs();
       await prefs.set(
@@ -297,6 +338,31 @@ void main() {
       expect(prefs.resolveDtsCorePassthroughEnabled(iecOnly), isTrue);
       expect(prefs.resolveDtsHdPassthroughEnabled(iecOnly), isTrue);
       expect(prefs.resolveTrueHdPassthroughEnabled(iecOnly), isTrue);
+    });
+
+    test('TrueHD-only follows IEC for TrueHD and raw for the rest', () async {
+      final prefs = await iecPrefs();
+      await prefs.set(
+        UserPreferences.audioPassthroughOutput,
+        AudioPassthroughOutput.iecTrueHd,
+      );
+      final rawWithHbr = _profile(
+        canPassthroughAc3: true,
+        canPassthroughEac3: true,
+        canPassthroughDts: true,
+        canPassthroughDtsHd: true,
+        canIecHbr: true,
+      );
+
+      expect(prefs.media3IecPackerSelected, isFalse);
+      expect(prefs.resolveAc3PassthroughEnabled(rawWithHbr), isTrue);
+      expect(prefs.resolveEac3PassthroughEnabled(rawWithHbr), isTrue);
+      expect(prefs.resolveDtsCorePassthroughEnabled(rawWithHbr), isTrue);
+      expect(prefs.resolveDtsHdPassthroughEnabled(rawWithHbr), isTrue);
+      expect(prefs.resolveTrueHdPassthroughEnabled(rawWithHbr), isTrue);
+
+      final rawTrueHdOnly = _profile(canPassthroughTrueHd: true);
+      expect(prefs.resolveTrueHdPassthroughEnabled(rawTrueHdOnly), isFalse);
     });
 
     test('the HBR carrier is gated to HDMI and eARC routes', () async {

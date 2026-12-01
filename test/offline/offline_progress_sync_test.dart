@@ -61,15 +61,11 @@ const _runtime = 100 * _min;
 /// mark-played the way Jellyfin does, including a success for a stop report
 /// about an item it has never heard of.
 class _FakeServer {
-  _FakeServer(this.baseUrl, {String? pingUrl}) : pingUrl = pingUrl ?? baseUrl {
+  _FakeServer(this.baseUrl) {
     client = _buildClient();
   }
 
   final String baseUrl;
-
-  /// Where the connectivity probe's ping goes, when that's a local stand-in
-  /// for a server at [baseUrl] on another machine.
-  final String pingUrl;
   final Map<String, Map<String, dynamic>> userData = {};
   final List<Map<String, dynamic>> stopReports = [];
   final List<String> markedPlayed = [];
@@ -98,7 +94,7 @@ class _FakeServer {
     when(() => client.serverType).thenReturn(ServerType.jellyfin);
     // The connectivity probe pings through the client.
     when(() => client.systemApi)
-        .thenReturn(EmbySystemApi(Dio(BaseOptions(baseUrl: pingUrl))));
+        .thenReturn(EmbySystemApi(Dio(BaseOptions(baseUrl: baseUrl))));
     when(() => client.itemsApi).thenReturn(items);
     when(() => client.playbackApi).thenReturn(playback);
     when(() => client.userLibraryApi).thenReturn(library);
@@ -546,6 +542,7 @@ void main() {
     late HttpServer ping;
     late _MockConnectivity connectivity;
     var probes = 0;
+    var pingAnswers = true;
 
     setUp(() async {
       // The reporter is on iOS. flutter_test reports Android, where a null
@@ -556,10 +553,12 @@ void main() {
       HttpOverrides.global = null;
       await GetIt.instance.reset();
       probes = 0;
+      pingAnswers = true;
       ping = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       ping.listen((request) async {
         probes++;
-        request.response.statusCode = HttpStatus.ok;
+        request.response.statusCode =
+            pingAnswers ? HttpStatus.ok : HttpStatus.serviceUnavailable;
         await request.response.close();
       });
       connectivity = _MockConnectivity();
@@ -640,8 +639,7 @@ void main() {
     });
 
     test('the network coming back while the app is open still syncs', () async {
-      // On another machine, so losing the network cuts it off.
-      final server = _FakeServer('http://server-a.test', pingUrl: pingUrl());
+      final server = _FakeServer(pingUrl());
       await download('m', ticksAtDownload: 10 * _min);
       server.set('m', ticks: 10 * _min);
       final flips = StreamController<List<ConnectivityResult>>();
@@ -653,10 +651,13 @@ void main() {
       await signIn(service, server, 'server-a');
       await Future<void>.delayed(const Duration(milliseconds: 100));
 
+      // The server is on another machine, so losing the network cuts it off.
+      pingAnswers = false;
       flips.add([ConnectivityResult.none]);
       await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(service.canReachServer, isFalse);
       await repo.updatePlaybackPosition('m', 40 * _min);
+      pingAnswers = true;
       flips.add([ConnectivityResult.wifi]);
       await until(() async => await localSynced('m'));
 

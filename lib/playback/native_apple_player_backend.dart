@@ -11,6 +11,8 @@ import '../preference/user_preferences.dart';
 import '../util/loggable_url.dart';
 import '../util/platform_detection.dart';
 
+import 'aether_buffer_ahead.dart';
+import 'aether_video_processing.dart';
 import 'apple_display_cadence.dart';
 import 'apple_secondary_subtitle_controls.dart';
 import 'device_profile_builder.dart';
@@ -63,10 +65,15 @@ class NativeApplePlayerBackend
   final _tracksChangedController = StreamController<void>.broadcast();
 
   bool _disposed = false;
+  int _loadGeneration = 0;
   bool? _engineLogForwarding;
   EngineTrust? _trust;
   bool _playerPresented = false;
   bool _audioOnly = false;
+
+  /// Taken off screen by [suspendPlayer] (the Live TV guide) and not yet
+  /// put back.
+  bool _suspended = false;
   Timer? _audioDelayDebounce;
 
   final _positionStream = StreamController<Duration>.broadcast();
@@ -119,6 +126,8 @@ class NativeApplePlayerBackend
     if (_disposed || _playerPresented) return;
     _playerPresented = true;
     _audioOnly = audioOnly;
+    // An audio delay only lasts for one player screen.
+    _audioDelaySeconds = 0;
     await _invoke<void>('present', {'audioOnly': audioOnly});
   }
 
@@ -133,10 +142,16 @@ class NativeApplePlayerBackend
   /// Takes the player off screen without stopping it, so Flutter can draw
   /// over the live picture. Answers with a texture showing that picture, or
   /// null when the engine has no frames to share.
-  Future<int?> suspendPlayer() => _invoke<int>('suspend');
+  Future<int?> suspendPlayer() {
+    _suspended = true;
+    return _invoke<int>('suspend');
+  }
 
   /// Puts a suspended player back on screen, still on the same stream.
-  Future<void> resumePlayer() => _invoke<void>('resume');
+  Future<void> resumePlayer() {
+    _suspended = false;
+    return _invoke<void>('resume');
+  }
 
   /// The live recovery's "Reconnecting" line, or null to take it down.
   Future<void> setReconnecting(String? label) =>
@@ -150,19 +165,26 @@ class NativeApplePlayerBackend
   Future<void> showWatchPartyEvent(Map<String, dynamic> event) =>
       _invoke<void>('showWatchPartyEvent', event);
 
-  /// An alert over the player. [actionLabel] adds a button that answers with
-  /// a `messageAction` event.
+  /// An alert over the player, with [title] above [message] when given.
+  /// [actionLabel] adds a button that answers with a `messageAction` event.
   Future<void> showMessage(
     String message, {
+    String? title,
     String? actionLabel,
     required String closeLabel,
   }) => _invoke<void>('showMessage', {
     'message': message,
+    'title': ?title,
     'actionLabel': ?actionLabel,
     'closeLabel': closeLabel,
   });
 
   bool get isPlayerPresented => _playerPresented && !_audioOnly;
+
+  /// Whether the video covers the screen now: presented and not suspended
+  /// for the guide. Anything Flutter draws is then hidden behind it, so a
+  /// message for the viewer belongs in [showMessage].
+  bool get isPlayerOnScreen => isPlayerPresented && !_suspended;
 
   Future<void> sendRemoteNavigation(String command) =>
       _invoke<void>('remoteNavigation', {'command': command});
@@ -196,6 +218,7 @@ class NativeApplePlayerBackend
         _playerPresented = true;
       case 'dismissed':
         _playerPresented = false;
+        _suspended = false;
         _isPlaying = false;
         _isBuffering = false;
         _playingStream.add(false);
@@ -358,6 +381,10 @@ class NativeApplePlayerBackend
         ? mediaItem
         : payload['url']?.toString() ?? '';
     if (_disposed || url.isEmpty) return;
+    final generation = ++_loadGeneration;
+    final videoProcessing = await aetherVideoProcessingArgs(_prefs);
+    // A stop or a newer load that came in during the wait wins.
+    if (_disposed || generation != _loadGeneration) return;
     updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
 
     final autoPlay = payload['autoPlay'] != false;
@@ -427,6 +454,7 @@ class NativeApplePlayerBackend
         downmixToStereo: _prefs.get(UserPreferences.downmixToStereo),
       ),
       'isLive': payload['isLive'] == true,
+      'declaredDurationMs': payload['declaredDurationMs'],
       'mediaType': payload['mediaType']?.toString() ?? 'video',
       'normalizationGainDb': (payload['normalizationGainDb'] as num?)?.toDouble(),
       'dolbyVisionFallbackBehavior':
@@ -447,6 +475,15 @@ class NativeApplePlayerBackend
       'forceSubtitlesDisabledOnStart':
           !audioOnly && _prefs.get(UserPreferences.subtitleMode) == SubtitleMode.none,
       ...appleTvCadenceArgs(_prefs),
+      ...videoProcessing,
+      'nightMode': _prefs.get(UserPreferences.audioNightMode),
+      'binaural': _prefs.get(UserPreferences.binauralHeadphones),
+      'loudnessTargetLufs': int.tryParse(
+        _prefs.get(UserPreferences.loudnessTargetLufs),
+      ),
+      'forwardBufferSegments': aetherForwardBufferSegments(
+        _prefs.get(UserPreferences.bufferAhead),
+      ),
     });
   }
 
@@ -491,6 +528,7 @@ class NativeApplePlayerBackend
 
   @override
   Future<void> stop() async {
+    _loadGeneration++;
     _pendingEmbeddedSubtitle = null;
     await _invoke<void>('stop');
     if (_isPlaying) {
@@ -578,6 +616,7 @@ class NativeApplePlayerBackend
       maxResolution: maxResolution,
       pgsDirectPlay: _prefs.get(UserPreferences.pgsDirectPlay),
       assDirectPlay: _prefs.get(UserPreferences.assDirectPlay),
+      supportsTtmlSubtitles: false,
       supportsAvc: PlatformDetection.supportsAvc,
       supportsAvcHigh10: PlatformDetection.supportsAvcHigh10,
       avcMainLevel: PlatformDetection.avcMainLevel,
@@ -603,6 +642,10 @@ class NativeApplePlayerBackend
       supportsAv1Hdr10Plus: PlatformDetection.supportsAv1Hdr10Plus,
       rendersAv1DoviViaHdr10BaseLayer: true,
       supportsVc1: PlatformDetection.supportsVc1,
+      // AetherEngine demuxes AVI and decodes MPEG-4 Part 2 in software.
+      supportsMpeg4: true,
+      directPlayVideoContainers:
+          '${DeviceProfileBuilder.defaultDirectPlayVideoContainers},avi',
       maxResolutionAvcWidth: PlatformDetection.maxResolutionAvcWidth,
       maxResolutionAvcHeight: PlatformDetection.maxResolutionAvcHeight,
       maxResolutionHevcWidth: PlatformDetection.maxResolutionHevcWidth,
@@ -652,6 +695,7 @@ class NativeApplePlayerBackend
     required List<Map<String, dynamic>> subtitleTracks,
     Map<String, dynamic>? subtitleControls,
     String logoUrl = '',
+    String? artworkUrl,
     List<Map<String, dynamic>> streamInfoSections = const [],
     String streamInfoTitle = '',
     String streamInfoDroppedFramesLabel = '',
@@ -689,6 +733,7 @@ class NativeApplePlayerBackend
       'subtitleTracks': subtitleTracks,
       'subtitleControls': ?subtitleControls,
       'logoUrl': logoUrl,
+      'artworkUrl': ?artworkUrl,
       'streamInfoSections': streamInfoSections,
       'streamInfoTitle': streamInfoTitle,
       'streamInfoDroppedFramesLabel': streamInfoDroppedFramesLabel,
@@ -716,8 +761,9 @@ class NativeApplePlayerBackend
       'canBrowseEpisodes': canBrowseEpisodes,
       // Only iOS reads it. The television always docks the transport.
       'transportDocked': ?transportDocked,
-      // Only iOS reads these, the touch screen's volume and brightness swipes.
+      // Only iOS reads these, the touch screen's swipes.
       'swipeGestures': _prefs.get(UserPreferences.playerSwipeGestures),
+      'swipeSeek': _prefs.get(UserPreferences.playerSwipeSeek),
       'gestureIndicatorsInverted':
           _prefs.get(UserPreferences.gestureIndicatorPlacement) ==
           GestureIndicatorPlacement.inverted,

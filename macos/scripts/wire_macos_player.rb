@@ -64,7 +64,7 @@ end
 # ship. An engine bump is a deliberate change rather than
 # something a resolve should pick up on its own.
 aether_remote_url = 'https://github.com/RadicalMuffinMan/AetherEngine'
-aether_revision = '34f149ba2dd483f490dca13a5a3027d58a9956f5'
+aether_revision = '22179bb90bb688c704a1a4c72c2eadb893779785'
 aether_local_path = File.expand_path(File.join(project_dir, '..', '..', 'AetherEngine'))
 use_local_aether = ENV['AETHER_LOCAL'] == '1'
 

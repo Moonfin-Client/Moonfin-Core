@@ -1,5 +1,9 @@
 // Issue #1610: Live TV tiles took focus from a remote but never opened, since
 // each wrapped a GestureDetector, which only answers pointer taps.
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +11,10 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/auth/models/user.dart';
+import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/live_tv_recording_state.dart';
+import 'package:moonfin/data/services/recording_owners_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
@@ -22,6 +29,79 @@ class _MockMediaServerClient extends Mock implements MediaServerClient {}
 class _MockLiveTvApi extends Mock implements LiveTvApi {}
 
 class _MockImageApi extends Mock implements ImageApi {}
+
+class _MockItemsApi extends Mock implements ItemsApi {}
+
+/// The plugin's owner endpoints: Mine fails while [mineFails] is set, else
+/// answers with no owned ids; everything else answers empty.
+class _OwnersAdapter implements HttpClientAdapter {
+  bool mineFails = true;
+  List<String> itemIds = const [];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final mine = options.uri.path.endsWith('/Owners/Mine');
+    if (mine && mineFails) {
+      return ResponseBody.fromString('', 500);
+    }
+    return ResponseBody.fromString(
+      mine
+          ? jsonEncode({
+              'timerIds': [],
+              'seriesTimerIds': [],
+              'itemIds': itemIds,
+            })
+          : '{}',
+      200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+// Answers the first Owners/Mine read with nothing owned, then holds each later
+// one until the test completes it, so replies can arrive in any order.
+class _HeldOwnersAdapter implements HttpClientAdapter {
+  final reads = <Completer<List<String>>>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    var body = '{}';
+    if (options.uri.path.endsWith('/Owners/Mine')) {
+      final read = Completer<List<String>>();
+      if (reads.isEmpty) read.complete(const []);
+      reads.add(read);
+      final timerIds = await read.future;
+      body = jsonEncode({
+        'timerIds': timerIds,
+        'seriesTimerIds': [],
+        'itemIds': [],
+      });
+    }
+    return ResponseBody.fromString(
+      body,
+      200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
 
 const _recordingId = 'rec-1';
 const _recordingName = 'Recorded Show';
@@ -40,6 +120,18 @@ void main() {
     await store.init();
     GetIt.instance.registerSingleton<PreferenceStore>(store);
     GetIt.instance.registerSingleton<UserPreferences>(UserPreferences(store));
+    GetIt.instance.registerSingleton<UserRepository>(
+      UserRepository()..setCurrentUser(
+        PrivateUser(
+          id: 'u1',
+          name: 'Viewer',
+          serverId: 's1',
+          accessToken: 't',
+          lastUsed: DateTime(2026),
+          canManageLiveTv: true,
+        ),
+      ),
+    );
 
     client = _MockMediaServerClient();
     liveTvApi = _MockLiveTvApi();
@@ -135,6 +227,151 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  void expectFocusedCardInsideRow(WidgetTester tester, String label) {
+    final row = find.byWidgetPredicate(
+      (w) => w is ListView && w.scrollDirection == Axis.horizontal,
+    );
+    final name = find.descendant(of: row, matching: find.text(label));
+    final card = tester.getRect(
+      find.ancestor(of: name, matching: find.byType(Opacity)).first,
+    );
+    final strip = tester.getRect(find.ancestor(of: name, matching: row).first);
+    expect(card.top, greaterThanOrEqualTo(strip.top));
+    expect(card.bottom, lessThanOrEqualTo(strip.bottom));
+  }
+
+  group('recordings screen owners', () {
+    testWidgets(
+        'a failed owners read is tried again on the next recording change',
+        (tester) async {
+      when(() => client.baseUrl).thenReturn('http://server.test');
+      when(() => client.accessToken).thenReturn('token');
+      when(() => client.deviceInfo).thenReturn(
+        const DeviceInfo(
+          id: 'dev1',
+          name: 'test',
+          appName: 'moonfin',
+          appVersion: '0.0.0',
+        ),
+      );
+      final adapter = _OwnersAdapter();
+      final owners = RecordingOwnersService(
+        client: () => client,
+        dio: Dio()..httpClientAdapter = adapter,
+      )..setSupported(true);
+      addTearDown(owners.dispose);
+      GetIt.instance.registerSingleton<RecordingOwnersService>(owners);
+      final strings = await l10n();
+
+      await pumpScreen(tester, const LiveTvRecordingsScreen());
+      expect(find.text(strings.recordingsScopeMine), findsNothing);
+
+      adapter.mineFails = false;
+      notifyLiveTvRecordingsChanged();
+      await tester.pumpAndSettle();
+      expect(find.text(strings.recordingsScopeMine), findsOneWidget);
+    });
+
+    testWidgets('a failed Mine load is tried again on the next recording change',
+        (tester) async {
+      when(() => client.baseUrl).thenReturn('http://server.test');
+      when(() => client.accessToken).thenReturn('token');
+      when(() => client.deviceInfo).thenReturn(
+        const DeviceInfo(
+          id: 'dev1',
+          name: 'test',
+          appName: 'moonfin',
+          appVersion: '0.0.0',
+        ),
+      );
+      await GetIt.instance<UserPreferences>().set(
+        UserPreferences.recordingsScope,
+        'mine',
+      );
+      final items = _MockItemsApi();
+      when(() => client.itemsApi).thenReturn(items);
+      var itemsFail = true;
+      when(
+        () => items.getItems(
+          ids: any(named: 'ids'),
+          fields: any(named: 'fields'),
+          sortBy: any(named: 'sortBy'),
+          sortOrder: any(named: 'sortOrder'),
+        ),
+      ).thenAnswer((_) async {
+        if (itemsFail) throw Exception('offline');
+        return {
+          'Items': [
+            {'Id': 'own-1', 'Name': 'My Show'},
+          ],
+        };
+      });
+      final adapter = _OwnersAdapter()
+        ..mineFails = false
+        ..itemIds = const ['own-1'];
+      final owners = RecordingOwnersService(
+        client: () => client,
+        dio: Dio()..httpClientAdapter = adapter,
+      )..setSupported(true);
+      addTearDown(owners.dispose);
+      GetIt.instance.registerSingleton<RecordingOwnersService>(owners);
+      final strings = await l10n();
+
+      await pumpScreen(tester, const LiveTvRecordingsScreen());
+      expect(find.text(strings.failedToLoadRecordings), findsOneWidget);
+
+      // The owned ids are the same, but the rows that failed load this time.
+      itemsFail = false;
+      notifyLiveTvRecordingsChanged();
+      await tester.pumpAndSettle();
+      expect(find.text(strings.failedToLoadRecordings), findsNothing);
+      expect(find.text('My Show'), findsWidgets);
+    });
+
+    testWidgets('an older owners read finishing last does not undo a newer one',
+        (tester) async {
+      when(() => client.baseUrl).thenReturn('http://server.test');
+      when(() => client.accessToken).thenReturn('token');
+      when(() => client.deviceInfo).thenReturn(
+        const DeviceInfo(
+          id: 'dev1',
+          name: 'test',
+          appName: 'moonfin',
+          appVersion: '0.0.0',
+        ),
+      );
+      await GetIt.instance<UserPreferences>().set(
+        UserPreferences.recordingsScope,
+        'mine',
+      );
+      final adapter = _HeldOwnersAdapter();
+      final owners = RecordingOwnersService(
+        client: () => client,
+        dio: Dio()..httpClientAdapter = adapter,
+      )..setSupported(true);
+      addTearDown(owners.dispose);
+      GetIt.instance.registerSingleton<RecordingOwnersService>(owners);
+      final strings = await l10n();
+
+      await pumpScreen(tester, const LiveTvRecordingsScreen());
+      expect(find.text('${strings.schedule} (0)'), findsOneWidget);
+
+      // Two changes close together: the first read still sees nothing owned,
+      // the second sees the timer just scheduled, and the first answers last.
+      notifyLiveTvRecordingsChanged();
+      await tester.pump(const Duration(milliseconds: 10));
+      notifyLiveTvRecordingsChanged();
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(adapter.reads, hasLength(3));
+      adapter.reads[2].complete(const ['timer-1']);
+      await tester.pumpAndSettle();
+      adapter.reads[1].complete(const []);
+      await tester.pumpAndSettle();
+
+      expect(find.text('${strings.schedule} (1)'), findsOneWidget);
+    });
+  });
+
   group('recordings screen', () {
     testWidgets('a recording tile opens on Enter from a remote',
         (tester) async {
@@ -225,6 +462,14 @@ void main() {
 
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('a focused card fits inside its row', (tester) async {
+      await pumpScreen(tester, const LiveTvRecordingsScreen());
+
+      await focusCardShowing(tester, _recordingName);
+
+      expectFocusedCardInsideRow(tester, _recordingName);
+    });
   });
 
   group('schedule screen', () {
@@ -257,6 +502,14 @@ void main() {
       await pressKey(tester, LogicalKeyboardKey.arrowRight);
 
       expect(find.text((await l10n()).cancelRecording), findsNothing);
+    });
+
+    testWidgets('a focused card fits inside its row', (tester) async {
+      await pumpScreen(tester, const LiveTvScheduleScreen());
+
+      await focusCardShowing(tester, _scheduledName);
+
+      expectFocusedCardInsideRow(tester, _scheduledName);
     });
   });
 
@@ -431,6 +684,14 @@ void main() {
       await pressKey(tester, LogicalKeyboardKey.arrowRight);
 
       expect(find.text((await l10n()).cancelSeriesRecording), findsNothing);
+    });
+
+    testWidgets('a focused card fits inside its row', (tester) async {
+      await pumpScreen(tester, const LiveTvSeriesRecordingsScreen());
+
+      await focusCardShowing(tester, _seriesTimerName);
+
+      expectFocusedCardInsideRow(tester, _seriesTimerName);
     });
   });
 }

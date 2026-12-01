@@ -339,6 +339,16 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
     icon: Icons.dashboard_customize_outlined,
     open: () => push(const _DetailSectionsScreen()),
   );
+  final mediaDescriptionVisibility = _SearchSection(
+    slug: 'media-description-visibility',
+    path: [
+      l10n.appearance,
+      l10n.detailsPage,
+      l10n.toggleMediaDescriptionVisibility,
+    ],
+    icon: Icons.description_outlined,
+    open: () => push(const _MediaDescriptionVisibilityScreen()),
+  );
   final ratingSources = _SearchSection(
     slug: 'rating-sources',
     path: [l10n.appearance, l10n.detailsPage, l10n.ratingSources],
@@ -712,11 +722,42 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       'quick look',
       'frost',
     ]),
+    if (GetIt.instance.isRegistered<MediaServerClient>() &&
+        GetIt.instance<MediaServerClient>().features.supportsFractionalRatings &&
+        prefs.get(UserPreferences.personalRatingStyle) !=
+            PersonalRatingStyle.thumbs)
+      details.leaf(
+        'pref_personal_rating_intervals',
+        l10n.personalRatingIntervals,
+        keywords: [
+          'rating',
+          'stars',
+          'numeric',
+          'steps',
+          'half',
+          'quarter',
+          'precision',
+          'granularity',
+        ],
+      ),
     details.leaf(
       'pref_show_details_backdrop',
       l10n.detailsScreenBackdrop,
       keywords: ['background images'],
     ),
+    if (!(GetIt.instance.isRegistered<MediaServerClient>() &&
+        GetIt.instance<MediaServerClient>().serverType == ServerType.plex)) ...[
+      details.leaf(
+        'pref_details_backdrop_shuffle',
+        l10n.shuffleBackdrops,
+        keywords: ['random', 'randomize', 'order', 'cycle', 'background'],
+      ),
+      details.leaf(
+        'pref_details_backdrop_interval_ms',
+        l10n.backdropDuration,
+        keywords: ['interval', 'timer', 'cycle', 'slideshow', 'seconds', 'background'],
+      ),
+    ],
     if (PlatformDetection.useMobileUi)
       details.leaf(
         'pref_details_backdrop_size',
@@ -736,6 +777,12 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       keywords: ['codec', 'bitrate info'],
     ),
     details.leaf(
+      'pref_detail_show_full_date',
+      l10n.detailShowFullDate,
+      subtitle: l10n.detailShowFullDateSubtitle,
+      keywords: ['date', 'release date', 'air date', 'year'],
+    ),
+    details.leaf(
       'pref_detail_trailers_external',
       l10n.openTrailersExternally,
       subtitle: l10n.openTrailersExternallySubtitle,
@@ -746,12 +793,6 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       l10n.trailerCaptions,
       subtitle: l10n.trailerCaptionsDescription,
       keywords: ['subtitles'],
-    ),
-    details.leaf(
-      'pref_hide_details_media_description',
-      l10n.hideDetailsMediaDescription,
-      subtitle: l10n.hideDetailsMediaDescriptionSubtitle,
-      keywords: ['spoiler', 'description', 'overview'],
     ),
     details.leaf(
       'pref_detail_use_series_thumbnails',
@@ -849,6 +890,47 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       'links',
       'social media',
     ]),
+    mediaDescriptionVisibility.screen(keywords: [
+      'spoilers',
+      'descriptions',
+      'overview',
+      'synopsis',
+      'movie description',
+      'show description',
+      'episode description',
+      'season description',
+      'collection description',
+    ]),
+    mediaDescriptionVisibility.leaf(
+      UserPreferences.hideDetailsMediaDescriptionMovie.key,
+      l10n.hideMediaDescriptionMovie,
+      subtitle: l10n.hideMediaDescriptionMovieSubtitle,
+      keywords: ['spoiler', 'movie', 'description', 'overview'],
+    ),
+    mediaDescriptionVisibility.leaf(
+      UserPreferences.hideDetailsMediaDescriptionShow.key,
+      l10n.hideMediaDescriptionShow,
+      subtitle: l10n.hideMediaDescriptionShowSubtitle,
+      keywords: ['spoiler', 'show', 'series', 'tv', 'description', 'overview'],
+    ),
+    mediaDescriptionVisibility.leaf(
+      UserPreferences.hideDetailsMediaDescriptionSeason.key,
+      l10n.hideMediaDescriptionSeason,
+      subtitle: l10n.hideMediaDescriptionSeasonSubtitle,
+      keywords: ['spoiler', 'season', 'description', 'overview'],
+    ),
+    mediaDescriptionVisibility.leaf(
+      UserPreferences.hideDetailsMediaDescriptionEpisode.key,
+      l10n.hideMediaDescriptionEpisode,
+      subtitle: l10n.hideMediaDescriptionEpisodeSubtitle,
+      keywords: ['spoiler', 'episode', 'description', 'overview'],
+    ),
+    mediaDescriptionVisibility.leaf(
+      UserPreferences.hideDetailsMediaDescriptionBoxSet.key,
+      l10n.hideMediaDescriptionBoxSet,
+      subtitle: l10n.hideMediaDescriptionBoxSetSubtitle,
+      keywords: ['spoiler', 'collection', 'boxset', 'description', 'overview'],
+    ),
 
     navigation.screen(keywords: ['navbar', 'toolbar', 'sidebar']),
     navigation.leaf('pref_navbar_position', l10n.navigationStyle, keywords: [
@@ -1421,6 +1503,15 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       subtitle: l10n.mediaBarNewMovieDetailDescription,
       keywords: ['tagline', 'slogan', 'new movie'],
     ),
+    // Shown only when the bar can hold series, as on the screen.
+    if (prefs.get(UserPreferences.mediaBarContentType) !=
+        UserPreferences.mediaBarContentTypeMovies)
+      mediaBar.leaf(
+        'mediaBarFollowedFirst',
+        l10n.mediaBarFollowedFirst,
+        subtitle: l10n.mediaBarFollowedFirstDescription,
+        keywords: ['started', 'favorite', 'watching', 'series'],
+      ),
     if (!PlatformDetection.useMobileUi)
       mediaBar.leaf(
         'mediaBarRowPeek',
@@ -1709,6 +1800,12 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         keywords: ['swipe', 'gestures', 'volume', 'brightness'],
       ),
       video.leaf(
+        'pref_player_swipe_seek',
+        l10n.playerSwipeSeek,
+        subtitle: l10n.playerSwipeSeekDescription,
+        keywords: ['swipe', 'gestures', 'seek', 'scrub', 'rewind'],
+      ),
+      video.leaf(
         'pref_gesture_indicator_placement',
         l10n.invertGestureIndicators,
         subtitle: l10n.invertGestureIndicatorsDescription,
@@ -1749,6 +1846,20 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       '1080p',
       'transcode',
     ]),
+    if (!PlatformDetection.isWeb)
+      quality.leaf(
+        'buffer_ahead',
+        l10n.bufferAhead,
+        subtitle: l10n.bufferAheadDescription,
+        keywords: [
+          'buffer',
+          'buffering',
+          'pre-buffer',
+          'cache',
+          'read ahead',
+          'network',
+        ],
+      ),
     if (liveTvOnAnyServer)
       quality.leaf(
         'pref_live_direct',
@@ -1776,6 +1887,33 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         l10n.av1SoftwareUhdDirectPlay,
         subtitle: l10n.av1SoftwareUhdDirectPlaySubtitle,
         keywords: ['av1', '4k', 'uhd', 'software decode'],
+      ),
+    if (PlatformDetection.isApple || PlatformDetection.isAppleTV) ...[
+      quality.leaf(
+        'upscale_low_resolution_video',
+        l10n.upscaleLowResolutionVideo,
+        subtitle: l10n.upscaleLowResolutionVideoSubtitle,
+        keywords: ['upscale', 'sd', '720p', 'sharpen', 'super resolution'],
+      ),
+      quality.leaf(
+        'upscale_full_hd_video',
+        l10n.upscaleFullHdVideo,
+        subtitle: l10n.upscaleFullHdVideoSubtitle,
+        keywords: ['upscale', '1080p', 'full hd', '4k', 'sharpen', 'lanczos'],
+      ),
+      quality.leaf(
+        'upscale_animation_line_art',
+        l10n.upscaleAnimationLineArt,
+        subtitle: l10n.upscaleAnimationLineArtSubtitle,
+        keywords: ['upscale', 'anime', 'animation', 'cartoon', 'anime4k'],
+      ),
+    ],
+    if (PlatformDetection.isAppleTV || PlatformDetection.isMacOS)
+      quality.leaf(
+        'hdr_tone_map_peak_nits',
+        l10n.hdrToneMapping,
+        subtitle: l10n.hdrToneMappingDescription,
+        keywords: ['hdr', 'hdr10', 'tone mapping', 'nits', 'brightness'],
       ),
     if (PlatformDetection.isAndroid && PlatformDetection.isTV) ...[
       quality.leaf(
@@ -1844,6 +1982,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       subtitle: l10n.compressDynamicRange,
       keywords: ['loudness', 'volume leveling'],
     ),
+    if (PlatformDetection.isApple || PlatformDetection.isAppleTV)
+      audio.leaf(
+        'loudness_target_lufs',
+        l10n.loudnessTarget,
+        subtitle: l10n.loudnessTargetDescription,
+        keywords: ['loudness', 'volume', 'quiet', 'lufs', 'normalize'],
+      ),
     audio.leaf(
       'pref_audio_language',
       l10n.defaultAudioLanguage,
@@ -1862,11 +2007,19 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       keywords: ['accessibility'],
     ),
     if (!PlatformDetection.isWeb) ...[
-      audio.leaf(
-        'pref_audio_passthrough_mode',
-        l10n.settingsAudioPassthroughMode,
-        keywords: ['passthrough', 'bitstream', 'receiver', 'output'],
-      ),
+      if (PlatformDetection.systemDecidesPassthrough)
+        audio.leaf(
+          'passthrough_system_note',
+          l10n.passthrough,
+          subtitle: l10n.settingsAudioPassthroughSystemNote,
+          keywords: ['passthrough', 'bitstream', 'receiver', 'output'],
+        )
+      else
+        audio.leaf(
+          'pref_audio_passthrough_mode',
+          l10n.settingsAudioPassthroughMode,
+          keywords: ['passthrough', 'bitstream', 'receiver', 'output'],
+        ),
       if (PlatformDetection.isAndroid && PlatformDetection.isTV)
         audio.leaf(
           'pref_audio_passthrough_output',
@@ -1896,6 +2049,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         l10n.downmixToStereo,
         keywords: ['stereo', 'downmix', '2.0'],
       ),
+      if (PlatformDetection.isIOS || PlatformDetection.isAppleTV)
+        audio.leaf(
+          'binaural_headphones',
+          l10n.binauralHeadphones,
+          subtitle: l10n.binauralHeadphonesSubtitle,
+          keywords: ['spatial', 'surround', '3d', 'airpods'],
+        ),
       audio.leaf(
         'pref_max_audio_channels',
         l10n.settingsMaxAudioChannels,
@@ -1907,31 +2067,33 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         l10n.transcodeAudioCodecs,
         keywords: ['transcode', 'convert', 'aac', 'opus', 'pcm', 'direct play'],
       ),
-      audio.leaf(
-        'pref_passthrough_ac3',
-        l10n.ac3Passthrough,
-        keywords: ['dolby digital', 'bitstream'],
-      ),
-      audio.leaf(
-        'pref_passthrough_eac3',
-        l10n.settingsAudioEac3Passthrough,
-        keywords: ['dolby digital plus', 'atmos', 'bitstream'],
-      ),
-      audio.leaf(
-        'pref_passthrough_dts_core',
-        l10n.settingsAudioDtsCorePassthrough,
-        keywords: ['dts', 'bitstream'],
-      ),
-      audio.leaf(
-        'pref_passthrough_dts_hd',
-        l10n.settingsAudioDtsHdPassthrough,
-        keywords: ['dts', 'dts:x', 'bitstream'],
-      ),
-      audio.leaf(
-        'pref_passthrough_truehd',
-        l10n.settingsAudioTrueHdPassthrough,
-        keywords: ['truehd', 'atmos', 'bitstream'],
-      ),
+      if (!PlatformDetection.systemDecidesPassthrough) ...[
+        audio.leaf(
+          'pref_passthrough_ac3',
+          l10n.ac3Passthrough,
+          keywords: ['dolby digital', 'bitstream'],
+        ),
+        audio.leaf(
+          'pref_passthrough_eac3',
+          l10n.settingsAudioEac3Passthrough,
+          keywords: ['dolby digital plus', 'atmos', 'bitstream'],
+        ),
+        audio.leaf(
+          'pref_passthrough_dts_core',
+          l10n.settingsAudioDtsCorePassthrough,
+          keywords: ['dts', 'bitstream'],
+        ),
+        audio.leaf(
+          'pref_passthrough_dts_hd',
+          l10n.settingsAudioDtsHdPassthrough,
+          keywords: ['dts', 'dts:x', 'bitstream'],
+        ),
+        audio.leaf(
+          'pref_passthrough_truehd',
+          l10n.settingsAudioTrueHdPassthrough,
+          keywords: ['truehd', 'atmos', 'bitstream'],
+        ),
+      ],
     ],
 
     subtitles.screen(keywords: ['captions', 'cc']),
@@ -1940,6 +2102,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       'forced',
       'none',
     ]),
+    if (!PlatformDetection.isWeb)
+      subtitles.leaf(
+        'pref_rewind_subtitles',
+        l10n.rewindSubtitles,
+        subtitle: l10n.rewindSubtitlesDescription,
+        keywords: ['rewind', 'skip back', 'captions', 'dialogue'],
+      ),
     subtitles.leaf('pref_subtitle_language', l10n.defaultSubtitleLanguage),
     subtitles.leaf(
       'pref_subtitle_download_languages',

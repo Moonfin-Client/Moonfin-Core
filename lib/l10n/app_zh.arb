@@ -18688,5 +18688,9 @@
     "sidebarStyleClassic": "经典",
     "@sidebarStyleClassic": {
         "description": "Sidebar style: the standard rail that grows into a labeled list"
+    },
+    "sharedKeep": "保留",
+    "@sharedKeep": {
+        "description": "Button: do not cancel or delete the shared recording"
     }
 }

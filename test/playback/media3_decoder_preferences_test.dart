@@ -90,6 +90,23 @@ void main() {
       expect(payload['downmixToStereo'], isTrue);
     });
 
+    test('night mode turns passthrough off', () async {
+      final prefs = await _prefs();
+      await prefs.set(
+        UserPreferences.audioPassthroughMode,
+        AudioPassthroughMode.manual,
+      );
+      await prefs.set(UserPreferences.ac3PassthroughEnabled, true);
+      await prefs.set(UserPreferences.trueHdPassthroughEnabled, true);
+      await prefs.set(UserPreferences.audioNightMode, true);
+
+      final payload = Media3PlayerBackend.audioDecoderPreferencesPayload(prefs);
+
+      expect(payload['nightMode'], isTrue);
+      expect(payload['passthroughMode'], 'disabled');
+      expect(payload['passthroughCodecs'], isEmpty);
+    });
+
     test('the payload carries exactly the keys the bridge parses', () async {
       final prefs = await _prefs();
 
@@ -102,6 +119,7 @@ void main() {
           'passthroughCodecs',
           'passthroughOutput',
           'downmixToStereo',
+          'nightMode',
         }),
       );
     });
@@ -155,10 +173,40 @@ void main() {
       expect(payload['passthroughOutput'], 'iec');
     });
 
+    test(
+      'passthroughOutput sends iec-truehd on Android TV with Media3',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        PlatformDetection.setTvMode(true);
+        PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+        addTearDown(() {
+          debugDefaultTargetPlatformOverride = null;
+          PlatformDetection.setTvMode(false);
+          PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
+        });
+
+        final prefs = await _prefs();
+        await prefs.set(
+          UserPreferences.playbackEnginePreference,
+          PlaybackEnginePreference.media3,
+        );
+        await prefs.set(
+          UserPreferences.audioPassthroughOutput,
+          AudioPassthroughOutput.iecTrueHd,
+        );
+
+        final payload = Media3PlayerBackend.audioDecoderPreferencesPayload(
+          prefs,
+        );
+
+        expect(payload['passthroughOutput'], 'iec-truehd');
+      },
+    );
+
     test('AudioPassthroughOutput wire names match the Kotlin bridge', () {
       expect(
         AudioPassthroughOutput.values.map((o) => o.wireName).toList(),
-        ['platform', 'iec'],
+        ['platform', 'iec', 'iec-truehd'],
       );
     });
   });

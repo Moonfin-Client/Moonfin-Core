@@ -93,7 +93,11 @@ class JellyfinLiveTvApi implements LiveTvApi {
   }) async {
     final response = await _dio.get(
       '/LiveTv/Programs/Recommended',
-      queryParameters: {'Limit': ?limit, 'IsAiring': ?isAiring},
+      queryParameters: {
+        'Limit': ?limit,
+        'IsAiring': ?isAiring,
+        'Fields': 'PrimaryImageAspectRatio',
+      },
     );
     return response.data as Map<String, dynamic>;
   }
@@ -119,6 +123,7 @@ class JellyfinLiveTvApi implements LiveTvApi {
     bool? isMovie,
     bool? isSports,
     bool? isKids,
+    bool? isInProgress,
   }) async {
     final response = await _dio.get('/LiveTv/Recordings', queryParameters: {
       'Limit': ?limit,
@@ -128,6 +133,7 @@ class JellyfinLiveTvApi implements LiveTvApi {
       'IsMovie': ?isMovie,
       'IsSports': ?isSports,
       'IsKids': ?isKids,
+      'IsInProgress': ?isInProgress,
     });
     return response.data as Map<String, dynamic>;
   }

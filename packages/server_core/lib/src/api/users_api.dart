@@ -1,6 +1,7 @@
 import '../models/access_schedule.dart';
 import '../models/server_models.dart';
 import '../models/system_models.dart';
+import '../models/user_image_upload.dart';
 
 abstract class UsersApi {
   Future<ServerUser> getCurrentUser();
@@ -20,4 +21,16 @@ abstract class UsersApi {
   Future<AccessWindow?> getAccessWindow();
   Future<UserConfiguration> getUserConfiguration();
   Future<void> updateUserConfiguration(UserConfiguration config);
+
+  /// Null when the user can't change their picture on this server.
+  Future<UserImageUpload?> userImageUpload(String userId);
+
+  /// [bytes] must be a type and size that [userImageUpload] accepts.
+  Future<void> uploadUserImage(
+    String userId, {
+    required List<int> bytes,
+    required String contentType,
+  });
+
+  Future<void> deleteUserImage(String userId);
 }

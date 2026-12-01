@@ -13,7 +13,9 @@ import 'package:playback_core/playback_core.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../util/auto_hdr_switcher.dart';
+import '../util/disk_free_space.dart';
 import '../util/platform_detection.dart';
+import 'buffer_ahead.dart';
 import 'device_profile_builder.dart';
 import 'hdr_output_controller.dart';
 import 'known_defects.dart';
@@ -203,6 +205,8 @@ class MediaKitPlayerBackend extends PlayerBackend
   final UserPreferences _prefs;
   final Future<void> Function(int handle)? _onNativeHandleReady;
   bool _hwDecodingEnabled;
+  int _appliedBufferAhead = 0;
+  Map<String, String>? _mpvCacheDefaults;
 
   /// Owns the decision about native HDR output and the window it needs.
   /// Public so the playback info sheet can report what actually happened.
@@ -240,10 +244,31 @@ class MediaKitPlayerBackend extends PlayerBackend
 
   static bool _passthroughActive(UserPreferences prefs) {
     return passthroughCodecsFromSet(
-      prefs.resolvedPassthroughCodecs(),
+      passthroughCodecsFor(prefs),
       downmixToStereo: prefs.get(UserPreferences.downmixToStereo),
     ).isNotEmpty;
   }
+
+  /// mpv can't filter a bitstream, so Night Mode decodes passthrough tracks.
+  static Set<PassthroughCodec> passthroughCodecsFor(UserPreferences prefs) =>
+      _nightModeOn(prefs)
+      ? const <PassthroughCodec>{}
+      : prefs.resolvedPassthroughCodecs();
+
+  // The Android libmpv is built without acompressor and alimiter, so adding
+  // the filter there stops playback.
+  static bool _nightModeOn(UserPreferences prefs) =>
+      !PlatformDetection.isAndroid && prefs.get(UserPreferences.audioNightMode);
+
+  static const String _nightModeLabel = '@moonfin-night';
+
+  // ffmpeg wants linear values, so this is a -30 dB threshold, +10 dB of
+  // makeup, a 6 dB knee and a -1 dB limit. level=0 stops the limiter from
+  // raising the output back to full scale.
+  @visibleForTesting
+  static const String nightModeFilter =
+      '$_nightModeLabel:lavfi=[acompressor=threshold=0.0316:ratio=4:attack=5:'
+      'release=250:makeup=3.162:knee=2,alimiter=limit=0.891:level=0]';
 
   bool _isStale = false;
   // Held the way media_kit normalizes it, since that is what its playlist
@@ -566,6 +591,105 @@ class MediaKitPlayerBackend extends PlayerBackend
     if (enabled == applied) return null;
     return _controllerHwdec(enabled) ??
         (PlatformDetection.isAndroid ? 'auto-safe' : 'auto');
+  }
+
+  static const _bufferAheadKeys = [
+    'cache-secs',
+    'demuxer-readahead-secs',
+    'demuxer-max-bytes',
+    'cache-on-disk',
+    'demuxer-cache-dir',
+  ];
+
+  // Sizes a choice when the server doesn't name the source's bitrate, high
+  // enough that a remux still fits its seconds.
+  static const _bufferAheadPeakBitrate = 120 * 1000 * 1000;
+
+  /// mpv's cache options for a buffer ahead choice. What fits in mpv's own
+  /// byte limit stays in memory. Past that the cache moves to disk, capped at
+  /// a quarter of free storage. 0 puts back [defaults].
+  @visibleForTesting
+  static Map<String, String> mpvBufferAheadOptions({
+    required int seconds,
+    required Map<String, String> defaults,
+    int? bitrate,
+    int? freeBytes,
+    String? cacheDir,
+  }) {
+    if (seconds == 0) return defaults;
+    final options = {
+      ...defaults,
+      if (seconds > 0) ...{
+        'cache-secs': '$seconds',
+        'demuxer-readahead-secs': '$seconds',
+      },
+    };
+    final memoryBytes = int.tryParse(defaults['demuxer-max-bytes'] ?? '') ?? 0;
+    final capBytes = freeBytes == null ? null : freeBytes ~/ 4;
+    final bitsPerSecond = bitrate != null && bitrate > 0
+        ? bitrate
+        : _bufferAheadPeakBitrate;
+    // A quarter over the average leaves room for the peaks of a VBR file.
+    final bytesPerSecond = bitsPerSecond * 5 ~/ 32;
+    final wanted = seconds == bufferAheadWhole
+        ? capBytes
+        : seconds * bytesPerSecond;
+    if (cacheDir == null ||
+        capBytes == null ||
+        wanted == null ||
+        wanted <= memoryBytes) {
+      return options;
+    }
+    return {
+      ...options,
+      'demuxer-max-bytes': '${wanted < capBytes ? wanted : capBytes}',
+      'cache-on-disk': 'yes',
+      'demuxer-cache-dir': cacheDir,
+    };
+  }
+
+  /// Sets mpv's read-ahead for the source about to open, and reports whether
+  /// anything changed.
+  Future<bool> _applyBufferAhead(Map<dynamic, dynamic> payload) async {
+    final native = _player.platform;
+    if (native is! NativePlayer) return false;
+    // Live, audio and server transcodes keep mpv's own buffer.
+    final path = Uri.tryParse(payload['url']?.toString() ?? '')?.path ?? '';
+    final seconds =
+        payload['isLive'] == true ||
+            payload['mediaType'] != 'video' ||
+            path.endsWith('.m3u8')
+        ? 0
+        : bufferAheadSeconds(_prefs.get(UserPreferences.bufferAhead));
+    if (seconds == _appliedBufferAhead) return false;
+    final defaults = _mpvCacheDefaults ??= {
+      for (final key in _bufferAheadKeys)
+        key: await _tryNativeGetProperty(native, key) ?? '',
+    };
+    String? cacheDir;
+    int? freeBytes;
+    if (seconds != 0) {
+      try {
+        final cache = await getApplicationCacheDirectory();
+        cacheDir = '${cache.path}${Platform.pathSeparator}mpv-buffer-ahead';
+        await Directory(cacheDir).create(recursive: true);
+        freeBytes = await availableDiskSpaceBytes(cacheDir);
+      } catch (_) {
+        cacheDir = null;
+      }
+    }
+    final options = mpvBufferAheadOptions(
+      seconds: seconds,
+      defaults: defaults,
+      bitrate: (payload['sourceBitrate'] as num?)?.toInt(),
+      freeBytes: freeBytes,
+      cacheDir: cacheDir,
+    );
+    for (final option in options.entries) {
+      await _nativeSetProperty(native, option.key, option.value);
+    }
+    _appliedBufferAhead = seconds;
+    return true;
   }
 
   static Future<void> _nativeSetProperty(
@@ -1017,8 +1141,12 @@ class MediaKitPlayerBackend extends PlayerBackend
         await _nativeSetProperty(native, 'hwdec', hwdec);
       }
     }
-    // A hwdec line in the user's mpv.conf still wins over this one.
-    await _applyCustomMpvConfIfEnabled(force: hwdec != null);
+    final bufferAheadChanged = await _applyBufferAhead(payload);
+    // A hwdec or cache line in the user's mpv.conf still wins over these.
+    await _applyCustomMpvConfIfEnabled(
+      force: hwdec != null || bufferAheadChanged,
+    );
+    await _applyNightMode();
     await _applyAssOverrideMode();
 
     if (_player.platform is NativePlayer) {
@@ -2071,7 +2199,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     try {
       final native = _player.platform as NativePlayer;
       final properties = passthroughMpvPropertiesFromSet(
-        _prefs.resolvedPassthroughCodecs(),
+        passthroughCodecsFor(_prefs),
         downmixToStereo: _prefs.get(UserPreferences.downmixToStereo),
         // Windows needs exclusive mode to bitstream. PipeWire can't link an
         // exclusive stream while anything else plays, so Linux goes silent.
@@ -2193,6 +2321,15 @@ class MediaKitPlayerBackend extends PlayerBackend
     unawaited(_drainAudioPassthroughApplyQueue());
   }
 
+  Future<void> _applyNightMode() async {
+    final native = _player.platform;
+    if (native is! NativePlayer) return;
+    await _nativeCommand(native, ['af', 'remove', _nightModeLabel]);
+    if (_nightModeOn(_prefs)) {
+      await _nativeCommand(native, ['af', 'add', nightModeFilter]);
+    }
+  }
+
   Future<void> _drainAudioPassthroughApplyQueue() async {
     try {
       do {
@@ -2252,6 +2389,7 @@ class MediaKitPlayerBackend extends PlayerBackend
         UserPreferences.customMpvConfUnsafeAdvanced,
       );
 
+      var replacedAf = false;
       for (final parsed in parsedEntries) {
         final key = parsed.$1;
         final value = parsed.$2;
@@ -2270,7 +2408,11 @@ class MediaKitPlayerBackend extends PlayerBackend
         try {
           await _nativeSetProperty(native, key, value);
         } catch (_) {}
+        if (key == 'af') replacedAf = true;
       }
+      // An af line replaces the whole chain, so the night filter has to go
+      // back on.
+      if (replacedAf) await _applyNightMode();
 
       _appliedCustomMpvConfPath = path;
       _appliedCustomMpvConfMtime = stat.modified;

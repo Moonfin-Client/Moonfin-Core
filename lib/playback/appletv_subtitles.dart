@@ -45,6 +45,13 @@ Map<String, dynamic> appleTvSubtitleMetadata({
   );
   return {
     'tracks': [for (final entry in ranked) entry['track']],
+    'languages': [
+      for (final language in [
+        prefs.get(UserPreferences.defaultSubtitleLanguage),
+        prefs.get(UserPreferences.fallbackSubtitleLanguage),
+      ])
+        if (language.isNotEmpty) language,
+    ],
     'title': l10n.secondarySubtitleSlot,
     'menuTitle': l10n.subtitles,
     'primaryTitle': l10n.primarySubtitleSlot,
@@ -56,6 +63,7 @@ Map<String, dynamic> appleTvSubtitleMetadata({
     'reset': l10n.reset,
     'defaultLabel': l10n.defaultLabel,
     'delayLabel': l10n.subtitleDelay,
+    'audioDelayLabel': l10n.audioDelay,
     'sizeLabel': l10n.subtitleSize,
     'positionLabel': l10n.verticalOffset,
     'colorLabel': l10n.textFillColor,

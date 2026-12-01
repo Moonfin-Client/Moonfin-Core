@@ -120,8 +120,9 @@ DirectPlayReasonItem formatDirectPlayReason(
         description = l10n.transcodeAudioCodecWithCodec(codec);
         final passthroughMode =
             prefs.get(UserPreferences.audioPassthroughMode);
-        if (passthroughMode == AudioPassthroughMode.disabled ||
-            passthroughMode == AudioPassthroughMode.auto) {
+        if (!PlatformDetection.systemDecidesPassthrough &&
+            (passthroughMode == AudioPassthroughMode.disabled ||
+                passthroughMode == AudioPassthroughMode.auto)) {
           hint = l10n.transcodeAudioCodecHintPassthrough(codec);
         }
       } else {

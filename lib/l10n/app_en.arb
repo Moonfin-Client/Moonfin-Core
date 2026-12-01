@@ -81,6 +81,44 @@
       }
     }
   },
+  "absApiKey": "API Key",
+  "@absApiKey": {
+    "description": "Audiobookshelf sign-in: the button and field for signing in with an API key instead of a password"
+  },
+  "absApiKeyHint": "Make one in Audiobookshelf under Settings > API Keys, then paste it here.",
+  "@absApiKeyHint": {
+    "description": "Audiobookshelf sign-in: where the API key comes from. Settings and API Keys are the names of pages in Audiobookshelf's web app"
+  },
+  "absOpenId": "OpenID",
+  "@absOpenId": {
+    "description": "Audiobookshelf sign-in: the OpenID button, when the server gives it no label of its own. OpenID is a product name"
+  },
+  "absOpenIdIntro": "Sign in on your server's sign-in page in the browser. Moonfin finishes signing in once the page sends you back.",
+  "@absOpenIdIntro": {
+    "description": "Audiobookshelf sign-in: what happens when signing in with OpenID"
+  },
+  "absOpenIdWaiting": "Finish signing in on the page that opened in your browser.",
+  "@absOpenIdWaiting": {
+    "description": "Audiobookshelf sign-in: shown while Moonfin waits for the browser to come back from the OpenID sign-in page"
+  },
+  "absOpenIdOpen": "Open Sign-in Page",
+  "@absOpenIdOpen": {
+    "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page in the browser"
+  },
+  "absOpenIdOpenAgain": "Open It Again",
+  "@absOpenIdOpenAgain": {
+    "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page again, after it was opened once"
+  },
+  "absOpenIdRedirectRefused": "Audiobookshelf didn't accept Moonfin's sign-in address. An admin has to add {address} to Allowed Mobile Redirect URIs in Audiobookshelf's authentication settings.",
+  "@absOpenIdRedirectRefused": {
+    "description": "Audiobookshelf sign-in: the server refused the address OpenID sign-in returns to. Allowed Mobile Redirect URIs is the name of a setting in Audiobookshelf",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "moonfin://oauth"
+      }
+    }
+  },
   "quickConnect": "Quick Connect",
   "@quickConnect": {
     "description": "Quick Connect toggle button label"
@@ -237,6 +275,32 @@
   "accountActive": "Active",
   "@accountActive": {
     "description": "Marks the account that is signed in now in the Switch User screen"
+  },
+  "profilePictureChange": "Change picture",
+  "@profilePictureChange": {
+    "description": "Menu item on the signed-in profile in the Switch User screen that opens a picker for a new profile picture"
+  },
+  "profilePictureRemove": "Remove picture",
+  "@profilePictureRemove": {
+    "description": "Menu item on the signed-in profile in the Switch User screen that removes its profile picture"
+  },
+  "profilePictureEditHint": "Change profile picture",
+  "@profilePictureEditHint": {
+    "description": "Tooltip and screen reader label of the camera button on the signed-in profile's avatar in the Switch User screen"
+  },
+  "profilePictureUnsupported": "This image can't be used as a profile picture on {server}",
+  "@profilePictureUnsupported": {
+    "description": "Error under the signed-in profile in the Switch User screen when the picked file can't be used. {server} is the server's product name",
+    "placeholders": {
+      "server": {
+        "type": "String",
+        "example": "Jellyfin"
+      }
+    }
+  },
+  "profilePictureFailed": "Couldn't update the profile picture",
+  "@profilePictureFailed": {
+    "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
   },
   "addUser": "Add User",
   "@addUser": {
@@ -598,6 +662,14 @@
   "showTechnicalDetailsSubtitle": "Show codec, resolution, and stream information in banner summary",
   "@showTechnicalDetailsSubtitle": {
     "description": "Explanation under the show technical details setting"
+  },
+  "detailShowFullDate": "Show Full Date",
+  "@detailShowFullDate": {
+    "description": "Label for the detail screen setting to show full release or air dates instead of only the year"
+  },
+  "detailShowFullDateSubtitle": "Show the full release or air date instead of only the year on details pages",
+  "@detailShowFullDateSubtitle": {
+    "description": "Explanation under the show full date setting"
   },
   "recommendationSystem": "Recommendation System",
   "@recommendationSystem": {
@@ -2909,6 +2981,30 @@
   "@hideMpvStats": {
     "description": "Button in the stream info sheet that hides mpv's own statistics overlay; Shift+I is the keyboard shortcut"
   },
+  "showPlaybackStats": "Show Playback Stats",
+  "@showPlaybackStats": {
+    "description": "Button in the playback information sheet that shows live network and buffer stats with small graphs over the video"
+  },
+  "hidePlaybackStats": "Hide Playback Stats",
+  "@hidePlaybackStats": {
+    "description": "Button in the playback information sheet that hides the live network and buffer stats over the video"
+  },
+  "playbackStatsNetworkActivity": "Network Activity",
+  "@playbackStatsNetworkActivity": {
+    "description": "Row in the playback stats over the video: how much data arrived in the last second, like 12.4 Mbps"
+  },
+  "playbackStatsBufferHealth": "Buffer Health",
+  "@playbackStatsBufferHealth": {
+    "description": "Row in the playback stats over the video: seconds of video loaded ahead of the play position, like 95.3 / 120 s"
+  },
+  "playbackStatsBufferMemory": "Buffer Memory",
+  "@playbackStatsBufferMemory": {
+    "description": "Row in the playback stats over the video: memory the loaded video uses out of the most it may use, like 210 / 384 MB"
+  },
+  "playbackStatsRebuffers": "Rebuffers",
+  "@playbackStatsRebuffers": {
+    "description": "Row in the playback stats over the video: how many times playback stopped to load more, not counting seeks"
+  },
   "keyboardShortcutsTitle": "Keyboard shortcuts",
   "@keyboardShortcutsTitle": {
     "description": "Title of the screen and dialog that list every keyboard shortcut"
@@ -3698,6 +3794,14 @@
   "watchChannelLive": "Watch channel live",
   "@watchChannelLive": {
     "description": "Button label to tune a channel live when the selected program is not the one that will play (ended or upcoming)"
+  },
+  "liveTvWatchFromStart": "Watch from the start",
+  "@liveTvWatchFromStart": {
+    "description": "Button label, shown when tuning to a channel whose current program is being recorded, that plays the recording from its beginning instead of the live channel"
+  },
+  "liveTvRecordingFromStartPrompt": "This program is being recorded, so you can watch it from the beginning.",
+  "@liveTvRecordingFromStartPrompt": {
+    "description": "Message in the prompt shown when tuning to a channel whose current program is being recorded, offering to play the recording from its beginning"
   },
   "close": "Close",
   "@close": {
@@ -4940,6 +5044,14 @@
   "@playerSwipeGesturesDescription": {
     "description": "Description for player swipe gestures"
   },
+  "playerSwipeSeek": "Swipe to Seek",
+  "@playerSwipeSeek": {
+    "description": "Setting that lets a sideways swipe on the video move playback back or ahead"
+  },
+  "playerSwipeSeekDescription": "Slide left or right on the player to go back or ahead while the controls are hidden",
+  "@playerSwipeSeekDescription": {
+    "description": "Description for the swipe to seek setting"
+  },
   "invertGestureIndicators": "Invert Gesture Indicators",
   "@invertGestureIndicators": {
     "description": "Setting title for inverting placement of brightness and volume gesture indicators"
@@ -5609,6 +5721,10 @@
   "settingsAudioPassthroughModeDisabled": "Disabled (always decode on this device)",
   "settingsAudioPassthroughModeAuto": "Auto (match detected device support)",
   "settingsAudioPassthroughModeManual": "Manual (choose formats below)",
+  "settingsAudioPassthroughSystemNote": "Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.",
+  "@settingsAudioPassthroughSystemNote": {
+    "description": "Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls"
+  },
   "settingsAudioPassthroughOutput": "Passthrough Output",
   "@settingsAudioPassthroughOutput": {
     "description": "Title of the RAW-vs-IEC passthrough packer selector (Android TV, Media3 engine)"
@@ -5617,6 +5733,26 @@
   "settingsAudioPassthroughOutputPlatform": "Automatic, system packer (AudioTrack RAW)",
   "settingsAudioPassthroughOutputIec": "App packer (AudioTrack IEC)",
   "settingsAudioPassthroughOutputIecLabel": "App (IEC)",
+  "settingsAudioPassthroughOutputIecTrueHd": "App packer for TrueHD only",
+  "@settingsAudioPassthroughOutputIecTrueHd": {
+    "description": "Passthrough Output option where the app packs only TrueHD and the system handles every other format (Android TV, Media3 engine)"
+  },
+  "settingsAudioPassthroughOutputIecTrueHdLabel": "App (TrueHD only)",
+  "@settingsAudioPassthroughOutputIecTrueHdLabel": {
+    "description": "Short value shown on the Passthrough Output setting row when the TrueHD-only app packer is selected"
+  },
+  "settingsAudioPassthroughOutputPlatformHint": "Works with most TVs and receivers. Start here.",
+  "@settingsAudioPassthroughOutputPlatformHint": {
+    "description": "Hint under the Automatic option in the Passthrough Output picker, saying when to use it"
+  },
+  "settingsAudioPassthroughOutputIecHint": "Try this if passthrough is silent or glitchy with Automatic.",
+  "@settingsAudioPassthroughOutputIecHint": {
+    "description": "Hint under the App packer option in the Passthrough Output picker, saying when to use it"
+  },
+  "settingsAudioPassthroughOutputIecTrueHdHint": "Try this if TrueHD plays without Atmos on Automatic, but other formats won't start with the app packer.",
+  "@settingsAudioPassthroughOutputIecTrueHdHint": {
+    "description": "Hint under the TrueHD-only app packer option in the Passthrough Output picker, saying when to use it"
+  },
   "settingsAudioPassthroughFallback": "Decode Silent Passthrough",
   "@settingsAudioPassthroughFallback": {
     "description": "Title of the Linux switch that decodes a passthrough track on the device when the output plays it silently"
@@ -6822,6 +6958,14 @@
   "mediaBarNewMovieDetailDescription": "Under New Movie, show the movie's tagline. With none, the label stays on its own.",
   "@mediaBarNewMovieDetailDescription": {
     "description": "Description of the New Movie second line setting"
+  },
+  "mediaBarFollowedFirst": "Followed Series First",
+  "@mediaBarFollowedFirst": {
+    "description": "Setting that puts series the user has started at the front of the media bar"
+  },
+  "mediaBarFollowedFirstDescription": "Series you've started or marked as favorite come first.",
+  "@mediaBarFollowedFirstDescription": {
+    "description": "Description of the followed series first setting"
   },
   "moviesAndTvShows": "Movies & TV Shows",
   "@moviesAndTvShows": {
@@ -8143,6 +8287,39 @@
   "keep": "Keep",
   "@keep": {
     "description": "Button to keep/dismiss a cancel dialog"
+  },
+  "removeRequest": "Remove Request",
+  "@removeRequest": {
+    "description": "Button and dialog title for deleting a failed Silo request"
+  },
+  "removeFailedRequestForTitle": "Your failed request for \"{title}\" will be deleted. You can request it again later.",
+  "@removeFailedRequestForTitle": {
+    "description": "Confirmation message before deleting a failed Silo request",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFailedRequestRefused": "The request wasn't removed. It was retried, or part of it arrived.",
+  "@removeFailedRequestRefused": {
+    "description": "Snackbar when Silo refuses to delete a failed request because it changed"
+  },
+  "removeOthersFailedRequestForTitle": "The failed request for \"{title}\" by {name} will be deleted. They can request it again later.",
+  "@removeOthersFailedRequestForTitle": {
+    "description": "Confirmation message before an admin deletes another user's failed Silo request",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFailedRequestError": "Couldn't remove the request. Try again.",
+  "@removeFailedRequestError": {
+    "description": "Snackbar when deleting a failed Silo request fails for a reason other than the request changing"
   },
   "itemNotFoundInLibrary": "Item not found in your Moonfin library",
   "@itemNotFoundInLibrary": {
@@ -11884,6 +12061,74 @@
   "av1SoftwareUhdDirectPlaySubtitle": "Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.",
   "cadenceSlowdown": "Smooth 24 fps on a 60 Hz TV",
   "cadenceSlowdownSubtitle": "When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.",
+  "upscaleLowResolutionVideo": "Upscale video below 1080p",
+  "@upscaleLowResolutionVideo": {
+    "description": "Apple player setting that sharpens SD and 720p video up to the screen's resolution on the device"
+  },
+  "upscaleLowResolutionVideoSubtitle": "Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.",
+  "@upscaleLowResolutionVideoSubtitle": {
+    "description": "Subtitle for the setting that upscales video below 1080p on Apple devices"
+  },
+  "upscaleFullHdVideo": "Upscale 1080p video",
+  "@upscaleFullHdVideo": {
+    "description": "Apple player setting that sharpens 1080p video up to the resolution of a larger screen, such as a 4K TV"
+  },
+  "upscaleFullHdVideoSubtitle": "Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.",
+  "@upscaleFullHdVideoSubtitle": {
+    "description": "Subtitle for the setting that upscales 1080p video on Apple devices. Dolby Atmos and Dolby Digital Plus are product names"
+  },
+  "upscaleAnimationLineArt": "Upscale anime with line art",
+  "@upscaleAnimationLineArt": {
+    "description": "Apple player setting that upscales anime and other drawn animation with a scaler made for line art"
+  },
+  "upscaleAnimationLineArtSubtitle": "Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.",
+  "@upscaleAnimationLineArtSubtitle": {
+    "description": "Subtitle for the line art upscaling setting. Anime and Animation are genre names from the media library"
+  },
+  "hdrToneMapping": "HDR tone mapping",
+  "@hdrToneMapping": {
+    "description": "Apple TV and Mac player setting that picks the screen's peak brightness so Moonfin tone maps brighter HDR10 video to it"
+  },
+  "hdrToneMappingDescription": "Set this to your screen's peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.",
+  "@hdrToneMappingDescription": {
+    "description": "Description for the HDR tone mapping setting. HDR10, HDR10+, Dolby Vision, Dolby Atmos and Dolby Digital Plus are product names"
+  },
+  "binauralHeadphones": "Binaural audio for headphones",
+  "@binauralHeadphones": {
+    "description": "iPhone, iPad and Apple TV audio setting that renders surround sound as 3D stereo for headphones"
+  },
+  "binauralHeadphonesSubtitle": "Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.",
+  "@binauralHeadphonesSubtitle": {
+    "description": "Subtitle for the binaural headphones setting"
+  },
+  "loudnessTarget": "Loudness target",
+  "@loudnessTarget": {
+    "description": "Apple player setting that raises quietly mixed movies and shows to a chosen loudness"
+  },
+  "loudnessTargetDescription": "Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it's on, Atmos plays as plain surround and passthrough is off.",
+  "@loudnessTargetDescription": {
+    "description": "Description for the loudness target setting. Atmos is a product name"
+  },
+  "loudnessTargetStandard": "Standard (-24 LUFS)",
+  "@loudnessTargetStandard": {
+    "description": "Loudness target option at broadcast loudness. LUFS is a unit and stays as is"
+  },
+  "loudnessTargetLoud": "Loud (-16 LUFS)",
+  "@loudnessTargetLoud": {
+    "description": "Louder loudness target option. LUFS is a unit and stays as is"
+  },
+  "bufferAhead": "Buffer Ahead",
+  "@bufferAhead": {
+    "description": "Setting for how far ahead a video loads while it plays"
+  },
+  "bufferAheadDescription": "How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren't affected.",
+  "@bufferAheadDescription": {
+    "description": "Description for the buffer ahead setting"
+  },
+  "bufferAheadWholeVideo": "Whole video",
+  "@bufferAheadWholeVideo": {
+    "description": "Buffer ahead option that loads as much of the video ahead as storage allows"
+  },
   "cadenceTipTitle": "Turn On Match Frame Rate",
   "cadenceTipMessage": "This video can't play smoothly at your TV's current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.",
   "cadenceTipSlowdownHint": "Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.",
@@ -11904,6 +12149,14 @@
   "preferTextSubtitlesSubtitle": "Prioritize text-based subtitles (SRT, VTT) over image-based formats (PGS, VobSub).",
   "preferExternalSubtitles": "Prefer External Subtitles",
   "preferExternalSubtitlesSubtitle": "Prioritize external subtitle files over embedded tracks.",
+  "rewindSubtitles": "Subtitles on Short Rewind",
+  "@rewindSubtitles": {
+    "description": "Setting that turns subtitles on for a moment after the viewer goes back a few seconds"
+  },
+  "rewindSubtitlesDescription": "With subtitles off, going back 30 seconds or less shows them until playback catches up.",
+  "@rewindSubtitlesDescription": {
+    "description": "Description for the subtitles on short rewind setting"
+  },
   "webDiagnostics": "Web diagnostics",
   "webDiagnosticsTitle": "Moonfin Web Diagnostics",
   "webDiagnosticsIntro": "Use this page to diagnose browser connectivity issues (CORS, mixed content, and discovery settings).",
@@ -14347,6 +14600,22 @@
   "@personalRatingNumeric": {
     "description": "Personal rating style using a numeric score out of ten."
   },
+  "personalRatingIntervals": "Rating Intervals",
+  "@personalRatingIntervals": {
+    "description": "Selects the step granularity for personal ratings and their display precision."
+  },
+  "personalRatingIntervalWhole": "Whole (1)",
+  "@personalRatingIntervalWhole": {
+    "description": "Short label for whole-number personal rating steps."
+  },
+  "personalRatingIntervalHalf": "Half (0.5)",
+  "@personalRatingIntervalHalf": {
+    "description": "Short label for half-step (0.5) personal rating intervals."
+  },
+  "personalRatingIntervalQuarter": "Quarter (0.25)",
+  "@personalRatingIntervalQuarter": {
+    "description": "Short label for quarter-step (0.25) personal rating intervals."
+  },
   "rate": "Rate",
   "@rate": {
     "description": "Action that opens the personal rating control."
@@ -14537,6 +14806,58 @@
   "hideDetailsMediaDescriptionSubtitle": "Hide the movie or episode descriptive text.",
   "@hideDetailsMediaDescriptionSubtitle": {
     "description": "Description for setting to hide media description on details page"
+  },
+  "toggleMediaDescriptionVisibility": "Toggle Media Description Visibility",
+  "@toggleMediaDescriptionVisibility": {
+    "description": "Setting title to open media description visibility subpage"
+  },
+  "toggleMediaDescriptionVisibilityDescription": "Hide media descriptions from various detail pages.",
+  "@toggleMediaDescriptionVisibilityDescription": {
+    "description": "Setting description to open media description visibility subpage"
+  },
+  "mediaDescriptionVisibilityTitle": "Media Description Visibility",
+  "@mediaDescriptionVisibilityTitle": {
+    "description": "Title for the media description visibility settings screen"
+  },
+  "hideMediaDescriptionMovie": "Movie Pages",
+  "@hideMediaDescriptionMovie": {
+    "description": "Setting title to hide descriptions on movie pages"
+  },
+  "hideMediaDescriptionMovieSubtitle": "Hide descriptions on movie detail pages",
+  "@hideMediaDescriptionMovieSubtitle": {
+    "description": "Setting description to hide descriptions on movie detail pages"
+  },
+  "hideMediaDescriptionShow": "Show Pages",
+  "@hideMediaDescriptionShow": {
+    "description": "Setting title to hide descriptions on show pages"
+  },
+  "hideMediaDescriptionShowSubtitle": "Hide descriptions on TV show detail pages",
+  "@hideMediaDescriptionShowSubtitle": {
+    "description": "Setting description to hide descriptions on TV show detail pages"
+  },
+  "hideMediaDescriptionSeason": "Season Pages",
+  "@hideMediaDescriptionSeason": {
+    "description": "Setting title to hide descriptions on season pages"
+  },
+  "hideMediaDescriptionSeasonSubtitle": "Hide descriptions on season detail pages",
+  "@hideMediaDescriptionSeasonSubtitle": {
+    "description": "Setting description to hide descriptions on season detail pages"
+  },
+  "hideMediaDescriptionEpisode": "Episode Pages",
+  "@hideMediaDescriptionEpisode": {
+    "description": "Setting title to hide descriptions on episode pages"
+  },
+  "hideMediaDescriptionEpisodeSubtitle": "Hide descriptions on episode detail pages, season episode lists, and player drawer",
+  "@hideMediaDescriptionEpisodeSubtitle": {
+    "description": "Setting description to hide descriptions on episode detail pages, season episode lists, and player drawer"
+  },
+  "hideMediaDescriptionBoxSet": "Collection Pages",
+  "@hideMediaDescriptionBoxSet": {
+    "description": "Setting title to hide descriptions on collection pages"
+  },
+  "hideMediaDescriptionBoxSetSubtitle": "Hide descriptions on collection and box set pages",
+  "@hideMediaDescriptionBoxSetSubtitle": {
+    "description": "Setting description to hide descriptions on collection and box set pages"
   },
   "detailUseSeriesThumbnails": "Use Series Thumbnails",
   "@detailUseSeriesThumbnails": {
@@ -15811,6 +16132,18 @@
   "@detailsScreenBackdrop": {
     "description": "Setting to show or hide the backdrop image behind the item details screen"
   },
+  "shuffleBackdrops": "Shuffle Backdrops",
+  "@shuffleBackdrops": {
+    "description": "Setting to randomize the order of cycling backdrop images on the details screen"
+  },
+  "shuffleBackdropsDescription": "Display backdrops in server or randomized order",
+  "@shuffleBackdropsDescription": {
+    "description": "Subtitle explaining the Shuffle Backdrops setting on the details screen"
+  },
+  "backdropDuration": "Backdrop Duration",
+  "@backdropDuration": {
+    "description": "Setting for how long each backdrop image is displayed before cycling to the next on the details screen"
+  },
   "detailsBackdropSize": "Backdrop Size",
   "@detailsBackdropSize": {
     "description": "Setting on phones for how big the backdrop image behind the item details screen is drawn"
@@ -16269,7 +16602,7 @@
   "@settingsApplePlayerUi": {
     "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
   },
-  "settingsApplePlayerUiDescription": "The native Apple style player has no casting, audio delay or PiP button, and its rotation lock is only in Live TV",
+  "settingsApplePlayerUiDescription": "The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV",
   "@settingsApplePlayerUiDescription": {
     "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
   },
@@ -16613,6 +16946,10 @@
   "siloPlaybackEndedOnServer": "Playback was ended on the Silo server.",
   "@siloPlaybackEndedOnServer": {
     "description": "Player message: an administrator ended this playback session on the Silo server"
+  },
+  "siloPlaybackStoppedOnServer": "Playback was stopped on the Silo server.",
+  "@siloPlaybackStoppedOnServer": {
+    "description": "Player message above the administrator's reason: an administrator stopped this playback on the Silo server"
   },
   "siloPinTitle": "PIN for {name}",
   "@siloPinTitle": {
@@ -18010,5 +18347,459 @@
   "navReelSwipeHint": "Swipe to turn it, tap the middle to go",
   "@navReelSwipeHint": {
     "description": "Hint at the bottom of the Reel sidebar on phones"
+  },
+  "siloSectionBecauseYouEnjoy": "Because you enjoy {genres}",
+  "@siloSectionBecauseYouEnjoy": {
+    "description": "Title of a row a Silo server offers for Home. {genres}: one or more genre names joined by the server, not translated",
+    "placeholders": {
+      "genres": {
+        "type": "String"
+      }
+    }
+  },
+  "siloSectionBecauseYouWatched": "Because You Watched",
+  "@siloSectionBecauseYouWatched": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionBecauseYouWatchedTitle": "Because You Watched {title}",
+  "@siloSectionBecauseYouWatchedTitle": {
+    "description": "Title of a row a Silo server offers for Home. {title}: the title of a movie or show the profile watched",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "siloSectionForYou": "For You",
+  "@siloSectionForYou": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionHiddenGems": "Hidden Gems",
+  "@siloSectionHiddenGems": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionHighlyRatedInLibrary": "Highly Rated in Your Library",
+  "@siloSectionHighlyRatedInLibrary": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionNextInYourSeries": "Next in Your Series",
+  "@siloSectionNextInYourSeries": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionPickedFromYourHistory": "Picked from your history",
+  "@siloSectionPickedFromYourHistory": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionPopularOnServer": "Popular on This Server",
+  "@siloSectionPopularOnServer": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionProfilesLikeYouEnjoyed": "Profiles Like You Enjoyed",
+  "@siloSectionProfilesLikeYouEnjoyed": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionRandomPicks": "Random Picks",
+  "@siloSectionRandomPicks": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionRecentlyAddedAudiobooks": "Recently Added Audiobooks",
+  "@siloSectionRecentlyAddedAudiobooks": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionRecentlyAddedEbooks": "Recently Added Ebooks",
+  "@siloSectionRecentlyAddedEbooks": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionRecentlyAddedIn": "Recently Added in {library}",
+  "@siloSectionRecentlyAddedIn": {
+    "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
+    "placeholders": {
+      "library": {
+        "type": "String"
+      }
+    }
+  },
+  "siloSectionRecentlyAddedManga": "Recently Added Manga",
+  "@siloSectionRecentlyAddedManga": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionRecentlyAddedMovies": "Recently Added Movies",
+  "@siloSectionRecentlyAddedMovies": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionRecentlyAddedTv": "Recently Added TV",
+  "@siloSectionRecentlyAddedTv": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionRecentlyReleasedAudiobooks": "Recently Released Audiobooks",
+  "@siloSectionRecentlyReleasedAudiobooks": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionRecentlyReleasedEbooks": "Recently Released Ebooks",
+  "@siloSectionRecentlyReleasedEbooks": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionRecentlyReleasedEpisodesIn": "Recently Released Episodes in {library}",
+  "@siloSectionRecentlyReleasedEpisodesIn": {
+    "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
+    "placeholders": {
+      "library": {
+        "type": "String"
+      }
+    }
+  },
+  "siloSectionRecentlyReleasedIn": "Recently Released in {library}",
+  "@siloSectionRecentlyReleasedIn": {
+    "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
+    "placeholders": {
+      "library": {
+        "type": "String"
+      }
+    }
+  },
+  "siloSectionRecentlyReleasedManga": "Recently Released Manga",
+  "@siloSectionRecentlyReleasedManga": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionRecentlyReleasedMovies": "Recently Released Movies",
+  "@siloSectionRecentlyReleasedMovies": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionRecommendedForYou": "Recommended for You",
+  "@siloSectionRecommendedForYou": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionReturningShows": "Returning Shows",
+  "@siloSectionReturningShows": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionSeasonalChristmasClassics": "Christmas Classics",
+  "@siloSectionSeasonalChristmasClassics": {
+    "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+  },
+  "siloSectionSeasonalChristmasComedies": "Christmas Comedies",
+  "@siloSectionSeasonalChristmasComedies": {
+    "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+  },
+  "siloSectionSeasonalChristmasFamily": "Family Christmas",
+  "@siloSectionSeasonalChristmasFamily": {
+    "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+  },
+  "siloSectionSeasonalChristmasFavorites": "Christmas Favorites",
+  "@siloSectionSeasonalChristmasFavorites": {
+    "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+  },
+  "siloSectionSeasonalChristmasHallmark": "Hallmark Christmas",
+  "@siloSectionSeasonalChristmasHallmark": {
+    "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+  },
+  "siloSectionSeasonalChristmasRomcoms": "Christmas Rom-Coms",
+  "@siloSectionSeasonalChristmasRomcoms": {
+    "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+  },
+  "siloSectionSeasonalEasterFaith": "Easter Stories",
+  "@siloSectionSeasonalEasterFaith": {
+    "description": "Title of a seasonal row on a Silo server's Home (easter)"
+  },
+  "siloSectionSeasonalEasterFamily": "Easter Movies",
+  "@siloSectionSeasonalEasterFamily": {
+    "description": "Title of a seasonal row on a Silo server's Home (easter)"
+  },
+  "siloSectionSeasonalFamilyMovieNightFavorites": "Family Favorites",
+  "@siloSectionSeasonalFamilyMovieNightFavorites": {
+    "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
+  },
+  "siloSectionSeasonalFamilyMovieNight": "Family Movie Night",
+  "@siloSectionSeasonalFamilyMovieNight": {
+    "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
+  },
+  "siloSectionSeasonalHalloweenAnimated": "Animated Halloween",
+  "@siloSectionSeasonalHalloweenAnimated": {
+    "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+  },
+  "siloSectionSeasonalHalloweenFamily": "Family Halloween",
+  "@siloSectionSeasonalHalloweenFamily": {
+    "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+  },
+  "siloSectionSeasonalHalloweenFavorites": "Halloween Favorites",
+  "@siloSectionSeasonalHalloweenFavorites": {
+    "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+  },
+  "siloSectionSeasonalHalloweenHorror": "Halloween Horror",
+  "@siloSectionSeasonalHalloweenHorror": {
+    "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+  },
+  "siloSectionSeasonalHalloweenTv": "Halloween TV",
+  "@siloSectionSeasonalHalloweenTv": {
+    "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+  },
+  "siloSectionSeasonalNewYearFavorites": "New Year's Movies",
+  "@siloSectionSeasonalNewYearFavorites": {
+    "description": "Title of a seasonal row on a Silo server's Home (newYear)"
+  },
+  "siloSectionSeasonalSaturdayMorningCartoons": "Saturday Morning Cartoons",
+  "@siloSectionSeasonalSaturdayMorningCartoons": {
+    "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+  },
+  "siloSectionSeasonalSaturdayMorningModern": "Saturday Morning Favorites",
+  "@siloSectionSeasonalSaturdayMorningModern": {
+    "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+  },
+  "siloSectionSeasonalSaturdayMorningNineties": "90s Saturday Mornings",
+  "@siloSectionSeasonalSaturdayMorningNineties": {
+    "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+  },
+  "siloSectionSeasonalStPatricksIrishFilm": "Irish Film",
+  "@siloSectionSeasonalStPatricksIrishFilm": {
+    "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+  },
+  "siloSectionSeasonalStPatricksIrishTv": "Irish TV",
+  "@siloSectionSeasonalStPatricksIrishTv": {
+    "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+  },
+  "siloSectionSeasonalSummerBlockbusters": "Summer Blockbusters",
+  "@siloSectionSeasonalSummerBlockbusters": {
+    "description": "Title of a seasonal row on a Silo server's Home (summer)"
+  },
+  "siloSectionSeasonalSummerClassicSummer": "Classic Summer Movies",
+  "@siloSectionSeasonalSummerClassicSummer": {
+    "description": "Title of a seasonal row on a Silo server's Home (summer)"
+  },
+  "siloSectionSeasonalSummerNostalgia": "Summer Nostalgia",
+  "@siloSectionSeasonalSummerNostalgia": {
+    "description": "Title of a seasonal row on a Silo server's Home (summer)"
+  },
+  "siloSectionSeasonalThanksgivingFavorites": "Thanksgiving Movies",
+  "@siloSectionSeasonalThanksgivingFavorites": {
+    "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
+  },
+  "siloSectionSeasonalThanksgivingFeelGood": "Feel-Good Favorites",
+  "@siloSectionSeasonalThanksgivingFeelGood": {
+    "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
+  },
+  "siloSectionSeasonalValentinesFavorites": "Valentine's Favorites",
+  "@siloSectionSeasonalValentinesFavorites": {
+    "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+  },
+  "siloSectionSeasonalValentinesLoveStories": "Classic Love Stories",
+  "@siloSectionSeasonalValentinesLoveStories": {
+    "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+  },
+  "siloSectionSeasonalValentinesRomanticDramas": "Romantic Dramas",
+  "@siloSectionSeasonalValentinesRomanticDramas": {
+    "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+  },
+  "siloSectionSeasonalValentinesRomcoms": "Valentine's Rom-Coms",
+  "@siloSectionSeasonalValentinesRomcoms": {
+    "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+  },
+  "siloSectionSeasonalPicks": "Seasonal Picks",
+  "@siloSectionSeasonalPicks": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionTopGenre": "Top {genre}",
+  "@siloSectionTopGenre": {
+    "description": "Title of a row a Silo server offers for Home. {genre}: a genre name as the server sends it, not translated",
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "siloSectionTopPicksToday": "Top Picks Today",
+  "@siloSectionTopPicksToday": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionTopRated": "Top Rated",
+  "@siloSectionTopRated": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionTopRatedMovies": "Top Rated Movies",
+  "@siloSectionTopRatedMovies": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionTopRatedTv": "Top Rated TV",
+  "@siloSectionTopRatedTv": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionTrendingOnServer": "Trending on Server",
+  "@siloSectionTrendingOnServer": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "siloSectionTrendingThisWeek": "Trending This Week",
+  "@siloSectionTrendingThisWeek": {
+    "description": "Title of a row a Silo server offers for Home"
+  },
+  "recordingsScopeMine": "Mine",
+  "@recordingsScopeMine": {
+    "description": "Live TV recordings scope toggle: only recordings the signed-in user asked for"
+  },
+  "recordingsScopeEveryone": "Everyone",
+  "@recordingsScopeEveryone": {
+    "description": "Live TV recordings scope toggle: every recording on the server"
+  },
+  "myRecordings": "My Recordings",
+  "@myRecordings": {
+    "description": "Title of the list of recordings the signed-in user scheduled"
+  },
+  "myRecordingsEmpty": "Recordings you schedule will show up here.",
+  "@myRecordingsEmpty": {
+    "description": "Empty state of My Recordings"
+  },
+  "addToMyRecordings": "Add to My Recordings",
+  "@addToMyRecordings": {
+    "description": "Action: join a recording another user already scheduled"
+  },
+  "addedToMyRecordings": "Added to My Recordings",
+  "@addedToMyRecordings": {
+    "description": "Confirmation after the user adds a recording, or one being scheduled, to their own recordings"
+  },
+  "addSeriesToMyRecordings": "Add Series to My Recordings",
+  "@addSeriesToMyRecordings": {
+    "description": "Action: join a series recording another user already scheduled"
+  },
+  "ownerRecordingOne": "{name} is recording this",
+  "@ownerRecordingOne": {
+    "description": "Names the other users who are recording this (one other user)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ownerRecordingTwo": "{first} and {second} are recording this",
+  "@ownerRecordingTwo": {
+    "description": "Names the other users who are recording this (two other users)",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "ownerRecordingMany": "{count, plural, other{{count} other users are recording this}}",
+  "@ownerRecordingMany": {
+    "description": "Names the other users who are recording this (three or more other users)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ownerWaitingOne": "{name} is also waiting for this",
+  "@ownerWaitingOne": {
+    "description": "Names the other users also waiting for this incomplete recording (one other user)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ownerWaitingTwo": "{first} and {second} are also waiting for this",
+  "@ownerWaitingTwo": {
+    "description": "Names the other users also waiting for this incomplete recording (two other users)",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "ownerWaitingMany": "{count, plural, other{{count} other users are also waiting for this}}",
+  "@ownerWaitingMany": {
+    "description": "Names the other users also waiting for this incomplete recording (three or more other users)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedCancelOne": "{name} also has this in My Recordings. Cancelling stops it for everyone.",
+  "@sharedCancelOne": {
+    "description": "Warning before cancelling a shared recording (one other user)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCancelTwo": "{first} and {second} also have this in My Recordings. Cancelling stops it for everyone.",
+  "@sharedCancelTwo": {
+    "description": "Warning before cancelling a shared recording (two other users)",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCancelMany": "{count, plural, other{{count} other users also have this in My Recordings. Cancelling stops it for everyone.}}",
+  "@sharedCancelMany": {
+    "description": "Warning before cancelling a shared recording (three or more other users)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedDeleteOne": "{name} also has this in My Recordings. Deleting removes it for everyone.",
+  "@sharedDeleteOne": {
+    "description": "Warning before deleting a shared recording (one other user)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedDeleteTwo": "{first} and {second} also have this in My Recordings. Deleting removes it for everyone.",
+  "@sharedDeleteTwo": {
+    "description": "Warning before deleting a shared recording (two other users)",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedDeleteMany": "{count, plural, other{{count} other users also have this in My Recordings. Deleting removes it for everyone.}}",
+  "@sharedDeleteMany": {
+    "description": "Warning before deleting a shared recording (three or more other users)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedKeep": "Keep",
+  "@sharedKeep": {
+    "description": "Button: do not cancel or delete the shared recording"
+  },
+  "sharedCancelForEveryone": "Cancel for Everyone",
+  "@sharedCancelForEveryone": {
+    "description": "Button: cancel a shared recording for all users"
+  },
+  "sharedDeleteForEveryone": "Delete for Everyone",
+  "@sharedDeleteForEveryone": {
+    "description": "Button: delete a shared recording for all users"
+  },
+  "sharedSeriesChange": "Other users also record this series. Changes apply to everyone.",
+  "@sharedSeriesChange": {
+    "description": "Warning before changing a series recording other users share"
+  },
+  "sharedKeepAsIs": "Keep As Is",
+  "@sharedKeepAsIs": {
+    "description": "Button: leave the shared series recording unchanged"
+  },
+  "sharedChangeForEveryone": "Change for Everyone",
+  "@sharedChangeForEveryone": {
+    "description": "Button: change a shared series recording for all users"
   }
 }

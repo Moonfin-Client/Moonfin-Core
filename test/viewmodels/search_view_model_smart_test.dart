@@ -159,6 +159,7 @@ void main() {
       when(
         () => itemsApi.getItems(
           searchTerm: any(named: 'searchTerm'),
+          enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
           parentId: any(named: 'parentId'),
           includeItemTypes: any(named: 'includeItemTypes'),
           excludeItemTypes: any(named: 'excludeItemTypes'),

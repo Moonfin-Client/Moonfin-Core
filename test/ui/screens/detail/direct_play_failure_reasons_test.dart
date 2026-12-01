@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/l10n/app_localizations_en.dart';
@@ -40,6 +41,47 @@ void main() {
       expect(item.hint, isNotNull);
       expect(item.hint, contains('Audio Passthrough'));
       expect(item.hint, contains('TRUEHD'));
+    });
+
+    test('Apple gets no passthrough hint, since it has no passthrough setting', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final prefs = await _createPrefs();
+
+      final item = formatDirectPlayReason(
+        const DirectPlayFailureDetail(
+          reason: 'AudioCodecNotSupported',
+          codec: 'truehd',
+        ),
+        l10n,
+        prefs,
+      );
+
+      expect(item.description, contains('TRUEHD'));
+      expect(item.hint, isNull);
+    });
+
+    test('other platforms keep the passthrough hint', () async {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      for (final platform in [
+        TargetPlatform.android,
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+      ]) {
+        debugDefaultTargetPlatformOverride = platform;
+        final prefs = await _createPrefs();
+
+        final item = formatDirectPlayReason(
+          const DirectPlayFailureDetail(
+            reason: 'AudioCodecNotSupported',
+            codec: 'truehd',
+          ),
+          l10n,
+          prefs,
+        );
+
+        expect(item.hint, contains('Audio Passthrough'));
+      }
     });
 
     test('AudioCodecNotSupported without codec uses generic string', () async {

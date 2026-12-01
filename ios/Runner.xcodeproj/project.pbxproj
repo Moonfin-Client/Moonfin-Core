@@ -922,7 +922,7 @@
 			repositoryURL = "https://github.com/RadicalMuffinMan/AetherEngine";
 			requirement = {
 				kind = revision;
-				revision = 34f149ba2dd483f490dca13a5a3027d58a9956f5;
+				revision = 22179bb90bb688c704a1a4c72c2eadb893779785;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
