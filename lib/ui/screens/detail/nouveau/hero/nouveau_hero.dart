@@ -22,6 +22,7 @@ import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../../../widgets/seerr/seerr_status_pill.dart';
 import '../../detail_layout_metrics.dart';
 import '../../item_detail_screen.dart';
+import '../../../../../util/original_title.dart';
 
 class NouveauHero extends StatefulWidget {
   final AggregatedItem item;
@@ -378,10 +379,20 @@ class NouveauHeroState extends State<NouveauHero> {
           )
         : null;
 
-    final itemName = series?.name ?? item.name;
-
+    final titleItem = series ?? item;
     final branding = _NouveauBranding(
-      title: itemName,
+      title: detailHeading(widget.prefs, titleItem),
+      logoSubtitle: detailOriginalTitleLine(
+        widget.prefs,
+        titleItem,
+        hasLogo: true,
+      ),
+      fallbackSubtitle: detailOriginalTitleLine(
+        widget.prefs,
+        titleItem,
+        hasLogo: false,
+      ),
+      subtitleFontSize: isPhonePortrait ? 14 : 16,
       logoUrl: logoUrl,
       companionTitle: isSeason ? item.name : null,
       titleStyle: titleStyle,
@@ -1442,6 +1453,9 @@ class _NouveauOverviewState extends State<_NouveauOverview> {
 
 class _NouveauBranding extends StatefulWidget {
   final String title;
+  final String? logoSubtitle;
+  final String? fallbackSubtitle;
+  final double subtitleFontSize;
   final String? logoUrl;
   final String? companionTitle;
   final TextStyle? titleStyle;
@@ -1451,6 +1465,9 @@ class _NouveauBranding extends StatefulWidget {
 
   const _NouveauBranding({
     required this.title,
+    this.logoSubtitle,
+    this.fallbackSubtitle,
+    this.subtitleFontSize = 16,
     required this.logoUrl,
     required this.companionTitle,
     required this.titleStyle,
@@ -1632,7 +1649,12 @@ class _NouveauBrandingState extends State<_NouveauBranding> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final subtitle = switch (_mode) {
+      _NouveauBrandingMode.logo => widget.logoSubtitle,
+      _NouveauBrandingMode.fallback => widget.fallbackSubtitle,
+      _NouveauBrandingMode.pending => null,
+    };
+    final mark = SizedBox(
       height: widget.maxHeight,
       width: widget.maxWidth,
       child: AnimatedSwitcher(
@@ -1664,6 +1686,19 @@ class _NouveauBrandingState extends State<_NouveauBranding> {
           ),
         },
       ),
+    );
+    if (subtitle == null) return mark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        mark,
+        const SizedBox(height: 4),
+        OriginalTitleSubtitle(
+          text: subtitle,
+          fontSize: widget.subtitleFontSize,
+        ),
+      ],
     );
   }
 }

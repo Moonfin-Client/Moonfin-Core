@@ -171,6 +171,15 @@ class _LibrariesCategoryScreen extends StatelessWidget {
                 icon: Icons.title,
                 onChanged: _pushPersonalizationSync,
               ),
+              EnumPreferenceTile<OriginalTitleDisplay>(
+                key: const ValueKey('pref_library_original_title_mode'),
+                preference: UserPreferences.libraryOriginalTitleMode,
+                title: l10n.showOriginalTitle,
+                description: l10n.showOriginalTitleLibraryDescription,
+                icon: Icons.translate_outlined,
+                labelOf: (mode) => originalTitleModeLabel(l10n, mode),
+                onChanged: _pushPersonalizationSync,
+              ),
               SwitchPreferenceTile(
                 preference: UserPreferences.hideBackdropsInLibraries,
                 title: l10n.libraryBackdrops,

@@ -254,6 +254,15 @@ class _DetailsScreenSettingsScreenState
                     icon: Icons.info_outline,
                     onChanged: _pushPersonalizationSync,
                   ),
+                  EnumPreferenceTile<OriginalTitleDisplay>(
+                    key: const ValueKey('pref_detail_original_title_mode'),
+                    preference: UserPreferences.detailOriginalTitleMode,
+                    title: l10n.showOriginalTitle,
+                    description: l10n.showOriginalTitleDetailsDescription,
+                    icon: Icons.translate_outlined,
+                    labelOf: (mode) => originalTitleModeLabel(l10n, mode),
+                    onChanged: _pushPersonalizationSync,
+                  ),
                   SwitchPreferenceTile(
                     preference: UserPreferences.detailShowFullDate,
                     title: l10n.detailShowFullDate,
