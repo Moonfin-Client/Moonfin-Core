@@ -244,12 +244,14 @@ class _NavigationLayoutState extends State<NavigationLayout>
   }
 
   bool _scrollContentToTop() {
-    if (_quickReturn?.call() ?? false) return true;
+    final handled = _quickReturn?.call() ?? false;
     _pageScrollables.removeWhere((scrollable) => !scrollable.mounted);
     var moved = false;
     for (final scrollable in _pageScrollables) {
       final position = scrollable.position;
-      if (!position.hasPixels || position.pixels <= position.minScrollExtent) {
+      if (!position.hasPixels ||
+          position.pixels <= position.minScrollExtent ||
+          position.isScrollingNotifier.value) {
         continue;
       }
       position.animateTo(
@@ -259,7 +261,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
       );
       moved = true;
     }
-    return moved;
+    return handled || moved;
   }
 
   // Scaffold only scrolls PrimaryScrollController, which most pages don't use.

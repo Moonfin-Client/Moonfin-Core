@@ -95,4 +95,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(returned, 1);
   });
+
+  testWidgets('Quick Return and a sibling list both return, once each', (
+    tester,
+  ) async {
+    usePhoneView(tester);
+    final list = ScrollController();
+    final pane = ScrollController();
+    addTearDown(list.dispose);
+    addTearDown(pane.dispose);
+    var returned = 0;
+    await tester.pumpWidget(
+      bottomNavApp(
+        child: Row(
+          children: [
+            Expanded(
+              child: QuickReturnWrapper(
+                scrollController: list,
+                onReturn: () => returned++,
+                child: _list(list, 'list'),
+              ),
+            ),
+            Expanded(child: _list(pane, 'pane')),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.drag(find.text('list 3'), const Offset(0, -400));
+    await tester.drag(find.text('pane 3'), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(list.offset, greaterThan(0));
+    expect(pane.offset, greaterThan(0));
+
+    await _tapStatusBar(tester);
+    await tester.pumpAndSettle();
+    expect(list.offset, 0);
+    expect(pane.offset, 0);
+    expect(returned, 1);
+  });
 }
