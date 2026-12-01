@@ -11737,6 +11737,7 @@ Future<bool> _runWithDolbyVisionStartupFallbackPrompt(
 
 ({bool needsFallback, bool hasUnsupportedProfile}) _analyzeDolbyVisionQueue(
   List<AggregatedItem> queue, {
+  required bool usesMedia3,
   String? mediaSourceId,
   bool allowDolbyVisionProfile7ElDirectPlay = false,
 }) {
@@ -11748,7 +11749,10 @@ Future<bool> _runWithDolbyVisionStartupFallbackPrompt(
     final streams = mediaStreamsForItem(item, selectedSource);
     for (final stream in streams) {
       if (!needsFallback &&
-          HdrStreamCapability.needsDolbyVisionFallback(stream)) {
+          HdrStreamCapability.needsDolbyVisionFallback(
+            stream,
+            usesMedia3: usesMedia3,
+          )) {
         needsFallback = true;
       }
       if (!hasUnsupportedProfile &&
@@ -11954,6 +11958,9 @@ Future<bool> shouldForceTranscodeForDolbyVisionQueue(
 
   final dvAnalysis = _analyzeDolbyVisionQueue(
     queue,
+    usesMedia3:
+        prefs.get(UserPreferences.playbackEnginePreference) ==
+        PlaybackEnginePreference.media3,
     mediaSourceId: mediaSourceId,
     allowDolbyVisionProfile7ElDirectPlay: allowDolbyVisionProfile7ElDirectPlay,
   );

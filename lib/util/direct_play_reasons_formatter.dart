@@ -70,8 +70,15 @@ String? checkClientDolbyVisionTranscodeReason(
     }
   }
 
-  final needsFallback =
-      streams.any(HdrStreamCapability.needsDolbyVisionFallback);
+  final usesMedia3 =
+      prefs.get(UserPreferences.playbackEnginePreference) ==
+      PlaybackEnginePreference.media3;
+  final needsFallback = streams.any(
+    (stream) => HdrStreamCapability.needsDolbyVisionFallback(
+      stream,
+      usesMedia3: usesMedia3,
+    ),
+  );
   if (!needsFallback) {
     return null;
   }

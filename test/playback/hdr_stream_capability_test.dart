@@ -94,6 +94,76 @@ void main() {
     );
   });
 
+  group('a profile 5 stream on a display without HDR', () {
+    setUp(() {
+      PlatformDetection.setDisplayHdrTypes(const []);
+      PlatformDetection.setMediaCodecCapabilities(const {'supportsDvP5': true});
+    });
+
+    test('needs no fallback when Media3 has a profile 5 decoder', () {
+      for (final stream in [
+        {...video('DOVI'), 'DvProfile': 5},
+        embyVideo('DoviProfile50'),
+      ]) {
+        expect(
+          HdrStreamCapability.needsDolbyVisionFallback(
+            stream,
+            usesMedia3: true,
+          ),
+          isFalse,
+        );
+      }
+    });
+
+    test('still does on mpv', () {
+      expect(
+        HdrStreamCapability.needsDolbyVisionFallback(video('DOVI')),
+        isTrue,
+      );
+    });
+
+    test('still does without a profile 5 decoder', () {
+      PlatformDetection.setMediaCodecCapabilities(const {'supportsDvP8': true});
+      expect(
+        HdrStreamCapability.needsDolbyVisionFallback(
+          video('DOVI'),
+          usesMedia3: true,
+        ),
+        isTrue,
+      );
+    });
+
+    test('still does once the display has HDR10', () {
+      PlatformDetection.setDisplayHdrTypes(const ['HDR10']);
+      expect(
+        HdrStreamCapability.needsDolbyVisionFallback(
+          video('DOVI'),
+          usesMedia3: true,
+        ),
+        isTrue,
+      );
+    });
+
+    test('leaves the other profiles alone', () {
+      for (final stream in [
+        {...video('DOVIWithHDR10'), 'DvProfile': 8},
+        {...video('DOVIWithEL'), 'DvProfile': 7},
+        {...video('DOVIWithHLG'), 'DvProfile': 8},
+        {...video('DOVIWithSDR'), 'DvProfile': 8},
+        {...video('DOVI', codec: 'av1'), 'DvProfile': 10},
+      ]) {
+        expect(
+          HdrStreamCapability.needsDolbyVisionFallback(
+            stream,
+            usesMedia3: true,
+          ),
+          isTrue,
+          reason: '$stream',
+        );
+      }
+    });
+  });
+
   group('an Emby stream', () {
     test('is Dolby Vision by its typed range, not its prose', () {
       expect(

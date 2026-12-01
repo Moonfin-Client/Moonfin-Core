@@ -101,4 +101,25 @@ void main() {
   ) async {
     expect(await gate(tester, itemWith(videoRangeType: 'DOVI')), isTrue);
   });
+
+  testWidgets('without HDR, profile 5 direct plays on Media3 only', (
+    tester,
+  ) async {
+    PlatformDetection.setDisplayHdrTypes(const []);
+    PlatformDetection.setMediaCodecCapabilities(const {'supportsDvP5': true});
+    final prefs = GetIt.instance<UserPreferences>();
+    final profile5 = itemWith(videoRangeType: 'DOVI');
+
+    await prefs.set(
+      UserPreferences.playbackEnginePreference,
+      PlaybackEnginePreference.media3,
+    );
+    expect(await gate(tester, profile5), isFalse);
+
+    await prefs.set(
+      UserPreferences.playbackEnginePreference,
+      PlaybackEnginePreference.mpv,
+    );
+    expect(await gate(tester, profile5), isTrue);
+  });
 }

@@ -62,9 +62,18 @@ import '../../util/secondary_subtitle_track_selection.dart';
 
 final _getIt = GetIt.instance;
 
-bool _needsDolbyVisionFallback(StreamResolutionResult resolution) {
+bool _needsDolbyVisionFallback(
+  StreamResolutionResult resolution,
+  UserPreferences prefs,
+) {
+  final usesMedia3 =
+      prefs.get(UserPreferences.playbackEnginePreference) ==
+      PlaybackEnginePreference.media3;
   for (final stream in resolution.mediaStreams) {
-    if (HdrStreamCapability.needsDolbyVisionFallback(stream)) {
+    if (HdrStreamCapability.needsDolbyVisionFallback(
+      stream,
+      usesMedia3: usesMedia3,
+    )) {
       return true;
     }
   }
@@ -127,7 +136,7 @@ String? dolbyVisionTranscodeReason(
     return 'dolbyVisionProfileNotDirectPlayable';
   }
 
-  if (!_needsDolbyVisionFallback(resolution)) {
+  if (!_needsDolbyVisionFallback(resolution, prefs)) {
     return null;
   }
 

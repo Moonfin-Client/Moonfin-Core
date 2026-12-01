@@ -108,6 +108,29 @@ void main() {
     );
   });
 
+  test('a display without HDR direct plays profile 5 on Media3 only', () async {
+    PlatformDetection.setDisplayHdrTypes(const <String>[]);
+    PlatformDetection.setMediaCodecCapabilities(const <String, dynamic>{
+      'supportsDvP5': true,
+    });
+    final profile5 = _embyDolbyVision('DoviProfile50');
+
+    await prefs.set(
+      UserPreferences.playbackEnginePreference,
+      PlaybackEnginePreference.media3,
+    );
+    expect(dolbyVisionTranscodeReason(profile5, prefs), isNull);
+
+    await prefs.set(
+      UserPreferences.playbackEnginePreference,
+      PlaybackEnginePreference.mpv,
+    );
+    expect(
+      dolbyVisionTranscodeReason(profile5, prefs),
+      'displayReportsNoHdr',
+    );
+  });
+
   test('a Dolby Vision display is left alone', () {
     PlatformDetection.setDisplayHdrTypes(const <String>['DOLBY_VISION']);
     expect(dolbyVisionTranscodeReason(_dolbyVisionWithEl(), prefs), isNull);

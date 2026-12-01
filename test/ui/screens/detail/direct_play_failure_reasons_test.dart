@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/l10n/app_localizations_en.dart';
+import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/util/direct_play_reasons_formatter.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -279,6 +280,34 @@ void main() {
       );
 
       expect(reason, equals('displayReportsNoHdr'));
+    });
+
+    test('gives no reason for profile 5 without HDR when Media3 decodes it', () async {
+      PlatformDetection.setDisplayHdrTypes(const []);
+      PlatformDetection.setMediaCodecCapabilities({'supportsDvP5': true});
+      addTearDown(() {
+        PlatformDetection.setDisplayHdrTypes(null);
+        PlatformDetection.setMediaCodecCapabilities(null);
+      });
+      final prefs = await _createPrefs();
+      await prefs.set(
+        UserPreferences.playbackEnginePreference,
+        PlaybackEnginePreference.media3,
+      );
+
+      final reason = checkClientDolbyVisionTranscodeReason(
+        [
+          {
+            'Type': 'Video',
+            'VideoRangeType': 'DOVI',
+            'Codec': 'hevc',
+          },
+        ],
+        prefs,
+        isAndroidTv: true,
+      );
+
+      expect(reason, isNull);
     });
 
     test('identifies dolbyVisionFallbackPreferenceTranscode when user preference is transcode', () async {

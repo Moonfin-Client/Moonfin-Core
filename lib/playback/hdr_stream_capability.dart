@@ -41,8 +41,24 @@ class HdrStreamCapability {
   /// Whether playing [stream] with its Dolby Vision metadata ignored loses
   /// anything. A profile 8.1 base layer is plain HDR10, so on a device that
   /// decodes and displays HDR10 there is nothing to fall back from.
-  static bool needsDolbyVisionFallback(Map<String, dynamic> stream) {
+  ///
+  /// When the display reports no HDR, Media3 can leave the SDR conversion to a
+  /// profile 5 decoder. mpv still needs the fallback, and so do other profiles,
+  /// which Media3 can send to a plain decoder. [requiredDolbyVisionProfile] also
+  /// counts some of those as profile 5, so this checks DvProfile when it's sent.
+  static bool needsDolbyVisionFallback(
+    Map<String, dynamic> stream, {
+    bool usesMedia3 = false,
+  }) {
     if (!isDolbyVisionVideoStream(stream)) return false;
+    if (usesMedia3 &&
+        !PlatformDetection.supportsAnyHdr &&
+        PlatformDetection.supportsDoViProfile5 &&
+        (stream['DvProfile'] ?? 5) == 5 &&
+        requiredDolbyVisionProfile(stream) ==
+            DolbyVisionRequiredProfile.profile5) {
+      return false;
+    }
 
     final rangeType = _videoRangeTypeToken(stream);
     final hdr10BaseLayer =
