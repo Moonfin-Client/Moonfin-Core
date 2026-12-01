@@ -80,6 +80,7 @@ class SiloMediaServerClient extends MediaServerClient
       _profileId = null;
       _profileToken = null;
       (usersApi as SiloUsersApi).forgetAccount();
+      imageResolver.forget();
       _forgetProfileReads();
     });
     for (final dio in [_dio, _authDio]) {
@@ -120,15 +121,11 @@ class SiloMediaServerClient extends MediaServerClient
     // previous one (its rows, libraries, settings, permissions) don't
     // apply. Picking a first profile has nothing else to forget, but
     // images that failed while acting as the bare account may load now.
-    if (previous != null) {
-      _forgetProfileReads();
-    } else {
-      imageResolver.forget();
-    }
+    imageResolver.forget();
+    if (previous != null) _forgetProfileReads();
   }
 
   void _forgetProfileReads() {
-    imageResolver.forget();
     userViewsApi.invalidateCache();
     itemsApi.noteProfileChanged();
     downloadsApi.invalidateCapability();
@@ -332,16 +329,30 @@ class SiloMediaServerClient extends MediaServerClient
     registry: images,
     baseUrl: () => _baseUrl,
     load: _loadArtwork,
-    // An avatar that failed is tried again soon: the switcher and the top
-    // bar show it on every visit, and it fails mostly while a switch is
-    // still settling.
+    // An avatar that failed may be tried again almost at once: it fails
+    // mostly while a switch is still settling, and the avatar widget's own
+    // retries (seconds apart) must reach the server.
     retryAfterFor: (id) =>
-        _isProfileId(id) ? const Duration(seconds: 15) : null,
+        _isProfileId(id) ? const Duration(seconds: 1) : null,
   );
 
-  /// Profile ids are UUIDs, and person and library ids are numbers.
+  Future<void>? _profileAvatarsLoad;
+
+  Future<void> _loadProfileAvatars() async {
+    try {
+      for (final profile in await profilesApi.list()) {
+        registerSiloProfileAvatar(images, profile);
+      }
+    } finally {
+      _profileAvatarsLoad = null;
+    }
+  }
+
+  /// Profile ids are UUIDs, person and library ids are numbers, and genre
+  /// and studio ids carry a `silo-genre:` style prefix.
   static bool _isProfileId(String id) =>
       id.contains('-') &&
+      !id.contains(':') &&
       parseSiloCollectionId(id) == null &&
       siloTypeOfId(id) == null;
 
@@ -357,9 +368,8 @@ class SiloMediaServerClient extends MediaServerClient
       return;
     }
     if (_isProfileId(id)) {
-      for (final profile in await profilesApi.list()) {
-        registerSiloProfileAvatar(images, profile);
-      }
+      // One read serves every avatar asked for meanwhile.
+      await (_profileAvatarsLoad ??= _loadProfileAvatars());
       return;
     }
     // Library posters register as the list is read (kept five minutes).

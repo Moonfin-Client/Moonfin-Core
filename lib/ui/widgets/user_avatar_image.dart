@@ -76,9 +76,15 @@ class _UserAvatarImageState extends State<UserAvatarImage> {
   void _retryLater() {
     final delays = UserAvatarImage.retryDelays;
     if (_retry != null || _attempt >= delays.length) return;
-    _retry = Timer(delays[_attempt++], () {
+    _retry = Timer(delays[_attempt], () {
       _retry = null;
-      if (mounted) setState(_resolve);
+      if (!mounted) return;
+      // Counted only now: the count keys the image, so a rebuild before the
+      // wait is over doesn't start the new try early.
+      setState(() {
+        _attempt++;
+        _resolve();
+      });
     });
   }
 
@@ -111,6 +117,8 @@ class _UserAvatarImageState extends State<UserAvatarImage> {
     if (isSvgImageUrl(url)) {
       return SvgPicture.network(
         url,
+        // A new try is a new load: the same URL alone reuses the failed one.
+        key: ValueKey(_attempt),
         headers: serverImageHeaders,
         width: widget.size,
         height: widget.size,

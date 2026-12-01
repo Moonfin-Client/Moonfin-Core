@@ -111,7 +111,7 @@ class SiloImageApi implements ImageApi {
     final url = registry.urlFor(userId, SiloImageType.primary);
     final base = baseUrl;
     if (url != null && base != null && siloUrlExpired(url)) {
-      registry.forget(userId, SiloImageType.primary);
+      registry.forgetSeen(userId, SiloImageType.primary);
       return siloImagePlaceholderUrl(base(), userId, SiloImageType.primary);
     }
     return _lookup(userId, SiloImageType.primary);

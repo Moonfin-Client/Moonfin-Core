@@ -186,6 +186,7 @@ void main() {
         ),
       });
       final client = _client(server);
+      client.images.note('aaaa-bbbb');
       client.images.register(
         'aaaa-bbbb',
         SiloImageType.primary,
@@ -194,6 +195,8 @@ void main() {
 
       final url = client.imageApi.getUserImageUrl('aaaa-bbbb');
       expect(parseSiloImagePlaceholder(url)?.itemId, 'aaaa-bbbb');
+      // Asked again before the new read: still the placeholder, not ''.
+      expect(client.imageApi.getUserImageUrl('aaaa-bbbb'), url);
       expect(
         await SiloImageResolution.resolve(url),
         'https://silo.example/profile-avatars/u/aaaa-bbbb/a.webp'

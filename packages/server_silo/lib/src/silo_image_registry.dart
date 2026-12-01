@@ -63,7 +63,8 @@ bool siloUrlExpired(
   DateTime? now,
 }) {
   final exp = int.tryParse(Uri.tryParse(url)?.queryParameters['exp'] ?? '');
-  if (exp == null) return false;
+  // Seconds, within what a DateTime can hold.
+  if (exp == null || exp <= 0 || exp > 8640000000000) return false;
   final expires = DateTime.fromMillisecondsSinceEpoch(exp * 1000);
   return !expires.isAfter((now ?? DateTime.now()).add(margin));
 }
@@ -161,6 +162,13 @@ class SiloImageRegistry {
   /// For an image Silo no longer has, like a removed avatar.
   void forget(String itemId, SiloImageType type, {int index = 0}) =>
       _images.remove(_key(itemId, type, index));
+
+  /// Forgets that image and that [itemId] was ever seen, so the image API
+  /// hands out a placeholder for it again until it is read anew.
+  void forgetSeen(String itemId, SiloImageType type, {int index = 0}) {
+    forget(itemId, type, index: index);
+    _known.remove(itemId);
+  }
 
   /// The loadable URL of image [index] of [type] for [itemId], or null when
   /// none was registered.

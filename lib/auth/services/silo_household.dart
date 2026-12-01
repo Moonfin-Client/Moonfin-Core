@@ -133,6 +133,22 @@ Future<bool> refreshSiloAvatars(
   MediaServerClientFactory clients,
   AuthenticationStore store,
   Server server,
+) {
+  // One read per server at a time: two runs would refresh the same stored
+  // login at once, and Silo may retire a refresh token once used.
+  return _refreshingAvatars[server.id] ??= _refreshSiloAvatars(
+    clients,
+    store,
+    server,
+  ).whenComplete(() => _refreshingAvatars.remove(server.id));
+}
+
+final Map<String, Future<bool>> _refreshingAvatars = {};
+
+Future<bool> _refreshSiloAvatars(
+  MediaServerClientFactory clients,
+  AuthenticationStore store,
+  Server server,
 ) async {
   final existing = clients.getClientIfExists(server.id);
   final shared = existing == null ? null : siloClientOf(existing);
@@ -159,7 +175,8 @@ Future<bool> refreshSiloAvatars(
         client.session.setTokens(pair);
         // Silo rotates refresh tokens, so a refresh here is kept.
         client.session.onTokensChanged = (refreshed) {
-          if (store.getServer(server.id) == null) return;
+          // Not for a login signed out meanwhile: saving would bring it back.
+          if (!store.getSiloAccountIds(server.id).contains(accountId)) return;
           tokens.save(server.id, accountId, refreshed).ignore();
         };
       }
