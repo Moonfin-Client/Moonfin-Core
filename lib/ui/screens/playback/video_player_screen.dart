@@ -3613,7 +3613,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   // A dialog that takes focus mid-hold never delivers the key-up.
   void _onOverlayFocusChanged() {
-    if (_overlayFocus.hasFocus || _tvTemporarySpeedHoldKey == null) return;
+    if (_overlayFocus.hasFocus) return;
+    _ccLongPressTimer?.cancel();
+    _ccLongPressTimer = null;
+    if (_tvTemporarySpeedHoldKey == null) return;
     setState(_cancelTemporarySpeed);
   }
 
