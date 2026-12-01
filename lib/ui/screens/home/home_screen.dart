@@ -6117,15 +6117,6 @@ class _ContentRowsState extends State<_ContentRows>
           widget.onItemSelected(item);
           if (isCarousel) _carouselIndex(row.id).value = index;
           if (phoneKeyboard) _setGrownV2Row(row.id);
-          if (isRowsV2) {
-            final previewKey = _previewKeyFor(item, rowIndex);
-            final delayExpansion =
-                prefs.get(UserPreferences.delayCardExpansionOnRapidScroll);
-            _v2Expansion.settle(
-              previewKey,
-              delayExpansion: delayExpansion && !PlatformDetection.useMobileUi,
-            );
-          }
           if (isRowsV2 && !row.isAudio && !isModernMyMediaStatic) {
             _primeV2FocusedRatings(item);
             _prefetchV2FocusNeighbors(
@@ -6209,8 +6200,6 @@ class _ContentRowsState extends State<_ContentRows>
           final previewKey = _previewKeyFor(item, rowIndex);
           final isV2MobileTouch = isRowsV2 && PlatformDetection.useMobileUi &&
               InputModeTracker.of(ctx) == InputMode.pointer;
-          final delayExpansion =
-              prefs.get(UserPreferences.delayCardExpansionOnRapidScroll);
           // How far the card has grown, from 0 to 1, and whether it shows as
           // focused. Without a glide a card is only ever all or nothing.
           Widget buildCard(BuildContext ctx, double v2Open, bool v2Highlighted) {
@@ -6621,8 +6610,6 @@ class _ContentRowsState extends State<_ContentRows>
                     previewKey,
                     isFocused: isFocused,
                     isTouch: isV2MobileTouch,
-                    delayExpansion:
-                        delayExpansion && !PlatformDetection.useMobileUi,
                   )
                 : isFocused,
             builder: (ctx, effectiveV2Focused) =>

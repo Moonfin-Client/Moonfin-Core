@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -67,43 +66,25 @@ double modernDetailsWidth({
   return (viewport - (cardStart - offset) - trailingInset).clamp(0.0, cap);
 }
 
-/// Which Modern card is grown: by touch, by mouse, or by a D-pad dwell. These
-/// are notifiers rather than widget state so a hover or a dwell settle only
-/// rebuilds the two cards that changed. Each card watches [listenable] through
+/// Which Modern card is grown: by touch, by mouse, or by focus. The first two
+/// are notifiers rather than widget state so a press or a hover only rebuilds
+/// the two cards that changed. Each card watches [listenable] through
 /// a selector and rebuilds when its own answer flips.
 class ModernCardExpansion {
-  static const _dwell = Duration(milliseconds: 70);
-
   final pressedKey = ValueNotifier<String?>(null);
   final hoveredKey = ValueNotifier<String?>(null);
-  final settledKey = ValueNotifier<String?>(null);
   late final Listenable listenable = Listenable.merge([
     pressedKey,
     hoveredKey,
-    settledKey,
   ]);
-  Timer? _dwellTimer;
 
   bool isExpanded(
     String key, {
     required bool isFocused,
     required bool isTouch,
-    required bool delayExpansion,
   }) {
     if (isTouch) return pressedKey.value == key;
-    final isSettled = !delayExpansion || settledKey.value == key;
-    return hoveredKey.value == key || (isFocused && isSettled);
-  }
-
-  /// Marks [key] as the focused card. With [delayExpansion] it waits out a
-  /// short dwell, so a held D-pad doesn't grow every card it passes.
-  void settle(String key, {required bool delayExpansion}) {
-    _dwellTimer?.cancel();
-    if (!delayExpansion) {
-      settledKey.value = key;
-      return;
-    }
-    _dwellTimer = Timer(_dwell, () => settledKey.value = key);
+    return hoveredKey.value == key || isFocused;
   }
 
   /// A tap on a touch screen grows the card, and a second tap opens it.
@@ -124,10 +105,8 @@ class ModernCardExpansion {
   }
 
   void dispose() {
-    _dwellTimer?.cancel();
     pressedKey.dispose();
     hoveredKey.dispose();
-    settledKey.dispose();
   }
 }
 

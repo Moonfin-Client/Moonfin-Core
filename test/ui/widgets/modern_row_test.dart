@@ -1,4 +1,3 @@
-import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/ui/widgets/modern_row.dart';
@@ -6,51 +5,18 @@ import 'package:moonfin/util/platform_detection.dart';
 
 void main() {
   group('ModernCardExpansion', () {
-    test('a focused card grows right away without the dwell', () {
+    test('a focused card grows', () {
       final expansion = ModernCardExpansion();
-      expansion.settle('a', delayExpansion: false);
 
       expect(
-        expansion.isExpanded('a', isFocused: true, isTouch: false, delayExpansion: false),
+        expansion.isExpanded('a', isFocused: true, isTouch: false),
         isTrue,
       );
       expect(
-        expansion.isExpanded('b', isFocused: false, isTouch: false, delayExpansion: false),
+        expansion.isExpanded('b', isFocused: false, isTouch: false),
         isFalse,
       );
       expansion.dispose();
-    });
-
-    test('with the dwell a focused card waits before it grows', () {
-      fakeAsync((async) {
-        final expansion = ModernCardExpansion();
-        bool grown() => expansion.isExpanded(
-              'a',
-              isFocused: true,
-              isTouch: false,
-              delayExpansion: true,
-            );
-
-        expansion.settle('a', delayExpansion: true);
-        expect(grown(), isFalse);
-
-        async.elapse(const Duration(milliseconds: 70));
-        expect(grown(), isTrue);
-        expansion.dispose();
-      });
-    });
-
-    test('a card passed during the dwell never grows', () {
-      fakeAsync((async) {
-        final expansion = ModernCardExpansion();
-        expansion.settle('a', delayExpansion: true);
-        async.elapse(const Duration(milliseconds: 30));
-        expansion.settle('b', delayExpansion: true);
-        async.elapse(const Duration(milliseconds: 70));
-
-        expect(expansion.settledKey.value, 'b');
-        expansion.dispose();
-      });
     });
 
     test('a hovered card grows without focus', () {
@@ -58,7 +24,7 @@ void main() {
       expansion.hoveredKey.value = 'a';
 
       expect(
-        expansion.isExpanded('a', isFocused: false, isTouch: false, delayExpansion: true),
+        expansion.isExpanded('a', isFocused: false, isTouch: false),
         isTrue,
       );
       expansion.dispose();
@@ -70,7 +36,6 @@ void main() {
             'a',
             isFocused: false,
             isTouch: true,
-            delayExpansion: false,
           );
 
       expect(expansion.tapToOpen('a'), isFalse);
