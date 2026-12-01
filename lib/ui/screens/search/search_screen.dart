@@ -1508,6 +1508,7 @@ class _SearchScreenState extends State<SearchScreen>
       builder: (context, bottom) => ListView(
         controller: _resultsScrollController,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(horizontalPadding, 8, 0, bottom),
         children: rows,
       ),
@@ -1737,6 +1738,7 @@ class _SearchScreenState extends State<SearchScreen>
         return GridView.builder(
           controller: _resultsScrollController,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
             horizontalPadding,
             12,
