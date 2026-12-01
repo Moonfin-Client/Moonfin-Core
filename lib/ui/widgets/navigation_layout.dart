@@ -126,6 +126,26 @@ class NavigationLayout extends StatefulWidget {
     return true;
   }
 
+  /// Scrolls the page to the top. Returns false if it was already there.
+  static bool scrollContentToTop(BuildContext context) =>
+      context
+          .findAncestorStateOfType<_NavigationLayoutState>()
+          ?._scrollContentToTop() ??
+      false;
+
+  /// Sends scroll-to-top taps to [returnToStart]. Call the result to detach.
+  static VoidCallback attachQuickReturn(
+    BuildContext context,
+    bool Function() returnToStart,
+  ) {
+    final state = context.findAncestorStateOfType<_NavigationLayoutState>();
+    if (state == null) return () {};
+    state._quickReturn = returnToStart;
+    return () {
+      if (state._quickReturn == returnToStart) state._quickReturn = null;
+    };
+  }
+
   const NavigationLayout({
     super.key,
     this.activeRoute,
@@ -155,6 +175,9 @@ class _NavigationLayoutState extends State<NavigationLayout>
   bool _userScrolling = false;
   double _scrollTravel = 0;
   ModalRoute<dynamic>? _observedRoute;
+  // The outermost vertical scrollable that last moved.
+  ScrollableState? _mainScrollable;
+  bool Function()? _quickReturn;
   final _playbackManager = GetIt.instance<PlaybackManager>();
   StreamSubscription? _playSub;
   StreamSubscription? _queueSub;
@@ -208,6 +231,31 @@ class _NavigationLayoutState extends State<NavigationLayout>
   void _expandBottomBar() {
     _scrollTravel = 0;
     _bottomMinimized.value = false;
+  }
+
+  bool _trackMainScrollable(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical || n.depth > 1) return false;
+    final notificationContext = n.context;
+    if (notificationContext == null) return false;
+    final scrollable = Scrollable.maybeOf(notificationContext);
+    if (scrollable != null) _mainScrollable = scrollable;
+    return false;
+  }
+
+  bool _scrollContentToTop() {
+    if (_quickReturn?.call() ?? false) return true;
+    final scrollable = _mainScrollable;
+    if (scrollable == null || !scrollable.mounted) return false;
+    final position = scrollable.position;
+    if (!position.hasPixels || position.pixels <= position.minScrollExtent) {
+      return false;
+    }
+    position.animateTo(
+      position.minScrollExtent,
+      duration: const Duration(milliseconds: 1000),
+      curve: Curves.easeOutCirc,
+    );
+    return true;
   }
 
   bool _onBottomScroll(ScrollNotification n) {
@@ -330,10 +378,13 @@ class _NavigationLayoutState extends State<NavigationLayout>
   /// instead of tearing it down and building it again.
   Widget get _content => KeyedSubtree(
     key: _contentKey,
-    child: Focus(
-      focusNode: _contentFocusNode,
-      skipTraversal: true,
-      child: widget.child,
+    child: NotificationListener<ScrollNotification>(
+      onNotification: _trackMainScrollable,
+      child: Focus(
+        focusNode: _contentFocusNode,
+        skipTraversal: true,
+        child: widget.child,
+      ),
     ),
   );
 
