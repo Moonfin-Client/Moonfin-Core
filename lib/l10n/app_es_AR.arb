@@ -19566,5 +19566,65 @@
     "sharedChangeForEveryone": "Cambiar para todos",
     "@sharedChangeForEveryone": {
         "description": "Button: change a shared series recording for all users"
+    },
+    "mediaBarSortOrder": "Orden",
+    "@mediaBarSortOrder": {
+        "description": "Setting for how selected media bar slides are ordered"
+    },
+    "mediaBarSortOrderDescription": "Orden en el que se muestran las diapositivas de la barra multimedia seleccionada",
+    "@mediaBarSortOrderDescription": {
+        "description": "Description for the media bar sort order setting"
+    },
+    "mediaBarSortDefault": "Predeterminado de origen",
+    "@mediaBarSortDefault": {
+        "description": "Media bar sort order option: keep the order chosen by the selected source"
+    },
+    "mediaBarSortRandom": "Aleatorio",
+    "@mediaBarSortRandom": {
+        "description": "Media bar sort order option: display selected slides in random order"
+    },
+    "mediaBarSortDateAddedNewest": "Fecha de agregado (más recientes primero)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Fecha de agregado (más antiguos primero)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "mediaBarSortReleaseDateNewest": "Fecha de estreno (más recientes primero)",
+    "@mediaBarSortReleaseDateNewest": {
+        "description": "Media bar sort order option: newest release or air date first"
+    },
+    "mediaBarSortReleaseDateOldest": "Fecha de estreno (más antiguas primero)",
+    "@mediaBarSortReleaseDateOldest": {
+        "description": "Media bar sort order option: oldest release or air date first"
+    },
+    "showOriginalTitle": "Mostrar título original",
+    "@showOriginalTitle": {
+        "description": "Settings label for choosing how an item's original title is displayed"
+    },
+    "showOriginalTitleDetailsDescription": "Muestra el título original en las páginas de detalles cuando difiere del título localizado",
+    "@showOriginalTitleDetailsDescription": {
+        "description": "Subtitle for the Show Original Title setting on the Details Page settings screen"
+    },
+    "showOriginalTitleLibraryDescription": "Muestra el título original en los elementos de la biblioteca cuando difiere del título localizado",
+    "@showOriginalTitleLibraryDescription": {
+        "description": "Subtitle for the Show Original Title setting on the Libraries settings screen"
+    },
+    "originalTitleModeOff": "Desactivado",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
+    },
+    "originalTitleModeReplace": "Mostrar título original",
+    "@originalTitleModeReplace": {
+        "description": "Option label to replace the localized title with the original title"
+    },
+    "originalTitleModeSubtitle": "Mostrar como subtítulo",
+    "@originalTitleModeSubtitle": {
+        "description": "Option label to display the original title on a smaller line beneath the localized title"
+    },
+    "originalTitleModeParentheses": "Mostrar entre paréntesis",
+    "@originalTitleModeParentheses": {
+        "description": "Option label to append the original title in parentheses after the localized title"
     }
 }
