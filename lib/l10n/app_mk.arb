@@ -9448,5 +9448,17 @@
     "sharedKeep": "Задржи",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "Датум на додавање (најновите први)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Датум на додавање (најстарите први)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Исклучено",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
