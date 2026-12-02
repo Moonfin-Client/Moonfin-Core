@@ -250,6 +250,9 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   final String itemId;
 
+  /// The version the viewer picked in the version selector.
+  String? pickedMediaSourceId;
+
   /// The season the viewer was browsing when they opened this item. Only set
   /// when it differs from the item's own season, which happens for a special
   /// that DisplaySpecialsWithinSeasons lists inside a regular season.

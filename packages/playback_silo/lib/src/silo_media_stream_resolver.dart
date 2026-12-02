@@ -56,6 +56,7 @@ class SiloMediaStreamResolver
     int? subtitleStreamIndex,
     int? startTimeTicks,
     String? mediaSourceId,
+    bool pinMediaSource = false,
     bool enableDirectPlay = true,
     bool enableDirectStream = true,
     bool enableTranscoding = true,
@@ -93,7 +94,11 @@ class SiloMediaStreamResolver
       );
       // A version the viewer picked plays as that version, on a server that
       // can keep an attempt on one file.
-      final pinned = file.explicit && playable.has('fixed_media_file_v1');
+      final pinned =
+          file.pinned(
+            picked: pinMediaSource && (mediaSourceId?.isNotEmpty ?? false),
+          ) &&
+          playable.has('fixed_media_file_v1');
       return {
         'protocol_version': 3,
         'client_features': capabilities.clientFeatures,
@@ -673,11 +678,14 @@ class _SiloFile {
 
   final String fileId;
 
-  /// Whether the viewer picked this version: it isn't the item's default,
-  /// and the item has others. Moonfin passes the version it last
-  /// played on every re-resolve too, which is the default unless Silo or
-  /// the viewer moved off it.
-  bool get explicit => sources.length > 1 && '${sources.first['Id']}' != fileId;
+  /// Whether Silo must play this version rather than another of the item:
+  /// the item has others, and the viewer [picked] it or it isn't the
+  /// default. Moonfin passes the version it last played on every
+  /// re-resolve too, so an id alone doesn't say the viewer chose the
+  /// default.
+  bool pinned({required bool picked}) =>
+      sources.length > 1 &&
+      (picked || '${sources.first['Id']}' != fileId);
 
   /// Its mapped `MediaSource`, when Moonfin has one.
   final Map<String, dynamic>? source;

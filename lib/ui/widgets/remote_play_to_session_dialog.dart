@@ -30,6 +30,7 @@ Future<void> showRemotePlayToSessionDialog(
   List<AggregatedItem>? queueItems,
   int? startPositionTicks,
   String? mediaSourceId,
+  bool pinMediaSource = false,
   int? audioStreamIndex,
   int? subtitleStreamIndex,
 }) async {
@@ -62,6 +63,7 @@ Future<void> showRemotePlayToSessionDialog(
       queueItems: queueItems,
       startPositionTicks: startPositionTicks,
       mediaSourceId: mediaSourceId,
+      pinMediaSource: pinMediaSource,
       audioStreamIndex: audioStreamIndex,
       subtitleStreamIndex: subtitleStreamIndex,
     );

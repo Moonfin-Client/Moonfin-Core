@@ -142,6 +142,7 @@ class _StubResolver extends MediaStreamResolver {
     int? subtitleStreamIndex,
     int? startTimeTicks,
     String? mediaSourceId,
+    bool pinMediaSource = false,
     bool enableDirectPlay = true,
     bool enableDirectStream = true,
     bool enableTranscoding = true,

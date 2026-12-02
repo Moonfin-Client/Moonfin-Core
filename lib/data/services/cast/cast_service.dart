@@ -283,6 +283,7 @@ class CastService {
     List<AggregatedItem>? queueItems,
     int? startPositionTicks,
     String? mediaSourceId,
+    bool pinMediaSource = false,
     int? audioStreamIndex,
     int? subtitleStreamIndex,
   }) async {
@@ -301,6 +302,7 @@ class CastService {
       queueItems: queueItems,
       startPositionTicks: startPositionTicks,
       mediaSourceId: mediaSourceId,
+      pinMediaSource: pinMediaSource,
       audioStreamIndex: audioStreamIndex,
       subtitleStreamIndex: subtitleStreamIndex,
     );

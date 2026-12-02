@@ -234,6 +234,7 @@ class DlnaProvider
     List<AggregatedItem>? queueItems,
     int? startPositionTicks,
     String? mediaSourceId,
+    bool pinMediaSource = false,
     int? audioStreamIndex,
     int? subtitleStreamIndex,
   }) async {
@@ -275,6 +276,7 @@ class DlnaProvider
               ? null
               : startPositionTicks,
           mediaSourceId: mediaSourceId,
+          pinMediaSource: pinMediaSource,
           enableDirectPlay: !hasExplicitIndices,
           enableDirectStream: !hasExplicitIndices,
         ),

@@ -842,6 +842,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
               [item],
               startPosition: startPosition,
               mediaSourceId: mediaSourceId,
+              pinMediaSource: _isPickedVersion(_viewModel, mediaSourceId),
               enableDirectPlay: !forceTranscode,
               enableDirectStream: !forceTranscode,
             ),
@@ -2978,6 +2979,7 @@ class _DetailContentState extends State<_DetailContent> {
               [item],
               startPosition: startPosition,
               mediaSourceId: mediaSourceId,
+              pinMediaSource: _isPickedVersion(widget.viewModel, mediaSourceId),
               enableDirectPlay: !forceTranscode,
               enableDirectStream: !forceTranscode,
             ),
@@ -9608,6 +9610,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       audioSelectionExplicit: applyNow && audioSelectionExplicit,
       subtitleSelectionExplicit: applyNow && subtitleSelectionExplicit,
       mediaSourceId: applyNow ? mediaSourceId : null,
+      pinMediaSource: _isPickedVersion(widget.viewModel, mediaSourceId),
       enableDirectPlay: directAllowed,
       enableDirectStream: directAllowed,
     );
@@ -9625,6 +9628,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         audioStreamIndex: audioStreamIndex,
         subtitleStreamIndex: subtitleStreamIndex,
         mediaSourceId: mediaSourceId,
+        pinMediaSource: _isPickedVersion(widget.viewModel, mediaSourceId),
         audioSelectionExplicit: audioSelectionExplicit,
         subtitleSelectionExplicit: subtitleSelectionExplicit,
       );
@@ -11041,6 +11045,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       item: item,
       startPositionTicks: positionTicks,
       mediaSourceId: widget.selectedMediaSourceId,
+      pinMediaSource: _isPickedVersion(
+        widget.viewModel,
+        widget.selectedMediaSourceId,
+      ),
       audioStreamIndex: audioStreamIndex,
       subtitleStreamIndex: subtitleStreamIndex,
     );
@@ -11610,6 +11618,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     );
     if (result != null && result < sources.length) {
       final id = sources[result]['Id']?.toString();
+      widget.viewModel.pickedMediaSourceId = id;
       widget.onSelectedMediaSourceChanged(id);
     }
   }
@@ -11946,6 +11955,11 @@ Future<_DolbyVisionPlayDecision?> _showDolbyVisionFallbackDecisionDialog(
     rememberBehavior: rememberChoice ? choice : null,
   );
 }
+
+/// Only a version the viewer picked is pinned, so Silo can still fall back
+/// from a default this device can't play.
+bool _isPickedVersion(ItemDetailViewModel viewModel, String? mediaSourceId) =>
+    mediaSourceId != null && mediaSourceId == viewModel.pickedMediaSourceId;
 
 Future<bool> _anyItemHasCompletedDownload(
   Iterable<AggregatedItem> items,

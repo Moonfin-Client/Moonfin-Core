@@ -47,6 +47,7 @@ void main() {
 
   Future<Map<String, dynamic>> started({
     String? version,
+    bool picked = false,
     bool fixed = true,
   }) async {
     final server = SiloTestServer({
@@ -55,7 +56,12 @@ void main() {
     });
     await SiloMediaStreamResolver(
       siloTestClient(server),
-    ).resolve(item, deviceProfile: _profile, mediaSourceId: version);
+    ).resolve(
+      item,
+      deviceProfile: _profile,
+      mediaSourceId: version,
+      pinMediaSource: picked,
+    );
     return server.bodies(startPath).single;
   }
 
@@ -67,18 +73,37 @@ void main() {
   });
 
   test('a version the viewer picked plays as that version', () async {
-    final body = await started(version: '4602');
+    final body = await started(version: '4602', picked: true);
     expect(body['file_id'], '4602');
     expect(body['allow_alternate_versions'], isFalse);
     expect(siloSchemaErrors('PlaybackStartBody', body), isEmpty);
   });
 
-  test('the default version leaves Silo free to fall back', () async {
+  test('a picked default plays as the default', () async {
+    final body = await started(version: '4603', picked: true);
+    expect(body['file_id'], '4603');
+    expect(body['allow_alternate_versions'], isFalse);
+  });
+
+  test('the default nobody picked leaves Silo free to fall back', () async {
+    // A re-resolve names the version last played, picked or not.
     for (final version in [null, '4603']) {
       final body = await started(version: version);
       expect(body['file_id'], '4603', reason: '$version');
       expect(body, isNot(contains('allow_alternate_versions')));
     }
+  });
+
+  test('a version played before stays pinned when asked again', () async {
+    // A re-resolve names the version last played without a pick.
+    final body = await started(version: '4602');
+    expect(body['allow_alternate_versions'], isFalse);
+  });
+
+  test('a pick that names no version pins nothing', () async {
+    final body = await started(picked: true);
+    expect(body['file_id'], '4603');
+    expect(body, isNot(contains('allow_alternate_versions')));
   });
 
   test('a server that can\'t keep one file isn\'t asked to', () async {
@@ -165,6 +190,7 @@ void main() {
       siloTestItem('silo/watch_movie.json'),
       deviceProfile: _profile,
       mediaSourceId: '4598',
+      pinMediaSource: true,
     );
     expect(
       server.bodies(startPath).single,
