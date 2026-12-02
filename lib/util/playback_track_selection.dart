@@ -2,7 +2,6 @@ import '../data/models/series_track_preference.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import 'audio_track_logic.dart';
-import 'language_matching.dart';
 import 'subtitle_track_logic.dart';
 
 /// What the viewer already picked during this playback session, as the
@@ -150,57 +149,6 @@ int? selectRewindSubtitleIndex({
         prefs.get(UserPreferences.defaultSubtitleLanguage) as String? ?? '',
     activeAudioLanguage: null,
   );
-}
-
-/// The track a quick toggle brings up when no subtitle was active yet: the
-/// best full track matching (in order) configured subtitle language, fallback
-/// subtitle language, UI language, or active audio language, falling back to
-/// the ranker's English/default tie-breaker, and to a forced track only when
-/// no full track exists.
-int? selectQuickToggleSubtitleIndex({
-  required List<Map<String, dynamic>> subtitleStreams,
-  required UserPreferences prefs,
-  String? activeAudioLanguage,
-  String? uiLanguage,
-}) {
-  if (subtitleStreams.isEmpty) return null;
-  final full = subtitleStreams
-      .where((s) => !isForcedSubtitleStream(s))
-      .toList();
-  final pool = full.isNotEmpty ? full : subtitleStreams;
-
-  bool hasTrackFor(String lang) {
-    final norm = normalizeLanguage(lang);
-    if (norm.isEmpty || norm == 'none') return false;
-    final iso3 = toIso3Language(norm);
-    return pool.any(
-      (s) => languageMatchesPreferred(s['Language'] as String?, norm, iso3),
-    );
-  }
-
-  final configured =
-      (prefs.get(UserPreferences.defaultSubtitleLanguage) as String? ?? '')
-          .trim();
-  final fallback =
-      (prefs.get(UserPreferences.fallbackSubtitleLanguage) as String? ?? '')
-          .trim();
-  // Explicit priority: configured -> fallback -> UI -> active audio.
-  final preferred = [
-    configured,
-    fallback,
-    uiLanguage?.trim() ?? '',
-    activeAudioLanguage?.trim() ?? '',
-  ].firstWhere(hasTrackFor, orElse: () => '');
-
-  final picked = _rankSubtitles(
-    subtitleStreams: pool,
-    prefs: prefs,
-    subtitleMode: SubtitleMode.always,
-    preferredLanguage: preferred,
-    activeAudioLanguage: activeAudioLanguage,
-  );
-  if (picked != null && picked >= 0) return picked;
-  return pool.first['Index'] as int?;
 }
 
 int? _rankSubtitles({

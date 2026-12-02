@@ -2083,12 +2083,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
           : l10n.quickSubtitleToggleDescriptionMobile,
       keywords: ['quick toggle', 'captions', 'cc', 'dpad', 'shortcut'],
     ),
-    subtitles.leaf(
-      'pref_quick_subtitle_toggle_toast',
-      l10n.quickSubtitleToggleToast,
-      subtitle: l10n.quickSubtitleToggleToastDescription,
-      keywords: ['toast', 'notification', 'captions', 'cc'],
-    ),
+    if (prefs.get(UserPreferences.quickSubtitleToggle))
+      subtitles.leaf(
+        'pref_quick_subtitle_toggle_toast',
+        l10n.quickSubtitleToggleToast,
+        subtitle: l10n.quickSubtitleToggleToastDescription,
+        keywords: ['toast', 'notification', 'captions', 'cc'],
+      ),
     subtitles.leaf('pref_subtitle_language', l10n.defaultSubtitleLanguage),
     subtitles.leaf(
       'pref_subtitle_download_languages',

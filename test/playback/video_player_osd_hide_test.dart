@@ -163,6 +163,29 @@ class _Manager extends PlaybackManager {
   bool blockNextAdvance = false;
   PlaybackBringupState bringup = const PlaybackBringupState.idle();
   StreamResolutionResult? resolution;
+  int? subtitleIndex;
+
+  /// Each subtitle change, with -1 for off.
+  final subtitleChanges = <int>[];
+
+  @override
+  int? get subtitleStreamIndex => subtitleIndex;
+
+  @override
+  Future<void> disableSubtitles() async {
+    subtitleChanges.add(-1);
+    subtitleIndex = null;
+  }
+
+  @override
+  Future<void> changeSubtitleTrack(
+    int streamIndex, {
+    bool userInitiated = true,
+    bool refreshStreams = false,
+  }) async {
+    subtitleChanges.add(streamIndex);
+    subtitleIndex = streamIndex;
+  }
 
   @override
   PlaybackBringupState get bringupState => bringup;
@@ -2062,5 +2085,124 @@ void main() {
     expect(manager.stopCalls, 0);
     expect(find.byType(VideoPlayerScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  group('Quick Subtitle Toggle', () {
+    // Plays with English and French subtitles and the controls hidden.
+    Future<void> playWithSubtitles(WidgetTester tester) async {
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.defaultSubtitleLanguage, 'fre');
+      manager.resolution = StreamResolutionResult(
+        streamUrl: 'http://server/stream',
+        mediaSourceId: 'source',
+        playMethod: StreamPlayMethod.directPlay,
+        mediaStreams: const [
+          {
+            'Type': 'Subtitle',
+            'Index': 3,
+            'Language': 'eng',
+            'DisplayTitle': 'English',
+          },
+          {
+            'Type': 'Subtitle',
+            'Index': 4,
+            'Language': 'fre',
+            'DisplayTitle': 'French',
+          },
+        ],
+      );
+      await mountPlayer(tester);
+      manager.state.setPlaying(true);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.byType(Slider), findsNothing);
+    }
+
+    Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pump();
+    }
+
+    testWidgets('on TV, Up toggles subtitles without the controls', (
+      tester,
+    ) async {
+      PlatformDetection.setTvMode(true);
+      addTearDown(() => PlatformDetection.setTvMode(false));
+      await GetIt.instance<UserPreferences>().set(
+        UserPreferences.quickSubtitleToggle,
+        true,
+      );
+      await playWithSubtitles(tester);
+
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(manager.subtitleChanges, [4]);
+      expect(find.text('Subtitles: French'), findsOneWidget);
+
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(find.text('Subtitles: Off'), findsOneWidget);
+
+      // Coming back on brings the track that was turned off.
+      manager.subtitleIndex = 3;
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(manager.subtitleChanges, [4, -1, -1, 3]);
+      expect(find.byType(Slider), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('on TV with the setting off, Up still shows the controls', (
+      tester,
+    ) async {
+      PlatformDetection.setTvMode(true);
+      addTearDown(() => PlatformDetection.setTvMode(false));
+      await playWithSubtitles(tester);
+
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(find.byType(Slider), findsOneWidget);
+      expect(manager.subtitleChanges, isEmpty);
+      // Focusing the seek bar retries a moment later.
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a short CC press toggles and holding CC opens the picker', (
+      tester,
+    ) async {
+      PlatformDetection.setTvMode(true);
+      addTearDown(() => PlatformDetection.setTvMode(false));
+      await GetIt.instance<UserPreferences>().set(
+        UserPreferences.quickSubtitleToggle,
+        true,
+      );
+      await playWithSubtitles(tester);
+
+      await press(tester, LogicalKeyboardKey.closedCaptionToggle);
+      expect(manager.subtitleChanges, [4]);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.closedCaptionToggle);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.closedCaptionToggle);
+      await tester.pumpAndSettle();
+      expect(manager.subtitleChanges, [4]);
+      expect(find.byType(Dialog), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('with the setting off, C turns subtitles off as before', (
+      tester,
+    ) async {
+      await playWithSubtitles(tester);
+      manager.subtitleIndex = 3;
+
+      await press(tester, LogicalKeyboardKey.keyC);
+      expect(manager.subtitleChanges, [-1]);
+      expect(find.byType(Slider), findsOneWidget);
+      expect(find.text('Subtitles: Off'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 }

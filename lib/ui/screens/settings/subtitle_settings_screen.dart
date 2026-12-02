@@ -91,8 +91,7 @@ class SubtitleSettingsScreen extends StatelessWidget {
                           : l10n.quickSubtitleToggleDescriptionMobile,
                       icon: Icons.closed_caption,
                     ),
-                    if (PlatformDetection.useDesktopUi ||
-                        prefs.get(UserPreferences.quickSubtitleToggle))
+                    if (prefs.get(UserPreferences.quickSubtitleToggle))
                       SwitchPreferenceTile(
                         preference: UserPreferences.quickSubtitleToggleToast,
                         title: l10n.quickSubtitleToggleToast,
