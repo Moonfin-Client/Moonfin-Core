@@ -9448,5 +9448,17 @@
     "sharedKeep": "Hou",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "Datum bygevoeg (nuutste eerste)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Datum bygevoeg (oudste eerste)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Af",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
