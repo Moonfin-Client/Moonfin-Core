@@ -145,6 +145,16 @@ Future<bool> refreshSiloAvatars(
 
 final Map<String, Future<bool>> _refreshingAvatars = {};
 
+/// Waits for a [refreshSiloAvatars] run on [serverId] to finish.
+///
+/// The run reads with each stored login on a client of its own, and Silo
+/// retires a refresh token once used. Putting one of those logins on another
+/// client meanwhile could refresh the same token twice and end the session,
+/// so restores wait here; the run saves any refreshed pair before it ends.
+Future<void> siloAvatarsSettled(String serverId) async {
+  await _refreshingAvatars[serverId]?.catchError((_) => false);
+}
+
 Future<bool> _refreshSiloAvatars(
   MediaServerClientFactory clients,
   AuthenticationStore store,
