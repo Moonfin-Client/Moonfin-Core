@@ -7,6 +7,7 @@ import 'package:server_core/server_core.dart';
 import 'package:dio/dio.dart';
 import 'package:server_silo/server_silo.dart';
 
+import '../../auth/repositories/server_repository.dart';
 import '../../auth/services/silo_token_storage.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../../preference/detail_section_layout.dart';
@@ -2560,34 +2561,11 @@ class ItemDetailViewModel extends ChangeNotifier {
     final load = _parentCollectionsLoad;
 
     try {
-      final Map<String, ({String name, Map<String, dynamic> rawData})> boxSetInfo = {};
-      final ancestors = await _client.itemsApi.getAncestors(item.id);
+      final boxSetInfo =
+          await _findParentCollectionsOnServer(item.id) ??
+          await _findParentCollectionsByScanning(item.id, load);
       if (!_isParentCollectionsLoadCurrent(load)) return;
-      for (final ancestor in ancestors) {
-        if (ancestor['Type'] == 'BoxSet') {
-          final boxSetId = ancestor['Id']?.toString();
-          final name = ancestor['Name']?.toString();
-          if (boxSetId != null && boxSetId.isNotEmpty && name != null) {
-            final isMember = await _boxSetContainsItem(boxSetId, item.id);
-            if (!_isParentCollectionsLoadCurrent(load)) return;
-            if (isMember && !boxSetInfo.containsKey(boxSetId)) {
-              boxSetInfo[boxSetId] = (
-                name: name,
-                rawData: Map<String, dynamic>.from(ancestor),
-              );
-            }
-          }
-        }
-      }
-
-      final scannedCollections = await _findParentCollectionsByScanningBoxSets(
-        item.id,
-        load,
-      );
-      if (!_isParentCollectionsLoadCurrent(load)) return;
-      boxSetInfo.addAll(scannedCollections);
-
-      if (boxSetInfo.isEmpty) return;
+      if (boxSetInfo == null || boxSetInfo.isEmpty) return;
 
       // Keep collections in a stable order so the rows don't shuffle around
       // between opens.
@@ -2633,6 +2611,62 @@ class ItemDetailViewModel extends ChangeNotifier {
       notifyListeners();
       unawaited(_loadMissingParentCollectionItems(collections, load));
     } catch (_) {}
+  }
+
+  /// The item's collections from the server, or null where it can't list them.
+  Future<Map<String, ({String name, Map<String, dynamic> rawData})>?>
+  _findParentCollectionsOnServer(String itemId) async {
+    final api = _client.itemsApi;
+    if (api is! ItemCollectionsApi) return null;
+    final serverId = _serverId;
+    final server =
+        serverId != null && GetIt.instance.isRegistered<ServerRepository>()
+        ? GetIt.instance<ServerRepository>().getServer(serverId)
+        : null;
+    if (server != null &&
+        !FeatureDetector(
+          serverType: server.serverType,
+          serverVersion: server.version,
+        ).supportsItemCollections) {
+      return null;
+    }
+    final collections = await (api as ItemCollectionsApi).getItemCollections(
+      itemId,
+      fields: 'BasicSyncInfo,PrimaryImageAspectRatio,ImageTags,ProviderIds',
+    );
+    if (collections == null) return null;
+    return {
+      for (final collection in collections)
+        if (collection['Id']?.toString() case final id? when id.isNotEmpty)
+          id: (name: collection['Name']?.toString() ?? '', rawData: collection),
+    };
+  }
+
+  Future<Map<String, ({String name, Map<String, dynamic> rawData})>?>
+  _findParentCollectionsByScanning(String itemId, int load) async {
+    final Map<String, ({String name, Map<String, dynamic> rawData})> boxSetInfo = {};
+    final ancestors = await _client.itemsApi.getAncestors(itemId);
+    if (!_isParentCollectionsLoadCurrent(load)) return null;
+    for (final ancestor in ancestors) {
+      if (ancestor['Type'] == 'BoxSet') {
+        final boxSetId = ancestor['Id']?.toString();
+        final name = ancestor['Name']?.toString();
+        if (boxSetId != null && boxSetId.isNotEmpty && name != null) {
+          final isMember = await _boxSetContainsItem(boxSetId, itemId);
+          if (!_isParentCollectionsLoadCurrent(load)) return null;
+          if (isMember && !boxSetInfo.containsKey(boxSetId)) {
+            boxSetInfo[boxSetId] = (
+              name: name,
+              rawData: Map<String, dynamic>.from(ancestor),
+            );
+          }
+        }
+      }
+    }
+
+    final scanned = await _findParentCollectionsByScanningBoxSets(itemId, load);
+    if (!_isParentCollectionsLoadCurrent(load)) return null;
+    return boxSetInfo..addAll(scanned);
   }
 
   Future<bool> _boxSetContainsItem(String boxSetId, String itemId) async {

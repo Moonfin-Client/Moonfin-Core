@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -13,6 +14,9 @@ class _AuthStore extends Fake implements AuthenticationStore {
 
   @override
   Future<void> putServer(Server server) async => saved.add(server);
+
+  @override
+  Future<void> removeServer(String serverId) async {}
 }
 
 void main() {
@@ -20,6 +24,7 @@ void main() {
   // TestWidgetsFlutterBinding.
   late HttpServer http;
   late Map<String, Object> routes;
+  Completer<void>? holdProbe;
   late _AuthStore store;
   final factory = MediaServerClientFactory(
     deviceInfo: const DeviceInfo(
@@ -35,6 +40,7 @@ void main() {
     routes = {};
     http = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     http.listen((request) async {
+      await holdProbe?.future;
       final body = routes[request.uri.path];
       if (body == null) {
         request.response.statusCode = HttpStatus.notFound;
@@ -47,7 +53,18 @@ void main() {
     });
   });
 
-  tearDown(() => http.close(force: true));
+  tearDown(() {
+    holdProbe = null;
+    return http.close(force: true);
+  });
+
+  /// A repository that already holds [server], with nothing saved yet.
+  Future<ServerRepository> holding(Server server) async {
+    final repo = ServerRepository(store, factory);
+    await repo.saveServer(server);
+    store.saved.clear();
+    return repo;
+  }
 
   Server saved(ServerType type, {String? address}) => Server(
     id: 'server-1',
@@ -64,10 +81,8 @@ void main() {
   test('an Emby server saved as Jellyfin is corrected and saved', () async {
     routes = {'/System/Info/Public': embyInfo};
 
-    final checked = await ServerRepository(
-      store,
-      factory,
-    ).withCheckedType(saved(ServerType.jellyfin));
+    final server = saved(ServerType.jellyfin);
+    final checked = await (await holding(server)).withCheckedType(server);
 
     expect(checked.serverType, ServerType.emby);
     expect(store.saved.single.serverType, ServerType.emby);
@@ -76,12 +91,51 @@ void main() {
   test('a server saved with the right type is left alone', () async {
     routes = {'/System/Info/Public': embyInfo};
 
-    final checked = await ServerRepository(
-      store,
-      factory,
-    ).withCheckedType(saved(ServerType.emby));
+    final server = saved(ServerType.emby);
+    final checked = await (await holding(server)).withCheckedType(server);
 
     expect(checked.serverType, ServerType.emby);
+    expect(store.saved, isEmpty);
+  });
+
+  test('a server that reports a new version is saved with it', () async {
+    routes = {
+      '/System/Info/Public': {
+        'ServerName': 'Media',
+        'ProductName': 'Jellyfin Server',
+        'Version': '12.4.0',
+        'Id': 'abc',
+      },
+    };
+
+    final server = saved(ServerType.jellyfin);
+    final checked = await (await holding(server)).withCheckedType(server);
+
+    expect(checked.serverType, ServerType.jellyfin);
+    expect(checked.version, '12.4.0');
+    expect(store.saved.single.version, '12.4.0');
+  });
+
+  test('a server removed while it is checked is not saved again', () async {
+    routes = {
+      '/System/Info/Public': {
+        'ServerName': 'Media',
+        'ProductName': 'Jellyfin Server',
+        'Version': '12.4.0',
+        'Id': 'abc',
+      },
+    };
+    holdProbe = Completer<void>();
+    final server = saved(ServerType.jellyfin);
+    final repo = await holding(server);
+
+    final checked = repo.withCheckedType(server);
+    await repo.deleteServer(server.id);
+    holdProbe!.complete();
+    await checked;
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+
+    expect(repo.getServer(server.id), isNull);
     expect(store.saved, isEmpty);
   });
 
@@ -91,10 +145,8 @@ void main() {
       address: 'http://127.0.0.1:1',
     );
 
-    final checked = await ServerRepository(
-      store,
-      factory,
-    ).withCheckedType(unreachable);
+    final checked = await (await holding(unreachable))
+        .withCheckedType(unreachable);
 
     expect(checked.serverType, ServerType.jellyfin);
     expect(store.saved, isEmpty);

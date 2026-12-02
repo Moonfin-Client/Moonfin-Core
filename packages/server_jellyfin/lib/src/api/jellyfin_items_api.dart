@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 
-class JellyfinItemsApi implements ItemsApi {
+class JellyfinItemsApi implements ItemsApi, ItemCollectionsApi {
   final Dio _dio;
   final String Function() _getUserId;
 
@@ -187,6 +187,28 @@ class JellyfinItemsApi implements ItemsApi {
         .whereType<Map>()
         .map((e) => e.cast<String, dynamic>())
         .toList(growable: false);
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>?> getItemCollections(
+    String itemId, {
+    String? fields,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/Items/$itemId/Collections',
+        queryParameters: {'UserId': _getUserId(), 'Fields': ?fields},
+      );
+      final data = response.data;
+      final items = data is Map ? data['Items'] : null;
+      if (items is! List) return null;
+      return items
+          .whereType<Map>()
+          .map((e) => e.cast<String, dynamic>())
+          .toList(growable: false);
+    } on DioException {
+      return null;
+    }
   }
 
   @override
