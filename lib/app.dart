@@ -163,7 +163,7 @@ class _MoonfinAppState extends State<MoonfinApp> {
             current.blockedRatings == (previous?.blockedRatings ?? ''))) {
       return;
     }
-    unawaited(IosWidgetService.clear().catchError((Object error) {
+    unawaited(IosWidgetService.clear(retry: true).catchError((Object error) {
       debugPrint('[iOS widgets] privacy clear failed: ${error.runtimeType}');
     }));
   }

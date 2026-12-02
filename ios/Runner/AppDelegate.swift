@@ -329,6 +329,8 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
           switch call.method {
           case "clear":
             defer { WidgetCenter.shared.reloadAllTimelines() }
+            // Invalidate every feed before removing files, even if a deletion fails.
+            try MoonfinWidgetStorage.invalidateSnapshots(in: folder)
             var removalError: Error?
             for filename in Set(MoonfinWidgetSection.allCases.map(\.filename)).union(Self.oldWidgetCacheFiles) {
               do {
@@ -353,6 +355,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
           default:
             guard let payload = call.arguments as? [String: [[String: Any]]]
             else { throw CocoaError(.coderInvalidValue) }
+            let generation = try MoonfinWidgetStorage.generation(in: folder)
             let homeSections = MoonfinWidgetSection.allCases.filter { $0 != .lockScreen }
             var updatedSections = Set<MoonfinWidgetSection>()
             var failedSections = [String]()
@@ -370,11 +373,11 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
             for section in homeSections {
               guard let records = payload[section.rawValue] else { continue }
               let items = records.prefix(6).compactMap(Self.widgetItem)
-              let previous = MoonfinWidgetSnapshot.load(section)
+              let previous = MoonfinWidgetSnapshot.load(section, in: folder)
               if previous?.items == items, (previous?.expiresAt.timeIntervalSinceNow ?? 0) >= 12 * 3600 {
                 continue
               }
-              let snapshot = MoonfinWidgetSnapshot(items: items, updatedAt: Date())
+              let snapshot = MoonfinWidgetSnapshot(items: items, updatedAt: Date(), generation: generation)
               do {
                 try MoonfinWidgetStorage.save(snapshot, to: folder.appendingPathComponent(section.filename))
                 updatedSections.insert(section)

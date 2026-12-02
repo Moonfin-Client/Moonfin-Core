@@ -54,19 +54,27 @@ struct MoonfinWidgetPalette: Codable, Equatable {
 struct MoonfinWidgetSnapshot: Codable {
     let items: [MoonfinWidgetItem]
     let updatedAt: Date
+    let generation: UUID?
 
     private static let lifetime: TimeInterval = 24 * 60 * 60
     var expiresAt: Date { updatedAt.addingTimeInterval(Self.lifetime) }
 
-    static func load(_ section: MoonfinWidgetSection) -> Self? {
-        guard let snapshot = MoonfinWidgetStorage.load(Self.self, filename: section.filename),
+    static func load(_ section: MoonfinWidgetSection, in folder: URL? = MoonfinWidgetStorage.container) -> Self? {
+        guard let folder,
+              let snapshot = MoonfinWidgetStorage.load(Self.self, filename: section.filename, in: folder),
               snapshot.expiresAt > Date()
         else { return nil }
-        return snapshot
+        do {
+            return snapshot.generation == (try MoonfinWidgetStorage.generation(in: folder)) ? snapshot : nil
+        } catch {
+            return nil
+        }
     }
 }
 
 enum MoonfinWidgetStorage {
+    private static let generationFile = "widget-generation.json"
+
     static var container: URL? {
         guard let group = Bundle.main.object(forInfoDictionaryKey: "MoonfinWidgetAppGroup") as? String,
               !group.isEmpty
@@ -74,8 +82,21 @@ enum MoonfinWidgetStorage {
         return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
     }
 
-    static func load<T: Decodable>(_ type: T.Type, filename: String) -> T? {
-        guard let url = container?.appendingPathComponent(filename),
+    static func generation(in folder: URL) throws -> UUID? {
+        do {
+            let data = try Data(contentsOf: folder.appendingPathComponent(generationFile))
+            return try JSONDecoder().decode(UUID.self, from: data)
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        }
+    }
+
+    static func invalidateSnapshots(in folder: URL) throws {
+        try save(UUID(), to: folder.appendingPathComponent(generationFile))
+    }
+
+    static func load<T: Decodable>(_ type: T.Type, filename: String, in folder: URL? = container) -> T? {
+        guard let url = folder?.appendingPathComponent(filename),
               let data = try? Data(contentsOf: url)
         else { return nil }
         return try? JSONDecoder().decode(type, from: data)

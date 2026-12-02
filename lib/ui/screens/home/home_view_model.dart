@@ -2743,6 +2743,7 @@ class HomeViewModel extends ChangeNotifier {
     List<AggregatedItem> mergedItems, {
     int? totalCount,
   }) {
+    _updateIosWidget(playbackOnly: true);
     final resumeIndex = _rows.indexWhere((r) => r.id == 'resume');
     if (resumeIndex < 0) return;
     _rows = List.of(_rows);
@@ -2759,7 +2760,6 @@ class HomeViewModel extends ChangeNotifier {
     }
     notifyListeners();
     _saveRowCache();
-    _updateIosWidget(playbackOnly: true);
     _watchNext.update(_rows);
     _tvChannels.update();
   }

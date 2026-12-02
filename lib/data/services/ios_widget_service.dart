@@ -128,7 +128,7 @@ class IosWidgetService {
     final serverId = session.activeServerId!;
     final preferences = GetIt.instance<UserPreferences>();
     if (!displaysHistory(preferences)) {
-      await clear();
+      await clear(retry: true);
       return true;
     }
 
@@ -162,7 +162,8 @@ class IosWidgetService {
       try {
         sections[section] = await fetch().timeout(const Duration(seconds: 15));
       } catch (error) {
-        // Keep a previous section during a transient server failure.
+        // Recent items may belong to a library hidden since the last snapshot.
+        if (section == 'recentlyAdded') sections[section] = const [];
         failed = true;
         debugPrint('[iOS widgets] $section fetch failed: ${error.runtimeType}');
       }
@@ -179,8 +180,18 @@ class IosWidgetService {
       }),
       load('recentlyAdded', () async {
         final rows = await Future.wait([
-          source.loadLatestByType(url, const ['Movie'], limit: _limit),
-          source.loadLatestByType(url, _shows, limit: _limit),
+          source.loadLatestByType(
+            url,
+            const ['Movie'],
+            limit: _limit,
+            respectLibraryVisibility: true,
+          ),
+          source.loadLatestByType(
+            url,
+            _shows,
+            limit: _limit,
+            respectLibraryVisibility: true,
+          ),
         ]);
         return rows.expand((items) => items).toList()..sort(
           (a, b) => (b.dateCreated?.millisecondsSinceEpoch ?? 0).compareTo(
@@ -200,6 +211,38 @@ class IosWidgetService {
     ]);
     if (!current() || sections.isEmpty) return !failed;
 
+    bool belongsToServer(AggregatedItem item) =>
+        isStoredServer(item.serverId, serverId: serverId, baseUrl: url);
+    final ratingFilter = activeParentalFilter;
+    final seriesRatings = <String, String?>{};
+    if (ratingFilter.isActive) {
+      final seriesIds = {
+        for (final MapEntry(key: section, value: items) in sections.entries)
+          for (final item in items)
+            if (belongsToServer(item) && _usesSeriesRating(item, section))
+              if (item.seriesId case final id? when id.isNotEmpty) id,
+      };
+      if (seriesIds.isNotEmpty) {
+        try {
+          final response = await ownerClient.itemsApi
+              .getItems(ids: seriesIds.toList())
+              .timeout(const Duration(seconds: 6));
+          for (final item in response['Items'] as List? ?? const []) {
+            if (item is Map && seriesIds.contains(item['Id']?.toString())) {
+              seriesRatings[item['Id'].toString()] = item['OfficialRating']
+                  ?.toString();
+            }
+          }
+        } catch (error) {
+          failed = true;
+          debugPrint(
+            '[iOS widgets] series ratings fetch failed: ${error.runtimeType}',
+          );
+        }
+        if (!current()) return !failed;
+      }
+    }
+
     final images = <String, Future<Uint8List?>>{};
     final payload = <String, List<Map<String, Object?>>>{};
     final artworkJobs = <Future<void> Function()>[];
@@ -213,16 +256,18 @@ class IosWidgetService {
         final collection =
             section.key == 'favorites' || section.key == 'recentlyAdded';
         final ids = <String>{};
-        for (final item in withoutBlockedItems(section.value)) {
+        for (final item in section.value) {
           if (item.id.isEmpty ||
               item.name.trim().isEmpty ||
-              !isStoredServer(
-                item.serverId,
-                serverId: serverId,
-                baseUrl: url,
-              )) {
+              !belongsToServer(item)) {
             continue;
           }
+          var rating = item.officialRating;
+          if (ratingFilter.isActive && _usesSeriesRating(item, section.key)) {
+            if (!seriesRatings.containsKey(item.seriesId)) continue;
+            rating = seriesRatings[item.seriesId];
+          }
+          if (ratingFilter.isBlockedRating(rating)) continue;
           final itemId =
               section.key == 'recentlyAdded' && item.type == 'Episode'
               ? item.seriesId ?? item.id
@@ -265,6 +310,13 @@ class IosWidgetService {
     }
     return !failed;
   }
+
+  static bool _usesSeriesRating(AggregatedItem item, String section) =>
+      (item.type == 'Episode' &&
+          (section == 'recentlyAdded' ||
+              (item.officialRating?.trim().isEmpty ?? true))) ||
+      // Recent can turn an episode into a series card with the episode's metadata.
+      (item.type == 'Series' && item.seriesId == item.id);
 
   static Map<String, Object?>? _record(
     AggregatedItem item,
@@ -438,14 +490,24 @@ class IosWidgetService {
     );
   }
 
-  static Future<void> clear() async {
+  static Future<void> clear({bool retry = false}) async {
     if (!PlatformDetection.isIOS) return;
     _generation++;
     _debounce?.cancel();
     _pendingRefresh = null;
     _scheduledSections.clear();
     _clearRequired = true;
-    await _clearCache();
+    final generation = _generation;
+    for (var attempt = 0; ; attempt++) {
+      try {
+        await _clearCache();
+        return;
+      } catch (_) {
+        if (!retry || attempt == 2) rethrow;
+        await Future<void>.delayed(Duration(seconds: attempt + 1));
+        if (!_clearRequired || generation != _generation) return;
+      }
+    }
   }
 
   static Future<void> _clearCache() async {

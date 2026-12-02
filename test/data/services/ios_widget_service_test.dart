@@ -32,6 +32,8 @@ class _Source extends Mock implements RowDataSource {}
 
 class _Images extends Mock implements ImageApi {}
 
+class _Items extends Mock implements ItemsApi {}
+
 class _Storage extends Mock implements StoragePathService {}
 
 class _Cache extends Mock implements BaseCacheManager {}
@@ -91,8 +93,22 @@ void main() {
   late _Preferences preferences;
   late _Source source;
   late _Images images;
+  late _Items items;
   late bool available;
   final calls = <MethodCall>[];
+
+  HomeViewModel emptyHome() {
+    when(() => client.userId).thenReturn('profile');
+    final home = HomeViewModel(
+      dataSource: source,
+      prefs: preferences,
+      client: client,
+      mediaBarViewModel: _MediaBar(),
+      multiServerRepo: _MultiServer(),
+    );
+    addTearDown(home.dispose);
+    return home;
+  }
 
   setUp(() {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
@@ -108,7 +124,9 @@ void main() {
     source = _Source();
     when(() => client.baseUrl).thenReturn(server);
     images = _Images();
+    items = _Items();
     when(() => client.imageApi).thenReturn(images);
+    when(() => client.itemsApi).thenReturn(items);
     when(() => session.activeUserId).thenReturn('profile');
     when(() => session.activeServerId).thenReturn(server);
     when(() => session.accountSelectionGeneration).thenReturn(1);
@@ -126,10 +144,22 @@ void main() {
         .thenAnswer((_) async => row(HomeRowType.resume, [episode]));
     when(() => source.loadNextUp(server))
         .thenAnswer((_) async => row(HomeRowType.nextUp, [nextEpisode]));
-    when(() => source.loadLatestByType(server, ['Movie'], limit: 6))
-        .thenAnswer((_) async => [movie]);
-    when(() => source.loadLatestByType(server, ['Series', 'Episode'], limit: 6))
-        .thenAnswer((_) async => [episode, episode]);
+    when(
+      () => source.loadLatestByType(
+        server,
+        ['Movie'],
+        limit: 6,
+        respectLibraryVisibility: true,
+      ),
+    ).thenAnswer((_) async => [movie]);
+    when(
+      () => source.loadLatestByType(
+        server,
+        ['Series', 'Episode'],
+        limit: 6,
+        respectLibraryVisibility: true,
+      ),
+    ).thenAnswer((_) async => [episode, episode]);
     when(
       () => source.loadFavorites(
         server,
@@ -226,15 +256,7 @@ void main() {
   });
 
   test('user-data changes refresh Favorites with no visible Home rows', () {
-    when(() => client.userId).thenReturn('profile');
-    final home = HomeViewModel(
-      dataSource: source,
-      prefs: preferences,
-      client: client,
-      mediaBarViewModel: _MediaBar(),
-      multiServerRepo: _MultiServer(),
-    );
-    addTearDown(home.dispose);
+    final home = emptyHome();
 
     fakeAsync((time) {
       expect(home.rows, isEmpty);
@@ -243,6 +265,29 @@ void main() {
 
       expect(payload('favorites').single['id'], 'movie');
       expect(home.rows, isEmpty);
+    });
+  });
+
+  test('returning from playback refreshes a hidden merged resume widget', () {
+    when(() => preferences.effectiveMergeContinueWatchingNextUp)
+        .thenReturn(true);
+    when(() => preferences.get(UserPreferences.enableMultiServerLibraries))
+        .thenReturn(false);
+    when(() => preferences.activeHomeSections).thenReturn([]);
+
+    fakeAsync((time) {
+      final home = emptyHome();
+      unawaited(home.refreshResumeAndNextUp());
+      time.flushMicrotasks();
+      time.elapse(const Duration(seconds: 1));
+
+      expect(home.rows, isEmpty);
+      expect(payload('continueWatching').single['id'], 'episode');
+      expect(payload('nextUp').single['id'], 'next-episode');
+      expect((calls.last.arguments as Map).keys, {
+        'continueWatching',
+        'nextUp',
+      });
     });
   });
 
@@ -258,8 +303,21 @@ void main() {
     );
     when(() => preferences.get(UserPreferences.blockedParentalRatings))
         .thenReturn('R');
-    when(() => source.loadLatestByType(server, ['Movie'], limit: 6))
-        .thenAnswer((_) async => [movie, blocked]);
+    when(
+      () => source.loadLatestByType(
+        server,
+        ['Movie'],
+        limit: 6,
+        respectLibraryVisibility: true,
+      ),
+    ).thenAnswer((_) async => [movie, blocked]);
+    when(() => items.getItems(ids: ['series'])).thenAnswer(
+      (_) async => {
+        'Items': [
+          {'Id': 'series', 'OfficialRating': 'TV-PG'},
+        ],
+      },
+    );
 
     expect(await refresh(), isTrue);
     expect(payload('recentlyAdded').map((item) => item['id']), [
@@ -268,6 +326,50 @@ void main() {
     ]);
     expect(payload('favorites').single['id'], 'movie');
   });
+
+  test(
+    'blocks unrated episodes and recent series cards from a blocked show',
+    () async {
+      when(() => preferences.get(UserPreferences.blockedParentalRatings))
+          .thenReturn('R');
+      final recentCard = AggregatedItem(
+        id: 'series',
+        serverId: server,
+        rawData: {...episode.rawData, 'Type': 'Series', 'OfficialRating': 'PG'},
+      );
+      final ratedEpisode = AggregatedItem(
+        id: 'rated-episode',
+        serverId: server,
+        rawData: {...episode.rawData, 'OfficialRating': 'PG'},
+      );
+      when(() => source.loadResume(server)).thenAnswer(
+        (_) async => row(HomeRowType.resume, [episode, ratedEpisode]),
+      );
+      when(() => source.loadNextUp(server))
+          .thenAnswer((_) async => row(HomeRowType.nextUp, [episode]));
+      when(
+        () => source.loadLatestByType(
+          server,
+          ['Series', 'Episode'],
+          limit: 6,
+          respectLibraryVisibility: true,
+        ),
+      ).thenAnswer((_) async => [recentCard]);
+      when(() => items.getItems(ids: ['series'])).thenAnswer(
+        (_) async => {
+          'Items': [
+            {'Id': 'series', 'OfficialRating': 'R'},
+          ],
+        },
+      );
+
+      expect(await refresh(), isTrue);
+      expect(payload('continueWatching').single['id'], 'rated-episode');
+      expect(payload('nextUp'), isEmpty);
+      expect(payload('recentlyAdded').single['id'], 'movie');
+      verify(() => items.getItems(ids: ['series'])).called(1);
+    },
+  );
 
   test('reports a failed feed and still publishes the others', () async {
     when(() => source.loadNextUp(server)).thenThrow(StateError('offline'));
@@ -321,8 +423,14 @@ void main() {
     );
     when(() => images.getPrimaryImageUrl('artwork', maxWidth: 320, tag: 'tag'))
         .thenReturn(artwork.path);
-    when(() => source.loadLatestByType(server, ['Movie'], limit: 6))
-        .thenAnswer((_) async => [posterMovie]);
+    when(
+      () => source.loadLatestByType(
+        server,
+        ['Movie'],
+        limit: 6,
+        respectLibraryVisibility: true,
+      ),
+    ).thenAnswer((_) async => [posterMovie]);
     await refresh();
     final image = payload('recentlyAdded')
         .firstWhere((item) => item['id'] == 'artwork');
@@ -375,10 +483,22 @@ void main() {
           'ImageTags': {'Primary': 'tag'},
         },
       );
-      when(() => source.loadLatestByType(base, ['Movie'], limit: 6))
-          .thenAnswer((_) async => [posterMovie]);
-      when(() => source.loadLatestByType(base, ['Series', 'Episode'], limit: 6))
-          .thenAnswer((_) async => []);
+      when(
+        () => source.loadLatestByType(
+          base,
+          ['Movie'],
+          limit: 6,
+          respectLibraryVisibility: true,
+        ),
+      ).thenAnswer((_) async => [posterMovie]);
+      when(
+        () => source.loadLatestByType(
+          base,
+          ['Series', 'Episode'],
+          limit: 6,
+          respectLibraryVisibility: true,
+        ),
+      ).thenAnswer((_) async => []);
 
       Future<void> readPoster(String endpoint) {
         when(
@@ -457,4 +577,25 @@ void main() {
       ]);
     },
   );
+
+  test('a failed privacy clear retries without a widget refresh', () {
+    var attempts = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'clear');
+      if (++attempts == 1) throw PlatformException(code: 'widget_cache_failed');
+      return null;
+    });
+
+    fakeAsync((time) {
+      var cleared = false;
+      unawaited(
+        IosWidgetService.clear(retry: true).then((_) => cleared = true),
+      );
+      time.flushMicrotasks();
+      expect(cleared, isFalse);
+      time.elapse(const Duration(seconds: 1));
+      expect(cleared, isTrue);
+      expect(attempts, 2);
+    });
+  });
 }
