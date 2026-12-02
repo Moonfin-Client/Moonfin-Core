@@ -6956,27 +6956,25 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       buttonLimit == 0 &&
       !userArranged;
 
-  /// How many buttons a modern row of [width] holds when Play spans it and
-  /// the circles, the ellipsis among them, share the line under it.
+  /// How a modern row of [width] lays out the circles under a full-width
+  /// Play: how many share the line, the ellipsis among them, and the gap that
+  /// spreads a full line to end flush with Play's edge. The gap may close to
+  /// three quarters of the usual one to fit one more circle.
   @visibleForTesting
-  static int stackedRowCapacity(double width, {double scale = 1.0}) {
+  static ({int circles, double spacing}) stackedRowLayout(
+    double width, {
+    double scale = 1.0,
+  }) {
     final slot = 52.0 * scale;
-    final spacing = 8.0 * scale;
+    final usual = 8.0 * scale;
+    final tightest = usual * 0.75;
     // A column exactly n slots wide can land a hair under n at some scales.
-    final slots = ((width + spacing) / (slot + spacing) + 1e-6).floor();
-    return slots + 1;
-  }
-
-  /// The gap that spreads the circles under a full-width Play so a full line
-  /// ends flush with Play's edge instead of a few pixels short of it.
-  @visibleForTesting
-  static double stackedRowSpacing(double width, {double scale = 1.0}) {
-    final slot = 52.0 * scale;
-    final slots = stackedRowCapacity(width, scale: scale) - 1;
-    if (slots < 2) return 8.0 * scale;
+    final fit = ((width + tightest) / (slot + tightest) + 1e-6).floor();
+    if (fit < 2) return (circles: fit < 1 ? 1 : fit, spacing: usual);
     // A hair under the exact gap, so rounding never pushes the last circle
     // onto a line of its own.
-    return (width - slots * slot) / (slots - 1) - 0.001;
+    final spacing = (width - fit * slot) / (fit - 1) - 0.01;
+    return (circles: fit, spacing: spacing);
   }
 
   /// How many buttons a modern row of [width] holds with Play inline and the
@@ -7008,12 +7006,24 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     if (!widget.modernStyle || width == null || _isCompact(context)) {
       return null;
     }
-    final scale = _desktopUiScale();
-    if (widget.fullWidthPrimary) {
-      return stackedRowCapacity(width, scale: scale);
-    }
+    final stacked = _stackedLayout(context);
+    if (stacked != null) return stacked.circles + 1;
     if (!widget.overflowAsMenu) return null;
+    final scale = _desktopUiScale();
     return inlineRowCapacity(width, 8.0 * scale, scale: scale);
+  }
+
+  /// [stackedRowLayout] for this row, or null when Play doesn't span a
+  /// column the host measured, or the layout is compact.
+  ({int circles, double spacing})? _stackedLayout(BuildContext context) {
+    final width = widget.rowMaxWidth;
+    if (!widget.modernStyle ||
+        !widget.fullWidthPrimary ||
+        width == null ||
+        _isCompact(context)) {
+      return null;
+    }
+    return stackedRowLayout(width, scale: _desktopUiScale());
   }
 
   int _calculateMaxVisibleButtons(BuildContext context, int? fit) {
@@ -8259,13 +8269,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final buttonRunSpacing = compact ? 10.0 : 12.0 * desktopScale;
     final rowFit = _rowFit(context);
     final maxVisible = _calculateMaxVisibleButtons(context, rowFit);
-    final rowWidth = widget.rowMaxWidth;
-    final circleSpacing =
-        widget.modernStyle &&
-            widget.fullWidthPrimary &&
-            rowWidth != null &&
-            !_isCompact(context)
-        ? stackedRowSpacing(rowWidth, scale: desktopScale)
+    // Only a full line of circles spreads to end flush with Play. A shorter
+    // one keeps the usual gap rather than drifting apart.
+    final stacked = _stackedLayout(context);
+    double circleSpacing(int circles) =>
+        stacked != null && circles >= stacked.circles
+        ? stacked.spacing
         : buttonSpacing;
 
     List<Widget> primaryButtons;
@@ -8465,7 +8474,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           : Align(
               alignment: rowAlignment,
               child: Wrap(
-                spacing: circleSpacing,
+                spacing: circleSpacing(allButtons.length - 1),
                 runSpacing: buttonRunSpacing,
                 crossAxisAlignment: widget.modernStyle
                     ? WrapCrossAlignment.center
@@ -8677,7 +8686,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Wrap(
-                  spacing: circleSpacing,
+                  spacing: circleSpacing(primaryButtons.length),
                   runSpacing: buttonRunSpacing,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   // On mobile the collapsed row is full (overflow is active), so
@@ -8695,7 +8704,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                   SizedBox(
                     width: double.infinity,
                     child: Wrap(
-                      spacing: circleSpacing,
+                      spacing: circleSpacing(extraButtons.length),
                       runSpacing: buttonRunSpacing,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       // Match the collapsed row: justify the revealed tiles edge

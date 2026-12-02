@@ -5,52 +5,53 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 
 void main() {
-  int capacity(double width, {double scale = 1.0}) =>
-      DetailActionButtonsState.stackedRowCapacity(width, scale: scale);
+  ({int circles, double spacing}) layout(double width, {double scale = 1.0}) =>
+      DetailActionButtonsState.stackedRowLayout(width, scale: scale);
+
+  // How wide a line of the circles is with the gap the layout picked.
+  double line(double width, {double scale = 1.0}) {
+    final l = layout(width, scale: scale);
+    return l.circles * 52.0 * scale + (l.circles - 1) * l.spacing;
+  }
 
   // The desktop column is 300 wide. Five circles take 5 * 52 + 4 * 8 = 292.
-  test('a 300 column at normal scale holds Play and five circles', () {
-    expect(capacity(300), 6);
-    expect(capacity(300, scale: 0.9), 6);
+  test('a 300 column at normal scale holds five circles, 10 apart', () {
+    expect(layout(300).circles, 5);
+    expect(layout(300).spacing, closeTo(10, 0.02));
   });
 
-  test('a larger UI scale fits fewer circles instead of wrapping', () {
-    expect(capacity(300, scale: 1.15), 5);
-    // Four circles at 1.3 need 4 * 67.6 + 3 * 10.4 = 301.6.
-    expect(capacity(300, scale: 1.3), 4);
-    expect(capacity(300, scale: 1.6), 4);
+  // Four circles at 1.3 need 4 * 67.6 + 3 * 10.4 = 301.6, so the gap closes
+  // a little rather than leaving a short line of three.
+  test('at 1.3 four circles fit by closing the gap a little', () {
+    expect(layout(300, scale: 1.3).circles, 4);
+    expect(layout(300, scale: 1.3).spacing, closeTo(9.87, 0.02));
+  });
+
+  test('the gap never closes past three quarters of the usual one', () {
+    // Six circles at 0.9 would need gaps of 3.8 against a usual 7.2.
+    expect(layout(300, scale: 0.9).circles, 5);
+    expect(layout(300, scale: 1.6).circles, 3);
   });
 
   // A TV lays the page out 1150 wide, which makes the column 233.
-  test('the TV column holds Play and four circles', () {
-    expect(capacity(233), 5);
-    expect(capacity(231), 4);
+  test('the TV column holds four circles', () {
+    expect(layout(233).circles, 4);
   });
 
-  test('a row exactly as wide as its circles still fits them', () {
-    expect(capacity(292), 6);
-    expect(capacity(291.9), 5);
-    // 4 * 67.6 + 3 * 10.4, which floating point lands a hair short of 4 slots.
-    expect(capacity(301.6, scale: 1.3), 5);
-  });
-
-  double spread(double width, {double scale = 1.0}) =>
-      DetailActionButtonsState.stackedRowSpacing(width, scale: scale);
-
-  // A full line of circles ends at the column's edge, under Play's.
-  test('the circles spread to fill the line under Play', () {
-    for (final (width, scale) in [(300.0, 1.0), (233.0, 1.0), (300.0, 1.3)]) {
-      final slots = capacity(width, scale: scale) - 1;
-      final line = slots * 52.0 * scale + (slots - 1) * spread(width, scale: scale);
-      expect(line, lessThanOrEqualTo(width));
-      expect(line, closeTo(width, 0.01));
+  test('a full line ends flush with the column without passing it', () {
+    for (final width in [140.0, 200.0, 233.0, 259.0, 300.0]) {
+      for (final scale in [0.9, 1.0, 1.15, 1.3, 1.45, 1.6]) {
+        final w = line(width, scale: scale);
+        expect(w, lessThanOrEqualTo(width), reason: '$width at $scale');
+        if (layout(width, scale: scale).circles > 1) {
+          expect(w, closeTo(width, 0.05), reason: '$width at $scale');
+        }
+      }
     }
-    // 300 holds five circles: (300 - 5 * 52) / 4.
-    expect(spread(300), closeTo(10, 0.01));
   });
 
-  test('a column with one slot keeps the normal gap', () {
-    expect(spread(60), 8);
+  test('a column with room for one circle keeps the usual gap', () {
+    expect(layout(60), (circles: 1, spacing: 8.0));
   });
 
   int inline(double width, {double scale = 1.0}) =>
