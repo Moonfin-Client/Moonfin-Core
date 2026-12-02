@@ -9448,5 +9448,17 @@
     "sharedKeep": "Konservu",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "Aldondato (plej novaj unue)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Aldondato (plej malnovaj unue)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Malŝaltita",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
