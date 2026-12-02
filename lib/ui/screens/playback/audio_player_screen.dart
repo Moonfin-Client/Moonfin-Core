@@ -36,7 +36,6 @@ import '../../widgets/remote_play_to_session_dialog.dart';
 import '../../widgets/playback/audio_quality_badge.dart';
 import '../../widgets/playback/lyrics_view.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../navigation/route_lifecycle_observer.dart';
 import '../../util/error_message.dart';
 import 'audiobook_player_view.dart';
 import 'playback_ended_by_server.dart';
@@ -48,10 +47,7 @@ class AudioPlayerScreen extends StatefulWidget {
   State<AudioPlayerScreen> createState() => _AudioPlayerScreenState();
 }
 
-enum _TvAudioFocusArea { panelBody, meta, progress, dock }
-
-/// The title block lines that open a page, in top-to-bottom order.
-enum _MetaTarget { artist, album }
+enum _TvAudioFocusArea { panelBody, progress, dock }
 
 enum _DockAction {
   favorite,
@@ -75,7 +71,7 @@ const _transportActions = [
   _DockAction.repeat,
 ];
 
-class _AudioPlayerScreenState extends State<AudioPlayerScreen> with RouteAware {
+class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   static const _tvSeekStepMs = 10000;
 
   final _manager = GetIt.instance<PlaybackManager>();
@@ -87,14 +83,6 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> with RouteAware {
   final _tvOverlayFocus = FocusNode(debugLabel: 'AudioPlayerTvOverlay');
   final _queueScrollController = ScrollController();
   bool _isExitingPlayback = false;
-
-  /// Playback ended while an album or artist page sat above the player, so
-  /// the player closes once that page is popped and it is on top again.
-  bool _exitWhenOnTop = false;
-
-  /// The focused line of [_metaTargets] while the title block has focus.
-  int _tvMetaFocus = 0;
-  ModalRoute<dynamic>? _observedRoute;
   bool _showQueue = false;
   bool _showLyrics = false;
   bool? _localFavorite;
@@ -267,10 +255,8 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> with RouteAware {
   }
 
   // Back pops this route before the focus tree sees the key, so the panel
-  // claims it through the interceptor while it has focus. A page or sheet
-  // opened from the panel or the title block gets Back for itself.
+  // claims it through the interceptor while it has focus.
   bool _exitTvPanelFromBack() {
-    if (ModalRoute.of(context)?.isCurrent != true) return false;
     _exitTvPanel();
     return true;
   }
@@ -289,33 +275,8 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> with RouteAware {
       _linksAvailable &&
       (item.albumLinkId != null || item.artistLinks.isNotEmpty);
 
-  List<_MetaTarget> _metaTargets(AggregatedItem? item) => [
-    if (item != null && _linksAvailable) ...[
-      if (item.artistLinks.isNotEmpty) _MetaTarget.artist,
-      if (item.album != null && item.albumLinkId != null) _MetaTarget.album,
-    ],
-  ];
-
-  void _openMetaTarget(_MetaTarget target, AggregatedItem item) {
-    switch (target) {
-      case _MetaTarget.artist:
-        unawaited(openTrackArtist(context, item));
-      case _MetaTarget.album:
-        openTrackAlbum(context, item);
-    }
-  }
-
-  // The title block sits left of the panel and shares its back handling, so
-  // Back from either returns to the progress bar.
-  void _enterTvMeta() {
-    setState(() {
-      _tvFocusArea = _TvAudioFocusArea.meta;
-      _tvMetaFocus = 0;
-    });
-  }
-
-  void _enterTvPanel({bool pushBack = true}) {
-    if (pushBack) InlineBackInterceptor.push(_exitTvPanelFromBack);
+  void _enterTvPanel() {
+    InlineBackInterceptor.push(_exitTvPanelFromBack);
     setState(() {
       _tvFocusArea = _TvAudioFocusArea.panelBody;
       if (_tvPanelIsLyrics) {
@@ -529,30 +490,6 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> with RouteAware {
       return KeyEventResult.ignored;
     }
 
-    if (_tvFocusArea == _TvAudioFocusArea.meta) {
-      final item = _resolveCurrentItem();
-      final targets = _metaTargets(item);
-      if (item == null || targets.isEmpty) {
-        _exitTvPanel();
-        return KeyEventResult.handled;
-      }
-      final index = _tvMetaFocus.clamp(0, targets.length - 1);
-      if (key.isUpKey) {
-        if (index > 0) setState(() => _tvMetaFocus = index - 1);
-      } else if (key.isDownKey) {
-        if (index >= targets.length - 1) {
-          _exitTvPanel();
-        } else {
-          setState(() => _tvMetaFocus = index + 1);
-        }
-      } else if (key.isRightKey) {
-        _enterTvPanel(pushBack: false);
-      } else if (key.isSelectKey) {
-        _openMetaTarget(targets[index], item);
-      }
-      return KeyEventResult.handled;
-    }
-
     // Panel body captures up/down for its cursor, select acts on the item.
     if (_tvFocusArea == _TvAudioFocusArea.panelBody) {
       if (_tvPanelIsLyrics) {
@@ -599,11 +536,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> with RouteAware {
         }
       }
       if (key.isLeftKey) {
-        if (_metaTargets(_resolveCurrentItem()).isNotEmpty) {
-          _enterTvMeta();
-        } else {
-          _exitTvPanel();
-        }
+        _exitTvPanel();
         return KeyEventResult.handled;
       }
       return KeyEventResult.handled;
@@ -920,42 +853,13 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> with RouteAware {
     try {
       await _manager.stop(userInitiated: false);
     } catch (_) {}
-    if (mounted) _popPlayerRoute();
-  }
-
-  /// Pops the player only when it is the top route, so a page opened from
-  /// it (an album or artist) is not the one closed.
-  void _popPlayerRoute() {
-    final route = ModalRoute.of(context);
-    if (route != null && !route.isCurrent) {
-      _exitWhenOnTop = true;
-      return;
+    if (mounted) {
+      Navigator.of(context).pop();
     }
-    _exitWhenOnTop = false;
-    Navigator.of(context).pop();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route == null || route == _observedRoute) return;
-    if (_observedRoute != null) routeLifecycleObserver.unsubscribe(this);
-    _observedRoute = route;
-    routeLifecycleObserver.subscribe(this, route);
-  }
-
-  @override
-  void didPopNext() {
-    if (!_exitWhenOnTop) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _exitWhenOnTop) _popPlayerRoute();
-    });
   }
 
   @override
   void dispose() {
-    if (_observedRoute != null) routeLifecycleObserver.unsubscribe(this);
     _castChanges.removeListener(_onCastChanged);
     if (_castOwnsTransport) _manager.setTransportInterceptor(null);
     for (final sub in _subs) {
@@ -1260,19 +1164,6 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> with RouteAware {
   }
 
   Widget _buildTitleBlock(AggregatedItem? item, {double titleSize = 32}) {
-    final targets = _metaTargets(item);
-    bool focused(_MetaTarget target) =>
-        _isWidePlayer &&
-        _tvFocusArea == _TvAudioFocusArea.meta &&
-        targets.isNotEmpty &&
-        targets[_tvMetaFocus.clamp(0, targets.length - 1)] == target;
-    Widget shell(_MetaTarget target, Widget child) => targets.contains(target)
-        ? _tvFocusShell(
-            focused: focused(target),
-            borderRadius: const BorderRadius.all(Radius.circular(6)),
-            child: child,
-          )
-        : child;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1285,37 +1176,31 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> with RouteAware {
             color: AppColorScheme.onSurface,
           ),
         ),
-        shell(
-          _MetaTarget.artist,
-          _MetaLink(
-            onTap: item != null && targets.contains(_MetaTarget.artist)
-                ? () => _openMetaTarget(_MetaTarget.artist, item)
-                : null,
-            builder: (style) => Text(
-              _artistLine(item),
-              style: style,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-              color: AppColorScheme.accent,
-            ),
+        _MetaLink(
+          onTap: item != null && _linksAvailable && item.artistLinks.isNotEmpty
+              ? () => unawaited(openTrackArtist(context, item))
+              : null,
+          builder: (style) => Text(
+            _artistLine(item),
+            style: style,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
+            color: AppColorScheme.accent,
           ),
         ),
         if (item != null && item.album != null)
-          shell(
-            _MetaTarget.album,
-            _MetaLink(
-              onTap: targets.contains(_MetaTarget.album)
-                  ? () => _openMetaTarget(_MetaTarget.album, item)
-                  : null,
-              builder: (style) => MarqueeText(text: item.album!, style: style),
-              style: TextStyle(
-                fontSize: 16,
-                color: AppColorScheme.onSurface.withValues(alpha: 0.5),
-              ),
+          _MetaLink(
+            onTap: _linksAvailable && item.albumLinkId != null
+                ? () => openTrackAlbum(context, item)
+                : null,
+            builder: (style) => MarqueeText(text: item.album!, style: style),
+            style: TextStyle(
+              fontSize: 16,
+              color: AppColorScheme.onSurface.withValues(alpha: 0.5),
             ),
           ),
       ],
@@ -2424,8 +2309,8 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> with RouteAware {
 }
 
 /// A line of the title block that opens a page when it has one to open,
-/// underlined while the pointer is over it. On the wide player the D-pad
-/// reaches it through the screen's own focus model (Left from the panel).
+/// underlined while the pointer is over it. The D-pad reaches the same pages
+/// through the dock's Go To button.
 class _MetaLink extends StatefulWidget {
   final VoidCallback? onTap;
   final TextStyle style;

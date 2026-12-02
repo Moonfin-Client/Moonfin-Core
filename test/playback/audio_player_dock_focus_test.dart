@@ -14,7 +14,6 @@ import 'package:moonfin/data/repositories/item_mutation_repository.dart';
 import 'package:moonfin/data/services/cast/cast_service.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
-import 'package:moonfin/ui/navigation/route_lifecycle_observer.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/playback/audio_player_screen.dart';
 import 'package:moonfin/ui/widgets/overlay_sheet.dart';
@@ -26,17 +25,10 @@ class _Mutations extends Fake implements ItemMutationRepository {}
 
 class _Manager extends PlaybackManager {
   final transport = <String>[];
-  final sessionEnded = StreamController<void>.broadcast();
   bool offline = false;
 
   @override
   bool get isOfflinePlayback => offline;
-
-  @override
-  Stream<void> get sessionEndedStream => sessionEnded.stream;
-
-  @override
-  Future<void> stop({bool userInitiated = true}) async => transport.add('stop');
 
   @override
   Future<void> resume() async => transport.add('resume');
@@ -69,7 +61,6 @@ void main() {
   tearDown(() async {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
     await castService.dispose();
-    await manager.sessionEnded.close();
     manager.dispose();
     await GetIt.instance.reset();
   });
@@ -157,61 +148,6 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('the D-pad opens the playing track\'s artist from the dock', (
-    tester,
-  ) async {
-    manager.queueService.setQueue([
-      const AggregatedItem(
-        id: 't1',
-        serverId: 'srv',
-        rawData: {
-          'Type': 'Audio',
-          'MediaType': 'Audio',
-          'Name': 'Get Lucky',
-          'Album': 'Random Access Memories',
-          'AlbumId': 'al1',
-          'ArtistItems': [
-            {'Name': 'Daft Punk', 'Id': 'ar1'},
-          ],
-        },
-      ),
-    ]);
-
-    await tester.pumpWidget(
-      MaterialApp.router(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en')],
-        routerConfig: GoRouter(
-          routes: [
-            GoRoute(path: '/', builder: (_, _) => const AudioPlayerScreen()),
-            GoRoute(
-              path: '/item/:itemId',
-              builder: (_, state) =>
-                  Text('detail ${state.pathParameters['itemId']}'),
-            ),
-          ],
-        ),
-      ),
-    );
-    await tester.pump();
-
-    // Play, previous and shuffle sit between play and the Go To button.
-    for (var i = 0; i < 3; i++) {
-      await press(tester, LogicalKeyboardKey.arrowLeft);
-    }
-    await press(tester, LogicalKeyboardKey.select);
-    await settle(tester);
-
-    // The sheet opens on the album, with the artist under it.
-    await press(tester, LogicalKeyboardKey.arrowDown);
-    await press(tester, LogicalKeyboardKey.select);
-    await settle(tester);
-
-    expect(find.text('detail ar1'), findsOneWidget);
-
-    await tester.pumpWidget(const SizedBox());
-  });
-
   const linkedTrack = AggregatedItem(
     id: 't1',
     serverId: 'srv',
@@ -219,6 +155,7 @@ void main() {
       'Type': 'Audio',
       'MediaType': 'Audio',
       'Name': 'Get Lucky',
+      'Artists': ['Daft Punk'],
       'Album': 'Random Access Memories',
       'AlbumId': 'al1',
       'ArtistItems': [
@@ -227,96 +164,12 @@ void main() {
     },
   );
 
-  Widget linkedApp() => MaterialApp.router(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: const [Locale('en')],
-    routerConfig: GoRouter(
-      observers: [routeLifecycleObserver],
-      routes: [
-        GoRoute(path: '/', builder: (_, _) => const AudioPlayerScreen()),
-        GoRoute(
-          path: '/item/:itemId',
-          builder: (_, state) =>
-              Text('detail ${state.pathParameters['itemId']}'),
-        ),
-      ],
-    ),
-  );
-
-  // The title block sits left of the panel, so Left from the panel reaches
-  // its links.
-  testWidgets('the D-pad opens the album from the title block', (tester) async {
-    manager.queueService.setQueue([linkedTrack]);
-    await tester.pumpWidget(linkedApp());
-    await tester.pump();
-
-    await press(tester, LogicalKeyboardKey.arrowUp);
-    await press(tester, LogicalKeyboardKey.arrowUp);
-    await press(tester, LogicalKeyboardKey.arrowLeft);
-    await press(tester, LogicalKeyboardKey.arrowDown);
-    await press(tester, LogicalKeyboardKey.select);
-    await settle(tester);
-
-    expect(find.text('detail al1'), findsOneWidget);
-    // The album page gets Back, not the player's panel handling under it.
-    expect(InlineBackInterceptor.handleBack(), isFalse);
-
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  // Album and artist pages come from the server, so offline playback shows
-  // neither the Go To button nor linked title lines.
-  testWidgets('offline playback offers no album or artist links', (
-    tester,
-  ) async {
-    manager.offline = true;
-    manager.queueService.setQueue([linkedTrack]);
-    await tester.pumpWidget(linkedApp());
-    await tester.pump();
-
-    expect(find.byTooltip('Go to Album or Artist'), findsNothing);
-
-    // Left from the panel leaves for the progress bar, as without links.
-    await press(tester, LogicalKeyboardKey.arrowUp);
-    await press(tester, LogicalKeyboardKey.arrowUp);
-    await press(tester, LogicalKeyboardKey.arrowLeft);
-    expect(InlineBackInterceptor.handleBack(), isFalse);
-    await press(tester, LogicalKeyboardKey.arrowDown);
-    await press(tester, LogicalKeyboardKey.select);
-    expect(manager.transport, ['resume']);
-
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  // Down from the last link returns to the progress bar and drops the Back
-  // handling the panel set up.
-  testWidgets('Down from the album link returns to the dock', (tester) async {
-    manager.queueService.setQueue([linkedTrack]);
-    await tester.pumpWidget(linkedApp());
-    await tester.pump();
-
-    await press(tester, LogicalKeyboardKey.arrowUp);
-    await press(tester, LogicalKeyboardKey.arrowUp);
-    await press(tester, LogicalKeyboardKey.arrowLeft);
-    await press(tester, LogicalKeyboardKey.arrowDown);
-    await press(tester, LogicalKeyboardKey.arrowDown);
-    expect(InlineBackInterceptor.handleBack(), isFalse);
-    await press(tester, LogicalKeyboardKey.arrowDown);
-    await press(tester, LogicalKeyboardKey.select);
-    expect(manager.transport, ['resume']);
-
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  // A session that ends while an album page sits above the player must not
-  // close that page. The player closes once it is back on top.
-  testWidgets('a session end under an album page closes only the player', (
-    tester,
-  ) async {
+  // The player opens over a home screen, so Back from an opened page shows
+  // whether that page replaced the player or stacked on it.
+  Future<GoRouter> openPlayer(WidgetTester tester) async {
     manager.queueService.setQueue([linkedTrack]);
     final router = GoRouter(
       initialLocation: '/home',
-      observers: [routeLifecycleObserver],
       routes: [
         GoRoute(path: '/home', builder: (_, _) => const Text('home')),
         GoRoute(path: '/player', builder: (_, _) => const AudioPlayerScreen()),
@@ -336,18 +189,81 @@ void main() {
     );
     unawaited(router.push('/player'));
     await settle(tester);
-    unawaited(router.push('/item/al1'));
-    await settle(tester);
+    return router;
+  }
 
-    manager.sessionEnded.add(null);
-    await settle(tester);
-    expect(manager.transport, contains('stop'));
-    expect(find.text('detail al1'), findsOneWidget);
-
+  Future<void> expectPlayerReplacedBy(
+    WidgetTester tester,
+    GoRouter router,
+    String page,
+  ) async {
+    expect(find.text(page), findsOneWidget);
     router.pop();
     await settle(tester);
     expect(find.text('home'), findsOneWidget);
     expect(find.byType(AudioPlayerScreen), findsNothing);
+  }
+
+  testWidgets('the D-pad opens the playing track\'s artist from the dock', (
+    tester,
+  ) async {
+    final router = await openPlayer(tester);
+
+    // Go To is three steps left of play, past previous and shuffle.
+    for (var i = 0; i < 3; i++) {
+      await press(tester, LogicalKeyboardKey.arrowLeft);
+    }
+    await press(tester, LogicalKeyboardKey.select);
+    await settle(tester);
+
+    // The sheet opens on the album, with the artist under it.
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.select);
+    await settle(tester);
+
+    await expectPlayerReplacedBy(tester, router, 'detail ar1');
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('tapping the album line opens the album', (tester) async {
+    final router = await openPlayer(tester);
+
+    await tester.tap(find.text('Random Access Memories').first);
+    await settle(tester);
+
+    await expectPlayerReplacedBy(tester, router, 'detail al1');
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the phone menu opens the album', (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final router = await openPlayer(tester);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await settle(tester);
+    await tester.tap(find.text('Go to Album'));
+    await settle(tester);
+
+    await expectPlayerReplacedBy(tester, router, 'detail al1');
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('offline playback offers no album or artist links', (
+    tester,
+  ) async {
+    manager.offline = true;
+    await openPlayer(tester);
+
+    expect(find.byTooltip('Go to Album or Artist'), findsNothing);
+    await tester.tap(find.text('Random Access Memories').first);
+    await settle(tester);
+    expect(find.byType(AudioPlayerScreen), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });

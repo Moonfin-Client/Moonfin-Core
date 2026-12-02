@@ -1636,15 +1636,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get goToSeries => '시리즈로 이동';
 
   @override
-  String get goToAlbum => 'Go to Album';
-
-  @override
-  String get goToArtist => 'Go to Artist';
-
-  @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
-
-  @override
   String get editMetadata => '메타데이터 편집';
 
   @override

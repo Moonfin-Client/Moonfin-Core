@@ -118,26 +118,30 @@ void openMusicItem(
   );
 }
 
-/// Opens the album [track] is on.
+// The page takes the player's place instead of stacking on it, so playing
+// something from that page can't open a second player above the first.
+void _replacePlayer(BuildContext context, AggregatedItem track, String id) =>
+    context.pushReplacement(Destinations.item(id, serverId: track.serverId));
+
+/// Opens the album [track] is on in place of the player.
 void openTrackAlbum(BuildContext context, AggregatedItem track) {
   final albumId = track.albumLinkId;
-  if (albumId == null) return;
-  context.push(Destinations.item(albumId, serverId: track.serverId));
+  if (albumId != null) _replacePlayer(context, track, albumId);
 }
 
-/// Opens [track]'s artist, asking which one when it has several.
+/// Opens [track]'s artist in place of the player, asking which one when it
+/// has several.
 Future<void> openTrackArtist(BuildContext context, AggregatedItem track) async {
   final artists = track.artistLinks;
   if (artists.length == 1) {
-    context.push(
-      Destinations.item(artists.single.id, serverId: track.serverId),
-    );
+    _replacePlayer(context, track, artists.single.id);
   } else if (artists.length > 1) {
     await showTrackLinksSheet(context, track, includeAlbum: false);
   }
 }
 
-/// Lists [track]'s album and artists and opens the one picked.
+/// Lists [track]'s album and artists and opens the one picked in place of
+/// the player.
 Future<void> showTrackLinksSheet(
   BuildContext context,
   AggregatedItem track, {
@@ -198,8 +202,7 @@ Future<void> showTrackLinksSheet(
       ),
     ),
   );
-  if (picked == null || !context.mounted) return;
-  unawaited(context.push(Destinations.item(picked, serverId: track.serverId)));
+  if (picked != null && context.mounted) _replacePlayer(context, track, picked);
 }
 
 Future<void> playMusicTrack(BuildContext context, AggregatedItem item) async {
