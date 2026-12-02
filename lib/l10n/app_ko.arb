@@ -16550,5 +16550,25 @@
     "sharedKeep": "유지",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortOrder": "정렬 순서",
+    "@mediaBarSortOrder": {
+        "description": "Setting for how selected media bar slides are ordered"
+    },
+    "mediaBarSortRandom": "무작위",
+    "@mediaBarSortRandom": {
+        "description": "Media bar sort order option: display selected slides in random order"
+    },
+    "mediaBarSortDateAddedNewest": "추가된 날짜(최신순)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "추가된 날짜(오래된순)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "비활성화됨(트랜스코딩 선호)",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
