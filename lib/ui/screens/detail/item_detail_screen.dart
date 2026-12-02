@@ -6972,6 +6972,23 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     return compact ? slots : slots + 1;
   }
 
+  /// The gap that spreads the circles under a full-width Play so a full line
+  /// ends flush with Play's edge instead of a few pixels short of it.
+  @visibleForTesting
+  static double stackedRowSpacing(
+    double width, {
+    required bool compact,
+    double scale = 1.0,
+  }) {
+    final slot = compact ? 48.0 : 52.0 * scale;
+    final capacity = stackedRowCapacity(width, compact: compact, scale: scale);
+    final slots = compact ? capacity : capacity - 1;
+    if (slots < 2) return compact ? 4.0 : 8.0 * scale;
+    // A hair under the exact gap, so rounding never pushes the last circle
+    // onto a line of its own.
+    return (width - slots * slot) / (slots - 1) - 0.001;
+  }
+
   /// How many buttons a modern row of [width] holds with Play inline and the
   /// ellipsis at the end, measured with one circle grown to its widest so
   /// moving focus along the row never wraps it.
@@ -8251,6 +8268,15 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final buttonRunSpacing = compact ? 10.0 : 12.0 * desktopScale;
     final rowFit = _rowFit(context);
     final maxVisible = _calculateMaxVisibleButtons(context, rowFit);
+    final rowWidth = widget.rowMaxWidth;
+    final circleSpacing =
+        widget.modernStyle && widget.fullWidthPrimary && rowWidth != null
+        ? stackedRowSpacing(
+            rowWidth,
+            compact: _isCompact(context),
+            scale: _modernButtonScale(context),
+          )
+        : buttonSpacing;
 
     List<Widget> primaryButtons;
     List<Widget> extraButtons;
@@ -8449,7 +8475,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           : Align(
               alignment: rowAlignment,
               child: Wrap(
-                spacing: buttonSpacing,
+                spacing: circleSpacing,
                 runSpacing: buttonRunSpacing,
                 crossAxisAlignment: widget.modernStyle
                     ? WrapCrossAlignment.center
@@ -8661,7 +8687,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Wrap(
-                  spacing: buttonSpacing,
+                  spacing: circleSpacing,
                   runSpacing: buttonRunSpacing,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   // On mobile the collapsed row is full (overflow is active), so
@@ -8679,7 +8705,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                   SizedBox(
                     width: double.infinity,
                     child: Wrap(
-                      spacing: buttonSpacing,
+                      spacing: circleSpacing,
                       runSpacing: buttonRunSpacing,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       // Match the collapsed row: justify the revealed tiles edge

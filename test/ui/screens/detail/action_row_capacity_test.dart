@@ -44,6 +44,29 @@ void main() {
     expect(capacity(300, compact: true, scale: 1.6), 5);
   });
 
+  double spread(double width, {double scale = 1.0, bool compact = false}) =>
+      DetailActionButtonsState.stackedRowSpacing(
+        width,
+        compact: compact,
+        scale: scale,
+      );
+
+  // A full line of circles ends at the column's edge, under Play's.
+  test('the circles spread to fill the line under Play', () {
+    for (final (width, scale) in [(300.0, 1.0), (233.0, 1.0), (300.0, 1.3)]) {
+      final slots = capacity(width, scale: scale) - 1;
+      final line = slots * 52.0 * scale + (slots - 1) * spread(width, scale: scale);
+      expect(line, lessThanOrEqualTo(width));
+      expect(line, closeTo(width, 0.01));
+    }
+    // 300 holds five circles: (300 - 5 * 52) / 4.
+    expect(spread(300), closeTo(10, 0.01));
+  });
+
+  test('a column with one slot keeps the normal gap', () {
+    expect(spread(60), 8);
+  });
+
   int inline(double width, {double scale = 1.0}) =>
       DetailActionButtonsState.inlineRowCapacity(
         width,
