@@ -19800,5 +19800,61 @@
     "profilePictureFailed": "No s'ha pogut actualitzar la imatge de perfil",
     "@profilePictureFailed": {
         "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
+    },
+    "mediaBarSortOrder": "Ordre",
+    "@mediaBarSortOrder": {
+        "description": "Setting for how selected media bar slides are ordered"
+    },
+    "mediaBarSortOrderDescription": "Ordre en què es mostren les diapositives seleccionades de la barra multimèdia",
+    "@mediaBarSortOrderDescription": {
+        "description": "Description for the media bar sort order setting"
+    },
+    "mediaBarSortDefault": "Per defecte de la font",
+    "@mediaBarSortDefault": {
+        "description": "Media bar sort order option: keep the order chosen by the selected source"
+    },
+    "mediaBarSortRandom": "Aleatori",
+    "@mediaBarSortRandom": {
+        "description": "Media bar sort order option: display selected slides in random order"
+    },
+    "mediaBarSortDateAddedNewest": "Data d'addició (més recents primer)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Data d'addició (més antigues primer)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "mediaBarSortReleaseDateNewest": "Data de llançament (més recents primer)",
+    "@mediaBarSortReleaseDateNewest": {
+        "description": "Media bar sort order option: newest release or air date first"
+    },
+    "mediaBarSortReleaseDateOldest": "Data de llançament (més antigues primer)",
+    "@mediaBarSortReleaseDateOldest": {
+        "description": "Media bar sort order option: oldest release or air date first"
+    },
+    "showOriginalTitle": "Mostra el títol original",
+    "@showOriginalTitle": {
+        "description": "Settings label for choosing how an item's original title is displayed"
+    },
+    "showOriginalTitleDetailsDescription": "Mostra el títol original a les pàgines de detalls quan és diferent del títol localitzat",
+    "@showOriginalTitleDetailsDescription": {
+        "description": "Subtitle for the Show Original Title setting on the Details Page settings screen"
+    },
+    "showOriginalTitleLibraryDescription": "Mostra el títol original als elements de la biblioteca quan és diferent del títol localitzat",
+    "@showOriginalTitleLibraryDescription": {
+        "description": "Subtitle for the Show Original Title setting on the Libraries settings screen"
+    },
+    "originalTitleModeOff": "Desactivat",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
+    },
+    "originalTitleModeReplace": "Mostra el títol original",
+    "@originalTitleModeReplace": {
+        "description": "Option label to replace the localized title with the original title"
+    },
+    "originalTitleModeParentheses": "Mostra entre parèntesis",
+    "@originalTitleModeParentheses": {
+        "description": "Option label to append the original title in parentheses after the localized title"
     }
 }
