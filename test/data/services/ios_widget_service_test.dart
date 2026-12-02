@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter/services.dart';
@@ -12,10 +13,13 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/models/home_row.dart';
+import 'package:moonfin/data/repositories/multi_server_repository.dart';
 import 'package:moonfin/data/services/ios_widget_service.dart';
 import 'package:moonfin/data/services/row_data_source.dart';
 import 'package:moonfin/data/services/storage_path_service.dart';
+import 'package:moonfin/data/viewmodels/media_bar_view_model.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/screens/home/home_view_model.dart';
 import 'package:server_core/server_core.dart';
 
 class _Session extends Mock implements SessionRepository {}
@@ -31,6 +35,10 @@ class _Images extends Mock implements ImageApi {}
 class _Storage extends Mock implements StoragePathService {}
 
 class _Cache extends Mock implements BaseCacheManager {}
+
+class _MediaBar extends Mock implements MediaBarViewModel {}
+
+class _MultiServer extends Mock implements MultiServerRepository {}
 
 class _RealHttpOverrides extends HttpOverrides {}
 
@@ -60,6 +68,7 @@ void main() {
     rawData: {
       'Type': 'Movie',
       'Name': 'Dune: Part Two',
+      'OfficialRating': 'PG',
       'DateCreated': '2026-12-01T00:00:00Z',
     },
   );
@@ -67,6 +76,11 @@ void main() {
     id: 'foreign',
     serverId: 'https://other.example',
     rawData: {'Type': 'Movie', 'Name': 'Title on another server'},
+  );
+  const nextEpisode = AggregatedItem(
+    id: 'next-episode',
+    serverId: server,
+    rawData: {'Type': 'Episode', 'Name': 'The next episode'},
   );
 
   HomeRow row(HomeRowType type, List<AggregatedItem> items) =>
@@ -111,7 +125,7 @@ void main() {
     when(() => source.loadResume(server))
         .thenAnswer((_) async => row(HomeRowType.resume, [episode]));
     when(() => source.loadNextUp(server))
-        .thenAnswer((_) async => row(HomeRowType.nextUp, [episode]));
+        .thenAnswer((_) async => row(HomeRowType.nextUp, [nextEpisode]));
     when(() => source.loadLatestByType(server, ['Movie'], limit: 6))
         .thenAnswer((_) async => [movie]);
     when(() => source.loadLatestByType(server, ['Series', 'Episode'], limit: 6))
@@ -135,7 +149,7 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  Future<void> refresh({String owner = 'profile'}) =>
+  Future<bool> refresh({String owner = 'profile'}) =>
       IosWidgetService.refresh(source, ownerClient: client, ownerUserId: owner);
 
   List<Map<Object?, Object?>> payload(String section) {
@@ -156,8 +170,9 @@ void main() {
     expect(link.host, 'play');
     expect(link.queryParameters, {'id': 'episode', 'serverId': server});
 
-    final next = payload('nextUp').single;
-    expect(Uri.parse(next['destination'] as String).host, 'item');
+    final next = Uri.parse(payload('nextUp').single['destination'] as String);
+    expect(next.host, 'item');
+    expect(next.queryParameters, {'id': 'next-episode', 'serverId': server});
     expect(payload('recentlyAdded').map((item) => item['id']), [
       'movie',
       'series',
@@ -185,6 +200,83 @@ void main() {
     await refresh();
     expect(calls, isEmpty);
     verifyZeroInteractions(source);
+  });
+
+  test('a previous profile cannot replace a queued refresh', () {
+    fakeAsync((time) {
+      IosWidgetService.scheduleRefresh(
+        source,
+        ownerClient: client,
+        ownerUserId: 'profile',
+        playbackOnly: true,
+      );
+      IosWidgetService.scheduleRefresh(
+        source,
+        ownerClient: client,
+        ownerUserId: 'previous',
+      );
+      time.elapse(const Duration(seconds: 1));
+
+      expect(calls.map((call) => call.method), ['isAvailable', 'update']);
+      expect((calls.last.arguments as Map).keys, {
+        'continueWatching',
+        'nextUp',
+      });
+    });
+  });
+
+  test('user-data changes refresh Favorites with no visible Home rows', () {
+    when(() => client.userId).thenReturn('profile');
+    final home = HomeViewModel(
+      dataSource: source,
+      prefs: preferences,
+      client: client,
+      mediaBarViewModel: _MediaBar(),
+      multiServerRepo: _MultiServer(),
+    );
+    addTearDown(home.dispose);
+
+    fakeAsync((time) {
+      expect(home.rows, isEmpty);
+      home.applyUserDataChanges();
+      time.elapse(const Duration(seconds: 1));
+
+      expect(payload('favorites').single['id'], 'movie');
+      expect(home.rows, isEmpty);
+    });
+  });
+
+  test('blocked ratings leave eligible titles available', () async {
+    const blocked = AggregatedItem(
+      id: 'blocked',
+      serverId: server,
+      rawData: {
+        'Type': 'Movie',
+        'Name': 'Blocked title',
+        'OfficialRating': 'R',
+      },
+    );
+    when(() => preferences.get(UserPreferences.blockedParentalRatings))
+        .thenReturn('R');
+    when(() => source.loadLatestByType(server, ['Movie'], limit: 6))
+        .thenAnswer((_) async => [movie, blocked]);
+
+    expect(await refresh(), isTrue);
+    expect(payload('recentlyAdded').map((item) => item['id']), [
+      'movie',
+      'series',
+    ]);
+    expect(payload('favorites').single['id'], 'movie');
+  });
+
+  test('reports a failed feed and still publishes the others', () async {
+    when(() => source.loadNextUp(server)).thenThrow(StateError('offline'));
+
+    expect(await refresh(), isFalse);
+    expect(
+      (calls.last.arguments as Map).keys,
+      unorderedEquals(['continueWatching', 'recentlyAdded', 'favorites']),
+    );
   });
 
   test('clears cached history when Kids Mode is on', () async {
@@ -338,4 +430,31 @@ void main() {
     await refreshing;
     expect(calls.map((call) => call.method), ['isAvailable', 'clear']);
   });
+
+  test(
+    'a failed cache clear surfaces and is retried before an update',
+    () async {
+      var rejectClear = true;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        if (call.method == 'clear' && rejectClear) {
+          throw PlatformException(code: 'widget_cache_failed');
+        }
+        return call.method == 'isAvailable' ? true : null;
+      });
+
+      await expectLater(
+        IosWidgetService.clear(),
+        throwsA(isA<PlatformException>()),
+      );
+      rejectClear = false;
+      expect(await refresh(), isTrue);
+      expect(calls.map((call) => call.method), [
+        'clear',
+        'isAvailable',
+        'clear',
+        'update',
+      ]);
+    },
+  );
 }

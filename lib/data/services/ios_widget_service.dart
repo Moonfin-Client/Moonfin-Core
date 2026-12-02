@@ -15,6 +15,7 @@ import '../../preference/user_preferences.dart';
 import '../../util/platform_detection.dart';
 import '../../util/server_url.dart';
 import '../models/aggregated_item.dart';
+import '../utils/blocked_ratings.dart';
 import '../utils/bounded_concurrency.dart';
 import 'row_data_source.dart';
 import 'storage_path_service.dart';
@@ -34,14 +35,33 @@ class IosWidgetService {
   static const _moviesAndShows = ['Movie', 'Series'];
 
   static Timer? _debounce;
-  static Future<void> Function()? _pendingRefresh;
+  static Future<bool> Function()? _pendingRefresh;
   static bool _refreshing = false;
   static final _scheduledSections = <String>{};
   static int _generation = 0;
+  static bool _clearRequired = false;
 
   static bool displaysHistory(UserPreferences preferences) =>
-      !preferences.get(UserPreferences.kidsModeEnabled) &&
-      preferences.get(UserPreferences.blockedParentalRatings).isEmpty;
+      !preferences.get(UserPreferences.kidsModeEnabled);
+
+  static SessionRepository? _sessionForOwner(
+    MediaServerClient ownerClient,
+    String ownerUserId,
+  ) {
+    final services = GetIt.instance;
+    if (!services.isRegistered<SessionRepository>() ||
+        !services.isRegistered<MediaServerClient>() ||
+        !identical(services<MediaServerClient>(), ownerClient)) {
+      return null;
+    }
+    final session = services<SessionRepository>();
+    if (session.accountSelectionGeneration == null ||
+        session.activeServerId == null ||
+        session.activeUserId != ownerUserId) {
+      return null;
+    }
+    return session;
+  }
 
   /// Home refreshes after playback and also on foreground. Coalesce its
   /// progressive row loads into one widget refresh.
@@ -51,7 +71,10 @@ class IosWidgetService {
     required String ownerUserId,
     bool playbackOnly = false,
   }) {
-    if (!PlatformDetection.isIOS) return;
+    if (!PlatformDetection.isIOS ||
+        _sessionForOwner(ownerClient, ownerUserId) == null) {
+      return;
+    }
     _scheduledSections.addAll(
       playbackOnly ? const {'continueWatching', 'nextUp'} : _allSections,
     );
@@ -79,7 +102,7 @@ class IosWidgetService {
         final next = _pendingRefresh!;
         _pendingRefresh = null;
         try {
-          await next();
+          if (!await next()) debugPrint('[iOS widgets] refresh incomplete');
         } catch (error) {
           debugPrint('[iOS widgets] refresh failed: ${error.runtimeType}');
         }
@@ -92,47 +115,45 @@ class IosWidgetService {
   /// Reads the active server directly so hidden, rearranged, or merged Home
   /// rows do not remove a widget’s underlying feed.
   @visibleForTesting
-  static Future<void> refresh(
+  static Future<bool> refresh(
     RowDataSource source, {
     required MediaServerClient ownerClient,
     required String ownerUserId,
     Set<String> requested = _allSections,
   }) async {
-    if (!PlatformDetection.isIOS || requested.isEmpty) return;
-    final services = GetIt.instance;
-    if (!services.isRegistered<SessionRepository>() ||
-        !services.isRegistered<MediaServerClient>() ||
-        !identical(services<MediaServerClient>(), ownerClient)) {
-      return;
-    }
-    final session = services<SessionRepository>();
+    if (!PlatformDetection.isIOS || requested.isEmpty) return true;
+    final session = _sessionForOwner(ownerClient, ownerUserId);
+    if (session == null) return true;
     final selection = session.accountSelectionGeneration;
-    final serverId = session.activeServerId;
-    if (selection == null ||
-        serverId == null ||
-        session.activeUserId != ownerUserId) {
-      return;
-    }
-    final preferences = services<UserPreferences>();
+    final serverId = session.activeServerId!;
+    final preferences = GetIt.instance<UserPreferences>();
     if (!displaysHistory(preferences)) {
       await clear();
-      return;
+      return true;
     }
 
     final generation = _generation;
+    final blockedRatings = preferences.get(
+      UserPreferences.blockedParentalRatings,
+    );
     bool current() =>
         generation == _generation &&
         session.accountSelectionGeneration == selection &&
-        session.activeUserId == ownerUserId &&
         session.activeServerId == serverId &&
-        services.isRegistered<MediaServerClient>() &&
-        identical(services<MediaServerClient>(), ownerClient) &&
-        displaysHistory(preferences);
+        identical(_sessionForOwner(ownerClient, ownerUserId), session) &&
+        displaysHistory(preferences) &&
+        preferences.get(UserPreferences.blockedParentalRatings) ==
+            blockedRatings;
 
-    if (await _send<bool>('isAvailable') != true || !current()) return;
+    if (await _send<bool>('isAvailable') != true || !current()) return true;
+    if (_clearRequired) {
+      await _clearCache();
+      if (!current()) return true;
+    }
 
     final url = ownerClient.baseUrl;
     final sections = <String, List<AggregatedItem>>{};
+    var failed = false;
     Future<void> load(
       String section,
       Future<List<AggregatedItem>> Function() fetch,
@@ -140,8 +161,10 @@ class IosWidgetService {
       if (!requested.contains(section)) return;
       try {
         sections[section] = await fetch().timeout(const Duration(seconds: 15));
-      } catch (_) {
+      } catch (error) {
         // Keep a previous section during a transient server failure.
+        failed = true;
+        debugPrint('[iOS widgets] $section fetch failed: ${error.runtimeType}');
       }
     }
 
@@ -175,7 +198,7 @@ class IosWidgetService {
         return row.items;
       }),
     ]);
-    if (!current() || sections.isEmpty) return;
+    if (!current() || sections.isEmpty) return !failed;
 
     final images = <String, Future<Uint8List?>>{};
     final payload = <String, List<Map<String, Object?>>>{};
@@ -190,7 +213,7 @@ class IosWidgetService {
         final collection =
             section.key == 'favorites' || section.key == 'recentlyAdded';
         final ids = <String>{};
-        for (final item in section.value) {
+        for (final item in withoutBlockedItems(section.value)) {
           if (item.id.isEmpty ||
               item.name.trim().isEmpty ||
               !isStoredServer(
@@ -236,10 +259,11 @@ class IosWidgetService {
         payload[section.key] = records;
       }
       await mapBounded(artworkJobs, 4, (job) => job());
-      if (current()) await _send<void>('update', payload);
+      if (current()) await _channel.invokeMethod<void>('update', payload);
     } finally {
       transport.close(force: true);
     }
+    return !failed;
   }
 
   static Map<String, Object?>? _record(
@@ -415,11 +439,19 @@ class IosWidgetService {
   }
 
   static Future<void> clear() async {
+    if (!PlatformDetection.isIOS) return;
     _generation++;
     _debounce?.cancel();
     _pendingRefresh = null;
     _scheduledSections.clear();
-    await _send<void>('clear');
+    _clearRequired = true;
+    await _clearCache();
+  }
+
+  static Future<void> _clearCache() async {
+    final generation = _generation;
+    await _channel.invokeMethod<void>('clear');
+    if (generation == _generation) _clearRequired = false;
   }
 
   static Future<T?> _send<T>(String method, [Object? arguments]) async {

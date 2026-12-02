@@ -93,7 +93,7 @@ class _MoonfinAppState extends State<MoonfinApp> {
   late final AppThemeController _themeController;
   final DeepLinkService _deepLinks = DeepLinkService();
   Locale? _lastResolvedLocale;
-  bool? _widgetHistoryAllowed;
+  ({bool historyAllowed, String blockedRatings})? _widgetPrivacy;
 
   @override
   void initState() {
@@ -152,11 +152,20 @@ class _MoonfinAppState extends State<MoonfinApp> {
   }
 
   void _syncWidgetPrivacy() {
-    final allowed = IosWidgetService.displaysHistory(_prefs);
-    if (!allowed && _widgetHistoryAllowed != false) {
-      unawaited(IosWidgetService.clear());
+    final previous = _widgetPrivacy;
+    final current = (
+      historyAllowed: IosWidgetService.displaysHistory(_prefs),
+      blockedRatings: _prefs.get(UserPreferences.blockedParentalRatings),
+    );
+    _widgetPrivacy = current;
+    if (previous == current ||
+        (current.historyAllowed &&
+            current.blockedRatings == (previous?.blockedRatings ?? ''))) {
+      return;
     }
-    _widgetHistoryAllowed = allowed;
+    unawaited(IosWidgetService.clear().catchError((Object error) {
+      debugPrint('[iOS widgets] privacy clear failed: ${error.runtimeType}');
+    }));
   }
 
   void _publishWidgetTheme() =>

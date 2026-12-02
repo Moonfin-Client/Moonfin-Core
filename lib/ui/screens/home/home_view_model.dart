@@ -766,9 +766,9 @@ class HomeViewModel extends ChangeNotifier {
       rows ??= List<HomeRow>.of(_rows);
       rows[i] = _rows[i].copyWith(items: patched);
     }
+    _updateIosWidget();
     if (rows == null) return;
     _rows = rows;
-    _updateIosWidget();
     notifyListeners();
   }
 

@@ -317,6 +317,8 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
         return
       }
       guard let folder else {
+        // Sideloads without an App Group can still request an empty timeline.
+        if call.method == "clear" { WidgetCenter.shared.reloadAllTimelines() }
         result(nil)
         return
       }
@@ -351,11 +353,9 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
           default:
             guard let payload = call.arguments as? [String: [[String: Any]]]
             else { throw CocoaError(.coderInvalidValue) }
-            for filename in Self.oldWidgetCacheFiles {
-              try Self.removeWidgetCache(folder.appendingPathComponent(filename))
-            }
             let homeSections = MoonfinWidgetSection.allCases.filter { $0 != .lockScreen }
             var updatedSections = Set<MoonfinWidgetSection>()
+            var failedSections = [String]()
             defer {
               // A Home Screen widget can show any feed, regardless of its gallery kind.
               if !updatedSections.isEmpty {
@@ -375,10 +375,16 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
                 continue
               }
               let snapshot = MoonfinWidgetSnapshot(items: items, updatedAt: Date())
-              try MoonfinWidgetStorage.save(snapshot, to: folder.appendingPathComponent(section.filename))
-              updatedSections.insert(section)
+              do {
+                try MoonfinWidgetStorage.save(snapshot, to: folder.appendingPathComponent(section.filename))
+                updatedSections.insert(section)
+              } catch {
+                failedSections.append(section.rawValue)
+              }
             }
-            response = nil
+            response = failedSections.isEmpty ? nil : FlutterError(
+              code: "widget_cache_failed", message: nil, details: failedSections
+            )
           }
         } catch {
           response = FlutterError(code: "widget_cache_failed", message: nil, details: nil)

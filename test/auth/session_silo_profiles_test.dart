@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/auth/models/server.dart';
 import 'package:moonfin/auth/models/user.dart';
@@ -183,6 +185,36 @@ void main() {
     expect(factory.created, 0, reason: 'nothing acted as the profile');
     expect(repo.activeUserId, isNull);
   });
+
+  test(
+    'iOS keeps the active profile when widget history cannot be cleared',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      const channel = MethodChannel('moonfin/ios_widgets');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'clear');
+        throw PlatformException(code: 'widget_cache_failed');
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      repo.setActiveSessionForTest('s1', 'teen');
+
+      await expectLater(
+        repo.switchCurrentSession(serverId: 's1', userId: 'kid'),
+        throwsA(isA<PlatformException>()),
+      );
+      await expectLater(
+        repo.destroyCurrentSession(),
+        throwsA(isA<PlatformException>()),
+      );
+
+      expect(repo.activeUserId, 'teen');
+      expect(repo.accountSelectionGeneration, isNotNull);
+      expect(factory.created, 0);
+    },
+  );
 
   test('signing out of a profile whose PIN is asked every time locks it',
       () async {
