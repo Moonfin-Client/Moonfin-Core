@@ -7,6 +7,7 @@ import 'package:moonfin/data/services/cast/cast_service.dart';
 import 'package:moonfin/data/services/cast/cast_target.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/ui/navigation/app_router.dart';
 import 'package:moonfin/ui/widgets/cast_mini_player.dart';
 import 'package:server_core/server_core.dart';
 
@@ -65,21 +66,71 @@ void main() {
 
   tearDown(() => GetIt.instance.reset());
 
-  testWidgets('the track sheet closes when its cast ends', (tester) async {
+  /// The mini player beside the router's navigator, the way the app places it,
+  /// on a screen tall enough for the controls sheet.
+  Future<void> pumpMiniPlayer(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
+        navigatorKey: appRouter.routerDelegate.navigatorKey,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(bottomNavigationBar: CastMiniPlayer()),
+        builder: (context, child) => Overlay(
+          initialEntries: [
+            OverlayEntry(
+              builder: (_) => Column(
+                children: [Expanded(child: child!), const CastMiniPlayer()],
+              ),
+            ),
+          ],
+        ),
+        home: const Scaffold(),
       ),
     );
+  }
+
+  final trackSheet = find.byType(DraggableScrollableSheet);
+  final controlsSheet = find.textContaining('Controls');
+
+  testWidgets('its sheets open on the navigator and never stack', (
+    tester,
+  ) async {
+    await pumpMiniPlayer(tester);
 
     await tester.tap(find.byIcon(Icons.audiotrack_outlined));
     await tester.pumpAndSettle();
-    expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+    expect(trackSheet, findsOneWidget);
+
+    await tester.tap(find.text('Movie'));
+    await tester.pumpAndSettle();
+    expect(controlsSheet, findsNothing);
+
+    Navigator.of(tester.element(trackSheet)).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Movie'));
+    await tester.pumpAndSettle();
+    expect(controlsSheet, findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.audiotrack_outlined));
+    await tester.pumpAndSettle();
+    expect(trackSheet, findsNothing);
+
+    // The guard is shared by the whole file, so the next test needs it clear.
+    Navigator.of(tester.element(controlsSheet)).pop();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the track sheet closes when its cast ends', (tester) async {
+    await pumpMiniPlayer(tester);
+
+    await tester.tap(find.byIcon(Icons.audiotrack_outlined));
+    await tester.pumpAndSettle();
+    expect(trackSheet, findsOneWidget);
 
     kind.value = null;
     await tester.pumpAndSettle();
-    expect(find.byType(DraggableScrollableSheet), findsNothing);
+    expect(trackSheet, findsNothing);
   });
 }
