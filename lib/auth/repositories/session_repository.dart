@@ -1415,7 +1415,7 @@ class SessionRepository {
 
   Future<void> _navigateRemote(String command, GamepadNavKey key) async {
     final backend = GetIt.instance<PlaybackManager>().backend;
-    if (backend is NativeApplePlayerBackend && backend.isPlayerPresented) {
+    if (backend is NativeApplePlayerBackend && backend.isPlayerOnScreen) {
       // Native playback owns its input, including any menu above the player.
       await backend.sendRemoteNavigation(command);
       return;

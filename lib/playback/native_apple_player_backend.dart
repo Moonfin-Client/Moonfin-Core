@@ -182,8 +182,8 @@ class NativeApplePlayerBackend
   bool get isPlayerPresented => _playerPresented && !_audioOnly;
 
   /// Whether the video covers the screen now: presented and not suspended
-  /// for the guide. Anything Flutter draws is then hidden behind it, so a
-  /// message for the viewer belongs in [showMessage].
+  /// for the guide or a recording dialog. Anything Flutter draws is then
+  /// hidden behind it, so a message for the viewer belongs in [showMessage].
   bool get isPlayerOnScreen => isPlayerPresented && !_suspended;
 
   Future<void> sendRemoteNavigation(String command) =>
