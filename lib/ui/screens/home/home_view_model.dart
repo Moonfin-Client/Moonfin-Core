@@ -45,6 +45,7 @@ import '../../../util/platform_detection.dart';
 import '../../../util/server_section_title.dart';
 import '../../../util/server_url.dart';
 import '../../../util/trace.dart';
+import '../../../util/home_row_server.dart';
 import '../../../preference/seerr_preferences.dart';
 import '../../../data/viewmodels/seerr_discover_view_model.dart';
 import '../../widgets/seerr/seerr_shortcuts.dart';
@@ -165,15 +166,19 @@ class HomeViewModel extends ChangeNotifier {
   /// address against a public domain never matches however it is spelled. With
   /// one server there is nowhere else the row could belong, so keep it anyway.
   /// A collection picked from another signed-in server shows only while
-  /// multi-server libraries are on.
+  /// multi-server libraries are on. With several servers saved, a row stamped
+  /// with an address none of the others has can only be this server's.
   bool _belongsToThisServer(HomeSectionConfig cfg) {
     if (cfg.isBuiltin || cfg.pluginSource == HomeSectionPluginSource.custom) {
       return true;
     }
     if (_otherServerRows.containsKey(cfg.stableId)) return _multiServerEnabled;
     if (!_multiServerEnabled) return true;
-    return _isThisServer(cfg.serverId);
+    return isActiveServerRow(cfg.serverId, _serverId, _otherSavedServers);
   }
+
+  /// The other saved servers' addresses as of the last [load].
+  Set<String>? _otherSavedServers;
 
   /// The signed-in server each collection row picked from another server
   /// loads and pages from, by row id.
@@ -423,6 +428,7 @@ class HomeViewModel extends ChangeNotifier {
             ]
           : activeConfigs;
       _otherServerRows = await _findOtherServerRows(configs);
+      _otherSavedServers = otherSavedServerAddresses(_serverId);
       final showFavoritesRows = _prefs.get(
         UserPreferences.displayFavoritesRows,
       );
