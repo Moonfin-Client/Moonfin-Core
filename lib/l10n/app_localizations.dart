@@ -7210,11 +7210,11 @@ abstract class AppLocalizations {
   /// **'Prefer Default Audio Track'**
   String get preferDefaultAudioTrack;
 
-  /// Description for preferring default audio track setting
+  /// Description for the Prefer Default Audio Track setting, which picks the track the file flags as default before any language matching
   ///
   /// In en, this message translates to:
-  /// **'Prefer original audio track over localized dub.'**
-  String get preferDefaultAudioTrackDescription;
+  /// **'Pick the track the file marks as default before matching languages.'**
+  String get preferFileDefaultAudioTrackDescription;
 
   /// Setting for preferring audio description tracks
   ///
@@ -9202,6 +9202,54 @@ abstract class AppLocalizations {
   /// **'Random'**
   String get mediaBarSourceRandom;
 
+  /// Setting for how selected media bar slides are ordered
+  ///
+  /// In en, this message translates to:
+  /// **'Sort Order'**
+  String get mediaBarSortOrder;
+
+  /// Description for the media bar sort order setting
+  ///
+  /// In en, this message translates to:
+  /// **'Order in which selected media bar slides are displayed'**
+  String get mediaBarSortOrderDescription;
+
+  /// Media bar sort order option: keep the order chosen by the selected source
+  ///
+  /// In en, this message translates to:
+  /// **'Source Default'**
+  String get mediaBarSortDefault;
+
+  /// Media bar sort order option: display selected slides in random order
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get mediaBarSortRandom;
+
+  /// Media bar sort order option: newest added to library first
+  ///
+  /// In en, this message translates to:
+  /// **'Date Added (Newest First)'**
+  String get mediaBarSortDateAddedNewest;
+
+  /// Media bar sort order option: oldest added to library first
+  ///
+  /// In en, this message translates to:
+  /// **'Date Added (Oldest First)'**
+  String get mediaBarSortDateAddedOldest;
+
+  /// Media bar sort order option: newest release or air date first
+  ///
+  /// In en, this message translates to:
+  /// **'Release Date (Newest First)'**
+  String get mediaBarSortReleaseDateNewest;
+
+  /// Media bar sort order option: oldest release or air date first
+  ///
+  /// In en, this message translates to:
+  /// **'Release Date (Oldest First)'**
+  String get mediaBarSortReleaseDateOldest;
+
   /// Setting that flags new series, seasons, episodes and movies in the media bar
   ///
   /// In en, this message translates to:
@@ -9291,6 +9339,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.'**
   String get mediaBarNewMovieDetailDescription;
+
+  /// Setting that puts series the user has started at the front of the media bar
+  ///
+  /// In en, this message translates to:
+  /// **'Followed Series First'**
+  String get mediaBarFollowedFirst;
+
+  /// Description of the followed series first setting
+  ///
+  /// In en, this message translates to:
+  /// **'Series you\'ve started or marked as favorite come first.'**
+  String get mediaBarFollowedFirstDescription;
 
   /// Content type: movies and TV shows
   ///
@@ -28817,18 +28877,6 @@ abstract class AppLocalizations {
   /// **'Adjusts animation speed when expanding focused modern cards'**
   String get modernCardsTransitionSpeedSubtitle;
 
-  /// Setting title for debouncing modern card expansion during rapid D-pad scrolling
-  ///
-  /// In en, this message translates to:
-  /// **'Delay Card Expansion on Rapid Scroll'**
-  String get delayCardExpansionOnRapidScroll;
-
-  /// Description for debouncing modern card expansion setting
-  ///
-  /// In en, this message translates to:
-  /// **'Waits for focus movement to pause before expanding modern cards'**
-  String get delayCardExpansionOnRapidScrollSubtitle;
-
   /// Option label for extra slow animation speed
   ///
   /// In en, this message translates to:
@@ -29548,6 +29596,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Details Screen Backdrop'**
   String get detailsScreenBackdrop;
+
+  /// Setting to randomize the order of cycling backdrop images on the details screen
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle Backdrops'**
+  String get shuffleBackdrops;
+
+  /// Subtitle explaining the Shuffle Backdrops setting on the details screen
+  ///
+  /// In en, this message translates to:
+  /// **'Display backdrops in server or randomized order'**
+  String get shuffleBackdropsDescription;
+
+  /// Setting for how long each backdrop image is displayed before cycling to the next on the details screen
+  ///
+  /// In en, this message translates to:
+  /// **'Backdrop Duration'**
+  String get backdropDuration;
 
   /// Setting on phones for how big the backdrop image behind the item details screen is drawn
   ///
@@ -32758,6 +32824,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change for Everyone'**
   String get sharedChangeForEveryone;
+
+  /// Settings label for choosing how an item's original title is displayed
+  ///
+  /// In en, this message translates to:
+  /// **'Show Original Title'**
+  String get showOriginalTitle;
+
+  /// Subtitle for the Show Original Title setting on the Details Page settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Display the original title on detail pages when it differs from the localized title'**
+  String get showOriginalTitleDetailsDescription;
+
+  /// Subtitle for the Show Original Title setting on the Libraries settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Display the original title on library items when it differs from the localized title'**
+  String get showOriginalTitleLibraryDescription;
+
+  /// Option label to show only the localized title
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get originalTitleModeOff;
+
+  /// Option label to replace the localized title with the original title
+  ///
+  /// In en, this message translates to:
+  /// **'Show Original Title'**
+  String get originalTitleModeReplace;
+
+  /// Option label to display the original title on a smaller line beneath the localized title
+  ///
+  /// In en, this message translates to:
+  /// **'Show as Sub-Title'**
+  String get originalTitleModeSubtitle;
+
+  /// Option label to append the original title in parentheses after the localized title
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Parentheses'**
+  String get originalTitleModeParentheses;
 }
 
 class _AppLocalizationsDelegate

@@ -4136,8 +4136,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Preferir pista de audio predeterminada';
 
   @override
-  String get preferDefaultAudioTrackDescription =>
-      'Preferir la pista de audio original en lugar del doblaje localizado.';
+  String get preferFileDefaultAudioTrackDescription =>
+      'Pick the track the file marks as default before matching languages.';
 
   @override
   String get preferAudioDescription => 'Preferir pistas de audiodescripción';
@@ -5265,6 +5265,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mediaBarSourceRandom => 'Aleatorio';
 
   @override
+  String get mediaBarSortOrder => 'Sort Order';
+
+  @override
+  String get mediaBarSortOrderDescription =>
+      'Order in which selected media bar slides are displayed';
+
+  @override
+  String get mediaBarSortDefault => 'Source Default';
+
+  @override
+  String get mediaBarSortRandom => 'Random';
+
+  @override
+  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+
+  @override
+  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+
+  @override
+  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+
+  @override
+  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+
+  @override
   String get mediaBarNewReleaseBanner => 'New Release Banner';
 
   @override
@@ -5312,6 +5337,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get mediaBarNewMovieDetailDescription =>
       'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+
+  @override
+  String get mediaBarFollowedFirst => 'Followed Series First';
+
+  @override
+  String get mediaBarFollowedFirstDescription =>
+      'Series you\'ve started or marked as favorite come first.';
 
   @override
   String get moviesAndTvShows => 'Películas y series de TV';
@@ -16749,14 +16781,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ajusta la velocidad de la animación al expandir las tarjetas modernas enfocadas';
 
   @override
-  String get delayCardExpansionOnRapidScroll =>
-      'Delay Card Expansion on Rapid Scroll';
-
-  @override
-  String get delayCardExpansionOnRapidScrollSubtitle =>
-      'Waits for focus movement to pause before expanding modern cards';
-
-  @override
   String get animationSpeedExtraSlow => 'Extra lento';
 
   @override
@@ -17157,6 +17181,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get detailsScreenBackdrop => 'Details Screen Backdrop';
+
+  @override
+  String get shuffleBackdrops => 'Shuffle Backdrops';
+
+  @override
+  String get shuffleBackdropsDescription =>
+      'Display backdrops in server or randomized order';
+
+  @override
+  String get backdropDuration => 'Backdrop Duration';
 
   @override
   String get detailsBackdropSize => 'Backdrop Size';
@@ -18866,16 +18900,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get siloSectionNextInYourSeries => 'Siguiente en tu Serie';
 
   @override
-  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+  String get siloSectionPickedFromYourHistory => 'Seleccionado de tu historial';
 
   @override
-  String get siloSectionPopularOnServer => 'Popular on This Server';
+  String get siloSectionPopularOnServer => 'Popular en este Servidor';
 
   @override
   String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
 
   @override
-  String get siloSectionRandomPicks => 'Random Picks';
+  String get siloSectionRandomPicks => 'Selecciones Aleatorias';
 
   @override
   String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
@@ -19171,6 +19205,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sharedChangeForEveryone => 'Change for Everyone';
+
+  @override
+  String get showOriginalTitle => 'Show Original Title';
+
+  @override
+  String get showOriginalTitleDetailsDescription =>
+      'Display the original title on detail pages when it differs from the localized title';
+
+  @override
+  String get showOriginalTitleLibraryDescription =>
+      'Display the original title on library items when it differs from the localized title';
+
+  @override
+  String get originalTitleModeOff => 'Off';
+
+  @override
+  String get originalTitleModeReplace => 'Show Original Title';
+
+  @override
+  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+
+  @override
+  String get originalTitleModeParentheses => 'Show in Parentheses';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -27156,6 +27213,35 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   }
 
   @override
+  String get absApiKey => 'Clave de API';
+
+  @override
+  String get absApiKeyHint =>
+      'Creá una en Audiobookshelf en Configuración > Claves de API y pegala acá.';
+
+  @override
+  String get absOpenId => 'OpenID';
+
+  @override
+  String get absOpenIdIntro =>
+      'Iniciá sesión en la página de acceso de tu servidor en el navegador. Moonfin termina de iniciar sesión cuando la página te redirige de vuelta.';
+
+  @override
+  String get absOpenIdWaiting =>
+      'Terminá de iniciar sesión en la página que se abrió en tu navegador.';
+
+  @override
+  String get absOpenIdOpen => 'Abrir página de inicio de sesión';
+
+  @override
+  String get absOpenIdOpenAgain => 'Abrirla de nuevo';
+
+  @override
+  String absOpenIdRedirectRefused(String address) {
+    return 'Audiobookshelf no aceptó la dirección de inicio de sesión de Moonfin. Un administrador tiene que agregar $address a Allowed Mobile Redirect URIs en la configuración de autenticación de Audiobookshelf.';
+  }
+
+  @override
   String get quickConnect => 'Conexión rápida';
 
   @override
@@ -29867,6 +29953,13 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   String get watchChannelLive => 'Ver canal en vivo';
 
   @override
+  String get liveTvWatchFromStart => 'Ver desde el principio';
+
+  @override
+  String get liveTvRecordingFromStartPrompt =>
+      'Este programa se está grabando, así que podés verlo desde el principio.';
+
+  @override
   String get close => 'Cerrar';
 
   @override
@@ -30798,6 +30891,13 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
       'Deslizá hacia arriba o abajo en el reproductor para cambiar el brillo a la izquierda y el volumen a la derecha';
 
   @override
+  String get playerSwipeSeek => 'Deslizar para buscar';
+
+  @override
+  String get playerSwipeSeekDescription =>
+      'Deslizá hacia la izquierda o la derecha sobre el reproductor para retroceder o avanzar mientras los controles están ocultos';
+
+  @override
   String get invertGestureIndicators => 'Invertir indicadores de gestos';
 
   @override
@@ -31164,10 +31264,6 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
       'Preferir pista de audio predeterminada';
 
   @override
-  String get preferDefaultAudioTrackDescription =>
-      'Prioriza la pista de audio original sobre el doblaje localizado.';
-
-  @override
   String get preferAudioDescription => 'Preferir pistas con audiodescripción';
 
   @override
@@ -31354,6 +31450,10 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
       'Manual (elegir formatos abajo)';
 
   @override
+  String get settingsAudioPassthroughSystemNote =>
+      'Tu dispositivo Apple decide por sí solo qué audio llega intacto a tu receptor. DTS y TrueHD siempre se decodifican primero en el dispositivo.';
+
+  @override
   String get settingsAudioPassthroughOutput => 'Salida de passthrough';
 
   @override
@@ -31370,6 +31470,26 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get settingsAudioPassthroughOutputIecLabel => 'App (IEC)';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHd =>
+      'Empaquetador de la app solo para TrueHD';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHdLabel =>
+      'App (solo TrueHD)';
+
+  @override
+  String get settingsAudioPassthroughOutputPlatformHint =>
+      'Funciona con la mayoría de las teles y receptores. Empezá por acá.';
+
+  @override
+  String get settingsAudioPassthroughOutputIecHint =>
+      'Probá esto si el passthrough queda en silencio o falla con Automático.';
+
+  @override
+  String get settingsAudioPassthroughOutputIecTrueHdHint =>
+      'Probá esto si TrueHD se reproduce sin Atmos en Automático, pero otros formatos no arrancan con el empaquetador de la app.';
 
   @override
   String get settingsAudioPassthroughFallback =>
@@ -40376,6 +40496,64 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
       'Cuando Ajustar frecuencia de cuadro está desactivado, reproduce video a 24 fps un 0,1 % más lento para adaptarlo al TV sin perder fotogramas. No se aplica al enviar audio por passthrough a un receptor.';
 
   @override
+  String get upscaleLowResolutionVideo => 'Reescalar video por debajo de 1080p';
+
+  @override
+  String get upscaleLowResolutionVideoSubtitle =>
+      'Mejora la nitidez del video SD y 720p para ajustarlo a tu pantalla. Requiere iOS, tvOS o macOS 26 y consume más energía. HDR y Dolby Vision se reproducen como siempre.';
+
+  @override
+  String get upscaleFullHdVideo => 'Reescalar video 1080p';
+
+  @override
+  String get upscaleFullHdVideoSubtitle =>
+      'Mejora la nitidez del video 1080p en pantallas superiores a 1080p, como una tele 4K. Requiere iOS, tvOS o macOS 26 y consume más energía. En Apple TV, Dolby Atmos en Dolby Digital Plus se reproduce como surround común.';
+
+  @override
+  String get upscaleAnimationLineArt => 'Reescalar anime con arte lineal';
+
+  @override
+  String get upscaleAnimationLineArtSubtitle =>
+      'Usa un escalador hecho para animación dibujada, hasta 1080p, en series animadas y en todo lo que esté en el género Anime. Requiere iOS, tvOS o macOS 26 y consume más energía.';
+
+  @override
+  String get hdrToneMapping => 'Mapeo de tonos HDR';
+
+  @override
+  String get hdrToneMappingDescription =>
+      'Configurá esto según el brillo máximo de tu pantalla para que los títulos HDR10 masterizados con mayor brillo se mapeen a ese valor en Moonfin en lugar de hacerlo en la pantalla. Requiere tvOS o macOS 26. Dolby Vision y HDR10+ se reproducen como siempre. En Apple TV, Dolby Atmos en Dolby Digital Plus se reproduce como surround común.';
+
+  @override
+  String get binauralHeadphones => 'Audio binaural para auriculares';
+
+  @override
+  String get binauralHeadphonesSubtitle =>
+      'Reproduce audio 5.1 y 7.1 como estéreo 3D, para que el sonido envolvente venga de tu alrededor. Solo se usa mientras haya auriculares conectados.';
+
+  @override
+  String get loudnessTarget => 'Nivel de sonoridad objetivo';
+
+  @override
+  String get loudnessTargetDescription =>
+      'Sube el volumen de películas y series mezcladas bajo a una sonoridad pareja. Nunca baja nada. Mientras está activado, Atmos se reproduce como surround común y el passthrough queda desactivado.';
+
+  @override
+  String get loudnessTargetStandard => 'Estándar (-24 LUFS)';
+
+  @override
+  String get loudnessTargetLoud => 'Alto (-16 LUFS)';
+
+  @override
+  String get bufferAhead => 'Búfer adelantado';
+
+  @override
+  String get bufferAheadDescription =>
+      'Cuánto se adelanta la carga de un video mientras se reproduce. Más ayuda si la conexión es floja, pero usa más almacenamiento. La TV en vivo y los videos transcodificados no se ven afectados.';
+
+  @override
+  String get bufferAheadWholeVideo => 'Video completo';
+
+  @override
   String get cadenceTipTitle => 'Activá Ajustar frecuencia de cuadro';
 
   @override
@@ -40423,6 +40601,13 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   @override
   String get preferExternalSubtitlesSubtitle =>
       'Prioriza los archivos de subtítulos externos sobre las pistas incrustadas.';
+
+  @override
+  String get rewindSubtitles => 'Subtítulos al retroceder poco';
+
+  @override
+  String get rewindSubtitlesDescription =>
+      'Con los subtítulos apagados, retroceder 30 segundos o menos los muestra hasta que la reproducción alcance ese punto.';
 
   @override
   String get webDiagnostics => 'Diagnóstico web';
@@ -43075,6 +43260,53 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
       'Oculta el texto descriptivo de la película o el episodio.';
 
   @override
+  String get toggleMediaDescriptionVisibility =>
+      'Alternar visibilidad de descripciones de contenido';
+
+  @override
+  String get toggleMediaDescriptionVisibilityDescription =>
+      'Oculta las descripciones de contenido en distintas páginas de detalles.';
+
+  @override
+  String get mediaDescriptionVisibilityTitle =>
+      'Visibilidad de descripciones de contenido';
+
+  @override
+  String get hideMediaDescriptionMovie => 'Páginas de películas';
+
+  @override
+  String get hideMediaDescriptionMovieSubtitle =>
+      'Oculta las descripciones en las páginas de detalles de películas';
+
+  @override
+  String get hideMediaDescriptionShow => 'Páginas de series';
+
+  @override
+  String get hideMediaDescriptionShowSubtitle =>
+      'Oculta las descripciones en las páginas de detalles de series';
+
+  @override
+  String get hideMediaDescriptionSeason => 'Páginas de temporadas';
+
+  @override
+  String get hideMediaDescriptionSeasonSubtitle =>
+      'Oculta las descripciones en las páginas de detalles de temporadas';
+
+  @override
+  String get hideMediaDescriptionEpisode => 'Páginas de episodios';
+
+  @override
+  String get hideMediaDescriptionEpisodeSubtitle =>
+      'Oculta las descripciones en las páginas de detalles de episodios, listas de episodios de temporada y el panel del reproductor';
+
+  @override
+  String get hideMediaDescriptionBoxSet => 'Páginas de colecciones';
+
+  @override
+  String get hideMediaDescriptionBoxSetSubtitle =>
+      'Oculta las descripciones en las páginas de colecciones y packs';
+
+  @override
   String get detailUseSeriesThumbnails => 'Usar miniaturas de serie';
 
   @override
@@ -43711,14 +43943,6 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   @override
   String get modernCardsTransitionSpeedSubtitle =>
       'Ajusta la velocidad de animación al expandir las tarjetas modernas enfocadas';
-
-  @override
-  String get delayCardExpansionOnRapidScroll =>
-      'Retrasar expansión de tarjetas al desplazarse rápido';
-
-  @override
-  String get delayCardExpansionOnRapidScrollSubtitle =>
-      'Espera a que se detenga el desplazamiento antes de expandir las tarjetas modernas';
 
   @override
   String get animationSpeedExtraSlow => 'Muy lenta';
@@ -44431,7 +44655,7 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get settingsApplePlayerUiDescription =>
-      'El reproductor nativo estilo Apple no tiene transmisión, retraso de audio ni botón PiP, y su bloqueo de rotación solo funciona en TV en vivo';
+      'El reproductor nativo estilo Apple no tiene envío ni botón PiP, y su bloqueo de rotación solo funciona en TV en vivo';
 
   @override
   String get settingsApplePlayerUiStandard => 'Estándar';
@@ -44697,6 +44921,10 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   @override
   String get siloPlaybackEndedOnServer =>
       'El administrador finalizó esta sesión de reproducción en el servidor Silo.';
+
+  @override
+  String get siloPlaybackStoppedOnServer =>
+      'Se detuvo la reproducción en el servidor Silo.';
 
   @override
   String siloPinTitle(String name) {
@@ -46034,7 +46262,127 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   String get siloSectionTrendingThisWeek => 'Tendencia esta semana';
 
   @override
+  String get recordingsScopeMine => 'Mías';
+
+  @override
+  String get recordingsScopeEveryone => 'De todos';
+
+  @override
+  String get myRecordings => 'Mis grabaciones';
+
+  @override
+  String get myRecordingsEmpty =>
+      'Las grabaciones que programes van a aparecer acá.';
+
+  @override
+  String get addToMyRecordings => 'Agregar a Mis grabaciones';
+
+  @override
+  String get addedToMyRecordings => 'Agregado a Mis grabaciones';
+
+  @override
+  String get addSeriesToMyRecordings => 'Agregar serie a Mis grabaciones';
+
+  @override
+  String ownerRecordingOne(String name) {
+    return '$name está grabando esto';
+  }
+
+  @override
+  String ownerRecordingTwo(String first, String second) {
+    return '$first y $second están grabando esto';
+  }
+
+  @override
+  String ownerRecordingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count otros usuarios están grabando esto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ownerWaitingOne(String name) {
+    return '$name también está esperando esto';
+  }
+
+  @override
+  String ownerWaitingTwo(String first, String second) {
+    return '$first y $second también están esperando esto';
+  }
+
+  @override
+  String ownerWaitingMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count otros usuarios también están esperando esto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedCancelOne(String name) {
+    return '$name también tiene esto en Mis grabaciones. Cancelar lo detiene para todos.';
+  }
+
+  @override
+  String sharedCancelTwo(String first, String second) {
+    return '$first y $second también tienen esto en Mis grabaciones. Cancelar lo detiene para todos.';
+  }
+
+  @override
+  String sharedCancelMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count otros usuarios también tienen esto en Mis grabaciones. Cancelarlo lo detiene para todos.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedDeleteOne(String name) {
+    return '$name también tiene esto en Mis grabaciones. Eliminarlo lo borra para todos.';
+  }
+
+  @override
+  String sharedDeleteTwo(String first, String second) {
+    return '$first y $second también tienen esto en Mis grabaciones. Eliminarlo lo borra para todos.';
+  }
+
+  @override
+  String sharedDeleteMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count otros usuarios también tienen esto en Mis grabaciones. Eliminarlo lo borra para todos.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sharedKeep => 'Conservar';
+
+  @override
+  String get sharedCancelForEveryone => 'Cancelar para todos';
+
+  @override
+  String get sharedDeleteForEveryone => 'Eliminar para todos';
+
+  @override
+  String get sharedSeriesChange =>
+      'Otros usuarios también graban esta serie. Los cambios se aplican para todos.';
+
+  @override
+  String get sharedKeepAsIs => 'Dejar como está';
+
+  @override
+  String get sharedChangeForEveryone => 'Cambiar para todos';
 }
 
 /// The translations for Spanish Castilian, as used in the Dominican Republic (`es_DO`).

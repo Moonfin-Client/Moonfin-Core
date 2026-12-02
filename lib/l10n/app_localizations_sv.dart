@@ -199,21 +199,21 @@ class AppLocalizationsSv extends AppLocalizations {
   String get accountActive => 'Aktiv';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => 'Byt bild';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => 'Ta bort bilden';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => 'Byt profilbild';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return 'Den här bilden kan inte användas som profilbild på $server';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed => 'Det gick inte att uppdatera profilbilden';
 
   @override
   String get addUser => 'Lägg till användare';
@@ -4121,8 +4121,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get preferDefaultAudioTrack => 'Föredra standardljudspår';
 
   @override
-  String get preferDefaultAudioTrackDescription =>
-      'Föredra originalljudspåret framför lokaliserad dubbning.';
+  String get preferFileDefaultAudioTrackDescription =>
+      'Pick the track the file marks as default before matching languages.';
 
   @override
   String get preferAudioDescription => 'Föredra syntolkningsspår';
@@ -4312,7 +4312,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'Din Apple enhet avgör själv vilket ljud som ska skickas vidare till din mottagare utan att bearbetas. DTS och TrueHD avkodas alltid först på enheten.';
 
   @override
   String get settingsAudioPassthroughOutput => 'Genomgångsutgång';
@@ -5250,6 +5250,31 @@ class AppLocalizationsSv extends AppLocalizations {
   String get mediaBarSourceRandom => 'Slumpmässigt';
 
   @override
+  String get mediaBarSortOrder => 'Sort Order';
+
+  @override
+  String get mediaBarSortOrderDescription =>
+      'Order in which selected media bar slides are displayed';
+
+  @override
+  String get mediaBarSortDefault => 'Source Default';
+
+  @override
+  String get mediaBarSortRandom => 'Random';
+
+  @override
+  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+
+  @override
+  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+
+  @override
+  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+
+  @override
+  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+
+  @override
   String get mediaBarNewReleaseBanner => 'Banner för ny release';
 
   @override
@@ -5297,6 +5322,13 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get mediaBarNewMovieDetailDescription =>
       'Under ”Ny film” visas filmens slogan. Om det inte finns någon slogan visas endast rubriken.';
+
+  @override
+  String get mediaBarFollowedFirst => 'Followed Series First';
+
+  @override
+  String get mediaBarFollowedFirstDescription =>
+      'Series you\'ve started or marked as favorite come first.';
 
   @override
   String get moviesAndTvShows => 'Filmer och TV-program';
@@ -16700,14 +16732,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Justerar animationshastigheten när man expanderar moderna kort som är i fokus';
 
   @override
-  String get delayCardExpansionOnRapidScroll =>
-      'Fördröj kortutvidgning vid snabb rullning';
-
-  @override
-  String get delayCardExpansionOnRapidScrollSubtitle =>
-      'Väntar på att fokusförflyttningen ska avbrytas innan moderna kort visas';
-
-  @override
   String get animationSpeedExtraSlow => 'Extra långsamt';
 
   @override
@@ -17113,6 +17137,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get detailsScreenBackdrop => 'Bakgrund på detaljsidan';
 
   @override
+  String get shuffleBackdrops => 'Shuffle Backdrops';
+
+  @override
+  String get shuffleBackdropsDescription =>
+      'Display backdrops in server or randomized order';
+
+  @override
+  String get backdropDuration => 'Backdrop Duration';
+
+  @override
   String get detailsBackdropSize => 'Bakgrundens storlek';
 
   @override
@@ -17415,7 +17449,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUiDescription =>
-      'Apples inbyggda spelare har varken casting, ljudfördröjning eller PiP-knapp, och rotationslåset fungerar endast i Live TV';
+      'Apples inbyggda spelare har ingen knapp för casting eller PiP, och rotationslåset fungerar endast i Live TV';
 
   @override
   String get settingsApplePlayerUiStandard => 'Standard';
@@ -19136,4 +19170,27 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get sharedChangeForEveryone => 'Förändring för alla';
+
+  @override
+  String get showOriginalTitle => 'Show Original Title';
+
+  @override
+  String get showOriginalTitleDetailsDescription =>
+      'Display the original title on detail pages when it differs from the localized title';
+
+  @override
+  String get showOriginalTitleLibraryDescription =>
+      'Display the original title on library items when it differs from the localized title';
+
+  @override
+  String get originalTitleModeOff => 'Off';
+
+  @override
+  String get originalTitleModeReplace => 'Show Original Title';
+
+  @override
+  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+
+  @override
+  String get originalTitleModeParentheses => 'Show in Parentheses';
 }

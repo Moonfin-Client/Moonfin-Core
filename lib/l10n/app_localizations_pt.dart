@@ -4113,8 +4113,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get preferDefaultAudioTrack => 'Preferir Faixa de Áudio Padrão';
 
   @override
-  String get preferDefaultAudioTrackDescription =>
-      'Preferir a faixa de áudio original em vez da dublagem localizada.';
+  String get preferFileDefaultAudioTrackDescription =>
+      'Pick the track the file marks as default before matching languages.';
 
   @override
   String get preferAudioDescription => 'Preferir Faixas de Audiodescrição';
@@ -5241,6 +5241,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mediaBarSourceRandom => 'Random';
 
   @override
+  String get mediaBarSortOrder => 'Sort Order';
+
+  @override
+  String get mediaBarSortOrderDescription =>
+      'Order in which selected media bar slides are displayed';
+
+  @override
+  String get mediaBarSortDefault => 'Source Default';
+
+  @override
+  String get mediaBarSortRandom => 'Random';
+
+  @override
+  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+
+  @override
+  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+
+  @override
+  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+
+  @override
+  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+
+  @override
   String get mediaBarNewReleaseBanner => 'New Release Banner';
 
   @override
@@ -5288,6 +5313,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get mediaBarNewMovieDetailDescription =>
       'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+
+  @override
+  String get mediaBarFollowedFirst => 'Followed Series First';
+
+  @override
+  String get mediaBarFollowedFirstDescription =>
+      'Series you\'ve started or marked as favorite come first.';
 
   @override
   String get moviesAndTvShows => 'Filmes e Séries de TV';
@@ -16674,14 +16706,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Adjusts animation speed when expanding focused modern cards';
 
   @override
-  String get delayCardExpansionOnRapidScroll =>
-      'Delay Card Expansion on Rapid Scroll';
-
-  @override
-  String get delayCardExpansionOnRapidScrollSubtitle =>
-      'Waits for focus movement to pause before expanding modern cards';
-
-  @override
   String get animationSpeedExtraSlow => 'Extra Slow';
 
   @override
@@ -17082,6 +17106,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get detailsScreenBackdrop => 'Details Screen Backdrop';
+
+  @override
+  String get shuffleBackdrops => 'Shuffle Backdrops';
+
+  @override
+  String get shuffleBackdropsDescription =>
+      'Display backdrops in server or randomized order';
+
+  @override
+  String get backdropDuration => 'Backdrop Duration';
 
   @override
   String get detailsBackdropSize => 'Backdrop Size';
@@ -19087,6 +19121,29 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sharedChangeForEveryone => 'Change for Everyone';
+
+  @override
+  String get showOriginalTitle => 'Show Original Title';
+
+  @override
+  String get showOriginalTitleDetailsDescription =>
+      'Display the original title on detail pages when it differs from the localized title';
+
+  @override
+  String get showOriginalTitleLibraryDescription =>
+      'Display the original title on library items when it differs from the localized title';
+
+  @override
+  String get originalTitleModeOff => 'Off';
+
+  @override
+  String get originalTitleModeReplace => 'Show Original Title';
+
+  @override
+  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+
+  @override
+  String get originalTitleModeParentheses => 'Show in Parentheses';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -22784,10 +22841,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get preferDefaultAudioTrack => 'Preferir a faixa de áudio padrão';
-
-  @override
-  String get preferDefaultAudioTrackDescription =>
-      'Preferir a faixa de áudio original em vez da dublagem localizada.';
 
   @override
   String get preferAudioDescription => 'Preferir faixas de audiodescrição';
@@ -34002,14 +34055,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Ajuste a velocidade das animações dos cards modernos';
 
   @override
-  String get delayCardExpansionOnRapidScroll =>
-      'Atrasar expansão do card durante rolagem rápida';
-
-  @override
-  String get delayCardExpansionOnRapidScrollSubtitle =>
-      'Evita expandir cards enquanto você navega rapidamente pela lista';
-
-  @override
   String get animationSpeedExtraSlow => 'Extra lento';
 
   @override
@@ -38061,10 +38106,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get preferDefaultAudioTrack => 'Preferir faixa de áudio predefinida';
-
-  @override
-  String get preferDefaultAudioTrackDescription =>
-      'Dar prioridade à faixa de áudio marcada como predefinida nos metadados do ficheiro antes de comparar os idiomas preferidos.';
 
   @override
   String get preferAudioDescription => 'Preferir faixas de audiodescrição';
@@ -47691,14 +47732,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get modernCardsTransitionSpeedSubtitle =>
       'Ajustar a velocidade da animação de expansão dos cartões modernos selecionados';
-
-  @override
-  String get delayCardExpansionOnRapidScroll =>
-      'Adiar expansão dos cartões durante a navegação rápida';
-
-  @override
-  String get delayCardExpansionOnRapidScrollSubtitle =>
-      'Aguardar uma pausa na navegação antes de expandir os cartões modernos';
 
   @override
   String get animationSpeedExtraSlow => 'Muito lenta';

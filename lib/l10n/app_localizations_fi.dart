@@ -200,21 +200,21 @@ class AppLocalizationsFi extends AppLocalizations {
   String get accountActive => 'Aktiivinen';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => 'Vaihda kuva';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => 'Poista kuva';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => 'Vaihda profiilikuva';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return 'Tätä kuvaa ei voi käyttää profiilikuvana palvelimella $server';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed => 'Profiilikuvaa ei voitu päivittää';
 
   @override
   String get addUser => 'Lisää Käyttäjä';
@@ -4124,8 +4124,8 @@ class AppLocalizationsFi extends AppLocalizations {
   String get preferDefaultAudioTrack => 'Suosi oletusääniraitaa';
 
   @override
-  String get preferDefaultAudioTrackDescription =>
-      'Suosi alkuperäistä ääniraitaa dubatun sijaan.';
+  String get preferFileDefaultAudioTrackDescription =>
+      'Pick the track the file marks as default before matching languages.';
 
   @override
   String get preferAudioDescription => 'Suosi kuvailutulkkausraitoja';
@@ -4315,7 +4315,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'Apple laitteesi päättää itse, mikä ääni välitetään vahvistimeesi muuttamattomana. DTS- ja TrueHD-ääniformaatit dekoodataan aina ensin laitteessa.';
 
   @override
   String get settingsAudioPassthroughOutput => 'Passthrough Output';
@@ -4812,7 +4812,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get calculating => 'Lasketaan...';
 
   @override
-  String get downloadLocation => 'Lataa sijainti';
+  String get downloadLocation => 'Latausten Sijainti';
 
   @override
   String get defaultLabel => 'Oletus';
@@ -5255,6 +5255,31 @@ class AppLocalizationsFi extends AppLocalizations {
   String get mediaBarSourceRandom => 'Satunnainen';
 
   @override
+  String get mediaBarSortOrder => 'Sort Order';
+
+  @override
+  String get mediaBarSortOrderDescription =>
+      'Order in which selected media bar slides are displayed';
+
+  @override
+  String get mediaBarSortDefault => 'Source Default';
+
+  @override
+  String get mediaBarSortRandom => 'Random';
+
+  @override
+  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+
+  @override
+  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+
+  @override
+  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+
+  @override
+  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+
+  @override
   String get mediaBarNewReleaseBanner => 'Uuden julkaisun banneri';
 
   @override
@@ -5302,6 +5327,13 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get mediaBarNewMovieDetailDescription =>
       'Uuden elokuvan alla näytetään elokuvan slogan. Jos sloganeita ei ole, otsikko näkyy yksinään.';
+
+  @override
+  String get mediaBarFollowedFirst => 'Followed Series First';
+
+  @override
+  String get mediaBarFollowedFirstDescription =>
+      'Series you\'ve started or marked as favorite come first.';
 
   @override
   String get moviesAndTvShows => 'Elokuvat ja TV ohjelmat';
@@ -16720,14 +16752,6 @@ class AppLocalizationsFi extends AppLocalizations {
       'Säätää animaationopeutta, kun valittuna olevia moderneja kortteja avataan';
 
   @override
-  String get delayCardExpansionOnRapidScroll =>
-      'Viive laajennuskortin vierityksessä';
-
-  @override
-  String get delayCardExpansionOnRapidScrollSubtitle =>
-      'Odottaa, että liike pysähtyy, ennen kuin modernit kortit avataan';
-
-  @override
   String get animationSpeedExtraSlow => 'Erittäin Hidas';
 
   @override
@@ -17133,6 +17157,16 @@ class AppLocalizationsFi extends AppLocalizations {
   String get detailsScreenBackdrop => 'Tietonäytön taustakuva';
 
   @override
+  String get shuffleBackdrops => 'Shuffle Backdrops';
+
+  @override
+  String get shuffleBackdropsDescription =>
+      'Display backdrops in server or randomized order';
+
+  @override
+  String get backdropDuration => 'Backdrop Duration';
+
+  @override
   String get detailsBackdropSize => 'Taustakuvan koko';
 
   @override
@@ -17431,7 +17465,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUiDescription =>
-      'Applen omassa soittimessa ei ole suoratoistotoimintoa, äänen viivettä eikä PiP-painiketta, ja sen kiertolukitus toimii vain Live TV -tilassa';
+      'Applen omassa soittimessa ei ole casting- tai PiP-painiketta, ja sen kiertolukitus toimii vain Live TV -tilassa';
 
   @override
   String get settingsApplePlayerUiStandard => 'Standardi';
@@ -19154,4 +19188,27 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get sharedChangeForEveryone => 'Muutos kaikille';
+
+  @override
+  String get showOriginalTitle => 'Show Original Title';
+
+  @override
+  String get showOriginalTitleDetailsDescription =>
+      'Display the original title on detail pages when it differs from the localized title';
+
+  @override
+  String get showOriginalTitleLibraryDescription =>
+      'Display the original title on library items when it differs from the localized title';
+
+  @override
+  String get originalTitleModeOff => 'Off';
+
+  @override
+  String get originalTitleModeReplace => 'Show Original Title';
+
+  @override
+  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+
+  @override
+  String get originalTitleModeParentheses => 'Show in Parentheses';
 }

@@ -4147,8 +4147,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get preferDefaultAudioTrack => 'Preferă pista audio implicită';
 
   @override
-  String get preferDefaultAudioTrackDescription =>
-      'Preferă pista audio originală în locul dublajului localizat.';
+  String get preferFileDefaultAudioTrackDescription =>
+      'Pick the track the file marks as default before matching languages.';
 
   @override
   String get preferAudioDescription => 'Preferă pistele cu descriere audio';
@@ -5278,6 +5278,31 @@ class AppLocalizationsRo extends AppLocalizations {
   String get mediaBarSourceRandom => 'Aleatoriu';
 
   @override
+  String get mediaBarSortOrder => 'Sort Order';
+
+  @override
+  String get mediaBarSortOrderDescription =>
+      'Order in which selected media bar slides are displayed';
+
+  @override
+  String get mediaBarSortDefault => 'Source Default';
+
+  @override
+  String get mediaBarSortRandom => 'Random';
+
+  @override
+  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+
+  @override
+  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+
+  @override
+  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+
+  @override
+  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+
+  @override
   String get mediaBarNewReleaseBanner => 'New Release Banner';
 
   @override
@@ -5325,6 +5350,13 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get mediaBarNewMovieDetailDescription =>
       'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+
+  @override
+  String get mediaBarFollowedFirst => 'Followed Series First';
+
+  @override
+  String get mediaBarFollowedFirstDescription =>
+      'Series you\'ve started or marked as favorite come first.';
 
   @override
   String get moviesAndTvShows => 'Filme și seriale TV';
@@ -16745,14 +16777,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Ajustează viteza animației la extinderea cardurilor moderne focalizate';
 
   @override
-  String get delayCardExpansionOnRapidScroll =>
-      'Amână extinderea cardurilor la derulare rapidă';
-
-  @override
-  String get delayCardExpansionOnRapidScrollSubtitle =>
-      'Așteaptă ca mișcarea focalizării să se oprească înainte de a extinde cardurile moderne';
-
-  @override
   String get animationSpeedExtraSlow => 'Foarte lentă';
 
   @override
@@ -17155,6 +17179,16 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get detailsScreenBackdrop => 'Details Screen Backdrop';
+
+  @override
+  String get shuffleBackdrops => 'Shuffle Backdrops';
+
+  @override
+  String get shuffleBackdropsDescription =>
+      'Display backdrops in server or randomized order';
+
+  @override
+  String get backdropDuration => 'Backdrop Duration';
 
   @override
   String get detailsBackdropSize => 'Backdrop Size';
@@ -19160,4 +19194,27 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get sharedChangeForEveryone => 'Change for Everyone';
+
+  @override
+  String get showOriginalTitle => 'Show Original Title';
+
+  @override
+  String get showOriginalTitleDetailsDescription =>
+      'Display the original title on detail pages when it differs from the localized title';
+
+  @override
+  String get showOriginalTitleLibraryDescription =>
+      'Display the original title on library items when it differs from the localized title';
+
+  @override
+  String get originalTitleModeOff => 'Off';
+
+  @override
+  String get originalTitleModeReplace => 'Show Original Title';
+
+  @override
+  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+
+  @override
+  String get originalTitleModeParentheses => 'Show in Parentheses';
 }

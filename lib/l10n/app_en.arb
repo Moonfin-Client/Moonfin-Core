@@ -15640,14 +15640,6 @@
   "@modernCardsTransitionSpeedSubtitle": {
     "description": "Description for modern cards transition speed setting"
   },
-  "delayCardExpansionOnRapidScroll": "Delay Card Expansion on Rapid Scroll",
-  "@delayCardExpansionOnRapidScroll": {
-    "description": "Setting title for debouncing modern card expansion during rapid D-pad scrolling"
-  },
-  "delayCardExpansionOnRapidScrollSubtitle": "Waits for focus movement to pause before expanding modern cards",
-  "@delayCardExpansionOnRapidScrollSubtitle": {
-    "description": "Description for debouncing modern card expansion setting"
-  },
   "animationSpeedExtraSlow": "Extra Slow",
   "@animationSpeedExtraSlow": {
     "description": "Option label for extra slow animation speed"

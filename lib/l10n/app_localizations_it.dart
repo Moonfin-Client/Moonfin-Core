@@ -4124,8 +4124,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Preferisci la traccia audio predefinita';
 
   @override
-  String get preferDefaultAudioTrackDescription =>
-      'Preferisci la traccia audio originale rispetto al doppiaggio localizzato.';
+  String get preferFileDefaultAudioTrackDescription =>
+      'Pick the track the file marks as default before matching languages.';
 
   @override
   String get preferAudioDescription =>
@@ -5257,6 +5257,31 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mediaBarSourceRandom => 'Casuale';
 
   @override
+  String get mediaBarSortOrder => 'Sort Order';
+
+  @override
+  String get mediaBarSortOrderDescription =>
+      'Order in which selected media bar slides are displayed';
+
+  @override
+  String get mediaBarSortDefault => 'Source Default';
+
+  @override
+  String get mediaBarSortRandom => 'Random';
+
+  @override
+  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+
+  @override
+  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+
+  @override
+  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+
+  @override
+  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+
+  @override
   String get mediaBarNewReleaseBanner => 'Banner Novità';
 
   @override
@@ -5304,6 +5329,13 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get mediaBarNewMovieDetailDescription =>
       'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+
+  @override
+  String get mediaBarFollowedFirst => 'Followed Series First';
+
+  @override
+  String get mediaBarFollowedFirstDescription =>
+      'Series you\'ve started or marked as favorite come first.';
 
   @override
   String get moviesAndTvShows => 'Film e Serie TV';
@@ -16758,14 +16790,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Regola la velocità dell\'animazione quando si espandono le schede moderne con il focus';
 
   @override
-  String get delayCardExpansionOnRapidScroll =>
-      'Ritarda Espansione Schede con Scorrimento Rapido';
-
-  @override
-  String get delayCardExpansionOnRapidScrollSubtitle =>
-      'Attende che il focus si fermi prima di espandere le schede moderne';
-
-  @override
   String get animationSpeedExtraSlow => 'Molto Lenta';
 
   @override
@@ -17168,6 +17192,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get detailsScreenBackdrop => 'Sfondo Schermata Dettagli';
+
+  @override
+  String get shuffleBackdrops => 'Shuffle Backdrops';
+
+  @override
+  String get shuffleBackdropsDescription =>
+      'Display backdrops in server or randomized order';
+
+  @override
+  String get backdropDuration => 'Backdrop Duration';
 
   @override
   String get detailsBackdropSize => 'Dimensione Sfondo';
@@ -19183,4 +19217,27 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sharedChangeForEveryone => 'Change for Everyone';
+
+  @override
+  String get showOriginalTitle => 'Show Original Title';
+
+  @override
+  String get showOriginalTitleDetailsDescription =>
+      'Display the original title on detail pages when it differs from the localized title';
+
+  @override
+  String get showOriginalTitleLibraryDescription =>
+      'Display the original title on library items when it differs from the localized title';
+
+  @override
+  String get originalTitleModeOff => 'Off';
+
+  @override
+  String get originalTitleModeReplace => 'Show Original Title';
+
+  @override
+  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+
+  @override
+  String get originalTitleModeParentheses => 'Show in Parentheses';
 }
