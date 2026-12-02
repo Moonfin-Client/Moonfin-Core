@@ -9448,5 +9448,17 @@
     "sharedKeep": "रखना",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "जोड़ने की तिथि (सबसे नया पहले)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "जोड़ने की तिथि (सबसे पुराना पहले)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "बंद",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
