@@ -3,12 +3,26 @@ import 'dart:math';
 
 enum RepeatMode { none, repeatOne, repeatAll }
 
+/// Explicit launch classification, not membership of any queued media item.
+enum QueueSourceKind { playlist }
+
+/// Minimal live source context. Richer metadata may extend this value without
+/// creating a second, independently mutable playlist-session flag.
+class QueueSource {
+  const QueueSource.playlist() : kind = QueueSourceKind.playlist;
+
+  final QueueSourceKind kind;
+}
+
 class QueueService {
   final List<dynamic> _items = [];
   final List<dynamic> _originalOrder = [];
   int _currentIndex = -1;
   RepeatMode _repeatMode = RepeatMode.none;
   bool _shuffled = false;
+  QueueSource? _source;
+
+  QueueSource? get source => _source;
 
   final _queueChangedController = StreamController<void>.broadcast();
 
@@ -42,7 +56,8 @@ class QueueService {
     return null;
   }
 
-  void setQueue(List<dynamic> items, {int startIndex = 0}) {
+  void setQueue(List<dynamic> items, {int startIndex = 0, QueueSource? source}) {
+    _source = items.isEmpty ? null : source;
     _items
       ..clear()
       ..addAll(items);
@@ -136,6 +151,7 @@ class QueueService {
     final removedItem = _items.removeAt(index);
     _originalOrder.remove(removedItem);
     if (_items.isEmpty) {
+      _source = null;
       _currentIndex = -1;
     } else if (index < _currentIndex) {
       _currentIndex--;
@@ -190,6 +206,7 @@ class QueueService {
   }
 
   void clear() {
+    _source = null;
     _items.clear();
     _originalOrder.clear();
     _currentIndex = -1;
@@ -199,6 +216,7 @@ class QueueService {
   }
 
   void dispose() {
+    _source = null;
     _queueChangedController.close();
   }
 }

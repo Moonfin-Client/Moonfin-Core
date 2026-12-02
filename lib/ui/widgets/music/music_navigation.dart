@@ -283,11 +283,13 @@ Future<void> playMusicTrack(BuildContext context, AggregatedItem item) async {
 Future<void> playMusicTracks(
   BuildContext context,
   List<AggregatedItem> tracks, {
+  QueueSource? source,
   int startIndex = 0,
 }) async {
   if (tracks.isEmpty) return;
   await GetIt.instance<PlaybackManager>().playItems(
     tracks,
+    source: source,
     startIndex: startIndex,
   );
   if (context.mounted) context.push(Destinations.audioPlayer);

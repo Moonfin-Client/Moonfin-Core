@@ -105,6 +105,8 @@ class _Manager extends PlaybackManager {
   @override
   Future<void> playItems(
     List<dynamic> items, {
+    QueueSource? source,
+    bool Function()? isRequestActive,
     int startIndex = 0,
     Duration startPosition = Duration.zero,
     int? audioStreamIndex,

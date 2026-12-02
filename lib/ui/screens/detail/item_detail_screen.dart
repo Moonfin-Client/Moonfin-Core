@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:ui';
 
+import '../../../playback/queue_source.dart';
+
 import '../../theme/focus_foreground.dart';
 import '../../widgets/baked_gradient.dart';
 import '../../widgets/bounded_network_image.dart';
@@ -3723,6 +3725,7 @@ class _DetailContentState extends State<_DetailContent> {
             isPlaylist: isPlaylist,
             imageApi: viewModel.imageApi,
             onPlayTrack: (index) {
+              final source = queueSourceFor(item);
               final manager = GetIt.instance<PlaybackManager>();
               unawaited(() async {
                 final isAudio = displayedTracks.every(_isAudioItem);
@@ -3735,8 +3738,12 @@ class _DetailContentState extends State<_DetailContent> {
                   startPlayback: (launchSession) async {
                     await runPlaybackStart(
                       launchSession,
-                      () =>
-                          manager.playItems(displayedTracks, startIndex: index),
+                      () => manager.playItems(
+                        displayedTracks,
+                        startIndex: index,
+                        source: source,
+                        isRequestActive: () => launchSession?.isActive ?? true,
+                      ),
                     );
                     return true;
                   },
@@ -10289,6 +10296,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     bool useExternalPlayer = false,
   }) async {
     final manager = GetIt.instance<PlaybackManager>();
+    final source = queueSourceFor(item);
     final mediaStreams = _mediaStreamsForCurrentSelection(item);
     final audioStreams = mediaStreams
         .where((s) => s['Type'] == 'Audio')
@@ -10945,6 +10953,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               launchSession,
               () => manager.playItems(
                 tracks,
+                source: source,
+                isRequestActive: () => launchSession?.isActive ?? true,
                 startIndex: startIndex,
                 startPosition: startPosition,
                 enableDirectPlay: directAllowed,
@@ -11108,6 +11118,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     AggregatedItem item,
   ) async {
     final manager = GetIt.instance<PlaybackManager>();
+    final source = queueSourceFor(item);
     Future<({List<AggregatedItem> queue, bool isAudio, bool forceTranscode})?>
     prepareQueue(PlaybackLaunchSession? session) async {
       // With a player route already up, the session is the lifecycle: the
@@ -11159,6 +11170,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         launchSession,
         () => manager.playItems(
           prepared.queue,
+          source: source,
+          isRequestActive: () => launchSession?.isActive ?? true,
           enableDirectPlay: !prepared.forceTranscode,
           enableDirectStream: !prepared.forceTranscode,
         ),

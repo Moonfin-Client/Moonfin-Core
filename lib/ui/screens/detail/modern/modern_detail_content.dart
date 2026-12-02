@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' show Random;
 import 'dart:ui' show ImageFilter;
+
+import '../../../../playback/queue_source.dart';
 import 'package:collection/collection.dart';
 import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/offline_aware_image.dart';
@@ -4030,6 +4032,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   Future<void> _playTrack(BuildContext context, int index, [List<AggregatedItem>? tracksOverride]) async {
     final manager = GetIt.instance<PlaybackManager>();
     final tracks = tracksOverride ?? _vm.tracks;
+    final source = queueSourceFor(_vm.item);
     final isAudio = tracks.every(_isAudioItem);
     await launchPlayerWhilePreparing(
       context,
@@ -4040,7 +4043,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       startPlayback: (launchSession) async {
         await runPlaybackStart(
           launchSession,
-          () => manager.playItems(tracks, startIndex: index),
+          () => manager.playItems(
+            tracks,
+            startIndex: index,
+            source: source,
+            isRequestActive: () => launchSession?.isActive ?? true,
+          ),
         );
         return true;
       },

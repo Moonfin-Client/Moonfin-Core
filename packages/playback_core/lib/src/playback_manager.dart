@@ -3055,6 +3055,8 @@ class PlaybackManager implements AudioOwnable {
 
   Future<void> playItems(
     List<dynamic> items, {
+    QueueSource? source,
+    bool Function()? isRequestActive,
     int startIndex = 0,
     Duration startPosition = Duration.zero,
     int? audioStreamIndex,
@@ -3082,6 +3084,7 @@ class PlaybackManager implements AudioOwnable {
     bool stopCurrentAsFinished = false,
   }) async {
     _beginNewPlaybackSource('the viewer tuned somewhere else');
+    final intent = _viewerIntentGeneration;
     _viewerPaused = !autoPlay;
     _clearPendingItemOverrides();
     _vetoedAudioCodecs.clear();
@@ -3127,6 +3130,10 @@ class PlaybackManager implements AudioOwnable {
       ),
     );
     await _stopAndReportCurrent(finished: stopCurrentAsFinished);
+    // Commit source and queue only while this launch still owns the request.
+    if (intent != _viewerIntentGeneration || isRequestActive?.call() == false) {
+      return;
+    }
     _secondarySubtitleStreamIndex = null;
     _secondarySubtitleDelaySeconds = 0;
     _resetBackendSelectionLock();
@@ -3153,7 +3160,7 @@ class PlaybackManager implements AudioOwnable {
       final adjusted = adjuster(currentItem, startPosition);
       startPosition = adjusted < Duration.zero ? Duration.zero : adjusted;
     }
-    queueService.setQueue(items, startIndex: startIndex);
+    queueService.setQueue(items, startIndex: startIndex, source: source);
 
     final forceExternal = _forceExternalPlayerOnce;
     _forceExternalPlayerOnce = false;

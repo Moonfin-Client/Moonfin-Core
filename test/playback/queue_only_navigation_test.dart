@@ -140,6 +140,34 @@ void main() {
       ..setResolver(_StubResolver(const []));
   });
 
+  test('explicit source propagates atomically and ordinary replacement clears it', () async {
+    const source = QueueSource.playlist();
+    await manager.playItems([a, b, a], source: source, startIndex: 2);
+    expect(manager.queueService.source, same(source));
+    await manager.playFromQueue(1);
+    expect(manager.queueService.source, same(source));
+    await manager.playItems([c]);
+    expect(manager.queueService.source, isNull);
+    await manager.stop();
+    manager.dispose();
+  });
+
+  test('abandoned playlist launch cannot stamp a queue after a pending stop', () async {
+    await manager.playItems([a]);
+    backend.stopGate = Completer<void>();
+    var active = true;
+    final pending = manager.playItems([b], source: const QueueSource.playlist(),
+      isRequestActive: () => active);
+    await Future<void>.delayed(Duration.zero);
+    active = false;
+    final stopping = manager.stop(userInitiated: false);
+    backend.stopGate!.complete();
+    await Future.wait([pending, stopping]);
+    expect(manager.queueService.items, isEmpty);
+    expect(manager.queueService.source, isNull);
+    manager.dispose();
+  });
+
   test('existing index selection preserves mixed duplicate queue and chapters do not interfere', () async {
     final episode = <String, dynamic>{'Id': 'episode', 'Type': 'Episode'};
     final original = [a, episode, a, b];
