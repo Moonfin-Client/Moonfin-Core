@@ -7931,5 +7931,9 @@
     "sharedKeep": "Mantener",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "originalTitleModeOff": "Apagado",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
