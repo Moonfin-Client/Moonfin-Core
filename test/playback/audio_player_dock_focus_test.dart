@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/repositories/item_mutation_repository.dart';
 import 'package:moonfin/data/services/cast/cast_service.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
@@ -22,9 +25,16 @@ class _Mutations extends Fake implements ItemMutationRepository {}
 
 class _Manager extends PlaybackManager {
   final transport = <String>[];
+  bool offline = false;
+
+  @override
+  bool get isOfflinePlayback => offline;
 
   @override
   Future<void> resume() async => transport.add('resume');
+
+  @override
+  Future<void> pause() async => transport.add('pause');
 
   @override
   void toggleShuffle() => transport.add('shuffle');
@@ -61,6 +71,13 @@ void main() {
   Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
     await tester.sendKeyEvent(key);
     await tester.pump();
+  }
+
+  // The playing track's marquee never settles, so time is pumped instead.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
 
   // Every control sits in one dock row, so left and right reach all of them
@@ -130,6 +147,168 @@ void main() {
       'resume',
       'resume',
     ]);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  const linkedTrack = AggregatedItem(
+    id: 't1',
+    serverId: 'srv',
+    rawData: {
+      'Type': 'Audio',
+      'MediaType': 'Audio',
+      'Name': 'Get Lucky',
+      'Artists': ['Daft Punk'],
+      'Album': 'Random Access Memories',
+      'AlbumId': 'al1',
+      'ArtistItems': [
+        {'Name': 'Daft Punk', 'Id': 'ar1'},
+      ],
+    },
+  );
+
+  // The player opens over a home screen, so Back from an opened page shows
+  // whether that page replaced the player or stacked on it.
+  Future<GoRouter> openPlayer(WidgetTester tester) async {
+    manager.queueService.setQueue([linkedTrack]);
+    final router = GoRouter(
+      initialLocation: '/home',
+      routes: [
+        GoRoute(path: '/home', builder: (_, _) => const Text('home')),
+        GoRoute(path: '/player', builder: (_, _) => const AudioPlayerScreen()),
+        GoRoute(
+          path: '/item/:itemId',
+          builder: (_, state) =>
+              Text('detail ${state.pathParameters['itemId']}'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en')],
+        routerConfig: router,
+      ),
+    );
+    unawaited(router.push('/player'));
+    await settle(tester);
+    return router;
+  }
+
+  Future<void> expectPlayerReplacedBy(
+    WidgetTester tester,
+    GoRouter router,
+    String page,
+  ) async {
+    expect(find.text(page), findsOneWidget);
+    router.pop();
+    await settle(tester);
+    expect(find.text('home'), findsOneWidget);
+    expect(find.byType(AudioPlayerScreen), findsNothing);
+  }
+
+  testWidgets('the D-pad opens the playing track\'s artist from the dock', (
+    tester,
+  ) async {
+    final router = await openPlayer(tester);
+
+    // Go To is three steps left of play, past previous and shuffle.
+    for (var i = 0; i < 3; i++) {
+      await press(tester, LogicalKeyboardKey.arrowLeft);
+    }
+    await press(tester, LogicalKeyboardKey.select);
+    await settle(tester);
+
+    // The sheet opens on the album, with the artist under it.
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.select);
+    await settle(tester);
+
+    await expectPlayerReplacedBy(tester, router, 'detail ar1');
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('tapping the album line opens the album', (tester) async {
+    final router = await openPlayer(tester);
+
+    await tester.tap(find.text('Random Access Memories').first);
+    await settle(tester);
+
+    await expectPlayerReplacedBy(tester, router, 'detail al1');
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  Future<GoRouter> openPhoneMenu(WidgetTester tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final router = await openPlayer(tester);
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await settle(tester);
+    return router;
+  }
+
+  testWidgets('the phone menu opens the album', (tester) async {
+    final router = await openPhoneMenu(tester);
+
+    await tester.tap(find.text('Go to Album'));
+    await settle(tester);
+
+    await expectPlayerReplacedBy(tester, router, 'detail al1');
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  Future<void> setSleepTimerAndOpenAlbum(WidgetTester tester) async {
+    await openPhoneMenu(tester);
+    await tester.tap(find.text('15 min'));
+    await tester.tap(find.text('Go to Album'));
+    await settle(tester);
+    expect(find.byType(AudioPlayerScreen), findsNothing);
+  }
+
+  testWidgets('a sleep timer keeps running once the album opens', (
+    tester,
+  ) async {
+    await setSleepTimerAndOpenAlbum(tester);
+
+    await tester.pump(const Duration(minutes: 15));
+    expect(manager.transport, ['pause']);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a leftover music sleep timer leaves a video playing', (
+    tester,
+  ) async {
+    await setSleepTimerAndOpenAlbum(tester);
+    manager.queueService.setQueue([
+      const AggregatedItem(
+        id: 'm1',
+        serverId: 'srv',
+        rawData: {'Type': 'Movie', 'MediaType': 'Video'},
+      ),
+    ]);
+
+    await tester.pump(const Duration(minutes: 15));
+    expect(manager.transport, isEmpty);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('offline playback offers no album or artist links', (
+    tester,
+  ) async {
+    manager.offline = true;
+    await openPlayer(tester);
+
+    expect(find.byTooltip('Go to Album or Artist'), findsNothing);
+    await tester.tap(find.text('Random Access Memories').first);
+    await settle(tester);
+    expect(find.byType(AudioPlayerScreen), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });

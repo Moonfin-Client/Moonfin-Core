@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
@@ -10,6 +11,8 @@ import '../../../data/models/aggregated_item.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../navigation/destinations.dart';
+import '../adaptive/sf_symbol.dart';
+import '../overlay_sheet.dart';
 
 /// The screens a music library's categories open.
 enum MusicCategoryKind {
@@ -113,6 +116,93 @@ void openMusicItem(
   context.push(
     Destinations.item(item.id, serverId: item.serverId, autoPlay: autoPlay),
   );
+}
+
+// The page takes the player's place instead of stacking on it, so playing
+// something from that page can't open a second player above the first.
+void _replacePlayer(BuildContext context, AggregatedItem track, String id) =>
+    context.pushReplacement(Destinations.item(id, serverId: track.serverId));
+
+/// Opens the album [track] is on in place of the player.
+void openTrackAlbum(BuildContext context, AggregatedItem track) {
+  final albumId = track.albumLinkId;
+  if (albumId != null) _replacePlayer(context, track, albumId);
+}
+
+/// Opens [track]'s artist in place of the player, asking which one when it
+/// has several.
+Future<void> openTrackArtist(BuildContext context, AggregatedItem track) async {
+  final artists = track.artistLinks;
+  if (artists.length == 1) {
+    _replacePlayer(context, track, artists.single.id);
+  } else if (artists.length > 1) {
+    await showTrackLinksSheet(context, track, includeAlbum: false);
+  }
+}
+
+/// Lists [track]'s album and artists and opens the one picked in place of
+/// the player.
+Future<void> showTrackLinksSheet(
+  BuildContext context,
+  AggregatedItem track, {
+  bool includeAlbum = true,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final albumId = includeAlbum ? track.albumLinkId : null;
+  final links = [
+    if (albumId != null)
+      (
+        id: albumId,
+        icon: Icons.album_rounded,
+        title: track.album ?? l10n.album,
+        subtitle: l10n.goToAlbum,
+      ),
+    for (final artist in track.artistLinks)
+      (
+        id: artist.id,
+        icon: Icons.person_rounded,
+        title: artist.name,
+        subtitle: l10n.goToArtist,
+      ),
+  ];
+  if (links.isEmpty) return;
+
+  final picked = await showFocusRestoringModalBottomSheet<String>(
+    context: context,
+    backgroundColor: AppColorScheme.surface,
+    builder: (sheetContext) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (index, link) in links.indexed)
+              ListTile(
+                autofocus: index == 0,
+                leading: AdaptiveIcon(
+                  link.icon,
+                  color: AppColorScheme.onSurface,
+                ),
+                title: Text(
+                  link.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColorScheme.onSurface),
+                ),
+                subtitle: Text(
+                  link.subtitle,
+                  style: TextStyle(
+                    color: AppColorScheme.onSurface.withValues(alpha: 0.6),
+                  ),
+                ),
+                onTap: () => Navigator.of(sheetContext).pop(link.id),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (picked != null && context.mounted) _replacePlayer(context, track, picked);
 }
 
 Future<void> playMusicTrack(BuildContext context, AggregatedItem item) async {
