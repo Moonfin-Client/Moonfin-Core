@@ -12272,10 +12272,6 @@ Duration? detailRuntimeForItem(
   if (ticks is num && ticks > 0) {
     return Duration(microseconds: (ticks ~/ 10));
   }
-  final itemRuntime = item.runtime;
-  if (itemRuntime != null && itemRuntime > Duration.zero) {
-    return itemRuntime;
-  }
   if (item.type == 'Season' && episodes.isNotEmpty) {
     var totalMs = 0;
     for (final ep in episodes) {
@@ -12285,6 +12281,10 @@ Duration? detailRuntimeForItem(
     if (totalMs > 0) {
       return Duration(milliseconds: totalMs);
     }
+  }
+  final itemRuntime = item.runtime;
+  if (itemRuntime != null && itemRuntime > Duration.zero) {
+    return itemRuntime;
   }
   return null;
 }

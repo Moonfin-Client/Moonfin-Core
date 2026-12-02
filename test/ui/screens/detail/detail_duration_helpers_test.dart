@@ -44,8 +44,8 @@ void main() {
       );
     });
 
-    test('sums positive episode runtimes for seasons without own runtime', () {
-      final season = _item(id: 's1', type: 'Season');
+    test('prefers summed positive episode runtimes over season item runtime', () {
+      final season = _item(id: 's1', type: 'Season', runtimeMinutes: 300);
       final episodes = [
         _item(id: 'e1', type: 'Episode', runtimeMinutes: 42),
         _item(id: 'e2', type: 'Episode', runtimeMinutes: 0),
@@ -55,6 +55,10 @@ void main() {
       expect(
         detailRuntimeForItem(season, null, episodes: episodes),
         const Duration(minutes: 90),
+      );
+      expect(
+        detailRuntimeForItem(season, null),
+        const Duration(minutes: 300),
       );
     });
 

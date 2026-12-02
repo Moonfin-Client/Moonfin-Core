@@ -979,7 +979,10 @@ void main() {
       await pumpContent(tester, vm);
 
       expect(find.text('1h 46m'), findsOneWidget);
-      expect(find.textContaining('Ends at '), findsOneWidget);
+      expect(
+        find.textContaining(RegExp(r'^Ends at \d{1,2}:\d{2}( (AM|PM))?$')),
+        findsOneWidget,
+      );
     });
   });
 }
