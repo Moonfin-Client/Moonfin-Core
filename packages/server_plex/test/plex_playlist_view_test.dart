@@ -35,22 +35,6 @@ void main() {
     },
   );
   test(
-    'mixed metadata IDs resolve the virtual view locally without leaking its ID',
-    () async {
-      final (dio, requests) = fixture({
-        'Metadata': [
-          {'ratingKey': '7', 'type': 'movie', 'title': 'Fixture'},
-        ],
-      });
-      final result = await PlexItemsApi(dio).getItems(ids: [viewId, '7']);
-      expect(
-        [for (final item in result['Items'] as List) item['Id']],
-        [viewId, '7'],
-      );
-      expect(requests.map((r) => r.path), ['/library/metadata/7']);
-    },
-  );
-  test(
     'virtual library uses existing playlist paging search and sort without section ID',
     () async {
       final (dio, requests) = fixture({

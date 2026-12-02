@@ -155,13 +155,6 @@ class PlexItemsApi implements ItemsApi {
     }
 
     if (ids != null && ids.isNotEmpty) {
-      if (ids.contains(plexPlaylistsViewId)) {
-        return plexItemsResult(
-          await Future.wait([
-            for (final id in ids) getItem(id, fields: fields),
-          ]),
-        );
-      }
       final container = await plexContainer(
         _dio,
         '/library/metadata/${ids.join(',')}',
