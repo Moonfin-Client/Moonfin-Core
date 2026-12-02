@@ -1625,6 +1625,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get goToSeries => '前往剧集';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => '编辑元数据';
 
   @override
@@ -5072,7 +5081,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaBarSourceRandom => '随机';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => '排序方式';
 
   @override
   String get mediaBarSortOrderDescription =>
@@ -5082,13 +5091,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaBarSortDefault => 'Source Default';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => '随机';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest => '添加日期（最新优先）';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest => '添加日期（最旧优先）';
 
   @override
   String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
@@ -18213,7 +18222,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'Display the original title on library items when it differs from the localized title';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => '关';
 
   @override
   String get originalTitleModeReplace => 'Show Original Title';
@@ -21357,6 +21366,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get contentType => '內容類型';
+
+  @override
+  String get mediaBarSortDateAddedNewest => '加入日期（由新到舊）';
+
+  @override
+  String get mediaBarSortDateAddedOldest => '加入日期（由舊到新）';
 
   @override
   String get moviesAndTvShows => '電影和電視節目';
@@ -27604,4 +27619,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sharedKeep => '保持';
+
+  @override
+  String get originalTitleModeOff => '關閉';
 }

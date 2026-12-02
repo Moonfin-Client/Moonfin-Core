@@ -646,7 +646,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get performanceModeSubtitle =>
-      'Auto measures this device and holds back on the ones short on memory, which keeps fewer images in memory and leaves trailers as still images. Takes full effect on the next launch.';
+      'Automatinis režimas įvertina šį įrenginį ir apriboja tuos, kuriems trūksta atminties: atmintyje laikoma mažiau paveikslėlių, o anonsai rodomi kaip statiniai paveikslėliai. Visiškai įsigalios kitą kartą paleidus.';
 
   @override
   String get performanceModeAuto => 'Auto';
@@ -1670,6 +1670,15 @@ class AppLocalizationsLt extends AppLocalizations {
   String get goToSeries => 'Eiti į serialą';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Redaguoti metaduomenis';
 
   @override
@@ -2373,7 +2382,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get shortcutStopPlayback => 'Stop playback';
 
   @override
-  String get shortcutNextItem => 'Next item';
+  String get shortcutNextItem => 'Kitas elementas';
 
   @override
   String get shortcutPreviousItem => 'Previous item';
@@ -2385,7 +2394,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get shortcutShowShortcuts => 'Show this list';
 
   @override
-  String get shortcutNextPage => 'Next page';
+  String get shortcutNextPage => 'Kitas puslapis';
 
   @override
   String get shortcutPreviousPage => 'Previous page';
@@ -2727,7 +2736,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String nextSeriesRecording(String dateTime) {
-    return 'Next series recording: $dateTime';
+    return 'Kitas serialo įrašymas: $dateTime';
   }
 
   @override
@@ -3126,7 +3135,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get savedMediaOpenShow => 'Open show';
 
   @override
-  String get savedMediaPlayNextUnwatched => 'Play next unwatched';
+  String get savedMediaPlayNextUnwatched => 'Leisti kitą nežiūrėtą';
 
   @override
   String get savedMediaRead => 'Skaityti';
@@ -5256,10 +5265,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get mediaBarSortRandom => 'Random';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest => 'Pridėjimo data (nuo naujausių)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest => 'Pridėjimo data (nuo seniausių)';
 
   @override
   String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
@@ -7469,11 +7478,11 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name Id';
+    return '$name ID';
   }
 
   @override
-  String get adminExternalIdTypePerson => 'Person';
+  String get adminExternalIdTypePerson => 'Asmuo';
 
   @override
   String get adminExternalIdTypeArtist => 'Atlikėjas';
@@ -7482,7 +7491,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminExternalIdTypeAlbumArtist => 'Albumo atlikėjas';
 
   @override
-  String get adminExternalIdTypeOtherArtist => 'Other Artist';
+  String get adminExternalIdTypeOtherArtist => 'Kitas atlikėjas';
 
   @override
   String get adminExternalIdTypeReleaseGroup => 'Išleidimo grupė';
@@ -11761,7 +11770,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Nėra pasiekiamų nuotolinio atkūrimo įrenginių.\n\nJei naudojate „iOS“, „AirPlay“ taikiniai simuliatoriuje gali būti nepasiekiami.';
 
   @override
-  String get trackActionPlayNext => 'Leisti toliau';
+  String get trackActionPlayNext => 'Leisti kitą';
 
   @override
   String get trackActionViewDetails => 'Peržiūrėti išsamią informaciją';
@@ -11883,7 +11892,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get upNext => 'Toliau';
 
   @override
-  String get playNext => 'Leisti toliau';
+  String get playNext => 'Leisti kitą';
 
   @override
   String get stillWatchingContent =>
@@ -14135,7 +14144,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String achievementsPointsToNextRank(int points, String tier) {
-    return '$points points to $tier';
+    return '$points taškų iki $tier';
   }
 
   @override
@@ -14413,7 +14422,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get achievementsDoubleCreditBody =>
-      'The next thing you finish counts twice towards badges.';
+      'Kitas jūsų pabaigtas elementas ženkleliams įskaitomas dvigubai.';
 
   @override
   String get achievementsStreakFreeze => 'Streak Freeze';
@@ -16320,7 +16329,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get setupMediaBarGalleryHint =>
-      'The featured title opened up, with the next few lined up beside it.';
+      'Pagrindinis pavadinimas išsiskleidė, o keli kiti išrikiuoti šalia jo.';
 
   @override
   String get setupMediaBarBannerHint =>
@@ -18301,17 +18310,17 @@ class AppLocalizationsLt extends AppLocalizations {
       'End the upcoming rows with a card that opens the calendar';
 
   @override
-  String get showNextAirDate => 'Next air date at the end';
+  String get showNextAirDate => 'Kito epizodo transliacijos data – pabaigoje';
 
   @override
   String get showNextAirDateSubtitle =>
       'Kai kito epizodo jūsų bibliotekoje dar nėra, epizodo pabaigos kortelėje nurodoma, kada jis bus rodomas';
 
   @override
-  String get afterHoursTitle => 'After Hours';
+  String get afterHoursTitle => 'Po darbo valandų';
 
   @override
-  String get afterHoursUnlocked => 'After Hours unlocked';
+  String get afterHoursUnlocked => 'Atrakinta „Po darbo valandų“';
 
   @override
   String afterHoursPressesLeft(int count) {
@@ -18804,7 +18813,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
 
   @override
-  String get siloSectionNextInYourSeries => 'Next in Your Series';
+  String get siloSectionNextInYourSeries => 'Kitas jūsų serialuose';
 
   @override
   String get siloSectionPickedFromYourHistory => 'Picked from your history';
@@ -19120,7 +19129,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'Display the original title on library items when it differs from the localized title';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => 'Išjungta';
 
   @override
   String get originalTitleModeReplace => 'Show Original Title';

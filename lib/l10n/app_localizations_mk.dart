@@ -1670,6 +1670,15 @@ class AppLocalizationsMk extends AppLocalizations {
   String get goToSeries => 'Одете во Серии';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Уреди метаподатоци';
 
   @override
@@ -5257,10 +5266,12 @@ class AppLocalizationsMk extends AppLocalizations {
   String get mediaBarSortRandom => 'Random';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest =>
+      'Датум на додавање (најновите први)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest =>
+      'Датум на додавање (најстарите први)';
 
   @override
   String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
@@ -19124,7 +19135,7 @@ class AppLocalizationsMk extends AppLocalizations {
       'Display the original title on library items when it differs from the localized title';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => 'Исклучено';
 
   @override
   String get originalTitleModeReplace => 'Show Original Title';

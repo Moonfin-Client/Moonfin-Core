@@ -1678,6 +1678,15 @@ class AppLocalizationsCa extends AppLocalizations {
   String get goToSeries => 'Ves a la sèrie';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Edita les metadades';
 
   @override
@@ -5286,29 +5295,33 @@ class AppLocalizationsCa extends AppLocalizations {
   String get mediaBarSourceRandom => 'Aleatori';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Ordre';
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'Ordre en què es mostren les diapositives seleccionades de la barra multimèdia';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Per defecte de la font';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => 'Aleatori';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest =>
+      'Data d\'addició (més recents primer)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest =>
+      'Data d\'addició (més antigues primer)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest =>
+      'Data de llançament (més recents primer)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest =>
+      'Data de llançament (més antigues primer)';
 
   @override
   String get mediaBarNewReleaseBanner => 'Bàner de novetat';
@@ -19374,25 +19387,25 @@ class AppLocalizationsCa extends AppLocalizations {
   String get sharedChangeForEveryone => 'Canvia per a tothom';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => 'Mostra el títol original';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      'Mostra el títol original a les pàgines de detalls quan és diferent del títol localitzat';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      'Mostra el títol original als elements de la biblioteca quan és diferent del títol localitzat';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => 'Desactivat';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => 'Mostra el títol original';
 
   @override
   String get originalTitleModeSubtitle => 'Show as Sub-Title';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => 'Mostra entre parèntesis';
 }

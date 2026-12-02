@@ -1663,6 +1663,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get goToSeries => 'সিরিজে যান';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'মেটাডেটা সম্পাদনা করুন';
 
   @override
@@ -5233,10 +5242,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get mediaBarSortRandom => 'Random';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest => 'যোগ করার তারিখ (নতুন আগে)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest => 'যোগ করার তারিখ (পুরোনো আগে)';
 
   @override
   String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
@@ -19038,7 +19047,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'Display the original title on library items when it differs from the localized title';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => 'বন্ধ';
 
   @override
   String get originalTitleModeReplace => 'Show Original Title';

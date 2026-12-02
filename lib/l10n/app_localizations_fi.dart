@@ -1673,6 +1673,15 @@ class AppLocalizationsFi extends AppLocalizations {
   String get goToSeries => 'Avaa sarja';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Muokkaa metatietoja';
 
   @override
@@ -4125,7 +4134,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      'Valitse se raita, jonka tiedosto merkitsee oletukseksi ennen kielten täsmäyttämistä.';
 
   @override
   String get preferAudioDescription => 'Suosi kuvailutulkkausraitoja';
@@ -5255,29 +5264,30 @@ class AppLocalizationsFi extends AppLocalizations {
   String get mediaBarSourceRandom => 'Satunnainen';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Lajittelujärjestys';
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'Valittujen mediapalkin diojen näyttöjärjestys';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Lähde Oletus';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => 'Satunnainen';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest => 'Lisäyspäivä (uusimmat ensin)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest => 'Lisäyspäivä (vanhimmat ensin)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest => 'Julkaisupäivä (uusimmat ensin)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest =>
+      'Julkaisupäivä (vanhimmasta alkaen)';
 
   @override
   String get mediaBarNewReleaseBanner => 'Uuden julkaisun banneri';
@@ -5329,11 +5339,11 @@ class AppLocalizationsFi extends AppLocalizations {
       'Uuden elokuvan alla näytetään elokuvan slogan. Jos sloganeita ei ole, otsikko näkyy yksinään.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => 'Seuratut sarjat ensin';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      'Ensimmäisenä näkyvät sarjat, jotka olet aloittanut tai merkinnyt suosikeiksi.';
 
   @override
   String get moviesAndTvShows => 'Elokuvat ja TV ohjelmat';
@@ -17157,14 +17167,14 @@ class AppLocalizationsFi extends AppLocalizations {
   String get detailsScreenBackdrop => 'Tietonäytön taustakuva';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => 'Sekoita taustakuvia';
 
   @override
   String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+      'Näytä taustakuvia palvelimen järjestyksessä tai satunnaisessa järjestyksessä';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => 'Taustan kesto';
 
   @override
   String get detailsBackdropSize => 'Taustakuvan koko';
@@ -19190,25 +19200,25 @@ class AppLocalizationsFi extends AppLocalizations {
   String get sharedChangeForEveryone => 'Muutos kaikille';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => 'Näytä alkuperäinen otsikko';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      'Näytä alkuperäinen otsikko yksityiskohtaisilla sivuilla, jos se eroaa lokalisoidusta otsikosta';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      'Näytä kirjaston aineistojen alkuperäinen nimi, jos se eroaa lokalisoidusta nimestä';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => 'Pois';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => 'Näytä alkuperäinen otsikko';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'Näytä alaotsikkona';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => 'Näytä suluissa';
 }

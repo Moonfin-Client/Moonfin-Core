@@ -1670,6 +1670,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goToSeries => 'Ga naar Serie';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Metagegevens bewerken';
 
   @override
@@ -5237,7 +5246,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get mediaBarSourceRandom => 'Willekeurig';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Sorteervolgorde';
 
   @override
   String get mediaBarSortOrderDescription =>
@@ -5247,13 +5256,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get mediaBarSortDefault => 'Source Default';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => 'Willekeurig';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest => 'Datum toegevoegd (nieuwste eerst)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest => 'Datum toegevoegd (oudste eerst)';
 
   @override
   String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
@@ -19109,7 +19118,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Display the original title on library items when it differs from the localized title';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => 'Uit';
 
   @override
   String get originalTitleModeReplace => 'Show Original Title';

@@ -1668,6 +1668,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goToSeries => 'Gå till serien';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Redigera metadata';
 
   @override
@@ -4122,7 +4131,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      'Välj det spår som filen markerar som standard innan du matchar språk.';
 
   @override
   String get preferAudioDescription => 'Föredra syntolkningsspår';
@@ -5250,29 +5259,29 @@ class AppLocalizationsSv extends AppLocalizations {
   String get mediaBarSourceRandom => 'Slumpmässigt';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Sorteringsordning';
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'Ordning i vilken de valda bilderna i mediefältet visas';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Standardkälla';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => 'Slumpmässigt';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest => 'Tillagt datum (nyaste först)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest => 'Tillagt datum (äldsta först)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest => 'Utgivningsdatum (nyaste först)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest => 'Utgivningsdatum (äldsta först)';
 
   @override
   String get mediaBarNewReleaseBanner => 'Banner för ny release';
@@ -5324,11 +5333,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Under ”Ny film” visas filmens slogan. Om det inte finns någon slogan visas endast rubriken.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => 'Följde serien först';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      'Serier som du har börjat titta på eller markerat som favoriter visas först.';
 
   @override
   String get moviesAndTvShows => 'Filmer och TV-program';
@@ -17137,14 +17146,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get detailsScreenBackdrop => 'Bakgrund på detaljsidan';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => 'Blandade bakgrunder';
 
   @override
   String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+      'Visa bakgrunder i serverordning eller slumpmässig ordning';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => 'Bakgrundens varaktighet';
 
   @override
   String get detailsBackdropSize => 'Bakgrundens storlek';
@@ -19172,25 +19181,25 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sharedChangeForEveryone => 'Förändring för alla';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => 'Visa originaltitel';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      'Visa den ursprungliga titeln på detaljsidorna när den skiljer sig från den lokaliserade titeln';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      'Visa originaltiteln på biblioteksobjekten när den skiljer sig från den lokaliserade titeln';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => 'Av';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => 'Visa originaltiteln';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'Visa som underrubrik';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => 'Visa inom parentes';
 }

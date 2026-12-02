@@ -1666,6 +1666,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get goToSeries => 'Diziye Git';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Meta Verileri Düzenle';
 
   @override
@@ -5235,7 +5244,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mediaBarSourceRandom => 'Rastgele';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Sıralama Düzeni';
 
   @override
   String get mediaBarSortOrderDescription =>
@@ -5245,13 +5254,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mediaBarSortDefault => 'Source Default';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => 'Rastgele';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest => 'Ekleme Tarihi (Önce En Yeni)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest => 'Ekleme Tarihi (Önce En Eski)';
 
   @override
   String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
@@ -19116,7 +19125,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Display the original title on library items when it differs from the localized title';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => 'Kapalı';
 
   @override
   String get originalTitleModeReplace => 'Show Original Title';

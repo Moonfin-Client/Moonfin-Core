@@ -1663,6 +1663,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goToSeries => 'Go to Series';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Edit Metadata';
 
   @override
@@ -23248,6 +23257,18 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get mediaBarSourceRandom => 'Random';
 
   @override
+  String get mediaBarSortOrder => 'Sort Order';
+
+  @override
+  String get mediaBarSortRandom => 'Random';
+
+  @override
+  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+
+  @override
+  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+
+  @override
   String get moviesAndTvShows => 'Movies & TV Shows';
 
   @override
@@ -31514,4 +31535,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sharedKeep => 'Keep';
+
+  @override
+  String get originalTitleModeOff => 'Off';
 }

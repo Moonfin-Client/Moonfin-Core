@@ -1672,6 +1672,15 @@ class AppLocalizationsTl extends AppLocalizations {
   String get goToSeries => 'Pumunta sa Serye';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'I-edit ang Metadata';
 
   @override
@@ -5263,10 +5272,12 @@ class AppLocalizationsTl extends AppLocalizations {
   String get mediaBarSortRandom => 'Random';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest =>
+      'Petsang Idinagdag (Pinakabago Muna)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest =>
+      'Petsang Idinagdag (Pinakaluma Muna)';
 
   @override
   String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
@@ -19157,7 +19168,7 @@ class AppLocalizationsTl extends AppLocalizations {
       'Display the original title on library items when it differs from the localized title';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => 'Naka-off';
 
   @override
   String get originalTitleModeReplace => 'Show Original Title';

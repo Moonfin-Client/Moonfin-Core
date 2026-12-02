@@ -2962,6 +2962,24 @@ abstract class AppLocalizations {
   /// **'Go to Series'**
   String get goToSeries;
 
+  /// Now Playing menu entry that opens the album of the playing track
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Album'**
+  String get goToAlbum;
+
+  /// Now Playing menu entry that opens the artist of the playing track
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Artist'**
+  String get goToArtist;
+
+  /// Tooltip of the Now Playing button that lists the playing track's album and artists to open
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Album or Artist'**
+  String get goToAlbumOrArtist;
+
   /// Action button label to edit item metadata
   ///
   /// In en, this message translates to:

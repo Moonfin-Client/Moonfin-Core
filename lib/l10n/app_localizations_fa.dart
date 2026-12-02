@@ -1664,6 +1664,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get goToSeries => 'به سریال بروید';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'ویرایش متادیتا';
 
   @override
@@ -5223,10 +5232,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get mediaBarSortRandom => 'Random';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest => 'تاریخ افزودن (جدیدترین اول)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest => 'تاریخ افزودن (قدیمی‌ترین اول)';
 
   @override
   String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
@@ -18997,7 +19006,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'Display the original title on library items when it differs from the localized title';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => 'خاموش';
 
   @override
   String get originalTitleModeReplace => 'Show Original Title';

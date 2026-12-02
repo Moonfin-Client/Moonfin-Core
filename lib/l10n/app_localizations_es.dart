@@ -1674,6 +1674,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get goToSeries => 'Ir a la serie';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Editar metadatos';
 
   @override
@@ -5265,23 +5274,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mediaBarSourceRandom => 'Aleatorio';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Orden de clasificación';
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'Orden en que se muestran las diapositivas seleccionadas de la barra multimedia';
 
   @override
   String get mediaBarSortDefault => 'Source Default';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => 'Aleatorio';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest =>
+      'Fecha de adición (más recientes primero)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest =>
+      'Fecha de adición (más antiguas primero)';
 
   @override
   String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
@@ -18906,46 +18917,51 @@ class AppLocalizationsEs extends AppLocalizations {
   String get siloSectionPopularOnServer => 'Popular en este Servidor';
 
   @override
-  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+  String get siloSectionProfilesLikeYouEnjoyed =>
+      'Perfiles como el tuyo disfrutaron';
 
   @override
   String get siloSectionRandomPicks => 'Selecciones Aleatorias';
 
   @override
-  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+  String get siloSectionRecentlyAddedAudiobooks =>
+      'Audiolibros añadidos recientemente';
 
   @override
-  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+  String get siloSectionRecentlyAddedEbooks =>
+      'Libros electrónicos añadidos recientemente';
 
   @override
   String siloSectionRecentlyAddedIn(String library) {
-    return 'Recently Added in $library';
+    return 'Añadido recientemente en $library';
   }
 
   @override
-  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+  String get siloSectionRecentlyAddedManga => 'Manga recientemente añadido';
 
   @override
-  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+  String get siloSectionRecentlyAddedMovies =>
+      'Películas añadidas recientemente';
 
   @override
-  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+  String get siloSectionRecentlyAddedTv => 'TV añadidos recientemente';
 
   @override
   String get siloSectionRecentlyReleasedAudiobooks =>
-      'Recently Released Audiobooks';
+      'Audiolibros publicados recientemente';
 
   @override
-  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+  String get siloSectionRecentlyReleasedEbooks =>
+      'Libros electrónicos publicados recientemente';
 
   @override
   String siloSectionRecentlyReleasedEpisodesIn(String library) {
-    return 'Recently Released Episodes in $library';
+    return 'Episodios publicados recientemente en $library';
   }
 
   @override
   String siloSectionRecentlyReleasedIn(String library) {
-    return 'Recently Released in $library';
+    return 'Publicado recientemente en $library';
   }
 
   @override
@@ -19218,7 +19234,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Display the original title on library items when it differs from the localized title';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => 'Desactivado';
 
   @override
   String get originalTitleModeReplace => 'Show Original Title';
@@ -27147,6 +27163,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get sharedKeep => 'Mantener';
+
+  @override
+  String get originalTitleModeOff => 'Apagado';
 }
 
 /// The translations for Spanish Castilian, as used in Argentina (`es_AR`).
@@ -27342,6 +27361,23 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get accountActive => 'Activa';
+
+  @override
+  String get profilePictureChange => 'Cambiar foto';
+
+  @override
+  String get profilePictureRemove => 'Quitar foto';
+
+  @override
+  String get profilePictureEditHint => 'Cambiar foto de perfil';
+
+  @override
+  String profilePictureUnsupported(String server) {
+    return 'Esta imagen no se puede usar como foto de perfil en $server';
+  }
+
+  @override
+  String get profilePictureFailed => 'No se pudo actualizar la foto de perfil';
 
   @override
   String get addUser => 'Agregar usuario';
@@ -31264,6 +31300,10 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
       'Preferir pista de audio predeterminada';
 
   @override
+  String get preferFileDefaultAudioTrackDescription =>
+      'Elegí la pista que el archivo marca como predeterminada antes de coincidir con los idiomas.';
+
+  @override
   String get preferAudioDescription => 'Preferir pistas con audiodescripción';
 
   @override
@@ -32396,6 +32436,35 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   String get mediaBarSourceRandom => 'Aleatorio';
 
   @override
+  String get mediaBarSortOrder => 'Orden';
+
+  @override
+  String get mediaBarSortOrderDescription =>
+      'Orden en el que se muestran las diapositivas de la barra multimedia seleccionada';
+
+  @override
+  String get mediaBarSortDefault => 'Predeterminado de origen';
+
+  @override
+  String get mediaBarSortRandom => 'Aleatorio';
+
+  @override
+  String get mediaBarSortDateAddedNewest =>
+      'Fecha de agregado (más recientes primero)';
+
+  @override
+  String get mediaBarSortDateAddedOldest =>
+      'Fecha de agregado (más antiguos primero)';
+
+  @override
+  String get mediaBarSortReleaseDateNewest =>
+      'Fecha de estreno (más recientes primero)';
+
+  @override
+  String get mediaBarSortReleaseDateOldest =>
+      'Fecha de estreno (más antiguas primero)';
+
+  @override
   String get mediaBarNewReleaseBanner => 'Etiqueta de estreno reciente';
 
   @override
@@ -32443,6 +32512,13 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   @override
   String get mediaBarNewMovieDetailDescription =>
       'Debajo de Película nueva, muestra el lema de la película. Si no tiene, la etiqueta aparece sola.';
+
+  @override
+  String get mediaBarFollowedFirst => 'Series seguidas primero';
+
+  @override
+  String get mediaBarFollowedFirstDescription =>
+      'Las series que empezaste o marcaste como favoritas aparecen primero.';
 
   @override
   String get moviesAndTvShows => 'Películas y series';
@@ -44351,6 +44427,16 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   String get detailsScreenBackdrop => 'Fondo en pantalla de detalles';
 
   @override
+  String get shuffleBackdrops => 'Aleatorizar fondos';
+
+  @override
+  String get shuffleBackdropsDescription =>
+      'Muestra los fondos en el orden del servidor o en orden aleatorio';
+
+  @override
+  String get backdropDuration => 'Duración de los fondos';
+
+  @override
   String get detailsBackdropSize => 'Tamaño de fondo';
 
   @override
@@ -46383,6 +46469,29 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get sharedChangeForEveryone => 'Cambiar para todos';
+
+  @override
+  String get showOriginalTitle => 'Mostrar título original';
+
+  @override
+  String get showOriginalTitleDetailsDescription =>
+      'Muestra el título original en las páginas de detalles cuando difiere del título localizado';
+
+  @override
+  String get showOriginalTitleLibraryDescription =>
+      'Muestra el título original en los elementos de la biblioteca cuando difiere del título localizado';
+
+  @override
+  String get originalTitleModeOff => 'Desactivado';
+
+  @override
+  String get originalTitleModeReplace => 'Mostrar título original';
+
+  @override
+  String get originalTitleModeSubtitle => 'Mostrar como subtítulo';
+
+  @override
+  String get originalTitleModeParentheses => 'Mostrar entre paréntesis';
 }
 
 /// The translations for Spanish Castilian, as used in the Dominican Republic (`es_DO`).
@@ -54099,6 +54208,9 @@ class AppLocalizationsEsDo extends AppLocalizationsEs {
 
   @override
   String get sharedKeep => 'Mantener';
+
+  @override
+  String get originalTitleModeOff => 'Apagado';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
@@ -61883,4 +61995,7 @@ class AppLocalizationsEsMx extends AppLocalizationsEs {
 
   @override
   String get sharedKeep => 'Mantener';
+
+  @override
+  String get originalTitleModeOff => 'Apagado';
 }

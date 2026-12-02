@@ -1636,6 +1636,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get goToSeries => '시리즈로 이동';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => '메타데이터 편집';
 
   @override
@@ -5123,7 +5132,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mediaBarSourceRandom => '무작위';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => '정렬 순서';
 
   @override
   String get mediaBarSortOrderDescription =>
@@ -5133,13 +5142,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mediaBarSortDefault => 'Source Default';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => '무작위';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest => '추가된 날짜(최신순)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest => '추가된 날짜(오래된순)';
 
   @override
   String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
@@ -18526,7 +18535,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'Display the original title on library items when it differs from the localized title';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => '비활성화됨(트랜스코딩 선호)';
 
   @override
   String get originalTitleModeReplace => 'Show Original Title';

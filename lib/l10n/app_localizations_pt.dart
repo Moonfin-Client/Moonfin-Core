@@ -1670,6 +1670,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goToSeries => 'Ir para a Série';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Editar Metadados';
 
   @override
@@ -5254,10 +5263,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mediaBarSortRandom => 'Random';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest =>
+      'Data de Adição (Mais Recentes Primeiro)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest =>
+      'Data de Adição (Mais Antigas Primeiro)';
 
   @override
   String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
@@ -19134,7 +19145,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Display the original title on library items when it differs from the localized title';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => 'Desligado';
 
   @override
   String get originalTitleModeReplace => 'Show Original Title';
@@ -23868,6 +23879,20 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get mediaBarSourceRandom => 'Aleatório';
+
+  @override
+  String get mediaBarSortOrder => 'Ordem de classificação';
+
+  @override
+  String get mediaBarSortRandom => 'Aleatório';
+
+  @override
+  String get mediaBarSortDateAddedNewest =>
+      'Data de adição (mais recentes primeiro)';
+
+  @override
+  String get mediaBarSortDateAddedOldest =>
+      'Data de adição (mais antigas primeiro)';
 
   @override
   String get moviesAndTvShows => 'Filmes e programas de TV';
@@ -34474,6 +34499,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get sharedKeep => 'Manter';
+
+  @override
+  String get originalTitleModeOff => 'Desativado';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -39025,6 +39053,20 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get mediaBarSourceRandom => 'Aleatório';
+
+  @override
+  String get mediaBarSortOrder => 'Sentido da ordenação';
+
+  @override
+  String get mediaBarSortRandom => 'Aleatório';
+
+  @override
+  String get mediaBarSortDateAddedNewest =>
+      'Data de adição (mais recentes primeiro)';
+
+  @override
+  String get mediaBarSortDateAddedOldest =>
+      'Data de adição (mais antigas primeiro)';
 
   @override
   String get moviesAndTvShows => 'Filmes e séries de TV';
@@ -48107,4 +48149,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get sharedKeep => 'Manter';
+
+  @override
+  String get originalTitleModeOff => 'Desligado';
 }

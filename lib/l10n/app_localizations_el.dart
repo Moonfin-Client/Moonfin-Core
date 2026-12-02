@@ -1676,6 +1676,15 @@ class AppLocalizationsEl extends AppLocalizations {
   String get goToSeries => 'Μεταβείτε στη σειρά';
 
   @override
+  String get goToAlbum => 'Go to Album';
+
+  @override
+  String get goToArtist => 'Go to Artist';
+
+  @override
+  String get goToAlbumOrArtist => 'Go to Album or Artist';
+
+  @override
   String get editMetadata => 'Επεξεργασία Μεταδεδομένων';
 
   @override
@@ -5276,10 +5285,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get mediaBarSortRandom => 'Random';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Date Added (Newest First)';
+  String get mediaBarSortDateAddedNewest =>
+      'Ημερομηνία προσθήκης (νεότερα πρώτα)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Date Added (Oldest First)';
+  String get mediaBarSortDateAddedOldest =>
+      'Ημερομηνία προσθήκης (παλαιότερα πρώτα)';
 
   @override
   String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
@@ -19210,7 +19221,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'Display the original title on library items when it differs from the localized title';
 
   @override
-  String get originalTitleModeOff => 'Off';
+  String get originalTitleModeOff => 'Ανενεργό';
 
   @override
   String get originalTitleModeReplace => 'Show Original Title';
