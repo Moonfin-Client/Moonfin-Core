@@ -9448,5 +9448,17 @@
     "sharedKeep": "রাখা",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "যোগ করার তারিখ (নতুন আগে)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "যোগ করার তারিখ (পুরোনো আগে)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "বন্ধ",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
