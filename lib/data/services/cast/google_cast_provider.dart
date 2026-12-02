@@ -129,6 +129,7 @@ class GoogleCastProvider
   // The receiver picks its player from the MIME type, since the stream URL
   // carries no file extension to go on.
   String _contentTypeFor(StreamResolutionResult resolution) {
+    if (resolution.streamUrl.contains('.mpd')) return 'application/dash+xml';
     if (resolution.playMethod == StreamPlayMethod.transcode ||
         resolution.streamUrl.contains('.m3u8')) {
       return 'application/x-mpegURL';

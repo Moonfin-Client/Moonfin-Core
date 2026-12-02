@@ -334,6 +334,71 @@ void main() {
     }
   });
 
+  test('a Plex transcoding profile converts over DASH', () async {
+    final (api, server) = _api('transcode');
+    const plexProfile = {
+      'PlexTranscodingProfile': {
+        'Protocol': 'dash',
+        'Container': 'mp4',
+        'VideoCodec': 'h264',
+        'AudioCodec': 'aac',
+        'MaxAudioChannels': '2',
+      },
+      'TranscodingProfiles': [
+        {
+          'Type': 'Video',
+          'Container': 'ts',
+          'Protocol': 'hls',
+          'VideoCodec': 'h264',
+          'AudioCodec': 'aac,mp3',
+        },
+      ],
+    };
+
+    final info = await api.getPlaybackInfo(
+      '1715',
+      requestBody: {'DeviceProfile': plexProfile},
+    );
+
+    final source = (info['MediaSources'] as List).single as Map;
+    final url = Uri.parse(source['TranscodingUrl'] as String);
+    expect(url.path, '/video/:/transcode/universal/start.mpd');
+    expect(url.queryParameters['protocol'], 'dash');
+    expect(
+      _request(
+        server,
+        '/video/:/transcode/universal/decision',
+      ).uri.queryParameters['protocol'],
+      'dash',
+    );
+    expect(plexClientProfile(plexProfile).split('+').skip(1), [
+      'add-limitation(scope=videoAudioCodec&scopeName=aac&type=upperBound'
+          '&name=audio.channels&value=2)',
+      'add-transcode-target(type=videoProfile&context=streaming'
+          '&protocol=dash&container=mp4&videoCodec=h264&audioCodec=aac)',
+      'add-transcode-target(type=musicProfile&context=streaming&protocol=hls'
+          '&container=mpegts&audioCodec=aac)',
+    ]);
+  });
+
+  test('a track stays on HLS under a Plex DASH profile', () async {
+    final (api, _) = _api('transcode', type: 'track');
+
+    final info = await api.getPlaybackInfo(
+      '1715',
+      requestBody: {
+        'DeviceProfile': {
+          'PlexTranscodingProfile': {'Protocol': 'dash'},
+        },
+      },
+    );
+
+    final source = (info['MediaSources'] as List).single as Map;
+    final url = Uri.parse(source['TranscodingUrl'] as String);
+    expect(url.path, '/music/:/transcode/universal/start.m3u8');
+    expect(url.queryParameters['protocol'], 'hls');
+  });
+
   test('a codec none subtitle is never burned', () async {
     final (api, server) = _api('transcode');
 

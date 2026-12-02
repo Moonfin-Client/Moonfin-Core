@@ -66,6 +66,17 @@ Map<String, dynamic> chromecastDeviceProfile({int? maxBitrateMbps}) {
         'MaxAudioChannels': '2',
       },
     ],
+    // Plex's HLS is MPEG-TS, which the default receiver buffers and then
+    // fails on, while its DASH plays. A Chromecast Ultra fails on 5.1 AAC,
+    // and AC3 only reaches receivers that pass it on to a Dolby decoder, so
+    // Plex sends stereo AAC. Other servers ignore this.
+    'PlexTranscodingProfile': <String, dynamic>{
+      'Protocol': 'dash',
+      'Container': 'mp4',
+      'VideoCodec': 'h264',
+      'AudioCodec': 'aac',
+      'MaxAudioChannels': '2',
+    },
     'ContainerProfiles': <Map<String, dynamic>>[],
     'CodecProfiles': <Map<String, dynamic>>[
       <String, dynamic>{
