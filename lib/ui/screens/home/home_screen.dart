@@ -237,6 +237,10 @@ class _HomeShellState extends State<_HomeShell>
 
   static const _selectionDelay = Duration(milliseconds: 150);
   static const _backdropDelay = Duration(milliseconds: 200);
+  // After a short time away only the resume, next up and On Now rows are
+  // likely to have changed. A longer one can add items to every row.
+  static const _fullRefreshAfterAway = Duration(minutes: 10);
+  DateTime? _awaySince;
 
   @override
   void initState() {
@@ -391,9 +395,17 @@ class _HomeShellState extends State<_HomeShell>
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
       _partyRooms?.setForeground(false);
+      _awaySince ??= DateTime.now();
     }
     if (state == AppLifecycleState.resumed) {
-      _viewModel.refresh(preserveExisting: true);
+      final awaySince = _awaySince;
+      _awaySince = null;
+      if (awaySince != null &&
+          DateTime.now().difference(awaySince) >= _fullRefreshAfterAway) {
+        _viewModel.refresh(preserveExisting: true);
+      } else {
+        _viewModel.refreshResumeAndNextUp();
+      }
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden ||
         (state == AppLifecycleState.inactive &&

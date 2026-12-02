@@ -7,6 +7,7 @@ import android.app.PictureInPictureParams
 import android.app.RemoteAction
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -1148,6 +1149,14 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         }
 
         return builder.build()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        // Hiding the UI isn't memory pressure. Passing it on would drop
+        // Flutter's image and GPU caches on every trip to the background,
+        // to be rebuilt on return. Real pressure levels still go through.
+        if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) return
+        super.onTrimMemory(level)
     }
 
     override fun onDestroy() {
