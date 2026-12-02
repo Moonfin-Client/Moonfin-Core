@@ -53,6 +53,9 @@ class RowGlide extends ChangeNotifier {
     _open
       ..value = 0
       ..velocity = 0;
+    _gap
+      ..value = 0
+      ..velocity = 0;
   }
 
   /// Takes over from a scroll the row got some other way, such as the mouse

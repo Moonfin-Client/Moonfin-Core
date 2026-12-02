@@ -159,8 +159,9 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     }
     if (widget.glide != oldWidget.glide) {
       widget.glide
-        ?..jumpTo(_focusedIndex)
+        ?..reset(_focusedIndex)
         ..active = _hasRowFocus;
+      _runGlide();
     }
     // Identities can move on a same-length refresh, so the keys follow the
     // list rather than its length.
