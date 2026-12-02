@@ -18980,5 +18980,65 @@
     "originalTitleModeOff": "Aus",
     "@originalTitleModeOff": {
         "description": "Option label to show only the localized title"
+    },
+    "absApiKey": "API Schlüssel",
+    "@absApiKey": {
+        "description": "Audiobookshelf sign-in: the button and field for signing in with an API key instead of a password"
+    },
+    "absApiKeyHint": "Erstellen Sie einen API Schlüssel in Audiobookshelf unter Einstellungen > API Schlüssel und fügen Sie ihn anschließend hier ein.",
+    "@absApiKeyHint": {
+        "description": "Audiobookshelf sign-in: where the API key comes from. Settings and API Keys are the names of pages in Audiobookshelf's web app"
+    },
+    "absOpenId": "OpenID",
+    "@absOpenId": {
+        "description": "Audiobookshelf sign-in: the OpenID button, when the server gives it no label of its own. OpenID is a product name"
+    },
+    "absOpenIdIntro": "Melden Sie sich im Browser auf der Anmeldeseite Ihres Servers an. Moonfin schließt die Anmeldung ab, sobald die Seite Sie zurückleitet.",
+    "@absOpenIdIntro": {
+        "description": "Audiobookshelf sign-in: what happens when signing in with OpenID"
+    },
+    "absOpenIdWaiting": "Schließen Sie die Anmeldung auf der Seite ab, die sich in Ihrem Browser geöffnet hat.",
+    "@absOpenIdWaiting": {
+        "description": "Audiobookshelf sign-in: shown while Moonfin waits for the browser to come back from the OpenID sign-in page"
+    },
+    "absOpenIdOpen": "Anmeldeseite öffnen",
+    "@absOpenIdOpen": {
+        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page in the browser"
+    },
+    "absOpenIdOpenAgain": "Erneut öffnen",
+    "@absOpenIdOpenAgain": {
+        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page again, after it was opened once"
+    },
+    "absOpenIdRedirectRefused": "Audiobookshelf hat die Anmeldeadresse von Moonfin nicht akzeptiert. Ein Admin muss {address} in den Authentifizierungseinstellungen von Audiobookshelf unter Zulässige mobile Weiterleitungs-URIs hinzufügen.",
+    "@absOpenIdRedirectRefused": {
+        "description": "Audiobookshelf sign-in: the server refused the address OpenID sign-in returns to. Allowed Mobile Redirect URIs is the name of a setting in Audiobookshelf",
+        "placeholders": {
+            "address": {
+                "type": "String",
+                "example": "moonfin://oauth"
+            }
+        }
+    },
+    "profilePictureChange": "Profilbild ändern",
+    "@profilePictureChange": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that opens a picker for a new profile picture"
+    },
+    "profilePictureRemove": "Profilbild entfernen",
+    "@profilePictureRemove": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that removes its profile picture"
+    },
+    "profilePictureEditHint": "Profilbild verändern",
+    "@profilePictureEditHint": {
+        "description": "Tooltip and screen reader label of the camera button on the signed-in profile's avatar in the Switch User screen"
+    },
+    "profilePictureUnsupported": "Dieses Bild kann nicht als Profilbild auf {server} verwendet werden",
+    "@profilePictureUnsupported": {
+        "description": "Error under the signed-in profile in the Switch User screen when the picked file can't be used. {server} is the server's product name",
+        "placeholders": {
+            "server": {
+                "type": "String",
+                "example": "Jellyfin"
+            }
+        }
     }
 }
