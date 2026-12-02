@@ -9448,5 +9448,17 @@
     "sharedKeep": "സൂക്ഷിക്കുക",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "ചേർത്ത തീയതി (പുതിയത് ആദ്യം)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "ചേർത്ത തീയതി (പഴയത് ആദ്യം)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "ഓഫ്",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
