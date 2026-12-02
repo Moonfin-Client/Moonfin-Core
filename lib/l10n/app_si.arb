@@ -9448,5 +9448,17 @@
     "sharedKeep": "තබා ගන්න",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "එක් කළ දිනය (නවතම පළමුව)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "එක් කළ දිනය (පැරණිතම පළමුව)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "අක්‍රියයි",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
