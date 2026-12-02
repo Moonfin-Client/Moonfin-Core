@@ -12275,6 +12275,14 @@ Duration? detailRuntimeForItem(
   if (item.type == 'Season' && episodes.isNotEmpty) {
     var totalMs = 0;
     for (final ep in episodes) {
+      final epSeasonId = ep.seasonId;
+      if (epSeasonId != null && epSeasonId.isNotEmpty) {
+        if (epSeasonId != item.id) continue;
+      } else if (ep.parentIndexNumber != null &&
+          item.indexNumber != null &&
+          ep.parentIndexNumber != item.indexNumber) {
+        continue;
+      }
       final epMs = ep.runtime?.inMilliseconds ?? 0;
       if (epMs > 0) totalMs += epMs;
     }

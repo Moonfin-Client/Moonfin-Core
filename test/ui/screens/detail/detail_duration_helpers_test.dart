@@ -9,6 +9,9 @@ AggregatedItem _item({
   String type = 'Movie',
   int? runtimeMinutes,
   double? playedPercentage,
+  String? seasonId,
+  int? indexNumber,
+  int? parentIndexNumber,
 }) => AggregatedItem(
   id: id,
   serverId: 'server',
@@ -19,6 +22,9 @@ AggregatedItem _item({
       'RunTimeTicks': runtimeMinutes * _ticksPerMinute,
     if (playedPercentage != null)
       'UserData': {'PlayedPercentage': playedPercentage},
+    if (seasonId != null) 'SeasonId': seasonId,
+    if (indexNumber != null) 'IndexNumber': indexNumber,
+    if (parentIndexNumber != null) 'ParentIndexNumber': parentIndexNumber,
   },
 );
 
@@ -59,6 +65,44 @@ void main() {
       expect(
         detailRuntimeForItem(season, null),
         const Duration(minutes: 300),
+      );
+    });
+
+    test('excludes inlined specials from a regular season runtime total', () {
+      final season = _item(id: 's1', type: 'Season', indexNumber: 1);
+      final episodes = [
+        _item(
+          id: 'e1',
+          type: 'Episode',
+          runtimeMinutes: 42,
+          seasonId: 's1',
+          parentIndexNumber: 1,
+        ),
+        _item(
+          id: 'sp1',
+          type: 'Episode',
+          runtimeMinutes: 60,
+          seasonId: 's0',
+          parentIndexNumber: 0,
+        ),
+        _item(
+          id: 'sp2',
+          type: 'Episode',
+          runtimeMinutes: 30,
+          parentIndexNumber: 0,
+        ),
+        _item(
+          id: 'e2',
+          type: 'Episode',
+          runtimeMinutes: 48,
+          seasonId: 's1',
+          parentIndexNumber: 1,
+        ),
+      ];
+
+      expect(
+        detailRuntimeForItem(season, null, episodes: episodes),
+        const Duration(minutes: 90),
       );
     });
 
