@@ -133,7 +133,7 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     _scrollController = widget.controller ?? ScrollController();
     _ownsScrollController = widget.controller == null;
     _focusedIndex = HubFocusMemory.getForHub(widget.hubKey, widget.items.length);
-    widget.glide?.jumpTo(_focusedIndex);
+    widget.glide?.reset(_focusedIndex);
     _syncItemKeys();
     _focusNode.addListener(_onRowFocusChange);
   }
@@ -159,8 +159,9 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     }
     if (widget.glide != oldWidget.glide) {
       widget.glide
-        ?..jumpTo(_focusedIndex)
+        ?..reset(_focusedIndex)
         ..active = _hasRowFocus;
+      _runGlide();
     }
     // Identities can move on a same-length refresh, so the keys follow the
     // list rather than its length.

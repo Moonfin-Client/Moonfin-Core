@@ -21,6 +21,7 @@ import '../../../util/platform_detection.dart';
 import '../../../util/tmdb_thumb.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/adaptive/adaptive_glass.dart';
+import '../../widgets/bounded_network_image.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/modern_row.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
@@ -31,6 +32,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/focus/locked_focus_row.dart';
+import '../../widgets/focus/row_glide.dart';
 import '../../widgets/seerr/seerr_shortcuts.dart';
 import '../../util/home_row_title_localizer.dart';
 import '../../widgets/home_row_spacing.dart';
@@ -74,6 +76,7 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
   int _firstFocusableVisibleIndex = -1;
   final Map<int, GlobalKey<LockedFocusRowState>> _rowKeys = {};
   final Map<int, ScrollController> _rowScrollControllers = {};
+  final Map<int, RowGlide> _rowGlides = {};
   final _modernExpansion = ModernCardExpansion();
   final _modernRatings = ValueNotifier<Map<String, Map<String, double>>>({});
   final Set<String> _modernRatingsRequested = {};
@@ -96,6 +99,9 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
   ScrollController _getRowScroll(int index) {
     return _rowScrollControllers.putIfAbsent(index, () => ScrollController());
   }
+
+  RowGlide _rowGlide(int index) =>
+      _rowGlides.putIfAbsent(index, () => RowGlide(_prefs));
 
   // Touch UIs should not force focus onto items, so the initial-focus
   // machinery only runs where dpad or keyboard navigation is used.
@@ -213,6 +219,9 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
     _modernRatings.dispose();
     for (final notifier in _carouselIndexes.values) {
       notifier.dispose();
+    }
+    for (final glide in _rowGlides.values) {
+      glide.dispose();
     }
     super.dispose();
   }
@@ -932,6 +941,11 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
     final focusedWidth = PlatformDetection.useMobileUi
         ? sizes.focusedWidth.clamp(sizes.portraitWidth, maxDetailsWidth).toDouble()
         : sizes.focusedWidth;
+    // A tap grows a card on touch screens, so the glide is for remotes and
+    // keyboards only.
+    final glide = PlatformDetection.useMobileUi
+        ? null
+        : (_rowGlide(rowIndex)..growth = focusedWidth - sizes.portraitWidth);
     final isCarousel = _isCarousel;
     final rowPadding = 5.0 * desktopScale;
     // Carousel cards carry no label or details, since the panel under the
@@ -958,6 +972,7 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
         itemExtent: sizes.portraitWidth,
         itemSpacing: itemSpacing,
         leadingPadding: sideInset,
+        glide: glide,
         height: cardsHeight,
         clipBehavior: Clip.none,
         padding: EdgeInsets.fromLTRB(sideInset, rowPadding, sideInset, rowPadding),
@@ -984,6 +999,132 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
           final key = _expansionKey(rowIndex, item);
           final isTouch = PlatformDetection.useMobileUi &&
               InputModeTracker.of(context) == InputMode.pointer;
+          // How far the card has grown, from 0 to 1, and whether it shows as
+          // focused. Without a glide a card is only ever all or nothing.
+          Widget buildCard(double open, bool highlighted) {
+            final expanded = open > 0;
+            final width =
+                sizes.portraitWidth * (1 - open) + focusedWidth * open;
+            final posterUrl = _posterUrl(item);
+            final imageUrl =
+                expanded ? _modernFocusedImageUrl(item) : posterUrl;
+            final posterOpacity = modernPosterOpacity(open);
+            final card = MediaCard(
+              title: isCarousel ? null : item.displayTitle,
+              subtitle: isCarousel ? null : _yearFromItem(item),
+              showLabel: !isCarousel,
+              imageUrl: imageUrl,
+              width: width,
+              // A growing card keeps its height while it widens.
+              aspectRatio: !expanded
+                  ? 2 / 3
+                  : (glide == null ? 16 / 9 : width / sizes.imageHeight),
+              imageUnderlays: [
+                if (posterUrl != null &&
+                    posterUrl != imageUrl &&
+                    posterOpacity > 0)
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: sizes.portraitWidth,
+                    child: Opacity(
+                      opacity: posterOpacity,
+                      child: BoundedNetworkImage(
+                        imageUrl: posterUrl,
+                        fit: BoxFit.cover,
+                        fadeInDuration: Duration.zero,
+                        maxWidth: MediaCard.decodeMaxWidthFor(2 / 3),
+                      ),
+                    ),
+                  ),
+              ],
+              imageSourceAspectRatio:
+                  glide != null && expanded ? 16 / 9 : null,
+              seerrMediaType: item.mediaType,
+              seerrStatus: item.mediaInfo?.status,
+              focusColor: focusColor,
+              cardFocusExpansion: false,
+              suppressFocusGlow: suppressFocusGlow,
+              externalIsFocused: highlighted,
+              onTap: () {
+                if (isTouch) {
+                  if (_modernExpansion.tapToOpen(key)) {
+                    _onItemTap(item);
+                  } else {
+                    _onItemSelected(item);
+                    _primeModernRatings(item);
+                    if (isCarousel) _carouselIndex(rowIndex).value = index;
+                  }
+                  return;
+                }
+                _modernExpansion.clearPointer();
+                _onItemTap(item);
+              },
+              onHoverStart: () {
+                _onItemSelected(item);
+                if (isCarousel) _carouselIndex(rowIndex).value = index;
+                _modernExpansion.hoveredKey.value = key;
+                _primeModernRatings(item);
+              },
+              onHoverEnd: () {
+                if (_modernExpansion.hoveredKey.value == key) {
+                  _modernExpansion.hoveredKey.value = null;
+                }
+              },
+            );
+            return ModernExpandingCard(
+              card: card,
+              prefs: _prefs,
+              open: glide != null ? open : null,
+              details: !isCarousel && open >= modernDetailsStart
+                  ? ModernHoverBuilder(
+                      expansion: _modernExpansion,
+                      cardKey: key,
+                      controller: scrollController,
+                      builder: (context, hovered) =>
+                          ValueListenableBuilder<Map<String, Map<String, double>>>(
+                        valueListenable: _modernRatings,
+                        builder: (context, ratings, _) => ModernCardDetails(
+                          prefs: _prefs,
+                          ratingSettings: UserPreferences.detailsRatings,
+                          cardWidth: width,
+                          detailsWidth: modernDetailsWidth(
+                            controller: scrollController,
+                            index: index,
+                            itemCount: row.items.length,
+                            itemExtent: sizes.portraitWidth,
+                            itemSpacing: itemSpacing,
+                            focusedWidth: focusedWidth,
+                            maxWidth: maxDetailsWidth,
+                            leadingInset: sideInset,
+                            trailingInset: sideInset,
+                            hovered: hovered,
+                          ),
+                          overview: item.overview,
+                          communityRating: (item.voteAverage ?? 0) > 0
+                              ? item.voteAverage
+                              : null,
+                          additionalRatings:
+                              ratings[_modernKey(item)] ?? const {},
+                        ),
+                      ),
+                    )
+                  : null,
+            );
+          }
+
+          if (glide != null) {
+            return ModernGlideBuilder(
+              glide: glide,
+              expansion: _modernExpansion,
+              cardKey: key,
+              index: index,
+              prefs: _prefs,
+              builder: (context, open, hovered) =>
+                  buildCard(open, isFocused || hovered),
+            );
+          }
           return SelectorBuilder<bool>(
             listenable: _modernExpansion.listenable,
             select: () => _modernExpansion.isExpanded(
@@ -991,86 +1132,8 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
               isFocused: isFocused,
               isTouch: isTouch,
             ),
-            builder: (context, expanded) {
-              final width = expanded ? focusedWidth : sizes.portraitWidth;
-              final card = MediaCard(
-                title: isCarousel ? null : item.displayTitle,
-                subtitle: isCarousel ? null : _yearFromItem(item),
-                showLabel: !isCarousel,
-                imageUrl: expanded ? _modernFocusedImageUrl(item) : _posterUrl(item),
-                width: width,
-                aspectRatio: expanded ? 16 / 9 : 2 / 3,
-                seerrMediaType: item.mediaType,
-                seerrStatus: item.mediaInfo?.status,
-                focusColor: focusColor,
-                cardFocusExpansion: false,
-                suppressFocusGlow: suppressFocusGlow,
-                externalIsFocused: expanded,
-                onTap: () {
-                  if (isTouch) {
-                    if (_modernExpansion.tapToOpen(key)) {
-                      _onItemTap(item);
-                    } else {
-                      _onItemSelected(item);
-                      _primeModernRatings(item);
-                      if (isCarousel) _carouselIndex(rowIndex).value = index;
-                    }
-                    return;
-                  }
-                  _modernExpansion.clearPointer();
-                  _onItemTap(item);
-                },
-                onHoverStart: () {
-                  _onItemSelected(item);
-                  if (isCarousel) _carouselIndex(rowIndex).value = index;
-                  _modernExpansion.hoveredKey.value = key;
-                  _primeModernRatings(item);
-                },
-                onHoverEnd: () {
-                  if (_modernExpansion.hoveredKey.value == key) {
-                    _modernExpansion.hoveredKey.value = null;
-                  }
-                },
-              );
-              return ModernExpandingCard(
-                card: card,
-                prefs: _prefs,
-                details: expanded && !isCarousel
-                    ? ModernHoverBuilder(
-                        expansion: _modernExpansion,
-                        cardKey: key,
-                        controller: scrollController,
-                        builder: (context, hovered) =>
-                            ValueListenableBuilder<Map<String, Map<String, double>>>(
-                          valueListenable: _modernRatings,
-                          builder: (context, ratings, _) => ModernCardDetails(
-                            prefs: _prefs,
-                            ratingSettings: UserPreferences.detailsRatings,
-                            cardWidth: width,
-                            detailsWidth: modernDetailsWidth(
-                              controller: scrollController,
-                              index: index,
-                              itemCount: row.items.length,
-                              itemExtent: sizes.portraitWidth,
-                              itemSpacing: itemSpacing,
-                              focusedWidth: width,
-                              maxWidth: maxDetailsWidth,
-                              leadingInset: sideInset,
-                              trailingInset: sideInset,
-                              hovered: hovered,
-                            ),
-                            overview: item.overview,
-                            communityRating: (item.voteAverage ?? 0) > 0
-                                ? item.voteAverage
-                                : null,
-                            additionalRatings:
-                                ratings[_modernKey(item)] ?? const {},
-                          ),
-                        ),
-                      )
-                    : null,
-              );
-            },
+            builder: (context, expanded) =>
+                buildCard(expanded ? 1 : 0, expanded),
           );
         },
       ),

@@ -44,6 +44,20 @@ class RowGlide extends ChangeNotifier {
       ..velocity = 0;
   }
 
+  /// Starts over at [index] for a row that was just built. A row that goes
+  /// away while it has focus never gets to fold its card.
+  void reset(int index) {
+    jumpTo(index);
+    _active = false;
+    _held = false;
+    _open
+      ..value = 0
+      ..velocity = 0;
+    _gap
+      ..value = 0
+      ..velocity = 0;
+  }
+
   /// Takes over from a scroll the row got some other way, such as the mouse
   /// wheel, and eases it out rather than jumping.
   void catchUp(double gap) {
