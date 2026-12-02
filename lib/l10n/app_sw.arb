@@ -9448,5 +9448,17 @@
     "sharedKeep": "Weka",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "Tarehe ya Kuongezwa (Mpya Kwanza)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Tarehe ya Kuongezwa (Za Zamani Kwanza)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Imezimwa",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
