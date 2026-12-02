@@ -10636,5 +10636,9 @@
     "achievementsDoubleCreditBody": "Kitas jūsų pabaigtas elementas ženkleliams įskaitomas dvigubai.",
     "@achievementsDoubleCreditBody": {
         "description": "What the Double Credit power-up does"
+    },
+    "performanceModeSubtitle": "Automatinis režimas įvertina šį įrenginį ir apriboja tuos, kuriems trūksta atminties: atmintyje laikoma mažiau paveikslėlių, o anonsai rodomi kaip statiniai paveikslėliai. Visiškai įsigalios kitą kartą paleidus.",
+    "@performanceModeSubtitle": {
+        "description": "Explanation under the device performance setting"
     }
 }
