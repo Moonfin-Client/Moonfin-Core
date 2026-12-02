@@ -51,7 +51,10 @@ class SiloSystemApi implements SystemApi {
     try {
       final response = await _dio.get<dynamic>(
         '/api/v2/system/identity',
-        options: Options(receiveTimeout: SystemApi.pingTimeout),
+        options: Options(
+          connectTimeout: SystemApi.pingTimeout,
+          receiveTimeout: SystemApi.pingTimeout,
+        ),
       );
       return response.statusCode == 200;
     } catch (e) {

@@ -32,6 +32,7 @@ import 'package:server_silo/server_silo.dart'
 
 import '../../data/models/aggregated_item.dart';
 import '../../data/services/carplay_service.dart';
+import '../../data/services/connectivity_service.dart';
 import '../../data/services/cast/cast_service.dart';
 import '../../data/services/crash_report_service.dart';
 import '../../data/services/download_notification_service.dart';
@@ -115,6 +116,12 @@ class SessionRepository {
 
   static const double _volumeStep = 10;
   static const Duration _initialLoginSyncWait = Duration(seconds: 3);
+
+  /// How long the token check waits for the server to answer a ping before
+  /// startup goes on to the offline experience. A link that reports up but
+  /// routes nowhere would otherwise hold startup for the client's full connect
+  /// timeout.
+  static const Duration _tokenCheckPingWait = Duration(seconds: 2);
 
   final AuthenticationStore _authStore;
   final AuthenticationPreferences _authPrefs;
@@ -359,7 +366,16 @@ class SessionRepository {
     // authenticated requests in parallel. One rejected probe here keeps a dead
     // token to a single 401 instead of a burst that trips fail2ban jails.
     ServerUser? validatedUser;
-    if (validateToken) {
+    // The token check itself can be several requests on a slow server, so it
+    // keeps the client's timeouts and only a server that doesn't answer a
+    // ping in time skips it.
+    final serverSilent = validateToken && !await _pingsInTime(client);
+    if (serverSilent) {
+      // The same verdict the startup probe would reach, taken now so the
+      // requests the session fires next go to the downloads catalog instead
+      // of each waiting out the connect timeout. The retry keeps asking.
+      _reportServerUnanswered();
+    } else if (validateToken) {
       try {
         validatedUser = await client.usersApi.getCurrentUser();
       } on DioException catch (e) {
@@ -423,6 +439,7 @@ class SessionRepository {
     // A server that said last time it has no plugin has nothing to sync yet,
     // and on a far away server the wait would run its full length.
     final shouldPrioritizeInitialSync =
+        !serverSilent &&
         !_pluginSyncService.isSyncInitializedForServer(
           client,
           serverId: serverId,
@@ -830,6 +847,24 @@ class SessionRepository {
   int get activeSiloSiblingCount {
     final serverId = _activeServerId;
     return serverId == null ? 0 : _siloSiblings(serverId, _activeUserId).length;
+  }
+
+  Future<bool> _pingsInTime(MediaServerClient client) async {
+    try {
+      return await client.systemApi.ping().timeout(
+        _tokenCheckPingWait,
+        onTimeout: () => false,
+      );
+    } catch (_) {
+      // Ping shouldn't throw, but a client that does still means no answer.
+      return false;
+    }
+  }
+
+  void _reportServerUnanswered() {
+    final getIt = GetIt.instance;
+    if (!getIt.isRegistered<ConnectivityService>()) return;
+    getIt<ConnectivityService>().reportServerUnanswered();
   }
 
   /// Leaving a Silo profile whose PIN is asked for every time locks it

@@ -32,6 +32,20 @@ class ConnectivityService extends ChangeNotifier {
 
   static const _probeAttempts = 2;
 
+  /// How long an answered probe stands in for a fresh one when startup asks
+  /// again. The probe the server client's arrival starts usually answered a
+  /// moment ago, and asking again behind the session's first requests could
+  /// run past startup's budget on a server that is fine.
+  static const _freshAnswer = Duration(seconds: 10);
+  DateTime? _answeredAt;
+
+  bool get _answeredRecently {
+    final at = _answeredAt;
+    return _serverReachable &&
+        at != null &&
+        DateTime.now().difference(at) < _freshAnswer;
+  }
+
   bool _isOnline = true;
   bool get isOnline => _isOnline;
 
@@ -155,6 +169,9 @@ class ConnectivityService extends ChangeNotifier {
   /// client exists and a sign-in brings no reachability edge, so this is the
   /// moment that reconciles progress recorded offline.
   Future<void> onServerClientReady(String serverId) async {
+    // An answer from the last server says nothing about this one, so startup
+    // waits for this server's own probe.
+    if (serverId != _serverId) _answeredAt = null;
     _serverId = serverId;
     await _checkServerReachability();
     if (_serverReachable) _triggerSync();
@@ -256,7 +273,7 @@ class ConnectivityService extends ChangeNotifier {
   Future<void> _probeServer() async {
     if (!GetIt.instance.isRegistered<MediaServerClient>()) return;
     final client = GetIt.instance<MediaServerClient>();
-    final wasReachable = _serverReachable;
+    final serverId = _serverId;
     var reachable = false;
     // A pooled connection the server already dropped fails exactly like a
     // server that went away, and sending the whole app to the downloads
@@ -271,7 +288,12 @@ class ConnectivityService extends ChangeNotifier {
         // Ping shouldn't throw, but a client that does still means no answer.
       }
     }
+    // Read after the pings, since startup's budget can mark the server down
+    // while they run.
+    final wasReachable = _serverReachable;
     _serverReachable = reachable;
+    // The server may have been switched while the pings ran.
+    if (reachable && serverId == _serverId) _answeredAt = DateTime.now();
     if (reachable) _isOnline = true;
     if (!_serverReachable && wasReachable) {
       ServerLog.network(
@@ -287,6 +309,21 @@ class ConnectivityService extends ChangeNotifier {
     } else if (_isOnline) {
       _scheduleRetry();
     }
+    notifyListeners();
+  }
+
+  /// A ping from outside the probe (startup's token check) went unanswered,
+  /// the verdict a probe would reach. Taking it now sends the requests that
+  /// follow to the downloads catalog instead of each waiting out the connect
+  /// timeout. The retry keeps asking.
+  void reportServerUnanswered() {
+    if (!_serverReachable) return;
+    _serverReachable = false;
+    ServerLog.network(
+      'Server marked unreachable, a ping went unanswered',
+      level: ServerLogLevel.warning,
+    );
+    if (_isOnline) _scheduleRetry();
     notifyListeners();
   }
 
@@ -325,11 +362,31 @@ class ConnectivityService extends ChangeNotifier {
     return result;
   }
 
-  Future<void> recheckNow() async {
+  /// With a [budget], a server that hasn't answered by then counts as
+  /// unreachable for now, so startup can open offline instead of waiting out
+  /// both pings on a link that reports up but routes nowhere. The probe keeps
+  /// going and its answer, late or not, settles the verdict.
+  Future<void> recheckNow({Duration? budget}) async {
     final results = await _connectivity.checkConnectivity();
     _isOnline = _hasNetwork(results);
     _isCellularOnly = _cellularOnly(results);
-    await (_isOnline ? _checkServerReachability() : _checkWithoutNetwork());
+    if (budget != null && _isOnline && _answeredRecently) return;
+    final check = _isOnline
+        ? _checkServerReachability()
+        : _checkWithoutNetwork();
+    if (budget == null) return check;
+    await check.timeout(budget, onTimeout: () {
+      if (_inFlightProbe == null || !_serverReachable || _answeredRecently) {
+        return;
+      }
+      _serverReachable = false;
+      ServerLog.network(
+        'Server marked unreachable for now, no answer within '
+        '${budget.inMilliseconds} ms',
+        level: ServerLogLevel.warning,
+      );
+      notifyListeners();
+    });
   }
 
   @override
