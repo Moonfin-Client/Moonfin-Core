@@ -6957,33 +6957,23 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       !userArranged;
 
   /// How many buttons a modern row of [width] holds when Play spans it and
-  /// the circles, the ellipsis among them, share the line under it. A compact
-  /// row leaves Play out of the count, so there it is just the circle slots.
+  /// the circles, the ellipsis among them, share the line under it.
   @visibleForTesting
-  static int stackedRowCapacity(
-    double width, {
-    required bool compact,
-    double scale = 1.0,
-  }) {
-    final slot = compact ? 48.0 : 52.0 * scale;
-    final spacing = compact ? 4.0 : 8.0 * scale;
+  static int stackedRowCapacity(double width, {double scale = 1.0}) {
+    final slot = 52.0 * scale;
+    final spacing = 8.0 * scale;
     // A column exactly n slots wide can land a hair under n at some scales.
     final slots = ((width + spacing) / (slot + spacing) + 1e-6).floor();
-    return compact ? slots : slots + 1;
+    return slots + 1;
   }
 
   /// The gap that spreads the circles under a full-width Play so a full line
   /// ends flush with Play's edge instead of a few pixels short of it.
   @visibleForTesting
-  static double stackedRowSpacing(
-    double width, {
-    required bool compact,
-    double scale = 1.0,
-  }) {
-    final slot = compact ? 48.0 : 52.0 * scale;
-    final capacity = stackedRowCapacity(width, compact: compact, scale: scale);
-    final slots = compact ? capacity : capacity - 1;
-    if (slots < 2) return compact ? 4.0 : 8.0 * scale;
+  static double stackedRowSpacing(double width, {double scale = 1.0}) {
+    final slot = 52.0 * scale;
+    final slots = stackedRowCapacity(width, scale: scale) - 1;
+    if (slots < 2) return 8.0 * scale;
     // A hair under the exact gap, so rounding never pushes the last circle
     // onto a line of its own.
     return (width - slots * slot) / (slots - 1) - 0.001;
@@ -7008,20 +6998,21 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     return count;
   }
 
-  /// The count that fits the host's column: under a full-width Play whatever
-  /// the overflow does, since those circles wrap otherwise, or inline with
-  /// Play for an ellipsis row. Null when the host gives no width, or for an
-  /// inline row that expands its extras or is compact, where nothing grows on
-  /// focus and the host's count already fits.
+  /// The count that fits the host's column on a desktop or TV: under a
+  /// full-width Play whatever the overflow does, since those circles wrap
+  /// otherwise, or inline with Play for an ellipsis row. Null when the host
+  /// gives no width, for an inline row that expands its extras, and on a
+  /// compact layout, which keeps the host's count.
   int? _rowFit(BuildContext context) {
     final width = widget.rowMaxWidth;
-    if (!widget.modernStyle || width == null) return null;
-    final compact = _isCompact(context);
-    final scale = compact ? 1.0 : _desktopUiScale();
-    if (widget.fullWidthPrimary) {
-      return stackedRowCapacity(width, compact: compact, scale: scale);
+    if (!widget.modernStyle || width == null || _isCompact(context)) {
+      return null;
     }
-    if (!widget.overflowAsMenu || compact) return null;
+    final scale = _desktopUiScale();
+    if (widget.fullWidthPrimary) {
+      return stackedRowCapacity(width, scale: scale);
+    }
+    if (!widget.overflowAsMenu) return null;
     return inlineRowCapacity(width, 8.0 * scale, scale: scale);
   }
 
@@ -8270,12 +8261,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final maxVisible = _calculateMaxVisibleButtons(context, rowFit);
     final rowWidth = widget.rowMaxWidth;
     final circleSpacing =
-        widget.modernStyle && widget.fullWidthPrimary && rowWidth != null
-        ? stackedRowSpacing(
-            rowWidth,
-            compact: _isCompact(context),
-            scale: _modernButtonScale(context),
-          )
+        widget.modernStyle &&
+            widget.fullWidthPrimary &&
+            rowWidth != null &&
+            !_isCompact(context)
+        ? stackedRowSpacing(rowWidth, scale: desktopScale)
         : buttonSpacing;
 
     List<Widget> primaryButtons;

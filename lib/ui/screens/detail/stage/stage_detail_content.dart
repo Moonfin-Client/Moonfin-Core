@@ -409,14 +409,15 @@ class _StageDetailContentState extends State<StageDetailContent>
   }
 
   Widget _buildActions(bool landscape, double columnWidth) {
-    // Beside the poster the row fits as many circles as the column holds at
-    // the current scale, up to the button limit. Portrait has no column to
-    // measure, so it keeps a fixed count.
+    // On a desktop or TV the row beside the poster fits as many circles as
+    // the column holds at the current scale, up to the button limit. Portrait
+    // and phones keep a fixed count.
     final kidsMode = widget.prefs.get(UserPreferences.kidsModeEnabled);
     final prefLimit = widget.prefs.get(UserPreferences.detailButtonsMaxVisible);
+    final measured = landscape && !detailIsCompact(context);
     final int? maxVisible = kidsMode
         ? 4
-        : (prefLimit > 0 ? prefLimit + 1 : (landscape ? null : 5));
+        : (prefLimit > 0 ? prefLimit + 1 : (measured ? null : 5));
 
     // Down from the buttons skips the column beside them on a TV, since that
     // column is reached by going right.

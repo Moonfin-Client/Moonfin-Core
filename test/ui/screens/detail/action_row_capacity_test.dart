@@ -5,12 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 
 void main() {
-  int capacity(double width, {double scale = 1.0, bool compact = false}) =>
-      DetailActionButtonsState.stackedRowCapacity(
-        width,
-        compact: compact,
-        scale: scale,
-      );
+  int capacity(double width, {double scale = 1.0}) =>
+      DetailActionButtonsState.stackedRowCapacity(width, scale: scale);
 
   // The desktop column is 300 wide. Five circles take 5 * 52 + 4 * 8 = 292.
   test('a 300 column at normal scale holds Play and five circles', () {
@@ -38,18 +34,8 @@ void main() {
     expect(capacity(301.6, scale: 1.3), 5);
   });
 
-  // A compact row counts only the circles, which are 48 wide, 4 apart.
-  test('a compact row counts circle slots only', () {
-    expect(capacity(300, compact: true), 5);
-    expect(capacity(300, compact: true, scale: 1.6), 5);
-  });
-
-  double spread(double width, {double scale = 1.0, bool compact = false}) =>
-      DetailActionButtonsState.stackedRowSpacing(
-        width,
-        compact: compact,
-        scale: scale,
-      );
+  double spread(double width, {double scale = 1.0}) =>
+      DetailActionButtonsState.stackedRowSpacing(width, scale: scale);
 
   // A full line of circles ends at the column's edge, under Play's.
   test('the circles spread to fill the line under Play', () {
