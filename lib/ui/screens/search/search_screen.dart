@@ -1049,6 +1049,7 @@ class _SearchScreenState extends State<SearchScreen>
                             controller: _searchController,
                             focusNode: _searchInputFocus,
                             autofocus: true,
+                            textInputAction: TextInputAction.search,
                             onSubmitted: _onSearchSubmitted,
                             style: TextStyle(
                               color: AppColorScheme.onSurface,
@@ -1210,9 +1211,24 @@ class _SearchScreenState extends State<SearchScreen>
           ),
         ),
         Expanded(
-          child: _tabIsAll(_selectedTab)
-              ? _buildAllRows(horizontalPadding)
-              : _buildGrid(horizontalPadding),
+          // Close the keyboard on any drag of the results, even when they fit
+          // and can't scroll. Trackpads drag too, so desktop is left alone.
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              final drag = switch (notification) {
+                ScrollUpdateNotification n => n.dragDetails,
+                OverscrollNotification n => n.dragDetails,
+                _ => null,
+              };
+              if (drag != null && PlatformDetection.isMobile) {
+                _searchInputFocus.unfocus();
+              }
+              return false;
+            },
+            child: _tabIsAll(_selectedTab)
+                ? _buildAllRows(horizontalPadding)
+                : _buildGrid(horizontalPadding),
+          ),
         ),
       ],
     );
@@ -1506,6 +1522,7 @@ class _SearchScreenState extends State<SearchScreen>
       fallback: 32,
       builder: (context, bottom) => ListView(
         controller: _resultsScrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(horizontalPadding, 8, 0, bottom),
         children: rows,
       ),
@@ -1734,6 +1751,7 @@ class _SearchScreenState extends State<SearchScreen>
 
         return GridView.builder(
           controller: _resultsScrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
             horizontalPadding,
             12,

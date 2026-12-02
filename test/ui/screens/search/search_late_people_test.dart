@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -308,6 +309,51 @@ void main() {
     itemsApi.people!.complete({'Items': []});
     await settle();
   });
+
+  testWidgets(
+    'dragging results that fit on screen closes the keyboard only on mobile',
+    (tester) async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const SearchScreen(initialQuery: 'one'),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      itemsApi.people!.complete({'Items': []});
+      await tester.pumpAndSettle();
+
+      final mobile = PlatformDetection.isMobile;
+      Future<void> dragResults(String card) async {
+        await tester.tap(find.byType(TextField));
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.isVisible, isTrue);
+
+        await tester.drag(
+          find.text(card),
+          const Offset(0, -100),
+          kind: mobile ? PointerDeviceKind.touch : PointerDeviceKind.trackpad,
+        );
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.isVisible, !mobile);
+      }
+
+      await dragResults('Movie One');
+      await tester.tap(find.text('Folders: 1'));
+      await tester.pumpAndSettle();
+      await dragResults('Folder One');
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+      TargetPlatform.macOS,
+    }),
+  );
 
   // The mic is the trailing icon in the pill, so right reaches it and left
   // comes back.
