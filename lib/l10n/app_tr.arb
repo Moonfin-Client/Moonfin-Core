@@ -19750,5 +19750,25 @@
     "sharedChangeForEveryone": "Herkes İçin Değiştir",
     "@sharedChangeForEveryone": {
         "description": "Button: change a shared series recording for all users"
+    },
+    "mediaBarSortOrder": "Sıralama Düzeni",
+    "@mediaBarSortOrder": {
+        "description": "Setting for how selected media bar slides are ordered"
+    },
+    "mediaBarSortRandom": "Rastgele",
+    "@mediaBarSortRandom": {
+        "description": "Media bar sort order option: display selected slides in random order"
+    },
+    "mediaBarSortDateAddedNewest": "Ekleme Tarihi (Önce En Yeni)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Ekleme Tarihi (Önce En Eski)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Kapalı",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
