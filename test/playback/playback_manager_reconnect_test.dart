@@ -11,6 +11,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   final errors = StreamController<Map<String, dynamic>>.broadcast(sync: true);
   final playingChanges = StreamController<bool>.broadcast(sync: true);
   final List<Duration> playStarts = <Duration>[];
+  final List<Object?> playAutoPlays = <Object?>[];
   final List<Duration> seeks = <Duration>[];
   final List<StreamCredentials> credentialUpdates = <StreamCredentials>[];
 
@@ -107,6 +108,7 @@ class _TestBackend extends Fake implements PlayerBackend {
     Duration startPosition = Duration.zero,
   }) async {
     playStarts.add(startPosition);
+    playAutoPlays.add(mediaItem is Map ? mediaItem['autoPlay'] : null);
     currentPosition = startPosition;
     playing = true;
     final error = errorWhileOpening;
@@ -958,6 +960,152 @@ void main() {
         });
         async.flushMicrotasks();
         expect(manager.isReconnecting, isFalse);
+      });
+    });
+  });
+
+  group('after a failed reload', () {
+    Map<String, dynamic> reloadFailed() => {
+      'event': 'playerError',
+      'kind': 'backgroundReload',
+      'recoverable': false,
+    };
+
+    test('a failed reload after a suspend reconnects at the position', () {
+      final resolver = _Resolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        backend.errors.add(reloadFailed());
+        async.flushMicrotasks();
+        expect(manager.isReconnecting, isTrue);
+
+        async.elapse(const Duration(seconds: 1));
+
+        expect(resolver.requests.single.position, const Duration(minutes: 20));
+        expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+      });
+    });
+
+    test('it reopens paused for a viewer who had paused', () {
+      final resolver = _Resolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        unawaited(manager.pause());
+        async.flushMicrotasks();
+        backend.errors.add(reloadFailed());
+        async.flushMicrotasks();
+
+        async.elapse(const Duration(seconds: 1));
+
+        expect(backend.playAutoPlays.last, isFalse);
+      });
+    });
+
+    test('play pressed while it reconnects plays once it reopens', () {
+      final resolver = _Resolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        unawaited(manager.pause());
+        async.flushMicrotasks();
+        backend.errors.add(reloadFailed());
+        async.flushMicrotasks();
+        expect(manager.isReconnecting, isTrue);
+
+        unawaited(manager.resume());
+        async.elapse(const Duration(seconds: 1));
+
+        expect(resolver.requests, hasLength(1));
+        expect(backend.playAutoPlays.last, isTrue);
+      });
+    });
+
+    test('play pressed while the reopen is resolving plays once it opens', () {
+      final resolver = _Resolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        unawaited(manager.pause());
+        async.flushMicrotasks();
+        final gate = resolver.replanGate = Completer<void>();
+        backend.errors.add(reloadFailed());
+        async.elapse(const Duration(seconds: 1));
+        expect(resolver.requests, hasLength(1));
+
+        unawaited(manager.resume());
+        async.flushMicrotasks();
+        gate.complete();
+        async.flushMicrotasks();
+
+        expect(backend.playAutoPlays.last, isTrue);
+      });
+    });
+
+    test('a stop while the reopen is resolving keeps it closed', () {
+      final resolver = _Resolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        final gate = resolver.replanGate = Completer<void>();
+        backend.errors.add(reloadFailed());
+        async.elapse(const Duration(seconds: 1));
+        expect(resolver.requests, hasLength(1));
+        final starts = backend.playStarts.length;
+
+        unawaited(manager.stop());
+        async.flushMicrotasks();
+        gate.complete();
+        async.elapse(const Duration(seconds: 5));
+
+        expect(backend.playStarts, hasLength(starts));
+        expect(manager.isReconnecting, isFalse);
+      });
+    });
+
+    test('play reopens a stream that failed after a stall', () {
+      final resolver = _Resolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        backend.errors.add({
+          'event': 'playerError',
+          'kind': 'playback_stalled',
+          'recoverable': false,
+        });
+        async.flushMicrotasks();
+        expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+
+        unawaited(manager.resume());
+        async.elapse(const Duration(seconds: 1));
+
+        expect(resolver.requests, hasLength(1));
+        expect(backend.playAutoPlays.last, isTrue);
+        expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+      });
+    });
+
+    test('play doesn\'t retry a stream the player can\'t play', () {
+      final resolver = _Resolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        backend.errors.add({
+          'event': 'playerError',
+          'kind': 'unsupported_video',
+          'recoverable': false,
+        });
+        backend.errors.add({'event': 'error', 'error': 'Playback error'});
+        async.flushMicrotasks();
+        expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+
+        unawaited(manager.resume());
+        async.elapse(const Duration(seconds: 30));
+
+        expect(manager.isReconnecting, isFalse);
+        expect(resolver.requests, isEmpty);
+        expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+      });
+    });
+
+    test('play on a healthy paused stream resumes it in place', () {
+      final resolver = _Resolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        unawaited(manager.pause());
+        async.elapse(const Duration(seconds: 30));
+
+        unawaited(manager.resume());
+        async.elapse(const Duration(seconds: 2));
+
+        expect(resolver.requests, isEmpty);
+        expect(backend.playing, isTrue);
       });
     });
   });
