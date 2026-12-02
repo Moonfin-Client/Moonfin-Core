@@ -195,6 +195,22 @@ void main() {
     expect(rows.single.enabled, isTrue);
   });
 
+  testWidgets('never folds away a switched-on row under an unknown address', (
+    tester,
+  ) async {
+    await prefs.setHomeSectionsConfig([
+      row('http://server', 'Local'),
+      row('http://192.168.1.5:8096', 'Local'),
+      row('http://10.1.1.1', 'Local'),
+    ]);
+    await pump(tester);
+
+    expect(
+      localRows().map((r) => r.serverId),
+      unorderedEquals(['http://192.168.1.5:8096', 'http://10.1.1.1']),
+    );
+  });
+
   testWidgets('leaves rows of a saved server that is not signed in alone', (
     tester,
   ) async {

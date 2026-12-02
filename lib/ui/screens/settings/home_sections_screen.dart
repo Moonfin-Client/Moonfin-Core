@@ -1055,14 +1055,32 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         normalizeServerBaseUrl(serverId);
   }
 
+  /// Picks the row of [matches] to keep and adds the copies to drop to
+  /// [folded]. A switched-on row under another address may belong to a server
+  /// this device hasn't saved that shares the item id, so it's kept first and
+  /// never dropped.
+  int _keepOneOf(List<int> matches, String serverId, Set<String> folded) {
+    bool foreignOn(int i) =>
+        _sections[i].enabled &&
+        !_isRowOnServer(_sections[i].serverId, serverId);
+    final keep =
+        matches.where(foreignOn).firstOrNull ??
+        matches.where((i) => _sections[i].enabled).firstOrNull ??
+        matches.first;
+    for (final i in matches) {
+      if (i != keep && !foreignOn(i)) folded.add(_sections[i].stableId);
+    }
+    return keep;
+  }
+
   /// Lists [items] as [source] rows of [section] for the server at
   /// [serverId]: keeps the rows already there (a row Moonbase saved under
   /// another address of this server's included) with their names kept
   /// current, adds the new ones switched off, and drops the ones the server
-  /// no longer has. Two rows for the same item, left by older versions that
-  /// missed the match, become one, the switched-on one if either is. Only rows
-  /// stamped with the server's own address are ever dropped as gone, so a row
-  /// of a server that isn't signed in now is left alone.
+  /// no longer has. Copies of a row left by older versions that missed the
+  /// match are folded away ([_keepOneOf]). Only rows stamped with the server's
+  /// own address are ever dropped as gone, so a row of a server that isn't
+  /// signed in now is left alone.
   bool _mergePickedRows({
     required String serverId,
     required HomeSectionPluginSource source,
@@ -1106,10 +1124,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         added.add(cfg);
         continue;
       }
-      final keep = matches.firstWhere(
-        (i) => _sections[i].enabled,
-        orElse: () => matches.first,
-      );
+      final keep = _keepOneOf(matches, serverId, folded);
       if (_sections[keep].pluginDisplayText != item.name) {
         _sections[keep] = _sections[keep].copyWith(
           pluginDisplayText: item.name,
@@ -1117,9 +1132,6 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         changed = true;
       }
       keptIds.add(_sections[keep].stableId);
-      for (final i in matches) {
-        if (i != keep) folded.add(_sections[i].stableId);
-      }
     }
     for (final cfg in added) {
       _addSection(cfg);
@@ -1358,17 +1370,13 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         order: nextOrder++,
       );
       // A row Moonbase saved under another address of this server's is the
-      // same row. Two of them, left by older versions that missed the match,
-      // become one, the switched-on one if either is.
+      // same row.
       final matches = [
         for (final (i, s) in _sections.indexed)
           if (isOwn(s, widened: true) && s.pluginSection == section.id) i,
       ];
       if (matches.isNotEmpty) {
-        final idx = matches.firstWhere(
-          (i) => _sections[i].enabled,
-          orElse: () => matches.first,
-        );
+        final idx = _keepOneOf(matches, serverId, folded);
         if (_sections[idx].pluginDisplayText != section.title) {
           _sections[idx] = _sections[idx].copyWith(
             pluginDisplayText: section.title,
@@ -1377,9 +1385,6 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         }
         freshIds.add(_sections[idx].stableId);
         _serverSections[_sections[idx].stableId] = section;
-        for (final i in matches) {
-          if (i != idx) folded.add(_sections[i].stableId);
-        }
       } else {
         freshIds.add(cfg.stableId);
         _serverSections[cfg.stableId] = section;
