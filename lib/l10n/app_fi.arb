@@ -19884,5 +19884,29 @@
     "originalTitleModeParentheses": "Näytä suluissa",
     "@originalTitleModeParentheses": {
         "description": "Option label to append the original title in parentheses after the localized title"
+    },
+    "preferFileDefaultAudioTrackDescription": "Valitse se raita, jonka tiedosto merkitsee oletukseksi ennen kielten täsmäyttämistä.",
+    "@preferFileDefaultAudioTrackDescription": {
+        "description": "Description for the Prefer Default Audio Track setting, which picks the track the file flags as default before any language matching"
+    },
+    "mediaBarFollowedFirst": "Seuratut sarjat ensin",
+    "@mediaBarFollowedFirst": {
+        "description": "Setting that puts series the user has started at the front of the media bar"
+    },
+    "mediaBarFollowedFirstDescription": "Ensimmäisenä näkyvät sarjat, jotka olet aloittanut tai merkinnyt suosikeiksi.",
+    "@mediaBarFollowedFirstDescription": {
+        "description": "Description of the followed series first setting"
+    },
+    "shuffleBackdrops": "Sekoita taustakuvia",
+    "@shuffleBackdrops": {
+        "description": "Setting to randomize the order of cycling backdrop images on the details screen"
+    },
+    "shuffleBackdropsDescription": "Näytä taustakuvia palvelimen järjestyksessä tai satunnaisessa järjestyksessä",
+    "@shuffleBackdropsDescription": {
+        "description": "Subtitle explaining the Shuffle Backdrops setting on the details screen"
+    },
+    "backdropDuration": "Taustan kesto",
+    "@backdropDuration": {
+        "description": "Setting for how long each backdrop image is displayed before cycling to the next on the details screen"
     }
 }
