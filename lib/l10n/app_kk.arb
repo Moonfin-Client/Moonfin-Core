@@ -9448,5 +9448,17 @@
     "sharedKeep": "Сақтау",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "Қосылған күні (алдымен жаңалары)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Қосылған күні (алдымен ескілері)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Өшірулі",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
