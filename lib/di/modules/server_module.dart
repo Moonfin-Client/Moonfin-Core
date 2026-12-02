@@ -192,15 +192,13 @@ void _replaceAutoDownloadService(
     onStorageFull: _notifyStorageFull,
   )..start();
   _getIt.registerSingleton<AutoDownloadService>(service);
-  if (!background) {
-    _autoDownloadBinding = AutoDownloadBackgroundBinding(
-      service: service,
-      prefs: _getIt<UserPreferences>(),
-    )..attach();
-  }
-
   // The background worker runs its own check, which skips transcodes.
   if (background) return;
+  _autoDownloadBinding = AutoDownloadBackgroundBinding(
+    service: service,
+    prefs: _getIt<UserPreferences>(),
+  )..attach();
+
   unawaited(
     recovered.whenComplete(() {
       // The account may have changed again while recovery ran.
