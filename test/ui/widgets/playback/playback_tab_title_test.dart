@@ -21,7 +21,7 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(WidgetTester tester, {ThemeData? theme}) async {
     tabTitles = [];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -40,6 +40,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        theme: theme,
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en')],
@@ -59,6 +60,19 @@ void main() {
 
   testWidgets('the tab shows the app name while nothing plays', (tester) async {
     await pumpApp(tester);
+
+    expect(tabTitles.last, 'Moonfin');
+  });
+
+  testWidgets('a theme with a translucent surface still names the tab', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      theme: ThemeData(
+        colorScheme: const ColorScheme.dark(surface: Color(0xD90E1117)),
+      ),
+    );
 
     expect(tabTitles.last, 'Moonfin');
   });

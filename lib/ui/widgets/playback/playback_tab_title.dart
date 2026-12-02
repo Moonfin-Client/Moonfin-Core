@@ -65,7 +65,9 @@ class _PlaybackTabTitleState extends State<PlaybackTabTitle> {
     final playing = _playingName;
     return Title(
       title: playing == null ? appTitle : '$playing - $appTitle',
-      color: Theme.of(context).primaryColor,
+      // Title needs an opaque color, and a dark theme takes primaryColor from
+      // its surface, which Glass and Neon Pulse make translucent.
+      color: Theme.of(context).primaryColor.withValues(alpha: 1),
       child: widget.child,
     );
   }
