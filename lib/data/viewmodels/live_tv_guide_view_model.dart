@@ -8,6 +8,7 @@ import 'package:server_core/server_core.dart';
 
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
+import '../../util/trace.dart';
 import '../repositories/item_mutation_repository.dart';
 import '../services/recording_owners_service.dart';
 import '../services/user_data_sync.dart';
@@ -722,6 +723,21 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     List<String>? initialChannelIds,
     DateTime? windowStart,
     bool livePosition = true,
+  }) => traceAsync(
+    'mf.guide.load',
+    () => _load(
+      window: window,
+      initialChannelIds: initialChannelIds,
+      windowStart: windowStart,
+      livePosition: livePosition,
+    ),
+  );
+
+  Future<void> _load({
+    Duration? window,
+    List<String>? initialChannelIds,
+    DateTime? windowStart,
+    required bool livePosition,
   }) async {
     final loadGeneration = ++_loadGeneration;
     final recordingRevision = liveTvRecordingRevision.value;
@@ -1749,7 +1765,10 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
   /// Fetches programs for one batch of channels over the current window and
   /// merges them into the cache.
-  Future<bool> _loadProgramsBatch(List<GuideChannel> batch) async {
+  Future<bool> _loadProgramsBatch(List<GuideChannel> batch) =>
+      traceAsync('mf.guide.loadPrograms', () => _fetchProgramsBatch(batch));
+
+  Future<bool> _fetchProgramsBatch(List<GuideChannel> batch) async {
     final generation = _programGeneration;
     // Two requests out for one channel would append its programs twice, so a
     // channel already asked for waits on that request instead.

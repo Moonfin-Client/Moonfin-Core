@@ -67,6 +67,7 @@ import '../../../util/artwork_request_size.dart';
 import '../../../util/device_performance.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/server_url.dart';
+import '../../../util/trace.dart';
 import '../../../util/wheel_scroll_controller.dart';
 import '../../navigation/app_router.dart';
 import '../../navigation/destinations.dart';
@@ -1358,10 +1359,12 @@ class _ContentRowsState extends State<_ContentRows>
   }
 
   void _onViewModelChanged() {
-    _invalidateStaticRowHeightCache();
-    _updateOffsets();
-    _clearSelectionOnceEmpty();
-    if (mounted) setState(() {});
+    traceSync('mf.home.rowsChanged', () {
+      _invalidateStaticRowHeightCache();
+      _updateOffsets();
+      _clearSelectionOnceEmpty();
+      if (mounted) setState(() {});
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _checkAllRowsFillViewport();
@@ -3424,9 +3427,11 @@ class _ContentRowsState extends State<_ContentRows>
       curve: _CurveFrom(_focusHandoffCurve, skipped),
       vsync: position.context.vsync,
     );
+    final trace = traceStart('mf.home.rowMove');
     position.beginActivity(activity);
     final move = ++_rowMoveSerial;
     activity.done.whenComplete(() {
+      trace?.finish();
       // A newer move took over and keeps the anchor.
       if (move != _rowMoveSerial) return;
       // The move's last step is still being drawn, so the rows it held back
@@ -3437,9 +3442,12 @@ class _ContentRowsState extends State<_ContentRows>
         _rowMoveCacheExtent = null;
         final viewport = _rowsViewport;
         if (viewport != null && viewport.attached) {
-          viewport.scrollCacheExtent = ScrollCacheExtent.pixels(
-            _rowsRestingCacheExtent,
-          );
+          // Marks where the rows held back during the move are let in.
+          traceSync('mf.home.cacheRestore', () {
+            viewport.scrollCacheExtent = ScrollCacheExtent.pixels(
+              _rowsRestingCacheExtent,
+            );
+          });
         }
       });
     });

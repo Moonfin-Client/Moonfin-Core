@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../preference/preference_constants.dart';
 import '../../preference/seerr_preferences.dart';
+import '../../util/trace.dart';
 import '../repositories/seerr_repository.dart';
 import '../services/seerr/seerr_api_models.dart';
 import '../services/seerr/seerr_discover_sliders.dart';
@@ -157,7 +158,9 @@ class SeerrDiscoverViewModel extends ChangeNotifier {
     SeerrStudio(id: 41077, name: 'A24', logoPath: 'https://image.tmdb.org/t/p/w780_filter(duotone,ffffff,bababa)/1ZXsGaFPgrgS6ZZGS37AqD5uU12.png'),
   ];
 
-  Future<void> load() async {
+  Future<void> load() => traceAsync('mf.seerr.discover', _load);
+
+  Future<void> _load() async {
     if (_isLoading) return;
     _isLoading = true;
     _error = null;

@@ -44,6 +44,7 @@ import '../../../util/game_library.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/server_section_title.dart';
 import '../../../util/server_url.dart';
+import '../../../util/trace.dart';
 import '../../../preference/seerr_preferences.dart';
 import '../../../data/viewmodels/seerr_discover_view_model.dart';
 import '../../widgets/seerr/seerr_shortcuts.dart';
@@ -1220,6 +1221,7 @@ class HomeViewModel extends ChangeNotifier {
 
     _inFlightPagingRowIds.add(row.id);
     _rowsPagedThisLoad.add(row.id);
+    final trace = traceStart('mf.home.pageRow');
     try {
       final seerrType = _seerrRowTypeForId(row.id);
       if (seerrType != null) {
@@ -1294,6 +1296,7 @@ class HomeViewModel extends ChangeNotifier {
     } catch (_) {
     } finally {
       _inFlightPagingRowIds.remove(row.id);
+      trace?.finish();
     }
   }
 

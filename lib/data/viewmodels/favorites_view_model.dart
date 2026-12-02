@@ -8,6 +8,7 @@ import 'package:server_core/server_core.dart' hide ImageType;
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/network_errors.dart';
+import '../../util/trace.dart';
 import '../models/aggregated_item.dart';
 import '../repositories/mdblist_repository.dart';
 import '../repositories/seerr_repository.dart';
@@ -187,7 +188,9 @@ class FavoritesViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> load() async {
+  Future<void> load() => traceAsync('mf.favorites.load', _load);
+
+  Future<void> _load() async {
     _state = FavoritesState.loading;
     _rowItems = {};
     _rowTotalCounts.clear();

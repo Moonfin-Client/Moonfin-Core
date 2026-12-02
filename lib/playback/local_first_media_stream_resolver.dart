@@ -1,6 +1,7 @@
 import 'package:playback_core/playback_core.dart';
 
 import '../data/offline/connectivity_aware_media_server_client.dart';
+import '../util/trace.dart';
 import 'offline_stream_resolver.dart';
 
 /// Resolver that serves a completed download's local file instead of a
@@ -67,17 +68,20 @@ class LocalFirstMediaStreamResolver extends MediaStreamResolver
         );
       }
     }
-    return _inner.resolve(
-      mediaItem,
-      deviceProfile: deviceProfile,
-      maxStreamingBitrate: maxStreamingBitrate,
-      audioStreamIndex: audioStreamIndex,
-      subtitleStreamIndex: subtitleStreamIndex,
-      startTimeTicks: startTimeTicks,
-      mediaSourceId: mediaSourceId,
-      enableDirectPlay: enableDirectPlay,
-      enableDirectStream: enableDirectStream,
-      enableTranscoding: enableTranscoding,
+    return traceAsync(
+      'mf.playback.resolveServer',
+      () => _inner.resolve(
+        mediaItem,
+        deviceProfile: deviceProfile,
+        maxStreamingBitrate: maxStreamingBitrate,
+        audioStreamIndex: audioStreamIndex,
+        subtitleStreamIndex: subtitleStreamIndex,
+        startTimeTicks: startTimeTicks,
+        mediaSourceId: mediaSourceId,
+        enableDirectPlay: enableDirectPlay,
+        enableDirectStream: enableDirectStream,
+        enableTranscoding: enableTranscoding,
+      ),
     );
   }
 
