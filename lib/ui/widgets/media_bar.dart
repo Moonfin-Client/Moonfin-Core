@@ -549,6 +549,12 @@ class _MediaBarState extends State<MediaBar>
     if (isBackground) {
       _cancelTrailerPreview();
       _autoAdvanceTimer?.cancel();
+      // A stopped player still holds its render texture, so it's let go for a
+      // real stay in the background. Overlays like voice search only make the
+      // app inactive and keep it.
+      if (state != AppLifecycleState.inactive) {
+        unawaited(_disposeTrailerPlayer());
+      }
     } else if (state == AppLifecycleState.resumed) {
       _startAutoAdvance();
       // Backgrounding cancelled the trailer, so bring it back rather than

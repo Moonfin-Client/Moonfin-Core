@@ -24,6 +24,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -126,9 +127,21 @@ class WatchNextWorker(
                 )
             }
 
-            val ok = withTimeoutOrNull(TIMEOUT_MS) { done.await() }
+            // Once Moonfin is in front it publishes for itself, so a run still
+            // going then would only compete with it for the main thread.
+            var cededToApp = false
+            val ok = withTimeoutOrNull(TIMEOUT_MS) {
+                while (!done.isCompleted) {
+                    if (isAppInForeground()) {
+                        cededToApp = true
+                        break
+                    }
+                    delay(FOREGROUND_POLL_MS)
+                }
+                if (cededToApp) null else done.await()
+            }
             return when {
-                ok == true -> Result.success()
+                cededToApp || ok == true -> Result.success()
                 // Nothing to publish, and waiting won't change that, so let
                 // the next scheduled run try again instead of retrying now.
                 permanentFailure -> Result.success()
@@ -152,6 +165,7 @@ class WatchNextWorker(
         const val CHANNEL = "org.moonfin.androidtv/watch_next"
         private const val UNIQUE_NAME = "watch_next_refresh"
         private const val TIMEOUT_MS = 90_000L
+        private const val FOREGROUND_POLL_MS = 500L
         private const val MAX_RETRY_ATTEMPTS = 3
 
         fun schedule(context: Context) {
