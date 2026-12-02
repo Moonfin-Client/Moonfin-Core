@@ -382,6 +382,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
             item,
             widget.selectedMediaSourceId,
           ),
+          episodes: _vm.episodes,
           upcomingEpisode: _vm.upcomingEpisode,
           seerrStatus: seerrItemStatus(_vm),
           centered: true,

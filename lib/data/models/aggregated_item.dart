@@ -511,31 +511,6 @@ class AggregatedItem {
     return _losslessCodecs.contains(codec);
   }
 
-  String? endsAt({bool use24Hour = false}) {
-    final ticks = runTimeTicks;
-    if (ticks == null) return null;
-    final remaining = runtime!;
-    final percentage = playedPercentage;
-    final Duration left;
-    if (percentage != null && percentage > 0) {
-      left = Duration(
-        microseconds: (remaining.inMicroseconds * (1.0 - percentage / 100.0))
-            .round(),
-      );
-    } else {
-      left = remaining;
-    }
-    final end = DateTime.now().add(left);
-    final hour = end.hour;
-    final minute = end.minute.toString().padLeft(2, '0');
-    if (use24Hour) {
-      return '${hour.toString().padLeft(2, '0')}:$minute';
-    }
-    final amPm = hour >= 12 ? 'PM' : 'AM';
-    final h12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-    return '$h12:$minute $amPm';
-  }
-
   String get displayTitle {
     if (type == 'Episode') {
       final series = seriesName ?? '';
