@@ -341,8 +341,8 @@ void main() {
         'Protocol': 'dash',
         'Container': 'mp4',
         'VideoCodec': 'h264',
-        'AudioCodec': 'ac3,aac',
-        'MaxAudioChannels': {'aac': 2},
+        'AudioCodec': 'aac',
+        'MaxAudioChannels': '2',
       },
       'TranscodingProfiles': [
         {
@@ -375,7 +375,7 @@ void main() {
       'add-limitation(scope=videoAudioCodec&scopeName=aac&type=upperBound'
           '&name=audio.channels&value=2)',
       'add-transcode-target(type=videoProfile&context=streaming'
-          '&protocol=dash&container=mp4&videoCodec=h264&audioCodec=ac3,aac)',
+          '&protocol=dash&container=mp4&videoCodec=h264&audioCodec=aac)',
       'add-transcode-target(type=musicProfile&context=streaming&protocol=hls'
           '&container=mpegts&audioCodec=aac)',
     ]);

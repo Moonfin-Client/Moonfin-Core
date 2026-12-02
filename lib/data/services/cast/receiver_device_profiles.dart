@@ -75,7 +75,7 @@ Map<String, dynamic> chromecastDeviceProfile({int? maxBitrateMbps}) {
       'Container': 'mp4',
       'VideoCodec': 'h264',
       'AudioCodec': 'aac',
-      'MaxAudioChannels': <String, dynamic>{'aac': 2},
+      'MaxAudioChannels': '2',
     },
     'ContainerProfiles': <Map<String, dynamic>>[],
     'CodecProfiles': <Map<String, dynamic>>[

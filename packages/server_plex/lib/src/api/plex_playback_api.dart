@@ -49,8 +49,7 @@ String? _plexLimitation(Map condition) {
 
 /// The Plex-only video conversion a device profile asks for under
 /// `PlexTranscodingProfile`, which other servers ignore. Its `Protocol` is
-/// Plex's (hls or dash), and `MaxAudioChannels` maps an audio codec to its
-/// most channels.
+/// Plex's (hls or dash), and `MaxAudioChannels` caps its audio codecs.
 Map? plexTranscodingProfile(Map<String, dynamic>? profile) =>
     profile?['PlexTranscodingProfile'] as Map?;
 
@@ -81,7 +80,7 @@ String plexClientProfile(Map<String, dynamic>? profile) {
   // MPEG-TS, which Google's default media receiver won't play.
   final plexTarget = plexTranscodingProfile(profile);
   final videoTarget = plexTarget ?? videoHls;
-  final maxChannels = plexTarget?['MaxAudioChannels'];
+  final videoAudio = names(videoTarget?['AudioCodec'], 'aac');
   return [
     // The player switches audio tracks itself, so a file whose chosen track
     // isn't the first can still direct play.
@@ -110,17 +109,17 @@ String plexClientProfile(Map<String, dynamic>? profile) {
               if (_plexLimitation(condition) case final limit?)
                 'add-limitation(scope=videoCodec&scopeName=$codec&$limit'
                     '${condition['IsRequired'] == true ? '&isRequired=true' : ''})',
-    // Plex can cap channels per audio codec, so a receiver can take 5.1 as
-    // AC3 while its AAC stays stereo.
-    if (maxChannels is Map)
-      for (final MapEntry(:key, :value) in maxChannels.entries)
-        'add-limitation(scope=videoAudioCodec&scopeName=$key'
-            '&type=upperBound&name=audio.channels&value=$value)',
+    // The cap holds for direct play too, since a Chromecast Ultra fails on
+    // 5.1 AAC even in a plain MP4.
+    if (plexTarget?['MaxAudioChannels'] case final max?)
+      for (final codec in videoAudio.split(','))
+        'add-limitation(scope=videoAudioCodec&scopeName=$codec'
+            '&type=upperBound&name=audio.channels&value=$max)',
     'add-transcode-target(type=videoProfile&context=streaming'
         '&protocol=${plexTarget?['Protocol'] ?? 'hls'}'
         '&container=${names(plexTarget?['Container'], 'mpegts')}'
         '&videoCodec=${names(videoTarget?['VideoCodec'], 'h264')}'
-        '&audioCodec=${names(videoTarget?['AudioCodec'], 'aac')})',
+        '&audioCodec=$videoAudio)',
     'add-transcode-target(type=musicProfile&context=streaming&protocol=hls'
         '&container=mpegts'
         '&audioCodec=${names(hls('Audio')?['AudioCodec'], 'aac')})',
@@ -224,17 +223,15 @@ class PlexPlaybackApi implements PlaybackApi {
       '/video/:/transcode/universal/decision?${_query(params)}',
     );
     _live[session] = (ratingKey: metadata?['ratingKey'], key: path);
+    final dash = protocol == 'dash';
     return {
       'PlaySessionId': session,
       'MediaSources': [
-        protocol == 'dash'
-            ? source(
-                '/video/:/transcode/universal/start.mpd?${_query(params)}',
-                container: 'mp4',
-              )
-            : source(
-                '/video/:/transcode/universal/start.m3u8?${_query(params)}',
-              ),
+        source(
+          '/video/:/transcode/universal/start.${dash ? 'mpd' : 'm3u8'}'
+          '?${_query(params)}',
+          container: dash ? 'mp4' : 'ts',
+        ),
       ],
     };
   }
