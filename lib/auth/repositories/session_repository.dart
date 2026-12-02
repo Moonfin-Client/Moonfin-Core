@@ -745,7 +745,10 @@ class SessionRepository {
       // offers remote control (Stop included) while the socket is open. A
       // phone keeps a paused video loaded in the background indefinitely, so
       // it still drops the socket to save battery.
+      // An external player isn't playing through the manager, and Jellyfin
+      // closes the live channel it's playing if the socket goes.
       if (manager.state.isPlaying ||
+          manager.playbackDeferredToExternalPlayer ||
           (!PlatformDetection.isMobile && manager.currentResolution != null)) {
         return true;
       }
