@@ -236,6 +236,40 @@ void main() {
     expect(rows.map((r) => r.serverId), contains('http://10.0.0.9:32400'));
   });
 
+  testWidgets('keeps playlist rows while the playlists cant be read', (
+    tester,
+  ) async {
+    await prefs.set(UserPreferences.displayPlaylistsRows, true);
+    when(
+      () => GetIt.instance<MediaServerClient>().itemsApi.getItems(
+        includeItemTypes: const ['Playlist'],
+        sortBy: 'SortName',
+        sortOrder: 'Ascending',
+        recursive: true,
+        startIndex: 0,
+        limit: 250,
+      ),
+    ).thenThrow(Exception('offline'));
+    await prefs.setHomeSectionsConfig([
+      HomeSectionConfig.pluginDynamic(
+        serverId: 'http://server/',
+        pluginSection: 'playlist',
+        pluginAdditionalData: 'Mix',
+        pluginDisplayText: 'Mix',
+        pluginSource: HomeSectionPluginSource.playlists,
+        enabled: true,
+      ),
+    ]);
+    await pump(tester);
+
+    final rows = [
+      for (final c in prefs.homeSectionsConfig)
+        if (c.pluginAdditionalData == 'Mix') c,
+    ];
+    expect(rows, hasLength(1));
+    expect(rows.single.enabled, isTrue);
+  });
+
   testWidgets('drops a row of this server\'s for a collection that is gone', (
     tester,
   ) async {

@@ -882,10 +882,10 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
               in discoveredCollections.entries)
             _mergeCollectionSections(serverId, collections),
         ].contains(true);
-        final mergedGenreSections = _mergeGenreSections(discoveredGenres);
-        final mergedPlaylistSections = _mergePlaylistSections(
-          discoveredPlaylists,
-        );
+        final mergedGenreSections = discoveredGenres != null &&
+            _mergeGenreSections(discoveredGenres);
+        final mergedPlaylistSections = discoveredPlaylists != null &&
+            _mergePlaylistSections(discoveredPlaylists);
         final mergedSeerrSliderSections = discoveredSeerrSliders != null &&
             _mergeSeerrSliderSections(discoveredSeerrSliders);
         final mergedServerSections = discoveredServerSections != null &&
@@ -1162,7 +1162,9 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     items: [for (final c in discovered) (id: c.id, name: c.name)],
   );
 
-  Future<List<_DiscoveredGenreRow>> _fetchGenresForHomeSections() async {
+  /// Null when the genres can't be read, so a failed read leaves the rows in
+  /// place instead of reading as every genre having been deleted.
+  Future<List<_DiscoveredGenreRow>?> _fetchGenresForHomeSections() async {
     final showGenresRows = _prefs.get(UserPreferences.displayGenresRows);
     if (!showGenresRows) return const <_DiscoveredGenreRow>[];
 
@@ -1213,11 +1215,12 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
 
       return all;
     } catch (_) {
-      return const <_DiscoveredGenreRow>[];
+      return null;
     }
   }
 
-  Future<List<_DiscoveredPlaylistRow>> _fetchPlaylistsForHomeSections() async {
+  /// Null when the playlists can't be read, so the rows stay in place.
+  Future<List<_DiscoveredPlaylistRow>?> _fetchPlaylistsForHomeSections() async {
     final showPlaylistsRows = _prefs.get(UserPreferences.displayPlaylistsRows);
     if (!showPlaylistsRows) return const <_DiscoveredPlaylistRow>[];
 
@@ -1265,7 +1268,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
 
       return all;
     } catch (_) {
-      return const <_DiscoveredPlaylistRow>[];
+      return null;
     }
   }
 
