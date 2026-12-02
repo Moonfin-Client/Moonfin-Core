@@ -1211,10 +1211,16 @@ class _SearchScreenState extends State<SearchScreen>
           ),
         ),
         Expanded(
-          // Close the keyboard on drags that can't scroll the results.
-          child: NotificationListener<OverscrollNotification>(
+          // Close the keyboard on any drag of the results, even when they fit
+          // and can't scroll. Trackpads drag too, so desktop is left alone.
+          child: NotificationListener<ScrollNotification>(
             onNotification: (notification) {
-              if (notification.dragDetails != null) {
+              final drag = switch (notification) {
+                ScrollUpdateNotification n => n.dragDetails,
+                OverscrollNotification n => n.dragDetails,
+                _ => null,
+              };
+              if (drag != null && PlatformDetection.isMobile) {
                 _searchInputFocus.unfocus();
               }
               return false;
@@ -1516,7 +1522,6 @@ class _SearchScreenState extends State<SearchScreen>
       fallback: 32,
       builder: (context, bottom) => ListView(
         controller: _resultsScrollController,
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(horizontalPadding, 8, 0, bottom),
         children: rows,
@@ -1746,7 +1751,6 @@ class _SearchScreenState extends State<SearchScreen>
 
         return GridView.builder(
           controller: _resultsScrollController,
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
             horizontalPadding,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -310,7 +311,7 @@ void main() {
   });
 
   testWidgets(
-    'dragging results that fit on screen closes the keyboard',
+    'dragging results that fit on screen closes the keyboard only on mobile',
     (tester) async {
       PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
       tester.view.physicalSize = const Size(400, 800);
@@ -327,24 +328,30 @@ void main() {
       itemsApi.people!.complete({'Items': []});
       await tester.pumpAndSettle();
 
-      Future<void> expectDragCloses(String card) async {
+      final mobile = PlatformDetection.isMobile;
+      Future<void> dragResults(String card) async {
         await tester.tap(find.byType(TextField));
         await tester.pumpAndSettle();
         expect(tester.testTextInput.isVisible, isTrue);
 
-        await tester.drag(find.text(card), const Offset(0, -100));
+        await tester.drag(
+          find.text(card),
+          const Offset(0, -100),
+          kind: mobile ? PointerDeviceKind.touch : PointerDeviceKind.trackpad,
+        );
         await tester.pumpAndSettle();
-        expect(tester.testTextInput.isVisible, isFalse);
+        expect(tester.testTextInput.isVisible, !mobile);
       }
 
-      await expectDragCloses('Movie One');
+      await dragResults('Movie One');
       await tester.tap(find.text('Folders: 1'));
       await tester.pumpAndSettle();
-      await expectDragCloses('Folder One');
+      await dragResults('Folder One');
     },
     variant: const TargetPlatformVariant({
       TargetPlatform.iOS,
       TargetPlatform.android,
+      TargetPlatform.macOS,
     }),
   );
 
