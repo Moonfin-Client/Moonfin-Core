@@ -1211,9 +1211,18 @@ class _SearchScreenState extends State<SearchScreen>
           ),
         ),
         Expanded(
-          child: _tabIsAll(_selectedTab)
-              ? _buildAllRows(horizontalPadding)
-              : _buildGrid(horizontalPadding),
+          // Close the keyboard on drags that can't scroll the results.
+          child: NotificationListener<OverscrollNotification>(
+            onNotification: (notification) {
+              if (notification.dragDetails != null) {
+                _searchInputFocus.unfocus();
+              }
+              return false;
+            },
+            child: _tabIsAll(_selectedTab)
+                ? _buildAllRows(horizontalPadding)
+                : _buildGrid(horizontalPadding),
+          ),
         ),
       ],
     );

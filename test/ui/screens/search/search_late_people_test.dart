@@ -309,6 +309,45 @@ void main() {
     await settle();
   });
 
+  testWidgets(
+    'dragging results that fit on screen closes the keyboard',
+    (tester) async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const SearchScreen(initialQuery: 'one'),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      itemsApi.people!.complete({'Items': []});
+      await tester.pumpAndSettle();
+
+      Future<void> expectDragCloses(String card) async {
+        await tester.tap(find.byType(TextField));
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.isVisible, isTrue);
+
+        await tester.drag(find.text(card), const Offset(0, -100));
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.isVisible, isFalse);
+      }
+
+      await expectDragCloses('Movie One');
+      await tester.tap(find.text('Folders: 1'));
+      await tester.pumpAndSettle();
+      await expectDragCloses('Folder One');
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
+
   // The mic is the trailing icon in the pill, so right reaches it and left
   // comes back.
   testWidgets('TV D-pad moves from the field to the mic and back', (
