@@ -9448,5 +9448,17 @@
     "sharedKeep": "Manter",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "Data de Adição (Mais Recentes Primeiro)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Data de Adição (Mais Antigas Primeiro)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Desligado",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
