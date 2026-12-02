@@ -9735,5 +9735,21 @@
     "sharedKeep": "يحفظ",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortOrder": "ترتيب التصنيف",
+    "@mediaBarSortOrder": {
+        "description": "Setting for how selected media bar slides are ordered"
+    },
+    "mediaBarSortDateAddedNewest": "تاريخ الإضافة (الأحدث أولاً)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "تاريخ الإضافة (الأقدم أولاً)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "إيقاف",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
