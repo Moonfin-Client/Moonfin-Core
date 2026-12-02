@@ -409,13 +409,14 @@ class _StageDetailContentState extends State<StageDetailContent>
   }
 
   Widget _buildActions(bool landscape, double columnWidth) {
-    // Play, three circles and the ellipsis are what fit under the poster, so
-    // that's the most this style shows whatever the button limit says.
+    // Beside the poster the row fits as many circles as the column holds at
+    // the current scale, up to the button limit. A phone has no column to
+    // measure, so it keeps a fixed count.
     final kidsMode = widget.prefs.get(UserPreferences.kidsModeEnabled);
     final prefLimit = widget.prefs.get(UserPreferences.detailButtonsMaxVisible);
-    final maxVisible = kidsMode
+    final int? maxVisible = kidsMode
         ? 4
-        : (prefLimit > 0 ? math.min(prefLimit + 1, 5) : 5);
+        : (prefLimit > 0 ? prefLimit + 1 : (landscape ? null : 5));
 
     // Down from the buttons skips the column beside them on a TV, since that
     // column is reached by going right.

@@ -5009,7 +5009,9 @@ class DetailActionButtons extends StatefulWidget {
 
   /// How wide the column hosting the row is. The two column layout measures
   /// its buttons against this to decide when they stop fitting on one line,
-  /// which the per device count gets wrong in a column this narrow.
+  /// which the per device count gets wrong in a column this narrow. With
+  /// [fullWidthPrimary] or [overflowAsMenu] it also caps how many buttons
+  /// show before the rest move behind the ellipsis.
   final double? rowMaxWidth;
   final FocusNode? actionRowRightFocusNode;
   final FocusNode? extraFirstFocusNode;
@@ -6954,9 +6956,70 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       buttonLimit == 0 &&
       !userArranged;
 
+  /// How many buttons a modern row of [width] holds when Play spans it and
+  /// the circles, the ellipsis among them, share the line under it. A compact
+  /// row leaves Play out of the count, so there it is just the circle slots.
+  @visibleForTesting
+  static int stackedRowCapacity(
+    double width, {
+    required bool compact,
+    double scale = 1.0,
+  }) {
+    final slot = compact ? 48.0 : 52.0 * scale;
+    final spacing = compact ? 4.0 : 8.0 * scale;
+    final slots = ((width + spacing) / (slot + spacing)).floor();
+    return compact ? slots : slots + 1;
+  }
+
+  /// How many buttons a modern row of [width] holds with Play inline and the
+  /// ellipsis at the end, measured with one circle grown to its widest so
+  /// moving focus along the row never wraps it.
+  @visibleForTesting
+  static int inlineRowCapacity(
+    double width,
+    double spacing, {
+    double scale = 1.0,
+  }) {
+    final grown = _modernFocusedFloor * scale;
+    var count = 1;
+    while (count < 50 &&
+        modernRowWorstWidth(count + 1, spacing, grown, scale: scale) <=
+            width) {
+      count++;
+    }
+    return count;
+  }
+
+  /// The count that fits the host's column: under a full-width Play, or for
+  /// an ellipsis row, inline with it. Null when the host gives no width or
+  /// the row expands its extras inline instead.
+  int? _rowFit(BuildContext context) {
+    final width = widget.rowMaxWidth;
+    if (!widget.modernStyle || width == null) return null;
+    final compact = _isCompact(context);
+    final scale = compact ? 1.0 : _desktopUiScale();
+    if (widget.fullWidthPrimary) {
+      return stackedRowCapacity(width, compact: compact, scale: scale);
+    }
+    if (!widget.overflowAsMenu) return null;
+    final fit = inlineRowCapacity(
+      width,
+      compact ? 4.0 : 8.0 * scale,
+      scale: scale,
+    );
+    // A compact row leaves Play out of the count.
+    return compact ? fit - 1 : fit;
+  }
+
   int _calculateMaxVisibleButtons(BuildContext context) {
     final override = widget.maxVisibleButtonsOverride;
-    if (override != null) return override > 2 ? override : 2;
+    final fit = _rowFit(context);
+    if (override != null || fit != null) {
+      final count = override == null
+          ? fit!
+          : (fit == null || override < fit ? override : fit);
+      return count > 2 ? count : 2;
+    }
     final prefs = GetIt.instance<UserPreferences>();
     final prefLimit = prefs.get(UserPreferences.detailButtonsMaxVisible);
     if (prefLimit > 0) {
@@ -8271,7 +8334,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 ? true
                 : (compact ||
                     PlatformDetection.isTV ||
-                    widget.maxVisibleButtonsOverride != null)),
+                    widget.maxVisibleButtonsOverride != null ||
+                    _rowFit(context) != null)),
       );
       final int visibleCount = split.visibleCount;
       needsOverflow = split.needsOverflow;
