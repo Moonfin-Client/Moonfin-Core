@@ -832,8 +832,6 @@ class SessionRepository {
     return serverId == null ? 0 : _siloSiblings(serverId, _activeUserId).length;
   }
 
-  /// Leaving a Silo profile whose PIN is asked for every time locks it
-  /// again, however it is left: a switch, a sign-out or a rejected token.
   Future<bool> _pingsInTime(MediaServerClient client) async {
     try {
       return await client.systemApi.ping().timeout(
@@ -852,6 +850,8 @@ class SessionRepository {
     getIt<ConnectivityService>().reportServerUnanswered();
   }
 
+  /// Leaving a Silo profile whose PIN is asked for every time locks it
+  /// again, however it is left: a switch, a sign-out or a rejected token.
   void _forgetUnrememberedPinOfActive() {
     final serverId = _activeServerId;
     final userId = _activeUserId;

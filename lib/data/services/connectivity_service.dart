@@ -273,6 +273,7 @@ class ConnectivityService extends ChangeNotifier {
   Future<void> _probeServer() async {
     if (!GetIt.instance.isRegistered<MediaServerClient>()) return;
     final client = GetIt.instance<MediaServerClient>();
+    final serverId = _serverId;
     var reachable = false;
     // A pooled connection the server already dropped fails exactly like a
     // server that went away, and sending the whole app to the downloads
@@ -291,7 +292,8 @@ class ConnectivityService extends ChangeNotifier {
     // while they run.
     final wasReachable = _serverReachable;
     _serverReachable = reachable;
-    if (reachable) _answeredAt = DateTime.now();
+    // The server may have been switched while the pings ran.
+    if (reachable && serverId == _serverId) _answeredAt = DateTime.now();
     if (reachable) _isOnline = true;
     if (!_serverReachable && wasReachable) {
       ServerLog.network(

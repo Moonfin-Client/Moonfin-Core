@@ -167,6 +167,20 @@ void main() {
     expect(service.canReachServer, isFalse);
   });
 
+  test('a late answer from the last server doesn\'t stand in for the next',
+      () async {
+    answerDelay = const Duration(milliseconds: 300);
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    final first = service.onServerClientReady('a');
+    registerDeadServer();
+    unawaited(service.onServerClientReady('b'));
+    await first;
+    await service.recheckNow(budget: const Duration(seconds: 1));
+    expect(service.canReachServer, isFalse);
+  });
+
   // Startup's token check pinging into the void is the same verdict, and
   // taking it keeps the session's next requests off the dead link.
   test('an unanswered ping marks the server down until a retry answers',
