@@ -410,7 +410,7 @@ class _StageDetailContentState extends State<StageDetailContent>
 
   Widget _buildActions(bool landscape, double columnWidth) {
     // Beside the poster the row fits as many circles as the column holds at
-    // the current scale, up to the button limit. A phone has no column to
+    // the current scale, up to the button limit. Portrait has no column to
     // measure, so it keeps a fixed count.
     final kidsMode = widget.prefs.get(UserPreferences.kidsModeEnabled);
     final prefLimit = widget.prefs.get(UserPreferences.detailButtonsMaxVisible);

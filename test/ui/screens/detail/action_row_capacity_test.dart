@@ -34,6 +34,8 @@ void main() {
   test('a row exactly as wide as its circles still fits them', () {
     expect(capacity(292), 6);
     expect(capacity(291.9), 5);
+    // 4 * 67.6 + 3 * 10.4, which floating point lands a hair short of 4 slots.
+    expect(capacity(301.6, scale: 1.3), 5);
   });
 
   // A compact row counts only the circles, which are 48 wide, 4 apart.

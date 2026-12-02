@@ -6967,7 +6967,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   }) {
     final slot = compact ? 48.0 : 52.0 * scale;
     final spacing = compact ? 4.0 : 8.0 * scale;
-    final slots = ((width + spacing) / (slot + spacing)).floor();
+    // A column exactly n slots wide can land a hair under n at some scales.
+    final slots = ((width + spacing) / (slot + spacing) + 1e-6).floor();
     return compact ? slots : slots + 1;
   }
 
@@ -6990,9 +6991,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     return count;
   }
 
-  /// The count that fits the host's column: under a full-width Play, or for
-  /// an ellipsis row, inline with it. Null when the host gives no width or
-  /// the row expands its extras inline instead.
+  /// The count that fits the host's column: under a full-width Play whatever
+  /// the overflow does, since those circles wrap otherwise, or inline with
+  /// Play for an ellipsis row. Null when the host gives no width, or for an
+  /// inline row that expands its extras or is compact, where nothing grows on
+  /// focus and the host's count already fits.
   int? _rowFit(BuildContext context) {
     final width = widget.rowMaxWidth;
     if (!widget.modernStyle || width == null) return null;
@@ -7001,19 +7004,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     if (widget.fullWidthPrimary) {
       return stackedRowCapacity(width, compact: compact, scale: scale);
     }
-    if (!widget.overflowAsMenu) return null;
-    final fit = inlineRowCapacity(
-      width,
-      compact ? 4.0 : 8.0 * scale,
-      scale: scale,
-    );
-    // A compact row leaves Play out of the count.
-    return compact ? fit - 1 : fit;
+    if (!widget.overflowAsMenu || compact) return null;
+    return inlineRowCapacity(width, 8.0 * scale, scale: scale);
   }
 
-  int _calculateMaxVisibleButtons(BuildContext context) {
+  int _calculateMaxVisibleButtons(BuildContext context, int? fit) {
     final override = widget.maxVisibleButtonsOverride;
-    final fit = _rowFit(context);
     if (override != null || fit != null) {
       final count = override == null
           ? fit!
@@ -8253,7 +8249,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final desktopScale = _desktopUiScale();
     final buttonSpacing = compact ? 4.0 : 8.0 * desktopScale;
     final buttonRunSpacing = compact ? 10.0 : 12.0 * desktopScale;
-    final maxVisible = _calculateMaxVisibleButtons(context);
+    final rowFit = _rowFit(context);
+    final maxVisible = _calculateMaxVisibleButtons(context, rowFit);
 
     List<Widget> primaryButtons;
     List<Widget> extraButtons;
@@ -8335,7 +8332,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 : (compact ||
                     PlatformDetection.isTV ||
                     widget.maxVisibleButtonsOverride != null ||
-                    _rowFit(context) != null)),
+                    rowFit != null)),
       );
       final int visibleCount = split.visibleCount;
       needsOverflow = split.needsOverflow;
