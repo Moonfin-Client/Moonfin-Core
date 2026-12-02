@@ -65,13 +65,18 @@ class _StartupScreenState extends State<StartupScreen>
   /// before a client exists) so home loads in the right online/offline mode.
   Future<void> _waitForNetworkSettle() async {
     final connectivity = GetIt.instance<ConnectivityService>();
+    var cameOnline = false;
     if (!connectivity.isOnline) {
-      await connectivity.waitForOnline(const Duration(seconds: 5));
+      cameOnline = await connectivity.waitForOnline(const Duration(seconds: 2));
     }
+    // A server that just left the token check's ping unanswered is already
+    // marked down and retried in the background, so asking again would only
+    // hold the splash. A network that only now came up still gets its check.
     if (connectivity.isOnline &&
+        (cameOnline || connectivity.serverReachable) &&
         GetIt.instance.isRegistered<MediaServerClient>()) {
       try {
-        await connectivity.recheckNow();
+        await connectivity.recheckNow(budget: const Duration(seconds: 2));
       } catch (_) {}
     }
   }

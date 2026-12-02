@@ -276,6 +276,32 @@
   "@accountActive": {
     "description": "Marks the account that is signed in now in the Switch User screen"
   },
+  "profilePictureChange": "Change picture",
+  "@profilePictureChange": {
+    "description": "Menu item on the signed-in profile in the Switch User screen that opens a picker for a new profile picture"
+  },
+  "profilePictureRemove": "Remove picture",
+  "@profilePictureRemove": {
+    "description": "Menu item on the signed-in profile in the Switch User screen that removes its profile picture"
+  },
+  "profilePictureEditHint": "Change profile picture",
+  "@profilePictureEditHint": {
+    "description": "Tooltip and screen reader label of the camera button on the signed-in profile's avatar in the Switch User screen"
+  },
+  "profilePictureUnsupported": "This image can't be used as a profile picture on {server}",
+  "@profilePictureUnsupported": {
+    "description": "Error under the signed-in profile in the Switch User screen when the picked file can't be used. {server} is the server's product name",
+    "placeholders": {
+      "server": {
+        "type": "String",
+        "example": "Jellyfin"
+      }
+    }
+  },
+  "profilePictureFailed": "Couldn't update the profile picture",
+  "@profilePictureFailed": {
+    "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
+  },
   "addUser": "Add User",
   "@addUser": {
     "description": "Button to add a new user on the server screen"
@@ -5471,9 +5497,9 @@
   "@preferDefaultAudioTrack": {
     "description": "Setting for preferring default audio track"
   },
-  "preferDefaultAudioTrackDescription": "Prefer original audio track over localized dub.",
-  "@preferDefaultAudioTrackDescription": {
-    "description": "Description for preferring default audio track setting"
+  "preferFileDefaultAudioTrackDescription": "Pick the track the file marks as default before matching languages.",
+  "@preferFileDefaultAudioTrackDescription": {
+    "description": "Description for the Prefer Default Audio Track setting, which picks the track the file flags as default before any language matching"
   },
   "preferAudioDescription": "Prefer Audio Description Tracks",
   "@preferAudioDescription": {
@@ -5695,6 +5721,10 @@
   "settingsAudioPassthroughModeDisabled": "Disabled (always decode on this device)",
   "settingsAudioPassthroughModeAuto": "Auto (match detected device support)",
   "settingsAudioPassthroughModeManual": "Manual (choose formats below)",
+  "settingsAudioPassthroughSystemNote": "Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.",
+  "@settingsAudioPassthroughSystemNote": {
+    "description": "Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls"
+  },
   "settingsAudioPassthroughOutput": "Passthrough Output",
   "@settingsAudioPassthroughOutput": {
     "description": "Title of the RAW-vs-IEC passthrough packer selector (Android TV, Media3 engine)"
@@ -6840,6 +6870,38 @@
   "@mediaBarSourceRandom": {
     "description": "Media bar source: any eligible title"
   },
+  "mediaBarSortOrder": "Sort Order",
+  "@mediaBarSortOrder": {
+    "description": "Setting for how selected media bar slides are ordered"
+  },
+  "mediaBarSortOrderDescription": "Order in which selected media bar slides are displayed",
+  "@mediaBarSortOrderDescription": {
+    "description": "Description for the media bar sort order setting"
+  },
+  "mediaBarSortDefault": "Source Default",
+  "@mediaBarSortDefault": {
+    "description": "Media bar sort order option: keep the order chosen by the selected source"
+  },
+  "mediaBarSortRandom": "Random",
+  "@mediaBarSortRandom": {
+    "description": "Media bar sort order option: display selected slides in random order"
+  },
+  "mediaBarSortDateAddedNewest": "Date Added (Newest First)",
+  "@mediaBarSortDateAddedNewest": {
+    "description": "Media bar sort order option: newest added to library first"
+  },
+  "mediaBarSortDateAddedOldest": "Date Added (Oldest First)",
+  "@mediaBarSortDateAddedOldest": {
+    "description": "Media bar sort order option: oldest added to library first"
+  },
+  "mediaBarSortReleaseDateNewest": "Release Date (Newest First)",
+  "@mediaBarSortReleaseDateNewest": {
+    "description": "Media bar sort order option: newest release or air date first"
+  },
+  "mediaBarSortReleaseDateOldest": "Release Date (Oldest First)",
+  "@mediaBarSortReleaseDateOldest": {
+    "description": "Media bar sort order option: oldest release or air date first"
+  },
   "mediaBarNewReleaseBanner": "New Release Banner",
   "@mediaBarNewReleaseBanner": {
     "description": "Setting that flags new series, seasons, episodes and movies in the media bar"
@@ -6896,6 +6958,14 @@
   "mediaBarNewMovieDetailDescription": "Under New Movie, show the movie's tagline. With none, the label stays on its own.",
   "@mediaBarNewMovieDetailDescription": {
     "description": "Description of the New Movie second line setting"
+  },
+  "mediaBarFollowedFirst": "Followed Series First",
+  "@mediaBarFollowedFirst": {
+    "description": "Setting that puts series the user has started at the front of the media bar"
+  },
+  "mediaBarFollowedFirstDescription": "Series you've started or marked as favorite come first.",
+  "@mediaBarFollowedFirstDescription": {
+    "description": "Description of the followed series first setting"
   },
   "moviesAndTvShows": "Movies & TV Shows",
   "@moviesAndTvShows": {
@@ -16062,6 +16132,18 @@
   "@detailsScreenBackdrop": {
     "description": "Setting to show or hide the backdrop image behind the item details screen"
   },
+  "shuffleBackdrops": "Shuffle Backdrops",
+  "@shuffleBackdrops": {
+    "description": "Setting to randomize the order of cycling backdrop images on the details screen"
+  },
+  "shuffleBackdropsDescription": "Display backdrops in server or randomized order",
+  "@shuffleBackdropsDescription": {
+    "description": "Subtitle explaining the Shuffle Backdrops setting on the details screen"
+  },
+  "backdropDuration": "Backdrop Duration",
+  "@backdropDuration": {
+    "description": "Setting for how long each backdrop image is displayed before cycling to the next on the details screen"
+  },
   "detailsBackdropSize": "Backdrop Size",
   "@detailsBackdropSize": {
     "description": "Setting on phones for how big the backdrop image behind the item details screen is drawn"
@@ -18719,5 +18801,33 @@
   "sharedChangeForEveryone": "Change for Everyone",
   "@sharedChangeForEveryone": {
     "description": "Button: change a shared series recording for all users"
+  },
+  "showOriginalTitle": "Show Original Title",
+  "@showOriginalTitle": {
+    "description": "Settings label for choosing how an item's original title is displayed"
+  },
+  "showOriginalTitleDetailsDescription": "Display the original title on detail pages when it differs from the localized title",
+  "@showOriginalTitleDetailsDescription": {
+    "description": "Subtitle for the Show Original Title setting on the Details Page settings screen"
+  },
+  "showOriginalTitleLibraryDescription": "Display the original title on library items when it differs from the localized title",
+  "@showOriginalTitleLibraryDescription": {
+    "description": "Subtitle for the Show Original Title setting on the Libraries settings screen"
+  },
+  "originalTitleModeOff": "Off",
+  "@originalTitleModeOff": {
+    "description": "Option label to show only the localized title"
+  },
+  "originalTitleModeReplace": "Show Original Title",
+  "@originalTitleModeReplace": {
+    "description": "Option label to replace the localized title with the original title"
+  },
+  "originalTitleModeSubtitle": "Show as Sub-Title",
+  "@originalTitleModeSubtitle": {
+    "description": "Option label to display the original title on a smaller line beneath the localized title"
+  },
+  "originalTitleModeParentheses": "Show in Parentheses",
+  "@originalTitleModeParentheses": {
+    "description": "Option label to append the original title in parentheses after the localized title"
   }
 }

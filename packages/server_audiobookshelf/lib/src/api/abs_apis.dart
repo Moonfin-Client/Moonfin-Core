@@ -282,6 +282,7 @@ class AbsSystemApi implements SystemApi {
       await _dio.get<dynamic>(
         '/ping',
         options: Options(
+          connectTimeout: SystemApi.pingTimeout,
           sendTimeout: SystemApi.pingTimeout,
           receiveTimeout: SystemApi.pingTimeout,
           extra: {absNoAuthExtra: true},
@@ -341,6 +342,20 @@ class AbsUsersApi implements UsersApi {
       _favoritesKey: ?favorites,
     });
   }
+
+  @override
+  Future<UserImageUpload?> userImageUpload(String userId) async => null;
+
+  @override
+  Future<void> uploadUserImage(
+    String userId, {
+    required List<int> bytes,
+    required String contentType,
+  }) => throw UnsupportedError('Audiobookshelf has no profile pictures');
+
+  @override
+  Future<void> deleteUserImage(String userId) =>
+      throw UnsupportedError('Audiobookshelf has no profile pictures');
 }
 
 class AbsUserViewsApi implements UserViewsApi {

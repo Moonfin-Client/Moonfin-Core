@@ -457,4 +457,81 @@ void main() {
       expect(index, 1);
     });
   });
+
+  group('computeEffectiveAudioIndex with originallanguage', () {
+    final frenchFilmStreams = [
+      {
+        'Type': 'Audio',
+        'Index': 2,
+        'Language': 'pol',
+        'Title': 'Polish AC3 5.1',
+        'Channels': 6,
+        'IsDefault': true,
+      },
+      {
+        'Type': 'Audio',
+        'Index': 3,
+        'Language': 'fre',
+        'Title': 'French DTS-HD MA 5.1',
+        'Channels': 6,
+        'IsOriginal': true,
+      },
+      {
+        'Type': 'Audio',
+        'Index': 4,
+        'Language': 'fre',
+        'Title': 'French AC3 5.1',
+        'Channels': 6,
+        'IsOriginal': true,
+      },
+      {
+        'Type': 'Audio',
+        'Index': 5,
+        'Language': 'eng',
+        'Title': 'Komentarz reżysera',
+        'Channels': 2,
+      },
+    ];
+
+    test('prefers IsOriginal track over IsDefault and English fallback', () {
+      final index = computeEffectiveAudioIndex(
+        audioStreams: frenchFilmStreams,
+        preferredAudioLanguage: 'originallanguage',
+        fallbackAudioLanguage: '',
+        preferDefaultAudioTrack: false,
+        preferAudioDescription: false,
+        originalLanguage: 'fr',
+      );
+      expect(index, 3);
+    });
+
+    test('matches item originalLanguage when no stream is flagged IsOriginal', () {
+      final unflagged = frenchFilmStreams
+          .map((s) => Map<String, dynamic>.from(s)..remove('IsOriginal'))
+          .toList();
+      final index = computeEffectiveAudioIndex(
+        audioStreams: unflagged,
+        preferredAudioLanguage: 'OriginalLanguage',
+        fallbackAudioLanguage: '',
+        preferDefaultAudioTrack: false,
+        preferAudioDescription: false,
+        originalLanguage: 'fr',
+      );
+      expect(index, 3);
+    });
+
+    test('falls back to fallbackAudioLanguage when no original metadata exists', () {
+      final unflagged = frenchFilmStreams
+          .map((s) => Map<String, dynamic>.from(s)..remove('IsOriginal'))
+          .toList();
+      final index = computeEffectiveAudioIndex(
+        audioStreams: unflagged,
+        preferredAudioLanguage: 'originallanguage',
+        fallbackAudioLanguage: 'pol',
+        preferDefaultAudioTrack: false,
+        preferAudioDescription: false,
+      );
+      expect(index, 2);
+    });
+  });
 }

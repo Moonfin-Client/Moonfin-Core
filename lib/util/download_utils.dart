@@ -158,6 +158,7 @@ int? transcodeAudioStreamIndex(
     fallbackAudioLanguage: prefs.get(UserPreferences.fallbackAudioLanguage),
     preferDefaultAudioTrack: prefs.get(UserPreferences.preferDefaultAudioTrack),
     preferAudioDescription: prefs.get(UserPreferences.preferAudioDescription),
+    originalLanguage: item.originalLanguage,
     explicitAudioIndex: picked,
   );
 }

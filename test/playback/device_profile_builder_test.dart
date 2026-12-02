@@ -1486,6 +1486,17 @@ void main() {
       expect(_subtitleMethodsFor(profile, 'pgs'), contains('External'));
     });
 
+    test('a player without a TTML parser leaves TTML to the server', () {
+      expect(_subtitleMethodsFor(DeviceProfileBuilder.build(), 'ttml'), {
+        'Embed',
+        'External',
+      });
+
+      final profile = DeviceProfileBuilder.build(supportsTtmlSubtitles: false);
+      expect(_subtitleMethodsFor(profile, 'ttml'), isEmpty);
+      expect(_subtitleMethodsFor(profile, 'srt'), {'Embed', 'External'});
+    });
+
     test('turning PGS direct play off burns every PGS track in', () {
       final profile = DeviceProfileBuilder.build(
         pgsDirectPlay: false,

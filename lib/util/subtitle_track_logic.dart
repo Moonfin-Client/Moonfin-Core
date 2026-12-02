@@ -131,9 +131,12 @@ int? computeEffectiveSubtitleIndex({
   if (subtitleMode == SubtitleMode.foreign) {
     final activeAudio = activeAudioLanguage ?? '';
     final preferredAudio = preferredAudioLanguage.trim();
+    final preferredLower = preferredAudio.toLowerCase();
     
     bool isAudioNative;
-    if (preferredAudio.isNotEmpty && preferredAudio != 'auto') {
+    if (preferredLower.isNotEmpty &&
+        preferredLower != 'auto' &&
+        preferredLower != 'originallanguage') {
       final preferredNormalized = normalizeLanguage(preferredAudio);
       final preferredIso3 = toIso3Language(preferredNormalized);
       final activeNormalized = normalizeLanguage(activeAudio);

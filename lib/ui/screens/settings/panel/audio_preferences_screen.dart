@@ -30,7 +30,9 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
   }
 
   bool get _showPassthroughToggles {
-    if (PlatformDetection.isWeb || PlatformDetection.useMobileUi) {
+    if (PlatformDetection.isWeb ||
+        PlatformDetection.useMobileUi ||
+        PlatformDetection.systemDecidesPassthrough) {
       return false;
     }
     return (PlatformDetection.isAndroid && PlatformDetection.isTV) ||
@@ -228,6 +230,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
     final languages = supportedLanguageOptions;
     final defaultAudioLangOptions = {
       'auto': l10n.autoServerDefault,
+      'originallanguage': l10n.originalLanguageLabel,
       ...languages,
     };
     final fallbackAudioLangOptions = {'': l10n.none, ...languages};
@@ -277,7 +280,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
               SwitchPreferenceTile(
                 preference: UserPreferences.preferDefaultAudioTrack,
                 title: l10n.preferDefaultAudioTrack,
-                subtitle: l10n.preferDefaultAudioTrackDescription,
+                subtitle: l10n.preferFileDefaultAudioTrackDescription,
                 icon: Icons.audiotrack,
               ),
               SwitchPreferenceTile(
@@ -293,30 +296,37 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
             _SectionHeader(l10n.settingsAudioOutputSection),
             adaptiveListSection(
               children: [
-                EnumPreferenceTile<AudioPassthroughMode>(
-                  preference: UserPreferences.audioPassthroughMode,
-                  values: _availableModes,
-                  title: l10n.settingsAudioPassthroughMode,
-                  description: l10n.settingsAudioPassthroughModeDescription,
-                  icon: Icons.surround_sound,
-                  // The chip has room for the value, not the explanation, so
-                  // that stays on the picker rows.
-                  labelOf: (mode) => switch (mode) {
-                    AudioPassthroughMode.disabled => l10n.disabled,
-                    AudioPassthroughMode.auto => l10n.auto,
-                    AudioPassthroughMode.manual => l10n.manual,
-                  },
-                  dialogLabelOf: (mode) => switch (mode) {
-                    AudioPassthroughMode.disabled =>
-                      l10n.settingsAudioPassthroughModeDisabled,
-                    AudioPassthroughMode.auto =>
-                      l10n.settingsAudioPassthroughModeAuto,
-                    AudioPassthroughMode.manual =>
-                      l10n.settingsAudioPassthroughModeManual,
-                  },
-                  onChangedValue: (mode) =>
-                      _prefs.setAudioPassthroughMode(mode),
-                ),
+                if (PlatformDetection.systemDecidesPassthrough)
+                  _TvSettingsListTile(
+                    leading: const Icon(Icons.surround_sound),
+                    title: Text(l10n.passthrough),
+                    subtitle: Text(l10n.settingsAudioPassthroughSystemNote),
+                  )
+                else
+                  EnumPreferenceTile<AudioPassthroughMode>(
+                    preference: UserPreferences.audioPassthroughMode,
+                    values: _availableModes,
+                    title: l10n.settingsAudioPassthroughMode,
+                    description: l10n.settingsAudioPassthroughModeDescription,
+                    icon: Icons.surround_sound,
+                    // The chip has room for the value, not the explanation, so
+                    // that stays on the picker rows.
+                    labelOf: (mode) => switch (mode) {
+                      AudioPassthroughMode.disabled => l10n.disabled,
+                      AudioPassthroughMode.auto => l10n.auto,
+                      AudioPassthroughMode.manual => l10n.manual,
+                    },
+                    dialogLabelOf: (mode) => switch (mode) {
+                      AudioPassthroughMode.disabled =>
+                        l10n.settingsAudioPassthroughModeDisabled,
+                      AudioPassthroughMode.auto =>
+                        l10n.settingsAudioPassthroughModeAuto,
+                      AudioPassthroughMode.manual =>
+                        l10n.settingsAudioPassthroughModeManual,
+                    },
+                    onChangedValue: (mode) =>
+                        _prefs.setAudioPassthroughMode(mode),
+                  ),
                 // The IEC option packs IEC 61937 in the app instead of
                 // trusting the platform packer, which is broken on some
                 // devices.

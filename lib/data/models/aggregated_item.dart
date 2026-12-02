@@ -25,6 +25,7 @@ class AggregatedItem {
   }
 
   String get name => rawData['Name'] as String? ?? '';
+  String? get originalTitle => rawData['OriginalTitle'] as String?;
   String? get sortName => rawData['SortName'] as String?;
   String? get type => rawData['Type'] as String?;
 
@@ -44,6 +45,7 @@ class AggregatedItem {
 
   bool get canDelete => rawData['CanDelete'] as bool? ?? false;
   String? get seriesName => rawData['SeriesName'] as String?;
+  String? get originalLanguage => rawData['OriginalLanguage'] as String?;
   int? get productionYear => _toInt(rawData['ProductionYear']);
   double? get communityRating =>
       (rawData['CommunityRating'] as num?)?.toDouble();

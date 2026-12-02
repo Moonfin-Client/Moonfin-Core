@@ -745,6 +745,19 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       l10n.detailsScreenBackdrop,
       keywords: ['background images'],
     ),
+    if (!(GetIt.instance.isRegistered<MediaServerClient>() &&
+        GetIt.instance<MediaServerClient>().serverType == ServerType.plex)) ...[
+      details.leaf(
+        'pref_details_backdrop_shuffle',
+        l10n.shuffleBackdrops,
+        keywords: ['random', 'randomize', 'order', 'cycle', 'background'],
+      ),
+      details.leaf(
+        'pref_details_backdrop_interval_ms',
+        l10n.backdropDuration,
+        keywords: ['interval', 'timer', 'cycle', 'slideshow', 'seconds', 'background'],
+      ),
+    ],
     if (PlatformDetection.useMobileUi)
       details.leaf(
         'pref_details_backdrop_size',
@@ -762,6 +775,12 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       l10n.showTechnicalDetails,
       subtitle: l10n.showTechnicalDetailsSubtitle,
       keywords: ['codec', 'bitrate info'],
+    ),
+    details.leaf(
+      'pref_detail_original_title_mode',
+      l10n.showOriginalTitle,
+      subtitle: l10n.showOriginalTitleDetailsDescription,
+      keywords: ['original title', 'localized', 'foreign', 'language'],
     ),
     details.leaf(
       'pref_detail_show_full_date',
@@ -1425,6 +1444,12 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       keywords: ['card text', 'names'],
     ),
     libraries.leaf(
+      'pref_library_original_title_mode',
+      l10n.showOriginalTitle,
+      subtitle: l10n.showOriginalTitleLibraryDescription,
+      keywords: ['original title', 'localized', 'foreign', 'language'],
+    ),
+    libraries.leaf(
       'pref_hide_backdrops_in_libraries',
       l10n.libraryBackdrops,
       keywords: ['background images', 'browsing'],
@@ -1490,6 +1515,15 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       subtitle: l10n.mediaBarNewMovieDetailDescription,
       keywords: ['tagline', 'slogan', 'new movie'],
     ),
+    // Shown only when the bar can hold series, as on the screen.
+    if (prefs.get(UserPreferences.mediaBarContentType) !=
+        UserPreferences.mediaBarContentTypeMovies)
+      mediaBar.leaf(
+        'mediaBarFollowedFirst',
+        l10n.mediaBarFollowedFirst,
+        subtitle: l10n.mediaBarFollowedFirstDescription,
+        keywords: ['started', 'favorite', 'watching', 'series'],
+      ),
     if (!PlatformDetection.useMobileUi)
       mediaBar.leaf(
         'mediaBarRowPeek',
@@ -1498,6 +1532,20 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         keywords: ['peek', 'first row'],
       ),
     mediaBar.leaf('mediaBarItemCount', l10n.itemCount),
+    mediaBar.leaf(
+      'mediaBarSortOrder',
+      l10n.mediaBarSortOrder,
+      subtitle: l10n.mediaBarSortOrderDescription,
+      keywords: [
+        'sort',
+        'order',
+        'random',
+        'date added',
+        'release date',
+        'newest',
+        'oldest',
+      ],
+    ),
     mediaBar.leaf(
       'mediaBarEnableAdditionalRatings',
       l10n.additionalRatings,
@@ -1962,7 +2010,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
     audio.leaf(
       'pref_prefer_default_audio_track',
       l10n.preferDefaultAudioTrack,
-      subtitle: l10n.preferDefaultAudioTrackDescription,
+      subtitle: l10n.preferFileDefaultAudioTrackDescription,
     ),
     audio.leaf(
       'pref_prefer_audio_description',
@@ -1971,11 +2019,19 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       keywords: ['accessibility'],
     ),
     if (!PlatformDetection.isWeb) ...[
-      audio.leaf(
-        'pref_audio_passthrough_mode',
-        l10n.settingsAudioPassthroughMode,
-        keywords: ['passthrough', 'bitstream', 'receiver', 'output'],
-      ),
+      if (PlatformDetection.systemDecidesPassthrough)
+        audio.leaf(
+          'passthrough_system_note',
+          l10n.passthrough,
+          subtitle: l10n.settingsAudioPassthroughSystemNote,
+          keywords: ['passthrough', 'bitstream', 'receiver', 'output'],
+        )
+      else
+        audio.leaf(
+          'pref_audio_passthrough_mode',
+          l10n.settingsAudioPassthroughMode,
+          keywords: ['passthrough', 'bitstream', 'receiver', 'output'],
+        ),
       if (PlatformDetection.isAndroid && PlatformDetection.isTV)
         audio.leaf(
           'pref_audio_passthrough_output',
@@ -2023,31 +2079,33 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         l10n.transcodeAudioCodecs,
         keywords: ['transcode', 'convert', 'aac', 'opus', 'pcm', 'direct play'],
       ),
-      audio.leaf(
-        'pref_passthrough_ac3',
-        l10n.ac3Passthrough,
-        keywords: ['dolby digital', 'bitstream'],
-      ),
-      audio.leaf(
-        'pref_passthrough_eac3',
-        l10n.settingsAudioEac3Passthrough,
-        keywords: ['dolby digital plus', 'atmos', 'bitstream'],
-      ),
-      audio.leaf(
-        'pref_passthrough_dts_core',
-        l10n.settingsAudioDtsCorePassthrough,
-        keywords: ['dts', 'bitstream'],
-      ),
-      audio.leaf(
-        'pref_passthrough_dts_hd',
-        l10n.settingsAudioDtsHdPassthrough,
-        keywords: ['dts', 'dts:x', 'bitstream'],
-      ),
-      audio.leaf(
-        'pref_passthrough_truehd',
-        l10n.settingsAudioTrueHdPassthrough,
-        keywords: ['truehd', 'atmos', 'bitstream'],
-      ),
+      if (!PlatformDetection.systemDecidesPassthrough) ...[
+        audio.leaf(
+          'pref_passthrough_ac3',
+          l10n.ac3Passthrough,
+          keywords: ['dolby digital', 'bitstream'],
+        ),
+        audio.leaf(
+          'pref_passthrough_eac3',
+          l10n.settingsAudioEac3Passthrough,
+          keywords: ['dolby digital plus', 'atmos', 'bitstream'],
+        ),
+        audio.leaf(
+          'pref_passthrough_dts_core',
+          l10n.settingsAudioDtsCorePassthrough,
+          keywords: ['dts', 'bitstream'],
+        ),
+        audio.leaf(
+          'pref_passthrough_dts_hd',
+          l10n.settingsAudioDtsHdPassthrough,
+          keywords: ['dts', 'dts:x', 'bitstream'],
+        ),
+        audio.leaf(
+          'pref_passthrough_truehd',
+          l10n.settingsAudioTrueHdPassthrough,
+          keywords: ['truehd', 'atmos', 'bitstream'],
+        ),
+      ],
     ],
 
     subtitles.screen(keywords: ['captions', 'cc']),

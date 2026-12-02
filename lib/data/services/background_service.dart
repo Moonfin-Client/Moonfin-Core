@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:get_it/get_it.dart';
 
 import '../../data/models/aggregated_item.dart';
+import '../../preference/user_preferences.dart';
 import '../../ui/widgets/image_source.dart';
 import '../../util/game_library.dart';
 import 'connectivity_service.dart';
@@ -28,8 +30,12 @@ class BackgroundService {
   // explicit widths.
   static const backdropBlurredDecodeWidth = 640;
   static const slideshowDuration = Duration(seconds: 30);
+  static const _detailsIntervalsMs = {5000, 10000, 15000, 30000};
   static const transitionDuration = Duration(milliseconds: 800);
 
+  BackgroundService({Random? random}) : _random = random ?? Random();
+
+  final Random _random;
   final _backgroundController = StreamController<String?>.broadcast();
   final _blurContextController = StreamController<BlurContext>.broadcast();
 
@@ -162,23 +168,55 @@ class BackgroundService {
     _evictBackgrounds(previousUrls);
   }
 
+  UserPreferences? get _prefs => GetIt.instance.isRegistered<UserPreferences>()
+      ? GetIt.instance<UserPreferences>()
+      : null;
+
+  bool get _shufflesDetails {
+    final pref = UserPreferences.detailsBackdropShuffle;
+    return _blurContext == BlurContext.details &&
+        (_prefs?.get(pref) ?? pref.defaultValue);
+  }
+
+  Duration get _slideDuration {
+    if (_blurContext != BlurContext.details) return slideshowDuration;
+    final pref = UserPreferences.detailsBackdropIntervalMs;
+    final ms = _prefs?.get(pref) ?? pref.defaultValue;
+    return Duration(
+      milliseconds: _detailsIntervalsMs.contains(ms) ? ms : pref.defaultValue,
+    );
+  }
+
+  // Keeping the backdrop on screen first stops it jumping when focus moves
+  // between episodes that share their series' backdrops.
+  void _shuffle({String? keep, String? avoid}) {
+    if (!_shufflesDetails || _backgrounds.length < 2) return;
+    _backgrounds.shuffle(_random);
+    if (keep != null && _backgrounds.remove(keep)) _backgrounds.insert(0, keep);
+    if (_backgrounds.first == avoid) _backgrounds.add(_backgrounds.removeAt(0));
+  }
+
   void _loadBackgrounds(List<String> urls) {
     final uniqueUrls = urls.where((u) => u.isNotEmpty).toSet().toList();
     if (uniqueUrls.isEmpty) return clearBackgrounds();
     _slideshowTimer?.cancel();
     _backgrounds = uniqueUrls;
+    _shuffle(keep: _currentUrl);
     _currentIndex = 0;
     _update();
   }
 
   void _update() {
-    if (_currentIndex >= _backgrounds.length) _currentIndex = 0;
+    if (_currentIndex >= _backgrounds.length) {
+      _shuffle(avoid: _currentUrl);
+      _currentIndex = 0;
+    }
     _currentUrl = _backgrounds[_currentIndex];
     _backgroundController.add(_currentUrl);
 
     if (_backgrounds.length > 1) {
       _slideshowTimer?.cancel();
-      _slideshowTimer = Timer(slideshowDuration, () {
+      _slideshowTimer = Timer(_slideDuration, () {
         _currentIndex++;
         _update();
       });

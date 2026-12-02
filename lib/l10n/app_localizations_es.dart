@@ -13,20 +13,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appTitle => 'Moonfin';
 
   @override
-  String get animeMarkerFiller =>
-      'Insignia en un episodio de anime que es de relleno, lo que significa que no está adaptada del manga original';
+  String get animeMarkerFiller => 'Relleno';
 
   @override
-  String get animeMarkerMixed =>
-      'Insignia en un episodio de anime que mezcla material original con relleno, por lo que aún contiene historia';
+  String get animeMarkerMixed => 'Mixto';
 
   @override
-  String get animeMarkerAnimeCanon =>
-      'Insignia en un episodio de anime que no está en el manga original pero que es parte de la propia continuidad del anime';
+  String get animeMarkerAnimeCanon => 'Canon del Anime';
 
   @override
-  String get animeMarkerMangaCanon =>
-      'Insignia en un episodio de anime adaptado del manga original';
+  String get animeMarkerMangaCanon => 'Canon del Manga';
 
   @override
   String get animeMarkerSubbed => 'Subtitulado';
@@ -50,7 +46,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get animeMarkerPending => 'Pendiente';
 
   @override
-  String get animeMarkerRecap => 'Recapitulación';
+  String get animeMarkerRecap => 'Recap';
 
   @override
   String get interfaceLanguage => 'Idioma de la interfaz';
@@ -203,6 +199,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accountActive => 'Activo';
 
   @override
+  String get profilePictureChange => 'Change picture';
+
+  @override
+  String get profilePictureRemove => 'Remove picture';
+
+  @override
+  String get profilePictureEditHint => 'Change profile picture';
+
+  @override
+  String profilePictureUnsupported(String server) {
+    return 'This image can\'t be used as a profile picture on $server';
+  }
+
+  @override
+  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+
+  @override
   String get addUser => 'Añadir usuario';
 
   @override
@@ -271,7 +284,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsAppearanceTheme => 'Tema de la aplicación';
 
   @override
-  String get detailScreenStyle => 'Estilo de la pantalla de detalles';
+  String get detailScreenStyle => 'Estilo de la Pantalla de Detalles';
 
   @override
   String get detailScreenStyleSubtitle =>
@@ -548,10 +561,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Usa el algoritmo local de la biblioteca Moonfin Recommends, el motor de servidor Jellyfin Recommends, o las métricas de similitud en línea de TMDb. Nota: las recomendaciones en línea requieren la integración con Seerr.';
 
   @override
-  String get recommendationSystemMoonfin => 'Moonfin Recommends';
+  String get recommendationSystemMoonfin => 'Recomendaciones de Moonfin';
 
   @override
-  String get recommendationSystemJellyfin => 'Server Recommends';
+  String get recommendationSystemJellyfin => 'Recomendaciones del servidor';
 
   @override
   String get recommendationSystemTmdb => 'Similitud de TMDb';
@@ -581,7 +594,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get interfaceStyleMaterial => 'Material';
 
   @override
-  String get interfaceLayout => 'Diseño de interfaz';
+  String get interfaceLayout => 'Diseño de la interfaz';
 
   @override
   String get interfaceLayoutSubtitle =>
@@ -663,7 +676,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAppearanceThemeSubtitle =>
-      'Usa un tema completamente personalizado y cambia entre interfaces de usuario inspiradas en Apple o Material';
+      'Aplica un tema completamente personalizado y cambia entre interfaces de usuario inspiradas en Apple o Material.';
 
   @override
   String get customThemeTitle => 'Tema personalizado';
@@ -1073,17 +1086,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String minutesAgo(int count) {
-    return '${count}hace m';
+    return 'hace ${count}m';
   }
 
   @override
   String hoursAgo(int count) {
-    return '${count}hace h';
+    return 'hace ${count}h';
   }
 
   @override
   String daysAgo(int count) {
-    return '${count}hace d';
+    return 'hace ${count}d';
   }
 
   @override
@@ -3001,7 +3014,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String durationMinutes(int minutes) {
-    return '$minutes min.';
+    return '$minutes min';
   }
 
   @override
@@ -3313,7 +3326,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seriesThumbnailsDescription =>
-      'Mostrar imágenes de episodios en tarjetas de series';
+      'Para las series de TV, usa el arte de portada de la serie principal en lugar de la miniatura del episodio.';
 
   @override
   String get homeRowInfoOverlay =>
@@ -3804,7 +3817,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actionButtonsOnScreenAuto => 'Automático (Tema predeterminado)';
 
   @override
-  String get actionButtonsOnScreenPlayOnly => '1 (Play only)';
+  String get actionButtonsOnScreenPlayOnly => '1 (Solo reproducir)';
 
   @override
   String get actionButtonsOnScreenAll => 'Todo (Desplazamiento horizontal)';
@@ -4311,6 +4324,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsAudioPassthroughModeManual =>
       'Manual (seleccione los formatos a continuación)';
+
+  @override
+  String get settingsAudioPassthroughSystemNote =>
+      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
 
   @override
   String get settingsAudioPassthroughOutput => 'Passthrough Output';
@@ -4853,7 +4870,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get saveToDownloadsFolderDescription =>
-      'El contenido descargado se guardará en Descargas/Moonfin en tu dispositivo. Estos archivos serán visibles para otras apps como tu galería o reproductor de música.';
+      'El contenido descargado se guardará en Descargas/Moonfin en tu dispositivo. Estos archivos serán visibles para otras aplicaciones como tu galería o reproductor de música.\n\nLa descargas existentes permanecerán en sus respectivas ubicaciones.';
 
   @override
   String get transcodingTimeRemainingUnavailable =>
@@ -5579,7 +5596,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String minutesShort(int minutes) {
-    return '$minutes mín.';
+    return '$minutes min';
   }
 
   @override
@@ -7718,7 +7735,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminLiveTvAddProvider => 'Add provider';
 
   @override
-  String get adminLiveTvRefreshGuide => 'Refresh guide data';
+  String get adminLiveTvRefreshGuide => 'Actualizar datos de la guía';
 
   @override
   String get adminLiveTvMapChannels => 'Mapa de Canales';
@@ -7850,14 +7867,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String adminTaskLastRan(String time, String duration) {
-    return 'Last ran $time, taking $duration.';
+    return 'Última ejecución $time, tardando $duration.';
   }
 
   @override
   String get adminTaskResultFailed => 'Fallido';
 
   @override
-  String get adminTaskResultCancelled => 'Cancelled';
+  String get adminTaskResultCancelled => 'Cancelado';
 
   @override
   String get adminTaskResultAborted => 'Aborted by server shutdown';
@@ -8147,17 +8164,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminPageDescDashboard =>
-      'Server health, sessions and recent activity';
+      'Salud del servidor, sesiones y actividad reciente';
 
   @override
   String get adminPageDescAnalytics =>
-      'Tamaños, códecs y formatos de las Bibliotecas';
+      'Tamaños, códecs y formatos de las bibliotecas';
 
   @override
-  String get adminPageDescActivity => 'Everything that happened on the server';
+  String get adminPageDescActivity => 'Todo lo que sucedió en el servidor';
 
   @override
-  String get adminPageDescTasks => 'Scans, cleanups and their triggers';
+  String get adminPageDescTasks => 'Escaneos, limpiezas y sus disparadores';
 
   @override
   String get adminPageDescLibraries =>
@@ -8223,7 +8240,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String adminSearchSettingsHint(int count) {
-    return 'Search $count settings';
+    return 'Buscar $count opciones';
   }
 
   @override
@@ -9031,7 +9048,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminEnableAllChannels =>
-      'Habilitar el acceso a todos los canales.';
+      'Habilitar el acceso a todos los canales';
 
   @override
   String get adminParentalControl => 'Control parental';
@@ -10163,17 +10180,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String adminLogsMinutesAgo(int minutes) {
-    return '${minutes}hace m';
+    return 'hace ${minutes}m';
   }
 
   @override
   String adminLogsHoursAgo(int hours) {
-    return '${hours}hace h';
+    return 'hace ${hours}h';
   }
 
   @override
   String adminLogsDaysAgo(int days) {
-    return '${days}hace d';
+    return 'hace ${days}d';
   }
 
   @override
@@ -11119,17 +11136,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String adminActivityDaysAgo(int days) {
-    return '${days}hace d';
+    return 'hace ${days}d';
   }
 
   @override
   String adminActivityHoursAgo(int hours) {
-    return '${hours}hace h';
+    return 'hace ${hours}h';
   }
 
   @override
   String adminActivityMinutesAgo(int minutes) {
-    return '${minutes}hace m';
+    return 'hace ${minutes}m';
   }
 
   @override
@@ -11137,7 +11154,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String adminActivityMinutesShort(int minutes) {
-    return '$minutes min';
+    return '${minutes}m';
   }
 
   @override
@@ -12044,7 +12061,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAboutSubtitle =>
-      'Versión de la aplicación, información legal y créditos.';
+      'Versión de la aplicación, información legal y créditos';
 
   @override
   String get settingsSortServersBy => 'Ordenar servidores por';
@@ -12585,7 +12602,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String settingsMillisecondsValue(int value) {
-    return '$value miliseg.';
+    return '$value ms';
   }
 
   @override
@@ -13001,10 +13018,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).';
 
   @override
-  String get sinceYouWatchedSourceLocal => 'Moonfin Recommends';
+  String get sinceYouWatchedSourceLocal => 'Recomendaciones de Moonfin';
 
   @override
-  String get sinceYouWatchedSourceServer => 'Server Recommends';
+  String get sinceYouWatchedSourceServer => 'Recomendaciones del servidor';
 
   @override
   String get sinceYouWatchedSourceOnline => 'Similitud de TMDb';
@@ -13994,7 +14011,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get watchPartyReplyPausePlease => 'Por favor, haga una pausa';
 
   @override
-  String get watchPartyReplyBrb => 'Brb';
+  String get watchPartyReplyBrb => 'Afk';
 
   @override
   String get watchPartyReplyAgain => '¡Otra vez!';
@@ -14003,7 +14020,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get watchPartyReactionLove => 'Amor';
 
   @override
-  String get watchPartyReactionHaha => 'Haha';
+  String get watchPartyReactionHaha => 'Jaja';
 
   @override
   String get watchPartyReactionWow => 'Wow';

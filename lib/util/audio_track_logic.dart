@@ -1,5 +1,7 @@
 import 'language_matching.dart';
 
+const _originalLanguagePref = 'originallanguage';
+
 bool isCommentaryAudioStream(Map<String, dynamic> stream) {
   if (stream['IsCommentary'] == true) return true;
   final titleParts = [
@@ -26,7 +28,12 @@ bool isAudioDescriptionAudioStream(Map<String, dynamic> stream) {
 
 bool matchLang(String? streamLanguage, String target) {
   final targetClean = target.trim();
-  if (targetClean.isEmpty || targetClean.toLowerCase() == 'auto') return false;
+  final targetLower = targetClean.toLowerCase();
+  if (targetClean.isEmpty ||
+      targetLower == 'auto' ||
+      targetLower == _originalLanguagePref) {
+    return false;
+  }
   final targetNormalized = normalizeLanguage(targetClean);
   final targetIso3 = toIso3Language(targetNormalized);
   return languageMatchesPreferred(streamLanguage, targetNormalized, targetIso3);
@@ -38,6 +45,7 @@ int? computeEffectiveAudioIndex({
   required String fallbackAudioLanguage,
   required bool preferDefaultAudioTrack,
   required bool preferAudioDescription,
+  String? originalLanguage,
   int? explicitAudioIndex,
   int? lastExplicitAudioIndex,
   String? lastExplicitAudioTitle,
@@ -95,6 +103,17 @@ int? computeEffectiveAudioIndex({
 
   // 5-6. Match preferred language, then fallback language
   for (final language in [preferredAudioLanguage, fallbackAudioLanguage]) {
+    if (language.trim().toLowerCase() == _originalLanguagePref) {
+      final originalFlagged = candidates.where((s) => s['IsOriginal'] == true).toList();
+      if (originalFlagged.isNotEmpty) return preferRemembered(originalFlagged);
+      if (originalLanguage != null && originalLanguage.trim().isNotEmpty) {
+        final originalMatches = candidates
+            .where((s) => matchLang(s['Language'], originalLanguage))
+            .toList();
+        if (originalMatches.isNotEmpty) return preferRemembered(originalMatches);
+      }
+      continue;
+    }
     final matches = candidates.where((s) => matchLang(s['Language'], language)).toList();
     if (matches.isNotEmpty) return preferRemembered(matches);
   }
