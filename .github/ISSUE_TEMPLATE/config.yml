@@ -3,6 +3,9 @@ contact_links:
   - name: Questions / Discussion
     url: https://github.com/Moonfin-Client/Moonfin-Core/discussions
     about: Please ask usage questions here instead of opening an issue.
+  - name: Already have a fix?
+    url: https://github.com/Moonfin-Client/Moonfin-Core/blob/main/CONTRIBUTING.md#before-you-start
+    about: Skip the issue and open a pull request that describes the bug. Big features still want an issue first, so the approach can be agreed on.
   - name: Samsung, LG, Fire TV (Vega OS) or Xbox app
     url: https://github.com/Moonfin-Client/Smart-TV/issues/new/choose
     about: Those apps live in the Smart-TV repo, so report their bugs there.

@@ -4,7 +4,7 @@
 Provide a brief description of what this PR changes and why.
 
 ## Related Issues
-Link related issues or tickets separated by commas.
+Link related issues if there are any. You don't need to open one just for this PR.
 
 - Closes #
 - Fixes #
