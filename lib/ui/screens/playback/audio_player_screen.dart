@@ -96,7 +96,9 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   bool _wideShowQueue = false;
   int? _hoveredQueueIndex;
   final _tvLyricScrollController = ScrollController();
-  Timer? _sleepTimer;
+  // Static so the timer keeps running after an album or artist page replaces
+  // this screen.
+  static Timer? _sleepTimer;
   Timer? _persistVolumeTimer;
   double _playerVolume = 100.0;
   double _volumeBeforeMute = 100.0;
@@ -647,7 +649,10 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     if (duration != null && duration > Duration.zero) {
       _sleepTimer = Timer(duration, () {
         _sleepTimer = null;
-        unawaited(_manager.pause());
+        // Leave alone a video that started after the music stopped.
+        if (_resolveCurrentItem()?.isAudioLike ?? false) {
+          unawaited(_manager.pause());
+        }
         if (mounted) setState(() {});
       });
     }
@@ -865,7 +870,6 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     for (final sub in _subs) {
       sub.cancel();
     }
-    _sleepTimer?.cancel();
     _persistVolumeTimer?.cancel();
     InlineBackInterceptor.remove(_exitTvPanelFromBack);
     _tvOverlayFocus.dispose();

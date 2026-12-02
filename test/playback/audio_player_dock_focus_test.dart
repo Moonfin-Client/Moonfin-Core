@@ -34,6 +34,9 @@ class _Manager extends PlaybackManager {
   Future<void> resume() async => transport.add('resume');
 
   @override
+  Future<void> pause() async => transport.add('pause');
+
+  @override
   void toggleShuffle() => transport.add('shuffle');
 
   @override
@@ -237,19 +240,61 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('the phone menu opens the album', (tester) async {
+  Future<GoRouter> openPhoneMenu(WidgetTester tester) async {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final router = await openPlayer(tester);
-
     await tester.tap(find.byIcon(Icons.more_vert));
     await settle(tester);
+    return router;
+  }
+
+  testWidgets('the phone menu opens the album', (tester) async {
+    final router = await openPhoneMenu(tester);
+
     await tester.tap(find.text('Go to Album'));
     await settle(tester);
 
     await expectPlayerReplacedBy(tester, router, 'detail al1');
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  Future<void> setSleepTimerAndOpenAlbum(WidgetTester tester) async {
+    await openPhoneMenu(tester);
+    await tester.tap(find.text('15 min'));
+    await tester.tap(find.text('Go to Album'));
+    await settle(tester);
+    expect(find.byType(AudioPlayerScreen), findsNothing);
+  }
+
+  testWidgets('a sleep timer keeps running once the album opens', (
+    tester,
+  ) async {
+    await setSleepTimerAndOpenAlbum(tester);
+
+    await tester.pump(const Duration(minutes: 15));
+    expect(manager.transport, ['pause']);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a leftover music sleep timer leaves a video playing', (
+    tester,
+  ) async {
+    await setSleepTimerAndOpenAlbum(tester);
+    manager.queueService.setQueue([
+      const AggregatedItem(
+        id: 'm1',
+        serverId: 'srv',
+        rawData: {'Type': 'Movie', 'MediaType': 'Video'},
+      ),
+    ]);
+
+    await tester.pump(const Duration(minutes: 15));
+    expect(manager.transport, isEmpty);
 
     await tester.pumpWidget(const SizedBox());
   });
