@@ -9448,5 +9448,17 @@
     "sharedKeep": "Mbaj",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "Data e shtimit (Më të rejat në fillim)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Data e shtimit (Më të vjetrat në fillim)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Fikur",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
