@@ -9448,5 +9448,17 @@
     "sharedKeep": "เก็บ",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "วันที่เพิ่ม (ใหม่สุดก่อน)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "วันที่เพิ่ม (เก่าสุดก่อน)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "ปิด",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
