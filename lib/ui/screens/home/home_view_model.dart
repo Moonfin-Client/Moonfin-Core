@@ -2716,6 +2716,7 @@ class HomeViewModel extends ChangeNotifier {
   /// resume row, deduped the way [appendNewArrivals] does it.
   void _applyMergedResumeRows(HomeRow? resumeRow, HomeRow? nextUpRow) {
     if (resumeRow == null && nextUpRow == null) return;
+    _updateIosWidget(playbackOnly: true);
     final sorted = appendNewArrivals(const [], [
       ..._prefs.filterContinueWatching(resumeRow?.items ?? const []),
       ..._prefs.filterNextUp(nextUpRow?.items ?? const []),
@@ -2743,7 +2744,6 @@ class HomeViewModel extends ChangeNotifier {
     List<AggregatedItem> mergedItems, {
     int? totalCount,
   }) {
-    _updateIosWidget(playbackOnly: true);
     final resumeIndex = _rows.indexWhere((r) => r.id == 'resume');
     if (resumeIndex < 0) return;
     _rows = List.of(_rows);

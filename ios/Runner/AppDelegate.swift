@@ -329,17 +329,21 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
           switch call.method {
           case "clear":
             defer { WidgetCenter.shared.reloadAllTimelines() }
-            // Invalidate every feed before removing files, even if a deletion fails.
-            try MoonfinWidgetStorage.invalidateSnapshots(in: folder)
-            var removalError: Error?
+            var clearError: Error?
+            // Try both operations so either can hide the old snapshots if the other fails.
+            do {
+              try MoonfinWidgetStorage.invalidateSnapshots(in: folder)
+            } catch {
+              clearError = error
+            }
             for filename in Set(MoonfinWidgetSection.allCases.map(\.filename)).union(Self.oldWidgetCacheFiles) {
               do {
                 try Self.removeWidgetCache(folder.appendingPathComponent(filename))
               } catch {
-                removalError = error
+                clearError = clearError ?? error
               }
             }
-            if let removalError { throw removalError }
+            if let clearError { throw clearError }
             response = nil
           case "palette":
             guard let values = call.arguments as? [String: UInt32],
