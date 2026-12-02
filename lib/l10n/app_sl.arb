@@ -9448,5 +9448,17 @@
     "sharedKeep": "obdrži",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "Datum dodajanja (najprej najnovejši)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Datum dodajanja (najprej najstarejši)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Izklopljeno",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
