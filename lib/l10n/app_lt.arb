@@ -6330,7 +6330,7 @@
     },
     "noRemoteDevices": "Nėra pasiekiamų nuotolinio atkūrimo įrenginių.",
     "noRemoteDevicesIos": "Nėra pasiekiamų nuotolinio atkūrimo įrenginių.\n\nJei naudojate „iOS“, „AirPlay“ taikiniai simuliatoriuje gali būti nepasiekiami.",
-    "trackActionPlayNext": "Leisti toliau",
+    "trackActionPlayNext": "Leisti kitą",
     "trackActionAddToQueue": "Pridėti į eilę",
     "trackActionAddToPlaylist": "Pridėti į grojaraštį",
     "trackActionCancelDownload": "Atšaukti atsisiuntimą",
@@ -6372,7 +6372,7 @@
     "addToPlaylist": "Pridėti į grojaraštį",
     "lyricsNotAvailable": "Dainų žodžių nėra",
     "upNext": "Toliau",
-    "playNext": "Leisti toliau",
+    "playNext": "Leisti kitą",
     "stillWatchingContent": "Atkūrimas buvo pristabdytas. Ar vis dar žiūrite?",
     "stillWatchingStop": "Stabdyti",
     "stillWatchingContinue": "Tęsti",
@@ -10576,5 +10576,65 @@
     "originalTitleModeOff": "Išjungta",
     "@originalTitleModeOff": {
         "description": "Option label to show only the localized title"
+    },
+    "shortcutNextPage": "Kitas puslapis",
+    "@shortcutNextPage": {
+        "description": "Reader shortcut action"
+    },
+    "shortcutNextItem": "Kitas elementas",
+    "@shortcutNextItem": {
+        "description": "Player shortcut action for the next-track media key"
+    },
+    "nextSeriesRecording": "Kitas serialo įrašymas: {dateTime}",
+    "@nextSeriesRecording": {
+        "description": "Next scheduled recording for the current series, shown in the Live TV recording dialog",
+        "placeholders": {
+            "dateTime": {
+                "type": "String",
+                "example": "Oct 5, 2026 · 8:00 PM"
+            }
+        }
+    },
+    "savedMediaPlayNextUnwatched": "Leisti kitą nežiūrėtą",
+    "@savedMediaPlayNextUnwatched": {
+        "description": "Row menu action that plays the earliest unwatched saved episode of a show"
+    },
+    "adminExternalIdLabel": "{name} ID",
+    "@adminExternalIdLabel": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "adminExternalIdTypeOtherArtist": "Kitas atlikėjas",
+    "adminExternalIdTypePerson": "Asmuo",
+    "achievementsPointsToNextRank": "{points} taškų iki {tier}",
+    "@achievementsPointsToNextRank": {
+        "description": "Points needed to reach the next rank tier",
+        "placeholders": {
+            "points": {
+                "type": "int"
+            },
+            "tier": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionNextInYourSeries": "Kitas jūsų serialuose",
+    "@siloSectionNextInYourSeries": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "showNextAirDate": "Kito epizodo transliacijos data – pabaigoje",
+    "@showNextAirDate": {
+        "description": "Playback setting that says when the next episode airs at the end of an episode"
+    },
+    "setupMediaBarGalleryHint": "Pagrindinis pavadinimas išsiskleidė, o keli kiti išrikiuoti šalia jo.",
+    "@setupMediaBarGalleryHint": {
+        "description": "What the Gallery media bar style looks like"
+    },
+    "achievementsDoubleCreditBody": "Kitas jūsų pabaigtas elementas ženkleliams įskaitomas dvigubai.",
+    "@achievementsDoubleCreditBody": {
+        "description": "What the Double Credit power-up does"
     }
 }
