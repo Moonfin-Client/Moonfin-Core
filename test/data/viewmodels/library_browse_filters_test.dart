@@ -1,6 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:moonfin/auth/models/server.dart';
+import 'package:moonfin/auth/repositories/server_repository.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/viewmodels/library_browse_view_model.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -33,6 +37,7 @@ class _RecordingItemsApi implements ItemsApi {
 
   QueryFilterValues facets = QueryFilterValues.empty;
   int facetRequests = 0;
+  List<String>? facetItemTypes;
 
   @override
   Future<Map<String, dynamic>> getItems({
@@ -110,6 +115,7 @@ class _RecordingItemsApi implements ItemsApi {
     List<String>? includeItemTypes,
   }) async {
     facetRequests++;
+    facetItemTypes = includeItemTypes;
     return facets;
   }
 
@@ -144,6 +150,27 @@ class _FakeClient implements MediaServerClient {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _OneServerFactory extends Fake implements MediaServerClientFactory {
+  @override
+  String serverIdOf(MediaServerClient client) => 'server-1';
+}
+
+class _OneServerRepository extends Fake implements ServerRepository {
+  _OneServerRepository(this.version);
+
+  final String version;
+
+  @override
+  Server? getServer(String serverId) => Server(
+    id: serverId,
+    name: 'Media',
+    address: 'http://server',
+    version: version,
+    serverType: ServerType.jellyfin,
+    dateAdded: DateTime(2026),
+  );
 }
 
 class _FakeMdbListRepository implements MdbListRepository {
@@ -259,6 +286,45 @@ void main() {
     expect(api.subtitleLanguages, <String>['eng']);
   });
 
+  group('on a Jellyfin server with a known version', () {
+    Future<LibraryBrowseViewModel> onVersion(
+      _RecordingItemsApi api,
+      String version,
+    ) async {
+      final getIt = GetIt.instance;
+      getIt.registerSingleton<MediaServerClientFactory>(_OneServerFactory());
+      getIt.registerSingleton<ServerRepository>(_OneServerRepository(version));
+      addTearDown(getIt.reset);
+      final vm = await _viewModel(api);
+      addTearDown(vm.dispose);
+      return vm;
+    }
+
+    test('12.0 offers and sends the language filters', () async {
+      final api = _RecordingItemsApi();
+      final vm = await onVersion(api, '12.0.0');
+
+      expect(vm.supportsLanguageFilters, isTrue);
+      await vm.toggleAudioLanguageFilter('jpn');
+
+      expect(api.audioLanguages, <String>['jpn']);
+      expect(vm.hasActiveFilters, isTrue);
+    });
+
+    test('10.11 hides them and leaves saved ones out of the query', () async {
+      final api = _RecordingItemsApi();
+      final vm = await onVersion(api, '10.11.11');
+
+      expect(vm.supportsLanguageFilters, isFalse);
+      await vm.toggleAudioLanguageFilter('jpn');
+      await vm.toggleSubtitleLanguageFilter('eng');
+
+      expect(api.audioLanguages, isNull);
+      expect(api.subtitleLanguages, isNull);
+      expect(vm.hasActiveFilters, isFalse);
+    });
+  });
+
   test('clearing puts every filter back', () async {
     final api = _RecordingItemsApi();
     final vm = await _viewModel(api);
@@ -311,6 +377,22 @@ void main() {
 
     expect(api.facetRequests, 1);
     expect(vm.facetValues.years, <int>[1999]);
+  });
+
+  test('facets are read for the item types the library holds', () async {
+    for (final (collectionType, types) in [
+      ('movies', ['Movie']),
+      ('tvshows', ['Series']),
+    ]) {
+      final api = _RecordingItemsApi()..collectionType = collectionType;
+      final vm = await _viewModel(api);
+      addTearDown(vm.dispose);
+
+      await vm.load();
+      await vm.ensureFacetValuesLoaded();
+
+      expect(api.facetItemTypes, types);
+    }
   });
 
   test('Emby hides the two options its items query has no answer for', () async {

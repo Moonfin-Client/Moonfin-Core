@@ -145,6 +145,10 @@ class FeatureDetector {
   /// status holds only continuing and ended.
   bool get supportsUnreleasedSeriesFilter => _isJellyfin;
 
+  /// The audio and subtitle language filters in the library picker. Jellyfin
+  /// filters on them from 12.0.
+  bool get supportsLanguageFilters => !_isJellyfin || _versionAtLeast(12, 0);
+
   /// The guide's sports, news and kids filters. Plex programs never carry
   /// those flags, so the filters would always come up empty there.
   bool get supportsGuideCategoryFilters => !_isPlex;

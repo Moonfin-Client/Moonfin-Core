@@ -29,7 +29,8 @@ void main() {
     await JellyfinItemsApi(dio, () => 'user-1').getItem('movie-1');
 
     expect(request?.method, 'GET');
-    expect(request?.path, '/Users/user-1/Items/movie-1');
+    expect(request?.path, '/Items/movie-1');
+    expect(request?.queryParameters['UserId'], 'user-1');
     expect(request?.queryParameters['Fields'], contains('UserData'));
   });
 
@@ -174,7 +175,7 @@ void main() {
     expect(request?.queryParameters['Ids'], 'a,b');
   });
 
-  test('getLatestItems requests /Users/\$userId/Items/Latest when userId is present', () async {
+  test('getLatestItems passes the user as a query parameter', () async {
     RequestOptions? request;
     final dio = Dio()
       ..interceptors.add(
@@ -192,11 +193,12 @@ void main() {
     ).getLatestItems(includeItemTypes: ['Movie']);
 
     expect(request?.method, 'GET');
-    expect(request?.path, '/Users/user-1/Items/Latest');
+    expect(request?.path, '/Items/Latest');
+    expect(request?.queryParameters['UserId'], 'user-1');
     expect(request?.queryParameters['IncludeItemTypes'], 'Movie');
   });
 
-  test('getLatestItems falls back to /Items/Latest when userId is empty', () async {
+  test('getLatestItems sends no UserId when userId is empty', () async {
     RequestOptions? request;
     final dio = Dio()
       ..interceptors.add(
@@ -215,6 +217,49 @@ void main() {
 
     expect(request?.method, 'GET');
     expect(request?.path, '/Items/Latest');
+    expect(request?.queryParameters.containsKey('UserId'), isFalse);
+  });
+
+  test('items go to /Items with the user and language filters', () async {
+    RequestOptions? request;
+    final dio = Dio()
+      ..interceptors.add(
+        _FakeServer((options, handler) {
+          request = options;
+          handler.resolve(
+            Response(requestOptions: options, data: <String, dynamic>{}),
+          );
+        }),
+      );
+
+    await JellyfinItemsApi(dio, () => 'user-1').getItems(
+      parentId: 'lib-1',
+      audioLanguages: ['jpn', 'eng'],
+      subtitleLanguages: ['eng'],
+    );
+
+    expect(request?.path, '/Items');
+    expect(request?.queryParameters['UserId'], 'user-1');
+    expect(request?.queryParameters['AudioLanguages'], 'jpn,eng');
+    expect(request?.queryParameters['SubtitleLanguages'], 'eng');
+  });
+
+  test('a server-wide items query sends no UserId', () async {
+    RequestOptions? request;
+    final dio = Dio()
+      ..interceptors.add(
+        _FakeServer((options, handler) {
+          request = options;
+          handler.resolve(
+            Response(requestOptions: options, data: <String, dynamic>{}),
+          );
+        }),
+      );
+
+    await JellyfinItemsApi(dio, () => 'user-1').getItems(serverWide: true);
+
+    expect(request?.path, '/Items');
+    expect(request?.queryParameters.containsKey('UserId'), isFalse);
   });
 
   // Issue #2388: with grouping into collections on, a movie in a collection

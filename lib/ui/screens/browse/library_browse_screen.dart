@@ -3173,33 +3173,36 @@ class _FilterSortDialogState extends State<_FilterSortDialog> {
               selected: vm.yearFilters,
               onToggle: vm.toggleYearFilter,
             ),
-            ...facetSection(
-              key: 'audio',
-              group: LibraryFilterGroup.audioLanguages,
-              title: l10n.audioLanguage,
-              values: vm.facetValues.audioLanguages
-                  .map((e) => e.value)
-                  .toList(),
-              labels: {
-                for (final e in vm.facetValues.audioLanguages) e.value: e.name,
-              },
-              selected: vm.audioLanguageFilters,
-              onToggle: vm.toggleAudioLanguageFilter,
-            ),
-            ...facetSection(
-              key: 'subtitles',
-              group: LibraryFilterGroup.subtitleLanguages,
-              title: l10n.subtitleLanguage,
-              values: vm.facetValues.subtitleLanguages
-                  .map((e) => e.value)
-                  .toList(),
-              labels: {
-                for (final e in vm.facetValues.subtitleLanguages)
-                  e.value: e.name,
-              },
-              selected: vm.subtitleLanguageFilters,
-              onToggle: vm.toggleSubtitleLanguageFilter,
-            ),
+            if (vm.supportsLanguageFilters) ...[
+              ...facetSection(
+                key: 'audio',
+                group: LibraryFilterGroup.audioLanguages,
+                title: l10n.audioLanguage,
+                values: vm.facetValues.audioLanguages
+                    .map((e) => e.value)
+                    .toList(),
+                labels: {
+                  for (final e in vm.facetValues.audioLanguages)
+                    e.value: e.name,
+                },
+                selected: vm.audioLanguageFilters,
+                onToggle: vm.toggleAudioLanguageFilter,
+              ),
+              ...facetSection(
+                key: 'subtitles',
+                group: LibraryFilterGroup.subtitleLanguages,
+                title: l10n.subtitleLanguage,
+                values: vm.facetValues.subtitleLanguages
+                    .map((e) => e.value)
+                    .toList(),
+                labels: {
+                  for (final e in vm.facetValues.subtitleLanguages)
+                    e.value: e.name,
+                },
+                selected: vm.subtitleLanguageFilters,
+                onToggle: vm.toggleSubtitleLanguageFilter,
+              ),
+            ],
             if (vm.hasActiveFilters) ...[
               Divider(color: dividerColor),
               // Closing hands focus back to the grid. Leaving the dialog open

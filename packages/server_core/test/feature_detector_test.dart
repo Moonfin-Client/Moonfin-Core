@@ -54,6 +54,23 @@ void main() {
     );
   });
 
+  group('supportsLanguageFilters', () {
+    test('is on from Jellyfin 12.0', () {
+      expect(_detector(ServerType.jellyfin, '12.0.0').supportsLanguageFilters, isTrue);
+      expect(_detector(ServerType.jellyfin, '12.4.0').supportsLanguageFilters, isTrue);
+    });
+
+    test('is off before 12.0', () {
+      expect(_detector(ServerType.jellyfin, '10.11.11').supportsLanguageFilters, isFalse);
+    });
+
+    test('stays on for servers that are not Jellyfin', () {
+      expect(_detector(ServerType.emby, '4.8.0.0').supportsLanguageFilters, isTrue);
+      expect(_for(ServerType.plex).supportsLanguageFilters, isTrue);
+      expect(_for(ServerType.silo).supportsLanguageFilters, isTrue);
+    });
+  });
+
   test('Jellyfin keeps its existing flags', () {
     final f = _for(ServerType.jellyfin);
     expect(f.supportsSyncPlay, isTrue);
