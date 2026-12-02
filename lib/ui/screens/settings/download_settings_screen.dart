@@ -420,7 +420,12 @@ class DownloadSettingsScreen extends ConsumerWidget {
               if (v != null) onPicked(v);
               Navigator.pop(ctx);
             },
-            child: ListView(shrinkWrap: true, children: options),
+            // Not primary, so a list that fits leaves swipes to the sheet.
+            child: ListView(
+              primary: false,
+              shrinkWrap: true,
+              children: options,
+            ),
           ),
         ),
       ),
@@ -948,30 +953,19 @@ class _AutoDownloadSettingsState extends State<_AutoDownloadSettings> {
 
   void _pickKeepUnwatched(BuildContext context, int current) {
     final l10n = AppLocalizations.of(context);
-    showFocusRestoringModalBottomSheet(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: DpadRadioGroup<int>(
-          groupValue: current,
-          onChanged: (v) {
-            if (v != null) {
-              widget.prefs.set(UserPreferences.autoDownloadKeepUnwatched, v);
-            }
-            Navigator.pop(ctx);
-          },
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final n in _keepChoices)
-                DpadRadioListTile<int>(
-                  autofocus: n == current,
-                  title: Text(n == 0 ? l10n.autoDownloadKeepAll : '$n'),
-                  value: n,
-                ),
-            ],
+    DownloadSettingsScreen._showOptionSheet<int>(
+      context,
+      current: current,
+      onPicked: (v) =>
+          widget.prefs.set(UserPreferences.autoDownloadKeepUnwatched, v),
+      options: [
+        for (final n in _keepChoices)
+          DpadRadioListTile<int>(
+            autofocus: n == current,
+            title: Text(n == 0 ? l10n.autoDownloadKeepAll : '$n'),
+            value: n,
           ),
-        ),
-      ),
+      ],
     );
   }
 }
@@ -1007,28 +1001,20 @@ void _pickDeleteAfter(
 }) {
   final l10n = AppLocalizations.of(context);
   final current = prefs.get(pref);
-  showFocusRestoringModalBottomSheet(
-    context: context,
-    builder: (ctx) => SafeArea(
-      child: DpadRadioGroup<int>(
-        groupValue: current,
-        onChanged: (v) {
-          Navigator.pop(ctx);
-          if (v == null || v == current) return;
-          unawaited(save != null ? save(v) : prefs.set(pref, v));
-        },
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final hours in choices)
-              DpadRadioListTile<int>(
-                autofocus: hours == current,
-                title: Text(_deleteAfterLabel(l10n, hours)),
-                value: hours,
-              ),
-          ],
+  DownloadSettingsScreen._showOptionSheet<int>(
+    context,
+    current: current,
+    onPicked: (v) {
+      if (v == current) return;
+      unawaited(save != null ? save(v) : prefs.set(pref, v));
+    },
+    options: [
+      for (final hours in choices)
+        DpadRadioListTile<int>(
+          autofocus: hours == current,
+          title: Text(_deleteAfterLabel(l10n, hours)),
+          value: hours,
         ),
-      ),
-    ),
+    ],
   );
 }
