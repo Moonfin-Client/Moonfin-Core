@@ -5653,8 +5653,9 @@ class Media3VideoView(
         // Also lets go of the last source's ring when this one has none.
         val bufferAhead = bufferAheadFactory(mediaItem)
         if (!usesObservedHlsSource(mediaItem)) {
+            val upstream = bufferAhead ?: bootDataSourceFactory
             return DefaultMediaSourceFactory(
-                bufferAhead ?: bootDataSourceFactory,
+                mediaItem.localConfiguration?.uri?.let { StartupPrefetch.wrap(it, upstream) } ?: upstream,
                 CadenceObservingExtractorsFactory(bootVideoExtractorsFactory) { observations },
             ).setSubtitleParserFactory(assParserFactory).createMediaSource(mediaItem)
         }

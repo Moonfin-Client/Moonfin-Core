@@ -58,6 +58,17 @@ class Media3PlayerBackend extends PlayerBackend
   static Stream<Map<String, dynamic>> get activityActionStream =>
       _activityActionController.stream;
 
+  /// Starts the native download of a direct-play file's startup bytes before
+  /// the player exists, so they're on disk by the time Media3 opens the file.
+  static Future<void> prefetchStartup({required String url, int? bitrate}) async {
+    try {
+      await _control.invokeMethod<void>('prefetchStartup', {
+        'url': url,
+        'bitrate': bitrate,
+      });
+    } catch (_) {}
+  }
+
   /// One-shot FFmpeg audio-extension state reported by the native side at
   /// first player build. Read by the playback diagnostics so silent-TrueHD
   /// reports show whether the bundled decoder registered at all.

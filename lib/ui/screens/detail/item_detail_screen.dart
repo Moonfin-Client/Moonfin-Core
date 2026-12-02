@@ -133,6 +133,7 @@ import '../../widgets/overlay_sheet.dart';
 import '../../../playback/external_player_policy.dart';
 import '../../../playback/hdr_stream_capability.dart';
 import '../../../playback/known_defects.dart';
+import '../../../playback/media3_player_backend.dart';
 import '../../../playback/server_shuffle_queue.dart';
 import '../../../syncplay/syncplay_manager.dart';
 import '../../../watch_party/silo_watch_party_manager.dart';
@@ -9839,6 +9840,92 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     return queue.sublist(0, nextIndex);
   }
 
+  /// Hydrates the episode about to play while the one after it is checked,
+  /// since neither waits on the other. The page's own item already carries
+  /// MediaSources, so it's reused instead of fetched again.
+  Future<(AggregatedItem, List<AggregatedItem>)> _hydrateEpisodeQueue(
+    List<AggregatedItem> queue,
+    int index, {
+    AggregatedItem? pageItem,
+  }) async {
+    final queued = queue[index];
+    final hydrated =
+        pageItem != null &&
+            queued.id == pageItem.id &&
+            pageItem.mediaSources.isNotEmpty
+        ? Future.value(pageItem)
+        : _ensureHydrated(queued);
+    final truncated = _truncateQueueIfImmediateNextUnplayable(
+      queue,
+      startIndex: index,
+    );
+    final selected = await hydrated;
+    queue[index] = selected;
+    final result = await truncated;
+    // A shortened queue is a copy that may predate the swap above.
+    result[index] = selected;
+    return (selected, result);
+  }
+
+  /// Starts what only needs the page's own item before the player screen is
+  /// pushed, so it overlaps building that screen: the preroll lookup, and
+  /// Media3's download of the file's startup bytes. Items without their own
+  /// media, like a series or a playlist, play something else and are skipped.
+  Future<List<AggregatedItem>>? _startEarlyPlaybackWork(
+    AggregatedItem item, {
+    required Duration startPosition,
+    required bool useExternalPlayer,
+    required bool forceTranscode,
+  }) {
+    if (item.rawData['MediaType'] != 'Video' || item.mediaSources.isEmpty) {
+      return null;
+    }
+    if (!useExternalPlayer && !forceTranscode) _prefetchStartupBytes(item);
+    return _prerollsForStart(
+      item,
+      startPosition,
+      useExternalPlayer: useExternalPlayer,
+    );
+  }
+
+  void _prefetchStartupBytes(AggregatedItem item) {
+    if (!PlatformDetection.isAndroid) return;
+    final prefs = GetIt.instance<UserPreferences>();
+    if (prefs.get(UserPreferences.playbackEnginePreference) !=
+        PlaybackEnginePreference.media3) {
+      return;
+    }
+    final source = selectedMediaSourceForItem(
+      item,
+      widget.selectedMediaSourceId,
+    );
+    final sourceId = source?['Id']?.toString();
+    if (source == null ||
+        sourceId == null ||
+        source['Protocol'] != 'File' ||
+        source['IsRemote'] == true) {
+      return;
+    }
+    final client = _clientForItem(item);
+    final token = client.accessToken;
+    final type = client.serverType;
+    if (token == null ||
+        (type != ServerType.jellyfin && type != ServerType.emby)) {
+      return;
+    }
+    final url = client.playbackApi.getStreamUrl(
+      item.id,
+      mediaSourceId: sourceId,
+    );
+    final separator = url.contains('?') ? '&' : '?';
+    Media3PlayerBackend.prefetchStartup(
+      url:
+          '$url$separator${type.tokenQueryParam}='
+          '${Uri.encodeQueryComponent(token)}',
+      bitrate: (source['Bitrate'] as num?)?.toInt(),
+    );
+  }
+
   Future<bool> _pushPlayerRouteWhileStartingPlayback(
     BuildContext context, {
     required String destination,
@@ -10074,6 +10161,31 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         item.type == 'AlbumArtist' ||
         mediaType == 'Audio';
 
+    final earlyStart = resume
+        ? (item.playbackPosition ?? Duration.zero)
+        : Duration.zero;
+    final earlyPrerolls = isAudio
+        ? null
+        : _startEarlyPlaybackWork(
+            item,
+            startPosition: earlyStart,
+            useExternalPlayer: useExternalPlayer,
+            forceTranscode: forceTranscode,
+          );
+    Future<List<AggregatedItem>> prerollsFor(
+      AggregatedItem target,
+      Duration startPosition,
+    ) =>
+        earlyPrerolls != null &&
+            target.id == item.id &&
+            startPosition == earlyStart
+        ? earlyPrerolls
+        : _prerollsForStart(
+            target,
+            startPosition,
+            useExternalPlayer: useExternalPlayer,
+          );
+
     PlaybackLaunchSession? launchSession;
     Future<bool> preparePlayback() => _runWithDolbyVisionStartupFallbackPrompt(
       context,
@@ -10183,14 +10295,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               (e) => e.id == targetEpisode.id,
             );
             final idx = startIndex >= 0 ? startIndex : 0;
-            var selectedEpisode = queueEpisodes[idx];
-            selectedEpisode = await _ensureHydrated(selectedEpisode);
-            queueEpisodes[idx] = selectedEpisode;
-
-            final seriesQueue = await _truncateQueueIfImmediateNextUnplayable(
-              queueEpisodes,
-              startIndex: idx,
-            );
+            final (selectedEpisode, seriesQueue) =
+                await _hydrateEpisodeQueue(queueEpisodes, idx);
             final startPosition =
                 resume && (rewatch != null || !isFullyWatched)
                 ? (selectedEpisode.playbackPosition ?? Duration.zero)
@@ -10254,15 +10360,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                   )
                 : episodes.indexWhere((e) => !e.isPlayed);
             final idx = startIndex >= 0 ? startIndex : 0;
-            var selectedEpisode = episodes[idx];
-            selectedEpisode = await _ensureHydrated(selectedEpisode);
-            episodes[idx] = selectedEpisode;
+            final (selectedEpisode, seasonQueue) =
+                await _hydrateEpisodeQueue(episodes, idx);
             ensureLaunchStillWanted(launchSession);
-
-            final seasonQueue = await _truncateQueueIfImmediateNextUnplayable(
-              episodes,
-              startIndex: idx,
-            );
             final startPosition = resume
                 ? (selectedEpisode.playbackPosition ?? Duration.zero)
                 : Duration.zero;
@@ -10346,15 +10446,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 (e) => e.id == item.id,
               );
               final idx = startIndex >= 0 ? startIndex : 0;
-              var selectedEpisode = playableEpisodes[idx];
-              selectedEpisode = await _ensureHydrated(selectedEpisode);
-              playableEpisodes[idx] = selectedEpisode;
-              ensureLaunchStillWanted(launchSession);
-
-              final episodeQueue =
-                  await _truncateQueueIfImmediateNextUnplayable(
+              final (selectedEpisode, episodeQueue) =
+                  await _hydrateEpisodeQueue(
                     playableEpisodes,
-                    startIndex: idx,
+                    idx,
+                    pageItem: item,
                   );
               ensureLaunchStillWanted(launchSession);
 
@@ -10366,10 +10462,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                         Duration.zero)
                   : Duration.zero;
 
-              final prerolls = await _prerollsForStart(
+              final prerolls = await prerollsFor(
                 selectedEpisode,
                 startPosition,
-                useExternalPlayer: useExternalPlayer,
               );
               ensureLaunchStillWanted(launchSession);
 
@@ -10757,11 +10852,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             final startPosition = resume
                 ? (item.playbackPosition ?? Duration.zero)
                 : Duration.zero;
-            final prerolls = await _prerollsForStart(
-              item,
-              startPosition,
-              useExternalPlayer: useExternalPlayer,
-            );
+            final prerolls = await prerollsFor(item, startPosition);
             ensureLaunchStillWanted(launchSession);
             final selectedMediaSourceId = widget.selectedMediaSourceId;
             final dvForceTranscode =

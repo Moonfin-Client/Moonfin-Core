@@ -308,6 +308,15 @@ object Media3Bridge {
             return
         }
 
+        if (call.method == "prefetchStartup") {
+            val args = call.arguments as? Map<*, *>
+            (args?.get("url") as? String)?.let { url ->
+                StartupPrefetch.prefetch(appContext, url, (args["bitrate"] as? Number)?.toLong() ?: 0L)
+            }
+            result.success(null)
+            return
+        }
+
         if (call.method == "setAllowUntrustedTls") {
             val args = call.arguments as? Map<*, *>
             TlsPolicy.setAllowUntrusted(args?.get("enabled") as? Boolean ?: false)
