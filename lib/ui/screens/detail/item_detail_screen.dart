@@ -842,7 +842,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
               [item],
               startPosition: startPosition,
               mediaSourceId: mediaSourceId,
-              pinMediaSource: true,
+              pinMediaSource: _isPickedVersion(_viewModel, mediaSourceId),
               enableDirectPlay: !forceTranscode,
               enableDirectStream: !forceTranscode,
             ),
@@ -2979,7 +2979,7 @@ class _DetailContentState extends State<_DetailContent> {
               [item],
               startPosition: startPosition,
               mediaSourceId: mediaSourceId,
-              pinMediaSource: true,
+              pinMediaSource: _isPickedVersion(widget.viewModel, mediaSourceId),
               enableDirectPlay: !forceTranscode,
               enableDirectStream: !forceTranscode,
             ),
@@ -6230,15 +6230,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   }
 
   bool _playLaunchInFlight = false;
-  // False while a play Details started on its own (autoPlay from a home row,
-  // search or a menu) launches: the viewer never saw the version, so Silo
-  // keeps its choice of version as for any play from outside Details.
-  bool _pinLaunchVersion = true;
   bool _autoPlayTriggered = false;
-  // Auto play asked for again on this open screen (its own episode card) plays
-  // the version it shows, so that play pins; one that opened the screen
-  // doesn't.
-  bool _autoPlayFromScreen = false;
   bool _availableOffline = false;
   DownloadService? _downloadService;
   StreamSubscription<Object?>? _userSub;
@@ -7169,10 +7161,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       _loadRecordingOwners();
     }
     // Auto play can be asked for again once the first has been used up.
-    if (widget.autoPlay && !oldWidget.autoPlay) {
-      _autoPlayTriggered = false;
-      _autoPlayFromScreen = true;
-    }
+    if (widget.autoPlay && !oldWidget.autoPlay) _autoPlayTriggered = false;
     _maybeTriggerAutoPlay();
   }
 
@@ -7213,14 +7202,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
       final isPhoto = item.type == 'Photo';
       final ws = watchStateOf(item);
-      final fromScreen = _autoPlayFromScreen;
-      _autoPlayFromScreen = false;
-      _play(
-        context,
-        item,
-        resume: !isPhoto && ws.hasProgress,
-        pinVersion: fromScreen,
-      );
+      _play(context, item, resume: !isPhoto && ws.hasProgress);
     });
   }
 
@@ -9379,11 +9361,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     int? forceMaxBitrateMbps,
     bool forceTranscode = false,
     bool openInExternalPlayer = false,
-    bool pinVersion = true,
   }) async {
     if (_playLaunchInFlight) return;
     _playLaunchInFlight = true;
-    _pinLaunchVersion = pinVersion;
     try {
       final manager = GetIt.instance<PlaybackManager>();
       manager.setBitrateOverride(forceMaxBitrateMbps);
@@ -9402,7 +9382,6 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       );
     } finally {
       _playLaunchInFlight = false;
-      _pinLaunchVersion = true;
     }
   }
 
@@ -9631,7 +9610,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       audioSelectionExplicit: applyNow && audioSelectionExplicit,
       subtitleSelectionExplicit: applyNow && subtitleSelectionExplicit,
       mediaSourceId: applyNow ? mediaSourceId : null,
-      pinMediaSource: _pinLaunchVersion,
+      pinMediaSource: _isPickedVersion(widget.viewModel, mediaSourceId),
       enableDirectPlay: directAllowed,
       enableDirectStream: directAllowed,
     );
@@ -9649,7 +9628,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         audioStreamIndex: audioStreamIndex,
         subtitleStreamIndex: subtitleStreamIndex,
         mediaSourceId: mediaSourceId,
-        pinMediaSource: _pinLaunchVersion,
+        pinMediaSource: _isPickedVersion(widget.viewModel, mediaSourceId),
         audioSelectionExplicit: audioSelectionExplicit,
         subtitleSelectionExplicit: subtitleSelectionExplicit,
       );
@@ -11066,8 +11045,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       item: item,
       startPositionTicks: positionTicks,
       mediaSourceId: widget.selectedMediaSourceId,
-      // Casts play the version Details shows; a remote session ignores it.
-      pinMediaSource: true,
+      pinMediaSource: _isPickedVersion(
+        widget.viewModel,
+        widget.selectedMediaSourceId,
+      ),
       audioStreamIndex: audioStreamIndex,
       subtitleStreamIndex: subtitleStreamIndex,
     );
@@ -11637,6 +11618,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     );
     if (result != null && result < sources.length) {
       final id = sources[result]['Id']?.toString();
+      widget.viewModel.pickedMediaSourceId = id;
       widget.onSelectedMediaSourceChanged(id);
     }
   }
@@ -11973,6 +11955,11 @@ Future<_DolbyVisionPlayDecision?> _showDolbyVisionFallbackDecisionDialog(
     rememberBehavior: rememberChoice ? choice : null,
   );
 }
+
+/// Only a version the viewer picked is pinned, so Silo can still fall back
+/// from a default this device can't play.
+bool _isPickedVersion(ItemDetailViewModel viewModel, String? mediaSourceId) =>
+    mediaSourceId != null && mediaSourceId == viewModel.pickedMediaSourceId;
 
 Future<bool> _anyItemHasCompletedDownload(
   Iterable<AggregatedItem> items,
