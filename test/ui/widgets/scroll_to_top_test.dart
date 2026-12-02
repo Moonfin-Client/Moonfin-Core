@@ -135,4 +135,20 @@ void main() {
     expect(pane.offset, 0);
     expect(returned, 1);
   });
+
+  testWidgets('a list still flinging returns to the top', (tester) async {
+    usePhoneView(tester);
+    final list = ScrollController();
+    addTearDown(list.dispose);
+    await tester.pumpWidget(bottomNavApp(child: _list(list, 'list')));
+    await tester.pump();
+
+    await tester.fling(find.text('list 3'), const Offset(0, -400), 3000);
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(list.position.isScrollingNotifier.value, isTrue);
+
+    await _tapStatusBar(tester);
+    await tester.pumpAndSettle();
+    expect(list.offset, 0);
+  });
 }

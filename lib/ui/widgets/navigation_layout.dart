@@ -244,14 +244,20 @@ class _NavigationLayoutState extends State<NavigationLayout>
   }
 
   bool _scrollContentToTop() {
-    final handled = _quickReturn?.call() ?? false;
     _pageScrollables.removeWhere((scrollable) => !scrollable.mounted);
+    final alreadyMoving = {
+      for (final scrollable in _pageScrollables)
+        if (scrollable.position.isScrollingNotifier.value) scrollable,
+    };
+    final handled = _quickReturn?.call() ?? false;
     var moved = false;
     for (final scrollable in _pageScrollables) {
       final position = scrollable.position;
+      // Skip lists the Quick Return callback just started moving.
       if (!position.hasPixels ||
           position.pixels <= position.minScrollExtent ||
-          position.isScrollingNotifier.value) {
+          (position.isScrollingNotifier.value &&
+              !alreadyMoving.contains(scrollable))) {
         continue;
       }
       position.animateTo(
