@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:moonfin/ui/screens/playback/osd_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -156,6 +157,20 @@ class _Users extends Fake implements UserRepository {
 
 class _Manager extends PlaybackManager {
   final selectedQueueIndices = <int>[];
+  @override
+  Future<bool> tryPlayFromQueue(int index) async {
+    await playFromQueue(index);
+    return true;
+  }
+  @override
+  Future<bool> tryNextInQueue() async {
+    await nextInQueue();
+    return true;
+  }
+  @override
+  Future<bool> tryPreviousInQueue() async {
+    return queueService.previous();
+  }
   @override
   Future<void> playFromQueue(int index) async {
     selectedQueueIndices.add(index);
@@ -332,6 +347,7 @@ void main() {
   testWidgets(
     'video queue control uses existing queue navigation and closes on clear',
     (tester) async {
+      await GetIt.instance<UserPreferences>().set(UserPreferences.playerQueueScope, PlayerQueueScope.always);
       final repeated = AggregatedItem(
         id: 'a',
         serverId: 'server',
@@ -374,7 +390,73 @@ void main() {
     },
   );
 
+  testWidgets('queue visibility follows playlist-only default and live scope/master changes', (tester) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    final item = const AggregatedItem(id: 'movie', serverId: 'fixture', rawData: {'Id': 'movie', 'Type': 'Movie'});
+    manager.queueService.setQueue([item]);
+    await mountPlayer(tester);
+    expect(find.byIcon(Icons.playlist_play_rounded), findsNothing);
+    manager.queueService.setQueue([item], source: const QueueSource.playlist());
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.playlist_play_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.playlist_play_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(VideoQueuePanel), findsOneWidget);
+    await prefs.set(osdButtonLayout.hiddenPreference, 'queue');
+    await tester.pumpAndSettle();
+    expect(find.byType(VideoQueuePanel), findsNothing);
+    expect(manager.stopCalls, 0);
+    await prefs.set(UserPreferences.playerQueueScope, PlayerQueueScope.always);
+    manager.queueService.setQueue([item]);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.playlist_play_rounded), findsNothing);
+    await prefs.set(osdButtonLayout.hiddenPreference, '');
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.playlist_play_rounded), findsOneWidget);
+    await prefs.set(UserPreferences.playerQueueScope, PlayerQueueScope.playlistOnly);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.playlist_play_rounded), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final refill in [false, true]) {
+    testWidgets('pending queue opening cancels on clear before builder refill=$refill', (tester) async {
+      const item = AggregatedItem(id: 'a', serverId: 'fixture', rawData: {'Id': 'a', 'Type': 'Movie'});
+      manager.queueService.setQueue([item], source: const QueueSource.playlist());
+      await mountPlayer(tester);
+      await tester.tap(find.byIcon(Icons.playlist_play_rounded));
+      manager.queueService.clear();
+      if (refill) manager.queueService.setQueue([item], source: const QueueSource.playlist());
+      await tester.pumpAndSettle();
+      expect(find.byType(VideoQueuePanel), findsNothing);
+      expect(manager.stopCalls, 0);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('disposing player while queue opening leaves no orphan route', (tester) async {
+    const item = AggregatedItem(id: 'a', serverId: 'fixture', rawData: {'Id': 'a', 'Type': 'Movie'});
+    manager.queueService.setQueue([item], source: const QueueSource.playlist());
+    final visible = ValueNotifier(true);
+    addTearDown(visible.dispose);
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: const [Locale('en')],
+      home: ValueListenableBuilder<bool>(valueListenable: visible,
+        builder: (_, show, _) => show ? const VideoPlayerScreen() : const SizedBox()),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.playlist_play_rounded));
+    visible.value = false;
+    await tester.pumpAndSettle();
+    expect(find.byType(VideoQueuePanel), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('video queue dialog fits a narrow touch viewport with docked transport', (tester) async {
+    await GetIt.instance<UserPreferences>().set(UserPreferences.playerQueueScope, PlayerQueueScope.always);
     // Isolate modal geometry from the existing centered transport's minimum width.
     await GetIt.instance<UserPreferences>().set(
       UserPreferences.playerTransportPosition, PlayerTransportPosition.docked,
@@ -407,6 +489,7 @@ void main() {
   testWidgets('video queue Back dismisses only the queue dialog', (
     tester,
   ) async {
+    await GetIt.instance<UserPreferences>().set(UserPreferences.playerQueueScope, PlayerQueueScope.always);
     manager.queueService.setQueue([
       const AggregatedItem(
         id: 'movie',
@@ -1626,6 +1709,27 @@ void main() {
       await foreground(tester);
       await tester.pumpWidget(const SizedBox());
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  });
+
+  testWidgets('direct seek cache cannot cross duplicate queue occurrences', (tester) async {
+    const repeated = AggregatedItem(id: 'same', serverId: 'fixture', rawData: {'Id': 'same', 'Type': 'Movie'});
+    manager.queueService.setQueue([repeated, repeated]);
+    await mountPlayer(tester);
+    manager.state.setDuration(const Duration(hours: 2));
+    manager.state.setPosition(const Duration(minutes: 30));
+    manager.state.setPlaying(true);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 10));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(manager.seeks.last, const Duration(minutes: 30, seconds: 30));
+    manager.queueService.jumpTo(1);
+    manager.state.setPosition(Duration.zero);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(manager.seeks.last, const Duration(seconds: 30));
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('quick skips each move a full step', (tester) async {

@@ -29,6 +29,8 @@ Widget host(
   Listenable? navigationChanges,
   String? Function(dynamic)? imageUrlForItem,
   bool showOverview = true,
+  void Function(String)? onError,
+  Future<bool> Function(int)? selectResult,
 }) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -42,15 +44,111 @@ Widget host(
         showOverview: showOverview,
         canNavigate: canNavigate,
         navigationChanges: navigationChanges,
-        onSelect: select ?? (i) async {},
-        onNext: next ?? () async {},
-        onPrevious: previous ?? () async {},
+        onError: onError,
+        onSelect: selectResult ?? (i) async { await select?.call(i); return true; },
+        onNext: () async { await next?.call(); return true; },
+        onPrevious: () async { await previous?.call(); return true; },
       ),
     ),
   ),
 );
 
 void main() {
+  testWidgets('startup failure after cursor commit permits retry of that current occurrence', (tester) async {
+    final queue = QueueService();
+    addTearDown(queue.dispose);
+    queue.setQueue([movie('a', 'A'), movie('b', 'B')]);
+    var calls = 0;
+    await tester.pumpWidget(host(queue, select: (index) async {
+      calls++;
+      queue.jumpTo(index);
+      if (calls == 1) throw StateError('fixture startup failed');
+    }));
+    await tester.tap(find.byKey(const ValueKey('queue-item-1')));
+    await tester.pumpAndSettle();
+    expect(queue.currentIndex, 1);
+    await tester.tap(find.byKey(const ValueKey('queue-item-1')));
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+  });
+
+  testWidgets('handled failures report safe diagnostics and contain hook failures', (tester) async {
+    final queue = QueueService();
+    addTearDown(queue.dispose);
+    queue.setQueue([movie('a', 'A'), movie('b', 'B')]);
+    final messages = <String>[];
+    await tester.pumpWidget(host(queue, select: (_) async {
+      throw StateError('https://private.invalid/?X-Plex-Token=fixture-secret');
+    }, onError: (message) {
+      messages.add(message);
+      throw StateError('fixture logger failure');
+    }));
+    await tester.tap(find.byKey(const ValueKey('queue-item-1')));
+    await tester.pumpAndSettle();
+    expect(messages, hasLength(1));
+    expect(messages.single, contains('select'));
+    expect(messages.single, contains('StateError'));
+    expect(messages.single, isNot(contains('fixture-secret')));
+    expect(messages.single, isNot(contains('private.invalid')));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('rejected navigation is quiet and does not become a playback failure', (tester) async {
+    final queue = QueueService();
+    addTearDown(queue.dispose);
+    queue.setQueue([movie('a', 'A'), movie('b', 'B')]);
+    var diagnostics = 0;
+    await tester.pumpWidget(host(queue, selectResult: (_) async => false,
+      onError: (_) => diagnostics++));
+    await tester.tap(find.byKey(const ValueKey('queue-item-1')));
+    await tester.pumpAndSettle();
+    expect(queue.currentIndex, 0);
+    expect(diagnostics, 0);
+    expect(find.text('Error'), findsNothing);
+  });
+
+  testWidgets('late failure cannot attach retry state to a replacement queue', (tester) async {
+    final queue = QueueService();
+    addTearDown(queue.dispose);
+    final gate = Completer<void>();
+    var calls = 0;
+    queue.setQueue([movie('a', 'A'), movie('b', 'B')]);
+    await tester.pumpWidget(host(queue, select: (index) async {
+      calls++;
+      queue.jumpTo(index);
+      await gate.future;
+    }));
+    await tester.tap(find.byKey(const ValueKey('queue-item-1')));
+    await tester.pump();
+    queue.setQueue([movie('new', 'New')]);
+    gate.completeError(StateError('fixture old request failure'));
+    await tester.pumpAndSettle();
+    expect(find.text('Error'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('queue-item-0')));
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+  });
+
+  testWidgets('failure retry entitlement does not follow an identical-object duplicate', (tester) async {
+    final queue = QueueService();
+    addTearDown(queue.dispose);
+    final repeated = movie('same', 'Same');
+    queue.setQueue([repeated, repeated]);
+    var calls = 0;
+    await tester.pumpWidget(host(queue, select: (index) async {
+      calls++;
+      queue.jumpTo(index);
+      throw StateError('fixture failed occurrence');
+    }));
+    await tester.tap(find.byKey(const ValueKey('queue-item-1')));
+    await tester.pumpAndSettle();
+    queue.jumpTo(0);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('queue-item-0')));
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+  });
+
   setUp(() async {
     await GetIt.instance.reset();
     SharedPreferences.setMockInitialValues({});

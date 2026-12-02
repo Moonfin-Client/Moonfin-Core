@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
@@ -23,6 +24,7 @@ class PlayerMediaRow extends StatefulWidget {
     this.showPlayingIndicator = false,
     this.showMarkers = true,
     this.thumbnailWidth = 160,
+    this.cacheManager,
     required this.item,
     required this.imageUrl,
     required this.isPlaying,
@@ -33,6 +35,7 @@ class PlayerMediaRow extends StatefulWidget {
 
   final AggregatedItem item;
   final String? imageUrl;
+  final BaseCacheManager? cacheManager;
   final bool isPlaying;
   final bool showOverview;
   final FocusNode focusNode;
@@ -189,6 +192,7 @@ class _PlayerMediaRowState extends State<PlayerMediaRow> {
             if (imageUrl != null)
               OfflineAwareImage(
                 imageUrl: imageUrl,
+                cacheManager: widget.cacheManager,
                 fit: BoxFit.cover,
                 errorWidget: (_, _, _) => const Center(
                   child: Icon(Icons.movie, color: Colors.white24, size: 32),

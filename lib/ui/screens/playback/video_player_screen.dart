@@ -5,6 +5,8 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import '../../../data/services/log_service.dart';
+import 'queue_artwork.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -120,7 +122,7 @@ import '../../../playback/media3_player_backend.dart';
 import '../../../util/system_ui.dart';
 import 'playback_takeover.dart';
 import 'episode_browser.dart';
-import '../home/home_row_card_image.dart' show resolveRowImageUrl;
+
 import 'video_queue_panel.dart';
 import 'episode_browser_panel.dart';
 import 'osd_buttons.dart';
@@ -507,6 +509,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   ModalRoute<dynamic>? _episodeBrowserRoute;
   ModalRoute<dynamic>? _queuePanelRoute;
   bool _queuePanelOpen = false;
+  int _queuePanelGeneration = 0;
   int _trickplayLoadGeneration = 0;
   static const int _trickplayFrameWidth = 320;
 
@@ -1076,8 +1079,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       }
     }
     _queueSub = _queue.queueChangedStream.listen((_) {
+      // Queue notifications, unlike position updates, can change occurrence or
+      // source even when media IDs/objects repeat. Never reuse an old seek base.
+      _directSeekSettle?.cancel();
+      _directSeekTarget = null;
       _closeEpisodeBrowser();
-      if (_queue.items.isEmpty) _closeQueuePanel();
+      if (!_queueButtonEligible) _closeQueuePanel();
       _loadSegmentsForCurrentItem();
       unawaited(_loadNextAirDate());
       _manager.suppressAutoNext = false;
@@ -2474,6 +2481,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _configureCinemaSkip();
     _syncMediaQueuingPreference();
     if (!mounted) return;
+    if (!_queueButtonEligible) _closeQueuePanel();
     _applySubtitleStyle();
     final zoom = _prefs.get(UserPreferences.playerZoomMode);
     if (zoom != _zoomMode) {
@@ -6461,7 +6469,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               extent: secondaryExtent,
               tooltip: l10n.chapters,
             ),
-          if (shows(OsdButton.queue))
+          if (shows(OsdButton.queue) && _queueButtonEligible)
             OsdButton.queue: _controlButton(
               Icons.playlist_play_rounded,
               onPressed: _showQueue,
@@ -8328,13 +8336,19 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _showControls();
   }
 
-  bool _canNavigateQueue() => mounted &&
+  bool get _queueButtonEligible => isQueueButtonVisible(
+    _prefs, _queue, offline: _manager.isOfflinePlayback,
+  );
+
+  bool _canNavigateQueue() => mounted && _manager.canNavigateQueue &&
       _syncPlayManager?.state.enabled != true &&
       _watchParty?.controlsPlayback != true && !_castOwnsTransport;
 
   void _showQueue() {
-    if (_queuePanelOpen) return;
+    if (_queuePanelOpen || !_queueButtonEligible) return;
     _queuePanelOpen = true;
+    final opening = ++_queuePanelGeneration;
+    final revision = _queue.revision;
     unawaited(() async {
       try {
         await showStyledPlayerDialog<void>(
@@ -8344,7 +8358,15 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           // Keep short queues content-sized, including on touch layouts.
           showCancel: true,
           builder: (dialogCtx) {
-            _queuePanelRoute = ModalRoute.of(dialogCtx);
+            final route = ModalRoute.of(dialogCtx);
+            if (!mounted || opening != _queuePanelGeneration ||
+                revision != _queue.revision || !_queueButtonEligible) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (route?.isActive == true) route!.navigator?.removeRoute(route);
+              });
+              return const SizedBox.shrink();
+            }
+            _queuePanelRoute = route;
             return VideoQueuePanel(
               queue: _queue,
               imageUrlForItem: (raw) {
@@ -8357,17 +8379,20 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                         serverId: '',
                         rawData: data,
                       );
-                return resolveRowImageUrl(
-                  item,
-                  _clientForQueueItem(raw).imageApi,
-                  90,
-                  ImageType.thumb,
-                  false,
-                  2,
+                final client = _clientForQueueItem(raw);
+                return queueArtworkUrl(
+                  client.imageApi, item, serverBaseUrl: client.baseUrl,
                 );
               },
               showOverview: !_prefs.effectiveHideDetailsMediaDescription,
               canNavigate: _canNavigateQueue,
+              onError: (message) {
+                if (GetIt.instance.isRegistered<LogService>()) {
+                  GetIt.instance<LogService>().log(
+                    LogCategory.playback, message, level: LogLevel.error,
+                  );
+                }
+              },
               navigationChanges: Listenable.merge([
                 _syncPlayManager,
                 _watchParty,
@@ -8375,32 +8400,41 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               ]),
               onSelect: (index) async {
                 _dropScrubSession(resume: false);
-                await _manager.playFromQueue(index);
-                if (mounted) _noteViewerActivity();
+                final applied = await _manager.tryPlayFromQueue(index);
+                if (applied && mounted) _noteViewerActivity();
+                return applied;
               },
               onNext: () async {
                 _dropScrubSession(resume: false);
-                await _manager.nextInQueue();
-                if (mounted) _noteViewerActivity();
+                final applied = await _manager.tryNextInQueue();
+                if (applied && mounted) _noteViewerActivity();
+                return applied;
               },
               onPrevious: () async {
                 _dropScrubSession(resume: false);
-                await _manager.previousInQueue();
-                if (mounted) _noteViewerActivity();
+                final applied = await _manager.tryPreviousInQueue();
+                if (applied && mounted) _noteViewerActivity();
+                return applied;
               },
             );
           },
         );
       } finally {
-        _queuePanelRoute = null;
-        _queuePanelOpen = false;
-        if (mounted) _showControls();
+        if (opening == _queuePanelGeneration) {
+          _queuePanelRoute = null;
+          _queuePanelOpen = false;
+          if (mounted) _showControls();
+        } else if (mounted && !_queuePanelOpen) {
+          _showControls();
+        }
       }
     }());
     _showControls();
   }
 
   void _closeQueuePanel() {
+    _queuePanelGeneration++;
+    _queuePanelOpen = false;
     final route = _queuePanelRoute;
     _queuePanelRoute = null;
     if (route == null) return;

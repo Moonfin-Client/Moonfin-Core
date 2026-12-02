@@ -41,6 +41,17 @@ class _OsdButtonsScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Text(l10n.buttonOrderHint, style: hint),
               ),
+              if (OsdButton.queue.isOffered)
+                EnumPreferenceTile<PlayerQueueScope>(
+                  preference: UserPreferences.playerQueueScope,
+                  title: l10n.playerQueueScope,
+                  description: l10n.playerQueueScopeDescription,
+                  icon: OsdButton.queue.icon,
+                  labelOf: (value) => switch (value) {
+                    PlayerQueueScope.playlistOnly => l10n.playerQueuePlaylistOnly,
+                    PlayerQueueScope.always => l10n.playerQueueAlways,
+                  },
+                ),
               SettingsPreviewReporter(
                 describe: () => SettingsPreviewEntry(
                   prefKey: osdButtonLayout.orderPreference.key,

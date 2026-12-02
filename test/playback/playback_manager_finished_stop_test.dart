@@ -9,6 +9,9 @@ import 'package:moonfin/data/models/aggregated_item.dart';
 class _TestBackend extends Fake implements PlayerBackend {
   final positions = StreamController<Duration>.broadcast(sync: true);
   bool playing = false;
+  bool failStop = false;
+  bool stopThenThrow = false;
+  int playCalls = 0;
   Duration currentPosition = Duration.zero;
   Duration currentDuration = Duration.zero;
 
@@ -84,6 +87,7 @@ class _TestBackend extends Fake implements PlayerBackend {
     dynamic mediaItem, {
     Duration startPosition = Duration.zero,
   }) async {
+    playCalls++;
     currentPosition = startPosition;
     playing = true;
   }
@@ -95,7 +99,10 @@ class _TestBackend extends Fake implements PlayerBackend {
   Future<void> resume() async => playing = true;
 
   @override
-  Future<void> stop() async => playing = false;
+  Future<void> stop() async {
+    if (stopThenThrow || !failStop) playing = false;
+    if (failStop) throw StateError('fixture stop failure');
+  }
 
   @override
   Future<void> setSubtitleRendererMode(SubtitleRendererMode mode) async {}
@@ -216,6 +223,30 @@ void main() {
   Future<void> playEpisode() => manager.playItems(<dynamic>[
     <String, dynamic>{'Id': 'episode', 'Type': 'Episode'},
   ]);
+
+  for (final stoppedFirst in [false, true]) {
+    test('queue stop failure reconciles retired session, stoppedFirst=$stoppedFirst', () async {
+      manager = managerWith();
+      final items = [
+        {'Id': 'a', 'Type': 'Episode'}, {'Id': 'b', 'Type': 'Episode'},
+      ];
+      await manager.playItems(items);
+      backend.failStop = true;
+      backend.stopThenThrow = stoppedFirst;
+      await expectLater(manager.tryPlayFromQueue(1), throwsStateError);
+      expect(manager.queueService.currentIndex, 0);
+      expect(manager.currentResolution, isNull);
+      expect(manager.ownedPlaySessionId, isNull);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+      expect(backend.playCalls, 1);
+      expect(backend.playing, !stoppedFirst);
+      expect(service.stops, hasLength(1));
+      backend.failStop = false;
+      expect(await manager.tryPlayFromQueue(1), isTrue);
+      expect(service.stops, hasLength(1));
+      expect(backend.playCalls, 2);
+    });
+  }
 
   test('a finished stop reports the end of the item', () async {
     manager = managerWith();

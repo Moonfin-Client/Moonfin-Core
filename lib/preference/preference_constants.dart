@@ -94,6 +94,9 @@ enum AppleTvClickpadSeekMode {
       };
 }
 
+/// Scope of the existing Playback queue player button.
+enum PlayerQueueScope { playlistOnly, always }
+
 /// Where the play, skip and seek buttons sit on phones, tablets and desktop.
 /// TVs always dock them, since the remote walks the bottom row.
 enum PlayerTransportPosition {

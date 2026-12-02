@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:playback_core/playback_core.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../l10n/app_localizations.dart';
 import 'player_media_row.dart';
+import 'queue_artwork.dart';
 
 /// A view of the live playback queue, not a second queue or playlist editor.
 class VideoQueuePanel extends StatefulWidget {
@@ -16,6 +18,7 @@ class VideoQueuePanel extends StatefulWidget {
     required this.onNext,
     required this.onPrevious,
     this.canNavigate,
+    this.onError,
     this.navigationChanges,
     this.imageUrlForItem,
     this.showOverview = true,
@@ -25,9 +28,11 @@ class VideoQueuePanel extends StatefulWidget {
   final bool showOverview;
   final Listenable? navigationChanges;
   final bool Function()? canNavigate;
-  final Future<void> Function(int) onSelect;
-  final Future<void> Function() onNext;
-  final Future<void> Function() onPrevious;
+  final Future<bool> Function(int) onSelect;
+  final Future<bool> Function() onNext;
+  final Future<bool> Function() onPrevious;
+  /// Already sanitized action/type context, never raw exception text or URLs.
+  final void Function(String message)? onError;
 
   @override
   State<VideoQueuePanel> createState() => _VideoQueuePanelState();
@@ -38,10 +43,19 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
   final _rowFocus = <int, FocusNode>{};
   late final int _initialIndex;
   late final ScrollController _scroll;
+  StreamSubscription<void>? _queueChanges;
+  int? _failedRevision;
+  int? _failedIndex;
+  bool get _failedCurrent => _failed &&
+      _failedRevision == widget.queue.revision &&
+      _failedIndex == widget.queue.currentIndex;
   @override
   void initState() {
     super.initState();
     _initialIndex = widget.queue.currentIndex;
+    _queueChanges = widget.queue.queueChangedStream.listen((_) {
+      if (mounted && _failed) setState(() => _failed = false);
+    });
     _scroll = ScrollController(
       initialScrollOffset: _initialIndex < 0 ? 0 : _initialIndex * _rowExtent,
     );
@@ -49,6 +63,7 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
 
   @override
   void dispose() {
+    _queueChanges?.cancel();
     _scroll.dispose();
     for (final node in _rowFocus.values) {
       node.dispose();
@@ -63,7 +78,7 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
     final items = widget.queue.items;
     if (_busy ||
         !_canNavigate ||
-        index == widget.queue.currentIndex ||
+        (index == widget.queue.currentIndex && !_failedCurrent) ||
         index >= items.length ||
         !identical(items[index], expected)) {
       return;
@@ -71,16 +86,29 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
     await _perform(() => widget.onSelect(index));
   }
 
-  Future<void> _perform(Future<void> Function() action) async {
+  Future<void> _perform(Future<bool> Function() action, {String actionName = 'select'}) async {
     if (_busy || !_canNavigate) return;
+    final revision = widget.queue.revision;
     setState(() {
       _busy = true;
       _failed = false;
     });
     try {
-      await action();
-    } catch (_) {
-      if (mounted) setState(() => _failed = true);
+      final accepted = await action();
+      if (!accepted) return;
+    } catch (error) {
+      try {
+        widget.onError?.call('Queue $actionName failed (${error.runtimeType})');
+      } catch (_) {
+        // Diagnostic failures cannot escape a handled playback failure.
+      }
+      if (mounted && revision == widget.queue.revision) {
+        setState(() {
+          _failed = true;
+          _failedRevision = revision;
+          _failedIndex = widget.queue.currentIndex;
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -171,7 +199,7 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
                             tooltip: l10n.playerPreviousQueueItem,
                             icon: const Icon(Icons.skip_previous),
                             onPressed: _canNavigate && widget.queue.hasPrevious
-                                ? () => _perform(widget.onPrevious)
+                                ? () => _perform(widget.onPrevious, actionName: 'previous')
                                 : null,
                           ),
                           const SizedBox(width: 8),
@@ -188,7 +216,7 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
                             tooltip: l10n.playerNextQueueItem,
                             icon: const Icon(Icons.skip_next),
                             onPressed: _canNavigate && widget.queue.hasNext
-                                ? () => _perform(widget.onNext)
+                                ? () => _perform(widget.onNext, actionName: 'next')
                                 : null,
                           ),
                         ],
@@ -221,6 +249,7 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
                                   key: ValueKey('queue-item-$index'),
                                   item: item,
                                   imageUrl: _imageUrl(raw),
+                        cacheManager: queueArtworkCacheManager,
                                   title: item.name.isNotEmpty
                                       ? item.name
                                       : l10n.syncPlayQueueItemFallback(

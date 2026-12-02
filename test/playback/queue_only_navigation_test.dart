@@ -6,8 +6,11 @@ import 'package:playback_core/playback_core.dart';
 class _CapturingBackend extends Fake implements PlayerBackend {
   Map<String, dynamic>? payload;
   int stops = 0;
+  int playCalls = 0;
+  int remainingPlayFailures = 0;
   final seeks = <Duration>[];
   Completer<void>? stopGate;
+  int? gatedStopNumber;
   final completed = StreamController<bool>.broadcast(sync: true);
 
   @override
@@ -58,12 +61,19 @@ class _CapturingBackend extends Fake implements PlayerBackend {
     Duration startPosition = Duration.zero,
   }) async {
     payload = mediaItem as Map<String, dynamic>;
+    playCalls++;
+    if (remainingPlayFailures > 0) {
+      remainingPlayFailures--;
+      throw StateError('fixture preroll failure');
+    }
   }
 
   @override
   Future<void> stop() async {
     stops++;
-    await stopGate?.future;
+    if (gatedStopNumber == null || stops == gatedStopNumber) {
+      await stopGate?.future;
+    }
   }
 
   @override
@@ -104,6 +114,8 @@ class _StubResolver extends MediaStreamResolver {
   _StubResolver(this.mediaStreams);
 
   final List<Map<String, dynamic>> mediaStreams;
+  String? gatedId;
+  Completer<void>? resolveGate;
 
   @override
   Future<StreamResolutionResult> resolve(
@@ -117,14 +129,19 @@ class _StubResolver extends MediaStreamResolver {
     bool enableDirectPlay = true,
     bool enableDirectStream = true,
     bool enableTranscoding = true,
-  }) async => StreamResolutionResult(
+  }) async {
+    if (mediaItem is Map && mediaItem['Id'] == gatedId) {
+      await resolveGate?.future;
+    }
+    return StreamResolutionResult(
     streamUrl: 'http://server.test/stream',
     mediaSourceId: 'source-1',
     playSessionId: 'session-1',
     playMethod: StreamPlayMethod.directPlay,
     mediaStreams: mediaStreams,
     mediaType: MediaStreamResolver.detectMediaType(mediaStreams),
-  );
+    );
+  }
 }
 
 void main() {
@@ -167,6 +184,141 @@ void main() {
     expect(manager.queueService.source, isNull);
     manager.dispose();
   });
+
+  test('queue result rejects a replacement made while the selected occurrence stops', () async {
+    manager.queueService.setQueue([a, b, a]);
+    backend.stopGate = Completer<void>();
+    final pending = manager.tryPlayFromQueue(2);
+    await Future<void>.delayed(Duration.zero);
+    manager.queueService.setQueue([c, b, c]);
+    backend.stopGate!.complete();
+    expect(await pending, isFalse);
+    expect(manager.queueService.currentIndex, 0);
+    expect(manager.queueService.items, [c, b, c]);
+    expect(backend.payload, isNull);
+    backend.stopGate = null;
+    expect(await manager.tryPlayFromQueue(1), isTrue);
+    manager.dispose();
+  });
+
+  for (final resolver in [false, true]) {
+    test('offline queue actions reject without stopping with resolver=$resolver', () async {
+      manager.dispose();
+      backend = _CapturingBackend();
+      manager = PlaybackManager()..setBackend(backend);
+      if (resolver) manager.setResolver(_StubResolver(const []));
+      await manager.playOffline('file:///fixture/b.mp4', queueUrls: ['file:///fixture/a.mp4', 'file:///fixture/b.mp4'], startIndex: 1);
+      final stops = backend.stops;
+      expect(await manager.tryPlayFromQueue(0), isFalse);
+      expect(await manager.tryPreviousInQueue(), isFalse);
+      expect(await manager.tryNextInQueue(), isFalse);
+      expect(backend.stops, stops);
+      expect(manager.queueService.currentIndex, 1);
+      manager.dispose();
+    });
+  }
+
+  for (final action in ['select', 'previous', 'next']) {
+    for (final mutation in ['reorder', 'insert', 'remove', 'replace', 'clear', 'cursor', 'shuffle', 'append']) {
+      test('$action rejects $mutation during stop without resolving a stale occurrence', () async {
+        manager.queueService.setQueue([a, b, a], startIndex: 1);
+        backend.stopGate = Completer<void>();
+        final pending = switch (action) {
+          'select' => manager.tryPlayFromQueue(2),
+          'previous' => manager.tryPreviousInQueue(),
+          _ => manager.tryNextInQueue(),
+        };
+        await Future<void>.delayed(Duration.zero);
+        final queue = manager.queueService;
+        switch (mutation) {
+          case 'reorder': queue.reorder(0, 3);
+          case 'insert': queue.insertNext(c);
+          case 'remove': queue.removeAt(2);
+          case 'replace': queue.setQueue([a, b, a], startIndex: 1);
+          case 'clear': queue.clear();
+          case 'cursor': queue.jumpTo(0);
+          case 'shuffle': queue.toggleShuffle();
+          case 'append': queue.addToQueue(c);
+        }
+        final items = queue.items;
+        final index = queue.currentIndex;
+        backend.stopGate!.complete();
+        expect(await pending, isFalse);
+        expect(queue.items, orderedEquals(items));
+        expect(queue.currentIndex, index);
+        expect(backend.payload, isNull);
+        manager.dispose();
+      });
+    }
+  }
+
+  test('preroll recovery retains navigation guard and abandons replaced queues', () async {
+    final preroll = {'Id': 'intro', 'Type': 'Movie', '__moonfinIsPreroll': true};
+    manager.queueService.setQueue([preroll, b]);
+    backend.remainingPlayFailures = 1;
+    backend.stopGate = Completer<void>();
+    backend.gatedStopNumber = 2;
+    final pending = manager.tryPlayFromQueue(0);
+    await Future<void>.delayed(Duration.zero);
+    expect(await manager.tryPlayFromQueue(1), isFalse);
+    manager.queueService.setQueue([c]);
+    backend.stopGate!.complete();
+    expect(await pending, isFalse);
+    expect(manager.queueService.currentItem, same(c));
+    expect(backend.playCalls, 1);
+    expect(await manager.tryPlayFromQueue(0), isTrue);
+    manager.dispose();
+  });
+
+  test('late completion of preempted selection cannot release newer navigation guard', () async {
+    final resolver = _StubResolver(const [])
+      ..gatedId = 'b'
+      ..resolveGate = Completer<void>();
+    manager.setResolver(resolver);
+    manager.queueService.setQueue([a, b, c]);
+    final old = manager.tryPlayFromQueue(1);
+    await Future<void>.delayed(Duration.zero);
+    await manager.playItems([a, b, c]);
+    backend.stopGate = Completer<void>();
+    final newer = manager.tryPlayFromQueue(2);
+    await Future<void>.delayed(Duration.zero);
+    resolver.resolveGate!.complete();
+    expect(await old, isFalse);
+    try {
+      expect(manager.canNavigateQueue, isFalse);
+    } finally {
+      backend.stopGate!.complete();
+      await newer;
+    }
+    manager.dispose();
+  });
+
+  test('guarded selection privately skips consecutive failed prerolls', () async {
+    final preroll = {'Id': 'intro', 'Type': 'Movie', '__moonfinIsPreroll': true};
+    manager.queueService.setQueue([preroll, preroll, b]);
+    manager.setChapterStarts([Duration.zero, const Duration(seconds: 1)]);
+    manager.state.setPosition(const Duration(seconds: 2));
+    backend.remainingPlayFailures = 2;
+    expect(await manager.tryPlayFromQueue(0), isTrue);
+    expect(manager.queueService.currentIndex, 2);
+    expect(backend.playCalls, 3);
+    expect(backend.seeks, isEmpty);
+    expect(await manager.tryPlayFromQueue(2), isTrue);
+  });
+
+  for (final repeats in [0, 1, 2]) {
+    test('all failed prerolls terminate without repeat cycling mode=$repeats', () async {
+      final preroll = {'Id': 'intro', 'Type': 'Movie', '__moonfinIsPreroll': true};
+      manager.queueService.setQueue([preroll, preroll]);
+      for (var i = 0; i < repeats; i++) { manager.queueService.toggleRepeat(); }
+      backend.remainingPlayFailures = 10;
+      await expectLater(manager.tryPlayFromQueue(0), throwsStateError);
+      expect(backend.playCalls, 2);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+      backend.remainingPlayFailures = 0;
+      expect(await manager.tryPlayFromQueue(1), isTrue);
+    });
+  }
 
   test('existing index selection preserves mixed duplicate queue and chapters do not interfere', () async {
     final episode = <String, dynamic>{'Id': 'episode', 'Type': 'Episode'};

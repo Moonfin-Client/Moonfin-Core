@@ -21,6 +21,15 @@ class QueueService {
   RepeatMode _repeatMode = RepeatMode.none;
   bool _shuffled = false;
   QueueSource? _source;
+  int _revision = 0;
+
+  /// Synchronous structural revision; cursor changes are checked separately.
+  int get revision => _revision;
+
+  void _structureChanged() {
+    _revision++;
+    _queueChangedController.add(null);
+  }
 
   QueueSource? get source => _source;
 
@@ -66,26 +75,26 @@ class QueueService {
       ..addAll(items);
     _shuffled = false;
     _currentIndex = items.isEmpty ? -1 : startIndex.clamp(0, _items.length - 1);
-    _queueChangedController.add(null);
+    _structureChanged();
   }
 
   void addItems(List<dynamic> items) {
     _items.addAll(items);
     _originalOrder.addAll(items);
-    _queueChangedController.add(null);
+    _structureChanged();
   }
 
   void insertNext(dynamic item) {
     final insertAt = _currentIndex + 1;
     _items.insert(insertAt.clamp(0, _items.length), item);
     _originalOrder.add(item);
-    _queueChangedController.add(null);
+    _structureChanged();
   }
 
   void addToQueue(dynamic item) {
     _items.add(item);
     _originalOrder.add(item);
-    _queueChangedController.add(null);
+    _structureChanged();
   }
 
   bool next() {
@@ -143,7 +152,7 @@ class QueueService {
       final idx = _items.indexOf(current);
       if (idx >= 0) _currentIndex = idx;
     }
-    _queueChangedController.add(null);
+    _structureChanged();
   }
 
   void removeAt(int index) {
@@ -158,7 +167,7 @@ class QueueService {
     } else if (index == _currentIndex) {
       _currentIndex = _currentIndex.clamp(0, _items.length - 1);
     }
-    _queueChangedController.add(null);
+    _structureChanged();
   }
 
   void toggleRepeat() {
@@ -179,7 +188,7 @@ class QueueService {
     } else {
       _shuffle();
     }
-    _queueChangedController.add(null);
+    _structureChanged();
   }
 
   void _shuffle() {
@@ -212,7 +221,7 @@ class QueueService {
     _currentIndex = -1;
     _shuffled = false;
     _repeatMode = RepeatMode.none;
-    _queueChangedController.add(null);
+    _structureChanged();
   }
 
   void dispose() {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:playback_core/playback_core.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../data/models/trickplay_preview_layout.dart';
@@ -118,6 +119,16 @@ List<String> visibleOsdButtonIds(UserPreferences prefs) {
       if (button.isOffered && !hidden.contains(button.id)) button.id,
   ];
 }
+
+/// Live Flutter-video eligibility, independent of server type or membership.
+/// Visibility does not grant transport ownership; coordinated viewers may read
+/// the queue while navigation remains disabled by the player/manager.
+bool isQueueButtonVisible(UserPreferences prefs, QueueService queue, {bool offline = false}) =>
+    OsdButton.queue.isOffered &&
+    !osdButtonLayout.hidden(prefs).contains(OsdButton.queue.id) &&
+    !offline && queue.currentItem != null && queue.currentItem is! String &&
+    (prefs.get(UserPreferences.playerQueueScope) == PlayerQueueScope.always ||
+        queue.source?.kind == QueueSourceKind.playlist);
 
 final osdButtonLayout = ButtonLayout(
   hiddenTv: UserPreferences.hiddenOsdButtonsTv,
