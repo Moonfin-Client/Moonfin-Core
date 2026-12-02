@@ -10556,5 +10556,25 @@
         "description": "Description for the Next Up window setting"
     },
     "adminDatabaseVacuum": "Kitą kartą paleidus išvalyti duomenų bazę",
-    "adminExternalIdTypeReleaseGroup": "Išleidimo grupė"
+    "adminExternalIdTypeReleaseGroup": "Išleidimo grupė",
+    "afterHoursTitle": "Po darbo valandų",
+    "@afterHoursTitle": {
+        "description": "Name of the hidden arcade in Settings > About. A product name, keep it short"
+    },
+    "afterHoursUnlocked": "Atrakinta „Po darbo valandų“",
+    "@afterHoursUnlocked": {
+        "description": "Toast when the seventh press on the Version row opens the hidden arcade"
+    },
+    "mediaBarSortDateAddedNewest": "Pridėjimo data (nuo naujausių)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Pridėjimo data (nuo seniausių)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Išjungta",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
+    }
 }
