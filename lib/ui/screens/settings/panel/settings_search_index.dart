@@ -1083,20 +1083,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       'modern rows',
       'carousel',
     ]),
-    if (!PlatformDetection.useMobileUi) ...[
+    if (!PlatformDetection.useMobileUi)
       home.leaf(
         'pref_modern_card_transition_speed',
         l10n.modernCardsTransitionSpeed,
         subtitle: l10n.modernCardsTransitionSpeedSubtitle,
         keywords: ['cards', 'modern', 'expansion', 'speed', 'animation'],
       ),
-      home.leaf(
-        'pref_delay_card_expansion_on_rapid_scroll',
-        l10n.delayCardExpansionOnRapidScroll,
-        subtitle: l10n.delayCardExpansionOnRapidScrollSubtitle,
-        keywords: ['debounce', 'rapid scroll', 'modern cards', 'expansion', 'delay'],
-      ),
-    ],
     home.leaf(
       'pref_enable_series_thumbnails',
       l10n.seriesThumbnails,

@@ -264,7 +264,7 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                     setState(() {});
                   },
                 ),
-              if (rowsStyle.usesModernCards && !isMobileUi) ...[
+              if (rowsStyle.usesModernCards && !isMobileUi)
                 EnumPreferenceTile<ModernCardTransitionSpeed>(
                   preference: UserPreferences.modernCardTransitionSpeed,
                   title: l10n.modernCardsTransitionSpeed,
@@ -280,13 +280,6 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                     ModernCardTransitionSpeed.off => l10n.animationSpeedOff,
                   },
                 ),
-                SwitchPreferenceTile(
-                  preference: UserPreferences.delayCardExpansionOnRapidScroll,
-                  title: l10n.delayCardExpansionOnRapidScroll,
-                  subtitle: l10n.delayCardExpansionOnRapidScrollSubtitle,
-                  icon: Icons.hourglass_empty_rounded,
-                ),
-              ],
               SliderPreferenceTile(
                 preference: rowsStyle.usesModernCards
                     ? UserPreferences.modernHomeRowsPadding

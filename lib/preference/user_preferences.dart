@@ -1997,12 +1997,6 @@ class UserPreferences extends ChangeNotifier {
     values: ModernCardTransitionSpeed.values,
   );
 
-  /// When on, delays Modern card expansion during rapid navigation until focus settles.
-  static final delayCardExpansionOnRapidScroll = Preference(
-    key: 'pref_delay_card_expansion_on_rapid_scroll',
-    defaultValue: false,
-  );
-
   /// Structural style for the media detail screen. Stored per server and user,
   /// because it syncs to that server's profile.
   static final detailScreenStyle = EnumPreference(

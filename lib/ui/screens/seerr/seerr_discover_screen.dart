@@ -918,9 +918,6 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
     final suppressFocusGlow = ThemeRegistry.active.borders.focusGlow.isNotEmpty;
     final focusColor = Color(_prefs.get(UserPreferences.focusColor).colorValue);
     final cardExpansion = _prefs.get(UserPreferences.cardFocusExpansion);
-    final delayExpansion =
-        _prefs.get(UserPreferences.delayCardExpansionOnRapidScroll) &&
-        !PlatformDetection.useMobileUi;
     final sideInset = 20 * desktopScale;
     final itemSpacing = cardExpansion && !PlatformDetection.useMobileUi
         ? MediaCard.focusGap(sizes.portraitWidth, minimum: 12.0 * desktopScale)
@@ -970,10 +967,6 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
         onIndexChanged: (index, item) {
           _onItemSelected(item);
           if (isCarousel) _carouselIndex(rowIndex).value = index;
-          _modernExpansion.settle(
-            _expansionKey(rowIndex, item),
-            delayExpansion: delayExpansion,
-          );
           _primeModernRatings(item);
           if (rowIndex == 0) {
             _setFirstRowFocused(true);
@@ -997,7 +990,6 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
               key,
               isFocused: isFocused,
               isTouch: isTouch,
-              delayExpansion: delayExpansion,
             ),
             builder: (context, expanded) {
               final width = expanded ? focusedWidth : sizes.portraitWidth;
