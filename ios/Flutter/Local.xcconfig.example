@@ -13,3 +13,16 @@ MOONFIN_DEVELOPMENT_TEAM = AltDevTeam
 
 // You won't be able to sign your own test build if you use the stock entitlements
 MOONFIN_ENTITLEMENTS = Runner/RunnerSideload.entitlements
+
+// Optional sample mode for layout testing without a media server.
+MOONFIN_WIDGET_APP_GROUP =
+MOONFIN_WIDGET_ENTITLEMENTS = Runner/RunnerSideload.entitlements
+// Show labeled sample widgets in this local test build.
+MOONFIN_WIDGET_DEMO = YES
+
+// To test with a real library, set MOONFIN_WIDGET_DEMO = NO and set
+// MOONFIN_WIDGET_APP_GROUP to your group ID. Copy
+// MoonfinWidgets/MoonfinWidgets.entitlements to Flutter/LocalWidgets.entitlements
+// and put the same group ID in the copy. Point both entitlement settings to
+// Flutter/LocalWidgets.entitlements. Use Xcode automatic signing to provision
+// the App Group for both the app and its widget extension.

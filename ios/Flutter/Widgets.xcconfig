@@ -1,0 +1,2 @@
+#include "Shared.xcconfig"
+#include "Generated.xcconfig"

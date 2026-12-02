@@ -20,6 +20,7 @@ import '../../../data/repositories/user_views_repository.dart';
 import '../../../data/utils/latest_media_row_normalizer.dart';
 import '../../../data/services/connectivity_service.dart';
 import '../../../data/services/home_row_cache_store.dart';
+import '../../../data/services/ios_widget_service.dart';
 import '../../../data/services/row_data_source.dart';
 import '../../../data/services/topshelf_service.dart';
 import '../../../data/services/tv_channels_service.dart';
@@ -708,6 +709,7 @@ class HomeViewModel extends ChangeNotifier {
 
       _saveRowCache();
       _topShelf.update(_rows);
+      _updateIosWidget();
       _watchNext.update(_rows);
       _tvChannels.update();
     } finally {
@@ -766,6 +768,7 @@ class HomeViewModel extends ChangeNotifier {
     }
     if (rows == null) return;
     _rows = rows;
+    _updateIosWidget();
     notifyListeners();
   }
 
@@ -1169,8 +1172,18 @@ class HomeViewModel extends ChangeNotifier {
     }
     _saveRowCache();
     _topShelf.update(_rows);
+    _updateIosWidget(playbackOnly: true);
     _watchNext.update(_rows);
     _tvChannels.update();
+  }
+
+  void _updateIosWidget({bool playbackOnly = false}) {
+    IosWidgetService.scheduleRefresh(
+      _dataSource,
+      ownerClient: _client,
+      ownerUserId: _ownerUserId,
+      playbackOnly: playbackOnly,
+    );
   }
 
   /// Refetches the row with [rowId] and replaces it in place, or removes it when
@@ -2746,6 +2759,7 @@ class HomeViewModel extends ChangeNotifier {
     }
     notifyListeners();
     _saveRowCache();
+    _updateIosWidget(playbackOnly: true);
     _watchNext.update(_rows);
     _tvChannels.update();
   }

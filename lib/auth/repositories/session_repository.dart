@@ -36,6 +36,7 @@ import '../../data/services/connectivity_service.dart';
 import '../../data/services/cast/cast_service.dart';
 import '../../data/services/crash_report_service.dart';
 import '../../data/services/download_notification_service.dart';
+import '../../data/services/ios_widget_service.dart';
 import '../../data/services/topshelf_service.dart';
 import '../../data/services/tv_channels_service.dart';
 import '../../data/services/watch_next_service.dart';
@@ -1174,6 +1175,7 @@ class SessionRepository {
     _accountSelectionGeneration++;
     _accountChangesInProgress++;
     try {
+      if (PlatformDetection.isIOS) await IosWidgetService.clear();
       return await change();
     } finally {
       _accountChangesInProgress--;
