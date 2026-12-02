@@ -14064,5 +14064,25 @@
     "sharedKeep": "Zachowaj",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortOrder": "Kolejność sortowania",
+    "@mediaBarSortOrder": {
+        "description": "Setting for how selected media bar slides are ordered"
+    },
+    "mediaBarSortRandom": "Losowo",
+    "@mediaBarSortRandom": {
+        "description": "Media bar sort order option: display selected slides in random order"
+    },
+    "mediaBarSortDateAddedNewest": "Data dodania (od najnowszych)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Data dodania (od najstarszych)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Wyłączone",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
