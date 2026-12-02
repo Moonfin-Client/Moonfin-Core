@@ -9443,5 +9443,17 @@
     "sharedKeep": "Panatilihin",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
+    },
+    "mediaBarSortDateAddedNewest": "Petsang Idinagdag (Pinakabago Muna)",
+    "@mediaBarSortDateAddedNewest": {
+        "description": "Media bar sort order option: newest added to library first"
+    },
+    "mediaBarSortDateAddedOldest": "Petsang Idinagdag (Pinakaluma Muna)",
+    "@mediaBarSortDateAddedOldest": {
+        "description": "Media bar sort order option: oldest added to library first"
+    },
+    "originalTitleModeOff": "Naka-off",
+    "@originalTitleModeOff": {
+        "description": "Option label to show only the localized title"
     }
 }
