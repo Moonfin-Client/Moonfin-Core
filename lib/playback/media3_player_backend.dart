@@ -60,11 +60,17 @@ class Media3PlayerBackend extends PlayerBackend
 
   /// Starts the native download of a direct-play file's startup bytes before
   /// the player exists, so they're on disk by the time Media3 opens the file.
-  static Future<void> prefetchStartup({required String url, int? bitrate}) async {
+  /// With [indexOnly] it fetches just the header and index.
+  static Future<void> prefetchStartup({
+    required String url,
+    int? bitrate,
+    bool indexOnly = false,
+  }) async {
     try {
       await _control.invokeMethod<void>('prefetchStartup', {
         'url': url,
         'bitrate': bitrate,
+        'indexOnly': indexOnly,
       });
     } catch (_) {}
   }

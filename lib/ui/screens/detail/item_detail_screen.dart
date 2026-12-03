@@ -6233,6 +6233,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   // Static so a page drawing these buttons twice still asks only once.
   static ({String key, Future<List<Map<String, dynamic>>> intros})?
   _earlyIntros;
+  static const _indexPrefetchDelay = Duration(milliseconds: 1500);
+  Timer? _indexPrefetchTimer;
+  String? _indexPrefetchKey;
   bool _autoPlayTriggered = false;
   bool _availableOffline = false;
   DownloadService? _downloadService;
@@ -6370,6 +6373,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     _checkOffline();
     _loadRecordingOwners();
     _maybeStartIntrosLookup();
+    _maybeScheduleIndexPrefetch();
     _maybeTriggerAutoPlay();
   }
 
@@ -6378,6 +6382,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     _downloadService?.removeListener(_onDownloadChanged);
     _recordingOwners?.removeListener(_onOwnersChanged);
     _userSub?.cancel();
+    _indexPrefetchTimer?.cancel();
     _localTvPlayFocusNode.dispose();
     _overflowMoreFocusNode.dispose();
     _overflowFirstExtraFocusNode.dispose();
@@ -7167,6 +7172,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     // Auto play can be asked for again once the first has been used up.
     if (widget.autoPlay && !oldWidget.autoPlay) _autoPlayTriggered = false;
     _maybeStartIntrosLookup();
+    _maybeScheduleIndexPrefetch();
     _maybeTriggerAutoPlay();
   }
 
@@ -9496,7 +9502,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         prefs.get(UserPreferences.cinemaModeEpisodesEnabled);
   }
 
-  static String _introsKey(AggregatedItem item) =>
+  static String _itemKey(AggregatedItem item) =>
       '${item.serverId}/${item.id}';
 
   /// Asks for the page item's prerolls as soon as it loads, so a Play press
@@ -9504,7 +9510,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   void _maybeStartIntrosLookup() {
     final item = viewModel.item;
     if (item == null ||
-        _earlyIntros?.key == _introsKey(item) ||
+        _earlyIntros?.key == _itemKey(item) ||
         !_mayHavePrerolls(item)) {
       return;
     }
@@ -9512,7 +9518,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     // A failure still reaches the play that awaits it, which then starts
     // without prerolls.
     intros.ignore();
-    _earlyIntros = (key: _introsKey(item), intros: intros);
+    _earlyIntros = (key: _itemKey(item), intros: intros);
   }
 
   Future<List<AggregatedItem>> _prerollsForStart(
@@ -9529,7 +9535,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     try {
       final early = _earlyIntros;
       final Future<List<Map<String, dynamic>>> lookup;
-      if (early != null && early.key == _introsKey(item)) {
+      if (early != null && early.key == _itemKey(item)) {
         _earlyIntros = null;
         lookup = early.intros;
       } else {
@@ -9917,7 +9923,27 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     );
   }
 
-  void _prefetchStartupBytes(AggregatedItem item) {
+  /// Once the page has been open a moment, fetches just its file's header and
+  /// index, a few megabytes at most, so a later Play finds them on disk. A page
+  /// left right away fetches nothing.
+  void _maybeScheduleIndexPrefetch() {
+    final item = viewModel.item;
+    if (item == null ||
+        _indexPrefetchKey == _itemKey(item) ||
+        item.rawData['MediaType'] != 'Video' ||
+        item.mediaSources.isEmpty ||
+        (PlatformDetection.isTV && ExternalPlayerPolicy.coversQueue([item]))) {
+      return;
+    }
+    _indexPrefetchKey = _itemKey(item);
+    _indexPrefetchTimer?.cancel();
+    _indexPrefetchTimer = Timer(_indexPrefetchDelay, () {
+      if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+      _prefetchStartupBytes(item, indexOnly: true);
+    });
+  }
+
+  void _prefetchStartupBytes(AggregatedItem item, {bool indexOnly = false}) {
     if (!PlatformDetection.isAndroid) return;
     final prefs = GetIt.instance<UserPreferences>();
     if (prefs.get(UserPreferences.playbackEnginePreference) !=
@@ -9952,6 +9978,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           '$url$separator${type.tokenQueryParam}='
           '${Uri.encodeQueryComponent(token)}',
       bitrate: (source['Bitrate'] as num?)?.toInt(),
+      indexOnly: indexOnly,
     );
   }
 

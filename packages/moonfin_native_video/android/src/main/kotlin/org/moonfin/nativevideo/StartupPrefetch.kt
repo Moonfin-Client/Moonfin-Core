@@ -1,6 +1,7 @@
 package org.moonfin.nativevideo
 
 import android.content.Context
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.util.Log
 import androidx.media3.common.util.UnstableApi
@@ -10,6 +11,7 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheWriter
+import androidx.media3.datasource.cache.ContentMetadata
 import androidx.media3.datasource.cache.ContentMetadataMutations
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
@@ -23,6 +25,8 @@ import java.util.concurrent.Executors
  * layout, the header, the first seconds of media and any index at the end come
  * down over parallel connections into a small disk cache, since one connection
  * to a far server is slow on Android. The player then reads them from there.
+ * A detail page can ask for just the header and index ahead of Play, and Play
+ * then fetches only what's still missing.
  *
  * Only the latest file is kept and the cache is cleared when the process
  * starts, so a file replaced on the server is never served from an old copy.
@@ -44,6 +48,7 @@ internal object StartupPrefetch {
     private val lock = Any()
     private var cache: SimpleCache? = null
     private var currentKey: String? = null
+    private var currentFull = false
     @Volatile
     private var generation = 0
     private val prober = Executors.newSingleThreadExecutor { Thread(it, "StartupPrefetchProbe").apply { isDaemon = true } }
@@ -63,16 +68,33 @@ internal object StartupPrefetch {
         return "${uri.host}:${uri.port}|$source"
     }
 
-    fun prefetch(context: Context, url: String, bitrate: Long) {
+    internal enum class Plan { SKIP, EXTEND, REPLACE }
+
+    /** What a request for [key] does, given the file already being prefetched. */
+    internal fun plan(currentKey: String?, currentFull: Boolean, key: String, indexOnly: Boolean): Plan = when {
+        key != currentKey -> Plan.REPLACE
+        currentFull || indexOnly -> Plan.SKIP
+        else -> Plan.EXTEND
+    }
+
+    fun prefetch(context: Context, url: String, bitrate: Long, indexOnly: Boolean = false) {
         val uri = Uri.parse(url)
         val key = keyFor(uri) ?: return
+        // A page only being looked at shouldn't spend a metered connection.
+        if (indexOnly && isMetered(context)) return
         val cache = cache(context) ?: return
         val runGeneration: Int
         synchronized(lock) {
-            if (key == currentKey) return
-            writing.forEach(CacheWriter::cancel)
-            currentKey?.let(cache::removeResource)
-            currentKey = key
+            when (plan(currentKey, currentFull, key, indexOnly)) {
+                Plan.SKIP -> return
+                Plan.EXTEND -> Unit
+                Plan.REPLACE -> {
+                    writing.forEach(CacheWriter::cancel)
+                    currentKey?.let(cache::removeResource)
+                    currentKey = key
+                }
+            }
+            currentFull = !indexOnly
             runGeneration = ++generation
         }
         val upstream = DefaultHttpDataSource.Factory()
@@ -83,7 +105,10 @@ internal object StartupPrefetch {
             .setCache(cache)
             .setCacheKeyFactory { key }
             .setUpstreamDataSourceFactory(upstream)
-        val mediaBytes = (bitrate / 8 * MEDIA_SECONDS).coerceIn(MIN_MEDIA_BYTES, MAX_MEDIA_BYTES)
+            // Play extending an index fetch waits for a range still arriving
+            // instead of downloading it a second time.
+            .setFlags(CacheDataSource.FLAG_BLOCK_ON_CACHE)
+        val mediaBytes = if (indexOnly) 0L else (bitrate / 8 * MEDIA_SECONDS).coerceIn(MIN_MEDIA_BYTES, MAX_MEDIA_BYTES)
         prober.execute {
             try {
                 val source = writer.createDataSourceForDownloading()
@@ -92,7 +117,10 @@ internal object StartupPrefetch {
                 val length: Long
                 try {
                     source.open(DataSpec.Builder().setUri(uri).setPosition(0).setLength(PROBE_BYTES.toLong()).setKey(key).build())
-                    length = totalLength(source.responseHeaders) ?: return@execute
+                    // A probe read back from the cache comes without headers.
+                    length = totalLength(source.responseHeaders)
+                        ?: ContentMetadata.getContentLength(cache.getContentMetadata(key)).takeIf { it >= 0 }
+                        ?: return@execute
                     while (read < probe.size) {
                         val n = source.read(probe, read, probe.size - read)
                         if (n < 0) break
@@ -162,6 +190,10 @@ internal object StartupPrefetch {
             null
         }
     }
+
+    private fun isMetered(context: Context): Boolean =
+        (context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager)
+            ?.isActiveNetworkMetered ?: true
 
     private fun totalLength(headers: Map<String, List<String>>): Long? {
         val range = headers.entries.firstOrNull { it.key.equals("Content-Range", ignoreCase = true) }

@@ -316,7 +316,12 @@ object Media3Bridge {
         if (call.method == "prefetchStartup") {
             val args = call.arguments as? Map<*, *>
             (args?.get("url") as? String)?.let { url ->
-                StartupPrefetch.prefetch(appContext, url, (args["bitrate"] as? Number)?.toLong() ?: 0L)
+                StartupPrefetch.prefetch(
+                    appContext,
+                    url,
+                    (args["bitrate"] as? Number)?.toLong() ?: 0L,
+                    indexOnly = args["indexOnly"] == true,
+                )
             }
             result.success(null)
             return
