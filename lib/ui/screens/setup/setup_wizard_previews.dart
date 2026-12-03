@@ -2159,6 +2159,7 @@ Widget _topNavbarPreview(
   Widget? body,
   bool? modern,
   bool focusFirst = false,
+  TopNavbarStyle? style,
 }) {
   final toolbarHeight = _tv ? 95.0 : (_phone ? 60.0 : 80.0);
   final hPad = _tv ? 48.0 : (_phone ? 12.0 : 32.0);
@@ -2180,7 +2181,9 @@ Widget _topNavbarPreview(
             color: AppColorScheme.onSurface.withValues(alpha: 0.8),
           ),
         );
-  final style = previewValue(context, UserPreferences.topNavbarStyle);
+  final shownStyle =
+      style ??
+      previewValue<TopNavbarStyle>(context, UserPreferences.topNavbarStyle);
 
   // The real tabs scroll once they outgrow the bar, so they clip here.
   Widget tabs(List<Widget> children) => Align(
@@ -2202,7 +2205,7 @@ Widget _topNavbarPreview(
   );
 
   final Widget bar;
-  switch (style) {
+  switch (shownStyle) {
     case TopNavbarStyle.classic:
       // The real pill scrolls its buttons once they outgrow the room it's
       // given, so the preview clips them where they'd scroll.
@@ -2402,7 +2405,7 @@ Widget _topNavbarPreview(
             focusFirst: focusFirst,
           ),
         ),
-      if (style == TopNavbarStyle.tabline)
+      if (shownStyle == TopNavbarStyle.tabline)
         Positioned(
           left: 0,
           right: 0,
@@ -2435,6 +2438,7 @@ Widget _leftNavbarPreview(
   Widget? body,
   bool? modern,
   bool focusFirst = false,
+  SidebarStyle? style,
 }) {
   final iconSize = _tv ? 24.0 : 28.0;
   final itemHeight = _tv ? 40.0 : 44.0;
@@ -2444,10 +2448,8 @@ Widget _leftNavbarPreview(
   final railInset = _phone ? 0.0 : 56.0 - (_tv ? tvTopNavbarRowInset : 0.0);
   final design = _designSize();
   final scale = navStyleScale(design, phone: _phone);
-  final Widget nav = switch (previewValue(
-    context,
-    UserPreferences.sidebarStyle,
-  )) {
+  final Widget nav = switch (style ??
+      previewValue<SidebarStyle>(context, UserPreferences.sidebarStyle)) {
     // A phone's sidebar rests as a menu button in the corner.
     SidebarStyle.classic when _phone => Positioned(
       left: 8,
@@ -2647,6 +2649,16 @@ Widget _bottomNavbarPreview(
     ],
   );
 }
+
+Widget topNavbarStylePreview(TopNavbarStyle style) => _liveOrFallback(
+  live: (context, items) => _topNavbarPreview(context, items, style: style),
+  fallback: _fallbackNavbar(NavbarPosition.top),
+);
+
+Widget sidebarStylePreview(SidebarStyle style) => _liveOrFallback(
+  live: (context, items) => _leftNavbarPreview(context, items, style: style),
+  fallback: _fallbackNavbar(NavbarPosition.left),
+);
 
 Widget bottomNavbarStylePreview(BottomNavbarStyle style) => _liveOrFallback(
   live: (context, items) => _bottomNavbarPreview(context, items, style),

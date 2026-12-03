@@ -19,6 +19,7 @@ import '../../../util/platform_detection.dart';
 import '../../navigation/destinations.dart';
 import '../../theme/app_theme_controller.dart';
 import '../../widgets/bottom_nav/bottom_nav_destinations.dart';
+import '../../widgets/nav_styles/nav_style_labels.dart';
 import '../../widgets/navigation_layout.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/settings/preference_tiles.dart';
@@ -59,7 +60,13 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
 
   // The style question comes and goes with the navbar answer. It can only
   // change on the navbar step, which sits before it, so [_index] stays put.
-  List<SetupStep> get _steps => visibleSetupSteps(_allSteps, _effectiveNavbar);
+  List<SetupStep> get _steps => visibleSetupSteps(
+    _allSteps,
+    _effectiveNavbar,
+    answeredStyles: _answeredStyles,
+  );
+
+  Set<NavbarPosition> _answeredStyles = const {};
 
   NavbarPosition get _effectiveNavbar =>
       NavigationLayout.sanitizeNavbarPosition(
@@ -74,7 +81,9 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
   // profile push that the plugin then echoes back, so the answers across the
   // steps become one batch at the end.
   NavbarPosition? _navbar;
-  BottomNavbarStyle? _navbarStyle;
+  TopNavbarStyle? _topNavbarStyle;
+  SidebarStyle? _sidebarStyle;
+  BottomNavbarStyle? _bottomNavbarStyle;
   String? _mediaBar;
   HomeRowsStyle? _homeRows;
   DetailScreenStyle? _detailStyle;
@@ -135,6 +144,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
 
     setState(() {
       _allSteps = steps;
+      _answeredStyles = _gate.answeredNavbarStyles();
       _ready = true;
       _offerMoonbase =
           GetIt.instance.isRegistered<PluginSyncService>() &&
@@ -158,15 +168,26 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
   Future<void> _finish() async {
     final client = _client;
     final navbar = _navbar;
+    // Read before the first write, so going back while it saves can't pair
+    // the bar with another bar's style.
+    final position = _effectiveNavbar;
+    final topNavbarStyle = _topNavbarStyle;
+    final sidebarStyle = _sidebarStyle;
+    final bottomNavbarStyle = _bottomNavbarStyle;
 
     await _prefs.batchNotifications(() async {
       if (navbar != null) {
         await _prefs.set(UserPreferences.navbarPosition, navbar);
       }
-      // A style picked before switching away from Bottom isn't an answer.
-      final navbarStyle = _navbarStyle;
-      if (navbarStyle != null && _effectiveNavbar == NavbarPosition.bottom) {
-        await _prefs.set(UserPreferences.bottomNavbarStyle, navbarStyle);
+      // Only the style of the bar that was finally picked is an answer.
+      if (topNavbarStyle != null && position == NavbarPosition.top) {
+        await _prefs.set(UserPreferences.topNavbarStyle, topNavbarStyle);
+      }
+      if (sidebarStyle != null && position == NavbarPosition.left) {
+        await _prefs.set(UserPreferences.sidebarStyle, sidebarStyle);
+      }
+      if (bottomNavbarStyle != null && position == NavbarPosition.bottom) {
+        await _prefs.set(UserPreferences.bottomNavbarStyle, bottomNavbarStyle);
       }
       final mediaBar = _mediaBar;
       if (mediaBar != null) {
@@ -378,7 +399,11 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
 
   String _questionFor(SetupStep step, AppLocalizations l10n) => switch (step) {
     SetupStep.navbar => l10n.setupNavbarQuestion,
-    SetupStep.navbarStyle => l10n.setupNavbarStyleQuestion,
+    SetupStep.navbarStyle => switch (_effectiveNavbar) {
+      NavbarPosition.top => l10n.setupTopNavbarStyleQuestion,
+      NavbarPosition.left => l10n.setupSidebarStyleQuestion,
+      NavbarPosition.bottom => l10n.setupNavbarStyleQuestion,
+    },
     SetupStep.mediaBar => l10n.setupMediaBarQuestion,
     SetupStep.homeRows => l10n.setupHomeRowsQuestion,
     SetupStep.detailStyle => l10n.setupDetailQuestion,
@@ -399,7 +424,11 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
           l10n.settings,
           l10n.appearance,
           l10n.navigationBar,
-          l10n.bottomNavbarStyle,
+          switch (_effectiveNavbar) {
+            NavbarPosition.top => l10n.topNavbarStyle,
+            NavbarPosition.left => l10n.sidebarStyle,
+            NavbarPosition.bottom => l10n.bottomNavbarStyle,
+          },
         ],
         SetupStep.mediaBar => [
           l10n.settings,
@@ -468,18 +497,47 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
   }
 
   List<_SetupOption> _navbarStyleOptions(AppLocalizations l10n) {
-    final selected =
-        _navbarStyle ?? _prefs.get(UserPreferences.bottomNavbarStyle);
-    return [
-      for (final style in BottomNavbarStyle.values)
-        _SetupOption(
-          label: bottomNavbarStyleLabel(l10n, style),
-          hint: bottomNavbarStyleHint(l10n, style),
-          selected: selected == style,
-          preview: () => bottomNavbarStylePreview(style),
-          onSelect: () => setState(() => _navbarStyle = style),
-        ),
-    ];
+    switch (_effectiveNavbar) {
+      case NavbarPosition.top:
+        final selected =
+            _topNavbarStyle ?? _prefs.get(UserPreferences.topNavbarStyle);
+        return [
+          for (final style in TopNavbarStyle.values)
+            _SetupOption(
+              label: topNavbarStyleLabel(l10n, style),
+              hint: topNavbarStyleHint(l10n, style),
+              selected: selected == style,
+              preview: () => topNavbarStylePreview(style),
+              onSelect: () => setState(() => _topNavbarStyle = style),
+            ),
+        ];
+      case NavbarPosition.left:
+        final selected =
+            _sidebarStyle ?? _prefs.get(UserPreferences.sidebarStyle);
+        return [
+          for (final style in SidebarStyle.values)
+            _SetupOption(
+              label: sidebarStyleLabel(l10n, style),
+              hint: sidebarStyleHint(l10n, style),
+              selected: selected == style,
+              preview: () => sidebarStylePreview(style),
+              onSelect: () => setState(() => _sidebarStyle = style),
+            ),
+        ];
+      case NavbarPosition.bottom:
+        final selected =
+            _bottomNavbarStyle ?? _prefs.get(UserPreferences.bottomNavbarStyle);
+        return [
+          for (final style in BottomNavbarStyle.values)
+            _SetupOption(
+              label: bottomNavbarStyleLabel(l10n, style),
+              hint: bottomNavbarStyleHint(l10n, style),
+              selected: selected == style,
+              preview: () => bottomNavbarStylePreview(style),
+              onSelect: () => setState(() => _bottomNavbarStyle = style),
+            ),
+        ];
+    }
   }
 
   List<_SetupOption> _mediaBarOptions(AppLocalizations l10n) {
@@ -616,7 +674,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
         UserPreferences.mediaBarModeMoonfin;
     final more = [
       l10n.setupTourBulletRequests,
-      l10n.setupTourBulletSyncPlay,
+      l10n.watchParties,
       l10n.liveTv,
       l10n.setupTourBulletThemes,
       if (!PlatformDetection.useLeanbackUi) l10n.setupTourBulletDownloads,

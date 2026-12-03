@@ -99,6 +99,7 @@ void main() {
     test('a fresh sign-in is asked everything, and ends on the tour', () {
       expect(gate.remainingSteps(), [
         SetupStep.navbar,
+        SetupStep.navbarStyle,
         SetupStep.mediaBar,
         SetupStep.homeRows,
         SetupStep.detailStyle,
@@ -115,6 +116,7 @@ void main() {
 
       expect(gate.remainingSteps(), [
         SetupStep.navbar,
+        SetupStep.navbarStyle,
         SetupStep.homeRows,
         SetupStep.detailStyle,
         SetupStep.tour,
@@ -193,12 +195,7 @@ void main() {
       gate.beginRerun();
 
       expect(gate.shouldRun(client), isTrue);
-      // Everything this device can show. There is no bottom bar here, so no
-      // question about its style.
-      expect(
-        gate.remainingSteps(),
-        SetupStep.values.where((s) => s != SetupStep.navbarStyle),
-      );
+      expect(gate.remainingSteps(), SetupStep.values);
     });
 
     test('finishing a re-run puts it away again', () async {
@@ -209,10 +206,8 @@ void main() {
     });
   });
 
-  group('the bottom navbar style question', () {
-    setUp(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.phone));
-
-    test('a phone asks it right after where navigation goes', () {
+  group('the navbar style question', () {
+    test('comes right after where navigation goes', () {
       expect(gate.remainingSteps(), [
         SetupStep.navbar,
         SetupStep.navbarStyle,
@@ -225,37 +220,42 @@ void main() {
 
     test('isn\'t asked on its own when the navbar came from elsewhere',
         () async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
       await prefs.set(UserPreferences.navbarPosition, NavbarPosition.bottom);
 
       expect(gate.remainingSteps(), isNot(contains(SetupStep.navbarStyle)));
     });
 
-    test('isn\'t asked again once answered', () async {
+    test('isn\'t asked again for a bar whose style is set', () async {
+      await prefs.set(UserPreferences.sidebarStyle, SidebarStyle.reel);
+      final steps = gate.remainingSteps();
+      final answered = gate.answeredNavbarStyles();
+
+      expect(
+        visibleSetupSteps(steps, NavbarPosition.left, answeredStyles: answered),
+        isNot(contains(SetupStep.navbarStyle)),
+      );
+      expect(
+        visibleSetupSteps(steps, NavbarPosition.top, answeredStyles: answered),
+        contains(SetupStep.navbarStyle),
+      );
+    });
+
+    test('a re-run asks it whatever is stored', () async {
+      await prefs.set(UserPreferences.topNavbarStyle, TopNavbarStyle.atlas);
+      gate.beginRerun();
+
+      expect(gate.answeredNavbarStyles(), isEmpty);
+    });
+
+    test('a phone counts a set bottom bar style as answered', () async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
       await prefs.set(
         UserPreferences.bottomNavbarStyle,
         BottomNavbarStyle.split,
       );
 
-      expect(gate.remainingSteps(), isNot(contains(SetupStep.navbarStyle)));
-    });
-
-    test('a re-run on a phone includes it', () {
-      gate.beginRerun();
-
-      expect(gate.remainingSteps(), SetupStep.values);
-    });
-
-    test('only shows once Bottom is picked', () {
-      final steps = gate.remainingSteps();
-
-      expect(
-        visibleSetupSteps(steps, NavbarPosition.top),
-        isNot(contains(SetupStep.navbarStyle)),
-      );
-      expect(
-        visibleSetupSteps(steps, NavbarPosition.bottom),
-        contains(SetupStep.navbarStyle),
-      );
+      expect(gate.answeredNavbarStyles(), {NavbarPosition.bottom});
     });
   });
 

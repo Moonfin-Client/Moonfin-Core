@@ -8,6 +8,7 @@ import 'package:moonfin/data/models/media_bar_slide_item.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:moonfin/ui/screens/setup/setup_wizard_gate.dart';
@@ -150,11 +151,11 @@ void main() {
   }
 
   Future<void> toLastStep(WidgetTester tester) async {
-    for (var step = 1; step < 5; step++) {
+    for (var step = 1; step < 6; step++) {
       await press(tester, LogicalKeyboardKey.arrowRight);
       await press(tester, LogicalKeyboardKey.enter);
     }
-    expect(find.text('Step 5 of 5'), findsOneWidget);
+    expect(find.text('Step 6 of 6'), findsOneWidget);
   }
 
   // TV runs first: the media bar's default is read once per test run, and on
@@ -167,7 +168,7 @@ void main() {
     ) async {
       await pumpWizard(tester);
 
-      expect(find.text('Step 1 of 5'), findsOneWidget);
+      expect(find.text('Step 1 of 6'), findsOneWidget);
       // The chip and the last step of the settings path.
       expect(find.text('Navigation Style'), findsNWidgets(2));
       expect(find.text('Navigation Bar'), findsOneWidget);
@@ -197,9 +198,11 @@ void main() {
       expect(_focusLabel(), 'setupWizardNext');
 
       await press(tester, LogicalKeyboardKey.enter);
-      expect(find.text('Step 2 of 5'), findsOneWidget);
-      expect(find.text('Media Bar Style'), findsNWidgets(2));
-      expect(_focusLabel(), 'setupOption mediaBar 0');
+      expect(find.text('Step 2 of 6'), findsOneWidget);
+      // Top is still the answer, so it asks how the top bar should look.
+      expect(find.text('How should the top bar look?'), findsOneWidget);
+      expect(find.text('Top Bar Style'), findsNWidgets(2));
+      expect(_focusLabel(), 'setupOption navbarStyle 0');
 
       await press(tester, LogicalKeyboardKey.arrowUp);
       expect(_focusLabel(), 'setupWizardSkip');
@@ -227,8 +230,8 @@ void main() {
       // A pointer press leaves focus on the row it came from.
       await tester.tap(find.text('Next'));
       await settle(tester);
-      expect(find.text('Step 2 of 5'), findsOneWidget);
-      expect(_focusLabel(), 'setupOption mediaBar 0');
+      expect(find.text('Step 2 of 6'), findsOneWidget);
+      expect(_focusLabel(), 'setupOption navbarStyle 0');
       expect(_litRows(tester), 1);
     });
 
@@ -239,12 +242,19 @@ void main() {
       await press(tester, LogicalKeyboardKey.arrowRight);
       expect(_focusLabel(), 'setupWizardNext');
       await press(tester, LogicalKeyboardKey.enter);
-      expect(find.text('Step 2 of 5'), findsOneWidget);
+      expect(find.text('Step 2 of 6'), findsOneWidget);
+
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(_focusLabel(), 'setupOption navbarStyle 1');
+      await press(tester, LogicalKeyboardKey.enter);
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(find.text('Step 3 of 6'), findsOneWidget);
 
       await press(tester, LogicalKeyboardKey.arrowDown);
       expect(_focusLabel(), 'setupOption mediaBar 1');
       await press(tester, LogicalKeyboardKey.enter);
-      expect(find.text('Step 2 of 5'), findsOneWidget);
+      expect(find.text('Step 3 of 6'), findsOneWidget);
       expect(
         find.descendant(
           of: find.ancestor(of: find.text('MakD'), matching: find.byType(Row)),
@@ -253,11 +263,11 @@ void main() {
         findsWidgets,
       );
 
-      for (var step = 2; step < 5; step++) {
+      for (var step = 3; step < 6; step++) {
         await press(tester, LogicalKeyboardKey.arrowRight);
         await press(tester, LogicalKeyboardKey.enter);
       }
-      expect(find.text('Step 5 of 5'), findsOneWidget);
+      expect(find.text('Step 6 of 6'), findsOneWidget);
       expect(find.text('App Theme'), findsNWidgets(2));
       expect(find.text('Done'), findsOneWidget);
 
@@ -268,8 +278,34 @@ void main() {
         prefs.get(UserPreferences.mediaBarMode),
         UserPreferences.mediaBarModeMakd,
       );
+      expect(
+        prefs.get(UserPreferences.topNavbarStyle),
+        TopNavbarStyle.tabline,
+      );
       // A question nobody answered stays unanswered for the next device.
       expect(prefs.containsPreference(UserPreferences.homeRowsStyle), isFalse);
+    });
+
+    testWidgets('a style picked for a bar the user left is not saved', (
+      tester,
+    ) async {
+      await pumpWizard(tester);
+      await tester.tap(find.text('Next'));
+      await settle(tester);
+      await tester.tap(find.text('Tabline'));
+      await settle(tester);
+
+      await tester.tap(find.text('Back'));
+      await settle(tester);
+      await tester.tap(find.text('Left Sidebar'));
+      await settle(tester);
+      await toLastStep(tester);
+      await tester.tap(find.text('Done'));
+      await settle(tester);
+
+      expect(find.text('home'), findsOneWidget);
+      expect(prefs.get(UserPreferences.navbarPosition), NavbarPosition.left);
+      expect(prefs.containsPreference(UserPreferences.topNavbarStyle), isFalse);
     });
 
     testWidgets('the last step offers Moonbase when the server lacks it', (
@@ -327,15 +363,15 @@ void main() {
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
 
+      // The sidebar's style is already set, so picking it drops the question.
+      await prefs.set(UserPreferences.sidebarStyle, SidebarStyle.reel);
       await pumpWizard(tester);
-      expect(find.text('Step 1 of 5'), findsOneWidget);
+      expect(find.text('Step 1 of 6'), findsOneWidget);
       expect(find.text('Navigation Style'), findsNWidgets(2));
 
       await tester.ensureVisible(find.text('Bottom Bar'));
       await tester.tap(find.text('Bottom Bar'));
       await settle(tester);
-      // Bottom brings its style question along.
-      expect(find.text('Step 1 of 6'), findsOneWidget);
       expect(
         find.text('Tabs along the bottom edge, in easy reach of your thumb.'),
         findsOneWidget,
