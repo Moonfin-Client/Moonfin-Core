@@ -8691,7 +8691,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Wrap(
-                  spacing: circleSpacing(primaryButtons.length),
+                  spacing: circleSpacing(
+                    primaryButtons.length + (primaryAction == null ? 1 : 0),
+                  ),
                   runSpacing: buttonRunSpacing,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   // On mobile the collapsed row is full (overflow is active), so
