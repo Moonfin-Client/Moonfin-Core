@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:server_silo/server_silo.dart';
@@ -121,41 +120,17 @@ String? siloProfileImageUrl(
   return url == null || url.isEmpty ? null : url;
 }
 
-/// Reads the profiles of every Silo account stored for [server], each with
-/// its own login, and records their avatars on the server's client.
+/// Reads the profiles of every other Silo account stored for [server], each
+/// with its own access token, and records their avatars on the server's
+/// client.
 ///
-/// Silo lists only the calling account's profiles, so the client knows the
-/// avatars of the account it is signed in as. Another account's profiles
-/// stay unknown, and their pictures can't load in the account switcher or
-/// the user grid. Reading again also replaces signed avatar URLs that have
-/// expired. Returns whether anything was recorded; failures are skipped.
+/// Silo lists only the calling account's profiles, so another account's
+/// pictures can't load in the account switcher or the user grid otherwise.
+/// The reads never refresh a token: Silo retires a refresh token once used,
+/// so a refresh here could race that account's own sign-in and end it. An
+/// account whose access token has expired keeps its initials. Returns
+/// whether anything was recorded.
 Future<bool> refreshSiloAvatars(
-  MediaServerClientFactory clients,
-  AuthenticationStore store,
-  Server server,
-) {
-  // One read per server at a time: two runs would refresh the same stored
-  // login at once, and Silo may retire a refresh token once used.
-  return _refreshingAvatars[server.id] ??= _refreshSiloAvatars(
-    clients,
-    store,
-    server,
-  ).whenComplete(() => _refreshingAvatars.remove(server.id));
-}
-
-final Map<String, Future<bool>> _refreshingAvatars = {};
-
-/// Waits for a [refreshSiloAvatars] run on [serverId] to finish.
-///
-/// The run reads with each stored login on a client of its own, and Silo
-/// retires a refresh token once used. Putting one of those logins on another
-/// client meanwhile could refresh the same token twice and end the session,
-/// so restores wait here; the run saves any refreshed pair before it ends.
-Future<void> siloAvatarsSettled(String serverId) async {
-  await _refreshingAvatars[serverId]?.catchError((_) => false);
-}
-
-Future<bool> _refreshSiloAvatars(
   MediaServerClientFactory clients,
   AuthenticationStore store,
   Server server,
@@ -164,35 +139,25 @@ Future<bool> _refreshSiloAvatars(
   final shared = existing == null ? null : siloClientOf(existing);
   if (shared == null) return false;
   final tokens = SiloTokenStorage(store);
+  final now = DateTime.now().toUtc();
   var recorded = false;
   for (final accountId in store.getSiloAccountIds(server.id)) {
     final pair = tokens.read(server.id, accountId);
-    if (pair == null) continue;
-    final own = shared.session.tokens?.refreshToken == pair.refreshToken;
-    SiloMediaServerClient? other;
+    // The signed-in account's own profiles load through its client.
+    if (pair == null ||
+        !pair.expiresAt.isAfter(now) ||
+        pair.refreshToken == shared.session.tokens?.refreshToken) {
+      continue;
+    }
+    final client = siloClientOf(
+      clients.createStandaloneClient(
+        serverId: server.id,
+        serverType: server.serverType,
+        baseUrl: server.address,
+      ),
+    )!;
+    client.session.setAccessToken(pair.accessToken);
     try {
-      final SiloMediaServerClient client;
-      if (own) {
-        client = shared;
-      } else {
-        client = other = siloClientOf(
-          clients.createStandaloneClient(
-            serverId: server.id,
-            serverType: server.serverType,
-            baseUrl: server.address,
-          ),
-        )!;
-        client.session.setTokens(pair);
-        // Silo rotates refresh tokens, so a refresh here is kept, but only
-        // over the login it came from: not one signed out, or signed in
-        // anew, meanwhile.
-        var from = pair.refreshToken;
-        client.session.onTokensChanged = (refreshed) {
-          if (tokens.read(server.id, accountId)?.refreshToken != from) return;
-          from = refreshed.refreshToken;
-          tokens.save(server.id, accountId, refreshed).ignore();
-        };
-      }
       final profiles = await client.profilesApi.list().timeout(
         const Duration(seconds: 10),
       );
@@ -201,9 +166,9 @@ Future<bool> _refreshSiloAvatars(
       }
       recorded = true;
     } catch (_) {
-      // The switcher shows initials for this account, as before.
+      // This account keeps its initials.
     } finally {
-      other?.dispose();
+      client.dispose();
     }
   }
   return recorded;

@@ -352,7 +352,6 @@ class SessionRepository {
 
     // A Silo profile restores its account's token pair and profile, because
     // the stored access token alone can't refresh.
-    await siloAvatarsSettled(serverId);
     _siloTokens.putLogin(
       client: client,
       user: user,

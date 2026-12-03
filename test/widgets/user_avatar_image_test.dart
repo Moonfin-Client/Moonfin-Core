@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:moonfin/ui/widgets/paced_network_image.dart';
 import 'package:moonfin/ui/widgets/user_avatar_image.dart';
 
 const _fallback = Text('initial');
@@ -146,5 +148,51 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
     expect(calls, 1 + UserAvatarImage.retryDelays.length);
     expect(find.text('initial'), findsOneWidget);
+  });
+
+  testWidgets('only a placeholder avatar that fails to load is tried again', (
+    tester,
+  ) async {
+    final fetched = <String>[];
+    PacedNetworkImage.httpGet = (url, {headers}) async {
+      fetched.add(url.host);
+      return http.Response('', 404);
+    };
+    addTearDown(() => PacedNetworkImage.httpGet = http.get);
+    CachedNetworkImageProvider.urlResolver = (url) =>
+        url.contains('placeholder')
+        ? Future.value('https://silo.example/a/w256.webp?sig=1')
+        : null;
+    await tester.pumpWidget(
+      _wrap(
+        const Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            UserAvatarImage(
+              url: 'https://silo.example/placeholder',
+              size: 40,
+              fallback: _fallback,
+            ),
+            UserAvatarImage(
+              url: 'https://jellyfin.example/Users/1/Images/Primary',
+              size: 40,
+              fallback: _fallback,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    for (final delay in UserAvatarImage.retryDelays) {
+      await tester.pump(delay);
+      await tester.pump();
+    }
+    await tester.pump(const Duration(minutes: 1));
+
+    expect(fetched.where((host) => host == 'jellyfin.example'), hasLength(1));
+    expect(
+      fetched.where((host) => host == 'silo.example'),
+      hasLength(1 + UserAvatarImage.retryDelays.length),
+    );
   });
 }

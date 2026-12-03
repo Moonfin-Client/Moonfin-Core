@@ -261,8 +261,8 @@ class _AccountDialogState extends State<_AccountDialog> {
         account.user.id == _activeUserId;
   }
 
-  /// Records the avatars of every Silo account shown, each read with its
-  /// own login, then redraws with them.
+  /// Records the avatars of the other Silo accounts shown, then redraws with
+  /// them.
   void _refreshSiloAvatars() {
     if (!GetIt.instance.isRegistered<MediaServerClientFactory>()) return;
     final clients = GetIt.instance<MediaServerClientFactory>();

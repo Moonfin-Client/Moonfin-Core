@@ -210,7 +210,6 @@ class MultiServerRepository {
         );
         // A Silo profile restores its account's pair and profile. Setting the
         // stored access token would drop the active session's refresh token.
-        await siloAvatarsSettled(server.id);
         siloTokens.putLogin(
           client: client,
           user: chosenUser,

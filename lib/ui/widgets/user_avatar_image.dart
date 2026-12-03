@@ -20,9 +20,10 @@ import 'paced_network_image.dart';
 ///   DiceBear). Those are drawn with `flutter_svg`, and anything else loads
 ///   as a bitmap, decoded at the painted size.
 ///
-/// An avatar that can't be resolved or fails to load is tried again twice
-/// (after [retryDelays]) before the fallback stays: a Silo avatar lookup can
-/// fail while a switch of account or profile is still settling.
+/// An avatar behind a placeholder URL that can't be resolved or fails to
+/// load is tried again twice (after [retryDelays]) before the fallback
+/// stays: a Silo avatar lookup can fail while a switch of account or profile
+/// is still settling. Other URLs aren't tried again.
 class UserAvatarImage extends StatefulWidget {
   const UserAvatarImage({
     super.key,
@@ -47,6 +48,7 @@ class _UserAvatarImageState extends State<UserAvatarImage> {
   int _generation = 0;
   int _attempt = 0;
   Timer? _retry;
+  bool _placeholder = false;
 
   @override
   void initState() {
@@ -71,11 +73,12 @@ class _UserAvatarImageState extends State<UserAvatarImage> {
     super.dispose();
   }
 
-  /// Tries the avatar again after the next of [UserAvatarImage.retryDelays],
-  /// unless a try is already waiting or none are left.
+  /// Tries a placeholder avatar again after the next of
+  /// [UserAvatarImage.retryDelays], unless a try is already waiting or none
+  /// are left.
   void _retryLater() {
     final delays = UserAvatarImage.retryDelays;
-    if (_retry != null || _attempt >= delays.length) return;
+    if (!_placeholder || _retry != null || _attempt >= delays.length) return;
     _retry = Timer(delays[_attempt], () {
       _retry = null;
       if (!mounted) return;
@@ -96,6 +99,7 @@ class _UserAvatarImageState extends State<UserAvatarImage> {
       return;
     }
     final pending = CachedNetworkImageProvider.urlResolver?.call(url);
+    _placeholder = pending != null;
     if (pending == null) {
       _resolved = url;
       return;
