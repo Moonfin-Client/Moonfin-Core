@@ -326,6 +326,38 @@ void main() {
     expect(play.hasPrimaryFocus, isTrue);
   });
 
+  testWidgets('a focused section draws its border over the row inside it', (
+    tester,
+  ) async {
+    final play = FocusNode(debugLabel: 'play');
+    addTearDown(play.dispose);
+    final vm = viewModel('Movie', data: movieWithTracks());
+    await pumpContent(tester, vm, playNode: play);
+    await tester.pump();
+    play.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final chips = find.byType(StageTrackChips);
+    final frame = find
+        .ancestor(of: chips, matching: find.byType(AnimatedContainer))
+        .first;
+    final borders = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(of: frame, matching: find.byType(DecoratedBox)),
+        )
+        .where(
+          (box) =>
+              box.position == DecorationPosition.foreground &&
+              (box.decoration as BoxDecoration).border != null,
+        );
+    final top = (borders.single.decoration as BoxDecoration).border!.top;
+    expect(top.color.a, greaterThan(0));
+    expect(tester.getTopLeft(chips).dx - tester.getTopLeft(frame).dx, 20);
+  });
+
   testWidgets('the ratings sit on the first screen over the arrow', (
     tester,
   ) async {

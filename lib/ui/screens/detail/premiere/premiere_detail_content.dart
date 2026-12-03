@@ -751,6 +751,7 @@ class _PremiereSectionState extends State<_PremiereSection> {
     } else {
       fill = widget.filled ? on.withValues(alpha: 0.04) : Colors.transparent;
     }
+    final radius = AppRadius.circular(14);
 
     return Focus(
       focusNode: widget.wholeNode,
@@ -763,12 +764,13 @@ class _PremiereSectionState extends State<_PremiereSection> {
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        // A row runs on past the frame's edge, so it's cut off there.
+        // A row runs on past the frame's edge, so it's cut off there, and the
+        // border is drawn over it so the cut off card can't cover it.
         clipBehavior: Clip.antiAlias,
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-        decoration: BoxDecoration(
-          color: fill,
-          borderRadius: AppRadius.circular(14),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+        decoration: BoxDecoration(color: fill, borderRadius: radius),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: radius,
           border: Border.all(color: border, width: 2),
         ),
         child: Column(
