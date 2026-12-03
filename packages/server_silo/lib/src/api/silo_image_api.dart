@@ -102,9 +102,20 @@ class SiloImageApi implements ImageApi {
   }) => _lookup(itemId, SiloImageType.chapter, index: index, tag: tag);
 
   /// A profile's avatar, registered when the user was read.
+  ///
+  /// An uploaded avatar's signed URL lasts only 15-30 minutes. Once it has
+  /// expired, the placeholder is given instead, and resolving it reads the
+  /// profiles again for a fresh URL.
   @override
-  String getUserImageUrl(String userId) =>
-      _lookup(userId, SiloImageType.primary);
+  String getUserImageUrl(String userId) {
+    final url = registry.urlFor(userId, SiloImageType.primary);
+    final base = baseUrl;
+    if (url != null && base != null && siloUrlExpired(url)) {
+      registry.forgetSeen(userId, SiloImageType.primary);
+      return siloImagePlaceholderUrl(base(), userId, SiloImageType.primary);
+    }
+    return _lookup(userId, SiloImageType.primary);
+  }
 
   /// A seek-preview sheet, registered under the file id when the player read
   /// the file's previews.

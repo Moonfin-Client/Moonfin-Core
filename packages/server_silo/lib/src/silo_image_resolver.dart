@@ -62,6 +62,7 @@ class SiloImageResolver {
     required this.baseUrl,
     required this.load,
     this.retryAfter = const Duration(minutes: 10),
+    this.retryAfterFor,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -72,10 +73,26 @@ class SiloImageResolver {
 
   final SiloArtworkLoader load;
   final Duration retryAfter;
+
+  /// A wait other than [retryAfter] for some items, or null for the usual.
+  final Duration? Function(String itemId)? retryAfterFor;
   final DateTime Function() _clock;
 
   final Map<String, Future<void>> _loading = {};
   final Map<String, DateTime> _failedAt = {};
+
+  /// Bumped by [forget], so a load started before it can't record a
+  /// failure afterwards.
+  int _generation = 0;
+
+  /// Drops the failures and loads kept for the previous account or
+  /// profile. What it couldn't read, or what failed while the session
+  /// was being swapped, may load fine for the new one.
+  void forget() {
+    _generation++;
+    _loading.clear();
+    _failedAt.clear();
+  }
 
   /// Whether [url] is one of this client's placeholders.
   bool owns(String url) =>
@@ -86,27 +103,38 @@ class SiloImageResolver {
     final request = parseSiloImagePlaceholder(url);
     if (request == null) return null;
     final known = _lookup(request);
-    if (known != null) return known;
+    if (known != null && !siloUrlExpired(known)) return known;
+    // A signed URL that has expired is read anew, so a retry gets a fresh one.
+    if (known != null) {
+      registry.forgetSeen(request.itemId, request.type, index: request.index);
+    }
 
     final failed = _failedAt[request.itemId];
-    if (failed != null && _clock().difference(failed) < retryAfter) {
+    final wait = retryAfterFor?.call(request.itemId) ?? retryAfter;
+    if (failed != null && _clock().difference(failed) < wait) {
       return null;
     }
+    final generation = _generation;
     try {
-      await (_loading[request.itemId] ??= load(request.itemId).whenComplete(
-        // A block body: returning the removed future would make this wait
-        // on itself.
-        () {
-          _loading.remove(request.itemId);
-        },
-      ));
+      await (_loading[request.itemId] ??= _load(request.itemId));
     } catch (_) {
-      _failedAt[request.itemId] = _clock();
+      if (generation == _generation) _failedAt[request.itemId] = _clock();
       return null;
     }
     final found = _lookup(request);
-    if (found == null) _failedAt[request.itemId] = _clock();
+    if (found == null && generation == _generation) {
+      _failedAt[request.itemId] = _clock();
+    }
     return found;
+  }
+
+  Future<void> _load(String itemId) {
+    late final Future<void> loading;
+    loading = load(itemId).whenComplete(() {
+      // Only this load's entry: after [forget] a newer one may sit there.
+      if (identical(_loading[itemId], loading)) _loading.remove(itemId);
+    });
+    return loading;
   }
 
   String? _lookup(SiloImageRequest r) {

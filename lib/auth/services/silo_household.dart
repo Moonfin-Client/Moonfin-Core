@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:server_silo/server_silo.dart';
 
 import '../../data/services/media_server_client_factory.dart';
+import '../models/server.dart';
 import '../models/user.dart';
 import '../store/authentication_store.dart';
 import 'silo_token_storage.dart';
@@ -117,4 +118,58 @@ String? siloProfileImageUrl(
       ?.imageApi
       .getUserImageUrl(userId);
   return url == null || url.isEmpty ? null : url;
+}
+
+/// Reads the profiles of every other Silo account stored for [server], each
+/// with its own access token, and records their avatars on the server's
+/// client.
+///
+/// Silo lists only the calling account's profiles, so another account's
+/// pictures can't load in the account switcher or the user grid otherwise.
+/// The reads never refresh a token: Silo retires a refresh token once used,
+/// so a refresh here could race that account's own sign-in and end it. An
+/// account whose access token has expired keeps its initials. Returns
+/// whether anything was recorded.
+Future<bool> refreshSiloAvatars(
+  MediaServerClientFactory clients,
+  AuthenticationStore store,
+  Server server,
+) async {
+  final existing = clients.getClientIfExists(server.id);
+  final shared = existing == null ? null : siloClientOf(existing);
+  if (shared == null) return false;
+  final tokens = SiloTokenStorage(store);
+  final now = DateTime.now().toUtc();
+  var recorded = false;
+  for (final accountId in store.getSiloAccountIds(server.id)) {
+    final pair = tokens.read(server.id, accountId);
+    // The signed-in account's own profiles load through its client.
+    if (pair == null ||
+        !pair.expiresAt.isAfter(now) ||
+        pair.refreshToken == shared.session.tokens?.refreshToken) {
+      continue;
+    }
+    final client = siloClientOf(
+      clients.createStandaloneClient(
+        serverId: server.id,
+        serverType: server.serverType,
+        baseUrl: server.address,
+      ),
+    )!;
+    client.session.setAccessToken(pair.accessToken);
+    try {
+      final profiles = await client.profilesApi.list().timeout(
+        const Duration(seconds: 10),
+      );
+      for (final profile in profiles) {
+        registerSiloProfileAvatar(shared.images, profile);
+      }
+      recorded = true;
+    } catch (_) {
+      // This account keeps its initials.
+    } finally {
+      client.dispose();
+    }
+  }
+  return recorded;
 }

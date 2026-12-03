@@ -242,6 +242,7 @@ class _AccountDialogState extends State<_AccountDialog> {
       final active = _accounts.indexWhere(_isActive);
       _selected = active < 0 ? 0 : active;
     });
+    _refreshSiloAvatars();
     if (_accounts.isNotEmpty && !PlatformDetection.useMobileUi) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _carouselFocus.requestFocus();
@@ -258,6 +259,23 @@ class _AccountDialogState extends State<_AccountDialog> {
   bool _isActive(_StoredAccount account) {
     return account.server.id == _activeServerId &&
         account.user.id == _activeUserId;
+  }
+
+  /// Records the avatars of the other Silo accounts shown, then redraws with
+  /// them.
+  void _refreshSiloAvatars() {
+    if (!GetIt.instance.isRegistered<MediaServerClientFactory>()) return;
+    final clients = GetIt.instance<MediaServerClientFactory>();
+    final servers = {
+      for (final account in _accounts)
+        if (account.server.serverType == ServerType.silo)
+          account.server.id: account.server,
+    };
+    for (final server in servers.values) {
+      refreshSiloAvatars(clients, _authStore, server).then((recorded) {
+        if (recorded && mounted) setState(() {});
+      });
+    }
   }
 
   String? _avatarUrl(_StoredAccount account) {

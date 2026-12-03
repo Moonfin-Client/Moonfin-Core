@@ -394,7 +394,7 @@ void main() {
             ..._kid,
             'avatar_source': 'upload',
             'avatar_url':
-                '/api/v2/artwork/profile-avatars/1/kid/w256.webp?exp=1&sig=a',
+                '/api/v2/artwork/profile-avatars/1/kid/w256.webp?exp=4102444800&sig=a',
             'updated_at': updated,
           },
         ])(options),
@@ -411,7 +411,7 @@ void main() {
       expect(after.primaryImageTag, isNot(before.primaryImageTag));
       expect(afterUrl, isNot(beforeUrl));
       // The signature the server checks is untouched.
-      expect(Uri.parse(afterUrl).query, 'exp=1&sig=a');
+      expect(Uri.parse(afterUrl).query, 'exp=4102444800&sig=a');
       expect(Uri.parse(afterUrl).fragment, 'v=$updated');
     });
     test('only an uploaded avatar can be removed', () async {

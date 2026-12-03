@@ -55,6 +55,21 @@ String siloImageTag(String url) {
       .substring(0, 16);
 }
 
+/// Whether signed Silo [url] (`?exp=<unix seconds>&sig=…`) has expired, or
+/// will within [margin]. False for a URL that isn't signed.
+bool siloUrlExpired(
+  String url, {
+  Duration margin = const Duration(minutes: 1),
+  DateTime? now,
+}) {
+  final exp = int.tryParse(Uri.tryParse(url)?.queryParameters['exp'] ?? '');
+  if (exp == null) return false;
+  // Seconds; beyond what a DateTime can hold is far in the future.
+  if (exp > 8640000000000) return false;
+  final expires = DateTime.fromMillisecondsSinceEpoch(exp * 1000);
+  return !expires.isAfter((now ?? DateTime.now()).add(margin));
+}
+
 /// Turns a URL from a Silo answer (artwork, a theme song's stream, a
 /// playback plan's media) into one Moonfin can load.
 ///
@@ -148,6 +163,13 @@ class SiloImageRegistry {
   /// For an image Silo no longer has, like a removed avatar.
   void forget(String itemId, SiloImageType type, {int index = 0}) =>
       _images.remove(_key(itemId, type, index));
+
+  /// Forgets that image and that [itemId] was ever seen, so the image API
+  /// hands out a placeholder for it again until it is read anew.
+  void forgetSeen(String itemId, SiloImageType type, {int index = 0}) {
+    forget(itemId, type, index: index);
+    _known.remove(itemId);
+  }
 
   /// The loadable URL of image [index] of [type] for [itemId], or null when
   /// none was registered.

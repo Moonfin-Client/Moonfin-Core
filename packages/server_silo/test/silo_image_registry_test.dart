@@ -232,4 +232,27 @@ void main() {
       expect(server.requests.single.uri.path, '/api/v2/images/capabilities');
     });
   });
+
+  group('siloUrlExpired', () {
+    final now = DateTime.fromMillisecondsSinceEpoch(1792000000 * 1000);
+
+    test('past, or within the margin: expired', () {
+      expect(siloUrlExpired('$_poster?exp=1791999000&sig=a', now: now), isTrue);
+      expect(siloUrlExpired('$_poster?exp=1792000030&sig=a', now: now), isTrue);
+      expect(siloUrlExpired('$_poster?exp=0&sig=a', now: now), isTrue);
+    });
+
+    test('beyond the margin: still good', () {
+      expect(
+        siloUrlExpired('$_poster?exp=1792000600&sig=a', now: now),
+        isFalse,
+      );
+    });
+
+    test('an unsigned URL never expires', () {
+      expect(siloUrlExpired(_poster, now: now), isFalse);
+      expect(siloUrlExpired('$_poster?exp=soon', now: now), isFalse);
+      expect(siloUrlExpired('$_poster?exp=99999999999999', now: now), isFalse);
+    });
+  });
 }

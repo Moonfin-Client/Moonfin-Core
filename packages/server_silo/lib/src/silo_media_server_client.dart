@@ -80,6 +80,7 @@ class SiloMediaServerClient extends MediaServerClient
       _profileId = null;
       _profileToken = null;
       (usersApi as SiloUsersApi).forgetAccount();
+      _forgetImageLoads();
       _forgetProfileReads();
     });
     for (final dio in [_dio, _authDio]) {
@@ -118,8 +119,17 @@ class SiloMediaServerClient extends MediaServerClient
     session.identityChanged();
     // Another profile of the same login: the reads kept for the
     // previous one (its rows, libraries, settings, permissions) don't
-    // apply. Picking a first profile has nothing to forget.
+    // apply. Picking a first profile has nothing else to forget, but
+    // images that failed while acting as the bare account may load now.
+    _forgetImageLoads();
     if (previous != null) _forgetProfileReads();
+  }
+
+  /// Image failures and loads of the previous login or profile: what was
+  /// read as it may differ now.
+  void _forgetImageLoads() {
+    imageResolver.forget();
+    _profileAvatarsLoad = null;
   }
 
   void _forgetProfileReads() {
@@ -146,6 +156,8 @@ class SiloMediaServerClient extends MediaServerClient
     if (token == _profileToken) return;
     _profileToken = token;
     session.identityChanged();
+    // Images refused while the proof was missing or rejected load now.
+    if (token != null) _forgetImageLoads();
   }
 
   // Progress goes out every few seconds and would fill the report inside an
@@ -324,7 +336,35 @@ class SiloMediaServerClient extends MediaServerClient
     registry: images,
     baseUrl: () => _baseUrl,
     load: _loadArtwork,
+    // An avatar that failed may be tried again almost at once: it fails
+    // mostly while a switch is still settling, and the avatar widget's own
+    // retries (seconds apart) must reach the server.
+    retryAfterFor: (id) =>
+        _isProfileId(id) ? const Duration(seconds: 1) : null,
   );
+
+  Future<void>? _profileAvatarsLoad;
+
+  Future<void> _loadProfileAvatars() {
+    late final Future<void> loading;
+    loading = () async {
+      for (final profile in await profilesApi.list()) {
+        registerSiloProfileAvatar(images, profile);
+      }
+    }().whenComplete(() {
+      // Only this read: after a switch a newer one may sit there.
+      if (identical(_profileAvatarsLoad, loading)) _profileAvatarsLoad = null;
+    });
+    return loading;
+  }
+
+  /// Profile ids are UUIDs, person and library ids are numbers, and genre
+  /// and studio ids carry a `silo-genre:` style prefix.
+  static bool _isProfileId(String id) =>
+      id.contains('-') &&
+      !id.contains(':') &&
+      parseSiloCollectionId(id) == null &&
+      siloTypeOfId(id) == null;
 
   /// Reads what Silo has on [id] so its artwork is registered: a catalog
   /// item by its content id, otherwise a library, a profile (avatars) or a
@@ -337,16 +377,16 @@ class SiloMediaServerClient extends MediaServerClient
       await itemsApi.getItem(id);
       return;
     }
+    // Genres and studios have no artwork on Silo.
+    if (isSyntheticSiloId(id)) return;
+    if (_isProfileId(id)) {
+      // One read serves every avatar asked for meanwhile.
+      await (_profileAvatarsLoad ??= _loadProfileAvatars());
+      return;
+    }
     // Library posters register as the list is read (kept five minutes).
     await userViewsApi.getUserViews(includeHidden: true);
     if (images.knows(id)) return;
-    if (id.contains('-')) {
-      // Profile ids are UUIDs, and person and library ids are numbers.
-      for (final profile in await profilesApi.list()) {
-        registerSiloProfileAvatar(images, profile);
-      }
-      return;
-    }
     final person = await _dio.get<dynamic>(
       '/api/v2/catalog/people/${Uri.encodeComponent(id)}',
     );
