@@ -6996,19 +6996,24 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     return count;
   }
 
-  /// The count that fits the host's column on a desktop or TV: under a
-  /// full-width Play whatever the overflow does, since those circles wrap
-  /// otherwise, or inline with Play for an ellipsis row. Null when the host
-  /// gives no width, for an inline row that expands its extras, and on a
-  /// compact layout, which keeps the host's count.
-  int? _rowFit(BuildContext context) {
+  /// The count that fits the host's column on a desktop or TV: the [stacked]
+  /// line under a full-width Play plus Play's own slot when there is one, or
+  /// what an ellipsis row holds inline with Play. Null when the host gives no
+  /// width, for an inline row that expands its extras, and on a compact
+  /// layout, which keeps the host's count.
+  int? _rowFit(
+    BuildContext context,
+    ({int circles, double spacing})? stacked, {
+    required bool hasPrimary,
+  }) {
+    if (stacked != null) return stacked.circles + (hasPrimary ? 1 : 0);
     final width = widget.rowMaxWidth;
-    if (!widget.modernStyle || width == null || _isCompact(context)) {
+    if (!widget.modernStyle ||
+        !widget.overflowAsMenu ||
+        width == null ||
+        _isCompact(context)) {
       return null;
     }
-    final stacked = _stackedLayout(context);
-    if (stacked != null) return stacked.circles + 1;
-    if (!widget.overflowAsMenu) return null;
     final scale = _desktopUiScale();
     return inlineRowCapacity(width, 8.0 * scale, scale: scale);
   }
@@ -8267,11 +8272,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final desktopScale = _desktopUiScale();
     final buttonSpacing = compact ? 4.0 : 8.0 * desktopScale;
     final buttonRunSpacing = compact ? 10.0 : 12.0 * desktopScale;
-    final rowFit = _rowFit(context);
+    final stacked = _stackedLayout(context);
+    final rowFit = _rowFit(context, stacked, hasPrimary: primaryAction != null);
     final maxVisible = _calculateMaxVisibleButtons(context, rowFit);
     // Only a full line of circles spreads to end flush with Play. A shorter
     // one keeps the usual gap rather than drifting apart.
-    final stacked = _stackedLayout(context);
     double circleSpacing(int circles) =>
         stacked != null && circles >= stacked.circles
         ? stacked.spacing
