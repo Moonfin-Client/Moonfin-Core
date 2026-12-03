@@ -258,6 +258,7 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
             item,
             widget.selectedMediaSourceId,
           ),
+          episodes: _vm.episodes,
           upcomingEpisode: _vm.upcomingEpisode,
           seerrStatus: seerrItemStatus(_vm),
         ),

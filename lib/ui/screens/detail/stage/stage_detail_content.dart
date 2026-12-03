@@ -516,6 +516,7 @@ class _StageDetailContentState extends State<StageDetailContent>
         DetailMetadataRow(
           item: item,
           selectedMediaSource: selectedSource,
+          episodes: _vm.episodes,
           upcomingEpisode: _vm.upcomingEpisode,
           seerrStatus: seerrItemStatus(_vm),
         ),

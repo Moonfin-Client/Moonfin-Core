@@ -292,4 +292,27 @@ void main() {
 
     expect(find.text('Extended Cut'), findsOneWidget);
   });
+
+  testWidgets('movie with runtime renders runtime and Ends at', (tester) async {
+    final movie = AggregatedItem(
+      id: 'movie-runtime',
+      serverId: 'server-1',
+      rawData: {
+        'Id': 'movie-runtime',
+        'Name': 'Whalefall',
+        'Type': 'Movie',
+        'RunTimeTicks': 106 * 60 * 1000 * 1000 * 10,
+      },
+    );
+    when(() => vm.item).thenReturn(movie);
+
+    await tester.pumpWidget(buildWidget());
+    await tester.pump();
+
+    expect(find.text('1h 46m'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'^Ends at \d{1,2}:\d{2}( (AM|PM))?$')),
+      findsOneWidget,
+    );
+  });
 }

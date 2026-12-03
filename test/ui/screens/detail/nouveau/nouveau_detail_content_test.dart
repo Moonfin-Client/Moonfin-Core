@@ -965,5 +965,24 @@ void main() {
         isFalse,
       );
     });
+
+    testWidgets('a movie with runtime renders runtime and Ends at', (
+      tester,
+    ) async {
+      final vm = viewModel(
+        'Movie',
+        data: {
+          ...itemData('Movie'),
+          'RunTimeTicks': 106 * 60 * 1000 * 1000 * 10,
+        },
+      );
+      await pumpContent(tester, vm);
+
+      expect(find.text('1h 46m'), findsOneWidget);
+      expect(
+        find.textContaining(RegExp(r'^Ends at \d{1,2}:\d{2}( (AM|PM))?$')),
+        findsOneWidget,
+      );
+    });
   });
 }

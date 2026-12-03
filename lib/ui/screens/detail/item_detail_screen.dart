@@ -82,6 +82,7 @@ import '../../../preference/seerr_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../auth/repositories/user_repository.dart';
 import '../../../util/focus/key_event_utils.dart';
+import '../../../util/clock_format.dart';
 import '../../../util/date_format_util.dart';
 import '../../../util/overview_text.dart';
 import '../../../util/personal_rating_intervals.dart';
@@ -4275,6 +4276,7 @@ class _HeaderSection extends StatelessWidget {
         DetailMetadataRow(
           item: item,
           selectedMediaSource: selectedMediaSource,
+          episodes: viewModel.episodes,
           upcomingEpisode: viewModel.upcomingEpisode,
           seerrStatus: seerrStatus,
         ),
@@ -4717,6 +4719,7 @@ class _EpisodeThumbnail extends StatelessWidget {
 class DetailMetadataRow extends StatelessWidget {
   final AggregatedItem item;
   final Map<String, dynamic>? selectedMediaSource;
+  final List<AggregatedItem> episodes;
   final UpcomingEpisodeInfo? upcomingEpisode;
   final SeerrMediaDetailState? seerrStatus;
 
@@ -4734,6 +4737,7 @@ class DetailMetadataRow extends StatelessWidget {
   const DetailMetadataRow({
     required this.item,
     this.selectedMediaSource,
+    this.episodes = const [],
     this.upcomingEpisode,
     this.seerrStatus,
     this.technicalOnly = false,
@@ -4762,7 +4766,11 @@ class DetailMetadataRow extends StatelessWidget {
         prefs,
       );
 
-      final runtime = _runtimeForItem(item, selectedMediaSource);
+      final runtime = detailRuntimeForItem(
+        item,
+        selectedMediaSource,
+        episodes: episodes,
+      );
       final showFullDate = prefs.get(UserPreferences.detailShowFullDate);
       final locale = Localizations.localeOf(context).toString();
 
@@ -4792,11 +4800,13 @@ class DetailMetadataRow extends StatelessWidget {
               final h = runtime.inHours;
               final m = runtime.inMinutes.remainder(60);
               parts.add(_text(theme, h > 0 ? '${h}h ${m}m' : '${m}m'));
-              final use24 = prefs.get(UserPreferences.use24HourClock);
-              final endsAt = _endsAt(item, runtime, use24Hour: use24);
-              if (endsAt != null) {
-                parts.add(_text(theme, l10n.endsAt(endsAt)));
-              }
+              final endsAt = detailEndsAt(
+                item,
+                runtime,
+                use24Hour: prefs.get(UserPreferences.use24HourClock),
+                episodes: episodes,
+              );
+              parts.add(_text(theme, l10n.endsAt(endsAt)));
             }
           case DetailMetadataItem.status:
             if (item.type == 'Series' && item.status != null) {
@@ -9706,7 +9716,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       (startIndex, startPosition) = startInParts(
         startIndex: startIndex,
         startPosition: startPosition,
-        firstFile: _runtimeForItem(
+        firstFile: detailRuntimeForItem(
           target,
           selectedMediaSourceForItem(target, mediaSourceId),
         ),
@@ -12263,44 +12273,54 @@ Future<bool> shouldForceTranscodeForDolbyVisionQueue(
   return decision.forceTranscode;
 }
 
-Duration? _runtimeForItem(
+Duration? detailRuntimeForItem(
   AggregatedItem item,
-  Map<String, dynamic>? mediaSource,
-) {
+  Map<String, dynamic>? mediaSource, {
+  List<AggregatedItem> episodes = const [],
+}) {
   final ticks = mediaSource?['RunTimeTicks'];
   if (ticks is num && ticks > 0) {
     return Duration(microseconds: (ticks ~/ 10));
   }
-  return item.runtime;
+  if (item.type == 'Season') {
+    final total = episodes.fold(
+      Duration.zero,
+      (sum, ep) => sum + (ep.runtime ?? Duration.zero),
+    );
+    if (total > Duration.zero) return total;
+  }
+  final runtime = item.runtime;
+  return runtime != null && runtime > Duration.zero ? runtime : null;
 }
 
-String? _endsAt(
+String detailEndsAt(
   AggregatedItem item,
-  Duration? runtime, {
+  Duration runtime, {
   required bool use24Hour,
+  List<AggregatedItem> episodes = const [],
+  DateTime? now,
 }) {
-  if (runtime == null) {
-    return null;
-  }
-  final percentage = item.playedPercentage;
   final Duration left;
-  if (percentage != null && percentage > 0) {
-    left = Duration(
-      microseconds: (runtime.inMicroseconds * (1.0 - percentage / 100.0))
-          .round(),
-    );
+  if (item.type == 'Season') {
+    // A season's played percentage counts episodes, not time.
+    final unwatched = episodes.fold(Duration.zero, (sum, ep) {
+      if (ep.isPlayed) return sum;
+      final rest =
+          (ep.runtime ?? Duration.zero) -
+          (ep.playbackPosition ?? Duration.zero);
+      return rest > Duration.zero ? sum + rest : sum;
+    });
+    left = unwatched > Duration.zero ? unwatched : runtime;
   } else {
-    left = runtime;
+    final percentage = item.playedPercentage ?? 0;
+    left = percentage > 0 && percentage < 100
+        ? runtime * (1 - percentage / 100)
+        : runtime;
   }
-  final end = DateTime.now().add(left);
-  final hour = end.hour;
-  final minute = end.minute.toString().padLeft(2, '0');
-  if (use24Hour) {
-    return '${hour.toString().padLeft(2, '0')}:$minute';
-  }
-  final amPm = hour >= 12 ? 'PM' : 'AM';
-  final h12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-  return '$h12:$minute $amPm';
+  return formatClockTime(
+    (now ?? DateTime.now()).add(left),
+    use24Hour: use24Hour,
+  );
 }
 
 String? resolutionFromStreams(List<Map<String, dynamic>> streams) {

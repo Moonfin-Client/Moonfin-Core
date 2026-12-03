@@ -843,47 +843,6 @@ class NouveauHeroState extends State<NouveauHero> {
     };
   }
 
-  Duration? _seasonRuntime() {
-    final episodes = widget.viewModel.episodes;
-
-    if (episodes.isEmpty) {
-      return null;
-    }
-
-    var total = Duration.zero;
-    var hasRuntime = false;
-
-    for (final episode in episodes) {
-      final runtime = episode.runtime;
-
-      if (runtime == null || runtime <= Duration.zero) {
-        continue;
-      }
-
-      total += runtime;
-      hasRuntime = true;
-    }
-
-    return hasRuntime ? total : null;
-  }
-
-  Duration? _effectiveRuntime(AggregatedItem item) {
-    if (item.type == 'Season') {
-      return _seasonRuntime() ?? item.runtime;
-    }
-
-    return item.runtime;
-  }
-
-  String _seasonEndTime(BuildContext context, Duration runtime) {
-    final end = DateTime.now().add(runtime);
-
-    return MaterialLocalizations.of(context).formatTimeOfDay(
-      TimeOfDay.fromDateTime(end),
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
-  }
-
   List<Widget> _metadataContent(
     BuildContext context,
     AggregatedItem item,
@@ -926,7 +885,15 @@ class NouveauHeroState extends State<NouveauHero> {
     final showFullDate = widget.prefs.get(UserPreferences.detailShowFullDate);
     final locale = Localizations.localeOf(context).toString();
     final hidden = detailMetadataLayout.hidden(widget.prefs);
-    final runtime = _effectiveRuntime(item);
+    final selectedSource = selectedMediaSourceForItem(
+      item,
+      widget.selectedMediaSourceId,
+    );
+    final runtime = detailRuntimeForItem(
+      item,
+      selectedSource,
+      episodes: widget.viewModel.episodes,
+    );
 
     // Status, upcoming and Seerr have their own badge row on this hero, so
     // only the items that share this line take part in the ordering.
@@ -979,14 +946,16 @@ class NouveauHeroState extends State<NouveauHero> {
             }
           }
 
-          if (runtime != null &&
-              runtime > Duration.zero &&
-              item.type != 'Series') {
+          if (runtime != null && item.type != 'Series') {
             addText(formatRuntimeShort(runtime));
 
-            if (item.type == 'Season') {
-              addText(l10n.endsAt(_seasonEndTime(context, runtime)));
-            }
+            final end = detailEndsAt(
+              item,
+              runtime,
+              use24Hour: widget.prefs.get(UserPreferences.use24HourClock),
+              episodes: widget.viewModel.episodes,
+            );
+            addText(l10n.endsAt(end));
           }
         default:
           break;

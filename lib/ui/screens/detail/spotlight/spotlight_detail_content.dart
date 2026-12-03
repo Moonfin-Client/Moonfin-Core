@@ -48,6 +48,8 @@ import '../item_detail_screen.dart'
         DetailActionButtons,
         ExpandableBiography,
         PersonDates,
+        detailEndsAt,
+        detailRuntimeForItem,
         selectedMediaSourceForItem,
         technicalDetailsFor;
 import '../play_item_on_screen.dart';
@@ -945,8 +947,12 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
             final e = item.indexNumber;
             if (s != null && e != null) addText('S$s:E$e');
           }
-          final runtime = item.runtime;
-          if (runtime != null && runtime > Duration.zero && item.type != 'Series') {
+          final runtime = detailRuntimeForItem(
+            item,
+            selectedMediaSource,
+            episodes: _vm.episodes,
+          );
+          if (runtime != null && item.type != 'Series') {
             pieces.add(
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -957,6 +963,13 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
                 ],
               ),
             );
+            final end = detailEndsAt(
+              item,
+              runtime,
+              use24Hour: widget.prefs.get(UserPreferences.use24HourClock),
+              episodes: _vm.episodes,
+            );
+            addText(l10n.endsAt(end));
           }
         case DetailMetadataItem.status:
           final status = item.status;

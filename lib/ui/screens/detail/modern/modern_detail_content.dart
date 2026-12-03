@@ -75,6 +75,8 @@ import '../item_detail_screen.dart'
         DetailSimilarRow,
         DetailTrackList,
         ExpandableBiography,
+        detailEndsAt,
+        detailRuntimeForItem,
         selectedMediaSourceForItem,
         PersonDates,
         FilmographyRow,
@@ -4828,16 +4830,11 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               addText('S$s:E$e');
             }
           }
-          var runtime = _runtimeForItem(item, selectedMediaSource);
-          if (runtime == null && item.type == 'Season' && _vm.episodes.isNotEmpty) {
-            var totalMs = 0;
-            for (final ep in _vm.episodes) {
-              totalMs += ep.runtime?.inMilliseconds ?? 0;
-            }
-            if (totalMs > 0) {
-              runtime = Duration(milliseconds: totalMs);
-            }
-          }
+          final runtime = detailRuntimeForItem(
+            item,
+            selectedMediaSource,
+            episodes: _vm.episodes,
+          );
           if (runtime != null && item.type != 'Series') {
             pieces.add(
               Row(
@@ -4849,16 +4846,13 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                 ],
               ),
             );
-            final position = item.playbackPosition ?? Duration.zero;
-            var remaining = runtime - position;
-            if (remaining.isNegative || remaining == Duration.zero) {
-              remaining = runtime;
-            }
-            final use24 = prefs.get(UserPreferences.use24HourClock);
-            final end = _endsAt(item, runtime, use24Hour: use24);
-            if (end != null && item.type != 'Series') {
-              addText(l10n.endsAt(end));
-            }
+            final end = detailEndsAt(
+              item,
+              runtime,
+              use24Hour: prefs.get(UserPreferences.use24HourClock),
+              episodes: _vm.episodes,
+            );
+            addText(l10n.endsAt(end));
           }
         case DetailMetadataItem.status:
           final status = item.status;
@@ -5772,45 +5766,6 @@ class _DetailsContainerState extends State<_DetailsContainer> with FocusStateMix
       ),
     );
   }
-}
-
-Duration? _runtimeForItem(
-  AggregatedItem item,
-  Map<String, dynamic>? mediaSource,
-) {
-  final ticks = mediaSource?['RunTimeTicks'];
-  if (ticks is num && ticks > 0) {
-    return Duration(microseconds: (ticks ~/ 10));
-  }
-  return item.runtime;
-}
-
-String? _endsAt(
-  AggregatedItem item,
-  Duration? runtime, {
-  required bool use24Hour,
-}) {
-  if (runtime == null) {
-    return null;
-  }
-  final percentage = item.playedPercentage;
-  final Duration left;
-  if (percentage != null && percentage > 0) {
-    left = Duration(
-      microseconds: (runtime.inMicroseconds * (1.0 - percentage / 100.0)).round(),
-    );
-  } else {
-    left = runtime;
-  }
-  final end = DateTime.now().add(left);
-  final hour = end.hour;
-  final minute = end.minute.toString().padLeft(2, '0');
-  if (use24Hour) {
-    return '${hour.toString().padLeft(2, '0')}:$minute';
-  }
-  final amPm = hour >= 12 ? 'PM' : 'AM';
-  final h12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-  return '$h12:$minute $amPm';
 }
 
 const extraCategoriesOrder = [
