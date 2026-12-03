@@ -14,12 +14,21 @@ import 'stream_resolution_result.dart';
 import 'track_ordinal_mapper.dart';
 
 /// Operation-local evidence, shared only with this navigation's owned retries.
+class _QueuePlaybackLease {
+  _QueuePlaybackLease(this.item, this.resolution);
+
+  final dynamic item;
+  final StreamResolutionResult resolution;
+  bool stopReported = false;
+}
+
 class _QueueNavigationAttempt {
   _QueueNavigationAttempt({required this.isCurrent, required this.advancePastPreroll});
 
   final bool Function() isCurrent;
   final void Function(int) advancePastPreroll;
   int? readySessionToken;
+  (Object, StackTrace)? cleanupFailure;
 }
 
 class _ProgressGeneration {
@@ -253,10 +262,31 @@ class PlaybackManager implements AudioOwnable {
   DateTime? _playbackStartTime;
   bool _waitingForMedia = false;
   SubtitleRendererMode _subtitleRendererMode = SubtitleRendererMode.native;
-  bool _isAutoNexting = false;
+  bool _autoNextingValue = false;
+  bool get _isAutoNexting => _autoNextingValue;
+  set _isAutoNexting(bool value) {
+    if (_autoNextingValue == value) return;
+    _autoNextingValue = value;
+    _notifyQueueNavigationChanged();
+  }
+
   // A preempted operation must not release a newer operation's guard.
-  Object? _manualNavigationOwner;
+  Object? _manualNavigationOwnerValue;
+  Object? get _manualNavigationOwner => _manualNavigationOwnerValue;
+  set _manualNavigationOwner(Object? value) {
+    if (identical(_manualNavigationOwnerValue, value)) return;
+    _manualNavigationOwnerValue = value;
+    _notifyQueueNavigationChanged();
+  }
   bool get _isManualNexting => _manualNavigationOwner != null;
+  Object? _legacyQueueSelectionOwner;
+  Completer<void>? _queueNavigationChanged;
+
+  void _notifyQueueNavigationChanged() {
+    final waiting = _queueNavigationChanged;
+    _queueNavigationChanged = null;
+    waiting?.complete();
+  }
   bool suppressAutoNext = false;
   bool autoAdvanceEnabled = true;
   bool _isOfflinePlayback = false;
@@ -631,6 +661,7 @@ class PlaybackManager implements AudioOwnable {
   /// in the tune, or the timer fires inside that gap.
   void _abandonLiveRecovery(String reason) {
     _viewerIntentGeneration++;
+    _notifyQueueNavigationChanged();
     _endLiveStallWatch();
     if (_liveRecoveryRetry?.isActive ?? false) {
       _diagnosticLogger?.call('Live recovery: dropping a held retry, $reason');
@@ -3274,6 +3305,7 @@ class PlaybackManager implements AudioOwnable {
     _QueueNavigationAttempt? queueNavigation,
   }) async {
     if (queueNavigation?.isCurrent() == false) return;
+    _QueuePlaybackLease? queueLease;
     final queueRevision = queueService.revision;
     final queueIndex = queueService.currentIndex;
     _deferredStartPosition = Duration.zero;
@@ -3560,7 +3592,7 @@ class PlaybackManager implements AudioOwnable {
     }
 
     if (sessionToken != _playbackSessionToken) {
-      _cleanupPreemptedSession(item, resolution);
+      _cleanupPreemptedSession(item, resolution, queueLease: queueLease);
       return;
     }
     autoPlay = autoPlayIntent?.call() ?? autoPlay;
@@ -3592,7 +3624,7 @@ class PlaybackManager implements AudioOwnable {
       if (again == null) return;
       resolution = again;
       if (sessionToken != _playbackSessionToken) {
-        _cleanupPreemptedSession(item, resolution);
+        _cleanupPreemptedSession(item, resolution, queueLease: queueLease);
         return;
       }
     }
@@ -3606,7 +3638,7 @@ class PlaybackManager implements AudioOwnable {
         resolution.playMethod == StreamPlayMethod.transcode) {
       measuredBitrate ??= await autoBitrateProvider!();
       if (sessionToken != _playbackSessionToken) {
-        _cleanupPreemptedSession(item, resolution);
+        _cleanupPreemptedSession(item, resolution, queueLease: queueLease);
         return;
       }
       final cap = measuredBitrate == null || measuredBitrate <= 0
@@ -3623,7 +3655,7 @@ class PlaybackManager implements AudioOwnable {
         if (again == null) return;
         resolution = again;
         if (sessionToken != _playbackSessionToken) {
-          _cleanupPreemptedSession(item, resolution);
+          _cleanupPreemptedSession(item, resolution, queueLease: queueLease);
           return;
         }
       }
@@ -3642,7 +3674,7 @@ class PlaybackManager implements AudioOwnable {
       if (again == null) return;
       resolution = again;
       if (sessionToken != _playbackSessionToken) {
-        _cleanupPreemptedSession(item, resolution);
+        _cleanupPreemptedSession(item, resolution, queueLease: queueLease);
         return;
       }
     }
@@ -3682,6 +3714,10 @@ class PlaybackManager implements AudioOwnable {
       // through to the decision logger.
       _clientTranscodeReason = transcodeSelector(resolution);
       if (_clientTranscodeReason != null) {
+        if (sessionToken != _playbackSessionToken || queueNavigation?.isCurrent() == false) {
+          await _retireStaleQueuePlayback(sessionToken, item, resolution, queueNavigation, queueLease);
+          return;
+        }
         try {
           await _playCurrentItem(
             startPosition: startPosition,
@@ -3784,6 +3820,10 @@ class PlaybackManager implements AudioOwnable {
     }
 
     if (needsReResolve && !_reResolvingForTrackMatch) {
+      if (sessionToken != _playbackSessionToken || queueNavigation?.isCurrent() == false) {
+        await _retireStaleQueuePlayback(sessionToken, item, resolution, queueNavigation, queueLease);
+        return;
+      }
       _reResolvingForTrackMatch = true;
       try {
         await _playCurrentItem(
@@ -3807,6 +3847,8 @@ class PlaybackManager implements AudioOwnable {
     }
 
     _currentResolution = resolution;
+    queueLease = queueNavigation == null ? null : _QueuePlaybackLease(item, resolution);
+    _queuePlaybackLease = queueLease;
     _ownedPlaySessionId = resolution.playSessionId;
     _streamsOutdatedItemId = null;
     _lastPlaybackItem = item;
@@ -3917,14 +3959,14 @@ class PlaybackManager implements AudioOwnable {
       final readAutoPlayIntent = autoPlayIntent;
       if (readAutoPlayIntent == null) return true;
       if (sessionToken != _playbackSessionToken) {
-        _cleanupPreemptedSession(item, resolution);
+        _cleanupPreemptedSession(item, resolution, queueLease: queueLease);
         return false;
       }
 
       var desiredAutoPlay = readAutoPlayIntent();
       while (desiredAutoPlay != autoPlay) {
         if (sessionToken != _playbackSessionToken) {
-          _cleanupPreemptedSession(item, resolution);
+          _cleanupPreemptedSession(item, resolution, queueLease: queueLease);
           return false;
         }
         if (desiredAutoPlay) {
@@ -3933,7 +3975,7 @@ class PlaybackManager implements AudioOwnable {
           await _backend!.pause();
         }
         if (sessionToken != _playbackSessionToken) {
-          _cleanupPreemptedSession(item, resolution);
+          _cleanupPreemptedSession(item, resolution, queueLease: queueLease);
           return false;
         }
         autoPlay = desiredAutoPlay;
@@ -3991,8 +4033,9 @@ class PlaybackManager implements AudioOwnable {
             : null,
       );
       await _arbiter?.acquire(AudioProducer.mainPlayback);
-      if (sessionToken != _playbackSessionToken) {
-        _cleanupPreemptedSession(item, resolution);
+      if (sessionToken != _playbackSessionToken ||
+          queueNavigation?.isCurrent() == false) {
+        await _retireStaleQueuePlayback(sessionToken, item, resolution, queueNavigation, queueLease);
         return;
       }
       if (autoPlayIntent != null) {
@@ -4010,8 +4053,9 @@ class PlaybackManager implements AudioOwnable {
             ? _playerPosition(startPosition)
             : Duration.zero,
       );
-      if (sessionToken != _playbackSessionToken) {
-        _cleanupPreemptedSession(item, resolution);
+      if (sessionToken != _playbackSessionToken ||
+          queueNavigation?.isCurrent() == false) {
+        await _retireStaleQueuePlayback(sessionToken, item, resolution, queueNavigation, queueLease);
         return;
       }
       if (autoPlayIntent != null &&
@@ -4019,12 +4063,12 @@ class PlaybackManager implements AudioOwnable {
         return;
       }
       if (sessionToken != _playbackSessionToken) {
-        _cleanupPreemptedSession(item, resolution);
+        _cleanupPreemptedSession(item, resolution, queueLease: queueLease);
         return;
       }
       await _syncBackendRepeatModeIfSupported();
       if (sessionToken != _playbackSessionToken) {
-        _cleanupPreemptedSession(item, resolution);
+        _cleanupPreemptedSession(item, resolution, queueLease: queueLease);
         return;
       }
       if (_backend!.requiresStartupMediaReadyCheck) {
@@ -4045,7 +4089,7 @@ class PlaybackManager implements AudioOwnable {
         mediaReady = true;
       }
       if (sessionToken != _playbackSessionToken) {
-        _cleanupPreemptedSession(item, resolution);
+        _cleanupPreemptedSession(item, resolution, queueLease: queueLease);
         return;
       }
     } catch (e, st) {
@@ -4060,7 +4104,7 @@ class PlaybackManager implements AudioOwnable {
 
     if (sessionToken != _playbackSessionToken ||
         queueNavigation?.isCurrent() == false) {
-      _cleanupPreemptedSession(item, resolution);
+      await _retireStaleQueuePlayback(sessionToken, item, resolution, queueNavigation, queueLease);
       return;
     }
 
@@ -4082,6 +4126,7 @@ class PlaybackManager implements AudioOwnable {
       // Neither retry nor terminal failure may publish for the retired session.
       if (sessionToken != _playbackSessionToken ||
           queueNavigation?.isCurrent() == false) {
+        await _retireStaleQueuePlayback(sessionToken, item, resolution, queueNavigation, queueLease);
         return;
       }
 
@@ -4121,7 +4166,10 @@ class PlaybackManager implements AudioOwnable {
       }
 
       if (allowStartupRecovery) {
-        if (queueNavigation?.isCurrent() == false) return;
+        if (queueNavigation?.isCurrent() == false) {
+          await _retireStaleQueuePlayback(sessionToken, item, resolution, queueNavigation, queueLease);
+          return;
+        }
         // A transcode retry asks the server, which abandons a local file.
         final forceTranscodeFallback =
             enableTranscoding &&
@@ -4145,6 +4193,7 @@ class PlaybackManager implements AudioOwnable {
 
           if (queueNavigation != null &&
               (sessionToken != _playbackSessionToken || !queueNavigation.isCurrent())) {
+            await _retireStaleQueuePlayback(sessionToken, item, resolution, queueNavigation, queueLease);
             return;
           }
           if (decision == PlaybackStartupRecoveryDecision.abortPlayback) {
@@ -4238,7 +4287,7 @@ class PlaybackManager implements AudioOwnable {
     }
     if (sessionToken != _playbackSessionToken ||
         queueNavigation?.isCurrent() == false) {
-      _cleanupPreemptedSession(item, resolution);
+      await _retireStaleQueuePlayback(sessionToken, item, resolution, queueNavigation, queueLease);
       return;
     }
 
@@ -4890,8 +4939,35 @@ class PlaybackManager implements AudioOwnable {
     return _navigateQueueIndex(target);
   }
 
+  /// Existing audio/car callers await absolute selection. Unlike the video
+  /// panel's immediate-rejection API, defer a valid latest request until the
+  /// current transition settles; never overlap backend stop/open operations.
   Future<void> playFromQueue(int index) async {
-    await tryPlayFromQueue(index);
+    if (_isOfflinePlayback || queueService.currentItem is String ||
+        index < 0 || index >= queueService.length || queueService.items[index] is String) {
+      return;
+    }
+    final request = Object();
+    _legacyQueueSelectionOwner = request;
+    final intent = _viewerIntentGeneration;
+    final occurrenceRevision = queueService.occurrenceRevision;
+    final target = queueService.items[index];
+    bool stillRequested() => identical(_legacyQueueSelectionOwner, request) &&
+        intent == _viewerIntentGeneration &&
+        occurrenceRevision == queueService.occurrenceRevision &&
+        index < queueService.length && identical(queueService.items[index], target);
+    try {
+      while (_isManualNexting || _isAutoNexting) {
+        if (!stillRequested()) return;
+        await (_queueNavigationChanged ??= Completer<void>()).future;
+      }
+      if (!stillRequested()) return;
+      await _navigateQueueIndex(index);
+    } finally {
+      if (identical(_legacyQueueSelectionOwner, request)) {
+        _legacyQueueSelectionOwner = null;
+      }
+    }
   }
 
   Future<bool> _navigateQueueIndex(int index) async {
@@ -4930,6 +5006,10 @@ class PlaybackManager implements AudioOwnable {
       );
       queueService.jumpTo(index);
       await _playCurrentItem(queueNavigation: attempt);
+      final cleanupFailure = attempt.cleanupFailure;
+      if (cleanupFailure != null) {
+        Error.throwWithStackTrace(cleanupFailure.$1, cleanupFailure.$2);
+      }
       // Tail prefetch is safe, but another start cannot certify this attempt.
       return attempt.isCurrent() &&
           attempt.readySessionToken != null &&
@@ -6091,6 +6171,8 @@ class PlaybackManager implements AudioOwnable {
     _secondarySubtitleDelaySeconds = 0;
   }
 
+  _QueuePlaybackLease? _queuePlaybackLease;
+
   void _releaseQueue() {
     _forceTranscodeForQueue = false;
     _directPlayAllowedForQueue = true;
@@ -6166,7 +6248,10 @@ class PlaybackManager implements AudioOwnable {
       }
       final item = queueService.currentItem;
       final resolution = _currentResolution ?? _lastPlaybackResolution;
-      final reportItem = item ?? _lastPlaybackItem;
+      final queueLease = _queuePlaybackLease;
+      final ownedQueueLease = queueLease != null &&
+          identical(queueLease.resolution, resolution) ? queueLease : null;
+      final reportItem = ownedQueueLease?.item ?? item ?? _lastPlaybackItem;
       final backendPos = _mediaPosition(_backend?.position ?? Duration.zero);
       var pos = Duration(
         microseconds: [
@@ -6190,7 +6275,8 @@ class PlaybackManager implements AudioOwnable {
       if (progressGeneration != null) {
         _retireProgressGeneration(progressGeneration, pos);
       }
-      if (reportItem != null && resolution != null) {
+      if (reportItem != null && resolution != null && ownedQueueLease?.stopReported != true) {
+        if (ownedQueueLease != null) ownedQueueLease.stopReported = true;
         if (progressGeneration != null &&
             identical(progressGeneration.item, reportItem) &&
             identical(progressGeneration.resolution, resolution)) {
@@ -6217,6 +6303,7 @@ class PlaybackManager implements AudioOwnable {
         }
       }
       _currentResolution = null;
+      _queuePlaybackLease = null;
       _lastPlaybackItem = null;
       _lastPlaybackResolution = null;
       if (finishedItem != null) notifyFinishedItemStop(finishedItem);
@@ -6257,8 +6344,50 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
-  void _cleanupPreemptedSession(dynamic item, StreamResolutionResult? resolution) {
+  Future<void> _retireStaleQueuePlayback(
+    int sessionToken,
+    dynamic item,
+    StreamResolutionResult resolution,
+    _QueueNavigationAttempt? navigation,
+    _QueuePlaybackLease? queueLease,
+  ) async {
+    if (sessionToken != _playbackSessionToken) {
+      // An old open/resolver completion never owns the newer backend.
+      _cleanupPreemptedSession(item, resolution, queueLease: queueLease);
+      return;
+    }
+    if (navigation?.isCurrent() != false) return;
+    final intent = _viewerIntentGeneration;
+    final ownedState = bringupState;
+    if (queueLease == null && !identical(_currentResolution, resolution) &&
+        !identical(_lastPlaybackResolution, resolution)) {
+      // A capability/track retry may abandon a resolution before it is bound.
+      _cleanupPreemptedSession(item, resolution);
+      if (sessionToken != _playbackSessionToken || intent != _viewerIntentGeneration) return;
+    }
+    final stopping = _stopAndReportCurrent(skipQueueChange: true);
+    final stoppingToken = _playbackSessionToken;
+    try {
+      await stopping;
+    } catch (error, stack) {
+      // Surface cleanup failure at the action boundary, not startup recovery.
+      navigation!.cleanupFailure = (error, stack);
+      return;
+    }
+    if (stoppingToken == _playbackSessionToken && intent == _viewerIntentGeneration) {
+      _forgetMediaSource();
+      if (identical(bringupState, ownedState)) {
+        _setBringupState(const PlaybackBringupState.idle());
+      }
+    }
+  }
+
+  void _cleanupPreemptedSession(dynamic item, StreamResolutionResult? resolution, {
+    _QueuePlaybackLease? queueLease,
+  }) {
+    if (queueLease?.stopReported == true) return;
     if (item != null && resolution != null) {
+      if (queueLease != null) queueLease.stopReported = true;
       unawaited(
         _service
             ?.onPlaybackStop(
@@ -6273,6 +6402,8 @@ class PlaybackManager implements AudioOwnable {
   }
 
   void dispose() {
+    _legacyQueueSelectionOwner = null;
+    _notifyQueueNavigationChanged();
     _liveRecoveryRetry?.cancel();
     _cancelLiveRecoveryProven();
     _endLiveStallWatch();

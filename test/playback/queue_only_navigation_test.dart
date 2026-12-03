@@ -158,6 +158,7 @@ class _StubResolver extends MediaStreamResolver {
 }
 
 void main() {
+
   late _CapturingBackend backend;
   late PlaybackManager manager;
   final a = <String, dynamic>{'Id': 'a', 'Type': 'Movie'};
@@ -168,6 +169,111 @@ void main() {
     manager = PlaybackManager()
       ..setBackend(backend)
       ..setResolver(_StubResolver(const []));
+  });
+
+  for (final type in ['Audio', 'Book']) {
+    for (final boundary in ['stop', 'resolve', 'open']) {
+      test('legacy $type selection waits through busy $boundary without weakening video actions', () async {
+        addTearDown(manager.dispose);
+        final items = [for (final id in ['a', 'b', 'c']) {'Id': id, 'Type': type}];
+        manager.queueService.setQueue(items);
+        manager.setChapterStarts([Duration.zero, const Duration(seconds: 1)]);
+        manager.state.setPosition(const Duration(seconds: 2));
+        final entered = Completer<void>();
+        final gate = Completer<void>();
+        switch (boundary) {
+          case 'stop': backend.stopGate = gate; backend.stopEntered = entered;
+          case 'resolve': manager.setResolver(_StubResolver(const [])
+            ..gatedId = 'b'..resolveGate = gate..resolveEntered = entered);
+          case 'open': backend.playGate = gate; backend.playEntered = entered;
+        }
+        final first = manager.tryPlayFromQueue(1);
+        await entered.future;
+        var completed = false;
+        final legacy = manager.playFromQueue(2).then((_) { completed = true; });
+        await Future<void>.delayed(Duration.zero);
+        try {
+          expect(completed, isFalse);
+          expect(await manager.tryPlayFromQueue(0), isFalse);
+        } finally {
+          gate.complete();
+          await first;
+          await legacy;
+        }
+        expect(manager.queueService.currentIndex, 2);
+        expect(manager.queueService.currentItem, same(items[2]));
+        expect(backend.playCalls, 2);
+        expect(backend.seeks, isEmpty);
+      });
+    }
+  }
+
+  test('legacy absolute selection waits through automatic advancement', () async {
+    addTearDown(manager.dispose);
+    manager.queueService.setQueue([a, b, c]);
+    manager.state.setDuration(const Duration(minutes: 4));
+    manager.state.setPosition(const Duration(minutes: 4));
+    backend.stopGate = Completer<void>();
+    backend.stopEntered = Completer<void>();
+    backend.completed.add(true);
+    await backend.stopEntered!.future;
+    final legacy = manager.playFromQueue(2);
+    expect(await manager.tryPlayFromQueue(0), isFalse);
+    backend.stopGate!.complete();
+    await legacy;
+    expect(manager.queueService.currentIndex, 2);
+    expect(backend.playCalls, 2);
+  });
+
+  test('latest pending legacy selection wins without overlapping a transition', () async {
+    addTearDown(manager.dispose);
+    manager.queueService.setQueue([a, b, c]);
+    backend.stopGate = Completer<void>();
+    backend.stopEntered = Completer<void>();
+    final first = manager.tryPlayFromQueue(1);
+    await backend.stopEntered!.future;
+    final old = manager.playFromQueue(2);
+    final latest = manager.playFromQueue(0);
+    backend.stopGate!.complete();
+    await Future.wait<dynamic>([first, old, latest]);
+    expect(manager.queueService.currentIndex, 0);
+    expect(backend.playCalls, 2);
+  });
+
+  for (final cancellation in ['stop', 'source', 'reorder', 'replaceSame']) {
+    test('pending legacy selection rejects $cancellation without reviving its occurrence', () async {
+      addTearDown(manager.dispose);
+      manager.queueService.setQueue([a, b, c]);
+      backend.stopGate = Completer<void>();
+      backend.stopEntered = Completer<void>();
+      final first = manager.tryPlayFromQueue(1);
+      await backend.stopEntered!.future;
+      final legacy = manager.playFromQueue(2);
+      Future<void> newer = Future<void>.value();
+      switch (cancellation) {
+        case 'stop': newer = manager.stop();
+        case 'source': newer = manager.playItems([a]);
+        case 'reorder': manager.queueService.reorder(0, 3);
+        case 'replaceSame': manager.queueService.setQueue([a, b, c]);
+      }
+      backend.stopGate!.complete();
+      await Future.wait<dynamic>([first, legacy, newer]);
+      expect(backend.playCalls, cancellation == 'source' ? 1 : 0);
+      expect(manager.queueService.currentItem, isNot(same(c)));
+    });
+  }
+
+  test('unsupported raw offline queue selection remains a safe no-op for both APIs', () async {
+    addTearDown(manager.dispose);
+    await manager.playOffline('file:///fixture/a.mp3', queueUrls: ['file:///fixture/a.mp3', 'file:///fixture/b.mp3']);
+    final stops = backend.stops;
+    final plays = backend.playCalls;
+    await manager.playFromQueue(1);
+    expect(await manager.tryPlayFromQueue(1), isFalse);
+    expect(await manager.tryNextInQueue(), isFalse);
+    expect(backend.stops, stops);
+    expect(backend.playCalls, plays);
+    expect(manager.queueService.currentIndex, 0);
   });
 
   test('explicit source propagates atomically and ordinary replacement clears it', () async {
@@ -640,13 +746,13 @@ void main() {
     backend.completed.add(true);
     await Future<void>.delayed(Duration.zero);
     expect(backend.stops, 1);
-    final selection = manager.playFromQueue(2);
+    final selection = manager.tryPlayFromQueue(2);
     await Future<void>.delayed(Duration.zero);
     try {
       expect(backend.stops, 1);
     } finally {
       backend.stopGate!.complete();
-      await selection;
+      expect(await selection, isFalse);
       await Future<void>.delayed(Duration.zero);
     }
     expect(manager.queueService.currentIndex, 1);
@@ -656,15 +762,16 @@ void main() {
     () async {
       manager.queueService.setQueue([a, b, c]);
       backend.stopGate = Completer<void>();
-      final first = manager.playFromQueue(1);
+      final first = manager.tryPlayFromQueue(1);
       await Future<void>.delayed(Duration.zero);
-      final second = manager.playFromQueue(2);
+      final second = manager.tryPlayFromQueue(2);
       await Future<void>.delayed(Duration.zero);
       try {
         expect(backend.stops, 1);
       } finally {
         backend.stopGate!.complete();
-        await Future.wait([first, second]);
+        expect(await first, isTrue);
+        expect(await second, isFalse);
       }
       expect(manager.queueService.currentIndex, 1);
     },

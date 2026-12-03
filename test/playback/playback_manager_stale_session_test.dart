@@ -1,5 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/data/services/carplay_service.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
+import 'package:moonfin/playback/audio_handler.dart';
+import 'package:moonfin/playback/media_browse_service.dart';
+import 'package:moonfin/playback/last_playback_session_store.dart';
+import 'package:moonfin/playback/local_first_media_stream_resolver.dart';
+import 'package:moonfin/playback/offline_stream_resolver.dart';
+import 'package:server_core/server_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playback_core/playback_core.dart';
 
@@ -17,6 +28,10 @@ class _TestBackend extends Fake implements PlayerBackend {
   final List<Duration> startPositions = <Duration>[];
   final List<Map<String, dynamic>> playedPayloads = <Map<String, dynamic>>[];
   int stopCalls = 0;
+  int? gateStopAt;
+  int? throwOnStopCount;
+  Completer<void>? stopGate;
+  Completer<void>? stopEntered;
   bool playing = false;
   Duration currentPosition = Duration.zero;
   void Function(int playCount)? onPlay;
@@ -138,6 +153,13 @@ class _TestBackend extends Fake implements PlayerBackend {
     stopCalls++;
     playing = false;
     onStop?.call();
+    if (stopGate != null && (gateStopAt == null || gateStopAt == stopCalls)) {
+      final gate = stopGate!;
+      stopGate = null;
+      stopEntered?.complete();
+      await gate.future;
+    }
+    if (throwOnStopCount == stopCalls) throw StateError('fixture cleanup failed');
   }
 
   @override
@@ -157,12 +179,24 @@ class _TestBackend extends Fake implements PlayerBackend {
   Future<void> setRepeatMode(RepeatMode mode) async {}
 
   @override
+  Future<void> waitForTracksReady() async {}
+  @override
+  Future<void> setAudioTrack(int trackId) async {}
+  @override
+  Future<void> disableSubtitleTrack() async {}
+  @override
+  bool get supportsDirectPlayAudioSwitch => false;
+  @override
+  bool get demuxesEmbeddedSubtitles => true;
+
+  @override
   void dispose() => _errors.close();
 }
 
 class _TestResolver extends MediaStreamResolver {
   int calls = 0;
   Completer<void>? resolveGate;
+  Completer<void>? resolveEntered;
   final List<String?> requestedMediaSourceIds = <String?>[];
   final List<int?> requestedStartTicks = <int?>[];
   final List<bool> requestedDirectPlay = <bool>[];
@@ -186,6 +220,7 @@ class _TestResolver extends MediaStreamResolver {
     bool enableTranscoding = true,
   }) async {
     calls++;
+    if (resolveEntered?.isCompleted == false) resolveEntered!.complete();
     final gate = resolveGate;
     if (gate != null) {
       resolveGate = null;
@@ -195,7 +230,7 @@ class _TestResolver extends MediaStreamResolver {
     requestedStartTicks.add(startTimeTicks);
     requestedDirectPlay.add(enableDirectPlay);
     requestedDirectStream.add(enableDirectStream);
-    final type = (mediaItem as Map<String, dynamic>)['Type'];
+    final type = mediaItem is Map ? mediaItem['Type'] : (mediaItem as AggregatedItem).type;
     final isLive = type == 'TvChannel' || type == 'LiveTvChannel';
     return StreamResolutionResult(
       streamUrl: 'https://example.test/session-$calls',
@@ -243,6 +278,7 @@ class _TestService implements PlayerService {
   final List<String> events = <String>[];
   final List<_ProgressRequest> progressRequests = <_ProgressRequest>[];
   final reportedVolumes = <(int?, bool?)>[];
+  final stoppedItemIds = <String>[];
   final List<StreamResolutionResult> stoppedResolutions =
       <StreamResolutionResult>[];
   final List<StreamResolutionResult> transcodingStops =
@@ -292,6 +328,7 @@ class _TestService implements PlayerService {
     bool releaseLiveStream = true,
   }) async {
     events.add('stop:${resolution.playSessionId}');
+    stoppedItemIds.add(mediaItem is Map ? mediaItem['Id'].toString() : mediaItem.toString());
     stoppedResolutions.add(resolution);
   }
 
@@ -316,7 +353,366 @@ PlaybackManager _manager(
   ..setResolver(resolver)
   ..setPlayerService(service);
 
+class _CallerClient extends Fake implements MediaServerClient {}
+class _CallerFactory extends Fake implements MediaServerClientFactory {
+  @override
+  MediaServerClient? getClientIfExists(String serverId) => _CallerClient();
+}
+class _CallerBrowse extends Fake implements MediaBrowseService {
+  @override
+  List<String> dropRecents() => const [];
+}
+class _CallerStore extends Fake implements LastPlaybackSessionStore {
+  @override
+  Future<void> save(LastPlaybackSession session) async {}
+}
+class _CallerDownloads extends Fake implements OfflineStreamResolver {
+  @override
+  Future<OfflineStreamResult?> resolve(String itemId) async => OfflineStreamResult(
+    url: '/fixture/$itemId.mp3', mediaSourceId: itemId,
+    mediaStreams: const [{'Type': 'Audio', 'Index': 0, 'Codec': 'mp3'}],
+  );
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  for (final boundary in ['failureCleanup', 'recoveryDecision']) {
+    test('stale queue occurrence retires after awaited $boundary', () async {
+      final backend = _TestBackend()..throwOnPlayCount = 1;
+      final entered = Completer<void>();
+      final stopGate = Completer<void>();
+      final decision = Completer<PlaybackStartupRecoveryDecision>();
+      final service = _TestService();
+      final manager = _manager(backend, _TestResolver(), service);
+      addTearDown(manager.dispose);
+      if (boundary == 'failureCleanup') {
+        backend.gateStopAt = 2;
+        backend.stopGate = stopGate;
+        backend.stopEntered = entered;
+      } else {
+        manager.setStartupRecoveryDecider((_) {
+          entered.complete();
+          return decision.future;
+        });
+      }
+      final a = {'Id': 'a', 'Type': 'Movie'};
+      final b = {'Id': 'b', 'Type': 'Movie'};
+      final c = {'Id': 'c', 'Type': 'Movie'};
+      manager.queueService.setQueue([a, b, c]);
+      final pending = manager.tryPlayFromQueue(1);
+      await entered.future;
+      manager.queueService.removeAt(1);
+      if (boundary == 'failureCleanup') {
+        stopGate.complete();
+      } else {
+        decision.complete(PlaybackStartupRecoveryDecision.retryWithTranscode);
+      }
+      expect(await pending, isFalse);
+      expect(service.stoppedItemIds, ['b']);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.idle);
+      expect(await manager.tryPlayFromQueue(1), isTrue);
+      expect(service.stoppedResolutions.where((r) => r.playSessionId == 'session-1'), hasLength(1));
+    });
+  }
+
+
+  for (final recursion in ['clientTranscode', 'trackMatch']) {
+    test('stale pre-binding $recursion resolution is retired before recursion', () async {
+      final backend = _TestBackend();
+      final resolver = _TestResolver()..resolveGate = Completer<void>()..resolveEntered = Completer<void>();
+      final service = _TestService();
+      final manager = _manager(backend, resolver, service);
+      addTearDown(manager.dispose);
+      if (recursion == 'clientTranscode') {
+        manager.setTranscodeSelector((_) => 'fixture capability');
+      } else {
+        resolver.playMethod = StreamPlayMethod.transcode;
+        resolver.mediaStreams = const [{'Type': 'Audio', 'Index': 1, 'Codec': 'aac'}];
+        manager.audioTrackSelector = (_, _) => 1;
+      }
+      final a = {'Id': 'a', 'Type': 'Movie'};
+      final b = {'Id': 'b', 'Type': 'Movie'};
+      final c = {'Id': 'c', 'Type': 'Movie'};
+      manager.queueService.setQueue([a, b, c]);
+      final gate = resolver.resolveGate!;
+      final pending = manager.tryPlayFromQueue(1);
+      await resolver.resolveEntered!.future;
+      manager.queueService.removeAt(1);
+      gate.complete();
+      expect(await pending, isFalse);
+      expect(backend.playedUrls, isEmpty);
+      expect(service.stoppedItemIds, ['b']);
+      expect(service.stoppedResolutions, hasLength(1));
+      expect(manager.bringupState.phase, PlaybackBringupPhase.idle);
+      expect(await manager.tryPlayFromQueue(1), isTrue);
+      expect(service.stoppedResolutions.where((r) => r.playSessionId == 'session-1'), hasLength(1));
+    });
+  }
+
+
+  for (final caller in ['mediaSession', 'CarPlay']) {
+    for (final type in ['Audio', 'Book']) {
+      for (final downloaded in [false, true]) {
+        test('$caller $type queue selection survives busy navigation downloaded=$downloaded', () async {
+          debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+          final backend = _TestBackend()..stopGate = Completer<void>()
+            ..stopEntered = Completer<void>()..gateStopAt = 1;
+          final resolver = _TestResolver();
+          final manager = _manager(backend, resolver, _TestService());
+          if (downloaded) {
+            manager.setResolver(LocalFirstMediaStreamResolver(inner: resolver, offline: _CallerDownloads()));
+          }
+          final items = [for (final id in ['a', 'b', 'c']) AggregatedItem(
+            id: id, serverId: 'fixture', rawData: {'Id': id, 'Type': type, 'MediaType': 'Audio', 'Name': id})];
+          manager.queueService.setQueue(items);
+          MoonfinAudioHandler? audio;
+          CarPlayService? car;
+          const channel = MethodChannel('com.moonfin/carplay');
+          const codec = StandardMethodCodec();
+          final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+          messenger.setMockMethodCallHandler(channel, (_) async => null);
+          addTearDown(() async {
+            car?.dispose();
+            if (audio != null) await audio!.stop();
+            messenger.setMockMethodCallHandler(channel, null);
+            manager.dispose();
+            debugDefaultTargetPlatformOverride = null;
+          });
+          Future<Object?> select() async {
+            if (caller == 'mediaSession') {
+              audio = MoonfinAudioHandler(manager, _CallerFactory(), _CallerBrowse(), _CallerStore());
+              await audio!.skipToQueueItem(2);
+              return null;
+            }
+            car = CarPlayService(browse: _CallerBrowse(), manager: manager)..start();
+            ByteData? reply;
+            await messenger.handlePlatformMessage(channel.name,
+              codec.encodeMethodCall(const MethodCall('skipToQueueItem', {'index': 2})), (data) => reply = data);
+            return codec.decodeEnvelope(reply!);
+          }
+          final gate = backend.stopGate!;
+          final first = manager.tryPlayFromQueue(1);
+          await backend.stopEntered!.future;
+          var done = false;
+          final selection = select().then((value) { done = true; return value; });
+          await Future<void>.delayed(Duration.zero);
+          try {
+            expect(done, isFalse);
+            expect(backend.stopCalls, 1);
+            expect(await manager.tryPlayFromQueue(0), isFalse);
+          } finally {
+            gate.complete();
+            await first;
+            await selection;
+          }
+          if (caller == 'CarPlay') expect(await selection, {'ok': true});
+          expect(manager.queueService.currentIndex, 2);
+          expect(manager.queueService.currentItem, same(items[2]));
+          expect(backend.playedUrls, hasLength(2));
+          if (downloaded) {
+            expect(resolver.calls, 0, reason: 'actual local-first path must not fall back to the server');
+            expect(backend.playedUrls.last, '/fixture/c.mp3');
+          }
+        });
+      }
+    }
+  }
+
+
+  for (final mutation in ['append', 'remove', 'replaceSame', 'reorderSame', 'clear', 'cursorSame']) {
+    for (final duringOpen in [false, true]) {
+      test('owned queue lifecycle handles $mutation duringOpen=$duringOpen', () async {
+        final backend = _TestBackend();
+        final resolver = _TestResolver();
+        final entered = Completer<void>();
+        final gate = Completer<void>();
+        if (duringOpen) {
+          backend.playGate = gate;
+          backend.onPlay = (_) { if (!entered.isCompleted) entered.complete(); };
+        } else {
+          resolver.resolveGate = gate;
+          resolver.resolveEntered = entered;
+        }
+        final service = _TestService();
+        final manager = _manager(backend, resolver, service);
+        addTearDown(manager.dispose);
+        final a = {'Id': 'a', 'Type': 'Movie'};
+        final b = {'Id': 'b', 'Type': 'Movie'};
+        final c = {'Id': 'c', 'Type': 'Movie'};
+        final queue = manager.queueService..setQueue([a, b, a]);
+        final pending = manager.tryPlayFromQueue(2);
+        await entered.future;
+        switch (mutation) {
+          case 'append': queue.addItems([c]);
+          case 'remove': queue.removeAt(2);
+          case 'replaceSame': queue.setQueue([a, b, a], startIndex: 2);
+          case 'reorderSame': queue.reorder(0, 3); queue.jumpTo(2);
+          case 'clear': queue.clear();
+          case 'cursorSame': queue.jumpTo(0);
+        }
+        gate.complete();
+        expect(await pending, mutation == 'append');
+        expect(backend.playing, mutation == 'append');
+        expect(backend.playedUrls.length, duringOpen || mutation == 'append' ? 1 : 0);
+        if (mutation != 'append') {
+          expect(service.stoppedItemIds, ['a']);
+          expect(service.stoppedResolutions, hasLength(1));
+        }
+      });
+    }
+  }
+
+  test('superseded opening cannot stop newer playback or duplicate its old report', () async {
+    final backend = _TestBackend()..playGate = Completer<void>();
+    final gate = backend.playGate!;
+    final opened = Completer<void>();
+    backend.onPlay = (_) { if (!opened.isCompleted) opened.complete(); };
+    final resolver = _TestResolver();
+    final service = _TestService();
+    final manager = _manager(backend, resolver, service);
+    addTearDown(manager.dispose);
+    final a = {'Id': 'a', 'Type': 'Movie'};
+    final b = {'Id': 'b', 'Type': 'Movie'};
+    final c = {'Id': 'c', 'Type': 'Movie'};
+    manager.queueService.setQueue([a, b]);
+    final old = manager.tryPlayFromQueue(1);
+    await opened.future;
+    await manager.playItems([c]);
+    final ready = manager.bringupState;
+    final stops = backend.stopCalls;
+    gate.complete();
+    expect(await old, isFalse);
+    expect(backend.playing, isTrue);
+    expect(backend.stopCalls, stops);
+    expect(manager.bringupState, same(ready));
+    expect(manager.queueService.currentItem, same(c));
+    expect(service.stoppedItemIds, ['b']);
+    expect(service.stoppedResolutions.single.playSessionId, 'session-1');
+  });
+
+  test('a newer ready session survives completion of stale cleanup stop', () async {
+    final backend = _TestBackend()..playGate = Completer<void>()
+      ..stopGate = Completer<void>()..stopEntered = Completer<void>()..gateStopAt = 2;
+    final openGate = backend.playGate!;
+    final stopGate = backend.stopGate!;
+    final opened = Completer<void>();
+    backend.onPlay = (_) { if (!opened.isCompleted) opened.complete(); };
+    final manager = _manager(backend, _TestResolver(), _TestService());
+    addTearDown(manager.dispose);
+    final a = {'Id': 'a', 'Type': 'Movie'};
+    final b = {'Id': 'b', 'Type': 'Movie'};
+    final c = {'Id': 'c', 'Type': 'Movie'};
+    manager.queueService.setQueue([a, b, c]);
+    final old = manager.tryPlayFromQueue(1);
+    await opened.future;
+    manager.queueService.removeAt(1);
+    openGate.complete();
+    await backend.stopEntered!.future;
+    await manager.startQueuedPlayback();
+    final ready = manager.bringupState;
+    stopGate.complete();
+    expect(await old, isFalse);
+    expect(backend.playing, isTrue);
+    expect(manager.bringupState, same(ready));
+    expect(manager.queueService.currentItem, same(c));
+  });
+
+  test('failed stale cleanup surfaces once and remains retryable', () async {
+    final backend = _TestBackend()..playGate = Completer<void>()..throwOnStopCount = 2;
+    final gate = backend.playGate!;
+    final opened = Completer<void>();
+    backend.onPlay = (_) { if (!opened.isCompleted) opened.complete(); };
+    final service = _TestService();
+    final manager = _manager(backend, _TestResolver(), service);
+    addTearDown(manager.dispose);
+    final a = {'Id': 'a', 'Type': 'Movie'};
+    final b = {'Id': 'b', 'Type': 'Movie'};
+    final c = {'Id': 'c', 'Type': 'Movie'};
+    manager.queueService.setQueue([a, b, c]);
+    final pending = manager.tryPlayFromQueue(1);
+    await opened.future;
+    manager.queueService.removeAt(1);
+    final failed = expectLater(pending, throwsStateError);
+    gate.complete();
+    await failed;
+    expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+    expect(manager.canNavigateQueue, isTrue);
+    expect(service.stoppedItemIds, ['b']);
+    backend.throwOnStopCount = null;
+    expect(await manager.tryPlayFromQueue(1), isTrue);
+    expect(service.stoppedItemIds, ['b']);
+  });
+
+
+  test('queue occurrence removed during opening stops captured media and reports once', () async {
+    final backend = _TestBackend()..playGate = Completer<void>();
+    final opened = Completer<void>();
+    backend.onPlay = (_) { if (!opened.isCompleted) opened.complete(); };
+    final resolver = _TestResolver();
+    final service = _TestService();
+    final manager = _manager(backend, resolver, service);
+    addTearDown(manager.dispose);
+    final a = {'Id': 'a', 'Type': 'Movie'};
+    final b = {'Id': 'b', 'Type': 'Movie'};
+    final c = {'Id': 'c', 'Type': 'Movie'};
+    manager.queueService.setQueue([a, b, c]);
+    final gate = backend.playGate!;
+    final pending = manager.tryPlayFromQueue(1);
+    await opened.future;
+    expect(backend.playing, isTrue);
+    manager.queueService.removeAt(1);
+    gate.complete();
+    expect(await pending, isFalse);
+    expect(backend.playing, isFalse);
+    expect(manager.queueService.currentItem, same(c));
+    expect(service.stoppedResolutions.where((r) => r.playSessionId == 'session-1'), hasLength(1));
+    expect(await manager.tryPlayFromQueue(1), isTrue);
+    expect(service.stoppedResolutions.where((r) => r.playSessionId == 'session-1'), hasLength(1));
+  });
+
+  test('queue pre-open stale cleanup retires its resolution before a later retry', () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver()..resolveGate = Completer<void>()..resolveEntered = Completer<void>();
+    final service = _TestService();
+    final manager = _manager(backend, resolver, service);
+    addTearDown(manager.dispose);
+    final a = {'Id': 'a', 'Type': 'Movie'};
+    final b = {'Id': 'b', 'Type': 'Movie'};
+    final c = {'Id': 'c', 'Type': 'Movie'};
+    manager.queueService.setQueue([a, b, c]);
+    final gate = resolver.resolveGate!;
+    final pending = manager.tryPlayFromQueue(1);
+    await resolver.resolveEntered!.future;
+    manager.queueService.removeAt(1);
+    gate.complete();
+    expect(await pending, isFalse);
+    expect(await manager.tryPlayFromQueue(1), isTrue);
+    expect(service.stoppedResolutions.where((r) => r.playSessionId == 'session-1'), hasLength(1));
+  });
+
+
+  test('queue occurrence removed during resolution never opens media', () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver()..resolveGate = Completer<void>()..resolveEntered = Completer<void>();
+    final service = _TestService();
+    final manager = _manager(backend, resolver, service);
+    addTearDown(manager.dispose);
+    final a = {'Id': 'a', 'Type': 'Movie'};
+    final b = {'Id': 'b', 'Type': 'Movie'};
+    final c = {'Id': 'c', 'Type': 'Movie'};
+    manager.queueService.setQueue([a, b, c]);
+    final gate = resolver.resolveGate!;
+    final pending = manager.tryPlayFromQueue(1);
+    await resolver.resolveEntered!.future;
+    manager.queueService.removeAt(1);
+    gate.complete();
+    expect(await pending, isFalse);
+    expect(backend.playedUrls, isEmpty);
+    expect(backend.playing, isFalse);
+    expect(manager.queueService.currentItem, same(c));
+  });
+
+
   for (final type in <String>['Movie', 'Episode']) {
     test(
       '$type background stop preserves queue and fresh-resolves position',
