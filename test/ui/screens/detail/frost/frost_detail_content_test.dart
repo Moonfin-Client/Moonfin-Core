@@ -507,6 +507,22 @@ void main() {
     expect(find.text('Movie (2024) - 4K.mkv'), findsOneWidget);
   });
 
+  testWidgets("the Details tab shows the picked version's runtime", (
+    tester,
+  ) async {
+    const ticksPerMinute = 60 * 1000 * 1000 * 10;
+    final data = movieWithTracks();
+    data['RunTimeTicks'] = 100 * ticksPerMinute;
+    (data['MediaSources'] as List).first['RunTimeTicks'] = 115 * ticksPerMinute;
+    await pumpContent(tester, viewModel('Movie', data: data));
+    await tester.pump();
+
+    await tester.tap(find.text('Details'));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('1h 40m'), findsNothing);
+    expect(find.text('1h 55m'), findsWidgets);
+  });
+
   testWidgets('a phone gets the sheet with its tabs across the top', (
     tester,
   ) async {

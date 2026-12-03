@@ -949,8 +949,13 @@ class NouveauHeroState extends State<NouveauHero> {
           if (runtime != null && item.type != 'Series') {
             addText(formatRuntimeShort(runtime));
 
-            final use24 = widget.prefs.get(UserPreferences.use24HourClock);
-            addText(l10n.endsAt(detailEndsAt(item, runtime, use24Hour: use24)));
+            final end = detailEndsAt(
+              item,
+              runtime,
+              use24Hour: widget.prefs.get(UserPreferences.use24HourClock),
+              episodes: widget.viewModel.episodes,
+            );
+            addText(l10n.endsAt(end));
           }
         default:
           break;

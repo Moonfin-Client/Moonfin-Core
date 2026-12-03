@@ -4800,8 +4800,12 @@ class DetailMetadataRow extends StatelessWidget {
               final h = runtime.inHours;
               final m = runtime.inMinutes.remainder(60);
               parts.add(_text(theme, h > 0 ? '${h}h ${m}m' : '${m}m'));
-              final use24 = prefs.get(UserPreferences.use24HourClock);
-              final endsAt = detailEndsAt(item, runtime, use24Hour: use24);
+              final endsAt = detailEndsAt(
+                item,
+                runtime,
+                use24Hour: prefs.get(UserPreferences.use24HourClock),
+                episodes: episodes,
+              );
               parts.add(_text(theme, l10n.endsAt(endsAt)));
             }
           case DetailMetadataItem.status:
@@ -12285,12 +12289,26 @@ String detailEndsAt(
   AggregatedItem item,
   Duration runtime, {
   required bool use24Hour,
+  List<AggregatedItem> episodes = const [],
   DateTime? now,
 }) {
-  final percentage = item.playedPercentage ?? 0;
-  final left = percentage > 0 && percentage < 100
-      ? runtime * (1 - percentage / 100)
-      : runtime;
+  final Duration left;
+  if (item.type == 'Season') {
+    // A season's played percentage counts episodes, not time.
+    final unwatched = episodes.fold(Duration.zero, (sum, ep) {
+      if (ep.isPlayed) return sum;
+      final rest =
+          (ep.runtime ?? Duration.zero) -
+          (ep.playbackPosition ?? Duration.zero);
+      return rest > Duration.zero ? sum + rest : sum;
+    });
+    left = unwatched > Duration.zero ? unwatched : runtime;
+  } else {
+    final percentage = item.playedPercentage ?? 0;
+    left = percentage > 0 && percentage < 100
+        ? runtime * (1 - percentage / 100)
+        : runtime;
+  }
   return formatClockTime(
     (now ?? DateTime.now()).add(left),
     use24Hour: use24Hour,

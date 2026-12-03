@@ -963,8 +963,13 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
                 ],
               ),
             );
-            final use24 = widget.prefs.get(UserPreferences.use24HourClock);
-            addText(l10n.endsAt(detailEndsAt(item, runtime, use24Hour: use24)));
+            final end = detailEndsAt(
+              item,
+              runtime,
+              use24Hour: widget.prefs.get(UserPreferences.use24HourClock),
+              episodes: _vm.episodes,
+            );
+            addText(l10n.endsAt(end));
           }
         case DetailMetadataItem.status:
           final status = item.status;

@@ -8,6 +8,8 @@ AggregatedItem _item({
   String type = 'Movie',
   int? runtimeMinutes,
   double? playedPercentage,
+  bool played = false,
+  int? positionMinutes,
 }) => AggregatedItem(
   id: 'item',
   serverId: 'server',
@@ -16,8 +18,12 @@ AggregatedItem _item({
     'Type': type,
     if (runtimeMinutes != null)
       'RunTimeTicks': runtimeMinutes * _ticksPerMinute,
-    if (playedPercentage != null)
-      'UserData': {'PlayedPercentage': playedPercentage},
+    'UserData': {
+      'PlayedPercentage': ?playedPercentage,
+      'Played': played,
+      if (positionMinutes != null)
+        'PlaybackPositionTicks': positionMinutes * _ticksPerMinute,
+    },
   },
 );
 
@@ -90,6 +96,44 @@ void main() {
       const runtime = Duration(minutes: 60);
 
       expect(detailEndsAt(item, runtime, use24Hour: true, now: now), '20:48');
+    });
+
+    test('counts a season down by what is left of its episodes', () {
+      final season = _item(type: 'Season', playedPercentage: 50);
+      final episodes = [
+        _item(type: 'Episode', runtimeMinutes: 20, played: true),
+        _item(type: 'Episode', runtimeMinutes: 60, positionMinutes: 15),
+        _item(type: 'Episode', runtimeMinutes: 30),
+      ];
+
+      expect(
+        detailEndsAt(
+          season,
+          const Duration(minutes: 110),
+          use24Hour: true,
+          episodes: episodes,
+          now: now,
+        ),
+        '21:03',
+      );
+    });
+
+    test('runs a fully watched season from the start', () {
+      final season = _item(type: 'Season', playedPercentage: 100);
+      final episodes = [
+        _item(type: 'Episode', runtimeMinutes: 20, played: true),
+      ];
+
+      expect(
+        detailEndsAt(
+          season,
+          const Duration(minutes: 20),
+          use24Hour: true,
+          episodes: episodes,
+          now: now,
+        ),
+        '20:08',
+      );
     });
   });
 }

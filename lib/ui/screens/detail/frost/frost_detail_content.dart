@@ -594,7 +594,11 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   ) {
     final locale = Localizations.localeOf(context).toString();
     final released = item.premiereDate;
-    final runtime = item.runtime;
+    final source = selectedMediaSourceForItem(
+      item,
+      widget.selectedMediaSourceId,
+    );
+    final runtime = detailRuntimeForItem(item, source, episodes: _vm.episodes);
     final crew = sections.shows(DetailSection.crew);
     final studios = sections.shows(DetailSection.studios)
         ? _names(item.studios)
@@ -605,8 +609,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       if (studios != null) _Row(l10n.studios, studios),
       if (released != null)
         _Row(l10n.releaseDateLabel, DateFormat.yMMMd(locale).format(released)),
-      if (runtime != null && runtime > Duration.zero)
-        _Row(l10n.runtimeLabel, formatRuntimeShort(runtime)),
+      if (runtime != null) _Row(l10n.runtimeLabel, formatRuntimeShort(runtime)),
       if (item.officialRating case final rating? when rating.isNotEmpty)
         _Row(l10n.detailMetadataParentalRating, rating),
       if (directors != null)
@@ -615,10 +618,6 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       if (item.genres.isNotEmpty) _Row(l10n.genres, item.genres.join(', ')),
     ];
 
-    final source = selectedMediaSourceForItem(
-      item,
-      widget.selectedMediaSourceId,
-    );
     final streams = source == null
         ? const <Map<String, dynamic>>[]
         : mediaSourceStreams(source);
