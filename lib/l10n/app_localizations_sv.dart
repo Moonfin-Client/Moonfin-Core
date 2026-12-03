@@ -13342,6 +13342,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'Spelar upp 5.1- och 7.1-ljud som 3D-stereo, så att surroundljudet kommer från alla håll runt dig. Fungerar endast när hörlurar är anslutna.';
 
   @override
+  String get atmosSpeakerLayout => 'Atmos speaker layout';
+
+  @override
+  String get atmosSpeakerLayoutDescription =>
+      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+
+  @override
   String get loudnessTarget => 'Ljudstyrkemål';
 
   @override

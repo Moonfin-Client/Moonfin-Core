@@ -13296,6 +13296,13 @@ class AppLocalizationsTr extends AppLocalizations {
       '5.1 ve 7.1 sesi 3B stereo olarak çalar; böylece surround ses etrafınızdan geliyormuş gibi duyulur. Yalnızca kulaklık bağlıyken kullanılır.';
 
   @override
+  String get atmosSpeakerLayout => 'Atmos speaker layout';
+
+  @override
+  String get atmosSpeakerLayoutDescription =>
+      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+
+  @override
   String get loudnessTarget => 'Ses seviyesi hedefi';
 
   @override

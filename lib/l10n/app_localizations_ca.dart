@@ -13501,6 +13501,13 @@ class AppLocalizationsCa extends AppLocalizations {
       'Reprodueix l\'àudio 5.1 i 7.1 com a estèreo 3D, de manera que el so envoltant t\'arriba de tot arreu. Només s\'utilitza mentre hi ha auriculars connectats.';
 
   @override
+  String get atmosSpeakerLayout => 'Atmos speaker layout';
+
+  @override
+  String get atmosSpeakerLayoutDescription =>
+      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+
+  @override
   String get loudnessTarget => 'Sonoritat objectiu';
 
   @override

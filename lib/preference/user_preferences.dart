@@ -2961,6 +2961,11 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: 'off',
   );
 
+  static final atmosSpeakerLayout = Preference(
+    key: 'atmos_speaker_layout',
+    defaultValue: 'off',
+  );
+
   static final customMpvConfEnabled = Preference(
     key: 'custom_mpv_conf_enabled',
     defaultValue: false,

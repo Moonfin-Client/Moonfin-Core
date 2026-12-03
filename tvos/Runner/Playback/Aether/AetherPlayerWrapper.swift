@@ -1026,6 +1026,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         var nightMode = false
         var binaural = false
         var loudnessTargetLUFS: Double?
+        var atmosLayout: SpatialSpeakerLayout?
         var declaredDuration: Double?
         var forwardBufferSegments: Int?
     }
@@ -1268,6 +1269,8 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             matchContentEnabled: displayCriteriaMatchingEnabled(),
             panelIsInHDRMode: panelIsInHDRMode(),
             audioBridgeMode: sourceConfiguration.audioBridgeLossless ? .lossless : .surroundCompat,
+            // The engine is built without its object audio decoders, so this only affects E-AC-3 Atmos on the software decode path.
+            objectAudioRendering: sourceConfiguration.atmosLayout.map { .render($0) } ?? .off,
             isLive: isLiveSession,
             audioOnly: audioOnly,
             dvrWindowSeconds: isLiveSession && !isRemotePlaylist ? 1800 : nil,

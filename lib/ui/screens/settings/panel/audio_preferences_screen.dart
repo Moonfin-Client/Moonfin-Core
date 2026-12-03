@@ -385,6 +385,24 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
                     subtitle: l10n.binauralHeadphonesSubtitle,
                     icon: Icons.headphones,
                   ),
+                if (PlatformDetection.isAppleTV)
+                  StringPickerPreferenceTile(
+                    preference: UserPreferences.atmosSpeakerLayout,
+                    title: l10n.atmosSpeakerLayout,
+                    description: l10n.atmosSpeakerLayoutDescription,
+                    icon: Icons.speaker_group,
+                    options: {
+                      'off': l10n.off,
+                      for (final layout in const [
+                        '5.1.2',
+                        '5.1.4',
+                        '7.1.2',
+                        '7.1.4',
+                        '9.1.6',
+                      ])
+                        layout: layout,
+                    },
+                  ),
               ],
             ),
             if (isManual && _showPassthroughToggles) ...[

@@ -481,6 +481,7 @@ class NativeApplePlayerBackend
       'loudnessTargetLufs': int.tryParse(
         _prefs.get(UserPreferences.loudnessTargetLufs),
       ),
+      'atmosSpeakerLayout': _prefs.get(UserPreferences.atmosSpeakerLayout),
       'forwardBufferSegments': aetherForwardBufferSegments(
         _prefs.get(UserPreferences.bufferAhead),
       ),

@@ -13428,6 +13428,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Преобразует звук 5.1 и 7.1 в объёмное 3D-стерео. Работает только при подключённых наушниках.';
 
   @override
+  String get atmosSpeakerLayout => 'Atmos speaker layout';
+
+  @override
+  String get atmosSpeakerLayoutDescription =>
+      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+
+  @override
   String get loudnessTarget => 'Целевая громкость';
 
   @override

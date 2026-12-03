@@ -2061,6 +2061,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
           subtitle: l10n.binauralHeadphonesSubtitle,
           keywords: ['spatial', 'surround', '3d', 'airpods'],
         ),
+      if (PlatformDetection.isAppleTV)
+        audio.leaf(
+          'atmos_speaker_layout',
+          l10n.atmosSpeakerLayout,
+          subtitle: l10n.atmosSpeakerLayoutDescription,
+          keywords: ['atmos', 'dolby', 'height', 'speakers', 'av1'],
+        ),
       audio.leaf(
         'pref_max_audio_channels',
         l10n.settingsMaxAudioChannels,
