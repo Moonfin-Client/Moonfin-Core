@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart'
@@ -1138,6 +1139,18 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
       await AppExit.prepareForExit().timeout(const Duration(seconds: 5));
     } catch (_) {}
     await windowManager.destroy();
+  }
+
+  // Cmd+Q on macOS quits without closing the window, so it never reaches
+  // onWindowClose and needs the same teardown here.
+  @override
+  Future<AppExitResponse> didRequestAppExit() async {
+    if (PlatformDetection.isDesktop) {
+      try {
+        await AppExit.prepareForExit().timeout(const Duration(seconds: 5));
+      } catch (_) {}
+    }
+    return AppExitResponse.exit;
   }
 
   @override

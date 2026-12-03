@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../data/database/offline_database.dart';
+import '../data/services/background_download_coordinator.dart';
 import '../playback/mpv_player_registry.dart';
 import 'platform_detection.dart';
 
@@ -26,7 +27,11 @@ class AppExit {
   static Future<void> prepareForExit() => _teardown ??= _tearDown();
 
   static Future<void> _tearDown() async {
-    await MpvPlayerRegistry.instance.disposeAll();
+    await Future.wait([
+      MpvPlayerRegistry.instance.disposeAll(),
+      if (GetIt.instance.isRegistered<BackgroundDownloadCoordinator>())
+        GetIt.instance<BackgroundDownloadCoordinator>().pauseForExit(),
+    ]);
     if (GetIt.instance.isRegistered<OfflineDatabase>()) {
       try {
         await GetIt.instance<OfflineDatabase>().close();

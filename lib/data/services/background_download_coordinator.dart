@@ -223,12 +223,81 @@ class BackgroundDownloadCoordinator {
   Future<Set<Task>> nativeTasks() async =>
       (await FileDownloader().allTasks(allGroups: true)).toSet();
 
-  /// Re-enqueues tasks whose records outlived their native task. Records
+  /// Restarts tasks whose records outlived their native task. Records
   /// deleted beforehand stay dead.
   Future<void> rescheduleKilledTasks() async {
     if (!isSupported) return;
     try {
-      await FileDownloader().rescheduleKilledTasks();
+      if (PlatformDetection.isDesktop) {
+        await _restartDesktopTasks();
+      } else {
+        await FileDownloader().rescheduleKilledTasks();
+      }
+    } catch (_) {}
+  }
+
+  /// Desktop transfers die with the app. A task paused on the way out, or one
+  /// whose last attempt failed partway, has resume data and continues from its
+  /// temp file. The rest start over, as the plugin's own reschedule does.
+  Future<void> _restartDesktopTasks() async {
+    final downloader = FileDownloader();
+    final native = await nativeTasks();
+    final records = await downloader.database.allRecords(group: mediaGroup);
+    for (final record in records) {
+      final task = record.task;
+      if (task is! DownloadTask) continue;
+      final restart = switch (record.status) {
+        TaskStatus.paused => true,
+        TaskStatus.enqueued ||
+        TaskStatus.running ||
+        TaskStatus.waitingToRetry => !native.contains(task),
+        _ => false,
+      };
+      if (!restart || await downloader.resume(task)) continue;
+      await downloader.database.deleteRecordWithId(task.taskId);
+      await downloader.enqueue(task);
+    }
+  }
+
+  /// Pauses the running media tasks that can resume, so the plugin saves their
+  /// resume data before a desktop app quits. Desktop transfers run inside the
+  /// app's process, and one killed mid-transfer starts over from byte 0.
+  Future<void> pauseForExit() async {
+    if (!PlatformDetection.isDesktop || _initFuture == null) return;
+    try {
+      final downloader = FileDownloader();
+      final tasks = (await downloader.allTasks(group: mediaGroup))
+          .whereType<DownloadTask>()
+          .where((task) => task.allowPause);
+      final pausing = <String>{};
+      await Future.wait(
+        tasks.map((task) async {
+          // A task only knows it can resume once the server answers, so one
+          // still waiting in the queue is left alone and starts fresh next
+          // launch.
+          final canResume = await downloader
+              .taskCanResume(task)
+              .timeout(
+                const Duration(milliseconds: 300),
+                onTimeout: () => false,
+              );
+          if (canResume && await downloader.pause(task)) {
+            pausing.add(task.taskId);
+          }
+        }),
+      );
+      // The plugin stores the resume data before it marks the record paused.
+      final deadline = DateTime.now().add(const Duration(seconds: 3));
+      while (pausing.isNotEmpty && DateTime.now().isBefore(deadline)) {
+        final records = await downloader.database.allRecords(group: mediaGroup);
+        pausing.retainAll({
+          for (final r in records)
+            if (r.status == TaskStatus.running) r.taskId,
+        });
+        if (pausing.isNotEmpty) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+      }
     } catch (_) {}
   }
 
