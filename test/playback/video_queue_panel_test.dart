@@ -54,6 +54,49 @@ Widget host(
 );
 
 void main() {
+  for (final enabled in [false, true]) {
+    testWidgets('shared Episode-style rows retain default focus policy enabled=$enabled', (tester) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      var calls = 0;
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en')],
+        home: Scaffold(body: PlayerMediaRow(
+          item: movie('episode', 'Episode row'), imageUrl: null,
+          isPlaying: false, showOverview: false, focusNode: node,
+          onSelect: enabled ? () { calls++; } : null,
+        )),
+      ));
+      node.requestFocus();
+      await tester.pump();
+      expect(node.hasFocus, enabled);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(calls, enabled ? 1 : 0);
+    });
+  }
+
+  testWidgets('read-only queue supports D-pad browsing without activation', (tester) async {
+    final queue = QueueService()..setQueue(List.generate(50, (i) => movie('$i', 'Row $i')));
+    addTearDown(queue.dispose);
+    var calls = 0;
+    await tester.pumpWidget(host(queue, canNavigate: () => false, select: (_) async { calls++; }));
+    await tester.pumpAndSettle();
+    expect(Focus.of(tester.element(find.text('Row 0'))).hasFocus, isTrue);
+    for (var i = 0; i < 10; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Row 10'), findsOneWidget);
+    expect(Focus.of(tester.element(find.text('Row 10'))).hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.tap(find.text('Row 10'));
+    await tester.pumpAndSettle();
+    expect(calls, 0);
+    expect(queue.currentIndex, 0);
+  });
+
+
   testWidgets('startup failure after cursor commit permits retry of that current occurrence', (tester) async {
     final queue = QueueService();
     addTearDown(queue.dispose);

@@ -246,6 +246,7 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
                                             : const {},
                                       );
                                 return PlayerMediaRow(
+                                  focusableWhenDisabled: true,
                                   key: ValueKey('queue-item-$index'),
                                   item: item,
                                   imageUrl: _imageUrl(raw),

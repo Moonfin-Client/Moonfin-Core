@@ -8,9 +8,12 @@ class _CapturingBackend extends Fake implements PlayerBackend {
   int stops = 0;
   int playCalls = 0;
   int remainingPlayFailures = 0;
+  Completer<void>? playGate;
+  Completer<void>? playEntered;
   final seeks = <Duration>[];
   Completer<void>? stopGate;
   int? gatedStopNumber;
+  Completer<void>? stopEntered;
   final completed = StreamController<bool>.broadcast(sync: true);
 
   @override
@@ -62,6 +65,10 @@ class _CapturingBackend extends Fake implements PlayerBackend {
   }) async {
     payload = mediaItem as Map<String, dynamic>;
     playCalls++;
+    final gate = playGate;
+    playGate = null;
+    if (playEntered?.isCompleted == false) playEntered!.complete();
+    await gate?.future;
     if (remainingPlayFailures > 0) {
       remainingPlayFailures--;
       throw StateError('fixture preroll failure');
@@ -72,6 +79,7 @@ class _CapturingBackend extends Fake implements PlayerBackend {
   Future<void> stop() async {
     stops++;
     if (gatedStopNumber == null || stops == gatedStopNumber) {
+      if (stopEntered?.isCompleted == false) stopEntered!.complete();
       await stopGate?.future;
     }
   }
@@ -114,8 +122,11 @@ class _StubResolver extends MediaStreamResolver {
   _StubResolver(this.mediaStreams);
 
   final List<Map<String, dynamic>> mediaStreams;
+  StreamPlayMethod method = StreamPlayMethod.directPlay;
+  int resolves = 0;
   String? gatedId;
   Completer<void>? resolveGate;
+  Completer<void>? resolveEntered;
 
   @override
   Future<StreamResolutionResult> resolve(
@@ -130,14 +141,16 @@ class _StubResolver extends MediaStreamResolver {
     bool enableDirectStream = true,
     bool enableTranscoding = true,
   }) async {
+    resolves++;
     if (mediaItem is Map && mediaItem['Id'] == gatedId) {
+      if (resolveEntered?.isCompleted == false) resolveEntered!.complete();
       await resolveGate?.future;
     }
     return StreamResolutionResult(
     streamUrl: 'http://server.test/stream',
     mediaSourceId: 'source-1',
     playSessionId: 'session-1',
-    playMethod: StreamPlayMethod.directPlay,
+    playMethod: method,
     mediaStreams: mediaStreams,
     mediaType: MediaStreamResolver.detectMediaType(mediaStreams),
     );
@@ -183,6 +196,49 @@ void main() {
     expect(manager.queueService.items, isEmpty);
     expect(manager.queueService.source, isNull);
     manager.dispose();
+  });
+
+  for (final explicitStop in [false, true]) {
+    test('abandoned launch cleans its stopping state after a queue-preserving stop explicitStop=$explicitStop', () async {
+      addTearDown(manager.dispose);
+      await manager.playItems([a]);
+      backend.stopGate = Completer<void>();
+      final background = manager.stopForBackground(a);
+      var active = true;
+      final launch = manager.playItems([b], source: const QueueSource.playlist(), isRequestActive: () => active);
+      await Future<void>.delayed(Duration.zero);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.stoppingPrevious);
+      active = false;
+      final stop = explicitStop ? manager.stop() : Future<void>.value();
+      backend.stopGate!.complete();
+      await Future.wait<dynamic>([background, launch, stop]);
+      expect(manager.queueService.currentItem, same(a));
+      expect(manager.queueService.source, isNull);
+      expect(backend.playCalls, 1);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.idle);
+    });
+  }
+
+  test('abandoned older launch cannot reset a newer resolving launch', () async {
+    addTearDown(manager.dispose);
+    final resolver = _StubResolver(const [])..gatedId = 'c'..resolveGate = Completer<void>();
+    manager.setResolver(resolver);
+    await manager.playItems([a]);
+    backend.stopGate = Completer<void>();
+    final background = manager.stopForBackground(a);
+    final older = manager.playItems([b], isRequestActive: () => false);
+    final newer = manager.playItems([c]);
+    backend.stopGate!.complete();
+    await Future.wait<dynamic>([background, older]);
+    await Future<void>.delayed(Duration.zero);
+    try {
+      expect(manager.queueService.currentItem, same(c));
+      expect(manager.bringupState.phase, PlaybackBringupPhase.resolving);
+    } finally {
+      resolver.resolveGate!.complete();
+      await newer;
+    }
+    expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
   });
 
   test('queue result rejects a replacement made while the selected occurrence stops', () async {
@@ -250,6 +306,150 @@ void main() {
         manager.dispose();
       });
     }
+  }
+
+  test('joined failed stop propagates failure without committing navigation and permits retry', () async {
+    addTearDown(manager.dispose);
+    await manager.playItems([a, b]);
+    backend.stopGate = Completer<void>();
+    final background = manager.stopForBackground(a);
+    final navigation = manager.tryPlayFromQueue(1);
+    final checks = Future.wait([
+      expectLater(background, throwsStateError),
+      expectLater(navigation, throwsStateError),
+    ]);
+    backend.stopGate!.completeError(StateError('fixture stop failed'));
+    await checks;
+    expect(manager.queueService.currentIndex, 0);
+    expect(backend.playCalls, 1);
+    expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+    backend.stopGate = null;
+    expect(await manager.tryPlayFromQueue(1), isTrue);
+  });
+
+  for (final cursorChange in [false, true]) {
+    test('ordinary startup retry stays bound to its selected occurrence cursorChange=$cursorChange', () async {
+      addTearDown(manager.dispose);
+      manager.queueService.setQueue([a, b, a]);
+      backend.remainingPlayFailures = 1;
+      backend.playGate = Completer<void>();
+      backend.playEntered = Completer<void>();
+      final gate = backend.playGate!;
+      final pending = manager.tryPlayFromQueue(2);
+      await backend.playEntered!.future;
+      if (cursorChange) manager.queueService.jumpTo(0);
+      gate.complete();
+      expect(await pending, !cursorChange);
+      expect(backend.playCalls, cursorChange ? 1 : 2);
+    });
+  }
+
+  test('another queued start cannot certify an older navigation operation', () async {
+    addTearDown(manager.dispose);
+    manager.queueService.setQueue([a, b]);
+    backend.playGate = Completer<void>();
+    backend.playEntered = Completer<void>();
+    final gate = backend.playGate!;
+    final pending = manager.tryPlayFromQueue(1);
+    await backend.playEntered!.future;
+    await manager.startQueuedPlayback();
+    expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+    gate.complete();
+    expect(await pending, isFalse);
+    expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+    expect(manager.queueService.currentIndex, 1);
+  });
+
+  for (final recovery in ['transcodeDecision', 'trackMatch']) {
+    test('owned navigation records ready across $recovery re-resolution', () async {
+      addTearDown(manager.dispose);
+      final resolver = _StubResolver(const [{'Type': 'Audio', 'Index': 1, 'Codec': 'aac'}]);
+      manager.setResolver(resolver);
+      if (recovery == 'transcodeDecision') {
+        manager.setTranscodeSelector((_) => 'fixture capability');
+      } else {
+        resolver.method = StreamPlayMethod.transcode;
+        manager.audioTrackSelector = (_, _) => 1;
+      }
+      manager.queueService.setQueue([a, b]);
+      expect(await manager.tryPlayFromQueue(1), isTrue);
+      expect(resolver.resolves, 2);
+      expect(manager.queueService.currentIndex, 1);
+      expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+    });
+  }
+
+  for (final failures in [1, 2]) {
+    test('superseded transcoded startup cannot retry or publish failure after cleanup stop failures=$failures', () async {
+      addTearDown(manager.dispose);
+      final resolver = _StubResolver(const [])..method = StreamPlayMethod.transcode;
+      manager.setResolver(resolver);
+      manager.queueService.setQueue([a, b]);
+      backend.remainingPlayFailures = failures;
+      backend.gatedStopNumber = failures + 1;
+      backend.stopGate = Completer<void>();
+      backend.stopEntered = Completer<void>();
+      final pending = manager.tryPlayFromQueue(1);
+      await backend.stopEntered!.future;
+      await manager.startQueuedPlayback();
+      final newerReady = manager.bringupState;
+      expect(newerReady.phase, PlaybackBringupPhase.ready);
+      backend.stopGate!.complete();
+      expect(await pending, isFalse);
+      expect(backend.playCalls, failures + 1);
+      expect(manager.bringupState, same(newerReady));
+    });
+  }
+
+  test('last-episode selection reports success after actual next-season prefetch appends', () async {
+    addTearDown(manager.dispose);
+    final episode = {'Id': 'last', 'Type': 'Episode'};
+    final following = {'Id': 'following', 'Type': 'Episode'};
+    final resolver = _StubResolver(const [])..gatedId = 'last'
+      ..resolveGate = Completer<void>()..resolveEntered = Completer<void>();
+    manager.setResolver(resolver);
+    var prefetchCalls = 0;
+    manager.setNextSeasonItemsProvider((item, items, index) async {
+      expect(item, same(episode)); expect(index, 1);
+      prefetchCalls++;
+      return [following];
+    });
+    manager.queueService.setQueue([a, episode]);
+    final pending = manager.tryPlayFromQueue(1);
+    await resolver.resolveEntered!.future;
+    expect(prefetchCalls, 1);
+    expect(manager.queueService.items, orderedEquals([a, episode, following]));
+    resolver.resolveGate!.complete();
+    expect(await pending, isTrue);
+    expect(manager.queueService.currentIndex, 1);
+    expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+  });
+
+  for (final mutation in ['append', 'appendBatch', 'clear', 'replaceSameReferences', 'removeReinsert', 'reorderDuplicates', 'cursorSameReference']) {
+    test('startup occurrence guard handles $mutation without confusing duplicate references', () async {
+      addTearDown(manager.dispose);
+      final resolver = _StubResolver(const [])..gatedId = 'a'
+        ..resolveGate = Completer<void>()..resolveEntered = Completer<void>();
+      manager.setResolver(resolver);
+      final queue = manager.queueService..setQueue([a, b, a], startIndex: 1);
+      final pending = manager.tryPlayFromQueue(2);
+      await resolver.resolveEntered!.future;
+      switch (mutation) {
+        case 'append': queue.addToQueue(c);
+        case 'appendBatch': queue.addItems([c]);
+        case 'clear': queue.clear();
+        case 'replaceSameReferences': queue.setQueue([a, b, a], startIndex: 2);
+        case 'removeReinsert': queue.removeAt(2); queue.insertNext(a); queue.jumpTo(2);
+        case 'reorderDuplicates': queue.reorder(0, 3); queue.jumpTo(2);
+        case 'cursorSameReference': queue.jumpTo(0);
+      }
+      resolver.resolveGate!.complete();
+      expect(await pending, mutation == 'append' || mutation == 'appendBatch');
+      if (mutation == 'append' || mutation == 'appendBatch') {
+        expect(queue.currentIndex, 2);
+        expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+      }
+    });
   }
 
   test('preroll recovery retains navigation guard and abandons replaced queues', () async {

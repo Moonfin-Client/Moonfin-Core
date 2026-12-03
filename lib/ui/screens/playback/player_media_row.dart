@@ -19,6 +19,7 @@ class PlayerMediaRow extends StatefulWidget {
   const PlayerMediaRow({
     super.key,
     this.autofocus = false,
+    this.focusableWhenDisabled = false,
     this.contextLabel,
     this.title,
     this.showPlayingIndicator = false,
@@ -41,6 +42,8 @@ class PlayerMediaRow extends StatefulWidget {
   final FocusNode focusNode;
   final VoidCallback? onSelect;
   final bool autofocus;
+  /// Queue-only read-only browsing; disabled Episode rows keep their default.
+  final bool focusableWhenDisabled;
   final String? contextLabel;
   final String? title;
   final bool showPlayingIndicator;
@@ -80,7 +83,7 @@ class _PlayerMediaRowState extends State<PlayerMediaRow> {
           child: Focus(
             focusNode: widget.focusNode,
             autofocus: widget.autofocus,
-            canRequestFocus: widget.onSelect != null,
+            canRequestFocus: widget.onSelect != null || widget.focusableWhenDisabled,
             onFocusChange: (focused) => setState(() => _focused = focused),
             onKeyEvent: (_, event) {
               if (!isActivateKey(event) || widget.onSelect == null) {

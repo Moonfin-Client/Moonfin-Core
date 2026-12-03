@@ -27,6 +27,8 @@ import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/playback/video_player_screen.dart';
 import 'package:moonfin/ui/screens/playback/video_queue_panel.dart';
+import 'package:moonfin/ui/screens/playback/player_media_row.dart';
+import 'package:moonfin/ui/widgets/offline_aware_image.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/ui/widgets/marquee_text.dart';
 import 'package:moonfin/ui/widgets/playback/next_up_overlay.dart';
@@ -37,6 +39,9 @@ import 'package:moonfin/watch_party/silo_watch_party_manager.dart';
 import '../util/media_segment_fakes.dart';
 
 class _Images extends Fake implements ImageApi {
+  @override
+  String getBackdropImageUrl(String itemId, {int? index, int? maxWidth, int? maxHeight, String? tag}) =>
+      'https://server/$itemId/backdrop?tag=$tag';
   @override
   String getChapterImageUrl(
     String itemId, {
@@ -57,6 +62,8 @@ class _UserLibrary implements UserLibraryApi {
 }
 
 class _Client extends Fake implements MediaServerClient {
+  @override
+  String get baseUrl => 'https://server';
   final items = FakeItemsApi();
   final userLibrary = _UserLibrary();
 
@@ -351,7 +358,7 @@ void main() {
       final repeated = AggregatedItem(
         id: 'a',
         serverId: 'server',
-        rawData: {'Id': 'a', 'Name': 'Repeated', 'Type': 'Movie'},
+        rawData: {'Id': 'a', 'Name': 'Repeated', 'Type': 'Movie', 'BackdropImageTags': ['wide']},
       );
       final original = [
         repeated,
@@ -372,7 +379,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(VideoQueuePanel), findsOneWidget);
       expect(DefaultTextStyle.of(tester.element(find.text('Episode'))).style.color, Colors.white);
-      expect(tester.widget<VideoQueuePanel>(find.byType(VideoQueuePanel)).imageUrlForItem, isNotNull);
+      final row = find.byKey(const ValueKey('queue-item-0'));
+      expect(tester.widget<PlayerMediaRow>(row).imageUrl, 'https://server/a/backdrop?tag=wide');
+      final image = find.descendant(of: row, matching: find.byType(OfflineAwareImage));
+      expect(tester.widget<OfflineAwareImage>(image).imageUrl, 'https://server/a/backdrop?tag=wide');
       await tester.tap(find.byTooltip('Next queue item'));
       await tester.pumpAndSettle();
       expect(manager.nextInQueueCalls, 1);

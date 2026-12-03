@@ -22,12 +22,18 @@ class QueueService {
   bool _shuffled = false;
   QueueSource? _source;
   int _revision = 0;
+  int _occurrenceRevision = 0;
 
   /// Synchronous structural revision; cursor changes are checked separately.
   int get revision => _revision;
 
-  void _structureChanged() {
+  /// Changes when existing occurrences may be replaced or shifted. Tail
+  /// appends preserve it; cursor changes must still be checked separately.
+  int get occurrenceRevision => _occurrenceRevision;
+
+  void _structureChanged({bool tailAppend = false}) {
     _revision++;
+    if (!tailAppend) _occurrenceRevision++;
     _queueChangedController.add(null);
   }
 
@@ -81,7 +87,7 @@ class QueueService {
   void addItems(List<dynamic> items) {
     _items.addAll(items);
     _originalOrder.addAll(items);
-    _structureChanged();
+    _structureChanged(tailAppend: true);
   }
 
   void insertNext(dynamic item) {
@@ -94,7 +100,7 @@ class QueueService {
   void addToQueue(dynamic item) {
     _items.add(item);
     _originalOrder.add(item);
-    _structureChanged();
+    _structureChanged(tailAppend: true);
   }
 
   bool next() {
