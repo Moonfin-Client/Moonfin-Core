@@ -94,7 +94,6 @@ class NouveauFilmographyCard extends StatelessWidget {
     behavior: prefs.get(UserPreferences.watchedIndicatorBehavior),
     isPlayed: item.isPlayed,
     itemType: item.type,
-    unplayedCount: item.unplayedItemCount,
   );
 
   @override

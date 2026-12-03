@@ -83,7 +83,6 @@ class NouveauDiscoveryCard extends StatelessWidget {
     behavior: prefs.get(UserPreferences.watchedIndicatorBehavior),
     isPlayed: item.isPlayed,
     itemType: item.type,
-    unplayedCount: item.unplayedItemCount,
   );
 
   Widget? _buildSeerrBadge(BuildContext context) {
