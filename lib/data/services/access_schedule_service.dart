@@ -9,7 +9,8 @@ import 'package:server_core/server_core.dart';
 class AccessScheduleStatus {
   const AccessScheduleStatus.allowed() : allowed = true, nextAccess = null;
 
-  /// [nextAccess] is null when the schedule has no later opening to name.
+  /// [nextAccess] is null when the schedule has no later opening to name, or
+  /// when only the Moonfin plugin could name it.
   const AccessScheduleStatus.denied(this.nextAccess) : allowed = false;
 
   final bool allowed;
@@ -36,8 +37,8 @@ class AccessScheduleStatus {
 /// and says how long until it closes or opens, and that alone decides and
 /// times the looks. Without one, for a user with a schedule the server is
 /// asked whether it's turning them away and its answer decides, and the
-/// schedule on this device's clock times the looks and says when they can
-/// come back.
+/// schedule on this device's clock times the looks. Only the plugin's answer
+/// says when they can come back.
 ///
 /// It looks again just before an opening or closing, when the app comes back
 /// to the foreground and when the server turns a request away. In between it
@@ -235,17 +236,16 @@ class AccessScheduleService extends ChangeNotifier {
     final moment = now();
     final byClock = AccessScheduleEvaluator.isAllowed(_schedules, moment);
     final allowed = refused == null ? byClock : !refused;
-    // The time to come back is worked out on this device's clock, so it's only
-    // named when that clock agrees with the server.
-    final next = allowed || byClock
-        ? null
-        : AccessScheduleEvaluator.nextAccessStart(_schedules, moment);
 
+    // No time to come back is named. The server judges the schedule on its own
+    // clock, which can be in another time zone from this device, and nothing
+    // short of the plugin says which, so a time worked out here can be off by
+    // hours.
     final wasAllowed = _status.allowed;
     _setStatus(
       allowed
           ? const AccessScheduleStatus.allowed()
-          : AccessScheduleStatus.denied(next),
+          : const AccessScheduleStatus.denied(null),
     );
     if (wasAllowed && !allowed) {
       unawaited(_runOnBlocked());

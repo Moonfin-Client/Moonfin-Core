@@ -365,10 +365,12 @@ class _MoonfinAppState extends State<MoonfinApp> {
                               ),
                             ),
                             TimesUpFocusGuard(child: shell),
-                            if (PlatformDetection.isTV) const ScreensaverHost(),
-                            // Last, so nothing sits above it and nothing can be
-                            // reached through it while the schedule is closed.
+                            // Above the app, so nothing can be reached
+                            // through it while the schedule is closed.
                             const TimesUpGate(),
+                            // Above the Time's up screen too, which can stay up
+                            // for hours on a TV that is kept awake.
+                            if (PlatformDetection.isTV) const ScreensaverHost(),
                           ],
                         );
                         if (GlassSettings.usePackageRenderer) {
@@ -740,10 +742,11 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
 
   @override
   Future<bool> didPopRoute() async {
-    if (TimesUpGate.isShowing()) return true;
+    // The screensaver sits above the Time's up screen, so Back closes it first.
     if (PlatformDetection.isTV && _screensaverController.dismissIfVisible()) {
       return true;
     }
+    if (TimesUpGate.isShowing()) return true;
     if (DialogBackSuppressor.consume()) return true;
     if (CustomTVTextField.closeTopKeyboard()) return true;
     if (OverlaySheetController.closeTopSheet()) return true;

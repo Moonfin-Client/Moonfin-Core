@@ -155,6 +155,24 @@
   "@timesUpMessage": {
     "description": "Explanation on the Time's up screen"
   },
+  "timesUpMessageNamed": "{name}'s account isn't available right now.",
+  "@timesUpMessageNamed": {
+    "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timesUpBackIn": "{minutes, plural, =1{Back in 1 minute} other{Back in {minutes} minutes}}",
+  "@timesUpBackIn": {
+    "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "timesUpResumesToday": "You can use it again today at {time}.",
   "@timesUpResumesToday": {
     "description": "When access returns, on the Time's up screen, for a time later today",

@@ -119,7 +119,7 @@ void main() {
       h.elapse(const Duration(seconds: 10));
       expect(h.service.status.allowed, isFalse);
       expect(h.blocked, 1);
-      expect(h.service.status.nextAccess, _at(26, 8));
+      expect(h.service.status.nextAccess, isNull);
 
       h.elapse(const Duration(minutes: 30));
       expect(h.blocked, 1, reason: 'staying out does not stop playback again');
@@ -138,7 +138,7 @@ void main() {
       h.settle();
 
       expect(h.service.status.allowed, isFalse);
-      expect(h.service.status.nextAccess, _at(20, 8));
+      expect(h.service.status.nextAccess, isNull);
       expect(h.blocked, 1);
       h.service.dispose();
     });
@@ -436,7 +436,7 @@ void main() {
     });
   });
 
-  test('a server and clock that agree name the time to come back', () {
+  test('a server and clock that agree still name no time to come back', () {
     fakeAsync((async) {
       final h = _Harness(
         async,
@@ -447,7 +447,8 @@ void main() {
       h.service.setUser('child');
       h.settle();
 
-      expect(h.service.status.nextAccess, _at(20, 8));
+      expect(h.service.isBlocked, isTrue);
+      expect(h.service.status.nextAccess, isNull);
       h.service.dispose();
     });
   });
@@ -797,7 +798,7 @@ void main() {
         h.settle();
 
         expect(h.service.isBlocked, isTrue);
-        expect(h.service.status.nextAccess, _at(20, 8));
+        expect(h.service.status.nextAccess, isNull);
         expect(h.loads, hasLength(1));
         expect(h.asks, 1);
 
