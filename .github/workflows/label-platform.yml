@@ -212,3 +212,46 @@ jobs:
                 if (e.status !== 404) throw e;
               }
             }
+
+      # Issues filed through gh or the API skip the forms and the labels they
+      # apply, but usually keep the form's title tag, so the type comes from that.
+      - name: Apply the type label from the title tag
+        if: >-
+          github.event_name == 'issues' &&
+          (github.event.action == 'opened' || github.event.changes.title)
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const TAGS = {
+              bug: ['Bug'],
+              ui: ['Bug', 'UI'],
+              playback: ['Bug', 'Playback'],
+              seerr: ['Bug', 'Seerr'],
+              feature: ['Feature Request'],
+            };
+
+            const issue = context.payload.issue;
+            const have = issue.labels.map(l => l.name.toLowerCase());
+            if (have.includes('bug') || have.includes('feature request')) return;
+
+            const title = issue.title || '';
+            const prefix = (title.match(/^\s*(?:\[[^\]]*\]\s*)+/) || [''])[0];
+            const tags = [...prefix.matchAll(/\[\s*([^\]]*?)\s*\]/g)].map(m => m[1].toLowerCase());
+            // Some tools write "Feature request: ..." or "Bug: ..." instead of a tag.
+            const word = title.slice(prefix.length).match(/^(feature(?: request)?|bug)\s*:/i);
+            if (word) tags.push(word[1].toLowerCase().startsWith('feature') ? 'feature' : 'bug');
+
+            const labels = tags.some(t => t.startsWith('feature'))
+              ? TAGS.feature
+              : [...new Set(tags.flatMap(t => TAGS[t] || []))];
+            if (!labels.length) {
+              core.info(`No type tag in "${title}", leaving labels alone.`);
+              return;
+            }
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              labels,
+            });
