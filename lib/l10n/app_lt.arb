@@ -375,7 +375,7 @@
     "@failedToLoadFavorites": {
         "description": "Error when favorites cannot be loaded"
     },
-    "retry": "Bandykite dar kartą",
+    "retry": "Bandyti dar kartą",
     "@retry": {
         "description": "Button label to retry a failed operation"
     },
@@ -477,7 +477,7 @@
     "@noSavedBookmarks": {
         "description": "Empty state in book bookmarks dialog"
     },
-    "openBook": "Atidarykite knygą",
+    "openBook": "Atidaryti knygą",
     "@openBook": {
         "description": "Button to open a book for reading"
     },
@@ -540,7 +540,7 @@
     "@scanWithYourPhone": {
         "description": "Instruction shown above a QR code"
     },
-    "audiobookGenres": "Garsinių knygų žanrai",
+    "audiobookGenres": "Audioknygų žanrai",
     "@audiobookGenres": {
         "description": "Title for audiobook genre picker panel"
     },
@@ -628,7 +628,7 @@
     "@quickAccessFavorites": {
         "description": "Subtitle for favorites book rail"
     },
-    "searchAudiobooks": "Ieškokite garso knygų",
+    "searchAudiobooks": "Ieškoti audioknygų",
     "@searchAudiobooks": {
         "description": "Placeholder text in audiobook search bar"
     },
@@ -675,7 +675,7 @@
     "@readyWhenYouAre": {
         "description": "Label shown when no reading progress exists"
     },
-    "details": "Detalės",
+    "details": "Išsami informacija",
     "@details": {
         "description": "Button and title label for detail views"
     },
@@ -728,7 +728,7 @@
     "@nothingMatchesSection": {
         "description": "Empty state for book experience when no items match"
     },
-    "audiobooks": "Garso knygos",
+    "audiobooks": "Audioknygos",
     "@audiobooks": {
         "description": "Audiobooks navigation and tab label"
     },
@@ -809,7 +809,7 @@
     "@readers": {
         "description": "Section header for LibriVox audiobook readers"
     },
-    "openLinks": "Atidarykite nuorodas",
+    "openLinks": "Atidaryti nuorodas",
     "@openLinks": {
         "description": "Section header for external links"
     },
@@ -872,7 +872,7 @@
     "@couldNotLoadSubject": {
         "description": "Error when a discover subject row fails to load"
     },
-    "audiobookDetails": "Garsinės knygos detalės",
+    "audiobookDetails": "Audioknygos išsami informacija",
     "@audiobookDetails": {
         "description": "AppBar title for LibriVox audiobook detail screen"
     },
@@ -885,7 +885,7 @@
             }
         }
     },
-    "audiobookCountLabel": "{count, plural, one{{count} garso knyga} few{{count} garso knygos} many{{count} garso knygos} other{{count} garso knygų}}",
+    "audiobookCountLabel": "{count, plural, =1{1 audioknyga} one{{count} audioknyga} few{{count} audioknygos} other{{count} audioknygų}}",
     "@audiobookCountLabel": {
         "description": "Subtitle showing number of audiobooks by an author",
         "placeholders": {
@@ -1007,7 +1007,7 @@
     "@publicationDateUnknown": {
         "description": "Placeholder when publication date is unknown"
     },
-    "seasonCount": "{count, plural, one{{count} sezonas} few{{count} sezonai} many{{count} sezono} other{{count} sezonų}}",
+    "seasonCount": "{count, plural, =1{1 sezonas} one{{count} sezonas} few{{count} sezonai} other{{count} sezonų}}",
     "@seasonCount": {
         "description": "Number of seasons for a series",
         "placeholders": {
@@ -1333,7 +1333,7 @@
             }
         }
     },
-    "deleteDownloadedFiles": "Ištrinkite atsisiųstus failus",
+    "deleteDownloadedFiles": "Ištrinti atsisiųstus failus",
     "@deleteDownloadedFiles": {
         "description": "Dialog title for deleting downloaded files"
     },
@@ -1418,7 +1418,7 @@
             }
         }
     },
-    "trackCount": "{count, plural, one{{count} takelis} few{{count} takeliai} many{{count} takelio} other{{count} takelių}}",
+    "trackCount": "{count, plural, =1{1 takelis} one{{count} takelis} few{{count} takeliai} other{{count} takelių}}",
     "@trackCount": {
         "description": "Label showing number of tracks in an album",
         "placeholders": {
@@ -1427,7 +1427,7 @@
             }
         }
     },
-    "chapterCount": "{count, plural, one{{count} skyrius} few{{count} skyriai} many{{count} skyriaus} other{{count} skyrių}}",
+    "chapterCount": "{count, plural, =1{1 skyrius} one{{count} skyrius} few{{count} skyriai} other{{count} skyrių}}",
     "@chapterCount": {
         "description": "Label showing number of chapters in an audiobook",
         "placeholders": {
@@ -1581,7 +1581,7 @@
     "@trailerTimedOut": {
         "description": "Error when trailer loading times out"
     },
-    "playbackFailedForTrailer": "Nepavyko paleisti šio anonso.",
+    "playbackFailedForTrailer": "Nepavyko atkurti šio anonso.",
     "@playbackFailedForTrailer": {
         "description": "Error when trailer playback fails"
     },
@@ -1597,7 +1597,7 @@
             }
         }
     },
-    "castingUnavailableOffline": "Perdavimas nepasiekiamas atkuriant neprisijungus.",
+    "castingUnavailableOffline": "Transliavimas nepasiekiamas atkuriant neprisijungus.",
     "@castingUnavailableOffline": {
         "description": "Snackbar message when casting is unavailable offline"
     },
@@ -1862,7 +1862,7 @@
             }
         }
     },
-    "failedToLoadBookDetails": "Nepavyko įkelti knygos informacijos: {error}",
+    "failedToLoadBookDetails": "Nepavyko įkelti knygos išsamios informacijos: {error}",
     "@failedToLoadBookDetails": {
         "description": "Error when loading book details fails",
         "placeholders": {
@@ -2461,7 +2461,7 @@
             }
         }
     },
-    "episodeCount": "{count, plural, =1{1 epizodas} other{{count} epizodai}}",
+    "episodeCount": "{count, plural, =1{1 epizodas} one{{count} epizodas} few{{count} epizodai} other{{count} epizodų}}",
     "@episodeCount": {
         "description": "Number of episodes with pluralization",
         "placeholders": {
@@ -2515,7 +2515,7 @@
             }
         }
     },
-    "musicAndAudiobooks": "Muzika ir garso knygos",
+    "musicAndAudiobooks": "Muzika ir audioknygos",
     "@musicAndAudiobooks": {
         "description": "Storage breakdown label for music and audiobooks"
     },
@@ -2741,7 +2741,7 @@
     "@themeMusic": {
         "description": "Setting for theme music"
     },
-    "playThemeMusicOnDetailPages": "Leiskite teminę muziką išsamios informacijos puslapiuose",
+    "playThemeMusicOnDetailPages": "Groti teminę muziką išsamios informacijos puslapiuose",
     "@playThemeMusicOnDetailPages": {
         "description": "Description for theme music setting"
     },
@@ -2766,7 +2766,7 @@
     "@playWhenBrowsingHomeScreen": {
         "description": "Description for theme music on home rows"
     },
-    "detailsBackgroundBlur": "Išsami informacija Fono suliejimas",
+    "detailsBackgroundBlur": "Fono suliejimas",
     "@detailsBackgroundBlur": {
         "description": "Setting for details background blur"
     },
@@ -2967,11 +2967,11 @@
     "@advancedMpv": {
         "description": "Section title for advanced mpv settings"
     },
-    "enableCustomMpvConf": "Įgalinti tinkintą mpv.conf",
+    "enableCustomMpvConf": "Įjungti pasirinktinį mpv.conf",
     "@enableCustomMpvConf": {
         "description": "Setting for custom mpv.conf"
     },
-    "applyMpvConfBeforePlayback": "Prieš pradėdami atkūrimą, pritaikykite vartotojo nurodytą mpv.conf",
+    "applyMpvConfBeforePlayback": "Taikyti naudotojo nurodytą mpv.conf prieš prasidedant atkūrimui",
     "@applyMpvConfBeforePlayback": {
         "description": "Description for custom mpv.conf"
     },
@@ -2979,7 +2979,7 @@
     "@unsafeAdvancedMpvOptions": {
         "description": "Setting for unsafe mpv options"
     },
-    "unsafeMpvOptionsDescription": "Leisti platesnį mpv parinkčių rinkinį. Gali sutrikdyti atkūrimo elgesį.",
+    "unsafeMpvOptionsDescription": "Leisti platesnį mpv parametrų rinkinį. Gali sutrikdyti atkūrimo veikimą.",
     "@unsafeMpvOptionsDescription": {
         "description": "Description for unsafe mpv options"
     },
@@ -2987,7 +2987,7 @@
     "@hardwareDecoding": {
         "description": "Label for hardware decoding toggle"
     },
-    "hardwareDecodingSubtitle": "Gali pagerinti našumą, bet kai kuriuose įrenginiuose gali kilti atkūrimo problemų.",
+    "hardwareDecodingSubtitle": "Gali pagerinti našumą, bet kai kuriuose įrenginiuose gali sukelti atkūrimo problemų.",
     "@hardwareDecodingSubtitle": {
         "description": "Description for hardware decoding toggle"
     },
@@ -3255,7 +3255,7 @@
     "@profileSyncHidden": {
         "description": "Title when profile sync is hidden"
     },
-    "enablePluginSyncDescription": "Papildinio nustatymuose įgalinkite serverio papildinio sinchronizavimą, kad čia būtų rodomi profilio valdikliai.",
+    "enablePluginSyncDescription": "Papildinio nustatymuose įjunkite serverio papildinio sinchronizavimą, kad čia būtų rodomi profilio valdikliai.",
     "@enablePluginSyncDescription": {
         "description": "Description when plugin sync is disabled"
     },
@@ -3347,7 +3347,7 @@
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
-    "enable": "Įgalinti",
+    "enable": "Įjungti",
     "@enable": {
         "description": "Button to enable a feature"
     },
@@ -3536,7 +3536,7 @@
     "@mediaBarModeOff": {
         "description": "Media bar style option: Off"
     },
-    "enableMediaBar": "Įgalinti medijos juostą",
+    "enableMediaBar": "Įjungti medijos juostą",
     "@enableMediaBar": {
         "description": "Setting for enabling media bar"
     },
@@ -3588,7 +3588,7 @@
     "@trailerPreview": {
         "description": "Setting for trailer preview"
     },
-    "autoPlayTrailers": "Automatiškai paleiskite anonsus medijos juostoje po 3 sekundžių",
+    "autoPlayTrailers": "Automatiškai paleisti anonsus medijos juostoje po 3 sekundžių",
     "@autoPlayTrailers": {
         "description": "Description for trailer preview"
     },
@@ -3664,7 +3664,7 @@
     "@perRowImageTypeSelection": {
         "description": "Setting for per-row image type selection"
     },
-    "configureImageTypeForEachRow": "Konfigūruokite vaizdo tipą kiekvienai įgalintai pagrindinei eilutei",
+    "configureImageTypeForEachRow": "Konfigūruokite vaizdo tipą kiekvienai įjungtai pagrindinio ekrano eilutei",
     "@configureImageTypeForEachRow": {
         "description": "Description for per-row image type selection"
     },
@@ -3732,7 +3732,7 @@
     "@requirePinToAccess": {
         "description": "Description for enable PIN code"
     },
-    "changePin": "Pakeiskite PIN kodą",
+    "changePin": "Pakeisti PIN kodą",
     "@changePin": {
         "description": "Setting for changing PIN"
     },
@@ -3744,7 +3744,7 @@
     "@removePin": {
         "description": "Setting for removing PIN"
     },
-    "removePinProtection": "Pašalinkite PIN kodo apsaugą",
+    "removePinProtection": "Pašalinti PIN kodo apsaugą",
     "@removePinProtection": {
         "description": "Description for remove PIN"
     },
@@ -3910,7 +3910,7 @@
     "@ratingSources": {
         "description": "Section title for rating sources"
     },
-    "ratingSourcesDescription": "Įgalinkite ir pertvarkykite įvertinimo šaltinius, rodomus visoje programoje",
+    "ratingSourcesDescription": "Įjunkite ir pertvarkykite įvertinimo šaltinius, rodomus visoje programėlėje",
     "@ratingSourcesDescription": {
         "description": "Description for rating sources"
     },
@@ -4014,7 +4014,7 @@
     "@resetRowsToDefaults": {
         "description": "Tooltip for reset rows to defaults"
     },
-    "enableSeerr": "Įgalinti Seerr",
+    "enableSeerr": "Įjungti Seerr",
     "@enableSeerr": {
         "description": "Setting for enabling Seerr"
     },
@@ -4166,7 +4166,7 @@
     "@updateDownloadFailed": {
         "description": "Error shown when the update download fails"
     },
-    "openReleasesPage": "Atidarykite leidimų puslapį",
+    "openReleasesPage": "Atidaryti leidimų puslapį",
     "@openReleasesPage": {
         "description": "Option to open the GitHub releases page in a browser (Linux)"
     },
@@ -4597,7 +4597,7 @@
     "adminRestartPending": "Laukiama iš naujo",
     "adminServerPaths": "Serverio keliai",
     "adminServerActions": "Serverio veiksmai",
-    "adminRestartServer": "Iš naujo paleiskite serverį",
+    "adminRestartServer": "Paleisti serverį iš naujo",
     "adminShutdownServer": "Serverio išjungimas",
     "adminScanLibraries": "Nuskaityti bibliotekas",
     "adminLibraryScanStarted": "Pradėtas bibliotekos skenavimas",
@@ -4626,7 +4626,7 @@
     },
     "adminSendMessage": "Siųsti žinutę",
     "adminMessageTextHint": "Pranešimo tekstas",
-    "adminSetVolume": "Nustatykite garsumą",
+    "adminSetVolume": "Nustatyti garsumą",
     "sessionPrev": "Ankst",
     "sessionRewind": "Atsukti atgal",
     "sessionForward": "Prasukti pirmyn",
@@ -4675,7 +4675,7 @@
         }
     },
     "adminDevicesLoadFailed": "Nepavyko įkelti įrenginių",
-    "adminSearchDevices": "Ieškokite įrenginių",
+    "adminSearchDevices": "Ieškoti įrenginių",
     "adminThisDevice": "Šis Įrenginys",
     "adminEditName": "Redaguoti vardą",
     "adminLibrariesLoadFailed": "Nepavyko įkelti bibliotekų",
@@ -4783,7 +4783,7 @@
     "adminCreateLibrary": "Sukurti biblioteką",
     "paths": "Keliai:",
     "adminDisableUser": "Išjungti vartotoją",
-    "adminEnableUser": "Įgalinti vartotoją",
+    "adminEnableUser": "Įjungti vartotoją",
     "adminDisableUserConfirm": "Išjungti {name}? Jie negalės prisijungti.",
     "@adminDisableUserConfirm": {
         "placeholders": {
@@ -4792,7 +4792,7 @@
             }
         }
     },
-    "adminEnableUserConfirm": "Įgalinti {name}? Jie vėl galės prisijungti.",
+    "adminEnableUserConfirm": "Įjungti {name}? Jie vėl galės prisijungti.",
     "@adminEnableUserConfirm": {
         "placeholders": {
             "name": {
@@ -4887,7 +4887,7 @@
     "adminAllowSubtitleManagement": "Leisti tvarkyti subtitrus",
     "adminAllowLyricManagement": "Leisti tvarkyti dainų tekstą",
     "adminSavePermissions": "Išsaugoti leidimus",
-    "adminEnableAllLibraryAccess": "Įgalinti prieigą prie visų bibliotekų",
+    "adminEnableAllLibraryAccess": "Įjungti prieigą prie visų bibliotekų",
     "adminSaveAccess": "Išsaugoti prieigą",
     "adminChangePassword": "Keisti slaptažodį",
     "adminNewPassword": "Naujas slaptažodis",
@@ -4899,8 +4899,8 @@
     "adminUserSettings": "Vartotojo nustatymai",
     "adminLibraryAccess": "Prieiga prie bibliotekos",
     "adminDeviceAndChannelAccess": "Prieiga prie įrenginio ir kanalo",
-    "adminEnableAllDevices": "Įgalinkite prieigą prie visų įrenginių",
-    "adminEnableAllChannels": "Įgalinti prieigą prie visų kanalų",
+    "adminEnableAllDevices": "Įjungti prieigą prie visų įrenginių",
+    "adminEnableAllChannels": "Įjungti prieigą prie visų kanalų",
     "adminResetPasswordWarning": "Tai pašalins slaptažodį. Vartotojas galės prisijungti be slaptažodžio.",
     "adminServerReturnedHttp": "Serveris grąžino HTTP {status}",
     "@adminServerReturnedHttp": {
@@ -5173,7 +5173,7 @@
     },
     "adminNoPluginsMatchSearch": "Nėra jūsų paiešką atitinkančių papildinių",
     "adminNoPluginsInstalled": "Įskiepių nėra įdiegta",
-    "adminInstallUpdate": "Įdiekite naujinimą (v{version})",
+    "adminInstallUpdate": "Įdiegti naujinimą (v{version})",
     "@adminInstallUpdate": {
         "placeholders": {
             "version": {
@@ -5313,21 +5313,21 @@
     "adminPlaybackSaved": "Atkūrimo nustatymai išsaugoti",
     "adminPlaybackLoadFailed": "Nepavyko įkelti atkūrimo nustatymų",
     "adminPlaybackTranscoding": "Atkūrimas / perkodavimas",
-    "adminHardwareAcceleration": "Aparatinis pagreitis",
+    "adminHardwareAcceleration": "Aparatinis spartinimas",
     "adminVaapiDevice": "VA-API įrenginys",
-    "adminEnableHardwareEncoding": "Įgalinti aparatinės įrangos kodavimą",
-    "adminEnableHardwareDecoding": "Įgalinti aparatinės įrangos dekodavimą:",
+    "adminEnableHardwareEncoding": "Įjungti aparatinį kodavimą",
+    "adminEnableHardwareDecoding": "Įjungti aparatinį kodavimą",
     "adminEncodingThreads": "Kodavimo gijos",
     "adminAutomatic": "0 = automatinis",
     "adminTranscodingTempPath": "Perkodavimo temp kelias",
-    "adminEnableFallbackFont": "Įgalinti atsarginį šriftą",
+    "adminEnableFallbackFont": "Įjungti atsarginį šriftą",
     "adminFallbackFontPath": "Atsarginis šrifto kelias",
     "adminAllowSegmentDeletion": "Leisti ištrinti segmentą",
     "adminSegmentKeepSeconds": "Segmento išlaikymas (sekundėmis)",
     "adminThrottleBuffering": "Droselio buferis",
     "adminTrickplaySaved": "Trickplay nustatymai išsaugoti",
     "adminTrickplayLoadFailed": "Nepavyko įkelti Trickplay nustatymų",
-    "adminEnableHardwareAcceleration": "Įgalinti aparatinės įrangos pagreitį",
+    "adminEnableHardwareAcceleration": "Įjungti aparatinės spartinimą",
     "adminEnableKeyFrameExtraction": "Įgalinti tik rakto rėmelio ištraukimą",
     "adminKeyFrameSubtitle": "Greitesnis, bet mažesnis tikslumas",
     "adminScanBehavior": "Nuskaitymo elgsena",
@@ -5349,12 +5349,12 @@
     "adminMaxResumeSubtitle": "Turinys laikomas visiškai paleistas po šio procento",
     "adminMinResumeDuration": "Minimali gyvenimo aprašymo trukmė (sekundėmis)",
     "adminMinResumeDurationSubtitle": "Prekės, trumpesnės nei ši, nėra atnaujinamos",
-    "adminMinAudiobookResume": "Minimalus garso knygos atnaujinimo procentas",
-    "adminMaxAudiobookResume": "Didžiausias garso knygos atnaujinimo procentas",
+    "adminMinAudiobookResume": "Minimalus audioknygos tęsimo procentas",
+    "adminMaxAudiobookResume": "Didžiausias audioknygos tęsimo procentas",
     "adminNetworkingSaved": "Tinklo nustatymai išsaugoti. Gali prireikti iš naujo paleisti serverį.",
     "adminNetworkingLoadFailed": "Nepavyko įkelti tinklo nustatymų",
     "adminNetworkingWarning": "Dėl tinklo nustatymų pakeitimų gali tekti iš naujo paleisti serverį.",
-    "adminEnableRemoteAccess": "Įgalinti nuotolinę prieigą",
+    "adminEnableRemoteAccess": "Įjungti nuotolinę prieigą",
     "ports": "Uostai",
     "adminHttpPort": "HTTP prievadas",
     "adminHttpsPort": "HTTPS prievadas",
@@ -5362,7 +5362,7 @@
     "adminBaseUrl": "Bazinis URL",
     "adminBaseUrlHint": "pvz. /jellyfin",
     "https": "HTTPS",
-    "adminEnableHttps": "Įgalinti HTTPS",
+    "adminEnableHttps": "Įjungti HTTPS",
     "adminLocalNetwork": "Vietinis tinklas",
     "adminLocalNetworkAddresses": "Vietinio tinklo adresai",
     "adminKnownProxies": "Žinomi tarpiniai serveriai",
@@ -5389,9 +5389,9 @@
             }
         }
     },
-    "adminRefreshMetadata": "Atnaujinkite metaduomenis",
+    "adminRefreshMetadata": "Atnaujinti metaduomenis",
     "recursive": "Rekursyvus",
-    "adminReplaceAllMetadata": "Pakeiskite visus metaduomenis",
+    "adminReplaceAllMetadata": "Pakeisti visus metaduomenis",
     "adminReplaceAllImages": "Pakeiskite visus vaizdus",
     "adminMetadataRefreshRequested": "Pateikta metaduomenų atnaujinimo užklausa",
     "adminMetadataRefreshFailed": "Nepavyko atnaujinti metaduomenų: {error}",
@@ -5678,7 +5678,7 @@
     "adminLogViewerNoMatches": "Nėra atitinkančių eilučių",
     "adminMetadataEditorTitle": "Metaduomenų redaktorius",
     "adminMetadataType": "Tipas",
-    "adminMetadataDetails": "Detalės",
+    "adminMetadataDetails": "Išsami informacija",
     "adminMetadataExternalIds": "Išoriniai ID",
     "adminMetadataImages": "Vaizdai",
     "adminMetadataFieldTitle": "Pavadinimas",
@@ -5767,7 +5767,7 @@
             }
         }
     },
-    "adminMetadataChooseImage": "Pasirinkite {imageType} vaizdą",
+    "adminMetadataChooseImage": "Pasirinkti {imageType} vaizdą",
     "@adminMetadataChooseImage": {
         "placeholders": {
             "imageType": {
@@ -5795,10 +5795,10 @@
     "adminPluginsUpdateAvailableGeneric": "Galimas atnaujinimas",
     "adminPluginsPendingRemoval": "Laukiama pašalinimo po paleidimo iš naujo",
     "adminPluginsChangesPending": "Pakeitimai laukia iš naujo",
-    "adminPluginsEnable": "Įgalinti",
+    "adminPluginsEnable": "Įjungti",
     "adminPluginsDisable": "Išjungti",
-    "adminPluginsInstallUpdate": "Įdiekite naujinimą",
-    "adminPluginsInstallUpdateVersioned": "Įdiekite naujinimą (v{version})",
+    "adminPluginsInstallUpdate": "Įdiegti naujinimą",
+    "adminPluginsInstallUpdateVersioned": "Įdiegti naujinimą (v{version})",
     "@adminPluginsInstallUpdateVersioned": {
         "placeholders": {
             "version": {
@@ -5819,7 +5819,7 @@
     "adminPluginDetailExperimental": "Eksperimentinė integracija",
     "adminPluginDetailExperimentalContent": "Papildinių nustatymų integravimas vis dar yra eksperimentinis. Kai kurie laukai arba maketai dar gali būti netinkamai pateikti.",
     "adminPluginDetailToggle404": "Nepavyko perjungti papildinio. Serveriui nepavyko rasti šios papildinio versijos. Pabandykite atnaujinti papildinius, tada bandykite dar kartą.",
-    "adminPluginDetailToggleDioError": "Nepavyko perjungti papildinio. Norėdami gauti daugiau informacijos, patikrinkite serverio žurnalus.",
+    "adminPluginDetailToggleDioError": "Nepavyko perjungti papildinio. Norėdami gauti išsamią informaciją, patikrinkite serverio žurnalus.",
     "adminPluginDetailSettingsTitle": "{name} Nustatymai",
     "@adminPluginDetailSettingsTitle": {
         "placeholders": {
@@ -5828,7 +5828,7 @@
             }
         }
     },
-    "adminPluginDetailDetails": "Detalės",
+    "adminPluginDetailDetails": "Išsami informacija",
     "adminPluginDetailDeveloper": "Kūrėjas",
     "adminPluginDetailRepository": "Saugykla",
     "adminPluginDetailBundled": "Supakuota",
@@ -5888,7 +5888,7 @@
     "adminNetworkingPorts": "Uostai",
     "adminNetworkingHttpPort": "HTTP prievadas",
     "adminNetworkingHttpsPort": "HTTPS prievadas",
-    "adminNetworkingEnableHttps": "Įgalinti HTTPS",
+    "adminNetworkingEnableHttps": "Įjungti HTTPS",
     "adminNetworkingLocalNetwork": "Vietinis tinklas",
     "adminNetworkingLocalAddresses": "Vietinio tinklo adresai",
     "adminNetworkingAddressHint": "pvz. 192.168.1.0/24",
@@ -5903,23 +5903,23 @@
     "adminBrandingCustomCss": "Tinkintas CSS",
     "adminBrandingCustomCssHint": "Tinkintas CSS, pritaikytas žiniatinklio sąsajai",
     "adminBrandingEnableSplash": "Įgalinti prisilietimo ekraną",
-    "adminPlaybackHwAccel": "Aparatinės įrangos pagreitis",
-    "adminPlaybackHwAccelLabel": "Aparatinis pagreitis",
-    "adminPlaybackEnableHwEncoding": "Įgalinti aparatinės įrangos kodavimą",
+    "adminPlaybackHwAccel": "Aparatinis spartinimas",
+    "adminPlaybackHwAccelLabel": "Aparatinis spartinimas",
+    "adminPlaybackEnableHwEncoding": "Įjungti aparatinį kodavimą",
     "adminPlaybackEnableHwDecoding": "Įgalinti aparatinės įrangos dekodavimą:",
     "adminPlaybackEncoding": "Kodavimas",
     "adminPlaybackEncodingThreads": "Kodavimo gijos",
-    "adminPlaybackFallbackFont": "Įgalinti atsarginį šriftą",
+    "adminPlaybackFallbackFont": "Įjungti atsarginį šriftą",
     "adminPlaybackFallbackFontPath": "Atsarginis šrifto kelias",
     "adminPlaybackStreaming": "Srautinis perdavimas",
     "adminResumeVideo": "Vaizdo įrašas",
-    "adminResumeAudiobooks": "Garso knygos",
+    "adminResumeAudiobooks": "Audioknygos",
     "adminResumeMinAudiobookPct": "Minimalus garso knygos atnaujinimo procentas",
     "adminResumeMaxAudiobookPct": "Didžiausias garso knygos atnaujinimo procentas",
     "adminStreamingBitrateLimit": "Nuotolinio kliento pralaidumo riba (Mbps)",
     "adminStreamingBitrateLimitHint": "Palikite tuščią arba 0 neribotam",
-    "adminTrickplayHwAccel": "Įgalinti aparatinės įrangos pagreitį",
-    "adminTrickplayHwEncoding": "Įgalinti aparatinės įrangos kodavimą",
+    "adminTrickplayHwAccel": "Įjungti aparatinės spartinimą",
+    "adminTrickplayHwEncoding": "Įjungti aparatinį kodavimą",
     "adminTrickplayKeyFrameOnly": "Įgalinti tik rakto rėmelio ištraukimą",
     "adminTrickplayKeyFrameOnlySubtitle": "Greitesnis, bet mažesnis tikslumas",
     "adminTrickplayNonBlocking": "Neblokuojantis",
@@ -5987,7 +5987,7 @@
     "adminTaskTriggerEvery12Hours": "Kas 12 valandų",
     "adminTaskTriggerEvery24Hours": "Kas 24 valandas",
     "adminTaskTriggerEvery2Days": "Kas 2 dienas",
-    "adminTaskTriggerHours": "{count, plural, one{{count} valanda} few{{count} valandos} many{{count} valandos} other{{count} valandų}}",
+    "adminTaskTriggerHours": "{count, plural, one{{count} valanda} few{{count} valandos} other{{count} valandų}}",
     "@adminTaskTriggerHours": {
         "placeholders": {
             "count": {
@@ -6074,8 +6074,8 @@
     "adminPlaybackAutomatic": "0 = automatinis",
     "adminPlaybackTranscodeTempPath": "Perkodavimo temp kelias",
     "adminPlaybackSegmentDeletion": "Leisti ištrinti segmentą",
-    "adminPlaybackSegmentKeep": "Segmento išlaikymas (sekundėmis)",
-    "adminPlaybackThrottleBuffering": "Droselio buferis",
+    "adminPlaybackSegmentKeep": "Segmentų laikymas (sekundėmis)",
+    "adminPlaybackThrottleBuffering": "Buferio ribojimas",
     "adminResumeMinPct": "Minimalus atnaujinimo procentas",
     "adminResumeMinPctSubtitle": "Turinys turi būti paleistas ilgiau nei šis procentas, kad būtų išsaugota pažanga",
     "adminResumeMaxPct": "Maksimalus atnaujinimo procentas",
@@ -6124,7 +6124,7 @@
     "libraries": "Bibliotekos",
     "syncPlay": "SyncPlay",
     "syncPlayDisabledTitle": "SyncPlay išjungtas",
-    "syncPlayDisabledMessage": "Nustatymuose įgalinkite „SyncPlay“, kad galėtumėte naudoti sinchronizuotą atkūrimą.",
+    "syncPlayDisabledMessage": "Nustatymuose įjunkite SyncPlay, kad galėtumėte naudoti sinchronizuotą atkūrimą.",
     "syncPlayServerUnsupportedTitle": "Serveris nepalaikomas",
     "syncPlayServerUnsupportedMessage": "SyncPlay reikalingas Jellyfin serveris. Dabartinis serveris jo nepalaiko.",
     "syncPlayGroupFallbackName": "„SyncPlay“ grupė",
@@ -6166,7 +6166,7 @@
     "syncPlayAvailableGroups": "Galimos grupės",
     "syncPlayNoGroupsAvailable": "Nėra pasiekiamų grupių",
     "syncPlayJoinGroupQuestion": "Prisijungti prie SyncPlay grupės?",
-    "syncPlayJoinGroupWarning": "Prisijungimas prie „SyncPlay“ grupės gali pakeisti dabartinę atkūrimo eilę. Tęsti?",
+    "syncPlayJoinGroupWarning": "Prisijungimas prie SyncPlay grupės gali pakeisti dabartinę atkūrimo eilę. Tęsti?",
     "syncPlayJoin": "Prisijunk",
     "syncPlayStateIdle": "Tuščia eiga",
     "syncPlayStateWaiting": "Laukia",
@@ -6204,13 +6204,13 @@
     "voiceSearchUnavailable": "Paieška balsu nepasiekiama.",
     "dolbyVisionDirectPlayFailedTitle": "„Dolby Vision Direct Play“ nepavyko",
     "dolbyVisionDirectPlayFailedMessage": "Nepavyko pradėti tiesioginio šio „Dolby Vision“ srauto atkūrimo. Bandyti dar kartą naudoti serverio perkodavimą?",
-    "retryWithTranscode": "Bandykite dar kartą naudodami perkodavimą",
+    "retryWithTranscode": "Bandyti dar kartą naudojant perkodavimą",
     "dolbyVisionNotSupportedTitle": "„Dolby Vision“ nepalaikoma",
     "dolbyVisionNotSupportedMessage": "Šis įrenginys negali tiesiogiai iššifruoti „Dolby Vision“ turinio. Naudokite atsarginį HDR10 arba paprašykite serverio perkodavimo.",
     "rememberMyChoice": "Prisimink mano pasirinkimą",
     "playHdr10Fallback": "Leiskite atsarginę HDR10 versiją",
     "requestTranscode": "Prašyti perkoduoti",
-    "integrationRowsDiscoveredCount": "{count, plural, one {rasta # eilutė} few {rastos # eilutės} many {rasta # eilutės} other {rasta # eilučių}}",
+    "integrationRowsDiscoveredCount": "{count, plural, one {rasta # eilutė} few {rastos # eilutės} other {rasta # eilučių}}",
     "@integrationRowsDiscoveredCount": {
         "description": "Plural label for number of rows discovered in integration status",
         "placeholders": {
@@ -6315,7 +6315,7 @@
     "remoteControlTitle": "Nuotolinio valdymo pultas",
     "remoteFailedToLoadSessions": "Nepavyko įkelti seansų",
     "remoteNoSessions": "Jokių kontroliuojamų seansų",
-    "remoteStartPlayback": "Pradėkite atkūrimą kitame įrenginyje",
+    "remoteStartPlayback": "Pradėti atkūrimą kitame įrenginyje",
     "unknownUser": "Nežinoma",
     "unknownItem": "Nežinoma",
     "remoteNothingPlaying": "Šioje sesijoje nieko negroja",
@@ -6329,7 +6329,7 @@
         }
     },
     "noRemoteDevices": "Nėra pasiekiamų nuotolinio atkūrimo įrenginių.",
-    "noRemoteDevicesIos": "Nėra pasiekiamų nuotolinio atkūrimo įrenginių.\n\nJei naudojate „iOS“, „AirPlay“ taikiniai simuliatoriuje gali būti nepasiekiami.",
+    "noRemoteDevicesIos": "Nėra pasiekiamų nuotolinio atkūrimo įrenginių.\n\nJei naudojate iOS, AirPlay taikiniai simuliatoriuje gali būti nepasiekiami.",
     "trackActionPlayNext": "Leisti kitą",
     "trackActionAddToQueue": "Pridėti į eilę",
     "trackActionAddToPlaylist": "Pridėti į grojaraštį",
@@ -6422,11 +6422,11 @@
     "@playerTooltipPlaybackQuality": {
         "description": "Tooltip label for playback quality/bitrate control in player"
     },
-    "playerTooltipEnterFullscreen": "Įeikite per visą ekraną",
+    "playerTooltipEnterFullscreen": "Rodyti per visą ekraną",
     "@playerTooltipEnterFullscreen": {
         "description": "Tooltip label for entering fullscreen in player"
     },
-    "playerTooltipExitFullscreen": "Išeikite per visą ekraną",
+    "playerTooltipExitFullscreen": "Išeiti iš viso ekrano režimo",
     "@playerTooltipExitFullscreen": {
         "description": "Tooltip label for exiting fullscreen in player"
     },
@@ -6476,7 +6476,7 @@
     "settingsPersonalization": "Personalizavimas",
     "settingsPersonalizationSubtitle": "Tema, naršymas, pagrindinės eilutės ir bibliotekos matomumas",
     "settingsDynamicContent": "Dinaminis turinys",
-    "settingsDynamicContentSubtitle": "Medijos juosta ir vaizdinės perdangos",
+    "settingsDynamicContentSubtitle": "Medijos juosta ir vaizdo sluoksniai",
     "settingsPlaybackSyncplay": "Atkūrimas ir SyncPlay",
     "settingsPlaybackSyncplaySubtitle": "Garso / vaizdo nustatymai, subtitrai, atsisiuntimai ir „SyncPlay“ valdikliai",
     "settingsIntegrationsSubtitle": "Papildinio sinchronizavimas, „Seerr“, įvertinimai ir kt",
@@ -6500,7 +6500,7 @@
     "settingsShowLibrariesButtonInNavigation": "Rodyti bibliotekų mygtuką naršymo juostoje",
     "settingsLibraryVisibilitySubtitle": "Perjungti pagrindinio puslapio matomumą pagal biblioteką. Iš naujo paleiskite „Moonfin“, kad pakeitimai įsigaliotų.",
     "settingsMediaBarAndLocalPreviews": "Medijos juosta ir vietinės peržiūros",
-    "settingsVisualOverlays": "Vaizdinės perdangos",
+    "settingsVisualOverlays": "Vaizdo sluoksniai",
     "settingsSeasonalSurprise": "Sezoninė staigmena",
     "settingsMetadataAndRatings": "Metaduomenys ir įvertinimai",
     "settingsPluginScreenDescription": "„Moonbase“ teikia serverio integraciją, įskaitant papildomus įvertinimo šaltinius, „Seerr“ užklausas ir sinchronizuojamas nuostatas.",
@@ -6523,8 +6523,8 @@
     "settingsOpenSourceLicenseNotices": "Atvirojo kodo licencijos pranešimai",
     "settingsPrivacyPolicy": "Privatumo politika",
     "settingsPrivacyPolicySubtitle": "Kaip Moonfin tvarko jūsų duomenis",
-    "settingsCheckForUpdates": "Patikrinkite, ar nėra atnaujinimų",
-    "settingsCheckForUpdatesSubtitle": "Patikrinkite naujausią „Moonfin“ leidimą",
+    "settingsCheckForUpdates": "Patikrinti, ar nėra atnaujinimų",
+    "settingsCheckForUpdatesSubtitle": "Patikrinti naujausią Moonfin leidimą",
     "settingsPoweredByFlutter": "Maitinamas Flutter",
     "settingsLicenseNoticesCount": "{count, plural, one {# licencijos pranešimas} few {# licencijos pranešimai} many {# licencijos pranešimo} other {# licencijos pranešimų}}",
     "@settingsLicenseNoticesCount": {
@@ -6542,7 +6542,7 @@
     "settingsAudioPreferences": "Garso nuostatos",
     "settingsAudioPreferencesSubtitle": "Garso takelių, apdorojimo ir tiesioginio perdavimo parinktys",
     "settingsAutomationAndQueue": "Automatika ir eilė",
-    "settingsAutomationAndQueueSubtitle": "Automatizuotas atkūrimas ir seka",
+    "settingsAutomationAndQueueSubtitle": "Automatinis atkūrimas ir eiliškumas",
     "settingsOfflineDownloadsSubtitle": "Atsisiuntimo kokybė, saugyklos apribojimai ir eilės dydis",
     "settingsSyncplaySubtitle": "Žiūrėkite su draugais šiame serveryje, visi vienu metu",
     "settingsAdvancedOptionsSubtitle": "Specializuotos grotuvo savybės. Naudokite atsargiai, nes kai kurios parinktys gali sukelti atkūrimo problemų",
@@ -6553,10 +6553,10 @@
     "settingsMaxBitrateDescription": "Apribokite srautinio perdavimo pralaidumą. Turinys, viršijantis šį slenkstį, bus perkoduotas, kad tilptų.",
     "settingsMaxResolutionDescription": "Apribokite didžiausią raišką, kurios prašys leistuvas. Didesnės raiškos turinys bus perkoduotas į mažesnę raišką.",
     "settingsPlayerZoomDescription": "Kaip vaizdo įrašas pritaikomas ekranui. „Užpildyti ekraną“ padidina vaizdą, kol jis užpildo visą ekraną, ir nukerpa kraštus. Juodų juostų neaptinka.",
-    "settingsPlaybackEngineAndroidTv": "Atkūrimo variklis („Android TV“)",
-    "settingsPlaybackEngineAndroidTvDescription": "Pasirinkite numatytąjį atkūrimo variklį „Android TV“ įrenginiuose. Pakeitimai taikomi kitai atkūrimo sesijai.",
+    "settingsPlaybackEngineAndroidTv": "Atkūrimo variklis (Android TV)",
+    "settingsPlaybackEngineAndroidTvDescription": "Pasirinkite numatytąjį atkūrimo variklį Android TV įrenginiuose. Pakeitimai bus pritaikyti kitos atkūrimo sesijos metu.",
     "settingsPlaybackEngineMedia3Recommended": "Media3 (rekomenduojama)",
-    "settingsPlaybackEngineMpvLegacy": "mpv (palikimas)",
+    "settingsPlaybackEngineMpvLegacy": "mpv (senasis)",
     "settingsDolbyVisionFallback": "„Dolby Vision“ atsarginis variantas",
     "settingsDolbyVisionFallbackDescription": "Dolby Vision pavadinimų elgsena įrenginiuose be Dolby Vision dekodavimo.",
     "settingsAskEachTime": "Klauskite kiekvieną kartą",
@@ -6567,8 +6567,8 @@
     "settingsAutoAftkrtEnabled": "Automatinis",
     "settingsEnabledOnThisDevice": "Įjungta",
     "settingsDisabledPreferTranscode": "Išjungta",
-    "settingsResumeRewindDescription": "Kiek sekundžių reikia atsukti atkūrimą tęsiant (iš „Continue Watching“ arba iš medijos elemento puslapio)?",
-    "settingsUnpauseRewindDescription": "Kiek sekundžių reikia atsukti atkūrimą paspaudus pauzės mygtuką?",
+    "settingsResumeRewindDescription": "Kai atkūrimas tęsiamas (iš „Žiūrėti toliau“ arba medijos elemento puslapio), kiek sekundžių turėtų būti atsukta atgal?",
+    "settingsUnpauseRewindDescription": "Kai atkūrimas tęsiamas po pauzės mygtuko paspaudimo, kiek sekundžių turėtų būti atsukta atgal?",
     "settingsSkipBackLengthDescription": "Kiek sekundžių reikia grįžti atgal paspaudus atsukimo mygtuką.",
     "settingsOneSecond": "1 sekundė",
     "settingsThreeSeconds": "3 sekundės",
@@ -6921,7 +6921,7 @@
     "@allowExternalAudioEffectsTitle": {
         "description": "Setting title: allow equalizer apps to attach to Media3"
     },
-    "allowExternalAudioEffectsSubtitle": "Leisti ekvalaizerio ir efektų programoms (pvz., „Wavelet“) prisijungti prie Media3 atkūrimo seansų.",
+    "allowExternalAudioEffectsSubtitle": "Leisti ekvalaizerio ir efektų programoms (pvz., Wavelet) prisijungti prie Media3 atkūrimo sesijų.",
     "@allowExternalAudioEffectsSubtitle": {
         "description": "Setting subtitle for external audio effects"
     },
@@ -6929,7 +6929,7 @@
     "@disableTunnelingTitle": {
         "description": "Setting title: force non-tunneled video playback"
     },
-    "disableTunnelingSubtitle": "Priverstinis netunelinis atkūrimas. Naudinga įrenginiuose su tuneliavimo garso / vaizdo pertrūkiais.",
+    "disableTunnelingSubtitle": "Priverstinai naudoti atkūrimą be tuneliavimo. Naudinga įrenginiuose, kuriuose dėl tuneliavimo atsiranda garso ir vaizdo neatitikimų.",
     "@disableTunnelingSubtitle": {
         "description": "Setting subtitle for disable tunneling"
     },
@@ -7033,7 +7033,7 @@
     "appearance": "Išvaizda",
     "cardSize": "Kortelės dydis",
     "externalPlayerApp": "Išorinio leistuvo programėlė",
-    "externalPlayerAskEachTimeSubtitle": "Rodyti programos parinkiklį, kai prasideda atkūrimas.",
+    "externalPlayerAskEachTimeSubtitle": "Pradedant atkūrimą rodyti programėlių pasirinkimo langą.",
     "loadingInstalledPlayers": "Įkeliami įdiegti grotuvai...",
     "connection": "Ryšys",
     "audioTranscodeTarget": "Garso perkodavimo tikslas",
@@ -7052,10 +7052,10 @@
     "preferSoftwareDecoders": "Teikti pirmenybę programiniams dekoderiams",
     "preferSoftwareDecodersSubtitle": "Prieš aparatūros dekoderius naudokite FFmpeg (garso) ir libgav1 (AV1). Išjungti, jei nutrūksta HDMI garso perdavimas.",
     "useExternalPlayer": "Visada naudoti išorinį leistuvą",
-    "useExternalPlayerSubtitle": "Atidarykite vaizdo įrašų atkūrimą pasirinktoje išorinėje programoje „Android TV“.",
+    "useExternalPlayerSubtitle": "Atidaryti vaizdo įrašą jūsų pasirinktoje išorinėje programėlėje Android TV įrenginiuose.",
     "automaticQueuing": "Automatinis eilių sudarymas",
     "preferSdhSubtitles": "Pirmenybė teikiama SDH subtitrams",
-    "preferSdhSubtitlesSubtitle": "Automatinio pasirinkimo metu pirmenybę teikite SDH/CC subtitrų takeliams.",
+    "preferSdhSubtitlesSubtitle": "Automatinio pasirinkimo metu pirmenybę teikti SDH/CC subtitrų takeliams.",
     "webDiagnostics": "Žiniatinklio diagnostika",
     "webDiagnosticsTitle": "Moonfin žiniatinklio diagnostika",
     "webDiagnosticsIntro": "Naudokite šį puslapį norėdami diagnozuoti naršyklės ryšio problemas (CORS, mišraus turinio ir aptikimo nustatymus).",
@@ -7114,7 +7114,7 @@
     "microphonePermissionPermanentlyDenied": "Mikrofono leidimas visam laikui atmestas.",
     "microphonePermissionDenied": "Mikrofono leidimas atmestas.",
     "speechRecognitionUnavailable": "Kalbos atpažinimo funkcija šiame įrenginyje nepasiekiama.",
-    "openIosRoutePicker": "Atidarykite „iOS“ maršruto parinkiklį",
+    "openIosRoutePicker": "Atidaryti iOS maršruto parinkiklį",
     "airPlayRoutePickerUnavailable": "AirPlay maršruto parinkiklis nepasiekiamas šiame įrenginyje.",
     "videos": "Vaizdo įrašai",
     "trailers": "Anonsai",
@@ -7151,7 +7151,7 @@
     "analyticsTopArtists": "Geriausi atlikėjai",
     "analyticsTopAuthors": "Geriausi autoriai",
     "analyticsTopContributors": "Geriausi bendradarbiai",
-    "analyticsLibrariesCount": "{count, plural, one{{count} biblioteka} few{{count} bibliotekos} many{{count} bibliotekos} other{{count} bibliotekų}}",
+    "analyticsLibrariesCount": "{count, plural, =1{1 biblioteka} one{{count} biblioteka} few{{count} bibliotekos} other{{count} bibliotekų}}",
     "@analyticsLibrariesCount": {
         "placeholders": {
             "count": {
@@ -7160,7 +7160,7 @@
         }
     },
     "analyticsNoIndexedMediaTotals": "Šiam pasirinkimui dar nėra jokių indeksuotų medijos sumų.",
-    "analyticsLibraryDetails": "Bibliotekos informacija",
+    "analyticsLibraryDetails": "Bibliotekos išsami informacija",
     "analyticsLibraryBreakdown": "Bibliotekos suskirstymas",
     "analyticsNoLibrariesAvailable": "Bibliotekų nėra.",
     "adminServerAdministrationTitle": "Serverio administravimas",
@@ -7448,11 +7448,11 @@
     "@latestBooks": {
         "description": "Row title for recently added books in the book library"
     },
-    "latestAudiobooks": "Naujausios garso knygos",
+    "latestAudiobooks": "Naujausios audioknygos",
     "@latestAudiobooks": {
         "description": "Row title for recently added audiobooks in the book library"
     },
-    "bookSeriesItemCount": "{count, plural, one{{count} knyga} few{{count} knygos} many{{count} knygos} other{{count} knygų}}",
+    "bookSeriesItemCount": "{count, plural, =1{1 knyga} one{{count} knyga} few{{count} knygos} other{{count} knygų}}",
     "@bookSeriesItemCount": {
         "description": "Subtitle for a book series shelf entry showing how many books it contains",
         "placeholders": {
@@ -7465,7 +7465,7 @@
     "@bookFormatBook": {
         "description": "Semantic label for the book format badge on library cards"
     },
-    "bookFormatAudiobook": "Garso knyga",
+    "bookFormatAudiobook": "Audioknyga",
     "@bookFormatAudiobook": {
         "description": "Semantic label for the audiobook format badge on library cards"
     },
@@ -8428,11 +8428,11 @@
     "adminPlaybackVppTonemappingBrightness": "VPP tonų atvaizdavimo ryškumas",
     "adminPlaybackVppTonemappingContrast": "VPP tonų atvaizdavimo kontrastas",
     "adminPlaybackPresetsQuality": "Šablonai ir kokybė",
-    "adminPlaybackEncoderPreset": "Koduotuvo šablonas",
+    "adminPlaybackEncoderPreset": "Kodavimo išankstinė nuostata",
     "adminPlaybackH264Crf": "H.264 kodavimo CRF",
     "adminPlaybackH265Crf": "H.265 (HEVC) kodavimo CRF",
-    "adminPlaybackDeinterlaceMethod": "Eilučių išpynimo metodas",
-    "adminPlaybackDeinterlaceDoubleRate": "Dvigubinti kadrų dažnį išpinant eilutes",
+    "adminPlaybackDeinterlaceMethod": "Perpintos skleistinės pašalinimo metodas",
+    "adminPlaybackDeinterlaceDoubleRate": "Perpynimo šalinimo metu padvigubinti kadrų dažnį",
     "adminPlaybackAudioSection": "Garsas",
     "adminPlaybackEnableAudioVbr": "Įjungti garso VBR kodavimą",
     "adminPlaybackDownmixBoost": "Garso sumaišymo stiprinimas",
@@ -8453,7 +8453,7 @@
     "adminNetworkingPublishedUris": "Paskelbti serverio URI",
     "adminNetworkingPublishedUriHint": "Susiekite potinklį ar adresą su paskelbtu URL, pvz. all=https://example.com",
     "adminPlaybackThrottleDelay": "Ribojimo delsa (sekundėmis)",
-    "adminPlaybackEnableSubtitleExtraction": "Leisti išgauti subtitrus realiuoju laiku",
+    "adminPlaybackEnableSubtitleExtraction": "Leisti subtitrų išskyrimą atkūrimo metu",
     "adminGeneralEnableSlowResponse": "Įjungti įspėjimus apie lėtą atsaką",
     "adminGeneralQuickConnect": "Įjungti greitąjį prisijungimą",
     "adminGeneralSectionServer": "Serveris",
@@ -8526,11 +8526,11 @@
     "@enableTunnelingSubtitle": {
         "description": "Setting subtitle for enable tunneling"
     },
-    "showMediaDetailsOnLibraryPage": "Rodyti medijos informaciją",
+    "showMediaDetailsOnLibraryPage": "Rodyti medijos išsamią informaciją",
     "@showMediaDetailsOnLibraryPage": {
         "description": "Setting title to show/hide focused media details at the top of the library page"
     },
-    "showMediaDetailsOnLibraryPageDescription": "Rodyti pasirinkto elemento informaciją bibliotekos puslapių viršuje.",
+    "showMediaDetailsOnLibraryPageDescription": "Rodyti pasirinkto elemento išsamią informaciją bibliotekos puslapių viršuje.",
     "@showMediaDetailsOnLibraryPageDescription": {
         "description": "Setting description to show/hide focused media details at the top of the library page"
     },
@@ -8703,7 +8703,7 @@
             }
         }
     },
-    "audiobookSleepMinutes": "{count, plural, =1{1 min} other{{count} min}}",
+    "audiobookSleepMinutes": "{count, plural, =1{1 min.} one{{count} min.} few{{count} min.} other{{count} min.}}",
     "@audiobookSleepMinutes": {
         "placeholders": {
             "count": {
@@ -9281,7 +9281,7 @@
     "@recordPromptNow": {
         "description": "Label of the Record prompt card for the program that is airing now"
     },
-    "detailsBackdropFit": "Tinka",
+    "detailsBackdropFit": "Talpinti",
     "@detailsBackdropFit": {
         "description": "Backdrop Size option that shows the whole backdrop across the top of the details screen, fading into the page below it"
     },
@@ -9328,7 +9328,7 @@
     "@moveDown": {
         "description": "Moves a button one place later in its row"
     },
-    "playlistTypeAudiobook": "Garso knyga",
+    "playlistTypeAudiobook": "Audioknyga",
     "@playlistTypeAudiobook": {
         "description": "Filter checkbox label for audiobook playlists"
     },
@@ -9482,7 +9482,7 @@
     "@playlistTypeAudio": {
         "description": "Filter checkbox label for audio/music playlists"
     },
-    "audiobookPlaylistsSection": "Garso knygų grojaraščiai",
+    "audiobookPlaylistsSection": "Audioknygų grojaraščiai",
     "@audiobookPlaylistsSection": {
         "description": "Section header above audiobook playlists when Group by Type is enabled"
     },
@@ -9884,7 +9884,7 @@
     "@homeRowsStyleCarousel": {
         "description": "Name of the home row style that shows a large details panel under each row's posters"
     },
-    "setupRowsCarouselHint": "Plakatai su dideliu informacijos skydeliu apačioje.",
+    "setupRowsCarouselHint": "Plakatai su dideliu išsamios informacijos skydeliu apačioje.",
     "@setupRowsCarouselHint": {
         "description": "What the carousel home row style gives you"
     },
@@ -10115,7 +10115,7 @@
     "@recordCurrentEpisode": {
         "description": "Live TV player action to record only the current episode"
     },
-    "spotlightEpisodesCount": "{count, plural, =1{1 epizodas} other{{count} epizodai}}",
+    "spotlightEpisodesCount": "{count, plural, =1{1 epizodas} one{{count} epizodas} few{{count} epizodai} other{{count} epizodų}}",
     "@spotlightEpisodesCount": {
         "description": "Count fragment on spotlight summary cards: episodes",
         "placeholders": {
@@ -10124,7 +10124,7 @@
             }
         }
     },
-    "savedMediaDeleteEpisodes": "{count, plural, =1{Ištrinti 1 epizodą} other{Ištrinti {count} epizodus}}",
+    "savedMediaDeleteEpisodes": "{count, plural, =1{Ištrinti 1 epizodą} one{Ištrinti {count} epizodą} few{Ištrinti {count} epizodus} other{Ištrinti {count} epizodų}}",
     "@savedMediaDeleteEpisodes": {
         "description": "Menu action that removes every saved episode of one series",
         "placeholders": {
@@ -10248,11 +10248,11 @@
     "@oledModeSubtitle": {
         "description": "Explanation under the OLED Mode setting"
     },
-    "libraryCardTitlesDescription": "Bibliotekų tinkeliuose rodyti kiekvieno elemento pavadinimą ir informaciją po jo paveikslėliu.",
+    "libraryCardTitlesDescription": "Bibliotekų tinkleliuose rodyti kiekvieno elemento pavadinimą ir išsamią informaciją po jo paveikslėliu.",
     "@libraryCardTitlesDescription": {
         "description": "Description of the Titles Under Posters setting"
     },
-    "setupMediaBarMoonfinHint": "Didelis paveikslėlis, ant kurio uždėtas pavadinimas, informacija ir aprašas.",
+    "setupMediaBarMoonfinHint": "Didelis paveikslėlis, ant kurio uždėtas pavadinimas, išsami informacija ir aprašas.",
     "@setupMediaBarMoonfinHint": {
         "description": "What the Moonfin media bar style looks like"
     },
@@ -10280,7 +10280,7 @@
     "@autoDownloadNewEpisodes": {
         "description": "Row in the download sheet of a series that subscribes it to automatic downloads"
     },
-    "downloadNotificationSeriesEpisodes": "{series}: {count, plural, =1{1 epizodas} other{{count} epizodai}}",
+    "downloadNotificationSeriesEpisodes": "{series}: {count, plural, =1{1 epizodas} one{{count} epizodas} few{{count} epizodai} other{{count} epizodų}}",
     "@downloadNotificationSeriesEpisodes": {
         "description": "System notification body for a finished batch that all belongs to one series",
         "placeholders": {
@@ -10361,7 +10361,7 @@
             }
         }
     },
-    "autoDownloadStorageFullBody": "{count, plural, =1{{name} reikia {size}.} other{{count} ėpizodų laukia vietos.}} Atlaisvinkite vietos arba padidinkite atsisiuntimo limitą.",
+    "autoDownloadStorageFullBody": "{count, plural, =1{{name} reikia {size}.} one{{count} epizodas laukia vietos.} few{{count} epizodai laukia vietos.} other{{count} epizodų laukia vietos.}} Atlaisvinkite vietos arba padidinkite atsisiuntimo limitą.",
     "@autoDownloadStorageFullBody": {
         "description": "System notification body when the automatic check has to hold new episodes back; name is the label of the first one (for example Series S1E1) and size its formatted size",
         "placeholders": {
@@ -10424,7 +10424,7 @@
     "@autoDownloadBackgroundRefreshSubtitle": {
         "description": "Explains the background refresh setting"
     },
-    "autoDownloadKeepUnwatchedSubtitle": "{count, plural, =0{Atsisiunčia kiekvieną naują epizodą} =1{Atsisiunčia naujus epizodus, kol įrenginyje yra ne daugiau kaip 1 nežiūrėtas} other{Atsisiunčia naujus epizodus, iki {count} nežiūrėtų}}",
+    "autoDownloadKeepUnwatchedSubtitle": "{count, plural, =0{Atsisiunčia kiekvieną naują epizodą} =1{Atsisiunčia naujus epizodus, ne daugiau kaip 1 nežiūrėtą} one{Atsisiunčia naujus epizodus, ne daugiau kaip {count} nežiūrėtą} few{Atsisiunčia naujus epizodus, ne daugiau kaip {count} nežiūrėtus} other{Atsisiunčia naujus epizodus, ne daugiau kaip {count} nežiūrėtų}}",
     "@autoDownloadKeepUnwatchedSubtitle": {
         "description": "Subtitle under the auto-download row explaining the keep-unwatched rule",
         "placeholders": {
@@ -10433,7 +10433,7 @@
             }
         }
     },
-    "smartDownloadsKeepReadySubtitle": "{count, plural, =1{Laiko atsisiųstą kitą epizodą} other{Laiko atsisiųstus kitus {count} epizodus}}",
+    "smartDownloadsKeepReadySubtitle": "{count, plural, =1{Palieka atsisiųstą kitą epizodą} one{Palieka atsisiųstą kitą {count} epizodą} few{Palieka atsisiųstus kitus {count} epizodus} other{Palieka atsisiųstus kitus {count} epizodų}}",
     "@smartDownloadsKeepReadySubtitle": {
         "description": "Subtitle under the episodes to keep ready setting",
         "placeholders": {
@@ -10442,7 +10442,7 @@
             }
         }
     },
-    "autoDownloadLastCheck": "Paskutinį kartą tikrinta {when}: {queued, plural, =0{nieko naujo} =1{1 epizodas įtrauktas į eilę} other{{queued} epizodai įtraukta į eilę}}",
+    "autoDownloadLastCheck": "Paskutinis patikrinimas {when}: {queued, plural, =0{nieko naujo} =1{1 epizodas įtrauktas į eilę} one{{queued} epizodas įtrauktas į eilę} few{{queued} epizodai įtraukti į eilę} other{{queued} epizodų įtraukta į eilę}}",
     "@autoDownloadLastCheck": {
         "description": "Subtitle summarising the last subscription check",
         "placeholders": {
@@ -10648,5 +10648,575 @@
     "setupStyleStage": "Scena",
     "@setupStyleStage": {
         "description": "Name of the poster-led detail layout, offered in the setup wizard"
-    }
+    },
+    "rendererModeSubtitle": "Automatinis režimas naudoja Impeller įrenginiuose, kurių grafika jį leidžia sklandžiai, o visur kitur Skia. Pasirinkite Skia, jei animacijos ar vaizdo įrašai atrodo neteisingai. Įsigalios kitą kartą paleidus.",
+    "@rendererModeSubtitle": {
+        "description": "Explanation under the TV graphics renderer setting"
+    },
+    "removeDownloadedGameConfirm": "Pašalinti „{title}“ iš šio įrenginio? Kitą kartą jį paleidus, jis bus atsisiųstas iš naujo.",
+    "@removeDownloadedGameConfirm": {
+        "description": "Confirmation prompt before deleting a single downloaded game, where title is the game name",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "removeAllDownloadedGamesConfirm": "Pašalinti visus atsisiųstus žaidimus iš šio įrenginio? Kitą kartą juos paleidus, jie bus atsisiųsti iš naujo.",
+    "@removeAllDownloadedGamesConfirm": {
+        "description": "Confirmation prompt before deleting every downloaded game"
+    },
+    "settingsHdrControlsDimmingDescription": "Šalia HDR vaizdo įrašų balta atrodo daug ryškesnė, todėl atkūrimo metu leistuvo valdikliai pritemdomi šiuo dydžiu.",
+    "@settingsHdrControlsDimmingDescription": {
+        "description": "Description under the Dim Controls in HDR playback setting"
+    },
+    "spotlightCollectionsCount": "{count, plural, =1{1 kolekcija} one{{count} kolekcija} few{{count} kolekcijos} other{{count} kolekcijų}}",
+    "@spotlightCollectionsCount": {
+        "description": "Count fragment on spotlight summary cards: collections",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightPeopleCount": "{count, plural, =1{1 asmuo} one{{count} asmuo} few{{count} asmenys} other{{count} asmenų}}",
+    "@spotlightPeopleCount": {
+        "description": "Count fragment on spotlight summary cards: people",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightFactsCount": "{count, plural, =1{1 faktas} one{{count} faktas} few{{count} faktai} other{{count} faktų}}",
+    "@spotlightFactsCount": {
+        "description": "Count fragment on spotlight summary cards: Seerr facts",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightTagsCount": "{count, plural, =1{1 žyma} one{{count} žyma} few{{count} žymos} other{{count} žymų}}",
+    "@spotlightTagsCount": {
+        "description": "Count fragment on spotlight summary cards: genres, networks and keywords",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightStudiosCount": "{count, plural, =1{1 studija} one{{count} studija} few{{count} studijos} other{{count} studijų}}",
+    "@spotlightStudiosCount": {
+        "description": "Count fragment on spotlight summary cards: studios",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightChaptersCount": "{count, plural, =1{1 skyrius} one{{count} skyrius} few{{count} skyriai} other{{count} skyrių}}",
+    "@spotlightChaptersCount": {
+        "description": "Count fragment on spotlight summary cards: chapters",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightExtrasCount": "{count, plural, =1{1 papildomas priedas} one{{count} papildomas priedas} few{{count} papildomi priedai} other{{count} papildomų priedų}}",
+    "@spotlightExtrasCount": {
+        "description": "Count fragment on spotlight summary cards: extras/special features",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightSeasonsCount": "{count, plural, =1{1 sezonas} one{{count} sezonas} few{{count} sezonai} other{{count} sezonų}}",
+    "@spotlightSeasonsCount": {
+        "description": "Count fragment on spotlight summary cards: seasons",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightMoviesCount": "{count, plural, =1{1 filmas} one{{count} filmas} few{{count} filmai} other{{count} filmų}}",
+    "@spotlightMoviesCount": {
+        "description": "Count fragment on spotlight summary cards: movies",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightShowsCount": "{count, plural, =1{1 serialas} one{{count} serialas} few{{count} serialai} other{{count} serialų}}",
+    "@spotlightShowsCount": {
+        "description": "Count fragment on spotlight summary cards: series/shows",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightTracksCount": "{count, plural, =1{1 takelis} one{{count} takelis} few{{count} takeliai} other{{count} takelių}}",
+    "@spotlightTracksCount": {
+        "description": "Count fragment on spotlight summary cards: audio tracks",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightItemsCount": "{count, plural, =1{1 elementas} one{{count} elementas} few{{count} elementai} other{{count} elementų}}",
+    "@spotlightItemsCount": {
+        "description": "Count fragment on spotlight summary cards: generic items",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightAlbumsCount": "{count, plural, =1{1 albumas} one{{count} albumas} few{{count} albumai} other{{count} albumų}}",
+    "@spotlightAlbumsCount": {
+        "description": "Count fragment on spotlight summary cards: albums",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightTitlesCount": "{count, plural, =1{1 pavadinimas} one{{count} pavadinimas} few{{count} pavadinimai} other{{count} pavadinimų}}",
+    "@spotlightTitlesCount": {
+        "description": "Count fragment on the spotlight similar card: titles across the library and Seerr sections",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "queuedMoreCount": "{count, plural, =1{dar 1 eilėje} one{dar {count} eilėje} few{dar {count} eilėje} other{dar {count} eilėje}}",
+    "@queuedMoreCount": {
+        "description": "Row under the active downloads list standing in for queued items not shown individually",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "savedMediaCount": "{count, plural, =1{1 elementas} one{{count} elementas} few{{count} elementai} other{{count} elementų}}",
+    "@savedMediaCount": {
+        "description": "How many downloads the saved media list holds, shown beside the total size",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "calendarReleaseIn": "{days, plural, =0{Šiandien} =1{Rytoj} one{Po {days} dienos} few{Po {days} dienų} other{Po {days} dienų}} ({date})",
+    "@calendarReleaseIn": {
+        "description": "Release date under a movie in the Radarr calendar row, e.g. 'In 2 days (Oct 29)'",
+        "placeholders": {
+            "days": {
+                "type": "int"
+            },
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "mergedServerCount": "{count, plural, one{{count} serveryje} few{{count} serveriuose} other{{count} serveriuose}}",
+    "@mergedServerCount": {
+        "description": "Accessibility label of the small badge on the card of a title that several servers hold, in a library merged across servers and in search. count is how many servers hold it and is always 2 or more",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "bookSeriesCount": "{count, plural, =1{1 serialas} one{{count} serialas} few{{count} serialai} other{{count} serialų}}",
+    "@bookSeriesCount": {
+        "description": "How many series a book library holds",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "bookBrowseAllTitles": "{count, plural, =1{Naršyti 1 pavadinimą} one{Naršyti visus {count} pavadinimą} few{Naršyti visus {count} pavadinimus} other{Naršyti visus {count} pavadinimų}}",
+    "@bookBrowseAllTitles": {
+        "description": "Link from the book library to the full title grid",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrTestNotificationSentBody": "Išsiųsta į {count, plural, =1{1 įrenginį} one{{count} įrenginį} few{{count} įrenginius} other{{count} įrenginių}}.",
+    "@seerrTestNotificationSentBody": {
+        "description": "Body message shown when a test notification is sent to registered devices",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "adminSyncJobItemCount": "{count, plural, =1{1 elementas} one{{count} elementas} few{{count} elementai} other{{count} elementų}}",
+    "@adminSyncJobItemCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "watchPartyVoteCount": "{count, plural, one{{count} balsas} few{{count} balsai} other{{count} balsų}}",
+    "@watchPartyVoteCount": {
+        "description": "How many votes a movie has in a Watch Party vote",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "watchPartyResumeNotStarted": "{count, plural, =1{1 asmuo dar nepradėjo.} one{{count} asmuo dar nepradėjo.} few{{count} asmenys dar nepradėjo.} other{{count} asmenų dar nepradėjo.}}",
+    "@watchPartyResumeNotStarted": {
+        "description": "Added to the Watch Party resume note: how many members haven't begun the title, whom resuming takes past its start",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "watchPartyWatchingCount": "{count, plural, one{žiūri {count}} few{žiūri {count}} other{žiūri {count}}}",
+    "@watchPartyWatchingCount": {
+        "description": "How many people are in a room, on room cards",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "watchPartyWaitingForCount": "{count, plural, one{Laukiama {count} leistuvo} few{Laukiama {count} leistuvų} other{Laukiama {count} leistuvų}}",
+    "@watchPartyWaitingForCount": {
+        "description": "Shown while a party waits for several members' players to load",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "watchPartyInLobbyCount": "{count, plural, one{{title} · {count} laukiamajame} few{{title} · {count} laukiamajame} other{{title} · {count} laukiamajame}}",
+    "@watchPartyInLobbyCount": {
+        "description": "Party alert body",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsUnlockedCount": "{count, plural, one{Atrakintas {count} pasiekimas} few{Atrakinti {count} pasiekimai} other{Atrakinta {count} pasiekimų}}",
+    "@achievementsUnlockedCount": {
+        "description": "Title of the notification for several badges unlocked at once",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsPowerUpHeld": "{count, plural, =0{Nėra sulaikytų} =1{1 sulaikytas} one{{count} sulaikytas} few{{count} sulaikyti} other{{count} sulaikytų}}",
+    "@achievementsPowerUpHeld": {
+        "description": "How many of a power-up the user owns",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "friendsUnreadCount": "{count, plural, =0{Neskaitytų pranešimų nėra} =1{1 neskaitytas pranešimas} one{{count} neskaitytas pranešimas} few{{count} neskaityti pranešimai} other{{count} neskaitytų pranešimų}}",
+    "@friendsUnreadCount": {
+        "description": "How many chat messages are unread",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "friendsRequestCount": "{count, plural, =0{Nieko nelaukia} =1{1 laukia jūsų} one{{count} laukia jūsų} few{{count} laukia jūsų} other{{count} laukia jūsų}}",
+    "@friendsRequestCount": {
+        "description": "How many friend requests wait for an answer",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "chatMemberCount": "{count, plural, =1{1 narys} one{{count} narys} few{{count} nariai} other{{count} narių}}",
+    "@chatMemberCount": {
+        "description": "How many people are in a group chat",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "downloadNotificationCompleteTitle": "{count, plural, =1{1 Atsisiuntimas baigtas} one{Atsisiuntimas baigtas} few{Atsisiuntimai baigti} other{Atsisiuntimų baigti}}",
+    "@downloadNotificationCompleteTitle": {
+        "description": "System notification title once a download or a batch has finished",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "downloadNotificationSavedCount": "{count, plural, =1{1 elementas išsaugotas neprisijungus} one{{count} elementas išsaugotas neprisijungus} few{{count} elementai išsaugoti neprisijungus} other{{count} elementų išsaugota neprisijungus}}",
+    "@downloadNotificationSavedCount": {
+        "description": "System notification body for a finished batch of mixed items",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "continueWatchingDefaultAction": "Numatytasis veiksmas",
+    "@continueWatchingDefaultAction": {
+        "description": "Setting for default click action on Continue Watching and Next Up items"
+    },
+    "watchPartyChatOverlay": "Rodyti pokalbį virš vaizdo",
+    "@watchPartyChatOverlay": {
+        "description": "Watch Parties setting: show new chat messages over the video for a few seconds"
+    },
+    "watchPartyChatOverlaySubtitle": "Naujos žinutės rodomos kelias sekundes",
+    "@watchPartyChatOverlaySubtitle": {
+        "description": "Line under the Show chat over the video setting"
+    },
+    "recordPromptAired": "{minutes, plural, =1{Jau parodyta 1 min.} one{Jau parodyta {minutes} min.} few{Jau parodyta {minutes} min.} other{Jau parodyta {minutes} min.}}",
+    "@recordPromptAired": {
+        "description": "Beside the progress bar on the Record prompt's Now card",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "siloWaitSeconds": "{count, plural, =1{1 sekundė} one{{count} sekundė} few{{count} sekundės} other{{count} sekundžių}}",
+    "@siloWaitSeconds": {
+        "description": "How long to wait before trying again, in seconds; fills {wait} in siloTooManyAttemptsWait and siloServerBusyWait",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "siloWaitMinutes": "{count, plural, =1{1 minutė} one{{count} minutė} few{{count} minutės} other{{count} minučių}}",
+    "@siloWaitMinutes": {
+        "description": "How long to wait before trying again, in minutes; fills {wait} in siloTooManyAttemptsWait and siloServerBusyWait",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "trailerCount": "{count, plural, =1{1 anonsas} one{{count} anonsas} few{{count} anonsai} other{{count} anonsų}}",
+    "@trailerCount": {
+        "description": "How many trailers the trailer picker lists, shown in its header",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightReviewsCount": "{count, plural, =1{1 apžvalga} one{{count} apžvalga} few{{count} apžvalgos} other{{count} apžvalgų}}",
+    "@spotlightReviewsCount": {
+        "description": "How many reviews a title has, under the Reviews card on the details screen",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "musicArtistCount": "{count, plural, =1{1 atlikėjas} one{{count} atlikėjas} few{{count} atlikėjai} other{{count} atlikėjų}}",
+    "@musicArtistCount": {
+        "description": "Count next to the title of a music library's Artists screen",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "musicSongCount": "{count, plural, =1{1 daina} one{{count} daina} few{{count} dainos} other{{count} dainų}}",
+    "@musicSongCount": {
+        "description": "Count of songs, next to the Songs screen title and under a playlist",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "musicPlaylistCount": "{count, plural, =1{1 grojaraštis} one{{count} grojaraštis} few{{count} grojaraščiai} other{{count} grojaraščių}}",
+    "@musicPlaylistCount": {
+        "description": "Count next to the title of a music library's Playlists screen",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "musicPlayCount": "{count, plural, =1{1 paleidimas} one{{count} paleidimas} few{{count} paleidimai} other{{count} paleidimų}}",
+    "@musicPlayCount": {
+        "description": "How many times a song was played, at the end of a Most Played row",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "bookFavoriteCount": "{count, plural, =1{1 mėgstamas} one{{count} mėgstamas} few{{count} mėgstami} other{{count} mėgstamų}}",
+    "@bookFavoriteCount": {
+        "description": "Book library Favorites screen header count",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "afterHoursPressesLeft": "{count, plural, =1{Dar 1 paspaudimas} one{Dar {count} paspaudimas} few{Dar {count} paspaudimai} other{Dar {count} paspaudimų}}",
+    "@afterHoursPressesLeft": {
+        "description": "Toast counting down the remote presses on the Version row left before the hidden arcade opens",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "afterHoursTapsLeft": "{count, plural, =1{Dar 1 palietimas} one{Dar {count} palietimas} few{Dar {count} palietimai} other{Dar {count} palietimų}}",
+    "@afterHoursTapsLeft": {
+        "description": "Toast counting down the taps on the Version row left before the hidden arcade opens",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ownerRecordingMany": "{count, plural, one{Šį įrašą įrašinėja dar {count} naudotojas} few{Šį įrašą įrašinėja dar {count} naudotojai} other{Šį įrašą įrašinėja dar {count} naudotojų}}",
+    "@ownerRecordingMany": {
+        "description": "Names the other users who are recording this (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ownerWaitingMany": "{count, plural, one{Šito taip pat laukia dar {count} naudotojas} few{Šito taip pat laukia dar {count} naudotojai} other{Šito taip pat laukia dar {count} naudotojų}}",
+    "@ownerWaitingMany": {
+        "description": "Names the other users also waiting for this incomplete recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedCancelMany": "{count, plural, one{Dar {count} naudotojas taip pat turi tai skiltyje „Mano įrašai“. Atšaukus, įrašymas bus sustabdytas visiems.} few{Dar {count} naudotojai taip pat turi tai skiltyje „Mano įrašai“. Atšaukus, įrašymas bus sustabdytas visiems.} other{Dar {count} naudotojų taip pat turi tai skiltyje „Mano įrašai“. Atšaukus, įrašymas bus sustabdytas visiems.}}",
+    "@sharedCancelMany": {
+        "description": "Warning before cancelling a shared recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedDeleteMany": "{count, plural, one{Dar {count} naudotojas taip pat turi tai skiltyje „Mano įrašai“. Ištrynus, įrašas bus pašalintas visiems.} few{Dar {count} naudotojai taip pat turi tai skiltyje „Mano įrašai“. Ištrynus, įrašas bus pašalintas visiems.} other{Dar {count} naudotojų taip pat turi tai skiltyje „Mano įrašai“. Ištrynus, įrašas bus pašalintas visiems.}}",
+    "@sharedDeleteMany": {
+        "description": "Warning before deleting a shared recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "quickLookSeasonPlayed": "{played} iš {total}",
+    "@quickLookSeasonPlayed": {
+        "description": "How many of a season's episodes have been watched, on a season card in the Quick Look drawer",
+        "placeholders": {
+            "played": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "showPlaybackStats": "Rodyti atkūrimo statistiką",
+    "@showPlaybackStats": {
+        "description": "Button in the playback information sheet that shows live network and buffer stats with small graphs over the video"
+    },
+    "hidePlaybackStats": "Slėpti atkūrimo statistiką",
+    "@hidePlaybackStats": {
+        "description": "Button in the playback information sheet that hides the live network and buffer stats over the video"
+    },
+    "playbackStatsNetworkActivity": "Tinklo veikla",
+    "@playbackStatsNetworkActivity": {
+        "description": "Row in the playback stats over the video: how much data arrived in the last second, like 12.4 Mbps"
+    },
+    "playbackStatsBufferHealth": "Buferio būklė",
+    "@playbackStatsBufferHealth": {
+        "description": "Row in the playback stats over the video: seconds of video loaded ahead of the play position, like 95.3 / 120 s"
+    },
+    "playbackStatsBufferMemory": "Buferio atmintis",
+    "@playbackStatsBufferMemory": {
+        "description": "Row in the playback stats over the video: memory the loaded video uses out of the most it may use, like 210 / 384 MB"
+    },
+    "playbackStatsRebuffers": "Pertrūkiai dėl buferio",
+    "@playbackStatsRebuffers": {
+        "description": "Row in the playback stats over the video: how many times playback stopped to load more, not counting seeks"
+    },
+    "shortcutPlaybackInfo": "Rodyti atkūrimo informaciją",
+    "@shortcutPlaybackInfo": {
+        "description": "Player shortcut action"
+    },
+    "shortcutStopPlayback": "Stabdyti atkūrimą",
+    "@shortcutStopPlayback": {
+        "description": "Player shortcut action"
+    },
+    "playbackStreamLost": "Atkūrimas sustojo ir jo nepavyko atkurti.",
+    "@playbackStreamLost": {
+        "description": "Shown in place of an internal sentinel error code when playback gives up trying to recover a stalled or starved stream"
+    },
+    "playbackVideoUnsupported": "Šis įrenginys negali atkurti šio vaizdo įrašo formato. Pabandykite išorinį grotuvą.",
+    "@playbackVideoUnsupported": {
+        "description": "Shown when the player can't show an item's video and no transcode is left to try, instead of playing the audio over a black screen"
+    },
+    "settingsCropBlackBarsDescription": "Aptikti užkoduotas juodas juostas (letterbox) po atkūrimo pradžios, jas apkarpyti ir užpildyti ekraną. Iš naujo apkarpyti galima grotuvo mastelio mygtuku.",
+    "@settingsCropBlackBarsDescription": {
+        "description": "Description for the crop black bars playback setting"
+    },
+    "settingsCropBlackBarsIntervalDescription": "Sekti vaizdo kraštinių santykio pokyčius atkūrimo metu.",
+    "@settingsCropBlackBarsIntervalDescription": {
+        "description": "Description for the letterbox recrop-interval setting"
+    },
+    "trickplayPauseWhileScrubbingSubtitle": "Atkūrimas pristabdomas, kai prasukate, ir tęsiamas paspaudus paleidimo mygtuką. Išjunkite tai, kad atkūrimas nesustotų ir iškart peršoktų į naują vietą",
+    "@trickplayPauseWhileScrubbingSubtitle": {
+        "description": "Description for the trickplay pause-while-scrubbing setting"
+    },
+    "osdButtonsSectionDescription": "Atkūrimo valdikliai rodomi visada. Viskas, kas pateikta toliau, priklauso nuo jūsų, o kiekvieno tipo įrenginys turi savo sąrašą.",
+    "@osdButtonsSectionDescription": {
+        "description": "Explains that transport controls can't be hidden and that the list is per device kind"
+    },
+    "adminPageDescCinemaIntros": "Anonsai ir įžangos prieš atkūrimą",
+    "adminPlaybackHwAccelWarning": "Aparatinis spartinimas kai kuriose sistemose gali veikti nestabiliai. Atnaujinkite operacinę sistemą ir vaizdo plokštės tvarkykles, o jei vaizdo įrašas nebeatkuriamas, pakeiskite šią parinktį atgal į „Nėra“.",
+    "adminTranscodingThreadCountHelp": "Didžiausias gijų skaičius, kurį gali naudoti perkodavimas. Mažiau gijų sumažina procesoriaus apkrovą, bet gali būti per lėta sklandžiam atkūrimui.",
+    "syncPlayJoinReplacesQueueNote": "Prisijungus prie grupės, dabartinė atkūrimo eilė gali būti pakeista.",
+    "@syncPlayJoinReplacesQueueNote": {
+        "description": "Note with an info icon under the list of available groups on the SyncPlay screen"
+    },
+    "videoRendererInApp": "Programėlės viduje (senasis)",
+    "@videoRendererInApp": {
+        "description": "Video renderer option that draws every title inside the app and converts HDR to SDR"
+    },
+    "cadenceSlowdown": "Sklandus 24 kadrų/s 60 Hz televizoriuje",
+    "cadenceTipSlowdownHint": "Arba Moonfin skiltyje Atkūrimas > Kokybė ir dekodavimas įjunkite „Sklandus 24 kadrų/s 60 Hz televizoriuje“."
 }
