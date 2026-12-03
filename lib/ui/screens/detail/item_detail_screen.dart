@@ -4802,9 +4802,7 @@ class DetailMetadataRow extends StatelessWidget {
               parts.add(_text(theme, h > 0 ? '${h}h ${m}m' : '${m}m'));
               final use24 = prefs.get(UserPreferences.use24HourClock);
               final endsAt = detailEndsAt(item, runtime, use24Hour: use24);
-              if (endsAt != null) {
-                parts.add(_text(theme, l10n.endsAt(endsAt)));
-              }
+              parts.add(_text(theme, l10n.endsAt(endsAt)));
             }
           case DetailMetadataItem.status:
             if (item.type == 'Series' && item.status != null) {
@@ -12272,51 +12270,31 @@ Duration? detailRuntimeForItem(
   if (ticks is num && ticks > 0) {
     return Duration(microseconds: (ticks ~/ 10));
   }
-  if (item.type == 'Season' && episodes.isNotEmpty) {
-    var totalMs = 0;
-    for (final ep in episodes) {
-      final epSeasonId = ep.seasonId;
-      if (epSeasonId != null && epSeasonId.isNotEmpty) {
-        if (epSeasonId != item.id) continue;
-      } else if (ep.parentIndexNumber != null &&
-          item.indexNumber != null &&
-          ep.parentIndexNumber != item.indexNumber) {
-        continue;
-      }
-      final epMs = ep.runtime?.inMilliseconds ?? 0;
-      if (epMs > 0) totalMs += epMs;
-    }
-    if (totalMs > 0) {
-      return Duration(milliseconds: totalMs);
-    }
+  if (item.type == 'Season') {
+    final total = episodes.fold(
+      Duration.zero,
+      (sum, ep) => sum + (ep.runtime ?? Duration.zero),
+    );
+    if (total > Duration.zero) return total;
   }
-  final itemRuntime = item.runtime;
-  if (itemRuntime != null && itemRuntime > Duration.zero) {
-    return itemRuntime;
-  }
-  return null;
+  final runtime = item.runtime;
+  return runtime != null && runtime > Duration.zero ? runtime : null;
 }
 
-String? detailEndsAt(
+String detailEndsAt(
   AggregatedItem item,
-  Duration? runtime, {
+  Duration runtime, {
   required bool use24Hour,
   DateTime? now,
 }) {
-  if (runtime == null || runtime <= Duration.zero) {
-    return null;
-  }
-  final percentage = item.playedPercentage;
-  final Duration left;
-  if (percentage != null && percentage > 0 && percentage < 100) {
-    left = Duration(
-      microseconds: (runtime.inMicroseconds * (1.0 - percentage / 100.0))
-          .round(),
-    );
-  } else {
-    left = runtime;
-  }
-  return formatClockTime((now ?? DateTime.now()).add(left), use24Hour: use24Hour);
+  final percentage = item.playedPercentage ?? 0;
+  final left = percentage > 0 && percentage < 100
+      ? runtime * (1 - percentage / 100)
+      : runtime;
+  return formatClockTime(
+    (now ?? DateTime.now()).add(left),
+    use24Hour: use24Hour,
+  );
 }
 
 String? resolutionFromStreams(List<Map<String, dynamic>> streams) {

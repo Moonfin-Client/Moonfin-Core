@@ -4847,10 +4847,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               ),
             );
             final use24 = prefs.get(UserPreferences.use24HourClock);
-            final end = detailEndsAt(item, runtime, use24Hour: use24);
-            if (end != null) {
-              addText(l10n.endsAt(end));
-            }
+            addText(l10n.endsAt(detailEndsAt(item, runtime, use24Hour: use24)));
           }
         case DetailMetadataItem.status:
           final status = item.status;

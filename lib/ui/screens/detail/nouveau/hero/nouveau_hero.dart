@@ -950,10 +950,7 @@ class NouveauHeroState extends State<NouveauHero> {
             addText(formatRuntimeShort(runtime));
 
             final use24 = widget.prefs.get(UserPreferences.use24HourClock);
-            final end = detailEndsAt(item, runtime, use24Hour: use24);
-            if (end != null) {
-              addText(l10n.endsAt(end));
-            }
+            addText(l10n.endsAt(detailEndsAt(item, runtime, use24Hour: use24)));
           }
         default:
           break;
