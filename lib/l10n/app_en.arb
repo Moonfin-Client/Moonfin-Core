@@ -2920,9 +2920,21 @@
   },
   "playerQueue": "Playback queue",
   "playerQueueScope": "Playback queue visibility",
+  "@playerQueueScope": {
+    "description": "Title of the video player playback queue visibility setting under Player Buttons"
+  },
   "playerQueueScopeDescription": "Choose when the Playback queue button is available. Its Player Buttons toggle must also be enabled.",
+  "@playerQueueScopeDescription": {
+    "description": "Help text explaining when the playback queue button is available and that its Player Buttons toggle must also be enabled"
+  },
   "playerQueuePlaylistOnly": "Playlist playback only",
+  "@playerQueuePlaylistOnly": {
+    "description": "Default playback queue visibility option: show the video player queue button only during playlist playback"
+  },
   "playerQueueAlways": "Always show when a queue is available",
+  "@playerQueueAlways": {
+    "description": "Playback queue visibility option: show the video player queue button whenever a usable queue is available, including non-playlist playback"
+  },
   "@playerQueue": {"description": "Video player control and dialog title for the active playback queue"},
   "playerPreviousQueueItem": "Previous queue item",
   "@playerPreviousQueueItem": {"description": "Go to the previous queued media item, not a chapter"},
