@@ -15,6 +15,7 @@ import 'package:playback_core/playback_core.dart' show MediaStreamResolver;
 import 'package:server_core/server_core.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../auth/repositories/server_repository.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../../platform/device_storage.dart';
 import '../../platform/ios_storage.dart';
@@ -2264,7 +2265,16 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     final params = _baseDownloadParams(item);
 
     params['Static'] = 'false';
-    params['videoCodec'] = quality.videoCodec;
+    final server = GetIt.instance<ServerRepository>().getServer(_serverId);
+    final features = FeatureDetector(
+      serverType: _client.serverType,
+      serverVersion: server?.version ?? '',
+    );
+    params.addAll(
+      downloadVideoParams(
+        skipsDisabledAv1Encoding: features.skipsDisabledAv1Encoding,
+      ),
+    );
     params['audioCodec'] = quality.audioCodec;
     if (quality.videoBitRate != null) {
       params['videoBitRate'] = quality.videoBitRate.toString();

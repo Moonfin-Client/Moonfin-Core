@@ -233,6 +233,12 @@ object MediaCodecCapabilities {
                 )
 
         val supportsAv1 = hasCodecForMime(MIME_VIDEO_AV1, codecInfos)
+        // Every Android 14 device ships a software AV1 decoder, so this one
+        // answers whether AV1 is worth asking a server to encode for it.
+        val supportsAv1Hardware = hasCodecForMime(
+            MIME_VIDEO_AV1,
+            codecInfos.filterNot { isSoftwareDecoder(it) }.toTypedArray(),
+        )
         val supportsAv1Main10 = hasDecoder(
             MIME_VIDEO_AV1,
             Av1ProfileLevel.profileMain10,
@@ -288,6 +294,7 @@ object MediaCodecCapabilities {
             "supportsHevcHdr10" to supportsHevcHdr10,
             "supportsHevcHdr10Plus" to supportsHevcHdr10Plus,
             "supportsAv1" to supportsAv1,
+            "supportsAv1Hardware" to supportsAv1Hardware,
             "supportsAv1Main10" to supportsAv1Main10,
             "supportsAv1DolbyVision" to supportsAv1DolbyVision,
             "supportsAv1Hdr10" to supportsAv1Hdr10,

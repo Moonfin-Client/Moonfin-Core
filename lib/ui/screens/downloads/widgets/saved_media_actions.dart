@@ -4,6 +4,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../../data/database/offline_database.dart';
 import '../../../../data/models/aggregated_item.dart';
+import '../../../../data/models/download_quality.dart';
 import '../../../../data/repositories/offline_repository.dart';
 import '../../../../data/services/download_service.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -17,11 +18,16 @@ import '../../../widgets/overlay_sheet.dart';
 /// Outside a show an episode has to say which show it belongs to, because the
 /// list mixes every library together. Inside one that is already the heading,
 /// so the line gives the numbering and the quality instead.
-String savedMediaSubtitle(DownloadedItem item, {bool insideShow = false}) {
+String savedMediaSubtitle(
+  AppLocalizations l10n,
+  DownloadedItem item, {
+  bool insideShow = false,
+}) {
   final numberLabel = episodeNumberLabel(item);
   if (item.type == 'Episode') {
     if (insideShow) {
-      return [?numberLabel, item.qualityPreset].join(' • ');
+      final quality = DownloadQuality.fromName(item.qualityPreset);
+      return [?numberLabel, quality.label(l10n)].join(' • ');
     }
     return [
       if (item.seriesName?.isNotEmpty ?? false) item.seriesName!,

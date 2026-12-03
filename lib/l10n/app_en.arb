@@ -2380,6 +2380,22 @@
   "@downloadQuality": {
     "description": "Title for download quality picker for a single item"
   },
+  "downloadQualityHigh": "High",
+  "@downloadQualityHigh": {
+    "description": "Download quality preset with the largest converted file, shown before its bitrate, like High • 4 Mbps"
+  },
+  "downloadQualityMedium": "Medium",
+  "@downloadQualityMedium": {
+    "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
+  },
+  "downloadQualityLow": "Low",
+  "@downloadQualityLow": {
+    "description": "Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps"
+  },
+  "downloadQualityMobile": "Mobile",
+  "@downloadQualityMobile": {
+    "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
+  },
   "originalFileNoReencoding": "Original file, no re-encoding",
   "@originalFileNoReencoding": {
     "description": "Subtitle for original quality download option"
@@ -2961,6 +2977,15 @@
     "description": "Bitrate option label in Mbps",
     "placeholders": {
       "mbps": {
+        "type": "int"
+      }
+    }
+  },
+  "bitrateValueKbps": "{kbps} kbps",
+  "@bitrateValueKbps": {
+    "description": "Bitrate label in kilobits per second, like 500 kbps",
+    "placeholders": {
+      "kbps": {
         "type": "int"
       }
     }
