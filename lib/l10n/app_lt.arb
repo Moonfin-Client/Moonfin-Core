@@ -10640,5 +10640,13 @@
     "performanceModeSubtitle": "Automatinis režimas įvertina šį įrenginį ir apriboja tuos, kuriems trūksta atminties: atmintyje laikoma mažiau paveikslėlių, o anonsai rodomi kaip statiniai paveikslėliai. Visiškai įsigalios kitą kartą paleidus.",
     "@performanceModeSubtitle": {
         "description": "Explanation under the device performance setting"
+    },
+    "setupStyleMinimalist": "Minimalistinis",
+    "@setupStyleMinimalist": {
+        "description": "Name of the stripped-back detail layout, offered in the setup wizard"
+    },
+    "setupStyleStage": "Scena",
+    "@setupStyleStage": {
+        "description": "Name of the poster-led detail layout, offered in the setup wizard"
     }
 }
