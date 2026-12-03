@@ -961,6 +961,7 @@ class _ContentRowsState extends State<_ContentRows>
     _chromeAudioActiveNotifier,
     _screensaverVisible,
     _mediaBarFocusNode,
+    _activePreviewKeyNotifier,
   ]);
 
   double get _scrollOffset => _scrollOffsetNotifier.value;

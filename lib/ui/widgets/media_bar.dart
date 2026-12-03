@@ -148,6 +148,10 @@ class _MediaBarState extends State<MediaBar>
   // A stream trailer is looked up and opened before it can play, which on a
   // TV can outlast the slide interval.
   static const _trailerPrepareHold = Duration(seconds: 20);
+  // A still pointer stops holding the bar after this, since X11 counts one
+  // parked over the window as hovering and a remote-driven TV box never moves
+  // it off.
+  static const _hoverPauseHold = Duration(seconds: 15);
 
   final _backgroundService = GetIt.instance<BackgroundService>();
   final _playbackManager = GetIt.instance<PlaybackManager>();
@@ -165,6 +169,7 @@ class _MediaBarState extends State<MediaBar>
   bool _isHomeRouteTopmost = true;
 
   Timer? _autoAdvanceTimer;
+  Timer? _hoverPauseTimer;
   bool _isPaused = false;
   int _currentIndex = 0;
 
@@ -386,6 +391,7 @@ class _MediaBarState extends State<MediaBar>
     _publishTrailerImmersive(false);
     _audioArbiter.unregister(this);
     _autoAdvanceTimer?.cancel();
+    _hoverPauseTimer?.cancel();
     _trailerRevealTimer?.cancel();
     _trailerPrepareTimer?.cancel();
     _mainPlaybackInactiveTimer?.cancel();
@@ -920,6 +926,10 @@ class _MediaBarState extends State<MediaBar>
   }
 
   void _setPaused(bool paused) {
+    _hoverPauseTimer?.cancel();
+    if (paused) {
+      _hoverPauseTimer = Timer(_hoverPauseHold, () => _setPaused(false));
+    }
     if (_isPaused == paused) return;
     _isPaused = paused;
     if (paused) {
@@ -2075,6 +2085,7 @@ class _MediaBarState extends State<MediaBar>
 
     return MouseRegion(
       onEnter: (_) => _setPaused(true),
+      onHover: (_) => _setPaused(true),
       onExit: (_) => _setPaused(false),
       child: Focus(
         focusNode: widget.focusNode,
@@ -2281,6 +2292,7 @@ class _MediaBarState extends State<MediaBar>
         _setPaused(true);
         setState(() => _makdHovered = true);
       },
+      onHover: (_) => _setPaused(true),
       onExit: (_) {
         _setPaused(false);
         setState(() => _makdHovered = false);
@@ -2553,6 +2565,7 @@ class _MediaBarState extends State<MediaBar>
 
     return MouseRegion(
       onEnter: (_) => _setPaused(true),
+      onHover: (_) => _setPaused(true),
       onExit: (_) => _setPaused(false),
       child: Focus(
         focusNode: widget.focusNode,
@@ -2694,6 +2707,7 @@ class _MediaBarState extends State<MediaBar>
 
     return MouseRegion(
       onEnter: (_) => _setPaused(true),
+      onHover: (_) => _setPaused(true),
       onExit: (_) => _setPaused(false),
       child: Focus(
         focusNode: widget.focusNode,
@@ -2783,6 +2797,7 @@ class _MediaBarState extends State<MediaBar>
 
     return MouseRegion(
       onEnter: (_) => _setPaused(true),
+      onHover: (_) => _setPaused(true),
       onExit: (_) => _setPaused(false),
       child: Focus(
         focusNode: widget.focusNode,
