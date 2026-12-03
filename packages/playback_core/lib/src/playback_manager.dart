@@ -6326,10 +6326,12 @@ class PlaybackManager implements AudioOwnable {
         }
         rethrow;
       }
-      _playbackStartTime = null;
-      _waitingForMedia = false;
-      if (!skipQueueChange) {
-        _releaseQueue();
+      if (stoppingToken == _playbackSessionToken) {
+        _playbackStartTime = null;
+        _waitingForMedia = false;
+        if (!skipQueueChange) {
+          _releaseQueue();
+        }
       }
       return true;
     })();

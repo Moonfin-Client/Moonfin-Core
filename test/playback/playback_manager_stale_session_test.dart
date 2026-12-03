@@ -16,6 +16,7 @@ import 'package:playback_core/playback_core.dart';
 
 class _TestBackend extends Fake implements PlayerBackend {
   final _errors = StreamController<Map<String, dynamic>>.broadcast();
+  final _completed = StreamController<bool>.broadcast(sync: true);
   Completer<void>? playGate;
   Completer<void>? pauseGate;
   Completer<void>? pauseStarted;
@@ -94,7 +95,9 @@ class _TestBackend extends Fake implements PlayerBackend {
   Stream<bool> get bufferingStream => const Stream<bool>.empty();
 
   @override
-  Stream<bool> get completedStream => const Stream<bool>.empty();
+  Stream<bool> get completedStream => _completed.stream;
+
+  void emitCompleted() => _completed.add(true);
 
   @override
   Stream<Map<String, dynamic>>? get errorStream => _errors.stream;
@@ -190,7 +193,10 @@ class _TestBackend extends Fake implements PlayerBackend {
   bool get demuxesEmbeddedSubtitles => true;
 
   @override
-  void dispose() => _errors.close();
+  void dispose() {
+    _errors.close();
+    _completed.close();
+  }
 }
 
 class _TestResolver extends MediaStreamResolver {
@@ -589,6 +595,97 @@ void main() {
     expect(service.stoppedItemIds, ['b']);
     expect(service.stoppedResolutions.single.playSessionId, 'session-1');
   });
+
+  for (final retainQueue in [false, true]) {
+    test('ordinary successful stop retains existing queue policy retain=$retainQueue', () async {
+      final backend = _TestBackend();
+      final service = _TestService();
+      final manager = _manager(backend, _TestResolver(), service);
+      addTearDown(manager.dispose);
+      final a = {'Id': 'a', 'Type': 'Movie'};
+      final b = {'Id': 'b', 'Type': 'Movie'};
+      await manager.playItems([a, b]);
+      if (retainQueue) {
+        expect(await manager.stopForBackground(a), isTrue);
+        expect(manager.queueService.items, [a, b]);
+        expect(manager.queueService.currentItem, same(a));
+      } else {
+        await manager.stop();
+        expect(manager.queueService.items, isEmpty);
+        expect(manager.bringupState.phase, PlaybackBringupPhase.idle);
+      }
+      expect(backend.playing, isFalse);
+      expect(service.stoppedItemIds, ['a']);
+    });
+  }
+
+  test('older successful releasing stop preserves newer startup queue', () async {
+    final backend = _TestBackend();
+    final manager = _manager(backend, _TestResolver(), _TestService());
+    addTearDown(manager.dispose);
+    final a = {'Id': 'a', 'Type': 'Movie'};
+    final b = {'Id': 'b', 'Type': 'Movie'};
+    await manager.playItems([a, b]);
+    final stopGate = Completer<void>();
+    backend..stopGate = stopGate..stopEntered = Completer<void>();
+    final stopping = manager.stop();
+    await backend.stopEntered!.future;
+    manager.queueService.jumpTo(1);
+    final openGate = Completer<void>();
+    final opened = Completer<void>();
+    backend.playGate = openGate;
+    backend.onPlay = (_) { if (!opened.isCompleted) opened.complete(); };
+    final starting = manager.startQueuedPlayback();
+    await opened.future;
+    final opening = manager.bringupState;
+    stopGate.complete();
+    await stopping;
+    final retainedItems = List<dynamic>.of(manager.queueService.items);
+    final retainedCurrent = manager.queueService.currentItem;
+    final retainedState = manager.bringupState;
+    openGate.complete();
+    await starting;
+    expect(retainedItems, [a, b]);
+    expect(retainedCurrent, same(b));
+    expect(retainedState, same(opening));
+    expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+  });
+
+  for (final newerReady in [false, true]) {
+    test('older successful stop preserves newer startup completion guard ready=$newerReady', () async {
+      final backend = _TestBackend();
+      final manager = _manager(backend, _TestResolver(), _TestService());
+      addTearDown(manager.dispose);
+      manager.clock = () => DateTime.utc(2026);
+      final logs = <String>[];
+      manager.setDiagnosticLogger(logs.add);
+      final a = {'Id': 'a', 'Type': 'Movie'};
+      final b = {'Id': 'b', 'Type': 'Movie'};
+      await manager.playItems([a, b]);
+      final stopGate = Completer<void>();
+      backend..stopGate = stopGate..stopEntered = Completer<void>();
+      final stopping = manager.stopForBackground(a);
+      await backend.stopEntered!.future;
+      manager.queueService.jumpTo(1);
+      final openGate = Completer<void>();
+      final opened = Completer<void>();
+      backend.onPlay = (_) { if (!opened.isCompleted) opened.complete(); };
+      if (!newerReady) backend.playGate = openGate;
+      final starting = manager.startQueuedPlayback();
+      await opened.future;
+      if (newerReady) await starting;
+      stopGate.complete();
+      expect(await stopping, isTrue);
+      logs.clear();
+      backend.emitCompleted();
+      final completion = logs.where((line) => line.startsWith('Track completed ->')).single;
+      if (!newerReady) openGate.complete();
+      await starting;
+      expect(completion, contains(newerReady ? '-> too-soon:' : '-> suppressed:'));
+      expect(manager.queueService.currentItem, same(b));
+      expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+    });
+  }
 
   test('a newer ready session survives completion of stale cleanup stop', () async {
     final backend = _TestBackend()..playGate = Completer<void>()
