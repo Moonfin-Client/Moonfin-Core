@@ -88,6 +88,11 @@ enum DownloadQuality {
       values.firstWhere((q) => q.name == name, orElse: () => original);
 }
 
+/// The 8-bit H.264 profiles a High decoder plays, High first because the
+/// server encodes to the first one. Matches the playback profile's list.
+const _h264Profiles =
+    'high,main,baseline,constrained baseline,progressive high,constrained high';
+
 /// The video query parameters of a transcoded download: the codecs it may
 /// come back as, most efficient first, and per-codec limits on what the
 /// server may copy from the source untouched.
@@ -96,15 +101,21 @@ enum DownloadQuality {
 /// disabled HEVC and AV1 to the back, Emby uses the first codec only), and
 /// copies a source already under the bitrate when its codec is listed and it
 /// meets the limits, so a download never holds video this device can't play.
-/// [androidSdk] gates AV1, which the Android transmux muxer stores as is only
-/// from Android 14.
+/// AV1 needs [skipsDisabledAv1Encoding] from the server and [androidSdk] 34,
+/// since the Android transmux muxer stores AV1 as is only from Android 14.
 Map<String, String> downloadVideoParams({
-  required bool isJellyfin,
+  required bool skipsDisabledAv1Encoding,
   int androidSdk = 0,
   bool isWeb = kIsWeb,
 }) {
   // A browser saves the file for whatever player opens it later.
-  if (isWeb) return const {'videoCodec': 'h264', 'h264-videobitdepth': '8'};
+  if (isWeb) {
+    return const {
+      'videoCodec': 'h264',
+      'h264-videobitdepth': '8',
+      'h264-profile': _h264Profiles,
+    };
+  }
   // Only Android and the Apple players probe their decoders. libmpv plays
   // every codec, bit depth and range.
   if (!PlatformDetection.isAndroid &&
@@ -113,14 +124,14 @@ Map<String, String> downloadVideoParams({
       !PlatformDetection.isMacOS) {
     return const {'videoCodec': 'hevc,h264'};
   }
-  // Emby fails the request when it has no encoder for the first codec, and
-  // only the Android probe tells hardware AV1 apart from software.
+  // Only the Android probe tells hardware AV1 apart from software.
   final av1 =
-      isJellyfin &&
+      skipsDisabledAv1Encoding &&
       PlatformDetection.isAndroid &&
       androidSdk >= 34 &&
       PlatformDetection.supportsAv1Hardware;
   final hevc = PlatformDetection.supportsHevc;
+  final avcLevel = PlatformDetection.avcMainLevel;
   Map<String, String> limits(
     String codec, {
     required bool tenBit,
@@ -144,5 +155,9 @@ Map<String, String> downloadVideoParams({
         hdr10: PlatformDetection.supportsHevcHdr10,
       ),
     'h264-videobitdepth': PlatformDetection.supportsAvcHigh10 ? '10' : '8',
+    'h264-profile': PlatformDetection.supportsAvcHigh10
+        ? '$_h264Profiles,high 10'
+        : _h264Profiles,
+    if (avcLevel > 0) 'h264-level': '$avcLevel',
   };
 }

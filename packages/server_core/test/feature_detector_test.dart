@@ -30,6 +30,21 @@ void main() {
     });
   });
 
+  test('only Jellyfin 10.9 and later skip AV1 when it cannot encode it', () {
+    expect(
+      _detector(ServerType.jellyfin, '10.9.0').skipsDisabledAv1Encoding,
+      isTrue,
+    );
+    expect(
+      _detector(ServerType.jellyfin, '10.8.13').skipsDisabledAv1Encoding,
+      isFalse,
+    );
+    expect(
+      _detector(ServerType.emby, '4.9.5.0').skipsDisabledAv1Encoding,
+      isFalse,
+    );
+  });
+
   test('Jellyfin keeps its existing flags', () {
     final f = _for(ServerType.jellyfin);
     expect(f.supportsSyncPlay, isTrue);

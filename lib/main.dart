@@ -555,7 +555,9 @@ Future<void> _detectAndSetCodecCapabilities() async {
       DeviceCapabilityCache.codecKey,
       build: build,
     );
-    if (cached != null) {
+    // A result saved before a key was added would hide that capability
+    // until the next firmware update.
+    if (cached != null && cached.containsKey('supportsAv1Hardware')) {
       PlatformDetection.setMediaCodecCapabilities(cached);
       return;
     }

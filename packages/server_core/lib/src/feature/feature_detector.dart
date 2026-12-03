@@ -128,6 +128,11 @@ class FeatureDetector {
   /// than files, so Plex only downloads originals.
   bool get supportsTranscodedDownloads => !_isPlex && !_isAbs;
 
+  /// Whether a transcode can list AV1 first and still get another codec when
+  /// the admin hasn't enabled AV1 encoding. Jellyfin moves it to the back
+  /// from 10.9. Emby only tries the first codec and fails the request.
+  bool get skipsDisabledAv1Encoding => _isJellyfin && _versionAtLeast(10, 9);
+
   /// The 4K filter in the library picker. Emby's items query takes no 4K
   /// flag. Silo filters 4K by resolution.
   bool get supportsUhdFilter => !_isEmby;

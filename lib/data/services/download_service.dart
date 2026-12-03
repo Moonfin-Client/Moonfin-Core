@@ -16,6 +16,7 @@ import 'package:playback_core/playback_core.dart' show MediaStreamResolver;
 import 'package:server_core/server_core.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../auth/repositories/server_repository.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../../platform/device_storage.dart';
 import '../../platform/ios_storage.dart';
@@ -2266,9 +2267,14 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     final params = _baseDownloadParams(item);
 
     params['Static'] = 'false';
+    final server = GetIt.instance<ServerRepository>().getServer(item.serverId);
+    final features = FeatureDetector(
+      serverType: _client.serverType,
+      serverVersion: server?.version ?? '',
+    );
     params.addAll(
       downloadVideoParams(
-        isJellyfin: _client.serverType == ServerType.jellyfin,
+        skipsDisabledAv1Encoding: features.skipsDisabledAv1Encoding,
         androidSdk: androidSdk,
       ),
     );

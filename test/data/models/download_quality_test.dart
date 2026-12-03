@@ -4,6 +4,9 @@ import 'package:moonfin/data/models/download_quality.dart';
 import 'package:moonfin/l10n/app_localizations_en.dart';
 import 'package:moonfin/util/platform_detection.dart';
 
+const _h264Profiles =
+    'high,main,baseline,constrained baseline,progressive high,constrained high';
+
 void main() {
   tearDown(() {
     debugDefaultTargetPlatformOverride = null;
@@ -15,96 +18,90 @@ void main() {
     PlatformDetection.setMediaCodecCapabilities(caps);
   }
 
+  Map<String, String> params({bool av1Fallback = true, int androidSdk = 0}) =>
+      downloadVideoParams(
+        skipsDisabledAv1Encoding: av1Fallback,
+        androidSdk: androidSdk,
+        isWeb: false,
+      );
+
   group('downloadVideoParams', () {
     test('a browser download asks for 8-bit H.264 only', () {
-      expect(downloadVideoParams(isJellyfin: true, isWeb: true), {
+      expect(downloadVideoParams(skipsDisabledAv1Encoding: true, isWeb: true), {
         'videoCodec': 'h264',
         'h264-videobitdepth': '8',
+        'h264-profile': _h264Profiles,
       });
     });
 
     test('desktop lists HEVC then H.264 with no limits', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-      expect(downloadVideoParams(isJellyfin: true, isWeb: false), {
-        'videoCodec': 'hevc,h264',
-      });
+      expect(params(), {'videoCodec': 'hevc,h264'});
     });
 
     test('a device without an HEVC decoder gets H.264 only', () {
       onAndroid({'supportsAvc': true});
-      expect(downloadVideoParams(isJellyfin: true, isWeb: false), {
+      expect(params(), {
         'videoCodec': 'h264',
         'h264-videobitdepth': '8',
+        'h264-profile': _h264Profiles,
       });
     });
 
     test('HEVC limits follow the decoder probe', () {
       onAndroid({'supportsHevc': true});
-      expect(downloadVideoParams(isJellyfin: true, isWeb: false), {
+      expect(params(), {
         'videoCodec': 'hevc,h264',
         'hevc-videobitdepth': '8',
         'hevc-rangetype': 'SDR',
         'h264-videobitdepth': '8',
+        'h264-profile': _h264Profiles,
       });
 
       onAndroid({
         'supportsHevc': true,
         'supportsHevcMain10': true,
         'supportsHevcHdr10': true,
-        'supportsAvcHigh10': true,
       });
-      expect(downloadVideoParams(isJellyfin: true, isWeb: false), {
-        'videoCodec': 'hevc,h264',
-        'hevc-videobitdepth': '10',
-        'hevc-rangetype': 'SDR,HDR10,HLG',
-        'h264-videobitdepth': '10',
-      });
+      expect(params()['hevc-videobitdepth'], '10');
+      expect(params()['hevc-rangetype'], 'SDR,HDR10,HLG');
     });
 
-    test('AV1 leads only on Jellyfin, Android 14 and hardware AV1', () {
+    test('H.264 copies stay within the profiles and level it decodes', () {
+      onAndroid({'avcMainLevel': 41});
+      expect(params()['h264-profile'], _h264Profiles);
+      expect(params()['h264-level'], '41');
+
+      onAndroid({'supportsAvcHigh10': true, 'avcMainLevel': 51});
+      expect(params()['h264-videobitdepth'], '10');
+      expect(params()['h264-profile'], '$_h264Profiles,high 10');
+      expect(params()['h264-level'], '51');
+    });
+
+    test('AV1 leads only with a server that skips it, Android 14 and '
+        'hardware AV1', () {
       // Every Android 14 device has a software AV1 decoder.
       onAndroid({'supportsHevc': true, 'supportsAv1': true});
-      expect(
-        downloadVideoParams(
-          isJellyfin: true,
-          androidSdk: 34,
-          isWeb: false,
-        )['videoCodec'],
-        'hevc,h264',
-      );
+      expect(params(androidSdk: 34)['videoCodec'], 'hevc,h264');
 
       onAndroid({
         'supportsHevc': true,
         'supportsAv1': true,
         'supportsAv1Hardware': true,
       });
-      final params = downloadVideoParams(
-        isJellyfin: true,
-        androidSdk: 34,
-        isWeb: false,
-      );
-      expect(params['videoCodec'], 'av1,hevc,h264');
-      expect(params['av1-videobitdepth'], '8');
-      expect(params['av1-rangetype'], 'SDR');
+      final av1 = params(androidSdk: 34);
+      expect(av1['videoCodec'], 'av1,hevc,h264');
+      expect(av1['av1-videobitdepth'], '8');
+      expect(av1['av1-rangetype'], 'SDR');
 
-      // Emby fails the whole request when it can't encode the first codec.
+      // Emby and Jellyfin before 10.9 fail the request when they can't
+      // encode the first codec.
       expect(
-        downloadVideoParams(
-          isJellyfin: false,
-          androidSdk: 34,
-          isWeb: false,
-        )['videoCodec'],
+        params(av1Fallback: false, androidSdk: 34)['videoCodec'],
         'hevc,h264',
       );
       // The transmux muxer re-encodes AV1 on the device before Android 14.
-      expect(
-        downloadVideoParams(
-          isJellyfin: true,
-          androidSdk: 33,
-          isWeb: false,
-        )['videoCodec'],
-        'hevc,h264',
-      );
+      expect(params(androidSdk: 33)['videoCodec'], 'hevc,h264');
     });
 
     test('AV1 is only offered on Android', () {
@@ -114,14 +111,7 @@ void main() {
         'supportsAv1': true,
         'supportsAv1Hardware': true,
       });
-      expect(
-        downloadVideoParams(
-          isJellyfin: true,
-          androidSdk: 34,
-          isWeb: false,
-        )['videoCodec'],
-        'hevc,h264',
-      );
+      expect(params(androidSdk: 34)['videoCodec'], 'hevc,h264');
     });
   });
 
@@ -129,6 +119,7 @@ void main() {
     final l10n = AppLocalizationsEn();
     expect(DownloadQuality.original.label(l10n), 'Original');
     expect(DownloadQuality.high1080p.label(l10n), 'High • 4 Mbps');
+    expect(DownloadQuality.low480p.label(l10n), 'Low • 1 Mbps');
     expect(DownloadQuality.mobile360p.label(l10n), 'Mobile • 500 kbps');
   });
 }
