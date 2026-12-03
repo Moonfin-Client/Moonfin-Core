@@ -304,6 +304,19 @@ void main() {
       expect(_names(vm), <String>['Cancion']);
     });
 
+    test('matches the shown name when the sort name is romanized', () async {
+      final api = _FakeItemsApi([
+        [_movie('구미호뎐1938', sortName: 'gumihodyeon0000001938')],
+      ]);
+      final vm = await _viewModel(api);
+      addTearDown(vm.dispose);
+      await vm.load();
+
+      vm.setSearchQuery('구미');
+
+      expect(_names(vm), <String>['구미호뎐1938']);
+    });
+
     test('folds the sort name too', () async {
       final api = _FakeItemsApi([
         [_movie('Cançó', sortName: 'Cançó, La')],
