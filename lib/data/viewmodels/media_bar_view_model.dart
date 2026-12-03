@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../preference/user_preferences.dart';
+import '../../util/image_fetch_priority.dart';
 import '../models/aggregated_item.dart';
 import '../models/bookshelf_detail.dart';
 import '../models/gallery_detail.dart';
@@ -10,6 +14,7 @@ import '../models/media_bar_slide_item.dart';
 import '../models/media_bar_state.dart';
 import '../repositories/mdblist_repository.dart';
 import '../repositories/media_bar_repository.dart';
+import '../services/media_bar_cache_store.dart';
 import '../services/plugin_sync_service.dart';
 
 class MediaBarViewModel extends ChangeNotifier {
@@ -17,6 +22,7 @@ class MediaBarViewModel extends ChangeNotifier {
   final MdbListRepository _mdbListRepository;
   final UserPreferences _prefs;
   final MediaServerClient _client;
+  final MediaBarCacheStore _cache;
 
   MediaBarState _state = const MediaBarLoading();
   MediaBarState get state => _state;
@@ -120,8 +126,9 @@ class MediaBarViewModel extends ChangeNotifier {
     this._repository,
     this._mdbListRepository,
     this._prefs,
-    this._client,
-  ) {
+    this._client, {
+    MediaBarCacheStore? cache,
+  }) : _cache = cache ?? MediaBarCacheStore() {
     _lastMode = UserPreferences.normalizeMediaBarMode(
       _prefs.get(UserPreferences.mediaBarMode),
     );
@@ -210,9 +217,10 @@ class MediaBarViewModel extends ChangeNotifier {
     }
     _isLoading = true;
     final loadGeneration = ++_loadGeneration;
-    final previousReady = _state is MediaBarReady
+    var previousReady = _state is MediaBarReady
         ? _state as MediaBarReady
         : null;
+    final cacheKey = _cacheKey();
     _ratings.clear();
     _bookshelfDetails.clear();
     _bookshelfDetailInFlight.clear();
@@ -224,9 +232,34 @@ class MediaBarViewModel extends ChangeNotifier {
       notifyListeners();
     }
 
+    final fresh = _repository.loadItems();
     try {
-      final nextState = await _repository.loadItems();
+      var fromCache = false;
+      if (previousReady == null) {
+        // The saved slides are read while the load runs. A load that fails
+        // first still reaches the await below.
+        fresh.ignore();
+        final cached = await _cache.read(cacheKey);
+        if (cached != null &&
+            loadGeneration == _loadGeneration &&
+            _state is MediaBarLoading) {
+          previousReady = MediaBarReady(cached);
+          _state = previousReady;
+          fromCache = true;
+          notifyListeners();
+          _loadRatings(cached);
+        }
+      }
+
+      final nextState = await fresh;
       if (loadGeneration != _loadGeneration || _reloadAfterLoad) return;
+
+      // A new random draw would swap the slide out from under the viewer, so
+      // it waits on disk for the next start instead.
+      if (fromCache && nextState is MediaBarReady && _isRandomSource) {
+        unawaited(_saveForNextStart(cacheKey, nextState.items));
+        return;
+      }
 
       if (nextState is MediaBarError &&
           previousReady != null &&
@@ -240,7 +273,7 @@ class MediaBarViewModel extends ChangeNotifier {
 
       if (_state is MediaBarReady) {
         _loadRatings((_state as MediaBarReady).items);
-        _loadNewReleases((_state as MediaBarReady).items);
+        _loadNewReleases((_state as MediaBarReady).items, cacheKey);
       }
     } finally {
       _isLoading = false;
@@ -251,22 +284,75 @@ class MediaBarViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> _loadNewReleases(List<MediaBarSlideItem> items) async {
+  bool get _isRandomSource =>
+      _prefs.get(UserPreferences.mediaBarSourceType) ==
+      UserPreferences.mediaBarSourceRandom;
+
+  String _cacheKey() => [
+    _client.baseUrl,
+    _client.userId,
+    _lastMode,
+    _lastContentType,
+    _lastItemCount,
+    _lastSources,
+    _prefs.get(UserPreferences.blockedParentalRatings),
+    _prefs.resolveDevicePerformanceTier().name,
+  ].join('|');
+
+  Future<List<MediaBarSlideItem>> _withNewReleases(
+    List<MediaBarSlideItem> items,
+  ) async {
     final releases = await _repository.loadNewReleases(items);
-    final state = _state;
-    if (releases.isEmpty ||
-        state is! MediaBarReady ||
-        !identical(state.items, items)) {
-      return;
-    }
-    _state = MediaBarReady([
+    if (releases.isEmpty) return items;
+    return [
       for (final item in items)
         if (releases[item.itemId] case final release?)
           item.withNewRelease(release)
         else
           item,
-    ]);
+    ];
+  }
+
+  Future<void> _loadNewReleases(
+    List<MediaBarSlideItem> items,
+    String cacheKey,
+  ) async {
+    final labeled = await _withNewReleases(items);
+    final state = _state;
+    if (state is! MediaBarReady || !identical(state.items, items)) return;
+    unawaited(_cache.write(cacheKey, labeled));
+    if (identical(labeled, items)) return;
+    _state = MediaBarReady(labeled);
     notifyListeners();
+  }
+
+  Future<void> _saveForNextStart(
+    String cacheKey,
+    List<MediaBarSlideItem> items,
+  ) async {
+    try {
+      final labeled = await _withNewReleases(items);
+      await _cache.write(cacheKey, labeled);
+      final first = labeled.first;
+      // The next start opens on this slide, so its art is fetched to disk now
+      // rather than while someone waits for it.
+      for (final url in [
+        first.backdropUrl,
+        first.logoUrl,
+        first.posterUrl,
+        first.bannerUrl,
+      ]) {
+        if (url == null || !url.startsWith('http')) continue;
+        final manager = CachedNetworkImageProvider.defaultCacheManager;
+        final key = CachedNetworkImageProvider.cacheKeyFor?.call(url) ?? url;
+        if (await manager.getFileFromCache(key) != null) continue;
+        await manager.downloadFile(
+          url,
+          key: key,
+          authHeaders: artworkFetchHeaders(url, ImageFetchPriority.low),
+        );
+      }
+    } catch (_) {}
   }
 
   Future<void> _loadRatings(List<MediaBarSlideItem> items) async {

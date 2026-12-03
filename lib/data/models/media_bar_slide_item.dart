@@ -20,6 +20,27 @@ class MediaBarNewReleaseInfo {
     this.episode,
     this.tagline,
   });
+
+  Map<String, dynamic> toJson() => {
+    'kind': kind.name,
+    'season': season,
+    'episode': ?episode,
+    'tagline': ?tagline,
+  };
+
+  static MediaBarNewReleaseInfo? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final kind = MediaBarNewRelease.values
+        .where((k) => k.name == json['kind'])
+        .firstOrNull;
+    if (kind == null) return null;
+    return MediaBarNewReleaseInfo(
+      kind: kind,
+      season: json['season'] as int? ?? 0,
+      episode: json['episode'] as int?,
+      tagline: json['tagline'] as String?,
+    );
+  }
 }
 
 class MediaBarSlideItem {
@@ -85,6 +106,71 @@ class MediaBarSlideItem {
   /// Whether this title came from an outside list rather than the server, so it
   /// opens in Seerr and has nothing to play.
   bool get isExternal => serverId == externalServerId;
+
+  Map<String, dynamic> toJson() => {
+    'itemId': itemId,
+    'serverId': serverId,
+    'title': title,
+    'overview': ?overview,
+    'backdropUrl': ?backdropUrl,
+    'bannerUrl': ?bannerUrl,
+    'logoUrl': ?logoUrl,
+    'posterUrl': ?posterUrl,
+    'officialRating': ?officialRating,
+    'year': ?year,
+    'genres': genres,
+    'runtimeUs': ?runtime?.inMicroseconds,
+    'communityRating': ?communityRating,
+    'criticRating': ?criticRating,
+    'tmdbId': ?tmdbId,
+    'imdbId': ?imdbId,
+    'itemType': itemType,
+    'remoteTrailers': remoteTrailers,
+    'newRelease': ?newRelease?.toJson(),
+    'childCount': ?childCount,
+    'isFavorite': isFavorite,
+    'dateAdded': ?dateAdded?.toIso8601String(),
+    'releaseDate': ?releaseDate?.toIso8601String(),
+  };
+
+  static MediaBarSlideItem? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final itemId = json['itemId'];
+    final serverId = json['serverId'];
+    final title = json['title'];
+    if (itemId is! String || serverId is! String || title is! String) {
+      return null;
+    }
+    final runtimeUs = json['runtimeUs'];
+    return MediaBarSlideItem(
+      itemId: itemId,
+      serverId: serverId,
+      title: title,
+      overview: json['overview'] as String?,
+      backdropUrl: json['backdropUrl'] as String?,
+      bannerUrl: json['bannerUrl'] as String?,
+      logoUrl: json['logoUrl'] as String?,
+      posterUrl: json['posterUrl'] as String?,
+      officialRating: json['officialRating'] as String?,
+      year: json['year'] as int?,
+      genres: [...?(json['genres'] as List?)?.whereType<String>()],
+      runtime: runtimeUs is int ? Duration(microseconds: runtimeUs) : null,
+      communityRating: (json['communityRating'] as num?)?.toDouble(),
+      criticRating: json['criticRating'] as int?,
+      tmdbId: json['tmdbId'] as String?,
+      imdbId: json['imdbId'] as String?,
+      itemType: json['itemType'] as String? ?? 'Movie',
+      remoteTrailers: [
+        for (final trailer in (json['remoteTrailers'] as List?) ?? const [])
+          if (trailer is Map) trailer.cast<String, dynamic>(),
+      ],
+      newRelease: MediaBarNewReleaseInfo.fromJson(json['newRelease']),
+      childCount: json['childCount'] as int?,
+      isFavorite: json['isFavorite'] == true,
+      dateAdded: DateTime.tryParse(json['dateAdded'] as String? ?? ''),
+      releaseDate: DateTime.tryParse(json['releaseDate'] as String? ?? ''),
+    );
+  }
 
   /// The same title with [release] as its banner.
   MediaBarSlideItem withNewRelease(MediaBarNewReleaseInfo? release) =>
