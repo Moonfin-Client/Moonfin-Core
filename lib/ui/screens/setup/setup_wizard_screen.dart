@@ -168,16 +168,18 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
   Future<void> _finish() async {
     final client = _client;
     final navbar = _navbar;
+    // Read before the first write, so going back while it saves can't pair
+    // the bar with another bar's style.
+    final position = _effectiveNavbar;
+    final topNavbarStyle = _topNavbarStyle;
+    final sidebarStyle = _sidebarStyle;
+    final bottomNavbarStyle = _bottomNavbarStyle;
 
     await _prefs.batchNotifications(() async {
       if (navbar != null) {
         await _prefs.set(UserPreferences.navbarPosition, navbar);
       }
       // Only the style of the bar that was finally picked is an answer.
-      final topNavbarStyle = _topNavbarStyle;
-      final sidebarStyle = _sidebarStyle;
-      final bottomNavbarStyle = _bottomNavbarStyle;
-      final position = _effectiveNavbar;
       if (topNavbarStyle != null && position == NavbarPosition.top) {
         await _prefs.set(UserPreferences.topNavbarStyle, topNavbarStyle);
       }
