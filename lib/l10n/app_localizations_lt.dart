@@ -16174,14 +16174,14 @@ class AppLocalizationsLt extends AppLocalizations {
       'Full-screen, with sections stacked instead of tabs.';
 
   @override
-  String get setupStyleMinimalist => 'Minimalist';
+  String get setupStyleMinimalist => 'Minimalistinis';
 
   @override
   String get setupDetailMinimalistHint =>
       'Paveikslėliai, vienas atkūrimo mygtukas ir epizodai.';
 
   @override
-  String get setupStyleStage => 'Stage';
+  String get setupStyleStage => 'Scena';
 
   @override
   String get setupDetailStageHint =>

@@ -4159,7 +4159,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      'Tria la pista que el fitxer marca com a predeterminada abans de fer coincidir els idiomes.';
 
   @override
   String get preferAudioDescription =>
@@ -5373,11 +5373,11 @@ class AppLocalizationsCa extends AppLocalizations {
       'Mostra l\'eslogan de la pel·lícula sota «Nova pel·lícula». Si no en té, l\'etiqueta es mostra sola.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => 'Primer les sèries seguides';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      'Les sèries que has començat o que has marcat com a preferides apareixen primer.';
 
   @override
   String get moviesAndTvShows => 'Pel·lícules i Sèries';
@@ -17344,14 +17344,14 @@ class AppLocalizationsCa extends AppLocalizations {
   String get detailsScreenBackdrop => 'Teló de fons de la pantalla de detalls';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => 'Telons de fons en ordre aleatori';
 
   @override
   String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+      'Mostra els telons de fons en l\'ordre del servidor o en ordre aleatori';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => 'Durada del teló de fons';
 
   @override
   String get detailsBackdropSize => 'Mida del teló de fons';
@@ -19411,7 +19411,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get originalTitleModeReplace => 'Mostra el títol original';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'Mostra com a subtítol';
 
   @override
   String get originalTitleModeParentheses => 'Mostra entre parèntesis';
