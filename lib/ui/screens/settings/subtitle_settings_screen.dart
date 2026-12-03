@@ -81,6 +81,23 @@ class SubtitleSettingsScreen extends StatelessWidget {
                         subtitle: l10n.rewindSubtitlesDescription,
                         icon: Icons.replay_10,
                       ),
+                    SwitchPreferenceTile(
+                      preference: UserPreferences.quickSubtitleToggle,
+                      title: l10n.quickSubtitleToggle,
+                      subtitle: PlatformDetection.isTV
+                          ? l10n.quickSubtitleToggleDescriptionTv
+                          : PlatformDetection.useDesktopUi
+                          ? l10n.quickSubtitleToggleDescriptionDesktop
+                          : l10n.quickSubtitleToggleDescriptionMobile,
+                      icon: Icons.closed_caption,
+                    ),
+                    if (prefs.get(UserPreferences.quickSubtitleToggle))
+                      SwitchPreferenceTile(
+                        preference: UserPreferences.quickSubtitleToggleToast,
+                        title: l10n.quickSubtitleToggleToast,
+                        subtitle: l10n.quickSubtitleToggleToastDescription,
+                        icon: Icons.notifications_none,
+                      ),
                     MultiSelectPreferenceTile(
                       preference: UserPreferences.subtitleDownloadLanguages,
                       title: l10n.subtitleDownloadLanguages,

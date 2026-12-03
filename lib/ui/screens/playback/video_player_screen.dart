@@ -107,6 +107,7 @@ import '../../widgets/keyboard_shortcuts/keyboard_shortcut_reference.dart';
 import '../../../playback/player_key_bindings.dart';
 import '../../../playback/paused_background_exit.dart';
 import '../../../playback/rewind_subtitles.dart';
+import '../../../util/playback_track_selection.dart';
 import '../../widgets/syncplay/syncplay_player_button.dart';
 import '../../widgets/syncplay/watch_party_player_button.dart';
 import '../../../syncplay/syncplay_manager.dart';
@@ -374,6 +375,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   late ZoomMode _zoomMode;
   bool _subtitleActive = false;
   int? _subtitleIndexBeforeQuickOff;
+  Timer? _ccLongPressTimer;
   bool _subtitleReapplyRetryScheduled = false;
   bool _isStopping = false;
   bool _readyToPop = false;
@@ -1225,6 +1227,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _clockTick.dispose();
     _volumeOverlayTimer?.cancel();
     _brightnessOverlayTimer?.cancel();
+    _ccLongPressTimer?.cancel();
     _zoomModeToastTimer?.cancel();
     _removeZoomModeToastOverlay();
     _skipForwardTimer?.cancel();
@@ -3606,7 +3609,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   // A dialog that takes focus mid-hold never delivers the key-up.
   void _onOverlayFocusChanged() {
-    if (_overlayFocus.hasFocus || _tvTemporarySpeedHoldKey == null) return;
+    if (_overlayFocus.hasFocus) return;
+    _ccLongPressTimer?.cancel();
+    if (_tvTemporarySpeedHoldKey == null) return;
     setState(_cancelTemporarySpeed);
   }
 
@@ -3980,6 +3985,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (PlatformDetection.isTV && _controlsVisible && !_isOsdLocked) {
         _scheduleHide();
       }
+      if (event.logicalKey == LogicalKeyboardKey.closedCaptionToggle &&
+          _ccLongPressTimer?.isActive == true) {
+        _ccLongPressTimer!.cancel();
+        unawaited(_toggleSubtitlesQuick());
+        return KeyEventResult.handled;
+      }
       if (event.logicalKey == LogicalKeyboardKey.arrowLeft ||
           event.logicalKey == LogicalKeyboardKey.arrowRight) {
         _resetSeekAcceleration();
@@ -4025,6 +4036,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         }
         return KeyEventResult.handled;
       }
+      if (_quickSubtitleUp(event)) return KeyEventResult.handled;
       // A session D-pad navigates the visible controls. Desktop arrow-key
       // seek/volume shortcuts remain available to the local keyboard.
       if (!_controlsVisible || primaryFocus == _overlayFocus) {
@@ -4141,6 +4153,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           if (_showNextUp) {
             return KeyEventResult.ignored;
           }
+          if (_quickSubtitleUp(event)) return KeyEventResult.handled;
           if (!_controlsVisible) {
             _showControls(focusSeekbar: true);
             return KeyEventResult.handled;
@@ -4188,6 +4201,21 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           _showControls(focusSeekbar: PlatformDetection.isTV);
           return KeyEventResult.handled;
         case LogicalKeyboardKey.closedCaptionToggle:
+          // A short press toggles on release, holding opens the picker.
+          if (_prefs.get(UserPreferences.quickSubtitleToggle)) {
+            if (event is KeyDownEvent) {
+              _ccLongPressTimer?.cancel();
+              _ccLongPressTimer = Timer(const Duration(milliseconds: 450), () {
+                if (_hasSubtitleChoices) {
+                  _showTrackSelector(
+                    audio: false,
+                    closeKeys: {LogicalKeyboardKey.closedCaptionToggle},
+                  );
+                }
+              });
+            }
+            return KeyEventResult.handled;
+          }
           if (event is KeyDownEvent && _hasSubtitleChoices) {
             _showTrackSelector(audio: false, closeKeys: {event.logicalKey});
           }
@@ -4283,7 +4311,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _showControls();
         return KeyEventResult.handled;
       case PlayerAction.toggleSubtitles:
-        unawaited(_toggleSubtitlesQuick());
+        if (event is! KeyRepeatEvent) {
+          unawaited(_toggleSubtitlesQuick());
+        }
         return KeyEventResult.handled;
       case PlayerAction.slowDown:
         _stepPlaybackSpeed(-1);
@@ -6343,6 +6373,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         final canBrowse = _canBrowseEpisodes(item);
         final hasCast = _hasCastCrew(item);
         final showSubtitleButton = _hasSubtitleChoices;
+        final quickSubtitles =
+            !PlatformDetection.isTV &&
+            _hasSubtitleStreams &&
+            _prefs.get(UserPreferences.quickSubtitleToggle);
         final subtitleButtonIcon = _hasSubtitleStreams
             ? Icons.subtitles_outlined
             : Icons.download_rounded;
@@ -6432,7 +6466,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           if (showSubtitleButton && shows(OsdButton.subtitles))
             OsdButton.subtitles: _controlButton(
               subtitleButtonIcon,
-              onPressed: () => _showTrackSelector(audio: false),
+              onPressed: quickSubtitles
+                  ? () => unawaited(_toggleSubtitlesQuick())
+                  : () => _showTrackSelector(audio: false),
+              onLongPress: quickSubtitles
+                  ? () => _showTrackSelector(audio: false)
+                  : null,
               size: secondaryIconSize,
               extent: secondaryExtent,
               tooltip: l10n.subtitles,
@@ -7603,6 +7642,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   Widget _controlButton(
     IconData icon, {
     required VoidCallback onPressed,
+    VoidCallback? onLongPress,
     double size = 24,
     double extent = 48,
     String? tooltip,
@@ -7620,7 +7660,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         child: AdaptiveIcon(icon, color: iconColor, size: size),
       );
     }
-    return SizedBox(
+    final button = SizedBox(
       width: extent,
       height: extent,
       child: IconButton(
@@ -7631,6 +7671,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints(),
       ),
+    );
+    if (onLongPress == null) return button;
+    return GestureDetector(
+      onLongPress: () => _handleControlButtonPress(onLongPress),
+      child: button,
     );
   }
 
@@ -7833,29 +7878,80 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   /// One key that puts the subtitles out and back. Turning them off remembers
-  /// the track, turning them on brings that track back, and with nothing to
-  /// bring back the selector opens so there is always a visible response.
+  /// the track and turning them on brings it back. With Quick Subtitle Toggle
+  /// on, the best track for the viewer's languages stands in when there's
+  /// nothing to bring back and a notification replaces the controls. The
+  /// selector opens when no track can be picked, so a press always shows
+  /// something.
   Future<void> _toggleSubtitlesQuick() async {
+    final quick = _prefs.get(UserPreferences.quickSubtitleToggle);
+    final l10n = AppLocalizations.of(context);
+    void notify(String message) {
+      if (quick &&
+          mounted &&
+          _prefs.get(UserPreferences.quickSubtitleToggleToast)) {
+        _showPlayerToast(message);
+      }
+    }
+
     final activeIndex = _manager.subtitleStreamIndex ?? -1;
     if (activeIndex >= 0) {
       _subtitleIndexBeforeQuickOff = activeIndex;
-      await _runSinglePlayerMutation(
+      if (await _runSinglePlayerMutation(
         'subtitles_off',
         _manager.disableSubtitles,
-      );
+      )) {
+        notify(l10n.playerSubtitlesOff);
+      }
     } else {
+      final secondary = _manager.secondarySubtitleStreamIndex;
+      final usable = _currentPlaybackMediaStreams()
+          .where(
+            (s) =>
+                s['Type'] == 'Subtitle' &&
+                s['Index'] is int &&
+                s['Index'] != secondary,
+          )
+          .toList();
       final remembered = _subtitleIndexBeforeQuickOff;
-      if (remembered == null || remembered < 0) {
-        _showTrackSelector(audio: false);
+      final target = usable.any((s) => s['Index'] == remembered)
+          ? remembered
+          : quick
+          ? selectRewindSubtitleIndex(subtitleStreams: usable, prefs: _prefs)
+          : null;
+      if (target == null || target < 0) {
+        if (quick && !_hasSubtitleChoices) {
+          notify(l10n.playerNoSubtitlesAvailable);
+        } else {
+          _showTrackSelector(audio: false);
+        }
         return;
       }
-      await _runSinglePlayerMutation(
-        'subtitles_on_$remembered',
-        () => _manager.changeSubtitleTrack(remembered),
-      );
+      if (await _runSinglePlayerMutation(
+        'subtitles_on_$target',
+        () => _manager.changeSubtitleTrack(target),
+      )) {
+        final stream = usable.firstWhere((s) => s['Index'] == target);
+        final label =
+            [stream['DisplayTitle'], stream['Title'], stream['Language']]
+                .whereType<String>()
+                .map((s) => s.trim())
+                .firstWhere((s) => s.isNotEmpty, orElse: () => l10n.subtitles);
+        notify(l10n.playerSubtitlesOn(label));
+      }
     }
     _syncSubtitleActive();
-    _showControls();
+    if (!quick) _showControls();
+  }
+
+  bool _quickSubtitleUp(KeyEvent event) {
+    if (_controlsVisible ||
+        event.logicalKey != LogicalKeyboardKey.arrowUp ||
+        !_prefs.get(UserPreferences.quickSubtitleToggle)) {
+      return false;
+    }
+    if (event is! KeyRepeatEvent) unawaited(_toggleSubtitlesQuick());
+    return true;
   }
 
   void _showSpeedSelector() {
@@ -7940,6 +8036,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     bool secondary = false,
     Set<LogicalKeyboardKey> closeKeys = const {},
   }) {
+    _ccLongPressTimer?.cancel();
     unawaited(
       TrackPicker.show(
         context,

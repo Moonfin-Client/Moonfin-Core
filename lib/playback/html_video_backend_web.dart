@@ -615,6 +615,8 @@ class HtmlVideoBackend extends PlayerBackend
     _primaryReferenceCues = const [];
     _primaryUsesOverlay = false;
     for (final track in _externalTracks) {
+      // Chromium keeps drawing the last cue of a track that's removed while it's showing.
+      track.element.track.mode = 'disabled';
       track.element.remove();
     }
     _externalTracks.clear();

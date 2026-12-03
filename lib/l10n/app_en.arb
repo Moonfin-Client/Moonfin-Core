@@ -12220,6 +12220,47 @@
   "@rewindSubtitlesDescription": {
     "description": "Description for the subtitles on short rewind setting"
   },
+  "quickSubtitleToggle": "Quick Subtitle Toggle",
+  "@quickSubtitleToggle": {
+    "description": "Setting title for one-press subtitle toggling"
+  },
+  "quickSubtitleToggleDescriptionTv": "Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.",
+  "@quickSubtitleToggleDescriptionTv": {
+    "description": "Description for quick subtitle toggle on TV devices"
+  },
+  "quickSubtitleToggleDescriptionMobile": "Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.",
+  "@quickSubtitleToggleDescriptionMobile": {
+    "description": "Description for quick subtitle toggle on mobile devices"
+  },
+  "quickSubtitleToggleDescriptionDesktop": "Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.",
+  "@quickSubtitleToggleDescriptionDesktop": {
+    "description": "Description for quick subtitle toggle on desktop and web"
+  },
+  "quickSubtitleToggleToast": "Subtitle Toggle Notification",
+  "@quickSubtitleToggleToast": {
+    "description": "Setting title for showing a toast when quick-toggling subtitles"
+  },
+  "quickSubtitleToggleToastDescription": "Show a brief notification when quick-toggling subtitles.",
+  "@quickSubtitleToggleToastDescription": {
+    "description": "Description for showing a toast when quick-toggling subtitles"
+  },
+  "playerSubtitlesOff": "Subtitles: Off",
+  "@playerSubtitlesOff": {
+    "description": "Player toast shown when subtitles are toggled off"
+  },
+  "playerSubtitlesOn": "Subtitles: {track}",
+  "@playerSubtitlesOn": {
+    "description": "Player toast shown when subtitles are toggled on",
+    "placeholders": {
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "playerNoSubtitlesAvailable": "No subtitles available",
+  "@playerNoSubtitlesAvailable": {
+    "description": "Player toast shown when quick-toggling subtitles on media with no subtitle tracks"
+  },
   "webDiagnostics": "Web diagnostics",
   "webDiagnosticsTitle": "Moonfin Web Diagnostics",
   "webDiagnosticsIntro": "Use this page to diagnose browser connectivity issues (CORS, mixed content, and discovery settings).",
