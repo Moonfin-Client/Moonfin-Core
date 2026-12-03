@@ -15027,6 +15027,14 @@
   "@setupNavbarStyleQuestion": {
     "description": "Setup question asking which style the bottom navigation bar should use"
   },
+  "setupTopNavbarStyleQuestion": "How should the top bar look?",
+  "@setupTopNavbarStyleQuestion": {
+    "description": "Setup question asking which style the top navigation bar should use"
+  },
+  "setupSidebarStyleQuestion": "How should the sidebar look?",
+  "@setupSidebarStyleQuestion": {
+    "description": "Setup question asking which style the left navigation sidebar should use"
+  },
   "setupNavbarStyleDockHint": "A floating pill with labels under every tab.",
   "@setupNavbarStyleDockHint": {
     "description": "What the Dock bottom bar style gives you"
@@ -15050,10 +15058,6 @@
   "setupTourBulletRequests": "Seerr requests",
   "@setupTourBulletRequests": {
     "description": "Bullet on the closing setup screen for the Seerr request feature"
-  },
-  "setupTourBulletSyncPlay": "SyncPlay watch parties",
-  "@setupTourBulletSyncPlay": {
-    "description": "Bullet on the closing setup screen for SyncPlay"
   },
   "setupTourBulletThemes": "Custom themes",
   "@setupTourBulletThemes": {
