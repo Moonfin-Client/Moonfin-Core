@@ -26,6 +26,7 @@ void main() {
       expect(downloadVideoParams(skipsDisabledAv1Encoding: true, isWeb: true), {
         'videoCodec': 'h264',
         'h264-videobitdepth': '8',
+        'h264-rangetype': 'SDR',
         'h264-profile': _h264Profiles,
       });
     });
@@ -40,6 +41,7 @@ void main() {
       expect(params(), {
         'videoCodec': 'h264',
         'h264-videobitdepth': '8',
+        'h264-rangetype': 'SDR',
         'h264-profile': _h264Profiles,
       });
     });
@@ -51,6 +53,7 @@ void main() {
         'hevc-videobitdepth': '8',
         'hevc-rangetype': 'SDR',
         'h264-videobitdepth': '8',
+        'h264-rangetype': 'SDR',
         'h264-profile': _h264Profiles,
       });
 
@@ -68,9 +71,14 @@ void main() {
       expect(params()['h264-profile'], _h264Profiles);
       expect(params()['h264-level'], '41');
 
-      onAndroid({'supportsAvcHigh10': true, 'avcMainLevel': 51});
-      expect(params()['h264-videobitdepth'], '10');
-      expect(params()['h264-profile'], '$_h264Profiles,high10');
+      // One level limit can't hold a lower High 10 level, so no High 10.
+      onAndroid({
+        'supportsAvcHigh10': true,
+        'avcMainLevel': 51,
+        'avcHigh10Level': 40,
+      });
+      expect(params()['h264-videobitdepth'], '8');
+      expect(params()['h264-profile'], _h264Profiles);
       expect(params()['h264-level'], '51');
     });
 

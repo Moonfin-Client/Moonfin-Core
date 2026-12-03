@@ -112,6 +112,7 @@ Map<String, String> downloadVideoParams({
     return const {
       'videoCodec': 'h264',
       'h264-videobitdepth': '8',
+      'h264-rangetype': 'SDR',
       'h264-profile': _h264Profiles,
     };
   }
@@ -152,10 +153,10 @@ Map<String, String> downloadVideoParams({
         tenBit: PlatformDetection.supportsHevcMain10,
         hdr10: PlatformDetection.supportsHevcHdr10,
       ),
-    'h264-videobitdepth': PlatformDetection.supportsAvcHigh10 ? '10' : '8',
-    'h264-profile': PlatformDetection.supportsAvcHigh10
-        ? '$_h264Profiles,high10'
-        : _h264Profiles,
+    // The server takes one H.264 level for every profile, so copies stay
+    // 8-bit SDR rather than let a High 10 source past the Main level.
+    ...limits('h264', tenBit: false, hdr10: false),
+    'h264-profile': _h264Profiles,
     if (avcLevel > 0) 'h264-level': '$avcLevel',
   };
 }
