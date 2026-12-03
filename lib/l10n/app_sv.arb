@@ -11501,7 +11501,7 @@
     "@buttonOrderHint": {
         "description": "Explains how to reorder the buttons in a row"
     },
-    "buttonShownInSyncPlayGroup": "Visas endast när du deltar i en tittarfest",
+    "buttonShownInSyncPlayGroup": "Visas endast när du deltar i en watch party",
     "@buttonShownInSyncPlayGroup": {
         "description": "Hint under the SyncPlay and Watch with group buttons in the button settings, which only appear once the user has joined a group"
     },
@@ -19769,5 +19769,17 @@
     "originalTitleModeParentheses": "Visa inom parentes",
     "@originalTitleModeParentheses": {
         "description": "Option label to append the original title in parentheses after the localized title"
+    },
+    "goToAlbum": "Gå till albumet",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "Gå till Artisten",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "goToAlbumOrArtist": "Gå till albumet eller artisten",
+    "@goToAlbumOrArtist": {
+        "description": "Tooltip of the Now Playing button that lists the playing track's album and artists to open"
     }
 }
