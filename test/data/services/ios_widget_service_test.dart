@@ -14,6 +14,7 @@ import 'package:moonfin/auth/repositories/session_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/models/home_row.dart';
 import 'package:moonfin/data/repositories/multi_server_repository.dart';
+import 'package:moonfin/data/services/connectivity_service.dart';
 import 'package:moonfin/data/services/ios_widget_service.dart';
 import 'package:moonfin/data/services/row_data_source.dart';
 import 'package:moonfin/data/services/storage_path_service.dart';
@@ -41,6 +42,8 @@ class _Cache extends Mock implements BaseCacheManager {}
 class _MediaBar extends Mock implements MediaBarViewModel {}
 
 class _MultiServer extends Mock implements MultiServerRepository {}
+
+class _Connectivity extends Mock implements ConnectivityService {}
 
 class _RealHttpOverrides extends HttpOverrides {}
 
@@ -208,6 +211,8 @@ void main() {
       'series',
     ]);
     expect(payload('favorites').map((item) => item['id']), ['movie']);
+    final update = calls.singleWhere((call) => call.method == 'update');
+    expect((update.arguments as Map)['owner'], '$server/profile');
   });
 
   test('playback refresh skips recently added and favorites', () async {
@@ -220,8 +225,17 @@ void main() {
     final update = calls.singleWhere((call) => call.method == 'update');
     expect(
       (update.arguments as Map).keys,
-      unorderedEquals(['continueWatching', 'nextUp']),
+      unorderedEquals(['continueWatching', 'nextUp', 'owner']),
     );
+  });
+
+  test('offline refresh keeps the last online snapshot', () async {
+    final connectivity = _Connectivity();
+    when(() => connectivity.canReachServer).thenReturn(false);
+    GetIt.instance.registerSingleton<ConnectivityService>(connectivity);
+    expect(await refresh(), isTrue);
+    expect(calls.map((call) => call.method), ['isAvailable']);
+    verifyZeroInteractions(source);
   });
 
   test('ignores rows owned by a previous profile or during a switch', () async {
@@ -251,6 +265,7 @@ void main() {
       expect((calls.last.arguments as Map).keys, {
         'continueWatching',
         'nextUp',
+        'owner',
       });
     });
   });
@@ -287,6 +302,7 @@ void main() {
       expect((calls.last.arguments as Map).keys, {
         'continueWatching',
         'nextUp',
+        'owner',
       });
     });
   });
@@ -377,7 +393,12 @@ void main() {
     expect(await refresh(), isFalse);
     expect(
       (calls.last.arguments as Map).keys,
-      unorderedEquals(['continueWatching', 'recentlyAdded', 'favorites']),
+      unorderedEquals([
+        'continueWatching',
+        'recentlyAdded',
+        'favorites',
+        'owner',
+      ]),
     );
   });
 
@@ -538,6 +559,15 @@ void main() {
       'text': colors.onBackground.toARGB32() & 0xffffff,
       'accent': colors.accent.toARGB32() & 0xffffff,
     });
+  });
+
+  test('a clear names the account whose snapshots it keeps', () async {
+    await IosWidgetService.clear(keep: (serverId: server, userId: 'profile'));
+    await IosWidgetService.clear();
+    expect(calls.map((call) => [call.method, call.arguments]), [
+      ['clear', '$server/profile'],
+      ['clear', null],
+    ]);
   });
 
   test('discards an in-flight snapshot when the account changes', () async {

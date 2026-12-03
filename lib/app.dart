@@ -158,9 +158,12 @@ class _MoonfinAppState extends State<MoonfinApp> {
       blockedRatings: _prefs.get(UserPreferences.blockedParentalRatings),
     );
     _widgetPrivacy = current;
-    if (previous == current ||
+    // The widgets were filtered with these settings when they were written,
+    // so only a change while the app runs needs a clear.
+    if (previous == null ||
+        previous == current ||
         (current.historyAllowed &&
-            current.blockedRatings == (previous?.blockedRatings ?? ''))) {
+            current.blockedRatings == previous.blockedRatings)) {
       return;
     }
     unawaited(IosWidgetService.clear(retry: true).catchError((Object error) {

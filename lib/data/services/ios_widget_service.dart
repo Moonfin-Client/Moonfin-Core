@@ -15,6 +15,7 @@ import '../../preference/user_preferences.dart';
 import '../../util/platform_detection.dart';
 import '../../util/server_url.dart';
 import '../models/aggregated_item.dart';
+import '../offline/connectivity_aware_media_server_client.dart';
 import '../utils/blocked_ratings.dart';
 import '../utils/bounded_concurrency.dart';
 import 'row_data_source.dart';
@@ -136,7 +137,10 @@ class IosWidgetService {
     final blockedRatings = preferences.get(
       UserPreferences.blockedParentalRatings,
     );
+    // Offline rows come from the downloads catalog and would replace the last
+    // online snapshot.
     bool current() =>
+        !shouldUseOfflineCatalog() &&
         generation == _generation &&
         session.accountSelectionGeneration == selection &&
         session.activeServerId == serverId &&
@@ -304,7 +308,12 @@ class IosWidgetService {
         payload[section.key] = records;
       }
       await mapBounded(artworkJobs, 4, (job) => job());
-      if (current()) await _channel.invokeMethod<void>('update', payload);
+      if (current()) {
+        await _channel.invokeMethod<void>('update', {
+          ...payload,
+          'owner': _owner(serverId, ownerUserId),
+        });
+      }
     } finally {
       transport.close(force: true);
     }
@@ -490,7 +499,14 @@ class IosWidgetService {
     );
   }
 
-  static Future<void> clear({bool retry = false}) async {
+  static String _owner(String serverId, String userId) => '$serverId/$userId';
+
+  /// Hides every snapshot unless [keep] is the account that wrote them, so
+  /// restoring the same account at launch leaves the widgets in place.
+  static Future<void> clear({
+    bool retry = false,
+    ({String serverId, String userId})? keep,
+  }) async {
     if (!PlatformDetection.isIOS) return;
     _generation++;
     _debounce?.cancel();
@@ -498,9 +514,10 @@ class IosWidgetService {
     _scheduledSections.clear();
     _clearRequired = true;
     final generation = _generation;
+    final owner = keep == null ? null : _owner(keep.serverId, keep.userId);
     for (var attempt = 0; ; attempt++) {
       try {
-        await _clearCache();
+        await _clearCache(owner);
         return;
       } catch (_) {
         if (!retry || attempt == 2) rethrow;
@@ -510,9 +527,9 @@ class IosWidgetService {
     }
   }
 
-  static Future<void> _clearCache() async {
+  static Future<void> _clearCache([String? keepOwner]) async {
     final generation = _generation;
-    await _channel.invokeMethod<void>('clear');
+    await _channel.invokeMethod<void>('clear', keepOwner);
     if (generation == _generation) _clearRequired = false;
   }
 

@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		9F28EA774AA63A79004048C0 /* PreviewArt.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9F28EA774AA63A79004048C1 /* PreviewArt.xcassets */; };
 		00FB8C9CBAAD8879031353EC /* EngineTrustPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0D8653B27B2686B96A913C /* EngineTrustPolicy.swift */; };
 		01C118153B216319D6D5161A /* NativeApplePlayerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AF42BA2B13FB8F5632D568A /* NativeApplePlayerViewController.swift */; };
 		071F2D50843908BC954EA00C /* IosNativePlayerHostController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 866EF7222C854D224914FBEA /* IosNativePlayerHostController.swift */; };
@@ -99,7 +98,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		9F28EA774AA63A79004048C1 /* PreviewArt.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = PreviewArt.xcassets; sourceTree = "<group>"; };
 		095D6119F29CB7DFCDDFBEC9 /* GoogleService-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Runner/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		09F431BFFA0E6CF94CC0C9B1 /* NativeApplePlayerChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NativeApplePlayerChannel.swift; path = ../../../tvos/Runner/Playback/NativeApplePlayerChannel.swift; sourceTree = "<group>"; };
 		1032E39F79360CD779E97D50 /* ContinueWatchingSnapshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContinueWatchingSnapshot.swift; sourceTree = "<group>"; };
@@ -321,7 +319,6 @@
 				BCB753B7DD0364A8A40B5A9D /* ContinueWatchingWidget.swift */,
 				A82CCC77A3583D76349828BF /* Info.plist */,
 				60133B2FE878DE0505243522 /* MoonfinWidgets.entitlements */,
-				9F28EA774AA63A79004048C1 /* PreviewArt.xcassets */,
 			);
 			name = MoonfinWidgets;
 			path = MoonfinWidgets;
@@ -446,7 +443,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9F28EA774AA63A79004048C0 /* PreviewArt.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

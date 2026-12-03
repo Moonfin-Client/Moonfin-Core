@@ -328,6 +328,11 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
         do {
           switch call.method {
           case "clear":
+            if let keep = call.arguments as? String,
+               MoonfinWidgetStorage.load(String.self, filename: Self.widgetOwnerFile, in: folder) == keep {
+              response = nil
+              break
+            }
             defer { WidgetCenter.shared.reloadAllTimelines() }
             var clearError: Error?
             // Try both operations so either can hide the old snapshots if the other fails.
@@ -336,7 +341,8 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
             } catch {
               clearError = error
             }
-            for filename in Set(MoonfinWidgetSection.allCases.map(\.filename)).union(Self.oldWidgetCacheFiles) {
+            for filename in Set(MoonfinWidgetSection.allCases.map(\.filename))
+              .union(Self.oldWidgetCacheFiles + [Self.widgetOwnerFile]) {
               do {
                 try Self.removeWidgetCache(folder.appendingPathComponent(filename))
               } catch {
@@ -357,9 +363,11 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
             }
             response = nil
           default:
-            guard let payload = call.arguments as? [String: [[String: Any]]]
+            guard let payload = call.arguments as? [String: Any],
+                  let owner = payload["owner"] as? String
             else { throw CocoaError(.coderInvalidValue) }
             let generation = try MoonfinWidgetStorage.generation(in: folder)
+            try MoonfinWidgetStorage.save(owner, to: folder.appendingPathComponent(Self.widgetOwnerFile))
             let homeSections = MoonfinWidgetSection.allCases.filter { $0 != .lockScreen }
             var updatedSections = Set<MoonfinWidgetSection>()
             var failedSections = [String]()
@@ -375,7 +383,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
               }
             }
             for section in homeSections {
-              guard let records = payload[section.rawValue] else { continue }
+              guard let records = payload[section.rawValue] as? [[String: Any]] else { continue }
               let items = records.prefix(6).compactMap(Self.widgetItem)
               let previous = MoonfinWidgetSnapshot.load(section, in: folder)
               if previous?.items == items, (previous?.expiresAt.timeIntervalSinceNow ?? 0) >= 12 * 3600 {
@@ -402,6 +410,8 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
   }
 
   private static let oldWidgetCacheFiles = ["continue-watching.json", "widget-library.json"]
+  // Switching to any other account clears the snapshots, so this file always names their writer.
+  private static let widgetOwnerFile = "widget-owner.json"
 
   private static func removeWidgetCache(_ url: URL) throws {
     do {

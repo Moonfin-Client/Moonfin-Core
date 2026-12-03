@@ -269,13 +269,19 @@ class SessionRepository {
     String? password,
     bool validateToken = false,
   }) => _whileChangingAccount(
-    () => _switchCurrentSession(
-      serverId: serverId,
-      userId: userId,
-      username: username,
-      password: password,
-      validateToken: validateToken,
-    ),
+    () async {
+      final switched = await _switchCurrentSession(
+        serverId: serverId,
+        userId: userId,
+        username: username,
+        password: password,
+        validateToken: validateToken,
+      );
+      // Widgets kept for this account would outlive a failed sign-in.
+      if (!switched && PlatformDetection.isIOS) await IosWidgetService.clear();
+      return switched;
+    },
+    keepWidgetsOf: (serverId: serverId, userId: userId),
   );
 
   Future<bool> _switchCurrentSession({
@@ -1171,11 +1177,16 @@ class SessionRepository {
     } catch (_) {}
   }
 
-  Future<T> _whileChangingAccount<T>(Future<T> Function() change) async {
+  Future<T> _whileChangingAccount<T>(
+    Future<T> Function() change, {
+    ({String serverId, String userId})? keepWidgetsOf,
+  }) async {
     _accountSelectionGeneration++;
     _accountChangesInProgress++;
     try {
-      if (PlatformDetection.isIOS) await IosWidgetService.clear();
+      if (PlatformDetection.isIOS) {
+        await IosWidgetService.clear(keep: keepWidgetsOf);
+      }
       return await change();
     } finally {
       _accountChangesInProgress--;

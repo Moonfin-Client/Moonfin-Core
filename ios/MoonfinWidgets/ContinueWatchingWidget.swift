@@ -76,14 +76,10 @@ private struct MoonfinWidgetEntry: TimelineEntry {
     let items: [MoonfinWidgetItem]
     let palette: MoonfinWidgetPalette
     var hasSnapshot = false
-    var demo = false
 }
 
 private struct MoonfinWidgetProvider: TimelineProvider, AppIntentTimelineProvider {
     let section: MoonfinWidgetSection
-    private var demoEnabled: Bool {
-        (Bundle.main.object(forInfoDictionaryKey: "MoonfinWidgetDemo") as? String) == "YES"
-    }
 
     func placeholder(in context: Context) -> MoonfinWidgetEntry {
         sample(for: section)
@@ -110,16 +106,13 @@ private struct MoonfinWidgetProvider: TimelineProvider, AppIntentTimelineProvide
     }
 
     private func snapshot(for section: MoonfinWidgetSection, in context: Context) -> MoonfinWidgetEntry {
-        if context.isPreview || demoEnabled {
-            return sample(for: section, demo: !context.isPreview)
+        if context.isPreview {
+            return sample(for: section)
         }
         return entry(for: section, at: .now, snapshot: MoonfinWidgetSnapshot.load(section), palette: .load())
     }
 
     private func timeline(for section: MoonfinWidgetSection) -> Timeline<MoonfinWidgetEntry> {
-        if demoEnabled {
-            return Timeline(entries: [sample(for: section, demo: true)], policy: .never)
-        }
         let cache = MoonfinWidgetSnapshot.load(section)
         let palette = MoonfinWidgetPalette.load()
         var entries = [entry(for: section, at: .now, snapshot: cache, palette: palette)]
@@ -135,9 +128,9 @@ private struct MoonfinWidgetProvider: TimelineProvider, AppIntentTimelineProvide
                            palette: palette, hasSnapshot: snapshot != nil)
     }
 
-    private func sample(for section: MoonfinWidgetSection, demo: Bool = false) -> MoonfinWidgetEntry {
+    private func sample(for section: MoonfinWidgetSection) -> MoonfinWidgetEntry {
         MoonfinWidgetEntry(date: .now, section: section, items: MoonfinWidgetSamples.items(for: section),
-                           palette: .load(fallback: .neutralPreview), hasSnapshot: true, demo: demo)
+                           palette: .load(fallback: .neutralPreview), hasSnapshot: true)
     }
 }
 
@@ -199,9 +192,7 @@ private struct WidgetArtwork: View {
 
     private var image: UIImage? {
         let data = wide ? item.backdrop ?? item.poster : item.poster ?? item.backdrop
-        if let data, let image = UIImage(data: data) { return image }
-        guard let asset = item.sampleArt else { return nil }
-        return UIImage(named: asset + (wide ? "-backdrop" : "-poster"))
+        return data.flatMap(UIImage.init(data:))
     }
 
     private var renderedImage: UIImage? {
@@ -299,11 +290,6 @@ private struct MoonfinHomeWidgetView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 4)
-            if entry.demo {
-                Text("Sample")
-                    .font(.caption2.weight(.medium))
-                    .lineLimit(1)
-            }
         }
         .foregroundStyle(overArtwork ? .white : ink)
     }
