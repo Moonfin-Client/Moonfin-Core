@@ -2064,7 +2064,7 @@
     "@readerFallbackModeActive": {
         "description": "Title for fallback reader mode"
     },
-    "platformCannotHostDocumentEngine": "Tämä alusta ei voi isännöidä {extension} tiedostojen upotettua asiakirjamoottoria.",
+    "platformCannotHostDocumentEngine": "Tämä alusta ei tue {extension}tiedostojen upotettua dokumenttimoottoria.",
     "@platformCannotHostDocumentEngine": {
         "description": "Fallback description when platform lacks document engine",
         "placeholders": {
@@ -13940,7 +13940,7 @@
     "@shortcutSkipSegment": {
         "description": "Player shortcut action that presses the skip intro or credits button while it is showing"
     },
-    "buttonShownInSyncPlayGroup": "Näkyy vain, kun olet watch partyssä",
+    "buttonShownInSyncPlayGroup": "Näkyy vain, kun olet watch partyissä",
     "@buttonShownInSyncPlayGroup": {
         "description": "Hint under the SyncPlay and Watch with group buttons in the button settings, which only appear once the user has joined a group"
     },
@@ -16113,7 +16113,7 @@
     "@watchPartyVoteHelp": {
         "description": "Under the host's vote list in a Watch Party"
     },
-    "watchPartyGuestVoteHelp": "Äänestä sitä, mitä haluat katsoa. Juontaja toistaa yhden valinnan.",
+    "watchPartyGuestVoteHelp": "Äänestä sitä, mitä haluat katsoa. Järjestäjä toistaa yhden valinnan.",
     "@watchPartyGuestVoteHelp": {
         "description": "Under a guest's vote list in a Watch Party"
     },
@@ -16150,11 +16150,11 @@
     "@watchPartyRoomCode": {
         "description": "Label for a Watch Party room's join code"
     },
-    "watchPartyStart": "Aloita Watch Party",
+    "watchPartyStart": "Aloita watch partyt",
     "@watchPartyStart": {
         "description": "Button that opens a new Watch Party room"
     },
-    "watchPartyPickTitle": "Avaa elokuva tai sarja ja valitse ”Katso ryhmän kanssa” -vaihtoehto, jotta voit valita, mitä kaikki katsovat.",
+    "watchPartyPickTitle": "Avaa jokin nimike ja katso ryhmän kanssa vaihtoehto jotta voit valita mitä kaikki katsovat.",
     "@watchPartyPickTitle": {
         "description": "How a Watch Party host picks what to watch"
     },
@@ -19908,5 +19908,17 @@
     "backdropDuration": "Taustan kesto",
     "@backdropDuration": {
         "description": "Setting for how long each backdrop image is displayed before cycling to the next on the details screen"
+    },
+    "goToAlbum": "Siirry albumiin",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "Siirry Artistiin",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "goToAlbumOrArtist": "Siirry albumiin tai artistiin",
+    "@goToAlbumOrArtist": {
+        "description": "Tooltip of the Now Playing button that lists the playing track's album and artists to open"
     }
 }
