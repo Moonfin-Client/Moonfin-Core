@@ -128,6 +128,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get timesUpMessage => 'Esta cuenta no está disponible ahora mismo.';
 
   @override
+  String timesUpMessageNamed(String name) {
+    return '$name\'s account isn\'t available right now.';
+  }
+
+  @override
+  String timesUpBackIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Back in $minutes minutes',
+      one: 'Back in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String timesUpResumesToday(String time) {
     return 'Puedes usar esto hoy otra vez a las $time.';
   }
@@ -16298,6 +16314,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get setupNavbarStyleQuestion => 'How should the bottom bar look?';
 
   @override
+  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+
+  @override
+  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+
+  @override
   String get setupNavbarStyleDockHint =>
       'A floating pill with labels under every tab.';
 
@@ -16317,9 +16339,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get setupTourBulletRequests => 'Solicitar a Seerr';
-
-  @override
-  String get setupTourBulletSyncPlay => 'Fiestas de visualización de SyncPlay';
 
   @override
   String get setupTourBulletThemes => 'Temas personalizados';
@@ -43545,9 +43564,6 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get setupTourBulletRequests => 'Solicitudes en Seerr';
-
-  @override
-  String get setupTourBulletSyncPlay => 'Salas de SyncPlay';
 
   @override
   String get setupTourBulletThemes => 'Temas personalizados';

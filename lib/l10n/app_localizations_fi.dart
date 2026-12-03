@@ -129,6 +129,22 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tätä tiliä ei ole tällä hetkellä käytettävissä.';
 
   @override
+  String timesUpMessageNamed(String name) {
+    return '$name\'s account isn\'t available right now.';
+  }
+
+  @override
+  String timesUpBackIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Back in $minutes minutes',
+      one: 'Back in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String timesUpResumesToday(String time) {
     return 'Voit käyttää sitä uudelleen tänään klo $time.';
   }
@@ -16270,6 +16286,12 @@ class AppLocalizationsFi extends AppLocalizations {
       'Miltä alareunan palkin pitäisi näyttää?';
 
   @override
+  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+
+  @override
+  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+
+  @override
   String get setupNavbarStyleDockHint =>
       'Kelluva painike, jonka jokaisen välilehden alla on merkintöjä.';
 
@@ -16289,9 +16311,6 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get setupTourBulletRequests => 'Seerr-pyynnöt';
-
-  @override
-  String get setupTourBulletSyncPlay => 'SyncPlay-katselutilaisuudet';
 
   @override
   String get setupTourBulletThemes => 'Mukautetut teemat';

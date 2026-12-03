@@ -128,6 +128,22 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timesUpMessage => 'Det här kontot är inte tillgängligt just nu.';
 
   @override
+  String timesUpMessageNamed(String name) {
+    return '$name\'s account isn\'t available right now.';
+  }
+
+  @override
+  String timesUpBackIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Back in $minutes minutes',
+      one: 'Back in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String timesUpResumesToday(String time) {
     return 'Du kan använda den igen idag kl. $time.';
   }
@@ -16246,6 +16262,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get setupNavbarStyleQuestion => 'Hur ska den nedre fältet se ut?';
 
   @override
+  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+
+  @override
+  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+
+  @override
   String get setupNavbarStyleDockHint =>
       'En flytande tablett med etiketter under varje flik.';
 
@@ -16266,9 +16288,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get setupTourBulletRequests => 'Seerr-förfrågningar';
-
-  @override
-  String get setupTourBulletSyncPlay => 'SyncPlay-tittarfester';
 
   @override
   String get setupTourBulletThemes => 'Anpassade teman';

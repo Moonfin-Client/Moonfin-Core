@@ -125,6 +125,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timesUpMessage => '此账号当前不可用。';
 
   @override
+  String timesUpMessageNamed(String name) {
+    return '$name\'s account isn\'t available right now.';
+  }
+
+  @override
+  String timesUpBackIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Back in $minutes minutes',
+      one: 'Back in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String timesUpResumesToday(String time) {
     return '今天 $time 可再次使用。';
   }
@@ -15451,6 +15467,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupNavbarStyleQuestion => '底部导航栏要呈现什么样式？';
 
   @override
+  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+
+  @override
+  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+
+  @override
   String get setupNavbarStyleDockHint => '悬浮的胶囊样式，每个标签下方都有文字。';
 
   @override
@@ -15467,9 +15489,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupTourBulletRequests => 'Seerr 请求';
-
-  @override
-  String get setupTourBulletSyncPlay => 'SyncPlay 观影派对';
 
   @override
   String get setupTourBulletThemes => '自定义主题';

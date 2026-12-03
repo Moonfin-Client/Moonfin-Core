@@ -128,6 +128,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timesUpMessage => 'Dieses Konto ist derzeit nicht verfügbar';
 
   @override
+  String timesUpMessageNamed(String name) {
+    return '$name\'s account isn\'t available right now.';
+  }
+
+  @override
+  String timesUpBackIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Back in $minutes minutes',
+      one: 'Back in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String timesUpResumesToday(String time) {
     return 'Du kannst es heute wieder um $time verwenden';
   }
@@ -16401,6 +16417,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get setupNavbarStyleQuestion => 'Wie soll die untere Leiste aussehen?';
 
   @override
+  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+
+  @override
+  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+
+  @override
   String get setupNavbarStyleDockHint =>
       'Eine schwebende Leiste mit Beschriftungen unter jedem Tab.';
 
@@ -16420,9 +16442,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setupTourBulletRequests => 'Medien über Seerr anfordern';
-
-  @override
-  String get setupTourBulletSyncPlay => 'Gemeinsam mit anderen schauen';
 
   @override
   String get setupTourBulletThemes => 'Benutzerdefinierte Designs';

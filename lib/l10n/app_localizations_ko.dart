@@ -125,6 +125,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get timesUpMessage => '지금은 이 계정을 사용할 수 없습니다.';
 
   @override
+  String timesUpMessageNamed(String name) {
+    return '$name\'s account isn\'t available right now.';
+  }
+
+  @override
+  String timesUpBackIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Back in $minutes minutes',
+      one: 'Back in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String timesUpResumesToday(String time) {
     return '오늘 $time부터 다시 사용할 수 있습니다.';
   }
@@ -15686,6 +15702,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get setupNavbarStyleQuestion => '하단 바를 어떻게 표시할까요?';
 
   @override
+  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+
+  @override
+  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+
+  @override
   String get setupNavbarStyleDockHint => '모든 탭 아래에 이름이 표시되는 떠 있는 알약 모양 바입니다.';
 
   @override
@@ -15702,9 +15724,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get setupTourBulletRequests => 'Seerr 미디어 요청';
-
-  @override
-  String get setupTourBulletSyncPlay => 'SyncPlay 함께 시청';
 
   @override
   String get setupTourBulletThemes => '사용자 지정 테마';

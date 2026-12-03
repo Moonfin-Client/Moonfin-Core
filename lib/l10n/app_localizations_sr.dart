@@ -128,6 +128,22 @@ class AppLocalizationsSr extends AppLocalizations {
   String get timesUpMessage => 'Овај налог тренутно није доступан.';
 
   @override
+  String timesUpMessageNamed(String name) {
+    return '$name\'s account isn\'t available right now.';
+  }
+
+  @override
+  String timesUpBackIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Back in $minutes minutes',
+      one: 'Back in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String timesUpResumesToday(String time) {
     return 'Биће вам поново доступан за коришћење данас у $time.';
   }
@@ -16285,6 +16301,12 @@ class AppLocalizationsSr extends AppLocalizations {
   String get setupNavbarStyleQuestion => 'Како желите да изгледа доња трака?';
 
   @override
+  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+
+  @override
+  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+
+  @override
   String get setupNavbarStyleDockHint =>
       'Плутајућа трака у облику пилуле, са натписом испод сваке картице.';
 
@@ -16303,10 +16325,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get setupTourBulletRequests => 'Захтеви преко услуге Сер (Seerr)';
-
-  @override
-  String get setupTourBulletSyncPlay =>
-      'Заједничко гледање уз синхронизацију (SyncPlay)';
 
   @override
   String get setupTourBulletThemes => 'Прилагођене теме';

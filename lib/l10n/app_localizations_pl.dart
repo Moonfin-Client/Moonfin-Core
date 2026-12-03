@@ -128,6 +128,22 @@ class AppLocalizationsPl extends AppLocalizations {
   String get timesUpMessage => 'This account isn\'t available right now.';
 
   @override
+  String timesUpMessageNamed(String name) {
+    return '$name\'s account isn\'t available right now.';
+  }
+
+  @override
+  String timesUpBackIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Back in $minutes minutes',
+      one: 'Back in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String timesUpResumesToday(String time) {
     return 'You can use it again today at $time.';
   }
@@ -16505,6 +16521,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get setupNavbarStyleQuestion => 'Jak ma wyglądać dolny pasek?';
 
   @override
+  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+
+  @override
+  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+
+  @override
   String get setupNavbarStyleDockHint =>
       'Pływający pasek z etykietami pod każdą kartą.';
 
@@ -16524,9 +16546,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get setupTourBulletRequests => 'Prośby Seerr';
-
-  @override
-  String get setupTourBulletSyncPlay => 'Wspólne oglądanie z SyncPlay';
 
   @override
   String get setupTourBulletThemes => 'Własne motywy';

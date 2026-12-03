@@ -127,6 +127,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get timesUpMessage => 'This account isn\'t available right now.';
 
   @override
+  String timesUpMessageNamed(String name) {
+    return '$name\'s account isn\'t available right now.';
+  }
+
+  @override
+  String timesUpBackIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Back in $minutes minutes',
+      one: 'Back in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String timesUpResumesToday(String time) {
     return 'You can use it again today at $time.';
   }
@@ -15869,6 +15885,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get setupNavbarStyleQuestion => 'How should the bottom bar look?';
 
   @override
+  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+
+  @override
+  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+
+  @override
   String get setupNavbarStyleDockHint =>
       'A floating pill with labels under every tab.';
 
@@ -15888,9 +15910,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get setupTourBulletRequests => 'Seerr requests';
-
-  @override
-  String get setupTourBulletSyncPlay => 'SyncPlay watch parties';
 
   @override
   String get setupTourBulletThemes => 'Custom themes';

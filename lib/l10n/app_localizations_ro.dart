@@ -128,6 +128,22 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timesUpMessage => 'This account isn\'t available right now.';
 
   @override
+  String timesUpMessageNamed(String name) {
+    return '$name\'s account isn\'t available right now.';
+  }
+
+  @override
+  String timesUpBackIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Back in $minutes minutes',
+      one: 'Back in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String timesUpResumesToday(String time) {
     return 'You can use it again today at $time.';
   }
@@ -16298,6 +16314,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get setupNavbarStyleQuestion => 'Cum ar trebui să arate bara de jos?';
 
   @override
+  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+
+  @override
+  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+
+  @override
   String get setupNavbarStyleDockHint =>
       'O pilulă plutitoare cu etichete sub fiecare filă.';
 
@@ -16317,9 +16339,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get setupTourBulletRequests => 'Cereri Seerr';
-
-  @override
-  String get setupTourBulletSyncPlay => 'Vizionări de grup SyncPlay';
 
   @override
   String get setupTourBulletThemes => 'Teme personalizate';

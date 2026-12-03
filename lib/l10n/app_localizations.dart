@@ -436,6 +436,18 @@ abstract class AppLocalizations {
   /// **'This account isn\'t available right now.'**
   String get timesUpMessage;
 
+  /// Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s account isn\'t available right now.'**
+  String timesUpMessageNamed(String name);
+
+  /// Countdown on the Time's up screen when the user's access schedule opens again in less than an hour
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Back in 1 minute} other{Back in {minutes} minutes}}'**
+  String timesUpBackIn(int minutes);
+
   /// When access returns, on the Time's up screen, for a time later today
   ///
   /// In en, this message translates to:
@@ -28177,6 +28189,18 @@ abstract class AppLocalizations {
   /// **'How should the bottom bar look?'**
   String get setupNavbarStyleQuestion;
 
+  /// Setup question asking which style the top navigation bar should use
+  ///
+  /// In en, this message translates to:
+  /// **'How should the top bar look?'**
+  String get setupTopNavbarStyleQuestion;
+
+  /// Setup question asking which style the left navigation sidebar should use
+  ///
+  /// In en, this message translates to:
+  /// **'How should the sidebar look?'**
+  String get setupSidebarStyleQuestion;
+
   /// What the Dock bottom bar style gives you
   ///
   /// In en, this message translates to:
@@ -28212,12 +28236,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Seerr requests'**
   String get setupTourBulletRequests;
-
-  /// Bullet on the closing setup screen for SyncPlay
-  ///
-  /// In en, this message translates to:
-  /// **'SyncPlay watch parties'**
-  String get setupTourBulletSyncPlay;
 
   /// Bullet on the closing setup screen for custom themes
   ///
