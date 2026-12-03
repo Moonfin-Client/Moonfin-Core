@@ -132,8 +132,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: e4d6fe85387195b972ff9d79a907d540f294b4e7
-      resolved-ref: e4d6fe85387195b972ff9d79a907d540f294b4e7
+      ref: "12e2b8421b3ea7f8000045ccb29992aebbbf32a1"
+      resolved-ref: "12e2b8421b3ea7f8000045ccb29992aebbbf32a1"
       url: "https://github.com/RadicalMuffinMan/background_downloader.git"
     source: git
     version: "9.6.0"
