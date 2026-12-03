@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 
@@ -546,8 +547,7 @@ class SiloDownloadsApi implements ServerDownloadsApi {
   /// file's n-th subtitle track, an ASS or PGS track that a converted MP4
   /// can't hold (an original keeps its embedded tracks, so it gets none).
   /// `downloaded:{id}` (subtitles fetched into Silo by its subtitle search)
-  /// has no stream in the media source, so each gets one after the file's
-  /// own, as streaming numbers them.
+  /// keeps the stream the media source lists for it, or gets one after those.
   @override
   Future<List<ServerDownloadSubtitle>> downloadSubtitles(
     ServerDownloadTicket ticket, {
@@ -566,7 +566,16 @@ class SiloDownloadsApi implements ServerDownloadsApi {
       for (final (i, t) in tracks.indexed)
         if (t['external'] == true) i,
     ];
-    var nextIndex = siloNextStreamIndex(mediaSource);
+    // The ones the media source lists keep their stream.
+    final listed = {
+      for (final s in (mediaSource['MediaStreams'] as List?) ?? const [])
+        if (s is Map && s[siloStoredSubtitleKey] != null)
+          s[siloStoredSubtitleKey]: s['Index'] as int,
+    };
+    var nextIndex = [
+      siloNextStreamIndex(mediaSource),
+      for (final index in listed.values) index + 1,
+    ].reduce(max);
     final result = <ServerDownloadSubtitle>[];
     for (final raw in manifest['subtitles'] as List? ?? const []) {
       final subtitle = asJsonMap(raw);
@@ -585,7 +594,7 @@ class SiloDownloadsApi implements ServerDownloadsApi {
       final ref = Uri.decodeComponent(url.split('/').last).split(':');
       final extension = format == 'ssa' ? 'ass' : format;
       if (ref.length == 2 && ref[0] == 'downloaded' && ref[1].isNotEmpty) {
-        final index = nextIndex++;
+        final index = listed[ref[1]] ?? nextIndex++;
         result.add(
           ServerDownloadSubtitle(
             url: absolute,

@@ -143,6 +143,7 @@ void main() {
       ).resolve({'Id': _film, 'Type': 'Movie'}, deviceProfile: _profile);
       expect(server.requests.map((r) => r.uri.path), [
         '/api/v2/catalog/items/$_film',
+        '/api/v2/subtitles/4598',
         capabilitiesPath,
         startPath,
       ]);

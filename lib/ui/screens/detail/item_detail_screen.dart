@@ -11515,7 +11515,15 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       results = await withProgressSnackBar(
         messenger,
         AppLocalizations.of(context).searchingSubtitles,
-        () => searchRemoteSubtitlesIn(client.itemsApi, item.id, languages),
+        () => searchRemoteSubtitlesIn(
+          client.itemsApi,
+          item.id,
+          languages,
+          mediaSourceId: selectedMediaSourceForItem(
+            item,
+            widget.selectedMediaSourceId,
+          )?['Id']?.toString(),
+        ),
       );
     } catch (error) {
       if (!context.mounted) {

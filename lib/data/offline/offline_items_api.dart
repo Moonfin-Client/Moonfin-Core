@@ -1136,6 +1136,7 @@ class OfflineItemsApi implements ItemsApi {
     String itemId, {
     required String language,
     bool? isPerfectMatch,
+    String? mediaSourceId,
   }) async => const [];
 
   @override

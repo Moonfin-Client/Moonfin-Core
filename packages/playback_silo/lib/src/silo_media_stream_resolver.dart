@@ -116,7 +116,7 @@ class SiloMediaStreamResolver
         'start_position': siloStartPosition(startTimeTicks),
         'audio_track_index': ?_audioOrdinal(file.source, audioStreamIndex),
         // Off (-1) or no choice sends none, which plays without.
-        'subtitle_track_index': ?siloSubtitleCombinedIndex(
+        'subtitle_track_index': ?siloListedSubtitleIndex(
           file.source,
           subtitleStreamIndex,
         ),
@@ -245,6 +245,10 @@ class SiloMediaStreamResolver
     if (session == null || session.ended) {
       throw StateError('No live Silo session for ${current.playSessionId}');
     }
+    final newSubtitle = await _newSubtitle(session, request);
+    if (session.ended) {
+      throw StateError('No live Silo session for ${current.playSessionId}');
+    }
     final client = _silo;
     final plan = session.plan;
     final failure = request.reason == ReplanReason.failure;
@@ -289,7 +293,7 @@ class SiloMediaStreamResolver
         request.position.inMicroseconds * 10,
       ),
       'metered': start['metered'] ?? false,
-      'selected_tracks': _replanTracks(session, request),
+      'selected_tracks': _replanTracks(session, request, newSubtitle),
       'client_capabilities': start['client_capabilities'],
       'client_playback_context': offersTransforms
           ? start['client_playback_context']
@@ -394,6 +398,7 @@ class SiloMediaStreamResolver
   Map<String, dynamic> _replanTracks(
     SiloPlaybackSession session,
     ReplanRequest request,
+    int? newSubtitle,
   ) {
     final tracks = _selectedTracks(session.plan);
     if (request.reason != ReplanReason.trackChange) return tracks;
@@ -406,24 +411,54 @@ class SiloMediaStreamResolver
     );
     if (audio != null) tracks['audio'] = audio;
     // -1 is off, which a track change says by leaving the subtitle out. An
-    // index Silo knows (the file's own, or a downloaded one from the plan)
+    // index Silo knows (the file's own, or a downloaded one)
     // is named, and anything else keeps the plan's.
     final subtitle = request.subtitleStreamIndex;
     if (subtitle == -1) {
       tracks.remove('subtitle');
     } else if (subtitle != null) {
-      final combined = siloSubtitleIndexByCombined(
-        session.plan,
-        session.mediaSource,
-      ).entries.where((e) => e.value == subtitle).map((e) => e.key);
-      if (combined.isNotEmpty) {
+      final combined = newSubtitle ?? _planSubtitle(session, subtitle);
+      if (combined != null) {
         tracks['subtitle'] = {
-          'id': 'file:$fileId:subtitle:${combined.first}',
-          'index': combined.first,
+          'id': 'file:$fileId:subtitle:$combined',
+          'index': combined,
         };
       }
     }
     return tracks;
+  }
+
+  /// Silo's combined index of subtitle [index] in the session's plan.
+  static int? _planSubtitle(SiloPlaybackSession session, int index) =>
+      siloSubtitleIndexByCombined(session.plan, session.mediaSource).entries
+          .where((e) => e.value == index)
+          .map((e) => e.key)
+          .firstOrNull;
+
+  /// Silo's combined index of the subtitle [request] picks when it was
+  /// downloaded while [session] plays, so its plan doesn't list it yet.
+  Future<int?> _newSubtitle(
+    SiloPlaybackSession session,
+    ReplanRequest request,
+  ) async {
+    final index = request.subtitleStreamIndex;
+    if (request.reason != ReplanReason.trackChange ||
+        index == null ||
+        index < 0 ||
+        _planSubtitle(session, index) != null) {
+      return null;
+    }
+    final fileId = siloIdOf(session.mediaSource?['Id']);
+    final at = index - siloNextStreamIndex(session.mediaSource);
+    if (fileId == null ||
+        at < 0 ||
+        fileId != siloIdOf(session.plan['effective_media_file_id'])) {
+      return null;
+    }
+    final stored = await _silo.itemsApi.storedSubtitles(fileId);
+    return at < stored.length
+        ? siloSubtitleOrder(session.mediaSource).length + at
+        : null;
   }
 
   /// The plan's `selected_tracks`, byte for byte: a seek is checked against

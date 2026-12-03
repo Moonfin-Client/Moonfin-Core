@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:server_silo/server_silo.dart';
 import 'package:test/test.dart';
 
 import '../../playback_silo/test/silo_contract.dart';
@@ -90,5 +91,94 @@ void main() {
       api.downloadRemoteSubtitle(_film, 'not base64!'),
       throwsArgumentError,
     );
+  });
+
+  test('an item lists the subtitles downloaded for its file last', () async {
+    final server = FixtureServer({
+      '/api/v2/catalog/items/$_film': FixtureServer.file(
+        'silo/catalog_item_movie.json',
+      ),
+      '/api/v2/subtitles/4598': _json({
+        'subtitles': [
+          for (final id in ['7', '9'])
+            {
+              'id': id,
+              'media_file_id': '4598',
+              'provider': 'opensubtitles',
+              'language': 'en',
+              'format': 'srt',
+              'release_name': 'xXx $id',
+              'score': 1,
+              'hearing_impaired': false,
+            },
+        ],
+      }),
+    });
+    final items = siloTestClient(server).itemsApi;
+    final source =
+        ((await items.getItem(_film))['MediaSources'] as List).first
+            as Map<String, dynamic>;
+    final own = siloSubtitleOrder(source);
+    final next = siloNextStreamIndex(source);
+    final streams = (source['MediaStreams'] as List).cast<Map>();
+    expect(streams.map((s) => s['Index']).toList().sublist(streams.length - 2), [
+      next,
+      next + 1,
+    ]);
+    expect(streams.last['Title'], 'xXx 9 (opensubtitles)');
+    expect(siloListedSubtitleIndex(source, next), own.length);
+    expect(siloListedSubtitleIndex(source, next + 1), own.length + 1);
+    expect(
+      siloSubtitleCombinedIndex(source, next),
+      isNull,
+      reason: 'a series preference is never written for one',
+    );
+  });
+
+  test('the list is read once per page and again after a download', () async {
+    final server = FixtureServer({
+      '/api/v2/catalog/items/$_film': FixtureServer.file(
+        'silo/catalog_item_movie.json',
+      ),
+      '/api/v2/subtitles/4598': _json({'subtitles': []}),
+      '/api/v2/subtitles/search': _search,
+      '/api/v2/subtitles/download': _json({'subtitle': {}}),
+    });
+    final items = siloTestClient(server).itemsApi;
+    int reads() =>
+        server.requests.where((r) => r.path.endsWith('/4598')).length;
+    await items.getItem(_film, fields: 'ProviderIds');
+    expect(reads(), 0);
+    await items.getItem(_film);
+    await items.getItem(_film, mediaSourceId: '4598');
+    expect(reads(), 1);
+    final found = await items.searchRemoteSubtitles(
+      _film,
+      language: 'eng',
+      mediaSourceId: '4598',
+    );
+    await items.downloadRemoteSubtitle(_film, found.single['Id'] as String);
+    await items.getItem(_film, fields: 'MediaSources,MediaStreams');
+    expect(reads(), 2);
+  });
+
+  test('the version picked is the one searched', () async {
+    final server = FixtureServer({'/api/v2/subtitles/search': _search});
+    await siloTestClient(server).itemsApi.searchRemoteSubtitles(
+      _film,
+      language: 'eng',
+      mediaSourceId: '77',
+    );
+    expect(_body(server.requests.single)['media_file_id'], '77');
+  });
+
+  test('an item whose stored subtitles cannot be read still loads', () async {
+    final server = FixtureServer({
+      '/api/v2/catalog/items/$_film': FixtureServer.file(
+        'silo/catalog_item_movie.json',
+      ),
+    });
+    final item = await siloTestClient(server).itemsApi.getItem(_film);
+    expect(item['MediaSources'], isNotEmpty);
   });
 }

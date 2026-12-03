@@ -143,6 +143,42 @@ void main() {
     expect(s.resolver.canReplan(s.stream), isFalse);
   });
 
+  test('a subtitle downloaded while it plays can be picked', () async {
+    final server = SiloTestServer({
+      capabilitiesPath: SiloTestServer.file('silo/playback_capabilities.json'),
+      startPath: SiloTestServer.file('decision_remux.json', status: 201),
+      _replanPath: _reanchored(),
+      '/api/v2/catalog/items/movie-imdb-tt0295701': SiloTestServer.json(
+        siloTestItem('silo/watch_movie.json')[siloOriginalKey] as Map,
+      ),
+      '/api/v2/subtitles/4598': SiloTestServer.json({
+        'subtitles': [
+          {'id': '7', 'language': 'en', 'format': 'srt'},
+        ],
+      }),
+    });
+    final client = siloTestClient(server);
+    final resolver = SiloMediaStreamResolver(client, sleep: (_) async {});
+    final item = siloTestItem('silo/watch_movie.json');
+    final stream = await resolver.resolve(item, deviceProfile: _profile);
+    final source = (item['MediaSources'] as List).first as Map<String, dynamic>;
+    final combined = siloSubtitleOrder(source).length;
+    await resolver.replan(
+      _item,
+      stream,
+      ReplanRequest(
+        reason: ReplanReason.trackChange,
+        position: Duration.zero,
+        subtitleStreamIndex: siloNextStreamIndex(source),
+      ),
+    );
+    final body = server.bodies(_replanPath).single;
+    expect((body['selected_tracks'] as Map)['subtitle'], {
+      'id': 'file:4598:subtitle:$combined',
+      'index': combined,
+    });
+  });
+
   test('a failure excludes the failed plan and counts the attempt', () async {
     final s = await _started(_reanchored());
     final first = await s.resolver.replan(

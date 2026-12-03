@@ -505,7 +505,12 @@ abstract final class TrackPicker {
       results = await withProgressSnackBar(
         messenger,
         l10n.searchingSubtitles,
-        () => searchRemoteSubtitlesIn(client.itemsApi, item.id, languages),
+        () => searchRemoteSubtitlesIn(
+          client.itemsApi,
+          item.id,
+          languages,
+          mediaSourceId: manager.currentResolution?.mediaSourceId,
+        ),
       );
     } catch (error) {
       if (!context.mounted) return;
@@ -577,6 +582,7 @@ abstract final class TrackPicker {
             client: client,
             item: item,
             existingIndexes: existingIndexes,
+            mediaSourceId: manager.currentResolution?.mediaSourceId,
             keepGoing: () => context.mounted,
           );
         },

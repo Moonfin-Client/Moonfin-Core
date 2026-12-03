@@ -95,14 +95,23 @@ int? siloStreamIndexForTrack(
   return null;
 }
 
-/// The stream index after every stream of [source], where subtitles Silo
+/// The stream index after every stream of [source]'s file, where subtitles Silo
 /// keeps beside the file (ones its subtitle search fetched) are numbered.
 int siloNextStreamIndex(Map<String, dynamic>? source) =>
     [
       for (final s in (source?['MediaStreams'] as List?) ?? const [])
-        if (s is Map && s['Index'] is int) s['Index'] as int,
+        if (s is Map && s['Index'] is int && s[siloStoredSubtitleKey] == null)
+          s['Index'] as int,
     ].fold<int>(-1, (a, b) => b > a ? b : a) +
     1;
+
+/// Key under which a stream for a subtitle Silo keeps beside the file carries
+/// that subtitle's id.
+const siloStoredSubtitleKey = '_siloStoredSubtitle';
+
+/// Key under which a version carries the subtitles Silo keeps beside its file
+/// (`GET /subtitles/{file_id}`), which its own `subtitle_tracks` leave out.
+const siloStoredSubtitlesKey = '_siloStoredSubtitles';
 
 /// Moonfin's stream for a subtitle Silo keeps beside the file rather than in
 /// it, on stream [index].
@@ -113,8 +122,10 @@ Map<String, dynamic> siloAddedSubtitleStream({
   String? label,
   bool forced = false,
   bool hearingImpaired = false,
+  String? storedId,
 }) => {
   'Type': 'Subtitle',
+  siloStoredSubtitleKey: ?storedId,
   'Index': index,
   'Codec': ?codec,
   'Language': ?language,
@@ -269,6 +280,24 @@ Map<String, dynamic>? siloVersionToMediaSource(
     );
   }
   streams.sort((a, b) => (a['Index'] as int).compareTo(b['Index'] as int));
+  var stored = siloNextStreamIndex({'MediaStreams': streams});
+  for (final s in _maps(version[siloStoredSubtitlesKey])) {
+    final release = jsonText(s['release_name']) ?? '';
+    final provider = jsonText(s['provider']) ?? '';
+    streams.add(
+      siloAddedSubtitleStream(
+        index: stored++,
+        codec: jsonText(s['format']),
+        language: jsonText(s['language']),
+        // As the playback plan labels it.
+        label: release.isEmpty && provider.isEmpty
+            ? null
+            : '$release ($provider)',
+        hearingImpaired: s['hearing_impaired'] == true,
+        storedId: siloIdOf(s['id']) ?? '',
+      ),
+    );
+  }
 
   final duration = version['duration'] ?? version['duration_seconds'];
   final container = jsonText(version['container']);

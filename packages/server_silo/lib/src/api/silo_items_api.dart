@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:math';
@@ -11,6 +12,8 @@ import '../mappers/silo_extras_mapper.dart';
 import '../mappers/silo_filters_mapper.dart';
 import '../mappers/silo_ids.dart';
 import '../mappers/silo_item_types.dart';
+import '../mappers/silo_media_source_mapper.dart'
+    show siloStoredSubtitlesKey;
 import '../mappers/silo_person_mapper.dart';
 import '../mappers/silo_sort_map.dart';
 import '../silo_image_registry.dart';
@@ -800,13 +803,28 @@ class SiloItemsApi
   /// version the item's effective one.
   ///
   /// A library id answers the library's view from the libraries list.
-  /// `fields` is ignored: Silo has no field selection, and the detail
-  /// answer is always whole.
+  /// Silo has no field selection, and the detail answer is always whole.
+  /// `fields` that name no media leave out the subtitles Silo keeps beside
+  /// the files, which take a request of their own.
   @override
   Future<Map<String, dynamic>> getItem(
     String itemId, {
     String? mediaSourceId,
     String? fields,
+  }) => _item(
+    itemId,
+    mediaSourceId: mediaSourceId,
+    withStored: fields == null || fields.contains('Media'),
+  );
+
+  /// [getItem] without the subtitles Silo keeps beside its files, for artwork
+  /// and lists, which don't show them.
+  Future<Map<String, dynamic>> getItemSummary(String itemId) => _item(itemId);
+
+  Future<Map<String, dynamic>> _item(
+    String itemId, {
+    String? mediaSourceId,
+    bool withStored = false,
   }) async {
     final library = _libraryIdOf(itemId);
     if (library != null) {
@@ -828,6 +846,12 @@ class SiloItemsApi
     if (parseSiloCollectionId(itemId) != null) return _collection(itemId);
 
     final json = await detailJson(itemId, mediaSourceId: mediaSourceId);
+    if (json['versions'] case final List versions when withStored) {
+      await Future.wait([
+        for (final raw in versions)
+          if (raw is Map<String, dynamic>) _addStoredSubtitles(raw),
+      ]);
+    }
     final item = siloItemToBaseItemDto(json, images: images);
     if (item == null) {
       throw StateError('Silo item $itemId has a type Moonfin cannot show');
@@ -881,6 +905,29 @@ class SiloItemsApi
     return json;
   }
 
+  /// Lists the subtitles Silo keeps beside [version]'s file with it.
+  Future<void> _addStoredSubtitles(Map<String, dynamic> version) async {
+    final fileId = siloIdOf(version['file_id']);
+    if (fileId == null) return;
+    final stored = await storedSubtitles(fileId);
+    if (stored.isNotEmpty) version[siloStoredSubtitlesKey] = stored;
+  }
+
+  /// The subtitles Silo keeps beside file [fileId], oldest first. None when
+  /// they can't be read in a few seconds: they're an extra.
+  Future<List<Map<String, dynamic>>> storedSubtitles(String fileId) async {
+    try {
+      final stored = await _storedSubtitles
+          .get(fileId, () => remoteSubtitles.stored(fileId))
+          .timeout(const Duration(seconds: 5));
+      return [for (final s in stored) Map.of(s)];
+    } catch (_) {
+      // One that hangs would hold up the next ask too.
+      _storedSubtitles.forget(fileId);
+      return const [];
+    }
+  }
+
   /// How long a title's detail, a series' seasons and a season's episodes
   /// are reused: long enough for one page's requests to share a read, short
   /// enough that a change elsewhere shows on the next visit.
@@ -891,6 +938,12 @@ class SiloItemsApi
     maxKeys: 32,
     clock: _clock,
   );
+  late final _storedSubtitles =
+      SiloKeptReads<String, List<Map<String, dynamic>>>(
+        lifetime: _listReadLifetime,
+        maxKeys: 32,
+        clock: _clock,
+      );
   late final _seasonLists = SiloKeptReads<String, List<Map<String, dynamic>>>(
     lifetime: _listReadLifetime,
     maxKeys: 16,
@@ -965,7 +1018,7 @@ class SiloItemsApi
         for (final id in rest.skip(i).take(6))
           () async {
             try {
-              found[id] = await getItem(id);
+              found[id] = await getItemSummary(id);
             } catch (_) {
               // Unknown to Silo, or not visible to this profile: left out.
             }
@@ -1870,7 +1923,7 @@ class SiloItemsApi
     String itemId, {
     required bool trailers,
   }) async {
-    final item = await getItem(itemId);
+    final item = await getItemSummary(itemId);
     final detail = asJsonMap(item[siloOriginalKey]);
     if (detail == null) return const [];
     return siloExtrasOf(detail, trailers: trailers, ownerId: itemId);
@@ -1946,6 +1999,7 @@ class SiloItemsApi
   void noteCatalogChanged() {
     homeSections.clear();
     _details.forget();
+    _storedSubtitles.forget();
     _seasonLists.forget();
     _episodeLists.forget();
     _filteredLists.clear();
@@ -2693,17 +2747,19 @@ class SiloItemsApi
   Future<List<Map<String, dynamic>>> getAdditionalParts(String itemId) async =>
       const [];
 
-  /// Searches the file [itemId] plays, or its default version when it isn't
-  /// playing. Silo has nothing like [isPerfectMatch].
+  /// Searches [mediaSourceId]'s file, else the file [itemId] plays, or its
+  /// default version when it isn't playing. Silo has nothing like [isPerfectMatch].
   @override
   Future<List<Map<String, dynamic>>> searchRemoteSubtitles(
     String itemId, {
     required String language,
     bool? isPerfectMatch,
+    String? mediaSourceId,
   }) async {
-    var fileId = siloIdOf(_playingSources[itemId]?['Id']);
+    var fileId = siloIdOf(mediaSourceId);
+    fileId ??= siloIdOf(_playingSources[itemId]?['Id']);
     if (fileId == null) {
-      final sources = (await getItem(itemId))['MediaSources'] as List?;
+      final sources = (await getItemSummary(itemId))['MediaSources'] as List?;
       fileId = siloIdOf((sources?.firstOrNull as Map?)?['Id']);
     }
     if (fileId == null) {

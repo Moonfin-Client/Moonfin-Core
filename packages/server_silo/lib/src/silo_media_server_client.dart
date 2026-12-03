@@ -374,7 +374,7 @@ class SiloMediaServerClient extends MediaServerClient
       // Reading the item registers its artwork: a title's detail (shared
       // with its page, if that is loading too), a season from its series'
       // list, a collection with its list.
-      await itemsApi.getItem(id);
+      await itemsApi.getItemSummary(id);
       return;
     }
     // Genres and studios have no artwork on Silo.
