@@ -247,6 +247,7 @@ abstract class ItemsApi {
     String itemId, {
     required String language,
     bool? isPerfectMatch,
+    String? mediaSourceId,
   });
 
   Future<void> downloadRemoteSubtitle(String itemId, String subtitleId);

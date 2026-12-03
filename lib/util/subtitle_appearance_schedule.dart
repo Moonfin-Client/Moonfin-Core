@@ -116,10 +116,12 @@ List<Map<String, dynamic>> _streamsOfSource(
   String? mediaSourceId,
 ) {
   for (final source in item.mediaSources) {
-    if (mediaSourceId == null || source['Id'] != mediaSourceId) continue;
-    if (source['MediaStreams'] case final List streams) {
-      return streams.whereType<Map<String, dynamic>>().toList();
-    }
+    if (mediaSourceId == null || '${source['Id']}' != mediaSourceId) continue;
+    final streams = [
+      for (final s in (source['MediaStreams'] as List?) ?? const [])
+        if (s is Map) s.cast<String, dynamic>(),
+    ];
+    if (streams.isNotEmpty) return streams;
   }
   return item.mediaStreams;
 }

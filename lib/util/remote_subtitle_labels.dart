@@ -185,13 +185,18 @@ List<String> remoteSubtitleLanguages(
 Future<List<Map<String, dynamic>>> searchRemoteSubtitlesIn(
   ItemsApi itemsApi,
   String itemId,
-  List<String> languages,
-) async {
+  List<String> languages, {
+  String? mediaSourceId,
+}) async {
   Object? firstError;
   final perLanguage = await Future.wait(
     languages.map(
       (language) => itemsApi
-          .searchRemoteSubtitles(itemId, language: language)
+          .searchRemoteSubtitles(
+            itemId,
+            language: language,
+            mediaSourceId: mediaSourceId,
+          )
           .catchError((Object error) {
             firstError ??= error;
             return const <Map<String, dynamic>>[];

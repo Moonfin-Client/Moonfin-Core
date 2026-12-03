@@ -891,6 +891,7 @@ class EmbyItemsApi implements ItemsApi {
     String itemId, {
     required String language,
     bool? isPerfectMatch,
+    String? mediaSourceId,
   }) async {
     final response = await _dio.get(
       '/Items/$itemId/RemoteSearch/Subtitles/$language',

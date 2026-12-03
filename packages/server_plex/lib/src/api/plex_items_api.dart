@@ -928,6 +928,7 @@ class PlexItemsApi implements ItemsApi {
     String itemId, {
     required String language,
     bool? isPerfectMatch,
+    String? mediaSourceId,
   }) async {
     final container = await plexContainer(
       _dio,
