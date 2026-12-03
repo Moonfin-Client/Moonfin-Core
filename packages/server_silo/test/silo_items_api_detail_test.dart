@@ -1,9 +1,17 @@
+import 'package:dio/dio.dart';
 import 'package:test/test.dart';
 
 import 'fixture_server.dart';
 import 'silo_test_client.dart';
 
 const _xxx = 'movie-imdb-tt0295701';
+
+/// The requests for the item itself, without the one for the subtitles Silo
+/// keeps beside its file.
+List<RequestOptions> _catalogReads(FixtureServer server) => [
+  for (final r in server.requests)
+    if (!r.uri.path.startsWith('/api/v2/subtitles/')) r,
+];
 
 void main() {
   group('getItem', () {
@@ -22,8 +30,8 @@ void main() {
       expect(item['Type'], 'Movie');
       expect(item['MediaSources'], hasLength(1));
       expect(item['People'], isNotEmpty);
-      expect(server.requests, hasLength(1), reason: 'versions came along');
-      expect(server.requests.single.uri.queryParameters['image_size'], 'large');
+      expect(_catalogReads(server), hasLength(1), reason: 'versions came along');
+      expect(_catalogReads(server).single.uri.queryParameters['image_size'], 'large');
       expect(
         client.imageApi.getPrimaryImageUrl(
           _xxx,
@@ -45,7 +53,7 @@ void main() {
       final item = await siloTestClient(server).itemsApi.getItem(_xxx);
 
       expect((item['MediaSources'] as List).single['Id'], '4598');
-      expect(server.requests.map((r) => r.uri.path), [
+      expect(_catalogReads(server).map((r) => r.uri.path), [
         '/api/v2/catalog/items/$_xxx',
         '/api/v2/catalog/items/$_xxx/versions',
       ]);
@@ -73,7 +81,7 @@ void main() {
       await siloTestClient(
         server,
       ).itemsApi.getItem(_xxx, mediaSourceId: '4598');
-      expect(server.requests.single.uri.queryParameters['file_id'], '4598');
+      expect(_catalogReads(server).single.uri.queryParameters['file_id'], '4598');
     });
 
     test('a library id answers the library view', () async {
@@ -156,7 +164,7 @@ void main() {
       ]);
       await client.itemsApi.getItem(_xxx);
 
-      expect(server.requests, hasLength(1));
+      expect(_catalogReads(server), hasLength(1));
     });
 
     test('each caller gets its own copy', () async {
@@ -177,7 +185,7 @@ void main() {
       client.itemsApi.noteUserDataChanged(_xxx);
       await client.itemsApi.getItem(_xxx);
 
-      expect(server.requests, hasLength(2));
+      expect(_catalogReads(server), hasLength(2));
     });
   });
 }

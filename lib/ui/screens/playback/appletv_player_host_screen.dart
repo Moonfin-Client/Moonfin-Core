@@ -783,7 +783,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         item.type == 'MusicAlbum' ||
         item.type == 'AudioBook' ||
         mediaType == 'Audio';
-    return client.serverType == ServerType.jellyfin &&
+    return (client.serverType == ServerType.jellyfin ||
+            client.serverType == ServerType.silo) &&
         canManage &&
         item.mediaSources.isNotEmpty &&
         item.type != 'Photo' &&
@@ -942,6 +943,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       client: client,
       item: item,
       existingIndexes: existingIndexes,
+      mediaSourceId: _manager?.currentResolution?.mediaSourceId,
       keepGoing: () => mounted,
     );
   }

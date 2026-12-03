@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:server_silo/server_silo.dart';
 import 'package:test/test.dart';
 
 import '../../playback_silo/test/silo_contract.dart';
@@ -90,5 +91,52 @@ void main() {
       api.downloadRemoteSubtitle(_film, 'not base64!'),
       throwsArgumentError,
     );
+  });
+
+  test('an item lists the subtitles downloaded for its file last', () async {
+    final server = FixtureServer({
+      '/api/v2/catalog/items/$_film': FixtureServer.file(
+        'silo/catalog_item_movie.json',
+      ),
+      '/api/v2/subtitles/4598': _json({
+        'subtitles': [
+          for (final id in ['7', '9'])
+            {
+              'id': id,
+              'media_file_id': '4598',
+              'provider': 'opensubtitles',
+              'language': 'en',
+              'format': 'srt',
+              'release_name': 'xXx $id',
+              'score': 1,
+              'hearing_impaired': false,
+            },
+        ],
+      }),
+    });
+    final items = siloTestClient(server).itemsApi;
+    final source =
+        ((await items.getItem(_film))['MediaSources'] as List).first
+            as Map<String, dynamic>;
+    final own = siloSubtitleOrder(source);
+    final next = siloNextStreamIndex(source);
+    final streams = (source['MediaStreams'] as List).cast<Map>();
+    expect(streams.map((s) => s['Index']).toList().sublist(streams.length - 2), [
+      next,
+      next + 1,
+    ]);
+    expect(streams.last['Title'], 'xXx 9 (opensubtitles)');
+    expect(siloSubtitleCombinedIndex(source, next), own.length);
+    expect(siloSubtitleCombinedIndex(source, next + 1), own.length + 1);
+  });
+
+  test('an item whose stored subtitles cannot be read still loads', () async {
+    final server = FixtureServer({
+      '/api/v2/catalog/items/$_film': FixtureServer.file(
+        'silo/catalog_item_movie.json',
+      ),
+    });
+    final item = await siloTestClient(server).itemsApi.getItem(_film);
+    expect(item['MediaSources'], isNotEmpty);
   });
 }

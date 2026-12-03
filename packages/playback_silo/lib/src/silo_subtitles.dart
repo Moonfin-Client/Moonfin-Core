@@ -114,7 +114,9 @@ SiloPlanSubtitles siloPlanSubtitles({
   ];
   final streams = [
     for (final s in (source?['MediaStreams'] as List?) ?? const [])
-      if (s is Map) Map<String, dynamic>.of(s.cast<String, dynamic>()),
+      // The plan's inventory says which downloaded ones there are now.
+      if (s is Map && s[siloStoredSubtitleKey] == null)
+        Map<String, dynamic>.of(s.cast<String, dynamic>()),
   ];
   final byCombined = siloSubtitleIndexByCombined(plan, source);
   final own = siloSubtitleOrder(source).toSet();
@@ -130,6 +132,7 @@ SiloPlanSubtitles siloPlanSubtitles({
         label: entry['label'] as String?,
         forced: entry['forced'] == true,
         hearingImpaired: entry['hearing_impaired'] == true,
+        storedId: siloIdOf(entry['stored_subtitle_id']),
       ),
     );
   }

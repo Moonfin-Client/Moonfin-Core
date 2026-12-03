@@ -256,6 +256,7 @@ class SiloMediaStreamResolver
       }
     }
     if (failure) session.recoveries++;
+    await _refreshSubtitles(session, request);
     if (request.reason == ReplanReason.qualityChange) {
       session.bandwidthCapKbps = _kbps(request.maxStreamingBitrate);
       session.manualQuality = !request.enableDirectPlay;
@@ -406,24 +407,57 @@ class SiloMediaStreamResolver
     );
     if (audio != null) tracks['audio'] = audio;
     // -1 is off, which a track change says by leaving the subtitle out. An
-    // index Silo knows (the file's own, or a downloaded one from the plan)
+    // index Silo knows (the file's own, or a downloaded one)
     // is named, and anything else keeps the plan's.
     final subtitle = request.subtitleStreamIndex;
     if (subtitle == -1) {
       tracks.remove('subtitle');
     } else if (subtitle != null) {
-      final combined = siloSubtitleIndexByCombined(
-        session.plan,
-        session.mediaSource,
-      ).entries.where((e) => e.value == subtitle).map((e) => e.key);
-      if (combined.isNotEmpty) {
+      final combined = _combinedSubtitle(session, subtitle);
+      if (combined != null) {
         tracks['subtitle'] = {
-          'id': 'file:$fileId:subtitle:${combined.first}',
-          'index': combined.first,
+          'id': 'file:$fileId:subtitle:$combined',
+          'index': combined,
         };
       }
     }
     return tracks;
+  }
+
+  /// Silo's combined index of subtitle [index], from the session's plan or,
+  /// for one downloaded since it, from the file as it's listed now.
+  static int? _combinedSubtitle(SiloPlaybackSession session, int index) =>
+      siloSubtitleIndexByCombined(session.plan, session.mediaSource).entries
+          .where((e) => e.value == index)
+          .map((e) => e.key)
+          .firstOrNull ??
+      siloSubtitleCombinedIndex(session.mediaSource, index);
+
+  /// Reads the file's subtitles again when [request] picks one [session]
+  /// doesn't know: it was downloaded while this plays.
+  Future<void> _refreshSubtitles(
+    SiloPlaybackSession session,
+    ReplanRequest request,
+  ) async {
+    final index = request.subtitleStreamIndex;
+    if (request.reason != ReplanReason.trackChange ||
+        index == null ||
+        index < 0 ||
+        _combinedSubtitle(session, index) != null) {
+      return;
+    }
+    final fileId = siloIdOf(session.mediaSource?['Id']);
+    if (fileId == null) return;
+    try {
+      final detail = await _silo.itemsApi.getItem(
+        session.itemId,
+        mediaSourceId: fileId,
+      );
+      session.mediaSource =
+          _pick(_sourcesOf(detail), fileId) ?? session.mediaSource;
+    } catch (_) {
+      // The plan's own tracks still work without it.
+    }
   }
 
   /// The plan's `selected_tracks`, byte for byte: a seek is checked against

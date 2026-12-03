@@ -189,7 +189,7 @@ void main() {
         fields: 'Overview',
       );
       // The series' play_content_id is S01E01.
-      expect(_paths(server), [_seriesPath, _episodePath]);
+      expect(_paths(server).take(2), [_seriesPath, _episodePath]);
       final episode = _items(page).single;
       expect(episode['Id'], 'episode-imdb-tt1641384-1-1');
       expect(episode['Type'], 'Episode');

@@ -46,6 +46,19 @@ class SiloRemoteSubtitles {
     ];
   }
 
+  /// The subtitles the server keeps beside file [fileId], oldest first as
+  /// the playback plan numbers them.
+  Future<List<Map<String, dynamic>>> stored(String fileId) async {
+    final response = await _dio.get<dynamic>(
+      '/api/v2/subtitles/${Uri.encodeComponent(fileId)}',
+    );
+    final list = asJsonMap(response.data)?['subtitles'];
+    return [
+      for (final raw in list is List ? list : const [])
+        ?asJsonMap(raw),
+    ];
+  }
+
   /// Saves the result [id] stands for. Silo marks this `non_retryable`, so
   /// it's sent once.
   Future<void> download(String id) async {

@@ -577,6 +577,7 @@ abstract final class TrackPicker {
             client: client,
             item: item,
             existingIndexes: existingIndexes,
+            mediaSourceId: manager.currentResolution?.mediaSourceId,
             keepGoing: () => context.mounted,
           );
         },
