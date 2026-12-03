@@ -19856,5 +19856,33 @@
     "originalTitleModeParentheses": "Mostra entre parèntesis",
     "@originalTitleModeParentheses": {
         "description": "Option label to append the original title in parentheses after the localized title"
+    },
+    "preferFileDefaultAudioTrackDescription": "Tria la pista que el fitxer marca com a predeterminada abans de fer coincidir els idiomes.",
+    "@preferFileDefaultAudioTrackDescription": {
+        "description": "Description for the Prefer Default Audio Track setting, which picks the track the file flags as default before any language matching"
+    },
+    "mediaBarFollowedFirst": "Primer les sèries seguides",
+    "@mediaBarFollowedFirst": {
+        "description": "Setting that puts series the user has started at the front of the media bar"
+    },
+    "mediaBarFollowedFirstDescription": "Les sèries que has començat o que has marcat com a preferides apareixen primer.",
+    "@mediaBarFollowedFirstDescription": {
+        "description": "Description of the followed series first setting"
+    },
+    "shuffleBackdrops": "Telons de fons en ordre aleatori",
+    "@shuffleBackdrops": {
+        "description": "Setting to randomize the order of cycling backdrop images on the details screen"
+    },
+    "shuffleBackdropsDescription": "Mostra els telons de fons en l'ordre del servidor o en ordre aleatori",
+    "@shuffleBackdropsDescription": {
+        "description": "Subtitle explaining the Shuffle Backdrops setting on the details screen"
+    },
+    "backdropDuration": "Durada del teló de fons",
+    "@backdropDuration": {
+        "description": "Setting for how long each backdrop image is displayed before cycling to the next on the details screen"
+    },
+    "originalTitleModeSubtitle": "Mostra com a subtítol",
+    "@originalTitleModeSubtitle": {
+        "description": "Option label to display the original title on a smaller line beneath the localized title"
     }
 }
