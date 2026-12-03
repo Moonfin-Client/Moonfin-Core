@@ -36,6 +36,7 @@ import '../../data/services/connectivity_service.dart';
 import '../../data/services/cast/cast_service.dart';
 import '../../data/services/crash_report_service.dart';
 import '../../data/services/download_notification_service.dart';
+import '../../data/services/ios_widget_service.dart';
 import '../../data/services/topshelf_service.dart';
 import '../../data/services/tv_channels_service.dart';
 import '../../data/services/watch_next_service.dart';
@@ -268,13 +269,19 @@ class SessionRepository {
     String? password,
     bool validateToken = false,
   }) => _whileChangingAccount(
-    () => _switchCurrentSession(
-      serverId: serverId,
-      userId: userId,
-      username: username,
-      password: password,
-      validateToken: validateToken,
-    ),
+    () async {
+      final switched = await _switchCurrentSession(
+        serverId: serverId,
+        userId: userId,
+        username: username,
+        password: password,
+        validateToken: validateToken,
+      );
+      // Widgets kept for this account would outlive a failed sign-in.
+      if (!switched && PlatformDetection.isIOS) await IosWidgetService.clear();
+      return switched;
+    },
+    keepWidgetsOf: (serverId: serverId, userId: userId),
   );
 
   Future<bool> _switchCurrentSession({
@@ -1170,10 +1177,16 @@ class SessionRepository {
     } catch (_) {}
   }
 
-  Future<T> _whileChangingAccount<T>(Future<T> Function() change) async {
+  Future<T> _whileChangingAccount<T>(
+    Future<T> Function() change, {
+    ({String serverId, String userId})? keepWidgetsOf,
+  }) async {
     _accountSelectionGeneration++;
     _accountChangesInProgress++;
     try {
+      if (PlatformDetection.isIOS) {
+        await IosWidgetService.clear(keep: keepWidgetsOf);
+      }
       return await change();
     } finally {
       _accountChangesInProgress--;

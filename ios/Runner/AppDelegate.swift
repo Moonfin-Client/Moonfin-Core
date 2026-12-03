@@ -1,9 +1,12 @@
+import ImageIO
+import UniformTypeIdentifiers
 import BackgroundTasks
 import Flutter
 import UIKit
 import AVKit
 import GoogleCast
 import UserNotifications
+import WidgetKit
 import moonfin_game_host
 
 private final class NativeCastEventStreamHandler: NSObject, FlutterStreamHandler {
@@ -300,7 +303,163 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
     }
   }
 
+  private func setUpWidgetChannel(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "moonfin/ios_widgets", binaryMessenger: messenger)
+    let writes = DispatchQueue(label: "org.moonfin.widgets.cache")
+    channel.setMethodCallHandler { call, result in
+      let folder = MoonfinWidgetStorage.container
+      if call.method == "isAvailable" {
+        result(folder != nil)
+        return
+      }
+      guard ["update", "clear", "palette"].contains(call.method) else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      guard let folder else {
+        // Sideloads without an App Group can still request an empty timeline.
+        if call.method == "clear" { WidgetCenter.shared.reloadAllTimelines() }
+        result(nil)
+        return
+      }
+
+      writes.async {
+        let response: Any?
+        do {
+          switch call.method {
+          case "clear":
+            if let keep = call.arguments as? String,
+               MoonfinWidgetStorage.load(String.self, filename: Self.widgetOwnerFile, in: folder) == keep {
+              response = nil
+              break
+            }
+            defer { WidgetCenter.shared.reloadAllTimelines() }
+            var clearError: Error?
+            // Try both operations so either can hide the old snapshots if the other fails.
+            do {
+              try MoonfinWidgetStorage.invalidateSnapshots(in: folder)
+            } catch {
+              clearError = error
+            }
+            for filename in Set(MoonfinWidgetSection.allCases.map(\.filename))
+              .union(Self.oldWidgetCacheFiles + [Self.widgetOwnerFile]) {
+              do {
+                try Self.removeWidgetCache(folder.appendingPathComponent(filename))
+              } catch {
+                clearError = clearError ?? error
+              }
+            }
+            if let clearError { throw clearError }
+            response = nil
+          case "palette":
+            guard let values = call.arguments as? [String: UInt32],
+                  let background = values["background"], let surface = values["surface"],
+                  let text = values["text"], let accent = values["accent"]
+            else { throw CocoaError(.coderInvalidValue) }
+            let palette = MoonfinWidgetPalette(background: background, surface: surface, text: text, accent: accent)
+            if palette != .load() {
+              try MoonfinWidgetStorage.save(palette, to: folder.appendingPathComponent("widget-palette.json"))
+              WidgetCenter.shared.reloadAllTimelines()
+            }
+            response = nil
+          default:
+            guard let payload = call.arguments as? [String: Any],
+                  let owner = payload["owner"] as? String
+            else { throw CocoaError(.coderInvalidValue) }
+            let generation = try MoonfinWidgetStorage.generation(in: folder)
+            try MoonfinWidgetStorage.save(owner, to: folder.appendingPathComponent(Self.widgetOwnerFile))
+            let homeSections = MoonfinWidgetSection.allCases.filter { $0 != .lockScreen }
+            var updatedSections = Set<MoonfinWidgetSection>()
+            var failedSections = [String]()
+            defer {
+              // A Home Screen widget can show any feed, regardless of its gallery kind.
+              if !updatedSections.isEmpty {
+                for section in homeSections {
+                  WidgetCenter.shared.reloadTimelines(ofKind: section.kind)
+                }
+              }
+              if updatedSections.contains(.continueWatching) {
+                WidgetCenter.shared.reloadTimelines(ofKind: MoonfinWidgetSection.lockScreen.kind)
+              }
+            }
+            for section in homeSections {
+              guard let records = payload[section.rawValue] as? [[String: Any]] else { continue }
+              let items = records.prefix(6).compactMap(Self.widgetItem)
+              let previous = MoonfinWidgetSnapshot.load(section, in: folder)
+              if previous?.items == items, (previous?.expiresAt.timeIntervalSinceNow ?? 0) >= 12 * 3600 {
+                continue
+              }
+              let snapshot = MoonfinWidgetSnapshot(items: items, updatedAt: Date(), generation: generation)
+              do {
+                try MoonfinWidgetStorage.save(snapshot, to: folder.appendingPathComponent(section.filename))
+                updatedSections.insert(section)
+              } catch {
+                failedSections.append(section.rawValue)
+              }
+            }
+            response = failedSections.isEmpty ? nil : FlutterError(
+              code: "widget_cache_failed", message: nil, details: failedSections
+            )
+          }
+        } catch {
+          response = FlutterError(code: "widget_cache_failed", message: nil, details: nil)
+        }
+        DispatchQueue.main.async { result(response) }
+      }
+    }
+  }
+
+  private static let oldWidgetCacheFiles = ["continue-watching.json", "widget-library.json"]
+  // Switching to any other account clears the snapshots, so this file always names their writer.
+  private static let widgetOwnerFile = "widget-owner.json"
+
+  private static func removeWidgetCache(_ url: URL) throws {
+    do {
+      try FileManager.default.removeItem(at: url)
+    } catch CocoaError.fileNoSuchFile {}
+  }
+
+  private static func widgetItem(_ values: [String: Any]) -> MoonfinWidgetItem? {
+    guard let id = values["id"] as? String,
+          let title = values["title"] as? String,
+          let rawURL = values["destination"] as? String,
+          let destination = URLComponents(string: rawURL),
+          destination.scheme == "moonfin", destination.host == "play" || destination.host == "item",
+          let url = destination.url
+    else { return nil }
+    return MoonfinWidgetItem(
+      id: id, title: title,
+      detail: values["detail"] as? String, subtitle: values["subtitle"] as? String,
+      progress: (values["progress"] as? Double).flatMap { $0.isFinite ? min(1, max(0, $0)) : nil },
+      minutesLeft: values["minutesLeft"] as? Int, destination: url,
+      poster: widgetJPEG(values["poster"], maxSide: 360),
+      backdrop: widgetJPEG(values["backdrop"], maxSide: 620)
+    )
+  }
+
+  private static func widgetJPEG(_ value: Any?, maxSide: Int) -> Data? {
+    guard let input = (value as? FlutterStandardTypedData)?.data,
+          input.count <= 1536 * 1024,
+          let source = CGImageSourceCreateWithData(input as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
+          let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+          let width = properties[kCGImagePropertyPixelWidth] as? Int, (1...8192).contains(width),
+          let height = properties[kCGImagePropertyPixelHeight] as? Int, (1...8192).contains(height),
+          width * height <= 40_000_000,
+          let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxSide,
+          ] as CFDictionary)
+    else { return nil }
+    let data = NSMutableData()
+    guard let destination = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil)
+    else { return nil }
+    CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.78] as CFDictionary)
+    return CGImageDestinationFinalize(destination) ? data as Data : nil
+  }
+
   private func setUpPlatformChannels(messenger: FlutterBinaryMessenger) {
+    setUpWidgetChannel(messenger: messenger)
     setUpBackgroundRefreshChannel(messenger: messenger)
     setUpDeviceStorageChannel(messenger: messenger)
 

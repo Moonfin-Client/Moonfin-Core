@@ -97,6 +97,66 @@ void main() {
     verifyNever(() => views.getUserViews());
   });
 
+  test(
+    'widget latest queries skip libraries hidden from My Media or Latest',
+    () async {
+      when(views.cachedUserConfiguration).thenAnswer(
+        (_) async => const UserConfiguration(
+          myMediaExcludes: ['hidden'],
+          latestItemsExcludes: ['no-recent'],
+        ),
+      );
+      when(views.getUserViews).thenAnswer(
+        (_) async => [
+          _library('hidden', 'movies'),
+          _library('no-recent', 'movies'),
+          _library('visible', 'movies'),
+        ],
+      );
+      final queried = <String?>[];
+      when(
+        () => items.getLatestItems(
+          parentId: any(named: 'parentId'),
+          includeItemTypes: const ['Movie'],
+          limit: any(named: 'limit'),
+          fields: any(named: 'fields'),
+          enableImageTypes: any(named: 'enableImageTypes'),
+          imageTypeLimit: any(named: 'imageTypeLimit'),
+        ),
+      ).thenAnswer((call) async {
+        queried.add(call.namedArguments[#parentId] as String?);
+        return {'Items': []};
+      });
+
+      await RowDataSource(GetIt.instance<MediaServerClient>())
+          .loadLatestByType('srv1', ['Movie'], respectLibraryVisibility: true);
+
+      expect(queried, ['visible']);
+    },
+  );
+
+  test(
+    'widget latest returns empty when every eligible library is hidden',
+    () async {
+      when(views.cachedUserConfiguration).thenAnswer(
+        (_) async =>
+            const UserConfiguration(latestItemsExcludes: ['only-movies']),
+      );
+      when(views.getUserViews).thenAnswer(
+        (_) async => [
+          _library('only-movies', 'movies'),
+          _library('shows', 'tvshows'),
+        ],
+      );
+
+      final latest = await RowDataSource(GetIt.instance<MediaServerClient>())
+          .loadLatestByType('srv1', ['Movie'], respectLibraryVisibility: true);
+
+      expect(latest, isEmpty);
+      verifyZeroInteractions(items);
+    },
+  );
+
   test('searches only the libraries still on My Media', () async {
     when(
       () => views.getMyMediaExcludes(),

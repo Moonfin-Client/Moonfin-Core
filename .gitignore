@@ -105,6 +105,7 @@ app.*.map.json
 /Moonfin_iOS_v*_unsigned.ipa
 /build-ios.private.env
 /ios/Flutter/Local.xcconfig
+/ios/Flutter/LocalWidgets.entitlements
 
 # Linux package artifacts
 /Moonfin-linux-*

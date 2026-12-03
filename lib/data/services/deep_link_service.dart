@@ -113,7 +113,7 @@ class DeepLinkService {
     final query = params.entries
         .map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}')
         .join('&');
-    final path = isHome ? Destinations.home : '/item/$id';
+    final path = isHome ? Destinations.home : '/item/${Uri.encodeComponent(id!)}';
     return query.isEmpty ? path : '$path?$query';
   }
 }

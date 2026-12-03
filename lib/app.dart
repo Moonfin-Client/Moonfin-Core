@@ -29,6 +29,7 @@ import 'data/services/server_messages_service.dart';
 import 'data/services/retro_artwork/retro_artwork_data_source.dart';
 import 'data/services/theme_music_service.dart';
 import 'data/services/deep_link_service.dart';
+import 'data/services/ios_widget_service.dart';
 import 'data/services/topshelf_service.dart';
 import 'data/services/watch_next_service.dart';
 import 'di/providers.dart';
@@ -92,6 +93,7 @@ class _MoonfinAppState extends State<MoonfinApp> {
   late final AppThemeController _themeController;
   final DeepLinkService _deepLinks = DeepLinkService();
   Locale? _lastResolvedLocale;
+  ({bool historyAllowed, String blockedRatings})? _widgetPrivacy;
 
   @override
   void initState() {
@@ -107,6 +109,12 @@ class _MoonfinAppState extends State<MoonfinApp> {
     _prefs.addListener(_syncLocaleFromPrefs);
     _prefs.addListener(_syncIdiomFromPrefs);
     _prefs.addListener(_syncGlassFromPrefs);
+    if (PlatformDetection.isIOS) {
+      _syncWidgetPrivacy();
+      _prefs.addListener(_syncWidgetPrivacy);
+      _publishWidgetTheme();
+      _themeController.addListener(_publishWidgetTheme);
+    }
     if (PlatformDetection.isAppleTV) {
       TopShelfService().startDeepLinkListener(navigateWhenReady);
       if (!FlutterTvosPlatform.isTvos) {
@@ -142,6 +150,30 @@ class _MoonfinAppState extends State<MoonfinApp> {
     // an app_links backend.
     _deepLinks.startListener(navigateWhenReady);
   }
+
+  void _syncWidgetPrivacy() {
+    final previous = _widgetPrivacy;
+    final current = (
+      historyAllowed: IosWidgetService.displaysHistory(_prefs),
+      blockedRatings: _prefs.get(UserPreferences.blockedParentalRatings),
+    );
+    _widgetPrivacy = current;
+    // The widgets were filtered with these settings when they were written,
+    // so only a change while the app runs needs a clear.
+    if (previous == null ||
+        previous == current ||
+        (current.historyAllowed &&
+            current.blockedRatings == previous.blockedRatings)) {
+      return;
+    }
+    unawaited(IosWidgetService.clear(retry: true).catchError((Object error) {
+      if (_widgetPrivacy == current) _widgetPrivacy = previous;
+      debugPrint('[iOS widgets] privacy clear failed: ${error.runtimeType}');
+    }));
+  }
+
+  void _publishWidgetTheme() =>
+      IosWidgetService.setPalette(_themeController.activeSpec.colors);
 
   void _syncThemeFromPrefs() {
     _themeController.refreshFromPreferences(_prefs);
@@ -230,8 +262,10 @@ class _MoonfinAppState extends State<MoonfinApp> {
     _prefs.removeListener(_syncLocaleFromPrefs);
     _prefs.removeListener(_syncIdiomFromPrefs);
     _prefs.removeListener(_syncGlassFromPrefs);
+    _prefs.removeListener(_syncWidgetPrivacy);
     _prefs.removeListener(_syncSiriRemoteFromPrefs);
     _deepLinks.dispose();
+    _themeController.removeListener(_publishWidgetTheme);
     _themeController.dispose();
     super.dispose();
   }

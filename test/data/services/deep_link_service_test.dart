@@ -48,6 +48,16 @@ void main() {
       );
     });
 
+    test('keeps an item identifier in one route segment', () {
+      final link = Uri(scheme: 'moonfin', host: 'play', queryParameters: {
+        'id': 'movies/part 2',
+        'serverId': 'srv-1',
+      });
+      final route = Uri.parse(DeepLinkService.routeForDeepLink(link)!);
+      expect(route.pathSegments, ['item', 'movies/part 2']);
+      expect(route.queryParameters, {'serverId': 'srv-1', 'autoPlay': 'true'});
+    });
+
     test('routes the Live TV guide and recordings', () {
       expect(
         DeepLinkService.routeForDeepLink(Uri.parse('moonfin://live-tv/guide')),
