@@ -6230,6 +6230,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   }
 
   bool _playLaunchInFlight = false;
+  // Static so a page drawing these buttons twice still asks only once.
+  static ({String key, Future<List<Map<String, dynamic>>> intros})?
+  _earlyIntros;
   bool _autoPlayTriggered = false;
   bool _availableOffline = false;
   DownloadService? _downloadService;
@@ -6366,6 +6369,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     });
     _checkOffline();
     _loadRecordingOwners();
+    _maybeStartIntrosLookup();
     _maybeTriggerAutoPlay();
   }
 
@@ -7162,6 +7166,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
     // Auto play can be asked for again once the first has been used up.
     if (widget.autoPlay && !oldWidget.autoPlay) _autoPlayTriggered = false;
+    _maybeStartIntrosLookup();
     _maybeTriggerAutoPlay();
   }
 
@@ -9477,40 +9482,60 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
   }
 
+  /// Whether [item] could get prerolls. The server decides which libraries
+  /// actually get them, so this only rules out what can't ever carry one.
+  bool _mayHavePrerolls(AggregatedItem item) {
+    if ((item.rawData['MediaType'] as String?) != 'Video' ||
+        item.type == 'TvChannel' ||
+        (item.rawData['Status'] as String?) == 'InProgress') {
+      return false;
+    }
+    final prefs = GetIt.instance<UserPreferences>();
+    if (!prefs.get(UserPreferences.cinemaModeEnabled)) return false;
+    return item.type != 'Episode' ||
+        prefs.get(UserPreferences.cinemaModeEpisodesEnabled);
+  }
+
+  static String _introsKey(AggregatedItem item) =>
+      '${item.serverId}/${item.id}';
+
+  /// Asks for the page item's prerolls as soon as it loads, so a Play press
+  /// finds the answer waiting. The next play of that item takes it.
+  void _maybeStartIntrosLookup() {
+    final item = viewModel.item;
+    if (item == null ||
+        _earlyIntros?.key == _introsKey(item) ||
+        !_mayHavePrerolls(item)) {
+      return;
+    }
+    final intros = _clientForItem(item).itemsApi.getIntros(item.id);
+    // A failure still reaches the play that awaits it, which then starts
+    // without prerolls.
+    intros.ignore();
+    _earlyIntros = (key: _introsKey(item), intros: intros);
+  }
+
   Future<List<AggregatedItem>> _prerollsForStart(
     AggregatedItem item,
     Duration startPosition, {
     required bool useExternalPlayer,
   }) async {
-    if (useExternalPlayer) {
-      return const [];
-    }
-    // The server decides which libraries actually get prerolls, so all we rule
-    // out here are the things that can't ever carry one.
-    if ((item.rawData['MediaType'] as String?) != 'Video') {
-      return const [];
-    }
-    if (item.type == 'TvChannel') {
-      return const [];
-    }
-    if ((item.rawData['Status'] as String?) == 'InProgress') {
-      return const [];
-    }
-    if (startPosition > Duration.zero) {
-      return const [];
-    }
-    final prefs = GetIt.instance<UserPreferences>();
-    if (!prefs.get(UserPreferences.cinemaModeEnabled)) {
-      return const [];
-    }
-    if (item.type == 'Episode' &&
-        !prefs.get(UserPreferences.cinemaModeEpisodesEnabled)) {
+    if (useExternalPlayer ||
+        startPosition > Duration.zero ||
+        !_mayHavePrerolls(item)) {
       return const [];
     }
 
     try {
-      final client = _clientForItem(item);
-      final intros = await client.itemsApi.getIntros(item.id);
+      final early = _earlyIntros;
+      final Future<List<Map<String, dynamic>>> lookup;
+      if (early != null && early.key == _introsKey(item)) {
+        _earlyIntros = null;
+        lookup = early.intros;
+      } else {
+        lookup = _clientForItem(item).itemsApi.getIntros(item.id);
+      }
+      final intros = await lookup;
       if (intros.isEmpty) {
         return const [];
       }

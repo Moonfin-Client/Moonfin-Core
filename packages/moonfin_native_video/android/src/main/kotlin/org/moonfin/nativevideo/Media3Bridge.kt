@@ -3,6 +3,7 @@ package org.moonfin.nativevideo
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.system.Os
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -123,6 +124,10 @@ object Media3Bridge {
 
     fun onPluginAttached(context: Context) {
         appContext = context.applicationContext
+        // libass finds system fonts through fontconfig, whose only writable
+        // cache dir comes from this variable. Without it every player that
+        // meets ASS subtitles rescans all of /system/fonts before playing.
+        runCatching { Os.setenv("XDG_CACHE_HOME", context.cacheDir.absolutePath, false) }
     }
 
     // A host whose engine is gone has nothing left to stop it, so it goes with

@@ -2999,7 +2999,6 @@ class Media3VideoView(
             AssRenderType.OVERLAY_CANVAS,
             AssHandlerConfig(cacheSize = assCacheSizeMb()),
         )
-        registerAssFonts(assHandler)
         val assDialogue = AssDialogueQueue()
         // Tie extractor callbacks to this player, not a later replacement.
         val associatedAssOverlay = AtomicReference<MoonfinAssOverlayView?>()
@@ -3008,6 +3007,7 @@ class Media3VideoView(
         assParserFactory = MoonfinAssParserFactory(
             SupAwareSubtitleParserFactory(AssSubtitleParserFactory(assHandler)),
             assHandler,
+            registerFonts = { registerAssFonts(assHandler) },
         )
         // The DoVi wrapper sits outermost so it sees the extractors every
         // inner layer ends up producing.

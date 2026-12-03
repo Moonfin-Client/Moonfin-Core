@@ -8,6 +8,7 @@ import androidx.media3.extractor.text.SubtitleParser
 import io.github.peerless2012.ass.media.AssHandler
 import io.github.peerless2012.ass.media.parser.AssNoOpSubtitleParser
 import io.github.peerless2012.ass.media.type.AssRenderType
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -17,6 +18,7 @@ class MoonfinAssParserFactoryTest {
 
     private val assHandler = AssHandler(AssRenderType.OVERLAY_CANVAS)
     private var parsedUnderLock: Boolean? = null
+    private var fontRegistrations = 0
 
     private val lockProbe = object : SubtitleParser {
         override fun getCueReplacementBehavior(): Int = Format.CUE_REPLACEMENT_BEHAVIOR_MERGE
@@ -42,6 +44,7 @@ class MoonfinAssParserFactoryTest {
             override fun create(format: Format): SubtitleParser = lockProbe
         },
         assHandler,
+        registerFonts = { fontRegistrations++ },
     )
 
     private fun parsesUnderLock(mimeType: String): Boolean {
@@ -68,6 +71,7 @@ class MoonfinAssParserFactoryTest {
                 override fun create(format: Format): SubtitleParser = noOp
             },
             assHandler,
+            registerFonts = {},
         )
         assertSame(noOp, factory.create(Format.Builder().setSampleMimeType(MimeTypes.TEXT_SSA).build()))
     }
@@ -77,5 +81,15 @@ class MoonfinAssParserFactoryTest {
         assertFalse(parsesUnderLock(MimeTypes.TEXT_VTT))
         assertFalse(parsesUnderLock(MimeTypes.APPLICATION_SUBRIP))
         assertFalse(parsesUnderLock(MimeTypes.APPLICATION_PGS))
+    }
+
+    @Test
+    fun `the fallback fonts load for the first ASS track only`() {
+        parsesUnderLock(MimeTypes.TEXT_VTT)
+        parsesUnderLock(MimeTypes.APPLICATION_SUBRIP)
+        assertEquals(0, fontRegistrations)
+        parsesUnderLock(MimeTypes.TEXT_SSA)
+        parsesUnderLock(MimeTypes.TEXT_SSA)
+        assertEquals(1, fontRegistrations)
     }
 }
