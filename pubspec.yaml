@@ -238,7 +238,7 @@ dependency_overrides:
     git:
       url: https://github.com/VibrantClouds/media-kit.git
       path: libs/windows/media_kit_libs_windows_video
-      ref: 5c711f657ff1be50453f93a1bfb1b1912c55c852
+      ref: 8b0839f49a18215b2912740e96bc3712aa5d1cd5
   # Vendored 0.6.0 with a Windows texture_bridge.cc fix for scroll/resize and
   # tab-switch crashes (null-visual guard + WGC Recreate moved off the
   # capture-thread mutex), and an exit crash fix in in_app_webview_manager.cpp
@@ -282,7 +282,7 @@ dependency_overrides:
     git:
       url: https://github.com/VibrantClouds/media-kit.git
       path: media_kit_video
-      ref: 5c711f657ff1be50453f93a1bfb1b1912c55c852
+      ref: 8b0839f49a18215b2912740e96bc3712aa5d1cd5
   synchronized: 3.3.1
   wakelock_plus: 1.5.2
   screen_brightness_android: 2.1.3
