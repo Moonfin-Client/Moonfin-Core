@@ -251,6 +251,7 @@ class PlexUserViewsApi implements UserViewsApi {
         if (section is Map<String, dynamic> &&
             (includeHidden || (section['hidden'] ?? 0) == 0))
           plexSectionToView(section),
+      plexPlaylistsView(),
       // Every Plex account has the free channels, and the app opens the guide
       // from a livetv view.
       {

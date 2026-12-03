@@ -518,6 +518,7 @@ void main() {
       '${plexSectionPrefix}1',
       '${plexSectionPrefix}2',
       '${plexSectionPrefix}3',
+      'plex-playlists',
       'livetv',
     ]);
     expect(await idsFor(['livetv', '${plexSectionPrefix}3']), [
@@ -525,16 +526,18 @@ void main() {
       '${plexSectionPrefix}3',
       '${plexSectionPrefix}1',
       '${plexSectionPrefix}2',
+      'plex-playlists',
     ]);
     final hidden = ['${plexSectionPrefix}2'];
     expect(await idsFor(const [], hidden: hidden), [
       '${plexSectionPrefix}1',
       '${plexSectionPrefix}3',
+      'plex-playlists',
       'livetv',
     ]);
     expect(
       await idsFor(const [], hidden: hidden, includeHidden: true),
-      hasLength(4),
+      hasLength(5),
     );
   });
 
