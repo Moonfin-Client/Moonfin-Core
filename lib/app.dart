@@ -331,10 +331,12 @@ class _MoonfinAppState extends State<MoonfinApp> {
                               ),
                             ),
                             TimesUpFocusGuard(child: shell),
-                            if (PlatformDetection.isTV) const ScreensaverHost(),
-                            // Last, so nothing sits above it and nothing can be
-                            // reached through it while the schedule is closed.
+                            // Above the app, so nothing can be reached
+                            // through it while the schedule is closed.
                             const TimesUpGate(),
+                            // Above the Time's up screen too, which can stay up
+                            // for hours on a TV that is kept awake.
+                            if (PlatformDetection.isTV) const ScreensaverHost(),
                           ],
                         );
                         if (GlassSettings.usePackageRenderer) {
