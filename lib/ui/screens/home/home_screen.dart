@@ -220,6 +220,7 @@ class _HomeShellState extends State<_HomeShell>
   String _lastHiddenNU = '{}';
   String _lastBlockedParentalRatings = '';
   bool _lastSeerrAvailable = false;
+  bool _lastPluginAvailable = false;
   bool _themeMusicRegistered = false;
   String? _lastObservedPath;
   ModalRoute<dynamic>? _observedRoute;
@@ -273,6 +274,7 @@ class _HomeShellState extends State<_HomeShell>
       UserPreferences.blockedParentalRatings,
     );
     _lastSeerrAvailable = _pluginSyncService.seerrAvailable;
+    _lastPluginAvailable = _pluginSyncService.pluginAvailable;
     _lastMergeRadarrSonarrCalendars = _userPrefs.get(UserPreferences.mergeRadarrSonarrCalendars);
     _lastRadarrCalendarShowCinema = _userPrefs.get(UserPreferences.radarrCalendarShowCinema);
     _lastRadarrCalendarShowDigital = _userPrefs.get(UserPreferences.radarrCalendarShowDigital);
@@ -383,8 +385,13 @@ class _HomeShellState extends State<_HomeShell>
   void _onPluginSyncChanged() {
     if (!mounted) return;
     final seerrAvailable = _pluginSyncService.seerrAvailable;
-    if (seerrAvailable == _lastSeerrAvailable) return;
+    final pluginAvailable = _pluginSyncService.pluginAvailable;
+    if (seerrAvailable == _lastSeerrAvailable &&
+        pluginAvailable == _lastPluginAvailable) {
+      return;
+    }
     _lastSeerrAvailable = seerrAvailable;
+    _lastPluginAvailable = pluginAvailable;
     _viewModel.refresh(newSectionsOnly: true);
   }
 
