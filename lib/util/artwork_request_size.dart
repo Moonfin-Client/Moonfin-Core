@@ -92,3 +92,11 @@ int artworkRequestWidth(
   if (pixels <= 0) return shape.step;
   return ((pixels + shape.step - 1) ~/ shape.step) * shape.step;
 }
+
+/// The width to ask for a backdrop that fills a screen [physicalWidth] pixels
+/// wide, in landscape steps between 1280 and the 1920 that decodes stop at.
+int screenBackdropRequestWidth(double physicalWidth) => artworkRequestWidth(
+  physicalWidth,
+  1,
+  ArtworkShape.landscape,
+).clamp(1280, 1920);

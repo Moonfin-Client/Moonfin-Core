@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:server_core/server_core.dart';
@@ -11,6 +12,8 @@ import 'package:server_core/server_core.dart';
 import '../../preference/home_section_config.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
+import '../../util/artwork_request_size.dart';
+import '../../util/device_performance.dart';
 import '../../util/tmdb_thumb.dart';
 import '../models/calendar_entry.dart';
 import '../models/media_bar_slide_item.dart';
@@ -1269,6 +1272,21 @@ class MediaBarRepository {
     }
   }
 
+  // Only Aya gets a screen-wide backdrop. The other layouts preload about a
+  // dozen slides, which at this size would outgrow a TV's image cache.
+  int get _backdropWidth {
+    final mode = UserPreferences.normalizeMediaBarMode(
+      _prefs.get(UserPreferences.mediaBarMode),
+    );
+    if (mode != UserPreferences.mediaBarModeAya ||
+        _prefs.resolveDevicePerformanceTier() ==
+            DevicePerformanceTier.reduced) {
+      return 1280;
+    }
+    final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+    return screenBackdropRequestWidth(view?.physicalSize.width ?? 0);
+  }
+
   MediaBarSlideItem _toSlideItem(Map<String, dynamic> data) {
     final itemId = data['Id']?.toString() ?? '';
     final serverId = data['ServerId']?.toString() ?? '';
@@ -1279,7 +1297,7 @@ class MediaBarRepository {
         ? _client.imageApi.getBackdropImageUrl(
             itemId,
             tag: backdropTags[0] as String,
-            maxWidth: 1280,
+            maxWidth: _backdropWidth,
           )
         : null;
 

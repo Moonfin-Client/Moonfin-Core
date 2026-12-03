@@ -567,7 +567,13 @@ class _AyaSlideTransitionState extends State<_AyaSlideTransition>
 
     if (artworkUrl != null && artworkUrl.isNotEmpty) {
       try {
-        await precacheImage(offlineAwareImageProvider(artworkUrl), context);
+        await precacheImage(
+          ArtworkDecode.provider(
+            artworkUrl,
+            width: _ayaBackdropDecodeWidth(context),
+          ),
+          context,
+        );
       } catch (_) {}
     }
 
@@ -670,6 +676,13 @@ class _AyaSlideTransitionState extends State<_AyaSlideTransition>
   }
 }
 
+// The slide and its precache use one width so they share a single decode.
+int _ayaBackdropDecodeWidth(BuildContext context) => ArtworkDecode.widthFor(
+  MediaQuery.sizeOf(context).width,
+  MediaQuery.devicePixelRatioOf(context),
+  minWidth: 640,
+);
+
 class _AyaBackdrop extends StatelessWidget {
   final String? artworkUrl;
   final bool highlighted;
@@ -703,6 +716,7 @@ class _AyaBackdrop extends StatelessWidget {
         fit: BoxFit.cover,
         alignment: Alignment.center,
         fadeInDuration: Duration.zero,
+        memCacheWidth: _ayaBackdropDecodeWidth(context),
         errorWidget: (_, _, _) => ColoredBox(color: AppColorScheme.background),
       ),
     );
