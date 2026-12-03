@@ -395,6 +395,26 @@ void main() {
     await _done(tester, service);
   });
 
+  testWidgets('scrolls to Switch User on a short screen', (tester) async {
+    tester.view.physicalSize = const Size(640, 320);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var moment = DateTime(2026, 10, 19, 21, 48, 30);
+    final service = _windowService(_at(19, 22), now: () => moment);
+    service.setUser('child');
+    await tester.pumpWidget(_app(service, clock: () => moment));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(
+      find.text('Switch User'),
+      50,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Switch User').hitTestable(), findsOneWidget);
+    await _done(tester, service);
+  });
+
   testWidgets('steps aside for the user picker and comes back after it', (
     tester,
   ) async {

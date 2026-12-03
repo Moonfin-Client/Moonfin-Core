@@ -201,14 +201,16 @@ class _TimesUpState extends State<_TimesUp> {
   /// again as each minute starts. It can stay up all night.
   void _scheduleTick() {
     final moment = widget.now();
-    final next = DateTime(
-      moment.year,
-      moment.month,
-      moment.day,
-      moment.hour,
-      moment.minute + 1,
-    );
-    _tick = Timer(next.difference(moment), () {
+    // Counted from the seconds rather than by building the next minute's
+    // time, which in the hour repeated when clocks go back lands in the past.
+    final untilNextMinute =
+        const Duration(minutes: 1) -
+        Duration(
+          seconds: moment.second,
+          milliseconds: moment.millisecond,
+          microseconds: moment.microsecond,
+        );
+    _tick = Timer(untilNextMinute, () {
       if (!mounted) return;
       setState(() {});
       _scheduleTick();
@@ -262,73 +264,79 @@ class _TimesUpState extends State<_TimesUp> {
             alpha: GlassSettings.blursBackdrop ? 0.75 : 0.86,
           ),
           child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ClipOval(
-                      child: UserAvatarImage(
-                        url: widget.avatarUrl,
-                        size: _avatarSize,
-                        fallback: _avatarFallback(name, text),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      l10n.timesUpTitle,
-                      textAlign: TextAlign.center,
-                      style: text.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      name == null || name.isEmpty
-                          ? l10n.timesUpMessage
-                          : l10n.timesUpMessageNamed(name),
-                      textAlign: TextAlign.center,
-                      style: text.bodyLarge?.copyWith(
-                        color: AppColorScheme.onSurface.withValues(alpha: 0.8),
-                      ),
-                    ),
-                    if (backIn != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        backIn,
-                        textAlign: TextAlign.center,
-                        style: text.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColorScheme.accent,
+            // Scrolls when the screen is too short for it all, such as a phone
+            // on its side, so Switch User can still be reached.
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ClipOval(
+                        child: UserAvatarImage(
+                          url: widget.avatarUrl,
+                          size: _avatarSize,
+                          fallback: _avatarFallback(name, text),
                         ),
                       ),
-                    ],
-                    if (resumes != null) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 24),
                       Text(
-                        resumes,
+                        l10n.timesUpTitle,
                         textAlign: TextAlign.center,
-                        style: text.bodyMedium?.copyWith(
+                        style: text.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: AppColorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        name == null || name.isEmpty
+                            ? l10n.timesUpMessage
+                            : l10n.timesUpMessageNamed(name),
+                        textAlign: TextAlign.center,
+                        style: text.bodyLarge?.copyWith(
                           color: AppColorScheme.onSurface.withValues(
-                            alpha: 0.6,
+                            alpha: 0.8,
                           ),
                         ),
                       ),
-                    ],
-                    const SizedBox(height: 32),
-                    FilledButton(
-                      focusNode: _button,
-                      onPressed: widget.onSwitchUser,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColorScheme.accent,
-                        minimumSize: const Size(200, 52),
+                      if (backIn != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          backIn,
+                          textAlign: TextAlign.center,
+                          style: text.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppColorScheme.accent,
+                          ),
+                        ),
+                      ],
+                      if (resumes != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          resumes,
+                          textAlign: TextAlign.center,
+                          style: text.bodyMedium?.copyWith(
+                            color: AppColorScheme.onSurface.withValues(
+                              alpha: 0.6,
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 32),
+                      FilledButton(
+                        focusNode: _button,
+                        onPressed: widget.onSwitchUser,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColorScheme.accent,
+                          minimumSize: const Size(200, 52),
+                        ),
+                        child: Text(l10n.switchUser),
                       ),
-                      child: Text(l10n.switchUser),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

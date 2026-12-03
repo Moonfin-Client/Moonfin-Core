@@ -708,10 +708,11 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
 
   @override
   Future<bool> didPopRoute() async {
-    if (TimesUpGate.isShowing()) return true;
+    // The screensaver sits above the Time's up screen, so Back closes it first.
     if (PlatformDetection.isTV && _screensaverController.dismissIfVisible()) {
       return true;
     }
+    if (TimesUpGate.isShowing()) return true;
     if (DialogBackSuppressor.consume()) return true;
     if (CustomTVTextField.closeTopKeyboard()) return true;
     if (OverlaySheetController.closeTopSheet()) return true;

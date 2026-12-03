@@ -447,6 +447,7 @@ void main() {
       h.service.setUser('child');
       h.settle();
 
+      expect(h.service.isBlocked, isTrue);
       expect(h.service.status.nextAccess, isNull);
       h.service.dispose();
     });
