@@ -1120,6 +1120,11 @@ class Media3VideoView(
     private var currentNormalizationGainDb: Float? = null
     private var currentContainer: String? = null
     private var currentIsLive = false
+    private var currentIsGrowingRecording = false
+    // Where a growing recording should play from, held until its playlist has
+    // loaded. The playlist has no start tag, and Media3 reads a start of 0 as no
+    // start at all, so it would open at the newest part.
+    private var growingRecordingStartMs: Long? = null
     private var currentIsPreview = false
     // The host only ever plays audio, and starting there saves a decoder
     // rebuild on its first source.
@@ -1319,6 +1324,15 @@ class Media3VideoView(
     }
 
     private val listener = object : Player.Listener {
+        override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+            val startMs = growingRecordingStartMs ?: return
+            if (timeline.isEmpty) return
+            val window = timeline.getWindow(player.currentMediaItemIndex, Timeline.Window())
+            if (window.isPlaceholder) return
+            growingRecordingStartMs = null
+            player.seekTo(clampToRecorded(startMs))
+        }
+
         override fun onCues(cueGroup: CueGroup) {
             val format = collectTracks(C.TRACK_TYPE_TEXT).firstOrNull {
                 trackSelector.isPrimaryTrackSelected(it.group, it.trackIndex)
@@ -3335,7 +3349,7 @@ class Media3VideoView(
                         else -> 0L
                     }
                     correctionProgress.reset()
-                    player.seekTo(positionMs)
+                    player.seekTo(clampToRecorded(positionMs))
                     emitState()
                     result.success(null)
                 }
@@ -3550,7 +3564,7 @@ class Media3VideoView(
                         else -> 0L
                     }
                     correctionProgress.reset()
-                    player.seekTo(positionMs)
+                    player.seekTo(clampToRecorded(positionMs))
                     emitState()
                 }
 
@@ -3817,6 +3831,7 @@ class Media3VideoView(
             ?.lowercase()
             ?.takeIf { it.isNotEmpty() }
         currentIsLive = args["isLive"] as? Boolean ?: false
+        currentIsGrowingRecording = args["declaredDurationMs"] is Number
         stripDolbyVision = args["stripDolbyVision"] as? Boolean ?: false
         currentIsPreview = isPreview
         audioOffloadRetryAttemptedForCurrentSource = false
@@ -5522,6 +5537,15 @@ class Media3VideoView(
         }
     }
 
+    // The newest segment of a growing recording may not be fetchable yet, so a
+    // seek stops 10 s short of what has been recorded so far.
+    private fun clampToRecorded(positionMs: Long): Long {
+        if (!currentIsGrowingRecording) return positionMs
+        val recordedMs = player.duration
+        if (recordedMs == C.TIME_UNSET) return positionMs
+        return positionMs.coerceIn(0L, (recordedMs - 10_000L).coerceAtLeast(0L))
+    }
+
     /**
      * The one place the current source is handed to the player, for the first
      * prepare and every re-prepare after it. Playback with no subtitle timing
@@ -5566,6 +5590,7 @@ class Media3VideoView(
             mediaItemBuilder.setMimeType(mimeType)
         }
         val mediaItem = mediaItemBuilder.build()
+        growingRecordingStartMs = if (currentIsGrowingRecording) startPositionMs else null
         val tree = sourceTreeFor(
             isLive = currentIsLive,
             isPreview = currentIsPreview,

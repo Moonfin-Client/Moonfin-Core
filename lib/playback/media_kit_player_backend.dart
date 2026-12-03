@@ -1160,6 +1160,16 @@ class MediaKitPlayerBackend extends PlayerBackend
 
     if (_player.platform is NativePlayer) {
       final native = _player.platform as NativePlayer;
+      // A growing recording's playlist has no end, so FFmpeg would open it
+      // three segments from the newest one instead of at the start.
+      await _nativeCommand(native, [
+        'change-list', 'demuxer-lavf-o', 'remove', 'live_start_index',
+      ]);
+      if (payload['declaredDurationMs'] is num) {
+        await _nativeCommand(native, [
+          'change-list', 'demuxer-lavf-o', 'append', 'live_start_index=0',
+        ]);
+      }
       await _nativeSetProperty(native, 'sid', 'auto');
       await _nativeSetProperty(native, 'secondary-sid', 'no');
       await _nativeSetProperty(native, 'sub-visibility', 'yes');
