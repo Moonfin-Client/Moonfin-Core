@@ -59,6 +59,8 @@ import 'nouveau/hero/nouveau_action_buttons.dart';
 import 'modern/modern_detail_content.dart';
 import 'spotlight/spotlight_detail_content.dart';
 import 'frost/frost_detail_content.dart';
+import 'marquee/marquee_detail_content.dart';
+import 'marquee/marquee_ticket.dart';
 import 'premiere/premiere_detail_content.dart';
 import 'quick_look/quick_look_detail_content.dart';
 import 'stage/stage_detail_content.dart';
@@ -1103,6 +1105,30 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
                     setState(() => _actionsExpanded = val),
               )
             : _buildModernContent(),
+
+        DetailScreenStyle.marquee => MarqueeDetailContent(
+          viewModel: _viewModel,
+          prefs: _prefs,
+          backdropUrl: _backdropUrl,
+          selectedMediaSourceId: _selectedMediaSourceId,
+          initialFocusNode: _ensureInitialFocusNode(),
+          onSelectedMediaSourceChanged: (id) {
+            setState(() => _selectedMediaSourceId = id);
+            _viewModel.load(mediaSourceId: id);
+          },
+          autoPlay: widget.autoPlay,
+          actionsExpanded: _actionsExpanded,
+          onActionsExpandedChanged: (val) =>
+              setState(() => _actionsExpanded = val),
+          onPlayFromChapter: (position) => unawaited(
+            _playFromChapter(
+              context,
+              _viewModel.item!,
+              position,
+              _selectedMediaSourceId,
+            ),
+          ),
+        ),
       }),
     };
   }
@@ -5067,6 +5093,11 @@ class DetailActionButtons extends StatefulWidget {
   /// take a lighter platter when focused, with the label floating above.
   final bool frosted;
 
+  /// Marquee's strip: Play is a ticket with [marqueeStub] on its stub and the
+  /// rest are square icon buttons. Needs [modernStyle].
+  final bool marqueeStyle;
+  final String? marqueeStub;
+
   const DetailActionButtons({
     super.key,
     required this.viewModel,
@@ -5100,6 +5131,8 @@ class DetailActionButtons extends StatefulWidget {
     this.labelsUnderCircles = false,
     this.centerRow = false,
     this.frosted = false,
+    this.marqueeStyle = false,
+    this.marqueeStub,
   });
 
   @override
@@ -6605,6 +6638,18 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
   }
 
+  /// Marquee's strip on a compact screen spans the width it's given, the gaps
+  /// between its buttons growing to fill it. Where the row has no width to
+  /// fill, or for any other style, [row] is left as it is.
+  Widget _marqueeStretch(bool compact, Widget row) =>
+      widget.marqueeStyle && compact
+      ? LayoutBuilder(
+          builder: (context, constraints) => constraints.hasBoundedWidth
+              ? SizedBox(width: constraints.maxWidth, child: row)
+              : row,
+        )
+      : row;
+
   void _focusDownTarget() {
     _focusTarget(widget.downTarget, alignment: 0.42);
   }
@@ -6717,6 +6762,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   /// [node] defaults to Play's. A person page leads with Favorite instead.
   void _ensureTvPlayFocus(String itemId, {FocusNode? node}) {
     if (PlatformDetection.useMobileUi) return;
+    // Marquee swaps rows as episodes are picked and claims Play once itself.
+    if (widget.marqueeStyle) return;
     if (_tvPlayFocusAppliedForItemId == itemId) return;
     // Every build asks until focus lands, so only the first one retries.
     if (_tvPlayFocusRetryItemId == itemId) return;
@@ -8510,16 +8557,21 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             )
           : Align(
               alignment: rowAlignment,
-              child: Wrap(
-                spacing: circleSpacing(allButtons.length - 1),
-                runSpacing: buttonRunSpacing,
-                crossAxisAlignment: widget.modernStyle
-                    ? WrapCrossAlignment.center
-                    : WrapCrossAlignment.start,
-                alignment: startsRow
-                    ? WrapAlignment.start
-                    : WrapAlignment.center,
-                children: normalizedButtons,
+              child: _marqueeStretch(
+                compact,
+                Wrap(
+                  spacing: circleSpacing(allButtons.length - 1),
+                  runSpacing: buttonRunSpacing,
+                  crossAxisAlignment: widget.modernStyle
+                      ? WrapCrossAlignment.center
+                      : WrapCrossAlignment.start,
+                  alignment: widget.marqueeStyle && compact
+                      ? WrapAlignment.spaceBetween
+                      : (startsRow
+                            ? WrapAlignment.start
+                            : WrapAlignment.center),
+                  children: normalizedButtons,
+                ),
               ),
             );
     } else {
@@ -8722,19 +8774,22 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Wrap(
-                  spacing: circleSpacing(
-                    primaryButtons.length + (primaryAction == null ? 1 : 0),
+                _marqueeStretch(
+                  compact,
+                  Wrap(
+                    spacing: circleSpacing(
+                      primaryButtons.length + (primaryAction == null ? 1 : 0),
+                    ),
+                    runSpacing: buttonRunSpacing,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    // On mobile the collapsed row is full (overflow is active), so
+                    // justify the tiles edge to edge with the full-width Play pill
+                    // above instead of piling leftover space on the right.
+                    alignment: compact
+                        ? WrapAlignment.spaceBetween
+                        : WrapAlignment.start,
+                    children: [...normalizedPrimaryButtons, moreButton],
                   ),
-                  runSpacing: buttonRunSpacing,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  // On mobile the collapsed row is full (overflow is active), so
-                  // justify the tiles edge to edge with the full-width Play pill
-                  // above instead of piling leftover space on the right.
-                  alignment: compact
-                      ? WrapAlignment.spaceBetween
-                      : WrapAlignment.start,
-                  children: [...normalizedPrimaryButtons, moreButton],
                 ),
                 if (_expanded) ...[
                   SizedBox(height: buttonRunSpacing),
@@ -13973,6 +14028,18 @@ class _DetailActionButtonState extends State<_DetailActionButton>
     required Color labelColor,
   }) {
     final host = context.findAncestorWidgetOfExactType<DetailActionButtons>();
+    if (host?.marqueeStyle ?? false) {
+      return MarqueeButtonFace(
+        label: widget.label,
+        icon: widget.icon,
+        iconBuilder: widget.iconBuilder,
+        isPrimary: widget.isPrimary,
+        isActive: widget.isActive,
+        activeColor: widget.activeColor,
+        focused: showHighlight,
+        stub: host!.marqueeStub,
+      );
+    }
     if (host?.frosted ?? false) {
       return _FrostedButtonFace(
         label: widget.label,

@@ -1,0 +1,1515 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:moonfin_design/moonfin_design.dart';
+
+import '../../../../data/models/aggregated_item.dart';
+import '../../../../data/services/seerr/seerr_api_models.dart';
+import '../../../../data/viewmodels/seerr_media_detail_view_model.dart';
+import '../../../../data/viewmodels/item_detail_view_model.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../preference/detail_section_layout.dart';
+import '../../../../preference/seerr_preferences.dart';
+import '../../../../preference/user_preferences.dart';
+import '../../../../util/item_watch_state.dart';
+import '../../../navigation/destinations.dart';
+import '../../../../util/platform_detection.dart';
+import '../../../../util/playback_time_label.dart';
+import '../../../widgets/bottom_nav/bottom_navbar.dart';
+import '../../../widgets/settings/settings_panel.dart';
+import '../../../widgets/focus/can_claim_initial_focus.dart';
+import '../../../widgets/focus/hub_focus_memory.dart';
+import '../../../widgets/fullscreen_backdrop_switcher.dart';
+import '../../../widgets/media_card.dart';
+import '../../../widgets/navigation_layout.dart';
+import '../../../widgets/seerr/seerr_item_status.dart';
+import '../detail_episode_images.dart';
+import '../detail_layout_metrics.dart';
+import '../detail_page.dart';
+import '../item_detail_screen.dart';
+import 'marquee_bulbs.dart';
+import 'marquee_details_tab.dart';
+import 'marquee_hero.dart';
+import 'marquee_layout.dart';
+import 'marquee_media_line.dart';
+import 'marquee_people.dart';
+import 'marquee_rows.dart';
+import 'marquee_series.dart';
+import 'marquee_tabs.dart';
+import 'marquee_theme.dart';
+import 'marquee_ticket.dart';
+import 'marquee_types.dart';
+
+/// The Marquee details page: every part of the page sits behind a tab ringed
+/// with bulbs, over the title and a ticket-shaped Play button. It draws every
+/// item type itself, at a TV, desktop and phone layout.
+class MarqueeDetailContent extends StatefulWidget {
+  final ItemDetailViewModel viewModel;
+  final UserPreferences prefs;
+  final ValueListenable<String?> backdropUrl;
+  final String? selectedMediaSourceId;
+  final ValueChanged<String?> onSelectedMediaSourceChanged;
+  final FocusNode? initialFocusNode;
+  final bool autoPlay;
+  final bool actionsExpanded;
+  final ValueChanged<bool> onActionsExpandedChanged;
+
+  /// Plays the item from a chapter's start.
+  final ValueChanged<Duration>? onPlayFromChapter;
+
+  const MarqueeDetailContent({
+    super.key,
+    required this.viewModel,
+    required this.prefs,
+    required this.backdropUrl,
+    this.selectedMediaSourceId,
+    required this.onSelectedMediaSourceChanged,
+    this.initialFocusNode,
+    this.autoPlay = false,
+    required this.actionsExpanded,
+    required this.onActionsExpandedChanged,
+    this.onPlayFromChapter,
+  });
+
+  @override
+  State<MarqueeDetailContent> createState() => _MarqueeDetailContentState();
+}
+
+/// One block of a tab's content and the node D-pad focus enters it by.
+typedef _Section = ({FocusNode? node, Widget child});
+
+class _MarqueeDetailContentState extends State<MarqueeDetailContent>
+    with DetailPage<MarqueeDetailContent> {
+  MarqueeTab _tab = MarqueeTab.main;
+  final _seen = <MarqueeTab>{};
+
+  /// The season tab on screen, by id; null for the fixed tabs.
+  String? _seasonId;
+
+  /// The episode the hero shows on a season tab, on TV and desktop. Null
+  /// until one is picked, which leaves the season's default.
+  String? _pickedId;
+
+  /// The season poster picked on the Series tab, on TV and desktop. The
+  /// hero shows that season; null shows the show.
+  String? _posterId;
+
+  /// The season or episode the hero shows right now, once its model is in.
+  String? _shownId;
+
+  /// The last pick whose model was ready. It keeps the hero while the next
+  /// pick loads, so nothing flashes and the page keeps its height.
+  String? _heldId;
+  Timer? _pickTimer;
+  MarqueeItemModels? _models;
+  final _rowKeys = <String, GlobalKey<DetailActionButtonsState>>{};
+  final _sourceIds = <String, String?>{};
+
+  /// The strip's item last frame, to put focus back on Play when the strip
+  /// changes under it.
+  String? _stripFor;
+  bool _openTaken = false;
+  bool _redirecting = false;
+
+  /// The tab node focus goes back to, for the tab on screen.
+  FocusNode? _currentTabNode;
+
+  /// The stops below the strip on the tab on screen, top to bottom.
+  List<FocusNode> _stops = const [];
+
+  ItemDetailViewModel get _vm => widget.viewModel;
+
+  @override
+  ItemDetailViewModel get pageViewModel => widget.viewModel;
+
+  @override
+  UserPreferences get pagePrefs => widget.prefs;
+
+  @override
+  ValueChanged<bool>? get pageNavbarToggle => null;
+
+  FocusNode _tabNode(MarqueeTab tab) => pageNode('tab-${tab.name}');
+
+  FocusNode _seasonNode(AggregatedItem season) =>
+      pageNode('season-${season.id}');
+
+  @override
+  void dispose() {
+    _pickTimer?.cancel();
+    _models?.dispose();
+    super.dispose();
+  }
+
+  void _onModelChanged() {
+    if (!mounted) return;
+    // A load reports back at once when it starts, which can be mid build.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onModelChanged());
+      return;
+    }
+    setState(() {});
+  }
+
+  MarqueeItemModels get _itemModels => _models ??= MarqueeItemModels(
+    serverId: _vm.item?.serverId,
+    onChanged: _onModelChanged,
+  );
+
+  /// Loads the cards either side of [index] ahead, so moving along the row
+  /// finds them ready, as v1 did.
+  void _preloadAround(List<AggregatedItem> items, int index) {
+    for (var i = index - 1; i <= index + 1; i++) {
+      if (i >= 0 && i < items.length) _itemModels.of(items[i]);
+    }
+  }
+
+  bool _playClaimed = false;
+
+  /// The page opened on this episode: on TV its card takes the first
+  /// focus, rather than Play.
+  bool _claimEpisode = false;
+
+  /// Play takes focus once the page is up, on TV and desktop. The shared row
+  /// leaves that to Marquee, whose rows come and go as picks change. Opened
+  /// on an episode, TV focuses its card instead, once its row is in.
+  void _claimPlay([int attempt = 0]) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !canClaimInitialFocus(context)) return;
+      if (SettingsPanel.isOpenNotifier.value) return;
+      final row = pageNode('episodes');
+      final target = !_claimEpisode
+          ? widget.initialFocusNode
+          : row.context?.mounted == true
+          ? entryFor(row)
+          : null;
+      if (target != null &&
+          target.context?.mounted == true &&
+          target.canRequestFocus) {
+        target.requestFocus();
+        if (target.hasFocus) return;
+      }
+      if (!PlatformDetection.isTV) return;
+      if (attempt + 1 >= 60) {
+        // The row never came: Play after all.
+        if (!_claimEpisode) return;
+        _claimEpisode = false;
+        attempt = -1;
+      }
+      Future<void>.delayed(const Duration(milliseconds: 50), () {
+        if (mounted) _claimPlay(attempt + 1);
+      });
+    });
+  }
+
+  FocusNode get _downProxy => pageNode('actions-down');
+
+  FocusNode get _synopsisNode => pageNode('synopsis');
+
+  /// The synopsis takes focus only while it is on screen and cut short.
+  bool get _synopsisFocusable => _synopsisNode.context?.mounted == true;
+
+  /// Scrolls the page a step when focus has nowhere further to go, so a tab
+  /// with little to focus still shows what is below.
+  void _scrollPage({required bool down}) {
+    if (!pageScroll.hasClients) return;
+    final position = pageScroll.position;
+    pageScroll.animateTo(
+      (position.pixels + (down ? 300 : -300)).clamp(
+        0.0,
+        position.maxScrollExtent,
+      ),
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+    );
+  }
+
+  // ---- Focus ---------------------------------------------------------------
+
+  void _focus(FocusNode node, {double alignment = 0.35}) {
+    final target = entryFor(node);
+    if (target.context?.mounted != true) return;
+    target.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = node.context;
+      if (!mounted || ctx == null || !ctx.mounted || _inFullView(ctx)) return;
+      Scrollable.ensureVisible(
+        ctx,
+        alignment: alignment,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  /// Whether [context] sits whole inside the page's view: the page then
+  /// stays put, so the hero above stays in sight.
+  bool _inFullView(BuildContext context) {
+    final box = context.findRenderObject();
+    final view = pageScroll.hasClients
+        ? pageScroll.position.context.notificationContext?.findRenderObject()
+        : null;
+    if (box is! RenderBox || view is! RenderBox) return false;
+    if (!box.attached || !view.attached) return false;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final viewTop = view.localToGlobal(Offset.zero).dy;
+    return top >= viewTop &&
+        top + box.size.height <= viewTop + view.size.height;
+  }
+
+  void _toStrip() {
+    final last = lastActionFocus;
+    final node = last != null && last.context?.mounted == true
+        ? last
+        : widget.initialFocusNode;
+    node?.requestFocus();
+    if (pageScroll.hasClients) {
+      pageScroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  void _toTabs() {
+    final node = _currentTabNode ?? _tabNode(_tab);
+    if (node.context?.mounted == true) node.requestFocus();
+  }
+
+  /// Down from the strip: the first stop, or a page further down when the
+  /// tab has nothing to focus.
+  void _belowStrip() {
+    final first = _stops.firstOrNull;
+    if (first != null) return _focus(first);
+    _scrollPage(down: true);
+  }
+
+  /// Up from the strip: the synopsis when it takes focus, else the tabs.
+  void _aboveStrip() {
+    if (_synopsisFocusable) {
+      _synopsisNode.requestFocus();
+    } else {
+      _toTabs();
+    }
+  }
+
+  @override
+  void moveUp(FocusNode node) {
+    final i = _stops.indexOf(node);
+    if (i > 0) return _focus(_stops[i - 1]);
+    _toStrip();
+  }
+
+  @override
+  void moveDown(FocusNode node) {
+    final i = _stops.indexOf(node);
+    if (i >= 0 && i + 1 < _stops.length) return _focus(_stops[i + 1]);
+    // The last stop: the rest of the tab, a review for instance, may still
+    // be further down.
+    _scrollPage(down: true);
+  }
+
+  bool Function(bool isUp) _vertical(FocusNode node) => (isUp) {
+    rememberRowCard(node);
+    isUp ? moveUp(node) : moveDown(node);
+    return true;
+  };
+
+  void _select(
+    List<MarqueeTab> tabs,
+    List<AggregatedItem> seasons,
+    int index,
+    MarqueeMetrics m,
+  ) {
+    // On TV the remote goes on to the episode the season opens on.
+    if (index >= tabs.length) {
+      return _openSeason(seasons[index - tabs.length], focusRow: m.isTv);
+    }
+    final tab = tabs[index];
+    if (tab == _tab && _seasonId == null) return;
+    setState(() {
+      _tab = tab;
+      _seasonId = null;
+      _posterId = null;
+    });
+    if (pageScroll.hasClients) pageScroll.jumpTo(0);
+  }
+
+  void _openSeason(AggregatedItem season, {bool focusRow = false}) {
+    if (season.id != _seasonId) {
+      setState(() {
+        _seasonId = season.id;
+        _pickedId = null;
+        _posterId = null;
+      });
+      // The hero goes back to the season's default episode, so does the
+      // row's focus, rather than to the card it last had.
+      HubFocusMemory.clear(_episodesHub(season.id));
+      if (pageScroll.hasClients) pageScroll.jumpTo(0);
+    }
+    if (!focusRow) return;
+    // Focus goes to its episodes, or to its tab while they load and then
+    // on to them.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final row = pageNode('episodes');
+      if (row.context?.mounted == true) return _focus(row);
+      final tab = _seasonNode(season);
+      if (tab.context?.mounted == true) tab.requestFocus();
+      _rowWhenIn = season.id;
+    });
+  }
+
+  /// The season whose episodes take focus once in, unless focus has left
+  /// its tab by then.
+  String? _rowWhenIn;
+
+  /// A card focused along the episode or seasons row puts it in the hero
+  /// once focus settles on it, so passing over cards loads nothing.
+  void _settle(String id, VoidCallback pick) {
+    _pickTimer?.cancel();
+    _pickTimer = Timer(const Duration(milliseconds: 150), () {
+      if (mounted && _shownId != id) setState(pick);
+    });
+  }
+
+  void _pick(AggregatedItem episode) =>
+      _settle(episode.id, () => _pickedId = episode.id);
+
+  void _pickPoster(AggregatedItem season) =>
+      _settle(season.id, () => _posterId = season.id);
+
+  /// A season poster on the Series tab: the first click or Select shows the
+  /// season in the hero, the next one opens its tab. The phone opens it at
+  /// once, its hero being off screen.
+  void _onPoster(AggregatedItem season, int index, MarqueeMetrics m) {
+    if (m.isPhone || _posterId == season.id) {
+      return _openSeason(season, focusRow: !m.isPhone);
+    }
+    _pickTimer?.cancel();
+    setState(() => _posterId = season.id);
+  }
+
+  /// The episode a card's play button asked for, played as soon as its own
+  /// strip is up.
+  String? _playWhenShown;
+
+  /// Plays [episode] from its card's button, without picking it first: it
+  /// goes in the hero and plays through its own strip, so its version and
+  /// tracks apply.
+  void _playEpisode(AggregatedItem episode) {
+    _pickTimer?.cancel();
+    setState(() {
+      _pickedId = episode.id;
+      _playWhenShown = episode.id;
+    });
+  }
+
+  /// Select on the episode in the hero plays it, through its own strip so
+  /// its version and tracks apply. Select on another one, or a click, puts
+  /// it in the hero first. The phone plays it at once.
+  void _onEpisode(AggregatedItem episode, int index, MarqueeMetrics m) {
+    if (m.isPhone) {
+      // ponytail: plays through the episode's own page; the phone's episode
+      // list and sheet (ticket 09) replace this.
+      context.push(
+        Destinations.item(
+          episode.id,
+          serverId: episode.serverId,
+          autoPlay: true,
+        ),
+      );
+      return;
+    }
+    final row = _rowKeys[episode.id]?.currentState;
+    final ready = _models?.peek(episode.id)?.item;
+    if (_shownId == episode.id && row != null && ready != null) {
+      unawaited(row.playItem(context, ready, resume: hasResumePosition(ready)));
+      return;
+    }
+    _pickTimer?.cancel();
+    setState(() => _pickedId = episode.id);
+  }
+
+  /// A season or an episode opens as its show's page, on its season with
+  /// it picked. Not when it was opened to play, nor for a card's copy or a
+  /// title only in Seerr.
+  bool _redirect(AggregatedItem item) {
+    if (_redirecting) return true;
+    final seriesId = item.seriesId;
+    final seasonId = item.type == 'Season' ? item.id : item.seasonId;
+    if ((item.type != 'Season' && item.type != 'Episode') ||
+        widget.autoPlay ||
+        _vm.isCardCopy ||
+        _vm.isSeerrOnly ||
+        seriesId == null ||
+        seasonId == null) {
+      return false;
+    }
+    _redirecting = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      MarqueeOpenOn.set(
+        seriesId: seriesId,
+        seasonId: seasonId,
+        episodeId: item.type == 'Episode' ? item.id : null,
+      );
+      context.pushReplacement(
+        Destinations.item(seriesId, serverId: item.serverId),
+      );
+    });
+    return true;
+  }
+
+  // ---- Build ---------------------------------------------------------------
+
+  @override
+  Widget build(BuildContext context) {
+    final item = _vm.item;
+    if (item == null) return const SizedBox.shrink();
+    if (_redirect(item)) return ColoredBox(color: MarqueeTheme.background);
+    final l10n = AppLocalizations.of(context);
+    final m = MarqueeMetrics.of(context, prefs: widget.prefs);
+    final sections = DetailSectionVisibility.of(widget.prefs);
+
+    // A show: its seasons get tabs after the fixed ones, fed by every
+    // episode of the show in one load.
+    final isSeries = item.type == 'Series' && !_vm.isSeerrOnly;
+    if (isSeries) {
+      if (!_openTaken) {
+        _openTaken = true;
+        if (MarqueeOpenOn.take(item.id) case final open?) {
+          _seasonId = open.seasonId;
+          _pickedId = open.episodeId;
+          _claimEpisode = open.episodeId != null && m.isTv;
+          HubFocusMemory.clear(_episodesHub(open.seasonId));
+        }
+      }
+      // ponytail: one load for every episode of the show; per-season loads
+      // if a long show makes that slow.
+      if (!_vm.seriesEpisodesLoaded) unawaited(_vm.loadAllSeriesEpisodes());
+    }
+    final seasons = isSeries
+        ? marqueeSeasonTabs(_vm.seasons)
+        : const <AggregatedItem>[];
+    final season = seasons.where((s) => s.id == _seasonId).firstOrNull;
+    final episodes = season == null
+        ? const <AggregatedItem>[]
+        : marqueeSeasonEpisodes(_vm.seriesEpisodes, season);
+    // TV and desktop: the hero follows the picked episode. The phone keeps
+    // the show in the hero.
+    final picked = season == null || m.isPhone
+        ? null
+        : (episodes.where((e) => e.id == _pickedId).firstOrNull ??
+              marqueeDefaultPick(episodes));
+    // The Series tab: a picked season poster takes the hero.
+    final poster = season == null && isSeries && _tab == MarqueeTab.main
+        ? seasons.where((s) => s.id == _posterId).firstOrNull
+        : null;
+    final target = picked ?? poster;
+    final models = target == null ? null : _itemModels;
+    final targetVm = models?.of(target!);
+    if (picked != null) {
+      final at = episodes.indexOf(picked);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _preloadAround(episodes, at);
+      });
+    }
+    if (MarqueeItemModels.isReady(targetVm)) _heldId = target!.id;
+    // Until the new pick is in, the last ready pick of the same row stays.
+    final held = (season != null ? episodes : seasons).any(
+      (c) => c.id == _heldId,
+    );
+    final ItemDetailViewModel? candidateVm = MarqueeItemModels.isReady(targetVm)
+        ? targetVm
+        : (held ? models?.peek(_heldId) : null);
+    final shownVm = MarqueeItemModels.isReady(candidateVm) ? candidateVm : null;
+    final shown = shownVm?.item;
+    _shownId = shown?.id;
+    // A picked season keeps the show in the hero, as in v1, with the
+    // season's name and synopsis; its strip is the season's.
+    final shownSeason = shown != null && shown.type == 'Season' ? shown : null;
+    // Nothing ready yet: a season tab shows the episode's card, the Series
+    // tab keeps the show.
+    final heroItem = shownSeason != null ? item : shown ?? picked ?? item;
+    final heroVm = shownSeason != null
+        ? _vm
+        : shownVm ?? (picked != null ? targetVm! : _vm);
+    if (!_playClaimed && !PlatformDetection.useMobileUi) {
+      _playClaimed = true;
+      _claimPlay();
+    }
+
+    final seerrState = seerrItemTabState(_vm);
+    final pieces = SeerrDetailPieces.resolve(seerrState, sections, l10n);
+    final tabs = marqueeVisibleTabs(
+      marqueeTabsFor(item.type, seerrOnly: _vm.isSeerrOnly),
+      _parts(item, sections, pieces),
+      _seen,
+    );
+    if (!tabs.contains(_tab)) _tab = tabs.first;
+    // The fixed tabs other than the first shrink the hero; season tabs keep
+    // it whole.
+    final compact = season == null && _tab != tabs.first;
+    _currentTabNode = season != null ? _seasonNode(season) : _tabNode(_tab);
+
+    final List<_Section> content;
+    if (season != null) {
+      content = _seasonContent(
+        season,
+        episodes,
+        picked,
+        shownVm,
+        sections,
+        l10n,
+        m,
+      );
+    } else if (isSeries && _tab == MarqueeTab.main) {
+      content = _seriesContent(
+        item,
+        seasons,
+        sections,
+        pieces,
+        seerrState,
+        l10n,
+        m,
+      );
+    } else {
+      content = _content(item, sections, pieces, seerrState, l10n, m);
+    }
+    _stops = [for (final s in content) ?s.node];
+
+    // The strip is the shown pick's, the show's until one is in. Focus on
+    // Play stays on Play when it changes.
+    final Widget strip;
+    if (shown != null) {
+      final id = shown.id;
+      strip = _strip(
+        shown,
+        m,
+        vm: shownVm,
+        key: _rowKeys.putIfAbsent(id, GlobalKey.new),
+        sourceId: _sourceIds[id],
+        onSource: (source) {
+          setState(() => _sourceIds[id] = source);
+          unawaited(shownVm!.load(mediaSourceId: source));
+        },
+      );
+    } else {
+      strip = _strip(item, m);
+    }
+    final stripFor = shown?.id ?? item.id;
+    if (_stripFor != null && _stripFor != stripFor) {
+      final play = widget.initialFocusNode;
+      final focused = FocusManager.instance.primaryFocus;
+      // Focus on Play scrolls the page to the top, so not once the viewer
+      // has scrolled down, with the mouse say.
+      final atTop = !pageScroll.hasClients || pageScroll.offset <= 0;
+      if (atTop && (focused == play || focused == null)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && play?.context?.mounted == true) play!.requestFocus();
+        });
+      }
+    }
+    _stripFor = stripFor;
+    if (shown != null && _playWhenShown == shown.id) {
+      _playWhenShown = null;
+      final id = shown.id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final row = _rowKeys[id]?.currentState;
+        if (!mounted || row == null) return;
+        unawaited(
+          row.playItem(context, shown, resume: hasResumePosition(shown)),
+        );
+      });
+    }
+
+    final hero = MarqueeHero(
+      item: heroItem,
+      vm: heroVm,
+      prefs: widget.prefs,
+      metrics: m,
+      sections: sections,
+      compact: compact,
+      strip: strip,
+      mediaLine: MarqueeMediaLine(
+        item: heroItem,
+        vm: heroVm,
+        selectedMediaSourceId: shown != null
+            ? _sourceIds[shown.id]
+            : widget.selectedMediaSourceId,
+        metrics: m,
+        showResolution: sections.shows(DetailSection.versionBadge),
+      ),
+      overview: overviewText(shownSeason ?? heroItem),
+      titleLine: shownSeason?.name,
+      steady: isSeries && !m.isPhone,
+      synopsisNode: _synopsisNode,
+      onSynopsisUp: _toTabs,
+      onSynopsisDown: _toStrip,
+    );
+
+    final tabBar = MarqueeTabs(
+      labels: [
+        for (final t in tabs) marqueeTabLabel(t, item.type, l10n),
+        for (final s in seasons) s.name,
+      ],
+      selected: season != null
+          ? tabs.length + seasons.indexOf(season)
+          : tabs.indexOf(_tab),
+      // A season's bulbs chase until its episodes are in.
+      loading: season != null && !_vm.seriesEpisodesLoaded,
+      metrics: m,
+      nodes: [
+        for (final t in tabs) _tabNode(t),
+        for (final s in seasons) _seasonNode(s),
+      ],
+      onSelect: (i) => _select(tabs, seasons, i, m),
+      onUp: () {
+        if (navbarIsTop) toNavbar();
+      },
+      onDown: () =>
+          _synopsisFocusable ? _synopsisNode.requestFocus() : _toStrip(),
+      onLeftEdge: navbarIsTop
+          ? null
+          : () => NavigationLayout.focusNavbarNotifier.value?.call(),
+    );
+
+    final phone = m.isPhone;
+    final column = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(right: m.side),
+          child: phone
+              ? Center(
+                  child: SizedBox(width: m.contentWidth, child: tabBar),
+                )
+              : tabBar,
+        ),
+        // On the phone every tab leaves a window onto the art between the
+        // tabs and the title.
+        SizedBox(
+          height: phone ? MediaQuery.sizeOf(context).height * 0.2 : m.gap * 1.6,
+        ),
+        Padding(
+          padding: EdgeInsets.only(right: m.side),
+          child: phone
+              ? Center(
+                  child: SizedBox(width: m.contentWidth, child: hero),
+                )
+              : hero,
+        ),
+        // The compact header ends on a line of bulbs, so the tab's own
+        // content reads apart from the strip above it.
+        if (compact) ...[
+          SizedBox(height: m.gap * 1.6),
+          Padding(
+            padding: EdgeInsets.only(right: m.side),
+            child: const MarqueeBulbRule(),
+          ),
+        ],
+        for (final s in content) ...[SizedBox(height: m.gap * 2), s.child],
+      ],
+    );
+
+    final bottom = bottomNavContentPadding(context, 48);
+    final Widget page;
+    if (phone) {
+      // On the phone the art is part of the page, as on Premiere: sharp at
+      // the top, faded into the background at its foot, and gone once the
+      // page scrolls, so the rest reads on a plain background.
+      page = SingleChildScrollView(
+        controller: pageScroll,
+        padding: EdgeInsets.only(bottom: bottom),
+        child: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: (MediaQuery.sizeOf(context).height * 0.62).clamp(
+                360.0,
+                640.0,
+              ),
+              child: _art(item, m),
+            ),
+            Padding(
+              padding: EdgeInsets.only(left: m.side, top: m.top),
+              child: column,
+            ),
+          ],
+        ),
+      );
+    } else {
+      page = SingleChildScrollView(
+        controller: pageScroll,
+        padding: EdgeInsets.only(left: m.side, top: m.top, bottom: bottom),
+        child: column,
+      );
+    }
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (phone)
+          ColoredBox(color: MarqueeTheme.background)
+        else
+          _art(item, m),
+        page,
+      ],
+    );
+  }
+
+  /// Play and the other buttons, from the shared row in Marquee's skin.
+  Widget _strip(
+    AggregatedItem item,
+    MarqueeMetrics m, {
+    ItemDetailViewModel? vm,
+    GlobalKey<DetailActionButtonsState>? key,
+    String? sourceId,
+    ValueChanged<String?>? onSource,
+  }) {
+    final rowVm = vm ?? _vm;
+    final prefLimit = widget.prefs.get(UserPreferences.detailButtonsMaxVisible);
+    // The ticket, the icons that fit and the last slot for More.
+    final cap = m.isPhone
+        ? 1 +
+              ((m.contentWidth - m.ticketWidth) / (m.iconCell + m.stripGap))
+                  .floor()
+        : 6;
+    final buttons = DetailActionButtons(
+      key: key ?? actionsKey,
+      viewModel: rowVm,
+      itemId: item.id,
+      selectedMediaSourceId: vm == null
+          ? widget.selectedMediaSourceId
+          : sourceId,
+      onSelectedMediaSourceChanged:
+          onSource ?? widget.onSelectedMediaSourceChanged,
+      tvPlayFocusNode: widget.initialFocusNode,
+      upTarget: actionsUpProxy,
+      downTarget: _downProxy,
+      onRequestFocus: (target) {
+        if (target == _downProxy) {
+          _belowStrip();
+        } else {
+          target?.requestFocus();
+        }
+        return KeyEventResult.handled;
+      },
+      onArrowRightAtEnd: () {},
+      // Only the page's own row autoplays; an episode's row is for picking.
+      autoPlay: vm == null && widget.autoPlay,
+      modernStyle: true,
+      marqueeStyle: true,
+      marqueeStub: marqueeStub(item, next: rowVm.nextUp),
+      overflowAsMenu: true,
+      // A compact screen's row shows one button more for the same count.
+      maxVisibleButtonsOverride:
+          (prefLimit > 0 ? math.min(prefLimit + 1, cap) : cap) -
+          (detailIsCompact(context) ? 1 : 0),
+      actionsExpanded: widget.actionsExpanded,
+      onActionsExpandedChanged: widget.onActionsExpandedChanged,
+      omitDownloads: true,
+    );
+    final strip = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Focus(
+          focusNode: actionsUpProxy,
+          onFocusChange: (focused) {
+            if (focused) _aboveStrip();
+          },
+          child: const SizedBox.shrink(),
+        ),
+        // Every button on one line scrolls sideways, which needs a width.
+        // ponytail: a fixed cap; measure the row if that reads wrong.
+        if (prefLimit == -1 && !m.isPhone)
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: m.ticketWidth + 8 * (m.iconCell + m.stripGap),
+            ),
+            child: buttons,
+          )
+        else
+          buttons,
+      ],
+    );
+    // A watched episode's Play reads "Replay".
+    return item.type == 'Episode' && item.isPlayed
+        ? MarqueeReplay(child: strip)
+        : strip;
+  }
+
+  /// The art, never blurred: the details background setting dims it
+  /// instead, and it fades into the background toward the text. Behind the
+  /// whole page on TV and desktop, at the top of the page on the phone.
+  Widget _art(AggregatedItem item, MarqueeMetrics m) {
+    final own = ownBackdropUrl(item);
+    final amount = widget.prefs
+        .get(UserPreferences.detailsBackgroundBlurAmount)
+        .toDouble()
+        .clamp(0.0, 25.0);
+    final showImage = widget.prefs.get(UserPreferences.detailsBackdropEnabled);
+    final base = MarqueeTheme.background;
+    // The phone's art is the top of the page and stays bright; behind a
+    // whole page it needs a floor of darkening for the text over it.
+    final dim = (m.isPhone ? 0.05 : 0.25) + (amount / 25.0) * 0.35;
+
+    return RepaintBoundary(
+      child: ValueListenableBuilder<String?>(
+        valueListenable: widget.backdropUrl,
+        builder: (context, value, _) {
+          final url = value ?? own;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              ColoredBox(color: base),
+              if (showImage && url != null && url.isNotEmpty) ...[
+                // ponytail: the phone's art has its own box at the top of the
+                // page, so the fit-to-width backdrop setting doesn't apply.
+                if (m.isPhone)
+                  FullscreenBackdropSwitcher(
+                    imageUrl: url,
+                    duration: const Duration(milliseconds: 350),
+                  )
+                else
+                  DetailBackdropFit(
+                    prefs: widget.prefs,
+                    child: FullscreenBackdropSwitcher(
+                      imageUrl: url,
+                      duration: const Duration(milliseconds: 350),
+                      alignment: Alignment.topRight,
+                    ),
+                  ),
+                ColoredBox(color: AppColors.black.withValues(alpha: dim)),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: m.isPhone
+                        ? LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              base.withValues(alpha: 0),
+                              base.withValues(alpha: 0.3),
+                              base.withValues(alpha: 0.85),
+                              base,
+                            ],
+                            stops: const [0, 0.45, 0.8, 0.96],
+                          )
+                        : LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              base,
+                              base.withValues(alpha: 0.85),
+                              base.withValues(alpha: 0.2),
+                            ],
+                            stops: const [0, 0.4, 0.8],
+                          ),
+                  ),
+                ),
+                if (!m.isPhone)
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [base, base.withValues(alpha: 0)],
+                        stops: const [0, 0.5],
+                      ),
+                    ),
+                  ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  // ---- Tabs ----------------------------------------------------------------
+
+  Map<MarqueeTab, List<MarqueeTabPart>> _parts(
+    AggregatedItem item,
+    DetailSectionVisibility sections,
+    SeerrDetailPieces pieces,
+  ) {
+    bool on(DetailSection s) => sections.shows(s);
+    return {
+      MarqueeTab.extras: [
+        (on: on(DetailSection.extras), has: _vm.extras.isNotEmpty),
+      ],
+      MarqueeTab.similar: [
+        (
+          on: on(DetailSection.collections),
+          has: _vm.parentCollections.any((c) => c.items.isNotEmpty),
+        ),
+        (on: on(DetailSection.moreLikeThis), has: _vm.similar.isNotEmpty),
+        (
+          on: on(DetailSection.seerrRecommendations),
+          has: pieces.recommendations,
+        ),
+        (
+          on: on(DetailSection.seerrSimilar),
+          has: pieces.similarItems.isNotEmpty,
+        ),
+      ],
+      MarqueeTab.details: [
+        (on: on(DetailSection.mediaInfo), has: item.mediaSources.isNotEmpty),
+        (on: on(DetailSection.studios), has: item.studios.isNotEmpty),
+        (on: on(DetailSection.reviews), has: _vm.reviews.isNotEmpty),
+        (on: on(DetailSection.seerrGenresTags), has: pieces.chips),
+        (on: on(DetailSection.seerrStats), has: pieces.stats),
+        (on: on(DetailSection.seerrStreaming), has: pieces.streaming),
+      ],
+    };
+  }
+
+  List<_Section> _content(
+    AggregatedItem item,
+    DetailSectionVisibility sections,
+    SeerrDetailPieces pieces,
+    SeerrMediaDetailState? seerrState,
+    AppLocalizations l10n,
+    MarqueeMetrics m,
+  ) {
+    switch (_tab) {
+      case MarqueeTab.main:
+        final chapters = _chapters(item, sections, l10n, m);
+        // The people live on the first tab, under the chapters.
+        final people = _people(item, sections, l10n, m);
+        if (chapters == null && people.isEmpty) {
+          return [?_mainFallback(item, sections, l10n, m)];
+        }
+        return [?chapters, ...people];
+      case MarqueeTab.extras:
+        return [
+          if (sections.shows(DetailSection.extras))
+            ?_row('extras', l10n.extras, [
+              for (final e in _vm.extras)
+                MarqueeCard.item(context, e, _vm.imageApi),
+            ], m),
+        ];
+      case MarqueeTab.similar:
+        return _similar(item, sections, pieces, seerrState, l10n, m);
+      case MarqueeTab.details:
+        return [?_details(item, _vm, sections, pieces, m)];
+    }
+  }
+
+  /// The Series tab: the seasons, then the people, the extras, the titles
+  /// like it and the show's details, down one scrolling page.
+  List<_Section> _seriesContent(
+    AggregatedItem item,
+    List<AggregatedItem> seasons,
+    DetailSectionVisibility sections,
+    SeerrDetailPieces pieces,
+    SeerrMediaDetailState? seerrState,
+    AppLocalizations l10n,
+    MarqueeMetrics m,
+  ) {
+    return [
+      ?_row(
+        'seasons',
+        l10n.seasons,
+        [
+          for (final (i, season) in seasons.indexed)
+            MarqueeCard.item(
+              context,
+              season,
+              _vm.imageApi,
+              subtitle: season.childCount == null
+                  ? null
+                  : l10n.episodeCount(season.childCount!),
+              onTap: () => _onPoster(season, i, m),
+              onHover: m.isPhone ? null : () => _itemModels.of(season),
+              selected: !m.isPhone && season.id == _posterId,
+              // The mouse opens a season straight away.
+              action: m.layout == MarqueeLayout.desktop
+                  ? (
+                      icon: Icons.arrow_forward_rounded,
+                      tooltip: l10n.marqueeOpenSeason,
+                      onTap: () => _openSeason(season),
+                    )
+                  : null,
+            ),
+        ],
+        m,
+        onFocusIndex: m.isPhone
+            ? null
+            : (i) {
+                _preloadAround(seasons, i);
+                _pickPoster(seasons[i]);
+              },
+      ),
+      ..._people(item, sections, l10n, m),
+      if (sections.shows(DetailSection.extras))
+        ?_row('extras', l10n.extras, [
+          for (final e in _vm.extras)
+            MarqueeCard.item(context, e, _vm.imageApi),
+        ], m),
+      ..._similar(item, sections, pieces, seerrState, l10n, m),
+      ?_details(item, _vm, sections, pieces, m, title: l10n.details),
+    ];
+  }
+
+  String _episodesHub(String seasonId) => 'marquee-episodes-$seasonId';
+
+  /// A season tab: its episodes, then the shown episode's file and streams
+  /// on TV and desktop.
+  List<_Section> _seasonContent(
+    AggregatedItem season,
+    List<AggregatedItem> episodes,
+    AggregatedItem? picked,
+    ItemDetailViewModel? shownVm,
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+    MarqueeMetrics m,
+  ) {
+    if (episodes.isEmpty) {
+      if (!_vm.seriesEpisodesLoaded) return const [];
+      return [
+        (
+          node: null,
+          child: Text(
+            l10n.noEpisodesLoaded,
+            style: TextStyle(
+              fontSize: m.infoFont + 1,
+              color: MarqueeTheme.muted,
+            ),
+          ),
+        ),
+      ];
+    }
+    final node = pageNode('episodes');
+    if (_rowWhenIn == season.id) {
+      _rowWhenIn = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _seasonNode(season).hasPrimaryFocus) _focus(node);
+      });
+    }
+    final start = picked ?? marqueeDefaultPick(episodes);
+    final shown = shownVm?.item;
+    return [
+      (
+        node: node,
+        child: MarqueeCardRow(
+          title: '${season.name} · ${l10n.episodeCount(episodes.length)}',
+          cards: [
+            for (final (i, e) in episodes.indexed)
+              _episodeCard(e, i, m, l10n, selected: e.id == picked?.id),
+          ],
+          metrics: m,
+          node: node,
+          hubKey: _episodesHub(season.id),
+          onVertical: _vertical(node),
+          startIndex: start == null ? null : episodes.indexOf(start),
+          onFocusIndex: m.isPhone
+              ? null
+              : (i) {
+                  _preloadAround(episodes, i);
+                  _pick(episodes[i]);
+                },
+        ),
+      ),
+      if (!m.isPhone && shownVm != null && shown != null)
+        ?_details(
+          shown,
+          shownVm,
+          sections,
+          SeerrDetailPieces.none,
+          m,
+          title: l10n.marqueeEpisodeDetails,
+          fileOnly: true,
+          sourceId: _sourceIds[shown.id],
+        ),
+    ];
+  }
+
+  /// An episode card: "E3 · Name", its runtime and the time left.
+  MarqueeCard _episodeCard(
+    AggregatedItem episode,
+    int index,
+    MarqueeMetrics m,
+    AppLocalizations l10n, {
+    bool selected = false,
+  }) {
+    final runtime = episode.runtime;
+    final position = episode.playbackPosition;
+    final left =
+        runtime != null &&
+            position != null &&
+            !episode.isPlayed &&
+            position > Duration.zero &&
+            position < runtime
+        ? l10n.timeRemaining(formatRuntimeShort(runtime - position))
+        : null;
+    final maxWidth = (m.wideCard * 2).round();
+    // With series thumbnails on, an episode's still stays hidden.
+    final spoilerFree = widget.prefs.effectiveDetailUseSeriesThumbnails
+        ? resolveSeriesLandscapeThumbnailUrl(
+            episode,
+            _vm.imageApi,
+            maxWidth: maxWidth,
+          )
+        : null;
+    final tag = episode.primaryImageTag;
+    return MarqueeCard(
+      title: [
+        if (episode.indexNumber != null) 'E${episode.indexNumber}',
+        episode.name,
+      ].join(' · '),
+      subtitle: [
+        if (runtime != null && runtime > Duration.zero)
+          formatRuntimeShort(runtime),
+        ?left,
+      ].join(' · '),
+      imageUrl:
+          spoilerFree ??
+          (tag == null
+              ? null
+              : _vm.imageApi.getPrimaryImageUrl(
+                  episode.id,
+                  maxWidth: maxWidth,
+                  tag: tag,
+                )),
+      aspectRatio: 16 / 9,
+      onTap: () => _onEpisode(episode, index, m),
+      onHover: m.isPhone ? null : () => _itemModels.of(episode),
+      selected: selected,
+      // The mouse plays an episode straight away.
+      action: m.layout == MarqueeLayout.desktop
+          ? (
+              icon: Icons.play_arrow_rounded,
+              tooltip: l10n.play,
+              onTap: () => _playEpisode(episode),
+            )
+          : null,
+      isPlayed: episode.isPlayed,
+      playedPercentage: episode.playedPercentage,
+      isFavorite: episode.isFavorite,
+      itemType: 'Episode',
+      badgeItemId: episode.id,
+    );
+  }
+
+  /// The details block: the file and its streams, then (unless [fileOnly])
+  /// the studios, Seerr's chips, numbers and where to watch, and reviews.
+  /// Null when none of it has anything to show.
+  _Section? _details(
+    AggregatedItem item,
+    ItemDetailViewModel vm,
+    DetailSectionVisibility sections,
+    SeerrDetailPieces pieces,
+    MarqueeMetrics m, {
+    String? title,
+    bool fileOnly = false,
+    String? sourceId,
+  }) {
+    final hasFile =
+        sections.shows(DetailSection.mediaInfo) && item.mediaSources.isNotEmpty;
+    final hasRest =
+        !fileOnly &&
+        ((sections.shows(DetailSection.studios) && item.studios.isNotEmpty) ||
+            (sections.shows(DetailSection.reviews) && vm.reviews.isNotEmpty) ||
+            pieces.chips ||
+            pieces.stats ||
+            pieces.streaming);
+    if (!hasFile && !hasRest) return null;
+    final chips = pageNode('seerr-chips');
+    final block = MarqueeDetailsTab(
+      item: item,
+      vm: vm,
+      prefs: widget.prefs,
+      selectedMediaSourceId: fileOnly ? sourceId : widget.selectedMediaSourceId,
+      sections: sections,
+      metrics: m,
+      chipsNode: chips,
+      onUp: () => moveUp(chips),
+      onDown: () => moveDown(chips),
+      fileOnly: fileOnly,
+    );
+    return (
+      node: !fileOnly && pieces.chips ? chips : null,
+      child: title == null
+          ? block
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MarqueeRowTitle(title: title, metrics: m),
+                SizedBox(height: 14 * m.scale),
+                block,
+              ],
+            ),
+    );
+  }
+
+  _Section? _row(
+    String id,
+    String title,
+    List<MarqueeCard> cards,
+    MarqueeMetrics m, {
+    bool count = true,
+    void Function(int index)? onFocusIndex,
+  }) {
+    if (cards.isEmpty) return null;
+    final node = pageNode('row-$id');
+    return (
+      node: node,
+      child: MarqueeCardRow(
+        title: title,
+        count: count ? cards.length : null,
+        cards: cards,
+        metrics: m,
+        node: node,
+        hubKey: 'marquee-$id-${_vm.item?.id}',
+        onVertical: _vertical(node),
+        onFocusIndex: onFocusIndex,
+      ),
+    );
+  }
+
+  /// A first tab with nothing of its own (no chapters, no people) borrows
+  /// the best row the page has: the films of the movie's collection, more
+  /// like it, or its extras.
+  _Section? _mainFallback(
+    AggregatedItem item,
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+    MarqueeMetrics m,
+  ) {
+    if (sections.shows(DetailSection.collections)) {
+      for (final c in _vm.parentCollections) {
+        final films = [
+          for (final f in c.items)
+            if (f.id != item.id) MarqueeCard.item(context, f, _vm.imageApi),
+        ];
+        if (_row('main-collection', c.name, films, m) case final row?) {
+          return row;
+        }
+      }
+    }
+    if (sections.shows(DetailSection.moreLikeThis)) {
+      final similar = [
+        for (final s in _vm.similar) MarqueeCard.item(context, s, _vm.imageApi),
+      ];
+      if (_row('main-similar', l10n.moreLikeThis, similar, m, count: false)
+          case final row?) {
+        return row;
+      }
+    }
+    if (sections.shows(DetailSection.extras)) {
+      final extras = [
+        for (final e in _vm.extras) MarqueeCard.item(context, e, _vm.imageApi),
+      ];
+      if (_row('main-extras', l10n.extras, extras, m) case final row?) {
+        return row;
+      }
+    }
+    return null;
+  }
+
+  _Section? _chapters(
+    AggregatedItem item,
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+    MarqueeMetrics m,
+  ) {
+    final chapters = item.chapters;
+    if (!sections.shows(DetailSection.chapters) || chapters.isEmpty) {
+      return null;
+    }
+    final width = m.wideCard;
+    return _row('chapters', l10n.chapters, [
+      for (final (i, chapter) in chapters.indexed)
+        () {
+          final ticks = chapter['StartPositionTicks'];
+          final start = ticks is num
+              ? Duration(microseconds: ticks.toInt() ~/ 10)
+              : Duration.zero;
+          final name = (chapter['Name'] as String?)?.trim();
+          final tag = chapter['ImageTag'] as String?;
+          return MarqueeCard(
+            title:
+                '${i + 1} · ${name == null || name.isEmpty ? l10n.chapterNumber(i + 1) : name}',
+            subtitle: marqueeTimecode(start),
+            imageUrl: tag == null || tag.isEmpty
+                ? null
+                : _vm.imageApi.getChapterImageUrl(
+                    item.id,
+                    index: i,
+                    maxWidth: (width * 2).round(),
+                    tag: tag,
+                  ),
+            onTap: () => widget.onPlayFromChapter?.call(start),
+          );
+        }(),
+    ], m);
+  }
+
+  List<_Section> _people(
+    AggregatedItem item,
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+    MarqueeMetrics m,
+  ) {
+    _Section? group(
+      String id,
+      String title,
+      List<Map<String, dynamic>> people, {
+      bool count = false,
+    }) {
+      if (people.isEmpty) return null;
+      final node = pageNode('people-$id');
+      return (
+        node: m.isPhone ? null : node,
+        child: MarqueePeopleGroup(
+          title: title,
+          count: count ? people.length : null,
+          people: people,
+          imageApi: _vm.imageApi,
+          serverId: item.serverId,
+          metrics: m,
+          node: node,
+          hubKey: 'marquee-people-$id-${item.id}',
+          onVertical: _vertical(node),
+        ),
+      );
+    }
+
+    return [
+      if (sections.shows(DetailSection.cast))
+        ?group('cast', l10n.cast, _vm.actors, count: true),
+      if (sections.shows(DetailSection.crew))
+        ?group('crew', l10n.marqueeDirectorsWriters, [
+          ..._vm.directors,
+          ..._vm.writers,
+        ]),
+    ];
+  }
+
+  List<_Section> _similar(
+    AggregatedItem item,
+    DetailSectionVisibility sections,
+    SeerrDetailPieces pieces,
+    SeerrMediaDetailState? seerrState,
+    AppLocalizations l10n,
+    MarqueeMetrics m,
+  ) {
+    final out = <_Section>[];
+    if (sections.shows(DetailSection.collections)) {
+      final partOf = [
+        for (final c in _vm.parentCollections)
+          if (c.items.isNotEmpty)
+            MarqueeCard.item(context, c.boxSetItem, _vm.imageApi),
+      ];
+      if (_row('part-of', l10n.marqueePartOf, partOf, m, count: false)
+          case final row?) {
+        out.add(row);
+      }
+    }
+    if (sections.shows(DetailSection.moreLikeThis)) {
+      final similar = [
+        for (final s in _vm.similar) MarqueeCard.item(context, s, _vm.imageApi),
+      ];
+      if (_row('similar', l10n.moreLikeThis, similar, m, count: false)
+          case final row?) {
+        out.add(row);
+      }
+    }
+    if (seerrState != null) {
+      final label = GetIt.instance<SeerrPreferences>().labelOrDefault(
+        l10n.seerr,
+      );
+      if (pieces.recommendations) {
+        out.add(
+          _seerrRow(
+            'seerr-recommendations',
+            '$label · ${l10n.recommendations}',
+            seerrState.recommendations,
+            m,
+          ),
+        );
+      }
+      if (pieces.similarItems.isNotEmpty) {
+        out.add(
+          _seerrRow(
+            'seerr-similar',
+            '$label · ${l10n.similar}',
+            pieces.similarItems,
+            m,
+          ),
+        );
+      }
+    }
+    return out;
+  }
+
+  /// Seerr's own titles, in the shared Seerr row, whose cards open Seerr.
+  _Section _seerrRow(
+    String id,
+    String title,
+    List<SeerrDiscoverItem> items,
+    MarqueeMetrics m,
+  ) {
+    final node = pageNode(id);
+    return (
+      node: node,
+      child: MarqueeScrollHost(
+        builder: (context, scroll) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(right: m.side),
+              child: MarqueeRowTitle(
+                title: title,
+                metrics: m,
+                controller: scroll,
+              ),
+            ),
+            // The same room over the posters as the other rows, for the
+            // focused one to grow into. The shared row adds its own 4.
+            SizedBox(
+              height:
+                  (m.isTv ? 10 : 12) * m.scale +
+                  MediaCard.focusHeadroom(
+                    m.posterCard * 1.5,
+                    expansion: widget.prefs.get(
+                      UserPreferences.cardFocusExpansion,
+                    ),
+                  ) -
+                  4,
+            ),
+            SeerrAppearancesRow(
+              items: items,
+              prefs: widget.prefs,
+              scrollController: scroll,
+              firstFocusNode: node,
+              onItemKeyEvent: rowKeys(node, items.length),
+              customCardWidth: m.posterCard,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A chapter's start as a clock reads it: "9:42", "1:02:05".
+String marqueeTimecode(Duration d) {
+  final h = d.inHours;
+  final mm = d.inMinutes.remainder(60);
+  final ss = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+  return h > 0 ? '$h:${mm.toString().padLeft(2, '0')}:$ss' : '$mm:$ss';
+}

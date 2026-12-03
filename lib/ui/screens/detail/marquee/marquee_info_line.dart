@@ -1,0 +1,213 @@
+import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+
+import '../../../../data/models/aggregated_item.dart';
+import '../../../../data/viewmodels/item_detail_view_model.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../preference/detail_metadata_layout.dart';
+import '../../../../preference/user_preferences.dart';
+import '../../../../util/date_format_util.dart';
+import '../../../../util/playback_time_label.dart';
+import '../../../widgets/seerr/seerr_item_status.dart';
+import '../../../widgets/seerr/seerr_status_pill.dart';
+import '../upcoming_episode_badge.dart';
+import 'marquee_layout.dart';
+import 'marquee_theme.dart';
+
+/// Whether [entry] draws as a pill rather than as text.
+bool marqueeInfoIsPill(DetailMetadataItem entry) => switch (entry) {
+  DetailMetadataItem.status ||
+  DetailMetadataItem.seerrAvailability ||
+  DetailMetadataItem.upcomingEpisodeDate => true,
+  _ => false,
+};
+
+/// The user's info line entries split into text first and pills after, each
+/// group in the user's order.
+({List<DetailMetadataItem> text, List<DetailMetadataItem> pills})
+marqueeInfoGroups(Iterable<DetailMetadataItem> ordered) => (
+  text: [
+    for (final e in ordered)
+      if (!marqueeInfoIsPill(e)) e,
+  ],
+  pills: [
+    for (final e in ordered)
+      if (marqueeInfoIsPill(e)) e,
+  ],
+);
+
+/// The info line under the title: the text entries joined by "·", then the
+/// pills side by side. On the phone the pills go on a second line.
+class MarqueeInfoLine extends StatelessWidget {
+  final AggregatedItem item;
+  final ItemDetailViewModel vm;
+  final MarqueeMetrics metrics;
+
+  const MarqueeInfoLine({
+    super.key,
+    required this.item,
+    required this.vm,
+    required this.metrics,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final prefs = GetIt.instance<UserPreferences>();
+    final hidden = detailMetadataLayout.hidden(prefs);
+    final ordered = [
+      for (final e in detailMetadataLayout.ordered(
+        DetailMetadataItem.values,
+        (e) => e.id,
+        prefs,
+      ))
+        if (!hidden.contains(e.id)) e,
+    ];
+    final groups = marqueeInfoGroups(ordered);
+
+    final texts = [
+      for (final e in groups.text) ..._textOf(e, context, l10n, prefs),
+    ];
+    final pills = [for (final e in groups.pills) ?_pillOf(e, context, l10n)];
+    if (texts.isEmpty && pills.isEmpty) return const SizedBox.shrink();
+
+    final m = metrics;
+    final style = TextStyle(
+      fontSize: m.infoFont,
+      fontWeight: FontWeight.w600,
+      color: MarqueeTheme.muted,
+    );
+    final line = texts.isEmpty
+        ? null
+        : Text(
+            texts.join(' · '),
+            maxLines: m.isPhone ? 2 : 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: m.isPhone ? TextAlign.center : TextAlign.start,
+            style: style,
+          );
+    if (m.isPhone) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          ?line,
+          if (pills.isNotEmpty)
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 6,
+              runSpacing: 4,
+              children: pills,
+            ),
+        ],
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8 * m.scale,
+      children: [
+        if (line != null) Flexible(child: line),
+        ...pills,
+      ],
+    );
+  }
+
+  List<String> _textOf(
+    DetailMetadataItem entry,
+    BuildContext context,
+    AppLocalizations l10n,
+    UserPreferences prefs,
+  ) {
+    switch (entry) {
+      case DetailMetadataItem.year:
+        final date = formatDetailReleaseDate(
+          item,
+          showFullDate: prefs.get(UserPreferences.detailShowFullDate),
+          locale: Localizations.localeOf(context).toString(),
+        );
+        return [?date];
+      case DetailMetadataItem.parentalRating:
+        return [?item.officialRating];
+      case DetailMetadataItem.runtimeAndSeasons:
+        if (item.type == 'Series') {
+          final count = item.childCount;
+          return [if (count != null) l10n.seasonCount(count)];
+        }
+        final runtime = item.runtime;
+        if (runtime == null || runtime <= Duration.zero) return const [];
+        final ends = formatPlaybackEndsAt(
+          context,
+          position: item.playbackPosition ?? Duration.zero,
+          duration: runtime,
+          use24Hour: prefs.get(UserPreferences.use24HourClock),
+        );
+        return [formatRuntimeShort(runtime), if (ends.isNotEmpty) ends];
+      case DetailMetadataItem.genres:
+        return [if (item.genres.isNotEmpty) item.genres.take(3).join(', ')];
+      default:
+        return const [];
+    }
+  }
+
+  Widget? _pillOf(
+    DetailMetadataItem entry,
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    switch (entry) {
+      case DetailMetadataItem.status:
+        final status = item.status;
+        if (item.type != 'Series' || status == null) return null;
+        final ended = status.toLowerCase() == 'ended';
+        return _Pill(
+          text: ended ? l10n.ended : l10n.continuing,
+          color: ended
+              ? MarqueeTheme.statusError
+              : MarqueeTheme.statusAvailable,
+          fontSize: metrics.infoFont - 1,
+        );
+      case DetailMetadataItem.seerrAvailability:
+        final state = seerrItemStatus(vm);
+        return state == null
+            ? null
+            : SeerrStatusPills(state: state, onlyNoteworthy: true);
+      case DetailMetadataItem.upcomingEpisodeDate:
+        final upcoming = vm.upcomingEpisode;
+        if (item.type != 'Series' || upcoming == null) return null;
+        return UpcomingEpisodeBadge(text: upcoming.format(context));
+      default:
+        return null;
+    }
+  }
+}
+
+class _Pill extends StatelessWidget {
+  final String text;
+  final Color color;
+  final double fontSize;
+
+  const _Pill({
+    required this.text,
+    required this.color,
+    required this.fontSize,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: MarqueeTheme.circular(4),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: fontSize,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+}

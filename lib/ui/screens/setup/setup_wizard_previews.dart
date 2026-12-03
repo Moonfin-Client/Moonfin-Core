@@ -3423,6 +3423,7 @@ Widget detailStylePreview(DetailScreenStyle style) => _liveOrFallback(
       DetailScreenStyle.premiere => _premiereDetail(context, items.first),
       DetailScreenStyle.quickLook => _quickLookDetail(context, items),
       DetailScreenStyle.frost => _frostDetail(context, items.first),
+      DetailScreenStyle.marquee => _marqueeDetail(context, items.first),
     };
   },
   fallback: _fallbackDetail(style),
@@ -5019,6 +5020,285 @@ Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Tabs with the first one ringed in bulbs, the logo, its lines and the
+/// ticket strip (Play with its runtime stub, then the icons), and a row of
+/// chapter cards under it. A phone centers the hero.
+Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
+  final l10n = AppLocalizations.of(context);
+  final landscape = _detailLandscape;
+  final base = AppColorScheme.background;
+  final onSurface = AppColorScheme.onSurface;
+  final align = landscape
+      ? CrossAxisAlignment.start
+      : CrossAxisAlignment.center;
+  final meta = [for (final (_, text) in _detailMeta(context, item)) text];
+  final buttons = _detailButtons(context, auto: landscape ? 5 : 4);
+  final stub = item.runtime == null ? null : _runtimeText(item.runtime);
+
+  final tabs = DecoratedBox(
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(22),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(4),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        children: [
+          for (final (i, label) in [
+            l10n.movie,
+            l10n.castAndCrew,
+            l10n.extras,
+            l10n.similar,
+            l10n.details,
+          ].indexed)
+            Container(
+              height: 36,
+              constraints: const BoxConstraints(minWidth: 96),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: i == 0
+                  ? BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        width: 1.5,
+                      ),
+                    )
+                  : null,
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
+                    color: onSurface.withValues(alpha: i == 0 ? 1 : 0.75),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+
+  final ticket = Container(
+    width: landscape ? 300 : 192,
+    height: 52,
+    decoration: BoxDecoration(
+      color: AppColorScheme.buttonFocused,
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 6,
+            children: [
+              Icon(
+                Icons.play_arrow_rounded,
+                size: 24,
+                color: AppColorScheme.onButtonFocused,
+              ),
+              Text(
+                l10n.play,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColorScheme.onButtonFocused,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (stub != null) ...[
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 4,
+            children: [
+              for (var i = 0; i < 5; i++)
+                _bar(3, 3, AppColorScheme.onButtonFocused),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(
+              stub,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColorScheme.onButtonFocused,
+              ),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+
+  final strip = DecoratedBox(
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Row(
+      mainAxisSize: landscape ? MainAxisSize.min : MainAxisSize.max,
+      children: [
+        ticket,
+        for (final (icon, _) in buttons)
+          if (landscape)
+            SizedBox(
+              width: 52,
+              height: 52,
+              child: Icon(icon, size: 22, color: onSurface),
+            )
+          else
+            Expanded(child: Icon(icon, size: 22, color: onSurface)),
+      ],
+    ),
+  );
+
+  // The row runs off the right edge, as it scrolls on the real page.
+  final cards = Row(
+    spacing: 20,
+    children: [
+      for (var i = 0; i < 5; i++)
+        Container(
+          width: landscape ? 280 : 200,
+          height: landscape ? 158 : 112,
+          decoration: BoxDecoration(
+            color: _posterFill,
+            borderRadius: AppRadius.circular(8),
+          ),
+        ),
+    ],
+  );
+  final rowTitle = Text(
+    l10n.chapters,
+    style: TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: onSurface,
+    ),
+  );
+
+  final hero = Column(
+    crossAxisAlignment: align,
+    children: [
+      tabs,
+      const SizedBox(height: 26),
+      _bar(80, 6, _weak),
+      const SizedBox(height: 12),
+      _logoOrTitle(
+        item,
+        width: landscape ? 360 : 240,
+        height: landscape ? 96 : 64,
+        alignment: landscape ? Alignment.bottomLeft : Alignment.bottomCenter,
+        fallbackStyle: TextStyle(
+          fontSize: landscape ? 32 : 24,
+          fontWeight: FontWeight.w700,
+          color: onSurface,
+        ),
+      ),
+      if (meta.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        Text(
+          meta.join(' · '),
+          maxLines: landscape ? 1 : 2,
+          textAlign: landscape ? TextAlign.start : TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 13,
+            color: onSurface.withValues(alpha: 0.8),
+          ),
+        ),
+      ],
+      const SizedBox(height: 8),
+      _sampleRatings(
+        context,
+        item,
+        UserPreferences.detailsRatings,
+        personal: true,
+        singleLine: true,
+      ),
+      if (item.overview != null) ...[
+        const SizedBox(height: 12),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 580),
+          child: Text(
+            item.overview!,
+            maxLines: 3,
+            textAlign: landscape ? TextAlign.start : TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.45,
+              color: onSurface.withValues(alpha: 0.8),
+            ),
+          ),
+        ),
+      ],
+      const SizedBox(height: 18),
+      strip,
+      const SizedBox(height: 26),
+      if (landscape) ...[
+        rowTitle,
+        const SizedBox(height: 14),
+        cards,
+      ] else ...[
+        Align(alignment: Alignment.centerLeft, child: rowTitle),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: 112,
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.centerLeft,
+              maxWidth: double.infinity,
+              child: cards,
+            ),
+          ),
+        ),
+      ],
+    ],
+  );
+
+  return Stack(
+    fit: StackFit.expand,
+    children: [
+      ColoredBox(color: base),
+      _detailBackdrop(
+        context,
+        _artwork(
+          item.backdropUrl,
+          alignment: landscape ? Alignment.centerRight : Alignment.topCenter,
+        ),
+      ),
+      ColoredBox(
+        color: AppColors.black.withValues(
+          alpha: 0.45 + 0.35 * _detailBackgroundAmount(context),
+        ),
+      ),
+      ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          maxHeight: double.infinity,
+          maxWidth: double.infinity,
+          child: Padding(
+            padding: landscape
+                ? EdgeInsets.fromLTRB(48, _tv ? 80 : 72, 0, 0)
+                : const EdgeInsets.fromLTRB(16, 100, 16, 0),
+            child: landscape
+                ? hero
+                : SizedBox(width: _designSize().width - 32, child: hero),
           ),
         ),
       ),

@@ -420,6 +420,8 @@ enum VisualThemeId {
 /// under it. [quickLook] opens a drawer over the screen the title was picked
 /// on, with Modern a press away for the full page. [frost] floats the title in
 /// a glass window over a blurred copy of its art, with tabs under its buttons.
+/// [marquee] puts every part of the page behind a tab ringed with bulbs, over
+/// the title and a ticket-shaped Play button.
 /// Stored per server and user.
 enum DetailScreenStyle {
   classic,
@@ -430,7 +432,8 @@ enum DetailScreenStyle {
   stage,
   premiere,
   quickLook,
-  frost;
+  frost,
+  marquee;
 }
 
 /// How an item's original title is shown when it differs from its localized
