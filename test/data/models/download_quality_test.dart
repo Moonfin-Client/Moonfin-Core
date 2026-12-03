@@ -5,7 +5,7 @@ import 'package:moonfin/l10n/app_localizations_en.dart';
 import 'package:moonfin/util/platform_detection.dart';
 
 const _h264Profiles =
-    'high,main,baseline,constrained baseline,progressive high,constrained high';
+    'high,main,baseline,constrainedbaseline,progressivehigh,constrainedhigh';
 
 void main() {
   tearDown(() {
@@ -18,12 +18,8 @@ void main() {
     PlatformDetection.setMediaCodecCapabilities(caps);
   }
 
-  Map<String, String> params({bool av1Fallback = true, int androidSdk = 0}) =>
-      downloadVideoParams(
-        skipsDisabledAv1Encoding: av1Fallback,
-        androidSdk: androidSdk,
-        isWeb: false,
-      );
+  Map<String, String> params({bool av1Fallback = true}) =>
+      downloadVideoParams(skipsDisabledAv1Encoding: av1Fallback, isWeb: false);
 
   group('downloadVideoParams', () {
     test('a browser download asks for 8-bit H.264 only', () {
@@ -74,34 +70,28 @@ void main() {
 
       onAndroid({'supportsAvcHigh10': true, 'avcMainLevel': 51});
       expect(params()['h264-videobitdepth'], '10');
-      expect(params()['h264-profile'], '$_h264Profiles,high 10');
+      expect(params()['h264-profile'], '$_h264Profiles,high10');
       expect(params()['h264-level'], '51');
     });
 
-    test('AV1 leads only with a server that skips it, Android 14 and '
-        'hardware AV1', () {
+    test('AV1 leads only with a server that skips it and hardware AV1', () {
       // Every Android 14 device has a software AV1 decoder.
       onAndroid({'supportsHevc': true, 'supportsAv1': true});
-      expect(params(androidSdk: 34)['videoCodec'], 'hevc,h264');
+      expect(params()['videoCodec'], 'hevc,h264');
 
       onAndroid({
         'supportsHevc': true,
         'supportsAv1': true,
         'supportsAv1Hardware': true,
       });
-      final av1 = params(androidSdk: 34);
+      final av1 = params();
       expect(av1['videoCodec'], 'av1,hevc,h264');
       expect(av1['av1-videobitdepth'], '8');
       expect(av1['av1-rangetype'], 'SDR');
 
       // Emby and Jellyfin before 10.9 fail the request when they can't
       // encode the first codec.
-      expect(
-        params(av1Fallback: false, androidSdk: 34)['videoCodec'],
-        'hevc,h264',
-      );
-      // The transmux muxer re-encodes AV1 on the device before Android 14.
-      expect(params(androidSdk: 33)['videoCodec'], 'hevc,h264');
+      expect(params(av1Fallback: false)['videoCodec'], 'hevc,h264');
     });
 
     test('AV1 is only offered on Android', () {
@@ -111,7 +101,7 @@ void main() {
         'supportsAv1': true,
         'supportsAv1Hardware': true,
       });
-      expect(params(androidSdk: 34)['videoCodec'], 'hevc,h264');
+      expect(params()['videoCodec'], 'hevc,h264');
     });
   });
 

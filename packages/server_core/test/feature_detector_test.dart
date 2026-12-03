@@ -43,6 +43,11 @@ void main() {
       _detector(ServerType.emby, '4.9.5.0').skipsDisabledAv1Encoding,
       isFalse,
     );
+    // Like the other checks, an unknown version counts as recent.
+    expect(
+      _detector(ServerType.jellyfin, '').skipsDisabledAv1Encoding,
+      isTrue,
+    );
   });
 
   test('Jellyfin keeps its existing flags', () {

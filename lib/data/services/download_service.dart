@@ -6,7 +6,6 @@ import 'dart:math' show min;
 
 import 'package:background_downloader/background_downloader.dart' as bgd;
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
@@ -2257,7 +2256,6 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     DownloadQuality quality, {
     String? playSessionId,
     int? audioStreamIndex,
-    int androidSdk = 0,
   }) {
     if (!quality.isTranscoded || !_supportsTranscodedDownload(item.type)) {
       return _buildDirectItemDownloadUrl(item);
@@ -2267,7 +2265,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     final params = _baseDownloadParams(item);
 
     params['Static'] = 'false';
-    final server = GetIt.instance<ServerRepository>().getServer(item.serverId);
+    final server = GetIt.instance<ServerRepository>().getServer(_serverId);
     final features = FeatureDetector(
       serverType: _client.serverType,
       serverVersion: server?.version ?? '',
@@ -2275,7 +2273,6 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     params.addAll(
       downloadVideoParams(
         skipsDisabledAv1Encoding: features.skipsDisabledAv1Encoding,
-        androidSdk: androidSdk,
       ),
     );
     params['audioCodec'] = quality.audioCodec;
@@ -2732,10 +2729,6 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
         activityResumeTicks = fullItem.playbackPositionTicks ?? 0;
       }
 
-      final androidSdk =
-          transcodePlaySessionId != null && PlatformDetection.isAndroid
-          ? (await DeviceInfoPlugin().androidInfo).version.sdkInt
-          : 0;
       final url =
           serverTicket?.url.toString() ??
           _buildDownloadUrl(
@@ -2744,7 +2737,6 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
             quality,
             playSessionId: transcodePlaySessionId,
             audioStreamIndex: audioStreamIndex,
-            androidSdk: androidSdk,
           );
       if (transcodePlaySessionId != null) {
         _startTranscodeStatusPolling(item.id, transcodePlaySessionId);

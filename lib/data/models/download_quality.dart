@@ -89,9 +89,10 @@ enum DownloadQuality {
 }
 
 /// The 8-bit H.264 profiles a High decoder plays, High first because the
-/// server encodes to the first one. Matches the playback profile's list.
+/// server encodes to the first one. Jellyfin strips the spaces from the
+/// source's profile before it looks it up here, so these have none.
 const _h264Profiles =
-    'high,main,baseline,constrained baseline,progressive high,constrained high';
+    'high,main,baseline,constrainedbaseline,progressivehigh,constrainedhigh';
 
 /// The video query parameters of a transcoded download: the codecs it may
 /// come back as, most efficient first, and per-codec limits on what the
@@ -101,11 +102,9 @@ const _h264Profiles =
 /// disabled HEVC and AV1 to the back, Emby uses the first codec only), and
 /// copies a source already under the bitrate when its codec is listed and it
 /// meets the limits, so a download never holds video this device can't play.
-/// AV1 needs [skipsDisabledAv1Encoding] from the server and [androidSdk] 34,
-/// since the Android transmux muxer stores AV1 as is only from Android 14.
+/// AV1 needs [skipsDisabledAv1Encoding] from the server.
 Map<String, String> downloadVideoParams({
   required bool skipsDisabledAv1Encoding,
-  int androidSdk = 0,
   bool isWeb = kIsWeb,
 }) {
   // A browser saves the file for whatever player opens it later.
@@ -128,7 +127,6 @@ Map<String, String> downloadVideoParams({
   final av1 =
       skipsDisabledAv1Encoding &&
       PlatformDetection.isAndroid &&
-      androidSdk >= 34 &&
       PlatformDetection.supportsAv1Hardware;
   final hevc = PlatformDetection.supportsHevc;
   final avcLevel = PlatformDetection.avcMainLevel;
@@ -156,7 +154,7 @@ Map<String, String> downloadVideoParams({
       ),
     'h264-videobitdepth': PlatformDetection.supportsAvcHigh10 ? '10' : '8',
     'h264-profile': PlatformDetection.supportsAvcHigh10
-        ? '$_h264Profiles,high 10'
+        ? '$_h264Profiles,high10'
         : _h264Profiles,
     if (avcLevel > 0) 'h264-level': '$avcLevel',
   };
