@@ -2694,6 +2694,7 @@ class ItemDetailViewModel extends ChangeNotifier {
         recursive: true,
         limit: 100,
         fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
+        enableTotalRecordCount: false,
       );
       final items = (data['Items'] as List?) ?? [];
       // The cards don't know whose page they're on, so each title carries
