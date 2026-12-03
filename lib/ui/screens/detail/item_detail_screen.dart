@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import '../../theme/focus_foreground.dart';
+import '../../widgets/baked_gradient.dart';
 import '../../widgets/bounded_network_image.dart';
 import '../../widgets/offline_aware_image.dart';
 import '../../widgets/anime_marker_badge.dart';
@@ -1867,13 +1868,11 @@ class _DetailContentState extends State<_DetailContent> {
               ),
             if (isReadableBook)
               const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x000F182A), Color(0x440A1324)],
-                    ),
+                child: BakedGradient(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x000F182A), Color(0x440A1324)],
                   ),
                 ),
               )
@@ -4120,16 +4119,13 @@ class _GradientScrim extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const IgnorePointer(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xCC000000), Color(0x66000000), Color(0xCC000000)],
-            stops: [0.0, 0.3, 1.0],
-          ),
+      child: BakedGradient(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xCC000000), Color(0x66000000), Color(0xCC000000)],
+          stops: [0.0, 0.3, 1.0],
         ),
-        child: SizedBox.expand(),
       ),
     );
   }

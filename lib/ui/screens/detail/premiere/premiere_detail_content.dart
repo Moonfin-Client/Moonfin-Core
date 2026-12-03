@@ -11,6 +11,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/platform_detection.dart';
+import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/fullscreen_backdrop_switcher.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
@@ -322,32 +323,28 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
                   duration: const Duration(milliseconds: 350),
                   alignment: Alignment.topCenter,
                 ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, -0.3),
-                    radius: 1.1,
-                    colors: [
-                      base.withValues(alpha: 0),
-                      base.withValues(alpha: 0.45 * dim),
-                      base.withValues(alpha: 0.85 * dim),
-                    ],
-                    stops: const [0, 0.65, 1],
-                  ),
+              BakedGradient(
+                gradient: RadialGradient(
+                  center: const Alignment(0, -0.3),
+                  radius: 1.1,
+                  colors: [
+                    base.withValues(alpha: 0),
+                    base.withValues(alpha: 0.45 * dim),
+                    base.withValues(alpha: 0.85 * dim),
+                  ],
+                  stops: const [0, 0.65, 1],
                 ),
               ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    colors: [
-                      base,
-                      base.withValues(alpha: 0.8 * dim + 0.2),
-                      base.withValues(alpha: 0),
-                    ],
-                    stops: const [0.06, 0.42, 0.7],
-                  ),
+              BakedGradient(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [
+                    base,
+                    base.withValues(alpha: 0.8 * dim + 0.2),
+                    base.withValues(alpha: 0),
+                  ],
+                  stops: const [0.06, 0.42, 0.7],
                 ),
               ),
             ],

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' show Random;
 import 'dart:ui' show ImageFilter;
 import 'package:collection/collection.dart';
+import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/anime_marker_badge.dart';
 import '../../../widgets/separated_wrap.dart';
@@ -5207,64 +5208,56 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           ),
         ],
         if (landscape) ...[
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  base.withValues(alpha: gradientScale),
-                  base.withValues(alpha: 0.90 * gradientScale),
-                  base.withValues(alpha: 0.45 * gradientScale),
-                  base.withValues(alpha: 0.0),
-                ],
-                stops: const [0.0, 0.35, 0.60, 0.85],
-              ),
+          BakedGradient(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                base.withValues(alpha: gradientScale),
+                base.withValues(alpha: 0.90 * gradientScale),
+                base.withValues(alpha: 0.45 * gradientScale),
+                base.withValues(alpha: 0.0),
+              ],
+              stops: const [0.0, 0.35, 0.60, 0.85],
             ),
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [
-                  base.withValues(alpha: gradientScale),
-                  base.withValues(alpha: 0.80 * gradientScale),
-                  base.withValues(alpha: 0.0),
-                ],
-                stops: const [0.0, 0.45, 0.80],
-              ),
+          BakedGradient(
+            gradient: LinearGradient(
+              begin: Alignment.bottomCenter,
+              end: Alignment.topCenter,
+              colors: [
+                base.withValues(alpha: gradientScale),
+                base.withValues(alpha: 0.80 * gradientScale),
+                base.withValues(alpha: 0.0),
+              ],
+              stops: const [0.0, 0.45, 0.80],
             ),
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment.center,
-                radius: 1.05,
-                colors: [
-                  base.withValues(alpha: 0.0),
-                  base.withValues(alpha: 0.0),
-                  base.withValues(alpha: 0.32 * gradientScale),
-                ],
-                stops: const [0.0, 0.7, 1.0],
-              ),
+          BakedGradient(
+            gradient: RadialGradient(
+              center: Alignment.center,
+              radius: 1.05,
+              colors: [
+                base.withValues(alpha: 0.0),
+                base.withValues(alpha: 0.0),
+                base.withValues(alpha: 0.32 * gradientScale),
+              ],
+              stops: const [0.0, 0.7, 1.0],
             ),
           ),
         ] else
           // Never reaches full opacity, so the image carries all the way down
           // rather than stopping partway.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  base.withValues(alpha: 0.15 * gradientScale),
-                  base.withValues(alpha: 0.45 * gradientScale),
-                  base.withValues(alpha: 0.85 * gradientScale),
-                ],
-                stops: const [0.0, 0.55, 1.0],
-              ),
+          BakedGradient(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                base.withValues(alpha: 0.15 * gradientScale),
+                base.withValues(alpha: 0.45 * gradientScale),
+                base.withValues(alpha: 0.85 * gradientScale),
+              ],
+              stops: const [0.0, 0.55, 1.0],
             ),
           ),
       ],

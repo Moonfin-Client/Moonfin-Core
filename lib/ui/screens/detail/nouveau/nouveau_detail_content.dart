@@ -15,6 +15,7 @@ import '../../../../preference/user_preferences.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../util/seerr_credits.dart';
 import '../../../../util/wheel_scroll_controller.dart';
+import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/fullscreen_backdrop_switcher.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../detail_layout_metrics.dart';
@@ -1367,84 +1368,76 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
         ColoredBox(color: Colors.black.withValues(alpha: overlayAlpha)),
 
         if (!portrait)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  base.withValues(alpha: scaledAlpha(0.96)),
-                  base.withValues(alpha: scaledAlpha(0.86)),
-                  base.withValues(alpha: scaledAlpha(0.58)),
-                  base.withValues(alpha: scaledAlpha(0.22)),
-                  Colors.transparent,
-                ],
-                stops: const [0.0, 0.18, 0.38, 0.60, 0.82],
-              ),
+          BakedGradient(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                base.withValues(alpha: scaledAlpha(0.96)),
+                base.withValues(alpha: scaledAlpha(0.86)),
+                base.withValues(alpha: scaledAlpha(0.58)),
+                base.withValues(alpha: scaledAlpha(0.22)),
+                Colors.transparent,
+              ],
+              stops: const [0.0, 0.18, 0.38, 0.60, 0.82],
             ),
           ),
 
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.bottomCenter,
-              end: Alignment.topCenter,
-              colors: portrait
-                  ? [
-                      base.withValues(alpha: scaledAlpha(1.0)),
-                      base.withValues(alpha: scaledAlpha(0.96)),
-                      base.withValues(alpha: scaledAlpha(0.76)),
-                      base.withValues(alpha: scaledAlpha(0.30)),
-                      Colors.transparent,
-                    ]
-                  : [
-                      base.withValues(alpha: scaledAlpha(1.0)),
-                      base.withValues(alpha: scaledAlpha(0.96)),
-                      base.withValues(alpha: scaledAlpha(0.78)),
-                      base.withValues(alpha: scaledAlpha(0.48)),
-                      base.withValues(alpha: scaledAlpha(0.18)),
-                      Colors.transparent,
-                    ],
-              stops: portrait
-                  ? const [0.00, 0.20, 0.43, 0.68, 0.88]
-                  : const [0.00, 0.18, 0.38, 0.58, 0.76, 0.94],
-            ),
+        BakedGradient(
+          gradient: LinearGradient(
+            begin: Alignment.bottomCenter,
+            end: Alignment.topCenter,
+            colors: portrait
+                ? [
+                    base.withValues(alpha: scaledAlpha(1.0)),
+                    base.withValues(alpha: scaledAlpha(0.96)),
+                    base.withValues(alpha: scaledAlpha(0.76)),
+                    base.withValues(alpha: scaledAlpha(0.30)),
+                    Colors.transparent,
+                  ]
+                : [
+                    base.withValues(alpha: scaledAlpha(1.0)),
+                    base.withValues(alpha: scaledAlpha(0.96)),
+                    base.withValues(alpha: scaledAlpha(0.78)),
+                    base.withValues(alpha: scaledAlpha(0.48)),
+                    base.withValues(alpha: scaledAlpha(0.18)),
+                    Colors.transparent,
+                  ],
+            stops: portrait
+                ? const [0.00, 0.20, 0.43, 0.68, 0.88]
+                : const [0.00, 0.18, 0.38, 0.58, 0.76, 0.94],
           ),
         ),
 
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.black.withValues(
-                  alpha: scaledAlpha(portrait ? 0.20 : 0.28),
-                ),
-                Colors.black.withValues(
-                  alpha: scaledAlpha(portrait ? 0.04 : 0.08),
-                ),
-                Colors.transparent,
-              ],
-              stops: const [0.0, 0.18, 0.42],
-            ),
+        BakedGradient(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.black.withValues(
+                alpha: scaledAlpha(portrait ? 0.20 : 0.28),
+              ),
+              Colors.black.withValues(
+                alpha: scaledAlpha(portrait ? 0.04 : 0.08),
+              ),
+              Colors.transparent,
+            ],
+            stops: const [0.0, 0.18, 0.42],
           ),
         ),
 
         if (!portrait)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0.30, -0.10),
-                radius: 1.15,
-                colors: [
-                  Colors.transparent,
-                  Colors.transparent,
-                  Colors.black.withValues(alpha: scaledAlpha(0.12)),
-                  Colors.black.withValues(alpha: scaledAlpha(0.30)),
-                ],
-                stops: const [0.00, 0.58, 0.82, 1.00],
-              ),
+          BakedGradient(
+            gradient: RadialGradient(
+              center: const Alignment(0.30, -0.10),
+              radius: 1.15,
+              colors: [
+                Colors.transparent,
+                Colors.transparent,
+                Colors.black.withValues(alpha: scaledAlpha(0.12)),
+                Colors.black.withValues(alpha: scaledAlpha(0.30)),
+              ],
+              stops: const [0.00, 0.58, 0.82, 1.00],
             ),
           ),
       ],

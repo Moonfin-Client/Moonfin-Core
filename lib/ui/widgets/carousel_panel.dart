@@ -7,7 +7,7 @@ import '../../util/overview_text.dart';
 import '../../util/platform_detection.dart';
 import '../../util/playback_time_label.dart';
 import '../../util/tv_ui_scale.dart';
-import 'baked_linear_gradient.dart';
+import 'baked_gradient.dart';
 import 'bounded_network_image.dart';
 import 'rating_display.dart';
 import 'simple_info_row.dart';
@@ -114,55 +114,35 @@ class CarouselPanel extends StatelessWidget {
                     alignment: const Alignment(0, 0.25),
                   ),
                 ),
-                // Each fade's box ends where the fade turns clear.
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: mobile ? 1 : 0.78,
-                    heightFactor: 1,
-                    child: BakedLinearGradient(
-                      gradient: LinearGradient(
-                        colors: mobile
-                            ? [
-                                _panelFill.withValues(alpha: 0.92),
-                                _panelFill.withValues(alpha: 0.75),
-                                _panelFill.withValues(alpha: 0.35),
-                              ]
-                            : [
-                                _panelFill,
-                                _panelFill,
-                                _panelFill.withValues(alpha: 0.9),
-                                _panelFill.withValues(alpha: 0.5),
-                                _panelFill.withValues(alpha: 0),
-                              ],
-                        stops: mobile
-                            ? const [0, 0.55, 1]
-                            : const [
-                                0,
-                                0.34 / 0.78,
-                                0.46 / 0.78,
-                                0.6 / 0.78,
-                                1,
-                              ],
-                      ),
-                    ),
+                BakedGradient(
+                  gradient: LinearGradient(
+                    colors: mobile
+                        ? [
+                            _panelFill.withValues(alpha: 0.92),
+                            _panelFill.withValues(alpha: 0.75),
+                            _panelFill.withValues(alpha: 0.35),
+                          ]
+                        : [
+                            _panelFill,
+                            _panelFill,
+                            _panelFill.withValues(alpha: 0.9),
+                            _panelFill.withValues(alpha: 0.5),
+                            _panelFill.withValues(alpha: 0),
+                          ],
+                    stops: mobile
+                        ? const [0, 0.55, 1]
+                        : const [0, 0.34, 0.46, 0.6, 0.78],
                   ),
                 ),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: FractionallySizedBox(
-                    widthFactor: 1,
-                    heightFactor: 0.35,
-                    child: BakedLinearGradient(
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: [
-                          _panelFill.withValues(alpha: 0.7),
-                          _panelFill.withValues(alpha: 0),
-                        ],
-                      ),
-                    ),
+                BakedGradient(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      _panelFill.withValues(alpha: 0.7),
+                      _panelFill.withValues(alpha: 0),
+                    ],
+                    stops: const [0, 0.35],
                   ),
                 ),
               ],

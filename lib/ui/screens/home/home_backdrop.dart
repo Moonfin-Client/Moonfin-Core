@@ -3,7 +3,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../data/services/background_service.dart';
 import '../../../preference/user_preferences.dart';
-import '../../widgets/baked_linear_gradient.dart';
+import '../../widgets/baked_gradient.dart';
 import '../../widgets/bounded_network_image.dart';
 import '../../widgets/fullscreen_backdrop_switcher.dart';
 
@@ -13,7 +13,7 @@ class HomeGradientScrim extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
-      child: BakedLinearGradient(
+      child: BakedGradient(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -66,30 +66,21 @@ class HomeBackdrop extends StatelessWidget {
   }
 
   // Eased stops, so the image melts into the background rather than ending
-  // on a visible line. The fade is clear past 60% of the way, so its box ends
-  // there.
+  // on a visible line.
   Widget _fade(Alignment start, Alignment end) {
     final fade = AppColorScheme.background;
-    final horizontal = start.y == end.y;
-    return Align(
-      alignment: start,
-      child: FractionallySizedBox(
-        widthFactor: horizontal ? 0.6 : 1,
-        heightFactor: horizontal ? 1 : 0.6,
-        child: BakedLinearGradient(
-          gradient: LinearGradient(
-            begin: start,
-            end: end,
-            colors: [
-              fade,
-              fade.withValues(alpha: 0.85),
-              fade.withValues(alpha: 0.5),
-              fade.withValues(alpha: 0.15),
-              fade.withValues(alpha: 0),
-            ],
-            stops: const [0, 0.2, 0.5, 0.8, 1],
-          ),
-        ),
+    return BakedGradient(
+      gradient: LinearGradient(
+        begin: start,
+        end: end,
+        colors: [
+          fade,
+          fade.withValues(alpha: 0.85),
+          fade.withValues(alpha: 0.5),
+          fade.withValues(alpha: 0.15),
+          fade.withValues(alpha: 0),
+        ],
+        stops: const [0, 0.12, 0.3, 0.48, 0.6],
       ),
     );
   }

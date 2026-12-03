@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +23,8 @@ import '../../../../util/platform_detection.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../../util/wheel_scroll_controller.dart';
 import '../../../navigation/destinations.dart';
+import '../../../widgets/baked_gradient.dart';
+import '../../../widgets/bounded_network_image.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/offline_aware_image.dart';
@@ -806,8 +807,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   }
 
   /// The art, blurred and dimmed, behind everything. It's decoded small and
-  /// stretched, which softens it for nothing where a live blur costs too
-  /// much.
+  /// stretched, which softens it for nothing, and any blur on top is drawn
+  /// once rather than on every frame.
   Widget _environment(AggregatedItem item) {
     final url = ownBackdropUrl(item);
     final showImage = widget.prefs.get(UserPreferences.detailsBackdropEnabled);
@@ -816,27 +817,21 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       children: [
         ColoredBox(color: AppColorScheme.background),
         if (showImage && url != null)
-          ImageFiltered(
-            enabled: GlassSettings.blursBackdrop,
-            imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-            child: OfflineAwareImage(
-              imageUrl: url,
-              fit: BoxFit.cover,
-              minDecodeWidth: 48,
-              maxDecodeWidth: 96,
-              filterQuality: FilterQuality.medium,
-              errorWidget: (_, _, _) => const SizedBox.shrink(),
-            ),
+          BoundedNetworkImage(
+            imageUrl: url,
+            fit: BoxFit.cover,
+            minWidth: 48,
+            maxWidth: 96,
+            blurSigma: GlassSettings.blursBackdrop ? 12 : 0,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
         ColoredBox(color: _shade(0.55)),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: Alignment(0, -0.1),
-              radius: 0.9,
-              colors: [_shade(0), _shade(0.5)],
-              stops: [0.35, 1],
-            ),
+        BakedGradient(
+          gradient: RadialGradient(
+            center: Alignment(0, -0.1),
+            radius: 0.9,
+            colors: [_shade(0), _shade(0.5)],
+            stops: [0.35, 1],
           ),
         ),
       ],
@@ -947,22 +942,18 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                   fit: StackFit.expand,
                   children: [
                     _art(item),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [_shade(0.95), _shade(0.74), _shade(0)],
-                          stops: [0, 0.5, 0.8],
-                        ),
+                    BakedGradient(
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [_shade(0.95), _shade(0.74), _shade(0)],
+                        stops: [0, 0.5, 0.8],
                       ),
                     ),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [_shade(0.5), _shade(0)],
-                          stops: [0, 0.62],
-                        ),
+                    BakedGradient(
+                      gradient: LinearGradient(
+                        colors: [_shade(0.5), _shade(0)],
+                        stops: [0, 0.62],
                       ),
                     ),
                   ],

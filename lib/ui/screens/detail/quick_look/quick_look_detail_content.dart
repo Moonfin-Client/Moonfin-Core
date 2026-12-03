@@ -12,6 +12,7 @@ import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../navigation/destinations.dart';
+import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/focus/focusable_button.dart';
 import '../../../widgets/fullscreen_backdrop_switcher.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
@@ -367,14 +368,12 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
                     duration: const Duration(milliseconds: 250),
                     alignment: const Alignment(0, -0.4),
                   ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [_surface.withValues(alpha: 0), _surface],
-                        stops: const [0.4, 1],
-                      ),
+                  BakedGradient(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [_surface.withValues(alpha: 0), _surface],
+                      stops: const [0.4, 1],
                     ),
                   ),
                 ],

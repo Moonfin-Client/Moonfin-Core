@@ -29,6 +29,7 @@ import '../../../../util/original_title.dart';
 import '../../../../util/wheel_scroll_controller.dart';
 import '../../../navigation/destinations.dart';
 import '../../../navigation/playback_launcher.dart';
+import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/focus/can_claim_initial_focus.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/logo_view.dart';
@@ -594,63 +595,55 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
           ColoredBox(color: Colors.black.withValues(alpha: alpha)),
         ],
         if (landscape) ...[
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  base.withValues(alpha: gradientScale),
-                  base.withValues(alpha: 0.90 * gradientScale),
-                  base.withValues(alpha: 0.45 * gradientScale),
-                  base.withValues(alpha: 0.0),
-                ],
-                stops: const [0.0, 0.35, 0.60, 0.85],
-              ),
+          BakedGradient(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                base.withValues(alpha: gradientScale),
+                base.withValues(alpha: 0.90 * gradientScale),
+                base.withValues(alpha: 0.45 * gradientScale),
+                base.withValues(alpha: 0.0),
+              ],
+              stops: const [0.0, 0.35, 0.60, 0.85],
             ),
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [
-                  base.withValues(alpha: gradientScale),
-                  base.withValues(alpha: 0.80 * gradientScale),
-                  base.withValues(alpha: 0.0),
-                ],
-                stops: const [0.0, 0.45, 0.80],
-              ),
+          BakedGradient(
+            gradient: LinearGradient(
+              begin: Alignment.bottomCenter,
+              end: Alignment.topCenter,
+              colors: [
+                base.withValues(alpha: gradientScale),
+                base.withValues(alpha: 0.80 * gradientScale),
+                base.withValues(alpha: 0.0),
+              ],
+              stops: const [0.0, 0.45, 0.80],
             ),
           ),
           // Modern's radial vignette, so the edges fall off the same way.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment.center,
-                radius: 1.05,
-                colors: [
-                  base.withValues(alpha: 0.0),
-                  base.withValues(alpha: 0.0),
-                  base.withValues(alpha: 0.32 * gradientScale),
-                ],
-                stops: const [0.0, 0.7, 1.0],
-              ),
+          BakedGradient(
+            gradient: RadialGradient(
+              center: Alignment.center,
+              radius: 1.05,
+              colors: [
+                base.withValues(alpha: 0.0),
+                base.withValues(alpha: 0.0),
+                base.withValues(alpha: 0.32 * gradientScale),
+              ],
+              stops: const [0.0, 0.7, 1.0],
             ),
           ),
         ] else
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  base.withValues(alpha: 0.15 * gradientScale),
-                  base.withValues(alpha: 0.45 * gradientScale),
-                  base.withValues(alpha: 0.85 * gradientScale),
-                ],
-                stops: const [0.0, 0.55, 1.0],
-              ),
+          BakedGradient(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                base.withValues(alpha: 0.15 * gradientScale),
+                base.withValues(alpha: 0.45 * gradientScale),
+                base.withValues(alpha: 0.85 * gradientScale),
+              ],
+              stops: const [0.0, 0.55, 1.0],
             ),
           ),
       ],

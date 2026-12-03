@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -28,6 +27,7 @@ import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:moonfin/ui/screens/detail/frost/frost_detail_content.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:moonfin/ui/widgets/bottom_nav/bottom_navbar.dart';
+import 'package:moonfin/ui/widgets/bounded_network_image.dart';
 import 'package:moonfin/ui/widgets/offline_aware_image.dart';
 import 'package:moonfin/ui/widgets/rating_display.dart';
 import 'package:moonfin/ui/widgets/seerr/seerr_image_urls.dart';
@@ -379,11 +379,9 @@ void main() {
     await pumpContent(tester, vm);
 
     final backdrop = find.byWidgetPredicate(
-      (widget) => widget is ImageFiltered && widget.child is OfflineAwareImage,
+      (widget) => widget is BoundedNetworkImage && widget.blurSigma > 0,
     );
-    final filteredImage = tester.widget<ImageFiltered>(backdrop);
-    expect(filteredImage.enabled, isTrue);
-    expect(filteredImage.imageFilter, ImageFilter.blur(sigmaX: 12, sigmaY: 12));
+    expect(tester.widget<BoundedNetworkImage>(backdrop).blurSigma, 12);
 
     await prefs.set(UserPreferences.detailsBackdropEnabled, false);
     await tester.pump();
