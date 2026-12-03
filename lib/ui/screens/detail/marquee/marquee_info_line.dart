@@ -112,6 +112,12 @@ class MarqueeInfoLine extends StatelessWidget {
     );
   }
 
+  /// A collection's titles, the ones the library lacks included.
+  List<AggregatedItem> get _collection => [
+    ...vm.collectionItems,
+    ...vm.missingCollectionItems,
+  ];
+
   List<String> _textOf(
     DetailMetadataItem entry,
     BuildContext context,
@@ -119,6 +125,25 @@ class MarqueeInfoLine extends StatelessWidget {
     UserPreferences prefs,
   ) {
     switch (entry) {
+      case DetailMetadataItem.year when item.type == 'BoxSet':
+        return [?marqueeYearSpan(_collection)];
+      case DetailMetadataItem.runtimeAndSeasons when item.type == 'BoxSet':
+        // How many films, then their total time, or how many the library
+        // holds when Seerr lists the others.
+        final owned = vm.collectionItems;
+        final missing = vm.missingCollectionItems;
+        if (owned.isEmpty && missing.isEmpty) return const [];
+        final total = owned.fold(
+          Duration.zero,
+          (sum, f) => sum + (f.runtime ?? Duration.zero),
+        );
+        return [
+          l10n.marqueeFilmCount(owned.length + missing.length),
+          if (missing.isNotEmpty)
+            l10n.marqueeInLibrary(owned.length)
+          else if (total > Duration.zero)
+            formatRuntimeShort(total),
+        ];
       case DetailMetadataItem.year:
         final date = formatDetailReleaseDate(
           item,
@@ -211,3 +236,15 @@ class _Pill extends StatelessWidget {
     );
   }
 }
+
+/// "2001–2003" from the titles' years, one year when they agree, null with
+/// none.
+String? marqueeYearSpan(List<AggregatedItem> items) {
+  final years = [for (final i in items) ?i.productionYear];
+  if (years.isEmpty) return null;
+  years.sort();
+  return years.first == years.last
+      ? '${years.first}'
+      : '${years.first}–${years.last}';
+}
+

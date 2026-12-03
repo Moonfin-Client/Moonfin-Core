@@ -15217,6 +15217,28 @@
   "@marqueeOpenSeason": {
     "description": "Tooltip of the button on a season poster of the Marquee details page that opens that season's tab"
   },
+  "marqueeFilmCount": "{count, plural, =1{1 film} other{{count} films}}",
+  "@marqueeFilmCount": {
+    "description": "How many films a collection holds, on the Marquee details page (kicker, info line, Play button stub)",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "marqueeFilmOf": "{position} of {count}",
+  "@marqueeFilmOf": {
+    "description": "Stub of a collection's Resume button on the Marquee details page: which film Play resumes, e.g. '2 of 3'",
+    "placeholders": {
+      "position": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
+  "marqueeInLibrary": "{count} in your library",
+  "@marqueeInLibrary": {
+    "description": "Info line of a collection on the Marquee details page: how many of its films the library holds, when Seerr lists the others",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "marqueeDirectPlayNo": "Transcodes on this device",
   "@marqueeDirectPlayNo": {
     "description": "Chip in the Details tab of the Marquee details page when the server has to convert the file for this device, followed by the reason"

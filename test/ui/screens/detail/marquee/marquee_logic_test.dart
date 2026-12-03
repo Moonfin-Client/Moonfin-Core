@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/preference/detail_metadata_layout.dart';
+import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_collection.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_detail_content.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_info_line.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_layout.dart';
@@ -141,6 +143,14 @@ void main() {
       MarqueeTab.details,
     ];
 
+    test('a collection keeps its Cast & Crew tab, its films on the first', () {
+      expect(marqueeTabsFor('BoxSet'), [
+        MarqueeTab.main,
+        MarqueeTab.people,
+        MarqueeTab.details,
+      ]);
+    });
+
     test('a movie has no Cast & Crew tab, a Seerr title no Extras', () {
       expect(marqueeTabsFor('Movie'), all);
       expect(marqueeTabsFor('Movie', seerrOnly: true), [
@@ -262,4 +272,117 @@ void main() {
       expect(MarqueeOpenOn.take('show'), isNull);
     });
   });
+
+  group('collection', () {
+    AggregatedItem film(
+      String id,
+      int year, {
+      bool played = false,
+      int ticks = 0,
+      String server = 's',
+    }) => AggregatedItem(
+      id: id,
+      serverId: server,
+      rawData: {
+        'Id': id,
+        'Name': id,
+        'Type': 'Movie',
+        'ProductionYear': year,
+        'UserData': {'Played': played, 'PlaybackPositionTicks': ticks},
+      },
+    );
+    final one = film('one', 2001);
+    final two = film('two', 2002);
+    final three = film('three', 2003);
+
+    test('the films follow the ids Play sorts its queue by, for any sort', () {
+      for (final sort in CollectionSortOption.values) {
+        expect(
+          marqueeCollectionFilms(
+            owned: [one, two, three],
+            missing: const [],
+            followPlayOrder: true,
+            sort: sort,
+            playOrder: ['three', 'one', 'two'],
+          ),
+          [three, one, two],
+          reason: sort.name,
+        );
+      }
+      // Play order off: the library's own order.
+      expect(
+        marqueeCollectionFilms(
+          owned: [one, two, three],
+          missing: const [],
+          followPlayOrder: false,
+          sort: CollectionSortOption.alphabetical,
+          playOrder: ['three', 'one', 'two'],
+        ),
+        [one, two, three],
+      );
+    });
+
+    test('a show in a collection takes its first episode\'s place', () {
+      final show = AggregatedItem(
+        id: 'show',
+        serverId: 's',
+        rawData: {'Id': 'show', 'Name': 'show', 'Type': 'Series'},
+      );
+      final episode = AggregatedItem(
+        id: 'e1',
+        serverId: 's',
+        rawData: {'Id': 'e1', 'Type': 'Episode', 'SeriesId': 'show'},
+      );
+      expect(
+        marqueeCollectionFilms(
+          owned: [one, show],
+          missing: const [],
+          followPlayOrder: true,
+          sort: CollectionSortOption.custom,
+          playOrder: ['e1', 'one'],
+          playItems: [episode, one],
+        ),
+        [show, one],
+      );
+    });
+
+    test('films the library lacks slot in by date, or go last', () {
+      final missing = film('gap', 2002, server: 'seerr');
+      List<AggregatedItem> films(CollectionSortOption sort) =>
+          marqueeCollectionFilms(
+            owned: [one, three],
+            missing: [missing],
+            followPlayOrder: true,
+            sort: sort,
+            playOrder: ['one', 'three'],
+          );
+      expect(films(CollectionSortOption.releaseAscending), [
+        one,
+        missing,
+        three,
+      ]);
+      expect(films(CollectionSortOption.alphabetical), [one, three, missing]);
+    });
+
+    test('Play starts where it stopped, else the first unwatched', () {
+      final started = film('two', 2002, ticks: 600000000);
+      expect(marqueeCollectionNext([film('a', 1, played: true), started, three]),
+          started);
+      expect(
+        marqueeCollectionNext([film('a', 1, played: true), two, three]),
+        two,
+      );
+      expect(marqueeCollectionNext(const []), isNull);
+      // "Resume" only part way through the set.
+      expect(marqueeCollectionResumes([one, two]), isFalse);
+      expect(marqueeCollectionResumes([film('a', 1, played: true), two]), isTrue);
+    });
+
+    test('the year span of the titles', () {
+      expect(marqueeYearSpan([three, one, two]), '2001–2003');
+      expect(marqueeYearSpan([one]), '2001');
+      expect(marqueeYearSpan(const []), isNull);
+    });
+  });
 }
+

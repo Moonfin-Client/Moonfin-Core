@@ -48,6 +48,9 @@ class MarqueeHero extends StatelessWidget {
   /// below don't move as picks change. TV and desktop series pages.
   final bool steady;
 
+  /// Said after NOW SHOWING: a collection's "3 films".
+  final String? kickerNote;
+
   const MarqueeHero({
     super.key,
     required this.item,
@@ -64,6 +67,7 @@ class MarqueeHero extends StatelessWidget {
     required this.onSynopsisDown,
     this.titleLine,
     this.steady = false,
+    this.kickerNote,
   });
 
   @override
@@ -71,7 +75,7 @@ class MarqueeHero extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final m = metrics;
     final kicker = Text(
-      l10n.marqueeNowShowing.toUpperCase(),
+      [l10n.marqueeNowShowing, ?kickerNote].join(' · ').toUpperCase(),
       style: TextStyle(
         fontSize: m.kickerFont,
         fontWeight: FontWeight.w700,
@@ -103,6 +107,9 @@ class MarqueeHero extends StatelessWidget {
       return [?marqueeEpisodeCode(item), item.name].join(' · ');
     }
     if (item.type == 'Season') return item.name;
+    // A collection's name, under its logo; without one the name is already
+    // the title in the logo's box.
+    if (item.type == 'BoxSet' && _hasLogo) return item.name;
     return sections.shows(DetailSection.tagline) ? item.tagline : null;
   }
 
@@ -138,7 +145,9 @@ class MarqueeHero extends StatelessWidget {
               color: MarqueeTheme.text,
             ),
           );
-    if (hug) {
+    // Only a logo hugs: the title as text keeps the box's height, at its
+    // foot, so a page without a logo keeps the same air.
+    if (hug && _hasLogo) {
       return SizedBox(
         width: size.width,
         child: Align(alignment: align, child: child),
@@ -192,9 +201,13 @@ class MarqueeHero extends StatelessWidget {
           style: TextStyle(
             fontSize: m.titleFont,
             fontWeight: FontWeight.w700,
-            // A tagline in italic; an episode's or a season's name upright.
+            // A tagline in italic; a name (episode, season, collection)
+            // upright.
             fontStyle:
-                titleLine == null && !episode && item.type != 'Season'
+                titleLine == null &&
+                    !episode &&
+                    item.type != 'Season' &&
+                    !(item.type == 'BoxSet' && _hasLogo)
                 ? FontStyle.italic
                 : FontStyle.normal,
             color: MarqueeTheme.text,

@@ -57,6 +57,21 @@ class _ItemsApi extends Mock implements ItemsApi {
   /// Seasons 4 and up, and a Specials season, with no episodes loaded.
   int extraSeasons = 0;
 
+  /// A collection's members, for every `getItems` the page makes.
+  List<Map<String, dynamic>>? members;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    final members = this.members;
+    if (invocation.memberName == #getItems && members != null) {
+      return Future.value(<String, dynamic>{
+        'Items': members,
+        'TotalRecordCount': members.length,
+      });
+    }
+    return super.noSuchMethod(invocation);
+  }
+
   @override
   Future<Map<String, dynamic>> getItem(
     String itemId, {
@@ -907,6 +922,77 @@ void main() {
     expect(tab('Season 2'), findsOneWidget);
     expect(tab('Seasons'), findsNothing);
     expect(find.text('Season 2 · 2 episodes'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a collection: its films in the order Play goes on the first tab, '
+      'its people on their own tab', (tester) async {
+    Map<String, dynamic> film(String name, int year, {Map? user}) => {
+      'Id': name,
+      'Name': name,
+      'Type': 'Movie',
+      'ProductionYear': year,
+      'RunTimeTicks': 2 * 60 * 60 * 10000000,
+      'UserData': user ?? {'Played': false},
+      'People': [
+        {'Id': 'p-$name', 'Name': 'Actor of $name', 'Type': 'Actor'},
+      ],
+    };
+    // The server's order, which Play follows by default.
+    itemsApi.members = [
+      film('Fellowship', 2001, user: {'Played': true}),
+      film(
+        'Towers',
+        2002,
+        user: {'Played': false, 'PlaybackPositionTicks': 600000000},
+      ),
+      film('Return', 2003),
+    ];
+    await openShow(
+      tester,
+      item: {'Id': 'show', 'Name': 'The Rings', 'Type': 'BoxSet'},
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Collection'), findsOneWidget);
+    expect(find.text('Cast & Crew'), findsOneWidget);
+    expect(find.text('NOW SHOWING · 3 FILMS'), findsOneWidget);
+    expect(find.textContaining('2001–2003 · '), findsOneWidget);
+    // No logo: the name keeps the logo's box (124 on desktop), so the hero
+    // keeps its air.
+    expect(
+      tester.getTopLeft(find.textContaining('2001–2003 · ')).dy -
+          tester.getBottomLeft(find.text('NOW SHOWING · 3 FILMS')).dy,
+      greaterThan(124),
+    );
+    // Part way through: Play resumes the second film.
+    expect(find.text('2 of 3'), findsOneWidget);
+    expect(find.text('Movies · 3'), findsOneWidget);
+    final x = [
+      for (final name in ['Fellowship', 'Towers', 'Return'])
+        tester.getTopLeft(find.text(name)).dx,
+    ];
+    expect(x, orderedEquals([...x]..sort()));
+    // The sort control, at the server's order.
+    expect(find.text('Server Order'), findsOneWidget);
+    // A new sort reorders Play's queue, and the row with it.
+    await tester.tap(find.text('Server Order'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Release Order (Descending)'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    final after = [
+      for (final name in ['Return', 'Towers', 'Fellowship'])
+        tester.getTopLeft(find.text(name)).dx,
+    ];
+    expect(after, orderedEquals([...after]..sort()));
+    // The people wait on their tab.
+    expect(find.text('Actor of Towers'), findsNothing);
+
+    await tester.tap(find.text('Cast & Crew'));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Actor of Towers'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));

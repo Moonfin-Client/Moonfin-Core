@@ -48,6 +48,11 @@ class MarqueeCard {
   final String? badgeItemId;
   final bool seerr;
 
+  /// A title the library lacks: its Seerr status and type, which the card
+  /// draws on the poster.
+  final int? seerrStatus;
+  final String? seerrMediaType;
+
   const MarqueeCard({
     required this.title,
     required this.onTap,
@@ -65,6 +70,8 @@ class MarqueeCard {
     this.itemType,
     this.badgeItemId,
     this.seerr = false,
+    this.seerrStatus,
+    this.seerrMediaType,
   });
 
   /// A library or Seerr title that opens its own page.
@@ -105,6 +112,8 @@ class MarqueeCard {
       itemType: item.type,
       badgeItemId: seerr ? null : item.id,
       seerr: seerr,
+      seerrStatus: item.seerrStatus,
+      seerrMediaType: item.seerrMediaType,
     );
   }
 }
@@ -154,12 +163,16 @@ class MarqueeRowTitle extends StatelessWidget {
   final MarqueeMetrics metrics;
   final ScrollController? controller;
 
+  /// A control at the end of the line, before the arrows (a sort button).
+  final Widget? trailing;
+
   const MarqueeRowTitle({
     super.key,
     required this.title,
     required this.metrics,
     this.count,
     this.controller,
+    this.trailing,
   });
 
   @override
@@ -175,13 +188,15 @@ class MarqueeRowTitle extends StatelessWidget {
       ),
     );
     final controller = this.controller;
-    if (controller == null || metrics.layout != MarqueeLayout.desktop) {
-      return text;
-    }
+    final arrows = controller != null && metrics.layout == MarqueeLayout.desktop;
+    final trailing = this.trailing;
+    if (!arrows && trailing == null) return text;
     return Row(
+      spacing: 12 * metrics.scale,
       children: [
         Expanded(child: text),
-        _RowArrows(controller: controller, metrics: metrics),
+        ?trailing,
+        if (arrows) _RowArrows(controller: controller, metrics: metrics),
       ],
     );
   }
@@ -230,6 +245,12 @@ class MarqueeCardRow extends StatefulWidget {
   /// The card the row opens on the first time, when it has no memory yet.
   final int? startIndex;
 
+  /// A control at the end of the title line.
+  final Widget? trailing;
+
+  /// The cards' width, when not the layout's own for their shape.
+  final double? cardWidth;
+
   /// Keyed by [hubKey]: a row taking another's place (season 1 for season
   /// 2, the seasons for the episodes) starts fresh, rather than keeping the
   /// other one's focus and place.
@@ -244,6 +265,8 @@ class MarqueeCardRow extends StatefulWidget {
     this.count,
     this.onFocusIndex,
     this.startIndex,
+    this.trailing,
+    this.cardWidth,
   }) : super(key: key ?? ValueKey(hubKey));
 
   @override
@@ -319,7 +342,7 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
     final prefs = GetIt.instance<UserPreferences>();
     final expansion = prefs.get(UserPreferences.cardFocusExpansion);
     final aspect = cards.first.aspectRatio;
-    final width = m.cardWidthFor(aspect);
+    final width = widget.cardWidth ?? m.cardWidthFor(aspect);
     final gap = marqueeCardGap(m, width);
     final headroom = MediaCard.focusHeadroom(
       width / aspect,
@@ -348,6 +371,7 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
             count: count,
             metrics: m,
             controller: _scroll,
+            trailing: widget.trailing,
           ),
         ),
         SizedBox(height: (m.isTv ? 10 : 12) * m.scale),
@@ -396,6 +420,8 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                     child: MediaCard(
                       width: width,
                       aspectRatio: aspect,
+                      seerrStatus: card.seerrStatus,
+                      seerrMediaType: card.seerrMediaType,
                       title: card.title,
                       subtitle: card.subtitle,
                       imageUrl: card.imageUrl,

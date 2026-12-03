@@ -1,10 +1,11 @@
 import '../../../../l10n/app_localizations.dart';
 
 /// The tabs a Marquee page can have.
-enum MarqueeTab { main, extras, similar, details }
+enum MarqueeTab { main, people, extras, similar, details }
 
 /// The tabs Marquee offers for an item of [type], in order. The cast and
-/// crew have no tab: they sit on the first one.
+/// crew sit on the first tab, except on a collection, whose first tab holds
+/// its films.
 List<MarqueeTab> marqueeTabsFor(String? type, {bool seerrOnly = false}) {
   if (seerrOnly) {
     return const [MarqueeTab.main, MarqueeTab.similar, MarqueeTab.details];
@@ -16,6 +17,7 @@ List<MarqueeTab> marqueeTabsFor(String? type, {bool seerrOnly = false}) {
       MarqueeTab.similar,
       MarqueeTab.details,
     ],
+    'BoxSet' => const [MarqueeTab.main, MarqueeTab.people, MarqueeTab.details],
     // ponytail: the other types get their tabs with their own tickets
     // (08 to 16); until then they show the first tab only.
     _ => const [MarqueeTab.main],
@@ -56,8 +58,10 @@ String marqueeTabLabel(MarqueeTab tab, String? type, AppLocalizations l10n) =>
         'Movie' => l10n.movie,
         'Video' || 'MusicVideo' => l10n.video,
         'Series' => l10n.series,
+        'BoxSet' => l10n.collection,
         _ => l10n.overview,
       },
+      MarqueeTab.people => l10n.castAndCrew,
       MarqueeTab.extras => l10n.extras,
       MarqueeTab.similar => l10n.similar,
       MarqueeTab.details => l10n.details,

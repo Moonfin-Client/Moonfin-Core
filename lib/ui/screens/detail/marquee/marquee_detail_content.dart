@@ -16,6 +16,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/seerr_preferences.dart';
 import '../../../../preference/user_preferences.dart';
+import '../collection_sort_dialog.dart';
 import '../../../../util/item_watch_state.dart';
 import '../../../navigation/destinations.dart';
 import '../../../../util/platform_detection.dart';
@@ -33,6 +34,7 @@ import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
 import '../item_detail_screen.dart';
 import 'marquee_bulbs.dart';
+import 'marquee_collection.dart';
 import 'marquee_details_tab.dart';
 import 'marquee_hero.dart';
 import 'marquee_layout.dart';
@@ -655,6 +657,22 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     }
 
     final seerrState = seerrItemTabState(_vm);
+    // A collection: its titles in Play's order, the one Play starts, and the
+    // ticket's stub ("2 of 3" while resuming, else how many films).
+    final films = item.type == 'BoxSet'
+        ? _collectionFilms(sections)
+        : const <AggregatedItem>[];
+    final owned = [
+      for (final f in films)
+        if (f.serverId != 'seerr') f,
+    ];
+    final nextFilm = marqueeCollectionNext(owned);
+    _boxSetStub = owned.isEmpty
+        ? null
+        : marqueeCollectionResumes(owned) && nextFilm != null
+        ? l10n.marqueeFilmOf(owned.indexOf(nextFilm) + 1, owned.length)
+        : l10n.marqueeFilmCount(owned.length);
+    final nextFilmVm = nextFilm == null ? null : _itemModels.of(nextFilm);
     final pieces = SeerrDetailPieces.resolve(seerrState, sections, l10n);
     final tabs = marqueeVisibleTabs(
       marqueeTabsFor(item.type, seerrOnly: _vm.isSeerrOnly),
@@ -689,7 +707,16 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         m,
       );
     } else {
-      content = _content(item, sections, pieces, seerrState, l10n, m);
+      content = _content(
+        item,
+        sections,
+        pieces,
+        seerrState,
+        l10n,
+        m,
+        films: films,
+        nextFilm: nextFilm,
+      );
     }
     _stops = [for (final s in content) ?s.node];
 
@@ -746,15 +773,28 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       sections: sections,
       compact: compact,
       strip: strip,
-      mediaLine: MarqueeMediaLine(
-        item: heroItem,
-        vm: heroVm,
-        selectedMediaSourceId: shown != null
-            ? _sourceIds[shown.id]
-            : widget.selectedMediaSourceId,
-        metrics: m,
-        showResolution: sections.shows(DetailSection.versionBadge),
-      ),
+      // A collection has no file of its own: the line is the film Play
+      // starts, once it is in.
+      mediaLine: item.type == 'BoxSet'
+          ? (MarqueeItemModels.isReady(nextFilmVm)
+                ? MarqueeMediaLine(
+                    item: nextFilmVm!.item!,
+                    vm: nextFilmVm,
+                    selectedMediaSourceId: null,
+                    metrics: m,
+                    showResolution: sections.shows(DetailSection.versionBadge),
+                  )
+                : const SizedBox.shrink())
+          : MarqueeMediaLine(
+              item: heroItem,
+              vm: heroVm,
+              selectedMediaSourceId: shown != null
+                  ? _sourceIds[shown.id]
+                  : widget.selectedMediaSourceId,
+              metrics: m,
+              showResolution: sections.shows(DetailSection.versionBadge),
+            ),
+      kickerNote: films.isEmpty ? null : l10n.marqueeFilmCount(films.length),
       overview: overviewText(shownSeason ?? heroItem),
       titleLine: shownSeason?.name,
       steady: isSeries && !m.isPhone,
@@ -942,7 +982,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       autoPlay: vm == null && widget.autoPlay,
       modernStyle: true,
       marqueeStyle: true,
-      marqueeStub: marqueeStub(item, next: rowVm.nextUp),
+      marqueeStub: item.type == 'BoxSet'
+          ? _boxSetStub
+          : marqueeStub(item, next: rowVm.nextUp),
       overflowAsMenu: true,
       // A compact screen's row shows one button more for the same count.
       maxVisibleButtonsOverride:
@@ -1099,6 +1141,13 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           has: pieces.similarItems.isNotEmpty,
         ),
       ],
+      MarqueeTab.people: [
+        (on: on(DetailSection.cast), has: _vm.actors.isNotEmpty),
+        (
+          on: on(DetailSection.crew),
+          has: _vm.directors.isNotEmpty || _vm.writers.isNotEmpty,
+        ),
+      ],
       MarqueeTab.details: [
         (on: on(DetailSection.mediaInfo), has: item.mediaSources.isNotEmpty),
         (on: on(DetailSection.studios), has: item.studios.isNotEmpty),
@@ -1116,9 +1165,15 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     SeerrDetailPieces pieces,
     SeerrMediaDetailState? seerrState,
     AppLocalizations l10n,
-    MarqueeMetrics m,
-  ) {
+    MarqueeMetrics m, {
+    List<AggregatedItem> films = const [],
+    AggregatedItem? nextFilm,
+  }) {
     switch (_tab) {
+      case MarqueeTab.main when item.type == 'BoxSet':
+        return [?_filmsRow(item, films, nextFilm, sections, l10n, m)];
+      case MarqueeTab.people:
+        return _people(item, sections, l10n, m);
       case MarqueeTab.main:
         final chapters = _chapters(item, sections, l10n, m);
         // The people live on the first tab, under the chapters.
@@ -1180,6 +1235,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
             ),
         ],
         m,
+        // TV keeps the season posters smaller than other posters, so the
+        // row fits under the hero and Down doesn't scroll the page.
+        cardWidth: m.isTv ? 74 : null,
         onFocusIndex: m.isPhone
             ? null
             : (i) {
@@ -1430,6 +1488,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     MarqueeMetrics m, {
     bool count = true,
     void Function(int index)? onFocusIndex,
+    double? cardWidth,
   }) {
     if (cards.isEmpty) return null;
     final node = pageNode('row-$id');
@@ -1444,6 +1503,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         hubKey: 'marquee-$id-${_vm.item?.id}',
         onVertical: _vertical(node),
         onFocusIndex: onFocusIndex,
+        cardWidth: cardWidth,
       ),
     );
   }
@@ -1524,6 +1584,87 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           );
         }(),
     ], m);
+  }
+
+  /// The stub of a collection's ticket, set as the page builds.
+  String? _boxSetStub;
+
+  /// A collection's titles in Play's order, with the ones the library lacks
+  /// when Seerr may show them (never in Kids Mode, whose rating check they
+  /// haven't had).
+  List<AggregatedItem> _collectionFilms(DetailSectionVisibility sections) {
+    final showMissing =
+        widget.prefs.get(UserPreferences.seerrShowMissingCollectionItems) &&
+        !widget.prefs.get(UserPreferences.kidsModeEnabled);
+    return marqueeCollectionFilms(
+      owned: _vm.collectionItems,
+      missing: showMissing ? _vm.missingCollectionItems : const [],
+      followPlayOrder: sections.shows(DetailSection.playlistOrder),
+      sort: _vm.collectionSort,
+      playOrder: _vm.flattenedIds,
+      playItems: _vm.collectionPlaylistItems,
+    );
+  }
+
+  FocusNode get _sortNode => pageNode('collection-sort');
+
+  /// The Films row: the collection's titles in Play's order, the one Play
+  /// starts first in line for focus. With the play order on, the sort
+  /// control ends its title line, and Up from the row stops on it.
+  _Section? _filmsRow(
+    AggregatedItem item,
+    List<AggregatedItem> films,
+    AggregatedItem? next,
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+    MarqueeMetrics m,
+  ) {
+    if (films.isEmpty) return null;
+    final node = pageNode('row-films');
+    final sortable = sections.shows(DetailSection.playlistOrder);
+    final vertical = _vertical(node);
+    String subtitle(AggregatedItem f) {
+      final runtime = f.runtime;
+      return [
+        if (f.productionYear != null) '${f.productionYear}',
+        if (f.serverId != 'seerr' && runtime != null && runtime > Duration.zero)
+          formatRuntimeShort(runtime),
+      ].join(' · ');
+    }
+
+    return (
+      node: node,
+      child: MarqueeCardRow(
+        title: l10n.movies,
+        count: films.length,
+        cards: [
+          for (final f in films)
+            MarqueeCard.item(context, f, _vm.imageApi, subtitle: subtitle(f)),
+        ],
+        metrics: m,
+        node: node,
+        hubKey: 'marquee-films-${item.id}-${_vm.collectionSort.name}',
+        startIndex: next == null ? null : films.indexOf(next),
+        onVertical: (isUp) {
+          if (isUp && sortable && _sortNode.context?.mounted == true) {
+            _sortNode.requestFocus();
+            return true;
+          }
+          return vertical(isUp);
+        },
+        trailing: sortable
+            ? MarqueeSortButton(
+                node: _sortNode,
+                label: getCollectionSortLabel(_vm.collectionSort, l10n),
+                metrics: m,
+                onPressed: () =>
+                    unawaited(showCollectionSortDialog(context, vm: _vm)),
+                onUp: () => moveUp(node),
+                onDown: () => _focus(node),
+              )
+            : null,
+      ),
+    );
   }
 
   List<_Section> _people(

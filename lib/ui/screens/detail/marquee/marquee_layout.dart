@@ -154,7 +154,9 @@ class MarqueeMetrics {
           ticketWidth: 220,
           iconCell: 40,
           wideCard: 168,
-          posterCard: 74,
+          // The share of the width desktop posters take (150 of 1440), so
+          // a poster's badges have room.
+          posterCard: 100,
           squareCard: 94,
           rowTitleFont: 14,
           personPhoto: 68,
