@@ -19,6 +19,7 @@ import 'package:moonfin/preference/preference_constants.dart'
     show DetailScreenStyle;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
+import 'package:moonfin/ui/widgets/focus/locked_focus_row.dart';
 import 'package:moonfin/ui/widgets/media_card.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -266,6 +267,14 @@ void main() {
       expect(find.text('Cast & Crew'), findsNothing);
       expect(find.text('Amy Adams'), findsOneWidget);
       expect(find.text('Directors and writers'), findsOneWidget);
+      // A row that slides sideways on every layout, the phone included.
+      expect(
+        find.ancestor(
+          of: find.text('Amy Adams'),
+          matching: find.byType(LockedFocusRow<Map<String, dynamic>>),
+        ),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Details'));
       await tester.pump(const Duration(milliseconds: 600));

@@ -149,8 +149,7 @@ class _PersonTile extends StatelessWidget {
   }
 }
 
-/// A titled group of people: a row that scrolls on TV and desktop, a grid of
-/// four on the phone.
+/// A titled group of people: a row that scrolls sideways, on every layout.
 class MarqueePeopleGroup extends StatelessWidget {
   final String title;
   final int? count;
@@ -179,48 +178,6 @@ class MarqueePeopleGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     if (people.isEmpty) return const SizedBox.shrink();
     final m = metrics;
-    if (m.isPhone) {
-      final header = Padding(
-        padding: EdgeInsets.only(right: m.side),
-        child: MarqueeRowTitle(title: title, count: count, metrics: m),
-      );
-      return Padding(
-        padding: EdgeInsets.only(right: m.side),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            header,
-            const SizedBox(height: 12),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final cell = constraints.maxWidth / 4;
-                return Wrap(
-                  runSpacing: 14,
-                  children: [
-                    for (final person in people)
-                      SizedBox(
-                        width: cell,
-                        child: Center(
-                          child: _PersonTile(
-                            person: person,
-                            imageApi: imageApi,
-                            metrics: m,
-                            focused: false,
-                            onTap: () =>
-                                openMarqueePerson(context, person, serverId),
-                          ),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      );
-    }
-
     final tileWidth = m.personPhoto + 24 * m.scale;
     final gap = (m.isTv ? 4.0 : 6.0) * m.scale;
     final height = m.personPhoto * 1.05 + 52 * m.scale;
@@ -252,7 +209,8 @@ class MarqueePeopleGroup extends StatelessWidget {
             height: height,
             itemExtent: tileWidth,
             itemSpacing: gap,
-            padding: const EdgeInsets.only(top: 4),
+            // Ends at the page margin, like the card rows.
+            padding: EdgeInsets.only(top: 4, right: m.side),
             clipBehavior: Clip.none,
             onTap: (_, person) => openMarqueePerson(context, person, serverId),
             onVerticalNavigation: onVertical,

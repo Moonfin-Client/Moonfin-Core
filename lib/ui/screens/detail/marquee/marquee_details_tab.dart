@@ -331,9 +331,11 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = metrics;
     final ink = textColor ?? MarqueeTheme.text;
+    // A long text (a Direct Play reason on a phone) wraps inside the chip
+    // rather than running past the screen.
     return Container(
-      height: (m.isTv ? 26.0 : 30.0) * m.scale,
-      padding: EdgeInsets.symmetric(horizontal: 14 * m.scale),
+      constraints: BoxConstraints(minHeight: (m.isTv ? 26.0 : 30.0) * m.scale),
+      padding: EdgeInsets.symmetric(horizontal: 14 * m.scale, vertical: 5),
       decoration: BoxDecoration(
         color: color ?? MarqueeTheme.bar,
         borderRadius: MarqueeTheme.circular(15 * m.scale),
@@ -343,12 +345,14 @@ class _Chip extends StatelessWidget {
         spacing: 6,
         children: [
           if (icon != null) Icon(icon, size: m.infoFont + 2, color: ink),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: m.infoFont,
-              fontWeight: FontWeight.w600,
-              color: ink,
+          Flexible(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: m.infoFont,
+                fontWeight: FontWeight.w600,
+                color: ink,
+              ),
             ),
           ),
         ],

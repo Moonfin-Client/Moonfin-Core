@@ -34,6 +34,10 @@ class MarqueeTabs extends StatefulWidget {
   final VoidCallback onDown;
   final VoidCallback? onLeftEdge;
 
+  /// The tab that opens a menu rather than a tab of its own (the phone's
+  /// season picker), drawn with a ▾ after its label.
+  final int? menuIndex;
+
   const MarqueeTabs({
     super.key,
     required this.labels,
@@ -45,6 +49,7 @@ class MarqueeTabs extends StatefulWidget {
     required this.onUp,
     required this.onDown,
     this.onLeftEdge,
+    this.menuIndex,
   });
 
   @override
@@ -120,6 +125,9 @@ class _MarqueeTabsState extends State<MarqueeTabs> {
           // A phone has nothing to focus with, so it never draws focus.
           final focused = !m.isPhone && Focus.of(context).hasFocus;
           final hovered = _hovered == index && !selected && !focused;
+          final ink = selected || focused || hovered
+              ? MarqueeTheme.text
+              : MarqueeTheme.muted;
           final pill = AnimatedContainer(
             duration: const Duration(milliseconds: 120),
             height: m.tabHeight,
@@ -141,17 +149,30 @@ class _MarqueeTabsState extends State<MarqueeTabs> {
             // label (within min and max) rather than stretched to the max.
             child: Center(
               widthFactor: 1,
-              child: Text(
-                widget.labels[index],
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: m.tabFont,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected || focused || hovered
-                      ? MarqueeTheme.text
-                      : MarqueeTheme.muted,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      widget.labels[index],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: m.tabFont,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+                  if (index == widget.menuIndex)
+                    Icon(
+                      Icons.expand_more_rounded,
+                      size: m.tabFont + 6,
+                      color: ink,
+                    ),
+                ],
               ),
             ),
           );

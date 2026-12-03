@@ -38,6 +38,7 @@ import 'marquee_hero.dart';
 import 'marquee_layout.dart';
 import 'marquee_media_line.dart';
 import 'marquee_people.dart';
+import 'marquee_phone_episodes.dart';
 import 'marquee_rows.dart';
 import 'marquee_series.dart';
 import 'marquee_tabs.dart';
@@ -402,31 +403,138 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
 
   /// Plays [episode] from its card's button, without picking it first: it
   /// goes in the hero and plays through its own strip, so its version and
-  /// tracks apply.
-  void _playEpisode(AggregatedItem episode) {
+  /// tracks apply. The phone's hero never changes: there the episode plays
+  /// through a strip kept off screen ([_offstageId]).
+  void _playEpisode(AggregatedItem episode, MarqueeMetrics m) {
     _pickTimer?.cancel();
+    if (m.isPhone) {
+      _itemModels.of(episode);
+      setState(() => _offstageId = _playWhenReady = episode.id);
+      return;
+    }
     setState(() {
       _pickedId = episode.id;
       _playWhenShown = episode.id;
     });
   }
 
+  /// The phone's off-screen strip: the episode last played from the list,
+  /// kept up so its launch can finish.
+  String? _offstageId;
+  String? _playWhenReady;
+
+  /// The phone's off-screen strip, once its episode is in, playing it the
+  /// first time.
+  Widget? _offstageStrip(MarqueeMetrics m) {
+    final id = _offstageId;
+    final vm = id == null ? null : _models?.peek(id);
+    if (id == null || vm == null || !MarqueeItemModels.isReady(vm)) {
+      return null;
+    }
+    final item = vm.item!;
+    final key = _rowKeys.putIfAbsent(id, GlobalKey.new);
+    if (_playWhenReady == id) {
+      _playWhenReady = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final row = key.currentState;
+        if (!mounted || row == null) return;
+        unawaited(row.playItem(context, item, resume: hasResumePosition(item)));
+      });
+    }
+    return Offstage(
+      child: _strip(
+        item,
+        m,
+        vm: vm,
+        key: key,
+        sourceId: _sourceIds[id],
+        detached: true,
+      ),
+    );
+  }
+
+  /// The phone's season picker: every season in a sheet, a tap opens it.
+  void _openSeasonSheet(
+    List<AggregatedItem> seasons,
+    AggregatedItem? current,
+    MarqueeMetrics m,
+  ) {
+    unawaited(
+      showMarqueeSheet(
+        context,
+        builder: (sheetContext) => MarqueeSeasonSheet(
+          seasons: seasons,
+          currentId: current?.id,
+          metrics: m,
+          posterOf: (s) => s.primaryImageTag == null
+              ? null
+              : _vm.imageApi.getPrimaryImageUrl(
+                  s.id,
+                  maxWidth: 150,
+                  tag: s.primaryImageTag,
+                ),
+          onPick: (s) {
+            Navigator.of(sheetContext).pop();
+            _openSeason(s);
+          },
+        ),
+      ),
+    );
+  }
+
+  /// The phone's episode sheet: the episode's own strip, media line and
+  /// details over the page, whose hero stays as it is.
+  void _openEpisodeSheet(AggregatedItem episode, MarqueeMetrics m) {
+    final vm = _itemModels.of(episode);
+    final sections = DetailSectionVisibility.of(widget.prefs);
+    final l10n = AppLocalizations.of(context);
+    final key = GlobalKey<DetailActionButtonsState>();
+    unawaited(
+      showMarqueeSheet(
+        context,
+        builder: (_) => MarqueeEpisodeSheet(
+          episode: episode,
+          vm: vm,
+          metrics: m,
+          overviewOf: overviewText,
+          strip: (item) => _strip(
+            item,
+            m,
+            vm: vm,
+            key: key,
+            sourceId: _sourceIds[item.id],
+            onSource: (source) {
+              setState(() => _sourceIds[item.id] = source);
+              unawaited(vm.load(mediaSourceId: source));
+            },
+            detached: true,
+          ),
+          mediaLine: (item) => MarqueeMediaLine(
+            item: item,
+            vm: vm,
+            selectedMediaSourceId: _sourceIds[item.id],
+            metrics: m,
+            showResolution: sections.shows(DetailSection.versionBadge),
+          ),
+          details: (item) => _details(
+            item,
+            vm,
+            sections,
+            SeerrDetailPieces.none,
+            m,
+            title: l10n.marqueeEpisodeDetails,
+            fileOnly: true,
+            sourceId: _sourceIds[item.id],
+          )?.child,
+        ),
+      ),
+    );
+  }
+
   /// Select on the episode in the hero plays it, through its own strip so
   /// its version and tracks apply. Select on another one, or a click, puts
-  /// it in the hero first. The phone plays it at once.
+  /// it in the hero first. The phone lists its episodes instead.
   void _onEpisode(AggregatedItem episode, int index, MarqueeMetrics m) {
-    if (m.isPhone) {
-      // ponytail: plays through the episode's own page; the phone's episode
-      // list and sheet (ticket 09) replace this.
-      context.push(
-        Destinations.item(
-          episode.id,
-          serverId: episode.serverId,
-          autoPlay: true,
-        ),
-      );
-      return;
-    }
     final row = _rowKeys[episode.id]?.currentState;
     final ready = _models?.peek(episode.id)?.item;
     if (_shownId == episode.id && row != null && ready != null) {
@@ -655,22 +763,41 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       onSynopsisDown: _toStrip,
     );
 
+    // A phone with more seasons than fit on one line keeps Specials and
+    // puts the rest behind one picker tab, which names the current season
+    // and opens the list of them all.
+    final picker =
+        m.isPhone && isSeries && tabs.length + seasons.length > m.tabsPerLine;
+    final pinned = picker
+        ? [?seasons.where((s) => s.indexNumber == 0).firstOrNull]
+        : seasons;
+    final inPicker = season != null && !pinned.contains(season);
     final tabBar = MarqueeTabs(
       labels: [
         for (final t in tabs) marqueeTabLabel(t, item.type, l10n),
-        for (final s in seasons) s.name,
+        for (final s in pinned) s.name,
+        if (picker) inPicker ? season.name : l10n.seasons,
       ],
-      selected: season != null
-          ? tabs.length + seasons.indexOf(season)
-          : tabs.indexOf(_tab),
+      selected: season == null
+          ? tabs.indexOf(_tab)
+          : tabs.length +
+                (inPicker ? pinned.length : pinned.indexOf(season)),
+      menuIndex: picker ? tabs.length + pinned.length : null,
       // A season's bulbs chase until its episodes are in.
       loading: season != null && !_vm.seriesEpisodesLoaded,
       metrics: m,
       nodes: [
         for (final t in tabs) _tabNode(t),
-        for (final s in seasons) _seasonNode(s),
+        for (final s in pinned) _seasonNode(s),
+        if (picker) pageNode('season-picker'),
       ],
-      onSelect: (i) => _select(tabs, seasons, i, m),
+      onSelect: (i) {
+        if (!picker || i < tabs.length) return _select(tabs, seasons, i, m);
+        if (i < tabs.length + pinned.length) {
+          return _openSeason(pinned[i - tabs.length]);
+        }
+        _openSeasonSheet(seasons, season, m);
+      },
       onUp: () {
         if (navbarIsTop) toNavbar();
       },
@@ -763,6 +890,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         else
           _art(item, m),
         page,
+        if (phone) ?_offstageStrip(m),
       ],
     );
   }
@@ -775,6 +903,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     GlobalKey<DetailActionButtonsState>? key,
     String? sourceId,
     ValueChanged<String?>? onSource,
+    bool detached = false,
   }) {
     final rowVm = vm ?? _vm;
     final prefLimit = widget.prefs.get(UserPreferences.detailButtonsMaxVisible);
@@ -793,17 +922,21 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           : sourceId,
       onSelectedMediaSourceChanged:
           onSource ?? widget.onSelectedMediaSourceChanged,
-      tvPlayFocusNode: widget.initialFocusNode,
-      upTarget: actionsUpProxy,
-      downTarget: _downProxy,
-      onRequestFocus: (target) {
-        if (target == _downProxy) {
-          _belowStrip();
-        } else {
-          target?.requestFocus();
-        }
-        return KeyEventResult.handled;
-      },
+      // A detached strip (the phone's sheet, or off screen) is a second one:
+      // the page's focus nodes stay with the page's own.
+      tvPlayFocusNode: detached ? null : widget.initialFocusNode,
+      upTarget: detached ? null : actionsUpProxy,
+      downTarget: detached ? null : _downProxy,
+      onRequestFocus: detached
+          ? null
+          : (target) {
+              if (target == _downProxy) {
+                _belowStrip();
+              } else {
+                target?.requestFocus();
+              }
+              return KeyEventResult.handled;
+            },
       onArrowRightAtEnd: () {},
       // Only the page's own row autoplays; an episode's row is for picking.
       autoPlay: vm == null && widget.autoPlay,
@@ -815,21 +948,24 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       maxVisibleButtonsOverride:
           (prefLimit > 0 ? math.min(prefLimit + 1, cap) : cap) -
           (detailIsCompact(context) ? 1 : 0),
-      actionsExpanded: widget.actionsExpanded,
-      onActionsExpandedChanged: widget.onActionsExpandedChanged,
+      actionsExpanded: detached ? null : widget.actionsExpanded,
+      onActionsExpandedChanged: detached
+          ? null
+          : widget.onActionsExpandedChanged,
       omitDownloads: true,
     );
     final strip = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Focus(
-          focusNode: actionsUpProxy,
-          onFocusChange: (focused) {
-            if (focused) _aboveStrip();
-          },
-          child: const SizedBox.shrink(),
-        ),
+        if (!detached)
+          Focus(
+            focusNode: actionsUpProxy,
+            onFocusChange: (focused) {
+              if (focused) _aboveStrip();
+            },
+            child: const SizedBox.shrink(),
+          ),
         // Every button on one line scrolls sideways, which needs a width.
         // ponytail: a fixed cap; measure the row if that reads wrong.
         if (prefLimit == -1 && !m.isPhone)
@@ -1090,6 +1226,38 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         ),
       ];
     }
+    final title = '${season.name} · ${l10n.episodeCount(episodes.length)}';
+    if (m.isPhone) {
+      // The phone lists them: the still plays, the row opens the sheet.
+      return [
+        (
+          node: null,
+          child: Padding(
+            padding: EdgeInsets.only(right: m.side),
+            child: Center(
+              child: SizedBox(
+                width: m.contentWidth,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MarqueeRowTitle(title: title, metrics: m),
+                    const SizedBox(height: 14),
+                    MarqueeEpisodeList(
+                      episodes: episodes,
+                      imageUrlOf: (e) => _episodeImage(e, m),
+                      overviewOf: overviewText,
+                      onPlay: (e) => _playEpisode(e, m),
+                      onOpen: (e) => _openEpisodeSheet(e, m),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ];
+    }
     final node = pageNode('episodes');
     if (_rowWhenIn == season.id) {
       _rowWhenIn = null;
@@ -1103,7 +1271,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       (
         node: node,
         child: MarqueeCardRow(
-          title: '${season.name} · ${l10n.episodeCount(episodes.length)}',
+          title: title,
           cards: [
             for (final (i, e) in episodes.indexed)
               _episodeCard(e, i, m, l10n, selected: e.id == picked?.id),
@@ -1135,6 +1303,28 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     ];
   }
 
+  /// An episode's still, or the show's art with series thumbnails on, so the
+  /// still stays hidden.
+  String? _episodeImage(AggregatedItem episode, MarqueeMetrics m) {
+    final maxWidth = (m.wideCard * 2).round();
+    if (widget.prefs.effectiveDetailUseSeriesThumbnails) {
+      final art = resolveSeriesLandscapeThumbnailUrl(
+        episode,
+        _vm.imageApi,
+        maxWidth: maxWidth,
+      );
+      if (art != null) return art;
+    }
+    final tag = episode.primaryImageTag;
+    return tag == null
+        ? null
+        : _vm.imageApi.getPrimaryImageUrl(
+            episode.id,
+            maxWidth: maxWidth,
+            tag: tag,
+          );
+  }
+
   /// An episode card: "E3 · Name", its runtime and the time left.
   MarqueeCard _episodeCard(
     AggregatedItem episode,
@@ -1153,35 +1343,14 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
             position < runtime
         ? l10n.timeRemaining(formatRuntimeShort(runtime - position))
         : null;
-    final maxWidth = (m.wideCard * 2).round();
-    // With series thumbnails on, an episode's still stays hidden.
-    final spoilerFree = widget.prefs.effectiveDetailUseSeriesThumbnails
-        ? resolveSeriesLandscapeThumbnailUrl(
-            episode,
-            _vm.imageApi,
-            maxWidth: maxWidth,
-          )
-        : null;
-    final tag = episode.primaryImageTag;
     return MarqueeCard(
-      title: [
-        if (episode.indexNumber != null) 'E${episode.indexNumber}',
-        episode.name,
-      ].join(' · '),
+      title: marqueeEpisodeTitle(episode),
       subtitle: [
         if (runtime != null && runtime > Duration.zero)
           formatRuntimeShort(runtime),
         ?left,
       ].join(' · '),
-      imageUrl:
-          spoilerFree ??
-          (tag == null
-              ? null
-              : _vm.imageApi.getPrimaryImageUrl(
-                  episode.id,
-                  maxWidth: maxWidth,
-                  tag: tag,
-                )),
+      imageUrl: _episodeImage(episode, m),
       aspectRatio: 16 / 9,
       onTap: () => _onEpisode(episode, index, m),
       onHover: m.isPhone ? null : () => _itemModels.of(episode),
@@ -1191,7 +1360,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           ? (
               icon: Icons.play_arrow_rounded,
               tooltip: l10n.play,
-              onTap: () => _playEpisode(episode),
+              onTap: () => _playEpisode(episode, m),
             )
           : null,
       isPlayed: episode.isPlayed,

@@ -7,6 +7,8 @@ import 'package:moonfin/ui/screens/detail/marquee/marquee_rows.dart';
 import 'package:moonfin/ui/widgets/focus/locked_focus_row.dart';
 import 'package:moonfin/ui/widgets/media_card.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
@@ -23,7 +25,9 @@ import 'package:moonfin/preference/preference_constants.dart'
     show DetailScreenStyle, RecommendationSystemSource;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_phone_episodes.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_series.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_tabs.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -49,6 +53,9 @@ class _PluginSync extends Mock implements PluginSyncService {}
 class _ItemsApi extends Mock implements ItemsApi {
   final pending = <String, Completer<Map<String, dynamic>>>{};
   int perSeason = 2;
+
+  /// Seasons 4 and up, and a Specials season, with no episodes loaded.
+  int extraSeasons = 0;
 
   @override
   Future<Map<String, dynamic>> getItem(
@@ -92,6 +99,24 @@ class _ItemsApi extends Mock implements ItemsApi {
         'ChildCount': 0,
         'SeriesId': 'show',
       },
+      if (extraSeasons > 0)
+        {
+          'Id': 'season-0',
+          'Name': 'Specials',
+          'Type': 'Season',
+          'IndexNumber': 0,
+          'ChildCount': 1,
+          'SeriesId': 'show',
+        },
+      for (var n = 4; n < 4 + extraSeasons; n++)
+        {
+          'Id': 'season-$n',
+          'Name': 'Season $n',
+          'Type': 'Season',
+          'IndexNumber': n,
+          'ChildCount': 3,
+          'SeriesId': 'show',
+        },
     ],
   };
 
@@ -213,11 +238,14 @@ void main() {
     WidgetTester tester, {
     InterfaceLayout layout = InterfaceLayout.desktop,
     Map<String, dynamic> item = show,
+    bool withPlayer = false,
   }) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = layout == InterfaceLayout.tv
-        ? const Size(1920, 1080)
-        : const Size(1440, 900);
+    tester.view.physicalSize = switch (layout) {
+      InterfaceLayout.tv => const Size(1920, 1080),
+      InterfaceLayout.phone => const Size(400, 870),
+      _ => const Size(1440, 900),
+    };
     addTearDown(tester.view.reset);
     PlatformDetection.setInterfaceLayout(layout);
     addTearDown(
@@ -228,12 +256,31 @@ void main() {
       DetailScreenStyle.marquee,
     );
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.buildTheme(ThemeRegistry.active),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const ItemDetailScreen(itemId: 'show'),
-      ),
+      withPlayer
+          // A router with a stand-in player, for a test that plays.
+          ? MaterialApp.router(
+              theme: AppTheme.buildTheme(ThemeRegistry.active),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: GoRouter(
+                routes: [
+                  GoRoute(
+                    path: '/',
+                    builder: (_, _) => const ItemDetailScreen(itemId: 'show'),
+                  ),
+                  GoRoute(
+                    path: Destinations.videoPlayer,
+                    builder: (_, _) => const Text('player'),
+                  ),
+                ],
+              ),
+            )
+          : MaterialApp(
+              theme: AppTheme.buildTheme(ThemeRegistry.active),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const ItemDetailScreen(itemId: 'show'),
+            ),
     );
     itemsApi.pending['show']!.complete(item);
     await tester.pump();
@@ -748,5 +795,120 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('on the phone a season lists its episodes: a row opens its '
+      'sheet, the still plays it, and the hero never changes', (tester) async {
+    await openShow(tester, layout: InterfaceLayout.phone, withPlayer: true);
+    await tester.tap(find.text('Season 2').first);
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.byType(MarqueeEpisodeList), findsOneWidget);
+    expect(find.byType(MarqueeCardRow), findsNothing);
+    expect(find.text('E2 · Episode 2.2'), findsOneWidget);
+    // The show stays in the hero.
+    expect(find.text('Remember my name.'), findsOneWidget);
+    final strips = find.byType(DetailActionButtons, skipOffstage: false);
+    final before = strips.evaluate().length;
+
+    // The row: the episode's sheet, its strip once the episode is in.
+    await tester.ensureVisible(find.text('E2 · Episode 2.2'));
+    await tester.tap(find.text('E2 · Episode 2.2'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.byType(MarqueeEpisodeSheet), findsOneWidget);
+    expect(find.text('S2 · E2'), findsOneWidget);
+    expect(find.text('Episode 2.2'), findsOneWidget);
+    itemsApi.pending['ep-2-2']!.complete(episode(2, 2));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(
+      find.descendant(
+        of: find.byType(MarqueeEpisodeSheet),
+        matching: find.byType(DetailActionButtons),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Overview 2.2'), findsWidgets);
+    expect(find.text('Remember my name.'), findsOneWidget);
+
+    // Closed, then the still of E1: it plays through a strip off screen.
+    Navigator.of(tester.element(find.byType(MarqueeEpisodeSheet))).pop();
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    final playback = GetIt.instance<PlaybackManager>();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(MarqueeEpisodeList),
+        matching: find.byIcon(Icons.play_circle_fill_rounded),
+      ).first,
+    );
+    await tester.pump();
+    itemsApi.pending['ep-2-1']!.complete(episode(2, 1));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(strips.evaluate().length, before + 1);
+    verify(playback.beginPlaybackPreparation).called(1);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('player'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('on the phone a chip with a long text wraps instead of '
+      'overflowing', (tester) async {
+    await openShow(
+      tester,
+      layout: InterfaceLayout.phone,
+      item: {
+        ...show,
+        'Studios': [
+          {'Name': 'A studio with a name far too long for one line', 'Id': 's'},
+        ],
+      },
+    );
+    final name = find.text('A studio with a name far too long for one line');
+    await tester.ensureVisible(name);
+    await tester.pump();
+    expect(tester.getSize(name).width, lessThanOrEqualTo(400));
+    // An overflow would have been reported as an exception.
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('on the phone a show with many seasons keeps one line of tabs: '
+      'Specials, then a picker that lists every season', (tester) async {
+    itemsApi.extraSeasons = 5;
+    await openShow(tester, layout: InterfaceLayout.phone);
+    Finder tab(String label) => find.descendant(
+      of: find.byType(MarqueeTabs),
+      matching: find.text(label),
+    );
+
+    expect(tab('Series'), findsOneWidget);
+    expect(tab('Specials'), findsOneWidget);
+    expect(tab('Seasons'), findsOneWidget);
+    expect(tab('Season 1'), findsNothing);
+    expect(tab('Season 8'), findsNothing);
+
+    await tester.tap(tab('Seasons'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.byType(MarqueeSeasonSheet), findsOneWidget);
+    final inSheet = find.descendant(
+      of: find.byType(MarqueeSeasonSheet),
+      matching: find.text('Season 2'),
+    );
+    expect(inSheet, findsOneWidget);
+    await tester.tap(inSheet);
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    // The sheet is gone, the picker names the season, and its list is up.
+    expect(find.byType(MarqueeSeasonSheet), findsNothing);
+    expect(tab('Season 2'), findsOneWidget);
+    expect(tab('Seasons'), findsNothing);
+    expect(find.text('Season 2 · 2 episodes'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
   });
 }
