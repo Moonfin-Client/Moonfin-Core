@@ -84,6 +84,58 @@ void main() {
     expect(activations, 3);
   });
 
+  testWidgets('holding select or pressing menu runs the long press', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    final playNode = FocusNode();
+    final restartNode = FocusNode();
+    addTearDown(playNode.dispose);
+    addTearDown(restartNode.dispose);
+
+    await tester.pumpWidget(
+      _TestApp(
+        child: NouveauActionButtons(
+          primaryAction: NouveauAction(
+            label: 'Play',
+            icon: Icons.play_arrow,
+            focusNode: playNode,
+            onPressed: () => calls.add('play'),
+            onLongPress: () => calls.add('play menu'),
+          ),
+          secondaryActions: [
+            NouveauAction(
+              label: 'Restart',
+              icon: Icons.restart_alt,
+              focusNode: restartNode,
+              onPressed: () => calls.add('restart'),
+              onLongPress: () => calls.add('restart menu'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    for (final node in [playNode, restartNode]) {
+      node.requestFocus();
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.select);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
+    }
+
+    expect(calls, [
+      'play menu',
+      'play',
+      'play menu',
+      'restart menu',
+      'restart',
+      'restart menu',
+    ]);
+  });
+
   testWidgets('directional callbacks and optional callbacks are safe', (
     tester,
   ) async {
