@@ -181,6 +181,8 @@ class PlatformDetection {
       _capabilityBool('supportsHevcHdr10Plus');
 
   static bool get supportsAv1 => _capabilityBool('supportsAv1');
+  /// Android only: an AV1 decoder that isn't software-only.
+  static bool get supportsAv1Hardware => _capabilityBool('supportsAv1Hardware');
   static bool get supportsAv1Main10 => _capabilityBool('supportsAv1Main10');
   static bool get supportsAv1DolbyVision =>
       _capabilityBool('supportsAv1DolbyVision');

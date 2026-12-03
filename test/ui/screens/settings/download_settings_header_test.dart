@@ -223,7 +223,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    final lastOption = find.text('Mobile (360p)');
+    final lastOption = find.text('Mobile • 500 kbps');
     expect(Focus.of(tester.element(lastOption)).hasFocus, isTrue);
     expect(scrollable.position.pixels, greaterThan(0));
     expect(tester.getBottomLeft(lastOption).dy, lessThan(360));

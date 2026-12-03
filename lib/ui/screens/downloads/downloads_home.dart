@@ -376,7 +376,7 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
       title: group.title,
       subtitle: isShow
           ? savedShowSubtitle(l10n, group)
-          : savedMediaSubtitle(first),
+          : savedMediaSubtitle(l10n, first),
       sizeLabel: formatBytes(group.totalBytes),
       posterPath: isShow
           ? containerArtwork[group.seriesId] ?? first.posterPath

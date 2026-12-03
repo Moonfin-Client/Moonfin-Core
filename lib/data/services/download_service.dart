@@ -6,6 +6,7 @@ import 'dart:math' show min;
 
 import 'package:background_downloader/background_downloader.dart' as bgd;
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
@@ -2255,6 +2256,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     DownloadQuality quality, {
     String? playSessionId,
     int? audioStreamIndex,
+    int androidSdk = 0,
   }) {
     if (!quality.isTranscoded || !_supportsTranscodedDownload(item.type)) {
       return _buildDirectItemDownloadUrl(item);
@@ -2264,7 +2266,12 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     final params = _baseDownloadParams(item);
 
     params['Static'] = 'false';
-    params['videoCodec'] = quality.videoCodec;
+    params.addAll(
+      downloadVideoParams(
+        isJellyfin: _client.serverType == ServerType.jellyfin,
+        androidSdk: androidSdk,
+      ),
+    );
     params['audioCodec'] = quality.audioCodec;
     if (quality.videoBitRate != null) {
       params['videoBitRate'] = quality.videoBitRate.toString();
@@ -2719,6 +2726,10 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
         activityResumeTicks = fullItem.playbackPositionTicks ?? 0;
       }
 
+      final androidSdk =
+          transcodePlaySessionId != null && PlatformDetection.isAndroid
+          ? (await DeviceInfoPlugin().androidInfo).version.sdkInt
+          : 0;
       final url =
           serverTicket?.url.toString() ??
           _buildDownloadUrl(
@@ -2727,6 +2738,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
             quality,
             playSessionId: transcodePlaySessionId,
             audioStreamIndex: audioStreamIndex,
+            androidSdk: androidSdk,
           );
       if (transcodePlaySessionId != null) {
         _startTranscodeStatusPolling(item.id, transcodePlaySessionId);
