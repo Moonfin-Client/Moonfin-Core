@@ -9,9 +9,10 @@ import 'package:dio/io.dart';
 import '../diagnostics/server_log_sink.dart';
 import 'client_certificates.dart';
 import 'insecure_certificates.dart';
+import 'request_priority.dart';
 import 'server_user_agent.dart';
 
-/// How many requests may be reaching the server at once.
+/// How many requests of one kind may be reaching the server at once.
 ///
 /// dart:io speaks HTTP/1.1 with no ALPN, so every request in flight is its own
 /// TCP and TLS handshake, where a browser multiplexes a whole screen over one
@@ -19,6 +20,10 @@ import 'server_user_agent.dart';
 /// multiplexing, and it keeps a screen from opening a burst that a reverse
 /// proxy reads as a flood.
 const _requestSlots = 6;
+
+/// Extra slots that only requests from the screen in front may use, so they
+/// never wait for a full set of background requests to finish.
+const _foregroundReserve = 2;
 
 /// How long a connection may sit unused before the pool drops it.
 ///
@@ -119,27 +124,40 @@ Interceptor _retryDeadConnection(Dio dio) => InterceptorsWrapper(
 /// the host failing to answer. A slot covers the connect and the wait for the
 /// headers. The body drains after that, bounded by the client's per host limit.
 class _SlotLimitedAdapter implements HttpClientAdapter {
-  _SlotLimitedAdapter(this._inner, this._free);
+  _SlotLimitedAdapter(this._inner, this._slots);
 
   final HttpClientAdapter _inner;
-  int _free;
-  final _waiting = Queue<Completer<void>>();
+  final int _slots;
+  int _foreground = 0;
+  int _background = 0;
+  final _waitingForeground = Queue<Completer<void>>();
+  final _waitingBackground = Queue<Completer<void>>();
 
-  Future<void> _acquire() {
-    if (_free > 0) {
-      _free--;
+  bool _canStart(bool background) => background
+      ? _foreground + _background < _slots
+      : _foreground < _slots &&
+            _foreground + _background < _slots + _foregroundReserve;
+
+  Future<void> _acquire(bool background) {
+    final waiting = background ? _waitingBackground : _waitingForeground;
+    if (waiting.isEmpty && _canStart(background)) {
+      background ? _background++ : _foreground++;
       return Future.value();
     }
     final waiter = Completer<void>();
-    _waiting.add(waiter);
+    waiting.add(waiter);
     return waiter.future;
   }
 
-  void _release() {
-    if (_waiting.isNotEmpty) {
-      _waiting.removeFirst().complete();
-    } else {
-      _free++;
+  void _release(bool background) {
+    background ? _background-- : _foreground--;
+    while (_waitingForeground.isNotEmpty && _canStart(false)) {
+      _foreground++;
+      _waitingForeground.removeFirst().complete();
+    }
+    while (_waitingBackground.isNotEmpty && _canStart(true)) {
+      _background++;
+      _waitingBackground.removeFirst().complete();
     }
   }
 
@@ -149,11 +167,12 @@ class _SlotLimitedAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    await _acquire();
+    final background = isBackgroundRequest;
+    await _acquire(background);
     try {
       return await _inner.fetch(options, requestStream, cancelFuture);
     } finally {
-      _release();
+      _release(background);
     }
   }
 

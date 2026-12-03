@@ -368,10 +368,25 @@ class HomeViewModel extends ChangeNotifier {
   /// [newSectionsOnly] loads just the sections that have no rows yet, such as
   /// the Seerr rows that show up once Seerr signs in, and leaves the others
   /// as they are.
+  ///
+  /// Home's rows go out as background requests, so a screen opened while
+  /// they load gets its own requests through first.
   Future<void> load({
     bool preserveExisting = false,
     bool forceRefresh = false,
     bool newSectionsOnly = false,
+  }) => runAsBackgroundRequests(
+    () => _load(
+      preserveExisting: preserveExisting,
+      forceRefresh: forceRefresh,
+      newSectionsOnly: newSectionsOnly,
+    ),
+  );
+
+  Future<void> _load({
+    required bool preserveExisting,
+    required bool forceRefresh,
+    required bool newSectionsOnly,
   }) async {
     _checkAndTriggerDailyExternalRowsRefresh();
     if (_isLoading) {
