@@ -29,7 +29,7 @@
     "@username": {
         "description": "Username field label"
     },
-    "quickConnectInstruction": "Geben Sie diesen Code an einem bereits angemeldeten Client ein:",
+    "quickConnectInstruction": "Gib diesen Code im Web-Dashboard deines Servers ein:",
     "@quickConnectInstruction": {
         "description": "Instruction text for Quick Connect code entry"
     },
@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin konnte nicht auf den Schlüsselbund Ihres Systems zugreifen. Sie können sich trotzdem anmelden, aber die sichere Speicherung des Anmeldetokens ist möglicherweise erst verfügbar, wenn der Schlüsselbund entsperrt wurde.",
+    "secureStorageUnavailableMessage": "Moonfin konnte nicht auf den Schlüsselbund deines Systems zugreifen. Du kannst dich trotzdem anmelden, aber die sichere Speicherung des Anmeldetokens ist möglicherweise erst verfügbar, wenn der Schlüsselbund entsperrt ist.",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -2056,7 +2056,7 @@
             }
         }
     },
-    "reloadReaderPlatformHint": "Verwenden Sie „Reader neu laden“, nachdem Sie zu einer unterstützten Plattform (Android, iOS oder macOS) gewechselt haben.",
+    "reloadReaderPlatformHint": "Verwende „Reader neu laden“, nachdem du zu einer unterstützten Plattform (Android, iOS, macOS) gewechselt hast.",
     "@reloadReaderPlatformHint": {
         "description": "Hint text in fallback reader mode"
     },
@@ -2266,7 +2266,7 @@
     "@seerr": {
         "description": "Seerr brand name"
     },
-    "savedMedia": "Gespeicherte Medien",
+    "savedMedia": "Downloads",
     "@savedMedia": {
         "description": "Header title for saved/downloaded media screen"
     },
@@ -2773,7 +2773,7 @@
     "@fit": {
         "description": "Zoom mode: fit"
     },
-    "autoCrop": "Automatisch zuschneiden",
+    "autoCrop": "Zoomen zum Füllen",
     "@autoCrop": {
         "description": "Zoom mode: auto crop"
     },
@@ -3462,7 +3462,7 @@
     "@mediaBarMode": {
         "description": "Setting for choosing media bar style"
     },
-    "mediaBarModeDescription": "Wählen Sie zwischen verschiedenen Stilen für die Medienleiste oder schalten Sie die Medienleiste aus",
+    "mediaBarModeDescription": "Wähle zwischen verschiedenen Stilen für die Medienleiste oder schalte die Medienleiste aus",
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
@@ -4648,7 +4648,7 @@
     "paths": "Pfade:",
     "adminDisableUser": "Benutzer deaktivieren",
     "adminEnableUser": "Benutzer aktivieren",
-    "adminDisableUserConfirm": "{name} deaktivieren? Sie können sich nicht anmelden.",
+    "adminDisableUserConfirm": "{name} deaktivieren? Die Person kann sich dann nicht mehr anmelden.",
     "@adminDisableUserConfirm": {
         "placeholders": {
             "name": {
@@ -4656,7 +4656,7 @@
             }
         }
     },
-    "adminEnableUserConfirm": "{name} aktivieren? Sie können sich erneut anmelden.",
+    "adminEnableUserConfirm": "{name} aktivieren? Die Person kann sich dann wieder anmelden.",
     "@adminEnableUserConfirm": {
         "placeholders": {
             "name": {
@@ -4758,7 +4758,7 @@
     "adminConfirmPassword": "Passwort bestätigen",
     "adminSetPassword": "Passwort festlegen",
     "adminResetPassword": "Passwort zurücksetzen",
-    "adminDeleteUserConfirm": "Sind Sie sicher, dass Sie {name} löschen möchten?",
+    "adminDeleteUserConfirm": "Möchtest du {name} wirklich löschen?",
     "@adminDeleteUserConfirm": {
         "placeholders": {
             "name": {
@@ -4966,7 +4966,7 @@
         }
     },
     "adminUninstallPlugin": "Plugin deinstallieren",
-    "adminUninstallPluginConfirm": "Sind Sie sicher, dass Sie „{name}“ deinstallieren möchten?",
+    "adminUninstallPluginConfirm": "Möchtest du „{name}“ wirklich deinstallieren?",
     "@adminUninstallPluginConfirm": {
         "placeholders": {
             "name": {
@@ -5079,7 +5079,7 @@
     "adminRevisionHistory": "Änderungshistorie",
     "adminNoChangelog": "Kein Änderungsprotokoll verfügbar.",
     "adminRemoveRepository": "Repository entfernen",
-    "adminRemoveRepositoryConfirm": "Sind Sie sicher, dass Sie „{name}“ entfernen möchten?",
+    "adminRemoveRepositoryConfirm": "Möchtest du „{name}“ wirklich entfernen?",
     "@adminRemoveRepositoryConfirm": {
         "placeholders": {
             "name": {
@@ -5601,7 +5601,7 @@
             }
         }
     },
-    "adminMetadataChooseImage": "Wählen Sie das Bild {imageType}",
+    "adminMetadataChooseImage": "Bild für {imageType} auswählen",
     "@adminMetadataChooseImage": {
         "placeholders": {
             "imageType": {
@@ -5681,7 +5681,7 @@
         }
     },
     "adminReposRemoveTitle": "Repository entfernen",
-    "adminReposRemoveConfirm": "Sind Sie sicher, dass Sie „{name}“ entfernen möchten?",
+    "adminReposRemoveConfirm": "Möchtest du „{name}“ wirklich entfernen?",
     "@adminReposRemoveConfirm": {
         "placeholders": {
             "name": {
@@ -5966,7 +5966,7 @@
     "offlineServerUnavailable": "Mit dem Internet verbunden, aber der aktuelle Server ist nicht erreichbar.",
     "offlineNoInternet": "Du bist offline. Nur heruntergeladene Inhalte sind verfügbar.",
     "offlineSwitchServer": "Server wechseln",
-    "offlineSavedMedia": "Gespeicherte Medien",
+    "offlineSavedMedia": "Downloads",
     "castGoogleCast": "Google Cast",
     "castAirPlay": "AirPlay",
     "castDlna": "DLNA",
@@ -5989,7 +5989,7 @@
     },
     "castDeviceVolume": "Gerätelautstärke",
     "castVolumeUnavailable": "Nicht verfügbar",
-    "castStopKind": "Stoppen Sie {kind}",
+    "castStopKind": "{kind} stoppen",
     "@castStopKind": {
         "placeholders": {
             "kind": {
@@ -6003,7 +6003,7 @@
     "pinSetTitle": "PIN festlegen",
     "pinEnterTitle": "PIN eingeben",
     "pinReenterToConfirm": "Gib deine PIN zur Bestätigung erneut ein",
-    "pinEnterNDigit": "Geben Sie eine {length}-stellige PIN ein",
+    "pinEnterNDigit": "Gib eine {length}-stellige PIN ein",
     "@pinEnterNDigit": {
         "placeholders": {
             "length": {
@@ -6011,7 +6011,7 @@
             }
         }
     },
-    "pinEnterYourNDigit": "Geben Sie Ihre {length}-stellige PIN ein",
+    "pinEnterYourNDigit": "Gib deine {length}-stellige PIN ein",
     "@pinEnterYourNDigit": {
         "placeholders": {
             "length": {
@@ -6242,7 +6242,7 @@
     "@enableDtsPassthrough": {
         "description": "Description for DTS passthrough"
     },
-    "unpauseRewind": "Unterbrechen Sie die Pause des Rücklaufs",
+    "unpauseRewind": "Pause nach Zurückspulen aufheben",
     "@unpauseRewind": {
         "description": "Setting for rewinding a little when resuming from pause"
     },
@@ -6258,7 +6258,7 @@
     "@subtitleCustomization": {
         "description": "Title of the subtitle customization screen"
     },
-    "subtitleCustomizationDescription": "Passen Sie das Erscheinungsbild der Untertitel an",
+    "subtitleCustomizationDescription": "Erscheinungsbild der Untertitel anpassen",
     "@subtitleCustomizationDescription": {
         "description": "Subtitle for the subtitle customization tile"
     },
@@ -6266,7 +6266,7 @@
     "@subtitlePreviewText": {
         "description": "Sample text shown in the subtitle live preview"
     },
-    "libraryVisibilityDescription": "Schalten Sie die Sichtbarkeit der Startseite pro Bibliothek um. Starten Sie Moonfin neu, damit die Änderungen wirksam werden.",
+    "libraryVisibilityDescription": "Sichtbarkeit auf der Startseite pro Bibliothek umschalten. Starte Moonfin neu, damit die Änderungen wirksam werden.",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
@@ -6283,7 +6283,7 @@
             }
         }
     },
-    "readReleaseNotes": "Lesen Sie die Versionshinweise",
+    "readReleaseNotes": "Versionshinweise lesen",
     "@readReleaseNotes": {
         "description": "Option to read the release notes in a browser"
     },
@@ -6291,11 +6291,11 @@
     "@downloadingUpdate": {
         "description": "Label shown while an update is being downloaded"
     },
-    "updateDownloadFailed": "Der Update-Download ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "updateDownloadFailed": "Der Download des Updates ist fehlgeschlagen. Bitte versuche es erneut.",
     "@updateDownloadFailed": {
         "description": "Error shown when the update download fails"
     },
-    "openReleasesPage": "Öffnen Sie die Seite „Veröffentlichungen“.",
+    "openReleasesPage": "Seite „Releases“ öffnen",
     "@openReleasesPage": {
         "description": "Option to open the GitHub releases page in a browser (Linux)"
     },
@@ -6353,8 +6353,8 @@
     "adminUserSettings": "Benutzereinstellungen",
     "adminLibraryAccess": "Zugang zur Bibliothek",
     "adminDeviceAndChannelAccess": "Geräte- und Kanalzugriff",
-    "adminEnableAllDevices": "Ermöglichen Sie den Zugriff auf alle Geräte",
-    "adminEnableAllChannels": "Ermöglichen Sie den Zugriff auf alle Kanäle",
+    "adminEnableAllDevices": "Zugriff auf alle Geräte erlauben",
+    "adminEnableAllChannels": "Zugriff auf alle Kanäle erlauben",
     "adminResetPasswordWarning": "Dadurch wird das Passwort entfernt. Der Benutzer kann sich ohne Passwort anmelden.",
     "adminServerReturnedHttp": "Der Server hat HTTP {status} zurückgegeben.",
     "@adminServerReturnedHttp": {
@@ -6379,12 +6379,12 @@
     },
     "adminMappingJsonHint": "Beispiel: Mappings der JSON-Nutzlast",
     "syncPlayDisabledTitle": "SyncPlay deaktiviert",
-    "syncPlayDisabledMessage": "Aktivieren Sie SyncPlay in den Einstellungen, um die synchronisierte Wiedergabe zu verwenden.",
+    "syncPlayDisabledMessage": "Aktiviere SyncPlay in den Einstellungen, um die synchronisierte Wiedergabe zu nutzen.",
     "syncPlayServerUnsupportedTitle": "Server nicht unterstützt",
     "syncPlayServerUnsupportedMessage": "SyncPlay erfordert einen Jellyfin-Server. Der aktuelle Server unterstützt dies nicht.",
     "syncPlayGroupFallbackName": "SyncPlay-Gruppe",
     "syncPlayGroupTooltip": "SyncPlay-Gruppe",
-    "syncPlayParticipantCount": "{count, plural, one {# Teilnehmer} other {# Teilnehmer}}",
+    "syncPlayParticipantCount": "{count, plural, one {{count} Teilnehmer} other {{count} Teilnehmer}}",
     "@syncPlayParticipantCount": {
         "description": "Participant count label shown in SyncPlay UI",
         "placeholders": {
@@ -6394,14 +6394,14 @@
         }
     },
     "syncPlayIgnoreWait": "Warten ignorieren",
-    "syncPlayIgnoreWaitSubtitle": "Halten Sie die Gruppe nicht auf, während dieses Gerät puffert",
-    "syncPlayContinueLocallyNoWait": "Fahren Sie lokal fort, ohne auf langsame Mitglieder zu warten",
+    "syncPlayIgnoreWaitSubtitle": "Die Gruppe nicht aufhalten, während dieses Gerät puffert",
+    "syncPlayContinueLocallyNoWait": "Lokal weiterspielen, ohne auf langsame Mitglieder zu warten",
     "syncPlayRepeat": "Wiederholen",
     "syncPlayRepeatOne": "Eins",
     "syncPlayShuffleModeShuffled": "Gemischt",
     "syncPlayShuffleModeSorted": "Sortiert",
     "syncPlaySyncCurrentQueue": "Aktuelle Wiedergabewarteschlange synchronisieren",
-    "syncPlaySyncCurrentQueueSubtitle": "Ersetzen Sie die Gruppenwarteschlange durch das, was lokal abgespielt wird",
+    "syncPlaySyncCurrentQueueSubtitle": "Die Warteschlange der Gruppe durch das ersetzen, was lokal läuft",
     "syncPlayLeaveGroup": "Gruppe verlassen",
     "syncPlayGroupQueue": "Gruppenwarteschlange",
     "syncPlayQueueItemFallback": "Artikel {index}",
@@ -6414,14 +6414,14 @@
         }
     },
     "syncPlayPlayNow": "Jetzt spielen",
-    "syncPlayCreateNewGroup": "Erstellen Sie eine neue Gruppe",
+    "syncPlayCreateNewGroup": "Neue Gruppe erstellen",
     "syncPlayGroupName": "Gruppenname",
     "syncPlayDefaultGroupName": "Meine SyncPlay-Gruppe",
     "syncPlayCreateGroup": "Gruppe erstellen",
     "syncPlayAvailableGroups": "Verfügbare Gruppen",
     "syncPlayNoGroupsAvailable": "Keine Gruppen verfügbar",
     "syncPlayJoinGroupQuestion": "Der SyncPlay-Gruppe beitreten?",
-    "syncPlayJoinGroupWarning": "Der Beitritt zu einer SyncPlay-Gruppe kann Ihre aktuelle Wiedergabewarteschlange ersetzen. Weitermachen?",
+    "syncPlayJoinGroupWarning": "Wenn du einer SyncPlay-Gruppe beitrittst, wird deine aktuelle Warteschlange möglicherweise ersetzt. Fortfahren?",
     "syncPlayJoin": "Verbinden",
     "syncPlayStateIdle": "Leerlauf",
     "syncPlayStateWaiting": "Warten",
@@ -6446,7 +6446,7 @@
         }
     },
     "syncPlayAccessDeniedTitle": "SyncPlay-Zugriff verweigert",
-    "syncPlayAccessDeniedMessage": "Sie haben keinen Zugriff auf ein oder mehrere Elemente in dieser SyncPlay-Gruppe. Bitten Sie den Gruppenbesitzer, die Bibliotheksberechtigungen zu überprüfen oder eine andere Warteschlange auszuwählen.",
+    "syncPlayAccessDeniedMessage": "Du hast keinen Zugriff auf ein oder mehrere Elemente in dieser SyncPlay-Gruppe. Bitte den Besitzer der Gruppe, die Bibliotheksberechtigungen zu prüfen oder eine andere Warteschlange zu wählen.",
     "syncPlaySyncingPlaybackToGroup": "Synchronisierung der Wiedergabe mit {groupName}",
     "@syncPlaySyncingPlaybackToGroup": {
         "description": "Snackbar message shown when starting playback in a SyncPlay group",
@@ -6459,11 +6459,11 @@
     "voiceSearchUnavailable": "Die Sprachsuche ist nicht verfügbar.",
     "dolbyVisionDirectPlayFailedTitle": "Dolby Vision Direct-Wiedergabe fehlgeschlagen",
     "dolbyVisionDirectPlayFailedMessage": "Die direkte Wiedergabe dieses Dolby Vision-Streams konnte nicht gestartet werden. Mit Server-Transkodierung erneut versuchen?",
-    "retryWithTranscode": "Versuchen Sie es erneut mit Transkodierung",
+    "retryWithTranscode": "Mit Transkodierung erneut versuchen",
     "dolbyVisionNotSupportedTitle": "Dolby Vision wird nicht unterstützt",
-    "dolbyVisionNotSupportedMessage": "Dieses Gerät kann Dolby Vision-Inhalte nicht direkt dekodieren. Verwenden Sie HDR10-Fallback oder fordern Sie Server-Transkodierung an.",
+    "dolbyVisionNotSupportedMessage": "Dieses Gerät kann Dolby-Vision-Inhalte nicht direkt dekodieren. Verwende den HDR10-Fallback oder fordere eine Transkodierung durch den Server an.",
     "rememberMyChoice": "Erinnere dich an meine Wahl",
-    "playHdr10Fallback": "Spielen Sie HDR10-Fallback",
+    "playHdr10Fallback": "Mit HDR10-Fallback abspielen",
     "requestTranscode": "Transkodierung anfordern",
     "integrationRowsDiscoveredCount": "{count, plural, one {# Zeile gefunden} other {# Zeilen gefunden}}",
     "@integrationRowsDiscoveredCount": {
@@ -6483,7 +6483,7 @@
     "@playerTooltipUnlockOrientation": {
         "description": "Tooltip label for unlocking orientation lock in player"
     },
-    "settingsAdministrationSubtitle": "Greifen Sie auf das Serververwaltungsfenster zu",
+    "settingsAdministrationSubtitle": "Serververwaltung öffnen",
     "settingsAccountSecurity": "Konto & Sicherheit",
     "settingsAccountSecuritySubtitle": "Authentifizierung, PIN-Code und Kindersicherung",
     "settingsPersonalization": "Personalisierung",
@@ -6506,12 +6506,12 @@
     "settingsHomePageSubtitle": "Abschnitte, Bildtypen, Überlagerungen und Medienvorschauen",
     "settingsLibrariesSubtitle": "Sichtbarkeit der Bibliothek, Ordneransicht und Verhalten bei mehreren Servern",
     "settingsTwentyFourHourClock": "24-Stunden-Uhr",
-    "settingsTwentyFourHourClockSubtitle": "Verwenden Sie überall dort, wo die Uhr angezeigt wird, das 24-Stunden-Format.",
-    "settingsShowShuffleButtonInNavigation": "Zeigen Sie die Zufallsschaltfläche in der Navigationsleiste an.",
-    "settingsShowGenresButtonInNavigation": "Zeigen Sie die Schaltfläche „Genres“ in der Navigationsleiste an.",
-    "settingsShowFavoritesButtonInNavigation": "Zeigen Sie die Favoritenschaltfläche in der Navigationsleiste an.",
-    "settingsShowLibrariesButtonInNavigation": "Zeigen Sie die Schaltfläche „Bibliotheken“ in der Navigationsleiste an.",
-    "settingsLibraryVisibilitySubtitle": "Schalten Sie die Sichtbarkeit der Startseite pro Bibliothek um. Starten Sie Moonfin neu, damit die Änderungen wirksam werden.",
+    "settingsTwentyFourHourClockSubtitle": "Überall, wo die Uhr angezeigt wird, das 24-Stunden-Format verwenden",
+    "settingsShowShuffleButtonInNavigation": "Die Zufallswiedergabe-Schaltfläche in der Navigationsleiste anzeigen",
+    "settingsShowGenresButtonInNavigation": "Die Schaltfläche „Genres“ in der Navigationsleiste anzeigen",
+    "settingsShowFavoritesButtonInNavigation": "Die Favoriten-Schaltfläche in der Navigationsleiste anzeigen",
+    "settingsShowLibrariesButtonInNavigation": "Die Schaltfläche „Bibliotheken“ in der Navigationsleiste anzeigen",
+    "settingsLibraryVisibilitySubtitle": "Sichtbarkeit auf der Startseite pro Bibliothek umschalten. Starte Moonfin neu, damit die Änderungen wirksam werden.",
     "settingsMediaBarAndLocalPreviews": "Medienleiste und lokale Vorschauen",
     "settingsVisualOverlays": "Visuelle Überlagerungen",
     "settingsSeasonalSurprise": "Saisonale Überraschung",
@@ -6521,7 +6521,7 @@
     "settingsHigh": "Hoch",
     "settingsLow": "Niedrig",
     "settingsCustomPath": "Benutzerdefinierter Pfad",
-    "settingsEnterDownloadFolderPath": "Geben Sie den Pfad zum Download-Ordner ein",
+    "settingsEnterDownloadFolderPath": "Pfad zum Download-Ordner eingeben",
     "settingsConcurrentDownloads": "Gleichzeitige Downloads",
     "settingsConcurrentDownloadsDescription": "Maximale Anzahl von Elementen, die gleichzeitig heruntergeladen werden können.",
     "settingsAppInfo": "APP-INFO",
@@ -6557,24 +6557,24 @@
     "settingsAutomationAndQueue": "Automatisierung und Warteschlange",
     "settingsAutomationAndQueueSubtitle": "Automatisierte Wiedergabe und Sequenzierung",
     "settingsOfflineDownloadsSubtitle": "Downloadqualität, Speichergrenzen und Warteschlangengröße",
-    "settingsSyncplaySubtitle": "Synchronisationslogik für Gruppensitzungen",
+    "settingsSyncplaySubtitle": "Schau gemeinsam mit Freunden auf diesem Server, alle synchron",
     "settingsAdvancedOptionsSubtitle": "Spezielle Spielerfunktionen. Seien Sie vorsichtig, da einige Optionen zu Wiedergabeproblemen führen können",
     "settingsSkipIntrosAndOutros": "Intros und Outros überspringen?",
     "settingsPromptUser": "Prompt-Benutzer",
     "settingsSkip": "Überspringen",
     "settingsDoNothing": "Nichts tun",
-    "settingsMaxBitrateDescription": "Begrenzen Sie die Streaming-Bitrate. Inhalte über diesem Schwellenwert werden entsprechend transkodiert.",
-    "settingsMaxResolutionDescription": "Begrenzen Sie die maximale Auflösung, die der Player anfordert. Inhalte mit höherer Auflösung werden heruntertranskodiert.",
-    "settingsPlayerZoomDescription": "Wie das Video skaliert werden soll, damit es auf den Bildschirm passt.",
+    "settingsMaxBitrateDescription": "Die Streaming-Bitrate begrenzen. Inhalte über diesem Wert werden passend transkodiert.",
+    "settingsMaxResolutionDescription": "Die maximale Auflösung begrenzen, die der Player anfordert. Inhalte mit höherer Auflösung werden heruntertranskodiert.",
+    "settingsPlayerZoomDescription": "Wie das Video an den Bildschirm angepasst wird. „Zoomen zum Füllen“ vergrößert das Bild, bis es den Bildschirm ausfüllt, und schneidet die Ränder ab. Schwarze Balken werden dabei nicht erkannt.",
     "settingsPlaybackEngineAndroidTv": "Wiedergabe-Engine (Android TV)",
-    "settingsPlaybackEngineAndroidTvDescription": "Wählen Sie die Standard-Wiedergabe-Engine auf Android TV-Geräten. Änderungen gelten für die nächste Wiedergabesitzung.",
+    "settingsPlaybackEngineAndroidTvDescription": "Die Standard-Wiedergabe-Engine auf Android-TV-Geräten wählen. Änderungen gelten ab der nächsten Wiedergabe.",
     "settingsPlaybackEngineMedia3Recommended": "Media3 (empfohlen)",
     "settingsPlaybackEngineMpvLegacy": "mpv (alt)",
     "settingsDolbyVisionFallback": "Dolby Vision-Fallback",
     "settingsDolbyVisionFallbackDescription": "Verhalten für Dolby Vision-Titel auf Geräten ohne Dolby Vision-Dekodierung.",
-    "settingsAskEachTime": "Fragen Sie jedes Mal",
-    "settingsPreferHdr10Fallback": "Bevorzugen Sie HDR10-Fallback",
-    "settingsPreferServerTranscode": "Bevorzugen Sie die Servertranskodierung",
+    "settingsAskEachTime": "Jedes Mal fragen",
+    "settingsPreferHdr10Fallback": "HDR10-Fallback bevorzugen",
+    "settingsPreferServerTranscode": "Server-Transkodierung bevorzugen",
     "settingsDolbyVisionProfile7DirectPlay": "Dolby Vision Profil 7 Direktes Spielen",
     "settingsDolbyVisionProfile7DirectPlayDescription": "Steuert, ob Dolby Vision-Profil 7-Enhancement-Layer-Streams direkt abgespielt werden sollen.",
     "settingsAutoAftkrtEnabled": "Auto",
@@ -6590,7 +6590,7 @@
     "settingsSkipForwardLengthDescription": "Wie viele Sekunden soll nach dem Drücken der Schnellvorlauftaste vorwärts gesprungen werden?",
     "settingsBitstreamAc3ToExternalDecoder": "Bitstream AC3 zum externen Decoder",
     "settingsCinemaMode": "Kinomodus",
-    "settingsCinemaModeSubtitle": "Spielen Sie Trailer/Prerolls vor einem Hauptfeature ab",
+    "settingsCinemaModeSubtitle": "Trailer/Vorfilme vor dem Hauptfilm abspielen",
     "settingsNextUpDisplayDescription": "Extended zeigt eine vollständige Karte mit Episoden-Artwork und Beschreibung. Minimal zeigt ein kompaktes Countdown-Overlay. Deaktiviert blendet die Eingabeaufforderung vollständig aus.",
     "settingsShort": "Kurz",
     "settingsLong": "Lang",
@@ -6605,22 +6605,22 @@
             }
         }
     },
-    "settingsLiveTvDirect": "Live-TV Direct",
-    "settingsLiveTvDirectSubtitle": "Aktivieren Sie die direkte Wiedergabe für Live-TV",
-    "settingsOpenGroups": "Offene Gruppen",
-    "settingsOpenGroupsSubtitle": "Erstellen Sie SyncPlay-Gruppen, treten Sie ihnen bei oder verwalten Sie sie",
-    "settingsSyncplayEnabled": "SyncPlay aktiviert",
-    "settingsSyncplayEnabledSubtitle": "Aktivieren Sie Gruppenüberwachungsfunktionen",
-    "settingsSyncplayButton": "SyncPlay-Taste",
-    "settingsSyncplayButtonSubtitle": "Zeigen Sie die SyncPlay-Schaltfläche in der Navigationsleiste an.",
+    "settingsLiveTvDirect": "Live-TV Direct Play",
+    "settingsLiveTvDirectSubtitle": "Direct Play für Live-TV aktivieren",
+    "settingsOpenGroups": "Watch Partys öffnen",
+    "settingsOpenGroupsSubtitle": "Starte eine oder tritt einer laufenden bei",
+    "settingsSyncplayEnabled": "Watch Partys",
+    "settingsSyncplayEnabledSubtitle": "Schau gemeinsam mit Freunden auf diesem Server, alle synchron",
+    "settingsSyncplayButton": "Watch-Partys-Schaltfläche",
+    "settingsSyncplayButtonSubtitle": "Die Watch-Partys-Schaltfläche in der Navigationsleiste anzeigen",
     "settingsSyncplayAdvancedCorrection": "Erweiterte Korrektur",
-    "settingsSyncplayAdvancedCorrectionSubtitle": "Aktivieren Sie eine fein abgestimmte Synchronisierungslogik",
-    "settingsSyncplaySyncCorrection": "Synchronisierungskorrektur",
-    "settingsSyncplaySyncCorrectionSubtitle": "Passen Sie die Wiedergabe automatisch an, um synchron zu bleiben",
-    "settingsSyncplaySpeedToSync": "Geschwindigkeit zur Synchronisierung",
-    "settingsSyncplaySpeedToSyncSubtitle": "Verwenden Sie zum Synchronisieren die Anpassung der Wiedergabegeschwindigkeit",
-    "settingsSyncplaySkipToSync": "Springe zu „Synchronisieren“.",
-    "settingsSyncplaySkipToSyncSubtitle": "Verwenden Sie die Option zum Synchronisieren",
+    "settingsSyncplayAdvancedCorrectionSubtitle": "Verzögerungen und zusätzlicher Versatz",
+    "settingsSyncplaySyncCorrection": "Synchronisationskorrektur",
+    "settingsSyncplaySyncCorrectionSubtitle": "Dieses Gerät mit dem Raum synchron halten",
+    "settingsSyncplaySpeedToSync": "Per Geschwindigkeit synchronisieren",
+    "settingsSyncplaySpeedToSyncSubtitle": "Etwas schneller oder langsamer abspielen, um aufzuholen",
+    "settingsSyncplaySkipToSync": "Per Sprung synchronisieren",
+    "settingsSyncplaySkipToSyncSubtitle": "Vorspringen, wenn die Abweichung zu groß ist",
     "settingsSyncplayMinimumSpeedDelay": "Mindestgeschwindigkeitsverzögerung",
     "settingsSyncplayMaximumSpeedDelay": "Höchstgeschwindigkeitsverzögerung",
     "settingsSyncplaySpeedDuration": "Geschwindigkeitsdauer",
@@ -6658,7 +6658,7 @@
     "@playerTooltipFloatOnTop": {
         "description": "Tooltip label for enabling always-on-top in desktop player"
     },
-    "playerTooltipExitFloatOnTop": "Deaktivieren Sie den Schwimmer oben",
+    "playerTooltipExitFloatOnTop": "„Immer im Vordergrund“ deaktivieren",
     "@playerTooltipExitFloatOnTop": {
         "description": "Tooltip label for disabling always-on-top in desktop player"
     },
@@ -6706,7 +6706,7 @@
     "@mediaPreview": {
         "description": "Setting for media preview"
     },
-    "mediaPreviewDescription": "Spielen Sie eine 30-sekündige Inline-Vorschau auf fokussierten, schwebenden oder lange gedrückten Karten ab",
+    "mediaPreviewDescription": "Eine 30-sekündige Vorschau auf ausgewählten, mit der Maus überfahrenen oder lange gedrückten Karten abspielen",
     "@mediaPreviewDescription": {
         "description": "Description for media preview"
     },
@@ -6762,7 +6762,7 @@
     "@settingsAudioCodecPassthrough": {
         "description": "Title for codec passthrough settings group"
     },
-    "settingsAudioCodecPassthroughDescription": "Aktivieren Sie nur Formate, die Ihr AVR- oder HDMI-Empfänger unterstützt.",
+    "settingsAudioCodecPassthroughDescription": "Aktiviere nur Formate, die dein AV-Receiver oder HDMI-Gerät unterstützt.",
     "@settingsAudioCodecPassthroughDescription": {
         "description": "Description for codec passthrough settings group"
     },
@@ -6905,11 +6905,11 @@
     "@autoplayNextEpisode": {
         "description": "Setting title: automatically start the next episode"
     },
-    "autoplayNextEpisodeSubtitle": "Spielen Sie automatisch die nächste Episode ab, wenn verfügbar.",
+    "autoplayNextEpisodeSubtitle": "Die nächste Episode automatisch abspielen, wenn verfügbar.",
     "@autoplayNextEpisodeSubtitle": {
         "description": "Setting subtitle for autoplay next episode"
     },
-    "skipSilenceTitle": "Überspringen Sie die Stille",
+    "skipSilenceTitle": "Stille überspringen",
     "@skipSilenceTitle": {
         "description": "Setting title: skip silent audio segments during playback"
     },
@@ -6921,7 +6921,7 @@
     "@allowExternalAudioEffectsTitle": {
         "description": "Setting title: allow equalizer apps to attach to Media3"
     },
-    "allowExternalAudioEffectsSubtitle": "Erlauben Sie Equalizer- und Effekt-Apps (z. B. Wavelet), sich an Media3 Wiedergabesitzungen anzuhängen.",
+    "allowExternalAudioEffectsSubtitle": "Equalizer- und Effekt-Apps (z. B. Wavelet) erlauben, sich in Media3-Wiedergabesitzungen einzuklinken.",
     "@allowExternalAudioEffectsSubtitle": {
         "description": "Setting subtitle for external audio effects"
     },
@@ -6933,31 +6933,31 @@
     "@disableTunnelingSubtitle": {
         "description": "Setting subtitle for disable tunneling"
     },
-    "mapDolbyVisionP7Title": "Dolby Vision Profil 7 immer als HRD10 abspielen",
+    "mapDolbyVisionP7Title": "Dolby Vision Profil 7 immer als HDR10 abspielen",
     "@mapDolbyVisionP7Title": {
         "description": "Setting title: play DV P7 as HDR10 HEVC on non-DV devices"
     },
-    "mapDolbyVisionP7Subtitle": "Dolby Vision P7 nicht konvertieren, sondern als HDR10-kompatibles HEVC ausgeben. Verwenden Sie diese Option, wenn konvertierte Streams fehlerhaft aussehen.",
+    "mapDolbyVisionP7Subtitle": "Die Umwandlung in Profil 8 überspringen und Dolby-Vision-Streams mit Profil 7 auf HDR10-kompatibles HEVC reduzieren. Verwende dies, wenn umgewandelte Streams fehlerhaft aussehen.",
     "@mapDolbyVisionP7Subtitle": {
         "description": "Setting subtitle for DV P7 to HEVC mapping"
     },
-    "subtitlesUseEmbeddedStyles": "Verwenden Sie eingebettete Untertitelstile",
+    "subtitlesUseEmbeddedStyles": "Eingebettete Untertitelstile verwenden",
     "@subtitlesUseEmbeddedStyles": {
         "description": "Setting title: apply colours/positioning from the subtitle track"
     },
-    "subtitlesUseEmbeddedStylesSubtitle": "Wenden Sie Farben, Schriftarten und Positionierung an, die in die Untertitelspur eingebettet sind. Deaktivieren Sie die Option, um stattdessen Ihre Einstellungen für den Untertitelstil zu verwenden.",
+    "subtitlesUseEmbeddedStylesSubtitle": "Farben, Schriftarten und Positionierung aus der Untertitelspur übernehmen. Deaktivieren, um stattdessen deine eigenen Untertitelstil-Einstellungen zu verwenden.",
     "@subtitlesUseEmbeddedStylesSubtitle": {
         "description": "Setting subtitle for embedded styles toggle"
     },
-    "subtitlesUseEmbeddedFontSizes": "Verwenden Sie die Schriftgrößen für eingebettete Untertitel",
+    "subtitlesUseEmbeddedFontSizes": "Eingebettete Untertitel-Schriftgrößen verwenden",
     "@subtitlesUseEmbeddedFontSizes": {
         "description": "Setting title: apply font sizes from the subtitle track"
     },
-    "subtitlesUseEmbeddedFontSizesSubtitle": "Wenden Sie Hinweise zur Schriftgröße an, die in die Untertitelspur eingebettet sind. Deaktivieren Sie die Verwendung der Untertitelgröße aus Ihren Stileinstellungen.",
+    "subtitlesUseEmbeddedFontSizesSubtitle": "Schriftgrößen-Hinweise aus der Untertitelspur übernehmen. Deaktivieren, um die Untertitelgröße aus deinen Stileinstellungen zu verwenden.",
     "@subtitlesUseEmbeddedFontSizesSubtitle": {
         "description": "Setting subtitle for embedded font sizes toggle"
     },
-    "useDetailedSubHeadings": "Verwenden Sie detaillierte Unterüberschriften",
+    "useDetailedSubHeadings": "Detaillierte Unterüberschriften verwenden",
     "@useDetailedSubHeadings": {
         "description": "Label for setting to toggle detailed or minimal subrow on library pages"
     },
@@ -6993,7 +6993,7 @@
             }
         }
     },
-    "savedThemesTitle": "Gespeicherte Themen",
+    "savedThemesTitle": "Gespeicherte Themes",
     "savedThemesDescription": "Dabei handelt es sich um Themes, die vom Moonfin-Plugin für den aktuellen Server heruntergeladen wurden. Beim Löschen wird nur diese lokale Kopie entfernt.",
     "savedThemesEmpty": "Für diesen Server wurden keine gespeicherten Themes gefunden.",
     "savedThemesCurrentThemeId": "{themeId} • Derzeit aktiv",
@@ -7006,30 +7006,30 @@
         }
     },
     "savedThemesDeleteTooltip": "Gespeichertes Thema löschen",
-    "savedThemesManageSubtitle": "Verwalten Sie heruntergeladene Plugin-Themes auf diesem Gerät.",
+    "savedThemesManageSubtitle": "Heruntergeladene Plugin-Themes auf diesem Gerät verwalten",
     "themeEditor": "Theme-Editor",
-    "themeEditorSubtitle": "Öffnen Sie den Moonfin Theme-Editor in Ihrem Browser",
+    "themeEditorSubtitle": "Den Moonfin-Theme-Editor im Browser öffnen",
     "homeScreen": "Startbildschirm",
     "bottomBar": "Untere Leiste",
     "homeRowsStyleClassic": "Klassiker",
     "homeRowsStyleModern": "Modern",
     "homeRowsSection": "Home-Reihen",
     "rowsType": "Zeilentyp",
-    "rowsTypeDescription": "Classic behält den Bildtyp und die Informationsüberlagerung pro Zeile bei. Modern verwendet Hochformat-zu-Hintergrund-Reihen.",
+    "rowsTypeDescription": "„Classic“ behält den Bildtyp und die Info-Überlagerung pro Zeile bei. „Modern“ verwendet Zeilen, die vom Hochformat zum Hintergrundbild wechseln. „Karussell“ ergänzt unter jeder Zeile einen Detailbereich.",
     "displayFavoritesRows": "Favoritenzeilen anzeigen",
-    "displayFavoritesRowsSubtitle": "Zeigen Sie Lieblingsfilme, -serien und andere Lieblingszeilen in den Home-Bereichen an.",
+    "displayFavoritesRowsSubtitle": "Lieblingsfilme, Lieblingsserien und andere Favoritenzeilen in den Startseitenbereichen anzeigen.",
     "favoritesRowSorting": "Sortierung der Favoritenzeilen",
-    "favoritesRowSortingDescription": "Sortieren Sie die Favoritenzeilen nach Hinzufügungsdatum, Veröffentlichungsdatum, alphabetisch und mehr.",
+    "favoritesRowSortingDescription": "Favoritenzeilen nach Hinzufügedatum, Erscheinungsdatum, alphabetisch und mehr sortieren.",
     "displayCollectionsRows": "Sammlungszeilen anzeigen",
     "displayCollectionsRowsSubtitle": "Sammlungszeilen in Home-Abschnitten anzeigen.",
     "collectionsRowSorting": "Sortierung der Sammlungszeilen",
-    "collectionsRowSortingDescription": "Sortieren Sie die Sammlungszeilen nach Hinzufügungsdatum, Veröffentlichungsdatum, alphabetisch und mehr.",
+    "collectionsRowSortingDescription": "Sammlungszeilen nach Hinzufügedatum, Erscheinungsdatum, alphabetisch und mehr sortieren.",
     "displayGenresRows": "Genrezeilen anzeigen",
-    "displayGenresRowsSubtitle": "Zeigen Sie Genrezeilen in den Home-Abschnitten an.",
+    "displayGenresRowsSubtitle": "Genrezeilen in den Startseitenbereichen anzeigen.",
     "genresRowSorting": "Zeilensortierung nach Genres",
-    "genresRowSortingDescription": "Sortieren Sie die Genrezeilen nach Hinzufügungsdatum, Veröffentlichungsdatum, alphabetisch und mehr.",
+    "genresRowSortingDescription": "Genrezeilen nach Hinzufügedatum, Erscheinungsdatum, alphabetisch und mehr sortieren.",
     "genresRowItems": "Zeilenelemente „Genres“.",
-    "genresRowItemsDescription": "Zeigen Sie Filme, Serien oder beides in den Genrezeilen an.",
+    "genresRowItemsDescription": "Filme, Serien oder beides in den Genrezeilen anzeigen.",
     "appearance": "Erscheinungsbild",
     "cardSize": "Kartengröße",
     "externalPlayerApp": "Externe Player-App",
@@ -7046,22 +7046,22 @@
     "mediaPlayerBehavior": "Verhalten des Mediaplayers",
     "playbackEnhancements": "Verbesserungen bei der Wiedergabe",
     "alwaysOn": "Immer an.",
-    "replaceSkipOutroWithNextUpDisplay": "Ersetzen Sie Skip Outro durch Next Up Display",
-    "replaceSkipOutroWithNextUpDisplaySubtitle": "Zeigen Sie das Next Up-Overlay anstelle der Schaltfläche „Outro überspringen“ an.",
+    "replaceSkipOutroWithNextUpDisplay": "„Outro überspringen“ durch „Als Nächstes“ ersetzen",
+    "replaceSkipOutroWithNextUpDisplaySubtitle": "Die „Als Nächstes“-Einblendung statt der Schaltfläche „Outro überspringen“ anzeigen.",
     "playerRouting": "Spielerrouting",
-    "preferSoftwareDecoders": "Bevorzugen Sie Software-Decoder",
-    "preferSoftwareDecodersSubtitle": "Verwenden Sie FFmpeg (Audio) und libgav1 (AV1) vor Hardware-Decodern. Deaktivieren, wenn HDMI-Audio-Passthrough unterbrochen wird.",
-    "useExternalPlayer": "Verwenden Sie einen externen Player",
-    "useExternalPlayerSubtitle": "Öffnen Sie die Videowiedergabe in Ihrer ausgewählten externen App auf Android TV.",
+    "preferSoftwareDecoders": "Software-Decoder bevorzugen",
+    "preferSoftwareDecodersSubtitle": "FFmpeg (Audio) und libgav1 (AV1) vor Hardware-Decodern verwenden. Deaktivieren, wenn HDMI-Audio-Passthrough nicht mehr funktioniert.",
+    "useExternalPlayer": "Immer externen Player verwenden",
+    "useExternalPlayerSubtitle": "Die Videowiedergabe auf Android TV in der ausgewählten externen App öffnen.",
     "automaticQueuing": "Automatische Warteschlange",
-    "preferSdhSubtitles": "Bevorzugen Sie SDH-Untertitel",
-    "preferSdhSubtitlesSubtitle": "Priorisieren Sie SDH/CC-Untertitelspuren bei der automatischen Auswahl.",
+    "preferSdhSubtitles": "SDH-Untertitel bevorzugen",
+    "preferSdhSubtitlesSubtitle": "SDH/CC-Untertitelspuren bei der automatischen Auswahl bevorzugen.",
     "webDiagnostics": "Webdiagnose",
     "webDiagnosticsTitle": "Moonfin Webdiagnose",
-    "webDiagnosticsIntro": "Verwenden Sie diese Seite, um Browser-Konnektivitätsprobleme (CORS, gemischte Inhalte und Erkennungseinstellungen) zu diagnostizieren.",
+    "webDiagnosticsIntro": "Mit dieser Seite kannst du Verbindungsprobleme im Browser untersuchen (CORS, gemischte Inhalte und Erkennungseinstellungen).",
     "webDiagnosticsDetectedMixedContentFailure": "Fehler bei gemischten Inhalten erkannt",
     "webDiagnosticsDetectedCorsPreflightFailure": "CORS/Preflight-Fehler erkannt",
-    "webDiagnosticsMixedContentFailureBody": "Moonfin hat eine HTTPS-Seite erkannt, die versucht, eine HTTP-Server-URL aufzurufen. Browser blockieren diese Anfrage, bevor sie Ihren Server erreicht.",
+    "webDiagnosticsMixedContentFailureBody": "Moonfin hat erkannt, dass eine HTTPS-Seite eine HTTP-Server-URL aufrufen will. Browser blockieren diese Anfrage, bevor sie deinen Server erreicht.",
     "webDiagnosticsCorsFailureBody": "Moonfin hat einen Anforderungsfehler auf Browserebene erkannt, der häufig durch fehlende CORS- oder Preflight-Header auf dem Medienserver verursacht wird.",
     "webDiagnosticsTargetUrl": "Ziel-URL: {url}",
     "@webDiagnosticsTargetUrl": {
@@ -7092,29 +7092,29 @@
     "notConfigured": "nicht konfiguriert",
     "webDiagnosticsMixedContent": "Gemischter Inhalt",
     "webDiagnosticsMixedContentDetected": "Diese Seite wird über HTTPS geladen, aber eine oder mehrere konfigurierte URLs sind HTTP. Browser blockieren den Aufruf von HTTP-APIs durch HTTPS-Seiten.",
-    "webDiagnosticsMixedContentFix": "Fix: Stellen Sie Ihren Medienserver oder Proxy-Endpunkt über HTTPS bereit oder laden Sie Moonfin über HTTP nur in vertrauenswürdigen lokalen Netzwerken.",
+    "webDiagnosticsMixedContentFix": "Lösung: Stelle deinen Medienserver oder Proxy-Endpunkt über HTTPS bereit oder lade Moonfin nur in vertrauenswürdigen lokalen Netzwerken über HTTP.",
     "webDiagnosticsNoMixedContentDetected": "In den aktuellen Laufzeiteinstellungen wurde keine offensichtliche Mixed-Content-Konfiguration erkannt.",
     "webDiagnosticsCorsChecklist": "CORS-Checkliste",
-    "webDiagnosticsCorsChecklistItem1": "• Erlauben Sie den Browser-Ursprung in Access-Control-Allow-Origin.",
-    "webDiagnosticsCorsChecklistItem2": "• Fügen Sie Autorisierung, X-Emby-Autorisierung und X-Emby-Token in Access-Control-Allow-Header ein.",
+    "webDiagnosticsCorsChecklistItem1": "• Den Browser-Ursprung in Access-Control-Allow-Origin erlauben.",
+    "webDiagnosticsCorsChecklistItem2": "• Authorization, X-Emby-Authorization und X-Emby-Token in Access-Control-Allow-Headers aufnehmen.",
     "webDiagnosticsCorsChecklistItem3": "• Content-Range- und Accept-Ranges für Streaming- und Suchverhalten verfügbar machen.",
-    "webDiagnosticsCorsChecklistItem4": "• Geben Sie 204 an OPTIONS Preflight-Anfragen zurück.",
+    "webDiagnosticsCorsChecklistItem4": "• Auf OPTIONS-Preflight-Anfragen mit 204 antworten.",
     "webDiagnosticsHeaderSnippetTitle": "Beispiel-Header-Snippet (Nginx-Stil)",
     "note": "Notiz",
-    "webDiagnosticsNonWebNote": "Diese Diagnoseroute ist für Webbuilds gedacht. Wenn Sie dies auf einer anderen Plattform sehen, gelten diese Überprüfungen möglicherweise nicht.",
+    "webDiagnosticsNonWebNote": "Diese Diagnoseseite ist für Web-Builds gedacht. Wenn du sie auf einer anderen Plattform siehst, treffen diese Prüfungen möglicherweise nicht zu.",
     "backToServerSelect": "Zurück zur Serverauswahl",
-    "signOutAllUsers": "Melden Sie alle Benutzer ab",
-    "voiceSearchPermissionPermanentlyDenied": "Die Mikrofonberechtigung wird dauerhaft verweigert. Aktivieren Sie es in den Systemeinstellungen.",
+    "signOutAllUsers": "Alle Benutzer abmelden",
+    "voiceSearchPermissionPermanentlyDenied": "Die Mikrofonberechtigung wurde dauerhaft verweigert. Aktiviere sie in den Systemeinstellungen.",
     "voiceSearchPermissionRequired": "Für die Sprachsuche ist eine Mikrofonberechtigung erforderlich.",
-    "voiceSearchNoMatch": "Habe das nicht verstanden. Versuchen Sie es erneut.",
+    "voiceSearchNoMatch": "Das habe ich nicht verstanden. Versuche es erneut.",
     "voiceSearchNoSpeechDetected": "Keine Sprache erkannt.",
     "voiceSearchMicrophoneError": "Mikrofonfehler.",
     "voiceSearchNeedsInternet": "Sprachsuche braucht Internet.",
-    "voiceSearchServiceBusy": "Der Sprachdienst ist ausgelastet. Versuchen Sie es erneut.",
+    "voiceSearchServiceBusy": "Der Sprachdienst ist ausgelastet. Versuche es erneut.",
     "microphonePermissionPermanentlyDenied": "Die Mikrofonberechtigung wird dauerhaft verweigert.",
     "microphonePermissionDenied": "Die Mikrofonberechtigung wurde verweigert.",
     "speechRecognitionUnavailable": "Die Spracherkennung ist auf diesem Gerät nicht verfügbar.",
-    "openIosRoutePicker": "Öffnen Sie die iOS-Routenauswahl",
+    "openIosRoutePicker": "iOS-Ausgabeauswahl öffnen",
     "airPlayRoutePickerUnavailable": "AirPlay Routenauswahl ist auf diesem Gerät nicht verfügbar.",
     "videos": "Videos",
     "trailers": "Trailer",
@@ -7133,13 +7133,13 @@
     "disk": "Speicherauslastung",
     "openInBrowser": "Im Browser öffnen",
     "embeddedBrowserNotAvailable": "Ein eingebetteter Browser ist auf dieser Plattform nicht verfügbar.",
-    "adminRestartServerConfirmation": "Sind Sie sicher, dass Sie den Server neu starten möchten?",
-    "adminShutdownServerConfirmation": "Sind Sie sicher, dass Sie den Server herunterfahren möchten? Sie müssen es manuell neu starten.",
+    "adminRestartServerConfirmation": "Möchtest du den Server wirklich neu starten?",
+    "adminShutdownServerConfirmation": "Möchtest du den Server wirklich herunterfahren? Du musst ihn danach manuell neu starten.",
     "internal": "Intern",
     "idle": "Leerlauf",
     "os": "OS",
     "adminNoUsersFound": "Keine Benutzer gefunden",
-    "adminNoUsersMatchSearch": "Keine Benutzer entsprechen Ihrer Suche",
+    "adminNoUsersMatchSearch": "Keine Benutzer entsprechen deiner Suche",
     "adminNoDevicesFound": "Keine Geräte gefunden",
     "adminNoDevicesMatchCurrentFilters": "Kein Gerät entspricht den aktuellen Filtern",
     "passwordSet": "Passwort festgelegt",
@@ -7264,7 +7264,7 @@
     "randomShuffleLabel": "ZUFÄLLIG MISCHEN",
     "genresShuffleLabel": "GENRES MISCHEN",
     "autoHdrSwitching": "Automatische HDR-Umschaltung",
-    "autoHdrSwitchingDescription": "Aktivieren Sie HDR automatisch für die HDR-Videowiedergabe und stellen Sie den Anzeigemodus beim Beenden wieder her.",
+    "autoHdrSwitchingDescription": "HDR für die HDR-Videowiedergabe automatisch aktivieren und den Anzeigemodus beim Beenden wiederherstellen.",
     "whenFullscreen": "Im Vollbildmodus",
     "transcodingLimits": "Transkodierungsgrenzen",
     "settingsSupportMoonfinSubtitle": "Spendiere dem Entwickler einen Kaffee",
@@ -7296,7 +7296,7 @@
     "@themeGlassSubtitle": {
         "description": "Preview description for the Glass theme"
     },
-    "interfaceStyleSubtitle": "\"Automatisch\" passt sich an Ihr Gerät an. Wählen Sie Apple oder Material, um einen bestimmten Darstellungsstil festzulegen.",
+    "interfaceStyleSubtitle": "„Automatisch“ passt sich deinem Gerät an. Wähle Apple oder Material, um einen bestimmten Stil zu erzwingen.",
     "@interfaceStyleSubtitle": {
         "description": "Explanation under the interface style setting"
     },
@@ -7409,7 +7409,7 @@
     "@glassQualityReduced": {
         "description": "Glass quality option: lightweight zero-blur glass"
     },
-    "customThemeSubtitle": "Benutzerdefinierte Designs verändern das Erscheinungsbild von Moonfin. Wählen Sie die Option, die am besten zu Ihrem Stil passt.",
+    "customThemeSubtitle": "Benutzerdefinierte Themes verändern das Erscheinungsbild von Moonfin. Wähle die Option, die am besten zu deinem Stil passt.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -7557,7 +7557,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "Melden Sie sich auf Ihrem Telefon bei Moonfin an",
+    "carSignInPrompt": "Melde dich auf deinem Handy bei Moonfin an",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -7623,7 +7623,7 @@
     "@settingsScrollWheelAction": {
         "description": "Setting title for the mouse scroll wheel action during playback"
     },
-    "settingsScrollWheelActionDescription": "Legen Sie fest, was das Scrollen mit dem Mausrad über dem Video während der Wiedergabe bewirkt.",
+    "settingsScrollWheelActionDescription": "Lege fest, was das Scrollen mit dem Mausrad über dem Video während der Wiedergabe bewirkt.",
     "@settingsScrollWheelActionDescription": {
         "description": "Description for the mouse scroll wheel action setting"
     },
@@ -7687,7 +7687,7 @@
     "@settingsAudioOutputModeDescription": {
         "description": "Description for audio output mode setting"
     },
-    "settingsAudioFallbackCodecDescription": "Wählen Sie das Zielformat für die Transkodierung von Mehrkanal-Audio, wenn der Quellstream nicht direkt abgespielt oder durchgeleitet werden kann.",
+    "settingsAudioFallbackCodecDescription": "Wähle das Zielformat für die Transkodierung von Mehrkanal-Audio, wenn der Quellstream nicht per Direct Play abgespielt oder durchgeleitet werden kann.",
     "@settingsAudioFallbackCodecDescription": {
         "description": "Description for audio fallback codec setting"
     },
@@ -7723,7 +7723,7 @@
     "@settingsMaxAudioChannels": {
         "description": "Setting for maximum audio channels capability"
     },
-    "settingsMaxAudioChannelsDescription": "Konfigurieren Sie die maximale Kanalzahl Ihres Audio-Setups. Mehrkanal-Streams über diesem Limit werden heruntergemischt oder transkodiert.",
+    "settingsMaxAudioChannelsDescription": "Lege die maximale Kanalzahl deines Audio-Setups fest. Mehrkanal-Streams über diesem Limit werden heruntergemischt oder transkodiert.",
     "@settingsMaxAudioChannelsDescription": {
         "description": "Description for maximum audio channels setting"
     },
@@ -7816,7 +7816,7 @@
         "description": "Header for subtitle stream settings"
     },
     "reportDownloadsActivity": "Downloads auf dem Server anzeigen",
-    "reportDownloadsActivitySubtitle": "Der Server-Administrator kann Ihre transkodierten Downloads im Dashboard sehen",
+    "reportDownloadsActivitySubtitle": "Den Server-Admin deine transkodierten Downloads im Dashboard sehen lassen",
     "navbarAlwaysExpanded": "Beschriftungen der Navigationsleiste immer anzeigen",
     "@navbarAlwaysExpanded": {
         "description": "Setting to keep every top navbar heading's text label visible at all times, tvOS-style"
@@ -7837,7 +7837,7 @@
     "@groupItemsIntoCollectionsDialogTitle": {
         "description": "Title of the alert dialog explaining server settings requirement"
     },
-    "groupItemsIntoCollectionsDialogMessage": "Um diese Einstellung zu nutzen, stellen Sie sicher, dass die Bibliothekseinstellungen „Filme in Sammlungen gruppieren“ und/oder „Serien in Sammlungen gruppieren“ in den Anzeigeeinstellungen Ihrer Bibliothek auf Ihrem Jellyfin- oder Emby-Server aktiviert sind.",
+    "groupItemsIntoCollectionsDialogMessage": "Um diese Einstellung zu nutzen, müssen in den Anzeigeeinstellungen deiner Bibliothek auf dem Jellyfin- oder Emby-Server „Filme in Sammlungen gruppieren“ und/oder „Serien in Sammlungen gruppieren“ aktiviert sein.",
     "@groupItemsIntoCollectionsDialogMessage": {
         "description": "Message of the alert dialog explaining server settings requirement"
     },
@@ -7963,7 +7963,7 @@
     "@requestErrorNoSeasons": {
         "description": "Error when every season is already requested or available"
     },
-    "requestErrorPermission": "Sie haben keine Berechtigung für diese Anfrage",
+    "requestErrorPermission": "Du hast keine Berechtigung für diese Anfrage",
     "@requestErrorPermission": {
         "description": "Error when the user lacks request permission"
     },
@@ -8170,7 +8170,7 @@
         }
     },
     "adminDeleteAllDevices": "Alle Geräte löschen",
-    "adminDeleteAllDevicesConfirm": "{count} Geräte entfernen? Betroffene Benutzer müssen sich erneut anmelden. Ihr aktuelles Gerät ist nicht betroffen.",
+    "adminDeleteAllDevicesConfirm": "{count} Geräte entfernen? Betroffene Benutzer müssen sich erneut anmelden. Dein aktuelles Gerät ist nicht betroffen.",
     "@adminDeleteAllDevicesConfirm": {
         "placeholders": {
             "count": {
@@ -8485,7 +8485,7 @@
     "@settingsAllowSelfSignedCerts": {
         "description": "Setting to trust self-signed TLS certificates"
     },
-    "settingsAllowSelfSignedCertsSubtitle": "Servern mit selbstsignierten oder privaten CA-TLS-Zertifikaten vertrauen. Nur für Server aktivieren, die Sie selbst kontrollieren. Dies deaktiviert die Zertifikatsprüfung für alle Verbindungen.",
+    "settingsAllowSelfSignedCertsSubtitle": "Servern mit selbstsignierten oder privaten CA-TLS-Zertifikaten vertrauen. Nur für Server aktivieren, die du selbst kontrollierst. Dadurch wird die Zertifikatsprüfung für alle Verbindungen deaktiviert.",
     "@settingsAllowSelfSignedCertsSubtitle": {
         "description": "Description for the allow self-signed certificates setting"
     },
@@ -8540,9 +8540,9 @@
     },
     "themeStore": "Theme-Store",
     "themeStoreSubtitle": "Community-Themes durchstöbern und speichern.",
-    "themeStoreDescription": "Speichern Sie ein Theme, um es wie Ihre anderen gespeicherten Themes zu verwenden.",
+    "themeStoreDescription": "Speichere ein Theme, um es wie deine anderen gespeicherten Themes zu verwenden.",
     "themeStoreEmpty": "Derzeit sind keine Themes verfügbar.",
-    "themeStoreLoadFailed": "Der Theme-Store konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "themeStoreLoadFailed": "Der Theme-Store konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
     "themeStoreSave": "Speichern",
     "themeStoreSaveAndApply": "Speichern & anwenden",
     "themeStoreSaved": "Gespeichert",
@@ -8581,9 +8581,9 @@
     "changeArtwork": "Bildmaterial ändern",
     "missing": "Fehlt",
     "clearAllArtworkButton": "Gesamtes Bildmaterial löschen?",
-    "clearAllArtworkWarning": "Möchten Sie wirklich das gesamte heruntergeladene Bildmaterial löschen?",
+    "clearAllArtworkWarning": "Möchtest du wirklich das gesamte heruntergeladene Artwork löschen?",
     "confirmClear": "Löschen bestätigen",
-    "confirmClearMessage": "Möchten Sie Folgendes wirklich löschen: {itemType}?",
+    "confirmClearMessage": "Möchtest du dieses Element ({itemType}) wirklich löschen?",
     "@confirmClearMessage": {
         "description": "Confirmation message when clearing a specific artwork",
         "placeholders": {
@@ -8802,11 +8802,11 @@
     "@libraryWriteAccessWarningTitle": {
         "description": "Title for library write access warning dialog"
     },
-    "libraryWriteAccessHowToFix": "So beheben Sie das Problem:",
+    "libraryWriteAccessHowToFix": "So behebst du das Problem:",
     "@libraryWriteAccessHowToFix": {
         "description": "Section header for write access troubleshooting"
     },
-    "libraryWriteAccessFixSteps": "1. Erteilen Sie dem Jellyfin-Dienstbenutzer (z. B. jellyfin oder Docker PUID/PGID) Schreibrechte für die Ordner Ihrer Medienbibliothek auf dem Server.\n\n2. Oder öffnen Sie Ihr Jellyfin-Dashboard -> Bibliotheken, bearbeiten Sie diese Bibliothek und deaktivieren Sie „Bildmaterial in Medienordnern speichern“, um Bildmaterial in der internen Datenbank von Jellyfin abzulegen.",
+    "libraryWriteAccessFixSteps": "1. Erteile dem Jellyfin-Dienstbenutzer (z. B. jellyfin oder Docker PUID/PGID) Schreibrechte für die Ordner deiner Medienbibliothek auf dem Server.\n\n2. Oder öffne dein Jellyfin-Dashboard -> Bibliotheken, bearbeite diese Bibliothek und deaktiviere „Bildmaterial in Medienordnern speichern“, um Bildmaterial in der internen Datenbank von Jellyfin abzulegen.",
     "@libraryWriteAccessFixSteps": {
         "description": "Troubleshooting steps for write access issues"
     },
@@ -8814,7 +8814,7 @@
     "@dismiss": {
         "description": "Dismiss button text"
     },
-    "libraryWriteAccessProactiveBody": "Ihre Bibliothek „{libraryName}“ ist so konfiguriert, dass Bildmaterial direkt in den Medienordnern gespeichert wird („Bildmaterial in Medienordnern speichern“ ist aktiviert). Jellyfin hat den Schreibzugriff getestet und hat keine Berechtigung, Dateien in dieses Verzeichnis zu schreiben:\n\n{failedPath}",
+    "libraryWriteAccessProactiveBody": "Deine Bibliothek „{libraryName}“ ist so konfiguriert, dass Artwork direkt in den Medienordnern gespeichert wird („Artwork in Medienordnern speichern“ ist aktiviert). Jellyfin hat den Schreibzugriff getestet und hat keine Berechtigung, Dateien in dieses Verzeichnis zu schreiben:\n\n{failedPath}",
     "@libraryWriteAccessProactiveBody": {
         "description": "Proactive warning message about server write access",
         "placeholders": {
@@ -8826,7 +8826,7 @@
             }
         }
     },
-    "libraryWriteAccessReactiveBody": "Jellyfin konnte das Bildmaterial offenbar nicht aktualisieren. Ihre Bibliothek ist so konfiguriert, dass Bildmaterial direkt in den Medienordnern gespeichert wird („Bildmaterial in Medienordnern speichern“ ist aktiviert). Dieser Fehler tritt typischerweise auf, wenn der Jellyfin-Serverprozess keine Berechtigung hat, Dateien in Ihre Medienverzeichnisse zu schreiben.",
+    "libraryWriteAccessReactiveBody": "Jellyfin konnte das Bildmaterial offenbar nicht aktualisieren. Deine Bibliothek ist so eingestellt, dass Bildmaterial direkt in den Medienordnern gespeichert wird („Bildmaterial in Medienordnern speichern“ ist aktiviert). Dieser Fehler tritt meist auf, wenn der Jellyfin-Serverprozess keine Berechtigung hat, Dateien in deine Medienverzeichnisse zu schreiben.",
     "@libraryWriteAccessReactiveBody": {
         "description": "Reactive error warning message when artwork update fails"
     },
@@ -8897,7 +8897,7 @@
     "@impellerRendering": {
         "description": "Title of the setting that selects the Flutter rendering engine (Impeller vs. legacy)."
     },
-    "impellerRenderingSubtitle": "Impeller ist Flutters moderner GPU-Renderer für flüssigere Animationen und weniger Ruckeln. Auf manchen TV-Boxen und älteren GPUs kann er Grafikfehler oder ein schwarzes Bild verursachen; schalten Sie ihn dann aus. „Automatisch“ wählt die beste Standardeinstellung für Ihr Gerät. Starten Sie Moonfin neu, um die Änderung anzuwenden.",
+    "impellerRenderingSubtitle": "Impeller ist der moderne GPU-Renderer von Flutter für flüssigere Animationen und weniger Ruckeln. Auf manchen TV-Boxen und älteren GPUs kann er Grafikfehler oder ein schwarzes Bild verursachen; schalte ihn in diesem Fall aus. „Automatisch“ wählt die beste Standardeinstellung für dein Gerät. Starte Moonfin neu, um die Änderung anzuwenden.",
     "@impellerRenderingSubtitle": {
         "description": "Explanatory description under the rendering engine setting."
     },
@@ -8908,7 +8908,7 @@
     "@impellerRestartTitle": {
         "description": "Title of the dialog shown after changing the rendering engine."
     },
-    "impellerRestartMessage": "Moonfin muss neu gestartet werden, um die Rendering-Engine zu ändern. Schließen Sie die App jetzt und öffnen Sie sie erneut, um die Änderung anzuwenden.",
+    "impellerRestartMessage": "Moonfin muss neu gestartet werden, um die Rendering-Engine zu ändern. Schließe die App jetzt und öffne sie erneut, um die Änderung anzuwenden.",
     "@impellerRestartMessage": {
         "description": "Body of the dialog shown after changing the rendering engine."
     },
@@ -9119,7 +9119,7 @@
     "@trailerCaptions": {
         "description": "Setting for YouTube trailer captions"
     },
-    "trailerCaptionsDescription": "Zeige Untertitel bei Youtube Trailern in der Media Leiste",
+    "trailerCaptionsDescription": "Untertitel bei YouTube-Trailern anzeigen",
     "@trailerCaptionsDescription": {
         "description": "Description for YouTube trailer captions"
     },
@@ -9276,11 +9276,11 @@
     },
     "emulatorCoreUnavailable": "Auf diesem Gerät nicht verfügbar",
     "sortOrder": "Sortierreihenfolge",
-    "interfaceLayoutSubtitle": "Überschreibt das automatisch erkannte Layout, wenn Ihr Gerät falsch erkannt wurde. Starten Sie Moonfin neu, damit die Änderungen wirksam werden.",
+    "interfaceLayoutSubtitle": "Das erkannte Layout überschreiben, wenn dieses Gerät falsch erkannt wird. Starte Moonfin neu, damit die Änderungen wirksam werden.",
     "@interfaceLayoutSubtitle": {
         "description": "Subtitle for the interface layout setting"
     },
-    "trickplaySettingsPreviewHint": "Bewegen Sie den Schieberegler für eine interaktive Vorschau",
+    "trickplaySettingsPreviewHint": "Bewege den Schieberegler, um das Spulen in der Vorschau zu testen",
     "@trickplaySettingsPreviewHint": {
         "description": "Hint shown below the live trickplay settings preview"
     },
@@ -9290,7 +9290,7 @@
     },
     "emulatorCores": "Emulatoren",
     "emulatorCoresSubtitle": "Lade Emulatoren herunter, um Spiele nativ auszuführen",
-    "emulatorCoresDescription": "Wählen Sie aus, welche Emulatoren installiert werden sollen. Die Emulatoren werden vom libretro-Projekt bereitgestellt und ermöglichen es, Spiele nativ statt in einer Browseransicht auszuführen",
+    "emulatorCoresDescription": "Wähle aus, welche Systeme installiert werden sollen. Die Cores stammen vom libretro-Projekt und lassen Spiele nativ statt in einer Browseransicht laufen.",
     "gamepadNavigation": "Steuerung mit Gamepad",
     "@gamepadNavigation": {
         "description": "Settings label for the switch that lets a game controller move focus and select items"
@@ -9331,7 +9331,7 @@
     "@detailButtonsDescription": {
         "description": "Subtitle for the details action buttons settings tile"
     },
-    "detailButtonsSectionDescription": "\"Wiedergeben\" steht immer an erster Stelle und gesperrte Schaltflächen werden immer angezeigt. Die übrigen Aktionen können Sie frei festlegen. Jeder Gerätetyp verwendet eine eigene Liste.",
+    "detailButtonsSectionDescription": "„Abspielen“ steht immer an erster Stelle, und gesperrte Schaltflächen werden immer angezeigt. Alles andere bestimmst du, und jeder Gerätetyp hat seine eigene Liste.",
     "@detailButtonsSectionDescription": {
         "description": "Explains that the play buttons can't be hidden and that the list is per device kind"
     },
@@ -9367,7 +9367,7 @@
     "@homeRowsPadding": {
         "description": "Title for home rows padding setting"
     },
-    "homeRowsPaddingDescription": "Passen Sie den Abstand zwischen den Zeilen auf der Startseite an.",
+    "homeRowsPaddingDescription": "Abstand zwischen den Startseitenzeilen anpassen",
     "@homeRowsPaddingDescription": {
         "description": "Description for home rows padding setting"
     },
@@ -9472,11 +9472,11 @@
     "@playerSwipeGesturesDescription": {
         "description": "Description for player swipe gestures"
     },
-    "osdButtonsSectionDescription": "Die Wiedergabesteuerung wird immer angezeigt. Die übrigen Elemente können Sie frei festlegen. Jeder Gerätetyp verwendet eine eigene Liste.",
+    "osdButtonsSectionDescription": "Die Wiedergabesteuerung wird immer angezeigt. Alles darunter bestimmst du, und jeder Gerätetyp hat seine eigene Liste.",
     "@osdButtonsSectionDescription": {
         "description": "Explains that transport controls can't be hidden and that the list is per device kind"
     },
-    "buttonOrderHint": "Verwenden Sie die Pfeile, um die Reihenfolge zu ändern. Mit einer Fernbedienung verschieben Sie die markierte Schaltfläche nach links oder rechts. Deaktivierte Schaltflächen werden unterhalb der übrigen angeordnet.",
+    "buttonOrderHint": "Ändere die Reihenfolge mit den Pfeilen. Auf einer Fernbedienung verschieben Links und Rechts die markierte Schaltfläche. Deaktivierte Schaltflächen rutschen ans Ende.",
     "@buttonOrderHint": {
         "description": "Explains how to reorder the buttons in a row"
     },
@@ -9496,7 +9496,7 @@
     "@tvOfflineDownloadsSubtitle": {
         "description": "Subtitle for the TV-only offline downloads toggle"
     },
-    "downloadLocationLimitedByAndroid": "Android erlaubt Moonfin auf diesem Gerät nur den Zugriff auf eigene Ordner. Da kein Wechselspeicher vorhanden ist, aktivieren Sie oben „Im Downloads-Ordner speichern“, damit auch andere Apps auf die Downloads zugreifen können.",
+    "downloadLocationLimitedByAndroid": "Android erlaubt Moonfin nur das Schreiben in eigene Ordner, und dieses Gerät hat keinen Wechselspeicher. Aktiviere oben „Im Downloads-Ordner speichern“, damit Downloads an einem Ort liegen, auf den auch andere Apps zugreifen können.",
     "@downloadLocationLimitedByAndroid": {
         "description": "Note shown when the only download location Android allows is the default one"
     },
@@ -9524,7 +9524,7 @@
     "@seerrNotifyNewMediaTitle": {
         "description": "Title for the toggle that notifies about anything newly added to the server library, not just requested media"
     },
-    "seerrNotifyNewMediaSubtitle": "Benachrichtigt Sie über alle neu zur Serverbibliothek hinzugefügten Medien.",
+    "seerrNotifyNewMediaSubtitle": "Alles, was neu zur Serverbibliothek hinzugefügt wird",
     "@seerrNotifyNewMediaSubtitle": {
         "description": "Subtitle for the new media notifications toggle"
     },
@@ -9564,7 +9564,7 @@
     "adminMetadataSettings": "Metadateneinstellungen",
     "adminMetadataDownloadLanguage": "Sprache für Metadaten-Downloads",
     "adminMetadataCountryRegion": "Land/Region",
-    "adminMetadataInheritHelp": "Belassen Sie die Einstellung auf „Standard“, um die Einstellung des übergeordneten Elements oder des Serverstandards zu übernehmen.",
+    "adminMetadataInheritHelp": "Belasse die Einstellung auf „Standard“, um sie vom übergeordneten Element oder vom Serverstandard zu übernehmen.",
     "adminMetadataField3DFormat": "3D-Format",
     "adminMetadataPersonKindUnknown": "Unbekannter Personentyp",
     "adminMetadataPersonKindActor": "Schauspieler",
@@ -9595,7 +9595,7 @@
     "adminMetadataAirDays": "Ausstrahlungstage",
     "adminMetadataLockItem": "Dieses Element sperren, um zukünftige Metadatenänderungen zu verhindern",
     "adminMetadataEnabledFields": "Aktivierte Metadatenfelder",
-    "adminMetadataEnabledFieldsHelp": "Deaktivieren Sie ein Feld, um es zu sperren und zu verhindern, dass seine Daten geändert werden.",
+    "adminMetadataEnabledFieldsHelp": "Entferne das Häkchen bei einem Feld, um es zu sperren und Änderungen an seinen Daten zu verhindern.",
     "adminMetadataLockFieldName": "Name",
     "adminMetadataLockFieldOverview": "Übersicht",
     "adminMetadataLockFieldOfficialRating": "Offizielle Altersfreigabe",
@@ -9690,11 +9690,11 @@
     "@setupNavbarQuestion": {
         "description": "Setup question asking where the navigation bar should sit"
     },
-    "setupMediaBarQuestion": "Wie soll der obere Bereich Ihrer Startseite aussehen?",
+    "setupMediaBarQuestion": "Wie soll der obere Bereich deiner Startseite aussehen?",
     "@setupMediaBarQuestion": {
         "description": "Setup wizard question for the media bar style"
     },
-    "setupHomeRowsQuestion": "Wie sollen Ihre Inhaltszeilen aussehen?",
+    "setupHomeRowsQuestion": "Wie sollen deine Zeilen aussehen?",
     "@setupHomeRowsQuestion": {
         "description": "Setup wizard question for the home row style"
     },
@@ -9812,7 +9812,7 @@
         }
     },
     "adminMetadataLockFieldGenres": "Genres",
-    "downloadedGamesDescription": "Spiele werden vor der Wiedergabe auf dieses Gerät kopiert. Entfernen Sie abgeschlossene Spiele, um Speicherplatz freizugeben. Spielstände bleiben auf dem Server gespeichert und werden nicht gelöscht.",
+    "downloadedGamesDescription": "Spiele werden vor dem Spielen auf dieses Gerät kopiert. Entferne die, die du durchgespielt hast, um Speicherplatz freizugeben. Spielstände bleiben auf dem Server und werden nicht gelöscht.",
     "@downloadedGamesDescription": {
         "description": "Explanation at the top of the Downloaded Games settings screen"
     },
@@ -9870,7 +9870,7 @@
     "@downloadedGamesEmpty": {
         "description": "Shown on the Downloaded Games screen when nothing is cached"
     },
-    "removeDownloadedGameConfirm": "Sind Sie sicher, dass {title} gelöscht werden soll?",
+    "removeDownloadedGameConfirm": "{title} von diesem Gerät entfernen? Das Spiel wird beim nächsten Spielen erneut heruntergeladen.",
     "@removeDownloadedGameConfirm": {
         "description": "Confirmation prompt before deleting a single downloaded game, where title is the game name",
         "placeholders": {
@@ -9879,7 +9879,7 @@
             }
         }
     },
-    "removeAllDownloadedGamesConfirm": "Möchten Sie alle heruntergeladenen Spiele löschen möchten?",
+    "removeAllDownloadedGamesConfirm": "Alle heruntergeladenen Spiele von diesem Gerät entfernen? Die Spiele werden beim nächsten Spielen erneut heruntergeladen.",
     "@removeAllDownloadedGamesConfirm": {
         "description": "Confirmation prompt before deleting every downloaded game"
     },
@@ -10426,7 +10426,7 @@
     "@kidsModeExit": {
         "description": "Settings entry that turns Kids Mode off, shown while Kids Mode is on"
     },
-    "kidsModeExitSubtitle": "Geben Sie die PIN ein um zum vollständigen Modus zurückzukehren",
+    "kidsModeExitSubtitle": "Gib deine PIN ein, um die vollständige App wiederherzustellen",
     "@kidsModeExitSubtitle": {
         "description": "Explanation under the Exit Kids Mode entry"
     },
@@ -10434,11 +10434,11 @@
     "@loadingAnimation": {
         "description": "Setting title for custom loading animation"
     },
-    "loadingAnimationDescription": "Passen Sie die Ladeanimationen an",
+    "loadingAnimationDescription": "Ladeanimationen in ganz Moonfin anpassen",
     "@loadingAnimationDescription": {
         "description": "Description for loading animation customization settings"
     },
-    "loadingAnimationConfiguration": "Ladeanimation Einstellungen",
+    "loadingAnimationConfiguration": "Konfiguration der Ladeanimation",
     "@loadingAnimationConfiguration": {
         "description": "Subtitle header for loading animation settings"
     },
@@ -10446,11 +10446,11 @@
     "@loadingAnimationImage": {
         "description": "Title for loading animation image selection"
     },
-    "loadingAnimationImageSpinner": "Rotierender Kreisel",
+    "loadingAnimationImageSpinner": "Ladekreis",
     "@loadingAnimationImageSpinner": {
         "description": "Loading animation image option: Spinner"
     },
-    "loadingAnimationImageRunner": "Rennendes Männchen",
+    "loadingAnimationImageRunner": "Läufer",
     "@loadingAnimationImageRunner": {
         "description": "Loading animation image option: Runner"
     },
@@ -10458,11 +10458,11 @@
     "@loadingAnimationImageMoonPhases": {
         "description": "Loading animation image option: Moon Phases"
     },
-    "loadingAnimationImageMoonfinPhases": "Moonfin Phasenweise",
+    "loadingAnimationImageMoonfinPhases": "Moonfin-Phasen",
     "@loadingAnimationImageMoonfinPhases": {
         "description": "Loading animation image option: Moonfin Phases in brand gradient"
     },
-    "loadingAnimationImageNeonfinPhases": "Neonfin Phasenweise",
+    "loadingAnimationImageNeonfinPhases": "Neonfin-Phasen",
     "@loadingAnimationImageNeonfinPhases": {
         "description": "Loading animation image option: Neonfin Phases in neon colors"
     },
@@ -10550,7 +10550,7 @@
     "@loadingAnimationSpeedUltra": {
         "description": "Loading animation speed option: Ultra"
     },
-    "showLoadingAnimationText": "Text anzeigen?",
+    "showLoadingAnimationText": "Text anzeigen",
     "@showLoadingAnimationText": {
         "description": "Setting toggle for showing loading animation text"
     },
@@ -11035,7 +11035,7 @@
     "displaySinceYouWatchedRows": "Empfehlungen nach Verlauf",
     "displaySinceYouWatchedRowsSubtitle": "Empfehlungen anhand gesehener Titel auf der Startseite anzeigen und anpassen",
     "sinceYouWatchedSource": "Empfehlungsquelle",
-    "sinceYouWatchedSourceDescription": "Wähle zwischen dem lokalen Empfehlungsalgorithmus von Moonfin, dem serverseitigen Empfehlungssystem von Jellyfin und den Ähnlichkeitsbewertungen von TMDb. Hinweis: Online-Empfehlungen erfordern eine Seerr-Integration.",
+    "sinceYouWatchedSourceDescription": "Wähle die Empfehlungsquelle: den eigenen lokalen Algorithmus „Moonfin empfiehlt“, „Server empfiehlt“ von deinem Medienserver oder die Ähnlichkeitswerte von TMDb. Hinweis: Online-Empfehlungen erfordern die Seerr-Integration.",
     "sinceYouWatchedSourceLocal": "Moonfin-Empfehlungen",
     "sinceYouWatchedSourceServer": "Server-Empfehlungen",
     "sinceYouWatchedSourceOnline": "TMDb-Ähnlichkeit",
@@ -11231,7 +11231,7 @@
             }
         }
     },
-    "modernCardsOnMyMediaRowDescription": "Anpassbare Poster anzeigen, die sich beim Fokussieren vergrößern. Deaktivieren Sie diese Option, um immer ein Querformat-Miniaturbild anzuzeigen.",
+    "modernCardsOnMyMediaRowDescription": "Anpassbare Poster anzeigen, die sich beim Fokussieren vergrößern. Deaktivieren, um immer ein Querformat-Miniaturbild anzuzeigen.",
     "detailSectionLyrics": "Liedtext",
     "@detailSectionLyrics": {
         "description": "Details screen section: the lyrics panel for songs"
@@ -11320,7 +11320,7 @@
     "@libraryShowLabel": {
         "description": "Library button that opens the played status filter, followed by its current value such as All or Unwatched"
     },
-    "libraryOrderDescription": "Ihre Mediatheken erscheinen in dieser Reihenfolge unter „Meine Medien“, in den Zeilen für kürzlich hinzugefügte Inhalte sowie in der Navigationsleiste. Die Reihenfolge wird in Ihrem Server-Konto gespeichert, sodass sie auch in anderen Apps, bei denen Sie sich anmelden, übernommen wird.",
+    "libraryOrderDescription": "Deine Bibliotheken erscheinen in dieser Reihenfolge unter „Meine Medien“, in den Zeilen für kürzlich hinzugefügte Inhalte und in der Navigationsleiste. Die Reihenfolge wird in deinem Server-Konto gespeichert, sodass auch andere Apps, bei denen du dich anmeldest, sie übernehmen.",
     "@libraryOrderDescription": {
         "description": "Explanation shown at the top of the Library Order settings screen"
     },
@@ -12078,11 +12078,11 @@
             }
         }
     },
-    "episodeDirector": "Regie (Episode)",
+    "episodeDirector": "Episodenregie",
     "@episodeDirector": {
         "description": "Role label for an episode director"
     },
-    "episodeDirectorWithRole": "{role} (Regie der Episode)",
+    "episodeDirectorWithRole": "{role} (Episodenregie)",
     "@episodeDirectorWithRole": {
         "description": "Role label formatting an episode director with an existing role description",
         "placeholders": {
@@ -12091,11 +12091,11 @@
             }
         }
     },
-    "episodeWriter": "Drehbuchautor der Episode",
+    "episodeWriter": "Episodendrehbuch",
     "@episodeWriter": {
         "description": "Role label for an episode writer"
     },
-    "episodeWriterWithRole": "{role} (Drehbuch dieser Episode)",
+    "episodeWriterWithRole": "{role} (Episodendrehbuch)",
     "@episodeWriterWithRole": {
         "description": "Role label formatting an episode writer with an existing role description",
         "placeholders": {
@@ -12491,7 +12491,7 @@
     "@cropBlackBars": {
         "description": "Setting to detect and crop encoded letterbox/pillarbox bars"
     },
-    "settingsCropBlackBarsDescription": "Nach Wiedergabestart eincodierte Letterbox-Balken erkennen, abschneiden und dann den Bildschirm füllen. Über die Zoom-Taste im Player erneut zuschneiden.",
+    "settingsCropBlackBarsDescription": "Nach Wiedergabestart eincodierte Letterbox-Balken erkennen, abschneiden und dann den Bildschirm füllen. Über die Zoom-Schaltfläche im Player erneut zuschneiden.",
     "@settingsCropBlackBarsDescription": {
         "description": "Description for the crop black bars playback setting"
     },
@@ -12543,7 +12543,7 @@
     "@invertGestureIndicators": {
         "description": "Setting title for inverting placement of brightness and volume gesture indicators"
     },
-    "invertGestureIndicatorsDescription": "Anzeigen für Helligkeit und Lautstärke auf derselben oder der gegenüberliegenden Bildschirmseite der Wischgeste platzieren",
+    "invertGestureIndicatorsDescription": "Anzeigen für Helligkeit und Lautstärke auf derselben oder der gegenüberliegenden Bildschirmseite wie die Wischgeste platzieren",
     "@invertGestureIndicatorsDescription": {
         "description": "Description explaining gesture indicator placement relative to the swipe side"
     },
@@ -12555,7 +12555,7 @@
     "@gestureIndicatorInverted": {
         "description": "Option to display gesture indicators on the opposite side from the swipe"
     },
-    "actionButtonsOnScreenDescription": "Lege fest, wie viele Aktionstasten angezeigt werden, bevor sie im Menü „Weitere Aktionen“ zusammengefasst werden.",
+    "actionButtonsOnScreenDescription": "Lege fest, wie viele Aktionsschaltflächen angezeigt werden, bevor sie im Menü „Weitere Aktionen“ zusammengefasst werden.",
     "@actionButtonsOnScreenDescription": {
         "description": "Subtitle explaining how action buttons overflow into More Actions"
     },
@@ -12711,7 +12711,7 @@
     "@detailSectionMusicVideos": {
         "description": "Details screen section: a person's music videos"
     },
-    "detailSectionPlaylistOrder": "Reihenfolge der Playlist",
+    "detailSectionPlaylistOrder": "Reihenfolge der Wiedergabeliste",
     "@detailSectionPlaylistOrder": {
         "description": "Details screen section: a collection's playlist order"
     },
@@ -12904,11 +12904,11 @@
     "@lightGray": {
         "description": "Color: light gray"
     },
-    "showLiveTvButton": "Live-TV-Taste anzeigen",
+    "showLiveTvButton": "Live-TV-Schaltfläche anzeigen",
     "@showLiveTvButton": {
         "description": "Setting for showing live TV button"
     },
-    "showDownloadsButton": "Downloads-Taste anzeigen",
+    "showDownloadsButton": "Downloads-Schaltfläche anzeigen",
     "@showDownloadsButton": {
         "description": "Setting for showing downloads button"
     },
@@ -12916,7 +12916,7 @@
     "@showLibrariesIndividually": {
         "description": "Setting that puts each library in the navigation bar as its own button instead of grouping them under the Libraries menu"
     },
-    "showLibrariesIndividuallySubtitle": "Jede Bibliothek als eigene Taste in der Navigationsleiste statt im Bibliotheksmenü anzeigen",
+    "showLibrariesIndividuallySubtitle": "Jede Bibliothek als eigene Schaltfläche in der Navigationsleiste statt im Bibliotheksmenü anzeigen",
     "@showLibrariesIndividuallySubtitle": {
         "description": "Subtitle for the Show Libraries Individually setting"
     },
@@ -12946,7 +12946,7 @@
             }
         }
     },
-    "recentlyAddedAndReleased": "Kürzlich hinzugefügt und erschienen",
+    "recentlyAddedAndReleased": "Kürzlich hinzugefügt und veröffentlicht",
     "@recentlyAddedAndReleased": {
         "description": "Section title for Recently Added and Recently Released home row settings"
     },
@@ -12954,7 +12954,7 @@
     "@hideWatchedInRecentRows": {
         "description": "Setting to hide watched items from Recently Added and Recently Released home rows"
     },
-    "hideWatchedInRecentRowsDescription": "Gesehene Inhalte in den Startseitenzeilen „Kürzlich hinzugefügt“ und „Kürzlich erschienen“ ausblenden.",
+    "hideWatchedInRecentRowsDescription": "Gesehene Inhalte in den Startseitenzeilen „Kürzlich hinzugefügt“ und „Kürzlich veröffentlicht“ ausblenden.",
     "@hideWatchedInRecentRowsDescription": {
         "description": "Description for hiding watched items from Recently Added and Recently Released home rows"
     },
@@ -12962,11 +12962,11 @@
     "@libraryStyle": {
         "description": "Label for the setting that picks the library page header layout"
     },
-    "libraryStyleDescription": "„Klassisch“ ist die ursprüngliche Kopfzeile mit Symboltasten. „Modern“ fasst die Suche und beschriftete Tasten für Sortierung, Gruppierung und Filter in einer Leiste zusammen. „Angedockt“ verschiebt die Steuerelemente und die Buchstaben in eine Seitenleiste.",
+    "libraryStyleDescription": "„Klassisch“ ist die ursprüngliche Kopfzeile mit Symbolschaltflächen. „Modern“ fasst die Suche und beschriftete Schaltflächen für Sortierung, Gruppierung und Filter in einer Leiste zusammen. „Angedockt“ verschiebt die Steuerelemente und die Buchstaben in eine Seitenleiste.",
     "@libraryStyleDescription": {
         "description": "Explanation under the library style setting on TV and desktop"
     },
-    "libraryStyleDescriptionPhone": "„Klassisch“ ist die ursprüngliche Kopfzeile mit Symboltasten. „Modern“ ergänzt unter der Suche beschriftete Chips für Sortierung, Gruppierung und Filter. „Angedockt“ hält die Steuerelemente in einer Leiste am unteren Bildschirmrand.",
+    "libraryStyleDescriptionPhone": "„Klassisch“ ist die ursprüngliche Kopfzeile mit Symbolschaltflächen. „Modern“ ergänzt unter der Suche beschriftete Chips für Sortierung, Gruppierung und Filter. „Angedockt“ hält die Steuerelemente in einer Leiste am unteren Bildschirmrand.",
     "@libraryStyleDescriptionPhone": {
         "description": "Explanation under the library style setting on phones"
     },
@@ -13006,11 +13006,11 @@
     "@jumpBackIn": {
         "description": "Heading over the albums and playlists the user played recently in a music library"
     },
-    "yourPlaylists": "Deine Playlists",
+    "yourPlaylists": "Deine Wiedergabelisten",
     "@yourPlaylists": {
         "description": "Heading over the user's playlists in a music library"
     },
-    "fromThisAlbum": "Aus diesem Album",
+    "fromThisAlbum": "Deine Wiedergabelisten",
     "@fromThisAlbum": {
         "description": "Heading over the track list of the album shown in the music library hero"
     },
@@ -13213,7 +13213,7 @@
     "@screensaverComponentSize": {
         "description": "Setting for screensaver component size"
     },
-    "mdblistWatchingNow": "Wird auf MDBList geschaut",
+    "mdblistWatchingNow": "Gerade geschaut auf MDBList",
     "@mdblistWatchingNow": {
         "description": "Title of the Watching on MDBList home row"
     },
@@ -13545,7 +13545,7 @@
     "adminAllowSubtitleDownloading": "Herunterladen von Untertiteln erlauben",
     "adminAllowMediaConversion": "Medienkonvertierung erlauben",
     "adminAllowSyncTranscoding": "Downloads erlauben, die Transkodierung erfordern",
-    "adminAllowSharingPersonalItems": "Teilen von Playlists mit anderen Nutzern erlauben",
+    "adminAllowSharingPersonalItems": "Teilen von Wiedergabelisten mit anderen Nutzern erlauben",
     "adminAllowPreferenceAccess": "Ändern des eigenen Passworts und Profilbilds erlauben",
     "adminTagMode": "Tag-Modus",
     "adminEmbyConnectUser": "Emby-Connect-Benutzername oder E-Mail",
@@ -13556,7 +13556,7 @@
     "adminEmbyConnectPending": "Einladung gesendet. Die Verknüpfung wird hergestellt, sobald sie angenommen wird.",
     "adminEmbyConnectUnlinked": "Emby-Connect-Verknüpfung entfernt",
     "adminEmbyConnectNotFound": "Kein Emby-Connect-Konto hat diesen Benutzernamen oder diese E-Mail.",
-    "adminLibImportPlaylists": "Playlist-Dateien importieren",
+    "adminLibImportPlaylists": "Wiedergabelisten-Dateien importieren",
     "adminLibExcludeFromSearch": "Von der globalen Suche ausschließen",
     "adminLibForcedSubtitlesOnly": "Nur erzwungene Untertitel herunterladen",
     "adminLibImportCollections": "Sammlungen von Metadaten-Downloadern importieren",
@@ -13604,7 +13604,7 @@
     "adminNetworkingProxyHeadersRemote": "Nur wenn sie Remote-Adressen enthalten",
     "adminNetworkingIpv4Only": "IPv4 für ausgehende Anfragen verwenden",
     "adminNetworkingIpv4OnlyHelp": "Für den Fall, dass Metadatenanbieter und andere Dienste über IPv6 nicht erreichbar sind.",
-    "adminOnePerLine": "Einer pro Zeile",
+    "adminOnePerLine": "Ein Eintrag pro Zeile",
     "adminStreamingStreamLimit": "Max. gleichzeitige Videostreams",
     "adminStreamingStreamLimitHelp": "Wie viele Videos auf dem Server gleichzeitig abgespielt werden können. 0 bedeutet kein Limit.",
     "adminSyncJobsConversions": "Konvertierungsaufträge",
@@ -13849,7 +13849,7 @@
     "adminChannelAccess": "Kanalzugriff",
     "adminDeviceAccess": "Gerätezugriff",
     "adminDeleteFromAllLibraries": "Alle Bibliotheken",
-    "adminUserDisabledBanner": "Dieser Nutzer ist deaktiviert. Deaktiviere „Deaktiviert“ unter „Berechtigungen“, damit er sich wieder anmelden kann.",
+    "adminUserDisabledBanner": "Dieser Nutzer ist deaktiviert. Schalte „Deaktiviert“ unter „Berechtigungen“ aus, damit sich die Person wieder anmelden kann.",
     "adminNewPasswordEmpty": "Das neue Passwort darf nicht leer sein",
     "adminScheduleStartBeforeEnd": "Die Startzeit muss vor der Endzeit liegen",
     "adminDashboardAlerts": "Warnungen",
@@ -14071,7 +14071,7 @@
     "@syncPlayNoGroupsAvailableHint": {
         "description": "Second line of the empty state in the SyncPlay available groups list"
     },
-    "syncPlayJoinReplacesQueueNote": "Wenn du einer Gruppe beitrittst, wird deine aktuelle Wiedergabeliste möglicherweise ersetzt.",
+    "syncPlayJoinReplacesQueueNote": "Wenn du einer Gruppe beitrittst, wird deine aktuelle Warteschlange möglicherweise ersetzt.",
     "@syncPlayJoinReplacesQueueNote": {
         "description": "Note with an info icon under the list of available groups on the SyncPlay screen"
     },
@@ -14094,7 +14094,7 @@
             }
         }
     },
-    "removeFromPlaylist": "Aus Playlist entfernen",
+    "removeFromPlaylist": "Aus Wiedergabeliste entfernen",
     "@removeFromPlaylist": {
         "description": "Context menu action to remove an item from a playlist"
     },
@@ -14110,7 +14110,7 @@
             }
         }
     },
-    "removeFromPlaylistFailed": "Entfernen aus der Playlist fehlgeschlagen",
+    "removeFromPlaylistFailed": "Entfernen aus der Wiedergabeliste fehlgeschlagen",
     "@removeFromPlaylistFailed": {
         "description": "Error shown when removing an item from a playlist fails"
     },
@@ -14282,7 +14282,7 @@
     "dateFormatSystem": "Standard der Region",
     "dateFormatMonthDay": "Monat / Tag (Nov 10)",
     "dateFormatDayMonth": "Tag / Monat (10. Nov)",
-    "settingsShowLiveTvButtonInNavigation": "Die Live-TV-Taste in der Navigationsleiste anzeigen, wenn der Server eine Live-TV-Bibliothek hat",
+    "settingsShowLiveTvButtonInNavigation": "Die Live-TV-Schaltfläche in der Navigationsleiste anzeigen, wenn der Server eine Live-TV-Bibliothek hat",
     "settingsRedetectDisplay": "Display neu erkennen",
     "settingsRedetectDisplayDescription": "Den Fernseher erneut fragen, welche HDR-Formate er unterstützt. Verwende das, wenn Dolby-Vision- oder HDR10-Titel transkodiert werden, nachdem Fernseher oder Receiver spät eingeschaltet wurden.",
     "settingsDisplayIsSdr": "Mein Fernseher kann kein HDR",
@@ -14677,7 +14677,7 @@
     "@watchPartyYours": {
         "description": "Title of the lobby and party controls"
     },
-    "watchPartyInviteHint": "Füge ihn in einen beliebigen Chat ein. Er öffnet eine Seite auf diesem Server mit einer „In Moonfin öffnen“-Taste.",
+    "watchPartyInviteHint": "Füge ihn in einen beliebigen Chat ein. Er öffnet eine Seite auf diesem Server mit einer „In Moonfin öffnen“-Schaltfläche.",
     "@watchPartyInviteHint": {
         "description": "Hint under Copy invite link in the lobby"
     },
@@ -14705,7 +14705,7 @@
     "@watchPartyStatusBuffering": {
         "description": "Member status in a watch party"
     },
-    "watchPartyStatusNotWatching": "Schaut nichts",
+    "watchPartyStatusNotWatching": "Schaut gerade nichts",
     "@watchPartyStatusNotWatching": {
         "description": "Member status in a watch party"
     },
@@ -14713,7 +14713,7 @@
     "@watchPartyStatusReady": {
         "description": "Member status in a watch party lobby"
     },
-    "watchPartyStatusJoining": "Tritt bei",
+    "watchPartyStatusJoining": "Beitritt läuft",
     "@watchPartyStatusJoining": {
         "description": "Member status in a watch party lobby"
     },
@@ -14791,7 +14791,7 @@
             }
         }
     },
-    "watchPartyToastLeft": "{name} hat verlassen",
+    "watchPartyToastLeft": "{name} ist gegangen",
     "@watchPartyToastLeft": {
         "description": "Toast and chat line in a watch party",
         "placeholders": {
@@ -14837,7 +14837,7 @@
     "@watchPartyOnlyHostControls": {
         "description": "Toast when a Watch Party guest presses play, pause or skip while only the host may"
     },
-    "watchPartyToastReconnecting": "Verbinde erneut mit der Party...",
+    "watchPartyToastReconnecting": "Verbindung zur Party wird wiederhergestellt...",
     "@watchPartyToastReconnecting": {
         "description": "Toast when the connection to the room drops"
     },
@@ -14866,7 +14866,7 @@
     "@watchPartyReplyHaha": {
         "description": "TV quick reply in a watch party chat"
     },
-    "watchPartyReplyNoWay": "Auf keinen Fall",
+    "watchPartyReplyNoWay": "Unglaublich",
     "@watchPartyReplyNoWay": {
         "description": "TV quick reply in a watch party chat"
     },
@@ -14934,7 +14934,7 @@
     "@watchPartyLeave": {
         "description": "Button that leaves the watch party"
     },
-    "watchPartyLeaveHandsOver": "Verlassen · {name} übernimmt",
+    "watchPartyLeaveHandsOver": "Verlassen · {name} wird Gastgeber",
     "@watchPartyLeaveHandsOver": {
         "description": "Host button that leaves, naming who takes over",
         "placeholders": {
@@ -15127,7 +15127,7 @@
     "@achievementsRerollConfirm": {
         "description": "Title of the dialog confirming a quest reroll"
     },
-    "achievementsRerollConfirmBody": "Du hast ein tägliches und ein wöchentliches Neuauswürfeln, und dieses wird dabei verbraucht.",
+    "achievementsRerollConfirmBody": "Du hast pro Tag und pro Woche je ein Neuauswürfeln. Dieses wird dabei verbraucht.",
     "@achievementsRerollConfirmBody": {
         "description": "Body of the dialog confirming a quest reroll"
     },
@@ -15183,7 +15183,7 @@
     "@achievementsStats": {
         "description": "Screen of watch counters and server figures"
     },
-    "achievementsStatsSubtitle": "Deine Rekorde und wie es dem Server geht",
+    "achievementsStatsSubtitle": "Deine Rekorde und wie der Server abschneidet",
     "@achievementsStatsSubtitle": {
         "description": "Subtitle on the row that opens stats"
     },
@@ -15335,7 +15335,7 @@
     "@achievementsStreakFreezeBody": {
         "description": "What the Streak Freeze power-up does"
     },
-    "achievementsPowerUpHeld": "{count, plural, =0{Keine vorhanden} =1{1 gehalten} other{{count} gehalten}}",
+    "achievementsPowerUpHeld": "{count, plural, =0{Keine vorhanden} =1{1 vorhanden} other{{count} vorhanden}}",
     "@achievementsPowerUpHeld": {
         "description": "How many of a power-up the user owns",
         "placeholders": {
@@ -15396,7 +15396,7 @@
     "@friendsSubtitle": {
         "description": "Subtitle of the Friends entry"
     },
-    "friendsShowButton": "Freunde-Taste anzeigen",
+    "friendsShowButton": "Freunde-Schaltfläche anzeigen",
     "@friendsShowButton": {
         "description": "Navigation setting that adds a Friends button"
     },
@@ -15472,7 +15472,7 @@
             }
         }
     },
-    "friendsLastSeen": "Zuletzt gesehen {time}",
+    "friendsLastSeen": "Zuletzt online {time}",
     "@friendsLastSeen": {
         "description": "Status line of an offline friend, with a relative time such as 5m ago",
         "placeholders": {
@@ -15871,7 +15871,7 @@
     "@playlistTypeMusicVideo": {
         "description": "Filter checkbox label for music video playlists"
     },
-    "musicVideoPlaylistsSection": "Musikvideo-Playlists",
+    "musicVideoPlaylistsSection": "Musikvideo-Wiedergabelisten",
     "@musicVideoPlaylistsSection": {
         "description": "Section header above music video playlists when Group by Type is enabled"
     },
@@ -15964,7 +15964,7 @@
     "@setupDetailQuickLookHint": {
         "description": "What the Quick Look detail screen style gives you"
     },
-    "setupDetailFrostHint": "Der Titel in einem Glasfenster über dem verschwommenen Artwork, mit Tabs unter den Tasten.",
+    "setupDetailFrostHint": "Der Titel in einem Glasfenster über dem verschwommenen Artwork, mit Tabs unter den Schaltflächen.",
     "@setupDetailFrostHint": {
         "description": "What the Frost detail screen style gives you"
     },
@@ -15976,7 +15976,7 @@
     "@setupNavbarStyleDockHint": {
         "description": "What the Dock bottom bar style gives you"
     },
-    "setupNavbarStyleSplitHint": "Die Suche bekommt eine eigene Taste, und die Leiste wird beim Scrollen kleiner.",
+    "setupNavbarStyleSplitHint": "Die Suche bekommt eine eigene Schaltfläche, und die Leiste wird beim Scrollen kleiner.",
     "@setupNavbarStyleSplitHint": {
         "description": "What the Split bottom bar style gives you"
     },
@@ -16008,7 +16008,7 @@
     "@setupMoonbaseIntro": {
         "description": "First line of the Moonbase dialog, followed by a list of features"
     },
-    "setupMoonbaseAskAdmin": "Nur ein Server-Admin kann es installieren. Schick ihm diesen Link.",
+    "setupMoonbaseAskAdmin": "Nur ein Server-Admin kann es installieren. Schick dem Admin diesen Link.",
     "@setupMoonbaseAskAdmin": {
         "description": "Moonbase dialog line for users who aren't a server admin, above a QR code or link to the install steps"
     },
@@ -16109,7 +16109,7 @@
     "@setupMediaBarOffHint": {
         "description": "What turning the media bar off does to the Home screen"
     },
-    "showBookDiscoverTab": "Bücher entdecken in der Buchbibliothek anzeigen",
+    "showBookDiscoverTab": "„Entdecken“ in der Buchbibliothek anzeigen",
     "@showBookDiscoverTab": {
         "description": "Setting that shows or hides the discovery tab in book and audiobook libraries"
     },
@@ -16197,7 +16197,7 @@
     "@smartDownloadsEnableDescription": {
         "description": "Explains the smart downloads switch, including that watched episodes are deleted"
     },
-    "smartDownloadsKeepReady": "Heruntergeladen zu haltende Episoden",
+    "smartDownloadsKeepReady": "Anzahl heruntergeladener Episoden",
     "@smartDownloadsKeepReady": {
         "description": "Setting for how many unwatched episodes of a series stay downloaded after one is watched"
     },
@@ -16254,7 +16254,7 @@
     "@deleteFinishedDownloadTitle": {
         "description": "Title of the dialog shown after a downloaded episode or movie is played to the end"
     },
-    "deleteFinishedDownloadMessage": "Du hast {title} beendet. Lösche den Download, um Speicherplatz freizugeben, oder behalte ihn und werde nicht mehr gefragt.",
+    "deleteFinishedDownloadMessage": "Du hast {title} beendet. Lösche den Download, um Speicherplatz freizugeben, oder behalte ihn, dann wirst du nicht mehr gefragt.",
     "@deleteFinishedDownloadMessage": {
         "description": "Body of the dialog shown after a downloaded episode or movie is played to the end",
         "placeholders": {
@@ -16335,7 +16335,7 @@
             }
         }
     },
-    "autoDownloadFollowedSeries": "Gefolgte Serien",
+    "autoDownloadFollowedSeries": "Serien, denen du folgst",
     "@autoDownloadFollowedSeries": {
         "description": "Settings section header listing the series with auto-download on"
     },
@@ -16351,11 +16351,11 @@
     "@autoDownloadStorageFull": {
         "description": "Appended to the last-check summary when the storage limit stopped queueing"
     },
-    "autoDownloadWaitingForWifi": "Warte auf WLAN",
+    "autoDownloadWaitingForWifi": "Warten auf WLAN",
     "@autoDownloadWaitingForWifi": {
         "description": "Last-check summary when Wi-Fi only is on and the device was on mobile data"
     },
-    "downloadNotificationRunningBatch": "Herunterladen ({done}/{total})",
+    "downloadNotificationRunningBatch": "Wird heruntergeladen ({done}/{total})",
     "@downloadNotificationRunningBatch": {
         "description": "System notification title while a batch transfers; done is the 1-based position of the current item",
         "placeholders": {
@@ -16454,7 +16454,7 @@
             }
         }
     },
-    "serverMessagesNotificationTitle": "Nachricht entfernen",
+    "serverMessagesNotificationTitle": "Nachricht vom Server",
     "@serverMessagesNotificationTitle": {
         "description": "System notification title for a message sent by the server when it carries no header"
     },
@@ -16617,11 +16617,11 @@
     "@bottomNavbarTabsLimit": {
         "description": "Hint shown when the maximum number of bottom bar tabs is already pinned"
     },
-    "bottomNavbarTabTurnedOff": "Unter „Tasten“ deaktiviert",
+    "bottomNavbarTabTurnedOff": "Unter „Schaltflächen“ deaktiviert",
     "@bottomNavbarTabTurnedOff": {
         "description": "Hint on a bottom bar tab that can't be pinned because its navigation button setting is off"
     },
-    "bottomNavbarSplitSearchNote": "Im Stil „Geteilt“ hat die Suche immer eine eigene Taste.",
+    "bottomNavbarSplitSearchNote": "Im Stil „Geteilt“ hat die Suche immer eine eigene Schaltfläche.",
     "@bottomNavbarSplitSearchNote": {
         "description": "Note on the bottom bar tabs screen about the Split style"
     },
@@ -16630,7 +16630,7 @@
         "description": "Note under the navigation buttons section while the bottom bar is in use"
     },
     "cinemaSkipPrerolls": "Überspringen-Taste im Kinomodus",
-    "cinemaSkipPrerollsDescription": "Während Trailern, Werbung und anderen Vorspännen im Kinomodus eine Überspringen-Taste anzeigen.",
+    "cinemaSkipPrerollsDescription": "Während Trailern, Werbung und anderen Vorspännen im Kinomodus eine Überspringen-Schaltfläche anzeigen.",
     "storageAndDownloads": "Speicher & Downloads",
     "@storageAndDownloads": {
         "description": "Settings root entry and screen for downloads, storage location and the image cache"
@@ -16703,7 +16703,7 @@
     "@settingsLibrariesEntrySubtitle": {
         "description": "Subtitle for the Libraries entry on the Appearance settings screen"
     },
-    "settingsDetailsPageSubtitle": "Layout, Tasten, Bereiche, Bewertungen und Titelmusik",
+    "settingsDetailsPageSubtitle": "Layout, Schaltflächen, Bereiche, Bewertungen und Titelmusik",
     "@settingsDetailsPageSubtitle": {
         "description": "Subtitle for the Details Page entry on the Appearance settings screen"
     },
@@ -16925,7 +16925,7 @@
     "@playbackInfoTechnical": {
         "description": "Playback information section header for details aimed at developers and testers"
     },
-    "playbackInfoAudioRoute": "Audioweg",
+    "playbackInfoAudioRoute": "Audio-Routing",
     "@playbackInfoAudioRoute": {
         "description": "Playback information row label: where the sound goes, like HDMI or Bluetooth"
     },
@@ -17315,11 +17315,11 @@
     "@playFromServer": {
         "description": "Long-press menu action on a downloaded video: play it by streaming from the server instead of the downloaded copy, for example to get a higher quality than the download"
     },
-    "settingsApplePlayerUi": "Video Player",
+    "settingsApplePlayerUi": "Videoplayer",
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "Der native Player im Apple-Stil hat keine Cast-, Audioverzögerungs- oder Bild-in-Bild-Taste, und seine Drehsperre gibt es nur bei Live-TV",
+    "settingsApplePlayerUiDescription": "Der native Player im Apple-Stil hat keine Cast- oder Bild-in-Bild-Schaltfläche, und seine Drehsperre gibt es nur bei Live-TV",
     "@settingsApplePlayerUiDescription": {
         "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
     },
@@ -17331,7 +17331,7 @@
     "@settingsApplePlayerUiNative": {
         "description": "Option for the native video player that the Apple TV app uses, offered on iPhone and iPad"
     },
-    "playerTransportPosition": "Wiedergabetasten",
+    "playerTransportPosition": "Wiedergabeschaltflächen",
     "@playerTransportPosition": {
         "description": "Settings label for where the play, skip and seek buttons sit in the video player"
     },
@@ -17339,7 +17339,7 @@
     "@playerTransportPositionDescription": {
         "description": "Settings description for where the video player's play buttons sit"
     },
-    "playerTransportOnScreen": "Auf dem Bild",
+    "playerTransportOnScreen": "Im Bild",
     "@playerTransportOnScreen": {
         "description": "Option that puts the play, skip and seek buttons in the middle of the video"
     },
@@ -17745,7 +17745,7 @@
     "@rommOpen": {
         "description": "Button that opens the RomM approval page in the browser with the code filled in"
     },
-    "rommWaitingForApproval": "Warte darauf, dass du den Code in RomM bestätigst...",
+    "rommWaitingForApproval": "Warten, bis du den Code in RomM bestätigst...",
     "@rommWaitingForApproval": {
         "description": "Status shown while the app waits for the RomM code to be approved"
     },
@@ -17858,7 +17858,7 @@
             }
         }
     },
-    "musicPlaylistCount": "{count, plural, =1{1 Playlist} other{{count} Playlists}}",
+    "musicPlaylistCount": "{count, plural, =1{1 Wiedergabeliste} other{{count} Wiedergabelisten}}",
     "@musicPlaylistCount": {
         "description": "Count next to the title of a music library's Playlists screen",
         "placeholders": {
@@ -17888,7 +17888,7 @@
     "@openAlbum": {
         "description": "Button that opens an album's details screen"
     },
-    "openPlaylist": "Playlist öffnen",
+    "openPlaylist": "Wiedergabeliste öffnen",
     "@openPlaylist": {
         "description": "Button that opens a playlist's details screen, where its order can be changed"
     },
@@ -18011,7 +18011,7 @@
     "@settingsPreviewNotShown": {
         "description": "Under the Settings live preview, says the focused setting has no visible effect in the preview"
     },
-    "settingsPreviewAudioRowsOffInHomeRows": "Alben, Künstler und Audio-Playlists sind alle deaktiviert. Um eines davon anzuzeigen, öffne unter „Zeilen“ die Gruppe {group} bei {disabled} und aktiviere es.",
+    "settingsPreviewAudioRowsOffInHomeRows": "Alben, Künstler und Audio-Wiedergabelisten sind alle deaktiviert. Um eines davon anzuzeigen, öffne unter „Zeilen“ die Gruppe {group} bei {disabled} und aktiviere es.",
     "@settingsPreviewAudioRowsOffInHomeRows": {
         "description": "Notice over the dimmed Settings live preview while an audio Row Options setting has focus, Display Audio Rows is on, and none of the audio sections is turned on in Settings > Appearance > Home Screen > Rows, so Home doesn't change. It says where on the Rows screen the turned-off audio rows are",
         "placeholders": {
@@ -18025,7 +18025,7 @@
             }
         }
     },
-    "settingsPreviewAudioRowsOffInHomeRowsSwitchOff": "Um Alben, Künstler oder Audio-Playlists auf der Startseite zu sehen, aktiviere zuerst {setting}. Öffne dann unter „Zeilen“ die Gruppe {group} bei {disabled} und aktiviere eine davon.",
+    "settingsPreviewAudioRowsOffInHomeRowsSwitchOff": "Um Alben, Künstler oder Audio-Wiedergabelisten auf der Startseite zu sehen, aktiviere zuerst {setting}. Öffne dann unter „Zeilen“ die Gruppe {group} bei {disabled} und aktiviere eine davon.",
     "@settingsPreviewAudioRowsOffInHomeRowsSwitchOff": {
         "description": "Notice over the dimmed Settings live preview while an audio Row Options setting has focus, Display Audio Rows is off, and none of the audio sections is turned on in Settings > Appearance > Home Screen > Rows. The Rows screen only lists the audio rows once the switch is on, so it gives the steps in that order",
         "placeholders": {
@@ -18137,7 +18137,7 @@
     "@calendar": {
         "description": "Name of the screen of upcoming episodes and movies from Sonarr and Radarr, on the navigation bar and as the screen title"
     },
-    "showCalendarButton": "Kalender-Taste anzeigen",
+    "showCalendarButton": "Kalender-Schaltfläche anzeigen",
     "@showCalendarButton": {
         "description": "Settings toggle that adds the Calendar button to the navigation bar"
     },
@@ -18279,7 +18279,7 @@
     "@calendarSettingsStyle": {
         "description": "Calendar setting that picks what the Calendar button opens"
     },
-    "calendarSettingsStyleDescription": "Was die Kalender-Taste öffnet. Der ganze Monat ist in beiden Fällen nur einen Tastendruck entfernt.",
+    "calendarSettingsStyleDescription": "Was die Kalender-Schaltfläche öffnet. Der ganze Monat ist in beiden Fällen nur einen Schritt entfernt.",
     "@calendarSettingsStyleDescription": {
         "description": "Description of the Calendar style setting"
     },
@@ -18371,11 +18371,11 @@
     "@calendarSettingsSelectPlay": {
         "description": "Selecting an item choice that starts playback when the episode or movie is in the library"
     },
-    "calendarSettingsRequestButton": "Anfrage-Taste",
+    "calendarSettingsRequestButton": "Anfrage-Schaltfläche",
     "@calendarSettingsRequestButton": {
         "description": "Calendar setting that shows the request button on missing titles"
     },
-    "calendarSettingsRequestButtonSubtitle": "Die Seerr-Anfrage-Taste bei fehlenden Filmen und Staffeln anzeigen",
+    "calendarSettingsRequestButtonSubtitle": "Die Seerr-Anfrage-Schaltfläche bei fehlenden Filmen und Staffeln anzeigen",
     "@calendarSettingsRequestButtonSubtitle": {
         "description": "Subtitle of the Request button calendar setting. Seerr is a product name"
     },
@@ -18454,7 +18454,7 @@
     "@afterHoursGameOver": {
         "description": "Shown when a run in an arcade game ends"
     },
-    "afterHoursNewRank": "Neuer Platz {rank} in der Bestenliste",
+    "afterHoursNewRank": "Neu auf Platz {rank} der Bestenliste",
     "@afterHoursNewRank": {
         "description": "Shown when a finished arcade run places in the top 3, with its place",
         "placeholders": {
@@ -18547,7 +18547,7 @@
     "@afterHoursCableCrawlGenre": {
         "description": "Kind of game Cable Crawl is, a snake-like game on a grid"
     },
-    "afterHoursCableCrawlPitch": "Steuere ein HDMI-Kabel hinter dem TV-Schrank entlang und steck es ins Signal. Jeder Balken macht es länger.",
+    "afterHoursCableCrawlPitch": "Steuere ein HDMI-Kabel hinter dem TV-Schrank entlang und verbinde es mit dem Signal. Jeder Balken macht es länger.",
     "@afterHoursCableCrawlPitch": {
         "description": "Two sentence description of the Cable Crawl arcade game. A bar is one bar of signal strength"
     },
@@ -18587,7 +18587,7 @@
     "@afterHoursPixelPurgeGenre": {
         "description": "Kind of game Pixel Purge is, a brick breaker with a paddle"
     },
-    "afterHoursPixelPurgePitch": "Eine schlechte Kodierung hat das Bild mit Blockartefakten übersät, und sie rücken jede Sekunde ein Stück nach unten. Lass die Abspieltaste von der Fortschrittsleiste abprallen, um sie zu entfernen, bevor sie die Leiste erreichen.",
+    "afterHoursPixelPurgePitch": "Eine schlechte Kodierung hat das Bild mit Blockartefakten übersät, und sie rücken jede Sekunde ein Stück nach unten. Lass die Play-Schaltfläche von der Fortschrittsleiste abprallen, um sie zu entfernen, bevor sie die Leiste erreichen.",
     "@afterHoursPixelPurgePitch": {
         "description": "Two sentence description of the Pixel Purge arcade game. The ball is a play button and the paddle is the seek bar"
     },
@@ -18855,7 +18855,7 @@
     "@remoteMediaNotificationTitle": {
         "description": "Toggle in General settings on Android mobile to show a system media notification when another device on the same account is playing"
     },
-    "remoteMediaNotificationSubtitle": "Systemmediensteuerung anzeigen, wenn auf einem anderen Gerät geschaut wird",
+    "remoteMediaNotificationSubtitle": "Systemmediensteuerung anzeigen, wenn auf einem anderen Gerät wiedergegeben wird",
     "@remoteMediaNotificationSubtitle": {
         "description": "Subtitle for the remote playback notification toggle in General settings on Android mobile"
     },
@@ -18985,7 +18985,7 @@
     "@absApiKey": {
         "description": "Audiobookshelf sign-in: the button and field for signing in with an API key instead of a password"
     },
-    "absApiKeyHint": "Erstellen Sie einen API Schlüssel in Audiobookshelf unter Einstellungen > API Schlüssel und fügen Sie ihn anschließend hier ein.",
+    "absApiKeyHint": "Erstelle einen in Audiobookshelf unter Einstellungen > API-Schlüssel und füge ihn dann hier ein.",
     "@absApiKeyHint": {
         "description": "Audiobookshelf sign-in: where the API key comes from. Settings and API Keys are the names of pages in Audiobookshelf's web app"
     },
@@ -18993,11 +18993,11 @@
     "@absOpenId": {
         "description": "Audiobookshelf sign-in: the OpenID button, when the server gives it no label of its own. OpenID is a product name"
     },
-    "absOpenIdIntro": "Melden Sie sich im Browser auf der Anmeldeseite Ihres Servers an. Moonfin schließt die Anmeldung ab, sobald die Seite Sie zurückleitet.",
+    "absOpenIdIntro": "Melde dich im Browser auf der Anmeldeseite deines Servers an. Moonfin schließt die Anmeldung ab, sobald die Seite dich zurückleitet.",
     "@absOpenIdIntro": {
         "description": "Audiobookshelf sign-in: what happens when signing in with OpenID"
     },
-    "absOpenIdWaiting": "Schließen Sie die Anmeldung auf der Seite ab, die sich in Ihrem Browser geöffnet hat.",
+    "absOpenIdWaiting": "Schließe die Anmeldung auf der Seite ab, die sich in deinem Browser geöffnet hat.",
     "@absOpenIdWaiting": {
         "description": "Audiobookshelf sign-in: shown while Moonfin waits for the browser to come back from the OpenID sign-in page"
     },
@@ -19040,5 +19040,796 @@
                 "example": "Jellyfin"
             }
         }
+    },
+    "profilePictureFailed": "Profilbild konnte nicht aktualisiert werden",
+    "@profilePictureFailed": {
+        "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
+    },
+    "detailShowFullDate": "Vollständiges Datum anzeigen",
+    "@detailShowFullDate": {
+        "description": "Label for the detail screen setting to show full release or air dates instead of only the year"
+    },
+    "detailShowFullDateSubtitle": "Auf Detailseiten das vollständige Erscheinungs- oder Ausstrahlungsdatum statt nur des Jahres anzeigen",
+    "@detailShowFullDateSubtitle": {
+        "description": "Explanation under the show full date setting"
+    },
+    "goToAlbum": "Zum Album",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "Zum Künstler",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "goToAlbumOrArtist": "Zum Album oder Künstler",
+    "@goToAlbumOrArtist": {
+        "description": "Tooltip of the Now Playing button that lists the playing track's album and artists to open"
+    },
+    "showPlaybackStats": "Wiedergabestatistik anzeigen",
+    "@showPlaybackStats": {
+        "description": "Button in the playback information sheet that shows live network and buffer stats with small graphs over the video"
+    },
+    "hidePlaybackStats": "Wiedergabestatistik ausblenden",
+    "@hidePlaybackStats": {
+        "description": "Button in the playback information sheet that hides the live network and buffer stats over the video"
+    },
+    "playbackStatsNetworkActivity": "Netzwerkaktivität",
+    "@playbackStatsNetworkActivity": {
+        "description": "Row in the playback stats over the video: how much data arrived in the last second, like 12.4 Mbps"
+    },
+    "playbackStatsBufferHealth": "Pufferzustand",
+    "@playbackStatsBufferHealth": {
+        "description": "Row in the playback stats over the video: seconds of video loaded ahead of the play position, like 95.3 / 120 s"
+    },
+    "playbackStatsBufferMemory": "Pufferspeicher",
+    "@playbackStatsBufferMemory": {
+        "description": "Row in the playback stats over the video: memory the loaded video uses out of the most it may use, like 210 / 384 MB"
+    },
+    "playbackStatsRebuffers": "Neupufferungen",
+    "@playbackStatsRebuffers": {
+        "description": "Row in the playback stats over the video: how many times playback stopped to load more, not counting seeks"
+    },
+    "liveTvWatchFromStart": "Von Anfang an ansehen",
+    "@liveTvWatchFromStart": {
+        "description": "Button label, shown when tuning to a channel whose current program is being recorded, that plays the recording from its beginning instead of the live channel"
+    },
+    "liveTvRecordingFromStartPrompt": "Diese Sendung wird aufgenommen, daher kannst du sie von Anfang an ansehen.",
+    "@liveTvRecordingFromStartPrompt": {
+        "description": "Message in the prompt shown when tuning to a channel whose current program is being recorded, offering to play the recording from its beginning"
+    },
+    "playerSwipeSeek": "Wischen zum Spulen",
+    "@playerSwipeSeek": {
+        "description": "Setting that lets a sideways swipe on the video move playback back or ahead"
+    },
+    "playerSwipeSeekDescription": "Bei ausgeblendeter Steuerung auf dem Player nach links oder rechts wischen, um zurück- oder vorzuspulen",
+    "@playerSwipeSeekDescription": {
+        "description": "Description for the swipe to seek setting"
+    },
+    "preferFileDefaultAudioTrackDescription": "Vor dem Sprachabgleich die Spur wählen, die in der Datei als Standard markiert ist.",
+    "@preferFileDefaultAudioTrackDescription": {
+        "description": "Description for the Prefer Default Audio Track setting, which picks the track the file flags as default before any language matching"
+    },
+    "settingsAudioPassthroughSystemNote": "Dein Apple-Gerät entscheidet selbst, welches Audio unverändert an deinen Receiver gelangt. DTS und TrueHD werden immer zuerst auf dem Gerät dekodiert.",
+    "@settingsAudioPassthroughSystemNote": {
+        "description": "Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls"
+    },
+    "settingsAudioPassthroughOutputIecTrueHd": "App-Packer nur für TrueHD",
+    "@settingsAudioPassthroughOutputIecTrueHd": {
+        "description": "Passthrough Output option where the app packs only TrueHD and the system handles every other format (Android TV, Media3 engine)"
+    },
+    "settingsAudioPassthroughOutputIecTrueHdLabel": "App (nur TrueHD)",
+    "@settingsAudioPassthroughOutputIecTrueHdLabel": {
+        "description": "Short value shown on the Passthrough Output setting row when the TrueHD-only app packer is selected"
+    },
+    "settingsAudioPassthroughOutputPlatformHint": "Funktioniert mit den meisten Fernsehern und Receivern. Fang hier an.",
+    "@settingsAudioPassthroughOutputPlatformHint": {
+        "description": "Hint under the Automatic option in the Passthrough Output picker, saying when to use it"
+    },
+    "settingsAudioPassthroughOutputIecHint": "Probiere dies, wenn Passthrough mit „Automatisch“ stumm bleibt oder stockt.",
+    "@settingsAudioPassthroughOutputIecHint": {
+        "description": "Hint under the App packer option in the Passthrough Output picker, saying when to use it"
+    },
+    "settingsAudioPassthroughOutputIecTrueHdHint": "Probiere dies, wenn TrueHD mit „Automatisch“ ohne Atmos abgespielt wird, andere Formate mit dem App-Packer aber nicht starten.",
+    "@settingsAudioPassthroughOutputIecTrueHdHint": {
+        "description": "Hint under the TrueHD-only app packer option in the Passthrough Output picker, saying when to use it"
+    },
+    "settingsAudioPassthroughFallback": "Stummes Passthrough dekodieren",
+    "@settingsAudioPassthroughFallback": {
+        "description": "Title of the Linux switch that decodes a passthrough track on the device when the output plays it silently"
+    },
+    "settingsAudioPassthroughFallbackDescription": "Wenn die Ausgabe eine Passthrough-Spur nicht abspielen kann und stumm bleibt, wird sie stattdessen auf diesem Gerät dekodiert.",
+    "@settingsAudioPassthroughFallbackDescription": {
+        "description": "Subtitle of the Linux switch that decodes a passthrough track on the device when the output plays it silently"
+    },
+    "mediaBarSortOrderDescription": "Reihenfolge, in der die ausgewählten Folien der Medienleiste angezeigt werden",
+    "@mediaBarSortOrderDescription": {
+        "description": "Description for the media bar sort order setting"
+    },
+    "mediaBarSortDefault": "Standard der Quelle",
+    "@mediaBarSortDefault": {
+        "description": "Media bar sort order option: keep the order chosen by the selected source"
+    },
+    "mediaBarSortReleaseDateNewest": "Erscheinungsdatum (neueste zuerst)",
+    "@mediaBarSortReleaseDateNewest": {
+        "description": "Media bar sort order option: newest release or air date first"
+    },
+    "mediaBarSortReleaseDateOldest": "Erscheinungsdatum (älteste zuerst)",
+    "@mediaBarSortReleaseDateOldest": {
+        "description": "Media bar sort order option: oldest release or air date first"
+    },
+    "mediaBarFollowedFirst": "Verfolgte Serien zuerst",
+    "@mediaBarFollowedFirst": {
+        "description": "Setting that puts series the user has started at the front of the media bar"
+    },
+    "mediaBarFollowedFirstDescription": "Serien, die du begonnen oder als Favorit markiert hast, stehen an erster Stelle.",
+    "@mediaBarFollowedFirstDescription": {
+        "description": "Description of the followed series first setting"
+    },
+    "removeRequest": "Anfrage entfernen",
+    "@removeRequest": {
+        "description": "Button and dialog title for deleting a failed Silo request"
+    },
+    "removeFailedRequestForTitle": "Deine fehlgeschlagene Anfrage für „{title}“ wird gelöscht. Du kannst sie später erneut anfragen.",
+    "@removeFailedRequestForTitle": {
+        "description": "Confirmation message before deleting a failed Silo request",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "removeFailedRequestRefused": "Die Anfrage wurde nicht entfernt. Sie wurde erneut versucht oder ist teilweise eingetroffen.",
+    "@removeFailedRequestRefused": {
+        "description": "Snackbar when Silo refuses to delete a failed request because it changed"
+    },
+    "removeOthersFailedRequestForTitle": "Die fehlgeschlagene Anfrage für „{title}“ von {name} wird gelöscht. Die Person kann sie später erneut anfragen.",
+    "@removeOthersFailedRequestForTitle": {
+        "description": "Confirmation message before an admin deletes another user's failed Silo request",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            },
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "removeFailedRequestError": "Die Anfrage konnte nicht entfernt werden. Versuche es erneut.",
+    "@removeFailedRequestError": {
+        "description": "Snackbar when deleting a failed Silo request fails for a reason other than the request changing"
+    },
+    "upscaleLowResolutionVideo": "Videos unter 1080p hochskalieren",
+    "@upscaleLowResolutionVideo": {
+        "description": "Apple player setting that sharpens SD and 720p video up to the screen's resolution on the device"
+    },
+    "upscaleLowResolutionVideoSubtitle": "Schärft SD- und 720p-Videos für deinen Bildschirm. Erfordert iOS, tvOS oder macOS 26 und verbraucht mehr Energie. HDR und Dolby Vision werden wie gewohnt abgespielt.",
+    "@upscaleLowResolutionVideoSubtitle": {
+        "description": "Subtitle for the setting that upscales video below 1080p on Apple devices"
+    },
+    "upscaleFullHdVideo": "1080p-Videos hochskalieren",
+    "@upscaleFullHdVideo": {
+        "description": "Apple player setting that sharpens 1080p video up to the resolution of a larger screen, such as a 4K TV"
+    },
+    "upscaleFullHdVideoSubtitle": "Schärft 1080p-Videos auf Bildschirmen über 1080p, z. B. einem 4K-Fernseher. Erfordert iOS, tvOS oder macOS 26 und verbraucht mehr Energie. Auf dem Apple TV wird Dolby Atmos in Dolby Digital Plus als normaler Surround-Ton abgespielt.",
+    "@upscaleFullHdVideoSubtitle": {
+        "description": "Subtitle for the setting that upscales 1080p video on Apple devices. Dolby Atmos and Dolby Digital Plus are product names"
+    },
+    "upscaleAnimationLineArt": "Anime mit Strichzeichnungen hochskalieren",
+    "@upscaleAnimationLineArt": {
+        "description": "Apple player setting that upscales anime and other drawn animation with a scaler made for line art"
+    },
+    "upscaleAnimationLineArtSubtitle": "Verwendet bei Animationsserien und allem im Genre Anime einen Skalierer für gezeichnete Animation, bis 1080p. Erfordert iOS, tvOS oder macOS 26 und verbraucht mehr Energie.",
+    "@upscaleAnimationLineArtSubtitle": {
+        "description": "Subtitle for the line art upscaling setting. Anime and Animation are genre names from the media library"
+    },
+    "hdrToneMapping": "HDR-Tone-Mapping",
+    "@hdrToneMapping": {
+        "description": "Apple TV and Mac player setting that picks the screen's peak brightness so Moonfin tone maps brighter HDR10 video to it"
+    },
+    "hdrToneMappingDescription": "Stelle hier die Spitzenhelligkeit deines Bildschirms ein. HDR10-Titel, die heller gemastert sind, werden dann von Moonfin statt vom Bildschirm darauf abgebildet. Erfordert tvOS oder macOS 26. Dolby Vision und HDR10+ werden wie gewohnt abgespielt. Auf dem Apple TV wird Dolby Atmos in Dolby Digital Plus als normaler Surround-Ton abgespielt.",
+    "@hdrToneMappingDescription": {
+        "description": "Description for the HDR tone mapping setting. HDR10, HDR10+, Dolby Vision, Dolby Atmos and Dolby Digital Plus are product names"
+    },
+    "binauralHeadphones": "Binauraler Ton für Kopfhörer",
+    "@binauralHeadphones": {
+        "description": "iPhone, iPad and Apple TV audio setting that renders surround sound as 3D stereo for headphones"
+    },
+    "binauralHeadphonesSubtitle": "Spielt 5.1- und 7.1-Ton als 3D-Stereo ab, sodass der Surround-Sound von überall um dich herum kommt. Wird nur verwendet, wenn Kopfhörer verbunden sind.",
+    "@binauralHeadphonesSubtitle": {
+        "description": "Subtitle for the binaural headphones setting"
+    },
+    "loudnessTarget": "Ziellautheit",
+    "@loudnessTarget": {
+        "description": "Apple player setting that raises quietly mixed movies and shows to a chosen loudness"
+    },
+    "loudnessTargetDescription": "Hebt leise abgemischte Filme und Serien auf eine gleichmäßige Lautheit an. Leiser wird dabei nie etwas. Solange dies aktiv ist, wird Atmos als normaler Surround-Ton abgespielt und Passthrough ist deaktiviert.",
+    "@loudnessTargetDescription": {
+        "description": "Description for the loudness target setting. Atmos is a product name"
+    },
+    "loudnessTargetStandard": "Standard (-24 LUFS)",
+    "@loudnessTargetStandard": {
+        "description": "Loudness target option at broadcast loudness. LUFS is a unit and stays as is"
+    },
+    "loudnessTargetLoud": "Laut (-16 LUFS)",
+    "@loudnessTargetLoud": {
+        "description": "Louder loudness target option. LUFS is a unit and stays as is"
+    },
+    "bufferAhead": "Vorauspuffern",
+    "@bufferAhead": {
+        "description": "Setting for how far ahead a video loads while it plays"
+    },
+    "bufferAheadDescription": "Wie weit ein Video während der Wiedergabe im Voraus geladen wird. Mehr hilft bei einer schwachen Verbindung, belegt aber mehr Speicherplatz. Live-TV und transkodierte Videos sind nicht betroffen.",
+    "@bufferAheadDescription": {
+        "description": "Description for the buffer ahead setting"
+    },
+    "bufferAheadWholeVideo": "Ganzes Video",
+    "@bufferAheadWholeVideo": {
+        "description": "Buffer ahead option that loads as much of the video ahead as storage allows"
+    },
+    "rewindSubtitles": "Untertitel beim kurzen Zurückspulen",
+    "@rewindSubtitles": {
+        "description": "Setting that turns subtitles on for a moment after the viewer goes back a few seconds"
+    },
+    "rewindSubtitlesDescription": "Wenn Untertitel aus sind, werden sie nach einem Rücksprung um 30 Sekunden oder weniger angezeigt, bis die Wiedergabe wieder aufgeholt hat.",
+    "@rewindSubtitlesDescription": {
+        "description": "Description for the subtitles on short rewind setting"
+    },
+    "personalRatingIntervals": "Bewertungsschritte",
+    "@personalRatingIntervals": {
+        "description": "Selects the step granularity for personal ratings and their display precision."
+    },
+    "personalRatingIntervalWhole": "Ganz (1)",
+    "@personalRatingIntervalWhole": {
+        "description": "Short label for whole-number personal rating steps."
+    },
+    "personalRatingIntervalHalf": "Halb (0,5)",
+    "@personalRatingIntervalHalf": {
+        "description": "Short label for half-step (0.5) personal rating intervals."
+    },
+    "personalRatingIntervalQuarter": "Viertel (0,25)",
+    "@personalRatingIntervalQuarter": {
+        "description": "Short label for quarter-step (0.25) personal rating intervals."
+    },
+    "toggleMediaDescriptionVisibility": "Sichtbarkeit der Medienbeschreibungen umschalten",
+    "@toggleMediaDescriptionVisibility": {
+        "description": "Setting title to open media description visibility subpage"
+    },
+    "toggleMediaDescriptionVisibilityDescription": "Medienbeschreibungen auf verschiedenen Detailseiten ausblenden.",
+    "@toggleMediaDescriptionVisibilityDescription": {
+        "description": "Setting description to open media description visibility subpage"
+    },
+    "mediaDescriptionVisibilityTitle": "Sichtbarkeit der Medienbeschreibungen",
+    "@mediaDescriptionVisibilityTitle": {
+        "description": "Title for the media description visibility settings screen"
+    },
+    "hideMediaDescriptionMovie": "Filmseiten",
+    "@hideMediaDescriptionMovie": {
+        "description": "Setting title to hide descriptions on movie pages"
+    },
+    "hideMediaDescriptionMovieSubtitle": "Beschreibungen auf Filmdetailseiten ausblenden",
+    "@hideMediaDescriptionMovieSubtitle": {
+        "description": "Setting description to hide descriptions on movie detail pages"
+    },
+    "hideMediaDescriptionShow": "Serienseiten",
+    "@hideMediaDescriptionShow": {
+        "description": "Setting title to hide descriptions on show pages"
+    },
+    "hideMediaDescriptionShowSubtitle": "Beschreibungen auf Seriendetailseiten ausblenden",
+    "@hideMediaDescriptionShowSubtitle": {
+        "description": "Setting description to hide descriptions on TV show detail pages"
+    },
+    "hideMediaDescriptionSeason": "Staffelseiten",
+    "@hideMediaDescriptionSeason": {
+        "description": "Setting title to hide descriptions on season pages"
+    },
+    "hideMediaDescriptionSeasonSubtitle": "Beschreibungen auf Staffeldetailseiten ausblenden",
+    "@hideMediaDescriptionSeasonSubtitle": {
+        "description": "Setting description to hide descriptions on season detail pages"
+    },
+    "hideMediaDescriptionEpisode": "Episodenseiten",
+    "@hideMediaDescriptionEpisode": {
+        "description": "Setting title to hide descriptions on episode pages"
+    },
+    "hideMediaDescriptionEpisodeSubtitle": "Beschreibungen auf Episodendetailseiten, in den Episodenlisten der Staffeln und in der Player-Seitenleiste ausblenden",
+    "@hideMediaDescriptionEpisodeSubtitle": {
+        "description": "Setting description to hide descriptions on episode detail pages, season episode lists, and player drawer"
+    },
+    "hideMediaDescriptionBoxSet": "Sammlungsseiten",
+    "@hideMediaDescriptionBoxSet": {
+        "description": "Setting title to hide descriptions on collection pages"
+    },
+    "hideMediaDescriptionBoxSetSubtitle": "Beschreibungen auf Sammlungs- und Box-Set-Seiten ausblenden",
+    "@hideMediaDescriptionBoxSetSubtitle": {
+        "description": "Setting description to hide descriptions on collection and box set pages"
+    },
+    "shuffleBackdrops": "Hintergründe zufällig anzeigen",
+    "@shuffleBackdrops": {
+        "description": "Setting to randomize the order of cycling backdrop images on the details screen"
+    },
+    "shuffleBackdropsDescription": "Hintergründe in der Reihenfolge des Servers oder zufällig anzeigen",
+    "@shuffleBackdropsDescription": {
+        "description": "Subtitle explaining the Shuffle Backdrops setting on the details screen"
+    },
+    "backdropDuration": "Anzeigedauer der Hintergründe",
+    "@backdropDuration": {
+        "description": "Setting for how long each backdrop image is displayed before cycling to the next on the details screen"
+    },
+    "siloPlaybackStoppedOnServer": "Die Wiedergabe wurde auf dem Silo-Server gestoppt.",
+    "@siloPlaybackStoppedOnServer": {
+        "description": "Player message above the administrator's reason: an administrator stopped this playback on the Silo server"
+    },
+    "siloSectionBecauseYouEnjoy": "Weil du {genres} magst",
+    "@siloSectionBecauseYouEnjoy": {
+        "description": "Title of a row a Silo server offers for Home. {genres}: one or more genre names joined by the server, not translated",
+        "placeholders": {
+            "genres": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionBecauseYouWatched": "Weil du geschaut hast",
+    "@siloSectionBecauseYouWatched": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionBecauseYouWatchedTitle": "Weil du {title} geschaut hast",
+    "@siloSectionBecauseYouWatchedTitle": {
+        "description": "Title of a row a Silo server offers for Home. {title}: the title of a movie or show the profile watched",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionForYou": "Für dich",
+    "@siloSectionForYou": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionHiddenGems": "Verborgene Perlen",
+    "@siloSectionHiddenGems": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionHighlyRatedInLibrary": "Bestbewertet in deiner Bibliothek",
+    "@siloSectionHighlyRatedInLibrary": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionNextInYourSeries": "Weiter in deiner Serie",
+    "@siloSectionNextInYourSeries": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionPickedFromYourHistory": "Aus deinem Verlauf ausgewählt",
+    "@siloSectionPickedFromYourHistory": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionPopularOnServer": "Beliebt auf diesem Server",
+    "@siloSectionPopularOnServer": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionProfilesLikeYouEnjoyed": "Gefiel ähnlichen Profilen",
+    "@siloSectionProfilesLikeYouEnjoyed": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRandomPicks": "Zufallsauswahl",
+    "@siloSectionRandomPicks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedAudiobooks": "Kürzlich hinzugefügte Hörbücher",
+    "@siloSectionRecentlyAddedAudiobooks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedEbooks": "Kürzlich hinzugefügte E-Books",
+    "@siloSectionRecentlyAddedEbooks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedIn": "Kürzlich hinzugefügt in {library}",
+    "@siloSectionRecentlyAddedIn": {
+        "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
+        "placeholders": {
+            "library": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionRecentlyAddedManga": "Kürzlich hinzugefügte Mangas",
+    "@siloSectionRecentlyAddedManga": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedMovies": "Kürzlich hinzugefügte Filme",
+    "@siloSectionRecentlyAddedMovies": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedTv": "Kürzlich hinzugefügte Serien",
+    "@siloSectionRecentlyAddedTv": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedAudiobooks": "Kürzlich veröffentlichte Hörbücher",
+    "@siloSectionRecentlyReleasedAudiobooks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedEbooks": "Kürzlich veröffentlichte E-Books",
+    "@siloSectionRecentlyReleasedEbooks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedEpisodesIn": "Kürzlich veröffentlichte Episoden in {library}",
+    "@siloSectionRecentlyReleasedEpisodesIn": {
+        "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
+        "placeholders": {
+            "library": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionRecentlyReleasedIn": "Kürzlich veröffentlicht in {library}",
+    "@siloSectionRecentlyReleasedIn": {
+        "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
+        "placeholders": {
+            "library": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionRecentlyReleasedManga": "Kürzlich veröffentlichte Mangas",
+    "@siloSectionRecentlyReleasedManga": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedMovies": "Kürzlich veröffentlichte Filme",
+    "@siloSectionRecentlyReleasedMovies": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecommendedForYou": "Empfehlungen für dich",
+    "@siloSectionRecommendedForYou": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionReturningShows": "Zurückkehrende Serien",
+    "@siloSectionReturningShows": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionSeasonalChristmasClassics": "Weihnachtsklassiker",
+    "@siloSectionSeasonalChristmasClassics": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasComedies": "Weihnachtskomödien",
+    "@siloSectionSeasonalChristmasComedies": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasFamily": "Weihnachten mit der Familie",
+    "@siloSectionSeasonalChristmasFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasFavorites": "Weihnachtsfavoriten",
+    "@siloSectionSeasonalChristmasFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasHallmark": "Hallmark-Weihnachten",
+    "@siloSectionSeasonalChristmasHallmark": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasRomcoms": "Weihnachtliche Liebeskomödien",
+    "@siloSectionSeasonalChristmasRomcoms": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalEasterFaith": "Ostergeschichten",
+    "@siloSectionSeasonalEasterFaith": {
+        "description": "Title of a seasonal row on a Silo server's Home (easter)"
+    },
+    "siloSectionSeasonalEasterFamily": "Osterfilme",
+    "@siloSectionSeasonalEasterFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (easter)"
+    },
+    "siloSectionSeasonalFamilyMovieNightFavorites": "Familienfavoriten",
+    "@siloSectionSeasonalFamilyMovieNightFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
+    },
+    "siloSectionSeasonalFamilyMovieNight": "Familienfilmabend",
+    "@siloSectionSeasonalFamilyMovieNight": {
+        "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
+    },
+    "siloSectionSeasonalHalloweenAnimated": "Animiertes Halloween",
+    "@siloSectionSeasonalHalloweenAnimated": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenFamily": "Halloween für die Familie",
+    "@siloSectionSeasonalHalloweenFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenFavorites": "Halloween-Favoriten",
+    "@siloSectionSeasonalHalloweenFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenHorror": "Halloween-Horror",
+    "@siloSectionSeasonalHalloweenHorror": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenTv": "Halloween-Serien",
+    "@siloSectionSeasonalHalloweenTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalNewYearFavorites": "Filme zu Silvester",
+    "@siloSectionSeasonalNewYearFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (newYear)"
+    },
+    "siloSectionSeasonalSaturdayMorningCartoons": "Samstagmorgen-Cartoons",
+    "@siloSectionSeasonalSaturdayMorningCartoons": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalSaturdayMorningModern": "Samstagmorgen-Favoriten",
+    "@siloSectionSeasonalSaturdayMorningModern": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalSaturdayMorningNineties": "Samstagmorgen der 90er",
+    "@siloSectionSeasonalSaturdayMorningNineties": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalStPatricksIrishFilm": "Irische Filme",
+    "@siloSectionSeasonalStPatricksIrishFilm": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "siloSectionSeasonalStPatricksIrishTv": "Irische Serien",
+    "@siloSectionSeasonalStPatricksIrishTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "siloSectionSeasonalSummerBlockbusters": "Sommer-Blockbuster",
+    "@siloSectionSeasonalSummerBlockbusters": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalSummerClassicSummer": "Klassische Sommerfilme",
+    "@siloSectionSeasonalSummerClassicSummer": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalSummerNostalgia": "Sommernostalgie",
+    "@siloSectionSeasonalSummerNostalgia": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalThanksgivingFavorites": "Thanksgiving-Filme",
+    "@siloSectionSeasonalThanksgivingFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
+    },
+    "siloSectionSeasonalThanksgivingFeelGood": "Feel-Good-Favoriten",
+    "@siloSectionSeasonalThanksgivingFeelGood": {
+        "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
+    },
+    "siloSectionSeasonalValentinesFavorites": "Valentinstag-Favoriten",
+    "@siloSectionSeasonalValentinesFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalValentinesLoveStories": "Klassische Liebesgeschichten",
+    "@siloSectionSeasonalValentinesLoveStories": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalValentinesRomanticDramas": "Romantische Dramen",
+    "@siloSectionSeasonalValentinesRomanticDramas": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalValentinesRomcoms": "Liebeskomödien zum Valentinstag",
+    "@siloSectionSeasonalValentinesRomcoms": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalPicks": "Saisonale Auswahl",
+    "@siloSectionSeasonalPicks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTopGenre": "Top {genre}",
+    "@siloSectionTopGenre": {
+        "description": "Title of a row a Silo server offers for Home. {genre}: a genre name as the server sends it, not translated",
+        "placeholders": {
+            "genre": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionTopPicksToday": "Top-Tipps für heute",
+    "@siloSectionTopPicksToday": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTopRated": "Bestbewertet",
+    "@siloSectionTopRated": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTopRatedMovies": "Bestbewertete Filme",
+    "@siloSectionTopRatedMovies": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTopRatedTv": "Bestbewertete Serien",
+    "@siloSectionTopRatedTv": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTrendingOnServer": "Im Trend auf dem Server",
+    "@siloSectionTrendingOnServer": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTrendingThisWeek": "Im Trend diese Woche",
+    "@siloSectionTrendingThisWeek": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "recordingsScopeMine": "Meine",
+    "@recordingsScopeMine": {
+        "description": "Live TV recordings scope toggle: only recordings the signed-in user asked for"
+    },
+    "recordingsScopeEveryone": "Alle",
+    "@recordingsScopeEveryone": {
+        "description": "Live TV recordings scope toggle: every recording on the server"
+    },
+    "myRecordings": "Meine Aufnahmen",
+    "@myRecordings": {
+        "description": "Title of the list of recordings the signed-in user scheduled"
+    },
+    "myRecordingsEmpty": "Hier erscheinen die Aufnahmen, die du planst.",
+    "@myRecordingsEmpty": {
+        "description": "Empty state of My Recordings"
+    },
+    "addToMyRecordings": "Zu „Meine Aufnahmen“ hinzufügen",
+    "@addToMyRecordings": {
+        "description": "Action: join a recording another user already scheduled"
+    },
+    "addedToMyRecordings": "Zu „Meine Aufnahmen“ hinzugefügt",
+    "@addedToMyRecordings": {
+        "description": "Confirmation after the user adds a recording, or one being scheduled, to their own recordings"
+    },
+    "addSeriesToMyRecordings": "Serie zu „Meine Aufnahmen“ hinzufügen",
+    "@addSeriesToMyRecordings": {
+        "description": "Action: join a series recording another user already scheduled"
+    },
+    "ownerRecordingOne": "{name} nimmt das auf",
+    "@ownerRecordingOne": {
+        "description": "Names the other users who are recording this (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerRecordingTwo": "{first} und {second} nehmen das auf",
+    "@ownerRecordingTwo": {
+        "description": "Names the other users who are recording this (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerRecordingMany": "{count, plural, other{{count} andere Nutzer nehmen das auf}}",
+    "@ownerRecordingMany": {
+        "description": "Names the other users who are recording this (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ownerWaitingOne": "{name} wartet auch darauf",
+    "@ownerWaitingOne": {
+        "description": "Names the other users also waiting for this incomplete recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerWaitingTwo": "{first} und {second} warten auch darauf",
+    "@ownerWaitingTwo": {
+        "description": "Names the other users also waiting for this incomplete recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerWaitingMany": "{count, plural, other{{count} andere Nutzer warten auch darauf}}",
+    "@ownerWaitingMany": {
+        "description": "Names the other users also waiting for this incomplete recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedCancelOne": "{name} hat das auch in „Meine Aufnahmen“. Ein Abbruch stoppt es für alle.",
+    "@sharedCancelOne": {
+        "description": "Warning before cancelling a shared recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedCancelTwo": "{first} und {second} haben das auch in „Meine Aufnahmen“. Ein Abbruch stoppt es für alle.",
+    "@sharedCancelTwo": {
+        "description": "Warning before cancelling a shared recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedCancelMany": "{count, plural, other{{count} andere Nutzer haben das auch in „Meine Aufnahmen“. Ein Abbruch stoppt es für alle.}}",
+    "@sharedCancelMany": {
+        "description": "Warning before cancelling a shared recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedDeleteOne": "{name} hat das auch in „Meine Aufnahmen“. Beim Löschen wird es für alle entfernt.",
+    "@sharedDeleteOne": {
+        "description": "Warning before deleting a shared recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedDeleteTwo": "{first} und {second} haben das auch in „Meine Aufnahmen“. Beim Löschen wird es für alle entfernt.",
+    "@sharedDeleteTwo": {
+        "description": "Warning before deleting a shared recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedDeleteMany": "{count, plural, other{{count} andere Nutzer haben das auch in „Meine Aufnahmen“. Beim Löschen wird es für alle entfernt.}}",
+    "@sharedDeleteMany": {
+        "description": "Warning before deleting a shared recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedCancelForEveryone": "Für alle abbrechen",
+    "@sharedCancelForEveryone": {
+        "description": "Button: cancel a shared recording for all users"
+    },
+    "sharedDeleteForEveryone": "Für alle löschen",
+    "@sharedDeleteForEveryone": {
+        "description": "Button: delete a shared recording for all users"
+    },
+    "sharedSeriesChange": "Andere Nutzer nehmen diese Serie ebenfalls auf. Änderungen gelten für alle.",
+    "@sharedSeriesChange": {
+        "description": "Warning before changing a series recording other users share"
+    },
+    "sharedKeepAsIs": "Unverändert lassen",
+    "@sharedKeepAsIs": {
+        "description": "Button: leave the shared series recording unchanged"
+    },
+    "sharedChangeForEveryone": "Für alle ändern",
+    "@sharedChangeForEveryone": {
+        "description": "Button: change a shared series recording for all users"
+    },
+    "showOriginalTitle": "Originaltitel anzeigen",
+    "@showOriginalTitle": {
+        "description": "Settings label for choosing how an item's original title is displayed"
+    },
+    "showOriginalTitleDetailsDescription": "Den Originaltitel auf Detailseiten anzeigen, wenn er vom lokalisierten Titel abweicht",
+    "@showOriginalTitleDetailsDescription": {
+        "description": "Subtitle for the Show Original Title setting on the Details Page settings screen"
+    },
+    "showOriginalTitleLibraryDescription": "Den Originaltitel bei Bibliothekselementen anzeigen, wenn er vom lokalisierten Titel abweicht",
+    "@showOriginalTitleLibraryDescription": {
+        "description": "Subtitle for the Show Original Title setting on the Libraries settings screen"
+    },
+    "originalTitleModeReplace": "Originaltitel anzeigen",
+    "@originalTitleModeReplace": {
+        "description": "Option label to replace the localized title with the original title"
+    },
+    "originalTitleModeSubtitle": "Als Untertitel anzeigen",
+    "@originalTitleModeSubtitle": {
+        "description": "Option label to display the original title on a smaller line beneath the localized title"
+    },
+    "originalTitleModeParentheses": "In Klammern anzeigen",
+    "@originalTitleModeParentheses": {
+        "description": "Option label to append the original title in parentheses after the localized title"
     }
 }
