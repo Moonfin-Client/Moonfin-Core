@@ -803,8 +803,9 @@ class SiloItemsApi
   /// version the item's effective one.
   ///
   /// A library id answers the library's view from the libraries list.
-  /// `fields` is ignored: Silo has no field selection, and the detail
-  /// answer is always whole.
+  /// Silo has no field selection, and the detail answer is always whole.
+  /// `fields` that name no media leave out the subtitles Silo keeps beside
+  /// the files, which take a request of their own.
   @override
   Future<Map<String, dynamic>> getItem(
     String itemId, {
@@ -848,10 +849,7 @@ class SiloItemsApi
     if (json['versions'] case final List versions when withStored) {
       await Future.wait([
         for (final raw in versions)
-          if (raw is Map<String, dynamic> &&
-              (mediaSourceId == null ||
-                  siloIdOf(raw['file_id']) == mediaSourceId))
-            _addStoredSubtitles(raw),
+          if (raw is Map<String, dynamic>) _addStoredSubtitles(raw),
       ]);
     }
     final item = siloItemToBaseItemDto(json, images: images);
@@ -923,9 +921,9 @@ class SiloItemsApi
           .get(fileId, () => remoteSubtitles.stored(fileId))
           .timeout(const Duration(seconds: 5));
       return [for (final s in stored) Map.of(s)];
-    } on DioException {
-      return const [];
-    } on TimeoutException {
+    } catch (_) {
+      // One that hangs would hold up the next ask too.
+      _storedSubtitles.forget(fileId);
       return const [];
     }
   }
@@ -2758,9 +2756,10 @@ class SiloItemsApi
     bool? isPerfectMatch,
     String? mediaSourceId,
   }) async {
-    var fileId = mediaSourceId ?? siloIdOf(_playingSources[itemId]?['Id']);
+    var fileId = siloIdOf(mediaSourceId);
+    fileId ??= siloIdOf(_playingSources[itemId]?['Id']);
     if (fileId == null) {
-      final sources = (await getItem(itemId))['MediaSources'] as List?;
+      final sources = (await getItemSummary(itemId))['MediaSources'] as List?;
       fileId = siloIdOf((sources?.firstOrNull as Map?)?['Id']);
     }
     if (fileId == null) {

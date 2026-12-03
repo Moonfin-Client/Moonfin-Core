@@ -147,9 +147,10 @@ void main() {
     final items = siloTestClient(server).itemsApi;
     int reads() =>
         server.requests.where((r) => r.path.endsWith('/4598')).length;
+    await items.getItem(_film, fields: 'ProviderIds');
+    expect(reads(), 0);
     await items.getItem(_film);
     await items.getItem(_film, mediaSourceId: '4598');
-    await items.getItem(_film, fields: 'ProviderIds');
     expect(reads(), 1);
     final found = await items.searchRemoteSubtitles(
       _film,

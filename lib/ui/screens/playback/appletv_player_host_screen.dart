@@ -845,6 +845,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
           client.itemsApi,
           item.id,
           languages,
+          mediaSourceId: manager.currentResolution?.mediaSourceId,
         );
       } catch (error) {
         await backend.hideSubtitleProgress(

@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 
@@ -571,7 +572,10 @@ class SiloDownloadsApi implements ServerDownloadsApi {
         if (s is Map && s[siloStoredSubtitleKey] != null)
           s[siloStoredSubtitleKey]: s['Index'] as int,
     };
-    var nextIndex = siloNextStreamIndex(mediaSource) + listed.length;
+    var nextIndex = [
+      siloNextStreamIndex(mediaSource),
+      for (final index in listed.values) index + 1,
+    ].reduce(max);
     final result = <ServerDownloadSubtitle>[];
     for (final raw in manifest['subtitles'] as List? ?? const []) {
       final subtitle = asJsonMap(raw);

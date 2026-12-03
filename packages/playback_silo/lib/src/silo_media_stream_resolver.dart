@@ -450,7 +450,11 @@ class SiloMediaStreamResolver
     }
     final fileId = siloIdOf(session.mediaSource?['Id']);
     final at = index - siloNextStreamIndex(session.mediaSource);
-    if (fileId == null || at < 0) return null;
+    if (fileId == null ||
+        at < 0 ||
+        fileId != siloIdOf(session.plan['effective_media_file_id'])) {
+      return null;
+    }
     final stored = await _silo.itemsApi.storedSubtitles(fileId);
     return at < stored.length
         ? siloSubtitleOrder(session.mediaSource).length + at
