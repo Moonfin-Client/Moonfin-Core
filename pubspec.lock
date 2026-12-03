@@ -1145,8 +1145,8 @@ packages:
     dependency: "direct main"
     description:
       path: "libs/windows/media_kit_libs_windows_video"
-      ref: d739f693073a816f7d13afef1e3261aee7c46d9f
-      resolved-ref: d739f693073a816f7d13afef1e3261aee7c46d9f
+      ref: cbef4b5fb4bf745450c62ba3fc0db2357eacacad
+      resolved-ref: cbef4b5fb4bf745450c62ba3fc0db2357eacacad
       url: "https://github.com/RadicalMuffinMan/media-kit.git"
     source: git
     version: "1.0.12"
@@ -1154,8 +1154,8 @@ packages:
     dependency: "direct main"
     description:
       path: media_kit_video
-      ref: d739f693073a816f7d13afef1e3261aee7c46d9f
-      resolved-ref: d739f693073a816f7d13afef1e3261aee7c46d9f
+      ref: cbef4b5fb4bf745450c62ba3fc0db2357eacacad
+      resolved-ref: cbef4b5fb4bf745450c62ba3fc0db2357eacacad
       url: "https://github.com/RadicalMuffinMan/media-kit.git"
     source: git
     version: "2.0.1"

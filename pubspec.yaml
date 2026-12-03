@@ -238,7 +238,7 @@ dependency_overrides:
     git:
       url: https://github.com/RadicalMuffinMan/media-kit.git
       path: libs/windows/media_kit_libs_windows_video
-      ref: d739f693073a816f7d13afef1e3261aee7c46d9f
+      ref: cbef4b5fb4bf745450c62ba3fc0db2357eacacad
   # Vendored 0.6.0 with a Windows texture_bridge.cc fix for scroll/resize and
   # tab-switch crashes (null-visual guard + WGC Recreate moved off the
   # capture-thread mutex), and an exit crash fix in in_app_webview_manager.cpp
@@ -274,7 +274,9 @@ dependency_overrides:
   # idle under Wayland stops presenting, so a long gap between mpv frames
   # rebuilds the texture, and frame notifications move onto the main thread.
   # It also keeps a size set with setSize when a video with new dimensions
-  # loads, which the desktop texture cap relies on.
+  # loads, which the desktop texture cap relies on. On Windows it draws texture
+  # video through libmpv 0.42's D3D11 render API instead of ANGLE, so it needs
+  # the 0.42 headers from the libs fork above.
   # The pinned commit sits ahead of the published release, so it also carries
   # unreleased upstream work on the Apple and Dart sides. Re-check those builds
   # when moving the ref, and drop this once the fixes reach a published version.
@@ -282,7 +284,7 @@ dependency_overrides:
     git:
       url: https://github.com/RadicalMuffinMan/media-kit.git
       path: media_kit_video
-      ref: d739f693073a816f7d13afef1e3261aee7c46d9f
+      ref: cbef4b5fb4bf745450c62ba3fc0db2357eacacad
   synchronized: 3.3.1
   wakelock_plus: 1.5.2
   screen_brightness_android: 2.1.3
