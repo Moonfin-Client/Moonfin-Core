@@ -9480,5 +9480,13 @@
     "themePreviewKeep": "保持",
     "@themePreviewKeep": {
         "description": "Button in the theme preview bar that picks the theme being previewed"
+    },
+    "readerThemeOriginal": "原來的",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerFontMono": "單聲道",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
     }
 }
