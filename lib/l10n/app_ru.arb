@@ -19785,5 +19785,29 @@
     "themePreviewKeep": "Держать",
     "@themePreviewKeep": {
         "description": "Button in the theme preview bar that picks the theme being previewed"
+    },
+    "readerLayoutVertical": "Вертикально",
+    "@readerLayoutVertical": {
+        "description": "Comic reader layout where pages run down one long strip you scroll, like a webtoon"
+    },
+    "readerContents": "Содержимое",
+    "@readerContents": {
+        "description": "Book reader button and panel listing chapters, bookmarks and highlights"
+    },
+    "readerThemeOriginal": "Оригинал",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerThemeCalm": "Спокойный",
+    "@readerThemeCalm": {
+        "description": "Book reader page color, a soft warm tone"
+    },
+    "readerFontSystem": "Система",
+    "@readerFontSystem": {
+        "description": "Book reader font choice that uses the device font"
+    },
+    "readerFontMono": "Моно",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
     }
 }
