@@ -19772,5 +19772,13 @@
     "readerInvertColors": "Invertir colores",
     "@readerInvertColors": {
         "description": "Comic reader button that swaps the page colors, white for black"
+    },
+    "readerFontBook": "Libro",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "readerZoom": "Zoom",
+    "@readerZoom": {
+        "description": "Comic reader button on TV that zooms into the page, which the remote then moves around"
     }
 }
