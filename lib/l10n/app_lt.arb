@@ -5316,7 +5316,7 @@
     "adminHardwareAcceleration": "Aparatinis spartinimas",
     "adminVaapiDevice": "VA-API įrenginys",
     "adminEnableHardwareEncoding": "Įjungti aparatinį kodavimą",
-    "adminEnableHardwareDecoding": "Įjungti aparatinį kodavimą",
+    "adminEnableHardwareDecoding": "Įjungti aparatinį dekodavimą:",
     "adminEncodingThreads": "Kodavimo gijos",
     "adminAutomatic": "0 = automatinis",
     "adminTranscodingTempPath": "Perkodavimo temp kelias",
@@ -11366,5 +11366,6 @@
     "actionButtonsOnScreenCappedDescription": "Stage rodo daugiausia 5 mygtukus, Quick Look – 6, o Frost – 5 arba 6, priklausomai nuo ekrano. Likusieji yra meniu „Daugiau“.",
     "@actionButtonsOnScreenCappedDescription": {
         "description": "Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row"
-    }
+    },
+    "adminTranscodingDecodingFor": "Įjungti aparatinį dekodavimą:"
 }
