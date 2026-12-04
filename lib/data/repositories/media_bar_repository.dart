@@ -1519,11 +1519,16 @@ MediaBarNewReleaseInfo? mediaBarNewReleaseOf(
   final minEpisode = uniqueNumbers.length >= 2
       ? uniqueNumbers.reduce(math.min)
       : null;
+  final maxEpisode = uniqueNumbers.length >= 2
+      ? uniqueNumbers.reduce(math.max)
+      : null;
   final isContiguousRange =
       minEpisode != null &&
+      maxEpisode != null &&
       lastEpisode != null &&
       minEpisode < lastEpisode &&
-      uniqueNumbers.length == lastEpisode - minEpisode + 1;
+      lastEpisode == maxEpisode &&
+      uniqueNumbers.length == maxEpisode - minEpisode + 1;
   final firstEpisode = isContiguousRange ? minEpisode : null;
 
   return MediaBarNewReleaseInfo(

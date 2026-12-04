@@ -35,6 +35,7 @@ class MediaBarViewModel extends ChangeNotifier {
   final _ratingsInFlight = <String>{};
   bool _isLoading = false;
   bool _reloadAfterLoad = false;
+  bool _preserveCurrentOnReload = true;
   int _loadGeneration = 0;
 
   String get baseUrl => _client.baseUrl;
@@ -218,6 +219,9 @@ class MediaBarViewModel extends ChangeNotifier {
       // A forced load asks for different titles than the one running, so it
       // runs once that one is done rather than being dropped.
       _reloadAfterLoad = _reloadAfterLoad || force;
+      if (force && !preserveCurrent) {
+        _preserveCurrentOnReload = false;
+      }
       return;
     }
     _isLoading = true;
@@ -283,8 +287,10 @@ class MediaBarViewModel extends ChangeNotifier {
     } finally {
       _isLoading = false;
       if (_reloadAfterLoad) {
+        final preserve = _preserveCurrentOnReload;
         _reloadAfterLoad = false;
-        load(force: true);
+        _preserveCurrentOnReload = true;
+        load(force: true, preserveCurrent: preserve);
       }
     }
   }

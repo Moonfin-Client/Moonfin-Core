@@ -172,6 +172,18 @@ void main() {
       expect(info?.episodeCount, 2);
     });
 
+    test('out-of-order air dates omit the range when latest episode is not the maximum', () {
+      final info = _infoOf([
+        _episode(2, DateTime.utc(2026, 10, 20), number: 2),
+        _episode(2, DateTime.utc(2026, 10, 25), number: 5),
+        _episode(2, DateTime.utc(2026, 10, 30), number: 4),
+      ]);
+      expect(info?.season, 2);
+      expect(info?.firstEpisode, isNull);
+      expect(info?.episode, 4);
+      expect(info?.episodeCount, 3);
+    });
+
     test('an unstarted single-season show is labeled New Series', () {
       final info = _infoOf(
         [_episode(1, DateTime.utc(2026, 10, 30), number: 4)],

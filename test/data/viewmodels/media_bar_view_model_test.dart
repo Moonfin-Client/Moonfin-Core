@@ -244,6 +244,26 @@ void main() {
     viewModel.dispose();
   });
 
+  test('enabling mediaBarHideWatched during an active reload still clears stale slides on error', () async {
+    final viewModel = create();
+    unawaited(viewModel.load());
+    loads.first.complete(const MediaBarReady([]));
+    await pumpEventQueue();
+
+    // Start a forced refresh, then enable Hide Watched before it completes.
+    unawaited(viewModel.load(force: true));
+    await prefs.set(UserPreferences.mediaBarHideWatched, true);
+    loads[1].complete(const MediaBarReady([]));
+    await pumpEventQueue();
+
+    expect(loads, hasLength(3));
+    expect(viewModel.state, isA<MediaBarLoading>());
+    loads.last.complete(const MediaBarError('offline'));
+    await pumpEventQueue();
+    expect(viewModel.state, isA<MediaBarError>());
+    viewModel.dispose();
+  });
+
   test('changing the recently released sort reloads the media bar', () async {
     final viewModel = create();
     unawaited(viewModel.load());
