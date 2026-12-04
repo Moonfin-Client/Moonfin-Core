@@ -19946,5 +19946,102 @@
     "quickSubtitleToggleToastDescription": "Visa ett kort meddelande när undertexterna snabbt slås på eller av.",
     "@quickSubtitleToggleToastDescription": {
         "description": "Description for showing a toast when quick-toggling subtitles"
+    },
+    "playerSubtitlesOff": "Undertexter: Avstängda",
+    "@playerSubtitlesOff": {
+        "description": "Player toast shown when subtitles are toggled off"
+    },
+    "playerSubtitlesOn": "Undertexter: {track}",
+    "@playerSubtitlesOn": {
+        "description": "Player toast shown when subtitles are toggled on",
+        "placeholders": {
+            "track": {
+                "type": "String"
+            }
+        }
+    },
+    "playerNoSubtitlesAvailable": "Det finns inga undertexter tillgängliga",
+    "@playerNoSubtitlesAvailable": {
+        "description": "Player toast shown when quick-toggling subtitles on media with no subtitle tracks"
+    },
+    "setupTopNavbarStyleQuestion": "Hur ska den övre menyraden se ut?",
+    "@setupTopNavbarStyleQuestion": {
+        "description": "Setup question asking which style the top navigation bar should use"
+    },
+    "setupSidebarStyleQuestion": "Hur ska sidomenyn se ut?",
+    "@setupSidebarStyleQuestion": {
+        "description": "Setup question asking which style the left navigation sidebar should use"
+    },
+    "readerLayoutSingle": "Enskild",
+    "@readerLayoutSingle": {
+        "description": "Comic reader layout showing one page at a time"
+    },
+    "readerLayoutTwoPage": "Tvåsidig",
+    "@readerLayoutTwoPage": {
+        "description": "Comic reader layout showing two pages side by side, like an open book"
+    },
+    "readerRightToLeft": "Från höger till vänster (manga)",
+    "@readerRightToLeft": {
+        "description": "Comic reader reading direction where pages turn right to left, as in manga"
+    },
+    "readerLeftToRight": "Från vänster till höger",
+    "@readerLeftToRight": {
+        "description": "Comic reader reading direction where pages turn left to right"
+    },
+    "readerThumbnails": "Miniatyrbilder",
+    "@readerThumbnails": {
+        "description": "Comic reader button that shows or hides a strip of small page previews"
+    },
+    "readerHighlight": "Höjdpunkt",
+    "@readerHighlight": {
+        "description": "Action that saves the selected text of a book as a highlight"
+    },
+    "readerHighlightSaved": "Höjdpunkt sparad",
+    "@readerHighlightSaved": {
+        "description": "Message shown after the selected text of a book was saved as a highlight"
+    },
+    "readerTextSelected": "Markerad text",
+    "@readerTextSelected": {
+        "description": "Message shown while text is selected in a book, next to the Highlight action"
+    },
+    "readerSearchInDocument": "Börja sökningen i dokumentet",
+    "@readerSearchInDocument": {
+        "description": "Hint in the search field of the PDF reader"
+    },
+    "readerHighlights": "Höjdpunkter",
+    "@readerHighlights": {
+        "description": "Tab in the book reader contents panel listing the saved highlights"
+    },
+    "readerNoHighlights": "Inga höjdpunkter än",
+    "@readerNoHighlights": {
+        "description": "Shown in the book reader contents panel before any text was highlighted"
+    },
+    "readerSettings": "Läsinställningar",
+    "@readerSettings": {
+        "description": "Tooltip of the book reader button that opens text size, font and page color settings"
+    },
+    "readerThemePaper": "Papper",
+    "@readerThemePaper": {
+        "description": "Book reader page color, a warm sepia like old paper"
+    },
+    "readerThemeQuiet": "Tyst",
+    "@readerThemeQuiet": {
+        "description": "Book reader page color, a soft dark gray"
+    },
+    "readerThemeNight": "Natt",
+    "@readerThemeNight": {
+        "description": "Book reader page color, black with light text"
+    },
+    "readerFontSerif": "Serif",
+    "@readerFontSerif": {
+        "description": "Book reader font choice for a serif typeface"
+    },
+    "readerFontSans": "Sans",
+    "@readerFontSans": {
+        "description": "Book reader font choice for a sans serif typeface"
+    },
+    "readerJustify": "Jämna ut",
+    "@readerJustify": {
+        "description": "Book reader toggle that lines up text on both the left and right edges"
     }
 }
