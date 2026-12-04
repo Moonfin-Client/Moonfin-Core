@@ -9480,5 +9480,13 @@
     "themePreviewKeep": "Трымайце",
     "@themePreviewKeep": {
         "description": "Button in the theme preview bar that picks the theme being previewed"
+    },
+    "readerThemeOriginal": "Арыгінал",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerFontMono": "Мона",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
     }
 }
