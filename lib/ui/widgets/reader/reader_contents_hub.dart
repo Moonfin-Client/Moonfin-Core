@@ -180,8 +180,13 @@ class _ContentsHubBodyState extends State<_ContentsHubBody> {
   void _revealCurrent() {
     if (!mounted || !_scroll.hasClients) return;
     final position = _scroll.position;
+    // Rows are 40 points high on macOS and 48 elsewhere, so the height comes
+    // from the laid out list.
+    final rowHeight =
+        (position.maxScrollExtent + position.viewportDimension) /
+        widget.chapters.length;
     position.jumpTo(
-      (_current * 48.0 - position.viewportDimension / 3).clamp(
+      (_current * rowHeight - position.viewportDimension / 3).clamp(
         0.0,
         position.maxScrollExtent,
       ),

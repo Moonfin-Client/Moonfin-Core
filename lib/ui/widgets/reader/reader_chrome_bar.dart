@@ -391,15 +391,18 @@ class ReaderBottomBar extends StatelessWidget {
 
     final Widget scrubber;
     if (apple) {
+      // CupertinoSlider divides by max - min, which is 0 while a PDF loads
+      // and on a one page PDF.
+      final scrubbable = max > min;
       scrubber = Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         child: CupertinoSlider(
-          value: value.clamp(min, max),
+          value: scrubbable ? value.clamp(min, max) : min,
           min: min,
-          max: max,
+          max: scrubbable ? max : min + 1,
           divisions: (divisions != null && divisions! > 0) ? divisions : null,
           activeColor: accent,
-          onChanged: onChanged,
+          onChanged: scrubbable ? onChanged : null,
           onChangeEnd: onChangeEnd,
         ),
       );

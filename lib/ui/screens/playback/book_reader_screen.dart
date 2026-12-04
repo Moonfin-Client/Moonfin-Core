@@ -142,6 +142,8 @@ class _BookReaderScreenState extends State<BookReaderScreen>
   int? _pdfPanStartPage;
   int _pdfSnapId = 0;
   int _pdfPasswordTries = 0;
+  String? _pdfPassword;
+  bool _pdfPasswordReplayed = false;
   int _lastPdfWheelMs = 0;
   int _currentPdfPage = 1;
   int _pdfPageCount = 0;
@@ -854,8 +856,11 @@ class _BookReaderScreenState extends State<BookReaderScreen>
           _mode = _ReaderMode.pdf;
           _pdfBytes = bytes;
           _pdfUri = uri;
-          _pdfHeaders = headers;
+          // pdfrx streams with its own client, which would send Dart's
+          // user agent.
+          _pdfHeaders = {...headers, 'User-Agent': serverUserAgent};
           _pdfPasswordTries = 0;
+          _pdfPassword = null;
           _currentPdfPage = 1;
           _pdfPageCount = 0;
         });
@@ -1378,6 +1383,11 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     if (!_desktopInputEnabled && !PlatformDetection.isTV) {
       return KeyEventResult.ignored;
     }
+    // Keys typed into a text field, like the search bar, belong to it.
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused?.findAncestorStateOfType<EditableTextState>() != null) {
+      return KeyEventResult.ignored;
+    }
 
     final key = event.logicalKey;
     final rtl = _epubIsRtl;
@@ -1538,7 +1548,9 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     calculateCurrentPageNumber: _pdfPaged ? _pdfPageShowingMost : null,
     // A page mode swipe barely glides, so it can settle on a page.
     interactionEndFrictionCoefficient: _pdfPaged ? 1e-30 : 0.0000135,
-    scrollByMouseWheel: _pdfPaged ? null : 0.2,
+    // In page mode the wheel turns pages in _handlePdfPointerSignal. Null
+    // would make pdfrx zoom instead and snap back to the old page.
+    scrollByMouseWheel: _pdfPaged ? 0 : 0.2,
     keyHandlerParams: PdfViewerKeyHandlerParams(
       autofocus: !PlatformDetection.isTV,
       // On TV the reader's own focus takes the remote, see [_onComicTvKey].
@@ -1565,9 +1577,17 @@ class _BookReaderScreenState extends State<BookReaderScreen>
           _pdfSearcher?.pageTextMatchPaintCallback(canvas, pageRect, page),
     ],
     onViewerReady: (document, controller) async {
+      _pdfPasswordReplayed = false;
       _pdfSearcher ??= PdfTextSearcher(controller)
         ..addListener(() {
-          if (mounted) setState(() {});
+          if (!mounted) return;
+          setState(() {});
+          final searcher = _pdfSearcher!;
+          if (_pdfPaged &&
+              searcher.currentIndex == null &&
+              searcher.matches.isNotEmpty) {
+            _showPdfMatch(next: true);
+          }
         });
       if (!mounted) {
         return;
@@ -1770,10 +1790,17 @@ class _BookReaderScreenState extends State<BookReaderScreen>
 
   Future<String?> _askPdfPassword() async {
     if (!mounted) return null;
+    // A viewer rebuilt for another layout opens the document again, so it
+    // gets the password that worked instead of a new prompt.
+    final known = _pdfPassword;
+    if (known != null && !_pdfPasswordReplayed) {
+      _pdfPasswordReplayed = true;
+      return known;
+    }
     final wrong = _pdfPasswordTries++ > 0;
     final field = TextEditingController();
     final l10n = AppLocalizations.of(context);
-    return showDialog<String>(
+    final password = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.passwordRequired),
@@ -1800,6 +1827,12 @@ class _BookReaderScreenState extends State<BookReaderScreen>
         ],
       ),
     );
+    // Without a password pdfrx shows a raw error and stack trace, so Cancel
+    // leaves the reader.
+    if (password == null && mounted) Navigator.of(context).maybePop();
+    _pdfPassword = password;
+    _pdfPasswordReplayed = true;
+    return password;
   }
 
   Future<void> _setPdfPaged(bool paged) async {
@@ -2186,7 +2219,9 @@ class _BookReaderScreenState extends State<BookReaderScreen>
 
     await _sweepComicWorkspaces();
     final workspace = await Directory.systemTemp.createTemp('moonfin_cb7_');
-    final archiveFile = File('${workspace.path}/archive.cb7');
+    // LzmaSDK on iOS and macOS picks the archive type from the extension and
+    // doesn't know .cb7.
+    final archiveFile = File('${workspace.path}/archive.7z');
     var pages = const <_ComicPage>[];
     try {
       await archiveFile.writeAsBytes(bytes, flush: true);
@@ -4526,6 +4561,8 @@ class _BookReaderScreenState extends State<BookReaderScreen>
       if (!visible) _clearTextHits();
     });
     if (!visible) {
+      // A search still running would jump to its first hit after closing.
+      _textSearchId++;
       _searchField.clear();
       _pdfSearcher?.resetTextSearch();
       if (_useEpubJs) _epubJs.clearHit();
@@ -4538,7 +4575,13 @@ class _BookReaderScreenState extends State<BookReaderScreen>
       _pdfSearcher?.resetTextSearch();
       return;
     }
-    _pdfSearcher?.startTextSearch(query, caseInsensitive: true);
+    // In page mode the viewer's own jump centers the first match and leaves
+    // its page half off screen, so the searcher's listener goes to it instead.
+    _pdfSearcher?.startTextSearch(
+      query,
+      caseInsensitive: true,
+      goToFirstMatch: !_pdfPaged,
+    );
   }
 
   /// Steps through the PDF's matches. The viewer centers a match, which in
