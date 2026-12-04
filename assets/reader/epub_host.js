@@ -14,6 +14,7 @@
   var locationsReady = null;
   var sectionEnds = null;
   var restyleTimer = null;
+  var marks = [];
   var webkit = /AppleWebKit/.test(navigator.userAgent) &&
     !/Chrome|Chromium|Edg\//.test(navigator.userAgent);
 
@@ -68,6 +69,33 @@
     return Math.max(1, Math.ceil((end - here + 1) * 170 / 200));
   }
 
+  // The last table of contents anchor in this chapter that the page has
+  // reached, so a book in one file still knows which part is being read.
+  function tocAnchor(loc) {
+    var found = null;
+    try {
+      var contents = rendition.getContents().filter(function (c) {
+        return c.sectionIndex === loc.start.index;
+      })[0];
+      if (!contents || !loc.end || !loc.end.cfi) return null;
+      var walk = function (items) {
+        (items || []).forEach(function (item) {
+          var hash = item.href ? item.href.indexOf('#') : -1;
+          var section = hash > 0 ? book.spine.get(item.href) : null;
+          if (section && section.index === loc.start.index) {
+            var el = contents.document.getElementById(item.href.slice(hash + 1));
+            if (el && new ePub.CFI().compare(contents.cfiFromNode(el), loc.end.cfi) <= 0) {
+              found = item.href.slice(hash + 1);
+            }
+          }
+          walk(item.subitems);
+        });
+      };
+      walk(book.navigation && book.navigation.toc);
+    } catch (e) {}
+    return found;
+  }
+
   function relocated(loc) {
     if (!loc || !loc.start || !loc.start.cfi) return;
     lastCfi = loc.start.cfi;
@@ -76,6 +104,7 @@
       type: 'relocated',
       cfi: lastCfi,
       index: loc.start.index,
+      anchor: tocAnchor(loc),
       atEnd: !!loc.atEnd,
       percentage: indexed ? book.locations.percentageFromCfi(lastCfi) : null,
       minutesLeft: indexed ? minutesLeft(lastCfi, loc.start.index) : null
@@ -189,6 +218,7 @@
     // epub.js keeps widening the frame to fit and never reaches the last
     // page. Its laid out boxes give the real width.
     if (webkit && rtl()) contents.textWidth = boxWidth;
+    alignText(contents);
     doc.addEventListener('click', onClick);
     doc.addEventListener('keydown', onKey);
     doc.addEventListener('wheel', onWheel, { passive: true });
@@ -208,9 +238,23 @@
     }, { passive: true });
   }
 
+  // Books often set alignment on their paragraph classes, which beats the
+  // body. Justify turns ragged text justified and the reverse, and leaves
+  // centered and right aligned text the way the book has it.
+  function alignText(contents) {
+    var justify = opts.style.justify;
+    var els = contents.document.querySelectorAll('p, li, dd, blockquote, div');
+    for (var i = 0; i < els.length; i++) {
+      var align = contents.window.getComputedStyle(els[i]).textAlign;
+      if (justify ? align === 'left' || align === 'start' : align === 'justify') {
+        els[i].style.setProperty('text-align', justify ? 'justify' : 'start', 'important');
+      }
+    }
+  }
+
   function themeRules(s) {
     var imp = ' !important';
-    return {
+    var rules = {
       'html, body': { 'background': 'transparent' + imp },
       'body': {
         'font-family': s.font + imp,
@@ -221,6 +265,12 @@
         'overflow-wrap': 'anywhere',
         '-webkit-hyphens': 'auto',
         'hyphens': 'auto'
+      },
+      // Spacing and the font have to reach the paragraphs themselves, since
+      // book styles set them there too.
+      'p, li, dd, dt, blockquote, div': { 'line-height': s.lineHeight + imp },
+      'body *:not(code):not(pre):not(kbd):not(samp):not(tt)': {
+        'font-family': s.font + imp
       },
       'body, body *:not(a)': {
         'color': s.fg + imp,
@@ -233,6 +283,20 @@
         '-webkit-text-fill-color': s.link + imp
       }
     };
+    if (s.bold) rules['p, li, dd, dt, blockquote, div']['font-weight'] = '600' + imp;
+    return rules;
+  }
+
+  function drawMarks() {
+    marks.forEach(function (cfi) {
+      try {
+        rendition.annotations.highlight(cfi, {}, null, 'moonfin-mark', {
+          'fill': '#ffd54f',
+          'fill-opacity': '0.35',
+          'mix-blend-mode': 'normal'
+        });
+      } catch (e) {}
+    });
   }
 
   function applyFrame(s) {
@@ -257,6 +321,12 @@
     rendition.themes.default(themeRules(opts.style));
     rendition.hooks.content.register(hookContent);
     rendition.on('relocated', relocated);
+    if (opts.select) {
+      rendition.on('selected', function () {
+        send({ type: 'selected' });
+      });
+    }
+    drawMarks();
     return rendition.display(target).then(function () {
       // The first display measures the chapter before the theme, its fonts
       // and its images have reflowed it, which lands pages early.
@@ -349,6 +419,28 @@
       anchorCfi = null;
       quiet(rendition.display(target));
     },
+    displayAnchor: function (index, anchor) {
+      var section = book && book.spine.get(index);
+      if (!rendition || !section) return;
+      anchorCfi = null;
+      quiet(rendition.display(anchor ? section.href + '#' + anchor : index));
+    },
+    displayFraction: function (fraction) {
+      if (!rendition || !book.locations.length()) return;
+      var cfi = new ePub.CFI(book.locations.cfiFromPercentage(fraction));
+      cfi.collapse(true);
+      anchorCfi = null;
+      quiet(rendition.display(cfi.toString()));
+    },
+    marks: function (list) {
+      if (rendition) {
+        marks.forEach(function (cfi) {
+          rendition.annotations.remove(cfi, 'highlight');
+        });
+      }
+      marks = list || [];
+      if (rendition) drawMarks();
+    },
     style: function (s) {
       if (!opts) return;
       opts.style = s;
@@ -360,13 +452,16 @@
       opts.scrolled = scrolled;
       if (rendition) rerender();
     },
-    selectedText: function () {
+    selection: function () {
       var all = rendition ? rendition.getContents() : [];
       for (var i = 0; i < all.length; i++) {
-        var text = String(all[i].window.getSelection() || '');
-        if (text) return text;
+        var sel = all[i].window.getSelection();
+        var text = String(sel || '');
+        if (text && sel.rangeCount) {
+          return { text: text, cfi: all[i].cfiFromRange(sel.getRangeAt(0)) };
+        }
       }
-      return '';
+      return { text: '', cfi: null };
     }
   };
 

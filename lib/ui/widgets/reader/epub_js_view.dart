@@ -20,12 +20,16 @@ class EpubJsLocation {
   final bool atEnd;
   final int? minutesLeftInSection;
 
+  /// The last table of contents anchor in the section the page has reached.
+  final String? tocAnchor;
+
   const EpubJsLocation({
     required this.cfi,
     required this.sectionIndex,
     this.fraction,
     this.atEnd = false,
     this.minutesLeftInSection,
+    this.tocAnchor,
   });
 
   static EpubJsLocation? tryParse(Object? raw) {
@@ -48,6 +52,7 @@ class EpubJsLocation {
           : null,
       atEnd: raw['atEnd'] == true,
       minutesLeftInSection: minutes is int && minutes > 0 ? minutes : null,
+      tocAnchor: raw['anchor'] is String ? raw['anchor'] as String : null,
     );
   }
 }
@@ -67,11 +72,29 @@ class EpubJsController {
 
   Future<void> displaySection(int index) => _run('display($index)');
 
-  Future<String> selectedText() async {
-    final text = await _web?.evaluateJavascript(
-      source: 'window.__moonfin ? __moonfin.selectedText() : ""',
+  Future<void> displayCfi(String cfi) => _run('display(${jsonEncode(cfi)})');
+
+  Future<void> displayAnchor(int index, String? anchor) =>
+      _run('displayAnchor($index, ${jsonEncode(anchor)})');
+
+  Future<void> displayFraction(double fraction) =>
+      _run('displayFraction($fraction)');
+
+  /// Draws [cfis], the saved highlights, in place of the ones shown before.
+  Future<void> showMarks(List<String> cfis) =>
+      _run('marks(${jsonEncode(cfis)})');
+
+  Future<({String text, String? cfi})> selection() async {
+    final raw = await _web?.evaluateJavascript(
+      source: 'window.__moonfin ? __moonfin.selection() : null',
     );
-    return text is String ? text : '';
+    if (raw is! Map) return (text: '', cfi: null);
+    final text = raw['text'];
+    final cfi = raw['cfi'];
+    return (
+      text: text is String ? text : '',
+      cfi: cfi is String && cfi.startsWith('epubcfi(') ? cfi : null,
+    );
   }
 }
 
@@ -97,6 +120,10 @@ class EpubJsView extends StatefulWidget {
   final double? startFraction;
   final int startSection;
   final ContextMenu? contextMenu;
+
+  /// Called when text is selected, for platforms that can't add a
+  /// highlight item to the text menu.
+  final VoidCallback? onSelected;
   final void Function(int sectionCount, bool rtl) onReady;
   final ValueChanged<EpubJsLocation> onRelocated;
   final VoidCallback onToggleChrome;
@@ -116,6 +143,7 @@ class EpubJsView extends StatefulWidget {
     this.startFraction,
     this.startSection = 0,
     this.contextMenu,
+    this.onSelected,
   });
 
   @override
@@ -228,6 +256,8 @@ class _EpubJsViewState extends State<EpubJsView> {
         if (location != null) widget.onRelocated(location);
       case 'toggle':
         widget.onToggleChrome();
+      case 'selected':
+        widget.onSelected?.call();
       case 'error':
         widget.onError();
     }
@@ -275,6 +305,7 @@ class _EpubJsViewState extends State<EpubJsView> {
           'fraction': widget.startFraction ?? 0,
           'section': widget.startSection,
           'scrolled': widget.scrolled,
+          'select': widget.onSelected != null,
           'style': _styleJson(widget.style),
         };
         await controller.evaluateJavascript(

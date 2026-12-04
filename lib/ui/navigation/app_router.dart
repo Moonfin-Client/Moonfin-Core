@@ -721,13 +721,7 @@ final appRouter = GoRouter(
       builder: (context, state) {
         final itemId = state.pathParameters['itemId']!;
         final serverId = state.uri.queryParameters['serverId'];
-        final extra = state.extra as Map<String, dynamic>?;
-        return BookReaderScreen(
-          itemId: itemId,
-          serverId: serverId,
-          initialPosition: extra?['initialPosition'] as int?,
-          initialMode: extra?['initialMode'] as String?,
-        );
+        return BookReaderScreen(itemId: itemId, serverId: serverId);
       },
     ),
     GoRoute(
