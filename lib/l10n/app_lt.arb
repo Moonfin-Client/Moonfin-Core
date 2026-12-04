@@ -11367,5 +11367,12 @@
     "@actionButtonsOnScreenCappedDescription": {
         "description": "Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row"
     },
-    "adminTranscodingDecodingFor": "Įjungti aparatinį dekodavimą"
+    "adminTranscodingDecodingFor": "Įjungti aparatinį dekodavimą",
+    "imdbRowsSortingDescription": "Rikiuoti IMDb eilutes pagal pavadinimą, išleidimo datą, įvertinimą ir kitus kriterijus.",
+    "tmdbRowsSortingDescription": "Rikiuoti TMDB eilutes pagal pavadinimą, išleidimo datą, įvertinimą ir kitus kriterijus.",
+    "seerrRowsSortingDescription": "Rikiuoti Seerr eilutes pagal pavadinimą, išleidimo datą, įvertinimą ir kitus kriterijus.",
+    "readerFontBook": "Knyga",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    }
 }
