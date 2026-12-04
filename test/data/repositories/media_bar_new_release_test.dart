@@ -174,7 +174,7 @@ void main() {
 
     test('out-of-order air dates omit the range when latest episode is not the maximum', () {
       final info = _infoOf([
-        _episode(2, DateTime.utc(2026, 10, 20), number: 2),
+        _episode(2, DateTime.utc(2026, 10, 20), number: 3),
         _episode(2, DateTime.utc(2026, 10, 25), number: 5),
         _episode(2, DateTime.utc(2026, 10, 30), number: 4),
       ]);

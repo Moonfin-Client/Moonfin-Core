@@ -264,8 +264,12 @@ class MediaBarViewModel extends ChangeNotifier {
       if (loadGeneration != _loadGeneration || _reloadAfterLoad) return;
 
       // A new random draw would swap the slide out from under the viewer, so
-      // it waits on disk for the next start instead.
-      if (fromCache && nextState is MediaBarReady && _isRandomSource) {
+      // it waits on disk for the next start instead — unless Hide Watched is
+      // on, where fresh server state may have filtered out newly watched items.
+      if (fromCache &&
+          nextState is MediaBarReady &&
+          _isRandomSource &&
+          !_prefs.get(UserPreferences.mediaBarHideWatched)) {
         unawaited(_saveForNextStart(cacheKey, nextState.items));
         return;
       }
