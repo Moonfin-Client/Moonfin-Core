@@ -2967,7 +2967,7 @@
     "@advancedMpv": {
         "description": "Section title for advanced mpv settings"
     },
-    "enableCustomMpvConf": "Įjungti pasirinktinį mpv.conf",
+    "enableCustomMpvConf": "Įjungti individualų mpv.conf",
     "@enableCustomMpvConf": {
         "description": "Setting for custom mpv.conf"
     },
@@ -11290,5 +11290,9 @@
     "loadingAnimationDescription": "Individualizuokite įkėlimo animacijas, naudojamas visoje Moonfin programoje",
     "@loadingAnimationDescription": {
         "description": "Description for loading animation customization settings"
+    },
+    "actionButtonsOnScreenDescription": "Individualizuokite, kiek veiksmų mygtukų rodoma, kol likusieji sutalpinami į meniu „Daugiau veiksmų“.",
+    "@actionButtonsOnScreenDescription": {
+        "description": "Subtitle explaining how action buttons overflow into More Actions"
     }
 }
