@@ -8401,7 +8401,7 @@
     "adminBrandingSplashUploaded": "Pasveikinimo ekranas atnaujintas",
     "adminBrandingSplashUploadFailed": "Nepavyko įkelti pasveikinimo ekrano",
     "adminBrandingSplashDeleted": "Pasveikinimo ekranas pašalintas",
-    "adminBrandingNoSplash": "Pasirinktinio pasveikinimo ekrano nėra",
+    "adminBrandingNoSplash": "Nėra individualaus paleisties ekrano",
     "adminPlaybackQsvDevice": "QSV įrenginys",
     "adminPlaybackEnhancedNvdec": "Įjungti patobulintą NVDEC dekoderį",
     "adminPlaybackPreferNativeDecoder": "Teikti pirmenybę sistemos aparatiniam dekoderiui",
