@@ -19831,7 +19831,7 @@
             }
         }
     },
-    "timesUpBackIn": "{minutes, plural, =1{Jag är tillbaka om 1 minut} övrigt{Tillbaka till {minutes} minutes}}",
+    "timesUpBackIn": "{minutes, plural, =1{Back in 1 minute} other{Förr i tiden {minutes} minutes}}",
     "@timesUpBackIn": {
         "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
         "placeholders": {
@@ -20043,5 +20043,25 @@
     "readerJustify": "Jämna ut",
     "@readerJustify": {
         "description": "Book reader toggle that lines up text on both the left and right edges"
+    },
+    "readerBold": "Fetstil",
+    "@readerBold": {
+        "description": "Book reader toggle that makes all text heavier"
+    },
+    "readerScroll": "Bläddra",
+    "@readerScroll": {
+        "description": "Book reader toggle that scrolls through the book instead of turning pages"
+    },
+    "readerInvertColors": "Vänd på färgerna",
+    "@readerInvertColors": {
+        "description": "Comic reader button that swaps the page colors, white for black"
+    },
+    "readerMarkRead": "Markera som läst",
+    "@readerMarkRead": {
+        "description": "Book reader contents panel action that marks the book as finished"
+    },
+    "readerReload": "Ladda om",
+    "@readerReload": {
+        "description": "Book reader contents panel action that downloads and opens the book again"
     }
 }
