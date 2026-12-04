@@ -15,6 +15,7 @@
   var sectionEnds = null;
   var restyleTimer = null;
   var marks = [];
+  var fontFaces = '';
   var webkit = /AppleWebKit/.test(navigator.userAgent) &&
     !/Chrome|Chromium|Edg\//.test(navigator.userAgent);
 
@@ -59,6 +60,26 @@
       });
     }
     return locationsReady;
+  }
+
+  function loadFonts(list) {
+    return Promise.all((list || []).map(function (f) {
+      return Promise.resolve().then(function () {
+        return window.flutter_inappwebview.callHandler('moonfinFont', f.name);
+      }).then(function (b64) {
+        var bin = atob(b64 || '');
+        if (!bin.length) return '';
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([bytes], { type: 'font/ttf' }));
+        return "@font-face{font-family:'" + f.family + "';font-weight:" + f.weight +
+          ';src:url(' + url + ')}';
+      }).catch(function () {
+        return '';
+      });
+    })).then(function (faces) {
+      fontFaces = faces.join('');
+    });
   }
 
   function minutesLeft(cfi, index) {
@@ -218,6 +239,11 @@
     // epub.js keeps widening the frame to fit and never reaches the last
     // page. Its laid out boxes give the real width.
     if (webkit && rtl()) contents.textWidth = boxWidth;
+    if (fontFaces) {
+      var face = doc.createElement('style');
+      face.textContent = fontFaces;
+      (doc.head || doc.documentElement).appendChild(face);
+    }
     alignText(contents);
     doc.addEventListener('click', onClick);
     doc.addEventListener('keydown', onKey);
@@ -242,6 +268,7 @@
   // body. Justify turns ragged text justified and the reverse, and leaves
   // centered and right aligned text the way the book has it.
   function alignText(contents) {
+    if (opts.style.publisher) return;
     var justify = opts.style.justify;
     var els = contents.document.querySelectorAll('p, li, dd, blockquote, div');
     for (var i = 0; i < els.length; i++) {
@@ -254,24 +281,15 @@
 
   function themeRules(s) {
     var imp = ' !important';
+    var body = {
+      'font-size': s.size + 'px' + imp,
+      'overflow-wrap': 'anywhere',
+      '-webkit-hyphens': 'auto',
+      'hyphens': 'auto'
+    };
     var rules = {
       'html, body': { 'background': 'transparent' + imp },
-      'body': {
-        'font-family': s.font + imp,
-        'font-size': s.size + 'px' + imp,
-        'line-height': s.lineHeight + imp,
-        'font-weight': s.bold ? '600' : 'normal',
-        'text-align': s.justify ? 'justify' : 'initial',
-        'overflow-wrap': 'anywhere',
-        '-webkit-hyphens': 'auto',
-        'hyphens': 'auto'
-      },
-      // Spacing and the font have to reach the paragraphs themselves, since
-      // book styles set them there too.
-      'p, li, dd, dt, blockquote, div': { 'line-height': s.lineHeight + imp },
-      'body *:not(code):not(pre):not(kbd):not(samp):not(tt)': {
-        'font-family': s.font + imp
-      },
+      'body': body,
       'body, body *:not(a)': {
         'color': s.fg + imp,
         '-webkit-text-fill-color': s.fg + imp,
@@ -282,6 +300,18 @@
         'color': s.link + imp,
         '-webkit-text-fill-color': s.link + imp
       }
+    };
+    // The Book font keeps the book's own fonts, spacing and alignment.
+    if (s.publisher) return rules;
+    body['font-family'] = s.font + imp;
+    body['line-height'] = s.lineHeight + imp;
+    body['font-weight'] = s.bold ? '600' : 'normal';
+    body['text-align'] = s.justify ? 'justify' : 'initial';
+    // Spacing and the font have to reach the paragraphs themselves, since
+    // book styles set them there too.
+    rules['p, li, dd, dt, blockquote, div'] = { 'line-height': s.lineHeight + imp };
+    rules['body *:not(code):not(pre):not(kbd):not(samp):not(tt)'] = {
+      'font-family': s.font + imp
     };
     if (s.bold) rules['p, li, dd, dt, blockquote, div']['font-weight'] = '600' + imp;
     return rules;
@@ -381,8 +411,8 @@
       if (opts) return;
       opts = o;
       applyFrame(o.style);
-      readBook(o.size).then(function (buffer) {
-        book = ePub(buffer);
+      Promise.all([readBook(o.size), loadFonts(o.fonts)]).then(function (loaded) {
+        book = ePub(loaded[0]);
         return book.ready;
       }).then(function () {
         // A server position is a percentage, which needs the location index

@@ -245,6 +245,7 @@ class _ReaderSettingsBodyState extends State<_ReaderSettingsBody> {
       ReaderFontFamily.serif: l10n.readerFontSerif,
       ReaderFontFamily.sans: l10n.readerFontSans,
       ReaderFontFamily.mono: l10n.readerFontMono,
+      ReaderFontFamily.publisher: l10n.readerFontBook,
     };
     return Row(
       children: [
@@ -263,27 +264,51 @@ class _ReaderSettingsBodyState extends State<_ReaderSettingsBody> {
     );
   }
 
+  /// Spacing, justify and bold do nothing while the Book font keeps the
+  /// book's own typography, so they're dimmed and skipped by the remote.
+  Widget _typography(Widget child) {
+    final off = _s.fontFamily == ReaderFontFamily.publisher;
+    return ExcludeFocus(
+      excluding: off,
+      child: IgnorePointer(
+        ignoring: off,
+        child: Opacity(opacity: off ? 0.4 : 1, child: child),
+      ),
+    );
+  }
+
   Widget _layoutRow() {
     final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         Row(
           children: [
-            _iconChoice(
-              Icons.density_small,
-              _s.lineSpacing == ReaderLineSpacing.tight,
-              () => _update(_s.copyWith(lineSpacing: ReaderLineSpacing.tight)),
-            ),
-            _iconChoice(
-              Icons.density_medium,
-              _s.lineSpacing == ReaderLineSpacing.normal,
-              () => _update(_s.copyWith(lineSpacing: ReaderLineSpacing.normal)),
-            ),
-            _iconChoice(
-              Icons.density_large,
-              _s.lineSpacing == ReaderLineSpacing.relaxed,
-              () =>
-                  _update(_s.copyWith(lineSpacing: ReaderLineSpacing.relaxed)),
+            _typography(
+              Row(
+                children: [
+                  _iconChoice(
+                    Icons.density_small,
+                    _s.lineSpacing == ReaderLineSpacing.tight,
+                    () => _update(
+                      _s.copyWith(lineSpacing: ReaderLineSpacing.tight),
+                    ),
+                  ),
+                  _iconChoice(
+                    Icons.density_medium,
+                    _s.lineSpacing == ReaderLineSpacing.normal,
+                    () => _update(
+                      _s.copyWith(lineSpacing: ReaderLineSpacing.normal),
+                    ),
+                  ),
+                  _iconChoice(
+                    Icons.density_large,
+                    _s.lineSpacing == ReaderLineSpacing.relaxed,
+                    () => _update(
+                      _s.copyWith(lineSpacing: ReaderLineSpacing.relaxed),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(width: 10),
             _iconChoice(
@@ -307,20 +332,24 @@ class _ReaderSettingsBodyState extends State<_ReaderSettingsBody> {
         Row(
           children: [
             Expanded(
-              child: _pill(
-                label: l10n.readerJustify,
-                icon: Icons.format_align_justify,
-                selected: _s.justify,
-                onTap: () => _update(_s.copyWith(justify: !_s.justify)),
+              child: _typography(
+                _pill(
+                  label: l10n.readerJustify,
+                  icon: Icons.format_align_justify,
+                  selected: _s.justify,
+                  onTap: () => _update(_s.copyWith(justify: !_s.justify)),
+                ),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _pill(
-                label: l10n.readerBold,
-                icon: Icons.format_bold,
-                selected: _s.bold,
-                onTap: () => _update(_s.copyWith(bold: !_s.bold)),
+              child: _typography(
+                _pill(
+                  label: l10n.readerBold,
+                  icon: Icons.format_bold,
+                  selected: _s.bold,
+                  onTap: () => _update(_s.copyWith(bold: !_s.bold)),
+                ),
               ),
             ),
             if (widget.showScroll) ...[

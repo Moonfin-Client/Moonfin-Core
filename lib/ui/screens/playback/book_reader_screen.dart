@@ -241,6 +241,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
       maxWidthPx: _settings.maxWidthPx,
       justify: _settings.justify,
       bold: _settings.bold,
+      publisher: _settings.fontFamily == ReaderFontFamily.publisher,
       backgroundCss: colors.backgroundCss,
       foregroundCss: colors.foregroundCss,
       linkCss: colors.linkCss,
@@ -3842,14 +3843,26 @@ class _BookReaderScreenState extends State<BookReaderScreen>
                   ),
               child: HtmlWidget(
                 chapter,
-                textStyle: TextStyle(
-                  color: colors.foreground,
-                  fontSize: _settings.fontSizePx.toDouble(),
-                  height: _settings.lineHeight,
-                  fontWeight: _settings.bold
-                      ? FontWeight.w600
-                      : FontWeight.w400,
-                ),
+                textStyle: _settings.fontFamily == ReaderFontFamily.publisher
+                    ? TextStyle(
+                        color: colors.foreground,
+                        fontSize: _settings.fontSizePx.toDouble(),
+                      )
+                    : TextStyle(
+                        color: colors.foreground,
+                        // The widget skips the chapter's style sheet, so the
+                        // font comes through here.
+                        fontFamily: switch (_settings.fontFamily) {
+                          ReaderFontFamily.serif => 'Literata',
+                          ReaderFontFamily.mono => 'monospace',
+                          _ => null,
+                        },
+                        fontSize: _settings.fontSizePx.toDouble(),
+                        height: _settings.lineHeight,
+                        fontWeight: _settings.bold
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
               ),
             ),
           ),

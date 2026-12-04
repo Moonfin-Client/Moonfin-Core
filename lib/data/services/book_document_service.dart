@@ -25,6 +25,9 @@ class BookDocumentStyle {
   final bool justify;
   final bool bold;
 
+  /// Keeps the book's own fonts, spacing and alignment.
+  final bool publisher;
+
   final String? backgroundCss;
   final String? foregroundCss;
   final String? linkCss;
@@ -37,6 +40,7 @@ class BookDocumentStyle {
     this.maxWidthPx = 800,
     this.justify = false,
     this.bold = false,
+    this.publisher = false,
     this.backgroundCss,
     this.foregroundCss,
     this.linkCss,
@@ -731,8 +735,13 @@ class BookDocumentService {
     final background = s.backgroundCss ?? themeColors.background;
     final foreground = s.foregroundCss ?? themeColors.foreground;
     final link = s.linkCss ?? themeColors.link;
-    final textAlign = s.justify ? 'justify' : 'initial';
-    final fontWeight = s.bold ? '600' : 'normal';
+    final typography = s.publisher
+        ? ''
+        : '''
+      font-family: ${s.fontFamilyCss} !important;
+      font-weight: ${s.bold ? '600' : 'normal'};
+      line-height: ${s.lineHeight} !important;
+      text-align: ${s.justify ? 'justify' : 'initial'};''';
 
     return '''<!DOCTYPE html>
 <html>
@@ -747,12 +756,8 @@ class BookDocumentService {
       -webkit-text-size-adjust: 100%;
       background: $background !important;
     }
-    body {
-      font-family: ${s.fontFamilyCss} !important;
+    body {$typography
       font-size: ${s.fontSizePx}px !important;
-      font-weight: $fontWeight;
-      line-height: ${s.lineHeight} !important;
-      text-align: $textAlign;
       padding: ${s.marginPx}px;
       margin: 0 auto;
       max-width: ${s.maxWidthPx}px;

@@ -156,6 +156,12 @@ class _EpubJsViewState extends State<EpubJsView> {
   static const _baseUrl = 'https://moonfin-reader.invalid/';
   static const _chunkBytes = 512 * 1024;
 
+  // Android has no Georgia, so the serif choice brings its own face.
+  static const _fonts = [
+    {'family': 'Literata', 'weight': 400, 'name': 'Literata-Regular'},
+    {'family': 'Literata', 'weight': 600, 'name': 'Literata-SemiBold'},
+  ];
+
   static Future<List<String>>? _host;
 
   String? _html;
@@ -227,6 +233,7 @@ class _EpubJsViewState extends State<EpubJsView> {
     'maxWidth': s.maxWidthPx,
     'justify': s.justify,
     'bold': s.bold,
+    'publisher': s.publisher,
     'bg': s.backgroundCss ?? '#fafafa',
     'fg': s.foregroundCss ?? '#222222',
     'link': s.linkCss ?? '#1b4f9c',
@@ -238,6 +245,15 @@ class _EpubJsViewState extends State<EpubJsView> {
     if (offset is! int || offset < 0 || offset >= bytes.length) return '';
     final end = math.min(offset + _chunkBytes, bytes.length);
     return base64Encode(Uint8List.sublistView(bytes, offset, end));
+  }
+
+  Future<String> _onFont(List<dynamic> args) async {
+    final name = args.isNotEmpty ? args.first : null;
+    if (!_fonts.any((f) => f['name'] == name)) return '';
+    final data = await rootBundle.load('assets/fonts/$name.ttf');
+    return base64Encode(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    );
   }
 
   Object? _onMessage(List<dynamic> args) {
@@ -294,6 +310,10 @@ class _EpubJsViewState extends State<EpubJsView> {
           callback: _onChunk,
         );
         controller.addJavaScriptHandler(
+          handlerName: 'moonfinFont',
+          callback: _onFont,
+        );
+        controller.addJavaScriptHandler(
           handlerName: 'moonfinEpub',
           callback: _onMessage,
         );
@@ -307,6 +327,7 @@ class _EpubJsViewState extends State<EpubJsView> {
           'scrolled': widget.scrolled,
           'select': widget.onSelected != null,
           'style': _styleJson(widget.style),
+          'fonts': _fonts,
         };
         await controller.evaluateJavascript(
           source: '__moonfin.open(${jsonEncode(open)})',
