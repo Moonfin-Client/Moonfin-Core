@@ -50,6 +50,18 @@ internal fun parseTransmuxStartArgs(raw: Any?): TransmuxStartArgs? {
     )
 }
 
+/**
+ * How long a transmux may go without progress before it fails: no bytes on
+ * the connection, or no sample reaching the muxer.
+ *
+ * Both guards share one value because both measure the same thing, the
+ * server's transcode keeping up. Before a fragmented MP4 transcode sends its
+ * first byte, ffmpeg has to encode a whole fragment, which on a busy or
+ * software-only server takes well past Transformer's own 10 second muxer
+ * default, so that default failed downloads the server was still starting.
+ */
+internal const val TRANSMUX_STALL_TIMEOUT_MS = 120_000
+
 internal fun transmuxProgressEvent(taskId: String, bytesWritten: Long): Map<String, Any?> =
     mapOf("event" to "progress", "taskId" to taskId, "bytesWritten" to bytesWritten)
 
@@ -163,10 +175,10 @@ object Media3Transmux {
         val httpFactory = DefaultHttpDataSource.Factory()
             .setDefaultRequestProperties(args.headers)
             .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(120_000)
+            .setConnectTimeoutMs(TRANSMUX_STALL_TIMEOUT_MS)
             // Also the stalled-transcode guard: a server encode that stops
             // feeding the connection for this long fails the job.
-            .setReadTimeoutMs(120_000)
+            .setReadTimeoutMs(TRANSMUX_STALL_TIMEOUT_MS)
         val dataSourceFactory = DefaultDataSource.Factory(context, httpFactory)
         val assetLoaderFactory = ExoPlayerAssetLoader.Factory(
             context,
@@ -177,6 +189,9 @@ object Media3Transmux {
 
         val transformer = Transformer.Builder(context)
             .setAssetLoaderFactory(assetLoaderFactory)
+            // The watchdog arms when the export starts, so its 10 s default
+            // also covers the wait for the server's first fragment.
+            .setMaxDelayBetweenMuxerSamplesMs(TRANSMUX_STALL_TIMEOUT_MS.toLong())
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                     val job = active?.takeIf { it.taskId == args.taskId } ?: return
