@@ -11312,5 +11312,13 @@
     "adminNetworkingCertPathHelp": "Kelias iki PKCS #12 failo su sertifikatu ir privačiuoju raktu, skirto TLS individualiame domene.",
     "adminPageDescBranding": "Prisijungimo pranešimas, individualus CSS, pradžios ekranas",
     "adminMetadataFieldCustomRating": "Individualus įvertinimas",
-    "modernCardsOnMyMediaRowDescription": "Rodyti individualizuojamus plakatus, kurie pasirinkus išsiplečia. Išjunkite, kad visada būtų rodoma horizontali miniatiūra."
+    "modernCardsOnMyMediaRowDescription": "Rodyti individualizuojamus plakatus, kurie pasirinkus išsiplečia. Išjunkite, kad visada būtų rodoma horizontali miniatiūra.",
+    "sinceYouWatched": "Pagal tai, ką žiūrėjote",
+    "@sinceYouWatched": {
+        "description": "Settings section header for the Since You Watched rows"
+    },
+    "sinceYouWatchedRowTitle": "Pagal tai, ką žiūrėjote",
+    "@sinceYouWatchedRowTitle": {
+        "description": "Home row title for a Since You Watched row before its source item is known"
+    }
 }
