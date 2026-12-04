@@ -11,6 +11,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:rar/rar.dart';
 import 'package:server_core/server_core.dart';
@@ -37,6 +38,7 @@ import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/webview_client_cert.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../navigation/destinations.dart';
 import '../../util/error_message.dart';
 import '../../../l10n/current_app_localizations.dart';
 import '../../../util/system_ui.dart';
@@ -63,6 +65,8 @@ enum _ReaderMode { web, comic, pdf, epub, fallback }
 enum _ComicLayout { single, double, vertical }
 
 enum _ComicDirection { ltr, rtl }
+
+enum _ComicFit { page, width, height }
 
 class _BookReaderScreenState extends State<BookReaderScreen>
     with WidgetsBindingObserver, ImmersiveSystemUi {
@@ -91,10 +95,18 @@ class _BookReaderScreenState extends State<BookReaderScreen>
   int _lastComicWheelMs = 0;
   double? _comicMeasuredAspect;
   int _comicDecodeWidth = 1080;
+  int _comicDecodeHeight = 1920;
   int _currentComicPage = 0;
   double _comicZoom = 1.0;
   _ComicLayout _comicLayout = _ComicLayout.single;
   _ComicDirection _comicDirection = _ComicDirection.ltr;
+  _ComicFit _comicFit = _ComicFit.page;
+  // Scrolls the page being read while it's fitted to its width or height.
+  final ScrollController _comicFitScroll = ScrollController();
+  double _comicFitOverscroll = 0;
+  ComicInfo? _comicInfo;
+  List<(int, int?)>? _comicSpreadCache;
+  AggregatedItem? _nextIssue;
   bool _filmstripVisible = false;
 
   PdfTextSearcher? _pdfSearcher;
@@ -181,6 +193,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
   static const String _comicLayoutPrefKey = 'book_reader_comic_layout';
   static const String _comicDirectionPrefKey = 'book_reader_comic_direction';
   static const String _comicAutoHidePrefKey = 'book_reader_comic_auto_hide';
+  static const String _comicFitPrefKey = 'book_reader_comic_fit';
   static const String _pdfPagedPrefKey = 'book_reader_pdf_paged';
   static const String _pdfRtlPrefKey = 'book_reader_pdf_rtl';
   ReaderSettings _settings = ReaderSettings.defaults;
@@ -337,10 +350,29 @@ class _BookReaderScreenState extends State<BookReaderScreen>
 
   int get _comicViewportCount {
     if (_twoPageSpreadActive) {
-      return (_comicPageCount + 1) ~/ 2;
+      return _comicSpreads.length;
     }
 
     return _comicPageCount;
+  }
+
+  /// The two-page spreads, worked out again whenever a page's shape or the
+  /// ComicInfo flags change. Pages wider than tall stand alone.
+  List<(int, int?)> get _comicSpreads =>
+      _comicSpreadCache ??= BookReaderService.comicSpreads(
+        _comicPageCount,
+        (i) =>
+            (_comicInfo?.doublePages.contains(i) ?? false) ||
+            (_comicAspectRatios[i] ?? 0) > 1,
+      );
+
+  int _comicSpreadOf(int pageIndex) {
+    final spreads = _comicSpreads;
+    for (var i = 0; i < spreads.length; i++) {
+      final (first, second) = spreads[i];
+      if (pageIndex <= (second ?? first)) return i;
+    }
+    return spreads.isEmpty ? 0 : spreads.length - 1;
   }
 
   String get _comicProgressKeyPrefix {
@@ -442,6 +474,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     }
     _pageController.dispose();
     _comicTransformController.dispose();
+    _comicFitScroll.dispose();
     _comicVerticalController.dispose();
     _epubScrollController.dispose();
     _pdfSearcher?.dispose();
@@ -565,7 +598,9 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     final item = _item;
     if (item == null) return;
     final spread =
-        _lastSpreadActive == true && _comicLayout == _ComicLayout.double;
+        _lastSpreadActive == true &&
+        _comicLayout == _ComicLayout.double &&
+        _comicPageCount > 0;
     final (pageIndex, lastVisibleIndex, pageCount, pageKey, savedAtKey) =
         switch (_mode) {
           _ReaderMode.pdf => (
@@ -577,7 +612,10 @@ class _BookReaderScreenState extends State<BookReaderScreen>
           ),
           _ReaderMode.comic => (
             _currentComicPage,
-            _currentComicPage + (spread ? 1 : 0),
+            spread
+                ? _comicSpreads[_comicSpreadOf(_currentComicPage)].$2 ??
+                      _currentComicPage
+                : _currentComicPage,
             _comicPageCount,
             '${_comicProgressKeyPrefix}_page',
             _comicSavedAtPrefKey,
@@ -695,6 +733,9 @@ class _BookReaderScreenState extends State<BookReaderScreen>
       _error = null;
       _fallbackMessage = null;
       _comicPages = const [];
+      _comicInfo = null;
+      _comicSpreadCache = null;
+      _nextIssue = null;
       _lastSpreadActive = null;
       _comicAspectRatios.clear();
       _comicMeasuredAspect = null;
@@ -770,11 +811,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
         }
       }
 
-      if (ext == 'cbz' ||
-          ext == 'zip' ||
-          ext == 'cbt' ||
-          ext == 'cbr' ||
-          ext == 'cb7') {
+      if (BookReaderService.comicExtensions.contains(ext)) {
         final pages = await _extractComicPagesForExtension(
           uris,
           headers,
@@ -795,7 +832,9 @@ class _BookReaderScreenState extends State<BookReaderScreen>
           _comicPages = pages;
         });
 
+        await _applyComicInfo();
         await _restoreComicState();
+        unawaited(_loadNextIssue());
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
             _precacheComicNeighbors(_currentComicPage);
@@ -1877,12 +1916,19 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     if (!hasBars ||
         _loading ||
         _loadingContent ||
-        !_overlayVisible ||
         ModalRoute.of(context)?.isCurrent == false) {
       return false;
     }
-    _setOverlayVisible(false);
-    return true;
+    if (_overlayVisible) {
+      _setOverlayVisible(false);
+      return true;
+    }
+    // A zoomed page comes back to the whole page before Back leaves.
+    if (_mode == _ReaderMode.comic && _comicZoomed) {
+      _resetComicZoom();
+      return true;
+    }
+    return false;
   }
 
   /// Puts the remote on the current layout's button, where a stray OK
@@ -1929,8 +1975,30 @@ class _BookReaderScreenState extends State<BookReaderScreen>
       if (event is KeyDownEvent) _setOverlayVisible(true);
       return KeyEventResult.handled;
     }
+    if (key.isSelectKey && _onNextIssueCard) {
+      if (event is KeyDownEvent) _openNextIssue();
+      return KeyEventResult.handled;
+    }
+    if (_comicZoomed && key.isDirectional) {
+      _panComic(
+        key.isLeftKey ? -1 : (key.isRightKey ? 1 : 0),
+        key.isUpKey ? -1 : (key.isDownKey ? 1 : 0),
+      );
+      return KeyEventResult.handled;
+    }
     final rtl = _comicDirection == _ComicDirection.rtl;
     final vertical = _comicLayout == _ComicLayout.vertical;
+    // A page fitted to its width scrolls with up and down before the next
+    // press turns it.
+    if (!vertical &&
+        _comicFit == _ComicFit.width &&
+        (key.isDownKey || key.isUpKey)) {
+      final dir = key.isDownKey ? 1 : -1;
+      if (!_scrollComicFit(dir)) {
+        dir > 0 ? _nextComicPage() : _previousComicPage();
+      }
+      return KeyEventResult.handled;
+    }
     final forward = vertical
         ? key.isDownKey
         : (rtl ? key.isLeftKey : key.isRightKey);
@@ -1940,7 +2008,8 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     if (forward || back) {
       if (vertical) {
         _scrollComicVertical(forward ? 1 : -1);
-      } else {
+      } else if (!(_comicFit == _ComicFit.height &&
+          _scrollComicFit(forward ? 1 : -1))) {
         forward ? _nextComicPage() : _previousComicPage();
       }
       return KeyEventResult.handled;
@@ -2142,7 +2211,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
 
   /// Pages extracted to [outputDir], read from disk each time one is drawn.
   List<_ComicPage> _readExtractedComicPages(Directory outputDir) {
-    final files = [
+    final all = [
       for (final file
           in outputDir
               .listSync(recursive: true, followLinks: false)
@@ -2153,7 +2222,19 @@ class _BookReaderScreenState extends State<BookReaderScreen>
               .substring(outputDir.path.length + 1)
               .replaceAll('\\', '/'),
         ),
-    ].where((e) => BookReaderService.isComicPageName(e.name)).toList()
+    ];
+    for (final e in all) {
+      if (e.name.toLowerCase().split('/').last == 'comicinfo.xml') {
+        try {
+          _comicInfo = BookReaderService.parseComicInfo(
+            e.file.readAsStringSync(),
+          );
+        } catch (_) {}
+      }
+    }
+    final files = all
+        .where((e) => BookReaderService.isComicPageName(e.name))
+        .toList()
       ..sort((a, b) => BookReaderService.compareComicPageNames(a.name, b.name));
     return [for (final e in files) _ComicPage(e.file.readAsBytesSync)];
   }
@@ -2202,6 +2283,20 @@ class _BookReaderScreenState extends State<BookReaderScreen>
         ? TarDecoder().decodeBytes(bytes)
         : ZipDecoder().decodeBytes(bytes);
 
+    final info = archive.files.where(
+      (f) =>
+          f.isFile && f.name.toLowerCase().split('/').last == 'comicinfo.xml',
+    );
+    if (info.isNotEmpty) {
+      try {
+        final out = OutputMemoryStream();
+        info.first.writeContent(out);
+        _comicInfo = BookReaderService.parseComicInfo(
+          utf8.decode(out.getBytes(), allowMalformed: true),
+        );
+      } catch (_) {}
+    }
+
     final files =
         archive.files
             .where(
@@ -2229,6 +2324,13 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     width: width ?? _comicDecodeWidth,
   );
 
+  /// A page decoded to the screen's height, for pages fitted to the height,
+  /// which are wider than the screen.
+  ImageProvider _comicImageByHeight(int index) => ResizeImage(
+    _ComicPageImageProvider(_comicPages[index]),
+    height: _comicDecodeHeight,
+  );
+
   void _precacheComicNeighbors(int centerIndex) {
     if (!mounted) {
       return;
@@ -2242,7 +2344,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
 
   int _viewportFromPageIndex(int pageIndex) {
     if (_twoPageSpreadActive) {
-      return pageIndex ~/ 2;
+      return _comicSpreadOf(pageIndex);
     }
 
     return pageIndex;
@@ -2250,7 +2352,9 @@ class _BookReaderScreenState extends State<BookReaderScreen>
 
   int _pageIndexFromViewport(int viewportIndex) {
     if (_twoPageSpreadActive) {
-      return viewportIndex * 2;
+      final spreads = _comicSpreads;
+      if (spreads.isEmpty) return 0;
+      return spreads[viewportIndex.clamp(0, spreads.length - 1)].$1;
     }
 
     return viewportIndex;
@@ -2262,13 +2366,10 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     }
 
     if (_twoPageSpreadActive) {
-      final first = _currentComicPage + 1;
-      final second = (_currentComicPage + 2).clamp(1, _comicPageCount);
-      if (first == second) {
-        return '$first/$_comicPageCount';
-      }
-
-      return '$first-$second/$_comicPageCount';
+      final (first, second) = _comicSpreads[_comicSpreadOf(_currentComicPage)];
+      return second == null
+          ? '${first + 1}/$_comicPageCount'
+          : '${first + 1}-${second + 1}/$_comicPageCount';
     }
 
     return '${_currentComicPage + 1}/$_comicPageCount';
@@ -2609,7 +2710,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
 
   /// Puts the page view, or the vertical strip, on [_currentComicPage] after
   /// opening, switching layout, or a resize that turns two-page spreads on
-  /// or off. A spread starts on an even page.
+  /// or off. With spreads that's the spread holding the page.
   void _scheduleComicViewportSync() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || _mode != _ReaderMode.comic || _comicPageCount == 0) {
@@ -2623,14 +2724,12 @@ class _BookReaderScreenState extends State<BookReaderScreen>
         }
         return;
       }
-      final page = _pageIndexFromViewport(
-        _viewportFromPageIndex(_currentComicPage),
-      );
-      if (page != _currentComicPage) {
-        setState(() => _currentComicPage = page);
-      }
+      // Which pages pair up depends on which are wide, so every page's
+      // shape is read before the page view is placed.
+      if (_twoPageSpreadActive) await _measureComicPages(_comicPageCount);
+      if (!mounted) return;
       if (_pageController.hasClients) {
-        _pageController.jumpToPage(_viewportFromPageIndex(page));
+        _pageController.jumpToPage(_viewportFromPageIndex(_currentComicPage));
       }
     });
   }
@@ -2649,6 +2748,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
         if (descriptor.height > 0) {
           _comicAspectRatios[i] = descriptor.width / descriptor.height;
           _comicMeasuredAspect ??= _comicAspectRatios[i];
+          _comicSpreadCache = null;
           changed = true;
         }
         descriptor.dispose();
@@ -2707,6 +2807,225 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     );
   }
 
+  Future<void> _loadNextIssue() async {
+    final item = _item;
+    final parent = item?.parentId;
+    if (item == null || parent == null) return;
+    try {
+      final page = await _resolveClient().itemsApi.getItems(
+        parentId: parent,
+        includeItemTypes: const ['Book'],
+        sortBy: 'SortName',
+        sortOrder: 'Ascending',
+        limit: 1000,
+        fields: 'Path,SortName',
+      );
+      final raw = page['Items'];
+      final siblings = [
+        for (final e in raw is List ? raw : const [])
+          if (e is Map<String, dynamic> && e['Id'] != null)
+            AggregatedItem(
+              id: '${e['Id']}',
+              serverId: item.serverId,
+              rawData: e,
+            ),
+      ];
+      final next = BookReaderService.nextIssue(item, siblings);
+      if (mounted && _item?.id == item.id && _mode == _ReaderMode.comic) {
+        setState(() => _nextIssue = next);
+      }
+    } catch (_) {}
+  }
+
+  bool get _onNextIssueCard {
+    if (_nextIssue == null) return false;
+    if (_comicVerticalActive) {
+      final strip = _comicVerticalController;
+      return strip.hasClients &&
+          strip.position.pixels >= strip.position.maxScrollExtent - 1;
+    }
+    return _pageController.hasClients &&
+        (_pageController.page ?? 0).round() >= _comicViewportCount;
+  }
+
+  void _showNextIssueCard() {
+    if (_comicVerticalActive) {
+      final strip = _comicVerticalController;
+      if (strip.hasClients) {
+        strip.animateTo(
+          strip.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      }
+      return;
+    }
+    if (_pageController.hasClients) {
+      _pageController.animateToPage(
+        _comicViewportCount,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  void _openNextIssue() {
+    final next = _nextIssue;
+    if (next == null) return;
+    if (_pageSaveDebounce != null) _savePageProgress();
+    GoRouter.of(
+      context,
+    ).pushReplacement(Destinations.book(next.id, serverId: widget.serverId));
+  }
+
+  Widget _buildNextIssueCard() {
+    final l10n = AppLocalizations.of(context);
+    final next = _nextIssue!;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _openNextIssue,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.upNext,
+                style: const TextStyle(color: Colors.white70, fontSize: 14),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                next.name,
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: _openNextIssue,
+                icon: const Icon(Icons.menu_book),
+                label: Text(l10n.readerReadNextIssue),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// A page fitted to its width scrolls down, and one fitted to its height
+  /// scrolls across, in the reading direction.
+  Widget _comicFitted(int index, {required bool current}) {
+    final controller = current ? _comicFitScroll : null;
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (_comicFit == _ComicFit.width) {
+          return SingleChildScrollView(
+            controller: controller,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight),
+              child: Center(
+                child: Image(
+                  image: _comicImage(index),
+                  width: box.maxWidth,
+                  fit: BoxFit.fitWidth,
+                  gaplessPlayback: true,
+                  filterQuality: FilterQuality.medium,
+                  errorBuilder: _comicImageError,
+                ),
+              ),
+            ),
+          );
+        }
+        return NotificationListener<ScrollNotification>(
+          onNotification: _onComicFitScroll,
+          child: SingleChildScrollView(
+            controller: controller,
+            scrollDirection: Axis.horizontal,
+            reverse: _comicDirection == _ComicDirection.rtl,
+            physics: const ClampingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: box.maxWidth),
+              child: Center(
+                child: Image(
+                  image: _comicImageByHeight(index),
+                  height: box.maxHeight,
+                  fit: BoxFit.fitHeight,
+                  gaplessPlayback: true,
+                  filterQuality: FilterQuality.medium,
+                  errorBuilder: _comicImageError,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// A page fitted to its height takes sideways swipes itself, so a swipe
+  /// that runs on past its edge turns the page, once per swipe.
+  bool _onComicFitScroll(ScrollNotification notification) {
+    if (notification is ScrollStartNotification) _comicFitOverscroll = 0;
+    if (notification is OverscrollNotification &&
+        notification.dragDetails != null &&
+        _comicFitOverscroll.isFinite) {
+      _comicFitOverscroll += notification.overscroll;
+      if (_comicFitOverscroll.abs() > 48) {
+        final forward = _comicFitOverscroll > 0;
+        _comicFitOverscroll = double.infinity;
+        forward ? _nextComicPage() : _previousComicPage();
+      }
+    }
+    return false;
+  }
+
+  /// Scrolls a page fitted to its width or height most of a screen. False
+  /// at the page's end, where the key turns the page instead.
+  bool _scrollComicFit(int dir) {
+    if (_comicFit == _ComicFit.page ||
+        _twoPageSpreadActive ||
+        _comicVerticalActive ||
+        !_comicFitScroll.hasClients) {
+      return false;
+    }
+    final position = _comicFitScroll.positions.last;
+    final target = (position.pixels + dir * position.viewportDimension * 0.85)
+        .clamp(position.minScrollExtent, position.maxScrollExtent);
+    if ((target - position.pixels).abs() < 1) return false;
+    position.animateTo(
+      target,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+    );
+    return true;
+  }
+
+  /// Moves a zoomed page a third of the screen, for a remote with no touch.
+  void _panComic(double dx, double dy) {
+    final size = MediaQuery.sizeOf(context);
+    final matrix = _comicTransformController.value;
+    final scale = matrix.getMaxScaleOnAxis();
+    final move = matrix.getTranslation();
+    final x = (move.x - dx * size.width / 3).clamp(
+      size.width * (1 - scale),
+      0.0,
+    );
+    final y = (move.y - dy * size.height / 3).clamp(
+      size.height * (1 - scale),
+      0.0,
+    );
+    _comicTransformController.value = Matrix4.identity()
+      ..translateByDouble(x, y, 0, 1)
+      ..scaleByDouble(scale, scale, 1, 1);
+  }
+
   Future<void> _goToComicPage(int target) async {
     if (_comicPageCount == 0) {
       return;
@@ -2752,13 +3071,29 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     _schedulePageSave();
   }
 
-  int get _comicNavigationStep => _twoPageSpreadActive ? 2 : 1;
+  Future<void> _nextComicPage() => _turnComicPage(1);
 
-  Future<void> _nextComicPage() =>
-      _goToComicPage(_currentComicPage + _comicNavigationStep);
+  Future<void> _previousComicPage() => _turnComicPage(-1);
 
-  Future<void> _previousComicPage() =>
-      _goToComicPage(_currentComicPage - _comicNavigationStep);
+  Future<void> _turnComicPage(int dir) async {
+    if (_comicVerticalActive || !_twoPageSpreadActive) {
+      final target = _currentComicPage + dir;
+      if (target >= _comicPageCount &&
+          _nextIssue != null &&
+          !_comicVerticalActive) {
+        _showNextIssueCard();
+        return;
+      }
+      return _goToComicPage(target);
+    }
+    final viewport = _viewportFromPageIndex(_currentComicPage) + dir;
+    if (viewport >= _comicViewportCount && _nextIssue != null) {
+      _showNextIssueCard();
+      return;
+    }
+    if (viewport < 0 || viewport >= _comicViewportCount) return;
+    return _goToComicPage(_pageIndexFromViewport(viewport));
+  }
 
   /// Anything above a whisker over 1 counts as zoomed, since a pinch rarely
   /// lands exactly back on 1.
@@ -2851,6 +3186,22 @@ class _BookReaderScreenState extends State<BookReaderScreen>
       return;
     }
 
+    // A page fitted to its width scrolls under the wheel, and the wheel
+    // turns it only from its end.
+    final fit = _comicFitScroll;
+    if (_comicFit == _ComicFit.width &&
+        !_twoPageSpreadActive &&
+        fit.hasClients) {
+      final position = fit.positions.last;
+      final down = event.scrollDelta.dy > 0;
+      if (down
+          ? position.pixels < position.maxScrollExtent - 1
+          : position.pixels > position.minScrollExtent + 1) {
+        _lastComicWheelMs = DateTime.now().millisecondsSinceEpoch;
+        return;
+      }
+    }
+
     // A wheel flick or a touchpad swipe sends a burst of events, so a burst
     // turns one page, like the EPUB reader.
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -2894,6 +3245,29 @@ class _BookReaderScreenState extends State<BookReaderScreen>
         rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight;
     final backArrow =
         rtl ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft;
+    // A fitted page scrolls first, and the key turns it once it's at the end.
+    final shift = HardwareKeyboard.instance.isShiftPressed;
+    final scrollKey = switch (_comicFit) {
+      _ComicFit.width =>
+        key == LogicalKeyboardKey.arrowDown ||
+                key == LogicalKeyboardKey.pageDown ||
+                (key == LogicalKeyboardKey.space && !shift)
+            ? 1
+            : key == LogicalKeyboardKey.arrowUp ||
+                  key == LogicalKeyboardKey.pageUp ||
+                  (key == LogicalKeyboardKey.space && shift)
+            ? -1
+            : 0,
+      _ComicFit.height =>
+        key == forwardArrow ? 1 : (key == backArrow ? -1 : 0),
+      _ComicFit.page => 0,
+    };
+    if (scrollKey != 0) {
+      if (!_scrollComicFit(scrollKey)) {
+        scrollKey > 0 ? _nextComicPage() : _previousComicPage();
+      }
+      return KeyEventResult.handled;
+    }
     if (key == forwardArrow ||
         key == LogicalKeyboardKey.pageDown ||
         key == LogicalKeyboardKey.space) {
@@ -3025,6 +3399,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
         : (legacyTwoPage ? _ComicLayout.double : _ComicLayout.single);
     final directionName = prefs.getString(_comicDirectionPrefKey);
     final autoHide = prefs.getBool(_comicAutoHidePrefKey) ?? true;
+    final fitName = prefs.getString(_comicFitPrefKey);
     final pdfPaged = prefs.getBool(_pdfPagedPrefKey) ?? false;
     final pdfRtl = prefs.getBool(_pdfRtlPrefKey) ?? false;
     final direction = _ComicDirection.values.firstWhere(
@@ -3040,11 +3415,43 @@ class _BookReaderScreenState extends State<BookReaderScreen>
       _settings = settings;
       _invertFixedLayout = invert;
       _comicLayout = layout;
-      _comicDirection = direction;
+      if (_comicPages.isEmpty) _comicDirection = direction;
       _overlayAutoHide = autoHide;
+      _comicFit = _ComicFit.values.firstWhere(
+        (e) => e.name == fitName,
+        orElse: () => _ComicFit.page,
+      );
       _pdfPaged = pdfPaged;
       _pdfRtl = pdfRtl;
     });
+  }
+
+  Future<void> _setComicFit(_ComicFit fit) async {
+    _resetComicZoom();
+    setState(() => _comicFit = fit);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_comicFitPrefKey, fit.name);
+  }
+
+  /// A direction picked for this comic wins, then the ComicInfo.xml manga
+  /// flag, then the direction picked last for any comic.
+  Future<void> _applyComicInfo() async {
+    final info = _comicInfo;
+    if (info != null) _comicAspectRatios.addAll(info.aspects);
+    _comicSpreadCache = null;
+    final prefs = await SharedPreferences.getInstance();
+    final picked = prefs.getString('${_comicProgressKeyPrefix}_direction');
+    final direction = picked != null
+        ? _ComicDirection.values.firstWhere(
+            (e) => e.name == picked,
+            orElse: () => _comicDirection,
+          )
+        : info?.rightToLeft == true
+        ? _ComicDirection.rtl
+        : null;
+    if (mounted && direction != null && direction != _comicDirection) {
+      setState(() => _comicDirection = direction);
+    }
   }
 
   Future<void> _setComicLayout(_ComicLayout layout) async {
@@ -3061,6 +3468,10 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     setState(() => _comicDirection = direction);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_comicDirectionPrefKey, direction.name);
+    await prefs.setString(
+      '${_comicProgressKeyPrefix}_direction',
+      direction.name,
+    );
   }
 
   void _openReaderSettings() {
@@ -3518,6 +3929,9 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     _comicDecodeWidth = (mq.size.width * mq.devicePixelRatio)
         .clamp(1, 2048)
         .round();
+    _comicDecodeHeight = (mq.size.height * mq.devicePixelRatio)
+        .clamp(1, 2048)
+        .round();
     if (_comicVerticalActive) {
       return _buildComicVertical(l10n);
     }
@@ -3547,8 +3961,14 @@ class _BookReaderScreenState extends State<BookReaderScreen>
           // page never moves. Giving the gesture up while zoomed lets the
           // drag pan the page, and normal zoom brings paging back.
           physics: _comicZoomed ? const NeverScrollableScrollPhysics() : null,
-          itemCount: _comicViewportCount,
+          itemCount: _comicViewportCount + (_nextIssue != null ? 1 : 0),
           onPageChanged: (viewportIndex) {
+            // Placing the view on the spread that holds the page keeps the
+            // page, so going back to single pages lands on it again.
+            if (viewportIndex >= _comicViewportCount ||
+                viewportIndex == _viewportFromPageIndex(_currentComicPage)) {
+              return;
+            }
             final pageIndex = _pageIndexFromViewport(viewportIndex);
             _resetComicZoom();
             _precacheComicNeighbors(pageIndex);
@@ -3558,7 +3978,12 @@ class _BookReaderScreenState extends State<BookReaderScreen>
             _schedulePageSave();
           },
           itemBuilder: (context, viewportIndex) {
-            final leftIndex = _pageIndexFromViewport(viewportIndex);
+            if (viewportIndex >= _comicViewportCount) {
+              return _buildNextIssueCard();
+            }
+            final (leftIndex, rightIndex) = spread
+                ? _comicSpreads[viewportIndex]
+                : (viewportIndex, null);
             if (leftIndex >= _comicPageCount) {
               return Center(
                 child: Text(
@@ -3567,19 +3992,41 @@ class _BookReaderScreenState extends State<BookReaderScreen>
                 ),
               );
             }
-            final rightIndex = leftIndex + 1;
 
-            final pages = <Widget>[
-              Expanded(child: _ComicPageImage(image: _comicImage(leftIndex))),
-              if (spread) ...[
-                const SizedBox(width: 8),
-                Expanded(
-                  child: rightIndex < _comicPageCount
-                      ? _ComicPageImage(image: _comicImage(rightIndex))
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ];
+            // A spread's two pages meet in the middle, like an open book.
+            final rtl = _comicDirection == _ComicDirection.rtl;
+            final Widget content;
+            if (rightIndex != null) {
+              content = Row(
+                textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+                children: [
+                  Expanded(
+                    child: _ComicPageImage(
+                      image: _comicImage(leftIndex),
+                      alignment: rtl
+                          ? Alignment.centerLeft
+                          : Alignment.centerRight,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: _ComicPageImage(
+                      image: _comicImage(rightIndex),
+                      alignment: rtl
+                          ? Alignment.centerRight
+                          : Alignment.centerLeft,
+                    ),
+                  ),
+                ],
+              );
+            } else if (spread || _comicFit == _ComicFit.page) {
+              content = _ComicPageImage(image: _comicImage(leftIndex));
+            } else {
+              content = _comicFitted(
+                leftIndex,
+                current: leftIndex == _currentComicPage,
+              );
+            }
 
             return GestureDetector(
               onTapUp: _handleComicTap,
@@ -3599,19 +4046,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
                     });
                   }
                 },
-                child: _maybeInvertFixedLayout(
-                  SizedBox.expand(
-                    child: spread
-                        ? Row(
-                            textDirection:
-                                _comicDirection == _ComicDirection.rtl
-                                ? TextDirection.rtl
-                                : TextDirection.ltr,
-                            children: pages,
-                          )
-                        : _ComicPageImage(image: _comicImage(leftIndex)),
-                  ),
-                ),
+                child: _maybeInvertFixedLayout(SizedBox.expand(child: content)),
               ),
             );
           },
@@ -3647,28 +4082,44 @@ class _BookReaderScreenState extends State<BookReaderScreen>
           onTapUp: (details) => _toggleOverlayFromTap(details.kind),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final width = constraints.maxWidth.isFinite
+              final full = constraints.maxWidth.isFinite
                   ? constraints.maxWidth
                   : MediaQuery.sizeOf(context).width;
+              // On a wide screen a strip as wide as the window makes every
+              // page several screens tall.
+              final width =
+                  (PlatformDetection.useDesktopUi || PlatformDetection.isTV) &&
+                      full > constraints.maxHeight
+                  ? math.min(full, 800.0)
+                  : full;
               _comicVerticalWidth = width;
               return ListView.builder(
                 controller: _comicVerticalController,
-                itemCount: _comicPageCount,
+                itemCount: _comicPageCount + (_nextIssue != null ? 1 : 0),
                 itemBuilder: (context, index) {
+                  if (index >= _comicPageCount) {
+                    return SizedBox(
+                      height: constraints.maxHeight * 0.6,
+                      child: _buildNextIssueCard(),
+                    );
+                  }
                   final aspect =
                       _comicAspectRatios[index] ??
                       _comicMeasuredAspect ??
                       _defaultComicAspect;
-                  return _maybeInvertFixedLayout(
-                    _ComicVerticalPage(
-                      key: ValueKey<int>(index),
-                      image: _comicImage(index),
-                      width: width,
-                      initialAspect: aspect,
-                      onAspect: (value) {
-                        _comicAspectRatios[index] = value;
-                        _comicMeasuredAspect ??= value;
-                      },
+                  return Center(
+                    child: _maybeInvertFixedLayout(
+                      _ComicVerticalPage(
+                        key: ValueKey<int>(index),
+                        image: _comicImage(index),
+                        width: width,
+                        initialAspect: aspect,
+                        onAspect: (value) {
+                          _comicAspectRatios[index] = value;
+                          _comicMeasuredAspect ??= value;
+                          _comicSpreadCache = null;
+                        },
+                      ),
                     ),
                   );
                 },
@@ -3844,6 +4295,24 @@ class _BookReaderScreenState extends State<BookReaderScreen>
               ),
             ),
           ),
+          if (!pdf && paged && !_twoPageSpreadActive)
+            iconToggle(
+              switch (_comicFit) {
+                _ComicFit.page => Icons.fit_screen,
+                _ComicFit.width => Icons.width_normal,
+                _ComicFit.height => Icons.height,
+              },
+              _comicFit != _ComicFit.page,
+              switch (_comicFit) {
+                _ComicFit.page => l10n.readerFitPage,
+                _ComicFit.width => l10n.readerFitWidth,
+                _ComicFit.height => l10n.readerFitHeight,
+              },
+              () => _setComicFit(
+                _ComicFit.values[(_comicFit.index + 1) %
+                    _ComicFit.values.length],
+              ),
+            ),
           if (paged)
             iconToggle(
               rtl
@@ -3856,6 +4325,15 @@ class _BookReaderScreenState extends State<BookReaderScreen>
                   : _setComicDirection(
                       rtl ? _ComicDirection.ltr : _ComicDirection.rtl,
                     ),
+            ),
+          // A remote can't pinch, so TV zooms from here and pans with the
+          // D-pad once the bars are hidden.
+          if (!pdf && paged && PlatformDetection.isTV)
+            iconToggle(
+              Icons.zoom_in,
+              _comicZoomed,
+              l10n.readerZoom,
+              () => _comicZoomed ? _resetComicZoom() : _setComicZoom(2),
             ),
           iconToggle(
             Icons.view_carousel_outlined,
@@ -4782,12 +5260,17 @@ class _ComicPageImageProvider extends ImageProvider<_ComicPageImageProvider> {
 
 class _ComicPageImage extends StatelessWidget {
   final ImageProvider image;
+  final Alignment alignment;
 
-  const _ComicPageImage({required this.image});
+  const _ComicPageImage({
+    required this.image,
+    this.alignment = Alignment.center,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return Align(
+      alignment: alignment,
       child: Image(
         image: image,
         fit: BoxFit.contain,

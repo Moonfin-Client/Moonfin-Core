@@ -129,17 +129,18 @@ void main() {
   double? pageViewPage(WidgetTester tester) =>
       tester.widget<PageView>(find.byType(PageView)).controller?.page;
 
-  testWidgets('switching to two pages on an even page shows its spread', (
+  testWidgets('switching to two pages shows the spread holding the page', (
     tester,
   ) async {
     seed({_pageKey: 4});
     await openComic(tester, '5/10');
     expect(pageViewPage(tester), 4);
 
+    // The cover stands alone, so page 5 shares a spread with page 4.
     await tester.tap(find.text('Two-page'));
     await tester.pump();
     await tester.pump();
-    expect(find.text('5-6/10'), findsOneWidget);
+    expect(find.text('4-5/10'), findsOneWidget);
     expect(pageViewPage(tester), 2);
 
     await tester.tap(find.text('Single'));
