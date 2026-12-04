@@ -9498,5 +9498,9 @@
     "readerFontMono": "モノラル",
     "@readerFontMono": {
         "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerFontBook": "書籍",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
     }
 }
