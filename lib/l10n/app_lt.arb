@@ -8694,7 +8694,7 @@
     "audiobookSleepTimer": "Miego laikmatis",
     "audiobookSleepOff": "Išjungta",
     "audiobookSleepEndOfChapter": "Skyriaus pabaigoje",
-    "audiobookSleepCustom": "Pasirinktinis",
+    "audiobookSleepCustom": "Individualus",
     "audiobookSleepRemaining": "Liko {remaining}",
     "@audiobookSleepRemaining": {
         "placeholders": {
@@ -8876,7 +8876,7 @@
     "sortAlphabetical": "Pagal abėcėlę",
     "sortReleaseAscending": "Išleidimo tvarka (didėjančiai)",
     "sortReleaseDescending": "Išleidimo tvarka (mažėjančiai)",
-    "sortCustomDragDrop": "Pasirinktinė (vilkimu)",
+    "sortCustomDragDrop": "Individualus (vilkti ir paleisti)",
     "playlistSortOptions": "Grojaraščio rikiavimo parinktys",
     "resetSort": "Atstatyti rikiavimą",
     "rewatchSeasonEpisode": "Žiūrėti iš naujo S{season}:E{episode}",
@@ -11342,5 +11342,17 @@
     "displaySinceYouWatchedRows": "Rodyti eilutes „Pagal tai, ką žiūrėjote“",
     "displaySinceYouWatchedRowsSubtitle": "Rodyti ir individualizuoti eilutes „Pagal tai, ką žiūrėjote“ pagrindinio ekrano skiltyse.",
     "sinceYouWatchedNumRowsDescription": "Pasirinkite, kiek eilučių „Pagal tai, ką žiūrėjote“ rodyti (1-5)",
-    "sinceYouWatchedSourceDescription": "Pasirinkite rekomendacijų šaltinį (Moonfin rekomenduoja – individualus vietinis algoritmas, Serverio rekomendacijos iš jūsų medijos serverio arba TMDb panašumo rodikliai). Pastaba: internetinėms rekomendacijoms reikalinga Seerr integracija."
+    "sinceYouWatchedSourceDescription": "Pasirinkite rekomendacijų šaltinį (Moonfin rekomenduoja – individualus vietinis algoritmas, Serverio rekomendacijos iš jūsų medijos serverio arba TMDb panašumo rodikliai). Pastaba: internetinėms rekomendacijoms reikalinga Seerr integracija.",
+    "setupTourBulletThemes": "Individualios temos",
+    "@setupTourBulletThemes": {
+        "description": "Bullet on the closing setup screen for custom themes"
+    },
+    "moonbaseFeatureRows": "Individualios eilutės iš jūsų mėgstamiausių sąrašų",
+    "@moonbaseFeatureRows": {
+        "description": "Moonbase dialog feature, rows built from Letterboxd, IMDb, TMDB and MDBList lists"
+    },
+    "settingsSyncSubtitle": "Moonbase papildinio sinchronizavimas ir individualizavimo profiliai",
+    "@settingsSyncSubtitle": {
+        "description": "Subtitle for the Settings Sync entry"
+    }
 }
