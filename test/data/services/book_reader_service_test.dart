@@ -154,4 +154,28 @@ void main() {
     expect(BookReaderService.fileName(item), 'Dune');
     expect(BookReaderService.detectExtension(item), isNull);
   });
+
+  test('a dot in a title is no format, so the container decides', () {
+    final item = _book({'Name': 'Saga Vol. 2', 'Container': 'cbz'});
+
+    expect(BookReaderService.detectExtension(item), 'cbz');
+  });
+
+  test('a title that ends in a real format still names it', () {
+    expect(BookReaderService.detectExtension(_book({'Name': 'Dune.epub'})), 'epub');
+  });
+
+  test('comic pages sort by number and skip macOS resource forks', () {
+    final names = [
+      '__MACOSX/Issue 1/._page2.jpg',
+      'Issue 1/page10.jpg',
+      'Issue 1/.thumb.png',
+      'Issue 1/Page2.JPG',
+      'Issue 1/page1.png',
+      'Issue 1/ComicInfo.xml',
+    ].where(BookReaderService.isComicPageName).toList()
+      ..sort(BookReaderService.compareComicPageNames);
+
+    expect(names, ['Issue 1/page1.png', 'Issue 1/Page2.JPG', 'Issue 1/page10.jpg']);
+  });
 }

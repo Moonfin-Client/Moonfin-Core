@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:server_core/server_core.dart';
 
 import '../models/aggregated_item.dart';
@@ -34,9 +35,12 @@ class BookReaderService {
   }
 
   static String? detectExtension(AggregatedItem item) {
-    for (final candidate in _directCandidates(item)) {
-      final value = _extractExtension(candidate);
-      if (value != null) {
+    final candidates = _directCandidates(item);
+    for (var i = 0; i < candidates.length; i++) {
+      final value = _extractExtension(candidates[i]);
+      // The last two are titles, where a dot like "Vol. 2" isn't a format.
+      final isTitle = i >= candidates.length - 2;
+      if (value != null && (!isTitle || isSupportedExtension(value))) {
         return value;
       }
     }
@@ -73,6 +77,23 @@ class BookReaderService {
   static bool isSupportedExtension(String? extension) {
     return extension != null && supportedExtensions.contains(extension);
   }
+
+  /// Whether a file in a comic archive is a page. macOS zips carry a
+  /// `__MACOSX` folder of `._` resource forks named like the pages.
+  static bool isComicPageName(String name) {
+    final lower = name.toLowerCase().replaceAll('\\', '/');
+    if (lower.startsWith('__macosx/') || lower.contains('/__macosx/')) {
+      return false;
+    }
+    if (lower.split('/').last.startsWith('.')) return false;
+    return const ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp']
+        .any(lower.endsWith);
+  }
+
+  /// Page order in a comic archive, with numbers compared as numbers, so
+  /// page2 comes before page10.
+  static int compareComicPageNames(String a, String b) =>
+      compareNatural(a.toLowerCase(), b.toLowerCase());
 
   /// Comic and PDF positions on the server are the zero-based page index
   /// times this, the same scale jellyfin-web uses.
