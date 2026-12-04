@@ -13732,5 +13732,58 @@
                 "type": "String"
             }
         }
+    },
+    "favoritesRowSortOrderDescription": "Ordenar filas de Favoritos en orden ascendente o descendente.",
+    "collectionsRowSortOrderDescription": "Ordenar filas de Colecciones en orden ascendente o descendente.",
+    "genresRowSortOrderDescription": "Ordenar filas de Géneros en orden ascendente o descendente.",
+    "playlistsRowSortOrderDescription": "Ordenar filas de Listas de Reproducción en orden ascendente o descendente.",
+    "audioRowsSortOrderDescription": "Ordenar filas de Audio en orden ascendente o descendente.",
+    "rowOptionsSubtitle": "Clasificación y contenido de cada fila",
+    "@rowOptionsSubtitle": {
+        "description": "Subtitle for the Row Options entry"
+    },
+    "smartSearch": "Búsqueda Inteligente",
+    "@smartSearch": {
+        "description": "Title of the search results row with library titles the server's natural-language search matched to a vague query"
+    },
+    "siloSectionSeasonalSummerBlockbusters": "Éxitos de taquilla del verano",
+    "@siloSectionSeasonalSummerBlockbusters": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalPicks": "Selecciones de Temporada",
+    "@siloSectionSeasonalPicks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "mediaBarSortDefault": "Fuente Por defecto",
+    "@mediaBarSortDefault": {
+        "description": "Media bar sort order option: keep the order chosen by the selected source"
+    },
+    "goToAlbum": "Ir al álbum",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "Ir al artista",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "recommendationSystemHybrid": "Híbrido",
+    "@recommendationSystemHybrid": {
+        "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
+    },
+    "downloadQualityMedium": "Medio",
+    "@downloadQualityMedium": {
+        "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
+    },
+    "downloadQualityMobile": "Móvil",
+    "@downloadQualityMobile": {
+        "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
+    },
+    "themePreview": "Avance",
+    "@themePreview": {
+        "description": "Button that draws a theme on screen without saving it"
+    },
+    "themePreviewKeep": "Mantener",
+    "@themePreviewKeep": {
+        "description": "Button in the theme preview bar that picks the theme being previewed"
     }
 }
