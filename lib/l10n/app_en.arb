@@ -6970,6 +6970,10 @@
   "@mediaBarNewSeason": {
     "description": "Media bar label on a series whose latest season was released all at once recently"
   },
+  "mediaBarNewEpisode": "New Episode",
+  "@mediaBarNewEpisode": {
+    "description": "Media bar label on a series with a single episode that aired recently"
+  },
   "mediaBarNewEpisodes": "New Episodes",
   "@mediaBarNewEpisodes": {
     "description": "Media bar label on a series with one or more episodes that aired recently"
@@ -7021,6 +7025,14 @@
   "mediaBarFollowedFirstDescription": "Series you've started or marked as favorite come first.",
   "@mediaBarFollowedFirstDescription": {
     "description": "Description of the followed series first setting"
+  },
+  "mediaBarHideWatched": "Hide Watched Media",
+  "@mediaBarHideWatched": {
+    "description": "Setting to hide watched movies and shows from the media bar"
+  },
+  "mediaBarHideWatchedDescription": "Hide watched movies and shows from the media bar.",
+  "@mediaBarHideWatchedDescription": {
+    "description": "Description of the hide watched media setting for the media bar"
   },
   "moviesAndTvShows": "Movies & TV Shows",
   "@moviesAndTvShows": {

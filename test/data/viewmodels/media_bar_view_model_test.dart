@@ -226,14 +226,14 @@ void main() {
     viewModel.dispose();
   });
 
-  test('seeding hideWatchedInRecentRows reloads the media bar when changed', () async {
+  test('toggling mediaBarHideWatched reloads the media bar when changed', () async {
     final viewModel = create();
     unawaited(viewModel.load());
     loads.first.complete(const MediaBarReady([]));
     await pumpEventQueue();
     expect(loads, hasLength(1));
 
-    prefs.seedHideWatchedFromServer(const UserConfiguration(hidePlayedInLatest: true));
+    await prefs.set(UserPreferences.mediaBarHideWatched, true);
     await pumpEventQueue();
 
     expect(loads, hasLength(2));

@@ -11,6 +11,16 @@ class MediaBarNewReleaseInfo {
   /// The latest new episode, when the season comes out episode by episode.
   final int? episode;
 
+  /// The earliest new episode in the season when multiple episodes are new.
+  final int? firstEpisode;
+
+  /// How many new episodes are in the season for [MediaBarNewRelease.newEpisodes].
+  final int episodeCount;
+
+  /// Total seasons on the server when an unstarted multi-season series has new
+  /// episodes, shown in place of a single episode number.
+  final int? seasonCount;
+
   /// A new movie's tagline, in the server's metadata language only.
   final String? tagline;
 
@@ -18,6 +28,9 @@ class MediaBarNewReleaseInfo {
     required this.kind,
     this.season = 0,
     this.episode,
+    this.firstEpisode,
+    this.episodeCount = 1,
+    this.seasonCount,
     this.tagline,
   });
 
@@ -25,6 +38,9 @@ class MediaBarNewReleaseInfo {
     'kind': kind.name,
     'season': season,
     'episode': ?episode,
+    'firstEpisode': ?firstEpisode,
+    if (episodeCount != 1) 'episodeCount': episodeCount,
+    'seasonCount': ?seasonCount,
     'tagline': ?tagline,
   };
 
@@ -38,6 +54,9 @@ class MediaBarNewReleaseInfo {
       kind: kind,
       season: json['season'] as int? ?? 0,
       episode: json['episode'] as int?,
+      firstEpisode: json['firstEpisode'] as int?,
+      episodeCount: json['episodeCount'] as int? ?? 1,
+      seasonCount: json['seasonCount'] as int?,
       tagline: json['tagline'] as String?,
     );
   }
@@ -70,6 +89,9 @@ class MediaBarSlideItem {
 
   /// How many seasons a series has, from the server's ChildCount.
   final int? childCount;
+
+  /// Whether the user has started watching this series, when known.
+  final bool? seriesStarted;
   final bool isFavorite;
   final DateTime? dateAdded;
   final DateTime? releaseDate;
@@ -98,6 +120,7 @@ class MediaBarSlideItem {
     this.remoteTrailers = const [],
     this.newRelease,
     this.childCount,
+    this.seriesStarted,
     this.isFavorite = false,
     this.dateAdded,
     this.releaseDate,
@@ -128,6 +151,7 @@ class MediaBarSlideItem {
     'remoteTrailers': remoteTrailers,
     'newRelease': ?newRelease?.toJson(),
     'childCount': ?childCount,
+    'seriesStarted': ?seriesStarted,
     'isFavorite': isFavorite,
     'dateAdded': ?dateAdded?.toIso8601String(),
     'releaseDate': ?releaseDate?.toIso8601String(),
@@ -166,6 +190,7 @@ class MediaBarSlideItem {
       ],
       newRelease: MediaBarNewReleaseInfo.fromJson(json['newRelease']),
       childCount: json['childCount'] as int?,
+      seriesStarted: json['seriesStarted'] as bool?,
       isFavorite: json['isFavorite'] == true,
       dateAdded: DateTime.tryParse(json['dateAdded'] as String? ?? ''),
       releaseDate: DateTime.tryParse(json['releaseDate'] as String? ?? ''),
@@ -206,6 +231,7 @@ class MediaBarSlideItem {
         ? this.newRelease
         : newRelease as MediaBarNewReleaseInfo?,
     childCount: childCount,
+    seriesStarted: seriesStarted,
     isFavorite: isFavorite,
     dateAdded: dateAdded,
     releaseDate: releaseDate,

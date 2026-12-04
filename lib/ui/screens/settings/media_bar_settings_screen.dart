@@ -406,6 +406,13 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                   },
                   onChanged: _pushSync,
                 ),
+                SwitchPreferenceTile(
+                  preference: UserPreferences.mediaBarHideWatched,
+                  title: l10n.mediaBarHideWatched,
+                  subtitle: l10n.mediaBarHideWatchedDescription,
+                  icon: Icons.visibility_off_outlined,
+                  onChanged: _pushSync,
+                ),
               ],
             ),
 

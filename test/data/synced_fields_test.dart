@@ -206,6 +206,7 @@ void main() {
     'mediaBarNewMovieDays',
     'mediaBarNewMovieDetail',
     'mediaBarFollowedFirst',
+    'mediaBarHideWatched',
     'mediaBarOpacity',
     'mediaBarOverlayColor',
     'mediaBarRowPeek',

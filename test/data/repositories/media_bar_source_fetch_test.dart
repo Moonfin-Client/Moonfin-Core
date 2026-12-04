@@ -85,7 +85,7 @@ void main() {
     await prefs.set(UserPreferences.pluginSyncEnabled, false);
     await prefs.set(UserPreferences.mediaBarItemCount, '$itemCount');
     await prefs.set(UserPreferences.mediaBarSourceType, source);
-    await prefs.set(UserPreferences.hideWatchedInRecentRows, hideWatched);
+    await prefs.set(UserPreferences.mediaBarHideWatched, hideWatched);
     if (newReleaseKinds != null) {
       await prefs.set(UserPreferences.mediaBarNewReleaseKinds, newReleaseKinds);
     }
@@ -237,6 +237,24 @@ void main() {
       server,
       itemCount: 10,
       source: UserPreferences.mediaBarSourceNewReleases,
+      hideWatched: true,
+    );
+
+    expect(shown, ['unseen']);
+  });
+
+  test('random source leaves watched items out when hide watched is on', () async {
+    final server = _Server(
+      {
+        'movies': const ['seen', 'unseen'],
+      },
+      watched: {'seen'},
+    );
+
+    final shown = await load(
+      server,
+      itemCount: 10,
+      source: UserPreferences.mediaBarSourceRandom,
       hideWatched: true,
     );
 
