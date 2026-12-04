@@ -152,12 +152,23 @@ internal class GameInputRouter(
             return true
         }
 
-        // Outside a game the left stick drives UI focus. Ignore the HAT here:
-        // Android already exposes its d-pad as keys, and double delivery can
-        // cause one path to release the other's held direction.
+        // Outside a game the d-pad and the left stick drive UI focus. The hat has
+        // to be read here: Android only turns a hat into d-pad keys for joystick
+        // motion nobody handled, and the gamepads plugin answers true for every
+        // motion event from a pad it knows, so MainActivity consumes the event
+        // and those keys never arrive. A pad whose d-pad is a hat (DualSense,
+        // Xbox) could then only use its stick.
         if (!gameActive && navigationEnabled && isJoystickMove(event)) {
-            updateNavigation("h", stickDirection(event, MotionEvent.AXIS_X), navX) { navX = it }
-            updateNavigation("v", stickDirection(event, MotionEvent.AXIS_Y), navY) { navY = it }
+            updateNavigation(
+                "h",
+                UiNavigationDirection.of(event.getAxisValue(MotionEvent.AXIS_HAT_X), event.getAxisValue(MotionEvent.AXIS_X)),
+                navX,
+            ) { navX = it }
+            updateNavigation(
+                "v",
+                UiNavigationDirection.of(event.getAxisValue(MotionEvent.AXIS_HAT_Y), event.getAxisValue(MotionEvent.AXIS_Y)),
+                navY,
+            ) { navY = it }
         }
         return false
     }
@@ -309,8 +320,6 @@ internal class GameInputRouter(
         direction(event.getAxisValue(hatAxis)).takeIf { it != 0 }
             ?: direction(event.getAxisValue(stickAxis))
 
-    private fun stickDirection(event: MotionEvent, axis: Int): Int = direction(event.getAxisValue(axis))
-
     private fun direction(value: Float): Int = when {
         value <= -AXIS_PRESS_THRESHOLD -> -1
         value >= AXIS_PRESS_THRESHOLD -> 1
@@ -347,7 +356,7 @@ internal class GameInputRouter(
     }
 
     private companion object {
-        const val AXIS_PRESS_THRESHOLD = 0.5f
+        const val AXIS_PRESS_THRESHOLD = UiNavigationDirection.PRESS_THRESHOLD
         // Events that arrive without an InputDevice share one bucket rather
         // than colliding with a real controller's state.
         const val UNKNOWN_DEVICE_KEY = ""
