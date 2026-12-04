@@ -19781,5 +19781,21 @@
     "goToAlbumOrArtist": "Gå till albumet eller artisten",
     "@goToAlbumOrArtist": {
         "description": "Tooltip of the Now Playing button that lists the playing track's album and artists to open"
+    },
+    "downloadQualityMedium": "Mellan",
+    "@downloadQualityMedium": {
+        "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
+    },
+    "downloadQualityMobile": "Mobil",
+    "@downloadQualityMobile": {
+        "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
+    },
+    "themePreview": "Förhandsgranskning",
+    "@themePreview": {
+        "description": "Button that draws a theme on screen without saving it"
+    },
+    "themePreviewKeep": "Hålla",
+    "@themePreviewKeep": {
+        "description": "Button in the theme preview bar that picks the theme being previewed"
     }
 }
