@@ -183,6 +183,16 @@ void main() {
       expect(data['PlaybackPositionTicks'], 2 * absTicksPerPage);
     });
 
+    test('a comic position is its page too, not the share', () {
+      final data = absUserData({'ebookLocation': '7', 'ebookProgress': 0.5}, ebook: true, ebookFormat: 'cbz');
+      expect(data['PlaybackPositionTicks'], 6 * absTicksPerPage);
+    });
+
+    test('a Kindle book position is its share, since it reads as EPUB', () {
+      final data = absUserData({'ebookProgress': 0.25}, ebook: true, ebookFormat: 'mobi');
+      expect(data['PlaybackPositionTicks'], (0.25 * absEbookRunTimeTicks).floor());
+    });
+
     test('a finished book has no resume position', () {
       final data = absUserData({'currentTime': 500, 'isFinished': true}, ebook: false);
       expect(data['Played'], isTrue);

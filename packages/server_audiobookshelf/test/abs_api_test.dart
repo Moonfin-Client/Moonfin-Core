@@ -314,6 +314,38 @@ void main() {
       expect(patch.data, {'ebookProgress': 0.4});
     });
 
+    for (final (format, ticks, body) in [
+      ('cbz', 60000, {'ebookLocation': '7'}),
+      ('azw3', 2500000, {'ebookProgress': 0.25}),
+    ]) {
+      test('a $format position saves the way its reader reads it back', () async {
+        final (dio, server) = fakeDio((o) {
+          if (o.path == '/api/me') return _me;
+          if (o.path == '/api/items/ebook-2') {
+            return {
+              'id': 'ebook-2',
+              'libraryId': 'lib-a',
+              'mediaType': 'book',
+              'media': {
+                'metadata': {'title': 'E'},
+                'numTracks': 0,
+                'duration': 0,
+                'ebookFormat': format,
+              },
+            };
+          }
+          return 'OK';
+        });
+        final progress = AbsProgressCache(dio);
+        final api = AbsUserLibraryApi(dio, AbsItemsApi(dio, progress), progress, AbsFavorites(null, () => 'user-1'));
+
+        await api.updatePlayedPosition('ebook-2', positionTicks: ticks);
+
+        final patch = server.requests.firstWhere((o) => o.method == 'PATCH');
+        expect(patch.data, body);
+      });
+    }
+
     test('an audio position saves with its share of the book', () async {
       final (dio, server) = fakeDio((o) {
         if (o.path == '/api/me') return _me;
