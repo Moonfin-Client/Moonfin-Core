@@ -914,7 +914,7 @@
     "@save": {
         "description": "Save action button label"
     },
-    "moreLikeThis": "Daugiau panašaus",
+    "moreLikeThis": "Daugiau panašių",
     "@moreLikeThis": {
         "description": "Section header for similar items"
     },
@@ -9189,7 +9189,7 @@
     "@detailSectionCollections": {
         "description": "Details screen section: the collections an item belongs to"
     },
-    "detailSectionMoreLikeThis": "Daugiau panašaus",
+    "detailSectionMoreLikeThis": "Daugiau panašių",
     "@detailSectionMoreLikeThis": {
         "description": "Details screen section: similar items from the library"
     },
