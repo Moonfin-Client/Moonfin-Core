@@ -11354,5 +11354,9 @@
     "settingsSyncSubtitle": "Moonbase papildinio sinchronizavimas ir individualizavimo profiliai",
     "@settingsSyncSubtitle": {
         "description": "Subtitle for the Settings Sync entry"
+    },
+    "settingsSavedCustomHomeRowsSection": "Išsaugotos individualios pagrindinio ekrano eilutės",
+    "@settingsSavedCustomHomeRowsSection": {
+        "description": "Section header on the Custom Rows settings screen over the rows the user already saved"
     }
 }
