@@ -1,12 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
+import '../../../data/services/plugin_sync_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/platform_detection.dart';
 import '../../theme/app_theme_controller.dart';
+import '../../widgets/focus/focusable_button.dart';
 import '../../widgets/settings/clean_settings_typography.dart';
+import '../../widgets/settings/preference_tiles.dart';
 import 'settings_app_bar.dart';
+import 'theme_pick.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 
 class AppearanceThemeScreen extends StatefulWidget {
@@ -28,6 +35,7 @@ class _AppearanceThemeScreenState extends State<AppearanceThemeScreen> {
   @override
   Widget build(BuildContext context) {
     final prefs = GetIt.instance<UserPreferences>();
+    final sync = GetIt.instance<PluginSyncService>();
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
@@ -41,11 +49,9 @@ class _AppearanceThemeScreenState extends State<AppearanceThemeScreen> {
         body: ListenableBuilder(
           listenable: prefs,
           builder: (context, _) {
-            final selectedBuiltIn = prefs.get(UserPreferences.visualTheme);
-            final selectedCustomId = prefs.get(UserPreferences.customThemeId);
-            final selectedThemeId = selectedCustomId.isNotEmpty
-                ? selectedCustomId
-                : AppThemeController.builtInThemeIdFor(selectedBuiltIn);
+            // The drawn theme, which differs from the stored id while a
+            // picked theme is missing on this device, and not a preview.
+            final selectedThemeId = AppThemeScope.of(context).pickedThemeId;
             final themes = ThemeRegistry.availableThemes.values.toList()
               ..sort((a, b) {
                 final aRank = _themeSortRank(a.id);
@@ -77,17 +83,39 @@ class _AppearanceThemeScreenState extends State<AppearanceThemeScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  if (sync.hasThemeLayoutSnapshot) ...[
+                    _restoreLayoutTile(l10n, sync),
+                    const SizedBox(height: 16),
+                  ],
                   for (var i = 0; i < themes.length; i++) ...[
-                    _ThemePreviewCard(
-                      themeId: themes[i].id,
-                      title: _titleForTheme(l10n, themes[i]),
-                      subtitle: _subtitleForTheme(l10n, themes[i]),
-                      selected: selectedThemeId == themes[i].id,
-                      stripes: [
-                        themes[i].colors.background,
-                        themes[i].colors.surface,
-                        themes[i].colors.accent,
-                        themes[i].colors.rangeProgress,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _ThemePreviewCard(
+                            themeId: themes[i].id,
+                            title: _titleForTheme(l10n, themes[i]),
+                            subtitle: _subtitleForTheme(l10n, themes[i]),
+                            selected: selectedThemeId == themes[i].id,
+                            stripes: [
+                              themes[i].colors.background,
+                              themes[i].colors.surface,
+                              themes[i].colors.accent,
+                              themes[i].colors.rangeProgress,
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        // Beside the card rather than in it, so Right reaches it.
+                        Visibility(
+                          visible: selectedThemeId != themes[i].id,
+                          maintainSize: true,
+                          maintainAnimation: true,
+                          maintainState: true,
+                          child: FocusableButton(
+                            onPressed: () => _preview(themes[i]),
+                            child: Text(l10n.themePreview),
+                          ),
+                        ),
                       ],
                     ),
                     if (i != themes.length - 1) const SizedBox(height: 16),
@@ -99,6 +127,21 @@ class _AppearanceThemeScreenState extends State<AppearanceThemeScreen> {
         ),
       ),
     );
+  }
+
+  void _preview(ThemeSpec spec) {
+    unawaited(previewTheme(context, spec, () => pickTheme(context, spec.id)));
+  }
+
+  Widget _restoreLayoutTile(AppLocalizations l10n, PluginSyncService sync) {
+    Widget tile() => ListTile(
+      leading: const Icon(Icons.restore),
+      title: Text(l10n.themeLayoutRestore),
+      onTap: () => unawaited(sync.restoreThemeLayout()),
+    );
+    return PlatformDetection.isTV
+        ? TvFocusHighlight(builder: (context, focused) => tile())
+        : Card(child: tile());
   }
 
   static String _titleForTheme(AppLocalizations l10n, ThemeSpec spec) {
@@ -154,8 +197,6 @@ class _ThemePreviewCardState extends State<_ThemePreviewCard> {
 
   @override
   Widget build(BuildContext context) {
-    final prefs = GetIt.instance<UserPreferences>();
-    final controller = AppThemeScope.of(context);
     final theme = Theme.of(context);
 
     final borderTokens = ThemeRegistry.active.borders;
@@ -193,9 +234,7 @@ class _ThemePreviewCardState extends State<_ThemePreviewCard> {
       onFocusChange: (f) {
         setState(() => _focused = f);
       },
-      onTap: () async {
-        await controller.applyThemeById(prefs, widget.themeId);
-      },
+      onTap: () => unawaited(pickTheme(context, widget.themeId)),
       child: Ink(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(

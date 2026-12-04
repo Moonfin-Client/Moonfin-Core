@@ -145,7 +145,7 @@ Widget buildSettingsLeadingIconShell(
 }
 
 Color settingsHeadlineColor() =>
-    AppUiIdiomResolver.appleTvStyle && AppColorScheme.isNeonPulse
+    AppUiIdiomResolver.appleTvStyle && AppColorScheme.accentTitles
     ? AppColorScheme.accent
     : AppColorScheme.onSurface;
 
@@ -187,7 +187,7 @@ BoxDecoration _settingsTileDecoration(
   if (AppUiIdiomResolver.appleTvStyle) {
     if (!focused) return const BoxDecoration();
     return BoxDecoration(
-      color: AppColorScheme.isNeonPulse
+      color: AppColorScheme.accentTitles
           ? AppColorScheme.accent.withValues(alpha: 0.38)
           : AppColorScheme.surfaceVariant,
       borderRadius: AppRadius.circular(12),

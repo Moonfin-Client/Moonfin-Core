@@ -184,7 +184,7 @@ class _SpotlightModalShellState extends State<_SpotlightModalShell> {
     if (PlatformDetection.isTV) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || _firstCellFocusNode.hasFocus) return;
-        if (_firstCellFocusNode.context != null) {
+        if (_firstCellFocusNode.context?.mounted == true) {
           _firstCellFocusNode.requestFocus();
         } else {
           // A section that manages its own focus nodes, like a track list,

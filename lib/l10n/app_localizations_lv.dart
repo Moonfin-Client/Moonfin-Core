@@ -586,6 +586,9 @@ class AppLocalizationsLv extends AppLocalizations {
   String get recommendationSystemTmdb => 'TMDb līdzība';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap =>
       'Piemērot vecuma ierobežojuma slieksni?';
 
@@ -3304,6 +3307,9 @@ class AppLocalizationsLv extends AppLocalizations {
   String get focusBorderColor => 'Fokusa apmales krāsa';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => 'Noskatītie rādītāji';
 
   @override
@@ -3828,6 +3834,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Customize how many action buttons appear before folding into the More Actions menu.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
 
   @override
@@ -4009,6 +4019,10 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Guest appearances';
@@ -12811,6 +12825,10 @@ class AppLocalizationsLv extends AppLocalizations {
   String get themeStoreInvalidMessage => 'Šo tēmu neizdevās ielādēt.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return 'Saglabāts “$themeName”.';
   }
@@ -12829,12 +12847,12 @@ class AppLocalizationsLv extends AppLocalizations {
   String get savedThemesTitle => 'Saglabātie motīvi';
 
   @override
-  String get savedThemesDescription =>
-      'Tie ir motīvi, kas lejupielādēti no pašreizējā servera spraudņa Moonfin. Dzēšot, tiek noņemta tikai šī vietējā kopija.';
-
-  @override
   String get savedThemesEmpty =>
       'Šim serverim netika atrasts neviens saglabāts motīvs.';
+
+  @override
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12847,6 +12865,34 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'Pārvaldiet šajā ierīcē lejupielādētos spraudņu motīvus';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => 'Keep';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
   String get themeEditor => 'Tēmas redaktors';

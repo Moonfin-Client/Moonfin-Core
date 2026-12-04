@@ -2081,7 +2081,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
               ).colorScheme.surfaceContainerLow.withValues(alpha: 0.82),
               borderRadius: AppRadius.circular(_kHomeSectionTileRadius),
               border: Border.all(
-                color: const Color(0xFF00F0FF), // Neon cyan border
+                color: AppColorScheme.accentSecondary,
                 width: 1.5,
               ),
             ),
@@ -2134,9 +2134,9 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                                   ),
                           ),
                         ),
-                        const Divider(
+                        Divider(
                           height: 1,
-                          color: Color(0xFF00F0FF),
+                          color: AppColorScheme.accentSecondary,
                           indent: 16,
                           endIndent: 16,
                         ),
@@ -2190,9 +2190,9 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                       padding: const EdgeInsets.only(right: 16),
                       child: _dragHandle(
                         dragIndex,
-                        const Icon(
+                        Icon(
                           Icons.drag_handle,
-                          color: Color(0xFF00F0FF), // Neon cyan handle
+                          color: AppColorScheme.accentSecondary,
                         ),
                       ),
                     ),
@@ -2231,7 +2231,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
               ).colorScheme.surfaceContainerLow.withValues(alpha: 0.82),
               borderRadius: AppRadius.circular(_kHomeSectionTileRadius),
               border: Border.all(
-                color: const Color(0xFF00F0FF), // Neon cyan border
+                color: AppColorScheme.accentSecondary,
                 width: 1.5,
               ),
             ),
@@ -2284,9 +2284,9 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                                   ),
                           ),
                         ),
-                        const Divider(
+                        Divider(
                           height: 1,
-                          color: Color(0xFF00F0FF),
+                          color: AppColorScheme.accentSecondary,
                           indent: 16,
                           endIndent: 16,
                         ),
@@ -2340,9 +2340,9 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                       padding: const EdgeInsets.only(right: 16),
                       child: _dragHandle(
                         dragIndex,
-                        const Icon(
+                        Icon(
                           Icons.drag_handle,
-                          color: Color(0xFF00F0FF), // Neon cyan handle
+                          color: AppColorScheme.accentSecondary,
                         ),
                       ),
                     ),
@@ -2736,7 +2736,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                 ),
                 Divider(
                   height: 1,
-                  color: const Color(0xFF00F0FF).withValues(alpha: 0.4),
+                  color: AppColorScheme.accentSecondary.withValues(alpha: 0.4),
                   indent: 16,
                   endIndent: 16,
                 ),

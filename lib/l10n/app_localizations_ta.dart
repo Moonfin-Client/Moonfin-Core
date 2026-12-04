@@ -586,6 +586,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get recommendationSystemTmdb => 'TMDb ஒற்றுமை';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap =>
       'பெற்றோர் மதிப்பீட்டு வரம்பைப் பயன்படுத்தவா?';
 
@@ -3303,6 +3306,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get focusBorderColor => 'ஃபோகஸ் பார்டர் கலர்';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => 'குறிகாட்டிகளைப் பார்த்தேன்';
 
   @override
@@ -3827,6 +3833,10 @@ class AppLocalizationsTa extends AppLocalizations {
       'Customize how many action buttons appear before folding into the More Actions menu.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
 
   @override
@@ -4008,6 +4018,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Guest appearances';
@@ -12828,6 +12842,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get themeStoreInvalidMessage => 'இந்தத் தீமை ஏற்ற முடியவில்லை.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return '\"$themeName\" சேமிக்கப்பட்டது.';
   }
@@ -12846,12 +12864,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get savedThemesTitle => 'சேமித்த தீம்கள்';
 
   @override
-  String get savedThemesDescription =>
-      'இவை தற்போதைய சர்வருக்காக Moonfin செருகுநிரலிலிருந்து பதிவிறக்கப்பட்ட தீம்கள். நீக்குவது இந்த உள்ளூர் நகலை மட்டுமே அகற்றும்.';
-
-  @override
   String get savedThemesEmpty =>
       'இந்த சர்வருக்கான சேமித்த தீம்கள் எதுவும் கிடைக்கவில்லை.';
+
+  @override
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12864,6 +12882,34 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'இந்தச் சாதனத்தில் பதிவிறக்கிய செருகுநிரல் தீம்களை நிர்வகிக்கவும்';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => 'Keep';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
   String get themeEditor => 'தீம் எடிட்டர்';

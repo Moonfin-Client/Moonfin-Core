@@ -47,13 +47,16 @@ class ButtonLayout {
   /// Anything they never placed, such as a button added since they last
   /// touched this, follows the placed button it was declared after, so it
   /// lands where it belongs rather than at the end of the row.
+  ///
+  /// [order] stands in for the saved order, for a preview trying one out.
   List<T> ordered<T>(
     List<T> all,
     String Function(T) idOf,
-    UserPreferences prefs,
-  ) {
+    UserPreferences prefs, {
+    String? order,
+  }) {
     if (!isReorderable) return all;
-    final stored = _ids(prefs.get(orderPreference));
+    final stored = _ids(order ?? prefs.get(orderPreference));
     if (stored.isEmpty) return all;
 
     final placed = <String, int>{

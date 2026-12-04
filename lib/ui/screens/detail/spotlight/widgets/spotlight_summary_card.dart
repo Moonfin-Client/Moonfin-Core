@@ -49,10 +49,7 @@ class _SpotlightSummaryCardState extends State<SpotlightSummaryCard>
 
   @override
   Widget build(BuildContext context) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
-    // The detail screens paint neon focus in the accent rather than the
-    // theme's focus border colour the mixin returns.
-    final accent = isNeon ? AppColorScheme.accent : focusColor;
+    final accent = focusColor;
     final active = showFocusBorder;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     const duration = FocusTheme.animationDuration;
@@ -107,7 +104,7 @@ class _SpotlightSummaryCardState extends State<SpotlightSummaryCard>
                       width: active ? 2.5 : 1.0,
                     ),
                   ),
-                  boxShadow: active && !isNeon
+                  boxShadow: active && !AppColorScheme.edgeGlow
                       ? [
                           BoxShadow(
                             color: accent.withValues(alpha: 0.35),

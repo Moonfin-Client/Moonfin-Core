@@ -39,6 +39,11 @@ class ThemeColorTokens {
 
   Color get card => _card ?? const Color(0xFF202020);
 
+  final Color? _accentSecondary;
+
+  /// The second highlight color. Themes that leave it out use [accent].
+  Color get accentSecondary => _accentSecondary ?? accent;
+
   const ThemeColorTokens({
     required this.background,
     required this.onBackground,
@@ -71,7 +76,9 @@ class ThemeColorTokens {
     required this.recordingScheduled,
     this.error,
     Color? card,
-  }) : _card = card;
+    Color? accentSecondary,
+  })  : _card = card,
+        _accentSecondary = accentSecondary;
 
   factory ThemeColorTokens.fromJson(Map<String, dynamic> json) {
     Color c(String key) => _parseColor(json[key], key);
@@ -105,8 +112,9 @@ class ThemeColorTokens {
       badgeWatched: c('badgeWatched'),
       recordingActive: c('recordingActive'),
       recordingScheduled: c('recordingScheduled'),
-      error: json['error'] != null ? c('error') : null,
-      card: json['card'] != null ? c('card') : null,
+      error: tryParseThemeColor(json['error']),
+      card: tryParseThemeColor(json['card']),
+      accentSecondary: tryParseThemeColor(json['accentSecondary']),
     );
   }
 
@@ -142,6 +150,8 @@ class ThemeColorTokens {
         'recordingScheduled': _encodeColor(recordingScheduled),
         if (error != null) 'error': _encodeColor(error!),
         if (_card != null) 'card': _encodeColor(_card),
+        if (_accentSecondary != null)
+          'accentSecondary': _encodeColor(_accentSecondary),
       };
 
   ThemeColorTokens copyWith({
@@ -176,6 +186,7 @@ class ThemeColorTokens {
     Color? recordingScheduled,
     Color? error,
     Color? card,
+    Color? accentSecondary,
   }) {
     return ThemeColorTokens(
       background: background ?? this.background,
@@ -209,6 +220,7 @@ class ThemeColorTokens {
       recordingScheduled: recordingScheduled ?? this.recordingScheduled,
       error: error ?? this.error,
       card: card ?? _card,
+      accentSecondary: accentSecondary ?? _accentSecondary,
     );
   }
 }
@@ -246,9 +258,12 @@ class ThemeBorderTokens {
       cardRadius: _parseBorderRadius(json['cardRadius'], 'cardRadius'),
       chipRadius: _parseBorderRadius(json['chipRadius'], 'chipRadius'),
       chipBackground: _parseColor(json['chipBackground'], 'chipBackground'),
-      focusGlow: _parseShadowList(json['focusGlow'], 'focusGlow'),
+      focusGlow: _optional(
+        () => _parseShadowList(json['focusGlow'], 'focusGlow'),
+        const <BoxShadow>[],
+      ),
       navBorder: json.containsKey('navBorder')
-          ? _parseBorderSide(json['navBorder'], 'navBorder')
+          ? _optional(() => _parseBorderSide(json['navBorder'], 'navBorder'), null)
           : null,
     );
   }
@@ -295,33 +310,19 @@ class ThemeSemanticTokens {
     mediaTypeBadgeShow: Color(0xFF8B5CF6),
   );
 
+  /// Every key falls back to [defaults] on its own, so one bad color never
+  /// drops the theme.
   factory ThemeSemanticTokens.fromJson(Map<String, dynamic> json) {
+    Color c(String key, Color fallback) =>
+        tryParseThemeColor(json[key]) ?? fallback;
     return ThemeSemanticTokens(
-      statusAvailable: _parseColor(
-        json['statusAvailable'],
-        'semantic.statusAvailable',
-      ),
-      statusRequested: _parseColor(
-        json['statusRequested'],
-        'semantic.statusRequested',
-      ),
-      statusPending: _parseColor(json['statusPending'], 'semantic.statusPending'),
-      statusDownloading: _parseColor(
-        json['statusDownloading'],
-        'semantic.statusDownloading',
-      ),
-      // Older custom themes were saved without this field.
-      statusError: json.containsKey('statusError')
-          ? _parseColor(json['statusError'], 'semantic.statusError')
-          : defaults.statusError,
-      mediaTypeBadgeMovie: _parseColor(
-        json['mediaTypeBadgeMovie'],
-        'semantic.mediaTypeBadgeMovie',
-      ),
-      mediaTypeBadgeShow: _parseColor(
-        json['mediaTypeBadgeShow'],
-        'semantic.mediaTypeBadgeShow',
-      ),
+      statusAvailable: c('statusAvailable', defaults.statusAvailable),
+      statusRequested: c('statusRequested', defaults.statusRequested),
+      statusPending: c('statusPending', defaults.statusPending),
+      statusDownloading: c('statusDownloading', defaults.statusDownloading),
+      statusError: c('statusError', defaults.statusError),
+      mediaTypeBadgeMovie: c('mediaTypeBadgeMovie', defaults.mediaTypeBadgeMovie),
+      mediaTypeBadgeShow: c('mediaTypeBadgeShow', defaults.mediaTypeBadgeShow),
     );
   }
 
@@ -392,35 +393,31 @@ class ThemeBookTokens {
     ],
   );
 
+  /// Every key falls back to [defaults] on its own, so one bad color never
+  /// drops the theme.
   factory ThemeBookTokens.fromJson(Map<String, dynamic> json) {
-    List<Color> parsePalette(Object? value) {
-      if (value == null) return defaults.placeholderPalette;
-      if (value is! List) {
-        throw const ThemeSpecParseException('"book.placeholderPalette" must be a list.');
-      }
-      if (value.isEmpty || value.length > 16) {
-        throw const ThemeSpecParseException(
-          '"book.placeholderPalette" must have 1 to 16 colors.',
-        );
-      }
-      return value.indexed
-          .map((entry) => _parseColor(entry.$2, 'book.placeholderPalette[${entry.$1}]'))
-          .toList(growable: false);
-    }
+    Color c(String key, Color fallback) =>
+        tryParseThemeColor(json[key]) ?? fallback;
+    final palette = json['placeholderPalette'];
+    final parsedPalette = palette is List
+        ? palette.map(tryParseThemeColor).whereType<Color>().toList(growable: false)
+        : const <Color>[];
 
     return ThemeBookTokens(
-      background: _parseColor(json['background'], 'book.background'),
-      accent: _parseColor(json['accent'], 'book.accent'),
-      mutedText: _parseColor(json['mutedText'], 'book.mutedText'),
-      primaryText: _parseColor(json['primaryText'], 'book.primaryText'),
-      sectionTitle: _parseColor(json['sectionTitle'], 'book.sectionTitle'),
-      divider: _parseColor(json['divider'], 'book.divider'),
-      placeholder: _parseColor(json['placeholder'], 'book.placeholder'),
-      shadow: _parseColor(json['shadow'], 'book.shadow'),
-      gradientTop: _parseColor(json['gradientTop'], 'book.gradientTop'),
-      gradientBottom: _parseColor(json['gradientBottom'], 'book.gradientBottom'),
-      inactiveChip: _parseColor(json['inactiveChip'], 'book.inactiveChip'),
-      placeholderPalette: parsePalette(json['placeholderPalette']),
+      background: c('background', defaults.background),
+      accent: c('accent', defaults.accent),
+      mutedText: c('mutedText', defaults.mutedText),
+      primaryText: c('primaryText', defaults.primaryText),
+      sectionTitle: c('sectionTitle', defaults.sectionTitle),
+      divider: c('divider', defaults.divider),
+      placeholder: c('placeholder', defaults.placeholder),
+      shadow: c('shadow', defaults.shadow),
+      gradientTop: c('gradientTop', defaults.gradientTop),
+      gradientBottom: c('gradientBottom', defaults.gradientBottom),
+      inactiveChip: c('inactiveChip', defaults.inactiveChip),
+      placeholderPalette: parsedPalette.isEmpty || parsedPalette.length > 16
+          ? defaults.placeholderPalette
+          : parsedPalette,
     );
   }
 
@@ -440,10 +437,19 @@ class ThemeBookTokens {
       };
 }
 
+/// How the top bar, sidebar and bottom bar are filled.
+enum ThemeNavSurface { solid, translucent, transparent, glass }
+
+/// What a focused card draws around itself.
+enum ThemeCardFocusEffect { ring, glow }
+
 @immutable
 class ThemeSpec {
-  /// Bumped when the JSON shape changes in a non-backwards-compatible way.
-  static const int currentSchemaVersion = 1;
+  /// The newest format this client reads. Version 2 is a strict superset of 1.
+  static const int currentSchemaVersion = 2;
+
+  /// The id rule every theme validator applies.
+  static final _idPattern = RegExp(r'^[a-z0-9_-]{2,40}$');
 
   final String id;
   final String displayName;
@@ -452,16 +458,20 @@ class ThemeSpec {
   /// picker. `null` for built-in themes (they use localized subtitles).
   final String? description;
 
+  /// Optional credit line, at most 80 characters in valid themes.
+  final String? author;
+
   final ThemeColorTokens colors;
   final ThemeBorderTokens borders;
   final ThemeSemanticTokens semantic;
   final ThemeBookTokens book;
 
-  /// Optional font family name. Must already be available to Flutter
-  /// (bundled in `pubspec.yaml`, a system font, or loaded at runtime via
-  /// [FontLoader] before the theme is applied). `null` falls back to the
-  /// platform default.
+  /// Optional font family name, one the app bundles. `null` or any other
+  /// name falls back to the platform default.
   final String? fontFamily;
+
+  /// Optional font for body text. `null` means body text uses [fontFamily].
+  final String? bodyFontFamily;
 
   /// Text glow shadows applied to styled text elements (clock, labels, etc.).
   /// Empty list means no glow (default for Moonfin).
@@ -471,10 +481,9 @@ class ThemeSpec {
   /// Empty list means no colour cycling — icons use their inherited colour.
   final List<Color> navColorCycle;
 
-  /// When `true`, the toolbar navbar pill uses a fully transparent background
-  /// so the wallpaper / gradient shows through. When `false` (default) the
-  /// overlay colour and opacity preference are applied.
-  final bool transparentNavbarSurface;
+  /// How the nav bars are filled. A version 1 theme with
+  /// `transparentNavbarSurface: true` reads as [ThemeNavSurface.transparent].
+  final ThemeNavSurface navSurface;
 
   /// When `true`, surfaces render the Apple "Liquid Glass" treatment — a
   /// drifting gradient backdrop plus real frosted-material panels — instead of
@@ -487,21 +496,68 @@ class ThemeSpec {
   /// `AppColorScheme.isPixel`. Mutually exclusive with [isGlass].
   final bool isPixel;
 
+  /// Screen titles and row headings use the accent color.
+  final bool accentTitles;
+
+  /// Nav bars, rails, panels and the focused card get an accent edge glow.
+  final bool edgeGlow;
+
+  /// Info panels use an accent outline instead of a tint fill.
+  final bool outlinePanels;
+
+  /// How much a focused card grows, 1.0 to 1.15. `null` keeps the app default.
+  final double? cardFocusScale;
+
+  final ThemeCardFocusEffect cardFocusEffect;
+
+  /// The theme's `layout` object as written, scopes and keys unchecked.
+  final Map<String, dynamic>? layout;
+
+  /// The JSON this spec was parsed from, unknown keys included, so a re-save
+  /// keeps fields this client doesn't read. `null` for specs built in code.
+  final Map<String, dynamic>? sourceJson;
+
   const ThemeSpec({
     required this.id,
     required this.displayName,
     this.description,
+    this.author,
     required this.colors,
     required this.borders,
     this.semantic = ThemeSemanticTokens.defaults,
     this.book = ThemeBookTokens.defaults,
     this.fontFamily,
+    this.bodyFontFamily,
     this.textGlow = const [],
     this.navColorCycle = const [],
-    this.transparentNavbarSurface = false,
+    bool transparentNavbarSurface = false,
+    ThemeNavSurface? navSurface,
     this.isGlass = false,
     this.isPixel = false,
-  });
+    this.accentTitles = false,
+    this.edgeGlow = false,
+    this.outlinePanels = false,
+    this.cardFocusScale,
+    this.cardFocusEffect = ThemeCardFocusEffect.ring,
+    this.layout,
+    this.sourceJson,
+  }) : navSurface = navSurface ??
+            (transparentNavbarSurface
+                ? ThemeNavSurface.transparent
+                : ThemeNavSurface.solid);
+
+  /// Whether the theme asks for see-through bars, clear or glass. It's also
+  /// how 3.1 apps read a version 1 copy.
+  bool get transparentNavbarSurface =>
+      navSurface == ThemeNavSurface.transparent ||
+      navSurface == ThemeNavSurface.glass;
+
+  /// The pixel face draws far larger and wider than others at a given size,
+  /// so all text shrinks to 60 percent wherever a theme uses it.
+  double get textScale =>
+      fontFamily == 'EightBitHero' || bodyFontFamily == 'EightBitHero'
+          ? 0.6
+          : 1.0;
 
   /// Same spec with a different colour palette. Used by the OLED Mode
   /// derivation, which only ever rewrites [colors].
@@ -509,29 +565,48 @@ class ThemeSpec {
         id: id,
         displayName: displayName,
         description: description,
+        author: author,
         colors: colors,
         borders: borders,
         semantic: semantic,
         book: book,
         fontFamily: fontFamily,
+        bodyFontFamily: bodyFontFamily,
         textGlow: textGlow,
         navColorCycle: navColorCycle,
-        transparentNavbarSurface: transparentNavbarSurface,
+        navSurface: navSurface,
         isGlass: isGlass,
         isPixel: isPixel,
+        accentTitles: accentTitles,
+        edgeGlow: edgeGlow,
+        outlinePanels: outlinePanels,
+        cardFocusScale: cardFocusScale,
+        cardFocusEffect: cardFocusEffect,
+        layout: layout,
+        sourceJson: sourceJson,
       );
 
+  /// The JSON to store for this theme: the parsed source when there is one.
+  Map<String, dynamic> toStoredJson() => sourceJson ?? toJson();
+
+  /// Parses a version 1 or 2 theme. Missing or bad required fields throw a
+  /// [ThemeSpecParseException]. A bad optional field falls back to its default.
   factory ThemeSpec.fromJson(Map<String, dynamic> json) {
-    final version = (json['schemaVersion'] as num?)?.toInt() ?? 1;
-    if (version > currentSchemaVersion) {
+    final version = json['schemaVersion'] ?? 1;
+    if (version is! num ||
+        version != version.truncate() ||
+        version < 1 ||
+        version > currentSchemaVersion) {
       throw ThemeSpecParseException(
         'Unsupported theme schemaVersion: $version. '
-        'This client supports up to $currentSchemaVersion.',
+        'This client supports 1 to $currentSchemaVersion.',
       );
     }
     final id = json['id'];
-    if (id is! String || id.isEmpty) {
-      throw const ThemeSpecParseException('Theme "id" must be a non-empty string.');
+    if (id is! String || !_idPattern.hasMatch(id)) {
+      throw const ThemeSpecParseException(
+        'Theme "id" must be 2 to 40 lowercase letters, digits, _ or -.',
+      );
     }
     final displayName = json['displayName'];
     if (displayName is! String || displayName.isEmpty) {
@@ -548,18 +623,18 @@ class ThemeSpec {
         'Theme must contain "colors" and "borders" objects.',
       );
     }
-    final fontRaw = json['fontFamily'];
-    final font = (fontRaw is String && fontRaw.trim().isNotEmpty)
-        ? fontRaw.trim()
-        : null;
-    final descRaw = json['description'];
-    final description = (descRaw is String && descRaw.trim().isNotEmpty)
-        ? descRaw.trim()
-        : null;
+    String? text(Object? raw) =>
+        raw is String && raw.trim().isNotEmpty ? raw.trim() : null;
+    bool flag(String key) => json[key] == true;
+    final card = json['card'];
+    final focusScale = card is Map ? card['focusScale'] : null;
+    final focusEffect = card is Map ? card['focusEffect'] : null;
+    final layout = json['layout'];
     return ThemeSpec(
       id: id,
       displayName: displayName,
-      description: description,
+      description: text(json['description']),
+      author: text(json['author']),
       colors: ThemeColorTokens.fromJson(colorsJson.cast<String, dynamic>()),
       borders: ThemeBorderTokens.fromJson(bordersJson.cast<String, dynamic>()),
       semantic: semanticJson is Map
@@ -568,12 +643,28 @@ class ThemeSpec {
       book: bookJson is Map
           ? ThemeBookTokens.fromJson(bookJson.cast<String, dynamic>())
           : ThemeBookTokens.defaults,
-      fontFamily: font,
-      textGlow: _parseTextShadowList(json['textGlow']),
-      navColorCycle: _parseColorList(json['navColorCycle']),
-      transparentNavbarSurface: (json['transparentNavbarSurface'] as bool?) ?? false,
-      isGlass: (json['isGlass'] as bool?) ?? false,
-      isPixel: (json['isPixel'] as bool?) ?? false,
+      fontFamily: text(json['fontFamily']),
+      bodyFontFamily: text(json['bodyFontFamily']),
+      textGlow: _optional(() => _parseTextShadowList(json['textGlow']), const []),
+      navColorCycle:
+          _optional(() => _parseColorList(json['navColorCycle']), const []),
+      transparentNavbarSurface: flag('transparentNavbarSurface'),
+      navSurface: ThemeNavSurface.values
+          .where((v) => v.name == json['navSurface'])
+          .firstOrNull,
+      isGlass: flag('isGlass'),
+      isPixel: flag('isPixel'),
+      accentTitles: flag('accentTitles'),
+      edgeGlow: flag('edgeGlow'),
+      outlinePanels: flag('outlinePanels'),
+      cardFocusScale: focusScale is num && focusScale >= 1.0 && focusScale <= 1.15
+          ? focusScale.toDouble()
+          : null,
+      cardFocusEffect: focusEffect == 'glow'
+          ? ThemeCardFocusEffect.glow
+          : ThemeCardFocusEffect.ring,
+      layout: layout is Map ? layout.cast<String, dynamic>() : null,
+      sourceJson: json,
     );
   }
 
@@ -582,14 +673,28 @@ class ThemeSpec {
         'id': id,
         'displayName': displayName,
         if (description != null) 'description': description,
+        if (author != null) 'author': author,
         if (fontFamily != null) 'fontFamily': fontFamily,
+        if (bodyFontFamily != null) 'bodyFontFamily': bodyFontFamily,
         if (textGlow.isNotEmpty)
           'textGlow': textGlow.map(_encodeTextShadow).toList(),
         if (navColorCycle.isNotEmpty)
           'navColorCycle': navColorCycle.map(_encodeColor).toList(),
         if (transparentNavbarSurface) 'transparentNavbarSurface': true,
+        if (navSurface != ThemeNavSurface.solid) 'navSurface': navSurface.name,
         if (isGlass) 'isGlass': true,
         if (isPixel) 'isPixel': true,
+        if (accentTitles) 'accentTitles': true,
+        if (edgeGlow) 'edgeGlow': true,
+        if (outlinePanels) 'outlinePanels': true,
+        if (cardFocusScale != null ||
+            cardFocusEffect != ThemeCardFocusEffect.ring)
+          'card': {
+            if (cardFocusScale != null) 'focusScale': cardFocusScale,
+            if (cardFocusEffect != ThemeCardFocusEffect.ring)
+              'focusEffect': cardFocusEffect.name,
+          },
+        if (layout != null) 'layout': layout,
         'colors': colors.toJson(),
         'borders': borders.toJson(),
         'semantic': semantic.toJson(),
@@ -604,7 +709,26 @@ class ThemeSpecParseException implements Exception {
   String toString() => 'ThemeSpecParseException: $message';
 }
 
+/// Reads a `#RGB`, `#RRGGBB` or `#AARRGGBB` color, or returns null.
+Color? tryParseThemeColor(Object? value) {
+  if (value == null) return null;
+  try {
+    return _parseColor(value, 'color');
+  } on ThemeSpecParseException {
+    return null;
+  }
+}
+
 // --- Internal parsing helpers -----------------------------------------------
+
+/// Runs [parse] for an optional field and falls back when the value is bad.
+T _optional<T>(T Function() parse, T fallback) {
+  try {
+    return parse();
+  } catch (_) {
+    return fallback;
+  }
+}
 
 Color _parseColor(Object? value, String field) {
   if (value is! String) {

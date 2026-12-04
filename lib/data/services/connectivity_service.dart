@@ -8,6 +8,7 @@ import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../auth/repositories/session_repository.dart';
+import '../../preview/preview_mode.dart';
 import '../../util/platform_detection.dart';
 import 'sync_service.dart';
 import 'remove_watched_service.dart';
@@ -178,6 +179,7 @@ class ConnectivityService extends ChangeNotifier {
   }
 
   void _triggerSync() {
+    if (PreviewMode.active) return;
     _nudgeSocket();
     // Every network flip lands here, and the full progress and metadata sync
     // keeps the radio and CPU busy on a device nobody is looking at. Defer it

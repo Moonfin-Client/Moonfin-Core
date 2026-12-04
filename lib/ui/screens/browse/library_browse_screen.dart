@@ -1597,8 +1597,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             : Color(
                 _prefs.get(UserPreferences.focusColor).colorValue,
               );
-        final isNeon =
-            ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+        final edgeGlow = AppColorScheme.edgeGlow;
 
         // Grouping and the type checkboxes both move cards around, so focus
         // nodes key on a card's place in the full list to stay with it.
@@ -1687,7 +1686,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                         cellWidth: cellWidth,
                         itemAspectRatio: itemAspectRatio,
                         focusColor: focusColor,
-                        isNeon: isNeon,
+                        edgeGlow: edgeGlow,
                         watchedBehavior: watchedBehavior,
                         isMobile: isMobile,
                         onTvUp: onTvUp,
@@ -1765,7 +1764,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                     cellWidth: cellWidth,
                     itemAspectRatio: itemAspectRatio,
                     focusColor: focusColor,
-                    isNeon: isNeon,
+                    edgeGlow: edgeGlow,
                     watchedBehavior: watchedBehavior,
                     isMobile: isMobile,
                   );
@@ -1832,7 +1831,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     required double cellWidth,
     required double itemAspectRatio,
     required Color focusColor,
-    required bool isNeon,
+    required bool edgeGlow,
     required WatchedIndicatorBehavior watchedBehavior,
     required bool isMobile,
     VoidCallback? onCardFocused,
@@ -1866,7 +1865,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         focusColor: focusColor,
         focusNode: getGridItemFocusNode(index),
         cardFocusExpansion: _prefs.get(UserPreferences.cardFocusExpansion),
-        suppressFocusGlow: isNeon,
+        suppressFocusGlow: edgeGlow,
         isPlayed: item.isPlayed,
         isFavorite: item.isFavorite,
         unplayedCount: _hideUnwatchedCount ? null : item.unplayedItemCount,
@@ -1980,7 +1979,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     final focusColor = _vm.isFilterBrowse
         ? ThemeRegistry.active.borders.focusBorder.color
         : Color(_prefs.get(UserPreferences.focusColor).colorValue);
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final edgeGlow = AppColorScheme.edgeGlow;
 
     final keys = categories.keys.toList();
 
@@ -2015,7 +2014,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             rowContainerHeight: rowContainerHeight,
             gridPadding: gridPadding,
             focusColor: focusColor,
-            isNeon: isNeon,
+            edgeGlow: edgeGlow,
             watchedBehavior: watchedBehavior,
             isMobile: isMobile,
             buildGridCard: _buildGridCard,
@@ -2041,7 +2040,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     final cardFocusExpansion = _prefs.get(UserPreferences.cardFocusExpansion);
     final watchedBehavior = _prefs.get(UserPreferences.watchedIndicatorBehavior);
     final focusColor = Color(_prefs.get(UserPreferences.focusColor).colorValue);
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final edgeGlow = AppColorScheme.edgeGlow;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -2142,7 +2141,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                         focusColor: focusColor,
                         focusNode: getGridItemFocusNode(index),
                         cardFocusExpansion: cardFocusExpansion,
-                        suppressFocusGlow: isNeon,
+                        suppressFocusGlow: edgeGlow,
                         isPlayed: item.isPlayed,
                         isFavorite: item.isFavorite,
                         unplayedCount: _hideUnwatchedCount
@@ -3924,7 +3923,7 @@ class _GroupedCategoryRow extends StatefulWidget {
   final double rowContainerHeight;
   final double gridPadding;
   final Color focusColor;
-  final bool isNeon;
+  final bool edgeGlow;
   final WatchedIndicatorBehavior watchedBehavior;
   final bool isMobile;
   final Widget Function({
@@ -3936,7 +3935,7 @@ class _GroupedCategoryRow extends StatefulWidget {
     required double cellWidth,
     required double itemAspectRatio,
     required Color focusColor,
-    required bool isNeon,
+    required bool edgeGlow,
     required WatchedIndicatorBehavior watchedBehavior,
     required bool isMobile,
     VoidCallback? onCardFocused,
@@ -3952,7 +3951,7 @@ class _GroupedCategoryRow extends StatefulWidget {
     required this.rowContainerHeight,
     required this.gridPadding,
     required this.focusColor,
-    required this.isNeon,
+    required this.edgeGlow,
     required this.watchedBehavior,
     required this.isMobile,
     required this.buildGridCard,
@@ -4038,7 +4037,7 @@ class _GroupedCategoryRowState extends State<_GroupedCategoryRow> {
                     cellWidth: widget.cardWidth,
                     itemAspectRatio: itemAspectRatio,
                     focusColor: widget.focusColor,
-                    isNeon: widget.isNeon,
+                    edgeGlow: widget.edgeGlow,
                     watchedBehavior: widget.watchedBehavior,
                     isMobile: widget.isMobile,
                     paginateOnEdge: false,

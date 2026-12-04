@@ -1327,6 +1327,7 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
     AggregatedItem item,
   ) {
     final base = Theme.of(context).scaffoldBackgroundColor;
+    final scrim = Theme.of(context).colorScheme.scrim;
 
     final portrait = _usePortraitLayout(context);
 
@@ -1356,7 +1357,10 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
         DetailBackdropFit(
           prefs: widget.prefs,
           child: FullscreenBackdropSwitcher(
-            imageUrl: backdropUrl != null && backdropUrl.isNotEmpty
+            imageUrl:
+                backdropUrl != null &&
+                    backdropUrl.isNotEmpty &&
+                    widget.prefs.get(UserPreferences.detailsBackdropEnabled)
                 ? backdropUrl
                 : null,
             duration: const Duration(milliseconds: 350),
@@ -1365,7 +1369,7 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
           ),
         ),
 
-        ColoredBox(color: Colors.black.withValues(alpha: overlayAlpha)),
+        ColoredBox(color: scrim.withValues(alpha: overlayAlpha)),
 
         if (!portrait)
           BakedGradient(
@@ -1414,10 +1418,10 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Colors.black.withValues(
+              scrim.withValues(
                 alpha: scaledAlpha(portrait ? 0.20 : 0.28),
               ),
-              Colors.black.withValues(
+              scrim.withValues(
                 alpha: scaledAlpha(portrait ? 0.04 : 0.08),
               ),
               Colors.transparent,
@@ -1434,8 +1438,8 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
               colors: [
                 Colors.transparent,
                 Colors.transparent,
-                Colors.black.withValues(alpha: scaledAlpha(0.12)),
-                Colors.black.withValues(alpha: scaledAlpha(0.30)),
+                scrim.withValues(alpha: scaledAlpha(0.12)),
+                scrim.withValues(alpha: scaledAlpha(0.30)),
               ],
               stops: const [0.00, 0.58, 0.82, 1.00],
             ),

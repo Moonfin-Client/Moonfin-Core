@@ -145,8 +145,9 @@ class _DiscoverBookDetailScreenState extends State<DiscoverBookDetailScreen> {
   Widget build(BuildContext context) {
     final book = widget.book;
     final l10n = AppLocalizations.of(context);
+    final bookTheme = ThemeRegistry.active.book;
     return Scaffold(
-      backgroundColor: const Color(0xFF0F182A),
+      backgroundColor: bookTheme.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -187,7 +188,7 @@ class _DiscoverBookDetailScreenState extends State<DiscoverBookDetailScreen> {
                             borderRadius: AppRadius.circular(16),
                             child: book.coverUrl == null
                                 ? Container(
-                                    color: const Color(0xFF2C77B7),
+                                    color: bookTheme.placeholder,
                                     alignment: Alignment.center,
                                     child: const Icon(
                                       Icons.auto_stories_rounded,
@@ -199,7 +200,7 @@ class _DiscoverBookDetailScreenState extends State<DiscoverBookDetailScreen> {
                                     imageUrl: book.coverUrl!,
                                     fit: BoxFit.cover,
                                     errorWidget: (_, _, _) => Container(
-                                      color: const Color(0xFF2C77B7),
+                                      color: bookTheme.placeholder,
                                       alignment: Alignment.center,
                                       child: const Icon(
                                         Icons.auto_stories_rounded,
@@ -228,8 +229,8 @@ class _DiscoverBookDetailScreenState extends State<DiscoverBookDetailScreen> {
                             const SizedBox(height: 8),
                             Text(
                               book.author,
-                              style: const TextStyle(
-                                color: Color(0xFF9EDBFF),
+                              style: TextStyle(
+                                color: bookTheme.mutedText,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -260,9 +261,9 @@ class _DiscoverBookDetailScreenState extends State<DiscoverBookDetailScreen> {
                   ),
                   const SizedBox(height: 8),
                   if (snapshot.connectionState == ConnectionState.waiting)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      child: CircularProgressIndicator(color: bookDiscoverAccent),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: CircularProgressIndicator(color: bookTheme.accent),
                     )
                   else
                     Text(

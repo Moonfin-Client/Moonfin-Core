@@ -5635,7 +5635,7 @@ class _ContentRowsState extends State<_ContentRows>
         RetroArtworkShape.cellFor(gameItemBoxartAspect(item)),
     ];
     final gamesApi = GetIt.instance<MediaServerClient>().gamesApi;
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final edgeGlow = AppColorScheme.edgeGlow;
     final showDescription = _showsGameDescription();
 
     void open(AggregatedItem item) => context.push(
@@ -5682,7 +5682,7 @@ class _ContentRowsState extends State<_ContentRows>
         externalIsFocused: isFocused,
         focusColor: focusColor,
         cardFocusExpansion: cardExpansion,
-        suppressFocusGlow: isNeon,
+        suppressFocusGlow: edgeGlow,
         onTap: () => open(item),
       ),
     );
@@ -6356,17 +6356,17 @@ class _ContentRowsState extends State<_ContentRows>
                   ? '$episodeInfo - ${item.name}'
                   : item.name;
               final row3Text = homeRowModernMetadataLine(item);
-              final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+              final glow = ThemeRegistry.active.textGlow.isNotEmpty;
               final baseTextStyle =
                   Theme.of(context).textTheme.bodySmall ??
                   const TextStyle(fontSize: 12);
-              final subtitleColor = isNeon
-                  ? AppColorScheme.onSurface
+              final subtitleColor = AppColorScheme.accentTitles
+                  ? AppColorScheme.accentSecondary
                   : Theme.of(context).colorScheme.onSurface.withAlpha(180);
               final subtitleStyle = baseTextStyle.copyWith(
                 color: subtitleColor,
-                fontWeight: isNeon ? FontWeight.w600 : null,
-                shadows: isNeon
+                fontWeight: glow ? FontWeight.w600 : null,
+                shadows: glow
                     ? const [
                         Shadow(blurRadius: 4, color: Colors.black),
                         Shadow(blurRadius: 6, color: Colors.black87),

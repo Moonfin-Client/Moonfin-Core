@@ -134,7 +134,9 @@ class _GenreGridCardState extends State<GenreGridCard> with FocusStateMixin {
               : null,
           onSecondaryTap: widget.onLongPress,
           child: AnimatedScale(
-            scale: widget.cardFocusExpansion && showFocusBorder ? 1.05 : 1.0,
+            scale: widget.cardFocusExpansion && showFocusBorder
+                ? AppColorScheme.cardFocusScale ?? 1.05
+                : 1.0,
             duration: const Duration(milliseconds: 150),
             child: Stack(
               clipBehavior: Clip.none,

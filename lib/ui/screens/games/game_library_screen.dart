@@ -212,10 +212,9 @@ class _GameLibraryScreenState extends State<GameLibraryScreen>
             .scaleFactor;
         final layoutScale = compact ? 1.0 : desktopScale;
         final horizontalPadding = compact ? 16.0 : 48.0 * layoutScale;
-        final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
-        final focusColor = isNeon
-            ? ThemeRegistry.active.borders.focusBorder.color
-            : Color(_prefs.get(UserPreferences.focusColor).colorValue);
+        final focusColor =
+            Color(_prefs.get(UserPreferences.focusColor).colorValue);
+        final edgeGlow = AppColorScheme.edgeGlow;
         final cardFocusExpansion = _prefs.get(
           UserPreferences.cardFocusExpansion,
         );
@@ -271,7 +270,7 @@ class _GameLibraryScreenState extends State<GameLibraryScreen>
               focusNode: getGridItemFocusNode(index, prefix: 'game_system'),
               focusColor: focusColor,
               cardFocusExpansion: cardFocusExpansion,
-              suppressFocusGlow: isNeon,
+              suppressFocusGlow: edgeGlow,
               onKeyEvent: (_, event) {
                 if (event.isActionable && event.logicalKey.isRightKey) {
                   final isLastColumn =

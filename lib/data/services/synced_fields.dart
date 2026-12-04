@@ -77,11 +77,26 @@ class SyncedField {
   /// Used by [SyncCodec.textAsInt] when the stored string won't parse.
   final int? fallbackInt;
 
-  /// Maps an incoming [SyncCodec.text] value to the stored one. Returning null skips the
+  /// Maps an incoming [SyncCodec.text] or [SyncCodec.enumName] value to the stored one. Returning null skips the
   /// value and keeps what is stored, for a value another client wrote that this one doesn't
   /// know.
   final String? Function(String value)? normalize;
 }
+
+/// Smart-TV 3.1 sends the snake theme ids, so they map onto the enum names here.
+String? visualThemeFromWire(String value) => switch (value) {
+  'neon_pulse' => prefs.VisualThemeId.neonPulse.name,
+  '8bit_hero' => prefs.VisualThemeId.eightbitHero.name,
+  _ => value,
+};
+
+/// An empty focus color means "follow the theme".
+String? focusColorFromWire(String value) =>
+    value.isEmpty ? prefs.AppTheme.themeDefault.name : value;
+
+/// The wire form of an enum field. Theme Default travels as an empty string.
+String enumToWire(Enum value) =>
+    value == prefs.AppTheme.themeDefault ? '' : value.name;
 
 /// Every field carried through the generic sync path.
 ///
@@ -95,7 +110,7 @@ class SyncedField {
 final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('hiddenContinueWatchingItems', UserPreferences.hiddenContinueWatchingItems, SyncCodec.text),
   SyncedField('hiddenNextUpSeries', UserPreferences.hiddenNextUpSeries, SyncCodec.text),
-  SyncedField('visualTheme', UserPreferences.visualTheme, SyncCodec.enumName, enumValues: prefs.VisualThemeId.values),
+  SyncedField('visualTheme', UserPreferences.visualTheme, SyncCodec.enumName, enumValues: prefs.VisualThemeId.values, normalize: visualThemeFromWire),
   SyncedField('customThemeId', UserPreferences.customThemeId, SyncCodec.text),
   SyncedField('oledMode', UserPreferences.oledMode, SyncCodec.enumName, enumValues: prefs.OledMode.values),
   SyncedField('navbarPosition', UserPreferences.navbarPosition, SyncCodec.enumName, enumValues: NavigationLayout.availableNavbarPositions),
@@ -103,7 +118,7 @@ final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('topNavbarStyle', UserPreferences.topNavbarStyle, SyncCodec.enumName, enumValues: prefs.TopNavbarStyle.values),
   SyncedField('sidebarStyle', UserPreferences.sidebarStyle, SyncCodec.enumName, enumValues: prefs.SidebarStyle.values),
   SyncedField('bottomNavbarTabs', UserPreferences.bottomNavbarTabs, SyncCodec.csvList),
-  SyncedField('focusColor', UserPreferences.focusColor, SyncCodec.enumName, enumValues: prefs.AppTheme.values),
+  SyncedField('focusColor', UserPreferences.focusColor, SyncCodec.enumName, enumValues: prefs.AppTheme.values, normalize: focusColorFromWire),
   SyncedField('watchedIndicator', UserPreferences.watchedIndicatorBehavior, SyncCodec.enumName, enumValues: prefs.WatchedIndicatorBehavior.values),
   SyncedField('showPosterLabels', UserPreferences.showPosterLabels, SyncCodec.boolean),
   SyncedField('cardFocusExpansion', UserPreferences.cardFocusExpansion, SyncCodec.boolean),
@@ -356,6 +371,7 @@ final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('hiddenDetailButtonsTv', UserPreferences.hiddenDetailButtonsTv, SyncCodec.csvList),
   SyncedField('hiddenDetailButtonsMobile', UserPreferences.hiddenDetailButtonsMobile, SyncCodec.csvList),
   SyncedField('hiddenDetailButtonsDesktop', UserPreferences.hiddenDetailButtonsDesktop, SyncCodec.csvList),
+  SyncedField('detailButtonsMaxVisible', UserPreferences.detailButtonsMaxVisible, SyncCodec.integer),
   SyncedField('detailMetadataOrderTv', UserPreferences.detailMetadataOrderTv, SyncCodec.csvList),
   SyncedField('detailMetadataOrderMobile', UserPreferences.detailMetadataOrderMobile, SyncCodec.csvList),
   SyncedField('detailMetadataOrderDesktop', UserPreferences.detailMetadataOrderDesktop, SyncCodec.csvList),

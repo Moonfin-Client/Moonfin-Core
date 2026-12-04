@@ -589,6 +589,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recommendationSystemTmdb => 'Similarité TMDb';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap =>
       'Appliquer la limite de classification parentale aux recommandations';
 
@@ -3319,6 +3322,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get focusBorderColor => 'Couleur de la bordure de sélection';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => 'Indicateurs de visionnage';
 
   @override
@@ -3849,6 +3855,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez combien de boutons d\'action restent visibles avant d\'être regroupés dans le menu Plus d\'actions.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (thème par défaut)';
 
   @override
@@ -4033,6 +4043,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get detailSectionPersonLinksSubtitle =>
       'IMDb, TMDB et réseaux sociaux';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Apparitions d\'invités';
@@ -12953,6 +12967,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get themeStoreInvalidMessage => 'Le thème n\'a pas pu être chargé.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return '$themeName sauvegardé.';
   }
@@ -12971,12 +12989,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get savedThemesTitle => 'Thèmes enregistrés';
 
   @override
-  String get savedThemesDescription =>
-      'Ce sont des thèmes téléchargés depuis le plugin Moonfin pour le serveur actuel. La suppression supprime uniquement cette copie locale.';
-
-  @override
   String get savedThemesEmpty =>
       'Aucun thème enregistré n\'a été trouvé pour ce serveur.';
+
+  @override
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12989,6 +13007,34 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'Gérer les thèmes de plugin téléchargés sur cet appareil';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => 'Keep';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
   String get themeEditor => 'Éditeur de thème';

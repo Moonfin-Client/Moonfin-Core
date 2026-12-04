@@ -1744,15 +1744,13 @@ class _DetailContentState extends State<_DetailContent> {
       }
     }
 
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
-    final profileBorderColor = isNeon ? AppColorScheme.accent : focusColor;
 
     const avatarRadius = 80.0;
     final avatar = Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: profileBorderColor, width: 3.0),
+        border: Border.all(color: focusColor, width: 3.0),
       ),
       child: CircleAvatar(
         radius: avatarRadius,
@@ -1775,7 +1773,7 @@ class _DetailContentState extends State<_DetailContent> {
         color: AppColorScheme.background.withValues(alpha: 0.85),
         border: Border(
           right: BorderSide(
-            color: isNeon
+            color: AppColorScheme.edgeGlow
                 ? AppColorScheme.accent
                 : Colors.white.withValues(alpha: 0.1),
             width: 1,
@@ -1854,9 +1852,11 @@ class _DetailContentState extends State<_DetailContent> {
           fit: StackFit.expand,
           children: [
             if (isReadableBook)
-              const Positioned.fill(
+              Positioned.fill(
                 child: DecoratedBox(
-                  decoration: BoxDecoration(color: Color(0xFF0F182A)),
+                  decoration: BoxDecoration(
+                    color: ThemeRegistry.active.book.background,
+                  ),
                 ),
               ),
             if (backdropEnabled && !isReadableBook)
@@ -1868,12 +1868,15 @@ class _DetailContentState extends State<_DetailContent> {
                 ),
               ),
             if (isReadableBook)
-              const Positioned.fill(
+              Positioned.fill(
                 child: BakedGradient(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0x000F182A), Color(0x440A1324)],
+                    colors: [
+                      ThemeRegistry.active.book.background.withValues(alpha: 0),
+                      const Color(0x440A1324),
+                    ],
                   ),
                 ),
               )
@@ -2119,6 +2122,7 @@ class _DetailContentState extends State<_DetailContent> {
         : const <AggregatedItem>[];
     item = viewModel.seriesFeaturedBook ?? item;
     final l10n = AppLocalizations.of(context);
+    final bookTheme = ThemeRegistry.active.book;
     final author = _bookAuthorName(item);
     final authorDisplay = author ?? l10n.unknownAuthor;
     final overview = item.overview?.trim();
@@ -2164,7 +2168,7 @@ class _DetailContentState extends State<_DetailContent> {
                 borderRadius: AppRadius.circular(14),
                 child: coverUrl == null
                     ? Container(
-                        color: const Color(0xFF2C77B7),
+                        color: bookTheme.placeholder,
                         alignment: Alignment.center,
                         child: const AdaptiveIcon(
                           Icons.auto_stories_rounded,
@@ -2180,7 +2184,7 @@ class _DetailContentState extends State<_DetailContent> {
                         ),
                         fit: BoxFit.cover,
                         errorWidget: (_, _, _) => Container(
-                          color: const Color(0xFF2C77B7),
+                          color: bookTheme.placeholder,
                           alignment: Alignment.center,
                           child: const AdaptiveIcon(
                             Icons.auto_stories_rounded,
@@ -2216,12 +2220,12 @@ class _DetailContentState extends State<_DetailContent> {
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Text(
                       authorDisplay,
-                      style: const TextStyle(
-                        color: Color(0xFF9EDBFF),
+                      style: TextStyle(
+                        color: bookTheme.mutedText,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         decoration: TextDecoration.underline,
-                        decorationColor: Color(0xFF9EDBFF),
+                        decorationColor: bookTheme.mutedText,
                       ),
                     ),
                   ),
@@ -2287,8 +2291,8 @@ class _DetailContentState extends State<_DetailContent> {
         HorizontalScrollSection(
           title: l10n.books,
           titleStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
-            color: ThemeRegistry.active.id == ThemeRegistry.neonPulseId
-            ? AppColorScheme.onSurface
+            color: AppColorScheme.accentTitles
+            ? AppColorScheme.accentSecondary
             : Colors.white,
             fontWeight: FontWeight.w700,
           ),
@@ -2349,8 +2353,8 @@ class _DetailContentState extends State<_DetailContent> {
         HorizontalScrollSection(
           title: l10n.moreLikeThis,
           titleStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
-            color: ThemeRegistry.active.id == ThemeRegistry.neonPulseId
-                ? AppColorScheme.onSurface
+            color: AppColorScheme.accentTitles
+                ? AppColorScheme.accentSecondary
                 : Colors.white,
             fontWeight: FontWeight.w700,
           ),
@@ -3078,7 +3082,9 @@ class _DetailContentState extends State<_DetailContent> {
 
     final movies = sortJellyfinItems(viewModel.filmographyMovies);
     final series = sortJellyfinItems(viewModel.filmographySeries);
-    final musicVideos = sortJellyfinItems(viewModel.filmographyMusicVideos);
+    final musicVideos = _visibility.shows(DetailSection.musicVideos)
+        ? sortJellyfinItems(viewModel.filmographyMusicVideos)
+        : const <AggregatedItem>[];
     final useSplit = _useDesktopDetailLayout(context);
 
     final canFavorite = viewModel.supportsPersonFavorites;
@@ -4119,13 +4125,18 @@ class _GradientScrim extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const IgnorePointer(
+    final scrim = AppColorScheme.scrim;
+    return IgnorePointer(
       child: BakedGradient(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xCC000000), Color(0x66000000), Color(0xCC000000)],
-          stops: [0.0, 0.3, 1.0],
+          colors: [
+            scrim.withAlpha(0xCC),
+            scrim.withAlpha(0x66),
+            scrim.withAlpha(0xCC),
+          ],
+          stops: const [0.0, 0.3, 1.0],
         ),
       ),
     );
@@ -4170,7 +4181,6 @@ class _HeaderSection extends StatelessWidget {
         visibility.shows(DetailSection.lyrics);
     final isCollection = item.type == 'BoxSet';
     final seerrStatus = seerrItemStatus(viewModel);
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final hasLogo =
         !isEpisode &&
         item.logoImageTag != null &&
@@ -4252,7 +4262,7 @@ class _HeaderSection extends StatelessWidget {
           Text(
             detailHeading(prefs, item),
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-              color: isNeon
+              color: AppColorScheme.accentTitles
                   ? AppColorScheme.accent
                   : AppColorScheme.onBackground,
               fontWeight: FontWeight.bold,
@@ -4284,10 +4294,11 @@ class _HeaderSection extends StatelessWidget {
           itemId: item.id,
           textAlign: isMobile ? TextAlign.center : null,
         ),
-        if (viewModel.ratings.isNotEmpty ||
-            item.communityRating != null ||
-            item.criticRating != null ||
-            item.personalRating != null) ...[
+        if (prefs.effectiveShowDetailRatings &&
+            (viewModel.ratings.isNotEmpty ||
+                item.communityRating != null ||
+                item.criticRating != null ||
+                item.personalRating != null)) ...[
           const SizedBox(height: 8),
           RatingsRow(
             ratings: viewModel.ratings,
@@ -4308,7 +4319,7 @@ class _HeaderSection extends StatelessWidget {
           Text(
             item.tagline!,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: isNeon
+              color: AppColorScheme.accentTitles
                   ? AppColorScheme.accent
                   : AppColorScheme.onSurface.withValues(alpha: 0.7),
               fontStyle: FontStyle.italic,
@@ -4336,9 +4347,7 @@ class _HeaderSection extends StatelessWidget {
             onArrowLeft: onArrowLeft,
             onCollapse: onCollapseBiography,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: isNeon
-                  ? AppColorScheme.onSurface
-                  : AppColorScheme.onBackground,
+              color: AppColorScheme.onBackground,
               shadows: _textShadows,
               height: 1.4,
               fontSize: isMobile ? 13 : null,
@@ -4749,11 +4758,10 @@ class DetailMetadataRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final parts = <Widget>[];
     final theme = Theme.of(context);
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final l10n = AppLocalizations.of(context);
     final prefs = GetIt.instance<UserPreferences>();
 
-    final showTech = prefs.get(UserPreferences.detailShowTechnicalDetails);
+    final showTech = prefs.effectiveDetailShowTechnicalDetails;
     final tech = showTech
         ? technicalDetailsFor(item, selectedMediaSource)
         : null;
@@ -4846,9 +4854,7 @@ class DetailMetadataRow extends StatelessWidget {
           Text(
             ' \u2022 ',
             style: theme.textTheme.bodySmall?.copyWith(
-              color: isNeon
-                  ? AppColorScheme.onSurface.withValues(alpha: 0.6)
-                  : AppColorScheme.onBackground.withValues(alpha: 0.6),
+              color: AppColorScheme.onBackground.withValues(alpha: 0.6),
               shadows: _textShadows,
             ),
           ),
@@ -4902,12 +4908,11 @@ class DetailMetadataRow extends StatelessWidget {
   }
 
   Widget _badge(ThemeData theme, String label) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: AppColorScheme.accent.withValues(alpha: 0.15),
-        border: isNeon
+        border: AppColorScheme.edgeGlow
             ? Border.fromBorderSide(
                 ThemeRegistry.active.borders.chipBorder.copyWith(
                   color: AppColorScheme.accent,
@@ -4947,13 +4952,12 @@ class DetailMetadataRow extends StatelessWidget {
   }
 
   Widget _techChip(ThemeData theme, String label) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         border: Border.fromBorderSide(
           ThemeRegistry.active.borders.chipBorder.copyWith(
-            color: isNeon
+            color: AppColorScheme.edgeGlow
                 ? AppColorScheme.accent.withValues(alpha: 0.7)
                 : Colors.white.withValues(alpha: 0.3),
           ),
@@ -4987,6 +4991,10 @@ class DetailActionButtons extends StatefulWidget {
   /// host the buttons in a narrow pane where the width-based heuristic would
   /// otherwise show too many.
   final int? maxVisibleButtonsOverride;
+
+  /// For a style with room for no more than [maxVisibleButtonsOverride], so
+  /// All folds the rest under More there too.
+  final bool capsAll;
 
   /// Invoked when the right arrow is pressed on the rightmost visible button.
   /// Lets a host layout move focus out of the button cluster (e.g. into a tab
@@ -5071,6 +5079,7 @@ class DetailActionButtons extends StatefulWidget {
     this.onRequestFocus,
     this.autoPlay = false,
     this.maxVisibleButtonsOverride,
+    this.capsAll = false,
     this.onArrowRightAtEnd,
     this.modernStyle = false,
     this.nouveauStyle = false,
@@ -5405,7 +5414,7 @@ class _BookAuthorDetailScreenState extends State<_BookAuthorDetailScreen> {
     final data = _data;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F182A),
+      backgroundColor: ThemeRegistry.active.book.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -5671,6 +5680,7 @@ class _AuthorBookTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = ThemeRegistry.active.book.placeholder;
     final content = Column(
       mainAxisSize: MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -5683,7 +5693,7 @@ class _AuthorBookTile extends StatelessWidget {
               ClipRRect(
                 borderRadius: AppRadius.circular(12),
                 child: Container(
-                  color: const Color(0xFF2C77B7),
+                  color: placeholder,
                   child: book.coverUrl == null
                       ? const Center(
                           child: AdaptiveIcon(
@@ -5697,7 +5707,7 @@ class _AuthorBookTile extends StatelessWidget {
                           fit: BoxFit.contain,
                           alignment: Alignment.center,
                           errorWidget: (_, _, _) => Container(
-                            color: const Color(0xFF2C77B7),
+                            color: placeholder,
                             alignment: Alignment.center,
                             child: const AdaptiveIcon(
                               Icons.auto_stories_rounded,
@@ -6360,6 +6370,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   }
 
   String? _tvPlayFocusAppliedForItemId;
+  String? _tvPlayFocusRetryItemId;
   bool _rowHasFocus = false;
 
   FocusNode get _tvPlayFocusNode =>
@@ -6562,7 +6573,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       }
     }
 
-    if (target.context == null) {
+    if (target.context?.mounted != true) {
       if (GetIt.instance<UserPreferences>().get(
             UserPreferences.navbarPosition,
           ) ==
@@ -6707,28 +6718,37 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   void _ensureTvPlayFocus(String itemId, {FocusNode? node}) {
     if (PlatformDetection.useMobileUi) return;
     if (_tvPlayFocusAppliedForItemId == itemId) return;
+    // Every build asks until focus lands, so only the first one retries.
+    if (_tvPlayFocusRetryItemId == itemId) return;
+    _tvPlayFocusRetryItemId = itemId;
     _tryRequestPlayFocus(itemId, 0, node);
   }
 
   void _tryRequestPlayFocus(String itemId, int attempt, FocusNode? target) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || _tvPlayFocusRetryItemId != itemId) return;
       // Inside the retry rather than on the way in, since it runs for
       // seconds and a panel can open partway through it.
-      if (!canClaimInitialFocus(context)) return;
+      if (!canClaimInitialFocus(context)) {
+        _tvPlayFocusRetryItemId = null;
+        return;
+      }
       final node = target ?? _tvPlayFocusNode;
-      if (node.context != null && node.canRequestFocus) {
-        node.requestFocus();
-        if (node.hasFocus) {
-          _tvPlayFocusAppliedForItemId = itemId;
+      if (node.context != null && node.canRequestFocus) node.requestFocus();
+      // The request lands in a microtask. Checking after it, rather than on
+      // the next try, keeps an arrow pressed in between from being undone.
+      scheduleMicrotask(() {
+        if (!mounted || _tvPlayFocusRetryItemId != itemId) return;
+        final landed = node.hasFocus;
+        if (landed) _tvPlayFocusAppliedForItemId = itemId;
+        if (landed || !PlatformDetection.isTV || attempt + 1 >= 60) {
+          _tvPlayFocusRetryItemId = null;
           return;
         }
-      }
-      if (!PlatformDetection.isTV) return;
-      if (attempt + 1 >= 60) return;
-      Future<void>.delayed(const Duration(milliseconds: 50), () {
-        if (!mounted) return;
-        _tryRequestPlayFocus(itemId, attempt + 1, target);
+        Future<void>.delayed(const Duration(milliseconds: 50), () {
+          if (!mounted) return;
+          _tryRequestPlayFocus(itemId, attempt + 1, target);
+        });
       });
     });
   }
@@ -7534,7 +7554,6 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final prefs = GetIt.instance<UserPreferences>();
     final shows = _buttonVisibility();
 
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final isPhoto = item.type == 'Photo';
     final isBook = _isReadableBookItem(item);
     final isSeries = item.type == 'Series';
@@ -8108,7 +8127,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       ],
     ];
 
-    if (isNeon) {
+    if (AppColorScheme.accentTitles) {
       var neonSlot = 0;
       allButtons = allButtons.map((widget) {
         if (widget is! _DetailActionButton) {
@@ -8116,7 +8135,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         }
         final accentColor = neonSlot.isEven
             ? AppColorScheme.accent
-            : AppColorScheme.onSurface;
+            : AppColorScheme.accentSecondary;
         neonSlot += 1;
         return _DetailActionButton(
           label: widget.label,
@@ -8301,7 +8320,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final bool isTvSeries = item.type == 'Series';
     final bool isTvSeason = item.type == 'Season';
     final bool isModernMobile = widget.modernStyle && _isCompact(context);
-    final prefLimit = prefs.get(UserPreferences.detailButtonsMaxVisible);
+    final storedLimit = prefs.get(UserPreferences.detailButtonsMaxVisible);
+    final prefLimit = widget.capsAll && storedLimit == -1 ? 0 : storedLimit;
     final bool isTwoColumnLayout = usesTwoColumnLayout(
       itemType: item.type,
       isModernMobile: isModernMobile,
@@ -14309,7 +14329,8 @@ class _DetailActionButtonState extends State<_DetailActionButton>
   Widget build(BuildContext context) {
     final isMobile = _isCompact(context);
     final desktopScale = _desktopUiScale();
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final accentTitles = AppColorScheme.accentTitles;
+    final outlinePanels = AppColorScheme.outlinePanels;
     final focusColor = Color(
       GetIt.instance<UserPreferences>()
           .get(UserPreferences.focusColor)
@@ -14335,12 +14356,12 @@ class _DetailActionButtonState extends State<_DetailActionButton>
         ? AppColorScheme.onButtonFocused
         : (widget.isActive
               ? (widget.activeColor ??
-                    (isNeon ? neonAccent : AppColorScheme.onButtonNormal))
-              : (isNeon ? neonAccent : AppColorScheme.onButtonNormal));
+                    (accentTitles ? neonAccent : AppColorScheme.onButtonNormal))
+              : (accentTitles ? neonAccent : AppColorScheme.onButtonNormal));
     final showLabelInside = modern && !isMobile;
     final labelColor = (showHighlight && showLabelInside)
         ? AppColorScheme.onButtonFocused
-        : (isNeon ? neonAccent : AppColorScheme.onButtonNormal);
+        : (accentTitles ? neonAccent : AppColorScheme.onButtonNormal);
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -14459,23 +14480,21 @@ class _DetailActionButtonState extends State<_DetailActionButton>
                         height: isMobile ? 44 : 58 * desktopScale,
                         decoration: BoxDecoration(
                           color: showHighlight
-                              ? (isNeon
+                              ? (outlinePanels
                                     ? Colors.transparent
                                     : AppColorScheme.buttonFocused)
                               : activeColor != null
                               ? activeColor.withValues(
-                                  alpha: isNeon ? 0.12 : 0.15,
+                                  alpha: outlinePanels ? 0.12 : 0.15,
                                 )
-                              : (isNeon
+                              : (outlinePanels
                                     ? Colors.transparent
                                     : Colors.white.withValues(alpha: 0.08)),
                           border: showHighlight
                               ? Border.fromBorderSide(
                                   ThemeRegistry.active.borders.focusBorder
                                       .copyWith(
-                                        color: isNeon
-                                            ? AppColorScheme.accent
-                                            : focusColor,
+                                        color: focusColor,
                                       ),
                                 )
                               : null,
@@ -14682,11 +14701,12 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     return Text(
       title,
       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-        color: isNeon ? AppColorScheme.accent : AppColorScheme.onBackground,
+        color: AppColorScheme.accentTitles
+            ? AppColorScheme.accent
+            : AppColorScheme.onBackground,
         fontWeight: FontWeight.bold,
         shadows: _textShadows,
         fontSize: _isCompact(context) ? 17 : null,
@@ -14816,7 +14836,6 @@ class _CastPersonCard extends StatefulWidget {
 class _CastPersonCardState extends State<_CastPersonCard> with FocusStateMixin {
   @override
   Widget build(BuildContext context) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final cardExpansion = GetIt.instance<UserPreferences>().get(
       UserPreferences.cardFocusExpansion,
     );
@@ -14872,7 +14891,7 @@ class _CastPersonCardState extends State<_CastPersonCard> with FocusStateMixin {
                       border: Border.fromBorderSide(
                         ThemeRegistry.active.borders.focusBorder.copyWith(
                           color: showFocusBorder
-                              ? (isNeon ? AppColorScheme.accent : focusColor)
+                              ? focusColor
                               : Colors.transparent,
                           width: 1.5,
                         ),
@@ -14897,7 +14916,7 @@ class _CastPersonCardState extends State<_CastPersonCard> with FocusStateMixin {
                   Text(
                     widget.name,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: isNeon
+                      color: AppColorScheme.accentTitles
                           ? AppColorScheme.accent
                           : AppColorScheme.onSurface,
                       fontWeight: FontWeight.w600,
@@ -14911,8 +14930,8 @@ class _CastPersonCardState extends State<_CastPersonCard> with FocusStateMixin {
                     Text(
                       widget.role!,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: isNeon
-                            ? AppColorScheme.onSurface
+                        color: AppColorScheme.accentTitles
+                            ? AppColorScheme.accentSecondary
                             : AppColorScheme.onSurface.withValues(alpha: 0.6),
                         fontSize: widget.isMobile ? 10 : 11,
                       ),
@@ -14955,9 +14974,12 @@ class DetailSimilarRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final watchedBehavior = prefs.get(UserPreferences.watchedIndicatorBehavior);
     final cardExpansion = prefs.get(UserPreferences.cardFocusExpansion);
+    final titleColor =
+        AppColorScheme.accentTitles ? AppColorScheme.accent : null;
+    final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
+    final edgeGlow = AppColorScheme.edgeGlow;
     final isMobile = _isCompact(context);
     final desktopScale = _desktopUiScale(prefs: prefs);
     final cardWidth =
@@ -14984,7 +15006,7 @@ class DetailSimilarRow extends StatelessWidget {
           return MediaCard(
             posterBadgeItemId: isSeerrItem ? null : item.id,
             title: item.name,
-            titleColor: isNeon ? AppColorScheme.accent : null,
+            titleColor: titleColor,
             imageUrl: item.primaryImageTag != null
                 ? imageApi.getPrimaryImageUrl(
                     item.id,
@@ -14997,11 +15019,9 @@ class DetailSimilarRow extends StatelessWidget {
                       : null),
             width: cardWidth,
             aspectRatio: ar,
-            focusColor: isNeon
-                ? AppColorScheme.accent
-                : Color(prefs.get(UserPreferences.focusColor).colorValue),
+            focusColor: focusColor,
             cardFocusExpansion: cardExpansion,
-            suppressFocusGlow: isNeon,
+            suppressFocusGlow: edgeGlow,
             isFavorite: isSeerrItem ? false : item.isFavorite,
             isPlayed: isSeerrItem ? false : item.isPlayed,
             playedPercentage: isSeerrItem ? null : item.playedPercentage,
@@ -15082,7 +15102,7 @@ class DetailFeaturesRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final accentTitles = AppColorScheme.accentTitles;
     final watchedBehavior = prefs.get(UserPreferences.watchedIndicatorBehavior);
     final cardExpansion = prefs.get(UserPreferences.cardFocusExpansion);
     final isMobile = _isCompact(context);
@@ -15117,9 +15137,9 @@ class DetailFeaturesRow extends StatelessWidget {
             posterBadgeItemId: item.id,
             title: item.name,
             subtitle: item.subtitle,
-            titleColor: isNeon ? AppColorScheme.onSurface : null,
-            subtitleColor: isNeon
-                ? AppColorScheme.onSurface.withValues(alpha: 0.85)
+            titleColor: accentTitles ? AppColorScheme.onSurface : null,
+            subtitleColor: accentTitles
+                ? AppColorScheme.accentSecondary.withValues(alpha: 0.85)
                 : null,
             imageUrl: item.primaryImageTag != null
                 ? imageApi.getPrimaryImageUrl(
@@ -15461,7 +15481,6 @@ class _MetadataChipState extends State<_MetadataChip> with FocusStateMixin {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final focusColor = Color(
       GetIt.instance<UserPreferences>()
           .get(UserPreferences.focusColor)
@@ -15501,7 +15520,7 @@ class _MetadataChipState extends State<_MetadataChip> with FocusStateMixin {
               border: Border.all(
                 color: showFocusBorder
                     ? focusColor
-                    : (isNeon
+                    : (AppColorScheme.outlinePanels
                           ? AppColorScheme.accent.withValues(alpha: 0.3)
                           : Colors.white.withValues(alpha: 0.1)),
                 width: 1.5,
@@ -15512,7 +15531,9 @@ class _MetadataChipState extends State<_MetadataChip> with FocusStateMixin {
               widget.item.name,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: showFocusBorder
-                    ? (isNeon ? AppColorScheme.onSurface : Colors.white)
+                    ? (AppColorScheme.accentTitles
+                          ? AppColorScheme.onSurface
+                          : Colors.white)
                     : Colors.white.withValues(alpha: 0.85),
                 fontSize: 12,
               ),
@@ -15533,7 +15554,7 @@ class _MetadataGroupCell extends StatefulWidget {
   final List<FocusNode> childNodes;
   final FocusScopeNode trapScope;
   final FocusNode focusNode;
-  final bool isNeon;
+  final bool accentTitles;
   final bool isEntered;
   final VoidCallback onEnter;
   final VoidCallback? onLeft;
@@ -15548,7 +15569,7 @@ class _MetadataGroupCell extends StatefulWidget {
     required this.childNodes,
     required this.trapScope,
     required this.focusNode,
-    required this.isNeon,
+    required this.accentTitles,
     required this.isEntered,
     required this.onEnter,
     required this.onUp,
@@ -15621,7 +15642,7 @@ class _MetadataGroupCellState extends State<_MetadataGroupCell>
               widget.title,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: widget.isNeon
+                color: widget.accentTitles
                     ? AppColorScheme.accent
                     : Colors.white.withValues(alpha: 0.4),
                 fontWeight: FontWeight.w600,
@@ -15887,19 +15908,20 @@ class DetailMetadataSectionState extends State<DetailMetadataSection> {
     if (_groups.isEmpty) return const SizedBox.shrink();
 
     final isMobile = _isCompact(context);
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final outlinePanels = AppColorScheme.outlinePanels;
+    final accentTitles = AppColorScheme.accentTitles;
 
     return Container(
       decoration: BoxDecoration(
-        color: isNeon
+        color: outlinePanels
             ? AppColorScheme.background.withValues(alpha: 0.25)
             : Colors.white.withValues(alpha: 0.03),
         border: Border.fromBorderSide(
           ThemeRegistry.active.borders.cardBorder.copyWith(
-            color: isNeon
+            color: outlinePanels
                 ? AppColorScheme.accent.withValues(alpha: 0.95)
                 : Colors.white.withValues(alpha: 0.06),
-            width: isNeon ? 1.2 : null,
+            width: outlinePanels ? 1.2 : null,
           ),
         ),
         borderRadius: AppRadius.circular(12),
@@ -15919,7 +15941,7 @@ class DetailMetadataSectionState extends State<DetailMetadataSection> {
                           group.title,
                           style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(
-                                color: isNeon
+                                color: accentTitles
                                     ? AppColorScheme.accent
                                     : Colors.white.withValues(alpha: 0.4),
                                 fontWeight: FontWeight.w600,
@@ -15956,7 +15978,7 @@ class DetailMetadataSectionState extends State<DetailMetadataSection> {
                         if (groupIndex > 0)
                           Container(
                             width: 1,
-                            color: isNeon
+                            color: outlinePanels
                                 ? AppColorScheme.accent.withValues(alpha: 0.8)
                                 : Colors.white.withValues(alpha: 0.08),
                           ),
@@ -15967,7 +15989,7 @@ class DetailMetadataSectionState extends State<DetailMetadataSection> {
                             childNodes: _childFocusNodes[groupIndex],
                             trapScope: _groupTrapScopes[groupIndex],
                             focusNode: _groupFocusNodes[groupIndex],
-                            isNeon: isNeon,
+                            accentTitles: accentTitles,
                             isEntered: _enteredGroupIndex == groupIndex,
                             onEnter: () => _enterGroup(groupIndex),
                             onLeft: groupIndex == 0
@@ -16029,7 +16051,6 @@ class _OverviewText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final prunedText = cleanOverview(text);
     return ExpandableBiography(
       text: prunedText,
@@ -16041,9 +16062,7 @@ class _OverviewText extends StatelessWidget {
       style:
           style ??
           Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: isNeon
-                ? AppColorScheme.onSurface
-                : AppColorScheme.onBackground,
+            color: AppColorScheme.onBackground,
             shadows: _textShadows,
             height: 1.5,
           ),
@@ -16182,9 +16201,11 @@ class DetailSeasonsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final accentTitles = AppColorScheme.accentTitles;
     final watchedBehavior = prefs.get(UserPreferences.watchedIndicatorBehavior);
     final cardExpansion = prefs.get(UserPreferences.cardFocusExpansion);
+    final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
+    final edgeGlow = AppColorScheme.edgeGlow;
     final isMobile = _isCompact(context);
     final desktopScale = _desktopUiScale(prefs: prefs);
     final cardWidth = isMobile ? 120.0 : 150.0 * desktopScale;
@@ -16210,9 +16231,9 @@ class DetailSeasonsRow extends StatelessWidget {
           return MediaCard(
             title: season.name,
             subtitle: _progressText(season),
-            titleColor: isNeon ? AppColorScheme.accent : null,
-            subtitleColor: isNeon
-                ? AppColorScheme.onSurface.withValues(alpha: 0.85)
+            titleColor: accentTitles ? AppColorScheme.accent : null,
+            subtitleColor: accentTitles
+                ? AppColorScheme.accentSecondary.withValues(alpha: 0.85)
                 : null,
             imageUrl: _seasonImageUrl(season, isMobile: isMobile),
             width: cardWidth,
@@ -16267,11 +16288,9 @@ class DetailSeasonsRow extends StatelessWidget {
                   ),
                 ),
             ],
-            focusColor: isNeon
-                ? AppColorScheme.accent
-                : Color(prefs.get(UserPreferences.focusColor).colorValue),
+            focusColor: focusColor,
             cardFocusExpansion: cardExpansion,
-            suppressFocusGlow: isNeon,
+            suppressFocusGlow: edgeGlow,
             isPlayed: season.isPlayed,
             unplayedCount: season.unplayedItemCount,
             watchedBehavior: watchedBehavior,
@@ -16504,7 +16523,6 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
   @override
   Widget build(BuildContext context) {
     final ep = widget.episode;
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final desktopScale = _desktopUiScale();
     final epNum = ep.indexNumber;
     final runtime = ep.runtime;
@@ -16650,7 +16668,7 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
                               ep.name,
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
-                                    color: isNeon
+                                    color: AppColorScheme.accentTitles
                                         ? AppColorScheme.accent
                                         : AppColorScheme.onSurface,
                                     fontWeight: FontWeight.w600,
@@ -16697,17 +16715,15 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
                               ? Border.fromBorderSide(
                                   ThemeRegistry.active.borders.focusBorder
                                       .copyWith(
-                                        color: isNeon
-                                            ? AppColorScheme.accent
-                                            : focusColor,
+                                        color: focusColor,
                                         width: 1.5,
                                       ),
                                 )
                               : Border.fromBorderSide(
                                   ThemeRegistry.active.borders.focusBorder
                                       .copyWith(
-                                        color: isNeon
-                                            ? const Color(0xFF00FFFF)
+                                        color: AppColorScheme.edgeGlow
+                                            ? AppColorScheme.accentSecondary
                                             : AppColorScheme.accent
                                                   .withValues(alpha: 0.7),
                                         width: 1.5,
@@ -16785,7 +16801,6 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
   @override
   Widget build(BuildContext context) {
     final episode = widget.episode;
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final desktopScale = _desktopUiScale();
     final s = episode.parentIndexNumber;
     final e = episode.indexNumber;
@@ -16842,7 +16857,7 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
             child: Container(
               height: isMobile ? 100.0 : 120.0 * desktopScale,
               decoration: BoxDecoration(
-                color: isNeon
+                color: AppColorScheme.outlinePanels
                     ? Colors.transparent
                     : Colors.white.withValues(alpha: 0.08),
                 borderRadius: AppRadius.circular(8),
@@ -16894,7 +16909,7 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
                               subtitle,
                               style: Theme.of(context).textTheme.titleSmall
                                   ?.copyWith(
-                                    color: isNeon
+                                    color: AppColorScheme.accentTitles
                                         ? AppColorScheme.accent
                                         : AppColorScheme.onSurface,
                                     fontWeight: FontWeight.w600,
@@ -16915,8 +16930,8 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
                                 episode.overview!,
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(
-                                      color: isNeon
-                                          ? AppColorScheme.onSurface
+                                      color: AppColorScheme.accentTitles
+                                          ? AppColorScheme.accentSecondary
                                           : AppColorScheme.onSurface.withValues(
                                               alpha: 0.7,
                                             ),
@@ -16945,9 +16960,7 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
                             borderRadius: AppRadius.circular(8),
                             border: Border.fromBorderSide(
                               ThemeRegistry.active.borders.focusBorder.copyWith(
-                                color: isNeon
-                                    ? AppColorScheme.accent
-                                    : focusColor,
+                                color: focusColor,
                                 width: 1.5,
                               ),
                             ),
@@ -17045,7 +17058,6 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
   @override
   Widget build(BuildContext context) {
     final episode = widget.episode;
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final desktopScale = _desktopUiScale();
     final epNum = episode.indexNumber;
     final runtime = episode.runtime;
@@ -17111,7 +17123,7 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
             child: Container(
               height: isMobile ? 90.0 : 110.0 * desktopScale,
               decoration: BoxDecoration(
-                color: isNeon
+                color: AppColorScheme.outlinePanels
                     ? Colors.transparent
                     : Colors.white.withValues(alpha: 0.06),
                 borderRadius: AppRadius.circular(8),
@@ -17211,7 +17223,7 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
                                 episodeCardTitle(context, episode.name, epNum),
                                 style: Theme.of(context).textTheme.titleSmall
                                     ?.copyWith(
-                                      color: isNeon
+                                      color: AppColorScheme.accentTitles
                                           ? AppColorScheme.accent
                                           : AppColorScheme.onSurface,
                                       fontWeight: FontWeight.w600,
@@ -17272,8 +17284,8 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
                                   episode.overview!,
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(
-                                        color: isNeon
-                                            ? AppColorScheme.onSurface
+                                        color: AppColorScheme.accentTitles
+                                            ? AppColorScheme.accentSecondary
                                             : AppColorScheme.onSurface
                                                   .withValues(alpha: 0.7),
                                       ),
@@ -17298,17 +17310,15 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
                                 ? Border.fromBorderSide(
                                     ThemeRegistry.active.borders.focusBorder
                                         .copyWith(
-                                          color: isNeon
-                                              ? AppColorScheme.accent
-                                              : focusColor,
+                                          color: focusColor,
                                           width: 1.5,
                                         ),
                                   )
                                 : Border.fromBorderSide(
                                     ThemeRegistry.active.borders.focusBorder
                                         .copyWith(
-                                          color: isNeon
-                                              ? const Color(0xFF00FFFF)
+                                          color: AppColorScheme.edgeGlow
+                                              ? AppColorScheme.accentSecondary
                                               : AppColorScheme.accent
                                                     .withValues(alpha: 0.7),
                                           width: 1.5,
@@ -17701,7 +17711,6 @@ class _ExpandableBiographyState extends State<ExpandableBiography> {
           .get(UserPreferences.focusColor)
           .colorValue,
     );
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -17800,16 +17809,12 @@ class _ExpandableBiographyState extends State<ExpandableBiography> {
                         borderRadius: AppRadius.circular(12),
                         border: Border.all(
                           color: _focused
-                              ? (isNeon ? AppColorScheme.accent : focusColor)
+                              ? focusColor
                               : Colors.white.withValues(alpha: 0.08),
                           width: _focused ? 1.5 : 1.0,
                         ),
                         color: _focused
-                            ? (isNeon
-                                  ? AppColorScheme.accent.withValues(
-                                      alpha: 0.04,
-                                    )
-                                  : focusColor.withValues(alpha: 0.04))
+                            ? focusColor.withValues(alpha: 0.04)
                             : Colors.white.withValues(alpha: 0.02),
                       )
                     : const BoxDecoration(),

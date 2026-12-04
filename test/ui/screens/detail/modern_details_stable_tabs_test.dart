@@ -13,6 +13,7 @@ import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/data/viewmodels/seerr_media_detail_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
+import 'package:moonfin/ui/widgets/offline_aware_image.dart';
 import 'package:moonfin/ui/widgets/rating_display.dart';
 import 'package:moonfin/preference/detail_section_layout.dart';
 import 'package:moonfin/preference/preference_constants.dart';
@@ -171,7 +172,7 @@ void main() {
         rawData: const {'Id': 'series-1', 'Name': 'Arcane', 'Type': 'Series'},
       );
 
-  Widget buildTestWidget({FocusNode? initialFocusNode}) {
+  Widget buildTestWidget({FocusNode? initialFocusNode, String? backdropUrl}) {
     return MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -180,7 +181,7 @@ void main() {
           viewModel: vm,
           prefs: prefs,
           initialFocusNode: initialFocusNode,
-          backdropUrl: ValueNotifier<String?>(null),
+          backdropUrl: ValueNotifier<String?>(backdropUrl),
           onSelectedMediaSourceChanged: (_) {},
           actionsExpanded: false,
           onActionsExpandedChanged: (_) {},
@@ -237,6 +238,51 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.byType(RatingsRow), findsWidgets);
+  });
+
+  testWidgets('Kids Mode leaves the ratings off', (tester) async {
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
+    when(() => vm.item).thenReturn(AggregatedItem(
+      id: 'movie-1',
+      serverId: 'server-1',
+      rawData: const {
+        'Id': 'movie-1',
+        'Name': 'Arcane',
+        'Type': 'Movie',
+        'CommunityRating': 8.1,
+        'UserData': {'Rating': 9.0},
+      },
+    ));
+
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(RatingsRow), findsNothing);
+  });
+
+  testWidgets('with the backdrop switched off only the background is left', (
+    tester,
+  ) async {
+    const url = 'http://server/backdrop.jpg';
+    final backdrop = find.byWidgetPredicate(
+      (w) => w is OfflineAwareImage && w.imageUrl == url,
+    );
+    when(() => vm.item).thenReturn(AggregatedItem(
+      id: 'movie-1',
+      serverId: 'server-1',
+      rawData: const {'Id': 'movie-1', 'Name': 'Arcane', 'Type': 'Movie'},
+    ));
+
+    await tester.pumpWidget(buildTestWidget(backdropUrl: url));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(backdrop, findsOneWidget);
+
+    await prefs.set(UserPreferences.detailsBackdropEnabled, false);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(buildTestWidget(backdropUrl: url));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(backdrop, findsNothing);
   });
 
   testWidgets('Series reserves Seasons tab at index 0 and renders SkeletonHomeRow while seasons are empty', (tester) async {

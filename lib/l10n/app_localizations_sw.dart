@@ -586,6 +586,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get recommendationSystemTmdb => 'Ufanano wa TMDb';
 
   @override
+  String get recommendationSystemHybrid => 'Hybrid';
+
+  @override
   String get recommendationsApplyParentalRatingCap =>
       'Tumia Kikomo cha Ukadiriaji wa Wazazi?';
 
@@ -3304,6 +3307,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get focusBorderColor => 'Lenga Rangi ya Mpaka';
 
   @override
+  String get focusColorThemeDefault => 'Theme Default';
+
+  @override
   String get watchedIndicators => 'Viashiria Vilivyotazamwa';
 
   @override
@@ -3828,6 +3834,10 @@ class AppLocalizationsSw extends AppLocalizations {
       'Customize how many action buttons appear before folding into the More Actions menu.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
 
   @override
@@ -4009,6 +4019,10 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+
+  @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Shown on pages Minimalist hands to Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Guest appearances';
@@ -12827,6 +12841,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get themeStoreInvalidMessage => 'Mandhari hii haikuweza kupakiwa.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Couldn\'t download this theme. Check your connection and try again.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return '\"$themeName\" imehifadhiwa.';
   }
@@ -12845,12 +12863,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get savedThemesTitle => 'Mandhari zilizohifadhiwa';
 
   @override
-  String get savedThemesDescription =>
-      'Hizi ni mandhari zilizopakuliwa kutoka kwa programu-jalizi ya Moonfin kwa seva ya sasa. Kufuta huondoa nakala hii ya ndani pekee.';
-
-  @override
   String get savedThemesEmpty =>
       'Hakuna mandhari zilizohifadhiwa zilizopatikana kwa seva hii.';
+
+  @override
+  String get savedThemesListDescription =>
+      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12863,6 +12881,34 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'Dhibiti mandhari za programu-jalizi zilizopakuliwa kwenye kifaa hiki';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themePreviewKeep => 'Keep';
+
+  @override
+  String get themePreviewRevert => 'Revert';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName has its own layout';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Use its layout on this device too? It changes: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Use its layout';
+
+  @override
+  String get themeLayoutKeepMine => 'Keep mine';
+
+  @override
+  String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
   String get themeEditor => 'Kihariri cha Mandhari';

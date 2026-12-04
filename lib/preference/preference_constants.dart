@@ -1,3 +1,5 @@
+import 'package:moonfin_design/moonfin_design.dart' show ThemeRegistry;
+
 enum SubtitleMode {
   flagged,
   always,
@@ -370,6 +372,8 @@ enum GlassSettledQuality { unset, minimal, standard, premium }
 enum OledMode { off, subtle, vivid }
 
 enum AppTheme {
+  /// Follows the active theme's focus border. Carried as `''` on the wire.
+  themeDefault(null),
   white(0xFFFFFFFF),
   black(0xFF000000),
   gray(0xFF808080),
@@ -387,8 +391,11 @@ enum AppTheme {
   neonPulseMagenta(0xFFFF2E92),
   eightBitGold(0xFFFFCD75);
 
-  const AppTheme(this.colorValue);
-  final int colorValue;
+  const AppTheme(this._colorValue);
+  final int? _colorValue;
+
+  int get colorValue =>
+      _colorValue ?? ThemeRegistry.active.borders.focusBorder.color.toARGB32();
 }
 
 enum VisualThemeId {
@@ -473,11 +480,13 @@ enum MusicLibraryStyle {
   immersive;
 }
 
-/// Selectable algorithm source for similarity recommendation system.
+/// Selectable algorithm source for similarity recommendation system. Hybrid
+/// leads with the server's picks and tops them up from Moonfin's own.
 enum RecommendationSystemSource {
   local,
   server,
-  online;
+  online,
+  hybrid;
 }
 
 /// Default mobile (portrait phone) view for the Live TV guide: a Now/Next

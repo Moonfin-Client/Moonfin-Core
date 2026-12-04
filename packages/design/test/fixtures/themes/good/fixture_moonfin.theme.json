@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 2,
+  "id": "fixture_moonfin",
+  "displayName": "Moonfin",
+  "colors": {
+    "background": "#FF101010",
+    "onBackground": "#FFFFFFFF",
+    "surface": "#FF1A1A1A",
+    "onSurface": "#FFFFFFFF",
+    "surfaceVariant": "#FF252525",
+    "scrim": "#CC000000",
+    "accent": "#FF00A4DC",
+    "onAccent": "#FFFFFFFF",
+    "buttonNormal": "#FF2A2A2A",
+    "buttonFocused": "#FFFFFFFF",
+    "buttonDisabled": "#FF1E1E1E",
+    "buttonActive": "#FF00A4DC",
+    "onButtonNormal": "#FFFFFFFF",
+    "onButtonFocused": "#FF00A4DC",
+    "onButtonDisabled": "#FF666666",
+    "inputBackground": "#FF2A2A2A",
+    "inputFocused": "#FF2A2A2A",
+    "inputBorder": "#FF404040",
+    "inputBorderFocused": "#FF00A4DC",
+    "rangeTrack": "#FF404040",
+    "rangeProgress": "#FF00A4DC",
+    "rangeThumb": "#FF00A4DC",
+    "seekbarBuffered": "#CC404040",
+    "badgeBackground": "#FF00A4DC",
+    "onBadge": "#FFFFFFFF",
+    "badgeUnplayed": "#FF00A4DC",
+    "badgeWatched": "#FF4CAF50",
+    "recordingActive": "#FFF44336",
+    "recordingScheduled": "#FFFF9800",
+    "accentSecondary": "#FF00F0FF"
+  },
+  "borders": {
+    "cardBorder": {
+      "color": "#00000000",
+      "width": 1.0
+    },
+    "chipBorder": {
+      "color": "#558EC8F0",
+      "width": 1.0
+    },
+    "focusBorder": {
+      "color": "#FF00A4DC",
+      "width": 2.0
+    },
+    "cardRadius": 8.0,
+    "chipRadius": 999.0,
+    "chipBackground": "#1F8EC8F0",
+    "focusGlow": []
+  },
+  "semantic": {
+    "statusAvailable": "#FF22C55E",
+    "statusRequested": "#FF9333EA",
+    "statusPending": "#FFEAB308",
+    "statusDownloading": "#FF6366F1",
+    "statusError": "#FFEF4444",
+    "mediaTypeBadgeMovie": "#FF3B82F6",
+    "mediaTypeBadgeShow": "#FF8B5CF6"
+  },
+  "book": {
+    "background": "#FF0F182A",
+    "accent": "#FF32B9E8",
+    "mutedText": "#FF9EDBFF",
+    "primaryText": "#FFDCEFFF",
+    "sectionTitle": "#FFFFE6C3",
+    "divider": "#223E5F82",
+    "placeholder": "#FF2C77B7",
+    "shadow": "#24000000",
+    "gradientTop": "#FF18263D",
+    "gradientBottom": "#FF0B1424",
+    "inactiveChip": "#556388A8",
+    "placeholderPalette": [
+      "#FF1A5C9A",
+      "#FF2E7D32",
+      "#FF6A1B9A",
+      "#FF00695C",
+      "#FFC62828",
+      "#FF4527A0",
+      "#FF558B2F",
+      "#FF283593",
+      "#FF4E342E",
+      "#FF00838F"
+    ]
+  }
+}

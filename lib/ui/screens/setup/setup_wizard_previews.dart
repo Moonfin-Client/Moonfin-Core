@@ -3443,32 +3443,39 @@ const _sampleDetailButtons = [
 /// The buttons after Play as the Detail Buttons settings have them on this
 /// kind of device, in their order, without the hidden ones, and cut to the
 /// number on screen with More holding the rest. [auto] is how many the style
-/// fits when that number is left on Auto. Styles whose More is a menu fold as
-/// soon as the number is reached, the others keep a last button that would
-/// only have been swapped for More.
+/// fits when that number is left on Auto, and with [capped] also the most it
+/// ever fits. Styles whose More is a menu fold as soon as the number is
+/// reached, the others keep a last button that would only have been swapped
+/// for More.
 List<(IconData, String)> _detailButtons(
   BuildContext context, {
   required int auto,
   bool menu = true,
+  bool capped = false,
 }) {
   final l10n = AppLocalizations.of(context);
   final prefs = GetIt.instance<UserPreferences>();
-  final hidden = detailButtonLayout.hidden(prefs);
+  final hidden = previewValue(
+    context,
+    detailButtonLayout.hiddenPreference,
+  ).split(',');
   final shown = [
     for (final button in detailButtonLayout.ordered(
       _sampleDetailButtons,
       (button) => button.id,
       prefs,
+      order: previewValue(context, detailButtonLayout.orderPreference),
     ))
       if (!hidden.contains(button.id)) button,
   ];
   final limit = previewValue(context, UserPreferences.detailButtonsMaxVisible);
-  final visible = switch (limit) {
+  final wanted = switch (limit) {
     -1 => shown.length,
     > 0 when !menu && shown.length <= limit => shown.length,
     > 0 => limit - 1,
     _ => auto,
   };
+  final visible = capped && wanted > auto ? auto : wanted;
   return [
     for (final button in shown.take(visible)) (button.icon, button.label(l10n)),
     if (shown.length > visible) (Icons.more_horiz_rounded, l10n.more),
@@ -3484,7 +3491,10 @@ List<(DetailMetadataItem, String)> _detailMeta(
   String genreJoin = ' • ',
 }) {
   final prefs = GetIt.instance<UserPreferences>();
-  final hidden = detailMetadataLayout.hidden(prefs);
+  final hidden = previewValue(
+    context,
+    detailMetadataLayout.hiddenPreference,
+  ).split(',');
   final showFullDate = previewValue(context, UserPreferences.detailShowFullDate);
   final locale = Localizations.maybeLocaleOf(context)?.toString();
   String? yearText() {
@@ -3510,6 +3520,7 @@ List<(DetailMetadataItem, String)> _detailMeta(
       DetailMetadataItem.values,
       (entry) => entry.id,
       prefs,
+      order: previewValue(context, detailMetadataLayout.orderPreference),
     ))
       if (!hidden.contains(entry.id))
         if (textOf(entry) case final text?) (entry, text),
@@ -4006,13 +4017,17 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
                 )
               : _artwork(item.backdropUrl),
         ),
-      const DecoratedBox(
+      DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xCC000000), Color(0x66000000), Color(0xCC000000)],
-            stops: [0.0, 0.3, 1.0],
+            colors: [
+              AppColorScheme.scrim.withAlpha(0xCC),
+              AppColorScheme.scrim.withAlpha(0x66),
+              AppColorScheme.scrim.withAlpha(0xCC),
+            ],
+            stops: const [0.0, 0.3, 1.0],
           ),
         ),
       ),
@@ -4342,7 +4357,7 @@ Widget _stageDetail(BuildContext context, MediaBarSlideItem item) {
   final l10n = AppLocalizations.of(context);
   final landscape = _detailLandscape;
   final posterWidth = landscape ? 258.0 : 160.0;
-  final buttons = _detailButtons(context, auto: 3);
+  final buttons = _detailButtons(context, auto: 3, capped: true);
 
   final poster = SizedBox(
     width: posterWidth,
@@ -4630,7 +4645,7 @@ Widget _premiereDetail(BuildContext context, MediaBarSlideItem item) {
 Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
   final phone = !_detailLandscape;
   final l10n = AppLocalizations.of(context);
-  final buttons = _detailButtons(context, auto: 4);
+  final buttons = _detailButtons(context, auto: 4, capped: true);
   final meta = _modernDetailMeta(context, item);
   const glass = Color(0xE6303036);
   const muted = Color(0x99EBEBF5);
@@ -5019,7 +5034,7 @@ Widget _quickLookDetail(BuildContext context, List<MediaBarSlideItem> items) {
   final landscape = _detailLandscape;
   final item = items.first;
   final meta = [for (final (_, text) in _detailMeta(context, item)) text].join(' · ');
-  final buttons = _detailButtons(context, auto: 4);
+  final buttons = _detailButtons(context, auto: 4, capped: true);
   final surface = Color.alphaBlend(
     AppColorScheme.onSurface.withValues(alpha: 0.03),
     AppColorScheme.background,

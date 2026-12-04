@@ -709,6 +709,10 @@
   "@recommendationSystemTmdb": {
     "description": "Recommendation system option: TMDb Similarity"
   },
+  "recommendationSystemHybrid": "Hybrid",
+  "@recommendationSystemHybrid": {
+    "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
+  },
   "recommendationsApplyParentalRatingCap": "Apply Rating Limit to Recommendations",
   "@recommendationsApplyParentalRatingCap": {
     "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
@@ -4493,6 +4497,10 @@
   "@focusBorderColor": {
     "description": "Setting for focus border color"
   },
+  "focusColorThemeDefault": "Theme Default",
+  "@focusColorThemeDefault": {
+    "description": "Focus border color option that uses the active theme's own focus color"
+  },
   "watchedIndicators": "Watched Indicators",
   "@watchedIndicators": {
     "description": "Setting for watched indicator display"
@@ -5155,6 +5163,10 @@
   "@actionButtonsOnScreenDescription": {
     "description": "Subtitle explaining how action buttons overflow into More Actions"
   },
+  "actionButtonsOnScreenCappedDescription": "Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.",
+  "@actionButtonsOnScreenCappedDescription": {
+    "description": "Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row"
+  },
   "actionButtonsOnScreenAuto": "Auto (Theme Default)",
   "@actionButtonsOnScreenAuto": {
     "description": "Option showing theme default number of action buttons"
@@ -5386,6 +5398,10 @@
   "detailSectionPersonLinksSubtitle": "IMDb, TMDB and social media",
   "@detailSectionPersonLinksSubtitle": {
     "description": "Subtitle under the person links section switch"
+  },
+  "detailSectionMinimalistFallbackSubtitle": "Shown on pages Minimalist hands to Spotlight",
+  "@detailSectionMinimalistFallbackSubtitle": {
+    "description": "Subtitle under a Details section switch that the Minimalist style only shows on the pages it leaves to the Spotlight style"
   },
   "detailSectionGuestAppearances": "Guest appearances",
   "@detailSectionGuestAppearances": {
@@ -11920,6 +11936,10 @@
   "themeStoreSaveAndApply": "Save & apply",
   "themeStoreSaved": "Saved",
   "themeStoreInvalidMessage": "This theme couldn't be loaded.",
+  "themeStoreNetworkErrorMessage": "Couldn't download this theme. Check your connection and try again.",
+  "@themeStoreNetworkErrorMessage": {
+    "description": "Shown when a Theme Store theme can't be downloaded because the network failed"
+  },
   "themeStoreSavedMessage": "Saved \"{themeName}\".",
   "@themeStoreSavedMessage": {
     "description": "Status message shown after saving a Theme Store theme",
@@ -11948,8 +11968,11 @@
     }
   },
   "savedThemesTitle": "Saved Themes",
-  "savedThemesDescription": "These are themes downloaded from the Moonfin plugin for the current server. Deleting removes only this local copy.",
   "savedThemesEmpty": "No saved themes were found for this server.",
+  "savedThemesListDescription": "Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.",
+  "@savedThemesListDescription": {
+    "description": "Description at the top of the Saved Themes screen, which lists server and Theme Store themes"
+  },
   "savedThemesCurrentThemeId": "{themeId} • Currently active",
   "@savedThemesCurrentThemeId": {
     "description": "Subtitle showing the saved theme id when it is currently selected",
@@ -11961,6 +11984,48 @@
   },
   "savedThemesDeleteTooltip": "Delete saved theme",
   "savedThemesManageSubtitle": "Manage downloaded plugin themes on this device",
+  "themePreview": "Preview",
+  "@themePreview": {
+    "description": "Button that draws a theme on screen without saving it"
+  },
+  "themePreviewKeep": "Keep",
+  "@themePreviewKeep": {
+    "description": "Button in the theme preview bar that picks the theme being previewed"
+  },
+  "themePreviewRevert": "Revert",
+  "@themePreviewRevert": {
+    "description": "Button in the theme preview bar that goes back to the theme shown before the preview"
+  },
+  "themeLayoutPromptTitle": "{themeName} has its own layout",
+  "@themeLayoutPromptTitle": {
+    "description": "Title of the question asked after picking a theme that comes with its own layout settings",
+    "placeholders": {
+      "themeName": {
+        "type": "String"
+      }
+    }
+  },
+  "themeLayoutPromptMessage": "Use its layout on this device too? It changes: {settings}.",
+  "@themeLayoutPromptMessage": {
+    "description": "Body of the theme layout question. settings is a comma separated list of the setting names it would change",
+    "placeholders": {
+      "settings": {
+        "type": "String"
+      }
+    }
+  },
+  "themeLayoutUse": "Use its layout",
+  "@themeLayoutUse": {
+    "description": "Button that applies a picked theme's layout settings on this device"
+  },
+  "themeLayoutKeepMine": "Keep mine",
+  "@themeLayoutKeepMine": {
+    "description": "Button that keeps the user's own layout settings after picking a theme that has its own"
+  },
+  "themeLayoutRestore": "Restore my previous layout",
+  "@themeLayoutRestore": {
+    "description": "Theme screen action that puts back the layout settings a theme's layout replaced"
+  },
   "themeEditor": "Theme Editor",
   "themeEditorSubtitle": "Open the Moonfin Theme Editor in your browser",
   "homeScreen": "Home Screen",

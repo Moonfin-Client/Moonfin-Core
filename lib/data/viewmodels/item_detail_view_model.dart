@@ -240,6 +240,21 @@ RecommendationSystemSource similarItemsSource({
   return setting;
 }
 
+/// Two lists of picks as one, [primary] first, with nothing in it twice and
+/// no more than [limit] of them.
+@visibleForTesting
+List<AggregatedItem> mergeRecommendations(
+  List<AggregatedItem> primary,
+  List<AggregatedItem> secondary,
+  int limit,
+) {
+  final seen = <String>{};
+  return [
+    for (final item in [...primary, ...secondary])
+      if (seen.add(item.id)) item,
+  ].take(limit).toList();
+}
+
 class ItemDetailViewModel extends ChangeNotifier {
   static const _episodeOverviewFields = 'Overview,RunTimeTicks,UserData';
 
@@ -2765,59 +2780,45 @@ class ItemDetailViewModel extends ChangeNotifier {
           );
 
           if (sourceSetting == RecommendationSystemSource.server) {
-            final data = await _client.itemsApi.getSimilarItems(
-              itemId,
-              limit: _similarLimit,
-              bypass: 'moonfin',
-            );
-            final items = (data['Items'] as List?) ?? [];
-            _similar = _mapItems(items);
+            _similar = await _serverSimilar();
             _similarSource = SimilarSource.jellyfin;
             return;
           }
 
-          final isLocal = sourceSetting == RecommendationSystemSource.local;
-
-          // Auto-detect server recommendations via Moonbase if "Moonfin Recommends" is selected
-          // and Moonbase announces recommendationsSupported.
-          if (isLocal && GetIt.instance.isRegistered<PluginSyncService>()) {
-            final pluginSync = GetIt.instance<PluginSyncService>();
-            if (pluginSync.recommendationsSupported) {
-              try {
-                final data = await pluginSync.fetchSimilarItems(
-                  _client,
-                  itemId,
-                  limit: _similarLimit,
-                );
-                final items = (data?['Items'] as List?) ?? [];
-                if (items.isNotEmpty) {
-                  _similar = _mapItems(items);
-                  _similarSource = SimilarSource.moonfin;
-                  return;
-                }
-              } catch (e) {
-                debugPrint('[ItemDetailViewModel] Moonbase server recommendation failed, falling back to local: $e');
-              }
+          if (sourceSetting == RecommendationSystemSource.hybrid) {
+            final picks = await Future.wait([
+              _serverSimilar().catchError((_) => <AggregatedItem>[]),
+              _moonfinSimilar(item).catchError((_) => <AggregatedItem>[]),
+            ]);
+            final merged = mergeRecommendations(picks[0], picks[1], _similarLimit);
+            if (merged.isNotEmpty) {
+              _similar = merged;
+              _similarSource = SimilarSource.moonfin;
+              return;
             }
-          }
-
-          final serverId = _serverId ?? _client.baseUrl;
-          final dataSource = GetIt.instance<RowDataSource>();
-
-          final recommended = await dataSource.getRecommendations(
-            serverId: serverId,
-            baseItem: item,
-            isLocal: isLocal,
-            limit: _similarLimit,
-            includeWatched: true,
-          );
-          // Only short-circuit when we actually have results. An empty list (e.g.
-          // the online source without Seerr configured, or no local matches)
-          // falls through to Jellyfin's similar-items below.
-          if (recommended.isNotEmpty) {
-            _similar = recommended;
-            _similarSource = isLocal ? SimilarSource.moonfin : SimilarSource.tmdb;
-            return;
+          } else if (sourceSetting == RecommendationSystemSource.local) {
+            final recommended = await _moonfinSimilar(item);
+            if (recommended.isNotEmpty) {
+              _similar = recommended;
+              _similarSource = SimilarSource.moonfin;
+              return;
+            }
+          } else {
+            final recommended = await GetIt.instance<RowDataSource>()
+                .getRecommendations(
+                  serverId: _serverId ?? _client.baseUrl,
+                  baseItem: item,
+                  isLocal: false,
+                  limit: _similarLimit,
+                  includeWatched: true,
+                );
+            // An empty list, such as the online source without Seerr set up,
+            // falls through to the server's similar items below.
+            if (recommended.isNotEmpty) {
+              _similar = recommended;
+              _similarSource = SimilarSource.tmdb;
+              return;
+            }
           }
         } catch (e) {
           debugPrint('[ItemDetailViewModel] Custom recommendation system failed: $e');
@@ -2834,6 +2835,44 @@ class ItemDetailViewModel extends ChangeNotifier {
       _similarInitialLoadComplete = true;
       notifyListeners();
     }
+  }
+
+  /// The server's own similar items, without Moonfin's plugin standing in.
+  Future<List<AggregatedItem>> _serverSimilar() async {
+    final data = await _client.itemsApi.getSimilarItems(
+      itemId,
+      limit: _similarLimit,
+      bypass: 'moonfin',
+    );
+    return _mapItems((data['Items'] as List?) ?? []);
+  }
+
+  /// Moonfin Recommends: Moonbase scores the library when it says it can, and
+  /// otherwise this device does.
+  Future<List<AggregatedItem>> _moonfinSimilar(AggregatedItem item) async {
+    if (GetIt.instance.isRegistered<PluginSyncService>()) {
+      final pluginSync = GetIt.instance<PluginSyncService>();
+      if (pluginSync.recommendationsSupported) {
+        try {
+          final data = await pluginSync.fetchSimilarItems(
+            _client,
+            itemId,
+            limit: _similarLimit,
+          );
+          final items = (data?['Items'] as List?) ?? [];
+          if (items.isNotEmpty) return _mapItems(items);
+        } catch (e) {
+          debugPrint('[ItemDetailViewModel] Moonbase server recommendation failed, falling back to local: $e');
+        }
+      }
+    }
+    return GetIt.instance<RowDataSource>().getRecommendations(
+      serverId: _serverId ?? _client.baseUrl,
+      baseItem: item,
+      isLocal: true,
+      limit: _similarLimit,
+      includeWatched: true,
+    );
   }
 
   Future<void> _loadRatings() async {

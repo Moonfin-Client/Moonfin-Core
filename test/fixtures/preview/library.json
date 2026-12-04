@@ -1,0 +1,355 @@
+{
+ "version": 1,
+ "licenseLine": "Test fixture: solid colors, no license needed.",
+ "credits": [],
+ "views": [
+  {
+   "Id": "000000000000000000000000005a0001",
+   "Name": "Movies",
+   "Type": "CollectionFolder",
+   "CollectionType": "movies"
+  },
+  {
+   "Id": "000000000000000000000000005a0002",
+   "Name": "Shows",
+   "Type": "CollectionFolder",
+   "CollectionType": "tvshows"
+  },
+  {
+   "Id": "000000000000000000000000005a0003",
+   "Name": "Music",
+   "Type": "CollectionFolder",
+   "CollectionType": "music"
+  },
+  {
+   "Id": "000000000000000000000000005a0004",
+   "Name": "Books",
+   "Type": "CollectionFolder",
+   "CollectionType": "books"
+  }
+ ],
+ "items": [
+  {
+   "Id": "000000000000000000000000005a000a",
+   "Name": "Blue Harbor",
+   "Type": "Movie",
+   "ParentId": "000000000000000000000000005a0001",
+   "ProductionYear": 2020,
+   "RunTimeTicks": 54000000000,
+   "CommunityRating": 7.5,
+   "OfficialRating": "PG",
+   "Genres": [
+    "Drama"
+   ],
+   "MediaType": "Video",
+   "Overview": "A short sample film for the theme preview.",
+   "PremiereDate": "2020-05-01T00:00:00.0000000Z",
+   "ImageTags": {
+    "Primary": "p",
+    "Logo": "l"
+   },
+   "BackdropImageTags": [
+    "b"
+   ],
+   "UserData": {
+    "Played": false,
+    "PlaybackPositionTicks": 0,
+    "IsFavorite": false
+   }
+  },
+  {
+   "Id": "000000000000000000000000005a000b",
+   "Name": "Night Train",
+   "Type": "Movie",
+   "ParentId": "000000000000000000000000005a0001",
+   "ProductionYear": 2021,
+   "RunTimeTicks": 54000000000,
+   "CommunityRating": 7.5,
+   "OfficialRating": "PG",
+   "Genres": [
+    "Drama"
+   ],
+   "MediaType": "Video",
+   "Overview": "A short sample film for the theme preview.",
+   "PremiereDate": "2021-05-01T00:00:00.0000000Z",
+   "ImageTags": {
+    "Primary": "p",
+    "Logo": "l"
+   },
+   "BackdropImageTags": [
+    "b"
+   ],
+   "UserData": {
+    "Played": false,
+    "PlaybackPositionTicks": 0,
+    "IsFavorite": false
+   }
+  },
+  {
+   "Id": "000000000000000000000000005a0014",
+   "Name": "Harbor Lights",
+   "Type": "Series",
+   "ParentId": "000000000000000000000000005a0002",
+   "ProductionYear": 2024,
+   "Overview": "A sample series.",
+   "Genres": [
+    "Comedy"
+   ],
+   "IsFolder": true,
+   "UserData": {
+    "Played": false,
+    "UnplayedItemCount": 2,
+    "IsFavorite": false
+   },
+   "ImageTags": {
+    "Primary": "p"
+   },
+   "BackdropImageTags": [
+    "b"
+   ]
+  },
+  {
+   "Id": "000000000000000000000000005a0015",
+   "Name": "Season 1",
+   "Type": "Season",
+   "ParentId": "000000000000000000000000005a0014",
+   "SeriesId": "000000000000000000000000005a0014",
+   "SeriesName": "Harbor Lights",
+   "IndexNumber": 1,
+   "IsFolder": true,
+   "ImageTags": {
+    "Primary": "p"
+   },
+   "BackdropImageTags": [],
+   "UserData": {
+    "Played": false,
+    "PlaybackPositionTicks": 0,
+    "IsFavorite": false
+   }
+  },
+  {
+   "Id": "000000000000000000000000005a0016",
+   "Name": "Episode 1",
+   "Type": "Episode",
+   "ParentId": "000000000000000000000000005a0015",
+   "SeriesId": "000000000000000000000000005a0014",
+   "SeasonId": "000000000000000000000000005a0015",
+   "SeriesName": "Harbor Lights",
+   "SeasonName": "Season 1",
+   "IndexNumber": 1,
+   "ParentIndexNumber": 1,
+   "RunTimeTicks": 15000000000,
+   "MediaType": "Video",
+   "ImageTags": {
+    "Thumb": "t"
+   },
+   "BackdropImageTags": [],
+   "UserData": {
+    "Played": false,
+    "PlaybackPositionTicks": 0,
+    "IsFavorite": false
+   }
+  },
+  {
+   "Id": "000000000000000000000000005a0017",
+   "Name": "Episode 2",
+   "Type": "Episode",
+   "ParentId": "000000000000000000000000005a0015",
+   "SeriesId": "000000000000000000000000005a0014",
+   "SeasonId": "000000000000000000000000005a0015",
+   "SeriesName": "Harbor Lights",
+   "SeasonName": "Season 1",
+   "IndexNumber": 2,
+   "ParentIndexNumber": 1,
+   "RunTimeTicks": 15000000000,
+   "MediaType": "Video",
+   "ImageTags": {
+    "Thumb": "t"
+   },
+   "BackdropImageTags": [],
+   "UserData": {
+    "Played": false,
+    "PlaybackPositionTicks": 0,
+    "IsFavorite": false
+   }
+  },
+  {
+   "Id": "000000000000000000000000005a001e",
+   "Name": "Tide Songs",
+   "Type": "MusicAlbum",
+   "ParentId": "000000000000000000000000005a0003",
+   "AlbumArtist": "The Samples",
+   "Artists": [
+    "The Samples"
+   ],
+   "IsFolder": true,
+   "ProductionYear": 2023,
+   "ImageTags": {
+    "Primary": "p"
+   },
+   "BackdropImageTags": [],
+   "UserData": {
+    "Played": false,
+    "PlaybackPositionTicks": 0,
+    "IsFavorite": false
+   }
+  },
+  {
+   "Id": "000000000000000000000000005a001f",
+   "Name": "Track 1",
+   "Type": "Audio",
+   "ParentId": "000000000000000000000000005a001e",
+   "AlbumId": "000000000000000000000000005a001e",
+   "Album": "Tide Songs",
+   "AlbumArtist": "The Samples",
+   "Artists": [
+    "The Samples"
+   ],
+   "IndexNumber": 1,
+   "RunTimeTicks": 1800000000,
+   "MediaType": "Audio",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "Played": false,
+    "PlaybackPositionTicks": 0,
+    "IsFavorite": false
+   }
+  },
+  {
+   "Id": "000000000000000000000000005a0020",
+   "Name": "Track 2",
+   "Type": "Audio",
+   "ParentId": "000000000000000000000000005a001e",
+   "AlbumId": "000000000000000000000000005a001e",
+   "Album": "Tide Songs",
+   "AlbumArtist": "The Samples",
+   "Artists": [
+    "The Samples"
+   ],
+   "IndexNumber": 2,
+   "RunTimeTicks": 1800000000,
+   "MediaType": "Audio",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "Played": false,
+    "PlaybackPositionTicks": 0,
+    "IsFavorite": false
+   }
+  },
+  {
+   "Id": "000000000000000000000000005a0028",
+   "Name": "The Quiet Shore",
+   "Type": "Book",
+   "ParentId": "000000000000000000000000005a0004",
+   "MediaType": "Book",
+   "Overview": "A sample book.",
+   "ImageTags": {
+    "Primary": "p"
+   },
+   "BackdropImageTags": [],
+   "UserData": {
+    "Played": false,
+    "PlaybackPositionTicks": 0,
+    "IsFavorite": false
+   }
+  }
+ ],
+ "images": {
+  "000000000000000000000000005a000a": {
+   "Primary": "img/movie0.png",
+   "Logo": "img/movie0-logo.png",
+   "Backdrop": [
+    "img/movie0-bd.png"
+   ]
+  },
+  "000000000000000000000000005a000b": {
+   "Primary": "img/movie1.png",
+   "Logo": "img/movie1-logo.png",
+   "Backdrop": [
+    "img/movie1-bd.png"
+   ]
+  },
+  "000000000000000000000000005a0014": {
+   "Primary": "img/series.png",
+   "Backdrop": [
+    "img/series-bd.png"
+   ]
+  },
+  "000000000000000000000000005a0015": {
+   "Primary": "img/season.png"
+  },
+  "000000000000000000000000005a0016": {
+   "Thumb": "img/ep0.png"
+  },
+  "000000000000000000000000005a0017": {
+   "Thumb": "img/ep1.png"
+  },
+  "000000000000000000000000005a001e": {
+   "Primary": "img/album.png"
+  },
+  "000000000000000000000000005a0028": {
+   "Primary": "img/book.png"
+  },
+  "000000000000000000000000005a0032": {
+   "Primary": "img/ch0.png"
+  },
+  "000000000000000000000000005a0033": {
+   "Primary": "img/ch1.png"
+  }
+ },
+ "channels": [
+  {
+   "Id": "000000000000000000000000005a0032",
+   "Name": "Sample 1",
+   "Number": "101",
+   "Type": "TvChannel",
+   "ImageTags": {
+    "Primary": "c"
+   }
+  },
+  {
+   "Id": "000000000000000000000000005a0033",
+   "Name": "Sample 2",
+   "Number": "102",
+   "Type": "TvChannel",
+   "ImageTags": {
+    "Primary": "c"
+   }
+  }
+ ],
+ "programs": [
+  {
+   "ChannelId": "000000000000000000000000005a0032",
+   "Name": "Morning Tide",
+   "Overview": "News from the harbor.",
+   "Genres": [
+    "News"
+   ],
+   "IsNews": true,
+   "startOffsetMinutes": -30,
+   "durationMinutes": 60
+  },
+  {
+   "ChannelId": "000000000000000000000000005a0032",
+   "Name": "Harbor Lights",
+   "Genres": [
+    "Comedy"
+   ],
+   "IsSeries": true,
+   "startOffsetMinutes": 30,
+   "durationMinutes": 30
+  },
+  {
+   "ChannelId": "000000000000000000000000005a0033",
+   "Name": "Blue Harbor",
+   "Genres": [
+    "Drama"
+   ],
+   "IsMovie": true,
+   "startOffsetMinutes": -10,
+   "durationMinutes": 90
+  }
+ ]
+}

@@ -864,8 +864,7 @@ class _ShuffleOverlayState extends State<_ShuffleOverlay> {
     final watchedBehavior = _prefs.get(
       UserPreferences.watchedIndicatorBehavior,
     );
-    final disablePosterOpacity =
-        ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final disablePosterOpacity = AppColorScheme.edgeGlow;
 
     if (PlatformDetection.useMobileUi) {
       return _buildMobileCardsArea(

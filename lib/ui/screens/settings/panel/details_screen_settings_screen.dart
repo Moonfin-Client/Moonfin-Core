@@ -28,6 +28,8 @@ class _DetailsScreenSettingsScreenState
         MediaQuery.paddingOf(context).bottom;
     final l10n = AppLocalizations.of(context);
     final prefs = GetIt.instance<UserPreferences>();
+    // Read inside the builder, so the tiles follow a style picked here.
+    DetailScreenStyle style() => prefs.get(UserPreferences.detailScreenStyle);
     return Scaffold(
       appBar: buildSettingsAppBar(context, Text(l10n.detailsPage)),
       body: FocusScope(
@@ -153,7 +155,8 @@ class _DetailsScreenSettingsScreenState
                       onChanged: _pushPersonalizationSync,
                     ),
                   ],
-                  if (PlatformDetection.useMobileUi)
+                  if (PlatformDetection.useMobileUi &&
+                      _stylesWithBackdropSize.contains(style()))
                     StringPickerPreferenceTile(
                       preference: UserPreferences.detailsBackdropSize,
                       title: l10n.detailsBackdropSize,
@@ -166,22 +169,13 @@ class _DetailsScreenSettingsScreenState
                       },
                       onChanged: _pushPersonalizationSync,
                     ),
-                  if (prefs.get(UserPreferences.detailScreenStyle) == DetailScreenStyle.classic)
+                  if (_blurSliderBlurs(style()) case final blurs?)
                     SliderPreferenceTile(
                       preference: UserPreferences.detailsBackgroundBlurAmount,
-                      title: l10n.detailsBackgroundBlur,
-                      icon: Icons.blur_on,
-                      min: 0,
-                      max: 25,
-                      divisions: 25,
-                      labelOf: (v) => '$v',
-                      onChangeEnd: _pushPersonalizationSync,
-                    )
-                  else
-                    SliderPreferenceTile(
-                      preference: UserPreferences.detailsBackgroundBlurAmount,
-                      title: l10n.detailsBackgroundOpacity,
-                      icon: Icons.opacity,
+                      title: blurs
+                          ? l10n.detailsBackgroundBlur
+                          : l10n.detailsBackgroundOpacity,
+                      icon: blurs ? Icons.blur_on : Icons.opacity,
                       min: 0,
                       max: 25,
                       divisions: 25,
@@ -200,7 +194,9 @@ class _DetailsScreenSettingsScreenState
                   IntPickerPreferenceTile(
                     preference: UserPreferences.detailButtonsMaxVisible,
                     title: l10n.actionButtonsOnScreen,
-                    description: l10n.actionButtonsOnScreenDescription,
+                    description: _cappedButtonStyles.contains(style())
+                        ? l10n.actionButtonsOnScreenCappedDescription
+                        : l10n.actionButtonsOnScreenDescription,
                     icon: Icons.more_horiz,
                     options: {
                       0: l10n.actionButtonsOnScreenAuto,
@@ -216,6 +212,7 @@ class _DetailsScreenSettingsScreenState
                       10: '10',
                       -1: l10n.actionButtonsOnScreenAll,
                     },
+                    onChanged: _pushPersonalizationSync,
                   ),
                 ],
               ),
@@ -239,7 +236,7 @@ class _DetailsScreenSettingsScreenState
                       const _DetailSectionsScreen(),
                     ),
                   ),
-                  if (prefs.get(UserPreferences.detailScreenStyle) == DetailScreenStyle.modern)
+                  if (_showsModernTabs(style()))
                     SwitchPreferenceTile(
                       preference: UserPreferences.detailExpandedTabs,
                       title: l10n.expandedTabs,
@@ -292,7 +289,7 @@ class _DetailsScreenSettingsScreenState
                       const _MediaDescriptionVisibilityScreen(),
                     ),
                   ),
-                  if (prefs.get(UserPreferences.detailScreenStyle) == DetailScreenStyle.classic)
+                  if (_seriesThumbnailStyles.contains(style()))
                     SwitchPreferenceTile(
                       preference: UserPreferences.detailUseSeriesThumbnails,
                       title: l10n.detailUseSeriesThumbnails,
@@ -317,6 +314,8 @@ class _DetailsScreenSettingsScreenState
                         l10n.recommendationSystemJellyfin,
                       RecommendationSystemSource.online =>
                         l10n.recommendationSystemTmdb,
+                      RecommendationSystemSource.hybrid =>
+                        l10n.recommendationSystemHybrid,
                     },
                     onChanged: _pushPersonalizationSync,
                   ),
@@ -374,6 +373,48 @@ class _DetailsScreenSettingsScreenState
     );
   }
 }
+
+/// Stage, Quick Look and Frost fit only so many buttons, whatever the count
+/// setting says.
+const _cappedButtonStyles = {
+  DetailScreenStyle.stage,
+  DetailScreenStyle.quickLook,
+  DetailScreenStyle.frost,
+};
+
+/// The styles that size their backdrop to fit a phone. Premiere, Quick Look
+/// and Frost always fill the screen with it.
+const _stylesWithBackdropSize = {
+  DetailScreenStyle.classic,
+  DetailScreenStyle.modern,
+  DetailScreenStyle.spotlight,
+  DetailScreenStyle.nouveau,
+  DetailScreenStyle.minimalist,
+  DetailScreenStyle.stage,
+};
+
+/// The styles that swap an episode's still for the series artwork.
+const _seriesThumbnailStyles = {
+  DetailScreenStyle.classic,
+  DetailScreenStyle.nouveau,
+  DetailScreenStyle.minimalist,
+  DetailScreenStyle.stage,
+  DetailScreenStyle.premiere,
+};
+
+/// Every style but Classic hands some pages to Modern: a playlist, and on
+/// Stage, Premiere and Frost a person or an album. Quick Look's full page is
+/// Modern too.
+bool _showsModernTabs(DetailScreenStyle style) =>
+    style != DetailScreenStyle.classic;
+
+/// Whether the blur slider blurs the backdrop (true) or darkens it (false), or
+/// null for a style that ignores it.
+bool? _blurSliderBlurs(DetailScreenStyle style) => switch (style) {
+  DetailScreenStyle.classic || DetailScreenStyle.stage => true,
+  DetailScreenStyle.quickLook || DetailScreenStyle.frost => null,
+  _ => false,
+};
 
 List<Widget> _ratingsSettingsTiles(
   BuildContext context,

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:server_core/server_core.dart';
@@ -48,6 +49,35 @@ void main() {
           RecommendationSystemSource.local,
         );
       }
+    });
+  });
+
+  group('mergeRecommendations', () {
+    AggregatedItem item(String id) => AggregatedItem(
+      id: id,
+      serverId: 'server-1',
+      rawData: {'Id': id, 'Name': id, 'Type': 'Movie'},
+    );
+    List<String> ids(List<AggregatedItem> items) => [
+      for (final i in items) i.id,
+    ];
+
+    test('the server picks lead, then Moonfin tops up without repeats', () {
+      final merged = mergeRecommendations(
+        [item('a'), item('b')],
+        [item('b'), item('c'), item('d')],
+        20,
+      );
+      expect(ids(merged), ['a', 'b', 'c', 'd']);
+    });
+
+    test('stops at the cap', () {
+      final merged = mergeRecommendations(
+        [item('a'), item('b')],
+        [item('c'), item('d')],
+        3,
+      );
+      expect(ids(merged), ['a', 'b', 'c']);
     });
   });
 }
