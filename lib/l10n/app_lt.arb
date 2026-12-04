@@ -11247,5 +11247,23 @@
                 "type": "int"
             }
         }
+    },
+    "siloPasswordChangeTooShort": "{count, plural, =1{Naudokite bent 1 simbolį} one{Naudokite bent {count} simbolį} few{Naudokite bent {count} simbolius} other{Naudokite bent {count} simbolių}}",
+    "@siloPasswordChangeTooShort": {
+        "description": "Error in the Silo change-password dialog when the new password is shorter than the server allows",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "playlistFilterActiveCount": "{count, plural, =1{1 aktyvus} one{{count} aktyvus} few{{count} aktyvūs} other{{count} aktyvių}}",
+    "@playlistFilterActiveCount": {
+        "description": "Indicator of how many filters are currently active on a playlist",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
     }
 }
