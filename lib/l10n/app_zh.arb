@@ -18760,5 +18760,9 @@
     "readerFontMono": "单声道",
     "@readerFontMono": {
         "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerFontBook": "图书",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
     }
 }
