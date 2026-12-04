@@ -11358,5 +11358,13 @@
     "settingsSavedCustomHomeRowsSection": "Išsaugotos individualios pagrindinio ekrano eilutės",
     "@settingsSavedCustomHomeRowsSection": {
         "description": "Section header on the Custom Rows settings screen over the rows the user already saved"
+    },
+    "spotlightMoreActions": "Daugiau veiksmų",
+    "@spotlightMoreActions": {
+        "description": "Tooltip/semantics of the spotlight ellipsis button and the title of the overflow actions menu it opens"
+    },
+    "actionButtonsOnScreenCappedDescription": "Stage rodo daugiausia 5 mygtukus, Quick Look – 6, o Frost – 5 arba 6, priklausomai nuo ekrano. Likusieji yra meniu „Daugiau“.",
+    "@actionButtonsOnScreenCappedDescription": {
+        "description": "Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row"
     }
 }
