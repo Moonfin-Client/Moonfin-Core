@@ -117,7 +117,7 @@ class _MarqueeSynopsisState extends State<MarqueeSynopsis> {
       ),
     );
     return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: m.synopsisMaxWidth),
+      constraints: BoxConstraints(maxWidth: m.heroWidth),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final inline = widget.lines != null;

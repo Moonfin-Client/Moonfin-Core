@@ -42,7 +42,6 @@ class MarqueeMetrics {
     required this.kickerFont,
     required this.infoFont,
     required this.synopsisLines,
-    required this.synopsisMaxWidth,
     required this.stripHeight,
     required this.ticketWidth,
     required this.iconCell,
@@ -78,7 +77,6 @@ class MarqueeMetrics {
   final double kickerFont;
   final double infoFont;
   final int synopsisLines;
-  final double synopsisMaxWidth;
   final double stripHeight;
   final double ticketWidth;
 
@@ -111,6 +109,12 @@ class MarqueeMetrics {
 
   bool get isTv => layout == MarqueeLayout.tv;
   bool get isPhone => layout == MarqueeLayout.phone;
+
+  /// How far the hero reaches on TV and desktop: the strip's width, the
+  /// ticket and five icons. The synopsis and the tab bar stop there, so the
+  /// left column ends on one line. The phone keeps a column of 560 at most.
+  double get heroWidth =>
+      isPhone ? 560 : ticketWidth + 5 * (iconCell + stripGap);
 
   /// Whether focus shows, and the lists take it. Down to the input, not the
   /// layout: a narrow desktop window gets the phone layout and a keyboard.
@@ -154,7 +158,6 @@ class MarqueeMetrics {
           kickerFont: 11,
           infoFont: 11,
           synopsisLines: 3,
-          synopsisMaxWidth: 600,
           stripHeight: 40,
           ticketWidth: 220,
           iconCell: 40,
@@ -185,7 +188,6 @@ class MarqueeMetrics {
           kickerFont: 14 * s,
           infoFont: 13 * s,
           synopsisLines: 3,
-          synopsisMaxWidth: 580 * s,
           stripHeight: 52 * s,
           ticketWidth: 300 * s,
           iconCell: 52 * s,
@@ -215,7 +217,6 @@ class MarqueeMetrics {
           kickerFont: 12,
           infoFont: 12,
           synopsisLines: 3,
-          synopsisMaxWidth: 560,
           stripHeight: 48,
           ticketWidth: 192,
           iconCell: 48,

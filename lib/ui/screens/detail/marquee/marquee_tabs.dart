@@ -239,7 +239,13 @@ class _MarqueeTabsState extends State<MarqueeTabs> {
       alignment: m.isPhone
           ? Alignment.center
           : AlignmentDirectional.centerStart,
-      child: bar,
+      // A long show's tabs stop where the hero does and scroll from there.
+      child: m.isPhone
+          ? bar
+          : ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: m.heroWidth),
+              child: bar,
+            ),
     );
   }
 }

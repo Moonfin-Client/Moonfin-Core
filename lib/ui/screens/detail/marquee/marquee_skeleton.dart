@@ -54,7 +54,7 @@ class MarqueeSkeleton extends StatelessWidget {
     final m = MarqueeMetrics.of(context, prefs: _prefs);
     final s = m.scale;
     final phone = m.isPhone;
-    final width = phone ? m.contentWidth : m.synopsisMaxWidth;
+    final width = phone ? m.contentWidth : m.heroWidth;
     final synopsis = TextStyle(fontSize: m.infoFont + 1, height: 1.45);
     final hero = Column(
       crossAxisAlignment: phone

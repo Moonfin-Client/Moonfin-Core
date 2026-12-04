@@ -64,6 +64,8 @@ import '../../widgets/user_avatar_image.dart';
 import '../detail/detail_buttons.dart';
 import '../detail/detail_layout_metrics.dart';
 import '../detail/frost/frost_detail_content.dart' show frostStageSize;
+import '../detail/marquee/marquee_bulbs.dart';
+import '../detail/marquee/marquee_theme.dart';
 import '../home/home_backdrop.dart';
 
 /// The artwork behind every preview, shared with the home screen.
@@ -5027,75 +5029,92 @@ Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
   );
 }
 
-/// Tabs with the first one ringed in bulbs, the logo, its lines and the
-/// ticket strip (Play with its runtime stub, then the icons), and a row of
-/// chapter cards under it. A phone centers the hero.
+/// The Marquee page as it ships, at the preview's size: a movie's tabs with
+/// the first one ringed in bulbs, NOW SHOWING over the logo (not on the
+/// phone), the info line, ratings, the synopsis, the ticket with its stub
+/// and square icon tiles, the file's line, and a row of chapters. A phone
+/// centers the hero under a window onto the art.
 Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
   final l10n = AppLocalizations.of(context);
   final landscape = _detailLandscape;
   final base = AppColorScheme.background;
-  final onSurface = AppColorScheme.onSurface;
+  final onSurface = MarqueeTheme.text;
   final align = landscape
       ? CrossAxisAlignment.start
       : CrossAxisAlignment.center;
   final meta = [for (final (_, text) in _detailMeta(context, item)) text];
-  final buttons = _detailButtons(context, auto: landscape ? 5 : 4);
+  final buttons = _detailButtons(context, auto: landscape ? 5 : 3);
   final stub = item.runtime == null ? null : _runtimeText(item.runtime);
+  // The page's own sizes: desktop's on a wide preview, the phone's else.
+  final stripHeight = landscape ? 52.0 : 48.0;
+  final cell = landscape ? 52.0 : 48.0;
+  final ticketWidth = landscape ? 300.0 : 192.0;
+  final radius = MarqueeTheme.radius(stripHeight * 0.3);
+  // As wide as the strip: the ticket and five icons.
+  final heroWidth = ticketWidth + 5 * (cell + 8);
 
+  // A movie's tabs: the cast sits on its first tab.
   final tabs = DecoratedBox(
     decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(22),
+      color: MarqueeTheme.tabBar,
+      borderRadius: MarqueeTheme.circular(20),
+      border: Border.all(color: MarqueeTheme.barBorder),
     ),
-    child: Padding(
-      padding: const EdgeInsets.all(4),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        children: [
-          for (final (i, label) in [
-            l10n.movie,
-            l10n.castAndCrew,
-            l10n.extras,
-            l10n.similar,
-            l10n.details,
-          ].indexed)
-            Container(
-              height: 36,
-              constraints: const BoxConstraints(minWidth: 96),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: i == 0
-                  ? BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.92),
-                        width: 1.5,
-                      ),
-                    )
-                  : null,
-              child: Center(
-                widthFactor: 1,
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
-                    color: onSurface.withValues(alpha: i == 0 ? 1 : 0.75),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, label) in [
+          l10n.movie,
+          l10n.extras,
+          l10n.similar,
+          l10n.details,
+        ].indexed)
+          Stack(
+            children: [
+              Container(
+                height: 40,
+                constraints: BoxConstraints(minWidth: landscape ? 104 : 80),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: i == 0
+                    ? BoxDecoration(
+                        color: MarqueeTheme.pillFocusFill,
+                        borderRadius: MarqueeTheme.circular(20),
+                      )
+                    : null,
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
+                      color: i == 0 ? onSurface : MarqueeTheme.muted,
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
-      ),
+              if (i == 0)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: MarqueeBulbs(
+                      chasing: false,
+                      radius: MarqueeTheme.radius(20),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+      ],
     ),
   );
 
+  final ink = MarqueeTheme.onTicketFocused;
   final ticket = Container(
-    width: landscape ? 300 : 192,
-    height: 52,
+    width: ticketWidth,
+    height: stripHeight,
     decoration: BoxDecoration(
-      color: AppColorScheme.buttonFocused,
-      borderRadius: BorderRadius.circular(6),
+      color: MarqueeTheme.ticketFocused,
+      borderRadius: BorderRadius.circular(radius),
     ),
     child: Row(
       children: [
@@ -5104,29 +5123,39 @@ Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 6,
             children: [
-              Icon(
-                Icons.play_arrow_rounded,
-                size: 24,
-                color: AppColorScheme.onButtonFocused,
-              ),
-              Text(
-                l10n.play,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: AppColorScheme.onButtonFocused,
+              Icon(Icons.play_arrow_rounded, size: 23, color: ink),
+              Flexible(
+                child: Text(
+                  l10n.play,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: ink,
+                  ),
                 ),
               ),
             ],
           ),
         ),
         if (stub != null) ...[
+          // The dotted tear line between the ticket and its stub.
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 4,
+            spacing: 3,
             children: [
-              for (var i = 0; i < 5; i++)
-                _bar(3, 3, AppColorScheme.onButtonFocused),
+              for (var i = 0; i < 6; i++)
+                Container(
+                  width: 3,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: ink,
+                    shape: MarqueeTheme.pixel
+                        ? BoxShape.rectangle
+                        : BoxShape.circle,
+                  ),
+                ),
             ],
           ),
           Padding(
@@ -5134,9 +5163,9 @@ Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
             child: Text(
               stub,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: AppColorScheme.onButtonFocused,
+                color: ink,
               ),
             ),
           ),
@@ -5145,26 +5174,34 @@ Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
     ),
   );
 
-  final strip = DecoratedBox(
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Row(
-      mainAxisSize: landscape ? MainAxisSize.min : MainAxisSize.max,
-      children: [
-        ticket,
-        for (final (icon, _) in buttons)
-          if (landscape)
-            SizedBox(
-              width: 52,
-              height: 52,
-              child: Icon(icon, size: 22, color: onSurface),
-            )
-          else
-            Expanded(child: Icon(icon, size: 22, color: onSurface)),
-      ],
-    ),
+  final strip = Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 8,
+    children: [
+      ticket,
+      for (final (icon, _) in buttons)
+        Container(
+          width: cell,
+          height: stripHeight,
+          decoration: BoxDecoration(
+            color: MarqueeTheme.bar,
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(color: MarqueeTheme.barBorder),
+          ),
+          child: Icon(icon, size: 22, color: onSurface),
+        ),
+    ],
+  );
+  // What Play plays: languages, resolution and size, as grey bars here.
+  final mediaLine = Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 10,
+    children: [
+      _bar(36, 8, _weak),
+      _bar(36, 8, _weak),
+      _bar(44, 8, _weak),
+      _bar(48, 8, _weak),
+    ],
   );
 
   // The row runs off the right edge, as it scrolls on the real page.
@@ -5191,20 +5228,39 @@ Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
     ),
   );
 
+  // A phone preview is narrower than a phone: its one line of tabs and its
+  // strip shrink to fit rather than spill.
+  Widget fit(Widget child) => landscape
+      ? child
+      : FittedBox(fit: BoxFit.scaleDown, child: child);
+
   final hero = Column(
     crossAxisAlignment: align,
     children: [
-      tabs,
-      const SizedBox(height: 26),
-      _bar(80, 6, _weak),
-      const SizedBox(height: 12),
+      fit(tabs),
+      // The phone leaves a window onto the art under its tabs, and has no
+      // NOW SHOWING.
+      if (landscape) ...[
+        const SizedBox(height: 26),
+        Text(
+          l10n.marqueeNowShowing.toUpperCase(),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 2,
+            color: MarqueeTheme.faint,
+          ),
+        ),
+        const SizedBox(height: 8),
+      ] else
+        SizedBox(height: _designSize().height * 0.2),
       _logoOrTitle(
         item,
-        width: landscape ? 360 : 240,
-        height: landscape ? 96 : 64,
+        width: landscape ? 440 : 240,
+        height: landscape ? 124 : 64,
         alignment: landscape ? Alignment.bottomLeft : Alignment.bottomCenter,
         fallbackStyle: TextStyle(
-          fontSize: landscape ? 32 : 24,
+          fontSize: landscape ? 44 : 24,
           fontWeight: FontWeight.w700,
           color: onSurface,
         ),
@@ -5218,7 +5274,8 @@ Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontSize: 13,
-            color: onSurface.withValues(alpha: 0.8),
+            fontWeight: FontWeight.w600,
+            color: MarqueeTheme.muted,
           ),
         ),
       ],
@@ -5233,22 +5290,32 @@ Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
       if (item.overview != null) ...[
         const SizedBox(height: 12),
         ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 580),
+          constraints: BoxConstraints(maxWidth: landscape ? heroWidth : 560),
           child: Text(
             item.overview!,
             maxLines: 3,
-            textAlign: landscape ? TextAlign.start : TextAlign.center,
+            textAlign: TextAlign.justify,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 14,
               height: 1.45,
-              color: onSurface.withValues(alpha: 0.8),
+              color: MarqueeTheme.muted,
             ),
           ),
         ),
       ],
       const SizedBox(height: 18),
-      strip,
+      if (landscape)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 20,
+          children: [strip, mediaLine],
+        )
+      else ...[
+        fit(strip),
+        const SizedBox(height: 12),
+        mediaLine,
+      ],
       const SizedBox(height: 26),
       if (landscape) ...[
         rowTitle,
@@ -5294,7 +5361,7 @@ Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
           maxWidth: double.infinity,
           child: Padding(
             padding: landscape
-                ? EdgeInsets.fromLTRB(48, _tv ? 80 : 72, 0, 0)
+                ? EdgeInsets.fromLTRB(64, _tv ? 80 : 72, 0, 0)
                 : const EdgeInsets.fromLTRB(16, 100, 16, 0),
             child: landscape
                 ? hero

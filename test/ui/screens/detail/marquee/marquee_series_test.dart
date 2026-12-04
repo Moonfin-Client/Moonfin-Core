@@ -2063,4 +2063,24 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });
+
+  for (final layout in [InterfaceLayout.desktop, InterfaceLayout.tv]) {
+    testWidgets('a show with many seasons keeps its tab bar to the hero '
+        'width: ${layout.name}', (tester) async {
+      itemsApi.extraSeasons = 20;
+      await openShow(tester, layout: layout);
+      final bar = find
+          .descendant(
+            of: find.byType(MarqueeTabs),
+            matching: find.byType(DecoratedBox),
+          )
+          .first;
+      final strip = tester.getRect(find.byType(DetailActionButtons).first);
+      // The bar ends no further right than the strip of buttons under it.
+      expect(tester.getRect(bar).right, lessThanOrEqualTo(strip.right + 1));
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
 }
