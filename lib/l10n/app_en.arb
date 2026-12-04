@@ -4009,6 +4009,15 @@
       }
     }
   },
+  "searchStillSearching": "Still searching {sources}",
+  "@searchStillSearching": {
+    "description": "Search screen, next to a small spinner while the rest of the results already show. {sources} is the names of the result sections that haven't answered yet, such as \"Seerr · Games\"",
+    "placeholders": {
+      "sources": {
+        "type": "String"
+      }
+    }
+  },
   "seerr": "Seerr",
   "@seerr": {
     "description": "Seerr brand name"
