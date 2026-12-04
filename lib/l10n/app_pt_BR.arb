@@ -15021,5 +15021,13 @@
     "readerFontMono": "Mono",
     "@readerFontMono": {
         "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerFontBook": "Livro",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "readerZoom": "Zoom",
+    "@readerZoom": {
+        "description": "Comic reader button on TV that zooms into the page, which the remote then moves around"
     }
 }
