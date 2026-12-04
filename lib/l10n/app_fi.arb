@@ -20210,5 +20210,29 @@
     "readerZoom": "Zoom",
     "@readerZoom": {
         "description": "Comic reader button on TV that zooms into the page, which the remote then moves around"
+    },
+    "readerLinkFailed": "Tätä linkkiä ei voitu avata",
+    "@readerLinkFailed": {
+        "description": "Message shown when a web or mail link in a book can't be opened on this device"
+    },
+    "readerFitPage": "Sovita sivu",
+    "@readerFitPage": {
+        "description": "Comic reader button showing the whole page on screen"
+    },
+    "readerFitWidth": "Sovita leveys",
+    "@readerFitWidth": {
+        "description": "Comic reader button making the page as wide as the screen, scrolling down through it"
+    },
+    "readerFitHeight": "Sovita korkeus",
+    "@readerFitHeight": {
+        "description": "Comic reader button making the page as tall as the screen, scrolling across it"
+    },
+    "readerReadNextIssue": "Lue seuraava numero",
+    "@readerReadNextIssue": {
+        "description": "Button at the end of a comic that opens the next issue in the series"
+    },
+    "readerPdfWrongPassword": "Tuo salasana ei avaa tätä PDF tiedostoa",
+    "@readerPdfWrongPassword": {
+        "description": "Shown under the password field when the password typed for a locked PDF was wrong"
     }
 }
