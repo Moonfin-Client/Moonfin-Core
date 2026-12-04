@@ -19110,5 +19110,37 @@
   "readerReload": "Reload",
   "@readerReload": {
     "description": "Book reader contents panel action that downloads and opens the book again"
+  },
+  "readerFontBook": "Book",
+  "@readerFontBook": {
+    "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+  },
+  "readerLinkFailed": "Couldn't open this link",
+  "@readerLinkFailed": {
+    "description": "Message shown when a web or mail link in a book can't be opened on this device"
+  },
+  "readerFitPage": "Fit page",
+  "@readerFitPage": {
+    "description": "Comic reader button showing the whole page on screen"
+  },
+  "readerFitWidth": "Fit width",
+  "@readerFitWidth": {
+    "description": "Comic reader button making the page as wide as the screen, scrolling down through it"
+  },
+  "readerFitHeight": "Fit height",
+  "@readerFitHeight": {
+    "description": "Comic reader button making the page as tall as the screen, scrolling across it"
+  },
+  "readerZoom": "Zoom",
+  "@readerZoom": {
+    "description": "Comic reader button on TV that zooms into the page, which the remote then moves around"
+  },
+  "readerReadNextIssue": "Read next issue",
+  "@readerReadNextIssue": {
+    "description": "Button at the end of a comic that opens the next issue in the series"
+  },
+  "readerPdfWrongPassword": "That password doesn't open this PDF",
+  "@readerPdfWrongPassword": {
+    "description": "Shown under the password field when the password typed for a locked PDF was wrong"
   }
 }

@@ -18871,6 +18871,30 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get readerReload => 'Reload';
+
+  @override
+  String get readerFontBook => 'Book';
+
+  @override
+  String get readerLinkFailed => 'Couldn\'t open this link';
+
+  @override
+  String get readerFitPage => 'Fit page';
+
+  @override
+  String get readerFitWidth => 'Fit width';
+
+  @override
+  String get readerFitHeight => 'Fit height';
+
+  @override
+  String get readerZoom => 'Zoom';
+
+  @override
+  String get readerReadNextIssue => 'Read next issue';
+
+  @override
+  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
 }
 
 /// The translations for Yue Chinese Cantonese, as used in China (`yue_CN`).

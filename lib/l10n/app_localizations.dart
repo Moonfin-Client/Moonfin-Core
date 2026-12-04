@@ -33166,6 +33166,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reload'**
   String get readerReload;
+
+  /// Book reader font choice that keeps the book's own fonts, line spacing and alignment
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get readerFontBook;
+
+  /// Message shown when a web or mail link in a book can't be opened on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn't open this link'**
+  String get readerLinkFailed;
+
+  /// Comic reader button showing the whole page on screen
+  ///
+  /// In en, this message translates to:
+  /// **'Fit page'**
+  String get readerFitPage;
+
+  /// Comic reader button making the page as wide as the screen, scrolling down through it
+  ///
+  /// In en, this message translates to:
+  /// **'Fit width'**
+  String get readerFitWidth;
+
+  /// Comic reader button making the page as tall as the screen, scrolling across it
+  ///
+  /// In en, this message translates to:
+  /// **'Fit height'**
+  String get readerFitHeight;
+
+  /// Comic reader button on TV that zooms into the page, which the remote then moves around
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get readerZoom;
+
+  /// Button at the end of a comic that opens the next issue in the series
+  ///
+  /// In en, this message translates to:
+  /// **'Read next issue'**
+  String get readerReadNextIssue;
+
+  /// Shown under the password field when the password typed for a locked PDF was wrong
+  ///
+  /// In en, this message translates to:
+  /// **'That password doesn't open this PDF'**
+  String get readerPdfWrongPassword;
 }
 
 class _AppLocalizationsDelegate
