@@ -650,9 +650,12 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       if (_windowsStickDeviceId != deviceId) {
         // Taking over from another pad requires deliberate movement, even
         // though analog gameplay accepts smaller movements on the active pad.
+        // A centered stick never claims the sticks, so an idle pad's resting
+        // event can't lock out the pad that moves first.
         if (!event.value.isFinite) return;
-        if (_windowsStickDeviceId != null &&
-            event.value.abs() < _gamepadDeadzone) {
+        if (_windowsStickDeviceId == null
+            ? event.value == 0
+            : event.value.abs() < _gamepadDeadzone) {
           return;
         }
         // Desktop currently shares port 0. Never mix one pad's X with another's Y.

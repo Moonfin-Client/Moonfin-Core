@@ -540,6 +540,17 @@ void main() {
       );
     });
 
+    testWidgets('a centered idle pad does not claim the sticks', (
+      tester,
+    ) async {
+      player.analogPorts = 1;
+      await withWindowsPlayer(tester, () async {
+        await axis(tester, '0', 'leftThumbstickX', 0);
+        await axis(tester, '1', 'leftThumbstickX', .1);
+        expect(player.padStates.last, [0, 2675, 0, 0, 0]);
+      });
+    });
+
     testWidgets('retry converts a held D-pad fallback to analog input', (
       tester,
     ) async {
