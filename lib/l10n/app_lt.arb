@@ -11265,5 +11265,17 @@
                 "type": "int"
             }
         }
+    },
+    "readerLayoutVertical": "Vertikali",
+    "@readerLayoutVertical": {
+        "description": "Comic reader layout where pages run down one long strip you scroll, like a webtoon"
+    },
+    "readerThemeOriginal": "Originalus",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerFontMono": "Mono",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
     }
 }
