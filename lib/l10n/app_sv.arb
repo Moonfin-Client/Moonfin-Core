@@ -20063,5 +20063,9 @@
     "readerReload": "Ladda om",
     "@readerReload": {
         "description": "Book reader contents panel action that downloads and opens the book again"
+    },
+    "readerFontBook": "Bok",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
     }
 }
