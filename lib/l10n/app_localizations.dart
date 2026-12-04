@@ -32992,6 +32992,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show in Parentheses'**
   String get originalTitleModeParentheses;
+
+  /// Comic reader layout showing one page at a time
+  ///
+  /// In en, this message translates to:
+  /// **'Single'**
+  String get readerLayoutSingle;
+
+  /// Comic reader layout showing two pages side by side, like an open book
+  ///
+  /// In en, this message translates to:
+  /// **'Two-page'**
+  String get readerLayoutTwoPage;
+
+  /// Comic reader layout where pages run down one long strip you scroll, like a webtoon
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical'**
+  String get readerLayoutVertical;
+
+  /// Comic reader reading direction where pages turn right to left, as in manga
+  ///
+  /// In en, this message translates to:
+  /// **'Right to left (manga)'**
+  String get readerRightToLeft;
+
+  /// Comic reader reading direction where pages turn left to right
+  ///
+  /// In en, this message translates to:
+  /// **'Left to right'**
+  String get readerLeftToRight;
+
+  /// Comic reader button that shows or hides a strip of small page previews
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnails'**
+  String get readerThumbnails;
+
+  /// Action that saves the selected text of a book as a highlight
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get readerHighlight;
+
+  /// Message shown after the selected text of a book was saved as a highlight
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight saved'**
+  String get readerHighlightSaved;
+
+  /// Message shown while text is selected in a book, next to the Highlight action
+  ///
+  /// In en, this message translates to:
+  /// **'Text selected'**
+  String get readerTextSelected;
+
+  /// Hint in the search field of the PDF reader
+  ///
+  /// In en, this message translates to:
+  /// **'Search in document'**
+  String get readerSearchInDocument;
+
+  /// Book reader button and panel listing chapters, bookmarks and highlights
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get readerContents;
+
+  /// Tab in the book reader contents panel listing the saved highlights
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights'**
+  String get readerHighlights;
+
+  /// Shown in the book reader contents panel before any text was highlighted
+  ///
+  /// In en, this message translates to:
+  /// **'No highlights yet'**
+  String get readerNoHighlights;
+
+  /// Tooltip of the book reader button that opens text size, font and page color settings
+  ///
+  /// In en, this message translates to:
+  /// **'Reading settings'**
+  String get readerSettings;
+
+  /// Book reader page color that follows the app light or dark theme
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get readerThemeOriginal;
+
+  /// Book reader page color, a warm sepia like old paper
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get readerThemePaper;
+
+  /// Book reader page color, a soft dark gray
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet'**
+  String get readerThemeQuiet;
+
+  /// Book reader page color, a soft warm tone
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get readerThemeCalm;
+
+  /// Book reader page color, black with light text
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get readerThemeNight;
+
+  /// Book reader font choice that uses the device font
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get readerFontSystem;
+
+  /// Book reader font choice for a serif typeface
+  ///
+  /// In en, this message translates to:
+  /// **'Serif'**
+  String get readerFontSerif;
+
+  /// Book reader font choice for a sans serif typeface
+  ///
+  /// In en, this message translates to:
+  /// **'Sans'**
+  String get readerFontSans;
+
+  /// Book reader font choice for a monospaced typeface
+  ///
+  /// In en, this message translates to:
+  /// **'Mono'**
+  String get readerFontMono;
+
+  /// Book reader toggle that lines up text on both the left and right edges
+  ///
+  /// In en, this message translates to:
+  /// **'Justify'**
+  String get readerJustify;
+
+  /// Book reader toggle that makes all text heavier
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get readerBold;
+
+  /// Book reader toggle that scrolls through the book instead of turning pages
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll'**
+  String get readerScroll;
+
+  /// Comic reader button that swaps the page colors, white for black
+  ///
+  /// In en, this message translates to:
+  /// **'Invert colors'**
+  String get readerInvertColors;
+
+  /// Book reader contents panel action that marks the book as finished
+  ///
+  /// In en, this message translates to:
+  /// **'Mark read'**
+  String get readerMarkRead;
+
+  /// Book reader contents panel action that downloads and opens the book again
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get readerReload;
 }
 
 class _AppLocalizationsDelegate

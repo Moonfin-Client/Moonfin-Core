@@ -18994,5 +18994,121 @@
   "originalTitleModeParentheses": "Show in Parentheses",
   "@originalTitleModeParentheses": {
     "description": "Option label to append the original title in parentheses after the localized title"
+  },
+  "readerLayoutSingle": "Single",
+  "@readerLayoutSingle": {
+    "description": "Comic reader layout showing one page at a time"
+  },
+  "readerLayoutTwoPage": "Two-page",
+  "@readerLayoutTwoPage": {
+    "description": "Comic reader layout showing two pages side by side, like an open book"
+  },
+  "readerLayoutVertical": "Vertical",
+  "@readerLayoutVertical": {
+    "description": "Comic reader layout where pages run down one long strip you scroll, like a webtoon"
+  },
+  "readerRightToLeft": "Right to left (manga)",
+  "@readerRightToLeft": {
+    "description": "Comic reader reading direction where pages turn right to left, as in manga"
+  },
+  "readerLeftToRight": "Left to right",
+  "@readerLeftToRight": {
+    "description": "Comic reader reading direction where pages turn left to right"
+  },
+  "readerThumbnails": "Thumbnails",
+  "@readerThumbnails": {
+    "description": "Comic reader button that shows or hides a strip of small page previews"
+  },
+  "readerHighlight": "Highlight",
+  "@readerHighlight": {
+    "description": "Action that saves the selected text of a book as a highlight"
+  },
+  "readerHighlightSaved": "Highlight saved",
+  "@readerHighlightSaved": {
+    "description": "Message shown after the selected text of a book was saved as a highlight"
+  },
+  "readerTextSelected": "Text selected",
+  "@readerTextSelected": {
+    "description": "Message shown while text is selected in a book, next to the Highlight action"
+  },
+  "readerSearchInDocument": "Search in document",
+  "@readerSearchInDocument": {
+    "description": "Hint in the search field of the PDF reader"
+  },
+  "readerContents": "Contents",
+  "@readerContents": {
+    "description": "Book reader button and panel listing chapters, bookmarks and highlights"
+  },
+  "readerHighlights": "Highlights",
+  "@readerHighlights": {
+    "description": "Tab in the book reader contents panel listing the saved highlights"
+  },
+  "readerNoHighlights": "No highlights yet",
+  "@readerNoHighlights": {
+    "description": "Shown in the book reader contents panel before any text was highlighted"
+  },
+  "readerSettings": "Reading settings",
+  "@readerSettings": {
+    "description": "Tooltip of the book reader button that opens text size, font and page color settings"
+  },
+  "readerThemeOriginal": "Original",
+  "@readerThemeOriginal": {
+    "description": "Book reader page color that follows the app light or dark theme"
+  },
+  "readerThemePaper": "Paper",
+  "@readerThemePaper": {
+    "description": "Book reader page color, a warm sepia like old paper"
+  },
+  "readerThemeQuiet": "Quiet",
+  "@readerThemeQuiet": {
+    "description": "Book reader page color, a soft dark gray"
+  },
+  "readerThemeCalm": "Calm",
+  "@readerThemeCalm": {
+    "description": "Book reader page color, a soft warm tone"
+  },
+  "readerThemeNight": "Night",
+  "@readerThemeNight": {
+    "description": "Book reader page color, black with light text"
+  },
+  "readerFontSystem": "System",
+  "@readerFontSystem": {
+    "description": "Book reader font choice that uses the device font"
+  },
+  "readerFontSerif": "Serif",
+  "@readerFontSerif": {
+    "description": "Book reader font choice for a serif typeface"
+  },
+  "readerFontSans": "Sans",
+  "@readerFontSans": {
+    "description": "Book reader font choice for a sans serif typeface"
+  },
+  "readerFontMono": "Mono",
+  "@readerFontMono": {
+    "description": "Book reader font choice for a monospaced typeface"
+  },
+  "readerJustify": "Justify",
+  "@readerJustify": {
+    "description": "Book reader toggle that lines up text on both the left and right edges"
+  },
+  "readerBold": "Bold",
+  "@readerBold": {
+    "description": "Book reader toggle that makes all text heavier"
+  },
+  "readerScroll": "Scroll",
+  "@readerScroll": {
+    "description": "Book reader toggle that scrolls through the book instead of turning pages"
+  },
+  "readerInvertColors": "Invert colors",
+  "@readerInvertColors": {
+    "description": "Comic reader button that swaps the page colors, white for black"
+  },
+  "readerMarkRead": "Mark read",
+  "@readerMarkRead": {
+    "description": "Book reader contents panel action that marks the book as finished"
+  },
+  "readerReload": "Reload",
+  "@readerReload": {
+    "description": "Book reader contents panel action that downloads and opens the book again"
   }
 }
