@@ -1688,10 +1688,10 @@ class AppLocalizationsPa extends AppLocalizations {
   String get goToSeries => 'ਸੀਰੀਜ਼ \'ਤੇ ਜਾਓ';
 
   @override
-  String get goToAlbum => 'Go to Album';
+  String get goToAlbum => 'ਐਲਬਮ \'ਤੇ ਜਾਓ';
 
   @override
-  String get goToArtist => 'Go to Artist';
+  String get goToArtist => 'ਕਲਾਕਾਰ \'ਤੇ ਜਾਓ';
 
   @override
   String get goToAlbumOrArtist => 'Go to Album or Artist';
@@ -1839,6 +1839,18 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get downloadQuality => 'ਡਾਊਨਲੋਡ ਗੁਣਵੱਤਾ';
+
+  @override
+  String get downloadQualityHigh => 'High';
+
+  @override
+  String get downloadQualityMedium => 'ਦਰਮਿਆਨਾ';
+
+  @override
+  String get downloadQualityLow => 'Low';
+
+  @override
+  String get downloadQualityMobile => 'ਮੋਬਾਈਲ';
 
   @override
   String get originalFileNoReencoding => 'ਮੂਲ ਫ਼ਾਈਲ, ਕੋਈ ਰੀ-ਏਨਕੋਡਿੰਗ ਨਹੀਂ';
@@ -2209,6 +2221,11 @@ class AppLocalizationsPa extends AppLocalizations {
   @override
   String bitrateValueMbps(int mbps) {
     return '$mbps Mbps';
+  }
+
+  @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
   }
 
   @override
@@ -12787,7 +12804,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get themePreview => 'Preview';
 
   @override
-  String get themePreviewKeep => 'Keep';
+  String get themePreviewKeep => 'ਰੱਖੋ';
 
   @override
   String get themePreviewRevert => 'Revert';
@@ -13367,6 +13384,39 @@ class AppLocalizationsPa extends AppLocalizations {
   @override
   String get rewindSubtitlesDescription =>
       'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+
+  @override
+  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+
+  @override
+  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Show a brief notification when quick-toggling subtitles.';
+
+  @override
+  String get playerSubtitlesOff => 'Subtitles: Off';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Subtitles: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'No subtitles available';
 
   @override
   String get webDiagnostics => 'ਵੈੱਬ ਡਾਇਗਨੌਸਟਿਕਸ';
@@ -19156,7 +19206,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get readerSettings => 'Reading settings';
 
   @override
-  String get readerThemeOriginal => 'Original';
+  String get readerThemeOriginal => 'ਮੂਲ';
 
   @override
   String get readerThemePaper => 'Paper';
@@ -19180,7 +19230,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get readerFontSans => 'Sans';
 
   @override
-  String get readerFontMono => 'Mono';
+  String get readerFontMono => 'ਮੋਨੋ';
 
   @override
   String get readerJustify => 'Justify';

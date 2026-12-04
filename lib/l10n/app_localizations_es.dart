@@ -586,7 +586,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recommendationSystemTmdb => 'Similitud de TMDb';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => 'Híbrido';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -1693,10 +1693,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get goToSeries => 'Ir a la serie';
 
   @override
-  String get goToAlbum => 'Go to Album';
+  String get goToAlbum => 'Ir al álbum';
 
   @override
-  String get goToArtist => 'Go to Artist';
+  String get goToArtist => 'Ir al artista';
 
   @override
   String get goToAlbumOrArtist => 'Go to Album or Artist';
@@ -1847,6 +1847,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get downloadQuality => 'Calidad de descarga';
+
+  @override
+  String get downloadQualityHigh => 'High';
+
+  @override
+  String get downloadQualityMedium => 'Medio';
+
+  @override
+  String get downloadQualityLow => 'Low';
+
+  @override
+  String get downloadQualityMobile => 'Móvil';
 
   @override
   String get originalFileNoReencoding => 'Archivo original, sin recodificación';
@@ -2221,6 +2233,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String bitrateValueMbps(int mbps) {
     return '${mbps}Mbps';
+  }
+
+  @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
   }
 
   @override
@@ -5311,7 +5328,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Orden en que se muestran las diapositivas seleccionadas de la barra multimedia';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Fuente Por defecto';
 
   @override
   String get mediaBarSortRandom => 'Aleatorio';
@@ -12943,10 +12960,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Administrar temas de complementos descargados en este dispositivo';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => 'Avance';
 
   @override
-  String get themePreviewKeep => 'Keep';
+  String get themePreviewKeep => 'Mantener';
 
   @override
   String get themePreviewRevert => 'Revert';
@@ -13034,7 +13051,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get favoritesRowSortOrderDescription =>
-      'Sort Favorites rows in ascending or descending order.';
+      'Ordenar filas de Favoritos en orden ascendente o descendente.';
 
   @override
   String get displayCollectionsRows => 'Mostrar filas de colecciones';
@@ -13052,7 +13069,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get collectionsRowSortOrderDescription =>
-      'Sort Collections rows in ascending or descending order.';
+      'Ordenar filas de Colecciones en orden ascendente o descendente.';
 
   @override
   String get collectionsRowShowEpisodes => 'Show Individual Episodes';
@@ -13077,7 +13094,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get genresRowSortOrderDescription =>
-      'Sort Genres rows in ascending or descending order.';
+      'Ordenar filas de Géneros en orden ascendente o descendente.';
 
   @override
   String get genresRowItems => 'Elementos de fila de géneros';
@@ -13221,7 +13238,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get playlistsRowSortOrderDescription =>
-      'Sort Playlist rows in ascending or descending order.';
+      'Ordenar filas de Listas de Reproducción en orden ascendente o descendente.';
 
   @override
   String get playlistsRowShowEpisodes => 'Show Individual Episodes';
@@ -13246,7 +13263,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get audioRowsSortOrderDescription =>
-      'Sort Audio rows in ascending or descending order.';
+      'Ordenar filas de Audio en orden ascendente o descendente.';
 
   @override
   String get sorting => 'Sorting';
@@ -13529,6 +13546,39 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get rewindSubtitlesDescription =>
       'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+
+  @override
+  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+
+  @override
+  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Show a brief notification when quick-toggling subtitles.';
+
+  @override
+  String get playerSubtitlesOff => 'Subtitles: Off';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Subtitles: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'No subtitles available';
 
   @override
   String get webDiagnostics => 'Diagnóstico web';
@@ -17007,7 +17057,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rowOptions => 'Opciones de Fila';
 
   @override
-  String get rowOptionsSubtitle => 'Sorting and content for each row';
+  String get rowOptionsSubtitle => 'Clasificación y contenido de cada fila';
 
   @override
   String get imageTypePerRow => 'Tipo de imagen por fila';
@@ -18242,7 +18292,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsPreviewSaved => 'Guardado';
 
   @override
-  String get smartSearch => 'Smart Search';
+  String get smartSearch => 'Búsqueda Inteligente';
 
   @override
   String smartSearchOnSeerr(String seerr) {
@@ -19117,7 +19167,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get siloSectionSeasonalStPatricksIrishTv => 'TV irlandesa';
 
   @override
-  String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
+  String get siloSectionSeasonalSummerBlockbusters =>
+      'Éxitos de taquilla del verano';
 
   @override
   String get siloSectionSeasonalSummerClassicSummer =>
@@ -19147,7 +19198,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get siloSectionSeasonalValentinesRomcoms => 'Valentine\'s Rom-Coms';
 
   @override
-  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+  String get siloSectionSeasonalPicks => 'Selecciones de Temporada';
 
   @override
   String siloSectionTopGenre(String genre) {
@@ -19348,7 +19399,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get readerSearchInDocument => 'Search in document';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'Contenido';
 
   @override
   String get readerHighlights => 'Highlights';
@@ -19363,19 +19414,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get readerThemeOriginal => 'Original';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Papel';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Tranquilo';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => 'Sereno';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Noche';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => 'Sistema';
 
   @override
   String get readerFontSerif => 'Serif';
@@ -19387,10 +19438,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get readerFontMono => 'Mono';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'Justificar';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => 'Negrita';
 
   @override
   String get readerScroll => 'Scroll';
@@ -20398,6 +20449,12 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get goToSeries => 'Ir a la serie';
 
   @override
+  String get goToAlbum => 'Ir al álbum';
+
+  @override
+  String get goToArtist => 'Ir al artista';
+
+  @override
   String get editMetadata => 'Editar metadatos';
 
   @override
@@ -20527,6 +20584,12 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get downloadQuality => 'Calidad de descarga';
+
+  @override
+  String get downloadQualityMedium => 'Medio';
+
+  @override
+  String get downloadQualityMobile => 'Móvil';
 
   @override
   String get originalFileNoReencoding => 'Archivo original, sin recodificación';
@@ -26584,6 +26647,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'Administrar temas de complementos descargados en este dispositivo';
 
   @override
+  String get themePreviewKeep => 'Mantener';
+
+  @override
   String get themeEditor => 'Editor de temas';
 
   @override
@@ -27345,6 +27411,12 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get originalTitleModeOff => 'Apagado';
+
+  @override
+  String get readerThemeOriginal => 'Original';
+
+  @override
+  String get readerFontMono => 'Mono';
 }
 
 /// The translations for Spanish Castilian, as used in Argentina (`es_AR`).
@@ -27911,6 +27983,9 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get recommendationSystemTmdb => 'Similitud de TMDb';
+
+  @override
+  String get recommendationSystemHybrid => 'Híbrido';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -29018,6 +29093,12 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   String get goToSeries => 'Ir a la serie';
 
   @override
+  String get goToAlbum => 'Ir al álbum';
+
+  @override
+  String get goToArtist => 'Ir al artista';
+
+  @override
   String get editMetadata => 'Editar metadatos';
 
   @override
@@ -29163,6 +29244,12 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get downloadQuality => 'Calidad de descarga';
+
+  @override
+  String get downloadQualityMedium => 'Mediano';
+
+  @override
+  String get downloadQualityMobile => 'Móvil';
 
   @override
   String get originalFileNoReencoding => 'Archivo original, sin recodificar';
@@ -30626,6 +30713,9 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get focusBorderColor => 'Color del borde de enfoque';
+
+  @override
+  String get focusColorThemeDefault => 'Por defecto del tema';
 
   @override
   String get watchedIndicators => 'Indicadores de visto';
@@ -40305,6 +40395,12 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
       'Gestioná los temas de complementos descargados en este dispositivo';
 
   @override
+  String get themePreview => 'Vista previa';
+
+  @override
+  String get themePreviewKeep => 'Conservar';
+
+  @override
   String get themeEditor => 'Editor de temas';
 
   @override
@@ -46664,6 +46760,54 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get originalTitleModeParentheses => 'Mostrar entre paréntesis';
+
+  @override
+  String get readerLayoutVertical => 'Vertical';
+
+  @override
+  String get readerRightToLeft => 'Derecha a izquierda (manga)';
+
+  @override
+  String get readerLeftToRight => 'Izquierda a derecha';
+
+  @override
+  String get readerContents => 'Contenido';
+
+  @override
+  String get readerThemeOriginal => 'Original';
+
+  @override
+  String get readerThemePaper => 'Papel';
+
+  @override
+  String get readerThemeQuiet => 'Silencioso';
+
+  @override
+  String get readerThemeCalm => 'Tranquilo';
+
+  @override
+  String get readerThemeNight => 'Noche';
+
+  @override
+  String get readerFontSystem => 'Sistema';
+
+  @override
+  String get readerFontSerif => 'Serif';
+
+  @override
+  String get readerFontSans => 'Sans';
+
+  @override
+  String get readerFontMono => 'Mono';
+
+  @override
+  String get readerJustify => 'Justificar';
+
+  @override
+  String get readerBold => 'Negrita';
+
+  @override
+  String get readerInvertColors => 'Invertir colores';
 }
 
 /// The translations for Spanish Castilian, as used in the Dominican Republic (`es_DO`).
@@ -47559,6 +47703,12 @@ class AppLocalizationsEsDo extends AppLocalizationsEs {
   String get goToSeries => 'Ir a la serie';
 
   @override
+  String get goToAlbum => 'Ir al álbum';
+
+  @override
+  String get goToArtist => 'Ir al artista';
+
+  @override
   String get editMetadata => 'Editar metadatos';
 
   @override
@@ -47688,6 +47838,12 @@ class AppLocalizationsEsDo extends AppLocalizationsEs {
 
   @override
   String get downloadQuality => 'Calidad de descarga';
+
+  @override
+  String get downloadQualityMedium => 'Medio';
+
+  @override
+  String get downloadQualityMobile => 'Móvil';
 
   @override
   String get originalFileNoReencoding => 'Archivo original, sin recodificación';
@@ -53627,6 +53783,9 @@ class AppLocalizationsEsDo extends AppLocalizationsEs {
       'Administrar temas de complementos descargados en este dispositivo';
 
   @override
+  String get themePreviewKeep => 'Mantener';
+
+  @override
   String get themeEditor => 'Editor de temas';
 
   @override
@@ -54379,6 +54538,12 @@ class AppLocalizationsEsDo extends AppLocalizationsEs {
 
   @override
   String get originalTitleModeOff => 'Apagado';
+
+  @override
+  String get readerThemeOriginal => 'Original';
+
+  @override
+  String get readerFontMono => 'Mononucleosis infecciosa';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
@@ -55321,6 +55486,12 @@ class AppLocalizationsEsMx extends AppLocalizationsEs {
   String get goToSeries => 'Ir a la serie';
 
   @override
+  String get goToAlbum => 'Ir al álbum';
+
+  @override
+  String get goToArtist => 'Ir al artista';
+
+  @override
   String get editMetadata => 'Editar metadatos';
 
   @override
@@ -55450,6 +55621,12 @@ class AppLocalizationsEsMx extends AppLocalizationsEs {
 
   @override
   String get downloadQuality => 'Calidad de descarga';
+
+  @override
+  String get downloadQualityMedium => 'Medio';
+
+  @override
+  String get downloadQualityMobile => 'Móvil';
 
   @override
   String get originalFileNoReencoding => 'Archivo original, sin recodificación';
@@ -61399,6 +61576,9 @@ class AppLocalizationsEsMx extends AppLocalizationsEs {
       'Administrar temas de complementos descargados en este dispositivo';
 
   @override
+  String get themePreviewKeep => 'Mantener';
+
+  @override
   String get themeEditor => 'Editor de temas';
 
   @override
@@ -62162,4 +62342,10 @@ class AppLocalizationsEsMx extends AppLocalizationsEs {
 
   @override
   String get originalTitleModeOff => 'Apagado';
+
+  @override
+  String get readerThemeOriginal => 'Original';
+
+  @override
+  String get readerFontMono => 'Mononucleosis infecciosa';
 }

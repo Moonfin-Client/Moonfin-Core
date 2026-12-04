@@ -1689,10 +1689,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get goToSeries => 'Ugrás a sorozathoz';
 
   @override
-  String get goToAlbum => 'Go to Album';
+  String get goToAlbum => 'Ugrás az albumhoz';
 
   @override
-  String get goToArtist => 'Go to Artist';
+  String get goToArtist => 'Ugrás az előadóhoz';
 
   @override
   String get goToAlbumOrArtist => 'Go to Album or Artist';
@@ -1842,6 +1842,18 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get downloadQuality => 'Letöltés minősége';
+
+  @override
+  String get downloadQualityHigh => 'High';
+
+  @override
+  String get downloadQualityMedium => 'Közepes';
+
+  @override
+  String get downloadQualityLow => 'Low';
+
+  @override
+  String get downloadQualityMobile => 'Mobil';
 
   @override
   String get originalFileNoReencoding => 'Eredeti fájl, nincs újrakódolás';
@@ -2214,6 +2226,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String bitrateValueMbps(int mbps) {
     return '$mbps Mbps';
+  }
+
+  @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
   }
 
   @override
@@ -3308,7 +3325,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get focusBorderColor => 'Fókuszkeret színe';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'Alapértelmezett téma';
 
   @override
   String get watchedIndicators => 'Megtekintési jelölők';
@@ -12916,10 +12933,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A letöltött beépülőmodul-témák kezelése ezen az eszközön';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => 'Előnézet';
 
   @override
-  String get themePreviewKeep => 'Keep';
+  String get themePreviewKeep => 'Megtartás';
 
   @override
   String get themePreviewRevert => 'Revert';
@@ -13502,6 +13519,39 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get rewindSubtitlesDescription =>
       'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+
+  @override
+  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+
+  @override
+  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Show a brief notification when quick-toggling subtitles.';
+
+  @override
+  String get playerSubtitlesOff => 'Subtitles: Off';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Subtitles: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'No subtitles available';
 
   @override
   String get webDiagnostics => 'Webes diagnosztika';
@@ -19258,7 +19308,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get readerLayoutTwoPage => 'Two-page';
 
   @override
-  String get readerLayoutVertical => 'Vertical';
+  String get readerLayoutVertical => 'Függőleges';
 
   @override
   String get readerRightToLeft => 'Right to left (manga)';
@@ -19294,7 +19344,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get readerSettings => 'Reading settings';
 
   @override
-  String get readerThemeOriginal => 'Original';
+  String get readerThemeOriginal => 'Eredeti';
 
   @override
   String get readerThemePaper => 'Paper';
@@ -19318,7 +19368,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get readerFontSans => 'Sans';
 
   @override
-  String get readerFontMono => 'Mono';
+  String get readerFontMono => 'Monó';
 
   @override
   String get readerJustify => 'Justify';

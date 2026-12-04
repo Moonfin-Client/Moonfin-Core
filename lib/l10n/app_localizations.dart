@@ -3244,6 +3244,30 @@ abstract class AppLocalizations {
   /// **'Download Quality'**
   String get downloadQuality;
 
+  /// Download quality preset with the largest converted file, shown before its bitrate, like High • 4 Mbps
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get downloadQualityHigh;
+
+  /// Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get downloadQualityMedium;
+
+  /// Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get downloadQualityLow;
+
+  /// Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get downloadQualityMobile;
+
   /// Subtitle for original quality download option
   ///
   /// In en, this message translates to:
@@ -3807,6 +3831,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{mbps} Mbps'**
   String bitrateValueMbps(int mbps);
+
+  /// Bitrate label in kilobits per second, like 500 kbps
+  ///
+  /// In en, this message translates to:
+  /// **'{kbps} kbps'**
+  String bitrateValueKbps(int kbps);
 
   /// Title for audio delay adjuster
   ///
@@ -23518,6 +23548,60 @@ abstract class AppLocalizations {
   /// **'With subtitles off, going back 30 seconds or less shows them until playback catches up.'**
   String get rewindSubtitlesDescription;
 
+  /// Setting title for one-press subtitle toggling
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Subtitle Toggle'**
+  String get quickSubtitleToggle;
+
+  /// Description for quick subtitle toggle on TV devices
+  ///
+  /// In en, this message translates to:
+  /// **'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.'**
+  String get quickSubtitleToggleDescriptionTv;
+
+  /// Description for quick subtitle toggle on mobile devices
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.'**
+  String get quickSubtitleToggleDescriptionMobile;
+
+  /// Description for quick subtitle toggle on desktop and web
+  ///
+  /// In en, this message translates to:
+  /// **'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.'**
+  String get quickSubtitleToggleDescriptionDesktop;
+
+  /// Setting title for showing a toast when quick-toggling subtitles
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle Toggle Notification'**
+  String get quickSubtitleToggleToast;
+
+  /// Description for showing a toast when quick-toggling subtitles
+  ///
+  /// In en, this message translates to:
+  /// **'Show a brief notification when quick-toggling subtitles.'**
+  String get quickSubtitleToggleToastDescription;
+
+  /// Player toast shown when subtitles are toggled off
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles: Off'**
+  String get playerSubtitlesOff;
+
+  /// Player toast shown when subtitles are toggled on
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles: {track}'**
+  String playerSubtitlesOn(String track);
+
+  /// Player toast shown when quick-toggling subtitles on media with no subtitle tracks
+  ///
+  /// In en, this message translates to:
+  /// **'No subtitles available'**
+  String get playerNoSubtitlesAvailable;
+
   /// No description provided for @webDiagnostics.
   ///
   /// In en, this message translates to:
@@ -33176,7 +33260,7 @@ abstract class AppLocalizations {
   /// Message shown when a web or mail link in a book can't be opened on this device
   ///
   /// In en, this message translates to:
-  /// **'Couldn't open this link'**
+  /// **'Couldn\'t open this link'**
   String get readerLinkFailed;
 
   /// Comic reader button showing the whole page on screen
@@ -33212,7 +33296,7 @@ abstract class AppLocalizations {
   /// Shown under the password field when the password typed for a locked PDF was wrong
   ///
   /// In en, this message translates to:
-  /// **'That password doesn't open this PDF'**
+  /// **'That password doesn\'t open this PDF'**
   String get readerPdfWrongPassword;
 }
 

@@ -1644,10 +1644,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get goToSeries => '前往剧集';
 
   @override
-  String get goToAlbum => 'Go to Album';
+  String get goToAlbum => '前往专辑';
 
   @override
-  String get goToArtist => 'Go to Artist';
+  String get goToArtist => '前往艺人';
 
   @override
   String get goToAlbumOrArtist => 'Go to Album or Artist';
@@ -1793,6 +1793,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get downloadQuality => '下载画质';
+
+  @override
+  String get downloadQualityHigh => 'High';
+
+  @override
+  String get downloadQualityMedium => '中';
+
+  @override
+  String get downloadQualityLow => 'Low';
+
+  @override
+  String get downloadQualityMobile => '移动端';
 
   @override
   String get originalFileNoReencoding => '原始文件，不重新编码';
@@ -2160,6 +2172,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String bitrateValueMbps(int mbps) {
     return '$mbps Mbps';
+  }
+
+  @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
   }
 
   @override
@@ -12286,10 +12303,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get savedThemesManageSubtitle => '管理此设备上下载的插件主题';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => '预览';
 
   @override
-  String get themePreviewKeep => 'Keep';
+  String get themePreviewKeep => '保留';
 
   @override
   String get themePreviewRevert => 'Revert';
@@ -12830,6 +12847,39 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get rewindSubtitlesDescription =>
       'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+
+  @override
+  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+
+  @override
+  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Show a brief notification when quick-toggling subtitles.';
+
+  @override
+  String get playerSubtitlesOff => 'Subtitles: Off';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Subtitles: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'No subtitles available';
 
   @override
   String get webDiagnostics => 'Web 诊断';
@@ -18312,7 +18362,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerLayoutTwoPage => 'Two-page';
 
   @override
-  String get readerLayoutVertical => 'Vertical';
+  String get readerLayoutVertical => '垂直';
 
   @override
   String get readerRightToLeft => 'Right to left (manga)';
@@ -18336,7 +18386,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerSearchInDocument => 'Search in document';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => '内容';
 
   @override
   String get readerHighlights => 'Highlights';
@@ -18348,7 +18398,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerSettings => 'Reading settings';
 
   @override
-  String get readerThemeOriginal => 'Original';
+  String get readerThemeOriginal => '原始';
 
   @override
   String get readerThemePaper => 'Paper';
@@ -18357,13 +18407,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerThemeQuiet => 'Quiet';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => '静谧';
 
   @override
   String get readerThemeNight => 'Night';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => '系统';
 
   @override
   String get readerFontSerif => 'Serif';
@@ -18372,7 +18422,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerFontSans => 'Sans';
 
   @override
-  String get readerFontMono => 'Mono';
+  String get readerFontMono => '单声道';
 
   @override
   String get readerJustify => 'Justify';
@@ -19491,6 +19541,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get goToSeries => '前往劇集';
 
   @override
+  String get goToAlbum => '前往相簿';
+
+  @override
+  String get goToArtist => '前往藝術家';
+
+  @override
   String get editMetadata => '編輯元數據';
 
   @override
@@ -19614,6 +19670,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get downloadQuality => '下載品質';
+
+  @override
+  String get downloadQualityMedium => '中';
+
+  @override
+  String get downloadQualityMobile => '移動的';
 
   @override
   String get originalFileNoReencoding => '原始文件，無需重新編碼';
@@ -26529,6 +26591,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get savedThemesManageSubtitle => '管理此裝置上已下載的外掛程式主題';
 
   @override
+  String get themePreviewKeep => '保持';
+
+  @override
   String get themeEditor => '主題編輯器';
 
   @override
@@ -27801,4 +27866,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get originalTitleModeOff => '關閉';
+
+  @override
+  String get readerThemeOriginal => '原來的';
+
+  @override
+  String get readerFontMono => '單聲道';
 }

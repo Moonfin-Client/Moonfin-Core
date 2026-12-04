@@ -1655,10 +1655,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get goToSeries => '시리즈로 이동';
 
   @override
-  String get goToAlbum => 'Go to Album';
+  String get goToAlbum => '앨범으로 이동';
 
   @override
-  String get goToArtist => 'Go to Artist';
+  String get goToArtist => '아티스트로 이동';
 
   @override
   String get goToAlbumOrArtist => 'Go to Album or Artist';
@@ -1804,6 +1804,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get downloadQuality => '다운로드 품질';
+
+  @override
+  String get downloadQualityHigh => 'High';
+
+  @override
+  String get downloadQualityMedium => '중간';
+
+  @override
+  String get downloadQualityLow => 'Low';
+
+  @override
+  String get downloadQualityMobile => '이동하는';
 
   @override
   String get originalFileNoReencoding => '원본 파일, 재인코딩 없음';
@@ -2171,6 +2183,11 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String bitrateValueMbps(int mbps) {
     return '$mbps Mbps';
+  }
+
+  @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
   }
 
   @override
@@ -12448,10 +12465,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get savedThemesManageSubtitle => '이 기기에 다운로드한 플러그인 테마를 관리합니다';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => '미리보기';
 
   @override
-  String get themePreviewKeep => 'Keep';
+  String get themePreviewKeep => '유지';
 
   @override
   String get themePreviewRevert => 'Revert';
@@ -13010,6 +13027,39 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get rewindSubtitlesDescription =>
       'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+
+  @override
+  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+
+  @override
+  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Show a brief notification when quick-toggling subtitles.';
+
+  @override
+  String get playerSubtitlesOff => 'Subtitles: Off';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Subtitles: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'No subtitles available';
 
   @override
   String get webDiagnostics => '웹 진단';
@@ -18625,7 +18675,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get readerLayoutTwoPage => 'Two-page';
 
   @override
-  String get readerLayoutVertical => 'Vertical';
+  String get readerLayoutVertical => '세로';
 
   @override
   String get readerRightToLeft => 'Right to left (manga)';
@@ -18649,7 +18699,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get readerSearchInDocument => 'Search in document';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => '콘텐츠';
 
   @override
   String get readerHighlights => 'Highlights';
@@ -18661,7 +18711,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get readerSettings => 'Reading settings';
 
   @override
-  String get readerThemeOriginal => 'Original';
+  String get readerThemeOriginal => '원본';
 
   @override
   String get readerThemePaper => 'Paper';
@@ -18670,13 +18720,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get readerThemeQuiet => 'Quiet';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => '차분함';
 
   @override
   String get readerThemeNight => 'Night';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => '시스템';
 
   @override
   String get readerFontSerif => 'Serif';
@@ -18685,7 +18735,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get readerFontSans => 'Sans';
 
   @override
-  String get readerFontMono => 'Mono';
+  String get readerFontMono => '모노';
 
   @override
   String get readerJustify => 'Justify';

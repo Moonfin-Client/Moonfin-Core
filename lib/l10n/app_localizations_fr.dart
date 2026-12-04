@@ -589,7 +589,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recommendationSystemTmdb => 'Similarité TMDb';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => 'Hybride';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -1696,10 +1696,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get goToSeries => 'Aller à la série';
 
   @override
-  String get goToAlbum => 'Go to Album';
+  String get goToAlbum => 'Aller à l\'album';
 
   @override
-  String get goToArtist => 'Go to Artist';
+  String get goToArtist => 'Aller à l\'artiste';
 
   @override
   String get goToAlbumOrArtist => 'Go to Album or Artist';
@@ -1847,6 +1847,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get downloadQuality => 'Qualité du téléchargement';
+
+  @override
+  String get downloadQualityHigh => 'High';
+
+  @override
+  String get downloadQualityMedium => 'Moyen';
+
+  @override
+  String get downloadQualityLow => 'Low';
+
+  @override
+  String get downloadQualityMobile => 'Mobile';
 
   @override
   String get originalFileNoReencoding => 'Fichier original, sans réencodage';
@@ -2226,6 +2238,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String bitrateValueMbps(int mbps) {
     return '$mbps Mbit/s';
+  }
+
+  @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
   }
 
   @override
@@ -3322,7 +3339,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get focusBorderColor => 'Couleur de la bordure de sélection';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'Thème par défaut';
 
   @override
   String get watchedIndicators => 'Indicateurs de visionnage';
@@ -13009,10 +13026,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Gérer les thèmes de plugin téléchargés sur cet appareil';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => 'Aperçu';
 
   @override
-  String get themePreviewKeep => 'Keep';
+  String get themePreviewKeep => 'Conserver';
 
   @override
   String get themePreviewRevert => 'Revert';
@@ -13601,6 +13618,39 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get rewindSubtitlesDescription =>
       'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+
+  @override
+  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+
+  @override
+  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Show a brief notification when quick-toggling subtitles.';
+
+  @override
+  String get playerSubtitlesOff => 'Subtitles: Off';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Subtitles: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'No subtitles available';
 
   @override
   String get webDiagnostics => 'Diagnostic Web';
@@ -19422,10 +19472,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get readerLayoutVertical => 'Vertical';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => 'De droite à gauche (manga)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => 'De gauche à droite';
 
   @override
   String get readerThumbnails => 'Thumbnails';
@@ -19443,7 +19493,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get readerSearchInDocument => 'Search in document';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'Contenus';
 
   @override
   String get readerHighlights => 'Highlights';
@@ -19458,40 +19508,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get readerThemeOriginal => 'Original';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Papier';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Sobre';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => 'Apaisé';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Nuit';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => 'Système';
 
   @override
   String get readerFontSerif => 'Serif';
 
   @override
-  String get readerFontSans => 'Sans';
+  String get readerFontSans => 'Sans serif';
 
   @override
   String get readerFontMono => 'Mono';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'Justifié';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => 'Gras';
 
   @override
   String get readerScroll => 'Scroll';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => 'Inverser les couleurs';
 
   @override
   String get readerMarkRead => 'Mark read';

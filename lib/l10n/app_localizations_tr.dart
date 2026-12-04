@@ -129,7 +129,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return '$name kullanıcısının hesabı şu anda kullanılamıyor.';
   }
 
   @override
@@ -137,8 +137,8 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: '$minutes dakika sonra tekrar kullanılabilir',
+      one: '1 dakika sonra tekrar kullanılabilir',
     );
     return '$_temp0';
   }
@@ -215,21 +215,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get accountActive => 'Etkin';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => 'Resmi değiştir';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => 'Resmi kaldır';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => 'Profil resmini değiştir';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return 'Bu resim $server üzerinde profil resmi olarak kullanılamaz';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed => 'Profil resmi güncellenemedi';
 
   @override
   String get addUser => 'Kullanıcı Ekle';
@@ -586,7 +586,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get recommendationSystemTmdb => 'TMDb Benzerliği';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => 'Hibrit';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -1685,13 +1685,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get goToSeries => 'Diziye Git';
 
   @override
-  String get goToAlbum => 'Go to Album';
+  String get goToAlbum => 'Albüme Git';
 
   @override
-  String get goToArtist => 'Go to Artist';
+  String get goToArtist => 'Sanatçıya Git';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'Albüme veya Sanatçıya Git';
 
   @override
   String get editMetadata => 'Meta Verileri Düzenle';
@@ -1837,6 +1837,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get downloadQuality => 'İndirme Kalitesi';
+
+  @override
+  String get downloadQualityHigh => 'Yüksek';
+
+  @override
+  String get downloadQualityMedium => 'Orta';
+
+  @override
+  String get downloadQualityLow => 'Düşük';
+
+  @override
+  String get downloadQualityMobile => 'Mobil';
 
   @override
   String get originalFileNoReencoding => 'Orijinal dosya, yeniden kodlama yok';
@@ -2207,6 +2219,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String bitrateValueMbps(int mbps) {
     return '$mbps Mbps';
+  }
+
+  @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
   }
 
   @override
@@ -3283,7 +3300,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get focusBorderColor => 'Odak Kenarlığı Rengi';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'Tema Varsayılanı';
 
   @override
   String get watchedIndicators => 'İzlenen Göstergeler';
@@ -3811,7 +3828,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'Stage en fazla 5, Quick Look 6 düğme gösterir; Frost ise ekrana göre 5 ya da 6 düğme gösterir. Kalanlar Daha Fazla altında yer alır.';
 
   @override
   String get actionButtonsOnScreenAuto => 'Otomatik (Tema Varsayılanı)';
@@ -4000,7 +4017,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Minimalist stilinin Spotlight stiline bıraktığı sayfalarda gösterilir';
 
   @override
   String get detailSectionGuestAppearances => 'Konuk oyunculuklar';
@@ -4138,7 +4155,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      'Diller eşleştirilmeden önce dosyanın varsayılan olarak işaretlediği ses izini seç.';
 
   @override
   String get preferAudioDescription =>
@@ -4333,7 +4350,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'Hangi sesin AV alıcınıza değiştirilmeden ulaşacağına Apple cihazınız kendisi karar verir. DTS ve TrueHD her zaman önce cihazda çözülür.';
 
   @override
   String get settingsAudioPassthroughOutput =>
@@ -5278,10 +5295,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'Seçilen medya çubuğu slaytlarının görüntülenme sırası';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Kaynak Varsayılanı';
 
   @override
   String get mediaBarSortRandom => 'Rastgele';
@@ -5293,10 +5310,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mediaBarSortDateAddedOldest => 'Ekleme Tarihi (Önce En Eski)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest => 'Yayın Tarihi (Önce En Yeni)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest => 'Yayın Tarihi (Önce En Eski)';
 
   @override
   String get mediaBarNewReleaseBanner => 'Yeni Yayın Bandı';
@@ -5348,11 +5365,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yeni Film etiketinin altında filmin sloganını göster. Slogan yoksa etiket tek başına kalır.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => 'Takip Edilen Diziler Önce';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      'Başladığınız veya favori olarak işaretlediğiniz diziler önce gelir.';
 
   @override
   String get moviesAndTvShows => 'Filmler ve TV Programları';
@@ -12813,7 +12830,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'Bu tema indirilemedi. Bağlantınızı kontrol edip tekrar deneyin.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -12838,7 +12855,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'Sunucunuzdaki temalar ve Tema Mağazası\'ndan kaydettikleriniz. Burada yalnızca Tema Mağazası temaları silinebilir.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12853,32 +12870,32 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu cihazdaki indirilen eklenti temalarını yönetin';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => 'Önizleme';
 
   @override
-  String get themePreviewKeep => 'Keep';
+  String get themePreviewKeep => 'Sakla';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => 'Geri Al';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return '$themeName temasının kendi düzeni var';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'Temanın düzeni bu cihazda da kullanılsın mı? Değiştirdiği ayarlar: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'Düzenini kullan';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => 'Benimkini koru';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => 'Önceki düzenimi geri yükle';
 
   @override
   String get themeEditor => 'Tema Editörü';
@@ -13358,11 +13375,11 @@ class AppLocalizationsTr extends AppLocalizations {
       '5.1 ve 7.1 sesi 3B stereo olarak çalar; böylece surround ses etrafınızdan geliyormuş gibi duyulur. Yalnızca kulaklık bağlıyken kullanılır.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Atmos hoparlör düzeni';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'Apple TV\'nin kendisinin çözdüğü AV1 gibi videolarda Dolby Atmos\'u korur. AV alıcınızın veya soundbar\'ınızın hoparlör düzenini seçin; Atmos desteği yoksa kapalı bırakın.';
 
   @override
   String get loudnessTarget => 'Ses seviyesi hedefi';
@@ -13442,6 +13459,39 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get rewindSubtitlesDescription =>
       'Altyazılar kapalıyken 30 saniye veya daha kısa süre geri gidildiğinde, oynatma yetişene kadar altyazılar gösterilir.';
+
+  @override
+  String get quickSubtitleToggle => 'Hızlı Altyazı Aç/Kapat';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Kontroller gizliyken Yukarı tuşuna basın veya altyazıları açıp kapatmak için kumandadaki CC düğmesine kısa basın. Bir iz seçmek için CC düğmesine uzun basın.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Altyazıları açıp kapatmak için altyazı düğmesine dokunun. Bir iz seçmek için düğmeye uzun basın.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Altyazıları açıp kapatmak için C tuşuna basın veya altyazı düğmesine tıklayın. Bir iz seçmek için düğmeyi basılı tutun.';
+
+  @override
+  String get quickSubtitleToggleToast => 'Altyazı Aç/Kapat Bildirimi';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Altyazılar hızlıca açılıp kapatılırken kısa bir bildirim göster.';
+
+  @override
+  String get playerSubtitlesOff => 'Altyazı: Kapalı';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Altyazı: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'Kullanılabilir altyazı yok';
 
   @override
   String get webDiagnostics => 'Web Tanılama';
@@ -16258,10 +16308,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get setupNavbarStyleQuestion => 'Alt çubuk nasıl görünsün?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion => 'Üst çubuk nasıl görünsün?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion => 'Kenar çubuğu nasıl görünsün?';
 
   @override
   String get setupNavbarStyleDockHint =>
@@ -17160,14 +17210,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get detailsScreenBackdrop => 'Ayrıntılar Ekranı Arka Planı';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => 'Arka Planları Karıştır';
 
   @override
   String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+      'Arka planları sunucu sırasıyla veya rastgele sırayla göster';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => 'Arka Plan Süresi';
 
   @override
   String get detailsBackdropSize => 'Arka Plan Boyutu';
@@ -17465,7 +17515,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUiDescription =>
-      'Apple\'ın yerel stilindeki oynatıcıda yayınlama, ses gecikmesi veya PiP düğmesi yoktur ve döndürme kilidi yalnızca Canlı TV\'de bulunur';
+      'Apple\'ın yerel stilindeki oynatıcıda yayınlama veya ekran içinde ekran düğmesi yoktur ve döndürme kilidi yalnızca Canlı TV\'de bulunur';
 
   @override
   String get settingsApplePlayerUiStandard => 'Standart';
@@ -19186,114 +19236,114 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sharedChangeForEveryone => 'Herkes İçin Değiştir';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => 'Orijinal Başlığı Göster';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      'Yerelleştirilmiş başlıktan farklıysa ayrıntı sayfalarında orijinal başlığı göster';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      'Yerelleştirilmiş başlıktan farklıysa kütüphane öğelerinde orijinal başlığı göster';
 
   @override
   String get originalTitleModeOff => 'Kapalı';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => 'Orijinal Başlığı Göster';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'Alt Başlık Olarak Göster';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => 'Parantez İçinde Göster';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Tek';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Çift sayfa';
 
   @override
-  String get readerLayoutVertical => 'Vertical';
+  String get readerLayoutVertical => 'Dikey';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => 'Sağdan sola (manga)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => 'Soldan sağa';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Küçük resimler';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'Vurgula';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'Vurgu kaydedildi';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Metin seçildi';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Belgede ara';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'İçerik';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Vurgular';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Henüz vurgu yok';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Okuma ayarları';
 
   @override
-  String get readerThemeOriginal => 'Original';
+  String get readerThemeOriginal => 'Orijinal';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Kâğıt';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Sakin';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => 'Sakin';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Gece';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => 'Sistem';
 
   @override
-  String get readerFontSerif => 'Serif';
+  String get readerFontSerif => 'Serifli';
 
   @override
-  String get readerFontSans => 'Sans';
+  String get readerFontSans => 'Serifsiz';
 
   @override
   String get readerFontMono => 'Mono';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'İki yana yasla';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => 'Kalın';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Kaydır';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => 'Renkleri ters çevir';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Okundu olarak işaretle';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'Yeniden yükle';
 
   @override
   String get readerFontBook => 'Book';

@@ -1689,10 +1689,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goToSeries => 'Ir para a Série';
 
   @override
-  String get goToAlbum => 'Go to Album';
+  String get goToAlbum => 'Ir para o Álbum';
 
   @override
-  String get goToArtist => 'Go to Artist';
+  String get goToArtist => 'Ir para o Artista';
 
   @override
   String get goToAlbumOrArtist => 'Go to Album or Artist';
@@ -1841,6 +1841,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get downloadQuality => 'Qualidade do Download';
+
+  @override
+  String get downloadQualityHigh => 'High';
+
+  @override
+  String get downloadQualityMedium => 'Médio';
+
+  @override
+  String get downloadQualityLow => 'Low';
+
+  @override
+  String get downloadQualityMobile => 'Celular';
 
   @override
   String get originalFileNoReencoding => 'Arquivo original, sem recodificação';
@@ -2213,6 +2225,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String bitrateValueMbps(int mbps) {
     return '${mbps}Mbps';
+  }
+
+  @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
   }
 
   @override
@@ -12890,7 +12907,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get themePreview => 'Preview';
 
   @override
-  String get themePreviewKeep => 'Keep';
+  String get themePreviewKeep => 'Manter';
 
   @override
   String get themePreviewRevert => 'Revert';
@@ -13473,6 +13490,39 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get rewindSubtitlesDescription =>
       'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+
+  @override
+  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+
+  @override
+  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Show a brief notification when quick-toggling subtitles.';
+
+  @override
+  String get playerSubtitlesOff => 'Subtitles: Off';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Subtitles: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'No subtitles available';
 
   @override
   String get webDiagnostics => 'Diagnóstico da Web';
@@ -19774,6 +19824,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get recommendationSystemTmdb => 'Similaridade do TMDb';
 
   @override
+  String get recommendationSystemHybrid => 'Híbrido';
+
+  @override
   String get recommendationsApplyParentalRatingCap =>
       'Aplicar limite de classificação indicativa?';
 
@@ -20831,6 +20884,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get goToSeries => 'Ir para a série';
 
   @override
+  String get goToAlbum => 'Ir para o álbum';
+
+  @override
+  String get goToArtist => 'Ir para o Artista';
+
+  @override
   String get editMetadata => 'Editar metadados';
 
   @override
@@ -20970,6 +21029,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get downloadQuality => 'Qualidade de download';
+
+  @override
+  String get downloadQualityMedium => 'Médio';
+
+  @override
+  String get downloadQualityMobile => 'Celular';
 
   @override
   String get originalFileNoReencoding => 'Arquivo original, sem recodificação';
@@ -22313,6 +22378,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get focusBorderColor => 'Cor da borda do foco';
+
+  @override
+  String get focusColorThemeDefault => 'Tema padrão';
 
   @override
   String get watchedIndicators => 'Indicadores observados';
@@ -31294,6 +31362,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Gerencie os temas de plug-in baixados neste dispositivo';
 
   @override
+  String get themePreview => 'Pré-visualização';
+
+  @override
+  String get themePreviewKeep => 'Manter';
+
+  @override
   String get themeEditor => 'Editor de temas';
 
   @override
@@ -34677,6 +34751,24 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get originalTitleModeOff => 'Desativado';
+
+  @override
+  String get readerLayoutVertical => 'Vertical';
+
+  @override
+  String get readerContents => 'Conteúdo';
+
+  @override
+  String get readerThemeOriginal => 'Original';
+
+  @override
+  String get readerThemeCalm => 'Calmo';
+
+  @override
+  String get readerFontSystem => 'Sistema';
+
+  @override
+  String get readerFontMono => 'Mono';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -35103,6 +35195,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get recommendationSystemTmdb => 'Semelhança TMDb';
+
+  @override
+  String get recommendationSystemHybrid => 'Híbrido';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -36122,6 +36217,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get goToSeries => 'Ir para a série';
 
   @override
+  String get goToAlbum => 'Ir para o álbum';
+
+  @override
+  String get goToArtist => 'Ir para o artista';
+
+  @override
   String get editMetadata => 'Editar metadados';
 
   @override
@@ -36262,6 +36363,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get downloadQuality => 'Qualidade de transferência';
+
+  @override
+  String get downloadQualityMedium => 'Médio';
+
+  @override
+  String get downloadQualityMobile => 'Móvel';
 
   @override
   String get originalFileNoReencoding => 'Ficheiro original, sem recodificação';
@@ -37590,6 +37697,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get focusBorderColor => 'Cor do contorno de seleção';
+
+  @override
+  String get focusColorThemeDefault => 'Predefinição do tema';
 
   @override
   String get watchedIndicators => 'Indicadores de conteúdo visto';
@@ -45012,6 +45122,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Gerir temas transferidos do plugin neste dispositivo';
 
   @override
+  String get themePreview => 'Pré-visualização';
+
+  @override
+  String get themePreviewKeep => 'Manter';
+
+  @override
   String get themeEditor => 'Editor de temas';
 
   @override
@@ -48320,4 +48436,19 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get originalTitleModeOff => 'Desligado';
+
+  @override
+  String get readerLayoutVertical => 'Vertical';
+
+  @override
+  String get readerContents => 'Conteúdo';
+
+  @override
+  String get readerThemeOriginal => 'Original';
+
+  @override
+  String get readerThemeCalm => 'Calmo';
+
+  @override
+  String get readerFontMono => 'Mono';
 }

@@ -130,7 +130,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return '$name:n tili ei ole tällä hetkellä käytettävissä.';
   }
 
   @override
@@ -138,8 +138,8 @@ class AppLocalizationsFi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'Takaisin $minutes minuutin kuluttua',
+      one: 'Takaisin 1 minuutin kuluttua',
     );
     return '$_temp0';
   }
@@ -590,7 +590,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get recommendationSystemTmdb => 'TMDb Samankaltaisuus';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => 'Hybridi';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -1692,13 +1692,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get goToSeries => 'Avaa sarja';
 
   @override
-  String get goToAlbum => 'Go to Album';
+  String get goToAlbum => 'Siirry albumiin';
 
   @override
-  String get goToArtist => 'Go to Artist';
+  String get goToArtist => 'Siirry Artistiin';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'Siirry albumiin tai artistiin';
 
   @override
   String get editMetadata => 'Muokkaa metatietoja';
@@ -1843,6 +1843,18 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get downloadQuality => 'Lataamisen Laatu';
+
+  @override
+  String get downloadQualityHigh => 'Korkea';
+
+  @override
+  String get downloadQualityMedium => 'Keskikokoinen';
+
+  @override
+  String get downloadQualityLow => 'Alhainen';
+
+  @override
+  String get downloadQualityMobile => 'mobiili';
 
   @override
   String get originalFileNoReencoding =>
@@ -2214,6 +2226,11 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String bitrateValueMbps(int mbps) {
     return '$mbps Mbps';
+  }
+
+  @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
   }
 
   @override
@@ -2663,7 +2680,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String platformCannotHostDocumentEngine(String extension) {
-    return 'Tämä alusta ei voi isännöidä $extension tiedostojen upotettua asiakirjamoottoria.';
+    return 'Tämä alusta ei tue ${extension}tiedostojen upotettua dokumenttimoottoria.';
   }
 
   @override
@@ -3306,7 +3323,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get focusBorderColor => 'Kohdistuksen reunan väri';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'Oletusteema';
 
   @override
   String get watchedIndicators => 'Katsotut indikaattorit';
@@ -3836,7 +3853,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'Stage sovelluksessa on enintään 5 painiketta, Quick Lookissa 6 ja Frostissa 5 tai 6 näytöstä riippuen. Loput löytyvät lisää kohdasta.';
 
   @override
   String get actionButtonsOnScreenAuto => 'Auto (Oletusasetus)';
@@ -4025,7 +4042,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Näkyy sivuilla Minimalistisina osoittimina Kohokohtiin';
 
   @override
   String get detailSectionGuestAppearances => 'Vierailut';
@@ -4139,7 +4156,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get buttonShownInSyncPlayGroup =>
-      'Näkyy vain, kun olet watch partyssä';
+      'Näkyy vain, kun olet watch partyissä';
 
   @override
   String get orientationLock => 'Suuntalukitus';
@@ -12873,7 +12890,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'Tätä teemaa ei voitu ladata. Tarkista verkkoyhteytesi ja yritä uudelleen.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -12899,7 +12916,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'Palvelimeltasi peräisin olevat teemat sekä Teemakaupasta tallentamasi teemat. Täältä voi poistaa vain Teemakaupasta ladattuja teemoja.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12914,32 +12931,32 @@ class AppLocalizationsFi extends AppLocalizations {
       'Hallinnoi ladattuja laajennusteemoja tällä laitteella';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => 'Esikatselu';
 
   @override
-  String get themePreviewKeep => 'Keep';
+  String get themePreviewKeep => 'Säilytä';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => 'Palauta';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return '$themeName sillä on oma ulkoasunsa';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'Käytetäänkö samaa asettelua myös tällä laitteella? Se muuttuu: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'Käytä sen asettelua';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => 'Pidä omani';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => 'Palauta edellinen asettelu';
 
   @override
   String get themeEditor => 'Teeman editori';
@@ -13419,11 +13436,11 @@ class AppLocalizationsFi extends AppLocalizations {
       'Toistaa 5.1- ja 7.1-äänen 3D-stereona, jolloin surround-ääni kuuluu ympäriltäsi. Toiminto on käytössä vain, kun kuulokkeet on kytketty.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Atmos kaiuttimien sijoittelu';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'Säilyttää Dolby Atmos tuen videoissa, jotka Apple TV purkaa itse, kuten AV1-formaatissa. Valitse vastaanottimesi tai soundbarisi kaiutinjärjestys tai jätä asetus pois päältä, jos laitteessa ei ole Atmos-tukea.';
 
   @override
   String get loudnessTarget => 'Äänenvoimakkuustavoite';
@@ -13503,6 +13520,40 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get rewindSubtitlesDescription =>
       'Kun tekstitys on pois päältä, 30 sekuntia tai vähemmän taaksepäin kelattaessa tekstitys näkyy, kunnes toisto saavuttaa kyseisen kohdan.';
+
+  @override
+  String get quickSubtitleToggle => 'Tekstityksen nopea kytkeminen päälle/pois';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Paina Up-näppäintä, kun ohjauspainikkeet ovat piilossa, tai paina lyhyesti CC-kaukosäätimen painiketta kytkeäksesi tekstityksen päälle tai pois päältä. Paina CC-painiketta pitkään valitaksesi ääniraidan.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Napauta tekstityspainiketta kytkeäksesi tekstityksen päälle tai pois päältä. Paina painiketta pitkään valitaksesi ääniraidan.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Paina C-näppäintä tai napsauta tekstityspainiketta, jotta voit kytkeä tekstityksen päälle tai pois päältä. Paina painiketta pitkään, jotta voit valita ääniraidan.';
+
+  @override
+  String get quickSubtitleToggleToast =>
+      'Ilmoitus tekstityksen näyttämisestä tai piilottamisesta';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Näytä lyhyt ilmoitus, kun tekstitystä kytketään nopeasti päälle tai pois päältä.';
+
+  @override
+  String get playerSubtitlesOff => 'Tekstitys: Pois päältä';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Tekstitykset: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'Tekstityksiä ei ole saatavilla';
 
   @override
   String get webDiagnostics => 'Verkkodiagnostiikka';
@@ -13736,7 +13787,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get watchPartyGuestVoteHelp =>
-      'Äänestä sitä, mitä haluat katsoa. Juontaja toistaa yhden valinnan.';
+      'Äänestä sitä, mitä haluat katsoa. Järjestäjä toistaa yhden valinnan.';
 
   @override
   String get watchPartySearchMovies => 'Hae elokuvia';
@@ -13770,11 +13821,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get watchPartyRoomCode => 'Huoneen koodi';
 
   @override
-  String get watchPartyStart => 'Aloita Watch Party';
+  String get watchPartyStart => 'Aloita watch partyt';
 
   @override
   String get watchPartyPickTitle =>
-      'Avaa elokuva tai sarja ja valitse ”Katso ryhmän kanssa” -vaihtoehto, jotta voit valita, mitä kaikki katsovat.';
+      'Avaa jokin nimike ja katso ryhmän kanssa vaihtoehto jotta voit valita mitä kaikki katsovat.';
 
   @override
   String get watchPartyWaitingForHost =>
@@ -16332,10 +16383,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Miltä alareunan palkin pitäisi näyttää?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion => 'Miltä yläpalkin pitäisi näyttää?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion => 'Miltä sivupalkin pitäisi näyttää?';
 
   @override
   String get setupNavbarStyleDockHint =>
@@ -19295,64 +19346,64 @@ class AppLocalizationsFi extends AppLocalizations {
   String get originalTitleModeParentheses => 'Näytä suluissa';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Yksittäinen';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Kaksisivuinen';
 
   @override
-  String get readerLayoutVertical => 'Vertical';
+  String get readerLayoutVertical => 'Pystysuora';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => 'Oikealta vasemmalle (manga)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => 'Vasemmalta oikealle';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Pikkukuvat';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'Kohokohta';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'Kohokohta tallennettu';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Valittu teksti';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Aloita haku asiakirjasta';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'Sisältö';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Kohokohdat';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Ei vielä kohokohtia';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Lukuasetukset';
 
   @override
-  String get readerThemeOriginal => 'Original';
+  String get readerThemeOriginal => 'Alkuperäinen';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Paperi';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Hiljainen';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => 'Rauhallinen';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Yö';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => 'Järjestelmä';
 
   @override
   String get readerFontSerif => 'Serif';
@@ -19364,22 +19415,22 @@ class AppLocalizationsFi extends AppLocalizations {
   String get readerFontMono => 'Mono';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'Tasaa';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => 'Lihavoitu';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Vieritä';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => 'Käännä värit';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Merkitse luetuksi';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'Lataa uudelleen';
 
   @override
   String get readerFontBook => 'Book';

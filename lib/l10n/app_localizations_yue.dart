@@ -1655,10 +1655,10 @@ class AppLocalizationsYue extends AppLocalizations {
   String get goToSeries => '前往系列';
 
   @override
-  String get goToAlbum => 'Go to Album';
+  String get goToAlbum => '前往相簿';
 
   @override
-  String get goToArtist => 'Go to Artist';
+  String get goToArtist => '前往藝術家';
 
   @override
   String get goToAlbumOrArtist => 'Go to Album or Artist';
@@ -1804,6 +1804,18 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get downloadQuality => '下載品質';
+
+  @override
+  String get downloadQualityHigh => 'High';
+
+  @override
+  String get downloadQualityMedium => '中等的';
+
+  @override
+  String get downloadQualityLow => 'Low';
+
+  @override
+  String get downloadQualityMobile => '移動的';
 
   @override
   String get originalFileNoReencoding => '原始文件，無需重新編碼';
@@ -2171,6 +2183,11 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String bitrateValueMbps(int mbps) {
     return '$mbps Mbps';
+  }
+
+  @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
   }
 
   @override
@@ -12517,7 +12534,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get themePreview => 'Preview';
 
   @override
-  String get themePreviewKeep => 'Keep';
+  String get themePreviewKeep => '保持';
 
   @override
   String get themePreviewRevert => 'Revert';
@@ -13081,6 +13098,39 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get rewindSubtitlesDescription =>
       'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+
+  @override
+  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+
+  @override
+  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Show a brief notification when quick-toggling subtitles.';
+
+  @override
+  String get playerSubtitlesOff => 'Subtitles: Off';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Subtitles: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'No subtitles available';
 
   @override
   String get webDiagnostics => '網頁診斷';
@@ -18828,7 +18878,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get readerSettings => 'Reading settings';
 
   @override
-  String get readerThemeOriginal => 'Original';
+  String get readerThemeOriginal => '原來的';
 
   @override
   String get readerThemePaper => 'Paper';
@@ -18852,7 +18902,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get readerFontSans => 'Sans';
 
   @override
-  String get readerFontMono => 'Mono';
+  String get readerFontMono => '單聲道';
 
   @override
   String get readerJustify => 'Justify';
@@ -19769,6 +19819,12 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get goToSeries => '前往系列';
 
   @override
+  String get goToAlbum => '前往相册';
+
+  @override
+  String get goToArtist => '前往艺术家';
+
+  @override
   String get editMetadata => '编辑元数据';
 
   @override
@@ -19892,6 +19948,12 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get downloadQuality => '下载质量';
+
+  @override
+  String get downloadQualityMedium => '中等的';
+
+  @override
+  String get downloadQualityMobile => '移动的';
 
   @override
   String get originalFileNoReencoding => '原始文件，无需重新编码';
@@ -25565,6 +25627,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
       'Manage downloaded plugin themes on this device';
 
   @override
+  String get themePreviewKeep => '保持';
+
+  @override
   String get themeEditor => 'Theme Editor';
 
   @override
@@ -26308,6 +26373,12 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get originalTitleModeOff => '离开';
+
+  @override
+  String get readerThemeOriginal => '原来的';
+
+  @override
+  String get readerFontMono => '单核细胞增多症';
 }
 
 /// The translations for Yue Chinese Cantonese, as used in Hong Kong (`yue_HK`).
@@ -27182,6 +27253,12 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get goToSeries => '前往系列';
 
   @override
+  String get goToAlbum => '前往相簿';
+
+  @override
+  String get goToArtist => '前往藝術家';
+
+  @override
   String get editMetadata => '編輯元數據';
 
   @override
@@ -27305,6 +27382,12 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get downloadQuality => '下載品質';
+
+  @override
+  String get downloadQualityMedium => '中等的';
+
+  @override
+  String get downloadQualityMobile => '移動的';
 
   @override
   String get originalFileNoReencoding => '原始文件，無需重新編碼';
@@ -32977,6 +33060,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
       'Manage downloaded plugin themes on this device';
 
   @override
+  String get themePreviewKeep => '保持';
+
+  @override
   String get themeEditor => 'Theme Editor';
 
   @override
@@ -33720,4 +33806,10 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get originalTitleModeOff => '離開';
+
+  @override
+  String get readerThemeOriginal => '原來的';
+
+  @override
+  String get readerFontMono => '單核白血球增多症';
 }

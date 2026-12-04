@@ -1694,10 +1694,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goToSeries => 'اذهب إلى السلسلة';
 
   @override
-  String get goToAlbum => 'Go to Album';
+  String get goToAlbum => 'اذهب إلى الألبوم';
 
   @override
-  String get goToArtist => 'Go to Artist';
+  String get goToArtist => 'اذهب إلى الفنان';
 
   @override
   String get goToAlbumOrArtist => 'Go to Album or Artist';
@@ -1847,6 +1847,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get downloadQuality => 'تحميل الجودة';
+
+  @override
+  String get downloadQualityHigh => 'High';
+
+  @override
+  String get downloadQualityMedium => 'واسطة';
+
+  @override
+  String get downloadQualityLow => 'Low';
+
+  @override
+  String get downloadQualityMobile => 'متحرك';
 
   @override
   String get originalFileNoReencoding => 'الملف الأصلي، لا إعادة الترميز';
@@ -2223,6 +2235,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String bitrateValueMbps(int mbps) {
     return '$mbps ميجابت في الثانية';
+  }
+
+  @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
   }
 
   @override
@@ -12801,7 +12818,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themePreview => 'Preview';
 
   @override
-  String get themePreviewKeep => 'Keep';
+  String get themePreviewKeep => 'يحفظ';
 
   @override
   String get themePreviewRevert => 'Revert';
@@ -13381,6 +13398,39 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get rewindSubtitlesDescription =>
       'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+
+  @override
+  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+
+  @override
+  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Show a brief notification when quick-toggling subtitles.';
+
+  @override
+  String get playerSubtitlesOff => 'Subtitles: Off';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Subtitles: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'No subtitles available';
 
   @override
   String get webDiagnostics => 'تشخيص الويب';
@@ -19134,7 +19184,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readerLayoutTwoPage => 'Two-page';
 
   @override
-  String get readerLayoutVertical => 'Vertical';
+  String get readerLayoutVertical => 'عمودي';
 
   @override
   String get readerRightToLeft => 'Right to left (manga)';
@@ -19170,7 +19220,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readerSettings => 'Reading settings';
 
   @override
-  String get readerThemeOriginal => 'Original';
+  String get readerThemeOriginal => 'إبداعي';
 
   @override
   String get readerThemePaper => 'Paper';
@@ -19194,7 +19244,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readerFontSans => 'Sans';
 
   @override
-  String get readerFontMono => 'Mono';
+  String get readerFontMono => 'أحادي';
 
   @override
   String get readerJustify => 'Justify';
