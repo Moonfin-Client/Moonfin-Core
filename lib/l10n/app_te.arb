@@ -9484,5 +9484,25 @@
     "originalTitleModeOff": "ఆఫ్",
     "@originalTitleModeOff": {
         "description": "Option label to show only the localized title"
+    },
+    "goToAlbum": "ఆల్బమ్‌కి వెళ్లండి",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "ఆర్టిస్ట్‌కి వెళ్లండి",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "downloadQualityMedium": "మధ్యస్థం",
+    "@downloadQualityMedium": {
+        "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
+    },
+    "downloadQualityMobile": "మొబైల్",
+    "@downloadQualityMobile": {
+        "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
+    },
+    "themePreviewKeep": "ఉంచండి",
+    "@themePreviewKeep": {
+        "description": "Button in the theme preview bar that picks the theme being previewed"
     }
 }
