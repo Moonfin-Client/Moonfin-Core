@@ -5900,7 +5900,7 @@
     "adminBrandingTitle": "Prekės ženklas",
     "adminBrandingLoginDisclaimer": "Prisijungimo atsisakymas",
     "adminBrandingLoginDisclaimerHint": "HTML rodomas po prisijungimo forma",
-    "adminBrandingCustomCss": "Tinkintas CSS",
+    "adminBrandingCustomCss": "Individualus CSS",
     "adminBrandingCustomCssHint": "Individualus CSS, taikomas žiniatinklio sąsajai",
     "adminBrandingEnableSplash": "Įjungti paleisties ekraną",
     "adminPlaybackHwAccel": "Aparatinis spartinimas",
