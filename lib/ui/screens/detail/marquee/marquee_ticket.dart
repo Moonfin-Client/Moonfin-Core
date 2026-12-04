@@ -5,6 +5,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../widgets/adaptive/sf_symbol.dart';
 import 'marquee_layout.dart';
+import 'marquee_series.dart';
 import 'marquee_theme.dart';
 
 /// What the ticket's stub says for [item], or null for no stub.
@@ -14,12 +15,14 @@ import 'marquee_theme.dart';
 /// show or a season the
 /// episode Play starts ([next], the first one when everything is watched), a
 /// book how far in the reader is.
-String? marqueeStub(AggregatedItem item, {AggregatedItem? next}) {
+String? marqueeStub(
+  AggregatedItem item,
+  AppLocalizations l10n, {
+  AggregatedItem? next,
+}) {
   switch (item.type) {
     case 'Episode':
-      final season = item.parentIndexNumber;
-      final number = item.indexNumber;
-      if (season != null && number != null) return 'S$season · E$number';
+      if (marqueeEpisodeCode(item, l10n) case final code?) return code;
       final runtime = item.runtime;
       return runtime == null || runtime <= Duration.zero
           ? null
@@ -30,10 +33,7 @@ String? marqueeStub(AggregatedItem item, {AggregatedItem? next}) {
           ? null
           : formatRuntimeShort(runtime);
     case 'Series' || 'Season':
-      final season = next?.parentIndexNumber;
-      final episode = next?.indexNumber;
-      if (season == null || episode == null) return null;
-      return 'S$season · E$episode';
+      return next == null ? null : marqueeEpisodeCode(next, l10n);
     case 'Book':
       final percent = item.playedPercentage;
       if (percent == null || percent <= 0 || percent >= 100) return null;

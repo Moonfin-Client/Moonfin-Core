@@ -321,7 +321,7 @@ class _MarqueeTabErrorState extends State<MarqueeTabError> {
       child: Builder(
         builder: (context) {
           final lit =
-              !m.isPhone && (Focus.of(context).hasFocus || _hovered);
+              m.drawsFocus && (Focus.of(context).hasFocus || _hovered);
           return MouseRegion(
             cursor: SystemMouseCursors.click,
             onEnter: (_) => setState(() => _hovered = true),

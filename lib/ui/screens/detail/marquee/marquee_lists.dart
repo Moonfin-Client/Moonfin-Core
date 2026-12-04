@@ -170,7 +170,7 @@ class _MarqueeNumberedListState extends State<MarqueeNumberedList> {
     return Focus(
       focusNode: widget.node,
       // The phone has no remote: its lines are taps.
-      canRequestFocus: !m.isPhone,
+      canRequestFocus: m.drawsFocus,
       onFocusChange: _onFocus,
       onKeyEvent: _onKey,
       child: Column(
@@ -334,8 +334,8 @@ class _MarqueeNumberedListState extends State<MarqueeNumberedList> {
     );
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      onEnter: m.isPhone ? null : (_) => setState(() => _hovered = index),
-      onExit: m.isPhone
+      onEnter: !m.drawsFocus ? null : (_) => setState(() => _hovered = index),
+      onExit: !m.drawsFocus
           ? null
           : (_) {
               if (_hovered == index) setState(() => _hovered = null);

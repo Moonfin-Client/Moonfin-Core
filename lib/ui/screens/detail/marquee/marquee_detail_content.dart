@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -52,6 +53,7 @@ import 'marquee_person.dart';
 import 'marquee_people.dart';
 import 'marquee_phone_episodes.dart';
 import 'marquee_rows.dart';
+import '../../../widgets/seerr/seerr_collection_banner.dart';
 import 'marquee_series.dart';
 import 'marquee_skeleton.dart';
 import 'marquee_tabs.dart';
@@ -1004,6 +1006,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         ? [?seasons.where((s) => s.indexNumber == 0).firstOrNull]
         : seasons;
     final inPicker = season != null && !pinned.contains(season);
+    // A season behind the picker has no tab on the bar: the picker stands
+    // for it.
+    if (inPicker) _currentTabNode = pageNode('season-picker');
     // The phone keeps its tabs on one line: past what fits, the last tab
     // opens the others in a sheet, named after the open one when it's there.
     final onBar = m.isPhone && !picker
@@ -1061,14 +1066,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: EdgeInsets.only(right: m.side),
-          child: phone
-              ? Center(
-                  child: SizedBox(width: m.contentWidth, child: tabBar),
-                )
-              : tabBar,
-        ),
+        _contentBox(m, tabBar),
         // On the phone every tab leaves a window onto the art between the
         // tabs and the title, except a book's or an audiobook's: its cover
         // already stands there.
@@ -1077,14 +1075,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
               ? MediaQuery.sizeOf(context).height * 0.2
               : m.gap * 1.6,
         ),
-        Padding(
-          padding: EdgeInsets.only(right: m.side),
-          child: phone
-              ? Center(
-                  child: SizedBox(width: m.contentWidth, child: hero),
-                )
-              : hero,
-        ),
+        _contentBox(m, hero),
         // The compact header ends on a line of bulbs, so the tab's own
         // content reads apart from the strip above it.
         if (compact) ...[
@@ -1216,17 +1207,24 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       marqueeStub: switch (item.type) {
         'BoxSet' => _boxSetStub,
         'AudioBook' when _chapterStub(item) != null => _chapterStub(item),
-        'BookSeries' => marqueeStub(rowVm.seriesFeaturedBook ?? item),
+        'BookSeries' => marqueeStub(
+          rowVm.seriesFeaturedBook ?? item,
+          AppLocalizations.of(context),
+        ),
         _ when rowVm.isSeerrOnly =>
           marqueeSeerrStub(rowVm.seerr?.state, AppLocalizations.of(context)) ??
-              marqueeStub(item),
+              marqueeStub(item, AppLocalizations.of(context)),
         'MusicAlbum' || 'MusicArtist' || 'Playlist' => marqueeMusicStub(
           item,
           AppLocalizations.of(context),
           tracks: rowVm.tracks,
           albums: rowVm.albums,
         ),
-        _ => marqueeStub(item, next: rowVm.nextUp),
+        _ => marqueeStub(
+          item,
+          AppLocalizations.of(context),
+          next: rowVm.nextUp,
+        ),
       },
       overflowAsMenu: true,
       // A compact screen's row shows one button more for the same count.
@@ -1410,6 +1408,11 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         (
           on: on(DetailSection.collections),
           has: vm.parentCollections.any((c) => c.items.isNotEmpty),
+        ),
+        // A title only in Seerr: the collection Seerr says it's part of.
+        (
+          on: on(DetailSection.seerrCollection),
+          has: vm.isSeerrOnly && pieces.collection,
         ),
         (on: on(DetailSection.moreLikeThis), has: vm.similar.isNotEmpty),
         (
@@ -1637,18 +1640,20 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   /// Loads again. Focus on Retry, which goes, moves to the season tab, and
   /// on to the episodes once they're in.
   void _retryEpisodes(AggregatedItem season) {
-    if (_seasonNode(season).context?.mounted == true &&
+    final tab = _currentTabNode;
+    if (tab != null &&
+        tab.context?.mounted == true &&
         FocusManager.instance.primaryFocus == pageNode('episodes-retry')) {
-      _seasonNode(season).requestFocus();
+      tab.requestFocus();
       _rowWhenIn = season.id;
     }
     unawaited(_episodesLoaded(_vm.refreshSeriesEpisodes()));
     setState(() {});
   }
 
-  /// A phone's season section sits in the content width, centered; TV and
-  /// desktop run it to the page margin.
-  Widget _seasonBox(MarqueeMetrics m, Widget child) => Padding(
+  /// The phone keeps the page's parts in the content width, centered; TV and
+  /// desktop run them to the page margin.
+  Widget _contentBox(MarqueeMetrics m, Widget child) => Padding(
     padding: EdgeInsets.only(right: m.side),
     child: m.isPhone
         ? Center(child: SizedBox(width: m.contentWidth, child: child))
@@ -1672,7 +1677,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       return [
         (
           node: node,
-          child: _seasonBox(
+          child: _contentBox(
             m,
             MarqueeTabError(
               title: season.name,
@@ -1695,7 +1700,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         (
           node: null,
           child: m.isPhone
-              ? _seasonBox(m, MarqueeLoadingList(title: title, metrics: m))
+              ? _contentBox(m, MarqueeLoadingList(title: title, metrics: m))
               : MarqueeLoadingRow(title: title, metrics: m),
         ),
       ];
@@ -1720,27 +1725,22 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       return [
         (
           node: null,
-          child: Padding(
-            padding: EdgeInsets.only(right: m.side),
-            child: Center(
-              child: SizedBox(
-                width: m.contentWidth,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    MarqueeRowTitle(title: title, metrics: m),
-                    const SizedBox(height: 14),
-                    MarqueeEpisodeList(
-                      episodes: episodes,
-                      imageUrlOf: (e) => _episodeImage(e, m),
-                      overviewOf: overviewText,
-                      onPlay: (e) => _playEpisode(e, m),
-                      onOpen: (e) => _openEpisodeSheet(e, m),
-                    ),
-                  ],
+          child: _contentBox(
+            m,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MarqueeRowTitle(title: title, metrics: m),
+                const SizedBox(height: 14),
+                MarqueeEpisodeList(
+                  episodes: episodes,
+                  imageUrlOf: (e) => _episodeImage(e, m),
+                  overviewOf: overviewText,
+                  onPlay: (e) => _playEpisode(e, m),
+                  onOpen: (e) => _openEpisodeSheet(e, m),
                 ),
-              ),
+              ],
             ),
           ),
         ),
@@ -1750,7 +1750,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     if (_rowWhenIn == season.id) {
       _rowWhenIn = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _seasonNode(season).hasPrimaryFocus) _focus(node);
+        if (mounted && (_currentTabNode?.hasPrimaryFocus ?? false)) {
+          _focus(node);
+        }
       });
     }
     final start = picked ?? marqueeDefaultPick(episodes);
@@ -1841,7 +1843,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         ? l10n.timeRemaining(formatRuntimeShort(runtime - position))
         : null;
     return MarqueeCard(
-      title: marqueeEpisodeTitle(episode),
+      title: marqueeEpisodeTitle(episode, l10n),
       subtitle: [
         if (runtime != null && runtime > Duration.zero)
           formatRuntimeShort(runtime),
@@ -2113,14 +2115,24 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   ) async {
     final manager = GetIt.instance<PlaybackManager>();
     final chapter = chapters[index];
-    if (chapter.item != null) {
-      await manager.playItems([
-        for (final c in chapters) ?c.item,
-      ], startIndex: index);
-    } else {
-      await manager.playItems([book], startPosition: chapter.start);
-    }
-    if (mounted) unawaited(context.push(Destinations.audioPlayer));
+    // Through the shared start, as the track lists play, so a start that
+    // fails says so.
+    await launchPlayerWhilePreparing(
+      context,
+      manager: manager,
+      destination: Destinations.audioPlayer,
+      startPlayback: (session) async {
+        await runPlaybackStart(
+          session,
+          () => chapter.item != null
+              ? manager.playItems([
+                  for (final c in chapters) ?c.item,
+                ], startIndex: index)
+              : manager.playItems([book], startPosition: chapter.start),
+        );
+        return true;
+      },
+    );
   }
 
   /// A first tab with nothing of its own (no chapters, no people) borrows
@@ -2705,6 +2717,45 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   ) {
     final vm = _tabVm;
     final out = <_Section>[];
+    // A title only in Seerr has no library collection: Seerr's stands in,
+    // first, as "Part of" does for a library title.
+    final seerrCollection = seerrState?.movie?.collection;
+    if (vm.isSeerrOnly && pieces.collection && seerrCollection != null) {
+      final node = pageNode('seerr-part-of');
+      out.add((
+        node: node,
+        child: Padding(
+          padding: EdgeInsets.only(right: m.side),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MarqueeRowTitle(title: l10n.marqueePartOf, metrics: m),
+              SizedBox(height: (m.isTv ? 10 : 12) * m.scale),
+              // The banner ends Seerr's block elsewhere, so it leaves Down
+              // alone: here the page's next stop takes it.
+              Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                onKeyEvent: (_, event) {
+                  if (event is! KeyDownEvent ||
+                      event.logicalKey != LogicalKeyboardKey.arrowDown) {
+                    return KeyEventResult.ignored;
+                  }
+                  moveDown(node);
+                  return KeyEventResult.handled;
+                },
+                child: SeerrCollectionBanner(
+                  collection: seerrCollection,
+                  focusNode: node,
+                  onNavigateUp: () => moveUp(node),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ));
+    }
     if (sections.shows(DetailSection.collections)) {
       final partOf = [
         for (final c in vm.parentCollections)

@@ -51,8 +51,7 @@ abstract final class MarqueeTheme {
 
   /// Corners go square on a pixel theme.
   static double radius(double value) => pixel ? 0 : value;
-  static BorderRadius circular(double value) =>
-      BorderRadius.circular(radius(value));
+  static BorderRadius circular(double value) => AppRadius.circular(value);
 
   static Color get placeholder =>
       AppColorScheme.onSurface.withValues(alpha: 0.1);

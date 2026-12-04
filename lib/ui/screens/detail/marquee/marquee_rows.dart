@@ -14,6 +14,7 @@ import '../../../navigation/destinations.dart';
 import '../../../widgets/focus/hub_focus_memory.dart';
 import '../../../widgets/focus/locked_focus_row.dart';
 import '../../../widgets/media_card.dart';
+import '../../../widgets/seerr/seerr_image_urls.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/seerr_icons.dart';
 import 'marquee_layout.dart';
@@ -102,7 +103,7 @@ class MarqueeCard {
               tag: item.primaryImageTag,
             )
           : (poster != null && poster.isNotEmpty
-                ? 'https://image.tmdb.org/t/p/w342$poster'
+                ? seerrImageUrl(seerrPosterBase, poster)
                 : null),
       aspectRatio: aspectRatio ?? MediaCard.aspectRatioForType(item.type),
       onTap: onTap ?? () => openMarqueeItem(context, item),
@@ -438,7 +439,7 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                           // pick lags focus by a moment, and two boxes would
                           // show as focus moves on.
                           (focused || (card.selected && !_rowFocused)) &&
-                          !m.isPhone,
+                          m.drawsFocus,
                       focusColor: focusColor,
                       cardFocusExpansion: expansion,
                       isPlayed: card.isPlayed,

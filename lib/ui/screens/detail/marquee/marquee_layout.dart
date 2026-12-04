@@ -112,6 +112,10 @@ class MarqueeMetrics {
   bool get isTv => layout == MarqueeLayout.tv;
   bool get isPhone => layout == MarqueeLayout.phone;
 
+  /// Whether focus shows, and the lists take it. Down to the input, not the
+  /// layout: a narrow desktop window gets the phone layout and a keyboard.
+  bool get drawsFocus => !PlatformDetection.useMobileUi;
+
   /// The card width for art of [aspectRatio].
   double cardWidthFor(double aspectRatio) => aspectRatio > 1.2
       ? wideCard

@@ -136,7 +136,7 @@ class _MarqueeSortButtonState extends State<MarqueeSortButton> {
           onTap: widget.onPressed,
           child: Builder(
             builder: (context) {
-              final focused = !m.isPhone && Focus.of(context).hasFocus;
+              final focused = m.drawsFocus && Focus.of(context).hasFocus;
               final ink = focused || _hovered
                   ? MarqueeTheme.text
                   : MarqueeTheme.muted;

@@ -2,6 +2,7 @@ import '../../../../data/models/aggregated_item.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../../util/item_watch_state.dart';
+import 'marquee_series.dart';
 
 /// The track an album's Play resumes on, the way the shared Play picks it:
 /// the first one not finished but started. Null when none is.
@@ -74,8 +75,11 @@ String? marqueeEntryLine(AggregatedItem item, AppLocalizations l10n) {
     'Movie' => [l10n.movie, if (item.productionYear case final y?) '$y'],
     'Episode' => [
       ?item.seriesName,
-      if (item.parentIndexNumber case final s?) 'S$s',
-      if (item.indexNumber case final e?) 'E$e',
+      ?(marqueeEpisodeCode(item, l10n) ??
+          switch (item.indexNumber) {
+            final e? => l10n.marqueeEpisodeNumber(e),
+            null => null,
+          }),
     ],
     'Audio' => [?marqueeAlbumArtist(item)?.name, ?item.album],
     _ => [if (item.productionYear case final y?) '$y'],

@@ -117,8 +117,8 @@ class _MarqueeTabsState extends State<MarqueeTabs> {
       },
       child: Builder(
         builder: (context) {
-          // A phone has nothing to focus with, so it never draws focus.
-          final focused = !m.isPhone && Focus.of(context).hasFocus;
+          // A touch screen has nothing to focus with, so it never draws focus.
+          final focused = m.drawsFocus && Focus.of(context).hasFocus;
           final hovered = _hovered == index && !selected && !focused;
           final ink = selected || focused || hovered
               ? MarqueeTheme.text

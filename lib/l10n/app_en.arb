@@ -15205,6 +15205,21 @@
   "@marqueePartOf": {
     "description": "Title of the row of collections a title belongs to, first row of the Similar tab on the Marquee details page"
   },
+  "marqueeSeasonEpisode": "S{season} · E{episode}",
+  "@marqueeSeasonEpisode": {
+    "description": "Short season and episode number on the Marquee details page, on the Play ticket and under the logo, like S2 · E3",
+    "placeholders": {
+      "season": {"type": "int"},
+      "episode": {"type": "int"}
+    }
+  },
+  "marqueeEpisodeNumber": "E{episode}",
+  "@marqueeEpisodeNumber": {
+    "description": "Short episode number before an episode's name in the Marquee phone episode list, like E4",
+    "placeholders": {
+      "episode": {"type": "int"}
+    }
+  },
   "marqueeDirectPlayYes": "Direct Play on this device",
   "@marqueeDirectPlayYes": {
     "description": "Chip in the Details tab of the Marquee details page when this device plays the file as it is"

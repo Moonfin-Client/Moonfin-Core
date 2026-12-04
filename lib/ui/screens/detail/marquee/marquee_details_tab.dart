@@ -20,6 +20,7 @@ import '../../../widgets/seerr/seerr_stats_card.dart';
 import '../../../widgets/seerr/seerr_streaming_row.dart';
 import '../item_detail_screen.dart';
 import 'marquee_layout.dart';
+import 'marquee_media_line.dart';
 import 'marquee_theme.dart';
 
 /// The Details tab: the file and its streams, the studios and whether this
@@ -211,7 +212,7 @@ class MarqueeDetailsTab extends StatelessWidget {
         : () {
             final codec = video['Codec']?.toString().toUpperCase();
             final profile = video['Profile']?.toString();
-            final range = video['VideoRangeType']?.toString();
+            final range = marqueeVideoRange(video);
             final fps = double.tryParse(
               (video['RealFrameRate'] ?? video['AverageFrameRate'] ?? '')
                   .toString(),
@@ -219,12 +220,12 @@ class MarqueeDetailsTab extends StatelessWidget {
             return [
               [
                 [?codec, ?profile].join(' '),
-                if (range != null && range.isNotEmpty && range != 'SDR') range,
+                ?range,
               ].where((p) => p.isNotEmpty).join(' · '),
               [
                 if (video['Width'] != null && video['Height'] != null)
                   '${video['Width']}×${video['Height']}',
-                if (fps != null) '${fps.toStringAsFixed(3)} fps',
+                if (fps != null) l10n.framerateFps(fps.toStringAsFixed(3)),
               ].join(' · '),
             ].where((line) => line.isNotEmpty).toList();
           }();
@@ -514,7 +515,8 @@ class _ReviewCard extends StatelessWidget {
     final date = review.createdAt;
     final rating = review.rating;
     final meta = [
-      if (rating != null) '★ ${rating.toStringAsFixed(0)}/10',
+      if (rating != null)
+        '★ ${AppLocalizations.of(context).personalRatingOutOfTen(rating.toStringAsFixed(0))}',
       if (date != null)
         DateFormat.yMMM(Localizations.localeOf(context).toString())
             .format(date.toLocal()),

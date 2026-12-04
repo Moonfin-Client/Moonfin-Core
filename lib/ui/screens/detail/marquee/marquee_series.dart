@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
-import 'package:server_core/server_core.dart';
 
 import '../../../../data/models/aggregated_item.dart';
 import '../../../../data/repositories/item_mutation_repository.dart';
 import '../../../../data/repositories/mdblist_repository.dart';
 import '../../../../data/repositories/tmdb_repository.dart';
-import '../../../../data/services/media_server_client_factory.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
+import '../../../../l10n/app_localizations.dart';
+import 'marquee_loaders.dart';
 
 /// The seasons that get a tab: every one the server lists, except those it
 /// says have no episodes. A season with no count yet keeps its tab.
@@ -47,11 +47,11 @@ AggregatedItem? marqueeDefaultPick(List<AggregatedItem> episodes) {
 }
 
 /// "S2 · E3", or null when the episode has no numbers.
-String? marqueeEpisodeCode(AggregatedItem episode) {
+String? marqueeEpisodeCode(AggregatedItem episode, AppLocalizations l10n) {
   final season = episode.parentIndexNumber;
   final number = episode.indexNumber;
   if (season == null || number == null) return null;
-  return 'S$season · E$number';
+  return l10n.marqueeSeasonEpisode(season, number);
 }
 
 /// Where a season or episode page sends the series page it redirects to:
@@ -107,11 +107,7 @@ class MarqueeItemModels {
   ItemDetailViewModel of(AggregatedItem episode) => _models.putIfAbsent(
     episode.id,
     () {
-      final factory = GetIt.instance<MediaServerClientFactory>();
-      final client = serverId != null
-          ? factory.getClientIfExists(serverId!) ??
-                GetIt.instance<MediaServerClient>()
-          : GetIt.instance<MediaServerClient>();
+      final client = marqueeClientFor(serverId);
       final vm = ItemDetailViewModel(
         itemId: episode.id,
         serverId: serverId,

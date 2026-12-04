@@ -55,8 +55,8 @@ class MarqueeEpisodeList extends StatelessWidget {
 }
 
 /// "E4 · Name".
-String marqueeEpisodeTitle(AggregatedItem episode) => [
-  if (episode.indexNumber != null) 'E${episode.indexNumber}',
+String marqueeEpisodeTitle(AggregatedItem episode, AppLocalizations l10n) => [
+  if (episode.indexNumber case final e?) l10n.marqueeEpisodeNumber(e),
   episode.name,
 ].join(' · ');
 
@@ -166,7 +166,7 @@ class _EpisodeTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    marqueeEpisodeTitle(episode),
+                    marqueeEpisodeTitle(episode, AppLocalizations.of(context)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -257,7 +257,7 @@ class MarqueeEpisodeSheet extends StatelessWidget {
       final m = metrics;
       final ready = MarqueeItemModels.isReady(vm);
       final item = ready ? vm.item! : episode;
-      final stub = marqueeStub(item);
+      final stub = marqueeStub(item, AppLocalizations.of(context));
       final overview = overviewOf(item);
       final ratings = RatingsRow.forDetailScreen(
         item: item,

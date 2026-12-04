@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../util/focus/dpad_keys.dart';
+import '../../../widgets/overlay_sheet.dart';
 import 'marquee_layout.dart';
 import 'marquee_theme.dart';
 
@@ -46,10 +47,37 @@ class _MarqueeSynopsisState extends State<MarqueeSynopsis> {
   @override
   void didUpdateWidget(MarqueeSynopsis oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.text != widget.text) _expanded = false;
+    if (oldWidget.text != widget.text && _expanded) {
+      _expanded = false;
+      InlineBackInterceptor.remove(_onBack);
+    }
   }
 
-  void _toggle() => setState(() => _expanded = !_expanded);
+  @override
+  void dispose() {
+    InlineBackInterceptor.remove(_onBack);
+    super.dispose();
+  }
+
+  void _toggle() => _setExpanded(!_expanded);
+
+  /// The app hears Back before the focus tree does, so an open synopsis
+  /// claims it there: Back closes the synopsis, not the page.
+  void _setExpanded(bool value) {
+    if (value == _expanded) return;
+    setState(() => _expanded = value);
+    if (value) {
+      InlineBackInterceptor.push(_onBack);
+    } else {
+      InlineBackInterceptor.remove(_onBack);
+    }
+  }
+
+  bool _onBack() {
+    if (!_expanded) return false;
+    _setExpanded(false);
+    return true;
+  }
 
   KeyEventResult _onKey(KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
@@ -60,14 +88,8 @@ class _MarqueeSynopsisState extends State<MarqueeSynopsis> {
       _toggle();
       return KeyEventResult.handled;
     }
-    final back =
-        key == LogicalKeyboardKey.escape ||
-        key == LogicalKeyboardKey.goBack ||
-        key == LogicalKeyboardKey.browserBack ||
-        key == LogicalKeyboardKey.gameButtonB ||
-        key == LogicalKeyboardKey.backspace;
-    if (back && _expanded) {
-      setState(() => _expanded = false);
+    if (key.isBackKey && _expanded) {
+      _setExpanded(false);
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.arrowUp) {
@@ -148,7 +170,7 @@ class _MarqueeSynopsisState extends State<MarqueeSynopsis> {
             child: Builder(
               builder: (context) {
                 final lit =
-                    !m.isPhone && (Focus.of(context).hasFocus || _hovered);
+                    m.drawsFocus && (Focus.of(context).hasFocus || _hovered);
                 return MouseRegion(
                   cursor: SystemMouseCursors.click,
                   onEnter: (_) => setState(() => _hovered = true),

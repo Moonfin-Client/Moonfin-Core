@@ -125,11 +125,17 @@ class MarqueeMediaLine extends StatelessWidget {
     final res = resolutionFromStreams(streams);
     if (res == null) return null;
     final video = streams.where((s) => s['Type'] == 'Video').firstOrNull;
-    final range = video?['VideoRange']?.toString();
-    return range == null || range.isEmpty || range == 'SDR'
-        ? res
-        : '$res $range';
+    final range = video == null ? null : marqueeVideoRange(video);
+    return range == null ? res : '$res $range';
   }
+}
+
+/// A video stream's HDR kind ("HDR10", "DOVI"), the precise field first,
+/// as the other styles read it. Null for SDR or when the server says
+/// nothing.
+String? marqueeVideoRange(Map<String, dynamic> video) {
+  final range = (video['VideoRangeType'] ?? video['VideoRange'])?.toString();
+  return range == null || range.isEmpty || range == 'SDR' ? null : range;
 }
 
 /// Plain parts in the media line's look, for a page with no file of its

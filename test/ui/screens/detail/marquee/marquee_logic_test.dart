@@ -111,33 +111,37 @@ void main() {
   });
 
   test('the stub says what the ticket plays', () {
+    final l10n = AppLocalizationsEn();
     const twoHours = 116 * 60 * 10000000;
     expect(
-      marqueeStub(_item({'Type': 'Movie', 'RunTimeTicks': twoHours})),
+      marqueeStub(_item({'Type': 'Movie', 'RunTimeTicks': twoHours}), l10n),
       '1h 56m',
     );
-    expect(marqueeStub(_item({'Type': 'Movie'})), isNull);
+    expect(marqueeStub(_item({'Type': 'Movie'}), l10n), isNull);
     expect(
       marqueeStub(
         _item({'Type': 'Series'}),
+        l10n,
         next: _item({'ParentIndexNumber': 2, 'IndexNumber': 3}),
       ),
       'S2 · E3',
     );
-    expect(marqueeStub(_item({'Type': 'Series'})), isNull);
+    expect(marqueeStub(_item({'Type': 'Series'}), l10n), isNull);
     expect(
       marqueeStub(
         _item({
           'Type': 'Book',
           'UserData': {'PlayedPercentage': 46.2},
         }),
+        l10n,
       ),
       '46%',
     );
-    expect(marqueeStub(_item({'Type': 'Book'})), isNull);
+    expect(marqueeStub(_item({'Type': 'Book'}), l10n), isNull);
     expect(
       marqueeStub(
         _item({'Type': 'Episode', 'ParentIndexNumber': 2, 'IndexNumber': 3}),
+        l10n,
       ),
       'S2 · E3',
     );

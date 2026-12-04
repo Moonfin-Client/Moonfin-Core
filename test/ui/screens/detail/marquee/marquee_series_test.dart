@@ -225,6 +225,12 @@ class _ThemeMusic extends Fake implements ThemeMusicService {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
+/// The title of the card row that holds focus: null when focus is outside
+/// every row, or nowhere.
+String? focusedRowTitle() => FocusManager.instance.primaryFocus?.context
+    ?.findAncestorWidgetOfExactType<MarqueeCardRow>()
+    ?.title;
+
 void main() {
   late _ItemsApi itemsApi;
   late _ThemeMusic themeMusic;
@@ -278,6 +284,7 @@ void main() {
   });
 
   tearDown(tearDownBottomNav);
+  tearDown(MarqueeOpenOn.clear);
 
   const show = {
     'Id': 'show',
@@ -672,15 +679,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(lit(), ['E1 · Episode 2.1']);
-    expect(
-      find.ancestor(
-        of: find.byWidgetPredicate(
-          (w) => w is Focus && w.focusNode == FocusManager.instance.primaryFocus,
-        ),
-        matching: find.byType(LockedFocusRow<MarqueeCard>),
-      ),
-      findsOneWidget,
-    );
+    expect(focusedRowTitle(), 'Season 2 · 2 episodes');
     expect(page.pixels, 0);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -782,14 +781,7 @@ void main() {
     await openShow(tester, layout: InterfaceLayout.tv);
     await tester.pump(const Duration(seconds: 1));
 
-    final focused = FocusManager.instance.primaryFocus!;
-    expect(
-      find.ancestor(
-        of: find.byWidgetPredicate((w) => w is Focus && w.focusNode == focused),
-        matching: find.byType(LockedFocusRow<MarqueeCard>),
-      ),
-      findsOneWidget,
-    );
+    expect(focusedRowTitle(), 'Season 1 · 8 episodes');
     expect(find.text('S1 · E4 · Episode 1.4'), findsOneWidget);
     expect(
       [
@@ -2050,17 +2042,23 @@ void main() {
       'detail-episodes-retry',
     );
 
+    // The second load is slow: focus waits on the tab while it runs.
+    final gate = itemsApi.episodesGate = Completer<void>();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Failed to load'), findsNothing);
-    final focus = FocusManager.instance.primaryFocus;
+    expect(find.byType(MarqueeLoadingRow), findsOneWidget);
     expect(
-      focus?.context?.findAncestorWidgetOfExactType<MarqueeCardRow>(),
-      isNotNull,
-      reason: '${focus?.debugLabel}',
+      FocusManager.instance.primaryFocus?.debugLabel,
+      'detail-season-season-1',
     );
+
+    gate.complete();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(focusedRowTitle(), 'Season 1 · 2 episodes');
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));

@@ -244,10 +244,10 @@ class MarqueeHero extends StatelessWidget {
 
   /// The line under the logo: an episode's number and name, a season's
   /// name, else the tagline.
-  String? get _titleLine {
+  String? _titleLineOf(AppLocalizations l10n) {
     if (titleLine != null) return titleLine;
     if (item.type == 'Episode') {
-      return [?marqueeEpisodeCode(item), item.name].join(' · ');
+      return [?marqueeEpisodeCode(item, l10n), item.name].join(' · ');
     }
     if (item.type == 'Season') return item.name;
     // A collection's name, under its logo; without one the name is already
@@ -303,7 +303,7 @@ class MarqueeHero extends StatelessWidget {
   Widget _full(BuildContext context, Widget? kicker) {
     final m = metrics;
     final phone = m.isPhone;
-    final tagline = _titleLine;
+    final tagline = _titleLineOf(AppLocalizations.of(context));
     final episode = item.type == 'Episode';
     final original = episode
         ? null

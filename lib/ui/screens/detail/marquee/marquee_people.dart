@@ -36,7 +36,9 @@ String? _photoUrl(Map<String, dynamic> person, ImageApi api, double size) {
     return api.getPrimaryImageUrl(id, maxHeight: (size * 2).round(), tag: tag);
   }
   final path = person['ProfilePath'] as String?;
-  return path == null || path.isEmpty ? null : '$seerrProfileBase$path';
+  return path == null || path.isEmpty
+      ? null
+      : seerrImageUrl(seerrProfileBase, path);
 }
 
 /// What a person did: their role, or their job for the crew.
