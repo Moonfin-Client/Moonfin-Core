@@ -1171,17 +1171,31 @@ class UserPreferences extends ChangeNotifier {
     );
     final allImageType = settings.allImageType;
     if (allImageType != null && get(homeRowsUniversalOverride)) {
+      // Older apps put the universal type on every row, so a row with a type
+      // of its own turns it off and they read each row's own key instead.
+      final oneType = settings.rows.values.every(
+        (row) => row.imageType == null || row.imageType == allImageType,
+      );
       await _store.set(
-        getEffectivePreference(homeRowsUniversalImageType),
-        allImageType,
+        oneType
+            ? getEffectivePreference(homeRowsUniversalImageType)
+            : getEffectivePreference(homeRowsUniversalOverride),
+        oneType ? allImageType : false,
       );
     }
     for (final section in HomeSectionType.values) {
       if (section == HomeSectionType.none) continue;
       if (allImageType == null && settings.entryFor(section).imageType == null) {
-        // No saved type is how older apps knew a row kept its default.
-        final saved = getEffectivePreference(homeRowImageType(section));
-        if (_store.containsKey(saved.key)) await _store.delete(saved);
+        // No saved type is how older apps knew a row kept its default. A
+        // bare key from before accounts had their own would show through, so
+        // that account saves the default instead.
+        final bare = homeRowImageType(section);
+        final saved = getEffectivePreference(bare);
+        if (saved.key != bare.key && _store.containsKey(bare.key)) {
+          await _store.set(saved, settings.imageTypeFor(section));
+        } else if (_store.containsKey(saved.key)) {
+          await _store.delete(saved);
+        }
         continue;
       }
       await _store.set(

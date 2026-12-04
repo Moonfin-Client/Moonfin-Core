@@ -261,6 +261,53 @@ void main() {
   });
 
   group('pushing', () {
+    test('a row back on its default doesn\'t show an image type saved '
+        'before accounts had their own', () async {
+      await start({
+        'homeRowImageType_resume': ImageType.thumb.name,
+        'homeRowImageType_resume_srv1_user1': ImageType.banner.name,
+      });
+      await prefs.setHomeRows(
+        const HomeRowsSettings(allType: HomeRowKind.classic, allDetails: true),
+      );
+
+      expect(
+        prefs.get(UserPreferences.homeRowImageType(HomeSectionType.resume)),
+        homeRowsDefaultImageType(HomeSectionType.resume),
+      );
+    });
+
+    test('a row with an image type of its own turns the universal one off '
+        'for older apps', () async {
+      await start({
+        'homeRowsUniversalOverride': true,
+        'homeRowsUniversalImageType': ImageType.banner.name,
+      });
+      await prefs.setHomeRows(
+        const HomeRowsSettings(
+          allType: HomeRowKind.classic,
+          allDetails: true,
+          allImageType: ImageType.banner,
+        ).withRow(
+          HomeSectionType.resume,
+          const HomeRowEntry(
+            type: HomeRowKind.classic,
+            imageType: ImageType.poster,
+          ),
+        ),
+      );
+
+      expect(prefs.get(UserPreferences.homeRowsUniversalOverride), isFalse);
+      expect(
+        prefs.get(UserPreferences.homeRowImageType(HomeSectionType.resume)),
+        ImageType.poster,
+      );
+      expect(
+        prefs.get(UserPreferences.homeRowImageType(HomeSectionType.nextUp)),
+        ImageType.banner,
+      );
+    });
+
     test('sends homeRowTypes and the old fields worked out from it', () async {
       await start({});
       await prefs.setHomeRows(

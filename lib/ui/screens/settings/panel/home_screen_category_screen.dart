@@ -178,9 +178,16 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // The padding slider and the transition speed follow All rows' look.
-    final allLook = HomeRowLook.forAll(_prefs.homeRowsSettings);
+    // The padding slider follows All rows' look.
+    final rowsSettings = _prefs.homeRowsSettings;
+    final allLook = HomeRowLook.forAll(rowsSettings);
     final allModern = allLook.modernSpacing;
+    // A row with a type of its own can animate Modern cards on a Classic Home.
+    final anyModernCards =
+        allModern ||
+        rowsSettings.rows.values.any(
+          (row) => row.type != null && row.type != HomeRowKind.classic,
+        );
     final isMobileUi = PlatformDetection.useMobileUi;
     final isFullScreenRows =
         !isMobileUi &&
@@ -230,7 +237,7 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
           _SectionHeader(l10n.settingsLooksSection),
           adaptiveListSection(
             children: [
-              if (allModern && !isMobileUi)
+              if (anyModernCards && !isMobileUi)
                 EnumPreferenceTile<ModernCardTransitionSpeed>(
                   preference: UserPreferences.modernCardTransitionSpeed,
                   title: l10n.modernCardsTransitionSpeed,

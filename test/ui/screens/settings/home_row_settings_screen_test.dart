@@ -102,6 +102,39 @@ void main() {
     expect(entry.imageType, ImageType.thumb);
   });
 
+  testWidgets('picking the image type All rows shows clears it on rows '
+      'that follow', (tester) async {
+    await prefs.setHomeRows(
+      const HomeRowsSettings(
+        allType: HomeRowKind.classic,
+        allDetails: true,
+      ).withRow(
+        HomeSectionType.resume,
+        const HomeRowEntry(imageType: ImageType.thumb),
+      ),
+    );
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: ListView(children: const [HomeRowsAllTiles()])),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Image Type'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Poster').last);
+    await tester.pumpAndSettle();
+
+    final rows = prefs.homeRowsSettings;
+    expect(rows.entryFor(HomeSectionType.resume).imageType, isNull);
+    expect(rows.imageTypeFor(HomeSectionType.resume), ImageType.poster);
+  });
+
   testWidgets('a type under the pointer is tried in the preview until the '
       'page closes', (tester) async {
     final controller = SettingsPreviewController();

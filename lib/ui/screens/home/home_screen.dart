@@ -5157,9 +5157,15 @@ class _ContentRowsState extends State<_ContentRows>
       // rows drift higher in the viewport as the user navigates downward.
       final viewportHeight = MediaQuery.of(context).size.height;
       final lastRowExtent = rowExtents.isEmpty ? 0.0 : rowExtents.last;
+      // The last row rests under the band only when it shows its details there.
+      final lastRowOverlayBottom =
+          rowExtents.isEmpty || _rowShowsBand(rowExtents.length - 1)
+          ? overlayBottom
+          : _plainOverlayBottom;
       neededBottomPadding =
           (viewportHeight -
-                  (overlayBottom + (_pageUsesModernLayout() ? 4.0 : 8.0)) -
+                  (lastRowOverlayBottom +
+                      (_pageUsesModernLayout() ? 4.0 : 8.0)) -
                   lastRowExtent)
               .clamp(minBottomPadding, double.infinity);
     }

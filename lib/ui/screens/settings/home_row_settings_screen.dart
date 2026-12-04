@@ -180,7 +180,9 @@ class _PickerTileState<T> extends State<_PickerTile<T>> {
     );
     preview?.clearTry(key);
     _pickerOpen = false;
-    if (result == null || result == widget.current) return;
+    // Picking the shown value still clears what rows that follow All rows
+    // picked, and _save skips a pick that changes nothing.
+    if (result == null) return;
     await _save(widget.settingsFor(result));
     if (mounted && !_focusNode.hasFocus) _focusNode.requestFocus();
   }
