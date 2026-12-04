@@ -9783,5 +9783,9 @@
     "readerFontMono": "أحادي",
     "@readerFontMono": {
         "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerFontBook": "كتاب",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
     }
 }
