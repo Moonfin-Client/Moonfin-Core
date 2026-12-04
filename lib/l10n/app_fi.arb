@@ -20034,5 +20034,18 @@
     "downloadQualityLow": "Alhainen",
     "@downloadQualityLow": {
         "description": "Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps"
+    },
+    "bitrateValueKbps": "{kbps} kbps",
+    "@bitrateValueKbps": {
+        "description": "Bitrate label in kilobits per second, like 500 kbps",
+        "placeholders": {
+            "kbps": {
+                "type": "int"
+            }
+        }
+    },
+    "actionButtonsOnScreenCappedDescription": "Stage sovelluksessa on enintään 5 painiketta, Quick Lookissa 6 ja Frostissa 5 tai 6 näytöstä riippuen. Loput löytyvät lisää kohdasta.",
+    "@actionButtonsOnScreenCappedDescription": {
+        "description": "Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row"
     }
 }
