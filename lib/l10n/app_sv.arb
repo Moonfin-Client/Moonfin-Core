@@ -19831,7 +19831,7 @@
             }
         }
     },
-    "timesUpBackIn": "{minutes, plural, =1{Back in 1 minute} other{Förr i tiden {minutes} minutes}}",
+    "timesUpBackIn": "{minutes, plural, =1{Tillbaka om 1 minut} other{Tillbaka om {minutes} minuter}}",
     "@timesUpBackIn": {
         "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
         "placeholders": {
