@@ -4654,7 +4654,7 @@
     },
     "adminNoActivityEntries": "Nėra veiklos įrašų",
     "adminEditDeviceName": "Redaguoti įrenginio pavadinimą",
-    "adminCustomName": "Pasirinktinis pavadinimas",
+    "adminCustomName": "Individualus vardas",
     "adminDeviceNameUpdated": "Įrenginio pavadinimas atnaujintas",
     "adminDeviceUpdateFailed": "Nepavyko atnaujinti įrenginio: {error}",
     "@adminDeviceUpdateFailed": {
@@ -5302,7 +5302,7 @@
     "adminBrandingLoadFailed": "Nepavyko įkelti prekės ženklo nustatymų",
     "adminLoginDisclaimer": "Prisijungimo atsisakymas",
     "adminLoginDisclaimerHint": "HTML rodomas po prisijungimo forma",
-    "adminCustomCss": "Tinkintas CSS",
+    "adminCustomCss": "Individualus CSS",
     "adminCustomCssHint": "Tinkintas CSS, pritaikytas žiniatinklio sąsajai",
     "adminEnableSplashScreen": "Įgalinti prisilietimo ekraną",
     "adminStreamingSaved": "Srautinio perdavimo nustatymai išsaugoti",
