@@ -214,8 +214,13 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                 leading: const Icon(Icons.list),
                 title: Text(l10n.homeRows),
                 subtitle: Text(l10n.homeRowsSubtitle),
-                onTap: () =>
-                    context.pushSettingsScreen(const HomeSectionsScreen()),
+                // Row types are picked in there, and the padding slider and
+                // transition speed below depend on them.
+                onTap: () => context
+                    .pushSettingsScreen(const HomeSectionsScreen())
+                    .then((_) {
+                      if (mounted) setState(() {});
+                    }),
               ),
               _TvSettingsListTile(
                 leading: const Icon(Icons.tune),
