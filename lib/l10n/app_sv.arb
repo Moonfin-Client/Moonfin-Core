@@ -19821,5 +19821,130 @@
     "readerFontMono": "Mono",
     "@readerFontMono": {
         "description": "Book reader font choice for a monospaced typeface"
+    },
+    "timesUpMessageNamed": "{name}:s konto är för närvarande inte tillgängligt.",
+    "@timesUpMessageNamed": {
+        "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpBackIn": "{minutes, plural, =1{Jag är tillbaka om 1 minut} övrigt{Tillbaka till {minutes} minutes}}",
+    "@timesUpBackIn": {
+        "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "recommendationSystemHybrid": "Hybrid",
+    "@recommendationSystemHybrid": {
+        "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
+    },
+    "downloadQualityHigh": "Hög",
+    "@downloadQualityHigh": {
+        "description": "Download quality preset with the largest converted file, shown before its bitrate, like High • 4 Mbps"
+    },
+    "downloadQualityLow": "Låg",
+    "@downloadQualityLow": {
+        "description": "Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps"
+    },
+    "bitrateValueKbps": "{kbps} kbps",
+    "@bitrateValueKbps": {
+        "description": "Bitrate label in kilobits per second, like 500 kbps",
+        "placeholders": {
+            "kbps": {
+                "type": "int"
+            }
+        }
+    },
+    "focusColorThemeDefault": "Standardtema",
+    "@focusColorThemeDefault": {
+        "description": "Focus border color option that uses the active theme's own focus color"
+    },
+    "actionButtonsOnScreenCappedDescription": "I Stage-appen finns högst 5 knappar, i Quick Look 6 och i Frost 5 eller 6, beroende på skärm. Resten hittar du här.",
+    "@actionButtonsOnScreenCappedDescription": {
+        "description": "Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row"
+    },
+    "detailSectionMinimalistFallbackSubtitle": "Visas på sidorna som minimalistiska markörer för höjdpunkter",
+    "@detailSectionMinimalistFallbackSubtitle": {
+        "description": "Subtitle under a Details section switch that the Minimalist style only shows on the pages it leaves to the Spotlight style"
+    },
+    "themeStoreNetworkErrorMessage": "Det gick inte att ladda detta tema. Kontrollera din nätverksanslutning och försök igen.",
+    "@themeStoreNetworkErrorMessage": {
+        "description": "Shown when a Theme Store theme can't be downloaded because the network failed"
+    },
+    "savedThemesListDescription": "Teman som kommer från din server samt teman som du har sparat från temabutiken. Här kan du endast ta bort teman som du har laddat ner från temabutiken.",
+    "@savedThemesListDescription": {
+        "description": "Description at the top of the Saved Themes screen, which lists server and Theme Store themes"
+    },
+    "themePreviewRevert": "Återställ",
+    "@themePreviewRevert": {
+        "description": "Button in the theme preview bar that goes back to the theme shown before the preview"
+    },
+    "themeLayoutPromptTitle": "{themeName} har sin egen design",
+    "@themeLayoutPromptTitle": {
+        "description": "Title of the question asked after picking a theme that comes with its own layout settings",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "themeLayoutPromptMessage": "Används samma inställning även på den här enheten? Den ändras: {settings}.",
+    "@themeLayoutPromptMessage": {
+        "description": "Body of the theme layout question. settings is a comma separated list of the setting names it would change",
+        "placeholders": {
+            "settings": {
+                "type": "String"
+            }
+        }
+    },
+    "themeLayoutUse": "Använd den layouten",
+    "@themeLayoutUse": {
+        "description": "Button that applies a picked theme's layout settings on this device"
+    },
+    "themeLayoutKeepMine": "Behåll det som är mitt",
+    "@themeLayoutKeepMine": {
+        "description": "Button that keeps the user's own layout settings after picking a theme that has its own"
+    },
+    "themeLayoutRestore": "Återställ föregående layout",
+    "@themeLayoutRestore": {
+        "description": "Theme screen action that puts back the layout settings a theme's layout replaced"
+    },
+    "atmosSpeakerLayout": "Placering av Atmos-högtalare",
+    "@atmosSpeakerLayout": {
+        "description": "Apple TV setting for the Dolby Atmos speaker layout of the receiver or soundbar. Atmos is a product name"
+    },
+    "atmosSpeakerLayoutDescription": "Behåller stöd för Dolby Atmos i videor som Apple TV avkodar själv, till exempel i AV1-format. Välj högtalarkonfigurationen för din receiver eller soundbar, eller lämna inställningen avstängd om enheten inte har stöd för Atmos.",
+    "@atmosSpeakerLayoutDescription": {
+        "description": "Description for the Atmos speaker layout setting. Atmos and AV1 are names and stay as is"
+    },
+    "quickSubtitleToggle": "Snabbt slå på/stänga av undertexter",
+    "@quickSubtitleToggle": {
+        "description": "Setting title for one-press subtitle toggling"
+    },
+    "quickSubtitleToggleDescriptionTv": "Tryck på uppåtknappen när kontrollknapparna är dolda, eller tryck kort på CC-knappen på fjärrkontrollen för att slå på eller stänga av undertexterna. Håll CC-knappen intryckt för att välja ljudspår.",
+    "@quickSubtitleToggleDescriptionTv": {
+        "description": "Description for quick subtitle toggle on TV devices"
+    },
+    "quickSubtitleToggleDescriptionMobile": "Tryck på undertextknappen för att slå på eller stänga av undertexterna. Håll knappen intryckt för att välja ljudspår.",
+    "@quickSubtitleToggleDescriptionMobile": {
+        "description": "Description for quick subtitle toggle on mobile devices"
+    },
+    "quickSubtitleToggleDescriptionDesktop": "Tryck på C-tangenten eller klicka på undertextknappen för att slå på eller stänga av undertexterna. Håll knappen intryckt för att välja ljudspår.",
+    "@quickSubtitleToggleDescriptionDesktop": {
+        "description": "Description for quick subtitle toggle on desktop and web"
+    },
+    "quickSubtitleToggleToast": "Meddelande om att visa eller dölja undertexter",
+    "@quickSubtitleToggleToast": {
+        "description": "Setting title for showing a toast when quick-toggling subtitles"
+    },
+    "quickSubtitleToggleToastDescription": "Visa ett kort meddelande när undertexterna snabbt slås på eller av.",
+    "@quickSubtitleToggleToastDescription": {
+        "description": "Description for showing a toast when quick-toggling subtitles"
     }
 }
