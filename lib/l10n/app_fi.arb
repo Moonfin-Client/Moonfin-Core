@@ -19944,5 +19944,69 @@
     "themePreviewKeep": "Säilytä",
     "@themePreviewKeep": {
         "description": "Button in the theme preview bar that picks the theme being previewed"
+    },
+    "readerLayoutVertical": "Pystysuora",
+    "@readerLayoutVertical": {
+        "description": "Comic reader layout where pages run down one long strip you scroll, like a webtoon"
+    },
+    "readerRightToLeft": "Oikealta vasemmalle (manga)",
+    "@readerRightToLeft": {
+        "description": "Comic reader reading direction where pages turn right to left, as in manga"
+    },
+    "readerLeftToRight": "Vasemmalta oikealle",
+    "@readerLeftToRight": {
+        "description": "Comic reader reading direction where pages turn left to right"
+    },
+    "readerContents": "Sisältö",
+    "@readerContents": {
+        "description": "Book reader button and panel listing chapters, bookmarks and highlights"
+    },
+    "readerThemeOriginal": "Alkuperäinen",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerThemePaper": "Paperi",
+    "@readerThemePaper": {
+        "description": "Book reader page color, a warm sepia like old paper"
+    },
+    "readerThemeQuiet": "Hiljainen",
+    "@readerThemeQuiet": {
+        "description": "Book reader page color, a soft dark gray"
+    },
+    "readerThemeCalm": "Rauhallinen",
+    "@readerThemeCalm": {
+        "description": "Book reader page color, a soft warm tone"
+    },
+    "readerThemeNight": "Yö",
+    "@readerThemeNight": {
+        "description": "Book reader page color, black with light text"
+    },
+    "readerFontSystem": "Järjestelmä",
+    "@readerFontSystem": {
+        "description": "Book reader font choice that uses the device font"
+    },
+    "readerFontSerif": "Serif",
+    "@readerFontSerif": {
+        "description": "Book reader font choice for a serif typeface"
+    },
+    "readerFontSans": "Sans",
+    "@readerFontSans": {
+        "description": "Book reader font choice for a sans serif typeface"
+    },
+    "readerFontMono": "Mono",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerJustify": "Tasaa",
+    "@readerJustify": {
+        "description": "Book reader toggle that lines up text on both the left and right edges"
+    },
+    "readerBold": "Lihavoitu",
+    "@readerBold": {
+        "description": "Book reader toggle that makes all text heavier"
+    },
+    "readerInvertColors": "Käännä värit",
+    "@readerInvertColors": {
+        "description": "Comic reader button that swaps the page colors, white for black"
     }
 }
