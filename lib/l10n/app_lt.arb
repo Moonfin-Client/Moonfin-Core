@@ -3076,7 +3076,7 @@
     "@skipForwardLength": {
         "description": "Setting for skip forward length"
     },
-    "customMpvConfPath": "Pasirinktinis mpv.conf kelias",
+    "customMpvConfPath": "Individualaus mpv.conf keliass",
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
@@ -3124,11 +3124,11 @@
     "@textStrokeColor": {
         "description": "Setting for subtitle text stroke color"
     },
-    "subtitleCustomization": "Subtitrų pritaikymas",
+    "subtitleCustomization": "Subtitrų individualizavimas",
     "@subtitleCustomization": {
         "description": "Title of the subtitle customization screen"
     },
-    "subtitleCustomizationDescription": "Tinkinkite subtitrų išvaizdą",
+    "subtitleCustomizationDescription": "Keiskite subtitrų išvaizdą",
     "@subtitleCustomizationDescription": {
         "description": "Subtitle for the subtitle customization tile"
     },
