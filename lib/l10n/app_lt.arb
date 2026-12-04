@@ -11300,5 +11300,6 @@
         "description": "Description for home rows padding setting"
     },
     "adminNetworkingExternalDomainHelp": "Domenas arba dinaminio DNS pavadinimas nuotoliniam prisijungimui, be protokolo ir prievado. Jo reikia individualiam sertifikatui.",
-    "adminCinemaIntrosCustom": "Individualios įžangos"
+    "adminCinemaIntrosCustom": "Individualios įžangos",
+    "adminCinemaIntrosCustomPath": "Individualių įžangų aplankas"
 }
