@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_rows.dart';
@@ -29,6 +31,8 @@ import 'package:moonfin/ui/screens/detail/marquee/marquee_lists.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_phone_episodes.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_series.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_tabs.dart';
+import 'package:moonfin/ui/widgets/skeleton/skeleton_shimmer.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_skeleton.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -155,12 +159,27 @@ class _ItemsApi extends Mock implements ItemsApi {
     ],
   };
 
+  /// Holds the show's episodes back until completed.
+  Completer<void>? episodesGate;
+
+  /// How many episode loads fail before one gets through.
+  int episodeFailures = 0;
+
   @override
   Future<Map<String, dynamic>> getEpisodes(
     String seriesId, {
     String? seasonId,
     String? fields,
-  }) async => {
+  }) async {
+    await episodesGate?.future;
+    if (episodeFailures > 0) {
+      episodeFailures--;
+      throw Exception('server down');
+    }
+    return _episodes;
+  }
+
+  Map<String, dynamic> get _episodes => {
     'Items': [
       for (final s in [1, 2])
         for (var e = 1; e <= perSeason; e++)
@@ -274,6 +293,7 @@ void main() {
     InterfaceLayout layout = InterfaceLayout.desktop,
     Map<String, dynamic> item = show,
     bool withPlayer = false,
+    Future<void> Function()? whileLoading,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = switch (layout) {
@@ -321,6 +341,7 @@ void main() {
               home: const ItemDetailScreen(itemId: 'show'),
             ),
     );
+    await whileLoading?.call();
     itemsApi.pending['show']!.complete(item);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -998,12 +1019,12 @@ void main() {
     expect(find.text('Cast & Crew'), findsOneWidget);
     expect(find.text('NOW SHOWING · 3 FILMS'), findsOneWidget);
     expect(find.textContaining('2001–2003 · '), findsOneWidget);
-    // No logo: the name keeps the logo's box (124 on desktop), so the hero
-    // keeps its air.
+    // No logo: the name sits right under the kicker, not at the foot of
+    // the logo's box (124 on desktop).
     expect(
       tester.getTopLeft(find.textContaining('2001–2003 · ')).dy -
           tester.getBottomLeft(find.text('NOW SHOWING · 3 FILMS')).dy,
-      greaterThan(124),
+      lessThan(124),
     );
     // Part way through: Play resumes the second film.
     expect(find.text('2 of 3'), findsOneWidget);
@@ -1778,6 +1799,239 @@ void main() {
       ),
     ).captured;
     expect(played.last, 2);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  // ---- People ----------------------------------------------------------------
+
+  testWidgets('a person: round photo, facts under the name, filmography with '
+      'roles on the first tab, no ticket, the biography in Details', (
+    tester,
+  ) async {
+    Map<String, dynamic> title(
+      String id,
+      String name,
+      String type,
+      int year,
+      String role, {
+      String? show,
+    }) => {
+      'Id': id,
+      'Name': name,
+      'Type': type,
+      'ProductionYear': year,
+      'SeriesId': ?show,
+      'People': [
+        {'Id': 'show', 'Name': 'Bryan Cranston', 'Role': role},
+      ],
+    };
+    itemsApi.byType = {
+      'Movie': [
+        title('bb', 'Breaking Bad', 'Series', 2008, 'Walter White'),
+        title('drive', 'Drive', 'Movie', 2011, 'Shannon'),
+        title('office-4', 'The Office 4', 'Episode', 2009, 'Himself',
+            show: 'office'),
+      ],
+    };
+    await openShow(
+      tester,
+      item: {
+        'Id': 'show',
+        'Name': 'Bryan Cranston',
+        'Type': 'Person',
+        'PremiereDate': '1956-03-07T00:00:00Z',
+        'ProductionLocations': ['Hollywood, California'],
+        'Overview': 'An American actor.',
+      },
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('IN 3 TITLES'), findsOneWidget);
+    expect(
+      find.textContaining('Born Mar 7, 1956 · Age '),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Hollywood, California'), findsOneWidget);
+    expect(find.text('Filmography · 2'), findsOneWidget);
+    expect(find.text('Walter White · 2008'), findsOneWidget);
+    expect(find.text('Shannon · 2011'), findsOneWidget);
+    // The guest episode waits on the Series tab.
+    expect(find.text('The Office 4'), findsNothing);
+    final tabs = find.byType(MarqueeTabs);
+    for (final tab in ['Person', 'Movies', 'Series', 'Details']) {
+      expect(
+        find.descendant(of: tabs, matching: find.text(tab)),
+        findsOneWidget,
+        reason: tab,
+      );
+    }
+    expect(find.descendant(of: tabs, matching: find.text('Crew')), findsNothing);
+    // No ticket: every button is an icon tile.
+    expect(find.text('Favorite'), findsNothing);
+
+    await tester.tap(find.descendant(of: tabs, matching: find.text('Series')));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Guest Appearances · 1'), findsOneWidget);
+    expect(find.text('Himself · 2009'), findsOneWidget);
+
+    await tester.tap(find.descendant(of: tabs, matching: find.text('Details')));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Biography'), findsOneWidget);
+    expect(find.text('An American actor.'), findsWidgets);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('on desktop a person link shows the hand cursor', (tester) async {
+    itemsApi.byType = {'Movie': []};
+    await openShow(
+      tester,
+      item: {
+        'Id': 'show',
+        'Name': 'Bryan Cranston',
+        'Type': 'Person',
+        'ProviderIds': {'Imdb': 'nm0186505'},
+      },
+    );
+    await tester.pump(const Duration(seconds: 1));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(find.byTooltip('IMDb')));
+    await tester.pump();
+    expect(
+      RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+      SystemMouseCursors.click,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('on the phone a person with more tabs than fit keeps one line, '
+      'the last tab opening the others in a sheet', (tester) async {
+    itemsApi.byType = {
+      'Movie': [
+        {'Id': 'drive', 'Name': 'Drive', 'Type': 'Movie', 'ProductionYear': 2011},
+        {'Id': 'bb', 'Name': 'Breaking Bad', 'Type': 'Series',
+            'ProductionYear': 2008},
+        {'Id': 'clip', 'Name': 'A Clip', 'Type': 'MusicVideo',
+            'ProductionYear': 2015},
+      ],
+    };
+    await openShow(
+      tester,
+      layout: InterfaceLayout.phone,
+      item: {
+        'Id': 'show',
+        'Name': 'Bryan Cranston',
+        'Type': 'Person',
+        'Overview': 'An American actor.',
+      },
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    // Person · Movies · Series · Music Videos · Details: five for four places.
+    final tabs = find.byType(MarqueeTabs);
+    Finder tab(String label) =>
+        find.descendant(of: tabs, matching: find.text(label));
+    expect(tab('Series'), findsOneWidget);
+    expect(tab('Music Videos'), findsNothing);
+    expect(tab('Details'), findsNothing);
+    expect(tab('More'), findsOneWidget);
+
+    // The test font is wider than the real one: the bar scrolls to it.
+    await tester.ensureVisible(tab('More'));
+    await tester.tap(tab('More'));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(MarqueeTabSheet);
+    expect(find.descendant(of: sheet, matching: find.text('Music Videos')),
+        findsOneWidget);
+    await tester.tap(find.descendant(of: sheet, matching: find.text('Details')));
+    await tester.pumpAndSettle();
+
+    // The last tab now names the open one.
+    expect(sheet, findsNothing);
+    expect(tab('Details'), findsOneWidget);
+    expect(tab('More'), findsNothing);
+    expect(find.text('Biography'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  for (final layout in [InterfaceLayout.desktop, InterfaceLayout.phone]) {
+    testWidgets('the page skeleton puts the tab bar (and the kicker) where '
+        'the page does: ${layout.name}', (tester) async {
+      final skeleton = find.descendant(
+        of: find.byType(MarqueeSkeleton),
+        matching: find.byType(SkeletonBox),
+      );
+      late Rect bar;
+      late Offset kicker;
+      await openShow(
+        tester,
+        layout: layout,
+        whileLoading: () async {
+          await tester.pump();
+          bar = tester.getRect(skeleton.first);
+          kicker = tester.getTopLeft(skeleton.at(1));
+        },
+      );
+
+      expect(find.byType(MarqueeSkeleton), findsNothing);
+      final tabs = find.byType(MarqueeTabs);
+      expect(tester.getTopLeft(tabs).dy, closeTo(bar.top, 1));
+      expect(tester.getSize(tabs).height, closeTo(bar.height, 1));
+      if (layout == InterfaceLayout.desktop) {
+        expect(tester.getTopLeft(tabs).dx, closeTo(bar.left, 1));
+        // The kicker's grey bar sits in the middle of its line.
+        final real = tester.getRect(find.text('NOW SHOWING'));
+        expect(kicker.dx, closeTo(real.left, 1));
+        expect(kicker.dy, inInclusiveRange(real.top, real.bottom));
+      }
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
+
+  testWidgets('a season tab grey while its episodes load, then the cards', (
+    tester,
+  ) async {
+    final gate = itemsApi.episodesGate = Completer<void>();
+    await openShow(tester);
+    await tester.tap(find.text('Season 1').first);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(MarqueeLoadingRow), findsOneWidget);
+
+    gate.complete();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(MarqueeLoadingRow), findsNothing);
+    expect(find.text('Season 1 · 2 episodes'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a season tab whose episodes failed offers Retry, which loads '
+      'them', (tester) async {
+    itemsApi.episodeFailures = 1;
+    await openShow(tester);
+    await tester.tap(find.text('Season 1').first);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Failed to load'), findsOneWidget);
+    expect(find.byType(MarqueeLoadingRow), findsNothing);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Failed to load'), findsNothing);
+    expect(find.text('Season 1 · 2 episodes'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));

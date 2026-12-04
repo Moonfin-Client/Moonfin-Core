@@ -20,9 +20,11 @@ abstract final class MarqueeTheme {
       AppColorScheme.onSurface.withValues(alpha: glass ? 0.12 : 0.08);
 
   /// The tab bar sits over the art, which can be light, so it is the page
-  /// background made mostly opaque rather than a light tint.
-  static Color get tabBar =>
-      glass ? bar : AppColorScheme.background.withValues(alpha: 0.7);
+  /// background made mostly opaque, with the strip's light tint on top so
+  /// it still shows where there is no art.
+  static Color get tabBar => glass
+      ? bar
+      : Color.alphaBlend(bar, AppColorScheme.background.withValues(alpha: 0.7));
   static Color get barBorder =>
       glass ? Colors.white.withValues(alpha: 0.18) : Colors.transparent;
 

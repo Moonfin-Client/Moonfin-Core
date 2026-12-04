@@ -7,18 +7,13 @@ import 'marquee_bulbs.dart';
 import 'marquee_layout.dart';
 import 'marquee_theme.dart';
 
-/// How many tabs go on each line of the phone bar. Up to [perLine] fit on
-/// one line; past that the bar takes two lines, the first one the longer,
-/// and both scroll sideways together.
-List<int> marqueeTabLines(int count, int perLine) {
-  if (count <= perLine) return [count];
-  final first = (count + 1) ~/ 2;
-  return [first, count - first];
-}
+/// How many of [count] tabs the phone bar shows before a last tab that
+/// opens the others in a sheet: all of them when they fit in [perLine].
+int marqueePhoneTabs(int count, int perLine) =>
+    count <= perLine ? count : perLine - 1;
 
 /// The tab bar, with the bulb ring round the selected tab. One line that
-/// scrolls on TV and desktop; on the phone it's centered and wraps to a
-/// second line.
+/// scrolls, centered on the phone.
 class MarqueeTabs extends StatefulWidget {
   final List<String> labels;
   final int selected;
@@ -35,7 +30,7 @@ class MarqueeTabs extends StatefulWidget {
   final VoidCallback? onLeftEdge;
 
   /// The tab that opens a menu rather than a tab of its own (the phone's
-  /// season picker), drawn with a ▾ after its label.
+  /// season picker, or its other tabs), drawn with a ▾ after its label.
   final int? menuIndex;
 
   const MarqueeTabs({
@@ -213,30 +208,10 @@ class _MarqueeTabsState extends State<MarqueeTabs> {
   @override
   Widget build(BuildContext context) {
     final m = widget.metrics;
-    final count = widget.labels.length;
-    final Widget lines;
-    if (m.isPhone) {
-      final split = marqueeTabLines(count, m.tabsPerLine);
-      final starts = [0, if (split.length > 1) split.first];
-      lines = Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var line = 0; line < split.length; line++)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = starts[line]; i < starts[line] + split[line]; i++)
-                  _tab(i),
-              ],
-            ),
-        ],
-      );
-    } else {
-      lines = Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [for (var i = 0; i < count; i++) _tab(i)],
-      );
-    }
+    final lines = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [for (var i = 0; i < widget.labels.length; i++) _tab(i)],
+    );
 
     final bar = DecoratedBox(
       decoration: BoxDecoration(
@@ -265,6 +240,64 @@ class _MarqueeTabsState extends State<MarqueeTabs> {
           ? Alignment.center
           : AlignmentDirectional.centerStart,
       child: bar,
+    );
+  }
+}
+
+/// The phone's tabs that don't fit on the bar, in a sheet: a tap opens one.
+class MarqueeTabSheet extends StatelessWidget {
+  final List<String> labels;
+
+  /// The one open now, if it's among them.
+  final int? current;
+  final ValueChanged<int> onPick;
+  final MarqueeMetrics metrics;
+
+  const MarqueeTabSheet({
+    super.key,
+    required this.labels,
+    required this.current,
+    required this.onPick,
+    required this.metrics,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final m = metrics;
+    return ListView.builder(
+      shrinkWrap: true,
+      padding: EdgeInsets.fromLTRB(m.side - 8, 0, m.side - 8, 16),
+      itemCount: labels.length,
+      itemBuilder: (context, i) {
+        final picked = i == current;
+        return Semantics(
+          button: true,
+          selected: picked,
+          child: InkWell(
+            onTap: () => onPick(i),
+            borderRadius: MarqueeTheme.circular(12),
+            child: Container(
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              alignment: AlignmentDirectional.centerStart,
+              decoration: BoxDecoration(
+                color: picked ? MarqueeTheme.pillFocusFill : null,
+                borderRadius: MarqueeTheme.circular(12),
+              ),
+              child: Text(
+                labels[i],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: picked ? FontWeight.w700 : FontWeight.w500,
+                  color: MarqueeTheme.text,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

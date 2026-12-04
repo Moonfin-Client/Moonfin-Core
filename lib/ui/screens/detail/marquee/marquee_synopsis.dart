@@ -20,6 +20,10 @@ class MarqueeSynopsis extends StatefulWidget {
   /// line to "More", so the hero keeps its height.
   final bool steady;
 
+  /// Lines in place of the layout's, with More (and Less) at the end of
+  /// the last one rather than on a line of its own.
+  final int? lines;
+
   const MarqueeSynopsis({
     super.key,
     required this.text,
@@ -28,6 +32,7 @@ class MarqueeSynopsis extends StatefulWidget {
     required this.onUp,
     required this.onDown,
     this.steady = false,
+    this.lines,
   });
 
   @override
@@ -80,33 +85,62 @@ class _MarqueeSynopsisState extends State<MarqueeSynopsis> {
   Widget build(BuildContext context) {
     final m = widget.metrics;
     final align = TextAlign.justify;
-    final style = TextStyle(
-      fontSize: m.infoFont + 1,
-      height: 1.45,
-      color: MarqueeTheme.muted,
+    // Measured as drawn: the app's font comes from the default text style,
+    // and a measure without it fits text the real font spills from.
+    final style = DefaultTextStyle.of(context).style.merge(
+      TextStyle(
+        fontSize: m.infoFont + 1,
+        height: 1.45,
+        color: MarqueeTheme.muted,
+      ),
     );
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: m.synopsisMaxWidth),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final cut = (TextPainter(
-            text: TextSpan(text: widget.text, style: style),
-            maxLines: m.synopsisLines,
-            textDirection: Directionality.of(context),
-            textScaler: MediaQuery.textScalerOf(context),
-          )..layout(maxWidth: constraints.maxWidth)).didExceedMaxLines;
-          final text = Text(
-            widget.text,
-            maxLines: _expanded
-                ? null
-                : m.synopsisLines - (cut && widget.steady ? 1 : 0),
-            overflow: _expanded ? null : TextOverflow.ellipsis,
-            textAlign: align,
-            style: style,
+          final inline = widget.lines != null;
+          final lines = widget.lines ?? m.synopsisLines;
+          final direction = Directionality.of(context);
+          final scaler = MediaQuery.textScalerOf(context);
+          final cut = _exceeds(
+            TextSpan(text: widget.text, style: style),
+            lines,
+            constraints.maxWidth,
+            direction,
+            scaler,
           );
+          final l10n = AppLocalizations.of(context);
+          final linkStyle = style.copyWith(
+            fontWeight: FontWeight.w700,
+            color: MarqueeTheme.text,
+          );
+          final Widget text;
+          if (inline && cut) {
+            final link = TextSpan(
+              text: _expanded ? l10n.less : l10n.more,
+              style: linkStyle,
+            );
+            final shown = _expanded
+                ? '${widget.text} '
+                : '${_fittingStart(widget.text, style, link, lines, constraints.maxWidth, direction, scaler)}… ';
+            text = Text.rich(
+              TextSpan(children: [TextSpan(text: shown), link]),
+              textAlign: align,
+              style: style,
+            );
+          } else {
+            text = Text(
+              widget.text,
+              maxLines: _expanded
+                  ? null
+                  : lines - (cut && widget.steady ? 1 : 0),
+              overflow: _expanded ? null : TextOverflow.ellipsis,
+              textAlign: align,
+              style: style,
+            );
+          }
           if (!cut) return text;
 
-          final l10n = AppLocalizations.of(context);
           return Focus(
             focusNode: widget.node,
             onKeyEvent: (_, event) => _onKey(event),
@@ -150,13 +184,11 @@ class _MarqueeSynopsisState extends State<MarqueeSynopsis> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               text,
-                              Text(
-                                _expanded ? l10n.less : l10n.more,
-                                style: style.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: MarqueeTheme.text,
+                              if (!inline)
+                                Text(
+                                  _expanded ? l10n.less : l10n.more,
+                                  style: linkStyle,
                                 ),
-                              ),
                             ],
                           ),
                         ),
@@ -171,4 +203,58 @@ class _MarqueeSynopsisState extends State<MarqueeSynopsis> {
       ),
     );
   }
+}
+
+bool _exceeds(
+  InlineSpan span,
+  int lines,
+  double width,
+  TextDirection direction,
+  TextScaler scaler,
+) {
+  final painter = TextPainter(
+    text: span,
+    maxLines: lines,
+    textDirection: direction,
+    textScaler: scaler,
+  )..layout(maxWidth: width);
+  final exceeds = painter.didExceedMaxLines;
+  painter.dispose();
+  return exceeds;
+}
+
+/// The longest start of [text] that, followed by "… " and [link], still
+/// fits in [lines].
+String _fittingStart(
+  String text,
+  TextStyle style,
+  TextSpan link,
+  int lines,
+  double width,
+  TextDirection direction,
+  TextScaler scaler,
+) {
+  bool fits(int n) => !_exceeds(
+    TextSpan(
+      style: style,
+      children: [TextSpan(text: '${text.substring(0, n).trimRight()}… '), link],
+    ),
+    lines,
+    width,
+    direction,
+    scaler,
+  );
+  // ponytail: a binary search over characters, a dozen layouts; cut at a
+  // word if a cut mid-word reads wrong.
+  var low = 0;
+  var high = text.length;
+  while (low < high) {
+    final mid = (low + high + 1) ~/ 2;
+    if (fits(mid)) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return text.substring(0, low).trimRight();
 }

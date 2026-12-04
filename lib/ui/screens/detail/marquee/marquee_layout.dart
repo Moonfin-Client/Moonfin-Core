@@ -85,8 +85,9 @@ class MarqueeMetrics {
   /// A strip button's side: square, as tall as the ticket.
   final double iconCell;
 
-  /// The space between the strip's buttons.
-  double get stripGap => isPhone ? 4 : 8 * scale;
+  /// The space between the strip's buttons, the shared row's own
+  /// (`DetailActionButtons`' buttonSpacing with `marqueeStyle`).
+  double get stripGap => isPhone ? 8 : 8 * scale;
 
   /// The corners of the ticket and the icon tiles.
   double get stripRadius => stripHeight * 0.3;

@@ -215,6 +215,8 @@ class _PersonLinkButtonState extends State<_PersonLinkButton> {
           type: MaterialType.transparency,
           child: InkWell(
             customBorder: const CircleBorder(),
+            // InkWell keeps the arrow on desktop; a link shows the hand.
+            mouseCursor: SystemMouseCursors.click,
             onTap: () => launchTrailerExternally(widget.link.url),
             onHover: (value) => setState(() => _hovered = value),
             onFocusChange: (value) => setState(() => _focused = value),

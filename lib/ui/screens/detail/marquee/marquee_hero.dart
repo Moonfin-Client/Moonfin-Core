@@ -11,7 +11,9 @@ import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/rating_display.dart';
 import 'marquee_info_line.dart';
 import 'marquee_layout.dart';
+import 'marquee_media_line.dart';
 import 'marquee_music.dart';
+import 'marquee_person.dart';
 import 'marquee_series.dart';
 import 'marquee_synopsis.dart';
 import 'marquee_theme.dart';
@@ -50,7 +52,8 @@ class MarqueeHero extends StatelessWidget {
   /// below don't move as picks change. TV and desktop series pages.
   final bool steady;
 
-  /// Said after NOW SHOWING: a collection's "3 films".
+  /// Said after NOW SHOWING: a collection's "3 films". A person's kicker
+  /// is this alone ("In 42 titles").
   final String? kickerNote;
 
   const MarqueeHero({
@@ -80,10 +83,12 @@ class MarqueeHero extends StatelessWidget {
       'Book' => l10n.marqueeNowReading,
       'AudioBook' || 'MusicAlbum' || 'MusicArtist' || 'Playlist' =>
         l10n.nowPlaying,
+      'Person' => null,
+      _ when marqueeComingSoon(item) => l10n.marqueeComingSoon,
       _ => l10n.marqueeNowShowing,
     };
     final kicker = Text(
-      [now, ?kickerNote].join(' · ').toUpperCase(),
+      [?now, ?kickerNote].join(' · ').toUpperCase(),
       style: TextStyle(
         fontSize: m.kickerFont,
         fontWeight: FontWeight.w700,
@@ -107,8 +112,9 @@ class MarqueeHero extends StatelessWidget {
     final m = metrics;
     final phone = m.isPhone;
     final l10n = AppLocalizations.of(context);
-    // Only a book's cover is upright.
+    // Only a book's cover is upright; a person's photo is round.
     final square = item.type != 'Book';
+    final round = item.type == 'Person';
     final height = switch (m.layout) {
       MarqueeLayout.tv => 126.0,
       MarqueeLayout.desktop => 174 * m.scale,
@@ -117,7 +123,9 @@ class MarqueeHero extends StatelessWidget {
     final width = square ? height : height * 2 / 3;
     final tag = item.primaryImageTag;
     final cover = ClipRRect(
-      borderRadius: MarqueeTheme.circular(8 * m.scale),
+      borderRadius: round
+          ? BorderRadius.circular(height / 2)
+          : MarqueeTheme.circular(8 * m.scale),
       child: SizedBox(
         width: width,
         height: height,
@@ -128,7 +136,7 @@ class MarqueeHero extends StatelessWidget {
                   switch (item.type) {
                     'Book' => Icons.menu_book_rounded,
                     'MusicAlbum' => Icons.album_rounded,
-                    'MusicArtist' => Icons.person_rounded,
+                    'MusicArtist' || 'Person' => Icons.person_rounded,
                     'Playlist' => Icons.queue_music_rounded,
                     _ => Icons.headphones_rounded,
                   },
@@ -146,7 +154,14 @@ class MarqueeHero extends StatelessWidget {
               ),
       ),
     );
-    final byline = marqueeByline(item, l10n);
+    final byline = item.type == 'Person'
+        ? marqueePersonLine(
+            item,
+            l10n,
+            locale: Localizations.localeOf(context).toString(),
+            birthplace: sections.shows(DetailSection.birthplace),
+          )
+        : marqueeByline(item, l10n);
     final align = phone ? TextAlign.center : TextAlign.start;
     final head = Column(
       crossAxisAlignment: phone
@@ -184,8 +199,11 @@ class MarqueeHero extends StatelessWidget {
             ),
           ),
         ],
-        SizedBox(height: m.gap * 0.6),
-        MarqueeInfoLine(item: item, vm: vm, metrics: m),
+        // A person's facts are the line above.
+        if (item.type != 'Person') ...[
+          SizedBox(height: m.gap * 0.6),
+          MarqueeInfoLine(item: item, vm: vm, metrics: m),
+        ],
         if (synopsis != null) ...[SizedBox(height: m.gap * 0.8), synopsis],
       ],
     );
@@ -266,9 +284,7 @@ class MarqueeHero extends StatelessWidget {
               color: MarqueeTheme.text,
             ),
           );
-    // Only a logo hugs: the title as text keeps the box's height, at its
-    // foot, so a page without a logo keeps the same air.
-    if (hug && _hasLogo) {
+    if (hug) {
       return SizedBox(
         width: size.width,
         child: Align(alignment: align, child: child),
@@ -288,14 +304,10 @@ class MarqueeHero extends StatelessWidget {
     final original = episode
         ? null
         : detailOriginalTitleLine(prefs, item, hasLogo: _hasLogo);
-    // Only an episode's TMDB rating arrives after the episode, so only then
-    // does the line keep its room while empty. Otherwise the ratings are
-    // there with the item, or never.
-    final ratingsSlot =
-        steady &&
-        item.type == 'Episode' &&
-        prefs.effectiveShowDetailRatings &&
-        prefs.canFetchEpisodeRatings;
+    // An episode has one or two ratings: on TV and desktop they join the
+    // info line, which keeps their height whether they are on or not.
+    final inlineRatings = episode && !phone;
+    final ratingsHeight = m.isTv ? 22.0 : 26.0;
     final ratings = RatingsRow.forDetailScreen(
       item: item,
       extraRatings: vm.ratings,
@@ -304,6 +316,9 @@ class MarqueeHero extends StatelessWidget {
     );
     final overview = this.overview;
     final textAlign = phone ? TextAlign.center : TextAlign.start;
+    // A season tab on TV and desktop: two lines, More at the end of the
+    // second, so the rows below sit a line higher.
+    final synopsisLines = !phone && episode ? 2 : null;
     final synopsis = overview != null || steady
         ? ConstrainedBox(
             // Room for the cut synopsis and its "More".
@@ -311,7 +326,7 @@ class MarqueeHero extends StatelessWidget {
               minHeight: steady
                   ? MediaQuery.textScalerOf(context).scale(m.infoFont + 1) *
                         1.45 *
-                        m.synopsisLines
+                        (synopsisLines ?? m.synopsisLines)
                   : 0,
             ),
             child: overview == null
@@ -322,6 +337,7 @@ class MarqueeHero extends StatelessWidget {
                     node: synopsisNode,
                     onUp: onSynopsisUp,
                     onDown: onSynopsisDown,
+                    lines: synopsisLines,
                     steady: steady,
                   ),
           )
@@ -369,15 +385,36 @@ class MarqueeHero extends StatelessWidget {
       // The cover hero has its info line beside the cover.
       if (!_coverHero) ...[
         SizedBox(height: m.gap * 0.6),
-        MarqueeInfoLine(item: item, vm: vm, metrics: m),
+        if (inlineRatings)
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: ratingsHeight),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 12 * m.scale,
+              children: [
+                Flexible(child: MarqueeInfoLine(item: item, vm: vm, metrics: m)),
+                if (ratings != null)
+                  SizedBox(
+                    height: ratingsHeight,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: ratings,
+                    ),
+                  ),
+              ],
+            ),
+          )
+        else
+          MarqueeInfoLine(item: item, vm: vm, metrics: m),
       ],
-      if (ratings != null || ratingsSlot) ...[
+      if (ratings != null && !inlineRatings) ...[
         SizedBox(height: m.gap * 0.6),
         // The shared row is drawn at a fixed size; on TV it reads too
         // large next to the info line, so it is scaled down a little.
-        if (m.isTv || ratingsSlot)
+        if (m.isTv)
           SizedBox(
-            height: m.isTv ? 22 : 26,
+            height: ratingsHeight,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -385,7 +422,7 @@ class MarqueeHero extends StatelessWidget {
             ),
           )
         else
-          ratings!,
+          ratings,
       ],
       if (synopsis != null && !beside) ...[SizedBox(height: m.gap), synopsis],
     ];
@@ -473,11 +510,24 @@ class MarqueeHero extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(mainAxisSize: MainAxisSize.min, children: [strip]),
-                SizedBox(height: m.gap),
-                mediaLine,
-              ],
+              // A file's line goes under the strip; a plain text line (a
+              // Seerr title's status, a playlist's kinds) beside it, as on
+              // the first tab.
+              children: mediaLine is MarqueeTextLine
+                  ? [
+                      Row(
+                        children: [
+                          strip,
+                          SizedBox(width: 20 * m.scale),
+                          Flexible(child: mediaLine),
+                        ],
+                      ),
+                    ]
+                  : [
+                      Row(mainAxisSize: MainAxisSize.min, children: [strip]),
+                      SizedBox(height: m.gap),
+                      mediaLine,
+                    ],
             ),
           ),
         ],
@@ -507,7 +557,12 @@ class MarqueeHero extends StatelessWidget {
 
 /// Types whose hero is a cover beside a big title rather than a logo.
 bool marqueeHasCoverHero(String? type) => switch (type) {
-  'Book' || 'AudioBook' || 'MusicAlbum' || 'MusicArtist' || 'Playlist' => true,
+  'Book' ||
+  'AudioBook' ||
+  'MusicAlbum' ||
+  'MusicArtist' ||
+  'Playlist' ||
+  'Person' => true,
   _ => false,
 };
 

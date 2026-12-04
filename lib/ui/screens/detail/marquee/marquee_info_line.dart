@@ -5,6 +5,7 @@ import '../../../../data/models/aggregated_item.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/detail_metadata_layout.dart';
+import '../../../../preference/seerr_preferences.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/date_format_util.dart';
 import '../../../../util/playback_time_label.dart';
@@ -182,6 +183,8 @@ class MarqueeInfoLine extends StatelessWidget {
         }
         final runtime = item.runtime;
         if (runtime == null || runtime <= Duration.zero) return const [];
+        // A title not in the library has no file to finish.
+        if (vm.isSeerrOnly) return [formatRuntimeShort(runtime)];
         final ends = formatPlaybackEndsAt(
           context,
           position: item.playbackPosition ?? Duration.zero,
@@ -213,11 +216,19 @@ class MarqueeInfoLine extends StatelessWidget {
               : MarqueeTheme.statusAvailable,
           fontSize: metrics.infoFont - 1,
         );
+      // Only the show's own page says how much of it the server has.
+      case DetailMetadataItem.seerrAvailability
+          when item.type == 'Episode' || item.type == 'Season':
+        return null;
       case DetailMetadataItem.seerrAvailability:
-        final state = seerrItemStatus(vm);
-        return state == null
-            ? null
-            : SeerrStatusPills(state: state, onlyNoteworthy: true);
+        // A title not in the library says "Not requested" too.
+        final state =
+            vm.isSeerrOnly &&
+                GetIt.instance<SeerrPreferences>().showRequestStatus
+            ? vm.seerr?.state
+            : seerrItemStatus(vm);
+        if (state == null) return null;
+        return SeerrStatusPills(state: state, onlyNoteworthy: !vm.isSeerrOnly);
       case DetailMetadataItem.upcomingEpisodeDate:
         final upcoming = vm.upcomingEpisode;
         if (item.type != 'Series' || upcoming == null) return null;

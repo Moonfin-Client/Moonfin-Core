@@ -32,6 +32,7 @@ import '../../../widgets/fullscreen_backdrop_switcher.dart';
 import '../../../widgets/media_card.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
+import '../../../../util/seerr_credits.dart';
 import '../../../widgets/add_to_playlist_dialog.dart';
 import '../../../widgets/track_action_dialog.dart';
 import '../detail_episode_images.dart';
@@ -47,10 +48,12 @@ import 'marquee_lists.dart';
 import 'marquee_loaders.dart';
 import 'marquee_media_line.dart';
 import 'marquee_music.dart';
+import 'marquee_person.dart';
 import 'marquee_people.dart';
 import 'marquee_phone_episodes.dart';
 import 'marquee_rows.dart';
 import 'marquee_series.dart';
+import 'marquee_skeleton.dart';
 import 'marquee_tabs.dart';
 import 'marquee_theme.dart';
 import 'marquee_ticket.dart';
@@ -551,6 +554,31 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     );
   }
 
+  /// The phone's tabs that don't fit on the bar ([more], the end of
+  /// [tabs]), in a sheet: a tap opens one.
+  void _openTabSheet(
+    List<MarqueeTab> tabs,
+    List<MarqueeTab> more,
+    String? type,
+    MarqueeMetrics m,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    unawaited(
+      showMarqueeSheet(
+        context,
+        builder: (sheetContext) => MarqueeTabSheet(
+          labels: [for (final t in more) marqueeTabLabel(t, type, l10n)],
+          current: more.contains(_tab) ? more.indexOf(_tab) : null,
+          metrics: m,
+          onPick: (i) {
+            Navigator.of(sheetContext).pop();
+            _select(tabs, const [], tabs.indexOf(more[i]), m);
+          },
+        ),
+      ),
+    );
+  }
+
   /// The phone's episode sheet: the episode's own strip, media line and
   /// details over the page, whose hero stays as it is.
   void _openEpisodeSheet(AggregatedItem episode, MarqueeMetrics m) {
@@ -653,6 +681,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     if (_redirect(item)) return ColoredBox(color: MarqueeTheme.background);
     if (item.type == 'Book' || item.type == 'AudioBook') _loadOwn(item);
     if (item.type == 'MusicAlbum') _loadArtist(item);
+    if (item.type == 'Person') _loadCredits(item);
     final l10n = AppLocalizations.of(context);
     final m = MarqueeMetrics.of(context, prefs: widget.prefs);
     final sections = DetailSectionVisibility.of(widget.prefs);
@@ -672,7 +701,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       }
       // ponytail: one load for every episode of the show; per-season loads
       // if a long show makes that slow.
-      if (!_vm.seriesEpisodesLoaded) unawaited(_vm.loadAllSeriesEpisodes());
+      _loadEpisodes();
     }
     final seasons = isSeries
         ? marqueeSeasonTabs(_vm.seasons)
@@ -898,7 +927,18 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       strip: strip,
       // A collection has no file of its own: the line is the film Play
       // starts, once it is in.
-      mediaLine: item.type == 'Playlist'
+      mediaLine: _vm.isSeerrOnly
+          ? MarqueeTextLine(
+              parts: _vm.seerr?.state == null
+                  ? const []
+                  : marqueeSeerrStatusParts(
+                      _vm.seerr!.state,
+                      l10n,
+                      locale: Localizations.localeOf(context).toString(),
+                    ),
+              metrics: m,
+            )
+          : item.type == 'Playlist'
           ? MarqueeTextLine(
               parts: marqueePlaylistKinds(_vm.tracks, l10n),
               metrics: m,
@@ -937,9 +977,17 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         'Playlist' when _vm.tracks.isNotEmpty => l10n.marqueeItemCount(
           _vm.tracks.length,
         ),
+        'Person' when _vm.filmography.isNotEmpty => l10n.marqueeInTitles(
+          _vm.filmography.length,
+        ),
         _ => null,
       },
-      overview: overviewText(shownSeason ?? heroItem),
+      // A person's biography has its own switch.
+      overview:
+          heroItem.type == 'Person' &&
+              !sections.shows(DetailSection.biography)
+          ? null
+          : overviewText(shownSeason ?? heroItem),
       titleLine: shownSeason?.name,
       steady: (isSeries || bookPage) && !m.isPhone,
       synopsisNode: _synopsisNode,
@@ -956,26 +1004,41 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         ? [?seasons.where((s) => s.indexNumber == 0).firstOrNull]
         : seasons;
     final inPicker = season != null && !pinned.contains(season);
+    // The phone keeps its tabs on one line: past what fits, the last tab
+    // opens the others in a sheet, named after the open one when it's there.
+    final onBar = m.isPhone && !picker
+        ? tabs.take(marqueePhoneTabs(tabs.length, m.tabsPerLine)).toList()
+        : tabs;
+    final more = tabs.skip(onBar.length).toList();
+    final inMore = more.contains(_tab);
     final tabBar = MarqueeTabs(
       labels: [
-        for (final t in tabs) marqueeTabLabel(t, item.type, l10n),
+        for (final t in onBar) marqueeTabLabel(t, item.type, l10n),
         for (final s in pinned) s.name,
         if (picker) inPicker ? season.name : l10n.seasons,
+        if (more.isNotEmpty)
+          inMore ? marqueeTabLabel(_tab, item.type, l10n) : l10n.more,
       ],
       selected: season == null
-          ? tabs.indexOf(_tab)
+          ? (inMore ? onBar.length : tabs.indexOf(_tab))
           : tabs.length +
                 (inPicker ? pinned.length : pinned.indexOf(season)),
-      menuIndex: picker ? tabs.length + pinned.length : null,
+      menuIndex: picker
+          ? tabs.length + pinned.length
+          : (more.isNotEmpty ? onBar.length : null),
       // A season's bulbs chase until its episodes are in.
-      loading: season != null && !_vm.seriesEpisodesLoaded,
+      loading: season != null && !_vm.seriesEpisodesLoaded && !_episodesFailed,
       metrics: m,
       nodes: [
-        for (final t in tabs) _tabNode(t),
+        for (final t in onBar) _tabNode(t),
         for (final s in pinned) _seasonNode(s),
         if (picker) pageNode('season-picker'),
+        if (more.isNotEmpty) pageNode('tab-picker'),
       ],
       onSelect: (i) {
+        if (more.isNotEmpty && i == onBar.length) {
+          return _openTabSheet(tabs, more, item.type, m);
+        }
         if (!picker || i < tabs.length) return _select(tabs, seasons, i, m);
         if (i < tabs.length + pinned.length) {
           return _openSeason(pinned[i - tabs.length]);
@@ -1152,6 +1215,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         'BoxSet' => _boxSetStub,
         'AudioBook' when _chapterStub(item) != null => _chapterStub(item),
         'BookSeries' => marqueeStub(rowVm.seriesFeaturedBook ?? item),
+        _ when rowVm.isSeerrOnly =>
+          marqueeSeerrStub(rowVm.seerr?.state, AppLocalizations.of(context)) ??
+              marqueeStub(item),
         'MusicAlbum' || 'MusicArtist' || 'Playlist' => marqueeMusicStub(
           item,
           AppLocalizations.of(context),
@@ -1196,7 +1262,8 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           buttons,
       ],
     );
-    // A watched episode's Play reads "Replay".
+    // A watched episode's Play reads "Replay"; a person has no ticket.
+    if (item.type == 'Person') return MarqueeIconsOnly(child: strip);
     return item.type == 'Episode' && item.isPlayed
         ? MarqueeReplay(child: strip)
         : strip;
@@ -1310,6 +1377,33 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       MarqueeTab.artist: [
         (on: true, has: _artistAlbums.isNotEmpty || _artist != null),
       ],
+      MarqueeTab.movies: [
+        (on: true, has: vm.filmographyMovies.isNotEmpty),
+        (
+          on: on(DetailSection.seerrPersonAppearances),
+          has: _seerrMovies.isNotEmpty,
+        ),
+      ],
+      MarqueeTab.shows: [
+        (on: true, has: vm.filmographySeries.isNotEmpty),
+        (
+          on: on(DetailSection.guestAppearances),
+          has: marqueeGuestEpisodes(vm.filmography).isNotEmpty,
+        ),
+        (
+          on: on(DetailSection.seerrPersonAppearances),
+          has: _seerrShows.isNotEmpty,
+        ),
+      ],
+      MarqueeTab.crew: [
+        (on: on(DetailSection.seerrPersonCrew), has: _seerrCrew.isNotEmpty),
+      ],
+      MarqueeTab.musicVideos: [
+        (
+          on: on(DetailSection.musicVideos),
+          has: vm.filmographyMusicVideos.isNotEmpty,
+        ),
+      ],
       MarqueeTab.similar: [
         (
           on: on(DetailSection.collections),
@@ -1339,6 +1433,13 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         (on: on(DetailSection.seerrGenresTags), has: pieces.chips),
         (on: on(DetailSection.seerrStats), has: pieces.stats),
         (on: on(DetailSection.seerrStreaming), has: pieces.streaming),
+        // A person's Details: the whole biography. Their links sit under
+        // the buttons on every tab.
+        if (item.type == 'Person')
+          (
+            on: on(DetailSection.biography),
+            has: (item.overview?.trim() ?? '').isNotEmpty,
+          ),
       ],
     };
   }
@@ -1380,6 +1481,59 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         return [?_artistAlbumsRow(l10n, m)];
       case MarqueeTab.artist:
         return [?_albumArtistRow(item, m)];
+      case MarqueeTab.main when item.type == 'Person':
+        return [?_filmographyRow(sections, l10n, m)];
+      case MarqueeTab.movies:
+        return [
+          ?_titlesRow('movies', l10n.movies, _vm.filmographyMovies, m),
+          if (sections.shows(DetailSection.seerrPersonAppearances))
+            ?_creditsRow(
+              'seerr-movies',
+              seerrBrand(l10n.appearancesSeerr),
+              _seerrMovies,
+              m,
+            ),
+        ];
+      case MarqueeTab.shows:
+        return [
+          ?_titlesRow('shows', l10n.series, _vm.filmographySeries, m),
+          if (sections.shows(DetailSection.guestAppearances))
+            ?_titlesRow(
+              'guest',
+              l10n.guestAppearances,
+              marqueeGuestEpisodes(_vm.filmography),
+              m,
+            ),
+          if (sections.shows(DetailSection.seerrPersonAppearances))
+            ?_creditsRow(
+              'seerr-shows',
+              seerrBrand(l10n.appearancesSeerr),
+              _seerrShows,
+              m,
+            ),
+        ];
+      case MarqueeTab.crew:
+        return [
+          if (sections.shows(DetailSection.seerrPersonCrew))
+            ?_creditsRow(
+              'seerr-crew',
+              seerrBrand(l10n.crewContributionsSeerr),
+              _seerrCrew,
+              m,
+            ),
+        ];
+      case MarqueeTab.musicVideos:
+        return [
+          if (sections.shows(DetailSection.musicVideos))
+            ?_titlesRow(
+              'music-videos',
+              l10n.musicVideos,
+              _vm.filmographyMusicVideos,
+              m,
+            ),
+        ];
+      case MarqueeTab.details when item.type == 'Person':
+        return [?_personDetails(item, sections, l10n, m)];
       case MarqueeTab.people:
         return _people(item, sections, l10n, m);
       case MarqueeTab.main:
@@ -1463,6 +1617,39 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
 
   String _episodesHub(String seasonId) => 'marquee-episodes-$seasonId';
 
+  bool _episodesAsked = false;
+
+  /// The show's episodes didn't load: its season tabs offer Retry.
+  bool _episodesFailed = false;
+
+  void _loadEpisodes() {
+    if (_vm.seriesEpisodesLoaded || _episodesAsked) return;
+    _episodesAsked = true;
+    unawaited(
+      _vm.loadAllSeriesEpisodes().then((_) {
+        // The model keeps the error to itself: still not in once its load
+        // is done means it failed.
+        if (mounted && !_vm.seriesEpisodesLoaded) {
+          setState(() => _episodesFailed = true);
+        }
+      }),
+    );
+  }
+
+  void _retryEpisodes() => setState(() {
+    _episodesFailed = false;
+    _episodesAsked = false;
+  });
+
+  /// A phone's season section sits in the content width, centered; TV and
+  /// desktop run it to the page margin.
+  Widget _seasonBox(MarqueeMetrics m, Widget child) => Padding(
+    padding: EdgeInsets.only(right: m.side),
+    child: m.isPhone
+        ? Center(child: SizedBox(width: m.contentWidth, child: child))
+        : child,
+  );
+
   /// A season tab: its episodes, then the shown episode's file and streams
   /// on TV and desktop.
   List<_Section> _seasonContent(
@@ -1475,8 +1662,40 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     MarqueeMetrics m, {
     bool waiting = false,
   }) {
+    if (episodes.isEmpty && _episodesFailed) {
+      final node = pageNode('episodes-retry');
+      return [
+        (
+          node: node,
+          child: _seasonBox(
+            m,
+            MarqueeTabError(
+              title: season.name,
+              metrics: m,
+              node: node,
+              onRetry: _retryEpisodes,
+              onUp: () => moveUp(node),
+              onDown: () => moveDown(node),
+            ),
+          ),
+        ),
+      ];
+    }
+    if (episodes.isEmpty && !_vm.seriesEpisodesLoaded) {
+      final count = season.childCount;
+      final title = count == null
+          ? season.name
+          : '${season.name} · ${l10n.episodeCount(count)}';
+      return [
+        (
+          node: null,
+          child: m.isPhone
+              ? _seasonBox(m, MarqueeLoadingList(title: title, metrics: m))
+              : MarqueeLoadingRow(title: title, metrics: m),
+        ),
+      ];
+    }
     if (episodes.isEmpty) {
-      if (!_vm.seriesEpisodesLoaded) return const [];
       return [
         (
           node: null,
@@ -2185,6 +2404,131 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       m,
       count: false,
       startIndex: at < 0 ? null : at + (artist != null ? 1 : 0),
+    );
+  }
+
+  // ---- People ---------------------------------------------------------------
+
+  /// A person's Seerr credits, loaded by Marquee: the titles the library may
+  /// lack. Empty until in, and when Seerr isn't set up.
+  String? _creditsFor;
+  List<SeerrDiscoverItem> _seerrCast = const [];
+  List<SeerrDiscoverItem> _seerrCrew = const [];
+
+  List<SeerrDiscoverItem> get _seerrMovies =>
+      _sortedCredits(marqueeSeerrCredits(_seerrCast, mediaType: 'movie'));
+  List<SeerrDiscoverItem> get _seerrShows =>
+      _sortedCredits(marqueeSeerrCredits(_seerrCast, mediaType: 'tv'));
+
+  void _loadCredits(AggregatedItem person) {
+    if (_creditsFor == person.id) return;
+    _creditsFor = person.id;
+    unawaited(
+      loadMarqueePersonCredits(person).then((credits) {
+        if (credits == null || !mounted || _creditsFor != person.id) return;
+        setState(() {
+          _seerrCast = credits.cast;
+          _seerrCrew = _sortedCredits(credits.crew, crew: true);
+        });
+      }),
+    );
+  }
+
+  /// The viewer's person page order, and repeats of a title folded into one
+  /// when they asked for it.
+  List<SeerrDiscoverItem> _sortedCredits(
+    List<SeerrDiscoverItem> credits, {
+    bool crew = false,
+  }) {
+    final grouped = widget.prefs.get(UserPreferences.personPageGroupItems)
+        ? groupSeerrCredits(credits, isCrew: crew)
+        : credits;
+    return sortSeerrCredits(
+      grouped,
+      widget.prefs.get(UserPreferences.personPageSortOption),
+    );
+  }
+
+  List<AggregatedItem> _sortedTitles(List<AggregatedItem> items) =>
+      sortJellyfinFilmography(
+        items,
+        widget.prefs.get(UserPreferences.personPageSortOption),
+      );
+
+  /// A row of a person's library titles, each with their role and its year
+  /// ("Walter White · 2008").
+  _Section? _titlesRow(
+    String id,
+    String title,
+    List<AggregatedItem> items,
+    MarqueeMetrics m,
+  ) => _row(id, title, [
+    for (final i in _sortedTitles(items))
+      MarqueeCard.item(
+        context,
+        i,
+        _vm.imageApi,
+        subtitle: marqueeRoleLine(i),
+      ),
+  ], m);
+
+  /// A person's first tab: every title of theirs in the library but their
+  /// guest episodes, which have the Series tab.
+  _Section? _filmographyRow(
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+    MarqueeMetrics m,
+  ) => _titlesRow('filmography', l10n.spotlightFilmography, [
+    for (final i in _vm.filmography)
+      if (i.type != 'Episode' &&
+          (i.type != 'MusicVideo' || sections.shows(DetailSection.musicVideos)))
+        i,
+  ], m);
+
+  /// Seerr's titles, null when there are none.
+  _Section? _creditsRow(
+    String id,
+    String title,
+    List<SeerrDiscoverItem> credits,
+    MarqueeMetrics m,
+  ) => credits.isEmpty ? null : _seerrRow(id, title, credits, m);
+
+  /// A person's Details tab: the whole biography.
+  _Section? _personDetails(
+    AggregatedItem person,
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+    MarqueeMetrics m,
+  ) {
+    final biography = sections.shows(DetailSection.biography)
+        ? person.overview?.trim()
+        : null;
+    if (biography == null || biography.isEmpty) return null;
+    return (
+      node: null,
+      child: Padding(
+        padding: EdgeInsets.only(right: m.side),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 760 * m.scale),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MarqueeRowTitle(title: l10n.biography, metrics: m),
+              SizedBox(height: m.gap),
+              Text(
+                biography,
+                textAlign: TextAlign.justify,
+                style: TextStyle(
+                  fontSize: m.infoFont + 2,
+                  height: 1.5,
+                  color: MarqueeTheme.muted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

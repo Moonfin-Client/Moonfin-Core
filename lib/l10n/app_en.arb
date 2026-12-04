@@ -15237,6 +15237,32 @@
       "count": {"type": "int"}
     }
   },
+  "marqueePerson": "Person",
+  "@marqueePerson": {
+    "description": "First tab label on a person's Marquee details page"
+  },
+  "marqueeInTitles": "{count, plural, =1{In 1 title} other{In {count} titles}}",
+  "@marqueeInTitles": {
+    "description": "Kicker over a person's name on the Marquee details page: how many titles of the library they appear in",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "marqueeComingSoon": "Coming soon",
+  "@marqueeComingSoon": {
+    "description": "Kicker over a title on the Marquee details page when it is not out yet"
+  },
+  "marqueeNotInLibrary": "Not in your library",
+  "@marqueeNotInLibrary": {
+    "description": "On the Marquee details page of a title from Seerr that the library does not have, where a library title shows its file"
+  },
+  "marqueeRequestedOn": "Requested {date}",
+  "@marqueeRequestedOn": {
+    "description": "On the Marquee details page of a title from Seerr: when it was requested, e.g. 'Requested Nov 28'",
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
   "marqueeArtist": "Artist",
   "@marqueeArtist": {
     "description": "Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist"

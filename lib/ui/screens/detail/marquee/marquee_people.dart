@@ -116,33 +116,36 @@ class _PersonTile extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: SizedBox(
-        width: size + 24 * m.scale,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            photo,
-            SizedBox(height: 8 * m.scale),
-            Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: font,
-                fontWeight: FontWeight.w600,
-                color: MarqueeTheme.text,
-              ),
-            ),
-            if (role != null)
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: SizedBox(
+          width: size + 24 * m.scale,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              photo,
+              SizedBox(height: 8 * m.scale),
               Text(
-                role,
+                name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: font - 1, color: MarqueeTheme.faint),
+                style: TextStyle(
+                  fontSize: font,
+                  fontWeight: FontWeight.w600,
+                  color: MarqueeTheme.text,
+                ),
               ),
-          ],
+              if (role != null)
+                Text(
+                  role,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: font - 1, color: MarqueeTheme.faint),
+                ),
+            ],
+          ),
         ),
       ),
     );

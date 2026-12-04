@@ -1,8 +1,20 @@
 import '../../../../l10n/app_localizations.dart';
 
 /// The tabs a Marquee page can have.
-/// [artist] is an album's: the other albums of its artist.
-enum MarqueeTab { main, people, extras, artist, similar, details }
+/// [artist] is an album's: the other albums of its artist. [movies],
+/// [shows], [crew] and [musicVideos] are a person's.
+enum MarqueeTab {
+  main,
+  people,
+  extras,
+  artist,
+  movies,
+  shows,
+  crew,
+  musicVideos,
+  similar,
+  details,
+}
 
 /// The tabs Marquee offers for an item of [type], in order. The cast and
 /// crew sit on the first tab, except on a collection, whose first tab holds
@@ -38,8 +50,16 @@ List<MarqueeTab> marqueeTabsFor(String? type, {bool seerrOnly = false}) {
       MarqueeTab.details,
     ],
     'Playlist' => const [MarqueeTab.main, MarqueeTab.details],
-    // ponytail: the other types get their tabs with their own tickets
-    // (15, 16); until then they show the first tab only.
+    // Crew and Music videos only show when they have something.
+    'Person' => const [
+      MarqueeTab.main,
+      MarqueeTab.movies,
+      MarqueeTab.shows,
+      MarqueeTab.crew,
+      MarqueeTab.musicVideos,
+      MarqueeTab.details,
+    ],
+    // Anything else has its first tab only.
     _ => const [MarqueeTab.main],
   };
 }
@@ -84,9 +104,14 @@ String marqueeTabLabel(MarqueeTab tab, String? type, AppLocalizations l10n) =>
         'MusicAlbum' => l10n.album,
         'MusicArtist' => l10n.marqueeArtist,
         'Playlist' => l10n.playlist,
+        'Person' => l10n.marqueePerson,
         _ => l10n.overview,
       },
       MarqueeTab.artist => l10n.marqueeArtist,
+      MarqueeTab.movies => l10n.movies,
+      MarqueeTab.shows => l10n.series,
+      MarqueeTab.crew => l10n.crewSection,
+      MarqueeTab.musicVideos => l10n.musicVideos,
       MarqueeTab.people => l10n.castAndCrew,
       MarqueeTab.extras => l10n.extras,
       MarqueeTab.similar => l10n.similar,

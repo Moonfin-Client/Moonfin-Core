@@ -6638,18 +6638,6 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
   }
 
-  /// Marquee's strip on a compact screen spans the width it's given, the gaps
-  /// between its buttons growing to fill it. Where the row has no width to
-  /// fill, or for any other style, [row] is left as it is.
-  Widget _marqueeStretch(bool compact, Widget row) =>
-      widget.marqueeStyle && compact
-      ? LayoutBuilder(
-          builder: (context, constraints) => constraints.hasBoundedWidth
-              ? SizedBox(width: constraints.maxWidth, child: row)
-              : row,
-        )
-      : row;
-
   void _focusDownTarget() {
     _focusTarget(widget.downTarget, alignment: 0.42);
   }
@@ -7479,8 +7467,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       // On a phone every button is a round tile with its label underneath,
       // Seerr included, rather than one wide Favorite.
       final compact = _isCompact(context);
+      // Marquee's person page lists the Seerr credits itself.
       final hasSeerrButton =
           compact &&
+          !widget.marqueeStyle &&
           (item.tmdbId?.isNotEmpty ?? false) &&
           GetIt.instance<PluginSyncService>().seerrAvailable;
       final favoriteFocusNode = widget.tvPlayFocusNode ?? _primaryFocusNode(0);
@@ -7565,7 +7555,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           ),
       ];
 
-      final alignStart = widget.modernStyle;
+      // Marquee centers its phone row, as it does its hero.
+      final alignStart =
+          widget.modernStyle && !(widget.marqueeStyle && compact);
       return Align(
         alignment: alignStart ? Alignment.centerLeft : Alignment.center,
         child: Column(
@@ -8348,7 +8340,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         (widget.modernStyle && _isCompact(context)) ||
         !_useDesktopDetailLayout(context);
     final desktopScale = _desktopUiScale();
-    final buttonSpacing = compact ? 4.0 : 8.0 * desktopScale;
+    // Marquee's phone row is centered with a fixed gap (MarqueeMetrics.stripGap).
+    final buttonSpacing = widget.marqueeStyle && compact
+        ? 8.0
+        : compact
+        ? 4.0
+        : 8.0 * desktopScale;
     final buttonRunSpacing = compact ? 10.0 : 12.0 * desktopScale;
     final stacked = _stackedLayout(context);
     final rowFit = _rowFit(context, stacked, hasPrimary: primaryAction != null);
@@ -8539,7 +8536,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         );
         return keyed(button, wired, fNode);
       }).toList();
-      final startsRow = widget.modernStyle && !widget.centerRow;
+      final startsRow =
+          widget.modernStyle &&
+          !widget.centerRow &&
+          !(widget.marqueeStyle && compact);
       final rowAlignment = startsRow
           ? AlignmentDirectional.centerStart
           : Alignment.center;
@@ -8557,21 +8557,16 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             )
           : Align(
               alignment: rowAlignment,
-              child: _marqueeStretch(
-                compact,
-                Wrap(
-                  spacing: circleSpacing(allButtons.length - 1),
-                  runSpacing: buttonRunSpacing,
-                  crossAxisAlignment: widget.modernStyle
-                      ? WrapCrossAlignment.center
-                      : WrapCrossAlignment.start,
-                  alignment: widget.marqueeStyle && compact
-                      ? WrapAlignment.spaceBetween
-                      : (startsRow
-                            ? WrapAlignment.start
-                            : WrapAlignment.center),
-                  children: normalizedButtons,
-                ),
+              child: Wrap(
+                spacing: circleSpacing(allButtons.length - 1),
+                runSpacing: buttonRunSpacing,
+                crossAxisAlignment: widget.modernStyle
+                    ? WrapCrossAlignment.center
+                    : WrapCrossAlignment.start,
+                alignment: startsRow
+                    ? WrapAlignment.start
+                    : WrapAlignment.center,
+                children: normalizedButtons,
               ),
             );
     } else {
@@ -8767,29 +8762,26 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           // Primary row keeps the More/Less button pinned at its end; the extra
           // buttons reveal in a second wrap below, so More/Less never moves.
           rowContent = Align(
-            alignment: widget.centerRow
+            alignment: widget.centerRow || (widget.marqueeStyle && compact)
                 ? Alignment.center
                 : AlignmentDirectional.centerStart,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _marqueeStretch(
-                  compact,
-                  Wrap(
-                    spacing: circleSpacing(
-                      primaryButtons.length + (primaryAction == null ? 1 : 0),
-                    ),
-                    runSpacing: buttonRunSpacing,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    // On mobile the collapsed row is full (overflow is active), so
-                    // justify the tiles edge to edge with the full-width Play pill
-                    // above instead of piling leftover space on the right.
-                    alignment: compact
-                        ? WrapAlignment.spaceBetween
-                        : WrapAlignment.start,
-                    children: [...normalizedPrimaryButtons, moreButton],
+                Wrap(
+                  spacing: circleSpacing(
+                    primaryButtons.length + (primaryAction == null ? 1 : 0),
                   ),
+                  runSpacing: buttonRunSpacing,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  // On mobile the collapsed row is full (overflow is active), so
+                  // justify the tiles edge to edge with the full-width Play pill
+                  // above instead of piling leftover space on the right.
+                  alignment: compact
+                      ? WrapAlignment.spaceBetween
+                      : WrapAlignment.start,
+                  children: [...normalizedPrimaryButtons, moreButton],
                 ),
                 if (_expanded) ...[
                   SizedBox(height: buttonRunSpacing),

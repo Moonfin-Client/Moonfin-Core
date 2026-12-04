@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
+import 'package:moonfin/data/viewmodels/seerr_media_detail_view_model.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/l10n/app_localizations_en.dart';
 import 'package:moonfin/preference/detail_metadata_layout.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
@@ -11,7 +14,9 @@ import 'package:moonfin/ui/screens/detail/marquee/marquee_hero.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_layout.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_loaders.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_music.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_person.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_series.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_synopsis.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_tabs.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_ticket.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_types.dart';
@@ -77,13 +82,12 @@ void main() {
     });
   });
 
-  test('the phone tab bar keeps to one line, then splits into two', () {
-    expect(marqueeTabLines(2, 4), [2]);
-    expect(marqueeTabLines(4, 4), [4]);
-    expect(marqueeTabLines(5, 4), [3, 2]);
-    expect(marqueeTabLines(6, 4), [3, 3]);
-    expect(marqueeTabLines(12, 4), [6, 6]);
-    expect(marqueeTabLines(6, 6), [6]);
+  test('the phone tab bar keeps to one line, the last tab opening the rest', () {
+    expect(marqueePhoneTabs(2, 4), 2);
+    expect(marqueePhoneTabs(4, 4), 4);
+    expect(marqueePhoneTabs(6, 4), 3);
+    expect(marqueePhoneTabs(6, 6), 6);
+    expect(marqueePhoneTabs(7, 6), 5);
   });
 
   test('the info line puts text first and pills after, each in the '
@@ -659,5 +663,223 @@ void main() {
       );
       expect(marqueeByline(_item({'Type': 'Playlist'}), l10n), 'Playlist');
     });
+  });
+
+  group('people', () {
+    final l10n = AppLocalizationsEn();
+
+    test('a person: Person, Movies, Series, Crew, Music videos, Details', () {
+      expect(marqueeTabsFor('Person'), [
+        MarqueeTab.main,
+        MarqueeTab.movies,
+        MarqueeTab.shows,
+        MarqueeTab.crew,
+        MarqueeTab.musicVideos,
+        MarqueeTab.details,
+      ]);
+      expect(marqueeHasCoverHero('Person'), isTrue);
+    });
+
+    test('guest appearances are the episodes of shows not credited whole', () {
+      AggregatedItem it(String id, String type, [String? show]) =>
+          AggregatedItem(
+            id: id,
+            serverId: 's',
+            rawData: {'Type': type, 'SeriesId': ?show},
+          );
+      final film = [
+        it('bb', 'Series'),
+        it('bb-1', 'Episode', 'bb'),
+        it('office-4', 'Episode', 'office'),
+        it('drive', 'Movie'),
+      ];
+      expect([for (final e in marqueeGuestEpisodes(film)) e.id], ['office-4']);
+    });
+
+    test('Seerr credits keep the titles the library lacks, of one kind', () {
+      SeerrDiscoverItem credit(int id, String type, int? status) =>
+          SeerrDiscoverItem(
+            id: id,
+            mediaType: type,
+            mediaInfo: status == null ? null : SeerrMediaInfo(status: status),
+          );
+      final credits = [
+        credit(1, 'movie', null),
+        credit(2, 'movie', SeerrMediaStatus.available),
+        credit(3, 'movie', SeerrMediaStatus.pending),
+        credit(4, 'tv', null),
+      ];
+      expect(
+        [for (final c in marqueeSeerrCredits(credits, mediaType: 'movie')) c.id],
+        [1, 3],
+      );
+      expect(
+        [for (final c in marqueeSeerrCredits(credits, mediaType: 'tv')) c.id],
+        [4],
+      );
+    });
+
+    test('a person\'s line: born, age, birthplace; or born and died', () {
+      final living = _item({
+        'PremiereDate': '1956-03-07T00:00:00Z',
+        'ProductionLocations': ['Hollywood, California'],
+      });
+      expect(
+        marqueePersonLine(
+          living,
+          l10n,
+          locale: 'en',
+          birthplace: true,
+          now: DateTime(2026, 12, 4),
+        ),
+        'Born Mar 7, 1956 · Age 70 · Hollywood, California',
+      );
+      expect(
+        marqueePersonLine(
+          living,
+          l10n,
+          locale: 'en',
+          birthplace: false,
+          now: DateTime(2026, 3, 6),
+        ),
+        'Born Mar 7, 1956 · Age 69',
+      );
+      final gone = _item({
+        'PremiereDate': '1924-04-03T00:00:00Z',
+        'EndDate': '2004-07-01T00:00:00Z',
+      });
+      expect(
+        marqueePersonLine(gone, l10n, locale: 'en', birthplace: true),
+        'Born Apr 3, 1924 · Died Jul 1, 2004',
+      );
+      expect(
+        marqueePersonLine(_item(const {}), l10n, locale: 'en', birthplace: true),
+        isNull,
+      );
+    });
+
+    test('a title on a person\'s page says their role and its year', () {
+      expect(
+        marqueeRoleLine(
+          _item({'__moonfinPersonRole': 'Walter White', 'ProductionYear': 2008}),
+        ),
+        'Walter White · 2008',
+      );
+      expect(marqueeRoleLine(_item({'ProductionYear': 2011})), '2011');
+      expect(marqueeRoleLine(_item(const {})), isNull);
+    });
+  });
+
+  group('Seerr-only titles', () {
+    final l10n = AppLocalizationsEn();
+    SeerrMediaDetailState state({List<SeerrRequest> requests = const []}) =>
+        SeerrMediaDetailState(
+          movie: SeerrMovieDetails(
+            id: 1,
+            title: 'Interstellar',
+            mediaInfo: SeerrMediaInfo(
+              status: requests.isEmpty
+                  ? SeerrMediaStatus.unknown
+                  : SeerrMediaStatus.pending,
+              requests: requests,
+            ),
+          ),
+        );
+    final pending = SeerrRequest(
+      id: 1,
+      status: SeerrRequest.statusPending,
+      createdAt: '2026-11-28T12:00:00Z',
+      type: 'movie',
+    );
+
+    test('the status line: not in the library, when it was asked, where '
+        'it stands', () {
+      expect(
+        marqueeSeerrStatusParts(state(requests: [pending]), l10n, locale: 'en'),
+        ['Not in your library', 'Requested Nov 28', 'Pending'],
+      );
+      // Not requested says nothing the Request button doesn't.
+      expect(marqueeSeerrStatusParts(state(), l10n, locale: 'en'), [
+        'Not in your library',
+      ]);
+    });
+
+    test('the stub is the quality asked for, else nothing', () {
+      expect(marqueeSeerrStub(state(requests: [pending]), l10n), 'HD');
+      expect(marqueeSeerrStub(state(), l10n), isNull);
+      expect(marqueeSeerrStub(null, l10n), isNull);
+    });
+
+    test('a title not out yet is coming soon', () {
+      final now = DateTime(2026, 12, 4);
+      expect(
+        marqueeComingSoon(
+          _item({'PremiereDate': '2027-05-01T00:00:00Z'}),
+          now: now,
+        ),
+        isTrue,
+      );
+      expect(
+        marqueeComingSoon(
+          _item({'PremiereDate': '2014-11-07T00:00:00Z'}),
+          now: now,
+        ),
+        isFalse,
+      );
+      expect(marqueeComingSoon(_item(const {}), now: now), isFalse);
+    });
+  });
+
+  testWidgets('a two-line synopsis ends its second line on More', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1440, 900);
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Material(
+          child: Align(
+            alignment: Alignment.topLeft,
+            // The app's font comes through the default text style: wider
+            // letters here stand in for a font wider than the test one.
+            child: DefaultTextStyle.merge(
+              style: const TextStyle(letterSpacing: 4),
+              child: Builder(
+              builder: (context) => MarqueeSynopsis(
+                text: List.filled(60, 'word').join(' '),
+                metrics: MarqueeMetrics.of(context),
+                node: node,
+                onUp: () {},
+                onDown: () {},
+                lines: 2,
+              ),
+            ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final text = find.byType(RichText).first;
+    final shown = tester.widget<RichText>(text).text.toPlainText();
+    expect(shown, endsWith('… More'));
+    final line = tester.getSize(text).height;
+    final style = tester.widget<RichText>(text).text.style!;
+    expect(line, closeTo(style.fontSize! * style.height! * 2, 1));
+
+    await tester.tap(text);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      tester.widget<RichText>(find.byType(RichText).first).text.toPlainText(),
+      endsWith('word Less'),
+    );
   });
 }

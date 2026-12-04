@@ -73,7 +73,9 @@ class MarqueeButtonFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = MarqueeMetrics.of(context);
-    return isPrimary ? _ticket(context, m) : _cell(m);
+    return isPrimary && !MarqueeIconsOnly.of(context)
+        ? _ticket(context, m)
+        : _cell(m);
   }
 
   Widget _glyph(double size, Color color) {
@@ -241,4 +243,16 @@ class MarqueeReplay extends InheritedWidget {
 
   @override
   bool updateShouldNotify(MarqueeReplay oldWidget) => false;
+}
+
+/// Marks the strip below as one with no ticket, every button a square icon
+/// tile: a person's page, whose shared row leads with Favorite.
+class MarqueeIconsOnly extends InheritedWidget {
+  const MarqueeIconsOnly({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<MarqueeIconsOnly>() != null;
+
+  @override
+  bool updateShouldNotify(MarqueeIconsOnly oldWidget) => false;
 }
