@@ -20008,5 +20008,31 @@
     "readerInvertColors": "Käännä värit",
     "@readerInvertColors": {
         "description": "Comic reader button that swaps the page colors, white for black"
+    },
+    "timesUpMessageNamed": "{name}:n tili ei ole tällä hetkellä käytettävissä.",
+    "@timesUpMessageNamed": {
+        "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpBackIn": "{minutes, plural, =1{Palaan minuutin kuluttua} other{Aikaisemmin {minutes} minutes}}",
+    "@timesUpBackIn": {
+        "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "downloadQualityHigh": "Korkea",
+    "@downloadQualityHigh": {
+        "description": "Download quality preset with the largest converted file, shown before its bitrate, like High • 4 Mbps"
+    },
+    "downloadQualityLow": "Alhainen",
+    "@downloadQualityLow": {
+        "description": "Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps"
     }
 }
