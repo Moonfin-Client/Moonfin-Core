@@ -42,6 +42,12 @@ bool _offersDetails(HomeSectionType? section, HomeRowKind kind) =>
 bool _offersImageType(HomeSectionType? section, HomeRowKind kind) =>
     kind == HomeRowKind.classic && !homeRowsSectionSkipsCarousel(section);
 
+/// Whether [section] is Next Up merged into Continue Watching's row, which
+/// Home draws with Continue Watching's look.
+bool homeRowMergedNextUp(HomeSectionType section) =>
+    section == HomeSectionType.nextUp &&
+    GetIt.instance<UserPreferences>().effectiveMergeContinueWatchingNextUp;
+
 /// The line under [section] in the Rows list, such as "Carousel · Details on"
 /// or "Follow All rows (Carousel)".
 String homeRowTypeLine(
@@ -49,6 +55,7 @@ String homeRowTypeLine(
   HomeRowsSettings rows,
   AppLocalizations l10n,
 ) {
+  if (homeRowMergedNextUp(section)) return l10n.homeRowMergedNextUpNote;
   final kind = rows.kindFor(section);
   if (rows.followsAll(section)) {
     return l10n.homeRowFollowAllRowsLine(homeRowKindLabel(kind, l10n));
@@ -243,6 +250,7 @@ class _SwitchTile extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.onChanged,
+    this.autofocus = false,
   });
 
   final String previewKey;
@@ -251,6 +259,7 @@ class _SwitchTile extends StatelessWidget {
   final IconData icon;
   final bool value;
   final ValueChanged<bool>? onChanged;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -263,6 +272,7 @@ class _SwitchTile extends StatelessWidget {
       child: TvFocusHighlight(
         enabled: onChanged != null,
         builder: (context, focused) => SwitchListTile.adaptive(
+          autofocus: autofocus,
           secondary: buildSettingsLeadingIconShell(
             context,
             icon: Icon(icon),
@@ -399,6 +409,7 @@ class _HomeRowSettingsScreenState extends State<HomeRowSettingsScreen> {
     final l10n = AppLocalizations.of(context);
     final section = widget.section;
     final skipsCarousel = homeRowsSectionSkipsCarousel(section);
+    final merged = homeRowMergedNextUp(section);
     final typeKey = homeRowsPreviewKey(section, 'type');
     return withCleanSettingsTypography(
       context,
@@ -457,6 +468,8 @@ class _HomeRowSettingsScreenState extends State<HomeRowSettingsScreen> {
                         description: widget.title,
                         icon: Icons.visibility_outlined,
                         value: shown,
+                        // The type list below can't take focus while merged.
+                        autofocus: merged,
                         onChanged: switch (widget.onShownOnHomeChanged) {
                           final changed? => (value) {
                             setState(() => _shown = value);
@@ -467,89 +480,132 @@ class _HomeRowSettingsScreenState extends State<HomeRowSettingsScreen> {
                       ),
                     ],
                   ),
-                SettingsSectionHeader(l10n.rowsType),
-                adaptiveListSection(
-                  children: [
-                    for (final (i, k) in choices.indexed)
-                      SettingsPreviewReporter(
-                        describe: () => entry,
-                        child: settingsPreviewOption(
-                          onTry: _preview == null
-                              ? null
-                              : () => _preview!.tryValue(
-                                  typeKey,
-                                  rows.withRow(section, entryFor(k)),
-                                  index: i,
-                                ),
-                          child: SettingsPickerOption(
-                            label: label(k),
-                            subtitle: description(k),
-                            selected: own.type == k,
-                            autofocus: own.type == k,
-                            onTap: () =>
-                                _save(rows.withRow(section, entryFor(k))),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                if (skipsCarousel)
+                if (merged)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
                     child: Text(
-                      homeRowsMusicSections.contains(section)
-                          ? l10n.homeRowMusicNote
-                          : l10n.homeRowMyMediaNote,
+                      l10n.homeRowMergedNextUpNote,
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColorScheme.onSurface.withValues(alpha: 0.7),
                       ),
                     ),
                   ),
-                if (_offersImageType(section, kind) ||
-                    (own.type != null && _offersDetails(section, kind))) ...[
-                  SettingsSectionHeader(l10n.homeRowOptions),
-                  adaptiveListSection(
-                    children: [
-                      if (_offersImageType(section, kind))
-                        _PickerTile<ImageType>(
-                          previewKey: homeRowsPreviewKey(section, 'imageType'),
-                          title: l10n.imageType,
-                          description: l10n.homeRowImageTypeDescription,
-                          icon: Icons.image_outlined,
-                          values: ImageType.values,
-                          current: rows.imageTypeFor(section),
-                          labelOf: (type) => _imageTypeLabel(type, l10n),
-                          settingsFor: (type) => rows.withRow(
-                            section,
-                            HomeRowEntry(
-                              type: own.type,
-                              details: own.details,
-                              imageType: type,
-                            ),
+                // Greyed out and skipped by focus while merged, since Home
+                // doesn't use them.
+                ExcludeFocus(
+                  excluding: merged,
+                  child: IgnorePointer(
+                    ignoring: merged,
+                    child: Opacity(
+                      opacity: merged ? 0.45 : 1.0,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SettingsSectionHeader(l10n.rowsType),
+                          adaptiveListSection(
+                            children: [
+                              for (final (i, k) in choices.indexed)
+                                SettingsPreviewReporter(
+                                  describe: () => entry,
+                                  child: settingsPreviewOption(
+                                    onTry: _preview == null
+                                        ? null
+                                        : () => _preview!.tryValue(
+                                            typeKey,
+                                            rows.withRow(section, entryFor(k)),
+                                            index: i,
+                                          ),
+                                    child: SettingsPickerOption(
+                                      label: label(k),
+                                      subtitle: description(k),
+                                      selected: own.type == k,
+                                      autofocus: own.type == k,
+                                      onTap: () => _save(
+                                        rows.withRow(section, entryFor(k)),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
-                        ),
-                      if (own.type != null && _offersDetails(section, kind))
-                        _SwitchTile(
-                          previewKey: homeRowsPreviewKey(section, 'details'),
-                          title: l10n.details,
-                          description: _detailsDescription(kind, l10n),
-                          icon: Icons.subtitles_outlined,
-                          value: rows.detailsFor(section),
-                          onChanged: (value) => _save(
-                            rows.withRow(
-                              section,
-                              HomeRowEntry(
-                                type: own.type,
-                                details: value,
-                                imageType: own.imageType,
+                          if (skipsCarousel)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                              child: Text(
+                                homeRowsMusicSections.contains(section)
+                                    ? l10n.homeRowMusicNote
+                                    : l10n.homeRowMyMediaNote,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColorScheme.onSurface.withValues(
+                                    alpha: 0.7,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                    ],
+                          if (_offersImageType(section, kind) ||
+                              (own.type != null &&
+                                  _offersDetails(section, kind))) ...[
+                            SettingsSectionHeader(l10n.homeRowOptions),
+                            adaptiveListSection(
+                              children: [
+                                if (_offersImageType(section, kind))
+                                  _PickerTile<ImageType>(
+                                    previewKey: homeRowsPreviewKey(
+                                      section,
+                                      'imageType',
+                                    ),
+                                    title: l10n.imageType,
+                                    description:
+                                        l10n.homeRowImageTypeDescription,
+                                    icon: Icons.image_outlined,
+                                    values: ImageType.values,
+                                    current: rows.imageTypeFor(section),
+                                    labelOf: (type) =>
+                                        _imageTypeLabel(type, l10n),
+                                    settingsFor: (type) => rows.withRow(
+                                      section,
+                                      HomeRowEntry(
+                                        type: own.type,
+                                        details: own.details,
+                                        imageType: type,
+                                      ),
+                                    ),
+                                  ),
+                                if (own.type != null &&
+                                    _offersDetails(section, kind))
+                                  _SwitchTile(
+                                    previewKey: homeRowsPreviewKey(
+                                      section,
+                                      'details',
+                                    ),
+                                    title: l10n.details,
+                                    description: _detailsDescription(
+                                      kind,
+                                      l10n,
+                                    ),
+                                    icon: Icons.subtitles_outlined,
+                                    value: rows.detailsFor(section),
+                                    onChanged: (value) => _save(
+                                      rows.withRow(
+                                        section,
+                                        HomeRowEntry(
+                                          type: own.type,
+                                          details: value,
+                                          imageType: own.imageType,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
-                ],
+                ),
               ],
             );
           },

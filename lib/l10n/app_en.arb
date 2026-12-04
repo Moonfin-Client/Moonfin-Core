@@ -12136,6 +12136,10 @@
   "@homeRowMyMediaNote": {
     "description": "Note on a My Media row's settings page"
   },
+  "homeRowMergedNextUpNote": "Merged with Continue Watching, which sets this row's look.",
+  "@homeRowMergedNextUpNote": {
+    "description": "Note on the Next Up row's settings page, and its line in the Rows list, while Continue Watching and Next Up are merged into one row"
+  },
   "sortOrder": "Sort Order",
   "ascending": "Ascending",
   "descending": "Descending",

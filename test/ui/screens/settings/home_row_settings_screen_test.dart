@@ -228,4 +228,53 @@ void main() {
     expect(find.textContaining('Modern right now'), findsOneWidget);
     expect(find.textContaining('Carousel right now'), findsNothing);
   });
+
+  testWidgets('Next Up merged into Continue Watching says so and keeps its '
+      'look settings out of reach', (tester) async {
+    await prefs.set(UserPreferences.mergeContinueWatchingNextUp, true);
+    await pump(tester, HomeSectionType.nextUp);
+
+    expect(
+      find.textContaining('Merged with Continue Watching'),
+      findsOneWidget,
+    );
+    expect(
+      homeRowTypeLine(
+        HomeSectionType.nextUp,
+        prefs.homeRowsSettings,
+        lookupAppLocalizations(const Locale('en')),
+      ),
+      startsWith('Merged with Continue Watching'),
+    );
+
+    await tester.tap(find.text('Classic'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(prefs.homeRowsSettings.followsAll(HomeSectionType.nextUp), isTrue);
+  });
+
+  testWidgets('on TV, merged Next Up\'s page starts on Show on Home', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    await prefs.set(UserPreferences.mergeContinueWatchingNextUp, true);
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: HomeRowSettingsScreen(
+          section: HomeSectionType.nextUp,
+          title: 'Row',
+          shownOnHome: true,
+          onShownOnHomeChanged: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final focused = FocusManager.instance.primaryFocus?.context;
+    expect(focused?.findAncestorWidgetOfExactType<SwitchListTile>(), isNotNull);
+  });
 }
