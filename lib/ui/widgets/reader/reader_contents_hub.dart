@@ -153,6 +153,47 @@ class _ContentsHubBodyState extends State<_ContentsHubBody> {
   // out of.
   late final List<ReaderHubEntry> _bookmarks = [...widget.bookmarks];
   late final List<ReaderHubEntry> _highlights = [...widget.highlights];
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _currentRow = GlobalKey();
+  final FocusNode _currentFocus = FocusNode();
+  late final int _current = widget.chapters.indexWhere((e) => e.isCurrent);
+
+  @override
+  void initState() {
+    super.initState();
+    if (_current >= 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _revealCurrent());
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _currentFocus.dispose();
+    super.dispose();
+  }
+
+  /// Opens the list at the chapter being read. Rows far down aren't built
+  /// yet, so it jumps near the row first and then brings it into view. On TV
+  /// the remote goes there too, since the row wasn't built in time to take
+  /// focus when the panel opened.
+  void _revealCurrent() {
+    if (!mounted || !_scroll.hasClients) return;
+    final position = _scroll.position;
+    position.jumpTo(
+      (_current * 48.0 - position.viewportDimension / 3).clamp(
+        0.0,
+        position.maxScrollExtent,
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final row = _currentRow.currentContext;
+      if (mounted && row != null) {
+        Scrollable.ensureVisible(row, alignment: 0.3);
+        if (PlatformDetection.isTV) _currentFocus.requestFocus();
+      }
+    });
+  }
 
   Color get _accent => widget.accent;
   Color get _text => widget.textColor;
@@ -224,7 +265,8 @@ class _ContentsHubBodyState extends State<_ContentsHubBody> {
       child: readerPressable(
         onTap: () => setState(() => _tab = tab),
         radius: 20,
-        autofocus: selected,
+        // On TV the remote starts on the chapter being read when there is one.
+        autofocus: selected && (!PlatformDetection.isTV || _current < 0),
         child: Container(
           height: 34,
           alignment: Alignment.center,
@@ -265,12 +307,19 @@ class _ContentsHubBodyState extends State<_ContentsHubBody> {
       );
     }
     return ListView.builder(
+      key: ValueKey(_tab),
+      controller: _scroll,
       shrinkWrap: true,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       itemCount: items.length,
       itemBuilder: (context, i) {
         final e = items[i];
+        // Several PDF outline entries can start on the page being read, and
+        // only the first can hold the key and the focus.
+        final current = _tab == _HubTab.chapters && i == _current;
         return ListTile(
+          key: current ? _currentRow : null,
+          focusNode: current ? _currentFocus : null,
           dense: true,
           contentPadding: EdgeInsets.fromLTRB(12.0 + e.depth * 14, 0, 8, 0),
           title: Text(

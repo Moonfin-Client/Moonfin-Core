@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/models/reader_settings.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/ui/widgets/reader/reader_contents_hub.dart';
 import 'package:moonfin/ui/widgets/reader/reader_search_bar.dart';
 import 'package:moonfin/util/platform_detection.dart';
 
@@ -119,4 +120,66 @@ void main() {
     expect(current, 1);
     expect(find.text('2/6'), findsOneWidget);
   });
+
+  /// Opens the contents panel on TV with [current] marked as being read and
+  /// returns the title of the row the remote is on.
+  Future<String?> openHubOnTv(WidgetTester tester, Set<int> current) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => showReaderContentsHub(
+                  context: context,
+                  accent: Colors.blue,
+                  pageColors: _colors,
+                  chapters: [
+                    for (var i = 1; i <= 60; i++)
+                      ReaderHubEntry(
+                        title: 'Chapter $i',
+                        isCurrent: current.contains(i),
+                        onTap: () {},
+                      ),
+                  ],
+                  bookmarks: const [],
+                  highlights: const [],
+                  isPlayed: false,
+                  onToggleRead: () {},
+                  onReload: () {},
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    final row = FocusManager.instance.primaryFocus?.context
+        ?.findAncestorWidgetOfExactType<ListTile>();
+    return (row?.title as Text?)?.data;
+  }
+
+  testWidgets(
+    'on TV the contents panel puts the remote on the chapter being read',
+    (tester) async {
+      expect(await openHubOnTv(tester, {45}), 'Chapter 45');
+      expect(find.text('Chapter 45').hitTestable(), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'two entries on the page being read put the remote on the first',
+    (tester) async {
+      expect(await openHubOnTv(tester, {44, 45}), 'Chapter 44');
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
