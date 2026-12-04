@@ -43,6 +43,7 @@ class MediaBarViewModel extends ChangeNotifier {
   late String _lastContentType;
   late String _lastItemCount;
   late String _lastSources;
+  late bool _lastHideWatched;
   PluginSyncService? _sync;
   bool _lastPluginAvailable = false;
 
@@ -135,6 +136,7 @@ class MediaBarViewModel extends ChangeNotifier {
     _lastContentType = _prefs.get(UserPreferences.mediaBarContentType);
     _lastItemCount = _prefs.get(UserPreferences.mediaBarItemCount);
     _lastSources = _sources();
+    _lastHideWatched = _prefs.get(UserPreferences.mediaBarHideWatched);
     _prefs.addListener(_onPrefsChanged);
     if (GetIt.instance.isRegistered<PluginSyncService>()) {
       _sync = GetIt.instance<PluginSyncService>();
@@ -183,16 +185,19 @@ class MediaBarViewModel extends ChangeNotifier {
     final contentType = _prefs.get(UserPreferences.mediaBarContentType);
     final itemCount = _prefs.get(UserPreferences.mediaBarItemCount);
     final sources = _sources();
+    final hideWatched = _prefs.get(UserPreferences.mediaBarHideWatched);
 
     if (mode != _lastMode ||
         contentType != _lastContentType ||
         itemCount != _lastItemCount ||
         sources != _lastSources) {
+      final enablingHideWatched = !_lastHideWatched && hideWatched;
       _lastMode = mode;
       _lastContentType = contentType;
       _lastItemCount = itemCount;
       _lastSources = sources;
-      load(force: true);
+      _lastHideWatched = hideWatched;
+      load(force: true, preserveCurrent: !enablingHideWatched);
     }
   }
 

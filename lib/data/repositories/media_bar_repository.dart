@@ -46,7 +46,9 @@ class MediaBarRepository {
   /// The server only says how much of a series was watched when asked for
   /// its episode count, which costs a count per series, so only when needed.
   String get _fields =>
-      _followedFirst || _prefs.get(UserPreferences.mediaBarNewReleaseBanner)
+      _followedFirst ||
+          _hideWatched ||
+          _prefs.get(UserPreferences.mediaBarNewReleaseBanner)
       ? '$_baseFields,RecursiveItemCount'
       : _baseFields;
 
@@ -705,7 +707,7 @@ class MediaBarRepository {
                   // is read the way the home row reads it.
                   includeItemTypes: tv ? null : itemTypes,
                   parentId: parentId,
-                  limit: _poolSize,
+                  limit: hideWatched ? _poolSize * 4 : _poolSize,
                   fields: _fields,
                   enableImageTypes: 'Backdrop,Logo,Banner',
                 )
@@ -1480,8 +1482,11 @@ MediaBarNewReleaseInfo? mediaBarNewReleaseOf(
     for (final episode in aired)
       if (_seasonOf(episode) == season) episode,
   ]..sort((a, b) {
-      final byDate = _airedAt(a).compareTo(_airedAt(b));
-      if (byDate != 0) return byDate;
+      final aAt = _airedAt(a);
+      final bAt = _airedAt(b);
+      final byDay = DateTime.utc(aAt.year, aAt.month, aAt.day)
+          .compareTo(DateTime.utc(bAt.year, bAt.month, bAt.day));
+      if (byDay != 0) return byDay;
       return ((a['IndexNumber'] as num?)?.toInt() ?? 0).compareTo(
         (b['IndexNumber'] as num?)?.toInt() ?? 0,
       );
@@ -1508,14 +1513,18 @@ MediaBarNewReleaseInfo? mediaBarNewReleaseOf(
   }
 
   final lastEpisode = (latest['IndexNumber'] as num?)?.toInt();
-  final numbers = [
+  final uniqueNumbers = {
     for (final ep in inSeason) ?(ep['IndexNumber'] as num?)?.toInt(),
-  ];
-  final minEpisode = numbers.length >= 2 ? numbers.reduce(math.min) : null;
-  final firstEpisode =
-      minEpisode != null && lastEpisode != null && minEpisode < lastEpisode
-      ? minEpisode
+  };
+  final minEpisode = uniqueNumbers.length >= 2
+      ? uniqueNumbers.reduce(math.min)
       : null;
+  final isContiguousRange =
+      minEpisode != null &&
+      lastEpisode != null &&
+      minEpisode < lastEpisode &&
+      uniqueNumbers.length == lastEpisode - minEpisode + 1;
+  final firstEpisode = isContiguousRange ? minEpisode : null;
 
   return MediaBarNewReleaseInfo(
     kind: MediaBarNewRelease.newEpisodes,

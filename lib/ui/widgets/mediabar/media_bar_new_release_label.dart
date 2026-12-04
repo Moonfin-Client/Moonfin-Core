@@ -40,7 +40,7 @@ class MediaBarNewReleaseLine extends StatelessWidget {
       MediaBarNewRelease.newSeries => l10n.mediaBarNewSeries,
       MediaBarNewRelease.newSeason => l10n.mediaBarNewSeason,
       MediaBarNewRelease.newEpisodes =>
-        release.episodeCount == 1
+        (release.seasonCount ?? 0) <= 1 && release.episodeCount == 1
             ? l10n.mediaBarNewEpisode
             : l10n.mediaBarNewEpisodes,
       MediaBarNewRelease.newMovie => l10n.mediaBarNewMovie,
@@ -136,8 +136,9 @@ class MediaBarNewReleaseLine extends StatelessWidget {
           when firstEpisode != null &&
               episode != null &&
               firstEpisode < episode =>
-        'S${release.season}:E$firstEpisode–E$episode',
-      _ when episode != null => 'S${release.season}:E$episode',
+        l10n.mediaBarSeasonEpisodeRange(release.season, firstEpisode, episode),
+      _ when episode != null =>
+        l10n.mediaBarSeasonEpisode(release.season, episode),
       _ => null,
     };
   }

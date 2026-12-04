@@ -150,14 +150,25 @@ void main() {
       expect(info?.episodeCount, 1);
     });
 
-    test('same-day episodes tie-break by highest episode number', () {
+    test('same-day episodes tie-break by highest episode number even with different times', () {
       final info = _infoOf([
-        _episode(2, DateTime.utc(2026, 10, 30), number: 6),
-        _episode(2, DateTime.utc(2026, 10, 30), number: 2),
+        _episode(2, DateTime.utc(2026, 10, 30, 8), number: 6),
+        _episode(2, DateTime.utc(2026, 10, 30, 12), number: 5),
       ]);
       expect(info?.season, 2);
-      expect(info?.firstEpisode, 2);
+      expect(info?.firstEpisode, 5);
       expect(info?.episode, 6);
+      expect(info?.episodeCount, 2);
+    });
+
+    test('nonconsecutive new episodes omit the range to avoid implying watched episodes are new', () {
+      final info = _infoOf([
+        _episode(2, DateTime.utc(2026, 10, 20), number: 2),
+        _episode(2, DateTime.utc(2026, 10, 30), number: 5),
+      ]);
+      expect(info?.season, 2);
+      expect(info?.firstEpisode, isNull);
+      expect(info?.episode, 5);
       expect(info?.episodeCount, 2);
     });
 

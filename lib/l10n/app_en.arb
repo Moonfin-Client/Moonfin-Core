@@ -7026,13 +7026,40 @@
   "@mediaBarFollowedFirstDescription": {
     "description": "Description of the followed series first setting"
   },
-  "mediaBarHideWatched": "Hide Watched Media",
+  "mediaBarHideWatched": "Hide Watched Library Items",
   "@mediaBarHideWatched": {
-    "description": "Setting to hide watched movies and shows from the media bar"
+    "description": "Setting to hide watched library movies and shows from the media bar"
   },
-  "mediaBarHideWatchedDescription": "Hide watched movies and shows from the media bar.",
+  "mediaBarHideWatchedDescription": "Hide watched movies and shows from your libraries in the media bar.",
   "@mediaBarHideWatchedDescription": {
-    "description": "Description of the hide watched media setting for the media bar"
+    "description": "Description of the hide watched library items setting for the media bar"
+  },
+  "mediaBarSeasonEpisode": "S{season}:E{episode}",
+  "@mediaBarSeasonEpisode": {
+    "description": "Media bar season and episode detail label like S4:E3",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "episode": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaBarSeasonEpisodeRange": "S{season}:E{firstEpisode}–E{lastEpisode}",
+  "@mediaBarSeasonEpisodeRange": {
+    "description": "Media bar season and episode range detail label like S4:E2–E3",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "firstEpisode": {
+        "type": "int"
+      },
+      "lastEpisode": {
+        "type": "int"
+      }
+    }
   },
   "moviesAndTvShows": "Movies & TV Shows",
   "@moviesAndTvShows": {

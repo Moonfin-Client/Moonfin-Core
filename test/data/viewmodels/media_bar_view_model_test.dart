@@ -226,7 +226,7 @@ void main() {
     viewModel.dispose();
   });
 
-  test('toggling mediaBarHideWatched reloads the media bar when changed', () async {
+  test('enabling mediaBarHideWatched clears stale slides if the reload fails', () async {
     final viewModel = create();
     unawaited(viewModel.load());
     loads.first.complete(const MediaBarReady([]));
@@ -237,6 +237,10 @@ void main() {
     await pumpEventQueue();
 
     expect(loads, hasLength(2));
+    expect(viewModel.state, isA<MediaBarLoading>());
+    loads.last.complete(const MediaBarError('offline'));
+    await pumpEventQueue();
+    expect(viewModel.state, isA<MediaBarError>());
     viewModel.dispose();
   });
 
