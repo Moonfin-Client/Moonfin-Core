@@ -17,6 +17,7 @@
   var marks = [];
   var fontFaces = '';
   var hitCfi = null;
+  var spreadShown = false;
   var webkit = /AppleWebKit/.test(navigator.userAgent) &&
     !/Chrome|Chromium|Edg\//.test(navigator.userAgent);
 
@@ -410,6 +411,12 @@
     return rules;
   }
 
+  // A wide landscape screen shows two pages side by side, like an open book.
+  function wantsSpread() {
+    return !opts.scrolled && window.innerWidth >= 1000 &&
+      window.innerWidth > window.innerHeight * 1.2;
+  }
+
   // Each search finds up to this many places, so a common word can't stall
   // the reader.
   var MAX_HITS = 300;
@@ -454,18 +461,21 @@
   function applyFrame(s) {
     document.body.style.background = s.bg;
     var frame = document.getElementById('frame');
-    frame.style.maxWidth = s.maxWidth + 'px';
+    frame.style.maxWidth = (wantsSpread() ? s.maxWidth * 2 : s.maxWidth) + 'px';
     frame.style.padding = '16px ' + s.margin + 'px';
   }
 
   function render(target) {
     if (rendition) rendition.destroy();
     hitCfi = null;
+    spreadShown = wantsSpread();
     rendition = book.renderTo('reader', {
       width: '100%',
       height: '100%',
       flow: opts.scrolled ? 'scrolled-doc' : 'paginated',
-      spread: 'none',
+      spread: spreadShown ? 'always' : 'none',
+      // epub.js reads 0 as its default of 800.
+      minSpreadWidth: 1,
       // WebKit runs none of this page's listeners in a chapter frame that
       // can't run scripts. The page's CSP nonce still keeps the book's own
       // scripts from running there.
@@ -623,6 +633,7 @@
     flow: function (scrolled) {
       if (!opts || opts.scrolled === scrolled) return;
       opts.scrolled = scrolled;
+      applyFrame(opts.style);
       if (rendition) rerender();
     },
     selection: function () {
@@ -648,4 +659,11 @@
   document.addEventListener('wheel', function (e) {
     if (rendition) onWheel(e);
   }, { passive: true });
+  // Turning the device or resizing the window can start or end two page
+  // spreads, which takes a new layout.
+  window.addEventListener('resize', function () {
+    if (!rendition || wantsSpread() === spreadShown) return;
+    applyFrame(opts.style);
+    rerender();
+  });
 })();
