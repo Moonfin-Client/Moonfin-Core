@@ -45,6 +45,7 @@ import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/skeleton/skeleton_home_row.dart';
 import '../../widgets/skeleton/skeleton_shimmer.dart';
 import '../../widgets/offline_aware_image.dart';
+import '../home/home_row_look.dart';
 
 const _tmdbPosterBase = 'https://image.tmdb.org/t/p/w300';
 const _tmdbBackdropBase = 'https://image.tmdb.org/t/p/w1280';
@@ -83,12 +84,16 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
   final Set<String> _modernRatingsRequested = {};
   final Map<int, ValueNotifier<int>> _carouselIndexes = {};
 
-  bool get _isModern =>
-      _prefs.get(UserPreferences.homeRowsStyle).usesModernCards;
+  // Discover's rows look like Home's All rows.
+  HomeRowLook get _look => HomeRowLook.forAll(_prefs.homeRowsSettings);
+
+  bool get _isModern => _look.modernSpacing;
 
   /// Carousel rows are Modern rows with a details panel under the cards.
-  bool get _isCarousel =>
-      _prefs.get(UserPreferences.homeRowsStyle) == HomeRowsStyle.carousel;
+  bool get _isCarousel => _look.details == HomeRowDetails.panelUnderRow;
+
+  /// Modern rows show the details under the focused card.
+  bool get _showsCardDetails => _look.details == HomeRowDetails.underCard;
 
   ValueNotifier<int> _carouselIndex(int rowIndex) =>
       _carouselIndexes.putIfAbsent(rowIndex, () => ValueNotifier(0));
@@ -958,8 +963,13 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
     final cardsHeight = sizes.imageHeight +
         (isCarousel
             ? 0.0
-            : modernMetadataBudget(_prefs, UserPreferences.detailsRatings) *
-                desktopScale) +
+            : (_showsCardDetails
+                      ? modernMetadataBudget(
+                          _prefs,
+                          UserPreferences.detailsRatings,
+                        )
+                      : modernLabelBudget) *
+                  desktopScale) +
         2 * rowPadding;
     final panelExtent = isCarousel
         ? carouselPanelGap(desktopScale) + carouselPanelHeight(desktopScale)
@@ -1082,7 +1092,7 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen> {
               card: card,
               prefs: _prefs,
               open: glide != null ? open : null,
-              details: !isCarousel && open >= modernDetailsStart
+              details: _showsCardDetails && open >= modernDetailsStart
                   ? ModernHoverBuilder(
                       expansion: _modernExpansion,
                       cardKey: key,

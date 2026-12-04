@@ -16,6 +16,7 @@ import '../util/idiom/app_ui_idiom.dart';
 import '../util/language_matching.dart';
 import '../util/platform_detection.dart';
 import '../preview/preview_mode.dart';
+import 'home_rows.dart';
 import 'home_section_config.dart';
 import 'preference_constants.dart';
 import 'seerr_row_config.dart';
@@ -172,6 +173,7 @@ class UserPreferences extends ChangeNotifier {
 
   UserPreferences(this._store) {
     _adoptNewlyScopedPreferences();
+    _migrateHomeRows();
     _repairMediaBarContentType();
     _repairMediaBarSourceType();
     _migrateDefaultAudioLanguagePreference();
@@ -837,6 +839,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_show_poster_labels',
     'pref_card_focus_expansion',
     'pref_home_rows_style',
+    'pref_home_rows',
     'pref_modern_home_rows_padding',
     'pref_classic_home_rows_padding',
     'pref_modern_cards_my_media',
@@ -1043,6 +1046,30 @@ class UserPreferences extends ChangeNotifier {
   }
 
   Future<void> set<T>(Preference<T> pref, T value) async {
+    // Restoring a theme's layout writes homeRows back whole.
+    if (pref.key == homeRows.key) {
+      final rows = HomeRowsSettings.decode(value as String);
+      if (rows != null) {
+        await setHomeRows(rows);
+        return;
+      }
+    }
+    // Themes, the setup wizard and older code still write the old single
+    // style and switch. They change All rows.
+    // setHomeRows writes the style back, worked out to the same value.
+    if (pref.key == homeRowsStyle.key) {
+      await setHomeRows(
+        homeRowsSettings.withLegacyStyle(
+          value as HomeRowsStyle,
+          overlay: get(homeRowInfoOverlay),
+        ),
+      );
+      return;
+    } else if (pref.key == homeRowInfoOverlay.key &&
+        homeRowsSettings.allType == HomeRowKind.classic) {
+      await setHomeRows(homeRowsSettings.withAll(details: value as bool));
+    }
+
     if (pref.key == subtitleMode.key) {
       final prevMode = get(subtitleMode);
       final newMode = value as SubtitleMode;
@@ -1091,6 +1118,132 @@ class UserPreferences extends ChangeNotifier {
     }
     await _store.delete(pref);
     notifyListeners();
+  }
+
+  String? _homeRowsCacheRaw;
+  HomeRowsSettings? _homeRowsCache;
+
+  /// How every Home row looks for the active account. An account that hasn't
+  /// been moved over yet reads its old settings.
+  HomeRowsSettings get homeRowsSettings {
+    final raw = get(homeRows);
+    if (raw.isNotEmpty) {
+      if (raw != _homeRowsCacheRaw) {
+        _homeRowsCacheRaw = raw;
+        _homeRowsCache = HomeRowsSettings.decode(raw);
+      }
+      final cached = _homeRowsCache;
+      if (cached != null) return cached;
+    }
+    return HomeRowsSettings.fromLegacy(legacyHomeRowValues());
+  }
+
+  /// The old Home settings as the active account has them now.
+  LegacyHomeRows legacyHomeRowValues() =>
+      _legacyHomeRowValues(_activeProfileScopeSuffix());
+
+  /// Stores [settings] and the old settings worked out from them, which
+  /// older apps and other clients still read.
+  Future<void> setHomeRows(HomeRowsSettings settings) async {
+    await _store.set(getEffectivePreference(homeRows), settings.encode());
+    await _writeLegacyHomeRows(settings);
+    notifyListeners();
+  }
+
+  /// The old Home settings as [settings] would have set them. Written straight
+  /// to the store, so the hooks in [set] don't turn them back into a change.
+  Future<void> _writeLegacyHomeRows(HomeRowsSettings settings) async {
+    await _store.set(
+      getEffectivePreference(homeRowsStyle),
+      settings.legacyStyle,
+    );
+    // Only Classic showed the overlay, so the switch keeps its value for
+    // when an older app goes back to Classic.
+    if (settings.allType == HomeRowKind.classic) {
+      await _store.set(
+        getEffectivePreference(homeRowInfoOverlay),
+        settings.allDetails,
+      );
+    }
+    await _store.set(
+      getEffectivePreference(modernCardsOnMyMediaRow),
+      settings.legacyModernCardsOnMyMedia,
+    );
+    final allImageType = settings.allImageType;
+    if (allImageType != null && get(homeRowsUniversalOverride)) {
+      await _store.set(
+        getEffectivePreference(homeRowsUniversalImageType),
+        allImageType,
+      );
+    }
+    for (final section in HomeSectionType.values) {
+      if (section == HomeSectionType.none) continue;
+      if (allImageType == null && settings.entryFor(section).imageType == null) {
+        // No saved type is how older apps knew a row kept its default.
+        final saved = getEffectivePreference(homeRowImageType(section));
+        if (_store.containsKey(saved.key)) await _store.delete(saved);
+        continue;
+      }
+      await _store.set(
+        getEffectivePreference(homeRowImageType(section)),
+        settings.imageTypeFor(section),
+      );
+    }
+  }
+
+  // Home rows used to share one style, switch and image type per row. Each
+  // stored account gets them turned into homeRows once, from what it saved,
+  // so updating changes nobody's Home.
+  void _migrateHomeRows() {
+    final scope = _activeProfileScopeSuffix();
+    if (scope != null) unawaited(_migrateHomeRowsFor(scope));
+  }
+
+  /// Moves every account in [scopes] (server id and user id, joined by an
+  /// underscore) over to homeRows. Accounts that have it already are left
+  /// alone.
+  Future<void> migrateHomeRows(Iterable<String> scopes) async {
+    for (final scope in scopes) {
+      await _migrateHomeRowsFor(scope);
+    }
+  }
+
+  Future<void> _migrateHomeRowsFor(String scope) async {
+    final scoped = homeRows.withKey('${homeRows.key}_$scope');
+    if (_store.containsKey(scoped.key)) return;
+    await _store.set(
+      scoped,
+      HomeRowsSettings.fromLegacy(_legacyHomeRowValues(scope)).encode(),
+    );
+  }
+
+  LegacyHomeRows _legacyHomeRowValues(String? scope) {
+    T read<T>(Preference<T> pref) {
+      if (scope != null) {
+        final scoped = pref.withKey('${pref.key}_$scope');
+        if (_store.containsKey(scoped.key)) return _store.get(scoped);
+      }
+      return _store.get(pref);
+    }
+
+    bool saved<T>(Preference<T> pref) =>
+        (scope != null && _store.containsKey('${pref.key}_$scope')) ||
+        _store.containsKey(pref.key);
+
+    return (
+      style: read(homeRowsStyle),
+      overlay: read(homeRowInfoOverlay),
+      modernCardsOnMyMedia: read(modernCardsOnMyMediaRow),
+      universalImageType: read(homeRowsUniversalOverride)
+          ? read(homeRowsUniversalImageType)
+          : null,
+      rowImageTypes: {
+        for (final section in HomeSectionType.values)
+          if (section != HomeSectionType.none &&
+              saved(homeRowImageType(section)))
+            section: read(homeRowImageType(section)),
+      },
+    );
   }
 
   Future<void> flushPendingWrites() => _store.flushPendingWrites();
@@ -1526,6 +1679,15 @@ class UserPreferences extends ChangeNotifier {
         ? HomeRowsStyle.v1
         : (PlatformDetection.isTV ? HomeRowsStyle.carousel : HomeRowsStyle.v2),
     values: HomeRowsStyle.values,
+  );
+
+  /// Each Home row's type, details and image type, as [HomeRowsSettings]
+  /// JSON. Read it through [homeRowsSettings]. [homeRowsStyle],
+  /// [homeRowInfoOverlay], [modernCardsOnMyMediaRow] and the per-row image
+  /// types are worked out from it for older apps, see [setHomeRows].
+  static final homeRows = Preference<String>(
+    key: 'pref_home_rows',
+    defaultValue: '',
   );
 
   static final fullScreenRows = Preference(
@@ -3748,16 +3910,9 @@ class UserPreferences extends ChangeNotifier {
     HomeSectionType sectionType,
   ) => EnumPreference(
     key: 'homeRowImageType_${sectionType.serializedName}',
-    defaultValue: _defaultHomeRowImageType(sectionType),
+    defaultValue: homeRowsDefaultImageType(sectionType),
     values: ImageType.values,
   );
-
-  static ImageType _defaultHomeRowImageType(HomeSectionType sectionType) {
-    return switch (sectionType) {
-      HomeSectionType.libraryTilesSmall => ImageType.thumb,
-      _ => ImageType.poster,
-    };
-  }
 
   static final detailsBackgroundBlurAmount = Preference(
     key: 'detailsBackgroundBlurAmount',

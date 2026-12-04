@@ -8,6 +8,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/home_rows.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -158,6 +159,24 @@ void main() {
   }
 
   const longPress = Duration(milliseconds: 600);
+
+  testWidgets('the rows\' type lines follow a change to All rows', (
+    tester,
+  ) async {
+    await prefs.setHomeRows(
+      const HomeRowsSettings(allType: HomeRowKind.modern, allDetails: true),
+    );
+    await pump(tester, InterfaceLayout.desktop);
+    expect(find.textContaining('Follow All rows (Modern)'), findsWidgets);
+
+    await prefs.setHomeRows(
+      const HomeRowsSettings(allType: HomeRowKind.classic, allDetails: true),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Follow All rows (Modern)'), findsNothing);
+    expect(find.textContaining('Follow All rows (Classic)'), findsWidgets);
+  });
 
   testWidgets('disabled rows wait in a closed group until it opens', (
     tester,
@@ -353,7 +372,15 @@ void main() {
 
     await tester.tap(find.text('General'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Live TV'));
+    await tester.tap(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Live TV'),
+          matching: find.byType(ListTile),
+        ),
+        matching: find.byType(Switch),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(enabledOrder().last, 'builtin:livetv');

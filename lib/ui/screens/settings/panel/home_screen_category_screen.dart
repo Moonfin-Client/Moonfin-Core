@@ -170,13 +170,6 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
     }
   }
 
-  String _rowsStyleLabel(AppLocalizations l10n, HomeRowsStyle style) =>
-      switch (style) {
-        HomeRowsStyle.v1 => l10n.homeRowsStyleClassic,
-        HomeRowsStyle.v2 => l10n.homeRowsStyleModern,
-        HomeRowsStyle.carousel => l10n.homeRowsStyleCarousel,
-      };
-
   void _reloadHomeRows() {
     if (!GetIt.instance.isRegistered<HomeViewModel>()) return;
     GetIt.instance<HomeViewModel>().load(preserveExisting: true);
@@ -185,15 +178,14 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final rowsStyle = _prefs.get(UserPreferences.homeRowsStyle);
+    // The padding slider and the transition speed follow All rows' look.
+    final allLook = HomeRowLook.forAll(_prefs.homeRowsSettings);
+    final allModern = allLook.modernSpacing;
     final isMobileUi = PlatformDetection.useMobileUi;
     final isFullScreenRows =
         !isMobileUi &&
         _prefs.get(UserPreferences.fullScreenRows);
-    final isInfoOverlayOn =
-        !isMobileUi &&
-        rowsStyle == HomeRowsStyle.v1 &&
-        _prefs.get(UserPreferences.homeRowInfoOverlay);
+    final isInfoOverlayOn = allLook.details == HomeRowDetails.topBand;
     final isPaddingEnabled = !isFullScreenRows && !isInfoOverlayOn;
     final syncService = GetIt.instance<PluginSyncService>();
     final pluginAvailable = syncService.pluginAvailable;
@@ -238,33 +230,7 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
           _SectionHeader(l10n.settingsLooksSection),
           adaptiveListSection(
             children: [
-              EnumPreferenceTile<HomeRowsStyle>(
-                preference: UserPreferences.homeRowsStyle,
-                title: l10n.rowsType,
-                description: l10n.rowsTypeDescription,
-                icon: Icons.view_carousel,
-                labelOf: (style) => _rowsStyleLabel(l10n, style),
-                onChanged: () {
-                  _pushPersonalizationSync();
-                  _reloadHomeRows();
-                  if (!mounted) return;
-                  setState(() {});
-                },
-              ),
-              if (rowsStyle.usesModernCards)
-                SwitchPreferenceTile(
-                  preference: UserPreferences.modernCardsOnMyMediaRow,
-                  title: l10n.modernCardsOnMyMediaRow,
-                  subtitle: l10n.modernCardsOnMyMediaRowDescription,
-                  icon: Icons.photo_library_outlined,
-                  onChanged: () {
-                    _pushPersonalizationSync();
-                    _reloadHomeRows();
-                    if (!mounted) return;
-                    setState(() {});
-                  },
-                ),
-              if (rowsStyle.usesModernCards && !isMobileUi)
+              if (allModern && !isMobileUi)
                 EnumPreferenceTile<ModernCardTransitionSpeed>(
                   preference: UserPreferences.modernCardTransitionSpeed,
                   title: l10n.modernCardsTransitionSpeed,
@@ -281,15 +247,15 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                   },
                 ),
               SliderPreferenceTile(
-                preference: rowsStyle.usesModernCards
+                preference: allModern
                     ? UserPreferences.modernHomeRowsPadding
                     : UserPreferences.classicHomeRowsPadding,
                 title: l10n.homeRowsPadding,
                 description: l10n.homeRowsPaddingDescription,
                 icon: Icons.unfold_more,
-                min: rowsStyle.usesModernCards ? 360 : 10,
-                max: rowsStyle.usesModernCards ? 560 : 130,
-                divisions: rowsStyle.usesModernCards ? 10 : 6,
+                min: allModern ? 360 : 10,
+                max: allModern ? 560 : 130,
+                divisions: allModern ? 10 : 6,
                 enabled: isPaddingEnabled,
                 onChangeEnd: _pushPersonalizationSync,
               ),
@@ -318,15 +284,6 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                 },
                 onChanged: _pushPersonalizationSync,
               ),
-              if (rowsStyle == HomeRowsStyle.v1)
-                _TvSettingsListTile(
-                  leading: const Icon(Icons.image_outlined),
-                  title: Text(l10n.imageTypePerRow),
-                  subtitle: Text(l10n.configureImageTypeForEachRow),
-                  onTap: () => context.pushSettingsScreen(
-                    const HomeRowsImageTypeScreen(),
-                  ),
-                ),
               SwitchPreferenceTile(
                 preference: UserPreferences.seriesThumbnailsEnabled,
                 title: l10n.seriesThumbnails,
@@ -334,18 +291,6 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                 icon: Icons.image_aspect_ratio,
                 onChanged: _pushPersonalizationSync,
               ),
-              if (rowsStyle == HomeRowsStyle.v1 && !isMobileUi)
-                SwitchPreferenceTile(
-                  preference: UserPreferences.homeRowInfoOverlay,
-                  title: l10n.homeRowInfoOverlay,
-                  subtitle: l10n.showTitleMetadataOnHomeRows,
-                  icon: Icons.info_outline,
-                  onChanged: () {
-                    _pushPersonalizationSync();
-                    if (!mounted) return;
-                    setState(() {});
-                  },
-                ),
               if (isMobileUi)
                 SwitchPreferenceTile(
                   preference: UserPreferences.homeBackdropEnabled,

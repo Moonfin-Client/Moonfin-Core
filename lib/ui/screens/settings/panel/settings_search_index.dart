@@ -251,12 +251,6 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
     icon: Icons.toggle_on,
     open: () => push(const HomeRowTogglesScreen()),
   );
-  final rowImages = _SearchSection(
-    slug: 'row-images',
-    path: [l10n.appearance, l10n.homeScreen, l10n.imageTypePerRow],
-    icon: Icons.image,
-    open: () => push(const HomeRowsImageTypeScreen()),
-  );
   final imdbLists = _SearchSection(
     slug: 'imdb',
     path: [l10n.appearance, l10n.homeScreen, 'IMDb Lists'],
@@ -1102,11 +1096,6 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
     ],
 
     home.screen(keywords: ['home page', 'rows']),
-    home.leaf('pref_home_rows_style', l10n.rowsType, keywords: [
-      'classic',
-      'modern rows',
-      'carousel',
-    ]),
     if (!PlatformDetection.useMobileUi)
       home.leaf(
         'pref_modern_card_transition_speed',
@@ -1126,12 +1115,6 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         l10n.fullScreenRows,
         subtitle: l10n.fullScreenRowsDescription,
         keywords: ['immersive'],
-      ),
-    if (!PlatformDetection.useMobileUi)
-      home.leaf(
-        'pref_home_row_info_overlay',
-        l10n.homeRowInfoOverlay,
-        subtitle: l10n.showTitleMetadataOnHomeRows,
       ),
     home.leaf(
       'pref_show_home_backdrop',
@@ -1225,6 +1208,31 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       'next up',
       'recently added',
     ]),
+    homeSections.leaf(
+      'homeRows:all:type',
+      l10n.rowsType,
+      header: l10n.homeRowsAllRows,
+      keywords: ['classic', 'modern rows', 'carousel', 'style'],
+    ),
+    homeSections.leaf(
+      'homeRows:all:details',
+      l10n.details,
+      header: l10n.homeRowsAllRows,
+      keywords: ['info overlay', 'metadata', 'overview', 'ratings'],
+    ),
+    homeSections.leaf(
+      'homeRows:all:imageType',
+      l10n.imageType,
+      header: l10n.homeRowsAllRows,
+      // The old Image Type per Row screen's name still finds it.
+      keywords: [
+        'poster',
+        'thumbnail',
+        'banner',
+        'per row',
+        l10n.imageTypePerRow,
+      ],
+    ),
     rowToggles.screen(keywords: [
       'audio rows',
       'collections',
@@ -1304,7 +1312,6 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       subtitle: l10n.displaySinceYouWatchedRowsSubtitle,
       keywords: ['recommendations'],
     ),
-    rowImages.screen(keywords: ['poster', 'thumbnail', 'banner']),
     if (pluginAvailable) ...[
       seasonalRow.screen(keywords: ['holiday', 'christmas', 'halloween', 'seasonal']),
       seasonalRow.leaf('seasonal_row_country', l10n.seasonalRowCountry),

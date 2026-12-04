@@ -1,0 +1,154 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/services/plugin_sync_service.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/home_rows.dart';
+import 'package:moonfin/preference/preference_constants.dart';
+import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/screens/settings/home_row_settings_screen.dart';
+import 'package:moonfin/ui/screens/settings/live_preview/preview_row_options_home.dart';
+import 'package:moonfin/ui/widgets/settings/settings_preview_scope.dart';
+import 'package:moonfin/util/platform_detection.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _MockSyncService extends Mock implements PluginSyncService {}
+
+void main() {
+  late UserPreferences prefs;
+
+  setUp(() async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferenceStore();
+    await store.init();
+    prefs = UserPreferences(store);
+    await prefs.setHomeRows(
+      const HomeRowsSettings(allType: HomeRowKind.modern, allDetails: true),
+    );
+    GetIt.instance.registerSingleton<UserPreferences>(prefs);
+    final sync = _MockSyncService();
+    when(() => sync.pluginAvailable).thenReturn(false);
+    GetIt.instance.registerSingleton<PluginSyncService>(sync);
+  });
+
+  tearDown(() async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
+    await GetIt.instance.reset();
+  });
+
+  Future<void> pump(
+    WidgetTester tester,
+    HomeSectionType section, {
+    SettingsPreviewController? controller,
+  }) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget page = HomeRowSettingsScreen(section: section, title: 'Row');
+    if (controller != null) {
+      page = SettingsPreviewScope(controller: controller, child: page);
+    }
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: page,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a type picked on a row page is that row\'s alone', (
+    tester,
+  ) async {
+    await pump(tester, HomeSectionType.resume);
+    expect(find.text('Details'), findsNothing);
+
+    await tester.tap(find.text('Carousel'));
+    await tester.pumpAndSettle();
+
+    final rows = prefs.homeRowsSettings;
+    expect(rows.kindFor(HomeSectionType.resume), HomeRowKind.carousel);
+    expect(rows.kindFor(HomeSectionType.nextUp), HomeRowKind.modern);
+    expect(rows.allType, HomeRowKind.modern);
+    // A row with a type of its own gets its own Details switch.
+    expect(find.text('Details'), findsOneWidget);
+  });
+
+  testWidgets('following All rows again drops the row\'s details and keeps '
+      'its image type', (tester) async {
+    await prefs.setHomeRows(
+      prefs.homeRowsSettings.withRow(
+        HomeSectionType.resume,
+        const HomeRowEntry(
+          type: HomeRowKind.classic,
+          details: false,
+          imageType: ImageType.thumb,
+        ),
+      ),
+    );
+    await pump(tester, HomeSectionType.resume);
+
+    await tester.tap(find.text('Follow All rows'));
+    await tester.pumpAndSettle();
+
+    final entry = prefs.homeRowsSettings.entryFor(HomeSectionType.resume);
+    expect(entry.type, isNull);
+    expect(entry.details, isNull);
+    expect(entry.imageType, ImageType.thumb);
+  });
+
+  testWidgets('a type under the pointer is tried in the preview until the '
+      'page closes', (tester) async {
+    final controller = SettingsPreviewController();
+    addTearDown(controller.dispose);
+    await pump(tester, HomeSectionType.resume, controller: controller);
+    final key = homeRowsPreviewKey(HomeSectionType.resume, 'type');
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(find.text('Carousel')));
+    await tester.pumpAndSettle();
+
+    expect(controller.focused?.prefKey, key);
+    final tried = controller.tryingValue(key) as HomeRowsSettings;
+    expect(tried.kindFor(HomeSectionType.resume), HomeRowKind.carousel);
+    expect(controller.tryingIndex(key), 1);
+    // Nothing is saved until it's picked.
+    expect(
+      prefs.homeRowsSettings.entryFor(HomeSectionType.resume).type,
+      isNull,
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    expect(controller.isTrying(key), isFalse);
+    await tester.pump(SettingsPreviewController.focusRest);
+  });
+
+  testWidgets('a music row offers no Carousel and says why', (tester) async {
+    await pump(tester, HomeSectionType.audioAlbums);
+
+    expect(find.text('Carousel'), findsNothing);
+    expect(find.text('Modern'), findsOneWidget);
+    expect(
+      find.textContaining('Music rows keep square covers'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a music row says it follows All rows as Modern when All rows '
+      'is Carousel', (tester) async {
+    await prefs.setHomeRows(
+      const HomeRowsSettings(allType: HomeRowKind.carousel, allDetails: true),
+    );
+    await pump(tester, HomeSectionType.audioAlbums);
+
+    expect(find.textContaining('Modern right now'), findsOneWidget);
+    expect(find.textContaining('Carousel right now'), findsNothing);
+  });
+}

@@ -12046,6 +12046,96 @@
   "rowsTypeDescription": "Classic keeps per-row image type and info overlay. Modern uses portrait-to-backdrop rows. Carousel adds a details panel under each row.",
   "modernCardsOnMyMediaRow": "Modern cards on My Media row",
   "modernCardsOnMyMediaRowDescription": "Display customizable posters that expand on focus. Disable to always show landscape thumbnail.",
+  "homeRowsAllRows": "All rows",
+  "@homeRowsAllRows": {
+    "description": "Rows settings: heading of the section that sets the type, details and image type for every row that follows it"
+  },
+  "homeRowsAllRowsTypeDescription": "Rows set to Follow All rows use this",
+  "@homeRowsAllRowsTypeDescription": {
+    "description": "Rows settings: description under the All rows Row type tile"
+  },
+  "homeRowsAllRowsImageTypeDescription": "Card image for rows set to Follow All rows",
+  "@homeRowsAllRowsImageTypeDescription": {
+    "description": "Rows settings: description under the All rows Image Type tile, shown when All rows is Classic"
+  },
+  "homeRowTypeCarouselDescription": "Details panel under the row",
+  "@homeRowTypeCarouselDescription": {
+    "description": "Row type choice: what the Carousel type looks like"
+  },
+  "homeRowTypeModernDescription": "Short info line under the card",
+  "@homeRowTypeModernDescription": {
+    "description": "Row type choice: what the Modern type looks like"
+  },
+  "homeRowTypeClassicDescription": "Pick an image type, details at the top of Home",
+  "@homeRowTypeClassicDescription": {
+    "description": "Row type choice: what the Classic type looks like"
+  },
+  "homeRowTypeClassicPlainDescription": "Cards keep their shape, no details",
+  "@homeRowTypeClassicPlainDescription": {
+    "description": "Row type choice: what Classic looks like for music and My Media rows, which have no details or image type"
+  },
+  "homeRowFollowAllRows": "Follow All rows",
+  "@homeRowFollowAllRows": {
+    "description": "Row type choice: the row uses the type set under All rows"
+  },
+  "homeRowFollowAllRowsNow": "{type} right now",
+  "@homeRowFollowAllRowsNow": {
+    "description": "Row type choice: under Follow All rows, the type All rows has now, such as 'Carousel right now'",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRowFollowAllRowsLine": "Follow All rows ({type})",
+  "@homeRowFollowAllRowsLine": {
+    "description": "Rows list: line under a row that follows All rows, with All rows' type, such as 'Follow All rows (Carousel)'",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRowDetailsOn": "Details on",
+  "@homeRowDetailsOn": {
+    "description": "Rows list: part of the line under a row whose details are shown"
+  },
+  "homeRowDetailsOff": "Details off",
+  "@homeRowDetailsOff": {
+    "description": "Rows list: part of the line under a row whose details are hidden"
+  },
+  "homeRowDetailsCarouselDescription": "Show the focused item's details in the panel under the row",
+  "@homeRowDetailsCarouselDescription": {
+    "description": "Description of the Details switch for a Carousel row"
+  },
+  "homeRowDetailsModernDescription": "Show the focused item's ratings and overview under its card",
+  "@homeRowDetailsModernDescription": {
+    "description": "Description of the Details switch for a Modern row"
+  },
+  "homeRowDetailsClassicDescription": "Show the focused item's details at the top of Home",
+  "@homeRowDetailsClassicDescription": {
+    "description": "Description of the Details switch for a Classic row"
+  },
+  "homeRowImageTypeDescription": "Card image for this row",
+  "@homeRowImageTypeDescription": {
+    "description": "Description of the Image Type tile on one row's settings page"
+  },
+  "homeRowOptions": "Options",
+  "@homeRowOptions": {
+    "description": "Heading on one row's settings page above its Details and Image Type settings"
+  },
+  "homeRowShowOnHome": "Show on Home",
+  "@homeRowShowOnHome": {
+    "description": "Switch at the top of one row's settings page on TV that turns the row on or off"
+  },
+  "homeRowMusicNote": "Music rows keep square covers and never show details, so Carousel, Image Type and Details aren't offered here.",
+  "@homeRowMusicNote": {
+    "description": "Note on a music row's settings page"
+  },
+  "homeRowMyMediaNote": "My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren't offered here.",
+  "@homeRowMyMediaNote": {
+    "description": "Note on a My Media row's settings page"
+  },
   "sortOrder": "Sort Order",
   "ascending": "Ascending",
   "descending": "Descending",
