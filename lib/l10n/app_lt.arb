@@ -11218,5 +11218,25 @@
         "description": "Video renderer option that draws every title inside the app and converts HDR to SDR"
     },
     "cadenceSlowdown": "Sklandus 24 kadrų/s 60 Hz televizoriuje",
-    "cadenceTipSlowdownHint": "Arba Moonfin skiltyje Atkūrimas > Kokybė ir dekodavimas įjunkite „Sklandus 24 kadrų/s 60 Hz televizoriuje“."
+    "cadenceTipSlowdownHint": "Arba Moonfin skiltyje Atkūrimas > Kokybė ir dekodavimas įjunkite „Sklandus 24 kadrų/s 60 Hz televizoriuje“.",
+    "goToAlbum": "Eiti į albumą",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "Eikite į atlikėją",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "downloadQualityMedium": "Vidutinis",
+    "@downloadQualityMedium": {
+        "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
+    },
+    "downloadQualityMobile": "Mobilusis",
+    "@downloadQualityMobile": {
+        "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
+    },
+    "themePreviewKeep": "Laikyti",
+    "@themePreviewKeep": {
+        "description": "Button in the theme preview bar that picks the theme being previewed"
+    }
 }
