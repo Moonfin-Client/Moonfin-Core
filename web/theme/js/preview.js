@@ -10,7 +10,10 @@ const PROFILE_ICONS={
 };
 let previewReadyMs=20000;
 
-const PV={profile:'tv',source:'library',scene:'home',useLayout:true,options:{},
+// moonfin.io is a public site, so its preview only shows the sample library.
+const SAMPLE_ONLY=/(^|\.)moonfin\.io$/.test(location.hostname);
+
+const PV={profile:'tv',source:SAMPLE_ONLY?'sample':'library',scene:'home',useLayout:true,options:{},
   ready:null,state:'idle',error:null,frame:null,readyTimer:null,themeTimer:null,lastTheme:null,lastLayout:null};
 
 function sceneLabel(id){ return SCENE_LABELS[id]||humanize(String(id).replace(/-/g,' ')); }
@@ -24,6 +27,7 @@ function initPreview(){
     PV.readyTimer=setTimeout(()=>{ if(!PV.ready) setPreviewState('silent'); },previewReadyMs);
   });
   if('ResizeObserver' in window) new ResizeObserver(fitPreview).observe(document.getElementById('stage'));
+  document.getElementById('sourceSeg').parentElement.hidden=SAMPLE_ONLY;
   renderPreviewChrome();
   if(location.protocol==='file:'){ setPreviewState('file'); return; }
   // Hosts answer a missing file with their own page, so only a real script counts as the app.
