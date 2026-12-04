@@ -247,17 +247,22 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           target.context?.mounted == true &&
           target.canRequestFocus) {
         target.requestFocus();
-        if (target.hasFocus) return;
       }
-      if (!PlatformDetection.isTV) return;
-      if (attempt + 1 >= 60) {
-        // The row never came: Play after all.
-        if (!_claimEpisode) return;
-        _claimEpisode = false;
-        attempt = -1;
-      }
-      Future<void>.delayed(const Duration(milliseconds: 50), () {
-        if (mounted) _claimPlay(attempt + 1);
+      // Focus lands a microtask later. Checking then, not on the next try,
+      // keeps an arrow pressed in between from being undone.
+      scheduleMicrotask(() {
+        if (!mounted || target?.hasFocus == true) return;
+        if (!PlatformDetection.isTV) return;
+        var next = attempt + 1;
+        if (next >= 60) {
+          // The row never came: Play after all.
+          if (!_claimEpisode) return;
+          _claimEpisode = false;
+          next = 0;
+        }
+        Future<void>.delayed(const Duration(milliseconds: 50), () {
+          if (mounted) _claimPlay(next);
+        });
       });
     });
   }
@@ -515,14 +520,17 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         unawaited(row.playItem(context, item, resume: hasResumePosition(item)));
       });
     }
+    // Hidden, so out of reach of Tab too; its key still plays it.
     return Offstage(
-      child: _strip(
-        item,
-        m,
-        vm: vm,
-        key: key,
-        sourceId: _sourceIds[id],
-        detached: true,
+      child: ExcludeFocus(
+        child: _strip(
+          item,
+          m,
+          vm: vm,
+          key: key,
+          sourceId: _sourceIds[id],
+          detached: true,
+        ),
       ),
     );
   }
@@ -909,6 +917,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       }
     }
     _stripFor = stripFor;
+    // Another pick, or another season, drops a play still waiting: a later
+    // plain click on that episode must only show it.
+    if (_playWhenShown != _pickedId) _playWhenShown = null;
     if (shown != null && _playWhenShown == shown.id) {
       _playWhenShown = null;
       final id = shown.id;
@@ -1644,6 +1655,8 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   /// Loads again. Focus on Retry, which goes, moves to the season tab, and
   /// on to the episodes once they're in.
   void _retryEpisodes(AggregatedItem season) {
+    // A second press before the rebuild would start a second load.
+    if (!_episodesFailed) return;
     final tab = _currentTabNode;
     if (tab != null &&
         tab.context?.mounted == true &&

@@ -628,7 +628,7 @@ void main() {
 
   testWidgets('a card button plays an episode or opens a season without '
       'picking it first', (tester) async {
-    await openShow(tester);
+    await openShow(tester, withPlayer: true);
     // Seasons: every poster has an open button.
     expect(find.byIcon(Icons.arrow_forward_rounded), findsNWidgets(2));
     await tester.tap(find.byIcon(Icons.arrow_forward_rounded).last);
@@ -641,8 +641,47 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
 
+    // It plays once its strip is in.
+    final playback = GetIt.instance<PlaybackManager>();
+    itemsApi.pending['ep-2-2']!.complete(episode(2, 2));
+    await tester.pump(const Duration(milliseconds: 600));
+    verify(playback.beginPlaybackPreparation).called(1);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('player'), findsOneWidget);
+
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('a card play left behind with its season never starts later '
+      'on a plain click', (tester) async {
+    await openShow(tester, withPlayer: true);
+    await tester.tap(find.text('Season 2').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    itemsApi.pending['ep-2-1']!.complete(episode(2, 1));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    // Play on E2 while it loads, then off to Season 1 before it's in.
+    await tester.tap(find.byIcon(Icons.play_arrow_rounded).last);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.text('Season 1').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    itemsApi.pending['ep-2-2']!.complete(episode(2, 2));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    // Back on Season 2, a plain click on E2 only shows it.
+    await tester.tap(find.text('Season 2').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.text('E2 · Episode 2.2'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
+    verifyNever(GetIt.instance<PlaybackManager>().beginPlaybackPreparation);
+    expect(find.text('player'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('on TV the rows under the hero take focus without moving the '
@@ -834,12 +873,24 @@ void main() {
           .first,
     );
 
-    for (final title in ['Seasons · 2', 'Cast · 14', 'More Like This']) {
+    // Focus sits in the row's own node, or in one of its cards.
+    bool focusIn(String label) {
+      final focus = FocusManager.instance.primaryFocus;
+      return focus != null &&
+          [focus, ...focus.ancestors].any((n) => n.debugLabel == label);
+    }
+
+    for (final (title, node) in [
+      ('Seasons · 2', 'detail-row-seasons'),
+      ('Cast · 14', 'detail-people-cast'),
+      ('More Like This', 'detail-row-similar'),
+    ]) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text(title), findsOneWidget);
+      expect(focusIn(node), isTrue, reason: title);
       final rect = focusedRow();
       expect(rect.top, greaterThanOrEqualTo(view.top), reason: title);
       expect(rect.bottom, lessThanOrEqualTo(view.bottom), reason: title);

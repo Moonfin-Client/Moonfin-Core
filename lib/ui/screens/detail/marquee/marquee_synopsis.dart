@@ -131,6 +131,12 @@ class _MarqueeSynopsisState extends State<MarqueeSynopsis> {
             direction,
             scaler,
           );
+          // Now fitting (a wider window), it has nothing to close: Back
+          // goes back to the page.
+          if (!cut && _expanded) {
+            _expanded = false;
+            InlineBackInterceptor.remove(_onBack);
+          }
           final l10n = AppLocalizations.of(context);
           final linkStyle = style.copyWith(
             fontWeight: FontWeight.w700,
@@ -278,5 +284,9 @@ String _fittingStart(
       high = mid - 1;
     }
   }
+  // Not between the two halves of an emoji.
+  if (low > 0 && _isHighSurrogate(text.codeUnitAt(low - 1))) low--;
   return text.substring(0, low).trimRight();
 }
+
+bool _isHighSurrogate(int unit) => unit >= 0xD800 && unit <= 0xDBFF;

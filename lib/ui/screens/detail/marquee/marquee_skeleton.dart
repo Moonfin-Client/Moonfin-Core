@@ -93,9 +93,11 @@ class MarqueeSkeleton extends StatelessWidget {
           ),
         _line(synopsis.fontSize!, 40 * s, height: synopsis.height),
         SizedBox(height: m.gap * 1.4),
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        // Wraps like the real strip, so a narrow phone doesn't overflow.
+        Wrap(
           spacing: m.stripGap,
+          runSpacing: m.stripGap,
+          alignment: phone ? WrapAlignment.center : WrapAlignment.start,
           children: [
             SkeletonBox(
               width: m.ticketWidth,

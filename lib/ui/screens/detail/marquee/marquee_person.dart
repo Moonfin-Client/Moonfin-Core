@@ -114,9 +114,10 @@ List<String> marqueeSeerrStatusParts(
 /// ("HD", "4K") once requested, else null for the runtime.
 String? marqueeSeerrStub(SeerrMediaDetailState? state, AppLocalizations l10n) {
   if (state == null) return null;
-  if (state.uhd.hasExistingRequest) return l10n.uhd4k;
-  if (state.hd.hasExistingRequest) return 'HD';
-  return null;
+  // The same track as the status line, so both name one request.
+  final track = _track(state);
+  if (!track.hasExistingRequest) return null;
+  return identical(track, state.uhd) ? l10n.uhd4k : 'HD';
 }
 
 /// Whether [item] isn't out yet, so its kicker says "Coming soon".

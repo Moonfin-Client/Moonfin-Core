@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../navigation/destinations.dart';
@@ -42,11 +43,40 @@ String? _photoUrl(Map<String, dynamic> person, ImageApi api, double size) {
 }
 
 /// What a person did: their role, or their job for the crew.
-String? _roleOf(Map<String, dynamic> person) {
+String? _roleOf(Map<String, dynamic> person, AppLocalizations l10n) {
   final role = (person['Role'] as String?)?.trim();
   if (role != null && role.isNotEmpty) return role;
   final type = (person['Type'] as String?)?.trim();
-  return type == null || type.isEmpty ? null : type;
+  if (type == null || type.isEmpty) return null;
+  // The server's PersonKind, named as the metadata editor names it.
+  return switch (type) {
+    'Actor' => l10n.adminMetadataPersonKindActor,
+    'Director' => l10n.adminMetadataPersonKindDirector,
+    'Composer' => l10n.adminMetadataPersonKindComposer,
+    'Writer' => l10n.adminMetadataPersonKindWriter,
+    'GuestStar' => l10n.adminMetadataPersonKindGuestStar,
+    'Producer' => l10n.adminMetadataPersonKindProducer,
+    'Conductor' => l10n.adminMetadataPersonKindConductor,
+    'Lyricist' => l10n.adminMetadataPersonKindLyricist,
+    'Arranger' => l10n.adminMetadataPersonKindArranger,
+    'Engineer' => l10n.adminMetadataPersonKindEngineer,
+    'Mixer' => l10n.adminMetadataPersonKindMixer,
+    'Remixer' => l10n.adminMetadataPersonKindRemixer,
+    'Creator' => l10n.adminMetadataPersonKindCreator,
+    'Artist' => l10n.adminMetadataPersonKindArtist,
+    'AlbumArtist' => l10n.adminMetadataPersonKindAlbumArtist,
+    'Author' => l10n.adminMetadataPersonKindAuthor,
+    'Illustrator' => l10n.adminMetadataPersonKindIllustrator,
+    'Penciller' => l10n.adminMetadataPersonKindPenciller,
+    'Inker' => l10n.adminMetadataPersonKindInker,
+    'Colorist' => l10n.adminMetadataPersonKindColorist,
+    'Letterer' => l10n.adminMetadataPersonKindLetterer,
+    'CoverArtist' => l10n.adminMetadataPersonKindCoverArtist,
+    'Editor' => l10n.adminMetadataPersonKindEditor,
+    'Translator' => l10n.adminMetadataPersonKindTranslator,
+    'Narrator' => l10n.adminMetadataPersonKindNarrator,
+    _ => type,
+  };
 }
 
 /// A round photo with the name and role under it.
@@ -71,7 +101,7 @@ class _PersonTile extends StatelessWidget {
     final size = m.personPhoto;
     final url = _photoUrl(person, imageApi, size);
     final name = person['Name'] as String? ?? '';
-    final role = _roleOf(person);
+    final role = _roleOf(person, AppLocalizations.of(context));
     final initials = name.isEmpty ? '' : name.characters.first.toUpperCase();
     final photo = AnimatedScale(
       scale: focused ? 1.05 : 1,

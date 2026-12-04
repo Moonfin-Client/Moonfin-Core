@@ -171,7 +171,10 @@ class _MarqueeTabsState extends State<MarqueeTabs> {
               ),
             ),
           );
-          return MouseRegion(
+          return Semantics(
+            button: true,
+            selected: selected,
+            child: MouseRegion(
             cursor: SystemMouseCursors.click,
             onEnter: (_) => setState(() => _hovered = index),
             onExit: (_) {
@@ -199,6 +202,7 @@ class _MarqueeTabsState extends State<MarqueeTabs> {
                     )
                   : pill,
             ),
+          ),
           );
         },
       ),

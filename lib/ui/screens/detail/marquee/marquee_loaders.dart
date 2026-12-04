@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../../data/models/aggregated_item.dart';
+import '../../../../data/utils/blocked_ratings.dart';
 import '../../../../data/repositories/seerr_repository.dart';
 import '../../../../data/services/plugin_sync_service.dart';
 import '../../../../data/services/media_server_client_factory.dart';
@@ -168,8 +169,15 @@ Future<List<MarqueeChapter>> loadMarqueeChapters(
 
 /// The books of [book]'s series in reading order: under its series id when
 /// it has one, else through the library's books as the series page gathers
-/// them. Empty when it has no series or the lookup fails.
+/// them, without the ones Kids Mode blocks. Empty when it has no series or
+/// the lookup fails.
 Future<List<AggregatedItem>> loadMarqueeSeriesBooks(
+  ItemDetailViewModel vm,
+  MediaServerClient client,
+  AggregatedItem book,
+) async => withoutBlockedItems(await _seriesBooks(vm, client, book));
+
+Future<List<AggregatedItem>> _seriesBooks(
   ItemDetailViewModel vm,
   MediaServerClient client,
   AggregatedItem book,
@@ -223,8 +231,8 @@ MediaServerClient marqueeClientFor(String? serverId) {
       : GetIt.instance<MediaServerClient>();
 }
 
-/// An album's artist and that artist's albums, oldest first, for the
-/// album's Artist tab. No artist and no albums when the album names no
+/// An album's artist and that artist's albums, oldest first and without the
+/// ones Kids Mode blocks, for the album's Artist tab. No artist and no albums when the album names no
 /// artist the server knows, or the lookup fails.
 Future<({AggregatedItem? artist, List<AggregatedItem> albums})>
 loadMarqueeArtistAlbums(MediaServerClient client, AggregatedItem album) async {
@@ -249,10 +257,10 @@ loadMarqueeArtistAlbums(MediaServerClient client, AggregatedItem album) async {
     ).wait;
     return (
       artist: mapped(artist),
-      albums: [
+      albums: withoutBlockedItems([
         for (final raw in (data['Items'] as List?) ?? const [])
           if (raw is Map<String, dynamic>) mapped(raw),
-      ],
+      ]),
     );
   } catch (_) {
     return none;

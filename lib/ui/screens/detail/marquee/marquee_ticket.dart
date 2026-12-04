@@ -37,7 +37,8 @@ String? marqueeStub(
     case 'Book':
       final percent = item.playedPercentage;
       if (percent == null || percent <= 0 || percent >= 100) return null;
-      return '${percent.round()}%';
+      // Rounding must not read 0% or 100% on a book still in progress.
+      return '${percent.round().clamp(1, 99)}%';
     default:
       // A collection's, music's and a playlist's stubs are set by the page,
       // which has what they count.

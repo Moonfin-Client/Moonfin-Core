@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -297,8 +298,12 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
   bool _rowFocused = false;
   int _clicked = 0;
 
+  /// A card loads once the mouse rests on it, not as it sweeps past.
+  Timer? _hover;
+
   @override
   void dispose() {
+    _hover?.cancel();
     _scroll.dispose();
     _clickNode.dispose();
     super.dispose();
@@ -423,7 +428,16 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                 alignment: AlignmentDirectional.topStart,
                 child: MouseRegion(
                   cursor: SystemMouseCursors.click,
-                  onEnter: card.onHover == null ? null : (_) => card.onHover!(),
+                  onEnter: card.onHover == null
+                      ? null
+                      : (_) {
+                          _hover?.cancel();
+                          _hover = Timer(
+                            const Duration(milliseconds: 150),
+                            card.onHover!,
+                          );
+                        },
+                  onExit: (_) => _hover?.cancel(),
                   child: SizedBox(
                     width: width,
                     child: MediaCard(

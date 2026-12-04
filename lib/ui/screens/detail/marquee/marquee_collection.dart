@@ -33,7 +33,10 @@ List<AggregatedItem> marqueeCollectionFilms({
     for (final e in playItems) {
       final series = e.seriesId;
       final at = rank[e.id];
-      if (series != null && at != null) rank.putIfAbsent(series, () => at);
+      // Its earliest episode in Play's order, whatever order these come in.
+      if (series != null && at != null) {
+        if (at < (rank[series] ?? at + 1)) rank[series] = at;
+      }
     }
     final end = ids.length;
     films = [...owned]

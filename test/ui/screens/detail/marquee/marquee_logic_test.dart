@@ -137,6 +137,19 @@ void main() {
       ),
       '46%',
     );
+    // Still in progress: never 0% or 100%.
+    for (final (percent, shown) in [(0.4, '1%'), (99.6, '99%')]) {
+      expect(
+        marqueeStub(
+          _item({
+            'Type': 'Book',
+            'UserData': {'PlayedPercentage': percent},
+          }),
+          l10n,
+        ),
+        shown,
+      );
+    }
     expect(marqueeStub(_item({'Type': 'Book'}), l10n), isNull);
     expect(
       marqueeStub(
@@ -287,6 +300,24 @@ void main() {
       ]);
     });
 
+    test('an empty season id counts as none, and an episode with neither '
+        'goes in no season', () {
+      const specials = AggregatedItem(
+        id: 'S0',
+        serverId: 's',
+        rawData: {'IndexNumber': 0},
+      );
+      const unnumbered = AggregatedItem(id: 'SX', serverId: 's', rawData: {});
+      const special = AggregatedItem(
+        id: 'a',
+        serverId: 's',
+        rawData: {'SeasonId': '', 'ParentIndexNumber': 0},
+      );
+      const stray = AggregatedItem(id: 'b', serverId: 's', rawData: {});
+      expect(marqueeSeasonEpisodes([special, stray], specials), [special]);
+      expect(marqueeSeasonEpisodes([special, stray], unnumbered), isEmpty);
+    });
+
     test('a season opens where it was left: the episode stopped part way, '
         'else the first not watched, else the first', () {
       final one = ep('1', 'S', 1, played: true);
@@ -375,6 +406,31 @@ void main() {
           sort: CollectionSortOption.custom,
           playOrder: ['e1', 'one'],
           playItems: [episode, one],
+        ),
+        [show, one],
+      );
+    });
+
+    test("a show takes its earliest episode's place, whatever order the "
+        'episodes come in', () {
+      final show = AggregatedItem(
+        id: 'show',
+        serverId: 's',
+        rawData: {'Id': 'show', 'Name': 'show', 'Type': 'Series'},
+      );
+      AggregatedItem episode(String id) => AggregatedItem(
+        id: id,
+        serverId: 's',
+        rawData: {'Id': id, 'Type': 'Episode', 'SeriesId': 'show'},
+      );
+      expect(
+        marqueeCollectionFilms(
+          owned: [one, show],
+          missing: const [],
+          followPlayOrder: true,
+          sort: CollectionSortOption.custom,
+          playOrder: ['e1', 'one', 'e2'],
+          playItems: [episode('e2'), one, episode('e1')],
         ),
         [show, one],
       );

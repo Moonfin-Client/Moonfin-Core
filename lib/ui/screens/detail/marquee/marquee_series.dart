@@ -20,17 +20,22 @@ List<AggregatedItem> marqueeSeasonTabs(List<AggregatedItem> seasons) => [
 
 /// [season]'s episodes out of every episode of the show, in their order.
 /// Matched by season id, or by season number for an episode the server
-/// filed without one.
+/// filed without one (an empty id counts as none). An episode with neither
+/// goes in no season, rather than in every unnumbered one.
 List<AggregatedItem> marqueeSeasonEpisodes(
   List<AggregatedItem> all,
   AggregatedItem season,
 ) => [
   for (final e in all)
-    if (e.seasonId != null
-        ? e.seasonId == season.id
-        : e.parentIndexNumber == season.indexNumber)
-      e,
+    if (_matchesSeason(e, season)) e,
 ];
+
+bool _matchesSeason(AggregatedItem episode, AggregatedItem season) {
+  final id = episode.seasonId;
+  if (id != null && id.isNotEmpty) return id == season.id;
+  final number = episode.parentIndexNumber;
+  return number != null && number == season.indexNumber;
+}
 
 /// The episode a season tab opens on: the one stopped part way through,
 /// else the first one not watched, else (all watched) the first, which
