@@ -13637,7 +13637,7 @@
     "adminDatabaseCacheSize": "Datenbank-Cache-Größe (MB)",
     "adminDatabaseCacheSizeHelp": "Wie viel von jeder Datenbankdatei der Server im Arbeitsspeicher hält. Mehr kann den Server beschleunigen. Wird nach einem Neustart wirksam.",
     "adminDatabaseOptimize": "Datenbank beim Herunterfahren des Servers optimieren",
-    "adminDatabaseOptimizeHelp": "Meist bewirkt das nichts, aber hin und wieder wird eine Analyse ausgeführt, die die Abfragen des Servers verbessert. Das Herunterfahren kann länger dauern.",
+    "adminDatabaseOptimizeHelp": "Meist bewirkt das nichts, aber hin und wieder wird eine Analyse ausgeführt, welche die Abfragen des Servers verbessert. Das Herunterfahren kann länger dauern.",
     "adminDatabaseAnalysisLimit": "Zeilenlimit für die Analyse",
     "adminDatabaseAnalysisLimitHelp": "Ungefähr wie viele Zeilen jedes Index der Optimierungsschritt liest. Mehr Zeilen funktionieren besser, können das Herunterfahren aber verlangsamen.",
     "adminDatabaseVacuum": "Datenbank beim nächsten Start bereinigen (Vacuum)",
@@ -19919,5 +19919,199 @@
     "readerInvertColors": "Farben umkehren",
     "@readerInvertColors": {
         "description": "Comic reader button that swaps the page colors, white for black"
+    },
+    "timesUpMessageNamed": "Das Konto von {name} ist gerade nicht verfügbar.",
+    "@timesUpMessageNamed": {
+        "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpBackIn": "{minutes, plural, =1{Wieder verfügbar in 1 Minute} other{Wieder verfügbar in {minutes} Minuten}}",
+    "@timesUpBackIn": {
+        "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "downloadQualityHigh": "Hoch",
+    "@downloadQualityHigh": {
+        "description": "Download quality preset with the largest converted file, shown before its bitrate, like High • 4 Mbps"
+    },
+    "downloadQualityLow": "Niedrig",
+    "@downloadQualityLow": {
+        "description": "Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps"
+    },
+    "bitrateValueKbps": "{kbps} kbit/s",
+    "@bitrateValueKbps": {
+        "description": "Bitrate label in kilobits per second, like 500 kbps",
+        "placeholders": {
+            "kbps": {
+                "type": "int"
+            }
+        }
+    },
+    "actionButtonsOnScreenCappedDescription": "„Bühne“ zeigt höchstens 5 Schaltflächen, „Schnellansicht“ 6 und „Frost“ je nach Bildschirm 5 oder 6. Die übrigen findest du unter „Mehr“.",
+    "@actionButtonsOnScreenCappedDescription": {
+        "description": "Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row"
+    },
+    "detailSectionMinimalistFallbackSubtitle": "Wird auf Seiten angezeigt, die „Minimalistisch“ an „Spotlight“ übergibt",
+    "@detailSectionMinimalistFallbackSubtitle": {
+        "description": "Subtitle under a Details section switch that the Minimalist style only shows on the pages it leaves to the Spotlight style"
+    },
+    "themeStoreNetworkErrorMessage": "Das Theme konnte nicht heruntergeladen werden. Prüfe deine Verbindung und versuche es erneut.",
+    "@themeStoreNetworkErrorMessage": {
+        "description": "Shown when a Theme Store theme can't be downloaded because the network failed"
+    },
+    "savedThemesListDescription": "Themes von deinem Server und die, die du aus dem Theme-Store gespeichert hast. Nur Themes aus dem Theme-Store können hier gelöscht werden.",
+    "@savedThemesListDescription": {
+        "description": "Description at the top of the Saved Themes screen, which lists server and Theme Store themes"
+    },
+    "themePreviewRevert": "Zurücksetzen",
+    "@themePreviewRevert": {
+        "description": "Button in the theme preview bar that goes back to the theme shown before the preview"
+    },
+    "themeLayoutPromptTitle": "{themeName} hat ein eigenes Layout",
+    "@themeLayoutPromptTitle": {
+        "description": "Title of the question asked after picking a theme that comes with its own layout settings",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "themeLayoutPromptMessage": "Sein Layout auch auf diesem Gerät verwenden? Folgendes ändert sich: {settings}.",
+    "@themeLayoutPromptMessage": {
+        "description": "Body of the theme layout question. settings is a comma separated list of the setting names it would change",
+        "placeholders": {
+            "settings": {
+                "type": "String"
+            }
+        }
+    },
+    "themeLayoutUse": "Sein Layout verwenden",
+    "@themeLayoutUse": {
+        "description": "Button that applies a picked theme's layout settings on this device"
+    },
+    "themeLayoutKeepMine": "Meins behalten",
+    "@themeLayoutKeepMine": {
+        "description": "Button that keeps the user's own layout settings after picking a theme that has its own"
+    },
+    "themeLayoutRestore": "Mein vorheriges Layout wiederherstellen",
+    "@themeLayoutRestore": {
+        "description": "Theme screen action that puts back the layout settings a theme's layout replaced"
+    },
+    "atmosSpeakerLayout": "Atmos-Lautsprecherlayout",
+    "@atmosSpeakerLayout": {
+        "description": "Apple TV setting for the Dolby Atmos speaker layout of the receiver or soundbar. Atmos is a product name"
+    },
+    "atmosSpeakerLayoutDescription": "Behält Dolby Atmos bei Videos bei, die das Apple TV selbst dekodiert, z. B. AV1. Wähle das Lautsprecherlayout deines Receivers oder deiner Soundbar, oder lass die Option deaktiviert, wenn er kein Atmos unterstützt.",
+    "@atmosSpeakerLayoutDescription": {
+        "description": "Description for the Atmos speaker layout setting. Atmos and AV1 are names and stay as is"
+    },
+    "quickSubtitleToggle": "Untertitel per Tastendruck",
+    "@quickSubtitleToggle": {
+        "description": "Setting title for one-press subtitle toggling"
+    },
+    "quickSubtitleToggleDescriptionTv": "Drücke bei ausgeblendeter Steuerung nach oben oder drücke kurz die CC-Taste der Fernbedienung, um Untertitel ein- und auszuschalten. Halte CC gedrückt, um eine Spur auszuwählen.",
+    "@quickSubtitleToggleDescriptionTv": {
+        "description": "Description for quick subtitle toggle on TV devices"
+    },
+    "quickSubtitleToggleDescriptionMobile": "Tippe auf die Untertitel-Schaltfläche, um Untertitel ein- und auszuschalten. Halte sie gedrückt, um eine Spur auszuwählen.",
+    "@quickSubtitleToggleDescriptionMobile": {
+        "description": "Description for quick subtitle toggle on mobile devices"
+    },
+    "quickSubtitleToggleDescriptionDesktop": "Drücke C oder klicke auf die Untertitel-Schaltfläche, um Untertitel ein- und auszuschalten. Halte die Schaltfläche gedrückt, um eine Spur auszuwählen.",
+    "@quickSubtitleToggleDescriptionDesktop": {
+        "description": "Description for quick subtitle toggle on desktop and web"
+    },
+    "quickSubtitleToggleToast": "Hinweis beim Umschalten der Untertitel",
+    "@quickSubtitleToggleToast": {
+        "description": "Setting title for showing a toast when quick-toggling subtitles"
+    },
+    "quickSubtitleToggleToastDescription": "Beim schnellen Umschalten der Untertitel kurz einen Hinweis anzeigen.",
+    "@quickSubtitleToggleToastDescription": {
+        "description": "Description for showing a toast when quick-toggling subtitles"
+    },
+    "playerSubtitlesOff": "Untertitel: Aus",
+    "@playerSubtitlesOff": {
+        "description": "Player toast shown when subtitles are toggled off"
+    },
+    "playerSubtitlesOn": "Untertitel: {track}",
+    "@playerSubtitlesOn": {
+        "description": "Player toast shown when subtitles are toggled on",
+        "placeholders": {
+            "track": {
+                "type": "String"
+            }
+        }
+    },
+    "playerNoSubtitlesAvailable": "Keine Untertitel verfügbar",
+    "@playerNoSubtitlesAvailable": {
+        "description": "Player toast shown when quick-toggling subtitles on media with no subtitle tracks"
+    },
+    "setupTopNavbarStyleQuestion": "Wie soll die obere Leiste aussehen?",
+    "@setupTopNavbarStyleQuestion": {
+        "description": "Setup question asking which style the top navigation bar should use"
+    },
+    "setupSidebarStyleQuestion": "Wie soll die Seitenleiste aussehen?",
+    "@setupSidebarStyleQuestion": {
+        "description": "Setup question asking which style the left navigation sidebar should use"
+    },
+    "readerLayoutSingle": "Einzelseite",
+    "@readerLayoutSingle": {
+        "description": "Comic reader layout showing one page at a time"
+    },
+    "readerLayoutTwoPage": "Doppelseite",
+    "@readerLayoutTwoPage": {
+        "description": "Comic reader layout showing two pages side by side, like an open book"
+    },
+    "readerThumbnails": "Miniaturansichten",
+    "@readerThumbnails": {
+        "description": "Comic reader button that shows or hides a strip of small page previews"
+    },
+    "readerHighlight": "Markieren",
+    "@readerHighlight": {
+        "description": "Action that saves the selected text of a book as a highlight"
+    },
+    "readerHighlightSaved": "Markierung gespeichert",
+    "@readerHighlightSaved": {
+        "description": "Message shown after the selected text of a book was saved as a highlight"
+    },
+    "readerTextSelected": "Text ausgewählt",
+    "@readerTextSelected": {
+        "description": "Message shown while text is selected in a book, next to the Highlight action"
+    },
+    "readerSearchInDocument": "Im Dokument suchen",
+    "@readerSearchInDocument": {
+        "description": "Hint in the search field of the PDF reader"
+    },
+    "readerHighlights": "Markierungen",
+    "@readerHighlights": {
+        "description": "Tab in the book reader contents panel listing the saved highlights"
+    },
+    "readerNoHighlights": "Noch keine Markierungen",
+    "@readerNoHighlights": {
+        "description": "Shown in the book reader contents panel before any text was highlighted"
+    },
+    "readerSettings": "Leseeinstellungen",
+    "@readerSettings": {
+        "description": "Tooltip of the book reader button that opens text size, font and page color settings"
+    },
+    "readerScroll": "Scrollen",
+    "@readerScroll": {
+        "description": "Book reader toggle that scrolls through the book instead of turning pages"
+    },
+    "readerMarkRead": "Als gelesen markieren",
+    "@readerMarkRead": {
+        "description": "Book reader contents panel action that marks the book as finished"
+    },
+    "readerReload": "Neu laden",
+    "@readerReload": {
+        "description": "Book reader contents panel action that downloads and opens the book again"
     }
 }
