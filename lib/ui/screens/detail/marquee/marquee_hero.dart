@@ -87,15 +87,19 @@ class MarqueeHero extends StatelessWidget {
       _ when marqueeComingSoon(item) => l10n.marqueeComingSoon,
       _ => l10n.marqueeNowShowing,
     };
-    final kicker = Text(
-      [?now, ?kickerNote].join(' · ').toUpperCase(),
-      style: TextStyle(
-        fontSize: m.kickerFont,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 2,
-        color: MarqueeTheme.faint,
-      ),
-    );
+    final words = [?now, ?kickerNote];
+    // A person with no titles here has nothing to say there: no line at all.
+    final kicker = words.isEmpty
+        ? null
+        : Text(
+            words.join(' · ').toUpperCase(),
+            style: TextStyle(
+              fontSize: m.kickerFont,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2,
+              color: MarqueeTheme.faint,
+            ),
+          );
     return compact ? _compact(kicker) : _full(context, kicker);
   }
 
@@ -296,7 +300,7 @@ class MarqueeHero extends StatelessWidget {
     );
   }
 
-  Widget _full(BuildContext context, Widget kicker) {
+  Widget _full(BuildContext context, Widget? kicker) {
     final m = metrics;
     final phone = m.isPhone;
     final tagline = _titleLine;
@@ -428,7 +432,10 @@ class MarqueeHero extends StatelessWidget {
     ];
     final lines = <Widget>[
       // The phone has no kicker: centered over the art it reads as clutter.
-      if (!phone) ...[kicker, SizedBox(height: m.gap * 0.6)],
+      if (!phone && kicker != null) ...[
+        kicker,
+        SizedBox(height: m.gap * 0.6),
+      ],
       if (_coverHero)
         _fadeIn(
           _coverHeader(context, synopsis: beside ? synopsis : null),
@@ -487,7 +494,7 @@ class MarqueeHero extends StatelessWidget {
     );
   }
 
-  Widget _compact(Widget kicker) {
+  Widget _compact(Widget? kicker) {
     final m = metrics;
     final logo = _mark(m.compactLogoSize);
     final Widget body = switch (m.layout) {
@@ -548,7 +555,10 @@ class MarqueeHero extends StatelessWidget {
           : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!m.isPhone) ...[kicker, SizedBox(height: m.gap * 0.6)],
+        if (!m.isPhone && kicker != null) ...[
+          kicker,
+          SizedBox(height: m.gap * 0.6),
+        ],
         body,
       ],
     );

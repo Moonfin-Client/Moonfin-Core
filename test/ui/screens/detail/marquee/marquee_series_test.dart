@@ -2036,4 +2036,33 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });
+
+  testWidgets('on TV Retry keeps the remote: focus waits on the season tab, '
+      'then goes to the episodes once they are in', (tester) async {
+    itemsApi.episodeFailures = 1;
+    await openShow(tester, layout: InterfaceLayout.tv);
+    await tester.tap(find.text('Season 1').first);
+    await tester.pump(const Duration(milliseconds: 400));
+    Focus.of(tester.element(find.text('Retry'))).requestFocus();
+    await tester.pump();
+    expect(
+      FocusManager.instance.primaryFocus?.debugLabel,
+      'detail-episodes-retry',
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Failed to load'), findsNothing);
+    final focus = FocusManager.instance.primaryFocus;
+    expect(
+      focus?.context?.findAncestorWidgetOfExactType<MarqueeCardRow>(),
+      isNotNull,
+      reason: '${focus?.debugLabel}',
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
 }

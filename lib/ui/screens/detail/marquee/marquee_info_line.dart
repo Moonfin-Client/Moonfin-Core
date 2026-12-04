@@ -227,7 +227,7 @@ class MarqueeInfoLine extends StatelessWidget {
                 GetIt.instance<SeerrPreferences>().showRequestStatus
             ? vm.seerr?.state
             : seerrItemStatus(vm);
-        if (state == null) return null;
+        if (state == null || state.tmdbId == 0) return null;
         return SeerrStatusPills(state: state, onlyNoteworthy: !vm.isSeerrOnly);
       case DetailMetadataItem.upcomingEpisodeDate:
         final upcoming = vm.upcomingEpisode;

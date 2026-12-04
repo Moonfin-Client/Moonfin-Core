@@ -977,8 +977,8 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         'Playlist' when _vm.tracks.isNotEmpty => l10n.marqueeItemCount(
           _vm.tracks.length,
         ),
-        'Person' when _vm.filmography.isNotEmpty => l10n.marqueeInTitles(
-          _vm.filmography.length,
+        'Person' when _personTitleCount(sections) > 0 => l10n.marqueeInTitles(
+          _personTitleCount(sections),
         ),
         _ => null,
       },
@@ -1011,6 +1011,8 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         : tabs;
     final more = tabs.skip(onBar.length).toList();
     final inMore = more.contains(_tab);
+    // Up from the page goes to the tab that stands for the open one.
+    if (season == null && inMore) _currentTabNode = pageNode('tab-picker');
     final tabBar = MarqueeTabs(
       labels: [
         for (final t in onBar) marqueeTabLabel(t, item.type, l10n),
@@ -1617,29 +1619,32 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
 
   String _episodesHub(String seasonId) => 'marquee-episodes-$seasonId';
 
-  bool _episodesAsked = false;
-
   /// The show's episodes didn't load: its season tabs offer Retry.
-  bool _episodesFailed = false;
+  bool get _episodesFailed => _vm.seriesEpisodesFailed;
 
+  /// Asks for the show's episodes until they're in or the load fails; the
+  /// model drops a call while one is on its way.
   void _loadEpisodes() {
-    if (_vm.seriesEpisodesLoaded || _episodesAsked) return;
-    _episodesAsked = true;
-    unawaited(
-      _vm.loadAllSeriesEpisodes().then((_) {
-        // The model keeps the error to itself: still not in once its load
-        // is done means it failed.
-        if (mounted && !_vm.seriesEpisodesLoaded) {
-          setState(() => _episodesFailed = true);
-        }
-      }),
-    );
+    if (_vm.seriesEpisodesLoaded || _episodesFailed) return;
+    unawaited(_episodesLoaded(_vm.loadAllSeriesEpisodes()));
   }
 
-  void _retryEpisodes() => setState(() {
-    _episodesFailed = false;
-    _episodesAsked = false;
+  /// A failed load doesn't notify, so the page looks once [load] is done.
+  Future<void> _episodesLoaded(Future<void> load) => load.then((_) {
+    if (mounted && _vm.seriesEpisodesFailed) setState(() {});
   });
+
+  /// Loads again. Focus on Retry, which goes, moves to the season tab, and
+  /// on to the episodes once they're in.
+  void _retryEpisodes(AggregatedItem season) {
+    if (_seasonNode(season).context?.mounted == true &&
+        FocusManager.instance.primaryFocus == pageNode('episodes-retry')) {
+      _seasonNode(season).requestFocus();
+      _rowWhenIn = season.id;
+    }
+    unawaited(_episodesLoaded(_vm.refreshSeriesEpisodes()));
+    setState(() {});
+  }
 
   /// A phone's season section sits in the content width, centered; TV and
   /// desktop run it to the page margin.
@@ -1673,7 +1678,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
               title: season.name,
               metrics: m,
               node: node,
-              onRetry: _retryEpisodes,
+              onRetry: () => _retryEpisodes(season),
               onUp: () => moveUp(node),
               onDown: () => moveDown(node),
             ),
@@ -2413,7 +2418,12 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   /// lack. Empty until in, and when Seerr isn't set up.
   String? _creditsFor;
   List<SeerrDiscoverItem> _seerrCast = const [];
-  List<SeerrDiscoverItem> _seerrCrew = const [];
+  List<SeerrDiscoverItem> _seerrCrewRaw = const [];
+
+  /// Sorted as read, so a change of the sort setting reaches it as it does
+  /// the cast.
+  List<SeerrDiscoverItem> get _seerrCrew =>
+      _sortedCredits(_seerrCrewRaw, crew: true);
 
   List<SeerrDiscoverItem> get _seerrMovies =>
       _sortedCredits(marqueeSeerrCredits(_seerrCast, mediaType: 'movie'));
@@ -2423,12 +2433,15 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   void _loadCredits(AggregatedItem person) {
     if (_creditsFor == person.id) return;
     _creditsFor = person.id;
+    // Never the last person's credits while this one's load, or with none.
+    _seerrCast = const [];
+    _seerrCrewRaw = const [];
     unawaited(
       loadMarqueePersonCredits(person).then((credits) {
         if (credits == null || !mounted || _creditsFor != person.id) return;
         setState(() {
           _seerrCast = credits.cast;
-          _seerrCrew = _sortedCredits(credits.crew, crew: true);
+          _seerrCrewRaw = credits.crew;
         });
       }),
     );
@@ -2478,12 +2491,32 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     DetailSectionVisibility sections,
     AppLocalizations l10n,
     MarqueeMetrics m,
-  ) => _titlesRow('filmography', l10n.spotlightFilmography, [
+  ) => _titlesRow(
+    'filmography',
+    l10n.spotlightFilmography,
+    _personTitles(sections),
+    m,
+  );
+
+  /// A person's first tab: their titles but guest episodes, music videos
+  /// only when that section is on.
+  List<AggregatedItem> _personTitles(DetailSectionVisibility sections) => [
     for (final i in _vm.filmography)
       if (i.type != 'Episode' &&
           (i.type != 'MusicVideo' || sections.shows(DetailSection.musicVideos)))
         i,
-  ], m);
+  ];
+
+  /// The kicker's "In N titles": the first tab's titles, and each show the
+  /// person only guests on, once.
+  int _personTitleCount(DetailSectionVisibility sections) =>
+      _personTitles(sections).length +
+      (sections.shows(DetailSection.guestAppearances)
+          ? {
+              for (final e in marqueeGuestEpisodes(_vm.filmography))
+                e.seriesId ?? e.id,
+            }.length
+          : 0);
 
   /// Seerr's titles, null when there are none.
   _Section? _creditsRow(
