@@ -3,7 +3,9 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/models/reader_settings.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../util/platform_detection.dart';
+import 'reader_chrome_bar.dart';
 
 Future<void> showReaderSettingsSheet({
   required BuildContext context,
@@ -144,12 +146,13 @@ class _ReaderSettingsBodyState extends State<_ReaderSettingsBody> {
   }
 
   Widget _themeSwatches() {
-    const labels = {
-      ReaderPageTheme.original: 'Original',
-      ReaderPageTheme.paper: 'Paper',
-      ReaderPageTheme.quiet: 'Quiet',
-      ReaderPageTheme.calm: 'Calm',
-      ReaderPageTheme.night: 'Night',
+    final l10n = AppLocalizations.of(context);
+    final labels = {
+      ReaderPageTheme.original: l10n.readerThemeOriginal,
+      ReaderPageTheme.paper: l10n.readerThemePaper,
+      ReaderPageTheme.quiet: l10n.readerThemeQuiet,
+      ReaderPageTheme.calm: l10n.readerThemeCalm,
+      ReaderPageTheme.night: l10n.readerThemeNight,
     };
     final brightness = MediaQuery.platformBrightnessOf(context);
     return Row(
@@ -175,8 +178,9 @@ class _ReaderSettingsBodyState extends State<_ReaderSettingsBody> {
     ReaderThemeColors colors,
   ) {
     final selected = _s.pageTheme == theme;
-    return GestureDetector(
+    return readerPressable(
       onTap: () => _update(_s.copyWith(pageTheme: theme)),
+      autofocus: selected,
       child: Column(
         children: [
           Container(
@@ -235,11 +239,12 @@ class _ReaderSettingsBodyState extends State<_ReaderSettingsBody> {
   }
 
   Widget _fontFamilyRow() {
-    const labels = {
-      ReaderFontFamily.system: 'System',
-      ReaderFontFamily.serif: 'Serif',
-      ReaderFontFamily.sans: 'Sans',
-      ReaderFontFamily.mono: 'Mono',
+    final l10n = AppLocalizations.of(context);
+    final labels = {
+      ReaderFontFamily.system: l10n.readerFontSystem,
+      ReaderFontFamily.serif: l10n.readerFontSerif,
+      ReaderFontFamily.sans: l10n.readerFontSans,
+      ReaderFontFamily.mono: l10n.readerFontMono,
     };
     return Row(
       children: [
@@ -259,6 +264,7 @@ class _ReaderSettingsBodyState extends State<_ReaderSettingsBody> {
   }
 
   Widget _layoutRow() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         Row(
@@ -302,7 +308,7 @@ class _ReaderSettingsBodyState extends State<_ReaderSettingsBody> {
           children: [
             Expanded(
               child: _pill(
-                label: 'Justify',
+                label: l10n.readerJustify,
                 icon: Icons.format_align_justify,
                 selected: _s.justify,
                 onTap: () => _update(_s.copyWith(justify: !_s.justify)),
@@ -311,7 +317,7 @@ class _ReaderSettingsBodyState extends State<_ReaderSettingsBody> {
             const SizedBox(width: 10),
             Expanded(
               child: _pill(
-                label: 'Bold',
+                label: l10n.readerBold,
                 icon: Icons.format_bold,
                 selected: _s.bold,
                 onTap: () => _update(_s.copyWith(bold: !_s.bold)),
@@ -321,7 +327,7 @@ class _ReaderSettingsBodyState extends State<_ReaderSettingsBody> {
               const SizedBox(width: 10),
               Expanded(
                 child: _pill(
-                  label: 'Scroll',
+                  label: l10n.readerScroll,
                   icon: Icons.swap_vert,
                   selected: _s.scrolled,
                   onTap: () => _update(_s.copyWith(scrolled: !_s.scrolled)),
@@ -394,12 +400,21 @@ class _ReaderSettingsBodyState extends State<_ReaderSettingsBody> {
         overlayColor: _accent.withValues(alpha: 0.18),
         trackHeight: 3,
       ),
-      child: Slider(
-        value: value.clamp(min, max),
-        min: min,
-        max: max,
-        divisions: divisions,
-        onChanged: onChanged,
+      // A focused slider takes all four arrows unless navigation is
+      // directional, and would never let a TV remote go.
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          navigationMode: PlatformDetection.isTV
+              ? NavigationMode.directional
+              : null,
+        ),
+        child: Slider(
+          value: value.clamp(min, max),
+          min: min,
+          max: max,
+          divisions: divisions,
+          onChanged: onChanged,
+        ),
       ),
     );
   }
@@ -410,7 +425,7 @@ class _ReaderSettingsBodyState extends State<_ReaderSettingsBody> {
     required VoidCallback onTap,
     IconData? icon,
   }) {
-    return GestureDetector(
+    return readerPressable(
       onTap: onTap,
       child: Container(
         height: 40,
@@ -450,7 +465,7 @@ class _ReaderSettingsBodyState extends State<_ReaderSettingsBody> {
   Widget _iconChoice(IconData icon, bool selected, VoidCallback onTap) {
     return Padding(
       padding: const EdgeInsets.only(right: 6),
-      child: GestureDetector(
+      child: readerPressable(
         onTap: onTap,
         child: Container(
           width: 40,
