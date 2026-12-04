@@ -1128,11 +1128,15 @@ class _SearchScreenState extends State<SearchScreen>
       case SearchState.ready
           when _vm.results.isEmpty &&
               _vm.seerrResults.isEmpty &&
+              !_hasGames &&
               !_hasSmart &&
               _pendingSources.isNotEmpty:
         return Center(child: _buildStillSearching());
       case SearchState.ready
-          when _vm.results.isEmpty && _vm.seerrResults.isEmpty && !_hasSmart:
+          when _vm.results.isEmpty &&
+              _vm.seerrResults.isEmpty &&
+              !_hasGames &&
+              !_hasSmart:
         return Center(
           child: Text(
             AppLocalizations.of(context).noResultsForQuery(_vm.query),

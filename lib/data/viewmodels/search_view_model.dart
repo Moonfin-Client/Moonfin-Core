@@ -250,6 +250,8 @@ class SearchViewModel extends ChangeNotifier {
       return;
     }
 
+    _seerrPending = false;
+    _gamesPending = false;
     _state = SearchState.loading;
     notifyListeners();
 
@@ -264,6 +266,8 @@ class SearchViewModel extends ChangeNotifier {
     if (trimmed.isEmpty) return;
     _query = trimmed;
     _debounceTimer?.cancel();
+    _seerrPending = false;
+    _gamesPending = false;
     _state = SearchState.loading;
     notifyListeners();
     _executeSearch(trimmed);
@@ -313,11 +317,12 @@ class SearchViewModel extends ChangeNotifier {
       final (seerr, games) = await (seerrInTime, gamesInTime).wait;
 
       // With nothing else to show, the results wait for smart search and
-      // people instead of coming up empty.
+      // people instead of coming up empty. Seerr or Games still on the way
+      // count as something to show, so the screen can say so.
       final hasLibraryResults =
           groups.any((g) => g.items.isNotEmpty) ||
-          (seerr?.isNotEmpty ?? false) ||
-          (games?.isNotEmpty ?? false);
+          (seerr?.isNotEmpty ?? true) ||
+          (games?.isNotEmpty ?? true);
       final smart = hasLibraryResults ? null : await smartFuture;
       final hasOtherResults = hasLibraryResults || !(smart?.isEmpty ?? true);
       final people = hasOtherResults

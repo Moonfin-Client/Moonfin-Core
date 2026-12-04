@@ -154,6 +154,35 @@ void main() {
     });
   });
 
+  test('a library miss with Seerr still out does not wait for people', () {
+    fakeAsync((async) {
+      itemsFor('alien', []);
+      final people = peopleFor('alien');
+      final page = Completer<SeerrDiscoverPage>();
+      final vm = SearchViewModel(
+        SearchRepository(client),
+        client,
+        seerrRepository: seerrAnswering(page.future),
+      );
+
+      vm.searchImmediate('alien');
+      async.elapse(const Duration(seconds: 2));
+
+      expect(vm.state, SearchState.ready);
+      expect(vm.seerrPending, isTrue);
+
+      page.complete(
+        const SeerrDiscoverPage(results: [SeerrDiscoverItem(id: 7)]),
+      );
+      async.flushMicrotasks();
+
+      expect(vm.seerrResults.single.id, 7);
+      people.complete(person('p1'));
+      async.flushMicrotasks();
+      vm.dispose();
+    });
+  });
+
   test('Seerr results that answer in time come up with the rest', () {
     fakeAsync((async) {
       itemsFor('alien', [('m1', 'Movie')]);
