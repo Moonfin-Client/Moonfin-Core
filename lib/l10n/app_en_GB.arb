@@ -12907,5 +12907,9 @@
     "readerInvertColors": "Invert colours",
     "@readerInvertColors": {
         "description": "Comic reader button that swaps the page colors, white for black"
+    },
+    "readerFontBook": "Book",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
     }
 }
