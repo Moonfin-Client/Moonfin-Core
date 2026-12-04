@@ -2612,7 +2612,7 @@
     "@serverSettingsUsersLibraries": {
         "description": "Administration section description"
     },
-    "customization": "Tinkinimas",
+    "customization": "Individualizavimas",
     "@customization": {
         "description": "Customization section title"
     },
@@ -2632,7 +2632,7 @@
     "@pluginAndRequests": {
         "description": "Integrations section description"
     },
-    "customizeAccountPlaybackInterface": "Tinkinkite paskyros, atkūrimo ir sąsajos elgseną",
+    "customizeAccountPlaybackInterface": "Tinkinkite paskyros, atkūrimo ir sąsajos nustatymus",
     "@customizeAccountPlaybackInterface": {
         "description": "Settings screen subtitle"
     },
@@ -7384,7 +7384,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "Pasirinktinės temos keičia vaizdo elementus visoje Moonfin programoje. Pasirinkite vieną iš šių parinkčių pagal savo stilių.",
+    "customThemeSubtitle": "Individualios temos keičia vaizdinius elementus visoje Moonfin programoje. Pasirinkite vieną iš šių parinkčių pagal savo stilių.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -11277,5 +11277,18 @@
     "readerFontMono": "Mono",
     "@readerFontMono": {
         "description": "Book reader font choice for a monospaced typeface"
+    },
+    "recordPromptStarted": "{minutes, plural, =1{Ši transliacija prasidėjo prieš 1 minutę, todėl įrašas praleis pradžią.} one{Ši transliacija prasidėjo prieš {minutes} minutę, todėl įrašas praleis pradžią.} few{Ši transliacija prasidėjo prieš {minutes} minutes, todėl įrašas praleis pradžią.} other{Ši transliacija prasidėjo prieš {minutes} minučių, todėl įrašas praleis pradžią.}}",
+    "@recordPromptStarted": {
+        "description": "First line of the Record prompt, saying how long ago the program started",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "loadingAnimationDescription": "Individualizuokite įkėlimo animacijas, naudojamas visoje Moonfin programoje",
+    "@loadingAnimationDescription": {
+        "description": "Description for loading animation customization settings"
     }
 }
