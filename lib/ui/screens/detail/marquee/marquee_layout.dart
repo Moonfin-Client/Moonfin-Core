@@ -117,7 +117,8 @@ class MarqueeMetrics {
       isPhone ? 560 : ticketWidth + 5 * (iconCell + stripGap);
 
   /// Whether focus shows, and the lists take it. Down to the input, not the
-  /// layout: a narrow desktop window gets the phone layout and a keyboard.
+  /// layout: a narrow browser window gets the phone layout and a keyboard
+  /// (a native desktop window never gets that narrow).
   bool get drawsFocus => !PlatformDetection.useMobileUi;
 
   /// The card width for art of [aspectRatio].

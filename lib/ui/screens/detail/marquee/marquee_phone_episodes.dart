@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import '../../../../data/models/aggregated_item.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../util/platform_detection.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../widgets/offline_aware_image.dart';
@@ -13,6 +14,7 @@ import 'marquee_info_line.dart';
 import 'marquee_layout.dart';
 import 'marquee_rows.dart';
 import 'marquee_series.dart';
+import 'marquee_skeleton.dart';
 import 'marquee_theme.dart';
 import 'marquee_ticket.dart';
 
@@ -103,106 +105,153 @@ class _EpisodeTile extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          button: true,
+        _Pressable(
           label: '${l10n.play} ${episode.name}',
-          child: GestureDetector(
-            onTap: onPlay,
-            child: ClipRRect(
-              borderRadius: MarqueeTheme.circular(10),
-              child: SizedBox(
-                width: 136,
-                height: 76.5,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (imageUrl case final url?)
-                      OfflineAwareImage(imageUrl: url, fit: BoxFit.cover)
-                    else
-                      ColoredBox(color: MarqueeTheme.placeholder),
-                    Center(
+          radius: 10,
+          onPressed: onPlay,
+          child: ClipRRect(
+            borderRadius: MarqueeTheme.circular(10),
+            child: SizedBox(
+              width: 136,
+              height: 76.5,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (imageUrl case final url?)
+                    OfflineAwareImage(imageUrl: url, fit: BoxFit.cover)
+                  else
+                    ColoredBox(color: MarqueeTheme.placeholder),
+                  Center(
+                    child: Icon(
+                      Icons.play_circle_fill_rounded,
+                      size: 32,
+                      color: Colors.white.withValues(alpha: 0.92),
+                    ),
+                  ),
+                  if (episode.isPlayed)
+                    Positioned(
+                      top: 6,
+                      right: 6,
                       child: Icon(
-                        Icons.play_circle_fill_rounded,
-                        size: 32,
-                        color: Colors.white.withValues(alpha: 0.92),
+                        Icons.check_circle_rounded,
+                        size: 18,
+                        color: MarqueeTheme.accent,
                       ),
                     ),
-                    if (episode.isPlayed)
-                      Positioned(
-                        top: 6,
-                        right: 6,
-                        child: Icon(
-                          Icons.check_circle_rounded,
-                          size: 18,
-                          color: MarqueeTheme.accent,
-                        ),
+                  if (progress > 0 && !episode.isPlayed)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 3,
+                        backgroundColor: Colors.white.withValues(alpha: 0.18),
+                        color: MarqueeTheme.accent,
                       ),
-                    if (progress > 0 && !episode.isPlayed)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 3,
-                          backgroundColor: Colors.white.withValues(alpha: 0.18),
-                          color: MarqueeTheme.accent,
-                        ),
-                      ),
-                  ],
-                ),
+                    ),
+                ],
               ),
             ),
           ),
         ),
         const SizedBox(width: 14),
         Expanded(
-          child: Semantics(
-            button: true,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onOpen,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+          child: _Pressable(
+            radius: 8,
+            onPressed: onOpen,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  marqueeEpisodeTitle(episode, AppLocalizations.of(context)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: MarqueeTheme.text,
+                  ),
+                ),
+                if (time.isNotEmpty) ...[
+                  const SizedBox(height: 2),
                   Text(
-                    marqueeEpisodeTitle(episode, AppLocalizations.of(context)),
+                    time,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, color: MarqueeTheme.faint),
+                  ),
+                ],
+                if (overview != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    overview,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: MarqueeTheme.text,
+                      fontSize: 13,
+                      height: 1.38,
+                      color: MarqueeTheme.muted,
                     ),
                   ),
-                  if (time.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      time,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13, color: MarqueeTheme.faint),
-                    ),
-                  ],
-                  if (overview != null) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      overview,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.38,
-                        color: MarqueeTheme.muted,
-                      ),
-                    ),
-                  ],
                 ],
-              ),
+              ],
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A tap target a keyboard reaches too: Enter or Select presses it, and
+/// focus shows as an outline, except on a touch screen. A narrow browser
+/// window gets the phone's list and a keyboard.
+class _Pressable extends StatefulWidget {
+  final VoidCallback onPressed;
+  final String? label;
+  final double radius;
+  final Widget child;
+
+  const _Pressable({
+    required this.onPressed,
+    required this.radius,
+    required this.child,
+    this.label,
+  });
+
+  @override
+  State<_Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<_Pressable> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = MarqueeTheme.circular(widget.radius);
+    return Semantics(
+      button: true,
+      label: widget.label,
+      child: InkWell(
+        onTap: widget.onPressed,
+        onFocusChange: (focused) => setState(() => _focused = focused),
+        mouseCursor: SystemMouseCursors.click,
+        borderRadius: radius,
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        focusColor: Colors.transparent,
+        child: Container(
+          foregroundDecoration: _focused && !PlatformDetection.useMobileUi
+              ? BoxDecoration(
+                  borderRadius: radius,
+                  border: Border.all(color: MarqueeTheme.focusRing, width: 2),
+                )
+              : null,
+          child: widget.child,
+        ),
+      ),
     );
   }
 }
@@ -239,11 +288,15 @@ class MarqueeEpisodeSheet extends StatelessWidget {
   final Widget Function(AggregatedItem item) mediaLine;
   final Widget? Function(AggregatedItem item) details;
 
+  /// Asks for the episode again after its load failed.
+  final VoidCallback onRetry;
+
   const MarqueeEpisodeSheet({
     super.key,
     required this.episode,
     required this.vm,
     required this.metrics,
+    required this.onRetry,
     required this.overviewOf,
     required this.strip,
     required this.mediaLine,
@@ -314,8 +367,30 @@ class MarqueeEpisodeSheet extends StatelessWidget {
               ),
             ],
             SizedBox(height: m.gap * 1.4),
-            // The strip keeps its room while the episode loads.
-            if (ready) strip(item) else SizedBox(height: m.stripHeight),
+            // The strip keeps its room while the episode loads. A failed
+            // load says so and offers Retry in its place.
+            if (ready)
+              strip(item)
+            else if (vm.state == ItemDetailState.error)
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: m.gap,
+                children: [
+                  Text(
+                    AppLocalizations.of(context).failedToLoad,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: m.infoFont + 1,
+                      color: MarqueeTheme.muted,
+                    ),
+                  ),
+                  Center(
+                    child: MarqueeRetryButton(metrics: m, onRetry: onRetry),
+                  ),
+                ],
+              )
+            else
+              SizedBox(height: m.stripHeight),
             SizedBox(height: m.gap * 0.8),
             if (ready) Center(child: mediaLine(item)),
             if (details != null) ...[SizedBox(height: m.gap * 2), details],

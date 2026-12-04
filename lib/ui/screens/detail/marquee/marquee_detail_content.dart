@@ -482,7 +482,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   void _playEpisode(AggregatedItem episode, MarqueeMetrics m) {
     _pickTimer?.cancel();
     if (m.isPhone) {
-      _itemModels.of(episode);
+      _itemModels.retried(episode);
       setState(() => _offstageId = _playWhenReady = episode.id);
       return;
     }
@@ -584,7 +584,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   /// The phone's episode sheet: the episode's own strip, media line and
   /// details over the page, whose hero stays as it is.
   void _openEpisodeSheet(AggregatedItem episode, MarqueeMetrics m) {
-    final vm = _itemModels.of(episode);
+    final vm = _itemModels.retried(episode);
     final sections = DetailSectionVisibility.of(widget.prefs);
     final l10n = AppLocalizations.of(context);
     final key = GlobalKey<DetailActionButtonsState>();
@@ -595,6 +595,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           episode: episode,
           vm: vm,
           metrics: m,
+          onRetry: () => _itemModels.retried(episode),
           overviewOf: overviewText,
           strip: (item) => _strip(
             item,
@@ -874,6 +875,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       // the hero shows.
       strip = _waitingFor(
         waiting,
+        strip: true,
         ListenableBuilder(
           listenable: shownVm!,
           builder: (context, _) => _strip(
@@ -891,7 +893,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       );
     } else {
       // Dimmed too while a first pick loads, so it can't act for the card.
-      strip = _waitingFor(cardFirst, _strip(item, m));
+      strip = _waitingFor(cardFirst, _strip(item, m), strip: true);
     }
     final stripFor = shown?.id ?? item.id;
     if (_stripFor != null && _stripFor != stripFor) {
@@ -1141,19 +1143,21 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   /// A stand-in while a new pick loads: the last episode's strip, file or
   /// details, dimmed and out of reach, so nothing plays or shows as the new
   /// one. Always wrapped, so the strip keeps its state when it stops waiting.
-  Widget _waitingFor(bool waiting, Widget child) {
-    // Focus already in the strip stays there.
+  Widget _waitingFor(bool waiting, Widget child, {bool strip = false}) {
     final inStrip =
         FocusManager.instance.primaryFocus?.context
             ?.findAncestorWidgetOfExactType<DetailActionButtons>() !=
         null;
+    // Focus already in the strip stays there.
+    child = ExcludeFocus(excluding: waiting && !inStrip, child: child);
+    // That focus must not press anything: Select would play the last pick
+    // while the hero already names the new one. The buttons ignore it until
+    // the new strip is in.
+    if (strip) child = MarqueeHold(holding: waiting, child: child);
     return AnimatedOpacity(
       opacity: waiting ? 0.45 : 1,
       duration: const Duration(milliseconds: 150),
-      child: IgnorePointer(
-        ignoring: waiting,
-        child: ExcludeFocus(excluding: waiting && !inStrip, child: child),
-      ),
+      child: IgnorePointer(ignoring: waiting, child: child),
     );
   }
 
@@ -1721,26 +1725,36 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     }
     final title = '${season.name} · ${l10n.episodeCount(episodes.length)}';
     if (m.isPhone) {
-      // The phone lists them: the still plays, the row opens the sheet.
+      // The phone lists them: the still plays, the row opens the sheet. The
+      // list is a stop for a keyboard too, handing focus to its first row.
+      final list = pageNode('episodes');
       return [
         (
-          node: null,
+          node: list,
           child: _contentBox(
             m,
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                MarqueeRowTitle(title: title, metrics: m),
-                const SizedBox(height: 14),
-                MarqueeEpisodeList(
-                  episodes: episodes,
-                  imageUrlOf: (e) => _episodeImage(e, m),
-                  overviewOf: overviewText,
-                  onPlay: (e) => _playEpisode(e, m),
-                  onOpen: (e) => _openEpisodeSheet(e, m),
-                ),
-              ],
+            Focus(
+              focusNode: list,
+              skipTraversal: true,
+              onFocusChange: (focused) {
+                if (!focused || !list.hasPrimaryFocus) return;
+                list.traversalDescendants.firstOrNull?.requestFocus();
+              },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MarqueeRowTitle(title: title, metrics: m),
+                  const SizedBox(height: 14),
+                  MarqueeEpisodeList(
+                    episodes: episodes,
+                    imageUrlOf: (e) => _episodeImage(e, m),
+                    overviewOf: overviewText,
+                    onPlay: (e) => _playEpisode(e, m),
+                    onOpen: (e) => _openEpisodeSheet(e, m),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -2376,8 +2390,10 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           serverId: item.serverId,
         ),
         onViewDetails: () => openMarqueeItem(context, item),
-        onToggleFavorite: () => GetIt.instance<ItemMutationRepository>()
-            .setFavorite(item.id, isFavorite: !item.isFavorite),
+        // On the entry's own server, which a playlist across servers mixes.
+        onToggleFavorite: () =>
+            ItemMutationRepository(marqueeClientFor(item.serverId))
+                .setFavorite(item.id, isFavorite: !item.isFavorite),
       ),
     );
   }

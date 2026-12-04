@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 
@@ -125,6 +127,16 @@ class MarqueeItemModels {
         ..load();
     },
   );
+
+  /// The model for [episode], asked again when its last load failed. Only
+  /// for the viewer's own action (opening it, playing it, Retry), never from
+  /// a build, so a server that is down isn't asked in a loop. A blocked one
+  /// stays blocked.
+  ItemDetailViewModel retried(AggregatedItem episode) {
+    final vm = of(episode);
+    if (vm.state == ItemDetailState.error) unawaited(vm.load());
+    return vm;
+  }
 
   void dispose() {
     for (final MapEntry(:key, value: vm) in _models.entries) {

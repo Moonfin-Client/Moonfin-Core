@@ -245,6 +245,23 @@ class MarqueeReplay extends InheritedWidget {
   bool updateShouldNotify(MarqueeReplay oldWidget) => false;
 }
 
+/// Marks the strip below as waiting for a new pick while focus may still be
+/// on it: its buttons take no Select until [holding] is false. Always in the
+/// tree, so the strip keeps its state when it stops waiting.
+class MarqueeHold extends InheritedWidget {
+  final bool holding;
+
+  const MarqueeHold({super.key, required this.holding, required super.child});
+
+  /// Read from a key handler, so without a dependency.
+  static bool of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<MarqueeHold>()?.holding ?? false;
+
+  @override
+  bool updateShouldNotify(MarqueeHold oldWidget) =>
+      holding != oldWidget.holding;
+}
+
 /// Marks the strip below as one with no ticket, every button a square icon
 /// tile: a person's page, whose shared row leads with Favorite.
 class MarqueeIconsOnly extends InheritedWidget {

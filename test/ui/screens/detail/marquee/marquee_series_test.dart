@@ -2083,4 +2083,107 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
   }
+
+  testWidgets('Select on a strip that waits for a new pick plays nothing',
+      (tester) async {
+    await openShow(tester, withPlayer: true);
+    await tester.tap(find.text('Season 2').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    itemsApi.pending['ep-2-1']!.complete(episode(2, 1));
+    await tester.pump(const Duration(milliseconds: 600));
+    // The keyboard on Play, then a click on E2's own Play, E2 still loading.
+    FocusManager.instance.rootScope.descendants
+        .firstWhere((n) => n.debugLabel == 'detailInitialContent')
+        .requestFocus();
+    await tester.pump();
+    await tester.tap(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('E2 · Episode 2.2'),
+          matching: find.byType(MediaCard),
+        ),
+        matching: find.byIcon(Icons.play_arrow_rounded),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
+    expect(
+      FocusManager.instance.primaryFocus?.debugLabel,
+      'detailInitialContent',
+    );
+
+    final playback = GetIt.instance<PlaybackManager>();
+    clearInteractions(playback);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump(const Duration(milliseconds: 300));
+    // E1's strip stands in, dimmed: it must not play E1.
+    verifyNever(playback.beginPlaybackPreparation);
+
+    itemsApi.pending['ep-2-2']!.complete(episode(2, 2));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('on the phone an episode that failed to load offers Retry in '
+      'its sheet, which asks again', (tester) async {
+    await openShow(tester, layout: InterfaceLayout.phone);
+    await tester.tap(find.text('Season 2').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.ensureVisible(find.text('E2 · Episode 2.2'));
+    await tester.tap(find.text('E2 · Episode 2.2'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    final first = itemsApi.pending['ep-2-2']!;
+    first.completeError(Exception('server down'));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    final sheet = find.byType(MarqueeEpisodeSheet);
+    expect(
+      find.descendant(of: sheet, matching: find.text('Failed to load')),
+      findsOneWidget,
+    );
+    await tester.tap(find.descendant(of: sheet, matching: find.text('Retry')));
+    await tester.pump();
+    expect(itemsApi.pending['ep-2-2'], isNot(same(first)));
+    itemsApi.pending['ep-2-2']!.complete(episode(2, 2));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(
+      find.descendant(of: sheet, matching: find.byType(DetailActionButtons)),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a narrow browser window reaches the phone list with the '
+      'keyboard: the still and the row both take focus', (tester) async {
+    await openShow(tester);
+    tester.view.physicalSize = const Size(560, 900);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Season 2').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(MarqueeEpisodeList), findsOneWidget);
+
+    bool inList() =>
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<MarqueeEpisodeList>() !=
+        null;
+    // The list is a stop of the page: it hands focus to its first row.
+    FocusManager.instance.rootScope.descendants
+        .firstWhere((n) => n.debugLabel == 'detail-episodes')
+        .requestFocus();
+    await tester.pump();
+    expect(inList(), isTrue);
+    // From the still to the row, which Enter opens.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(inList(), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.byType(MarqueeEpisodeSheet), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
 }

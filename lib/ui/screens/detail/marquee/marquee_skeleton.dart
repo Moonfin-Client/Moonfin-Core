@@ -287,77 +287,17 @@ class MarqueeTabError extends StatefulWidget {
 }
 
 class _MarqueeTabErrorState extends State<MarqueeTabError> {
-  bool _hovered = false;
-
-  KeyEventResult _onKey(KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    final key = event.logicalKey;
-    if (key.isSelectKey && event is KeyDownEvent) {
-      widget.onRetry();
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.arrowUp) {
-      widget.onUp();
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.arrowDown) {
-      widget.onDown();
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
-  }
-
   @override
   Widget build(BuildContext context) {
     final m = widget.metrics;
     final s = m.scale;
     final l10n = AppLocalizations.of(context);
-    final retry = Focus(
-      focusNode: widget.node,
-      onKeyEvent: (_, event) => _onKey(event),
-      onFocusChange: (_) => setState(() {}),
-      child: Builder(
-        builder: (context) {
-          final lit =
-              m.drawsFocus && (Focus.of(context).hasFocus || _hovered);
-          return MouseRegion(
-            cursor: SystemMouseCursors.click,
-            onEnter: (_) => setState(() => _hovered = true),
-            onExit: (_) => setState(() => _hovered = false),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.onRetry,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 120),
-                padding: EdgeInsets.symmetric(
-                  horizontal: 36 * s,
-                  vertical: 9 * s,
-                ),
-                decoration: BoxDecoration(
-                  color: MarqueeTheme.accent,
-                  borderRadius: MarqueeTheme.circular(999),
-                  border: Border.all(
-                    color: lit
-                        ? MarqueeTheme.focusRing
-                        : Colors.transparent,
-                    width: 2,
-                  ),
-                ),
-                child: Text(
-                  l10n.retry,
-                  style: TextStyle(
-                    fontSize: m.infoFont + 1,
-                    fontWeight: FontWeight.w700,
-                    color: MarqueeTheme.onAccent,
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
+    final retry = MarqueeRetryButton(
+      metrics: m,
+      node: widget.node,
+      onRetry: widget.onRetry,
+      onUp: widget.onUp,
+      onDown: widget.onDown,
     );
     return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -401,6 +341,100 @@ class _MarqueeTabErrorState extends State<MarqueeTabError> {
             ),
           ),
         ],
+    );
+  }
+}
+
+/// Retry, as a pill in the accent. Select or a click presses it; Up and
+/// Down, when given, hand focus on.
+class MarqueeRetryButton extends StatefulWidget {
+  final MarqueeMetrics metrics;
+  final VoidCallback onRetry;
+  final FocusNode? node;
+  final VoidCallback? onUp;
+  final VoidCallback? onDown;
+
+  const MarqueeRetryButton({
+    super.key,
+    required this.metrics,
+    required this.onRetry,
+    this.node,
+    this.onUp,
+    this.onDown,
+  });
+
+  @override
+  State<MarqueeRetryButton> createState() => _MarqueeRetryButtonState();
+}
+
+class _MarqueeRetryButtonState extends State<MarqueeRetryButton> {
+  bool _hovered = false;
+
+  KeyEventResult _onKey(KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    if (key.isSelectKey && event is KeyDownEvent) {
+      widget.onRetry();
+      return KeyEventResult.handled;
+    }
+    final move = switch (key) {
+      LogicalKeyboardKey.arrowUp => widget.onUp,
+      LogicalKeyboardKey.arrowDown => widget.onDown,
+      _ => null,
+    };
+    if (move == null) return KeyEventResult.ignored;
+    move();
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = widget.metrics;
+    final s = m.scale;
+    return Focus(
+      focusNode: widget.node,
+      onKeyEvent: (_, event) => _onKey(event),
+      onFocusChange: (_) => setState(() {}),
+      child: Builder(
+        builder: (context) {
+          final lit =
+              m.drawsFocus && (Focus.of(context).hasFocus || _hovered);
+          return MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (_) => setState(() => _hovered = true),
+            onExit: (_) => setState(() => _hovered = false),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onRetry,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 120),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 36 * s,
+                  vertical: 9 * s,
+                ),
+                decoration: BoxDecoration(
+                  color: MarqueeTheme.accent,
+                  borderRadius: MarqueeTheme.circular(999),
+                  border: Border.all(
+                    color: lit ? MarqueeTheme.focusRing : Colors.transparent,
+                    width: 2,
+                  ),
+                ),
+                child: Text(
+                  AppLocalizations.of(context).retry,
+                  style: TextStyle(
+                    fontSize: m.infoFont + 1,
+                    fontWeight: FontWeight.w700,
+                    color: MarqueeTheme.onAccent,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

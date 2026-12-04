@@ -14439,6 +14439,13 @@ class _DetailActionButtonState extends State<_DetailActionButton>
           }
         },
         onKeyEvent: (_, event) {
+          // Marquee's strip while a new pick loads: nothing to press yet.
+          if (MarqueeHold.of(context) &&
+              (event.logicalKey.isSelectKey ||
+                  event.logicalKey.isContextMenuKey ||
+                  isActivateKey(event))) {
+            return KeyEventResult.handled;
+          }
           final isNavigationEvent =
               event is KeyDownEvent || event is KeyRepeatEvent;
           if (isNavigationEvent &&
