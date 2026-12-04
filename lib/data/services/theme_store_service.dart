@@ -66,6 +66,10 @@ class ThemeStoreService {
     ),
   );
 
+  /// A catalog file is a theme in the catalog's own folders, so a stray path
+  /// can't point the app anywhere else on the host.
+  static final _catalogFile = RegExp(r'^(themes|v1)/[a-z0-9_-]+\.theme\.json$');
+
   /// Reads `index-v2.json`, or `index.json` when the catalog has no v2 index.
   Future<List<ThemeStoreCatalogEntry>> fetchCatalog() async {
     try {
@@ -84,7 +88,7 @@ class ThemeStoreService {
     return themes
         .whereType<Map>()
         .map(ThemeStoreCatalogEntry.fromJson)
-        .where((e) => e.id.isNotEmpty && e.file.isNotEmpty)
+        .where((e) => e.id.isNotEmpty && _catalogFile.hasMatch(e.file))
         .toList();
   }
 

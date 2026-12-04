@@ -40,6 +40,66 @@ void main() {
     });
   }
 
+  // The validators refuse every bad fixture. An app refuses only a theme it
+  // can't draw, and otherwise skips the bad value and keeps the rest.
+  group('bad fixtures', () {
+    Map<String, dynamic>? read(String name) {
+      final file = File('$_root/bad/$name.theme.json');
+      if (!file.existsSync()) return null;
+      return jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    }
+
+    for (final name in [
+      'missing_color',
+      'path_id',
+      'schema_version_3',
+      'uppercase_id',
+    ]) {
+      test('$name is refused', () {
+        final json = read(name);
+        if (json == null) return markTestSkipped('$name is not pinned yet.');
+        expect(
+          () => ThemeSpec.fromJson(json),
+          throwsA(isA<ThemeSpecParseException>()),
+        );
+      });
+    }
+
+    test('reserved_id loads but never registers', () {
+      final json = read('reserved_id');
+      if (json == null) return markTestSkipped('reserved_id is not pinned yet.');
+      final spec = ThemeSpec.fromJson(json);
+      expect(() => ThemeRegistry.registerCustom(spec), throwsArgumentError);
+      expect(() => ThemeRegistry.registerStoreTheme(spec), throwsArgumentError);
+    });
+
+    test('a bad optional value is skipped', () {
+      final focusScale = read('focus_scale');
+      final navSurface = read('nav_surface');
+      final stringFlag = read('string_flag');
+      if (focusScale == null || navSurface == null || stringFlag == null) {
+        return markTestSkipped('The bad fixtures are not pinned yet.');
+      }
+      expect(ThemeSpec.fromJson(focusScale).cardFocusScale, isNull);
+      expect(ThemeSpec.fromJson(navSurface).navSurface, ThemeNavSurface.solid);
+      expect(ThemeSpec.fromJson(stringFlag).isGlass, isFalse);
+    });
+
+    // rgb_color uses #RGB, which apps may read and the validators refuse.
+    for (final name in [
+      'layout_value',
+      'oversized',
+      'rgb_color',
+      'script_display_name',
+    ]) {
+      test('$name still loads', () {
+        final json = read(name);
+        if (json == null) return markTestSkipped('$name is not pinned yet.');
+        expect(ThemeSpec.fromJson(json).id, json['id']);
+      });
+    }
+  });
+
   test('the maximal fixture reads every version 2 field', () {
     final file = File('$_root/good/fixture_v2_maximal.theme.json');
     if (!file.existsSync()) {

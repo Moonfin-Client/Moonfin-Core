@@ -198,6 +198,19 @@ void main() {
       expect(catalog.requested, ['index-v2.json', 'index.json']);
     });
 
+    test('drops an entry whose file leaves the catalog', () async {
+      catalog.files['index-v2.json'] = {
+        'schemaVersion': 2,
+        'themes': [
+          {'id': 'up', 'displayName': 'Up', 'file': '../secret.theme.json'},
+          {'id': 'away', 'displayName': 'Away', 'file': 'https://x.example/a.theme.json'},
+          {'id': 'ok', 'displayName': 'Ok', 'file': 'themes/ok.theme.json'},
+        ],
+      };
+
+      expect((await service.fetchCatalog()).map((e) => e.id), ['ok']);
+    });
+
     test('a pick from another device is saved from the catalog by id', () async {
       catalog.files['index-v2.json'] = {
         'themes': [

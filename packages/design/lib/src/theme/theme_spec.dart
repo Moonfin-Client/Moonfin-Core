@@ -448,6 +448,9 @@ class ThemeSpec {
   /// The newest format this client reads. Version 2 is a strict superset of 1.
   static const int currentSchemaVersion = 2;
 
+  /// The id rule every theme validator applies.
+  static final _idPattern = RegExp(r'^[a-z0-9_-]{2,40}$');
+
   final String id;
   final String displayName;
 
@@ -589,17 +592,21 @@ class ThemeSpec {
   /// Parses a version 1 or 2 theme. Missing or bad required fields throw a
   /// [ThemeSpecParseException]. A bad optional field falls back to its default.
   factory ThemeSpec.fromJson(Map<String, dynamic> json) {
-    final versionRaw = json['schemaVersion'];
-    final version = versionRaw is num ? versionRaw.toInt() : 1;
-    if (version > currentSchemaVersion) {
+    final version = json['schemaVersion'] ?? 1;
+    if (version is! num ||
+        version != version.truncate() ||
+        version < 1 ||
+        version > currentSchemaVersion) {
       throw ThemeSpecParseException(
         'Unsupported theme schemaVersion: $version. '
-        'This client supports up to $currentSchemaVersion.',
+        'This client supports 1 to $currentSchemaVersion.',
       );
     }
     final id = json['id'];
-    if (id is! String || id.isEmpty) {
-      throw const ThemeSpecParseException('Theme "id" must be a non-empty string.');
+    if (id is! String || !_idPattern.hasMatch(id)) {
+      throw const ThemeSpecParseException(
+        'Theme "id" must be 2 to 40 lowercase letters, digits, _ or -.',
+      );
     }
     final displayName = json['displayName'];
     if (displayName is! String || displayName.isEmpty) {
