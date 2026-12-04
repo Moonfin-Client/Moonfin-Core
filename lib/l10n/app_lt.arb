@@ -11238,5 +11238,14 @@
     "themePreviewKeep": "Laikyti",
     "@themePreviewKeep": {
         "description": "Button in the theme preview bar that picks the theme being previewed"
+    },
+    "timesUpBackIn": "{minutes, plural, =1{Grįšime po 1 minutės} one{Grįšime po {minutes} minutės} few{Grįšime po {minutes} minučių} other{Grįšime po {minutes} minučių}}",
+    "@timesUpBackIn": {
+        "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
     }
 }
