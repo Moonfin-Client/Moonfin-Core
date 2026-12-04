@@ -20062,5 +20062,69 @@
     "setupSidebarStyleQuestion": "Quin aspecte ha de tenir la barra lateral?",
     "@setupSidebarStyleQuestion": {
         "description": "Setup question asking which style the left navigation sidebar should use"
+    },
+    "readerLayoutVertical": "Vertical",
+    "@readerLayoutVertical": {
+        "description": "Comic reader layout where pages run down one long strip you scroll, like a webtoon"
+    },
+    "readerRightToLeft": "De dreta a esquerra (manga)",
+    "@readerRightToLeft": {
+        "description": "Comic reader reading direction where pages turn right to left, as in manga"
+    },
+    "readerLeftToRight": "D'esquerra a dreta",
+    "@readerLeftToRight": {
+        "description": "Comic reader reading direction where pages turn left to right"
+    },
+    "readerContents": "Continguts",
+    "@readerContents": {
+        "description": "Book reader button and panel listing chapters, bookmarks and highlights"
+    },
+    "readerThemeOriginal": "Original",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerThemePaper": "Paper",
+    "@readerThemePaper": {
+        "description": "Book reader page color, a warm sepia like old paper"
+    },
+    "readerThemeQuiet": "Tranquil",
+    "@readerThemeQuiet": {
+        "description": "Book reader page color, a soft dark gray"
+    },
+    "readerThemeCalm": "Calma",
+    "@readerThemeCalm": {
+        "description": "Book reader page color, a soft warm tone"
+    },
+    "readerThemeNight": "Nit",
+    "@readerThemeNight": {
+        "description": "Book reader page color, black with light text"
+    },
+    "readerFontSystem": "Sistema",
+    "@readerFontSystem": {
+        "description": "Book reader font choice that uses the device font"
+    },
+    "readerFontSerif": "Serif",
+    "@readerFontSerif": {
+        "description": "Book reader font choice for a serif typeface"
+    },
+    "readerFontSans": "Sans",
+    "@readerFontSans": {
+        "description": "Book reader font choice for a sans serif typeface"
+    },
+    "readerFontMono": "Mono",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerJustify": "Justifica",
+    "@readerJustify": {
+        "description": "Book reader toggle that lines up text on both the left and right edges"
+    },
+    "readerBold": "Negreta",
+    "@readerBold": {
+        "description": "Book reader toggle that makes all text heavier"
+    },
+    "readerInvertColors": "Inverteix els colors",
+    "@readerInvertColors": {
+        "description": "Comic reader button that swaps the page colors, white for black"
     }
 }
