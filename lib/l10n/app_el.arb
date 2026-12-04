@@ -9709,5 +9709,9 @@
     "readerFontMono": "Μονοφωνικό",
     "@readerFontMono": {
         "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerFontBook": "Βιβλίο",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
     }
 }
