@@ -44,6 +44,7 @@ import '../../widgets/overlay_sheet.dart';
 import '../../widgets/reader/epub_js_view.dart';
 import '../../widgets/reader/reader_chrome_bar.dart';
 import '../../widgets/reader/reader_contents_hub.dart';
+import '../../widgets/reader/reader_search_bar.dart';
 import '../../widgets/reader/reader_settings_sheet.dart';
 
 class BookReaderScreen extends StatefulWidget {
@@ -96,8 +97,14 @@ class _BookReaderScreenState extends State<BookReaderScreen>
   bool _filmstripVisible = false;
 
   PdfTextSearcher? _pdfSearcher;
-  final TextEditingController _pdfSearchField = TextEditingController();
-  bool _pdfSearchVisible = false;
+  final TextEditingController _searchField = TextEditingController();
+  bool _searchVisible = false;
+  // EPUB search results. PDF keeps its own in [_pdfSearcher].
+  List<_TextHit> _textHits = const [];
+  bool _textSearched = false;
+  int? _textHitIndex;
+  bool _textSearching = false;
+  int _textSearchId = 0;
   int _webLoadProgress = 0;
   String? _fallbackMessage;
   Uri? _fallbackExternalUri;
@@ -433,7 +440,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     _comicVerticalController.dispose();
     _epubScrollController.dispose();
     _pdfSearcher?.dispose();
-    _pdfSearchField.dispose();
+    _searchField.dispose();
     super.dispose();
   }
 
@@ -708,7 +715,10 @@ class _BookReaderScreenState extends State<BookReaderScreen>
       _epubFraction = null;
       _epubAtEnd = false;
       _epubMinutesLeft = null;
+      _searchVisible = false;
+      _clearTextHits();
     });
+    _searchField.clear();
 
     setImmersive(false);
     _resetComicZoom();
@@ -1002,12 +1012,13 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     return (html: html, chars: [for (final h in html) _visibleTextLength(h)]);
   }
 
-  static int _visibleTextLength(String html) => html
+  static int _visibleTextLength(String html) => _visibleText(html).length;
+
+  static String _visibleText(String html) => html
       .replaceAll(RegExp(r'<style[^>]*>.*?</style>', dotAll: true), ' ')
       .replaceAll(RegExp(r'<[^>]*>'), ' ')
       .replaceAll(RegExp(r'\s+'), ' ')
-      .trim()
-      .length;
+      .trim();
 
   /// The chapter reader's share of the book, counted in characters like
   /// epub.js counts its locations, so a place read here lands close by on
@@ -1041,8 +1052,9 @@ class _BookReaderScreenState extends State<BookReaderScreen>
   /// Scrolls the chapter reader [offset] of the way down its chapter. A long
   /// chapter takes a few frames to lay out, and a restyled one shows its old
   /// text until the new one is ready, so the jump repeats until the height
-  /// has held still for a few frames, or the reader scrolls.
-  void _jumpToEpubChapterOffset(double offset) {
+  /// has held still for a few frames, or the reader scrolls. [lead] stops
+  /// that share of the screen short of the place.
+  void _jumpToEpubChapterOffset(double offset, {double lead = 0}) {
     final jump = ++_epubOffsetJumpId;
     double? lastMax;
     double? jumpedTo;
@@ -1063,7 +1075,12 @@ class _BookReaderScreenState extends State<BookReaderScreen>
           } else {
             stableFrames = 0;
             lastMax = max;
-            if (max > 0) controller.jumpTo(jumpedTo = max * offset);
+            if (max > 0) {
+              controller.jumpTo(
+                jumpedTo = (max * offset - lead * position.viewportDimension)
+                    .clamp(0.0, max),
+              );
+            }
           }
         }
         attempt();
@@ -1699,7 +1716,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
         !_overlayAutoHide ||
         !_overlayVisible ||
         _overlayHovered ||
-        _pdfSearchVisible) {
+        _searchVisible) {
       return;
     }
     _overlayHideTimer = Timer(const Duration(seconds: 4), () {
@@ -3295,10 +3312,10 @@ class _BookReaderScreenState extends State<BookReaderScreen>
                               showSettings: false,
                               onBookmark: _addCurrentBookmark,
                               hasBookmarks: _bookmarks.isNotEmpty,
-                              onSearch: pdf ? _togglePdfSearch : null,
+                              onSearch: pdf ? _toggleSearch : null,
                             ),
-                            if (pdf && _pdfSearchVisible)
-                              _buildPdfSearchBar(_fixedLayoutChromeColors),
+                            if (pdf && _searchVisible)
+                              _buildSearchBar(_fixedLayoutChromeColors),
                           ],
                         ),
                       ),
@@ -3766,6 +3783,9 @@ class _BookReaderScreenState extends State<BookReaderScreen>
 
     return Scaffold(
       backgroundColor: _readerBackgroundColor,
+      // The keyboard for search would shrink the page, and epub.js would lay
+      // the chapter out again where it was, undoing the jump to a match.
+      resizeToAvoidBottomInset: false,
       body: Focus(
         focusNode: _epubFocusNode,
         autofocus: true,
@@ -3784,17 +3804,25 @@ class _BookReaderScreenState extends State<BookReaderScreen>
                 child: AnimatedOpacity(
                   opacity: _overlayVisible ? 1.0 : 0.0,
                   duration: const Duration(milliseconds: 250),
-                  child: ReaderTopBar(
-                    title: title,
-                    subtitle: _currentEpubTitle(),
-                    contentsFocusNode: _epubContentsFocusNode,
-                    pageColors: chromeColors,
-                    onBack: () => Navigator.of(context).pop(),
-                    onContents: _openContentsHub,
-                    onSettings: _openReaderSettings,
-                    onBookmark: _addCurrentBookmark,
-                    hasBookmarks: _bookmarks.isNotEmpty,
-                    showSettings: true,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ReaderTopBar(
+                        title: title,
+                        subtitle: _currentEpubTitle(),
+                        contentsFocusNode: _epubContentsFocusNode,
+                        pageColors: chromeColors,
+                        onBack: () => Navigator.of(context).pop(),
+                        onContents: _openContentsHub,
+                        onSettings: _openReaderSettings,
+                        onBookmark: _addCurrentBookmark,
+                        hasBookmarks: _bookmarks.isNotEmpty,
+                        showSettings: true,
+                        onSearch: _toggleSearch,
+                      ),
+                      if (_searchVisible) _buildSearchBar(chromeColors),
+                    ],
                   ),
                 ),
               ),
@@ -3895,11 +3923,24 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     );
   }
 
-  void _togglePdfSearch() {
-    setState(() => _pdfSearchVisible = !_pdfSearchVisible);
-    if (!_pdfSearchVisible) {
-      _pdfSearchField.clear();
+  void _clearTextHits() {
+    _textHits = const [];
+    _textSearched = false;
+    _textHitIndex = null;
+    _textSearching = false;
+  }
+
+  void _toggleSearch() {
+    final visible = !_searchVisible;
+    setState(() {
+      _searchVisible = visible;
+      if (!visible) _clearTextHits();
+    });
+    if (!visible) {
+      _searchField.clear();
       _pdfSearcher?.resetTextSearch();
+      if (_useEpubJs) _epubJs.clearHit();
+      _scheduleOverlayHide();
     }
   }
 
@@ -3911,85 +3952,124 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     _pdfSearcher?.startTextSearch(query, caseInsensitive: true);
   }
 
-  Widget _buildPdfSearchBar(ReaderThemeColors colors) {
-    final accent = _readerAccent;
-    return Material(
-      color: colors.background,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 8, 8),
-        child: Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _pdfSearchField,
-                autofocus: true,
-                style: TextStyle(color: colors.foreground),
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  isDense: true,
-                  hintText: AppLocalizations.of(context).readerSearchInDocument,
-                  hintStyle: TextStyle(
-                    color: colors.foreground.withValues(alpha: 0.5),
-                  ),
-                  prefixIcon: AdaptiveIcon(
-                    Icons.search,
-                    color: accent,
-                    size: 20,
-                  ),
-                  border: const OutlineInputBorder(),
-                ),
-                onChanged: _runPdfSearch,
-                onSubmitted: (_) => _pdfSearcher?.goToNextMatch(),
-              ),
-            ),
+  /// Steps through the PDF's matches. The viewer centers a match, which in
+  /// page mode leaves its page half out of place, so the page settles after.
+  Future<void> _showPdfMatch({required bool next}) async {
+    final searcher = _pdfSearcher;
+    if (searcher == null) return;
+    await (next ? searcher.goToNextMatch() : searcher.goToPrevMatch());
+    final i = searcher.currentIndex;
+    if (_pdfPaged && i != null && i < searcher.matches.length) {
+      await _goToPdfPage(searcher.matches[i].pageNumber);
+    }
+  }
 
-            if (_pdfSearcher != null)
-              ListenableBuilder(
-                listenable: _pdfSearcher!,
-                builder: (context, _) {
-                  final searcher = _pdfSearcher!;
-                  final total = searcher.matches.length;
-                  final current = searcher.currentIndex;
-                  final label = total == 0
-                      ? '0'
-                      : '${(current ?? 0) + 1}/$total';
-                  return Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Text(
-                          label,
-                          style: TextStyle(
-                            color: colors.foreground.withValues(alpha: 0.7),
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: AdaptiveIcon(
-                          Icons.keyboard_arrow_up,
-                          color: colors.foreground,
-                        ),
-                        onPressed: total == 0 ? null : searcher.goToPrevMatch,
-                      ),
-                      IconButton(
-                        icon: AdaptiveIcon(
-                          Icons.keyboard_arrow_down,
-                          color: colors.foreground,
-                        ),
-                        onPressed: total == 0 ? null : searcher.goToNextMatch,
-                      ),
-                    ],
-                  );
-                },
-              ),
-            IconButton(
-              icon: AdaptiveIcon(Icons.close, color: colors.foreground),
-              onPressed: _togglePdfSearch,
-            ),
-          ],
-        ),
-      ),
+  /// Searches the whole EPUB, which reads every chapter, so it runs when the
+  /// search is sent rather than on every letter.
+  Future<void> _runTextSearch(String query) async {
+    final q = query.trim();
+    final id = ++_textSearchId;
+    if (q.isEmpty) {
+      setState(_clearTextHits);
+      return;
+    }
+    setState(() => _textSearching = true);
+    final List<_TextHit> hits;
+    if (_useEpubJs) {
+      hits = [
+        for (final cfi in await _epubJs.search(q))
+          (cfi: cfi, section: 0, offset: 0.0),
+      ];
+    } else {
+      hits = await compute(_searchChapterText, (_epubChapterHtml, q));
+    }
+    if (!mounted || id != _textSearchId) return;
+    setState(() {
+      _textHits = hits;
+      _textSearched = true;
+      _textHitIndex = null;
+      _textSearching = false;
+    });
+    if (hits.isNotEmpty) _showTextHit(0);
+  }
+
+  Future<void> _showTextHit(int index) async {
+    final hits = _textHits;
+    if (hits.isEmpty) return;
+    final i = index % hits.length;
+    setState(() => _textHitIndex = i);
+    final hit = hits[i];
+    final cfi = hit.cfi;
+    if (cfi != null) {
+      await _epubJs.showHit(cfi);
+      return;
+    }
+    if (hit.section != _currentEpubChapter) await _loadEpubChapter(hit.section);
+    _epubChapterOffset = hit.offset;
+    // Its place in the text only roughly gives its place on screen, so the
+    // match lands a third of the way down, clear of the bars.
+    _jumpToEpubChapterOffset(hit.offset, lead: 0.33);
+  }
+
+  /// Where [query] appears in the chapter reader's text, as the chapter and
+  /// how far into its text, which lands close to the match on screen.
+  static List<_TextHit> _searchChapterText((List<String>, String) args) {
+    final (chapters, query) = args;
+    const maxHits = 300;
+    final q = query.toLowerCase();
+    final hits = <_TextHit>[];
+    for (var c = 0; c < chapters.length && hits.length < maxHits; c++) {
+      final text = _visibleText(chapters[c]).toLowerCase();
+      for (
+        var at = text.indexOf(q);
+        at >= 0 && hits.length < maxHits;
+        at = text.indexOf(q, at + q.length)
+      ) {
+        hits.add((cfi: null, section: c, offset: at / text.length));
+      }
+    }
+    return hits;
+  }
+
+  Widget _buildSearchBar(ReaderThemeColors colors) {
+    final searcher = _pdfSearcher;
+    if (_mode == _ReaderMode.pdf && searcher != null) {
+      return ListenableBuilder(
+        listenable: searcher,
+        builder: (context, _) {
+          final total = searcher.matches.length;
+          return ReaderSearchBar(
+            controller: _searchField,
+            colors: colors,
+            accent: _readerAccent,
+            countLabel: total == 0
+                ? '0'
+                : '${(searcher.currentIndex ?? 0) + 1}/$total',
+            onChanged: _runPdfSearch,
+            onSubmitted: (_) => _showPdfMatch(next: true),
+            onPrevious: total == 0 ? null : () => _showPdfMatch(next: false),
+            onNext: total == 0 ? null : () => _showPdfMatch(next: true),
+            onClose: _toggleSearch,
+          );
+        },
+      );
+    }
+    final total = _textHits.length;
+    final current = _textHitIndex;
+    return ReaderSearchBar(
+      controller: _searchField,
+      colors: colors,
+      accent: _readerAccent,
+      busy: _textSearching,
+      countLabel: !_textSearched
+          ? null
+          : total == 0
+          ? '0'
+          : '${(current ?? 0) + 1}/$total',
+      onSubmitted: _runTextSearch,
+      onPrevious: total == 0 ? null : () => _showTextHit((current ?? 0) - 1),
+      onNext: total == 0 ? null : () => _showTextHit((current ?? -1) + 1),
+      onClose: _toggleSearch,
     );
   }
 
@@ -4542,6 +4622,10 @@ Widget _comicImageError(
     size: 64,
   ),
 );
+
+/// A search match. epub.js gives a [cfi]. The chapter reader gives the
+/// chapter and how far into its text.
+typedef _TextHit = ({String? cfi, int section, double offset});
 
 /// One comic page, read from the archive or disk each time it's decoded, so
 /// only the image cache keeps pages in memory.

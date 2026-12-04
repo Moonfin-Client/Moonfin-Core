@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -59,6 +60,8 @@ class EpubJsLocation {
 
 class EpubJsController {
   InAppWebViewController? _web;
+  final Map<int, Completer<List<String>>> _searches = {};
+  int _nextSearch = 0;
 
   Future<void> _run(String call) async {
     await _web?.evaluateJavascript(
@@ -83,6 +86,35 @@ class EpubJsController {
   /// Draws [cfis], the saved highlights, in place of the ones shown before.
   Future<void> showMarks(List<String> cfis) =>
       _run('marks(${jsonEncode(cfis)})');
+
+  /// The CFI of every place [query] appears, in reading order. It reads the
+  /// whole book, so a long book takes a moment.
+  Future<List<String>> search(String query) {
+    final web = _web;
+    if (web == null) return Future.value(const []);
+    final id = _nextSearch++;
+    final done = _searches[id] = Completer<List<String>>();
+    web.evaluateJavascript(
+      source:
+          'window.__moonfin && __moonfin.search($id, ${jsonEncode(query)})',
+    );
+    return done.future;
+  }
+
+  void _finishSearch(Object? id, Object? hits) {
+    final done = _searches.remove(id);
+    if (done == null) return;
+    done.complete([
+      if (hits is List)
+        for (final cfi in hits)
+          if (cfi is String && cfi.startsWith('epubcfi(')) cfi,
+    ]);
+  }
+
+  /// Shows a search hit and marks it until the next one.
+  Future<void> showHit(String cfi) => _run('showHit(${jsonEncode(cfi)})');
+
+  Future<void> clearHit() => _run('clearHit()');
 
   Future<({String text, String? cfi})> selection() async {
     final raw = await _web?.evaluateJavascript(
@@ -274,6 +306,8 @@ class _EpubJsViewState extends State<EpubJsView> {
         widget.onToggleChrome();
       case 'selected':
         widget.onSelected?.call();
+      case 'search':
+        widget.controller._finishSearch(msg['id'], msg['hits']);
       case 'error':
         widget.onError();
     }

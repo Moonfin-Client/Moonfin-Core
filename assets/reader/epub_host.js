@@ -16,6 +16,7 @@
   var restyleTimer = null;
   var marks = [];
   var fontFaces = '';
+  var hitCfi = null;
   var webkit = /AppleWebKit/.test(navigator.userAgent) &&
     !/Chrome|Chromium|Edg\//.test(navigator.userAgent);
 
@@ -317,6 +318,35 @@
     return rules;
   }
 
+  // Each search finds up to this many places, so a common word can't stall
+  // the reader.
+  var MAX_HITS = 300;
+
+  function search(query) {
+    var hits = [];
+    query = String(query || '').trim();
+    if (!book || !query) return Promise.resolve(hits);
+    return book.spine.spineItems.reduce(function (done, item) {
+      return done.then(function () {
+        if (hits.length >= MAX_HITS) return;
+        var loaded = !!item.document;
+        return item.load(book.load.bind(book)).then(function () {
+          (item.find(query) || []).forEach(function (hit) {
+            if (hits.length < MAX_HITS) hits.push(hit.cfi);
+          });
+          if (!loaded) item.unload();
+        }).catch(function () {});
+      });
+    }, Promise.resolve()).then(function () {
+      return hits;
+    });
+  }
+
+  function clearHit() {
+    if (rendition && hitCfi) rendition.annotations.remove(hitCfi, 'highlight');
+    hitCfi = null;
+  }
+
   function drawMarks() {
     marks.forEach(function (cfi) {
       try {
@@ -338,6 +368,7 @@
 
   function render(target) {
     if (rendition) rendition.destroy();
+    hitCfi = null;
     rendition = book.renderTo('reader', {
       width: '100%',
       height: '100%',
@@ -462,6 +493,26 @@
       anchorCfi = null;
       quiet(rendition.display(cfi.toString()));
     },
+    search: function (id, query) {
+      search(query).then(function (hits) {
+        send({ type: 'search', id: id, hits: hits });
+      });
+    },
+    showHit: function (cfi) {
+      if (!rendition) return;
+      clearHit();
+      hitCfi = cfi;
+      anchorCfi = null;
+      quiet(rendition.display(cfi).then(function () {
+        if (hitCfi !== cfi) return;
+        rendition.annotations.highlight(cfi, {}, null, 'moonfin-hit', {
+          'fill': '#4fc3f7',
+          'fill-opacity': '0.45',
+          'mix-blend-mode': 'normal'
+        });
+      }));
+    },
+    clearHit: clearHit,
     marks: function (list) {
       if (rendition) {
         marks.forEach(function (cfi) {
