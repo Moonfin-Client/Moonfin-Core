@@ -50,15 +50,27 @@
     return book.package.metadata.direction === 'rtl';
   }
 
+  function indexSections() {
+    sectionEnds = {};
+    var all = JSON.parse(book.locations.save());
+    for (var i = 0; i < all.length; i++) {
+      sectionEnds[new ePub.CFI(all[i]).spinePos] = i;
+    }
+  }
+
   function generateLocations() {
     if (!locationsReady) {
-      locationsReady = book.locations.generate(CHARS_PER_LOCATION).then(function () {
-        sectionEnds = {};
-        var all = JSON.parse(book.locations.save());
-        for (var i = 0; i < all.length; i++) {
-          sectionEnds[new ePub.CFI(all[i]).spinePos] = i;
-        }
-      });
+      var cached = null;
+      try {
+        if (opts.locations) cached = book.locations.load(opts.locations);
+      } catch (e) {}
+      locationsReady = (cached && cached.length
+        ? Promise.resolve()
+        : book.locations.generate(CHARS_PER_LOCATION).then(function () {
+          // Building the index reads the whole book, so the app keeps it for
+          // the next time this book opens.
+          send({ type: 'locations', data: book.locations.save() });
+        })).then(indexSections);
     }
     return locationsReady;
   }
@@ -233,6 +245,83 @@
     return max > min ? Math.round(max - min) : 0;
   }
 
+  function resolveHref(base, path) {
+    try {
+      return decodeURI(new URL(path, 'https://book.invalid/' + base).pathname.slice(1));
+    } catch (e) {
+      return path;
+    }
+  }
+
+  function looksLikeNoteRef(a) {
+    var type = (a.getAttributeNS('http://www.idpf.org/2007/ops', 'type') ||
+      a.getAttribute('epub:type') || '') + ' ' + (a.getAttribute('role') || '');
+    if (/noteref/.test(type)) return true;
+    // Older books mark a note only with a small number or symbol, often raised.
+    var text = (a.textContent || '').trim();
+    return text.length > 0 && text.length <= 4 &&
+      (!!a.closest('sup') || /^[\[(]?(\d{1,3}|[*\u2020\u2021\u00a7])[\])]?$/.test(text));
+  }
+
+  // The note's text, or the text of the block around an empty anchor that
+  // marks where the note starts. A heading or a long block is a chapter, not
+  // a note, so that link is followed instead.
+  function blockText(el) {
+    if (!el) return '';
+    var block = el;
+    if ((el.textContent || '').trim().length < 3) {
+      block = el.closest('aside, li, p, dd, div') || el.parentNode;
+    }
+    if (!block || !block.localName || /^(h[1-6]|body|html)$/i.test(block.localName)) return '';
+    var text = (block.textContent || '').replace(/\s+/g, ' ').trim();
+    return text.length > 2500 ? '' : text;
+  }
+
+  function noteText(contents, href, id) {
+    var find = function (doc) {
+      return blockText(doc && doc.getElementById(id));
+    };
+    var section = book.spine.get(href);
+    if (!section) return Promise.resolve('');
+    if (section.index === contents.sectionIndex) {
+      return Promise.resolve(find(contents.document));
+    }
+    var loaded = !!section.document;
+    return section.load(book.load.bind(book)).then(function () {
+      var text = find(section.document);
+      if (!loaded) section.unload();
+      return text;
+    }).catch(function () {
+      return '';
+    });
+  }
+
+  // Runs before epub.js handles the link. A web address opens outside the
+  // reader, and a footnote shows its text instead of jumping to it.
+  function onLinkClick(contents, e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (/^(https?|mailto):/i.test(href)) {
+      e.preventDefault();
+      e.stopPropagation();
+      send({ type: 'link', href: href });
+      return;
+    }
+    var hash = href.indexOf('#');
+    if (hash < 0 || !looksLikeNoteRef(a)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var here = book.spine.get(contents.sectionIndex);
+    var path = href.slice(0, hash);
+    var target = path && here ? resolveHref(here.href, path) : (here ? here.href : path);
+    var id = decodeURIComponent(href.slice(hash + 1));
+    noteText(contents, target, id).then(function (text) {
+      if (text) send({ type: 'note', text: text });
+      else quiet(rendition.display(target + '#' + id));
+    });
+  }
+
   function hookContent(contents) {
     var doc = contents.document;
     var start = null;
@@ -246,6 +335,9 @@
       (doc.head || doc.documentElement).appendChild(face);
     }
     alignText(contents);
+    doc.addEventListener('click', function (e) {
+      onLinkClick(contents, e);
+    }, true);
     doc.addEventListener('click', onClick);
     doc.addEventListener('keydown', onKey);
     doc.addEventListener('wheel', onWheel, { passive: true });

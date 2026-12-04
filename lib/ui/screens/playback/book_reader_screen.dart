@@ -11,6 +11,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:rar/rar.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -153,6 +154,10 @@ class _BookReaderScreenState extends State<BookReaderScreen>
   int _epubSectionCount = 0;
   bool _epubBookRtl = false;
   String? _epubStartCfi;
+  // The location index epub.js built on an earlier open of this book.
+  String? _epubLocations;
+  // Bumped to build a new epub.js view after the old one's web process died.
+  int _epubViewGeneration = 0;
   double? _epubStartFraction;
   int _epubStartSection = 0;
   String? _epubCfi;
@@ -715,6 +720,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
       _epubFraction = null;
       _epubAtEnd = false;
       _epubMinutesLeft = null;
+      _epubLocations = null;
       _searchVisible = false;
       _clearTextHits();
     });
@@ -948,11 +954,13 @@ class _BookReaderScreenState extends State<BookReaderScreen>
           );
 
     if (_useEpubJs) {
+      final locations = await _readEpubLocations(bytes.length);
       if (!mounted) return;
       setState(() {
         _mode = _ReaderMode.epub;
         _webController = null;
         _epubBytes = bytes;
+        _epubLocations = locations;
         _epubChapterHtml = const [];
         _epubStartFraction = serverFraction;
         _epubStartCfi = serverFraction == null ? local?.cfi : null;
@@ -985,6 +993,109 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     });
     if (_useNativeHtmlEpub) _jumpToEpubChapterOffset(offset);
     await prefs.setInt(_epubProgressPrefKey, savedChapter);
+  }
+
+  Future<File?> _epubLocationsFile(int bookBytes) async {
+    final item = _item;
+    if (item == null || kIsWeb) return null;
+    final dir = await getApplicationCacheDirectory();
+    final name = base64Url.encode(
+      utf8.encode('${item.serverId}|${item.id}|$bookBytes'),
+    );
+    return File('${dir.path}/epub_locations/$name.json');
+  }
+
+  Future<String?> _readEpubLocations(int bookBytes) async {
+    try {
+      final file = await _epubLocationsFile(bookBytes);
+      if (file == null || !await file.exists()) return null;
+      return await file.readAsString();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _saveEpubLocations(int bookBytes, String data) async {
+    _epubLocations = data;
+    try {
+      final file = await _epubLocationsFile(bookBytes);
+      if (file == null) return;
+      await file.parent.create(recursive: true);
+      await file.writeAsString(data);
+    } catch (_) {}
+  }
+
+  /// Builds a new epub.js view where the reader was after the old one's web
+  /// process died, which Android and iOS do to a page in the background.
+  void _recoverEpubView() {
+    if (!mounted) return;
+    setState(() {
+      final cfi = _epubCfi;
+      if (cfi != null) {
+        _epubStartCfi = cfi;
+        _epubStartFraction = null;
+      }
+      _clearTextHits();
+      _epubViewGeneration++;
+    });
+  }
+
+  Future<void> _openBookLink(String href) async {
+    final uri = Uri.tryParse(href);
+    var opened = false;
+    if (uri != null && const {'http', 'https', 'mailto'}.contains(uri.scheme)) {
+      try {
+        opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } catch (_) {}
+    }
+    if (opened || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.readerLinkFailed)));
+  }
+
+  void _showEpubNote(String text) {
+    if (!mounted) return;
+    final colors = _pageColors;
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: colors.background,
+      showDragHandle: true,
+      isScrollControlled: true,
+      constraints: BoxConstraints(
+        maxWidth: 720,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+      ),
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.note,
+                style: TextStyle(
+                  color: _readerAccent,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              SelectableText(
+                text,
+                style: TextStyle(
+                  color: colors.foreground,
+                  fontSize: 16,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   /// The chapter reader's HTML for the current style, built on another
@@ -4325,10 +4436,16 @@ class _BookReaderScreenState extends State<BookReaderScreen>
       return Padding(
         padding: _steadyEpubInsets(),
         child: EpubJsView(
+          key: ValueKey(_epubViewGeneration),
           bytes: bytes,
           controller: _epubJs,
           style: _epubStyle(),
           scrolled: _settings.scrolled,
+          locations: _epubLocations,
+          onLocations: (data) => _saveEpubLocations(bytes.length, data),
+          onLink: _openBookLink,
+          onNote: _showEpubNote,
+          onCrashed: _recoverEpubView,
           startCfi: _epubStartCfi,
           startFraction: _epubStartFraction,
           startSection: _epubStartSection,
