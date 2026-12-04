@@ -6507,7 +6507,7 @@
     "settingsOfflineDownloads": "Atsisiuntimai neprisijungus",
     "settingsHigh": "Aukštas",
     "settingsLow": "Žemas",
-    "settingsCustomPath": "Pasirinktinis kelias",
+    "settingsCustomPath": "Individualus kelias",
     "settingsEnterDownloadFolderPath": "Įveskite atsisiuntimo aplanko kelią",
     "settingsConcurrentDownloads": "Vienu metu vykstantys atsisiuntimai",
     "settingsConcurrentDownloadsDescription": "Didžiausias vienu metu atsisiunčiamų elementų skaičius.",
@@ -8399,8 +8399,8 @@
     "adminMetadataIdentify": "Identifikuoti",
     "adminBrandingSplashUpload": "Įkelti vaizdą",
     "adminBrandingSplashUploaded": "Paleisties ekranas atnaujintas",
-    "adminBrandingSplashUploadFailed": "Nepavyko įkelti pasveikinimo ekrano",
-    "adminBrandingSplashDeleted": "Pasveikinimo ekranas pašalintas",
+    "adminBrandingSplashUploadFailed": "Nepavyko įkelti paleisties ekrano",
+    "adminBrandingSplashDeleted": "Paleisties ekranas pašalintas",
     "adminBrandingNoSplash": "Nėra individualaus paleisties ekrano",
     "adminPlaybackQsvDevice": "QSV įrenginys",
     "adminPlaybackEnhancedNvdec": "Įjungti patobulintą NVDEC dekoderį",
@@ -11311,5 +11311,6 @@
     "adminNetworkingCustomCertPath": "Individualaus SSL sertifikato kelias",
     "adminNetworkingCertPathHelp": "Kelias iki PKCS #12 failo su sertifikatu ir privačiuoju raktu, skirto TLS individualiame domene.",
     "adminPageDescBranding": "Prisijungimo pranešimas, individualus CSS, pradžios ekranas",
-    "adminMetadataFieldCustomRating": "Individualus įvertinimas"
+    "adminMetadataFieldCustomRating": "Individualus įvertinimas",
+    "modernCardsOnMyMediaRowDescription": "Rodyti individualizuojamus plakatus, kurie pasirinkus išsiplečia. Išjunkite, kad visada būtų rodoma horizontali miniatiūra."
 }
