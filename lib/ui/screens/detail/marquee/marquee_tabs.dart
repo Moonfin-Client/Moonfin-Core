@@ -137,7 +137,7 @@ class _MarqueeTabsState extends State<MarqueeTabs> {
                   : (hovered ? MarqueeTheme.pillHoverFill : null),
               borderRadius: MarqueeTheme.circular(m.tabRadius),
               border: focused
-                  ? Border.all(color: MarqueeTheme.pillFocusBorder, width: 1.5)
+                  ? Border.all(color: MarqueeTheme.focusRing, width: 1.5)
                   : null,
             ),
             // Centers the label but hugs it, so the pill is as wide as its

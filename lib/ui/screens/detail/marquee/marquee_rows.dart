@@ -363,7 +363,7 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
       aspectRatio: aspect,
       hasSubtitle: hasSubtitle,
     );
-    final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
+    final focusColor = MarqueeTheme.focusRing;
     final watched = prefs.get(UserPreferences.watchedIndicatorBehavior);
     final sidebar =
         prefs.get(UserPreferences.navbarPosition) == NavbarPosition.left;

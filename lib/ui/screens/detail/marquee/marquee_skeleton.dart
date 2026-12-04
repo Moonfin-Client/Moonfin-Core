@@ -340,7 +340,7 @@ class _MarqueeTabErrorState extends State<MarqueeTabError> {
                   borderRadius: MarqueeTheme.circular(999),
                   border: Border.all(
                     color: lit
-                        ? MarqueeTheme.pillFocusBorder
+                        ? MarqueeTheme.focusRing
                         : Colors.transparent,
                     width: 2,
                   ),

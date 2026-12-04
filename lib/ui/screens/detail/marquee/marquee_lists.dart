@@ -244,7 +244,7 @@ class _MarqueeNumberedListState extends State<MarqueeNumberedList> {
             : (lit ? MarqueeTheme.pillHoverFill : Colors.transparent),
         borderRadius: MarqueeTheme.circular(8 * m.scale),
         border: focused
-            ? Border.all(color: MarqueeTheme.pillFocusBorder, width: 1.5)
+            ? Border.all(color: MarqueeTheme.focusRing, width: 1.5)
             : null,
       ),
       child: Row(

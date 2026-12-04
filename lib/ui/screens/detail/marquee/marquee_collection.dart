@@ -153,7 +153,7 @@ class _MarqueeSortButtonState extends State<MarqueeSortButton> {
                   borderRadius: MarqueeTheme.circular(m.tabRadius),
                   border: focused
                       ? Border.all(
-                          color: MarqueeTheme.pillFocusBorder,
+                          color: MarqueeTheme.focusRing,
                           width: 1.5,
                         )
                       : null,

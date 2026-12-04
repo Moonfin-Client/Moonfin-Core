@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
+
+import '../../../../preference/user_preferences.dart';
 
 /// Every color, corner and flag Marquee reads from the active theme. The rest
 /// of Marquee asks this file and never the theme itself, so moving to the
@@ -39,7 +42,12 @@ abstract final class MarqueeTheme {
 
   /// A focused tab or pill, the app's focused pill look.
   static Color get pillFocusFill => Colors.white.withValues(alpha: 0.18);
-  static Color get pillFocusBorder => Colors.white.withValues(alpha: 0.92);
+  /// The outline round whatever has focus, everywhere on the page: the
+  /// viewer's focus color, the one the cards use. Themes v2 moves it to the
+  /// theme's token, so a theme or the theme editor can set it.
+  static Color get focusRing => Color(
+    GetIt.instance<UserPreferences>().get(UserPreferences.focusColor).colorValue,
+  );
   static Color get pillHoverFill => Colors.white.withValues(alpha: 0.08);
 
   static Color get chipBackground =>

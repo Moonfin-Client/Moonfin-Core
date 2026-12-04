@@ -89,7 +89,7 @@ class _PersonTile extends StatelessWidget {
                 shape: MarqueeTheme.pixel
                     ? BoxShape.rectangle
                     : BoxShape.circle,
-                border: Border.all(color: MarqueeTheme.accent, width: 3),
+                border: Border.all(color: MarqueeTheme.focusRing, width: 3),
               )
             : null,
         clipBehavior: Clip.antiAlias,
