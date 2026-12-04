@@ -20202,5 +20202,13 @@
     "readerReload": "Lataa uudelleen",
     "@readerReload": {
         "description": "Book reader contents panel action that downloads and opens the book again"
+    },
+    "readerFontBook": "Kirja",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "readerZoom": "Zoom",
+    "@readerZoom": {
+        "description": "Comic reader button on TV that zooms into the page, which the remote then moves around"
     }
 }
