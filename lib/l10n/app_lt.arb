@@ -11294,5 +11294,9 @@
     "actionButtonsOnScreenDescription": "Individualizuokite, kiek veiksmų mygtukų rodoma, kol likusieji sutalpinami į meniu „Daugiau veiksmų“.",
     "@actionButtonsOnScreenDescription": {
         "description": "Subtitle explaining how action buttons overflow into More Actions"
+    },
+    "homeRowsPaddingDescription": "Nustatykite tarpų dydį tarp pagrindinio ekrano eilučių",
+    "@homeRowsPaddingDescription": {
+        "description": "Description for home rows padding setting"
     }
 }
