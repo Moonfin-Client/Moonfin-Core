@@ -20162,5 +20162,17 @@
     "readerThumbnails": "Pikkukuvat",
     "@readerThumbnails": {
         "description": "Comic reader button that shows or hides a strip of small page previews"
+    },
+    "readerHighlight": "Kohokohta",
+    "@readerHighlight": {
+        "description": "Action that saves the selected text of a book as a highlight"
+    },
+    "readerHighlightSaved": "Kohokohta tallennettu",
+    "@readerHighlightSaved": {
+        "description": "Message shown after the selected text of a book was saved as a highlight"
+    },
+    "readerTextSelected": "Valittu teksti",
+    "@readerTextSelected": {
+        "description": "Message shown while text is selected in a book, next to the Highlight action"
     }
 }
