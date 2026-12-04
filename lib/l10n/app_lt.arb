@@ -5304,7 +5304,7 @@
     "adminLoginDisclaimerHint": "HTML rodomas po prisijungimo forma",
     "adminCustomCss": "Individualus CSS",
     "adminCustomCssHint": "Individualus CSS, taikomas žiniatinklio sąsajai",
-    "adminEnableSplashScreen": "Įgalinti prisilietimo ekraną",
+    "adminEnableSplashScreen": "Įjungti paleisties ekraną",
     "adminStreamingSaved": "Srautinio perdavimo nustatymai išsaugoti",
     "adminStreamingLoadFailed": "Nepavyko įkelti srautinio perdavimo nustatymų",
     "adminStreamingDescription": "Nustatykite visuotinius nuotolinio ryšio srautinio perdavimo pralaidumo apribojimus.",
