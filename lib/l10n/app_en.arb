@@ -15217,7 +15217,38 @@
   "@marqueeOpenSeason": {
     "description": "Tooltip of the button on a season poster of the Marquee details page that opens that season's tab"
   },
-  "marqueeFilmCount": "{count, plural, =1{1 film} other{{count} films}}",
+  "marqueeNowReading": "Now reading",
+  "@marqueeNowReading": {
+    "description": "Kicker above a book's title on the Marquee details page, like 'Now showing' for a film"
+  },
+  "marqueeSeriesBook": "{series}, book {number}",
+  "@marqueeSeriesBook": {
+    "description": "Under a book's title on the Marquee details page: its series and its number in it, e.g. 'Dune Chronicles, book 2'",
+    "placeholders": {
+      "series": {"type": "String"},
+      "number": {"type": "int"}
+    }
+  },
+  "marqueeChapterOf": "Chapter {number} of {count}",
+  "@marqueeChapterOf": {
+    "description": "Above an audiobook's chapter list on the Marquee details page: the chapter being listened to, e.g. 'Chapter 4 of 32'",
+    "placeholders": {
+      "number": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
+  "marqueeArtist": "Artist",
+  "@marqueeArtist": {
+    "description": "Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist"
+  },
+  "marqueeItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@marqueeItemCount": {
+    "description": "How many items a playlist holds, on the Marquee details page (kicker, info line, Play button stub)",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "marqueeFilmCount":"{count, plural, =1{1 film} other{{count} films}}",
   "@marqueeFilmCount": {
     "description": "How many films a collection holds, on the Marquee details page (kicker, info line, Play button stub)",
     "placeholders": {

@@ -7,9 +7,11 @@ import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/original_title.dart';
 import '../../../widgets/logo_view.dart';
+import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/rating_display.dart';
 import 'marquee_info_line.dart';
 import 'marquee_layout.dart';
+import 'marquee_music.dart';
 import 'marquee_series.dart';
 import 'marquee_synopsis.dart';
 import 'marquee_theme.dart';
@@ -74,8 +76,14 @@ class MarqueeHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final m = metrics;
+    final now = switch (item.type) {
+      'Book' => l10n.marqueeNowReading,
+      'AudioBook' || 'MusicAlbum' || 'MusicArtist' || 'Playlist' =>
+        l10n.nowPlaying,
+      _ => l10n.marqueeNowShowing,
+    };
     final kicker = Text(
-      [l10n.marqueeNowShowing, ?kickerNote].join(' · ').toUpperCase(),
+      [now, ?kickerNote].join(' · ').toUpperCase(),
       style: TextStyle(
         fontSize: m.kickerFont,
         fontWeight: FontWeight.w700,
@@ -84,6 +92,119 @@ class MarqueeHero extends StatelessWidget {
       ),
     );
     return compact ? _compact(kicker) : _full(context, kicker);
+  }
+
+  /// A book, an audiobook, an album, an artist or a playlist puts its cover
+  /// beside a big title instead of a logo, which it rarely has.
+  bool get _coverHero => marqueeHasCoverHero(item.type);
+
+  /// The cover, its title, the line under it (author, series), the info
+  /// line and on TV and desktop the [synopsis]: beside each other on TV and
+  /// desktop, stacked and centered on the phone. Steady, the title and the
+  /// line under it keep one line each, so the header keeps its height from
+  /// one book to the next.
+  Widget _coverHeader(BuildContext context, {Widget? synopsis}) {
+    final m = metrics;
+    final phone = m.isPhone;
+    final l10n = AppLocalizations.of(context);
+    // Only a book's cover is upright.
+    final square = item.type != 'Book';
+    final height = switch (m.layout) {
+      MarqueeLayout.tv => 126.0,
+      MarqueeLayout.desktop => 174 * m.scale,
+      MarqueeLayout.phone => square ? 170.0 : 186.0,
+    };
+    final width = square ? height : height * 2 / 3;
+    final tag = item.primaryImageTag;
+    final cover = ClipRRect(
+      borderRadius: MarqueeTheme.circular(8 * m.scale),
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: tag == null
+            ? ColoredBox(
+                color: MarqueeTheme.placeholder,
+                child: Icon(
+                  switch (item.type) {
+                    'Book' => Icons.menu_book_rounded,
+                    'MusicAlbum' => Icons.album_rounded,
+                    'MusicArtist' => Icons.person_rounded,
+                    'Playlist' => Icons.queue_music_rounded,
+                    _ => Icons.headphones_rounded,
+                  },
+                  size: width * 0.35,
+                  color: MarqueeTheme.faint,
+                ),
+              )
+            : OfflineAwareImage(
+                imageUrl: vm.imageApi.getPrimaryImageUrl(
+                  item.id,
+                  maxHeight: (height * 2).round(),
+                  tag: tag,
+                ),
+                fit: BoxFit.cover,
+              ),
+      ),
+    );
+    final byline = marqueeByline(item, l10n);
+    final align = phone ? TextAlign.center : TextAlign.start;
+    final head = Column(
+      crossAxisAlignment: phone
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          detailHeading(prefs, item),
+          maxLines: steady ? 1 : 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: align,
+          style: TextStyle(
+            fontSize: switch (m.layout) {
+              MarqueeLayout.tv => 20.0,
+              MarqueeLayout.desktop => 32 * m.scale,
+              MarqueeLayout.phone => 24.0,
+            },
+            height: 1.15,
+            fontWeight: FontWeight.w700,
+            color: MarqueeTheme.text,
+          ),
+        ),
+        if (byline != null || steady) ...[
+          SizedBox(height: m.gap * 0.5),
+          Text(
+            byline ?? '',
+            maxLines: steady ? 1 : 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: align,
+            style: TextStyle(
+              fontSize: m.infoFont + (m.isTv ? 1 : 3),
+              fontWeight: FontWeight.w600,
+              color: MarqueeTheme.muted,
+            ),
+          ),
+        ],
+        SizedBox(height: m.gap * 0.6),
+        MarqueeInfoLine(item: item, vm: vm, metrics: m),
+        if (synopsis != null) ...[SizedBox(height: m.gap * 0.8), synopsis],
+      ],
+    );
+    if (phone) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [cover, SizedBox(height: m.gap * 1.4), head],
+      );
+    }
+    return Row(
+      crossAxisAlignment: synopsis != null
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: [
+        cover,
+        SizedBox(width: 24 * m.scale),
+        Flexible(child: head),
+      ],
+    );
   }
 
   /// An episode or a season shows its show's logo and name.
@@ -183,15 +304,38 @@ class MarqueeHero extends StatelessWidget {
     );
     final overview = this.overview;
     final textAlign = phone ? TextAlign.center : TextAlign.start;
+    final synopsis = overview != null || steady
+        ? ConstrainedBox(
+            // Room for the cut synopsis and its "More".
+            constraints: BoxConstraints(
+              minHeight: steady
+                  ? MediaQuery.textScalerOf(context).scale(m.infoFont + 1) *
+                        1.45 *
+                        m.synopsisLines
+                  : 0,
+            ),
+            child: overview == null
+                ? const SizedBox.shrink()
+                : MarqueeSynopsis(
+                    text: overview,
+                    metrics: m,
+                    node: synopsisNode,
+                    onUp: onSynopsisUp,
+                    onDown: onSynopsisDown,
+                    steady: steady,
+                  ),
+          )
+        : null;
+    // A cover hero has the synopsis beside the cover on TV and desktop, so
+    // a book without one leaves no hole under the header.
+    final beside = _coverHero && !phone;
 
-    final lines = <Widget>[
-      // The phone has no kicker: centered over the art it reads as clutter.
-      if (!phone) ...[kicker, SizedBox(height: m.gap * 0.6)],
-      _mark(m.logoSize, hug: true),
+    final text = <Widget>[
       // Steady, the line keeps its room while empty: a show with no tagline
       // gets a season's name once a poster is picked, and the rows below
       // must not move.
-      if ((tagline != null && tagline.isNotEmpty) || steady) ...[
+      if (!_coverHero &&
+          ((tagline != null && tagline.isNotEmpty) || steady)) ...[
         SizedBox(height: m.gap),
         Text(
           tagline ?? '',
@@ -214,7 +358,7 @@ class MarqueeHero extends StatelessWidget {
           ),
         ),
       ],
-      if (original != null) ...[
+      if (original != null && !_coverHero) ...[
         SizedBox(height: m.gap * 0.4),
         OriginalTitleSubtitle(
           text: original,
@@ -222,8 +366,11 @@ class MarqueeHero extends StatelessWidget {
           textAlign: textAlign,
         ),
       ],
-      SizedBox(height: m.gap * 0.6),
-      MarqueeInfoLine(item: item, vm: vm, metrics: m),
+      // The cover hero has its info line beside the cover.
+      if (!_coverHero) ...[
+        SizedBox(height: m.gap * 0.6),
+        MarqueeInfoLine(item: item, vm: vm, metrics: m),
+      ],
       if (ratings != null || ratingsSlot) ...[
         SizedBox(height: m.gap * 0.6),
         // The shared row is drawn at a fixed size; on TV it reads too
@@ -240,29 +387,28 @@ class MarqueeHero extends StatelessWidget {
         else
           ratings!,
       ],
-      if (overview != null || steady) ...[
-        SizedBox(height: m.gap),
-        ConstrainedBox(
-          // Room for the cut synopsis and its "More".
-          constraints: BoxConstraints(
-            minHeight: steady
-                ? MediaQuery.textScalerOf(context).scale(m.infoFont + 1) *
-                      1.45 *
-                      m.synopsisLines
-                : 0,
+      if (synopsis != null && !beside) ...[SizedBox(height: m.gap), synopsis],
+    ];
+    final lines = <Widget>[
+      // The phone has no kicker: centered over the art it reads as clutter.
+      if (!phone) ...[kicker, SizedBox(height: m.gap * 0.6)],
+      if (_coverHero)
+        _fadeIn(
+          _coverHeader(context, synopsis: beside ? synopsis : null),
+        )
+      else
+        _mark(m.logoSize, hug: true),
+      // The text that changes with a pick (a cover hero's is in its header).
+      if (steady && !_coverHero)
+        _fadeIn(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: text,
           ),
-          child: overview == null
-              ? const SizedBox.shrink()
-              : MarqueeSynopsis(
-                  text: overview,
-                  metrics: m,
-                  node: synopsisNode,
-                  onUp: onSynopsisUp,
-                  onDown: onSynopsisDown,
-                  steady: steady,
-                ),
-        ),
-      ],
+        )
+      else
+        ...text,
       SizedBox(height: m.gap * 1.4),
       if (phone) ...[
         strip,
@@ -286,6 +432,21 @@ class MarqueeHero extends StatelessWidget {
           : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: lines,
+    );
+  }
+
+  /// Steady, the text that changes with a pick fades in on each new one, as
+  /// home's info area does, rather than snapping.
+  Widget _fadeIn(Widget child) {
+    if (!steady) return child;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey('${item.id}|$titleLine'),
+      tween: Tween(begin: 0.25, end: 1),
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+      builder: (context, opacity, child) =>
+          Opacity(opacity: opacity, child: child),
+      child: child,
     );
   }
 
@@ -343,3 +504,56 @@ class MarqueeHero extends StatelessWidget {
     );
   }
 }
+
+/// Types whose hero is a cover beside a big title rather than a logo.
+bool marqueeHasCoverHero(String? type) => switch (type) {
+  'Book' || 'AudioBook' || 'MusicAlbum' || 'MusicArtist' || 'Playlist' => true,
+  _ => false,
+};
+
+/// The line under a cover hero's title: a book's or an audiobook's author,
+/// then for a book its series and number in it; an album's artist; where an
+/// artist comes from and when; "Playlist". Null with none.
+String? marqueeByline(AggregatedItem item, AppLocalizations l10n) {
+  switch (item.type) {
+    case 'MusicAlbum':
+      return marqueeAlbumArtist(item)?.name;
+    case 'MusicArtist':
+      return marqueeArtistLine(item);
+    case 'Playlist':
+      return l10n.playlist;
+  }
+  final series = item.type == 'Book' ? item.seriesName?.trim() : null;
+  final number = item.indexNumber;
+  final parts = [
+    ?marqueeAuthor(item),
+    if (series != null && series.isNotEmpty)
+      number == null ? series : l10n.marqueeSeriesBook(series, number),
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
+/// A book's author, read the way the shared book page reads it: its Author
+/// field, its Authors, an author or writer among its people, else its
+/// first artist.
+String? marqueeAuthor(AggregatedItem item) {
+  String? clean(Object? value) {
+    final text = (value as String?)?.trim();
+    return text == null || text.isEmpty ? null : text;
+  }
+
+  final direct = clean(item.rawData['Author']);
+  if (direct != null) return direct;
+  for (final name in (item.rawData['Authors'] as List?) ?? const []) {
+    final author = clean(name is String ? name : null);
+    if (author != null) return author;
+  }
+  for (final person in item.people) {
+    final type = (person['Type'] as String?)?.toLowerCase();
+    if (type != 'author' && type != 'writer') continue;
+    final name = clean(person['Name']);
+    if (name != null) return name;
+  }
+  return item.artists.firstOrNull;
+}
+

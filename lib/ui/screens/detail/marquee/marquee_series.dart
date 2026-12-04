@@ -88,8 +88,11 @@ class MarqueeItemModels {
   MarqueeItemModels({required this.serverId, required this.onChanged});
 
   final String? serverId;
-  final VoidCallback onChanged;
+
+  /// Told which model changed, so the page can skip the ones off screen.
+  final void Function(ItemDetailViewModel vm) onChanged;
   final _models = <String, ItemDetailViewModel>{};
+  final _listeners = <String, VoidCallback>{};
 
   /// The model for [id] when one was made, without making it.
   ItemDetailViewModel? peek(String? id) => _models[id];
@@ -109,27 +112,31 @@ class MarqueeItemModels {
           ? factory.getClientIfExists(serverId!) ??
                 GetIt.instance<MediaServerClient>()
           : GetIt.instance<MediaServerClient>();
-      return ItemDetailViewModel(
-          itemId: episode.id,
-          serverId: serverId,
-          contextSeasonId: episode.type == 'Episode' ? episode.seasonId : null,
-          client: client,
-          mutations: ItemMutationRepository(client),
-          mdbListRepository: GetIt.instance<MdbListRepository>(),
-          tmdbRepository: GetIt.instance<TmdbRepository>(),
-          cardItem: episode,
-        )
-        ..addListener(onChanged)
+      final vm = ItemDetailViewModel(
+        itemId: episode.id,
+        serverId: serverId,
+        contextSeasonId: episode.type == 'Episode' ? episode.seasonId : null,
+        client: client,
+        mutations: ItemMutationRepository(client),
+        mdbListRepository: GetIt.instance<MdbListRepository>(),
+        tmdbRepository: GetIt.instance<TmdbRepository>(),
+        cardItem: episode,
+      );
+      void listener() => onChanged(vm);
+      _listeners[episode.id] = listener;
+      return vm
+        ..addListener(listener)
         ..load();
     },
   );
 
   void dispose() {
-    for (final vm in _models.values) {
-      vm
-        ..removeListener(onChanged)
-        ..dispose();
+    for (final MapEntry(:key, value: vm) in _models.entries) {
+      final listener = _listeners[key];
+      if (listener != null) vm.removeListener(listener);
+      vm.dispose();
     }
     _models.clear();
+    _listeners.clear();
   }
 }

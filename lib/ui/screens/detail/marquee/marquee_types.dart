@@ -1,7 +1,8 @@
 import '../../../../l10n/app_localizations.dart';
 
 /// The tabs a Marquee page can have.
-enum MarqueeTab { main, people, extras, similar, details }
+/// [artist] is an album's: the other albums of its artist.
+enum MarqueeTab { main, people, extras, artist, similar, details }
 
 /// The tabs Marquee offers for an item of [type], in order. The cast and
 /// crew sit on the first tab, except on a collection, whose first tab holds
@@ -18,8 +19,27 @@ List<MarqueeTab> marqueeTabsFor(String? type, {bool seerrOnly = false}) {
       MarqueeTab.details,
     ],
     'BoxSet' => const [MarqueeTab.main, MarqueeTab.people, MarqueeTab.details],
+    // The series' books and an audiobook's chapters sit on the first tab,
+    // so they have no tab of their own.
+    'Book' || 'BookSeries' || 'AudioBook' => const [
+      MarqueeTab.main,
+      MarqueeTab.similar,
+      MarqueeTab.details,
+    ],
+    'MusicAlbum' => const [
+      MarqueeTab.main,
+      MarqueeTab.artist,
+      MarqueeTab.details,
+    ],
+    // The albums sit on the first tab, so an Albums tab would repeat it.
+    'MusicArtist' => const [
+      MarqueeTab.main,
+      MarqueeTab.similar,
+      MarqueeTab.details,
+    ],
+    'Playlist' => const [MarqueeTab.main, MarqueeTab.details],
     // ponytail: the other types get their tabs with their own tickets
-    // (08 to 16); until then they show the first tab only.
+    // (15, 16); until then they show the first tab only.
     _ => const [MarqueeTab.main],
   };
 }
@@ -59,8 +79,14 @@ String marqueeTabLabel(MarqueeTab tab, String? type, AppLocalizations l10n) =>
         'Video' || 'MusicVideo' => l10n.video,
         'Series' => l10n.series,
         'BoxSet' => l10n.collection,
+        'Book' || 'BookSeries' => l10n.bookFormatBook,
+        'AudioBook' => l10n.bookFormatAudiobook,
+        'MusicAlbum' => l10n.album,
+        'MusicArtist' => l10n.marqueeArtist,
+        'Playlist' => l10n.playlist,
         _ => l10n.overview,
       },
+      MarqueeTab.artist => l10n.marqueeArtist,
       MarqueeTab.people => l10n.castAndCrew,
       MarqueeTab.extras => l10n.extras,
       MarqueeTab.similar => l10n.similar,

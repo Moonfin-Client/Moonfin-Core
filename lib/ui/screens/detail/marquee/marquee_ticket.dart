@@ -9,7 +9,9 @@ import 'marquee_theme.dart';
 
 /// What the ticket's stub says for [item], or null for no stub.
 ///
-/// A film shows its runtime, an episode its number, a show or a season the
+/// A film or an audiobook shows its runtime (an audiobook being listened to
+/// shows its chapter instead, set by the page), an episode its number, a
+/// show or a season the
 /// episode Play starts ([next], the first one when everything is watched), a
 /// book how far in the reader is.
 String? marqueeStub(AggregatedItem item, {AggregatedItem? next}) {
@@ -22,7 +24,7 @@ String? marqueeStub(AggregatedItem item, {AggregatedItem? next}) {
       return runtime == null || runtime <= Duration.zero
           ? null
           : formatRuntimeShort(runtime);
-    case 'Movie' || 'Video' || 'MusicVideo':
+    case 'Movie' || 'Video' || 'MusicVideo' || 'AudioBook':
       final runtime = item.runtime;
       return runtime == null || runtime <= Duration.zero
           ? null
@@ -37,8 +39,8 @@ String? marqueeStub(AggregatedItem item, {AggregatedItem? next}) {
       if (percent == null || percent <= 0 || percent >= 100) return null;
       return '${percent.round()}%';
     default:
-      // ponytail: collections, audiobooks and music get their stubs with
-      // their own tickets (10, 12, 13).
+      // A collection's, music's and a playlist's stubs are set by the page,
+      // which has what they count.
       return null;
   }
 }

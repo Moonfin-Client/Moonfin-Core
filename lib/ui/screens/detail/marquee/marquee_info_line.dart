@@ -12,6 +12,7 @@ import '../../../widgets/seerr/seerr_item_status.dart';
 import '../../../widgets/seerr/seerr_status_pill.dart';
 import '../upcoming_episode_badge.dart';
 import 'marquee_layout.dart';
+import 'marquee_music.dart';
 import 'marquee_theme.dart';
 
 /// Whether [entry] draws as a pill rather than as text.
@@ -157,6 +158,27 @@ class MarqueeInfoLine extends StatelessWidget {
         if (item.type == 'Series') {
           final count = item.childCount;
           return [if (count != null) l10n.seasonCount(count)];
+        }
+        // Jellyfin gives every book a one second runtime, read as "0m".
+        if (item.type == 'Book') return const [];
+        // Music and playlists count what they hold, then its total time,
+        // with no "Ends at": "13 tracks · 1h 14m".
+        if (item.type == 'MusicAlbum' || item.type == 'Playlist') {
+          final tracks = vm.tracks;
+          if (tracks.isEmpty) return const [];
+          return [
+            item.type == 'Playlist'
+                ? l10n.marqueeItemCount(tracks.length)
+                : l10n.trackCount(tracks.length),
+            ?marqueeTotalLabel(tracks),
+          ];
+        }
+        if (item.type == 'MusicArtist') {
+          return [
+            if (vm.albums.isNotEmpty) l10n.spotlightAlbumsCount(vm.albums.length),
+            if (vm.tracks.isNotEmpty) l10n.trackCount(vm.tracks.length),
+            ?marqueeTotalLabel(vm.tracks),
+          ];
         }
         final runtime = item.runtime;
         if (runtime == null || runtime <= Duration.zero) return const [];

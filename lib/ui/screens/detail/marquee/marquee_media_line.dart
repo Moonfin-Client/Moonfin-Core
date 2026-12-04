@@ -80,6 +80,9 @@ class MarqueeMediaLine extends StatelessWidget {
         _part(Icons.subtitles_outlined, lang, style, iconSize),
       if (showResolution)
         if (_resolution(streams) case final res?) Text(res, style: style),
+      // A book or an audiobook has no picture to name: its format instead.
+      if (item.type == 'Book' || item.type == 'AudioBook')
+        if (_format(source) case final format?) Text(format, style: style),
       if (formatMediaSourceSize((source['Size'] as num?)?.toInt() ?? 0)
           case final size?)
         Text(size, style: style),
@@ -109,6 +112,15 @@ class MarqueeMediaLine extends StatelessWidget {
   );
 
   /// "4K", "1080p", with "HDR" or the HDR kind when the video has one.
+  /// "EPUB", "M4B": the file's container, the first one when it lists
+  /// several.
+  String? _format(Map<String, dynamic> source) {
+    final container = (source['Container'] as String?)?.split(',').first.trim();
+    return container == null || container.isEmpty
+        ? null
+        : container.toUpperCase();
+  }
+
   String? _resolution(List<Map<String, dynamic>> streams) {
     final res = resolutionFromStreams(streams);
     if (res == null) return null;
@@ -117,5 +129,33 @@ class MarqueeMediaLine extends StatelessWidget {
     return range == null || range.isEmpty || range == 'SDR'
         ? res
         : '$res $range';
+  }
+}
+
+/// Plain parts in the media line's look, for a page with no file of its
+/// own: a playlist's "1 film · 2 episodes · 3 tracks".
+class MarqueeTextLine extends StatelessWidget {
+  final List<String> parts;
+  final MarqueeMetrics metrics;
+
+  const MarqueeTextLine({
+    super.key,
+    required this.parts,
+    required this.metrics,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (parts.isEmpty) return const SizedBox.shrink();
+    final style = TextStyle(
+      fontSize: metrics.infoFont,
+      fontWeight: FontWeight.w600,
+      color: MarqueeTheme.muted,
+    );
+    return Text(
+      parts.join('  ·  '),
+      textAlign: metrics.isPhone ? TextAlign.center : TextAlign.start,
+      style: style,
+    );
   }
 }

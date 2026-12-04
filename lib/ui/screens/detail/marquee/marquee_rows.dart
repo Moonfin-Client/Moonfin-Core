@@ -35,6 +35,9 @@ class MarqueeCard {
   /// so the row stays where it is.
   final bool selected;
 
+  /// Drawn over the whole image, for a card that has none (a chapter).
+  final Widget? art;
+
   /// A button at the bottom left of the image, for the mouse: play an
   /// episode, open a season. Null for none.
   final ({IconData icon, String tooltip, VoidCallback onTap})? action;
@@ -62,6 +65,7 @@ class MarqueeCard {
     this.onLongPress,
     this.onHover,
     this.selected = false,
+    this.art,
     this.action,
     this.isPlayed = false,
     this.playedPercentage,
@@ -287,6 +291,9 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
   /// row (the row's own focus brings its card to the start). The arrows go
   /// on from that card, and Select acts on it.
   final _clickNode = FocusNode(debugLabel: 'marquee-row-click');
+
+  /// Whether the row itself has focus (the remote or the keyboard).
+  bool _rowFocused = false;
   int _clicked = 0;
 
   @override
@@ -398,6 +405,7 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
               onVerticalNavigation: onVertical,
               onFocusChange: (has) {
                 if (!has) _reported = null;
+                if (has != _rowFocused) setState(() => _rowFocused = has);
               },
               onIndexChanged: onFocusIndex == null
                   ? null
@@ -426,7 +434,11 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                       subtitle: card.subtitle,
                       imageUrl: card.imageUrl,
                       externalIsFocused:
-                          (focused || card.selected) && !m.isPhone,
+                          // While the row has focus, focus alone is lit: the
+                          // pick lags focus by a moment, and two boxes would
+                          // show as focus moves on.
+                          (focused || (card.selected && !_rowFocused)) &&
+                          !m.isPhone,
                       focusColor: focusColor,
                       cardFocusExpansion: expansion,
                       isPlayed: card.isPlayed,
@@ -439,6 +451,8 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                       itemType: card.itemType,
                       posterBadgeItemId: card.badgeItemId,
                       imageOverlays: [
+                        if (card.art case final art?)
+                          Positioned.fill(child: art),
                         if (card.seerr)
                           const Positioned(
                             top: 4,
@@ -585,6 +599,66 @@ class _CardAction extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The face of a chapter's card, which has no image: a check when done and
+/// its own progress along the foot. The card itself writes the chapter's
+/// name across it.
+class MarqueeChapterTile extends StatelessWidget {
+  final bool done;
+
+  /// How far through it, 0 to 1.
+  final double progress;
+  final MarqueeMetrics metrics;
+
+  const MarqueeChapterTile({
+    super.key,
+    required this.done,
+    required this.progress,
+    required this.metrics,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final m = metrics;
+    final fill = progress.clamp(0.0, 1.0);
+    return ColoredBox(
+      color: MarqueeTheme.placeholder,
+      child: Stack(
+        children: [
+          if (done)
+            Positioned(
+              right: 8 * m.scale,
+              top: 8 * m.scale,
+              child: Icon(
+                Icons.check_rounded,
+                size: 18 * m.scale,
+                color: MarqueeTheme.faint,
+              ),
+            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 4,
+            child: Stack(
+              children: [
+                Positioned.fill(child: ColoredBox(color: MarqueeTheme.bar)),
+                if (fill > 0)
+                  FractionallySizedBox(
+                    widthFactor: fill,
+                    heightFactor: 1,
+                    child: ColoredBox(
+                      color: done ? MarqueeTheme.faint : MarqueeTheme.accent,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

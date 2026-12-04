@@ -25,6 +25,7 @@ import 'package:moonfin/preference/preference_constants.dart'
     show DetailScreenStyle, RecommendationSystemSource;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_lists.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_phone_episodes.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_series.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_tabs.dart';
@@ -60,9 +61,28 @@ class _ItemsApi extends Mock implements ItemsApi {
   /// A collection's members, for every `getItems` the page makes.
   List<Map<String, dynamic>>? members;
 
+  /// Items by the first type a `getItems` asks for: an album's tracks
+  /// ('Audio'), an artist's albums ('MusicAlbum'). A playlist's entries
+  /// come from [members].
+  Map<String, List<Map<String, dynamic>>> byType = {};
+
   @override
   dynamic noSuchMethod(Invocation invocation) {
     final members = this.members;
+    final types = invocation.namedArguments[#includeItemTypes] as List?;
+    final typed = types == null ? null : byType[types.first];
+    if (invocation.memberName == #getItems && typed != null) {
+      return Future.value(<String, dynamic>{
+        'Items': typed,
+        'TotalRecordCount': typed.length,
+      });
+    }
+    if (invocation.memberName == #getPlaylistItems && members != null) {
+      return Future.value(<String, dynamic>{
+        'Items': members,
+        'TotalRecordCount': members.length,
+      });
+    }
     if (invocation.memberName == #getItems && members != null) {
       return Future.value(<String, dynamic>{
         'Items': members,
@@ -287,6 +307,10 @@ void main() {
                     path: Destinations.videoPlayer,
                     builder: (_, _) => const Text('player'),
                   ),
+                  GoRoute(
+                    path: Destinations.audioPlayer,
+                    builder: (_, _) => const Text('audio player'),
+                  ),
                 ],
               ),
             )
@@ -345,24 +369,38 @@ void main() {
     'UserData': {'Played': played},
   };
 
-  testWidgets('a picked episode keeps the last one in the hero until it is '
-      'in', (tester) async {
+  testWidgets('a picked episode shows its card at once, the last one\'s '
+      'strip standing in, dimmed, until it is in', (tester) async {
     await openShow(tester);
     await tester.tap(find.text('Season 2').first);
     await tester.pump(const Duration(milliseconds: 600));
     itemsApi.pending['ep-2-1']!.complete(episode(2, 1));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Overview 2.1'), findsOneWidget);
+    double stripOpacity() => tester
+        .widget<AnimatedOpacity>(
+          find
+              .ancestor(
+                of: find.byType(DetailActionButtons),
+                matching: find.byType(AnimatedOpacity),
+              )
+              .first,
+        )
+        .opacity;
+    expect(stripOpacity(), 1);
 
     await tester.tap(find.text('E2 · Episode 2.2'));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('S2 · E1 · Episode 2.1'), findsOneWidget);
-    expect(find.text('Overview 2.1'), findsOneWidget);
+    // The text is the new card's straight away; E1's strip waits, dimmed.
+    expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
+    expect(find.text('Overview 2.1'), findsNothing);
+    expect(stripOpacity(), lessThan(1));
 
     itemsApi.pending['ep-2-2']!.complete(episode(2, 2));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
     expect(find.text('Overview 2.2'), findsOneWidget);
+    expect(stripOpacity(), 1);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
@@ -993,6 +1031,753 @@ void main() {
     await tester.tap(find.text('Cast & Crew'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Actor of Towers'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('on TV a neighbour loading leaves the page alone, and cards '
+      'passed over load nothing', (tester) async {
+    itemsApi.perSeason = 8;
+    await openShow(tester, layout: InterfaceLayout.tv);
+    await tester.pump(const Duration(seconds: 1));
+    Focus.of(tester.element(find.text('Season 2').first)).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump(const Duration(milliseconds: 600));
+    itemsApi.pending['ep-2-1']!.complete(episode(2, 1));
+    await tester.pump(const Duration(milliseconds: 600));
+    // E1 settled: its neighbour E2 is loading.
+    expect(itemsApi.pending.keys, contains('ep-2-2'));
+
+    // E2 coming in is off screen: the page doesn't rebuild for it.
+    final tabs = tester.widget(find.byType(MarqueeTabs));
+    itemsApi.pending['ep-2-2']!.complete(episode(2, 2));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(identical(tester.widget(find.byType(MarqueeTabs)), tabs), isTrue);
+
+    // Five quick moves, E1 to E6: only E6 and its neighbours load.
+    for (var i = 0; i < 5; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('S2 · E6 · Episode 2.6'), findsOneWidget);
+    expect(itemsApi.pending.keys, containsAll(['ep-2-5', 'ep-2-6', 'ep-2-7']));
+    expect(itemsApi.pending.keys, isNot(contains('ep-2-3')));
+    expect(itemsApi.pending.keys, isNot(contains('ep-2-4')));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('on TV moving along the episodes lights one card at a time',
+      (tester) async {
+    itemsApi.perSeason = 8;
+    await openShow(tester, layout: InterfaceLayout.tv);
+    await tester.pump(const Duration(seconds: 1));
+    Focus.of(tester.element(find.text('Season 2').first)).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump(const Duration(milliseconds: 600));
+    List<String> lit() => [
+      for (final e in find.byType(MediaCard).evaluate())
+        if ((e.widget as MediaCard).externalIsFocused ?? false)
+          (e.widget as MediaCard).title ?? "",
+    ];
+    expect(lit(), ['E1 · Episode 2.1']);
+
+    // Before the pick catches up, E1 is still the pick: only E2 is lit.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(lit(), ['E2 · Episode 2.2']);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(lit(), ['E2 · Episode 2.2']);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('an audiobook: its cover, its chapters in a row on the first '
+      'tab with the current one marked, and a chapter plays from there', (
+    tester,
+  ) async {
+    const minute = 60 * 10000000;
+    Map<String, dynamic> file(String name, Map<String, dynamic> user) => {
+      'Id': name,
+      'Name': name,
+      'Type': 'Audio',
+      'RunTimeTicks': 30 * minute,
+      'UserData': user,
+    };
+    itemsApi.members = [
+      file('Launch', {'Played': true}),
+      file('Orbit', {'Played': false, 'PlaybackPositionTicks': 10 * minute}),
+      file('Landing', {'Played': false}),
+    ];
+    final playback = GetIt.instance<PlaybackManager>();
+    when(
+      () => playback.playItems(any(), startIndex: any(named: 'startIndex')),
+    ).thenAnswer((_) async {});
+    await openShow(
+      tester,
+      withPlayer: true,
+      item: {
+        'Id': 'show',
+        'Name': 'Project Hail Mary',
+        'Type': 'AudioBook',
+        'IsFolder': true,
+        'Author': 'Andy Weir',
+        'RunTimeTicks': 90 * minute,
+      },
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('NOW PLAYING'), findsOneWidget);
+    expect(find.text('Andy Weir'), findsOneWidget);
+    expect(find.text('Audiobook'), findsOneWidget);
+    expect(find.text('2 / 3'), findsOneWidget);
+    expect(find.text('Chapters · 3'), findsOneWidget);
+    expect(find.byType(MarqueeChapterTile), findsNWidgets(3));
+    // Resuming the second chapter, twenty minutes of it left, fifty of the
+    // book.
+    expect(find.text('Chapter 2 of 3 · 50m left'), findsOneWidget);
+    expect(find.text('20:00 remaining'), findsOneWidget);
+    // The first is done.
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.text('30:00'), findsNWidgets(2));
+
+    await tester.tap(find.text('Landing'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    final played = verify(
+      () => playback.playItems(
+        captureAny(),
+        startIndex: captureAny(named: 'startIndex'),
+      ),
+    ).captured;
+    expect([for (final i in played.first as List) (i as AggregatedItem).name], [
+      'Launch',
+      'Orbit',
+      'Landing',
+    ]);
+    expect(played.last, 2);
+    expect(find.text('audio player'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a book: its cover beside the title, its author and series '
+      'under it, and how far in on the ticket', (tester) async {
+    await openShow(
+      tester,
+      item: {
+        'Id': 'show',
+        'Name': 'Dune Messiah',
+        'Type': 'Book',
+        'Author': 'Frank Herbert',
+        'SeriesName': 'Dune Chronicles',
+        'IndexNumber': 2,
+        'UserData': {'Played': false, 'PlayedPercentage': 46.0},
+      },
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('NOW READING'), findsOneWidget);
+    expect(find.text('Dune Messiah'), findsWidgets);
+    expect(
+      find.text('Frank Herbert · Dune Chronicles, book 2'),
+      findsOneWidget,
+    );
+    expect(find.text('46%'), findsOneWidget);
+    // The title sits beside the cover, not under it.
+    final title = tester.getTopLeft(find.text('Dune Messiah').first);
+    final kicker = tester.getBottomLeft(find.text('NOW READING'));
+    expect(title.dx, greaterThan(kicker.dx + 100));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('an audiobook with a series id: the other books of its series '
+      'on the first tab', (tester) async {
+    Map<String, dynamic> book(String id, String name) => {
+      'Id': id,
+      'Name': name,
+      'Type': 'AudioBook',
+      'SeriesId': 'series-dcc',
+    };
+    itemsApi.members = [
+      book('b1', 'Dungeon Crawler Carl'),
+      book('show', "Carl's Doomsday Scenario"),
+      book('b3', 'The Dungeon Anarchist'),
+    ];
+    await openShow(
+      tester,
+      item: {
+        'Id': 'show',
+        'Name': "Carl's Doomsday Scenario",
+        'Type': 'AudioBook',
+        'SeriesId': 'series-dcc',
+        'SeriesName': 'Dungeon Crawler Carl',
+      },
+    );
+    // The parental gate reads the series' rating first.
+    itemsApi.pending['series-dcc']!.complete({
+      'Id': 'series-dcc',
+      'Name': 'Dungeon Crawler Carl',
+      'Type': 'BookSeries',
+    });
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Dungeon Crawler Carl · 3'), findsOneWidget);
+    expect(find.text('The Dungeon Anarchist'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('on desktop a book picked in the series row takes the hero '
+      'in place, the synopsis beside the cover, nothing below moving', (
+    tester,
+  ) async {
+    Map<String, dynamic> book(String id, String name, {String? overview}) => {
+      'Id': id,
+      'Name': name,
+      'Type': 'AudioBook',
+      'SeriesId': 'series-dcc',
+      'SeriesName': 'Dungeon Crawler Carl',
+      'Author': 'Matt Dinniman',
+      'Overview': ?overview,
+    };
+    itemsApi.members = [
+      book('b1', 'Dungeon Crawler Carl'),
+      book('show', 'The Gate', overview: 'Carl and Donut go down.'),
+      book('b3', 'The Anarchist'),
+    ];
+    await openShow(
+      tester,
+      item: book('show', 'The Gate', overview: 'Carl and Donut go down.'),
+    );
+    itemsApi.pending['series-dcc']!.complete({
+      'Id': 'series-dcc',
+      'Name': 'Dungeon Crawler Carl',
+      'Type': 'BookSeries',
+    });
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    // The synopsis sits beside the cover, under the title.
+    final synopsis = tester.getTopLeft(find.text('Carl and Donut go down.'));
+    final kicker = tester.getBottomLeft(find.text('NOW PLAYING'));
+    expect(synopsis.dx, greaterThan(kicker.dx + 100));
+    Offset strip() => tester.getTopLeft(find.byType(DetailActionButtons));
+    final before = strip();
+    expect(find.text('The Anarchist'), findsOneWidget);
+
+    // A click shows the book in the hero at once, from its card.
+    await tester.tap(find.text('The Anarchist'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('The Anarchist'), findsNWidgets(2));
+    expect(find.text('NOW PLAYING'), findsOneWidget);
+    expect(find.text('Carl and Donut go down.'), findsNothing);
+    expect(strip(), before);
+
+    // Then from its own model, still in place.
+    itemsApi.pending['b3']!.complete(book('b3', 'The Anarchist'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('The Anarchist'), findsNWidgets(2));
+    expect(strip(), before);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('the chapter row follows the picked audiobook, the last one '
+      'standing in while its own load', (tester) async {
+    const minute = 60 * 10000000;
+    Map<String, dynamic> book(String id, String name, int chapters) => {
+      'Id': id,
+      'Name': name,
+      'Type': 'AudioBook',
+      'SeriesId': 'series-dcc',
+      'SeriesName': 'Dungeon Crawler Carl',
+      'RunTimeTicks': chapters * 10 * minute,
+      'Chapters': [
+        for (var i = 0; i < chapters; i++)
+          {'Name': '$name part ${i + 1}', 'StartPositionTicks': i * 10 * minute},
+      ],
+    };
+    itemsApi.members = [book('show', 'One', 2), book('b2', 'Two', 3)];
+    await openShow(tester, item: book('show', 'One', 2));
+    itemsApi.pending['series-dcc']!.complete({
+      'Id': 'series-dcc',
+      'Name': 'Dungeon Crawler Carl',
+      'Type': 'BookSeries',
+    });
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Chapters · 2'), findsOneWidget);
+
+    // Picked: its chapters aren't in yet, the page's stay.
+    await tester.tap(find.text('Two'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Chapters · 2'), findsOneWidget);
+
+    itemsApi.pending['b2']!.complete(book('b2', 'Two', 3));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Chapters · 3'), findsOneWidget);
+    expect(find.text('Two part 3'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('on TV a picked book without a synopsis leaves the strip '
+      'where it was', (tester) async {
+    Map<String, dynamic> book(String id, String name, {String? overview}) => {
+      'Id': id,
+      'Name': name,
+      'Type': 'Book',
+      'SeriesId': 'series-d',
+      'SeriesName': 'Dune',
+      'Overview': ?overview,
+    };
+    itemsApi.members = [
+      book('show', 'Dune', overview: 'Spice. ' * 40),
+      book('b2', 'A very long title that would never fit on a single line'),
+    ];
+    await openShow(
+      tester,
+      layout: InterfaceLayout.tv,
+      item: book('show', 'Dune', overview: 'Spice. ' * 40),
+    );
+    itemsApi.pending['series-d']!.complete({
+      'Id': 'series-d',
+      'Name': 'Dune',
+      'Type': 'BookSeries',
+    });
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    Offset strip() => tester.getTopLeft(find.byType(DetailActionButtons));
+    final before = strip();
+
+    await tester.tap(
+      find
+          .text('A very long title that would never fit on a single line')
+          .first,
+    );
+    await tester.pump();
+    itemsApi.pending['b2']!.complete(
+      book('b2', 'A very long title that would never fit on a single line'),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(strip(), before);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('on TV the chapter row takes focus on the current one, and '
+      'Select plays from the one focused', (tester) async {
+    const minute = 60 * 10000000;
+    Map<String, dynamic> file(String name, Map<String, dynamic> user) => {
+      'Id': name,
+      'Name': name,
+      'Type': 'Audio',
+      'RunTimeTicks': 30 * minute,
+      'UserData': user,
+    };
+    itemsApi.members = [
+      file('Launch', {'Played': true}),
+      file('Orbit', {'Played': false, 'PlaybackPositionTicks': 10 * minute}),
+      file('Landing', {'Played': false}),
+      file('Home', {'Played': false}),
+    ];
+    final playback = GetIt.instance<PlaybackManager>();
+    when(
+      () => playback.playItems(any(), startIndex: any(named: 'startIndex')),
+    ).thenAnswer((_) async {});
+    await openShow(
+      tester,
+      layout: InterfaceLayout.tv,
+      withPlayer: true,
+      item: {
+        'Id': 'show',
+        'Name': 'Project Hail Mary',
+        'Type': 'AudioBook',
+        'IsFolder': true,
+      },
+    );
+    await tester.pump(const Duration(seconds: 1));
+    List<String> lit() => [
+      for (final e in find.byType(MediaCard).evaluate())
+        if ((e.widget as MediaCard).externalIsFocused ?? false)
+          (e.widget as MediaCard).title ?? '',
+    ];
+
+    // Down from the strip: the row, on the chapter being listened to.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(lit(), ['Orbit']);
+
+    // Right along it.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(lit(), ['Landing']);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    final played = verify(
+      () => playback.playItems(
+        any(),
+        startIndex: captureAny(named: 'startIndex'),
+      ),
+    ).captured;
+    expect(played.single, 2);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  // ---- Music and playlists ---------------------------------------------------
+
+  const minute = 60 * 10000000;
+  Map<String, dynamic> track(String id, String name, {int minutes = 4}) => {
+    'Id': id,
+    'Name': name,
+    'Type': 'Audio',
+    'MediaType': 'Audio',
+    'RunTimeTicks': minutes * minute,
+  };
+  const album = {
+    'Id': 'show',
+    'Name': 'Random Access Memories',
+    'Type': 'MusicAlbum',
+    'ProductionYear': 2013,
+    'AlbumArtists': [
+      {'Id': 'dp', 'Name': 'Daft Punk'},
+    ],
+  };
+
+  testWidgets('an album: its cover and artist, its tracks in two columns, '
+      'the Artist tab with the artist\'s albums, and a track plays from '
+      'there', (tester) async {
+    itemsApi.byType = {
+      'Audio': [
+        track('t1', 'Give Life Back to Music'),
+        track('t2', 'The Game of Love', minutes: 5),
+        track('t3', 'Contact', minutes: 6),
+      ],
+      'MusicAlbum': [
+        {
+          'Id': 'homework',
+          'Name': 'Homework',
+          'Type': 'MusicAlbum',
+          'ProductionYear': 1997,
+        },
+        album,
+      ],
+    };
+    final playback = GetIt.instance<PlaybackManager>();
+    when(
+      () => playback.playItems(any(), startIndex: any(named: 'startIndex')),
+    ).thenAnswer((_) async {});
+    await openShow(tester, withPlayer: true, item: album);
+    itemsApi.pending['dp']!.complete({
+      'Id': 'dp',
+      'Name': 'Daft Punk',
+      'Type': 'MusicArtist',
+    });
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('NOW PLAYING'), findsOneWidget);
+    expect(find.text('Daft Punk'), findsOneWidget);
+    expect(find.text('Album'), findsOneWidget);
+    expect(find.text('Tracklist · 3'), findsOneWidget);
+    // Nothing started: the stub counts the tracks, the info line too.
+    expect(find.text('3 tracks'), findsOneWidget);
+    expect(find.textContaining('3 tracks · 15m'), findsOneWidget);
+    expect(find.text('6:00'), findsOneWidget);
+    // Two columns, read down then across: the third track starts the
+    // second.
+    final first = tester.getTopLeft(find.text('Give Life Back to Music'));
+    final third = tester.getTopLeft(find.text('Contact'));
+    expect(third.dx, greaterThan(first.dx + 200));
+    expect(third.dy, first.dy);
+
+    await tester.tap(find.text('Artist'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Homework'), findsOneWidget);
+    expect(find.text('Daft Punk'), findsWidgets);
+    expect(find.text('Tracklist · 3'), findsNothing);
+
+    await tester.tap(find.text('Album'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('The Game of Love'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    final played = verify(
+      () => playback.playItems(
+        captureAny(),
+        startIndex: captureAny(named: 'startIndex'),
+      ),
+    ).captured;
+    expect((played.first as List).length, 3);
+    expect(played.last, 1);
+    expect(find.text('audio player'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('an album resuming: Track N on the ticket and that track '
+      'marked', (tester) async {
+    itemsApi.byType = {
+      'Audio': [
+        {
+          ...track('t1', 'One'),
+          'UserData': {'Played': true},
+        },
+        {
+          ...track('t2', 'Two'),
+          'UserData': {'Played': false, 'PlaybackPositionTicks': minute},
+        },
+      ],
+    };
+    await openShow(
+      tester,
+      item: {
+        ...album,
+        'UserData': {'Played': false, 'PlayedPercentage': 50.0},
+      },
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Track 2'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('an artist: albums oldest first on the first tab, how many on '
+      'the kicker and the ticket', (tester) async {
+    itemsApi.byType = {
+      'MusicAlbum': [
+        {
+          'Id': 'ram',
+          'Name': 'Random Access Memories',
+          'Type': 'MusicAlbum',
+          'ProductionYear': 2013,
+        },
+        {
+          'Id': 'homework',
+          'Name': 'Homework',
+          'Type': 'MusicAlbum',
+          'ProductionYear': 1997,
+        },
+      ],
+      'Audio': [track('t1', 'Da Funk')],
+    };
+    await openShow(
+      tester,
+      item: {
+        'Id': 'show',
+        'Name': 'Daft Punk',
+        'Type': 'MusicArtist',
+        'ProductionLocations': ['Paris, France'],
+        'PremiereDate': '1993-01-01T00:00:00Z',
+        'EndDate': '2021-02-22T00:00:00Z',
+      },
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('NOW PLAYING · 2 ALBUMS'), findsOneWidget);
+    expect(find.text('Paris, France · 1993–2021'), findsOneWidget);
+    expect(find.text('2 albums'), findsWidgets);
+    expect(find.text('Albums · 2'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Homework')).dx,
+      lessThan(tester.getTopLeft(find.text('Random Access Memories')).dx),
+    );
+    for (final tab in ['Artist', 'Similar', 'Details']) {
+      expect(
+        find.descendant(of: find.byType(MarqueeTabs), matching: find.text(tab)),
+        tab == 'Details' ? findsNothing : findsOneWidget,
+        reason: tab,
+      );
+    }
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a playlist: its entries in order with thumbnails, what it '
+      'holds on the media line, and an entry plays from there', (tester) async {
+    itemsApi.members = [
+      {
+        'Id': 'arrival',
+        'Name': 'Arrival',
+        'Type': 'Movie',
+        'ProductionYear': 2016,
+        'RunTimeTicks': 116 * minute,
+      },
+      {
+        'Id': 'bee',
+        'Name': 'Bit by a Dead Bee',
+        'Type': 'Episode',
+        'SeriesName': 'Breaking Bad',
+        'ParentIndexNumber': 2,
+        'IndexNumber': 3,
+        'RunTimeTicks': 47 * minute,
+      },
+      {
+        ...track('lucky', 'Get Lucky', minutes: 6),
+        'Album': 'Random Access Memories',
+        'AlbumArtists': [
+          {'Id': 'dp', 'Name': 'Daft Punk'},
+        ],
+      },
+    ];
+    final playback = GetIt.instance<PlaybackManager>();
+    when(
+      () => playback.playItems(any(), startIndex: any(named: 'startIndex')),
+    ).thenAnswer((_) async {});
+    // The video launcher checks the start went past preparing.
+    when(() => playback.bringupState).thenReturn(
+      const PlaybackBringupState(phase: PlaybackBringupPhase.ready),
+    );
+    when(() => playback.playbackDeferredToExternalPlayer).thenReturn(false);
+    await openShow(
+      tester,
+      withPlayer: true,
+      item: {'Id': 'show', 'Name': 'Friday night', 'Type': 'Playlist'},
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('NOW PLAYING · 3 ITEMS'), findsOneWidget);
+    expect(find.text('Items · 3'), findsOneWidget);
+    expect(find.text('3 items'), findsWidgets);
+    expect(find.text('1 film  ·  1 episode  ·  1 track'), findsOneWidget);
+    expect(find.text('Movie · 2016'), findsOneWidget);
+    expect(find.text('Breaking Bad · S2 · E3'), findsOneWidget);
+    expect(find.text('Daft Punk · Random Access Memories'), findsOneWidget);
+    expect(find.text('1h 56m'), findsOneWidget);
+    expect(find.text('6:00'), findsOneWidget);
+    // In the playlist's own order.
+    expect(
+      tester.getTopLeft(find.text('Arrival')).dy,
+      lessThan(tester.getTopLeft(find.text('Get Lucky')).dy),
+    );
+
+    await tester.tap(find.text('Bit by a Dead Bee'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    final played = verify(
+      () => playback.playItems(
+        captureAny(),
+        startIndex: captureAny(named: 'startIndex'),
+      ),
+    ).captured;
+    expect(played.last, 1);
+    expect(find.text('player'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('on the phone a playlist entry has its ⋮ (the shared track '
+      'menu)', (tester) async {
+    itemsApi.members = [track('lucky', 'Get Lucky')];
+    await openShow(
+      tester,
+      layout: InterfaceLayout.phone,
+      item: {'Id': 'show', 'Name': 'Friday night', 'Type': 'Playlist'},
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    final more = find.descendant(
+      of: find.byType(MarqueeNumberedList),
+      matching: find.byIcon(Icons.more_vert),
+    );
+    expect(more, findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('on TV the track list is one stop: it enters on the track '
+      'Play resumes, the arrows move along, Up leaves at the top', (
+    tester,
+  ) async {
+    itemsApi.byType = {
+      'Audio': [
+        {
+          ...track('t1', 'One'),
+          'UserData': {'Played': true},
+        },
+        {
+          ...track('t2', 'Two'),
+          'UserData': {'Played': false, 'PlaybackPositionTicks': minute},
+        },
+        track('t3', 'Three'),
+      ],
+    };
+    final playback = GetIt.instance<PlaybackManager>();
+    when(
+      () => playback.playItems(any(), startIndex: any(named: 'startIndex')),
+    ).thenAnswer((_) async {});
+    await openShow(
+      tester,
+      layout: InterfaceLayout.tv,
+      withPlayer: true,
+      item: {
+        ...album,
+        'UserData': {'Played': false, 'PlayedPercentage': 50.0},
+      },
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    final list = tester.widget<MarqueeNumberedList>(
+      find.byType(MarqueeNumberedList),
+    );
+    // It enters on Two, the track Play resumes (index 1). Three tracks in
+    // two columns: One and Two, then Three.
+    list.node.requestFocus();
+    await tester.pump();
+    // Up to One, and Up again leaves the list for the strip.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(list.node.hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(list.node.hasFocus, isFalse);
+
+    // Back in, on Two again: Up to One, Right to Three, Select plays it.
+    list.node.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    final played = verify(
+      () => playback.playItems(
+        captureAny(),
+        startIndex: captureAny(named: 'startIndex'),
+      ),
+    ).captured;
+    expect(played.last, 2);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));

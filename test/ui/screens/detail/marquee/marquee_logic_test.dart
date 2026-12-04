@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/l10n/app_localizations_en.dart';
 import 'package:moonfin/preference/detail_metadata_layout.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_collection.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_detail_content.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_info_line.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_hero.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_layout.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_loaders.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_music.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_series.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_tabs.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_ticket.dart';
@@ -149,6 +153,28 @@ void main() {
         MarqueeTab.people,
         MarqueeTab.details,
       ]);
+    });
+
+    test('a book or an audiobook keeps its series and chapters on its '
+        'first tab', () {
+      const tabs = [MarqueeTab.main, MarqueeTab.similar, MarqueeTab.details];
+      expect(marqueeTabsFor('AudioBook'), tabs);
+      expect(marqueeTabsFor('Book'), tabs);
+    });
+
+    test('an album has an Artist tab; an artist keeps its albums on its '
+        'first tab; a playlist has only Details beside it', () {
+      expect(marqueeTabsFor('MusicAlbum'), [
+        MarqueeTab.main,
+        MarqueeTab.artist,
+        MarqueeTab.details,
+      ]);
+      expect(marqueeTabsFor('MusicArtist'), [
+        MarqueeTab.main,
+        MarqueeTab.similar,
+        MarqueeTab.details,
+      ]);
+      expect(marqueeTabsFor('Playlist'), [MarqueeTab.main, MarqueeTab.details]);
     });
 
     test('a movie has no Cast & Crew tab, a Seerr title no Extras', () {
@@ -384,5 +410,254 @@ void main() {
       expect(marqueeYearSpan(const []), isNull);
     });
   });
-}
 
+  group('books and audiobooks', () {
+    const minute = 60 * 10000000;
+
+    test('a single-file audiobook\'s chapters run marker to marker', () {
+      final book = AggregatedItem(
+        id: 'b',
+        serverId: 's',
+        rawData: {
+          'Type': 'AudioBook',
+          'RunTimeTicks': 30 * minute,
+          'UserData': {'Played': false, 'PlaybackPositionTicks': 14 * minute},
+          'Chapters': [
+            {'Name': 'Opening', 'StartPositionTicks': 0},
+            {'Name': '', 'StartPositionTicks': 10 * minute},
+            {'Name': 'End', 'StartPositionTicks': 20 * minute},
+          ],
+        },
+      );
+      final chapters = marqueeMarkerChapters(book);
+      expect([for (final c in chapters) c.name], ['Opening', '2', 'End']);
+      expect([for (final c in chapters) c.length?.inMinutes], [10, 10, 10]);
+      expect(chapters[0].played, isTrue);
+      // Stopped four minutes into the second: six left of it.
+      expect(chapters[1].left, const Duration(minutes: 6));
+      expect(marqueeCurrentChapter(chapters), 1);
+      expect([for (final c in chapters) c.progress], [1, 0.4, 0]);
+      // Six minutes of the second, then all of the third.
+      expect(marqueeBookLeft(chapters), const Duration(minutes: 16));
+    });
+
+    test('a folder audiobook\'s current chapter is its file part way, else '
+        'the next one', () {
+      AggregatedItem file(String id, {bool played = false, int ticks = 0}) =>
+          AggregatedItem(
+            id: id,
+            serverId: 's',
+            rawData: {
+              'Id': id,
+              'Name': id,
+              'RunTimeTicks': 10 * minute,
+              'UserData': {'Played': played, 'PlaybackPositionTicks': ticks},
+            },
+          );
+      expect(
+        marqueeCurrentChapter(
+          marqueeFileChapters([file('a', played: true), file('b'), file('c')]),
+        ),
+        1,
+      );
+      expect(
+        marqueeCurrentChapter(
+          marqueeFileChapters([file('a'), file('b', ticks: minute), file('c')]),
+        ),
+        1,
+      );
+      // Nothing started: Play starts at the top, no chapter is current.
+      expect(
+        marqueeCurrentChapter(marqueeFileChapters([file('a'), file('b')])),
+        isNull,
+      );
+    });
+
+    test('a book\'s byline: its author, its series and number', () {
+      final l10n = AppLocalizationsEn();
+      AggregatedItem book(Map<String, dynamic> raw) =>
+          AggregatedItem(id: 'b', serverId: 's', rawData: {'Type': 'Book', ...raw});
+      expect(
+        marqueeByline(
+          book({
+            'Author': 'Frank Herbert',
+            'SeriesName': 'Dune Chronicles',
+            'IndexNumber': 2,
+          }),
+          l10n,
+        ),
+        'Frank Herbert · Dune Chronicles, book 2',
+      );
+      expect(
+        marqueeByline(
+          book({
+            'People': [
+              {'Name': 'Ursula K. Le Guin', 'Type': 'Author'},
+            ],
+          }),
+          l10n,
+        ),
+        'Ursula K. Le Guin',
+      );
+      expect(marqueeByline(book(const {}), l10n), isNull);
+    });
+  });
+
+  group('music and playlists', () {
+    final l10n = AppLocalizationsEn();
+    const minute = 60 * 10000000;
+    AggregatedItem track(String name, {Map<String, dynamic>? user}) =>
+        _item({
+          'Name': name,
+          'Type': 'Audio',
+          'RunTimeTicks': 4 * minute,
+          'UserData': ?user,
+        });
+
+    test('an album resumes on the first track started and not finished', () {
+      final tracks = [
+        track('One', user: {'Played': true}),
+        track('Two', user: {'Played': false}),
+        track('Three', user: {'Played': false, 'PlaybackPositionTicks': minute}),
+      ];
+      expect(marqueeAlbumResumeIndex(tracks), 2);
+      expect(marqueeAlbumResumeIndex(tracks.take(2).toList()), isNull);
+    });
+
+    test('the stub: the track an album resumes on, else how many tracks; '
+        'an artist\'s albums; a playlist\'s items', () {
+      final tracks = [
+        track('One', user: {'Played': true}),
+        track('Two', user: {'Played': false, 'PlaybackPositionTicks': minute}),
+      ];
+      final started = _item({
+        'Type': 'MusicAlbum',
+        'UserData': {'Played': false, 'PlayedPercentage': 40.0},
+      });
+      final fresh = _item({'Type': 'MusicAlbum'});
+      String? stub(AggregatedItem item, {List<AggregatedItem>? albums}) =>
+          marqueeMusicStub(
+            item,
+            l10n,
+            tracks: tracks,
+            albums: albums ?? const [],
+          );
+      expect(stub(started), 'Track 2');
+      // Play starts over on an album with nothing in progress.
+      expect(stub(fresh), '2 tracks');
+      expect(
+        stub(_item({'Type': 'MusicArtist'}), albums: [fresh, fresh, fresh]),
+        '3 albums',
+      );
+      expect(stub(_item({'Type': 'Playlist'})), '2 items');
+      expect(
+        marqueeMusicStub(
+          fresh,
+          l10n,
+          tracks: const [],
+          albums: const [],
+        ),
+        isNull,
+      );
+    });
+
+    test('a playlist counts its films, episodes and tracks', () {
+      final items = [
+        _item({'Type': 'Movie'}),
+        _item({'Type': 'Episode'}),
+        _item({'Type': 'Episode'}),
+        track('One'),
+      ];
+      expect(marqueePlaylistKinds(items, l10n), [
+        '1 film',
+        '2 episodes',
+        '1 track',
+      ]);
+    });
+
+    test('a playlist entry says its year, its show and number, or its '
+        'artist and album', () {
+      expect(
+        marqueeEntryLine(
+          _item({'Type': 'Movie', 'ProductionYear': 2016}),
+          l10n,
+        ),
+        'Movie · 2016',
+      );
+      expect(
+        marqueeEntryLine(
+          _item({
+            'Type': 'Episode',
+            'SeriesName': 'Breaking Bad',
+            'ParentIndexNumber': 2,
+            'IndexNumber': 3,
+          }),
+          l10n,
+        ),
+        'Breaking Bad · S2 · E3',
+      );
+      expect(
+        marqueeEntryLine(
+          _item({
+            'Type': 'Audio',
+            'Album': 'Random Access Memories',
+            'AlbumArtists': [
+              {'Id': 'dp', 'Name': 'Daft Punk'},
+            ],
+          }),
+          l10n,
+        ),
+        'Daft Punk · Random Access Memories',
+      );
+    });
+
+    test('an album\'s artist and an artist\'s line', () {
+      expect(
+        marqueeAlbumArtist(
+          _item({
+            'AlbumArtists': [
+              {'Id': 'dp', 'Name': 'Daft Punk'},
+            ],
+          }),
+        ),
+        (id: 'dp', name: 'Daft Punk'),
+      );
+      expect(
+        marqueeAlbumArtist(_item({'AlbumArtist': 'Daft Punk'})),
+        (id: null, name: 'Daft Punk'),
+      );
+      expect(marqueeAlbumArtist(_item(const {})), isNull);
+      expect(
+        marqueeArtistLine(
+          _item({
+            'ProductionLocations': ['Paris, France'],
+            'PremiereDate': '1993-01-01T00:00:00Z',
+            'EndDate': '2021-02-22T00:00:00Z',
+          }),
+        ),
+        'Paris, France · 1993–2021',
+      );
+      expect(marqueeArtistLine(_item(const {})), isNull);
+    });
+
+    test('music and playlists get the cover hero, with their own line '
+        'under the title', () {
+      for (final type in ['MusicAlbum', 'MusicArtist', 'Playlist']) {
+        expect(marqueeHasCoverHero(type), isTrue, reason: type);
+      }
+      expect(
+        marqueeByline(
+          _item({
+            'Type': 'MusicAlbum',
+            'AlbumArtists': [
+              {'Id': 'dp', 'Name': 'Daft Punk'},
+            ],
+          }),
+          l10n,
+        ),
+        'Daft Punk',
+      );
+      expect(marqueeByline(_item({'Type': 'Playlist'}), l10n), 'Playlist');
+    });
+  });
+}
