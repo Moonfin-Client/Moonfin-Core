@@ -641,7 +641,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     }
     final axis = event.axis;
     if (axis == null || _overlayOpen) return;
-    if (PlatformDetection.isWindows &&
+    if (_readsGamepadsInDart &&
         (axis == GamepadAxis.leftStickX ||
             axis == GamepadAxis.leftStickY ||
             axis == GamepadAxis.rightStickX ||
@@ -819,7 +819,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     final ports = await _player.analogStickPorts();
     if (mounted && ports != _analogPorts) {
       setState(() => _analogPorts = ports);
-      if (PlatformDetection.isWindows) _sendWindowsSticks();
+      if (_readsGamepadsInDart) _sendWindowsSticks();
     }
   }
 
@@ -1181,7 +1181,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       if (usesOnScreenControls) {
         await _applyTouchPadType(coreId);
       }
-      if (usesOnScreenControls || PlatformDetection.isWindows) {
+      if (usesOnScreenControls || _readsGamepadsInDart) {
         await _refreshAnalogPorts();
         // The host only knows a port is analog once the core has read a
         // stick, a couple of frames in, so ask again once the game is running.
@@ -1598,7 +1598,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       _overlayBack();
     } else {
       _player.pause();
-      if (PlatformDetection.isWindows) {
+      if (_readsGamepadsInDart) {
         _windowsLeftStick = Offset.zero;
         _windowsRightStick = Offset.zero;
         _gamepadMask = 0;
