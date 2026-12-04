@@ -20018,7 +20018,7 @@
             }
         }
     },
-    "timesUpBackIn": "{minutes, plural, =1{Palaan minuutin kuluttua} other{Aikaisemmin {minutes} minutes}}",
+    "timesUpBackIn": "{minutes, plural, =1{Back in 1 minute} other{Aikaisemmin {minutes} minutes}}",
     "@timesUpBackIn": {
         "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
         "placeholders": {
