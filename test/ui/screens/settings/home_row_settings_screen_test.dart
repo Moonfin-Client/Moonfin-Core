@@ -79,6 +79,50 @@ void main() {
     expect(find.text('Details'), findsOneWidget);
   });
 
+  testWidgets('picking Carousel turns its details on, as without them it '
+      'draws like Modern', (tester) async {
+    await prefs.setHomeRows(
+      const HomeRowsSettings(allType: HomeRowKind.modern, allDetails: false),
+    );
+    await pump(tester, HomeSectionType.resume);
+
+    await tester.tap(find.text('Carousel'));
+    await tester.pumpAndSettle();
+
+    final rows = prefs.homeRowsSettings;
+    expect(rows.kindFor(HomeSectionType.resume), HomeRowKind.carousel);
+    expect(rows.detailsFor(HomeSectionType.resume), isTrue);
+    expect(rows.allDetails, isFalse);
+  });
+
+  testWidgets('All rows set to Carousel turns its details on too', (
+    tester,
+  ) async {
+    await prefs.setHomeRows(
+      const HomeRowsSettings(allType: HomeRowKind.modern, allDetails: false),
+    );
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: ListView(children: const [HomeRowsAllTiles()])),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Row Type'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Carousel').last);
+    await tester.pumpAndSettle();
+
+    final rows = prefs.homeRowsSettings;
+    expect(rows.allType, HomeRowKind.carousel);
+    expect(rows.allDetails, isTrue);
+  });
+
   testWidgets('following All rows again drops the row\'s details and keeps '
       'its image type', (tester) async {
     await prefs.setHomeRows(

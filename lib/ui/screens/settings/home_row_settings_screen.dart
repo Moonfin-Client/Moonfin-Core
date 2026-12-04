@@ -316,7 +316,12 @@ class HomeRowsAllTiles extends StatelessWidget {
                   HomeRowKind.modern => l10n.homeRowTypeModernDescription,
                   HomeRowKind.classic => l10n.homeRowTypeClassicDescription,
                 },
-                settingsFor: (kind) => rows.withAll(type: kind),
+                // Carousel without details draws like Modern, so it brings
+                // its panel with it.
+                settingsFor: (kind) => rows.withAll(
+                  type: kind,
+                  details: kind == HomeRowKind.carousel ? true : null,
+                ),
               ),
               if (_offersDetails(null, rows.allType))
                 _SwitchTile(
@@ -421,9 +426,13 @@ class _HomeRowSettingsScreenState extends State<HomeRowSettingsScreen> {
                 l10n.homeRowTypeClassicPlainDescription,
               HomeRowKind.classic => l10n.homeRowTypeClassicDescription,
             };
+            // Carousel without details draws like Modern, so it brings its
+            // panel with it.
             HomeRowEntry entryFor(HomeRowKind? k) => HomeRowEntry(
               type: k,
-              details: k == null ? null : own.details,
+              details: k == HomeRowKind.carousel
+                  ? true
+                  : (k == null ? null : own.details),
               imageType: own.imageType,
             );
             final entry = SettingsPreviewEntry(
