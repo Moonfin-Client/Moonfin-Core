@@ -998,6 +998,14 @@ void main() {
       expect(silo.calls.where((c) => c.startsWith('GET /api/v2/issues?')), isEmpty);
     });
 
+    test('a failed status read shows as an error, not as no issues', () async {
+      final silo = _Silo({
+        ..._base(),
+        'GET /api/v2/issues/status': _problem(500, 'internal'),
+      });
+      await expectLater(_client(silo).getIssues(), throwsA(isA<DioException>()));
+    });
+
     test('issues turned off after the status read list nothing', () async {
       final silo = _Silo({
         ...routes(),
@@ -1020,6 +1028,7 @@ void main() {
             'comments_shared_with_tracker': true,
             'activity': [
               {'kind': 'comment', 'author': 'admin', 'author_name': 'Sam', 'body': 'Replaced the file.'},
+              {'kind': 'comment', 'author': 'admin', 'author_name': '', 'body': 'Tracker note.'},
               {'kind': 'status', 'author': 'system', 'body': '', 'status_to': 'resolved'},
               {'kind': 'comment', 'author': 'you', 'body': 'Thanks!'},
             ],
@@ -1032,7 +1041,7 @@ void main() {
       final issue = SeerrIssue.fromJson(await client.getIssue(1));
       expect(
         issue.comments.map((c) => '${c.user?.bestName}: ${c.message}'),
-        ['pat: Out of sync.', 'Sam: Replaced the file.', 'pat: Thanks!'],
+        ['pat: Out of sync.', 'Sam: Replaced the file.', 'null: Tracker note.', 'pat: Thanks!'],
       );
       expect(issue.commentsClosed, isTrue);
       expect(issue.commentsSharedWithTracker, isTrue);
@@ -1161,7 +1170,7 @@ void main() {
         expect(silo.headers['DELETE /api/v2/admin/issues/10']?['If-Match'], '"v1"');
       });
 
-      test('a stale change is refused and the issue read again', () async {
+      test('a stale change answers the issue as it is now', () async {
         final silo = _Silo({
           ...routes(admin: true),
           'GET /api/v2/admin/issues/10': (200, adminIssue('open')),
@@ -1171,7 +1180,8 @@ void main() {
         await client.getIssue(10);
         final reads = silo.calls.where((c) => c == 'GET /api/v2/admin/issues/10').length;
 
-        await expectLater(client.setIssueStatus(10, 'resolved'), throwsA(isA<DioException>()));
+        final now = SeerrIssue.fromJson(await client.setIssueStatus(10, 'resolved'));
+        expect(now.isOpen, isTrue);
         expect(
           silo.calls.where((c) => c == 'GET /api/v2/admin/issues/10').length,
           reads + 1,

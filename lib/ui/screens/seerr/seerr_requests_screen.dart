@@ -2224,7 +2224,8 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
     final typeLine = scope.isEmpty
         ? _issueTypeLabel(l10n, issue).toUpperCase()
         : '${_issueTypeLabel(l10n, issue).toUpperCase()} · $scope';
-    final replyCount = issue.comments.length - 1;
+    // Silo's threads hold every reporter's words, so they aren't counted.
+    final replyCount = issue.siloScope == null ? issue.comments.length - 1 : 0;
 
     return _CardActionFocus(
       cardFocus: _cardFocus,
@@ -2406,6 +2407,9 @@ class _IssueStatusChip extends StatelessWidget {
           : l10n.resolvedStatus,
       color: isOpen
           ? AppColorScheme.statusPending
+          : issue.dismissed
+          // Closed without a fix, which isn't a success.
+          ? AppColorScheme.onSurface.withValues(alpha: 0.54)
           : AppColorScheme.statusAvailable,
     );
   }
@@ -2548,9 +2552,12 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
                   for (final (index, comment) in issue.comments.indexed)
                     _CommentBubble(
                       // The first comment is the description, written by
-                      // whoever reported the issue.
+                      // whoever reported the issue. Silo names its authors,
+                      // so one without a name is its tracker or the server.
                       author: comment.user?.bestName ??
-                          (index == 0 ? issue.createdBy?.bestName : null) ??
+                          (index == 0 && issue.siloScope == null
+                              ? issue.createdBy?.bestName
+                              : null) ??
                           l10n.unknown,
                       message: comment.message ?? '',
                     ),

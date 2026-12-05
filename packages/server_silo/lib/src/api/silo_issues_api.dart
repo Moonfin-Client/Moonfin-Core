@@ -11,7 +11,6 @@ class SiloIssueStatus {
     required this.categories,
     required this.sharedWithTracker,
     this.commentsSupported = false,
-    this.commentsSharedWithTracker = false,
   });
 
   factory SiloIssueStatus.fromJson(Map<String, dynamic> json) {
@@ -24,7 +23,6 @@ class SiloIssueStatus {
           : const [],
       sharedWithTracker: json['shared_with_tracker'] == true,
       commentsSupported: json['comments_supported'] == true,
-      commentsSharedWithTracker: json['comments_shared_with_tracker'] == true,
     );
   }
 
@@ -61,9 +59,6 @@ class SiloIssueStatus {
 
   /// Reporters can comment on their reports.
   final bool commentsSupported;
-
-  /// Comments on new reports also go to that tracker.
-  final bool commentsSharedWithTracker;
 
   bool get canReport =>
       allowed && state == 'available' && categories.isNotEmpty;

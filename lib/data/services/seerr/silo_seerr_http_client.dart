@@ -256,7 +256,10 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
       // what the viewer may act on, so the actions come with each issue
       // instead of from managing issues, which would also offer Seerr's own
       // report button.
-      if ((await _issuesStatus()).state == 'available') {
+      final issues = await _issuesStatus().catchError(
+        (Object _) => SiloIssueStatus.off,
+      );
+      if (issues.state == 'available') {
         permissions |= SeerrPermission.viewIssues;
       }
     }
@@ -1200,15 +1203,12 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
   final Set<int> _trackerShared = {};
 
   /// Read again with each first page, so issues turned off or on show on the
-  /// next visit.
+  /// next visit. A failed read throws, so the list shows its error and not
+  /// an empty list.
   Future<SiloIssueStatus> _issuesStatus({bool refresh = false}) async {
     final known = _issueStatus;
     if (known != null && !refresh) return known;
-    try {
-      return _issueStatus = await _silo.issuesApi.status();
-    } catch (_) {
-      return known ?? SiloIssueStatus.off;
-    }
+    return _issueStatus = await _silo.issuesApi.status();
   }
 
   static int _issueTypeOf(Object? category) => switch (category) {
@@ -1222,10 +1222,11 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
 
   Map<String, Object?> get _meAsAuthor => {'id': _me, 'displayName': ?_myName};
 
-  Map<String, Object?> _author(String? name) => {
-    'id': name == null ? 0 : _nameId(name),
-    'displayName': ?name,
-  };
+  /// Null without a name (a tracker or the server), which the thread words
+  /// in the viewer's language.
+  Map<String, Object?>? _author(String? name) => name == null || name.isEmpty
+      ? null
+      : {'id': _nameId(name), 'displayName': name};
 
   /// A timeline entry as a Seerr comment, or null for one with nothing to
   /// read (a status change without a note).
@@ -1234,9 +1235,7 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
     if (body.isEmpty) return null;
     final name = a['author_name']?.toString();
     return {
-      'user': a['author'] == 'you'
-          ? _meAsAuthor
-          : _author(name == null || name.isEmpty ? null : name),
+      'user': a['author'] == 'you' ? _meAsAuthor : _author(name),
       'message': body,
       'createdAt': a['created_at'],
     };
@@ -1428,7 +1427,9 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
 
   /// [status] is Seerr's `resolved` or `open`. A user's resolve is Silo's
   /// "fixed for me", which only leaves the admins a note when others
-  /// reported the same problem.
+  /// reported the same problem. An admin's change Silo refuses as stale
+  /// answers the issue as it is now, so the thread shows what changed
+  /// before the admin tries again.
   @override
   Future<Map<String, dynamic>> setIssueStatus(int issueId, String status) async {
     final path = await _issuePath(issueId);
@@ -1438,14 +1439,18 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
       final data = response.data;
       return data is Map ? _issue(data, queue: false) : getIssue(issueId);
     }
-    await _guarded(
-      issueId,
-      (options) => _dio.patch<dynamic>(
-        '$_api$path',
-        data: {'status': status == 'open' ? 'open' : 'resolved'},
-        options: options,
-      ),
-    );
+    try {
+      await _guarded(
+        issueId,
+        (options) => _dio.patch<dynamic>(
+          '$_api$path',
+          data: {'status': status == 'open' ? 'open' : 'resolved'},
+          options: options,
+        ),
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode != 412) rethrow;
+    }
     // The answer leaves out the reports and timeline the thread shows.
     return getIssue(issueId);
   }
@@ -1472,19 +1477,13 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
   }
 
   /// Sends an admin change with the issue's last-read validator, so a change
-  /// someone else made since isn't overwritten. When Silo refuses it as
-  /// stale, the issue is read again so the thread shows the change.
+  /// someone else made since isn't overwritten (Silo answers 412).
   Future<void> _guarded(
     int issueId,
     Future<Response<dynamic>> Function(Options options) send,
   ) async {
     if (!_issueEtags.containsKey(issueId)) await getIssue(issueId);
-    try {
-      await send(Options(headers: {'If-Match': ?_issueEtags[issueId]}));
-    } on DioException catch (e) {
-      if (e.response?.statusCode == 412) await getIssue(issueId);
-      rethrow;
-    }
+    await send(Options(headers: {'If-Match': ?_issueEtags[issueId]}));
   }
 
   // Watchlist.
