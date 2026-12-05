@@ -3001,7 +3001,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return 'Encara s\'està cercant a $sources';
   }
 
   @override
@@ -19741,10 +19741,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get originalTitleModeParentheses => 'Mostra entre parèntesis';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Pàgina única';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Doble pàgina';
 
   @override
   String get readerLayoutVertical => 'Vertical';
@@ -19756,31 +19756,31 @@ class AppLocalizationsCa extends AppLocalizations {
   String get readerLeftToRight => 'D\'esquerra a dreta';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Miniatures';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'Subratlla';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'S\'ha desat el subratllat';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Text seleccionat';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Cerca al document';
 
   @override
   String get readerContents => 'Continguts';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Subratllats';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Encara no hi ha cap subratllat';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Configuració de lectura';
 
   @override
   String get readerThemeOriginal => 'Original';
@@ -19816,40 +19816,40 @@ class AppLocalizationsCa extends AppLocalizations {
   String get readerBold => 'Negreta';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Desplaçament';
 
   @override
   String get readerInvertColors => 'Inverteix els colors';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Marca com a llegit';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'Torna a carregar';
 
   @override
   String get readerFontBook => 'Llibre';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed => 'No s\'ha pogut obrir aquest enllaç';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => 'Ajusta a la pàgina';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => 'Ajusta a l\'amplada';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => 'Ajusta a l\'alçada';
 
   @override
   String get readerZoom => 'Zoom';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => 'Llegeix el número següent';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword => 'Aquesta contrasenya no obre aquest PDF';
 
   @override
   String get shufflePickBadge => 'HELP ME PICK';

@@ -2985,7 +2985,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return 'Etsitään edelleen $sources';
   }
 
   @override
@@ -13180,7 +13180,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get displayStudiosRowsSubtitle => 'Näytä Studiorivi Kotiosiossa.';
 
   @override
-  String get sinceYouWatched => 'Sen jälkeen, kun katsoit';
+  String get sinceYouWatched => 'Koska sinä Katsoit';
 
   @override
   String get sinceYouWatchedRowTitle => 'Koska katsoit';

@@ -3054,7 +3054,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return '$sources werden noch durchsucht';
   }
 
   @override
@@ -19799,25 +19799,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get readerFontBook => 'Buch';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed => 'Dieser Link konnte nicht geöffnet werden';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => 'Ganze Seite';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => 'Seitenbreite';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => 'Seitenhöhe';
 
   @override
   String get readerZoom => 'Zoom';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => 'Nächste Ausgabe lesen';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword =>
+      'Mit diesem Passwort lässt sich das PDF nicht öffnen';
 
   @override
   String get shufflePickBadge => 'HELP ME PICK';

@@ -2981,7 +2981,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return 'Vi fortsätter att söka $sources';
   }
 
   @override

@@ -5074,7 +5074,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aplicar tipo de imagen a todas las bibliotecas';
 
   @override
-  String get multiServerLibraries => 'Bibliotecas multiservisor';
+  String get multiServerLibraries => 'Bibliotecas Multi-Servidor';
 
   @override
   String get showLibrariesFromAllServers =>
