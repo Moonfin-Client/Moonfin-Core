@@ -67,7 +67,17 @@ class _SiloReportIssueDialogState extends State<SiloReportIssueDialog> {
     super.dispose();
   }
 
-  void _onEdited() => _submissionId = const Uuid().v4();
+  String _lastText = '';
+
+  /// A changed description is a new report. Cursor and selection moves
+  /// notify too, and keep the id.
+  void _onEdited() {
+    final text = _messageController.text;
+    if (text == _lastText) return;
+    _lastText = text;
+    _submissionId = const Uuid().v4();
+    if (_error != null) setState(() => _error = null);
+  }
 
   bool get _needsMessage => _category == 'other';
 
@@ -119,6 +129,14 @@ class _SiloReportIssueDialogState extends State<SiloReportIssueDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Closing mid-send would hide whether the report went through.
+    return PopScope(
+      canPop: !_submitting,
+      child: _buildBody(l10n),
+    );
+  }
+
+  Widget _buildBody(AppLocalizations l10n) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
       child: Column(
@@ -158,7 +176,9 @@ class _SiloReportIssueDialogState extends State<SiloReportIssueDialog> {
             valueListenable: _messageController,
             builder: (context, value, _) {
               final text = value.text.trim();
-              final hint = text.length > _maxDescriptionLength
+              // Silo counts characters, not UTF-16 units.
+              final length = text.runes.length;
+              final hint = length > _maxDescriptionLength
                   ? l10n.issueDetailsTooLong(_maxDescriptionLength)
                   : (_needsMessage && text.isEmpty
                         ? l10n.issueDetailsRequiredHint
@@ -166,7 +186,7 @@ class _SiloReportIssueDialogState extends State<SiloReportIssueDialog> {
               final error = _error ?? hint;
               final canSend =
                   !_submitting &&
-                  text.length <= _maxDescriptionLength &&
+                  length <= _maxDescriptionLength &&
                   (!_needsMessage || text.isNotEmpty);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

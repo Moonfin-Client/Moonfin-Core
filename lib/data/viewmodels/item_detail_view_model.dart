@@ -676,7 +676,9 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   Future<void> _loadSiloIssueStatus() async {
     final silo = siloClientOf(_client);
-    if (silo == null || _siloIssues != null) return;
+    if (silo == null || _siloIssues != null || _isSeerrOnly) return;
+    const reportable = {'Movie', 'Series', 'Season', 'Episode'};
+    if (!reportable.contains(_item?.type)) return;
     try {
       final status = await silo.issuesApi.status();
       if (_isDisposed) return;
@@ -701,13 +703,22 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (silo == null || kind == null || item == null) {
       throw const SiloIssueReportError(SiloIssueReportFailure.disabled);
     }
-    await silo.issuesApi.create(
-      submissionId: submissionId,
-      kind: kind,
-      contentId: item.id,
-      category: category,
-      description: description,
-    );
+    try {
+      await silo.issuesApi.create(
+        submissionId: submissionId,
+        kind: kind,
+        contentId: item.id,
+        category: category,
+        description: description,
+      );
+    } on SiloIssueReportError catch (e) {
+      // Turned off since the page loaded: drop the button.
+      if (e.failure == SiloIssueReportFailure.disabled && !_isDisposed) {
+        _siloIssues = SiloIssueStatus.off;
+        notifyListeners();
+      }
+      rethrow;
+    }
   }
 
   /// Longest the action row waits on its late inputs. Long enough for the
