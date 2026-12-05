@@ -1134,10 +1134,9 @@ class _HomeFrame {
           .toDouble();
       return (padding - 10.0).clamp(0.0, 120.0);
     }
-    final custom = prefs.get(UserPreferences.modernHomeRowsPadding).toDouble();
-    final offset = (custom - 400.0).clamp(-40.0, 200.0);
-    if (phone) return 20.0 + offset / 2;
-    return offset + (_isLibraryRow(row) ? 100.0 : 0.0);
+    if (rowLook(row).labelsOnly) return modernLabelRowPadding(prefs);
+    return modernRowPadding(prefs) +
+        (!phone && _isLibraryRow(row) ? 100.0 : 0.0);
   }
 }
 

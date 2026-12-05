@@ -49,6 +49,11 @@ class HomeRowLook {
   final HomeRowCards cards;
   final HomeRowDetails details;
 
+  /// Modern cards with only their labels under them, so the room Modern
+  /// keeps for the focused card's details isn't there.
+  bool get labelsOnly =>
+      cards == HomeRowCards.modern && details == HomeRowDetails.off;
+
   /// Classic: the row's image type, cards that grow on focus, details in the
   /// band at the top.
   static HomeRowLook classic({required bool details}) => HomeRowLook(

@@ -3401,6 +3401,8 @@ class _ContentRowsState extends State<_ContentRows>
         }
         totalHeight += isHomeRowCarousel(row, prefs)
             ? carouselRowPadding(prefs, desktopScale)
+            : HomeRowLook.of(row, prefs).labelsOnly
+            ? modernLabelRowPadding(prefs)
             : modernRowPadding(prefs);
       } else if (_isLibraryRow(row)) {
         final classicPadding = prefs

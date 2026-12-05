@@ -109,4 +109,11 @@ void main() {
     ]);
     expect(homeRowSection(calendar, prefs)?.type, HomeSectionType.sonarrCalendar);
   });
+
+  test('only Modern cards with Details off keep just their labels', () {
+    expect(HomeRowLook.modern(details: false).labelsOnly, isTrue);
+    expect(HomeRowLook.carousel(details: false).labelsOnly, isTrue);
+    expect(HomeRowLook.modern(details: true).labelsOnly, isFalse);
+    expect(HomeRowLook.classic(details: false).labelsOnly, isFalse);
+  });
 }
