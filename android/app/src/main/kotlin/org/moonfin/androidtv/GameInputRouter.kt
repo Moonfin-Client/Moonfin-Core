@@ -152,12 +152,12 @@ internal class GameInputRouter(
             return true
         }
 
-        // Outside a game the left stick drives UI focus. Ignore the HAT here:
-        // Android already exposes its d-pad as keys, and double delivery can
-        // cause one path to release the other's held direction.
+        // A DualSense or Xbox pad reports its d-pad as a hat. The gamepads plugin
+        // consumes every pad motion event, so Android never turns the hat into
+        // d-pad keys and it has to be read here.
         if (!gameActive && navigationEnabled && isJoystickMove(event)) {
-            updateNavigation("h", stickDirection(event, MotionEvent.AXIS_X), navX) { navX = it }
-            updateNavigation("v", stickDirection(event, MotionEvent.AXIS_Y), navY) { navY = it }
+            updateNavigation("h", axisDirection(event, MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_X), navX) { navX = it }
+            updateNavigation("v", axisDirection(event, MotionEvent.AXIS_HAT_Y, MotionEvent.AXIS_Y), navY) { navY = it }
         }
         return false
     }
@@ -308,8 +308,6 @@ internal class GameInputRouter(
     private fun axisDirection(event: MotionEvent, hatAxis: Int, stickAxis: Int): Int =
         direction(event.getAxisValue(hatAxis)).takeIf { it != 0 }
             ?: direction(event.getAxisValue(stickAxis))
-
-    private fun stickDirection(event: MotionEvent, axis: Int): Int = direction(event.getAxisValue(axis))
 
     private fun direction(value: Float): Int = when {
         value <= -AXIS_PRESS_THRESHOLD -> -1
