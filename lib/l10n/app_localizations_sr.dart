@@ -2208,6 +2208,15 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
+  String get playerQueue => 'Playback queue';
+
+  @override
+  String get playerPreviousQueueItem => 'Previous queue item';
+
+  @override
+  String get playerNextQueueItem => 'Next queue item';
+
+  @override
   String get queueIsEmpty => 'Ред чекања је празан';
 
   @override

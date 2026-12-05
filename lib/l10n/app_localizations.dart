@@ -3766,6 +3766,24 @@ abstract class AppLocalizations {
   /// **'Stop {label}'**
   String stopCast(String label);
 
+  /// Video player control and dialog title for the queue of a playlist that's playing
+  ///
+  /// In en, this message translates to:
+  /// **'Playback queue'**
+  String get playerQueue;
+
+  /// Go to the previous queued item, not a chapter
+  ///
+  /// In en, this message translates to:
+  /// **'Previous queue item'**
+  String get playerPreviousQueueItem;
+
+  /// Go to the next queued item, not a chapter
+  ///
+  /// In en, this message translates to:
+  /// **'Next queue item'**
+  String get playerNextQueueItem;
+
   /// Empty state text for playback queue
   ///
   /// In en, this message translates to:
