@@ -178,7 +178,7 @@ enum PosterSize {
   final int portraitHeight;
   final int landscapeHeight;
 
-  /// Every size but Grandparents, which only the Classic home rows draw.
+  /// Every size but Grandparents, which only the home rows draw.
   static const gridValues = [small, medium, large, extraLarge];
 
   PosterSize get upToExtraLarge => this == grandparents ? extraLarge : this;
