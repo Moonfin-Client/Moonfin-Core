@@ -637,6 +637,10 @@ bool Function(HomeRow row)? _rowShowing(
   return shows == null ? null : (row) => row.items.any(shows);
 }
 
+/// Watching on MDBList puts each title on its card, so Home draws no label
+/// under it and leaves no room for one.
+bool _namedOnCard(HomeRow row) => row.id == 'mdblist_watching_now';
+
 enum _OffReason { rows, kidsMode }
 
 /// Why none of [group]'s rows can be on Home, or null when one can.
@@ -1389,7 +1393,7 @@ class _Row extends StatelessWidget {
                   item: item,
                   image: image,
                   classicLabel: !modern,
-                  showLabel: !carousel,
+                  showLabel: !carousel && !_namedOnCard(row),
                 ),
         ),
       );
@@ -1498,7 +1502,7 @@ class _Row extends StatelessWidget {
       aspectRatio: image.aspectRatio,
       isBanner: image.aspectRatio == kBannerAspectRatio,
       classicHomeLabel: !modern,
-      showLabel: !carousel,
+      showLabel: !carousel && !_namedOnCard(row),
       isFavorite: item.isFavorite,
       isPlayed: item.isPlayed,
       unplayedCount: prefs.get(UserPreferences.hideHomeUnwatchedCount)

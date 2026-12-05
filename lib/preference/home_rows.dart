@@ -303,6 +303,19 @@ class HomeRowsSettings {
     return result;
   }
 
+  /// Whether some of [sections] get their padding from the other kind's
+  /// slider: a Classic row on a Modern or Carousel Home, or the other way
+  /// round. My Media set to Classic keeps Modern spacing there.
+  bool mixesSpacing(Iterable<HomeSectionConfig> sections) {
+    final allModern = allType != HomeRowKind.classic;
+    return sections.any((section) {
+      final classicSpacing =
+          kindFor(section) == HomeRowKind.classic &&
+          !(allModern && homeRowsMyMediaSections.contains(section.type));
+      return classicSpacing == allModern;
+    });
+  }
+
   /// The My Media switch older apps read.
   bool get legacyModernCardsOnMyMedia =>
       kindFor(const HomeSectionConfig(type: HomeSectionType.libraryTilesSmall)) !=

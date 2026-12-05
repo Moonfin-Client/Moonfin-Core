@@ -5485,6 +5485,19 @@ class _ContentRowsState extends State<_ContentRows>
                       return itemWidget;
                     }
 
+                    final shiftedRow = ValueListenableBuilder<double>(
+                      valueListenable: _scrollOffsetNotifier,
+                      builder: (context, scrollOffset, _) {
+                        return _buildShiftedRow(
+                          child: shownRowChild,
+                          rowIndex: rowIndex,
+                          rowTopOffsets: rowTopOffsets,
+                          rowExtents: rowExtents,
+                          showInfoOverlay: showInfoOverlay,
+                          overlayBottom: overlayBottom,
+                        );
+                      },
+                    );
                     final itemWidget = Padding(
                       padding: EdgeInsets.only(left: rowLeftInset),
                       child: ValueListenableBuilder<int?>(
@@ -5501,19 +5514,16 @@ class _ContentRowsState extends State<_ContentRows>
                                   ? _focusedRowExtraSpacing
                                   : 0,
                             ),
-                            child: ValueListenableBuilder<double>(
-                              valueListenable: _scrollOffsetNotifier,
-                              builder: (context, scrollOffset, _) {
-                                return _buildShiftedRow(
-                                  child: shownRowChild,
-                                  rowIndex: rowIndex,
-                                  rowTopOffsets: rowTopOffsets,
-                                  rowExtents: rowExtents,
-                                  showInfoOverlay: showInfoOverlay,
-                                  overlayBottom: overlayBottom,
-                                );
-                              },
-                            ),
+                            // The focused row's spacing goes around its
+                            // pinned height, so the rows below move away as
+                            // the row offsets expect instead of its content
+                            // sliding into the next row.
+                            child: lockRowHeight && !PlatformDetection.useMobileUi
+                                ? SizedBox(
+                                    height: rowExtents[rowIndex],
+                                    child: shiftedRow,
+                                  )
+                                : shiftedRow,
                           );
                         },
                       ),
@@ -5525,12 +5535,6 @@ class _ContentRowsState extends State<_ContentRows>
                             .get(UserPreferences.modernCardTransitionSpeed)
                             .duration,
                         curve: Curves.easeInOutCubic,
-                        height: rowExtents[rowIndex],
-                        child: itemWidget,
-                      );
-                    }
-                    if (lockRowHeight) {
-                      return SizedBox(
                         height: rowExtents[rowIndex],
                         child: itemWidget,
                       );

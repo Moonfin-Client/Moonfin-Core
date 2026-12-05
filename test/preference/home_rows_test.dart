@@ -51,4 +51,28 @@ void main() {
       contains('future:row'),
     );
   });
+
+  test('a Home mixes spacing when a row is spaced unlike All rows', () {
+    const resume = HomeSectionConfig(type: HomeSectionType.resume);
+    const myMedia = HomeSectionConfig(type: HomeSectionType.libraryTilesSmall);
+    const classic = HomeRowEntry(type: HomeRowKind.classic);
+    final sections = [resume, myMedia];
+
+    expect(modern.mixesSpacing(sections), isFalse);
+    expect(modern.withRow(resume, classic).mixesSpacing(sections), isTrue);
+    // My Media set to Classic keeps Modern spacing on a Modern Home.
+    expect(modern.withRow(myMedia, classic).mixesSpacing(sections), isFalse);
+
+    const allClassic = HomeRowsSettings(
+      allType: HomeRowKind.classic,
+      allDetails: true,
+    );
+    expect(allClassic.mixesSpacing(sections), isFalse);
+    expect(
+      allClassic
+          .withRow(resume, const HomeRowEntry(type: HomeRowKind.carousel))
+          .mixesSpacing(sections),
+      isTrue,
+    );
+  });
 }

@@ -4720,6 +4720,36 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
+    testWidgets('Watching on MDBList draws no labels under its cards, as on '
+        'Home', (tester) async {
+      tv();
+      await GetIt.instance<UserPreferences>().setHomeRows(_modernRows);
+      await homeRows([HomeSectionType.mdblistWatchingNow]);
+      home([
+        HomeRow(
+          id: 'mdblist_watching_now',
+          title: 'Watching on MDBList',
+          rowType: HomeRowType.pluginDynamic,
+          items: [item('Scene', 'Movie')],
+        ),
+      ]);
+      final controller = SettingsPreviewController()
+        ..focus(
+          const SettingsPreviewEntry(
+            title: 'Row Padding',
+            prefKey: 'pref_modern_home_rows_padding',
+          ),
+        );
+      addTearDown(controller.dispose);
+      serve(controller, (_) async => throw StateError('Home has every row'));
+      await show(tester, controller);
+
+      expect(find.byType(MediaCard), findsOneWidget);
+      expect(find.text('Scene'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('a phone grows the first Modern card the way a tap does', (
       tester,
     ) async {

@@ -7270,6 +7270,14 @@
   "@homeRowsPaddingDescription": {
     "description": "Description for home rows padding setting"
   },
+  "homeRowsPaddingClassic": "Classic Row Padding",
+  "@homeRowsPaddingClassic": {
+    "description": "Title for a second padding slider, shown when All rows is Modern or Carousel and some rows are set to Classic. It sets the padding under those Classic rows"
+  },
+  "homeRowsPaddingModern": "Modern Row Padding",
+  "@homeRowsPaddingModern": {
+    "description": "Title for a second padding slider, shown when All rows is Classic and some rows are set to Modern or Carousel. It sets the padding under those rows"
+  },
   "homeRowsGenresAndStudios": "Genres and Studios",
   "@homeRowsGenresAndStudios": {
     "description": "Home Rows editor: heading of the group of disabled genre and studio rows"

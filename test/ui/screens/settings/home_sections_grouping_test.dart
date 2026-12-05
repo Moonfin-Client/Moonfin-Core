@@ -15,6 +15,7 @@ import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/settings/home_sections_screen.dart';
 import 'package:moonfin/ui/widgets/settings/settings_panel.dart';
 import 'package:moonfin/util/platform_detection.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -422,6 +423,30 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
     expect(find.text('Show on Home'), findsOneWidget);
+  });
+
+  testWidgets('on TV a focused half of the merged tile keeps its line '
+      'readable on the focus fill', (tester) async {
+    await pump(tester, InterfaceLayout.tv);
+    final tile = find.ancestor(
+      of: find.text('Continue Watching'),
+      matching: find.byType(ListTile),
+    );
+    tester
+        .widget<Focus>(
+          find.ancestor(of: tile, matching: find.byType(Focus)).first,
+        )
+        .focusNode!
+        .requestFocus();
+    await tester.pumpAndSettle();
+
+    final line = tester.widget<Text>(
+      find.descendant(
+        of: tile,
+        matching: find.textContaining('Follow All rows'),
+      ),
+    );
+    expect(line.style?.color, AppColors.black.withValues(alpha: 0.54));
   });
 
   testWidgets('on TV with Arrange Rows on, a grouped row has no move arrows '

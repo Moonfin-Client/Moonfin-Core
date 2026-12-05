@@ -205,6 +205,23 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                 HomeRowDetails.topBand,
           );
     final isPaddingEnabled = !isFullScreenRows && !isInfoOverlayOn;
+    Widget paddingSlider({
+      required bool modern,
+      required String title,
+      required bool enabled,
+    }) => SliderPreferenceTile(
+      preference: modern
+          ? UserPreferences.modernHomeRowsPadding
+          : UserPreferences.classicHomeRowsPadding,
+      title: title,
+      description: l10n.homeRowsPaddingDescription,
+      icon: Icons.unfold_more,
+      min: modern ? 360 : 10,
+      max: modern ? 560 : 130,
+      divisions: modern ? 10 : 6,
+      enabled: enabled,
+      onChangeEnd: _pushPersonalizationSync,
+    );
     final syncService = GetIt.instance<PluginSyncService>();
     final pluginAvailable = syncService.pluginAvailable;
     final seerrAvailable = syncService.seerrAvailable;
@@ -269,19 +286,19 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                     ModernCardTransitionSpeed.off => l10n.animationSpeedOff,
                   },
                 ),
-              SliderPreferenceTile(
-                preference: allModern
-                    ? UserPreferences.modernHomeRowsPadding
-                    : UserPreferences.classicHomeRowsPadding,
+              paddingSlider(
+                modern: allModern,
                 title: l10n.homeRowsPadding,
-                description: l10n.homeRowsPaddingDescription,
-                icon: Icons.unfold_more,
-                min: allModern ? 360 : 10,
-                max: allModern ? 560 : 130,
-                divisions: allModern ? 10 : 6,
                 enabled: isPaddingEnabled,
-                onChangeEnd: _pushPersonalizationSync,
               ),
+              if (rowsSettings.mixesSpacing(homeSections))
+                paddingSlider(
+                  modern: !allModern,
+                  title: allModern
+                      ? l10n.homeRowsPaddingClassic
+                      : l10n.homeRowsPaddingModern,
+                  enabled: !isFullScreenRows,
+                ),
               if (!PlatformDetection.useMobileUi)
                 SwitchPreferenceTile(
                   preference: UserPreferences.fullScreenRows,

@@ -2868,7 +2868,16 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                 ],
               ),
               subtitle: switch (_subtitleFor(section, l10n)) {
-                final subtitle? => Text(subtitle),
+                final subtitle? => Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontFamily: kCleanSettingsFontFamily,
+                    color: focused
+                        ? AppColors.black.withValues(alpha: 0.54)
+                        : AppColorScheme.onSurface.withValues(alpha: 0.7),
+                  ),
+                ),
                 null => null,
               },
               onTap: _opensPage(section)
