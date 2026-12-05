@@ -29,11 +29,7 @@ List<Map<String, dynamic>> _recent(List<Map<String, dynamic>> season) => [
 
 /// Runs the two steps the media bar does: the recent episodes first, then the
 /// whole season when the first step asks for it.
-MediaBarNewReleaseInfo? _infoOf(
-  List<Map<String, dynamic>> season, {
-  bool? seriesStarted,
-  int? seriesSeasonCount,
-}) {
+MediaBarNewReleaseInfo? _infoOf(List<Map<String, dynamic>> season) {
   final recent = _recent(season);
   final seasonId = mediaBarSeasonToCheck(recent, now: _now, days: 30);
   return mediaBarNewReleaseOf(
@@ -41,8 +37,6 @@ MediaBarNewReleaseInfo? _infoOf(
     latestSeason: seasonId == null ? null : season,
     now: _now,
     days: 30,
-    seriesStarted: seriesStarted,
-    seriesSeasonCount: seriesSeasonCount,
   );
 }
 
@@ -129,84 +123,22 @@ void main() {
       expect(_infoOf(_sameDay(3, 8, day))?.season, 3);
     });
 
-    test('new episodes name the range when multiple episodes are new', () {
+    test('new episodes name the latest one', () {
       final info = _infoOf([
         _episode(2, DateTime.utc(2026, 10, 23), number: 4),
         _episode(2, DateTime.utc(2026, 10, 30), number: 5),
       ]);
       expect(info?.season, 2);
-      expect(info?.firstEpisode, 4);
       expect(info?.episode, 5);
-      expect(info?.episodeCount, 2);
     });
 
-    test('a single new episode has episodeCount 1 and no range', () {
-      final info = _infoOf([
-        _episode(4, DateTime.utc(2026, 10, 30), number: 3),
-      ]);
-      expect(info?.season, 4);
-      expect(info?.firstEpisode, isNull);
-      expect(info?.episode, 3);
-      expect(info?.episodeCount, 1);
-    });
-
-    test('same-day episodes tie-break by highest episode number even with different times', () {
+    test('episodes out the same day name the highest number', () {
       final info = _infoOf([
         _episode(2, DateTime.utc(2026, 10, 30, 8), number: 6),
         _episode(2, DateTime.utc(2026, 10, 30, 12), number: 5),
       ]);
       expect(info?.season, 2);
-      expect(info?.firstEpisode, 5);
       expect(info?.episode, 6);
-      expect(info?.episodeCount, 2);
-    });
-
-    test('nonconsecutive new episodes omit the range to avoid implying watched episodes are new', () {
-      final info = _infoOf([
-        _episode(2, DateTime.utc(2026, 10, 20), number: 2),
-        _episode(2, DateTime.utc(2026, 10, 30), number: 5),
-      ]);
-      expect(info?.season, 2);
-      expect(info?.firstEpisode, isNull);
-      expect(info?.episode, 5);
-      expect(info?.episodeCount, 2);
-    });
-
-    test('out-of-order air dates omit the range when latest episode is not the maximum', () {
-      final info = _infoOf([
-        _episode(2, DateTime.utc(2026, 10, 20), number: 3),
-        _episode(2, DateTime.utc(2026, 10, 25), number: 5),
-        _episode(2, DateTime.utc(2026, 10, 30), number: 4),
-      ]);
-      expect(info?.season, 2);
-      expect(info?.firstEpisode, isNull);
-      expect(info?.episode, 4);
-      expect(info?.episodeCount, 3);
-    });
-
-    test('an unstarted single-season show is labeled New Series', () {
-      final info = _infoOf(
-        [_episode(1, DateTime.utc(2026, 10, 30), number: 4)],
-        seriesStarted: false,
-        seriesSeasonCount: 1,
-      );
-      expect(info?.kind, MediaBarNewRelease.newSeries);
-      expect(info?.season, 1);
-    });
-
-    test('an unstarted multi-season show carries its season count instead of an episode', () {
-      final info = _infoOf(
-        [
-          _episode(2, DateTime.utc(2026, 10, 23), number: 9),
-          _episode(2, DateTime.utc(2026, 10, 30), number: 10),
-        ],
-        seriesStarted: false,
-        seriesSeasonCount: 2,
-      );
-      expect(info?.kind, MediaBarNewRelease.newEpisodes);
-      expect(info?.seasonCount, 2);
-      expect(info?.episodeCount, 2);
-      expect(info?.episode, isNull);
     });
   });
 }

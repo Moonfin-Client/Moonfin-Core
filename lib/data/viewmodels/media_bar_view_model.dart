@@ -35,7 +35,6 @@ class MediaBarViewModel extends ChangeNotifier {
   final _ratingsInFlight = <String>{};
   bool _isLoading = false;
   bool _reloadAfterLoad = false;
-  bool _preserveCurrentOnReload = true;
   int _loadGeneration = 0;
 
   String get baseUrl => _client.baseUrl;
@@ -44,7 +43,6 @@ class MediaBarViewModel extends ChangeNotifier {
   late String _lastContentType;
   late String _lastItemCount;
   late String _lastSources;
-  late bool _lastHideWatched;
   PluginSyncService? _sync;
   bool _lastPluginAvailable = false;
 
@@ -137,7 +135,6 @@ class MediaBarViewModel extends ChangeNotifier {
     _lastContentType = _prefs.get(UserPreferences.mediaBarContentType);
     _lastItemCount = _prefs.get(UserPreferences.mediaBarItemCount);
     _lastSources = _sources();
-    _lastHideWatched = _prefs.get(UserPreferences.mediaBarHideWatched);
     _prefs.addListener(_onPrefsChanged);
     if (GetIt.instance.isRegistered<PluginSyncService>()) {
       _sync = GetIt.instance<PluginSyncService>();
@@ -175,7 +172,7 @@ class MediaBarViewModel extends ChangeNotifier {
     _prefs.get(UserPreferences.mediaBarNewMovieDays),
     _prefs.get(UserPreferences.mediaBarNewMovieDetail),
     _prefs.get(UserPreferences.mediaBarFollowedFirst),
-    _prefs.get(UserPreferences.mediaBarHideWatched),
+    _prefs.get(UserPreferences.hideWatchedInRecentRows),
     _prefs.get(UserPreferences.recentlyReleasedSeriesType),
   ].join('|');
 
@@ -186,19 +183,16 @@ class MediaBarViewModel extends ChangeNotifier {
     final contentType = _prefs.get(UserPreferences.mediaBarContentType);
     final itemCount = _prefs.get(UserPreferences.mediaBarItemCount);
     final sources = _sources();
-    final hideWatched = _prefs.get(UserPreferences.mediaBarHideWatched);
 
     if (mode != _lastMode ||
         contentType != _lastContentType ||
         itemCount != _lastItemCount ||
         sources != _lastSources) {
-      final enablingHideWatched = !_lastHideWatched && hideWatched;
       _lastMode = mode;
       _lastContentType = contentType;
       _lastItemCount = itemCount;
       _lastSources = sources;
-      _lastHideWatched = hideWatched;
-      load(force: true, preserveCurrent: !enablingHideWatched);
+      load(force: true);
     }
   }
 
@@ -219,9 +213,6 @@ class MediaBarViewModel extends ChangeNotifier {
       // A forced load asks for different titles than the one running, so it
       // runs once that one is done rather than being dropped.
       _reloadAfterLoad = _reloadAfterLoad || force;
-      if (force && !preserveCurrent) {
-        _preserveCurrentOnReload = false;
-      }
       return;
     }
     _isLoading = true;
@@ -264,12 +255,8 @@ class MediaBarViewModel extends ChangeNotifier {
       if (loadGeneration != _loadGeneration || _reloadAfterLoad) return;
 
       // A new random draw would swap the slide out from under the viewer, so
-      // it waits on disk for the next start instead — unless Hide Watched is
-      // on, where fresh server state may have filtered out newly watched items.
-      if (fromCache &&
-          nextState is MediaBarReady &&
-          _isRandomSource &&
-          !_prefs.get(UserPreferences.mediaBarHideWatched)) {
+      // it waits on disk for the next start instead.
+      if (fromCache && nextState is MediaBarReady && _isRandomSource) {
         unawaited(_saveForNextStart(cacheKey, nextState.items));
         return;
       }
@@ -291,10 +278,8 @@ class MediaBarViewModel extends ChangeNotifier {
     } finally {
       _isLoading = false;
       if (_reloadAfterLoad) {
-        final preserve = _preserveCurrentOnReload;
         _reloadAfterLoad = false;
-        _preserveCurrentOnReload = true;
-        load(force: true, preserveCurrent: preserve);
+        load(force: true);
       }
     }
   }

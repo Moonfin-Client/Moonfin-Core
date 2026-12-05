@@ -226,41 +226,17 @@ void main() {
     viewModel.dispose();
   });
 
-  test('enabling mediaBarHideWatched clears stale slides if the reload fails', () async {
+  test('seeding hideWatchedInRecentRows reloads the media bar when changed', () async {
     final viewModel = create();
     unawaited(viewModel.load());
     loads.first.complete(const MediaBarReady([]));
     await pumpEventQueue();
     expect(loads, hasLength(1));
 
-    await prefs.set(UserPreferences.mediaBarHideWatched, true);
+    prefs.seedHideWatchedFromServer(const UserConfiguration(hidePlayedInLatest: true));
     await pumpEventQueue();
 
     expect(loads, hasLength(2));
-    expect(viewModel.state, isA<MediaBarLoading>());
-    loads.last.complete(const MediaBarError('offline'));
-    await pumpEventQueue();
-    expect(viewModel.state, isA<MediaBarError>());
-    viewModel.dispose();
-  });
-
-  test('enabling mediaBarHideWatched during an active reload still clears stale slides on error', () async {
-    final viewModel = create();
-    unawaited(viewModel.load());
-    loads.first.complete(const MediaBarReady([]));
-    await pumpEventQueue();
-
-    // Start a forced refresh, then enable Hide Watched before it completes.
-    unawaited(viewModel.load(force: true));
-    await prefs.set(UserPreferences.mediaBarHideWatched, true);
-    loads[1].complete(const MediaBarReady([]));
-    await pumpEventQueue();
-
-    expect(loads, hasLength(3));
-    expect(viewModel.state, isA<MediaBarLoading>());
-    loads.last.complete(const MediaBarError('offline'));
-    await pumpEventQueue();
-    expect(viewModel.state, isA<MediaBarError>());
     viewModel.dispose();
   });
 

@@ -45,16 +45,11 @@ class MediaBarRepository {
 
   /// The server only says how much of a series was watched when asked for
   /// its episode count, which costs a count per series, so only when needed.
-  String get _fields =>
-      _followedFirst ||
-          _hideWatched ||
-          _prefs.get(UserPreferences.mediaBarNewReleaseBanner)
+  String get _fields => _followedFirst
       ? '$_baseFields,RecursiveItemCount'
       : _baseFields;
 
   bool get _followedFirst => _prefs.get(UserPreferences.mediaBarFollowedFirst);
-
-  bool get _hideWatched => _prefs.get(UserPreferences.mediaBarHideWatched);
 
   MediaBarRepository(this._client, this._prefs);
 
@@ -433,13 +428,11 @@ class MediaBarRepository {
   /// The check an item has to pass to go on the bar.
   bool Function(Map<String, dynamic>) _usableFor(Set<String> excludedGenres) {
     final filter = activeParentalFilter;
-    final hideWatched = _hideWatched;
     return (item) =>
         _hasBackdrop(item) &&
         !_isBoxSet(item) &&
         !_hasExcludedGenre(item, excludedGenres) &&
-        !filter.isBlockedRaw(item) &&
-        (!hideWatched || !isRawItemWatchedForRecentRow(item));
+        !filter.isBlockedRaw(item);
   }
 
   List<String> _splitCsv(Preference<String> pref) =>
@@ -562,7 +555,6 @@ class MediaBarRepository {
             // collection in place of its titles, and the bar skips those.
             collapseBoxSetItems: false,
             parentId: parentId,
-            filters: _hideWatched ? const ['IsUnplayed'] : null,
             limit: _poolSize,
             fields: _fields,
             enableTotalRecordCount: false,
@@ -670,7 +662,11 @@ class MediaBarRepository {
     String? parentId,
   }) async {
     try {
-      final hideWatched = _hideWatched;
+      final hideWatched = _prefs.containsPreference(
+            UserPreferences.hideWatchedInRecentRows,
+          )
+          ? _prefs.get(UserPreferences.hideWatchedInRecentRows)
+          : null;
       final tv = itemTypes == null || itemTypes.contains('Series');
       if (sourceType == UserPreferences.mediaBarSourceRecentlyReleased && tv) {
         final childType = recentlyReleasedItemTypesFor(
@@ -707,7 +703,7 @@ class MediaBarRepository {
                   // is read the way the home row reads it.
                   includeItemTypes: tv ? null : itemTypes,
                   parentId: parentId,
-                  limit: hideWatched ? _poolSize * 4 : _poolSize,
+                  limit: _poolSize,
                   fields: _fields,
                   enableImageTypes: 'Backdrop,Logo,Banner',
                 )
@@ -718,7 +714,7 @@ class MediaBarRepository {
       if (tv && sourceType == UserPreferences.mediaBarSourceRecentlyAdded) {
         rawItems = await _withSeries(rawItems, itemTypes);
       }
-      if (!hideWatched) return rawItems;
+      if (!(hideWatched ?? false)) return rawItems;
       return rawItems
           .where((item) => !isRawItemWatchedForRecentRow(item))
           .toList();
@@ -776,11 +772,7 @@ class MediaBarRepository {
     // bar falls back to random titles.
     if (itemTypes != null && !itemTypes.contains('Series')) return const [];
     try {
-      final episodes = await _recentEpisodes(
-        parentId: parentId,
-        limit: 300,
-        hideWatched: _hideWatched,
-      );
+      final episodes = await _recentEpisodes(parentId: parentId, limit: 300);
       return await _fetchSeries(_seriesIdsOf(episodes), children: episodes);
     } catch (error) {
       // A server that fails falls back to random titles, so the bar doesn't
@@ -897,7 +889,9 @@ class MediaBarRepository {
     String? parentId,
   }) async {
     final days = _prefs.get(UserPreferences.mediaBarNewMovieDays);
-    final hideWatched = _hideWatched;
+    // Seeded from the server's own choice (Silo's home.hide_watched_items
+    // included) when the user configuration loads.
+    final hideWatched = _prefs.get(UserPreferences.hideWatchedInRecentRows);
     try {
       // shortcut: getItems has no upper date bound, so a movie dated in the
       // future can take a pool slot before it's dropped. The recently
@@ -933,28 +927,27 @@ class MediaBarRepository {
     final now = DateTime.now();
     final days = _prefs.get(UserPreferences.mediaBarNewMovieDays);
     final tagline = _prefs.get(UserPreferences.mediaBarNewMovieDetail);
-    final hideWatched = _hideWatched;
     return {
       for (final item in items)
-        if (!hideWatched || !isRawItemWatchedForRecentRow(item))
-          if (item['Id']?.toString() case final id?)
-            if (mediaBarNewMovieOf(item, days: days, now: now)
-                case final release?)
-              id: tagline
-                  ? release
-                  : const MediaBarNewReleaseInfo(
-                      kind: MediaBarNewRelease.newMovie,
-                    ),
+        if (item['Id']?.toString() case final id?)
+          if (mediaBarNewMovieOf(item, days: days, now: now)
+              case final release?)
+            id: tagline
+                ? release
+                : const MediaBarNewReleaseInfo(
+                    kind: MediaBarNewRelease.newMovie,
+                  ),
     };
   }
 
   /// Episodes under [parentId] that aired within the window, newest first.
   /// The server may ignore the date floor or list episodes it only knows from
-  /// metadata, so [mediaBarNewReleaseOf] checks every one again.
+  /// metadata, so [mediaBarNewReleaseOf] checks every one again. With Hide
+  /// Watched on, watched ones are left out, so a caught-up series neither
+  /// shows nor gets a label.
   Future<List<Map<String, dynamic>>> _recentEpisodes({
     String? parentId,
     required int limit,
-    bool hideWatched = false,
   }) async {
     final days = _prefs.get(UserPreferences.mediaBarNewReleaseDays);
     final response = await _client.itemsApi
@@ -965,7 +958,9 @@ class MediaBarRepository {
           sortBy: 'PremiereDate',
           sortOrder: 'Descending',
           minPremiereDate: DateTime.now().subtract(Duration(days: days)),
-          filters: hideWatched ? const ['IsUnplayed'] : null,
+          filters: _prefs.get(UserPreferences.hideWatchedInRecentRows)
+              ? const ['IsUnplayed']
+              : null,
           limit: limit,
           fields: 'DateCreated',
           enableTotalRecordCount: false,
@@ -974,11 +969,7 @@ class MediaBarRepository {
     final now = DateTime.now();
     return (response['Items'] as List? ?? [])
         .cast<Map<String, dynamic>>()
-        .where(
-          (episode) =>
-              isRecentlyAiredEpisode(episode, now: now, days: days) &&
-              (!hideWatched || !isRawItemWatchedForRecentRow(episode)),
-        )
+        .where((episode) => isRecentlyAiredEpisode(episode, now: now, days: days))
         .toList();
   }
 
@@ -1021,7 +1012,6 @@ class MediaBarRepository {
           final recent = await _recentEpisodes(
             parentId: series.itemId,
             limit: 100,
-            hideWatched: _hideWatched,
           );
           // Only a season with several recent episodes on one day can have
           // come out at once, so only then is the whole season fetched.
@@ -1033,8 +1023,6 @@ class MediaBarRepository {
                 : await _seasonEpisodes(seasonId),
             now: now,
             days: days,
-            seriesStarted: series.seriesStarted,
-            seriesSeasonCount: series.childCount,
           );
           if (release != null &&
               kinds.contains(mediaBarNewReleaseKindName(release.kind))) {
@@ -1367,9 +1355,6 @@ class MediaBarRepository {
           (data['RemoteTrailers'] as List?)?.cast<Map<String, dynamic>>() ??
           const [],
       childCount: (data['ChildCount'] as num?)?.toInt(),
-      seriesStarted: data['Type'] == 'Series' && data['UserData'] is Map
-          ? CalendarSeriesProgress.fromItem(data).started
-          : null,
       isFavorite: (data['UserData'] as Map?)?['IsFavorite'] == true,
       dateAdded: _dateAddedOf(data),
       releaseDate: _releaseDateOf(data),
@@ -1398,10 +1383,16 @@ bool isRecentlyAiredEpisode(
 int _seasonOf(Map<String, dynamic> episode) =>
     (episode['ParentIndexNumber'] as num?)?.toInt() ?? 0;
 
-/// When an episode aired. Only called on episodes that passed
-/// [isRecentlyAiredEpisode], so the date is there.
-DateTime _airedAt(Map<String, dynamic> episode) =>
-    DateTime.parse(episode['PremiereDate'] as String).toUtc();
+int _episodeOf(Map<String, dynamic> episode) =>
+    (episode['IndexNumber'] as num?)?.toInt() ?? 0;
+
+/// The UTC day an episode aired. Only called on episodes that passed
+/// [isRecentlyAiredEpisode], so the date is there. Servers stamp episodes
+/// out the same day with arbitrary times, so those go by their number.
+DateTime _airedOn(Map<String, dynamic> episode) {
+  final aired = DateTime.parse(episode['PremiereDate'] as String).toUtc();
+  return DateTime.utc(aired.year, aired.month, aired.day);
+}
 
 /// The air day of an episode in UTC, or null when it has no air date.
 String? _airDay(Map<String, dynamic> episode) {
@@ -1449,8 +1440,6 @@ MediaBarNewReleaseInfo? mediaBarNewReleaseOf(
   List<Map<String, dynamic>>? latestSeason,
   required DateTime now,
   required int days,
-  bool? seriesStarted,
-  int? seriesSeasonCount,
 }) {
   final aired = [
     for (final episode in recentEpisodes)
@@ -1482,61 +1471,15 @@ MediaBarNewReleaseInfo? mediaBarNewReleaseOf(
     for (final episode in aired)
       if (_seasonOf(episode) == season) episode,
   ]..sort((a, b) {
-      final aAt = _airedAt(a);
-      final bAt = _airedAt(b);
-      final byDay = DateTime.utc(aAt.year, aAt.month, aAt.day)
-          .compareTo(DateTime.utc(bAt.year, bAt.month, bAt.day));
-      if (byDay != 0) return byDay;
-      return ((a['IndexNumber'] as num?)?.toInt() ?? 0).compareTo(
-        (b['IndexNumber'] as num?)?.toInt() ?? 0,
-      );
+      final byDay = _airedOn(a).compareTo(_airedOn(b));
+      return byDay != 0 ? byDay : _episodeOf(a).compareTo(_episodeOf(b));
     });
   final latest = inSeason.last;
-  final episodeCount = inSeason.length;
-
-  if (seriesStarted == false) {
-    final totalSeasons = (seriesSeasonCount != null && seriesSeasonCount > 0)
-        ? seriesSeasonCount
-        : season;
-    if (totalSeasons <= 1) {
-      return MediaBarNewReleaseInfo(
-        kind: MediaBarNewRelease.newSeries,
-        season: season,
-      );
-    }
-    return MediaBarNewReleaseInfo(
-      kind: MediaBarNewRelease.newEpisodes,
-      season: season,
-      episodeCount: episodeCount,
-      seasonCount: totalSeasons,
-    );
-  }
-
-  final lastEpisode = (latest['IndexNumber'] as num?)?.toInt();
-  final uniqueNumbers = {
-    for (final ep in inSeason) ?(ep['IndexNumber'] as num?)?.toInt(),
-  };
-  final minEpisode = uniqueNumbers.length >= 2
-      ? uniqueNumbers.reduce(math.min)
-      : null;
-  final maxEpisode = uniqueNumbers.length >= 2
-      ? uniqueNumbers.reduce(math.max)
-      : null;
-  final isContiguousRange =
-      minEpisode != null &&
-      maxEpisode != null &&
-      lastEpisode != null &&
-      minEpisode < lastEpisode &&
-      lastEpisode == maxEpisode &&
-      uniqueNumbers.length == maxEpisode - minEpisode + 1;
-  final firstEpisode = isContiguousRange ? minEpisode : null;
 
   return MediaBarNewReleaseInfo(
     kind: MediaBarNewRelease.newEpisodes,
     season: season,
-    episode: lastEpisode,
-    firstEpisode: firstEpisode,
-    episodeCount: episodeCount,
+    episode: (latest['IndexNumber'] as num?)?.toInt(),
   );
 }
 

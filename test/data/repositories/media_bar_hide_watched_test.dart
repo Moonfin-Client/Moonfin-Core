@@ -36,20 +36,11 @@ Map<String, dynamic> _episode({
   'UserData': {'Played': played},
 };
 
-Map<String, dynamic> _series(
-  String id, {
-  required bool played,
-  required int unplayedCount,
-  int totalEpisodes = 10,
-  int seasons = 1,
-}) => {
+Map<String, dynamic> _series(String id) => {
   'Id': id,
   'Name': id,
   'Type': 'Series',
   'BackdropImageTags': ['b'],
-  'ChildCount': seasons,
-  'RecursiveItemCount': totalEpisodes,
-  'UserData': {'Played': played, 'UnplayedItemCount': unplayedCount},
 };
 
 void main() {
@@ -70,7 +61,7 @@ void main() {
       UserPreferences.mediaBarSourceType,
       UserPreferences.mediaBarSourceNewReleases,
     );
-    await prefs.set(UserPreferences.mediaBarHideWatched, hideWatched);
+    await prefs.set(UserPreferences.hideWatchedInRecentRows, hideWatched);
     await prefs.set(UserPreferences.mediaBarLibraryIds, 'tv-lib');
 
     final views = _UserViewsApi();
@@ -158,7 +149,6 @@ void main() {
   test('hides fully watched series in New Releases and labels only unwatched episodes', () async {
     final now = DateTime.now();
     final episodes = [
-      // Yellowjackets: S4E2 watched, S4E3 unwatched
       _episode(
         id: 'yj-s4e3',
         seriesId: 'yellowjackets',
@@ -175,7 +165,6 @@ void main() {
         aired: now.subtract(const Duration(days: 8)),
         played: true,
       ),
-      // Sweetpea: fully watched
       _episode(
         id: 'sp-s2e6',
         seriesId: 'sweetpea',
@@ -186,8 +175,8 @@ void main() {
       ),
     ];
     final seriesById = {
-      'yellowjackets': _series('yellowjackets', played: false, unplayedCount: 1),
-      'sweetpea': _series('sweetpea', played: true, unplayedCount: 0),
+      'yellowjackets': _series('yellowjackets'),
+      'sweetpea': _series('sweetpea'),
     };
 
     final repo = await buildRepo(
@@ -228,7 +217,7 @@ void main() {
       ),
     ];
     final seriesById = {
-      'sweetpea': _series('sweetpea', played: true, unplayedCount: 0),
+      'sweetpea': _series('sweetpea'),
     };
 
     final repo = await buildRepo(

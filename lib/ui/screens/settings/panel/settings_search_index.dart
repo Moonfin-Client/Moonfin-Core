@@ -1540,12 +1540,6 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       ],
     ),
     mediaBar.leaf(
-      'mediaBarHideWatched',
-      l10n.mediaBarHideWatched,
-      subtitle: l10n.mediaBarHideWatchedDescription,
-      keywords: ['hide', 'watched', 'played', 'unwatched', 'new releases'],
-    ),
-    mediaBar.leaf(
       'mediaBarEnableAdditionalRatings',
       l10n.additionalRatings,
       subtitle: l10n.showMdbListAndTmdbRatings,

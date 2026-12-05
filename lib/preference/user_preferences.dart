@@ -806,7 +806,6 @@ class UserPreferences extends ChangeNotifier {
     'mediaBarSourceType',
     'mediaBarItemCount',
     'mediaBarSortOrder',
-    'mediaBarHideWatched',
     'mediaBarNewReleaseBanner',
     'mediaBarNewReleaseDays',
     'mediaBarNewReleaseKinds',
@@ -3479,13 +3478,6 @@ class UserPreferences extends ChangeNotifier {
   static final mediaBarSortOrder = Preference(
     key: 'mediaBarSortOrder',
     defaultValue: mediaBarSortDefault,
-  );
-
-  /// Hides watched movies and shows from the media bar and keeps new release
-  /// labels scoped to unwatched content.
-  static final mediaBarHideWatched = Preference(
-    key: 'mediaBarHideWatched',
-    defaultValue: false,
   );
 
   /// Flags a series slide whose episodes aired lately as a new season or new
