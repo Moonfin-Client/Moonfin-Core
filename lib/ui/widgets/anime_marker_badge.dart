@@ -3,7 +3,10 @@ import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../data/repositories/anime_marker_repository.dart';
+import '../../data/repositories/poster_badge_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../preference/user_preferences.dart';
+import 'poster_badges.dart';
 
 /// A badge for an episode card, shown only when there is something worth flagging:
 /// filler, mixed canon and filler, or a recap. Anything else draws nothing at all, so a
@@ -23,7 +26,9 @@ class AnimeMarkerBadge extends StatefulWidget {
   /// draws nothing, which lets one card offer several slots and let the server choose.
   final AnimeMarkerPlacement? slot;
 
-  /// Solid pills with white text, for when the badge sits over artwork.
+  /// Solid pills with white text, for when the badge sits over artwork. While poster
+  /// labels are on they take the admin's label look once the server sends it, so
+  /// they match the labels beside them.
   final bool filled;
 
   /// Drawn whether or not a pill resolves, so a card can keep something in the corner
@@ -132,6 +137,7 @@ class _AnimeMarkerBadgeState extends State<AnimeMarkerBadge> {
             label: l10n.animeMarkerPending,
             color: const Color(0xFF8B949E),
             scale: scale,
+            filled: widget.filled,
           ),
         );
       }
@@ -234,11 +240,16 @@ class AnimeSeasonAudioBadge extends StatefulWidget {
   final String seasonId;
   final double scale;
 
+  /// Applied only when the pill draws, so a season without one keeps the spacing of
+  /// its poster labels.
+  final EdgeInsetsGeometry padding;
+
   const AnimeSeasonAudioBadge({
     super.key,
     required this.seriesId,
     required this.seasonId,
     this.scale = 1.0,
+    this.padding = EdgeInsets.zero,
   });
 
   @override
@@ -299,11 +310,14 @@ class _AnimeSeasonAudioBadgeState extends State<AnimeSeasonAudioBadge> {
     final audio = _audio;
     if (audio == null) return const SizedBox.shrink();
 
-    return animeAudioPill(
-      AppLocalizations.of(context),
-      audio,
-      widget.scale,
-      filled: true,
+    return Padding(
+      padding: widget.padding,
+      child: animeAudioPill(
+        AppLocalizations.of(context),
+        audio,
+        widget.scale,
+        filled: true,
+      ),
     );
   }
 }
@@ -398,6 +412,34 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!filled ||
+        !GetIt.instance.isRegistered<PosterBadgeRepository>() ||
+        !GetIt.instance.isRegistered<UserPreferences>() ||
+        !GetIt.instance<UserPreferences>().get(
+          UserPreferences.showPosterLabels,
+        )) {
+      return _own();
+    }
+    return ValueListenableBuilder<PosterBadge?>(
+      valueListenable: GetIt.instance<PosterBadgeRepository>().defaultLook,
+      builder: (context, look, _) => look == null
+          ? _own()
+          : PosterBadgePill(
+              badge: PosterBadge(
+                label: label,
+                color:
+                    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
+                style: look.style,
+                opacity: look.opacity,
+                size: look.size,
+                shape: look.shape,
+              ),
+              scale: scale,
+            ),
+    );
+  }
+
+  Widget _own() {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 2 * scale),
       decoration: BoxDecoration(

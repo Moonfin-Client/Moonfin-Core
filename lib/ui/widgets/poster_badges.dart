@@ -120,7 +120,7 @@ class _PosterBadgesState extends State<PosterBadges> {
     final shown = _badges
         // A label with no text and an icon this app doesnt know would be an
         // empty pill, from a server newer than the app.
-        .where((badge) => badge.corner == corner && _BadgePill.canDraw(badge))
+        .where((badge) => badge.corner == corner && PosterBadgePill.canDraw(badge))
         .take(GetIt.instance<PosterBadgeRepository>().maxPerCorner)
         .toList();
     if (shown.isEmpty) return const SizedBox.shrink();
@@ -144,7 +144,7 @@ class _PosterBadgesState extends State<PosterBadges> {
         children: [
           for (var i = 0; i < shown.length; i++) ...[
             if (i > 0) SizedBox(height: 4 * widget.scale),
-            _BadgePill(badge: shown[i], scale: widget.scale),
+            PosterBadgePill(badge: shown[i], scale: widget.scale),
           ],
         ],
       ),
@@ -218,7 +218,7 @@ class PosterBadgeSample extends StatelessWidget {
       children: [
         for (var i = 0; i < badges.length; i++) ...[
           if (i > 0) SizedBox(height: 4 * scale),
-          _BadgePill(badge: badges[i], scale: scale),
+          PosterBadgePill(badge: badges[i], scale: scale),
         ],
       ],
     );
@@ -227,7 +227,7 @@ class PosterBadgeSample extends StatelessWidget {
 
 /// Drawn in the admin's style and colour. Kept in step with labelBadgeCss in the
 /// Moonbase admin page, so its preview matches the apps.
-class _BadgePill extends StatelessWidget {
+class PosterBadgePill extends StatelessWidget {
   /// The server's own default, for a colour that doesnt parse.
   static const _fallbackColor = Color(0xFF2563EB);
 
@@ -267,7 +267,7 @@ class _BadgePill extends StatelessWidget {
   final PosterBadge badge;
   final double scale;
 
-  const _BadgePill({required this.badge, required this.scale});
+  const PosterBadgePill({super.key, required this.badge, required this.scale});
 
   /// The icon or flag before the text, null for none or a name this app doesnt
   /// know. Read out for a label without text, since there is nothing else to read.

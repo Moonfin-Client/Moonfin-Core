@@ -1414,6 +1414,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           seriesId: season.seriesId,
           seasonId: season.id,
           scale: 0.85,
+          padding: seerrOnlyVm != null
+              ? EdgeInsets.zero
+              : const EdgeInsets.only(bottom: 4),
         ),
         title: season.name,
         subtitle: l10n.episodeCount(

@@ -16332,14 +16332,13 @@ class DetailSeasonsRow extends StatelessWidget {
                       seriesId: season.seriesId,
                       seasonId: season.id,
                       scale: 0.85,
+                      padding: onSeasonTap == null
+                          ? const EdgeInsets.only(bottom: 4)
+                          : EdgeInsets.zero,
                     ),
                     // A Seerr-only season isn't in the library, so it has no labels.
                     if (onSeasonTap == null)
-                      PosterBadges(
-                        itemId: season.id,
-                        scale: 0.85,
-                        padding: const EdgeInsets.only(top: 4),
-                      ),
+                      PosterBadges(itemId: season.id, scale: 0.85),
                   ],
                 ),
               ),

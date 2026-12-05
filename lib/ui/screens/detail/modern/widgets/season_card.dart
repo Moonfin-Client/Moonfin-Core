@@ -153,13 +153,7 @@ class SeasonCard extends StatelessWidget {
                     children: [
                       ?badge,
                       if (posterBadgeItemId != null)
-                        PosterBadges(
-                          itemId: posterBadgeItemId!,
-                          scale: 0.85,
-                          padding: badge != null
-                              ? const EdgeInsets.only(top: 4)
-                              : EdgeInsets.zero,
-                        ),
+                        PosterBadges(itemId: posterBadgeItemId!, scale: 0.85),
                     ],
                   ),
                 ),
