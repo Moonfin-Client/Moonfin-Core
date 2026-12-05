@@ -14026,5 +14026,17 @@
     "readerZoom": "Zoom",
     "@readerZoom": {
         "description": "Comic reader button on TV that zooms into the page, which the remote then moves around"
+    },
+    "homeRowOptions": "Opções",
+    "@homeRowOptions": {
+        "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "marqueePerson": "Pessoa",
+    "@marqueePerson": {
+        "description": "First tab label on a person's Marquee details page"
+    },
+    "marqueeArtist": "Artista",
+    "@marqueeArtist": {
+        "description": "Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist"
     }
 }
