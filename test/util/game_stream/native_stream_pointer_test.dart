@@ -1,0 +1,121 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/util/game_stream/native_stream_pointer.dart';
+
+int _nowMs = 0;
+Duration _t() => Duration(milliseconds: ++_nowMs);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final PointerRouter router = RendererBinding.instance.pointerRouter;
+
+  late List<String> sent;
+  late NativeStreamPointer ptr;
+
+  setUp(() {
+    sent = <String>[];
+    ptr = NativeStreamPointer(sent.add);
+    ptr.start();
+  });
+
+  tearDown(() async {
+    await ptr.dispose();
+  });
+
+  PointerHoverEvent hover(Offset offset, [Offset? delta]) => PointerHoverEvent(
+        position: offset,
+        delta: delta ?? Offset.zero,
+        timeStamp: _t(),
+        kind: PointerDeviceKind.mouse,
+      );
+
+  PointerDownEvent mouseDown(Offset offset, int buttons) => PointerDownEvent(
+        position: offset,
+        timeStamp: _t(),
+        kind: PointerDeviceKind.mouse,
+        buttons: buttons,
+      );
+
+  PointerUpEvent mouseUp(Offset offset, int buttons) => PointerUpEvent(
+        position: offset,
+        timeStamp: _t(),
+        kind: PointerDeviceKind.mouse,
+        buttons: buttons,
+      );
+
+  PointerScrollEvent wheel(Offset scrollDelta) => PointerScrollEvent(
+        position: Offset.zero,
+        timeStamp: _t(),
+        scrollDelta: scrollDelta,
+        kind: PointerDeviceKind.mouse,
+      );
+
+  group('motion', () {
+    test('hover deltas ride m2 with a raised sequence', () {
+      router.route(hover(Offset.zero));
+      router.route(hover(const Offset(10, -3), const Offset(10, -3)));
+      expect(sent, const ['m2,0,0,0,0,1', 'm2,10,-3,0,0,2']);
+    });
+
+    test('touch pointers are never forwarded', () {
+      router.route(PointerDownEvent(
+        position: Offset.zero,
+        timeStamp: _t(),
+        buttons: 1,
+      ));
+      expect(sent, isEmpty);
+    });
+  });
+
+  group('buttons', () {
+    test('the mask tracks the held buttons', () {
+      router.route(mouseDown(Offset.zero, kPrimaryButton));
+      expect(sent.last, 'm2,0,0,1,0,1');
+    });
+
+    test('the middle and auxiliary bits are swapped to the wire order',
+        () {
+      // Flutter reports middle as bit 2 (0x04), the wire as bit 1.
+      router.route(mouseDown(Offset.zero, kPrimaryButton | kTertiaryButton));
+      expect(sent.last, 'm2,0,0,3,0,1');
+      router.route(mouseUp(Offset.zero, kTertiaryButton));
+      expect(sent.last, 'm2,0,0,2,0,2');
+    });
+
+    test('disposal releases held buttons', () {
+      router.route(mouseDown(Offset.zero, kPrimaryButton));
+      ptr.dispose();
+      expect(sent.last, startsWith('m2,0,0,0,'));
+    });
+  });
+
+  group('wheel', () {
+    test('travel accumulates until a notch is full', () {
+      router.route(wheel(const Offset(0, 12)));
+      expect(sent, isEmpty);
+      router.route(wheel(const Offset(0, 12)));
+      expect(sent, const [
+        'm2,0,0,0,1,1',
+        'm2,0,0,8,1,2',
+        'm2,0,0,0,1,3',
+      ]);
+      router.route(wheel(const Offset(0, 12)));
+      expect(sent.length, 3);
+    });
+
+    test('a wheel up rides bit 4', () {
+      router.route(wheel(const Offset(0, -24)));
+      expect(sent[1], 'm2,0,0,16,1,2');
+    });
+
+    test('a horizontal turn rides bits 6 and 7', () {
+      // Two messages per notch: raise, restore.
+      router.route(wheel(const Offset(24, 0)));
+      expect(sent[0], 'm2,0,0,128,1,1');
+      router.route(wheel(const Offset(-24, 0)));
+      expect(sent.length, 4);
+      expect(sent[2], 'm2,0,0,64,1,3');
+    });
+  });
+}
