@@ -180,6 +180,11 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     final hubKey = _hubKey(season);
     if (current > 0 && HubFocusMemory.peek(hubKey) == null) {
       HubFocusMemory.set(hubKey, current);
+      // Next up can arrive after the rail was built, which read its place
+      // then. Without tabs, focus enters the rail directly, not from memory.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _railKey.currentState?.syncFromMemory();
+      });
     }
     _showRememberedEpisode(season);
   }

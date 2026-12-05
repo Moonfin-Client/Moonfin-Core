@@ -828,10 +828,10 @@ void main() {
         .ancestor(of: card, matching: find.byType(Scrollable))
         .first;
     expect(tester.state<ScrollableState>(row).position.pixels, greaterThan(0));
-    // At the row's start, where focus would bring it.
+    // At the row's start, where focus would bring it, not scrolled past it.
     expect(
       tester.getTopLeft(card).dx - tester.getTopLeft(row).dx,
-      lessThan(40),
+      inInclusiveRange(-1, 40),
     );
 
     await tester.pumpWidget(const SizedBox.shrink());

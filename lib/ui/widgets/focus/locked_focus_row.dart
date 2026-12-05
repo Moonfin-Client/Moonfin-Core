@@ -235,6 +235,15 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     _scrollToIndex(clamped);
   }
 
+  /// Takes up the card the row's memory holds without taking focus, for a
+  /// place remembered after the row was built. A row with focus keeps its own.
+  void syncFromMemory() {
+    if (_hasRowFocus || widget.items.isEmpty) return;
+    final idx = HubFocusMemory.getForHub(widget.hubKey, widget.items.length);
+    widget.glide?.jumpTo(idx);
+    _focusedIndex = idx;
+  }
+
   void requestFocusFromMemory() {
     final idx = HubFocusMemory.getForHub(widget.hubKey, widget.items.length);
     requestFocusAt(idx);
