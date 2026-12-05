@@ -311,6 +311,17 @@ bool get emulatorJsAvailable =>
     PlatformDetection.isWindows ||
     PlatformDetection.isMacOS;
 
+/// Whether a RomM game can stream here: the player is a native WebRTC
+/// session, so the platforms are the ones `flutter_webrtc` ships for. Not the
+/// web build, where the room would sit in a cross-origin frame, nor tvOS,
+/// which the plugin doesn't build.
+bool get gameStreamingAvailable =>
+    PlatformDetection.isIOS ||
+    PlatformDetection.isAndroid ||
+    PlatformDetection.isWindows ||
+    PlatformDetection.isMacOS ||
+    PlatformDetection.isLinux;
+
 /// Whether the user can choose between the two backends here, which decides if
 /// the settings toggle is shown.
 bool get canToggleGameBackend =>

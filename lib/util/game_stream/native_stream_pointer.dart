@@ -1,0 +1,116 @@
+/// The pointer lane: the stick's mouse and wheel onto the server's `pointer`
+/// data channel.
+///
+/// The web client sends motion as text on that channel (`web/selkies-web-core/
+/// lib/input.ts`): relative deltas ``m2,<dx>,<dy>,<mask>,<magnitude>,<seq>``
+/// in server pixels, a monotonically raised sequence, and a button mask whose
+/// low bits are primary/right/middle. Wheel turns ride the mask's high bits as
+/// rising edges: a vertical notch clears bit 3 (down) or 4 (up), raises it,
+/// and restores the mask; a horizontal one sets bit 6 (left) or 7 (right) and
+/// restores. The stick's view of the stream is the stream's size, so a
+/// pointer pixel is a server pixel and no window math stands in the way.
+/// Touch pointers are never forwarded: the screen is a surface, not a mouse.
+library;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+
+import 'native_stream_diag.dart';
+
+class NativeStreamPointer {
+  NativeStreamPointer(this._send);
+
+  /// One wire line for the pointer data channel.
+  final void Function(String line) _send;
+
+  int _seq = 0;
+  int _buttonMask = 0;
+  PointerRoute? _listener;
+
+  /// Unspent wheel travel, in pointer pixels, toward the next notch.
+  double _wheelX = 0;
+  double _wheelY = 0;
+
+  /// Pointer pixels one wheel notch stands for; the detent a typical
+  /// computer mouse reports per flutter of the wheel.
+  static const double _notchPixels = 24;
+
+  /// Arms the global pointer route. Idempotent.
+  void start() {
+    final route = _onPointer;
+    _listener = route;
+    RendererBinding.instance.pointerRouter.addGlobalRoute(route);
+  }
+
+  /// Drops the route and releases any held buttons.
+  Future<void> dispose() async {
+    final route = _listener;
+    _listener = null;
+    if (route != null) {
+      RendererBinding.instance.pointerRouter.removeGlobalRoute(route);
+    }
+    if (_buttonMask != 0) {
+      _buttonMask = 0;
+      _emit(0, 0);
+    }
+  }
+
+  void _onPointer(PointerEvent event) {
+    if (event.kind != PointerDeviceKind.mouse) return;
+    if (event is PointerHoverEvent) {
+      _emit(event.delta.dx.round(), event.delta.dy.round());
+    } else if (event is PointerDownEvent || event is PointerUpEvent) {
+      _buttonMask = _wireMask(event.buttons);
+      _emit(0, 0);
+    } else if (event is PointerScrollEvent) {
+      _wheel(event.scrollDelta);
+    }
+  }
+
+  void _wheel(Offset delta) {
+    _wheelY += delta.dy;
+    _wheelX += delta.dx;
+    var notches = _wheelY ~/ _notchPixels;
+    if (notches != 0) {
+      _wheelY -= notches * _notchPixels;
+      _vertical(notches);
+    }
+    notches = _wheelX ~/ _notchPixels;
+    if (notches != 0) {
+      _wheelX -= notches * _notchPixels;
+      _horizontal(notches);
+    }
+  }
+
+  /// A vertical notch: the server scrolls on the bit's rising edge, so the
+  /// pulse is clear, raise, restore. Positive dy is a wheel down.
+  void _vertical(int notches) {
+    final bit = notches > 0 ? 0x08 : 0x10;
+    final magnitude = notches.abs();
+    final cleared = _buttonMask & ~bit;
+    _emit(0, 0, cleared, magnitude);
+    _emit(0, 0, cleared | bit, magnitude);
+    _emit(0, 0, _buttonMask, magnitude);
+  }
+
+  /// A horizontal notch: bits 6 and 7 are scroll-only, so set and restore.
+  void _horizontal(int notches) {
+    final bit = notches < 0 ? 0x40 : 0x80;
+    final magnitude = notches.abs();
+    _emit(0, 0, _buttonMask | bit, magnitude);
+    _emit(0, 0, _buttonMask, magnitude);
+  }
+
+  void _emit(int dx, int dy, [int? mask, int magnitude = 0]) {
+    _seq++;
+    final line = 'm2,$dx,$dy,${mask ?? _buttonMask},$magnitude,$_seq';
+    diag('pointer: $line');
+    _send(line);
+  }
+
+  /// The web client's button-mask translation: the platform and wire number
+  /// the middle and auxiliary buttons in opposite orders, so those two bits
+  /// swap and the rest pass through.
+  int _wireMask(int buttons) =>
+      (buttons & ~0x6) | ((buttons & 0x2) << 1) | ((buttons & 0x4) >> 1);
+}
