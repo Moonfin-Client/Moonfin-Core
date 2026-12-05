@@ -26,7 +26,8 @@ class Media3PlayerBackend extends PlayerBackend
     implements
         SubtitleLoadingBackend,
         SecondarySubtitleBackend,
-        PlaybackNetworkStatsSource {
+        PlaybackNetworkStatsSource,
+        SavedAudioDelay {
   @override
   bool get supportsSecondarySubtitleDelay => true;
   @override
@@ -177,6 +178,10 @@ class Media3PlayerBackend extends PlayerBackend
   Duration? _liveEdge;
   double _volume = 100.0;
   double _audioDelaySeconds = 0.0;
+  double _audioDelayBaseSeconds = 0.0;
+
+  @override
+  double get audioDelayBaseSeconds => _audioDelayBaseSeconds;
   int _volumeBoostLevel = 0;
   bool _skipSilenceEnabled = false;
   RepeatMode _repeatMode = RepeatMode.none;
@@ -482,7 +487,12 @@ class Media3PlayerBackend extends PlayerBackend
         _bufferingStream.add(false);
         _completedStream.add(false);
       case 'syncDelays':
-        _audioDelaySeconds = _toInt(map['audioDelayMs']) / 1000.0;
+        // A request still waiting on the debounce is newer than the value
+        // the native side last applied, so keep it until the timer sends it.
+        if (_audioDelayDebounce == null) {
+          _audioDelaySeconds = _toInt(map['audioDelayMs']) / 1000.0;
+        }
+        _audioDelayBaseSeconds = _toInt(map['audioDelayBaseMs']) / 1000.0;
         subtitleDelaySeconds = _toInt(map['subtitleDelayMs']) / 1000.0;
       case 'volumeBoost':
         _volumeBoostLevel = (_toInt(map['level']).clamp(0, 10)).toInt();
@@ -1512,6 +1522,10 @@ class Media3PlayerBackend extends PlayerBackend
       'forceSubtitlesDisabledOnStart':
           _prefs.get(UserPreferences.subtitleMode) == SubtitleMode.none,
       'audioDelayMs': (_audioDelaySeconds * 1000).round(),
+      'audioDelayDecodedBaseMs': _prefs.get(UserPreferences.audioDelayDecoded),
+      'audioDelayPassthroughBaseMs': _prefs.get(
+        UserPreferences.audioDelayPassthrough,
+      ),
       'subtitleDelayMs': (subtitleDelaySeconds * 1000).round(),
       'volumeBoostLevel': _volumeBoostLevel,
       'preview': isPreview,

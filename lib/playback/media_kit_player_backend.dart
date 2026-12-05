@@ -196,7 +196,8 @@ class MediaKitPlayerBackend extends PlayerBackend
     implements
         SubtitleLoadingBackend,
         SecondarySubtitleBackend,
-        SecondarySubtitleAppearanceBackend {
+        SecondarySubtitleAppearanceBackend,
+        SavedAudioDelay {
   static const Duration _linuxHwdecFirstFrameTimeout = Duration(
     milliseconds: 1500,
   );
@@ -766,6 +767,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     this._hwDecodingEnabled,
   ) {
     _liveStartupObserverReady = _installLiveStartupObserver();
+    unawaited(_installAudioFormatObserver());
     _secondaryControlsReady = _probeSecondaryControls();
     _letterboxHost = _MediaKitLetterboxHost(this);
     _letterboxCropper = MpvLetterboxCropper(
@@ -1177,6 +1179,8 @@ class MediaKitPlayerBackend extends PlayerBackend
       // which strips ASS styling on desktop, so always turn it back on.
       await _nativeSetProperty(native, 'sub-ass', 'yes');
     }
+    // mpv starts with no delay, so the saved one goes in before the file plays.
+    await _applyAudioDelay();
 
     if (!_ownsPlayback(generation)) return;
 
@@ -2330,6 +2334,10 @@ class MediaKitPlayerBackend extends PlayerBackend
     }
 
     unawaited(_configureLetterboxCropper());
+    // The player shows a changed saved delay right away, so apply it now too.
+    if (audioDelayBaseSeconds != _appliedAudioDelayBaseSeconds) {
+      unawaited(_applyAudioDelay());
+    }
 
     if (_audioPassthroughApplyInProgress) {
       _audioPassthroughApplyQueued = true;
@@ -3536,10 +3544,57 @@ class MediaKitPlayerBackend extends PlayerBackend
     await _player.setVolume(volume.clamp(0, maxVolume));
   }
 
+  /// The delay dialed in for this playback, without the saved default.
+  double _audioDelaySeconds = 0.0;
+
+  /// Whether mpv is sending the current track out as a bitstream, which
+  /// picks the passthrough saved delay over the decoded one.
+  bool _audioIsBitstream = false;
+
+  /// mpv shifts a bitstream through audio-delay just like decoded audio, so
+  /// the same property carries both saved delays.
+  @override
+  double get audioDelayBaseSeconds =>
+      _prefs.get(
+        _audioIsBitstream
+            ? UserPreferences.audioDelayPassthrough
+            : UserPreferences.audioDelayDecoded,
+      ) /
+      1000.0;
+
+  Future<void> _installAudioFormatObserver() async {
+    final native = _player.platform;
+    if (native is! NativePlayer) return;
+    try {
+      final dynamic dyn = native;
+      await dyn.observeProperty('audio-params/format', (String value) async {
+        // mpv reports a bitstream output as an spdif-* format.
+        final bitstream = value.startsWith('spdif');
+        if (bitstream == _audioIsBitstream) return;
+        _audioIsBitstream = bitstream;
+        await _applyAudioDelay();
+      });
+    } catch (_) {
+      // Without the observer the decoded saved delay is used throughout.
+    }
+  }
+
+  /// The saved default last written to mpv, to spot a change in settings.
+  double _appliedAudioDelayBaseSeconds = 0.0;
+
+  Future<void> _applyAudioDelay() async {
+    final native = _player.platform;
+    if (native is! NativePlayer) return;
+    final base = audioDelayBaseSeconds;
+    _appliedAudioDelayBaseSeconds = base;
+    final total = _audioDelaySeconds + base;
+    await _nativeSetProperty(native, 'audio-delay', total.toStringAsFixed(3));
+  }
+
   @override
   Future<void> setAudioDelay(double seconds) async {
-    final native = _player.platform as NativePlayer;
-    await _nativeSetProperty(native, 'audio-delay', seconds.toStringAsFixed(3));
+    _audioDelaySeconds = seconds;
+    await _applyAudioDelay();
   }
 
   @override

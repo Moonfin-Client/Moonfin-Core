@@ -67,6 +67,31 @@ void main() {
     expect(changes, [0.1, 0.0, -0.1]);
   });
 
+  testWidgets('the fine buttons step the delay by 10 ms', (tester) async {
+    final changes = await pumpFooter(tester);
+
+    await tester.tap(find.byTooltip(l10n.delayMinusMs(10)));
+    await tester.pump();
+    await tester.tap(find.byTooltip(l10n.delayMinusMs(10)));
+    await tester.pump();
+    await tester.tap(find.byTooltip(l10n.delayMinusMs(100)));
+    await tester.pump();
+    await tester.tap(find.byTooltip(l10n.delayPlusMs(10)));
+    await tester.pump();
+    expect(find.text('-110 ms'), findsOneWidget);
+    expect(changes, [-0.01, -0.02, -0.12, -0.11]);
+  });
+
+  testWidgets('steps stay on whole milliseconds', (tester) async {
+    final changes = await pumpFooter(tester);
+    for (var i = 0; i < 7; i++) {
+      await tester.tap(find.byTooltip(l10n.delayPlusMs(10)));
+      await tester.pump();
+    }
+    expect(find.text('+70 ms'), findsOneWidget);
+    expect(changes.last, 0.07);
+  });
+
   testWidgets('reset clears the delay', (tester) async {
     final changes = await pumpFooter(tester, initialDelay: -0.5);
     await tester.tap(find.text(l10n.reset));

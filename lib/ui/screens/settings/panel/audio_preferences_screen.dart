@@ -47,6 +47,13 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
       _prefs.get(UserPreferences.playbackEnginePreference) ==
           PlaybackEnginePreference.media3;
 
+  /// Only the Media3 and mpv engines read the saved audio delays, and those
+  /// cover Android, Windows and Linux.
+  bool get _showAudioDelayTiles =>
+      PlatformDetection.isAndroid ||
+      PlatformDetection.isWindows ||
+      PlatformDetection.isLinux;
+
   AudioCapabilityProfile get _audioCapabilityProfile =>
       AudioCapabilityProfile.fromMap(
         PlatformDetection.hasAudioCapabilities
@@ -378,6 +385,28 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
                   subtitle: l10n.settingsDownmixToStereoDescription,
                   icon: Icons.speaker,
                 ),
+                if (_showAudioDelayTiles) ...[
+                  SliderPreferenceTile(
+                    preference: UserPreferences.audioDelayDecoded,
+                    title: l10n.settingsAudioDelayDecoded,
+                    description: l10n.settingsAudioDelayDecodedDescription,
+                    icon: Icons.av_timer,
+                    min: -500,
+                    max: 500,
+                    divisions: 100,
+                    labelOf: (v) => l10n.settingsMillisecondsValue(v.round()),
+                  ),
+                  SliderPreferenceTile(
+                    preference: UserPreferences.audioDelayPassthrough,
+                    title: l10n.settingsAudioDelayPassthrough,
+                    description: l10n.settingsAudioDelayPassthroughDescription,
+                    icon: Icons.av_timer,
+                    min: -500,
+                    max: 500,
+                    divisions: 100,
+                    labelOf: (v) => l10n.settingsMillisecondsValue(v.round()),
+                  ),
+                ],
                 if (PlatformDetection.isIOS || PlatformDetection.isAppleTV)
                   SwitchPreferenceTile(
                     preference: UserPreferences.binauralHeadphones,
