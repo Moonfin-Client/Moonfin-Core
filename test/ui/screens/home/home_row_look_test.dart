@@ -87,4 +87,24 @@ void main() {
       HomeRowDetails.panelUnderRow,
     );
   });
+
+  test('a row finds its section again after the saved rows change', () async {
+    const calendar = HomeRow(
+      id: 'merged_calendar',
+      title: 'Calendar',
+      rowType: HomeRowType.pluginDynamic,
+    );
+    await prefs.setHomeSectionsConfig(const [
+      HomeSectionConfig(type: HomeSectionType.radarrCalendar, enabled: true),
+      HomeSectionConfig(type: HomeSectionType.sonarrCalendar, enabled: true),
+    ]);
+    expect(homeRowSection(calendar, prefs), HomeSectionType.radarrCalendar);
+
+    // The merged calendar comes from Sonarr's section once Radarr's is off.
+    await prefs.setHomeSectionsConfig(const [
+      HomeSectionConfig(type: HomeSectionType.radarrCalendar, enabled: false),
+      HomeSectionConfig(type: HomeSectionType.sonarrCalendar, enabled: true),
+    ]);
+    expect(homeRowSection(calendar, prefs), HomeSectionType.sonarrCalendar);
+  });
 }

@@ -1,5 +1,6 @@
 import '../../../data/models/home_row.dart';
 import '../../../preference/home_rows.dart';
+import '../../../preference/home_section_config.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/game_library.dart';
@@ -133,7 +134,25 @@ class HomeRowLook {
 /// The Home section [row] comes from, which its type and details are kept
 /// under.
 HomeSectionType? homeRowSection(HomeRow row, UserPreferences prefs) =>
-    HomeViewModel.sectionConfigForRow(row, prefs.homeSectionsConfig)?.type;
+    _sectionConfigFor(row, prefs)?.type;
+
+// Home looks rows up many times a frame, and the search walks every section.
+// The saved list is a new object whenever it changes, and the search only
+// reads a row's id and type.
+List<HomeSectionConfig>? _cachedConfigs;
+final _cachedSections = <(String, HomeRowType), HomeSectionConfig?>{};
+
+HomeSectionConfig? _sectionConfigFor(HomeRow row, UserPreferences prefs) {
+  final configs = prefs.homeSectionsConfig;
+  if (!identical(configs, _cachedConfigs)) {
+    _cachedConfigs = configs;
+    _cachedSections.clear();
+  }
+  return _cachedSections.putIfAbsent(
+    (row.id, row.rowType),
+    () => HomeViewModel.sectionConfigForRow(row, configs),
+  );
+}
 
 /// Seerr shortcut, genre, studio and network rows, which draw wide filter
 /// cards.
