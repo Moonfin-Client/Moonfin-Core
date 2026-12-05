@@ -34,6 +34,31 @@ const plexPartPrefix = 'part-';
       : (match[1]!, int.parse(match[2]!), int.parse(match[3]!));
 }
 
+/// A folder on disk, which Plex only knows by its library and a directory id
+/// of its own.
+const plexFolderPrefix = 'folder-';
+
+/// The library and directory a folder id points at.
+(String, String)? plexFolderOf(String? id) {
+  final match = RegExp(
+    '^$plexFolderPrefix(\\d+)-(\\d+)\$',
+  ).firstMatch(id ?? '');
+  return match == null ? null : (match[1]!, match[2]!);
+}
+
+Map<String, dynamic> plexFolderToJellyfin(
+  String id,
+  String name,
+  String parentId,
+) => {
+  'Id': id,
+  'Name': name,
+  'Type': 'Folder',
+  'IsFolder': true,
+  'ParentId': parentId,
+  'ImageTags': <String, dynamic>{},
+};
+
 /// The item and version behind a media source id, which is the ratingKey and
 /// the version's place among the item's Media. A bare ratingKey is the first.
 (String, int) plexSourceOf(String id) {

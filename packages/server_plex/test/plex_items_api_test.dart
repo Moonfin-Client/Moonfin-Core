@@ -80,6 +80,124 @@ void main() {
     },
   );
 
+  group('folder view', () {
+    const listing = {
+      'Metadata': [
+        {'key': '/library/sections/2/folder?parent=571', 'title': 'Air'},
+        {'key': '/library/sections/2/folder?parent=572', 'title': 'Bay'},
+        {'ratingKey': '1715', 'type': 'movie', 'title': 'Cove'},
+        {'ratingKey': '1716', 'type': 'movie', 'title': 'Dune'},
+      ],
+    };
+
+    test('a library one level at a time lists its folders on disk', () async {
+      final (dio, requests) = _recordingDio(listing);
+      final api = PlexItemsApi(dio);
+
+      final all = await api.getItems(parentId: 'section-2', recursive: false);
+      expect(requests.single.path, '/library/sections/2/folder');
+      expect(requests.single.queryParameters, isEmpty);
+      expect(all['TotalRecordCount'], 4);
+      expect((all['Items'] as List).first, {
+        'Id': 'folder-2-571',
+        'Name': 'Air',
+        'Type': 'Folder',
+        'IsFolder': true,
+        'ParentId': 'section-2',
+        'ImageTags': <String, dynamic>{},
+      });
+
+      final folders = await api.getItems(
+        parentId: 'section-2',
+        recursive: false,
+        includeItemTypes: ['Folder', 'CollectionFolder'],
+      );
+      expect(
+        [for (final i in folders['Items'] as List) i['Id']],
+        ['folder-2-571', 'folder-2-572'],
+      );
+
+      final files = await api.getItems(
+        parentId: 'section-2',
+        recursive: false,
+        excludeItemTypes: ['Folder', 'CollectionFolder'],
+        startIndex: 1,
+        limit: 1,
+      );
+      expect(files['TotalRecordCount'], 2);
+      expect(files['StartIndex'], 1);
+      expect((files['Items'] as List).single['Name'], 'Dune');
+      expect(requests, hasLength(2));
+    });
+
+    test(
+      'a folder lists its own level and knows its name and parent',
+      () async {
+        final requests = <RequestOptions>[];
+        final dio = Dio()
+          ..interceptors.add(
+            _FakeServer((options, handler) {
+              requests.add(options);
+              final inAir = options.queryParameters['parent'] == '571';
+              handler.resolve(
+                Response(
+                  requestOptions: options,
+                  data: {
+                    'MediaContainer': inAir
+                        ? {
+                            'Metadata': [
+                              {
+                                'key': '/library/sections/2/folder?parent=590',
+                                'title': 'Season 1',
+                              },
+                            ],
+                          }
+                        : listing,
+                  },
+                ),
+              );
+            }),
+          );
+        final api = PlexItemsApi(dio);
+
+        await api.getItems(parentId: 'section-2', recursive: false);
+        final inside = await api.getItems(parentId: 'folder-2-571');
+        expect(requests.last.path, '/library/sections/2/folder');
+        expect(requests.last.queryParameters, {'parent': '571'});
+        expect((inside['Items'] as List).single['Id'], 'folder-2-590');
+
+        final season = await api.getItem('folder-2-590');
+        expect(season['Name'], 'Season 1');
+        expect(season['ParentId'], 'folder-2-571');
+        final air = await api.getItem('folder-2-571');
+        expect(air['Name'], 'Air');
+        expect(air['ParentId'], 'section-2');
+        expect(requests, hasLength(2));
+      },
+    );
+
+    test('a folder not listed yet still leads back to its library', () async {
+      final (dio, requests) = _recordingDio({});
+
+      final folder = await PlexItemsApi(dio).getItem('folder-4-33806');
+      expect(folder['Type'], 'Folder');
+      expect(folder['ParentId'], 'section-4');
+      expect(requests, isEmpty);
+    });
+
+    test('a filtered folder answers with nothing', () async {
+      final (dio, requests) = _recordingDio(listing);
+
+      final result = await PlexItemsApi(dio).getItems(
+        parentId: 'section-2',
+        recursive: false,
+        filters: ['IsUnplayed'],
+      );
+      expect(result['Items'], isEmpty);
+      expect(requests, isEmpty);
+    });
+  });
+
   test('an album keeps Plex track order over a title sort', () async {
     final (dio, requests) = _recordingDio(const {'Metadata': []});
 
