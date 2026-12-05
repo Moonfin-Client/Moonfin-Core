@@ -1,23 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/repositories/anime_marker_repository.dart';
 import 'package:moonfin/data/repositories/poster_badge_repository.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/widgets/anime_marker_badge.dart';
 import 'package:moonfin/ui/widgets/poster_badges.dart';
 import 'package:server_core/server_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _Client extends Mock implements MediaServerClient {}
 
 void main() {
   late PosterBadgeRepository labels;
+  late UserPreferences prefs;
 
-  setUp(() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferenceStore();
+    await store.init();
+    prefs = UserPreferences(store);
     final client = _Client();
     labels = PosterBadgeRepository(client);
     GetIt.instance
+      ..registerSingleton<UserPreferences>(prefs)
       ..registerSingleton<PosterBadgeRepository>(labels)
       ..registerSingleton<AnimeMarkerRepository>(AnimeMarkerRepository(client));
   });
@@ -78,6 +87,18 @@ void main() {
   testWidgets('a pill on a plain background stays outlined', (tester) async {
     labels.readLook(dark);
     await pumpPill(tester, filled: false);
+    expect(find.byType(PosterBadgePill), findsNothing);
+    expect(find.text('DUBBED'), findsOneWidget);
+  });
+
+  testWidgets('a pill over artwork keeps its own look with labels off', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => prefs.set(UserPreferences.showPosterLabels, false),
+    );
+    labels.readLook(dark);
+    await pumpPill(tester, filled: true);
     expect(find.byType(PosterBadgePill), findsNothing);
     expect(find.text('DUBBED'), findsOneWidget);
   });
