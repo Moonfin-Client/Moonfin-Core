@@ -22,6 +22,7 @@ import '../platform_detection.dart';
 import 'native_stream_diag.dart';
 import 'native_stream_input.dart';
 import 'native_stream_pointer.dart';
+import 'native_stream_room.dart';
 import 'selkies_signaling.dart';
 
 class NativeStreamSession {
@@ -62,6 +63,19 @@ class NativeStreamSession {
   /// its pads take them. Permissive until the server's verdict arrives (it
   /// lands during the handshake, before the input lane opens).
   List<int> _controllerSlots = const [0, 1, 2, 3];
+
+  /// Whether a verdict has named the slots this token holds. Until one has,
+  /// [_controllerSlots] is the permissive guess above, and asking the room for
+  /// more slots would be premature.
+  bool _grantSeen = false;
+
+  /// How many pads this seat was last widened to hold slots for, and when a
+  /// claim the room did not answer may be tried again. The pad sweep repeats
+  /// the count, so a failure is retried by the next one.
+  int _widenedFor = 0;
+  bool _widening = false;
+  DateTime? _widenRetryAt;
+  NativeStreamRoom? _roomClaim;
 
   /// Failed signaling attempts since the socket last came up.
   int _fails = 0;
@@ -118,6 +132,11 @@ class NativeStreamSession {
     _disposed = true;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
+    // A seat claim in flight ends here too: it holds the controller's room
+    // presence until its socket closes.
+    final room = _roomClaim;
+    _roomClaim = null;
+    await room?.close();
     await _discardPeer();
     try {
       _socket?.sink.close();
@@ -199,9 +218,11 @@ class NativeStreamSession {
       // The server's grant: which gamepad slots this client may drive. The
       // web client maps its pads onto these in order and sends nothing for a
       // pad past the list.
+      _grantSeen = true;
       _controllerSlots = [for (final slot in msg.slots) slot - 1];
       diag('grants: role=${msg.role} slots=$_controllerSlots');
       _input?.setSlots(_controllerSlots);
+      _widenSeat(_input?.padsPresent ?? 0);
       return;
     }
     if (msg is SignalError) {
@@ -294,6 +315,52 @@ class NativeStreamSession {
     );
   }
 
+  /// A fresh connection to the room, for the start+select menu to list the
+  /// players and hand gamepad slots around. The stream's own seat claims use
+  /// the same client; each one is opened for its task and closed again.
+  NativeStreamRoom openRoom() => NativeStreamRoom(roomUrl, _token);
+
+  /// Gives this client's seat a gamepad slot for each pad the player has.
+  ///
+  /// A controller seat starts with one slot, and the station drops input for
+  /// any other (`token_slots`/`slot_denied` in Selkies' gamepad module), so a
+  /// second pad would drive nothing. The room page widens a seat by dragging
+  /// icons onto it; this asks for the same `assign_slot` frames, and the
+  /// station's `ROLE_UPDATE` then re-maps the lanes.
+  void _widenSeat(int pads) {
+    if (_disposed || !_grantSeen) return;
+    final want = pads.clamp(0, roomGamepadSlots);
+    if (want <= _controllerSlots.length || want <= _widenedFor) return;
+    if (_widening) return;
+    final retry = _widenRetryAt;
+    if (retry != null && DateTime.now().isBefore(retry)) return;
+    _widening = true;
+    _widenedFor = want;
+    unawaited(_widen(want));
+  }
+
+  Future<void> _widen(int pads) async {
+    final room = _roomClaim = openRoom();
+    try {
+      final held = await room.widenTo(pads);
+      if (held == null) {
+        _widenedFor = 0;
+        _widenRetryAt = DateTime.now().add(const Duration(seconds: 15));
+        diag('room: no answer for a seat holding $pads pads');
+      } else {
+        diag('room: seat holds $held for $pads pads');
+      }
+    } catch (e) {
+      _widenedFor = 0;
+      _widenRetryAt = DateTime.now().add(const Duration(seconds: 15));
+      diag('room: widening the seat failed: $e');
+    } finally {
+      _widening = false;
+      if (identical(_roomClaim, room)) _roomClaim = null;
+      await room.close();
+    }
+  }
+
   /// A normalized pad event, the route every host feeds.
   void padNormalized(NormalizedGamepadEvent event) =>
       _input?.padNormalized(event);
@@ -319,9 +386,11 @@ class NativeStreamSession {
     }
     final verdict = parseVerdictBody(body);
     if (verdict == null) return;
+    _grantSeen = true;
     _controllerSlots = [for (final slot in verdict.slots) slot - 1];
     diag('grants: role=${verdict.role} slots=$_controllerSlots');
     _input?.setSlots(_controllerSlots);
+    _widenSeat(_input?.padsPresent ?? 0);
   }
 
   /// The server opens the data channels: it labels the input lane `input`
@@ -371,7 +440,7 @@ class NativeStreamSession {
           diag('dc out ("$label"): $line');
           unawaited(channel.send(RTCDataChannelMessage(line)));
         }
-      });
+      }, onPadsPresent: _widenSeat);
       _input = input;
       input.setSlots(_controllerSlots);
       input.start();

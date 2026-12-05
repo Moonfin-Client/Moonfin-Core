@@ -80,9 +80,12 @@ class NativeStreamInput {
     this._send, {
     bool Function()? numLock,
     Future<Iterable<String>> Function()? listPadIds,
+    void Function(int pads)? onPadsPresent,
     // ignore: prefer_initializing_formals
   })  : _numLockOn = numLock ?? _numLockOnDefault,
-        _listPadIds = listPadIds ?? _padIdsFromPlugin;
+        _listPadIds = listPadIds ?? _padIdsFromPlugin,
+        // ignore: prefer_initializing_formals
+        _onPadsPresent = onPadsPresent;
 
   /// The numpad state as [HardwareKeyboard] reports it, the same source the
   /// web client reads from the browser.
@@ -99,6 +102,12 @@ class NativeStreamInput {
 
   final bool Function() _numLockOn;
   final Future<Iterable<String>> Function() _listPadIds;
+
+  /// Told how many pads have acted, after each new one and on every sweep. A
+  /// host with more pads than the server granted this client slots uses it to
+  /// ask for the rest; the sweep repeats the count so a refused ask can be
+  /// made again without a timer of its own.
+  final void Function(int pads)? _onPadsPresent;
 
   late final KeyEventCallback _keyHandler = _onKey;
 
@@ -164,6 +173,10 @@ class NativeStreamInput {
   /// past the grant waits without driving anything, as the web client's pads
   /// do when their token holds no slot for them.
   List<int> _slots = const [0, 1, 2, 3];
+
+  /// How many pads have acted this session, capped at the wire's four. Pads
+  /// that never act (a TV's phantom roster entries) never count.
+  int get padsPresent => _pads.length;
 
   bool _armed = false;
 
@@ -297,6 +310,7 @@ class NativeStreamInput {
         _pads.remove(lane.deviceId);
       }
       _assignSlots();
+      _onPadsPresent?.call(_pads.length);
     } catch (_) {
       // Unknown presence: keep what is holding a slot.
     } finally {
@@ -361,6 +375,7 @@ class NativeStreamInput {
     lane = _PadLane(id);
     _pads[id] = lane;
     _assignSlots();
+    _onPadsPresent?.call(_pads.length);
     return lane;
   }
 

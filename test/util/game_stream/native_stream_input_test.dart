@@ -234,6 +234,26 @@ void main() {
       ]);
     });
 
+    test('every new pad reports the count a seat can widen for', () async {
+      final counts = <int>[];
+      await input.dispose();
+      input = NativeStreamInput(
+        sent.add,
+        numLock: () => true,
+        listPadIds: () async => roster,
+        onPadsPresent: counts.add,
+      );
+      input.start();
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
+      expect(counts, [1, 2],
+          reason: 'a pad past the grant still counts: its slot is missing');
+      counts.clear();
+      roster = {'pad-a', 'pad-b'};
+      await input.sweepPads();
+      expect(counts, [2], reason: 'the sweep repeats the count for a retry');
+    });
+
     test('a grant that moves pads re-announces them', () {
       input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
       input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
