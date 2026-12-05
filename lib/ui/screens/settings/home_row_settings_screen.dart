@@ -43,20 +43,13 @@ bool _offersDetails(HomeSectionConfig? section, HomeRowKind kind) =>
         ? !PlatformDetection.useMobileUi
         : !homeRowsWideArtworkSections.contains(section?.type));
 
-/// Rows that draw the same artwork whatever image type is picked.
-const _fixedArtworkSections = {
-  HomeSectionType.seerrShortcuts,
-  HomeSectionType.seerrMovieGenres,
-  HomeSectionType.seerrSeriesGenres,
-  HomeSectionType.seerrStudios,
-  HomeSectionType.seerrNetworks,
-  HomeSectionType.mdblistWatchingNow,
-};
-
+/// Wide artwork rows draw the same picture whatever image type is picked,
+/// apart from Studios.
 bool _offersImageType(HomeSectionConfig? section, HomeRowKind kind) =>
     kind == HomeRowKind.classic &&
     !homeRowsSectionSkipsCarousel(section?.type) &&
-    !_fixedArtworkSections.contains(section?.type);
+    (section?.type == HomeSectionType.studios ||
+        !homeRowsWideArtworkSections.contains(section?.type));
 
 /// Whether [section] is Next Up merged into Continue Watching's row, which
 /// Home draws with Continue Watching's look.
