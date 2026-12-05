@@ -24,16 +24,12 @@ import androidx.media3.exoplayer.audio.ForwardingAudioSink
  * Subtitles are timed against the same player position, so they stay with
  * the picture. Decoded PCM passes through untouched, because the delay
  * processor already shifts it, and applying both would double the delay.
- *
- * Tunneled playback syncs video to audio in the platform, below the player
- * clock, so this has no effect there. The player turns tunneling off while a
- * delay is set.
  */
 @UnstableApi
 class BitstreamDelayAudioSink(
     delegate: AudioSink,
     private val delayUs: () -> Long,
-    private val onOutputKind: (bitstream: Boolean) -> Unit = {},
+    private val onOutputKind: (bitstream: Boolean) -> Unit,
 ) : ForwardingAudioSink(delegate) {
 
     @Volatile

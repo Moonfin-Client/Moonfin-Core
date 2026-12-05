@@ -45,9 +45,8 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
       _prefs.get(UserPreferences.playbackEnginePreference) ==
           PlaybackEnginePreference.media3;
 
-  /// The saved audio delays are applied by the Media3 and mpv engines, which
-  /// cover Android, Windows and Linux. The Apple players and the browser
-  /// can't shift audio timing, so the tiles are hidden there.
+  /// Only the Media3 and mpv engines read the saved audio delays, and those
+  /// cover Android, Windows and Linux.
   bool get _showAudioDelayTiles =>
       PlatformDetection.isAndroid ||
       PlatformDetection.isWindows ||
@@ -376,10 +375,6 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
                   subtitle: l10n.settingsDownmixToStereoDescription,
                   icon: Icons.speaker,
                 ),
-                // Two delays because the two paths lag differently: a
-                // receiver decoding a bitstream is usually slower than one
-                // playing PCM. 10 ms steps, since lip sync is noticeable
-                // well below 100 ms.
                 if (_showAudioDelayTiles) ...[
                   SliderPreferenceTile(
                     preference: UserPreferences.audioDelayDecoded,

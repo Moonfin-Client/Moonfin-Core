@@ -330,8 +330,7 @@ private class MoonfinRenderersFactory(
         }
         // Outermost, so it sees the format the renderer hands over: PCM after
         // a decode, the encoded format when bitstreaming. Bitstreams skip the
-        // delay processor above, so the delay moves the clock for them
-        // instead; PCM is left alone because the processor already shifted it.
+        // delay processor above, so the delay moves the clock for them instead.
         return BitstreamDelayAudioSink(
             policed,
             delayUs = { audioDelayProcessor.bitstreamDelayUs() },
@@ -566,9 +565,7 @@ private class AdjustableAudioDelayProcessor : BaseAudioProcessor() {
     @Volatile
     private var requestedDelayMs: Int = 0
 
-    // The saved defaults, one per output kind, added to the delay above.
-    // They differ because the two paths lag by different amounts: a receiver
-    // decoding a bitstream is usually slower than one playing PCM.
+    // The saved defaults for each output kind, added to the delay above.
     @Volatile
     private var pcmBaseDelayMs: Int = 0
 
@@ -1216,8 +1213,7 @@ class Media3VideoView(
     }
     private var audioDelayMs = 0L
 
-    // Saved default delays from preferences, added to audioDelayMs. Decoded
-    // PCM and passthrough get their own because they lag differently.
+    // The saved defaults from preferences, added to audioDelayMs.
     private var audioDelayPcmBaseMs = 0L
     private var audioDelayBitstreamBaseMs = 0L
 
@@ -4615,10 +4611,6 @@ class Media3VideoView(
         }
     }
 
-    /**
-     * Whether any audio delay applies: to decoded PCM or to a bitstream, each
-     * the saved default plus this playback's. Either one rules out tunneling.
-     */
     private fun audioDelayInEffect(): Boolean =
         audioDelayMs + audioDelayPcmBaseMs != 0L ||
             audioDelayMs + audioDelayBitstreamBaseMs != 0L

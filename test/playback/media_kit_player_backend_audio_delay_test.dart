@@ -66,38 +66,6 @@ Future<void> _flush() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('saved audio delay helpers', () {
-    test('picks the saved delay for the current output', () {
-      expect(
-        MediaKitPlayerBackend.savedAudioDelaySeconds(
-          decodedMs: -120,
-          passthroughMs: -300,
-          bitstream: false,
-        ),
-        -0.12,
-      );
-      expect(
-        MediaKitPlayerBackend.savedAudioDelaySeconds(
-          decodedMs: -120,
-          passthroughMs: -300,
-          bitstream: true,
-        ),
-        -0.3,
-      );
-    });
-
-    test('only spdif formats count as a bitstream', () {
-      expect(MediaKitPlayerBackend.isBitstreamAudioFormat('spdif-ac3'), isTrue);
-      expect(
-        MediaKitPlayerBackend.isBitstreamAudioFormat('spdif-eac3'),
-        isTrue,
-      );
-      expect(MediaKitPlayerBackend.isBitstreamAudioFormat('floatp'), isFalse);
-      expect(MediaKitPlayerBackend.isBitstreamAudioFormat(''), isFalse);
-      expect(MediaKitPlayerBackend.isBitstreamAudioFormat(null), isFalse);
-    });
-  });
-
   group('MediaKitPlayerBackend saved audio delay', () {
     late _Player player;
     late UserPreferences prefs;

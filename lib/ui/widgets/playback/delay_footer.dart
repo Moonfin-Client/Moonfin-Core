@@ -13,8 +13,6 @@ class DelayFooter extends StatefulWidget {
     this.maxDelay,
     required this.onDelayChanged,
     required this.formatDelay,
-    this.fineStep = 0.01,
-    this.coarseStep = 0.1,
     this.resetDelay = 0.0,
   });
 
@@ -25,16 +23,8 @@ class DelayFooter extends StatefulWidget {
   final void Function(double delay) onDelayChanged;
   final String Function(double seconds) formatDelay;
 
-  /// The small step, in seconds, for dialing in a delay precisely. Lip sync
-  /// is noticeable well below 100 ms, so the coarse step alone can't land on
-  /// the right value.
-  final double fineStep;
-
-  /// The large step, in seconds, for covering a big offset quickly.
-  final double coarseStep;
-
-  /// The value Reset returns to. The saved default when there is one, so
-  /// Reset undoes this playback's adjustment rather than the saved delay.
+  /// The saved default when there is one, so Reset undoes only this
+  /// playback's adjustment.
   final double resetDelay;
 
   @override
@@ -42,6 +32,10 @@ class DelayFooter extends StatefulWidget {
 }
 
 class _DelayFooterState extends State<DelayFooter> {
+  // Lip sync is noticeable well below 100 ms, so there's a 10 ms step too.
+  static const _fineStep = 0.01;
+  static const _coarseStep = 0.1;
+
   late double _delay;
 
   @override
@@ -101,10 +95,10 @@ class _DelayFooterState extends State<DelayFooter> {
             children: [
               _stepButton(
                 l10n,
-                -widget.coarseStep,
+                -_coarseStep,
                 Icons.remove_circle_outline,
               ),
-              _stepButton(l10n, -widget.fineStep, Icons.remove),
+              _stepButton(l10n, -_fineStep, Icons.remove),
               const Spacer(),
               OutlinedButton(
                 autofocus: true,
@@ -121,10 +115,10 @@ class _DelayFooterState extends State<DelayFooter> {
                 ),
               ),
               const Spacer(),
-              _stepButton(l10n, widget.fineStep, Icons.add),
+              _stepButton(l10n, _fineStep, Icons.add),
               _stepButton(
                 l10n,
-                widget.coarseStep,
+                _coarseStep,
                 Icons.add_circle_outline,
               ),
             ],
