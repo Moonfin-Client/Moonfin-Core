@@ -6472,13 +6472,15 @@ class _ContentRowsState extends State<_ContentRows>
                     overflow: TextOverflow.ellipsis,
                     style: subtitleStyle,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    row3Text,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: subtitleStyle,
-                  ),
+                  if (look.details != HomeRowDetails.off) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      row3Text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: subtitleStyle,
+                    ),
+                  ],
                 ],
               );
             } else if (isRowsV2) {
