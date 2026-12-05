@@ -316,6 +316,18 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     if (mounted && _saveReadiness != _SaveReadiness.checking) {
       setState(() => _saveReadiness = _SaveReadiness.checking);
     }
+    // A stream's progress lives in RomM, so the game's offer already answered
+    // this; the plugin's save store holds only this device's own playthroughs.
+    if (_streams(game)) {
+      if (!mounted || generation != _saveCheckGeneration) return;
+      setState(() {
+        _saveReadiness = game.stream?.hasSave == true
+            ? _SaveReadiness.available
+            : _SaveReadiness.absent;
+      });
+      _focusPrimaryAfterSaveCheck(generation);
+      return;
+    }
     try {
       final save = await loadGameStateWithMigration(
         games,
@@ -333,6 +345,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       if (!mounted || generation != _saveCheckGeneration) return;
       setState(() => _saveReadiness = _SaveReadiness.failed);
     }
+    _focusPrimaryAfterSaveCheck(generation);
+  }
+
+  void _focusPrimaryAfterSaveCheck(int generation) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || generation != _saveCheckGeneration || _routeIsCovered) {
         return;
@@ -1402,6 +1418,9 @@ class _ActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasSave = saveReadiness == _SaveReadiness.available;
+    // A stream has no fresh start: RomM resumes what it holds, so the offer's
+    // save is what Play does either way.
+    final restartable = hasSave && !_streams(game);
     final checking = saveReadiness == _SaveReadiness.checking;
     final failed = saveReadiness == _SaveReadiness.failed;
     final primaryLabel = switch (saveReadiness) {
@@ -1453,7 +1472,7 @@ class _ActionRow extends StatelessWidget {
               ),
             ),
           ),
-          if (hasSave)
+          if (restartable)
             DecoratedBox(
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.12),
@@ -1514,14 +1533,14 @@ class _ActionRow extends StatelessWidget {
       return Row(
         children: [
           Expanded(child: primary),
-          if (hasSave) ...[const SizedBox(width: 10), restart],
+          if (restartable) ...[const SizedBox(width: 10), restart],
         ],
       );
     }
     return Wrap(
       spacing: 12,
       runSpacing: 12,
-      children: [primary, if (hasSave) restart, ?player],
+      children: [primary, if (restartable) restart, ?player],
     );
   }
 }

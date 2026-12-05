@@ -482,7 +482,15 @@ class GameStreamOffer {
   final String? label;
   final bool needsRelink;
 
-  const GameStreamOffer({this.label, this.needsRelink = false});
+  /// A stream of this game starts on old progress: a state RomM resumes as it
+  /// is, or a save archive it restores. Continue is the play action then.
+  final bool hasSave;
+
+  const GameStreamOffer({
+    this.label,
+    this.needsRelink = false,
+    this.hasSave = false,
+  });
 
   /// The game streams for this user now.
   bool get available => label != null && !needsRelink;
@@ -490,6 +498,7 @@ class GameStreamOffer {
   factory GameStreamOffer.fromJson(Map<String, dynamic> json) => GameStreamOffer(
     label: _stringValue(json['label']),
     needsRelink: json['needsRelink'] == true,
+    hasSave: json['hasSave'] == true,
   );
 }
 

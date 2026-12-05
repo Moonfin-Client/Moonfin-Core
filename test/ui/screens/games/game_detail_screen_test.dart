@@ -535,6 +535,68 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
+  testWidgets('a stream with progress in RomM offers Continue, not a fresh start',
+      (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(1600, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _registerInstalledCores(const []);
+    when(() => gamesApi.getGame('library', 'game')).thenAnswer(
+      (_) async => _gameDetail(
+        title: 'Vagrant Story',
+        system: 'PlayStation',
+        core: 'psx',
+        fileName: 'Vagrant Story.chd',
+        supportsBackendOverrides: true,
+        userBackendOverride: 'stream',
+        stream: const GameStreamOffer(label: 'DuckStation', hasSave: true),
+      ),
+    );
+
+    await pumpDetailScreen(tester);
+    await tester.pumpAndSettle();
+
+    // The stream's saves live in RomM, so the page must not ask the plugin's
+    // save store (this game has no core to key one with).
+    verifyNever(() => gamesApi.getSave(any()));
+    expect(find.text('Continue'), findsOneWidget);
+    expect(find.text('Save found. Continue picks up from it.'), findsOneWidget);
+    expect(find.text('Start fresh'), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a stream with no progress in RomM offers a plain Play', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(1600, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _registerInstalledCores(const []);
+    when(() => gamesApi.getGame('library', 'game')).thenAnswer(
+      (_) async => _gameDetail(
+        title: 'Vagrant Story',
+        system: 'PlayStation',
+        core: 'psx',
+        fileName: 'Vagrant Story.chd',
+        supportsBackendOverrides: true,
+        userBackendOverride: 'stream',
+        stream: const GameStreamOffer(label: 'DuckStation'),
+      ),
+    );
+
+    await pumpDetailScreen(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Play'), findsOneWidget);
+    expect(find.text('Continue'), findsNothing);
+    expect(find.text('Start fresh'), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   testWidgets('a RomM link from before streaming asks to link again', (
     tester,
   ) async {
