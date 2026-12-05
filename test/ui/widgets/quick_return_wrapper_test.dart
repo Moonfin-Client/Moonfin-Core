@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
@@ -52,6 +53,15 @@ Future<ScrollController> _pumpWrapper(
   await tester.pump();
   return controller;
 }
+
+Future<void> _tapStatusBar(WidgetTester tester) =>
+    tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      SystemChannels.statusBar.name,
+      SystemChannels.statusBar.codec.encodeMethodCall(
+        const MethodCall('handleScrollToTop'),
+      ),
+      (_) {},
+    );
 
 void main() {
   tearDown(() => PlatformDetection.setTvMode(false));
@@ -388,6 +398,33 @@ void main() {
       // Since a dialog is on top, QuickReturnWrapper should not register its interceptor.
       expect(InlineBackInterceptor.handleBack(), isFalse);
       expect(returned, 0);
+    });
+  });
+
+  group('status-bar tap', () {
+    testWidgets('returns to the start', (tester) async {
+      final controller = await _pumpWrapper(tester);
+      controller.jumpTo(2000);
+      await tester.pump();
+
+      await _tapStatusBar(tester);
+      await tester.pumpAndSettle();
+      expect(controller.offset, 0);
+    });
+
+    testWidgets('does nothing while another route is on top', (tester) async {
+      final navigatorKey = GlobalKey<NavigatorState>();
+      final controller = await _pumpWrapper(tester, navigatorKey: navigatorKey);
+      controller.jumpTo(2000);
+      await tester.pump();
+      navigatorKey.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+      );
+      await tester.pumpAndSettle();
+
+      await _tapStatusBar(tester);
+      await tester.pumpAndSettle();
+      expect(controller.offset, 2000);
     });
   });
 }
