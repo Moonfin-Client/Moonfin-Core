@@ -65,7 +65,8 @@ class MultiServerRepository {
   static const _sessionCacheDuration = Duration(seconds: 5);
   static const _serverTimeout = Duration(seconds: 8);
   static const _fields =
-      'DateCreated,Type,UserData,Overview,Genres,CommunityRating,CriticRating,'
+      'DateCreated,DateLastMediaAdded,Type,UserData,Overview,Genres,'
+      'CommunityRating,CriticRating,'
       'OfficialRating,RunTimeTicks,ProductionYear,SeriesName,'
       'ParentIndexNumber,IndexNumber,Status,ImageTags,BackdropImageTags,'
       'ParentBackdropItemId,ParentBackdropImageTags,ParentThumbItemId,'
@@ -1319,7 +1320,7 @@ class MultiServerRepository {
         prefs?.get(UserPreferences.hideWatchedInRecentRows) ?? false;
     final foldsCopies = mergeByType && _mergesLibraries;
     final fields = foldsCopies ? '$_fields,ProviderIds' : _fields;
-    final groupedItems = <String, List<AggregatedItem>>{};
+    final groupedItems = <String, List<List<AggregatedItem>>>{};
 
     for (final session in sessions) {
       try {
@@ -1396,7 +1397,7 @@ class MultiServerRepository {
             // Merged rows are built once every server has answered, so the
             // items are only collected here.
             if (mergeByType) {
-              groupedItems.putIfAbsent(collectionType, () => []).addAll(parsed);
+              groupedItems.putIfAbsent(collectionType, () => []).add(parsed);
               continue;
             }
 
@@ -1448,19 +1449,10 @@ class MultiServerRepository {
       // A title in two libraries, or on two servers, is kept once.
       final seenIds = <String>{};
       final allItems = [
-        for (final item in entry.value)
+        for (final item in mergeNewestFirst(entry.value, latestAddedDate))
           if (seenIds.add(item.id)) item,
       ];
       if (allItems.isEmpty) continue;
-
-      allItems.sort((a, b) {
-        final da = _parseDateCreated(a.rawData['DateCreated']);
-        final db = _parseDateCreated(b.rawData['DateCreated']);
-        if (da != null && db != null) return db.compareTo(da);
-        if (da != null) return -1;
-        if (db != null) return 1;
-        return 0;
-      });
 
       final normalized = normalizeLatestMediaItems(
         allItems,
@@ -1680,8 +1672,6 @@ class MultiServerRepository {
     }).toList();
     return withoutBlockedItems(items);
   }
-
-  static DateTime? _parseDateCreated(dynamic value) => parseServerDate(value);
 
   static int _compareByLastPlayed(AggregatedItem a, AggregatedItem b) {
     final aDate = a.rawData['UserData']?['LastPlayedDate'] as String? ?? '';

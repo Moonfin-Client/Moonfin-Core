@@ -2010,7 +2010,7 @@ class HomeViewModel extends ChangeNotifier {
     return _loadRecentRows(
       load: (lib, type) =>
           _dataSource.loadLatestMedia(lib.id, lib.name, _serverId, type),
-      sortKey: (item) => _parseDate(item.rawData['DateCreated']),
+      sortKey: latestAddedDate,
       idPrefix: 'latest',
       rowType: HomeRowType.latestMedia,
       mergedTitle: (l10n, descriptor) => l10n.latestLibraryName(descriptor),
@@ -2106,20 +2106,12 @@ class HomeViewModel extends ChangeNotifier {
       // The same title can sit in more than one library, so it is kept once.
       final seenIds = <String>{};
       final allItems = [
-        for (final row in loadedRows)
-          for (final item in row.items)
-            if (seenIds.add(item.id)) item,
+        for (final item in mergeNewestFirst([
+          for (final row in loadedRows) row.items,
+        ], sortKey))
+          if (seenIds.add(item.id)) item,
       ];
       if (allItems.isEmpty) continue;
-
-      allItems.sort((a, b) {
-        final da = sortKey(a);
-        final db = sortKey(b);
-        if (da != null && db != null) return db.compareTo(da);
-        if (da != null) return -1;
-        if (db != null) return 1;
-        return 0;
-      });
 
       // Trimmed to the same length a single library row gets, so merging
       // changes what a row holds rather than how big it is.
