@@ -1059,9 +1059,16 @@ void main() {
         'POST /api/v2/issues/1/resolve': (200, report('1', 'resolved')),
         'POST /api/v2/issues/1/reopen': (200, report('1', 'open')),
         'DELETE /api/v2/issues/1': (204, null),
+        'GET /api/v2/issues/2': (200, report('2', 'open')),
+        'POST /api/v2/issues/2/comments': (201, {'id': 'a2'}),
       });
       final client = _client(silo);
       await client.getIssue(1);
+
+      // Only sent when set: older Silo refuses the field.
+      await client.getIssue(2);
+      await client.commentOnIssue(2, 'Hello.');
+      expect(silo.bodies['POST /api/v2/issues/2/comments'], {'body': 'Hello.'});
 
       await client.commentOnIssue(1, 'Still broken.');
       expect(silo.bodies['POST /api/v2/issues/1/comments'], {

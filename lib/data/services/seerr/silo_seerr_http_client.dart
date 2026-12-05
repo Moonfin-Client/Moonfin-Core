@@ -1418,8 +1418,10 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
       '$_api$path/${admin ? 'replies' : 'comments'}',
       data: {
         'body': message,
-        // The thread shows the tracker notice whenever this is set.
-        if (!admin) 'tracker_disclosure_shown': _trackerShared.contains(issueId),
+        // The thread shows the tracker notice whenever this is set. Silo
+        // before #5828 refuses the field, and false is its default.
+        if (!admin && _trackerShared.contains(issueId))
+          'tracker_disclosure_shown': true,
       },
     );
     return getIssue(issueId);
