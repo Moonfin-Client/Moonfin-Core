@@ -16070,6 +16070,14 @@
   "@homeRows": {
     "description": "Settings entry and screen for turning Home rows on or off and ordering them"
   },
+  "arrangeRows": "Arrange Rows",
+  "@arrangeRows": {
+    "description": "Switch above the Home rows list on TV. While on, Select turns rows on and off and Left/Right moves them instead of opening each row's page"
+  },
+  "arrangeRowsSubtitle": "Turn rows on and off and move them with Left and Right",
+  "@arrangeRowsSubtitle": {
+    "description": "Subtitle for the Arrange Rows switch"
+  },
   "homeRowsSubtitle": "Turn rows on or off and change their order",
   "@homeRowsSubtitle": {
     "description": "Subtitle for the Home rows entry"

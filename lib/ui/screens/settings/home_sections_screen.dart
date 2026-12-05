@@ -108,6 +108,10 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
   bool _isLoading = true;
   bool _showOverlay = true;
 
+  /// Arrange Rows on TV. While it's on, Select turns rows on and off and
+  /// Left and Right move them instead of opening a row's page.
+  bool _arranging = false;
+
   final Set<String> _emptySectionIds = {};
 
   /// Turns false once the server answers with no Live TV channels, which hides
@@ -2486,8 +2490,12 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     Widget buildTile(BuildContext context, int sectionIndex, {int? position}) {
       final section = _sections[sectionIndex];
       final isEmpty = _emptySectionIds.contains(section.stableId);
-      final isFirst = position == null || position == 0;
-      final isLast = position == null || position == enabledIndices.length - 1;
+      // Rows only move while Arrange Rows is on.
+      final isFirst = !_arranging || position == null || position == 0;
+      final isLast =
+          !_arranging ||
+          position == null ||
+          position == enabledIndices.length - 1;
       final autofocus = position == 0;
       final mergeEnabled = _prefs.get(
         UserPreferences.mergeContinueWatchingNextUp,
@@ -2538,7 +2546,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         autofocus: autofocus,
         label: _labelFor(section, l10n),
         subtitle: _subtitleFor(section, l10n),
-        onOpen: _hasRowPage(section)
+        onOpen: _opensPage(section)
             ? () => _openRowPage(section, isEmpty: isEmpty)
             : null,
         enabled: section.enabled,
@@ -2568,6 +2576,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
       cacheExtent: 3000.0,
       slivers: [
         const SliverToBoxAdapter(child: HomeRowsAllTiles()),
+        SliverToBoxAdapter(child: _buildArrangeToggle(l10n)),
         SliverToBoxAdapter(child: SettingsSectionHeader(l10n.enabled)),
         ReorderableAnimatedListImpl<HomeSectionConfig>(
           items: items,
@@ -2781,7 +2790,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         }
         if (event.logicalKey == LogicalKeyboardKey.select ||
             event.logicalKey == LogicalKeyboardKey.enter) {
-          if (_hasRowPage(section)) {
+          if (_opensPage(section)) {
             _openRowPage(section, isEmpty: isEmpty);
           } else if (!isEmpty) {
             onToggle(!section.enabled);
@@ -2862,7 +2871,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                 final subtitle? => Text(subtitle),
                 null => null,
               },
-              onTap: _hasRowPage(section)
+              onTap: _opensPage(section)
                   ? () => _openRowPage(section, isEmpty: isEmpty)
                   : null,
               trailing: Row(
@@ -2886,7 +2895,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                             : AppColorScheme.onSurface.withValues(alpha: 0.7),
                       ),
                   ],
-                  if (_hasRowPage(section))
+                  if (_opensPage(section))
                     Icon(
                       Icons.chevron_right,
                       color: focused
@@ -2902,13 +2911,42 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     );
   }
 
-  /// Plugin rows and the media bar follow All rows and have no page, and
-  /// neither does Continue Reading, which never gets a row on Home in this app.
+  /// The media bar has no page, and neither does Continue Reading, which
+  /// never gets a row on Home in this app.
   bool _hasRowPage(HomeSectionConfig section) =>
-      !section.isPluginDynamic &&
-      section.type != HomeSectionType.mediaBar &&
-      section.type != HomeSectionType.resumeBook &&
-      section.type != HomeSectionType.none;
+      section.isPluginDynamic ||
+      (section.type != HomeSectionType.mediaBar &&
+          section.type != HomeSectionType.resumeBook &&
+          section.type != HomeSectionType.none);
+
+  /// Whether selecting [section] opens its page rather than turning it on or
+  /// off, which it does while Arrange Rows is on.
+  bool _opensPage(HomeSectionConfig section) =>
+      !_arranging && _hasRowPage(section);
+
+  Widget _buildArrangeToggle(AppLocalizations l10n) => SettingsPreviewReporter(
+    describe: () => SettingsPreviewEntry(
+      prefKey: UserPreferences.homeSectionsJson.key,
+      title: l10n.arrangeRows,
+      description: l10n.arrangeRowsSubtitle,
+    ),
+    child: TvFocusHighlight(
+      builder: (context, focused) => SwitchListTile.adaptive(
+        secondary: buildSettingsLeadingIconShell(
+          context,
+          icon: const Icon(Icons.swap_vert),
+          focused: focused,
+          iconColor: focused && settingsTileInvertsOnFocus
+              ? AppColors.black.withValues(alpha: 0.54)
+              : AppColorScheme.onSurface.withValues(alpha: 0.78),
+        ),
+        title: Text(l10n.arrangeRows),
+        subtitle: Text(l10n.arrangeRowsSubtitle),
+        value: _arranging,
+        onChanged: (value) => setState(() => _arranging = value),
+      ),
+    ),
+  );
 
   /// Where the row comes from, then its type, such as "IMDb List · Follow
   /// All rows (Carousel)".
