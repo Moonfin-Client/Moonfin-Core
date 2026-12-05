@@ -16,7 +16,7 @@ void main() {
 
   setUp(() {
     final client = _Client();
-    labels = PosterBadgeRepository(client)..available.value = true;
+    labels = PosterBadgeRepository(client);
     GetIt.instance
       ..registerSingleton<PosterBadgeRepository>(labels)
       ..registerSingleton<AnimeMarkerRepository>(AnimeMarkerRepository(client));
@@ -44,77 +44,66 @@ void main() {
         ),
       );
 
-  PosterBadge drawn(WidgetTester tester) =>
-      tester.widget<PosterBadgePill>(find.byType(PosterBadgePill)).badge;
+  const dark = {
+    'defaults': {
+      'style': 'dark',
+      'opacity': 80,
+      'size': 'small',
+      'shape': 'pill',
+    },
+  };
 
-  testWidgets('over artwork the pill wears the admin\'s label look', (
+  testWidgets('a pill over artwork takes the label look once it arrives', (
     tester,
   ) async {
     await pumpPill(tester, filled: true);
-    // Nothing from the server yet: the plain solid label.
-    expect(drawn(tester).style, 'solid');
-    expect(drawn(tester).shape, 'rounded');
+    // An older server sends no look, so the pill keeps its own.
+    expect(find.byType(PosterBadgePill), findsNothing);
+    expect(find.text('DUBBED'), findsOneWidget);
 
-    labels.defaultLook.value = const PosterBadgeLook(
-      style: 'dark',
-      opacity: 80,
-      size: 'small',
-      shape: 'pill',
-    );
+    labels.readLook(dark);
     await tester.pump();
 
-    final badge = drawn(tester);
+    final badge = tester
+        .widget<PosterBadgePill>(find.byType(PosterBadgePill))
+        .badge;
     expect(badge.style, 'dark');
     expect(badge.opacity, 80);
     expect(badge.size, 'small');
     expect(badge.shape, 'pill');
-    // Its own text and colour stay.
-    expect(badge.color.toLowerCase(), '#238636');
+    expect(badge.color, '#238636');
+    expect(badge.label, 'Dubbed');
   });
 
-  testWidgets("beside the episode info the pill wears the admin's look too", (
-    tester,
-  ) async {
-    labels.defaultLook.value = const PosterBadgeLook(
-      style: 'dark',
-      shape: 'pill',
-    );
-    await pumpPill(tester, filled: false);
-    expect(drawn(tester).style, 'dark');
-    expect(drawn(tester).shape, 'pill');
-  });
-
-  testWidgets('with no look from the server that pill stays outlined', (
-    tester,
-  ) async {
+  testWidgets('a pill on a plain background stays outlined', (tester) async {
+    labels.readLook(dark);
     await pumpPill(tester, filled: false);
     expect(find.byType(PosterBadgePill), findsNothing);
     expect(find.text('DUBBED'), findsOneWidget);
   });
 
-  test(
-    'the look is read from the server answer, and left out when missing',
-    () {
-      expect(PosterBadgeLook.tryParse(null), isNull);
-      expect(
-        PosterBadgeLook.tryParse({
-          'style': 'glass',
-          'opacity': 60,
-          'size': 'large',
-          'shape': 'square',
-        }),
-        const PosterBadgeLook(
-          style: 'glass',
-          opacity: 60,
-          size: 'large',
-          shape: 'square',
-        ),
-      );
-      // Gaps fall back to the server's own defaults.
-      expect(
-        PosterBadgeLook.tryParse({'style': 'dark'}),
-        const PosterBadgeLook(style: 'dark'),
-      );
-    },
-  );
+  test('the look is read from an answer and kept while it is unchanged', () {
+    labels.readLook({'enabled': true});
+    expect(labels.defaultLook.value, isNull);
+
+    var changes = 0;
+    labels.defaultLook.addListener(() => changes++);
+    labels.readLook({
+      'defaults': {'style': 'glass'},
+    });
+    labels.readLook({
+      'defaults': {'style': 'glass'},
+    });
+    expect(changes, 1);
+    // Gaps take the server's own defaults.
+    final look = labels.defaultLook.value!;
+    expect(look.style, 'glass');
+    expect(look.opacity, 100);
+    expect(look.size, 'medium');
+    expect(look.shape, 'rounded');
+
+    labels.readLook(dark);
+    expect(changes, 2);
+    expect(labels.defaultLook.value!.style, 'dark');
+  });
 }

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -27,7 +25,9 @@ class AnimeMarkerBadge extends StatefulWidget {
   /// draws nothing, which lets one card offer several slots and let the server choose.
   final AnimeMarkerPlacement? slot;
 
-  /// Solid pills with white text, for when the badge sits over artwork.
+  /// Solid pills with white text, for when the badge sits over artwork. Once the
+  /// server sends the admin's poster label look they take it, so they match the
+  /// labels beside them.
   final bool filled;
 
   /// Drawn whether or not a pill resolves, so a card can keep something in the corner
@@ -399,10 +399,7 @@ class _Pill extends StatelessWidget {
   final Color color;
   final double scale;
 
-  /// Whether the pill sits over artwork. Every pill is drawn as a poster label in the
-  /// admin's default look, so it matches the labels on the same screen. A server that
-  /// doesnt send the look leaves a solid label over artwork and an outlined pill
-  /// elsewhere.
+  /// Outlined for a pill on a plain background, filled for one sitting over artwork.
   final bool filled;
 
   const _Pill({
@@ -412,45 +409,53 @@ class _Pill extends StatelessWidget {
     this.filled = false,
   });
 
-  String get _hex =>
-      '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
-
   @override
   Widget build(BuildContext context) {
-    if (!GetIt.instance.isRegistered<PosterBadgeRepository>()) {
-      return filled
-          ? PosterBadgePill(
-              badge: PosterBadge(label: label, color: _hex),
-              scale: scale,
-            )
-          : _outlined();
+    if (!filled || !GetIt.instance.isRegistered<PosterBadgeRepository>()) {
+      return _own();
     }
-    final labels = GetIt.instance<PosterBadgeRepository>();
-    if (labels.defaultLook.value == null) unawaited(labels.checkAvailable());
-    return ValueListenableBuilder<PosterBadgeLook?>(
-      valueListenable: labels.defaultLook,
-      builder: (context, look, _) {
-        if (look == null && !filled) return _outlined();
-        return PosterBadgePill(
-          badge: (look ?? const PosterBadgeLook()).badge(label, _hex),
-          scale: scale,
-        );
-      },
+    return ValueListenableBuilder<PosterBadge?>(
+      valueListenable: GetIt.instance<PosterBadgeRepository>().defaultLook,
+      builder: (context, look, _) => look == null
+          ? _own()
+          : PosterBadgePill(
+              badge: PosterBadge(
+                label: label,
+                color:
+                    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
+                style: look.style,
+                opacity: look.opacity,
+                size: look.size,
+                shape: look.shape,
+              ),
+              scale: scale,
+            ),
     );
   }
 
-  Widget _outlined() {
+  Widget _own() {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 2 * scale),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
+        color: filled ? color : color.withValues(alpha: 0.18),
         borderRadius: AppRadius.circular(4 * scale),
-        border: Border.all(color: color.withValues(alpha: 0.7), width: 1),
+        border: filled
+            ? null
+            : Border.all(color: color.withValues(alpha: 0.7), width: 1),
+        boxShadow: filled
+            ? [
+                BoxShadow(
+                  color: AppColors.black.withValues(alpha: 0.35),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ]
+            : null,
       ),
       child: Text(
         label.toUpperCase(),
         style: TextStyle(
-          color: color,
+          color: filled ? Colors.white : color,
           fontSize: 10 * scale,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.5,

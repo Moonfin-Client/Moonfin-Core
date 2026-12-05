@@ -16328,9 +16328,6 @@ class DetailSeasonsRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // The audio badge is always shown, even for a Seerr-only season, 
-                    // because it is the only way to know if the season has any audio tracks at all. 
-                    // A Seerr-only season has no library metadata, so it has no labels.
                     AnimeSeasonAudioBadge(
                       seriesId: season.seriesId,
                       seasonId: season.id,
@@ -16339,6 +16336,7 @@ class DetailSeasonsRow extends StatelessWidget {
                           ? const EdgeInsets.only(bottom: 4)
                           : EdgeInsets.zero,
                     ),
+                    // A Seerr-only season isn't in the library, so it has no labels.
                     if (onSeasonTap == null)
                       PosterBadges(itemId: season.id, scale: 0.85),
                   ],

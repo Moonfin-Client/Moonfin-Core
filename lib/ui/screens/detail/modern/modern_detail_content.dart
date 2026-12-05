@@ -1414,7 +1414,6 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           seriesId: season.seriesId,
           seasonId: season.id,
           scale: 0.85,
-          // Pads itself only when it draws, so the labels keep their place without it.
           padding: seerrOnlyVm != null
               ? EdgeInsets.zero
               : const EdgeInsets.only(bottom: 4),

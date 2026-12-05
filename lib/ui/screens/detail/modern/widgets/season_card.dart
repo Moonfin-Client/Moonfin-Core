@@ -153,8 +153,6 @@ class SeasonCard extends StatelessWidget {
                     children: [
                       ?badge,
                       if (posterBadgeItemId != null)
-                        // The badge above pads itself when it draws, so an empty
-                        // one leaves no gap here.
                         PosterBadges(itemId: posterBadgeItemId!, scale: 0.85),
                     ],
                   ),

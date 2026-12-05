@@ -226,8 +226,7 @@ class PosterBadgeSample extends StatelessWidget {
 }
 
 /// Drawn in the admin's style and colour. Kept in step with labelBadgeCss in the
-/// Moonbase admin page, so its preview matches the apps. The anime pills over artwork
-/// draw through this too, so they look like the labels they sit beside.
+/// Moonbase admin page, so its preview matches the apps.
 class PosterBadgePill extends StatelessWidget {
   /// The server's own default, for a colour that doesnt parse.
   static const _fallbackColor = Color(0xFF2563EB);
