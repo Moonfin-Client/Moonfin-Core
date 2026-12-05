@@ -12,9 +12,6 @@ import '../../widgets/sliding_pill_tabs.dart';
 import 'episode_browser.dart';
 import 'player_media_row.dart';
 
-const _rowGap = 10.0;
-const _rowExtent = 120.0 + _rowGap;
-
 /// The player's episode browser: season tabs over the open season's
 /// episodes, opening on the one that's playing.
 class EpisodeBrowserPanel extends StatefulWidget {
@@ -105,7 +102,7 @@ class _EpisodeBrowserPanelState extends State<EpisodeBrowserPanel> {
     );
     _scrollSeasonId = seasonId;
     return _scroll = ScrollController(
-      initialScrollOffset: math.max(0, playingIndex - 1) * _rowExtent,
+      initialScrollOffset: math.max(0, playingIndex - 1) * playerMediaRowExtent,
     );
   }
 
@@ -176,7 +173,7 @@ class _EpisodeBrowserPanelState extends State<EpisodeBrowserPanel> {
       key: ValueKey(seasonId),
       controller: _scrollFor(seasonId, episodes),
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      itemExtent: _rowExtent,
+      itemExtent: playerMediaRowExtent,
       itemCount: episodes.length,
       itemBuilder: (context, index) {
         final episode = episodes[index];

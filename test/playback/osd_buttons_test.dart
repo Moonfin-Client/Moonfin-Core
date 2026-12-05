@@ -23,10 +23,6 @@ void main() {
 
   tearDown(() => PlatformDetection.setTvMode(false));
 
-  test('queue native Apple availability matches the rendered control', () {
-    expect(OsdButton.queue.isOffered, !PlatformDetection.isAppleTV);
-  });
-
   test('offers every button a TV can draw and no others', () async {
     expect(visibleOsdButtonIds(prefs), [
       OsdButton.syncPlay.id,
@@ -34,7 +30,7 @@ void main() {
       OsdButton.speed.id,
       OsdButton.chapters.id,
       OsdButton.episodes.id,
-      if (!PlatformDetection.isAppleTV) OsdButton.queue.id,
+      OsdButton.queue.id,
       OsdButton.subtitles.id,
       OsdButton.audio.id,
       OsdButton.castAndCrew.id,
@@ -70,7 +66,7 @@ void main() {
         OsdButton.syncPlay.id,
         OsdButton.chapters.id,
         OsdButton.episodes.id,
-      if (!PlatformDetection.isAppleTV) OsdButton.queue.id,
+        OsdButton.queue.id,
         OsdButton.info.id,
         OsdButton.subtitles.id,
         // These follow the button they were declared after.

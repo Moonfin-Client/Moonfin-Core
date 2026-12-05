@@ -3,41 +3,12 @@ import 'dart:math';
 
 enum RepeatMode { none, repeatOne, repeatAll }
 
-/// Explicit launch classification, not membership of any queued media item.
-enum QueueSourceKind { playlist }
-
-/// Minimal live source context. Richer metadata may extend this value without
-/// creating a second, independently mutable playlist-session flag.
-class QueueSource {
-  const QueueSource.playlist() : kind = QueueSourceKind.playlist;
-
-  final QueueSourceKind kind;
-}
-
 class QueueService {
   final List<dynamic> _items = [];
   final List<dynamic> _originalOrder = [];
   int _currentIndex = -1;
   RepeatMode _repeatMode = RepeatMode.none;
   bool _shuffled = false;
-  QueueSource? _source;
-  int _revision = 0;
-  int _occurrenceRevision = 0;
-
-  /// Synchronous structural revision; cursor changes are checked separately.
-  int get revision => _revision;
-
-  /// Changes when existing occurrences may be replaced or shifted. Tail
-  /// appends preserve it; cursor changes must still be checked separately.
-  int get occurrenceRevision => _occurrenceRevision;
-
-  void _structureChanged({bool tailAppend = false}) {
-    _revision++;
-    if (!tailAppend) _occurrenceRevision++;
-    _queueChangedController.add(null);
-  }
-
-  QueueSource? get source => _source;
 
   final _queueChangedController = StreamController<void>.broadcast();
 
@@ -71,8 +42,7 @@ class QueueService {
     return null;
   }
 
-  void setQueue(List<dynamic> items, {int startIndex = 0, QueueSource? source}) {
-    _source = items.isEmpty ? null : source;
+  void setQueue(List<dynamic> items, {int startIndex = 0}) {
     _items
       ..clear()
       ..addAll(items);
@@ -81,26 +51,26 @@ class QueueService {
       ..addAll(items);
     _shuffled = false;
     _currentIndex = items.isEmpty ? -1 : startIndex.clamp(0, _items.length - 1);
-    _structureChanged();
+    _queueChangedController.add(null);
   }
 
   void addItems(List<dynamic> items) {
     _items.addAll(items);
     _originalOrder.addAll(items);
-    _structureChanged(tailAppend: true);
+    _queueChangedController.add(null);
   }
 
   void insertNext(dynamic item) {
     final insertAt = _currentIndex + 1;
     _items.insert(insertAt.clamp(0, _items.length), item);
     _originalOrder.add(item);
-    _structureChanged();
+    _queueChangedController.add(null);
   }
 
   void addToQueue(dynamic item) {
     _items.add(item);
     _originalOrder.add(item);
-    _structureChanged(tailAppend: true);
+    _queueChangedController.add(null);
   }
 
   bool next() {
@@ -158,7 +128,7 @@ class QueueService {
       final idx = _items.indexOf(current);
       if (idx >= 0) _currentIndex = idx;
     }
-    _structureChanged();
+    _queueChangedController.add(null);
   }
 
   void removeAt(int index) {
@@ -166,14 +136,13 @@ class QueueService {
     final removedItem = _items.removeAt(index);
     _originalOrder.remove(removedItem);
     if (_items.isEmpty) {
-      _source = null;
       _currentIndex = -1;
     } else if (index < _currentIndex) {
       _currentIndex--;
     } else if (index == _currentIndex) {
       _currentIndex = _currentIndex.clamp(0, _items.length - 1);
     }
-    _structureChanged();
+    _queueChangedController.add(null);
   }
 
   void toggleRepeat() {
@@ -194,7 +163,7 @@ class QueueService {
     } else {
       _shuffle();
     }
-    _structureChanged();
+    _queueChangedController.add(null);
   }
 
   void _shuffle() {
@@ -221,17 +190,15 @@ class QueueService {
   }
 
   void clear() {
-    _source = null;
     _items.clear();
     _originalOrder.clear();
     _currentIndex = -1;
     _shuffled = false;
     _repeatMode = RepeatMode.none;
-    _structureChanged();
+    _queueChangedController.add(null);
   }
 
   void dispose() {
-    _source = null;
     _queueChangedController.close();
   }
 }

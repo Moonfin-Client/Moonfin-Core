@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import '../../../playback/queue_source.dart';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -256,7 +254,7 @@ class _MusicPlaylistsScreenState
                         icon: Icons.play_arrow_rounded,
                         label: l10n.play,
                         primary: true,
-                        onTap: () => unawaited(playMusicTracks(context, _tracks, source: queueSourceFor(playlist))),
+                        onTap: () => unawaited(playMusicTracks(context, _tracks)),
                         onNavigateLeft: back,
                         onNavigateDown: down,
                       ),
@@ -265,7 +263,7 @@ class _MusicPlaylistsScreenState
                         icon: Icons.shuffle_rounded,
                         label: l10n.shuffle,
                         onTap: () => unawaited(
-                          playMusicTracks(context, List.of(_tracks)..shuffle(), source: queueSourceFor(playlist)),
+                          playMusicTracks(context, List.of(_tracks)..shuffle()),
                         ),
                         onNavigateDown: down,
                       ),
@@ -299,7 +297,7 @@ class _MusicPlaylistsScreenState
               trailing: musicRunTime(_tracks[i]),
               focusNode: node('detailTrack:$i'),
               onTap: () => unawaited(
-                playMusicTracks(context, _tracks, startIndex: i, source: queueSourceFor(playlist)),
+                playMusicTracks(context, _tracks, startIndex: i),
               ),
               edges: MusicGridEdges(
                 up: i == 0 ? node('detail:play').requestFocus : null,

@@ -295,11 +295,10 @@ void main() {
     /// the backend stop that follows.
     Future<Completer<void>> endWithStopHeld(
       WidgetTester tester,
-      List<dynamic> items, {
-      int startIndex = 0,
-    }) async {
+      List<dynamic> items,
+    ) async {
       managerWith(refusal);
-      await manager.playItems(items, startIndex: startIndex);
+      await manager.playItems(items);
       final gate = Completer<void>();
       backend.stopGate = gate;
       await tester.pump(const Duration(seconds: 5));
@@ -327,27 +326,6 @@ void main() {
       expect(backend.playing, isTrue);
       await manager.stop();
     });
-
-    for (final action in ['select', 'previous', 'next']) {
-      testWidgets('$action joins a successful server-ended stop without owning its report', (tester) async {
-        const episodeC = {'Id': 'c', 'Type': 'Episode'};
-        final gate = await endWithStopHeld(tester, [episodeA, episodeB, episodeC],
-          startIndex: action == 'previous' ? 1 : 0);
-        final pending = switch (action) {
-          'select' => manager.tryPlayFromQueue(2),
-          'previous' => manager.tryPreviousInQueue(),
-          _ => manager.tryNextInQueue(),
-        };
-        await release(tester, gate);
-        expect(await pending, isTrue);
-        expect(events, isEmpty);
-        expect(manager.queueService.currentIndex, action == 'select' ? 2 : action == 'previous' ? 0 : 1);
-        expect(backend.playing, isTrue);
-        expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
-        expect(service.stops, 1);
-        await manager.stop();
-      });
-    }
 
     testWidgets('Next to a queued item plays it and closes nothing', (
       tester,

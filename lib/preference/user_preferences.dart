@@ -610,7 +610,6 @@ class UserPreferences extends ChangeNotifier {
     'hiddenOsdButtonsDesktop',
     'hiddenOsdButtonsMobile',
     'hiddenOsdButtonsTv',
-    'player_queue_button_scope',
     'imdb_lowest_rated_movies_enabled',
     'imdb_most_popular_movies_enabled',
     'imdb_most_popular_tv_shows_enabled',
@@ -3275,12 +3274,6 @@ class UserPreferences extends ChangeNotifier {
   );
 
   /// A phone and a desktop can each want their own, so it isn't synced.
-  static final playerQueueScope = EnumPreference(
-    key: 'player_queue_button_scope',
-    defaultValue: PlayerQueueScope.playlistOnly,
-    values: PlayerQueueScope.values,
-  );
-
   static final playerTransportPosition = EnumPreference(
     key: 'pref_player_transport_position',
     defaultValue: PlayerTransportPosition.onScreen,

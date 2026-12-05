@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
@@ -13,42 +12,38 @@ import '../../widgets/offline_aware_image.dart';
 import 'episode_browser.dart';
 
 const _rowGap = 10.0;
+const _thumbWidth = 160.0;
+const _thumbHeight = 90.0;
 
-/// Shared landscape card from the player's Episodes chooser.
+/// The height a [PlayerMediaRow] takes in a list, the gap under it included.
+const playerMediaRowExtent = 120.0 + _rowGap;
+
+/// A card in the player's Episodes and Playback queue lists. Without
+/// [onSelect] it can still take focus, so a remote can scroll a list it can't
+/// act on.
 class PlayerMediaRow extends StatefulWidget {
   const PlayerMediaRow({
     super.key,
-    this.autofocus = false,
-    this.focusableWhenDisabled = false,
-    this.contextLabel,
-    this.title,
-    this.showPlayingIndicator = false,
-    this.showMarkers = true,
-    this.thumbnailWidth = 160,
-    this.cacheManager,
     required this.item,
     required this.imageUrl,
     required this.isPlaying,
     required this.showOverview,
     required this.focusNode,
     required this.onSelect,
+    this.contextLabel,
+    this.autofocus = false,
   });
 
   final AggregatedItem item;
   final String? imageUrl;
-  final BaseCacheManager? cacheManager;
   final bool isPlaying;
   final bool showOverview;
   final FocusNode focusNode;
   final VoidCallback? onSelect;
-  final bool autofocus;
-  /// Queue-only read-only browsing; disabled Episode rows keep their default.
-  final bool focusableWhenDisabled;
+
+  /// The line over the title, the season and episode when left out.
   final String? contextLabel;
-  final String? title;
-  final bool showPlayingIndicator;
-  final bool showMarkers;
-  final double thumbnailWidth;
+  final bool autofocus;
 
   @override
   State<PlayerMediaRow> createState() => _PlayerMediaRowState();
@@ -65,17 +60,18 @@ class _PlayerMediaRowState extends State<PlayerMediaRow> {
     final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
     final accent = AppColorScheme.accent;
     final highlighted = _focused || _hovered;
-    final episode = widget.item;
-    final overview = episode.overview;
+    final item = widget.item;
+    final overview = item.overview;
+    final onSelect = widget.onSelect;
 
     return Semantics(
-      selected: widget.isPlaying,
       button: true,
-      enabled: widget.onSelect != null,
+      selected: widget.isPlaying,
+      enabled: onSelect != null,
       child: Padding(
         padding: const EdgeInsets.only(bottom: _rowGap),
         child: MouseRegion(
-          cursor: widget.onSelect == null
+          cursor: onSelect == null
               ? SystemMouseCursors.basic
               : SystemMouseCursors.click,
           onEnter: (_) => setState(() => _hovered = true),
@@ -83,17 +79,16 @@ class _PlayerMediaRowState extends State<PlayerMediaRow> {
           child: Focus(
             focusNode: widget.focusNode,
             autofocus: widget.autofocus,
-            canRequestFocus: widget.onSelect != null || widget.focusableWhenDisabled,
             onFocusChange: (focused) => setState(() => _focused = focused),
             onKeyEvent: (_, event) {
-              if (!isActivateKey(event) || widget.onSelect == null) {
+              if (onSelect == null || !isActivateKey(event)) {
                 return KeyEventResult.ignored;
               }
-              widget.onSelect?.call();
+              onSelect();
               return KeyEventResult.handled;
             },
             child: GestureDetector(
-              onTap: widget.onSelect,
+              onTap: onSelect,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 120),
                 padding: const EdgeInsets.all(10),
@@ -122,7 +117,7 @@ class _PlayerMediaRowState extends State<PlayerMediaRow> {
                         children: [
                           Text(
                             widget.contextLabel ??
-                                episodeBrowserLine(l10n, episode),
+                                episodeBrowserLine(l10n, item),
                             style: const TextStyle(
                               color: Colors.white54,
                               fontSize: 12,
@@ -133,7 +128,7 @@ class _PlayerMediaRowState extends State<PlayerMediaRow> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            widget.title ?? episode.name,
+                            item.name,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 15,
@@ -142,13 +137,12 @@ class _PlayerMediaRowState extends State<PlayerMediaRow> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          if (widget.showMarkers)
-                            AnimeMarkerBadge(
-                              seriesId: episode.seriesId,
-                              episodeId: episode.id,
-                              scale: 0.8,
-                              padding: const EdgeInsets.only(top: 4),
-                            ),
+                          AnimeMarkerBadge(
+                            seriesId: item.seriesId,
+                            episodeId: item.id,
+                            scale: 0.8,
+                            padding: const EdgeInsets.only(top: 4),
+                          ),
                           if (widget.showOverview &&
                               overview != null &&
                               overview.isNotEmpty)
@@ -186,8 +180,8 @@ class _PlayerMediaRowState extends State<PlayerMediaRow> {
     return ClipRRect(
       borderRadius: AppRadius.circular(8),
       child: SizedBox(
-        width: widget.thumbnailWidth,
-        height: widget.thumbnailWidth * 9 / 16,
+        width: _thumbWidth,
+        height: _thumbHeight,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -195,14 +189,8 @@ class _PlayerMediaRowState extends State<PlayerMediaRow> {
             if (imageUrl != null)
               OfflineAwareImage(
                 imageUrl: imageUrl,
-                cacheManager: widget.cacheManager,
                 fit: BoxFit.cover,
-                errorWidget: (_, _, _) => const Center(
-                  child: Icon(Icons.movie, color: Colors.white24, size: 32),
-                ),
-                placeholder: (_, _) => const Center(
-                  child: Icon(Icons.movie, color: Colors.white24, size: 32),
-                ),
+                errorWidget: (_, _, _) => const SizedBox.shrink(),
               )
             else
               const Center(
@@ -222,28 +210,6 @@ class _PlayerMediaRowState extends State<PlayerMediaRow> {
                   minHeight: 3,
                   backgroundColor: Colors.black38,
                   valueColor: AlwaysStoppedAnimation<Color>(accent),
-                ),
-              ),
-            if (widget.showPlayingIndicator && widget.isPlaying)
-              Positioned(
-                right: 6,
-                bottom: 8,
-                child: Tooltip(
-                  message: AppLocalizations.of(context).nowPlaying,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: accent,
-                      borderRadius: AppRadius.circular(6),
-                    ),
-                    child: const Padding(
-                      padding: EdgeInsets.all(4),
-                      child: Icon(
-                        Icons.play_arrow,
-                        color: Colors.white,
-                        size: 18,
-                      ),
-                    ),
-                  ),
                 ),
               ),
             if (widget.item.isPlayed)

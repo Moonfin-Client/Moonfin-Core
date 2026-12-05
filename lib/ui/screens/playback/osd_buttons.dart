@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:playback_core/playback_core.dart';
 import 'package:moonfin_design/moonfin_design.dart';
+import 'package:playback_core/playback_core.dart';
 
+import '../../../data/models/aggregated_item.dart';
 import '../../../data/models/trickplay_preview_layout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/button_layout.dart';
@@ -46,7 +47,6 @@ enum OsdButton {
   /// never gets drawn here isn't worth offering a switch for.
   bool get isOffered => switch (this) {
     OsdButton.castControls => false,
-    OsdButton.queue => !PlatformDetection.isAppleTV,
     OsdButton.cast => !PlatformDetection.isTV,
     OsdButton.volume => PlatformDetection.useDesktopUi,
     OsdButton.orientation => PlatformDetection.isMobile,
@@ -120,15 +120,21 @@ List<String> visibleOsdButtonIds(UserPreferences prefs) {
   ];
 }
 
-/// Live Flutter-video eligibility, independent of server type or membership.
-/// Visibility does not grant transport ownership; coordinated viewers may read
-/// the queue while navigation remains disabled by the player/manager.
-bool isQueueButtonVisible(UserPreferences prefs, QueueService queue, {bool offline = false}) =>
-    OsdButton.queue.isOffered &&
+/// Whether the Playback queue button shows. Only a playlist's items carry a
+/// PlaylistItemId, so that alone marks a playlist queue.
+bool isQueueButtonVisible(
+  UserPreferences prefs,
+  QueueService queue, {
+  bool offline = false,
+}) =>
+    !offline &&
     !osdButtonLayout.hidden(prefs).contains(OsdButton.queue.id) &&
-    !offline && queue.currentItem != null && queue.currentItem is! String &&
-    (prefs.get(UserPreferences.playerQueueScope) == PlayerQueueScope.always ||
-        queue.source?.kind == QueueSourceKind.playlist);
+    queue.items.any(_isPlaylistEntry);
+
+bool _isPlaylistEntry(dynamic item) {
+  final data = item is AggregatedItem ? item.rawData : item;
+  return data is Map && data['PlaylistItemId'] != null;
+}
 
 final osdButtonLayout = ButtonLayout(
   hiddenTv: UserPreferences.hiddenOsdButtonsTv,

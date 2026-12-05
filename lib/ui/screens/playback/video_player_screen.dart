@@ -5,8 +5,6 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import '../../../data/services/log_service.dart';
-import 'queue_artwork.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -19,7 +17,7 @@ import 'package:playback_silo/playback_silo.dart'
         siloEndedOnServerMessage,
         siloPlaybackUnavailableMessage,
         siloUpgradeRequiredMessage;
-import 'package:server_core/server_core.dart' hide ImageType;
+import 'package:server_core/server_core.dart';
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
 import 'package:volume_controller/volume_controller.dart';
 import 'package:window_manager/window_manager.dart';
@@ -122,12 +120,11 @@ import '../../../playback/media3_player_backend.dart';
 import '../../../util/system_ui.dart';
 import 'playback_takeover.dart';
 import 'episode_browser.dart';
-
-import 'video_queue_panel.dart';
 import 'episode_browser_panel.dart';
 import 'osd_buttons.dart';
 import 'playback_ended_by_server.dart';
 import 'trickplay_housing_inset.dart';
+import 'video_queue_panel.dart';
 
 class _SubtitleLoadingSpinner extends StatefulWidget {
   const _SubtitleLoadingSpinner();
@@ -1079,8 +1076,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       }
     }
     _queueSub = _queue.queueChangedStream.listen((_) {
-      // Queue notifications, unlike position updates, can change occurrence or
-      // source even when media IDs/objects repeat. Never reuse an old seek base.
+      // A quick seek's target belongs to the item it started on.
       _directSeekSettle?.cancel();
       _directSeekTarget = null;
       _closeEpisodeBrowser();
@@ -8336,63 +8332,46 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _showControls();
   }
 
-  bool get _queueButtonEligible => isQueueButtonVisible(
-    _prefs, _queue, offline: _manager.isOfflinePlayback,
-  );
+  bool get _queueButtonEligible =>
+      isQueueButtonVisible(_prefs, _queue, offline: _manager.isOfflinePlayback);
 
-  bool _canNavigateQueue() => mounted && _manager.canNavigateQueue &&
+  // A watch party, SyncPlay or a cast device moves the queue for everyone,
+  // so then the panel only shows it.
+  bool _canNavigateQueue() =>
+      mounted &&
+      !_manager.bringupState.phase.isInProgress &&
       _syncPlayManager?.state.enabled != true &&
-      _watchParty?.controlsPlayback != true && !_castOwnsTransport;
+      _watchParty?.controlsPlayback != true &&
+      !_castOwnsTransport;
 
   void _showQueue() {
     if (_queuePanelOpen || !_queueButtonEligible) return;
     _queuePanelOpen = true;
     final opening = ++_queuePanelGeneration;
-    final revision = _queue.revision;
     unawaited(() async {
       try {
         await showStyledPlayerDialog<void>(
           context,
           title: AppLocalizations.of(context).playerQueue,
           maxWidth: 760,
-          // Keep short queues content-sized, including on touch layouts.
           showCancel: true,
           builder: (dialogCtx) {
             final route = ModalRoute.of(dialogCtx);
-            if (!mounted || opening != _queuePanelGeneration ||
-                revision != _queue.revision || !_queueButtonEligible) {
+            // Closed before it was built, so it takes itself down.
+            if (!mounted ||
+                opening != _queuePanelGeneration ||
+                !_queueButtonEligible) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (route?.isActive == true) route!.navigator?.removeRoute(route);
+                if (route?.isActive == true) {
+                  route!.navigator?.removeRoute(route);
+                }
               });
               return const SizedBox.shrink();
             }
             _queuePanelRoute = route;
             return VideoQueuePanel(
               queue: _queue,
-              imageUrlForItem: (raw) {
-                final data = _rawDataForQueueItem(raw);
-                if (data == null) return null;
-                final item = raw is AggregatedItem
-                    ? raw
-                    : AggregatedItem(
-                        id: _itemIdForQueueItem(raw) ?? '',
-                        serverId: '',
-                        rawData: data,
-                      );
-                final client = _clientForQueueItem(raw);
-                return queueArtworkUrl(
-                  client.imageApi, item, serverBaseUrl: client.baseUrl,
-                );
-              },
-              showOverview: !_prefs.effectiveHideDetailsMediaDescription,
               canNavigate: _canNavigateQueue,
-              onError: (message) {
-                if (GetIt.instance.isRegistered<LogService>()) {
-                  GetIt.instance<LogService>().log(
-                    LogCategory.playback, message, level: LogLevel.error,
-                  );
-                }
-              },
               navigationChanges: Listenable.merge([
                 _syncPlayManager,
                 _watchParty,
@@ -8400,21 +8379,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               ]),
               onSelect: (index) async {
                 _dropScrubSession(resume: false);
-                final applied = await _manager.tryPlayFromQueue(index);
-                if (applied && mounted) _noteViewerActivity();
-                return applied;
-              },
-              onNext: () async {
-                _dropScrubSession(resume: false);
-                final applied = await _manager.tryNextInQueue();
-                if (applied && mounted) _noteViewerActivity();
-                return applied;
-              },
-              onPrevious: () async {
-                _dropScrubSession(resume: false);
-                final applied = await _manager.tryPreviousInQueue();
-                if (applied && mounted) _noteViewerActivity();
-                return applied;
+                await _manager.playFromQueue(index);
+                if (mounted) _noteViewerActivity();
               },
             );
           },
@@ -8423,10 +8389,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         if (opening == _queuePanelGeneration) {
           _queuePanelRoute = null;
           _queuePanelOpen = false;
-          if (mounted) _showControls();
-        } else if (mounted && !_queuePanelOpen) {
-          _showControls();
         }
+        if (mounted && !_queuePanelOpen) _showControls();
       }
     }());
     _showControls();

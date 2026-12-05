@@ -1871,13 +1871,6 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         subtitle: l10n.playerTransportPositionDescription,
         keywords: ['docked', 'on screen', 'play button', 'center', 'controls'],
       ),
-    if (OsdButton.queue.isOffered)
-      osdButtons.leaf(
-        UserPreferences.playerQueueScope.key,
-        l10n.playerQueueScope,
-        subtitle: l10n.playerQueueScopeDescription,
-        keywords: ['playlist', 'queue', 'always', 'player buttons'],
-      ),
     quality.screen(keywords: ['bitrate', 'resolution', 'hdr', 'decoder']),
     quality.leaf('pref_max_bitrate', l10n.maxStreamingBitrate, keywords: [
       'quality',

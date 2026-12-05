@@ -63,6 +63,22 @@ void main() {
     expect(await sent(canBrowse: false), isFalse);
   });
 
+  test('tells the player whether to offer the Playback queue button', () async {
+    await backend.setUiMetadata(
+      topTitle: '',
+      topSubtitle: '',
+      chapters: const [],
+      hasPrevious: false,
+      hasNext: true,
+      skipForwardMs: 30000,
+      skipBackMs: 10000,
+      audioTracks: const [],
+      subtitleTracks: const [],
+      canBrowseQueue: true,
+    );
+    expect((calls.last.arguments as Map)['canBrowseQueue'], isTrue);
+  });
+
   test('passes seek modes to the native player', () async {
     for (final mode in AppleTvClickpadSeekMode.values) {
       await backend.setUiMetadata(
@@ -117,6 +133,7 @@ void main() {
 
     final sentEvents = <Map<String, dynamic>>[
       {'event': 'openEpisodes'},
+      {'event': 'openQueue'},
       {'event': 'selectEpisodesSeason', 'seasonId': 's1'},
       {'event': 'selectEpisode', 'episodeId': 'e3'},
       {'event': 'episodesClosed'},

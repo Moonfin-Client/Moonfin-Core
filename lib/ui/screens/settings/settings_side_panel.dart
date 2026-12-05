@@ -177,9 +177,6 @@ Widget watchPartySettingsScreenForTesting() => const _SyncPlaySettingsScreen();
 @visibleForTesting
 Widget playerSettingsScreenForTesting() => const _VideoPlaybackScreen();
 
-@visibleForTesting
-Widget queueButtonSettingsScreenForTesting() => const _OsdButtonsScreen();
-
 bool get _showThemeEditorEntry =>
     PlatformDetection.isWeb && webRuntimeConfig.pluginMode;
 

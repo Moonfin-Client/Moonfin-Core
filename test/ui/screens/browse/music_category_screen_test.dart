@@ -79,7 +79,6 @@ class _FakeGameLibraryRegistry extends Fake implements GameLibraryRegistry {
 class _FakePlaybackManager extends Fake implements PlaybackManager {
   final played = <List<String>>[];
   final starts = <int>[];
-  final sources = <QueueSource?>[];
 
   @override
   final PlayerState state = PlayerState();
@@ -90,8 +89,6 @@ class _FakePlaybackManager extends Fake implements PlaybackManager {
   @override
   Future<void> playItems(
     List<dynamic> items, {
-    QueueSource? source,
-    bool Function()? isRequestActive,
     int startIndex = 0,
     Duration startPosition = Duration.zero,
     int? audioStreamIndex,
@@ -109,7 +106,6 @@ class _FakePlaybackManager extends Fake implements PlaybackManager {
   }) async {
     played.add([for (final item in items) (item as AggregatedItem).id]);
     starts.add(startIndex);
-    sources.add(source);
   }
 }
 
@@ -817,7 +813,6 @@ void main() {
       await press(tester, LogicalKeyboardKey.enter);
       expect(playback.played.single, ['song-1', 'song-2']);
       expect(playback.starts.single, 1);
-      expect(playback.sources.single?.kind, QueueSourceKind.playlist);
       expect(find.text('/player/audio'), findsOneWidget);
     });
 

@@ -453,6 +453,9 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         vc.onEpisodesClosed = { [weak self] in
             self?.send(["event": "episodesClosed"])
         }
+        vc.onOpenQueue = { [weak self] in
+            self?.send(["event": "openQueue"])
+        }
         vc.onPartyAction = { [weak self] action in
             self?.send(action)
         }
