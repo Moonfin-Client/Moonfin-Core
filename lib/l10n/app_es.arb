@@ -13837,5 +13837,85 @@
     "readerFontBook": "Libro",
     "@readerFontBook": {
         "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "profileSaveSubtitle": "Este dispositivo al servidor",
+    "@profileSaveSubtitle": {
+        "description": "Line under the Save button saying which way the settings go"
+    },
+    "libraryCardTitles": "Títulos bajo los Carteles",
+    "@libraryCardTitles": {
+        "description": "Setting that shows or hides the title and details under each card in library grids"
+    },
+    "setupMediaBarBookshelfHint": "Los títulos están colocados en la estantería como si fueran lomos de libros, con el título destacado hacia afuera.",
+    "@setupMediaBarBookshelfHint": {
+        "description": "What the Bookshelf media bar style looks like"
+    },
+    "calendarUnitHours": "hora",
+    "@calendarUnitHours": {
+        "description": "Unit under the hours number of the calendar countdown"
+    },
+    "calendarSettingsImageTypeDescription": "Las obras de arte en las filas de Cuenta Atras",
+    "@calendarSettingsImageTypeDescription": {
+        "description": "Description of the Card image calendar setting"
+    },
+    "watchPartyFull": "Esta fiesta está llena.",
+    "@watchPartyFull": {
+        "description": "Join error: the room has no space left"
+    },
+    "settingsPreviewShowEpisodesNote": "Esto solo modifica las filas de una única colección añadida en Filas. La fila de Colecciones se ve igual.",
+    "@settingsPreviewShowEpisodesNote": {
+        "description": "Note over the Settings live preview while the Show Individual Episodes setting in Row Options has focus, explaining that it doesn't change the Collections row the preview shows"
+    },
+    "siloSectionSeasonalSaturdayMorningCartoons": "Dibujos animados del sábado por la mañana",
+    "@siloSectionSeasonalSaturdayMorningCartoons": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalSaturdayMorningModern": "Favoritos del sábado por la mañana",
+    "@siloSectionSeasonalSaturdayMorningModern": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalSummerNostalgia": "Nostalgia de Verano",
+    "@siloSectionSeasonalSummerNostalgia": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalThanksgivingFavorites": "Películas de Acción de Gracias",
+    "@siloSectionSeasonalThanksgivingFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
+    },
+    "liveTvRecordingFromStartPrompt": "Este programa se está grabando, así que puedes verlo desde el principio.",
+    "@liveTvRecordingFromStartPrompt": {
+        "description": "Message in the prompt shown when tuning to a channel whose current program is being recorded, offering to play the recording from its beginning"
+    },
+    "mediaBarFollowedFirst": "Primer seguido de la serie",
+    "@mediaBarFollowedFirst": {
+        "description": "Setting that puts series the user has started at the front of the media bar"
+    },
+    "mediaBarFollowedFirstDescription": "Las series que has empezado o marcado como favoritas aparecen primero.",
+    "@mediaBarFollowedFirstDescription": {
+        "description": "Description of the followed series first setting"
+    },
+    "goToAlbumOrArtist": "Ir al Album o al Artista",
+    "@goToAlbumOrArtist": {
+        "description": "Tooltip of the Now Playing button that lists the playing track's album and artists to open"
+    },
+    "themeStoreNetworkErrorMessage": "No se pudo descargar este tema. Comprueba tu conexión y vuelve a intentarlo.",
+    "@themeStoreNetworkErrorMessage": {
+        "description": "Shown when a Theme Store theme can't be downloaded because the network failed"
+    },
+    "readerFontSans": "Sin",
+    "@readerFontSans": {
+        "description": "Book reader font choice for a sans serif typeface"
+    },
+    "homeRowOptions": "Opciones",
+    "@homeRowOptions": {
+        "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "marqueePerson": "Persona",
+    "@marqueePerson": {
+        "description": "First tab label on a person's Marquee details page"
+    },
+    "marqueeArtist": "Artista",
+    "@marqueeArtist": {
+        "description": "Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist"
     }
 }
