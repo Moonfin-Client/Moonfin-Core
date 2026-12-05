@@ -1134,7 +1134,7 @@ class MultiServerRepository {
     // Looked up once the servers have answered, so a slow lookup can't push a
     // server past its time limit and lose its page.
     if (row.rowType == HomeRowType.latestMedia) {
-      uniqueCombined = await withSeriesUserData(
+      uniqueCombined = await withSeriesDetails(
         uniqueCombined,
         _itemsApiAmong(sessions),
       );
@@ -1426,7 +1426,7 @@ class MultiServerRepository {
               continue;
             }
 
-            final items = await withSeriesUserData(
+            final items = await withSeriesDetails(
               normalizeLatestMediaItems(
                 parsed,
                 collectionType: collectionType,
@@ -1485,13 +1485,16 @@ class MultiServerRepository {
         limit: foldsCopies ? _maxItems : _defaultLimit,
         hideWatched: hideWatched,
       );
-      // A title several servers hold shows once, carrying the rest as copies.
-      final items = await withSeriesUserData(
-        foldsCopies
-            ? foldCopies(normalized).take(_defaultLimit).toList()
-            : normalized,
+      // Looked up before folding: a show one episode was added to comes as
+      // that episode, and its card only gets the show's ids from the lookup.
+      final detailed = await withSeriesDetails(
+        normalized,
         _itemsApiAmong(sessions),
       );
+      // A title several servers hold shows once, carrying the rest as copies.
+      final items = foldsCopies
+          ? foldCopies(detailed).take(_defaultLimit).toList()
+          : detailed;
       if (items.isEmpty) continue;
 
       final rowId = '${mergedTypeRowIdPrefix}latest_$collectionType';
