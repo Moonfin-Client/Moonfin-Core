@@ -317,7 +317,6 @@ final class NativeApplePlayerViewController: UIViewController {
         radius: NativeApplePlayerViewController.timelineHeight / 2)
     private var timelineAfterTransport: NSLayoutConstraint?
     private var timelineAtMargin: NSLayoutConstraint?
-    private var chromeHiddenForScrub = false
 
     #if os(iOS)
     /// The whole player is shrunk to fit a phone or tablet, so everything is
@@ -4269,17 +4268,6 @@ final class NativeApplePlayerViewController: UIViewController {
             osdDismissed = true
         }
         pausedWithDescription = describing
-
-        // The title and the dock step aside while scrubbing, so the preview
-        // and the timeline have the picture to themselves.
-        let scrubbing = scrubTargetMs != nil || scrubFrozenMs != nil
-        if scrubbing != chromeHiddenForScrub {
-            chromeHiddenForScrub = scrubbing
-            UIView.animate(withDuration: 0.2) {
-                self.titleBlock.alpha = scrubbing ? 0 : 1
-                self.dockGlass.alpha = scrubbing ? 0 : 1
-            }
-        }
 
         // A glass menu opens over its button, so the controls stay up under it.
         let shouldShow =
