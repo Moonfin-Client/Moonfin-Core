@@ -240,6 +240,9 @@ class MultiServerRepository {
   // Share an in-flight aggregation only within the same account generation.
   ({int generation, Future<List<AggregatedLibrary>> result})? _inFlightLibraries;
 
+  ({int generation, Map<String, List<AggregatedLibrary>> byServer})?
+  _lastLibraries;
+
   Future<List<AggregatedLibrary>> getAggregatedLibraries() {
     final generation = _sessionRepo.accountSelectionGeneration;
     if (generation == null) return Future.value(const []);
@@ -264,40 +267,60 @@ class MultiServerRepository {
     if (_sessionRepo.accountSelectionGeneration != generation) return const [];
     final hasMultiple = sessions.length > 1;
 
-    final results = await Future.wait(
-      sessions.map(
-        (session) => _withTimeout(() async {
-          final response = await loadVisibleUserViews(session.client);
-          final items = response['Items'] as List? ?? [];
+    if (_lastLibraries?.generation != generation) {
+      _lastLibraries = (generation: generation, byServer: {});
+    }
+    final last = _lastLibraries!.byServer;
 
-          return items.map((item) {
-            final data = item as Map<String, dynamic>;
-            final name = data['Name'] as String? ?? '';
-            return AggregatedLibrary(
-              id: data['Id']?.toString() ?? '',
-              name: hasMultiple
-                  ? _l10n.libraryNameWithServer(name, session.server.name)
-                  : name,
-              collectionType: data['CollectionType'] as String? ?? '',
-              serverId: session.server.id,
-              primaryImageAspectRatio: (data['PrimaryImageAspectRatio'] as num?)
-                  ?.toDouble(),
-              imageTags: data['ImageTags'] != null
-                  ? Map<String, dynamic>.from(data['ImageTags'] as Map)
-                  : null,
-              backdropImageTags: (data['BackdropImageTags'] as List?)
-                  ?.map((e) => e.toString())
-                  .toList(),
-            );
-          }).toList();
-        }, label: 'libraries from ${session.server.name}'),
-      ),
+    // A server that's down keeps the libraries it last listed, so a reload
+    // while it's unreachable doesn't take them off the navbar.
+    final results = await _gatherPerServer(
+      sessions,
+      (session) async {
+        final libraries = await _librariesOf(
+          session,
+          withServerName: hasMultiple,
+        );
+        last[session.server.id] = libraries;
+        return libraries;
+      },
+      label: 'libraries',
+      fallback: (session) => last[session.server.id],
     );
 
     if (_sessionRepo.accountSelectionGeneration != generation) return const [];
     final libraries = results.expand((e) => e).toList();
     if (!mergesLibraries) return libraries;
     return mergeLibrariesByType(libraries, nameOf: _mergedLibraryName);
+  }
+
+  Future<List<AggregatedLibrary>> _librariesOf(
+    ServerUserSession session, {
+    required bool withServerName,
+  }) async {
+    final response = await loadVisibleUserViews(session.client);
+    final items = response['Items'] as List? ?? [];
+
+    return items.map((item) {
+      final data = item as Map<String, dynamic>;
+      final name = data['Name'] as String? ?? '';
+      return AggregatedLibrary(
+        id: data['Id']?.toString() ?? '',
+        name: withServerName
+            ? _l10n.libraryNameWithServer(name, session.server.name)
+            : name,
+        collectionType: data['CollectionType'] as String? ?? '',
+        serverId: session.server.id,
+        primaryImageAspectRatio: (data['PrimaryImageAspectRatio'] as num?)
+            ?.toDouble(),
+        imageTags: data['ImageTags'] != null
+            ? Map<String, dynamic>.from(data['ImageTags'] as Map)
+            : null,
+        backdropImageTags: (data['BackdropImageTags'] as List?)
+            ?.map((e) => e.toString())
+            .toList(),
+      );
+    }).toList();
   }
 
   /// Whether one library stands for each kind across every server, which is
@@ -1515,10 +1538,13 @@ class MultiServerRepository {
   /// substituting an empty list for any server that timed out or errored. Throws
   /// only when every session fails, so callers can tell a real all-servers
   /// outage apart from a legitimately empty result and keep the previous row.
-  Future<List<List<AggregatedItem>>> _gatherPerServer(
+  ///
+  /// [fallback] stands in for a server that failed, when it has something.
+  Future<List<List<T>>> _gatherPerServer<T>(
     List<ServerUserSession> sessions,
-    Future<List<AggregatedItem>> Function(ServerUserSession session) task, {
+    Future<List<T>> Function(ServerUserSession session) task, {
     required String label,
+    List<T>? Function(ServerUserSession session)? fallback,
   }) async {
     var failures = 0;
     final results = await Future.wait(
@@ -1527,8 +1553,10 @@ class MultiServerRepository {
           () => task(session),
           label: '$label from ${session.server.name}',
         ).catchError((_) {
+          // Counted even when something stands in, so a complete outage
+          // still throws rather than showing only what was kept.
           failures++;
-          return <AggregatedItem>[];
+          return fallback?.call(session) ?? <T>[];
         }),
       ),
     );
