@@ -189,6 +189,20 @@ class MoonbaseGamesApi implements GamesApi {
   }
 
   @override
+  Future<List<RecentGame>> getFavoriteGames(
+    String libraryId, {
+    int limit = 20,
+  }) async {
+    final response = await _dio.get(
+      '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Favorites',
+      queryParameters: {'limit': limit},
+    );
+    return _asList(
+      response.data,
+    ).map((m) => RecentGame.fromJson(m)).toList(growable: false);
+  }
+
+  @override
   Future<GameDetail?> getGame(String libraryId, String gameId) async {
     final response = await _dio.get(
       '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Games/${Uri.encodeComponent(gameId)}',

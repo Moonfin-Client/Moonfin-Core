@@ -1609,9 +1609,10 @@ class HomeViewModel extends ChangeNotifier {
             : await _dataSource.loadNextUp(_serverId);
         return [row.copyWith(items: _prefs.filterNextUp(row.items))];
       case HomeSectionType.latestMedia:
-        return _multiServerEnabled
+        final rows = _multiServerEnabled
             ? await _multiServerRepo.getAggregatedLatestMediaRows()
-            : _loadLatestMediaRows();
+            : await _loadLatestMediaRows();
+        return [...rows, ...await _loadGameFavoriteRows()];
       case HomeSectionType.playlists:
         final playlistsSortBy = sortBy(UserPreferences.playlistsRowSortBy);
         final playlistsSortOrder = sortOrder(
@@ -2138,6 +2139,46 @@ class HomeViewModel extends ChangeNotifier {
       rowType: rowType,
       totalCount: items.length,
     );
+  }
+
+  /// A game library's RomM favorites, beside its latest row. Empty for a local
+  /// library, a server without the route, or a user without a RomM link, so
+  /// the row simply does not appear; the section keeps claiming it as a
+  /// latest-media row.
+  Future<List<HomeRow>> _loadGameFavoriteRows() async {
+    final gamesApi = _client.gamesApi;
+    if (gamesApi == null || !GetIt.instance.isRegistered<UserViewsRepository>()) {
+      return const [];
+    }
+
+    final views = await GetIt.instance<UserViewsRepository>()
+        .getAllViewsIncludingHidden();
+    final l10n = currentAppLocalizations();
+    final rows = <HomeRow>[];
+    for (final lib in views.where(
+      (lib) => isGameLibrary(lib.id, lib.collectionType, lib.name),
+    )) {
+      try {
+        final games = await gamesApi.getFavoriteGames(lib.id);
+        if (games.isEmpty) continue;
+        final items = [
+          for (final game in games) gameHomeItem(game, lib.id, _serverId),
+        ];
+        rows.add(
+          HomeRow(
+            id: 'game_favorites_${lib.id}',
+            title: l10n.favoriteGames,
+            items: items,
+            rowType: HomeRowType.latestMedia,
+            totalCount: items.length,
+          ),
+        );
+      } catch (_) {
+        // A server without the route, or a library that cannot answer, just
+        // has no favorites row.
+      }
+    }
+    return rows;
   }
 
   static DateTime? _parseDate(dynamic value) => parseServerDate(value);
