@@ -153,6 +153,14 @@ class _MoonfinAppState extends State<MoonfinApp> {
     // OS-registered moonfin:// links. The service no-ops on platforms without
     // an app_links backend.
     _deepLinks.startListener(navigateWhenReady);
+    // A tab opened on a watch party address starts there, but the router
+    // sends it to startup while the session loads, so it waits like a link.
+    if (PlatformDetection.isWeb) {
+      final start = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+      if (Uri.tryParse(start)?.path == Destinations.watchParty) {
+        navigateWhenReady(start);
+      }
+    }
   }
 
   void _syncWidgetPrivacy() {
