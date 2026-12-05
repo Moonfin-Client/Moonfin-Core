@@ -34,13 +34,28 @@ String _imageTypeLabel(ImageType type, AppLocalizations l10n) => switch (type) {
 };
 
 /// Whether a row of [kind] in [section] offers the Details switch. Music and
-/// My Media never do, and phones never show Classic's details.
+/// My Media never do, wide artwork rows only on Classic, and phones never
+/// show Classic's details.
 bool _offersDetails(HomeSectionType? section, HomeRowKind kind) =>
     !homeRowsSectionSkipsCarousel(section) &&
-    !(kind == HomeRowKind.classic && PlatformDetection.useMobileUi);
+    (kind == HomeRowKind.classic
+        ? !PlatformDetection.useMobileUi
+        : !homeRowsWideArtworkSections.contains(section));
+
+/// Rows that draw the same artwork whatever image type is picked.
+const _fixedArtworkSections = {
+  HomeSectionType.seerrShortcuts,
+  HomeSectionType.seerrMovieGenres,
+  HomeSectionType.seerrSeriesGenres,
+  HomeSectionType.seerrStudios,
+  HomeSectionType.seerrNetworks,
+  HomeSectionType.mdblistWatchingNow,
+};
 
 bool _offersImageType(HomeSectionType? section, HomeRowKind kind) =>
-    kind == HomeRowKind.classic && !homeRowsSectionSkipsCarousel(section);
+    kind == HomeRowKind.classic &&
+    !homeRowsSectionSkipsCarousel(section) &&
+    !_fixedArtworkSections.contains(section);
 
 /// Whether [section] is Next Up merged into Continue Watching's row, which
 /// Home draws with Continue Watching's look.
@@ -409,6 +424,8 @@ class _HomeRowSettingsScreenState extends State<HomeRowSettingsScreen> {
     final l10n = AppLocalizations.of(context);
     final section = widget.section;
     final skipsCarousel = homeRowsSectionSkipsCarousel(section);
+    final noCarousel =
+        skipsCarousel || homeRowsWideArtworkSections.contains(section);
     final merged = homeRowMergedNextUp(section);
     final typeKey = homeRowsPreviewKey(section, 'type');
     return withCleanSettingsTypography(
@@ -422,7 +439,7 @@ class _HomeRowSettingsScreenState extends State<HomeRowSettingsScreen> {
             final choices = <HomeRowKind?>[
               null,
               for (final k in HomeRowKind.values)
-                if (!(skipsCarousel && k == HomeRowKind.carousel)) k,
+                if (!(noCarousel && k == HomeRowKind.carousel)) k,
             ];
             String label(HomeRowKind? k) => k == null
                 ? l10n.homeRowFollowAllRows

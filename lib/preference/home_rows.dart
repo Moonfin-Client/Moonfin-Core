@@ -71,6 +71,18 @@ bool homeRowsSectionSkipsCarousel(HomeSectionType? section) =>
     homeRowsMusicSections.contains(section) ||
     homeRowsMyMediaSections.contains(section);
 
+/// Rows drawn from wide logo artwork, whose cards stay still in every type.
+/// Carousel draws them as Modern, and only Classic shows their details.
+const homeRowsWideArtworkSections = {
+  HomeSectionType.seerrShortcuts,
+  HomeSectionType.seerrMovieGenres,
+  HomeSectionType.seerrSeriesGenres,
+  HomeSectionType.seerrStudios,
+  HomeSectionType.seerrNetworks,
+  HomeSectionType.mdblistWatchingNow,
+  HomeSectionType.studios,
+};
+
 /// The settings Home used before homeRows, as one account saved them. A
 /// universal image type is set only when its override was on.
 typedef LegacyHomeRows = ({
@@ -120,9 +132,12 @@ class HomeRowsSettings {
   HomeRowKind followedKindFor(HomeSectionType section) =>
       _drawable(section, allType);
 
-  /// Music and My Media can't draw Carousel, so they draw Modern.
+  /// Music, My Media and wide artwork rows can't draw Carousel, so they draw
+  /// Modern.
   static HomeRowKind _drawable(HomeSectionType? section, HomeRowKind kind) =>
-      kind == HomeRowKind.carousel && homeRowsSectionSkipsCarousel(section)
+      kind == HomeRowKind.carousel &&
+          (homeRowsSectionSkipsCarousel(section) ||
+              homeRowsWideArtworkSections.contains(section))
       ? HomeRowKind.modern
       : kind;
 

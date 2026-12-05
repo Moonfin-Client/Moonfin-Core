@@ -218,6 +218,22 @@ void main() {
     );
   });
 
+  testWidgets('a wide artwork row offers no Carousel, and only Classic has '
+      'its details', (tester) async {
+    await pump(tester, HomeSectionType.seerrMovieGenres);
+    expect(find.text('Carousel'), findsNothing);
+
+    await tester.tap(find.text('Modern'));
+    await tester.pumpAndSettle();
+    expect(find.text('Details'), findsNothing);
+
+    await tester.tap(find.text('Classic'));
+    await tester.pumpAndSettle();
+    expect(find.text('Details'), findsOneWidget);
+    // Genre cards draw the same artwork whatever the image type.
+    expect(find.text('Image Type'), findsNothing);
+  });
+
   testWidgets('a music row says it follows All rows as Modern when All rows '
       'is Carousel', (tester) async {
     await prefs.setHomeRows(

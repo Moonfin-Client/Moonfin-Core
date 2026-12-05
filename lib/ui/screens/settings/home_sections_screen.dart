@@ -2902,10 +2902,12 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     );
   }
 
-  /// Plugin rows and the media bar follow All rows and have no page.
+  /// Plugin rows and the media bar follow All rows and have no page, and
+  /// neither does Continue Reading, which never gets a row on Home in this app.
   bool _hasRowPage(HomeSectionConfig section) =>
       !section.isPluginDynamic &&
       section.type != HomeSectionType.mediaBar &&
+      section.type != HomeSectionType.resumeBook &&
       section.type != HomeSectionType.none;
 
   /// Where the row comes from, then its type, such as "IMDb List · Follow
