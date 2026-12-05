@@ -13,12 +13,14 @@ class NavFocusable extends StatefulWidget {
     required this.builder,
     this.focusNode,
     this.semanticLabel,
+    this.onFocus,
   });
 
   final VoidCallback onPressed;
   final Widget Function(BuildContext context, bool focused) builder;
   final FocusNode? focusNode;
   final String? semanticLabel;
+  final VoidCallback? onFocus;
 
   @override
   State<NavFocusable> createState() => _NavFocusableState();
@@ -57,7 +59,10 @@ class _NavFocusableState extends State<NavFocusable> {
           focusNode: widget.focusNode,
           onFocusChange: (focused) {
             setState(() => _focused = focused);
-            if (focused) _ensureVisible();
+            if (focused) {
+              _ensureVisible();
+              widget.onFocus?.call();
+            }
           },
           onKeyEvent: (node, event) {
             if (!isActivateKey(event)) return KeyEventResult.ignored;

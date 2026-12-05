@@ -276,10 +276,15 @@ class _NavigationLayoutState extends State<NavigationLayout>
     }
   }
 
-  // The bar's height, and with it the content inset, depends on the style.
   void _onPrefsChanged() {
+    if (!mounted) return;
+    // After a user switch the notifier can already hold the new user's
+    // position, so setting it fires nothing. The bar follows the stored value
+    // as well.
+    _refreshPosition();
+    // The bar's height, and with it the content inset, depends on the style.
     final style = _prefs.get(UserPreferences.bottomNavbarStyle);
-    if (style == _bottomStyle || !mounted) return;
+    if (style == _bottomStyle) return;
     _expandBottomBar();
     setState(() => _bottomStyle = style);
   }
@@ -305,8 +310,8 @@ class _NavigationLayoutState extends State<NavigationLayout>
     final pos = NavigationLayout.sanitizeNavbarPosition(storedPosition);
     if (storedPosition != pos) {
       _prefs.set(UserPreferences.navbarPosition, pos);
-      NavigationLayout.positionNotifier.value = pos;
     }
+    NavigationLayout.positionNotifier.value = pos;
     if (pos != _position && mounted) setState(() => _position = pos);
   }
 

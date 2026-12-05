@@ -63,6 +63,7 @@ class AtlasPanelSpec {
     this.cardsTitle,
     this.postersTitle,
     this.squarePosters = false,
+    this.cardsFollowLinks = false,
     this.load,
   });
 
@@ -74,6 +75,10 @@ class AtlasPanelSpec {
   final String? cardsTitle;
   final String? postersTitle;
   final bool squarePosters;
+
+  /// Each card belongs to the link at the same index, and the wide panel
+  /// shows the three cards starting at the focused link.
+  final bool cardsFollowLinks;
   final Future<AtlasPanelData> Function()? load;
 }
 
@@ -179,9 +184,10 @@ AtlasPanelSpec atlasLibrariesSpec(
     key: 'libraries:${libraries.map((l) => l.id).join(',')}',
     title: l10n.libraries,
     links: [for (final lib in libraries) AtlasLink(lib.name, routeOf(lib))],
+    cardsFollowLinks: true,
     load: () async => AtlasPanelData(
       cards: [
-        for (final lib in libraries.take(3))
+        for (final lib in libraries)
           AtlasTile(title: lib.name, library: lib, route: routeOf(lib)),
       ],
     ),
@@ -345,6 +351,7 @@ class AtlasPanel extends StatefulWidget {
 
 class _AtlasPanelState extends State<AtlasPanel> {
   AtlasPanelData _data = const AtlasPanelData();
+  int _focusedLink = 0;
 
   @override
   void initState() {
@@ -357,6 +364,7 @@ class _AtlasPanelState extends State<AtlasPanel> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.spec.key != widget.spec.key) {
       _data = const AtlasPanelData();
+      _focusedLink = 0;
       _load();
     }
   }
@@ -447,7 +455,11 @@ class _AtlasPanelState extends State<AtlasPanel> {
   );
 
   Widget _wideBody(double s) {
-    final cards = _data.cards;
+    var cards = _data.cards;
+    if (widget.spec.cardsFollowLinks && cards.length > 3) {
+      final start = _focusedLink.clamp(0, cards.length - 3);
+      cards = cards.sublist(start, start + 3);
+    }
     final posters = _data.posters;
     final links = widget.spec.links;
     return DefaultTextStyle.merge(
@@ -634,6 +646,9 @@ class _AtlasPanelState extends State<AtlasPanel> {
   Widget _link(AtlasLink link, int index, double s) => NavFocusable(
     focusNode: index == 0 ? widget.firstFocus : null,
     semanticLabel: link.label,
+    onFocus: () {
+      if (_focusedLink != index) setState(() => _focusedLink = index);
+    },
     onPressed: () => widget.onOpen(link.route, topLevel: true),
     builder: (context, focused) => AnimatedContainer(
       duration: const Duration(milliseconds: 120),
