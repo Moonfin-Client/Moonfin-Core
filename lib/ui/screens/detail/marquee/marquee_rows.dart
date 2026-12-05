@@ -365,7 +365,8 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
     final gap = marqueeCardGap(m, width);
     if (!_placed) {
       _placed = true;
-      final index = HubFocusMemory.peek(hubKey) ?? 0;
+      // Clamped as the row clamps it, so it shows the card focus lands on.
+      final index = HubFocusMemory.getForHub(hubKey, cards.length);
       if (index > 0) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;

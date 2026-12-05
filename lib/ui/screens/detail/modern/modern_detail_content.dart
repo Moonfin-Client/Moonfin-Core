@@ -1603,12 +1603,13 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   final Set<int> _expandedSeasons = {};
   bool _initializedExpandedSeasons = false;
 
-  /// All episodes of a Series grouped into collapsible season containers.
   /// Once per opening of the tab. Runs after the tab's own scroll to its
-  /// content, which it replaces.
+  /// content, which it replaces. Not on TV, where the tab keeps focus and
+  /// has to stay in view; focus coming down brings the list along.
   void _scrollToNextUpEpisode() {
     if (!_showNextUpEpisode) return;
     _showNextUpEpisode = false;
+    if (PlatformDetection.isTV) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = _nextUpEpisodeKey.currentContext;
       if (!mounted || context == null) return;
@@ -1621,6 +1622,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     });
   }
 
+  /// All episodes of a Series grouped into collapsible season containers.
   Widget _seriesEpisodesTab(BuildContext context, AggregatedItem item) {
     final l10n = AppLocalizations.of(context);
     final episodes = _vm.seriesEpisodes;
@@ -1652,6 +1654,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       }
     }
 
+    var nextUpKeyed = false;
     final children = <Widget>[];
     for (final entry in seasonGroups.entries) {
       final season = entry.key;
@@ -1715,9 +1718,14 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: eps.map((episode) {
                 final isNextUp = episode.id == _vm.nextUp?.id;
-                if (isNextUp) _scrollToNextUpEpisode();
+                // A list holding an episode twice gets one key.
+                final keyed = isNextUp && !nextUpKeyed;
+                if (keyed) {
+                  nextUpKeyed = true;
+                  _scrollToNextUpEpisode();
+                }
                 return Padding(
-                  key: isNextUp ? _nextUpEpisodeKey : null,
+                  key: keyed ? _nextUpEpisodeKey : null,
                   padding: const EdgeInsets.only(bottom: 8),
                   child: DetailEpisodeCard(
                     episode: episode,
@@ -1732,6 +1740,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         );
       }
     }
+    // Next up isn't in an open season: the page isn't moved later on, when
+    // the viewer opens it or next up changes.
+    if (!nextUpKeyed) _showNextUpEpisode = false;
 
     return Focus(
       canRequestFocus: false,

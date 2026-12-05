@@ -499,18 +499,20 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   }
 
   /// Focus scrolls the list to a tile only once it lands there, so a mouse
-  /// or a touch would otherwise open the list at its top. A season without
-  /// the start episode is left at its top, unless next up arrives later.
-  void _scrollToStartEpisode(List<AggregatedItem> episodes) {
+  /// or a touch would otherwise see wherever the list was left: it opens on
+  /// the start episode, or at the top of a season without it. Not on a
+  /// phone, whose tiles scroll with the page: that would take the tabs and
+  /// the season picker out of view.
+  void _scrollToStartEpisode(List<AggregatedItem> episodes, {required bool phone}) {
     if (!_showStartEpisode || episodes.isEmpty) return;
-    final index = _startEpisodeIn(episodes);
-    if (index < 0) return;
     _showStartEpisode = false;
-    if (index == 0) return;
+    if (phone) return;
+    final index = _startEpisodeIn(episodes);
+    final target = index < 0 ? 0 : index;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final context = _node(_Tab.episodes, index).context;
+      final context = _node(_Tab.episodes, target).context;
       if (!mounted || context == null || !context.mounted) return;
-      Scrollable.ensureVisible(context, alignment: 0.2);
+      Scrollable.ensureVisible(context, alignment: target == 0 ? 0 : 0.2);
     });
   }
 
@@ -1842,7 +1844,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
   List<Widget> _episodeTiles({required bool phone, VoidCallback? upFromTop}) {
     final episodes = _episodes;
-    _scrollToStartEpisode(episodes);
+    _scrollToStartEpisode(episodes, phone: phone);
     return [
       for (final (index, episode) in episodes.indexed)
         _episodeTile(

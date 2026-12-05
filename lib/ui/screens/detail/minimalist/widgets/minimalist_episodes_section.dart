@@ -76,6 +76,11 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
   bool _loadStarted = false;
   bool _startedOnEpisode = false;
 
+  /// The season the rail opened on its start episode in. Kept, so a next up
+  /// that moves on (an episode marked watched) doesn't switch the season
+  /// under the viewer.
+  int? _openedIn;
+
   /// One card and the gap after it, from the last layout.
   double _railStride = 0;
 
@@ -171,6 +176,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     // Not in this list yet, while the series' episodes are still arriving.
     if (current < 0) return;
     _startedOnEpisode = true;
+    _openedIn = season;
     final hubKey = _hubKey(season);
     if (current > 0 && HubFocusMemory.peek(hubKey) == null) {
       HubFocusMemory.set(hubKey, current);
@@ -237,7 +243,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     final seasons = _seasonNumbers(all);
     // Landing on an episode opens its own season rather than the first one,
     // and a series opens the season of the episode up next.
-    final arrivedIn = _startEpisode?.parentIndexNumber;
+    final arrivedIn = _openedIn ?? _startEpisode?.parentIndexNumber;
     final fallback = arrivedIn != null && seasons.contains(arrivedIn)
         ? arrivedIn
         : (seasons.isEmpty ? null : seasons.first);
