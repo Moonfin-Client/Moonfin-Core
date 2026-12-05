@@ -16800,7 +16800,7 @@
             }
         }
     },
-    "sinceYouWatched": "Sen jälkeen, kun katsoit",
+    "sinceYouWatched": "Koska sinä Katsoit",
     "@sinceYouWatched": {
         "description": "Settings section header for the Since You Watched rows"
     },
@@ -20234,5 +20234,14 @@
     "readerPdfWrongPassword": "Tuo salasana ei avaa tätä PDF tiedostoa",
     "@readerPdfWrongPassword": {
         "description": "Shown under the password field when the password typed for a locked PDF was wrong"
+    },
+    "searchStillSearching": "Etsitään edelleen {sources}",
+    "@searchStillSearching": {
+        "description": "Search screen, next to a small spinner while the rest of the results already show. {sources} is the names of the result sections that haven't answered yet, such as \"Seerr · Games\"",
+        "placeholders": {
+            "sources": {
+                "type": "String"
+            }
+        }
     }
 }
