@@ -19813,5 +19813,17 @@
     "readerFontBook": "Книга",
     "@readerFontBook": {
         "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "marqueePerson": "Персона",
+    "@marqueePerson": {
+        "description": "First tab label on a person's Marquee details page"
+    },
+    "marqueeArtist": "Исполнитель",
+    "@marqueeArtist": {
+        "description": "Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist"
+    },
+    "shufflePickAllLibraries": "Все библиотеки",
+    "@shufflePickAllLibraries": {
+        "description": "Help me pick shuffle: answer that searches every library"
     }
 }
