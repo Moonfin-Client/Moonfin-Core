@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/models/home_row.dart';
+import 'package:moonfin/preference/home_rows.dart';
 import 'package:moonfin/preference/home_section_config.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -240,9 +241,9 @@ void main() {
       }
 
       for (final MapEntry(key: type, value: row) in rows.entries) {
-        await prefs.set(UserPreferences.homeRowImageType(type), ImageType.thumb);
+        await _setImageType(prefs, type, ImageType.thumb);
         expect(imageType(row, prefs), ImageType.thumb, reason: row.id);
-        await prefs.set(UserPreferences.homeRowImageType(type), ImageType.banner);
+        await _setImageType(prefs, type, ImageType.banner);
         expect(imageType(row, prefs), ImageType.banner, reason: row.id);
       }
     });
@@ -254,16 +255,10 @@ void main() {
         final standalone = _row('onNow', HomeRowType.liveTvOnNow);
         final bundled = _row('liveTvOnNow', HomeRowType.liveTvOnNow);
         final resume = _row('resume', HomeRowType.resume);
-        await prefs.set(
-          UserPreferences.homeRowImageType(HomeSectionType.liveTv),
-          ImageType.banner,
-        );
+        await _setImageType(prefs, HomeSectionType.liveTv, ImageType.banner);
 
         for (final selected in ImageType.values) {
-          await prefs.set(
-            UserPreferences.homeRowImageType(HomeSectionType.onNow),
-            selected,
-          );
+          await _setImageType(prefs, HomeSectionType.onNow, selected);
           expect(
             isHomeRowModern(standalone, prefs),
             isHomeRowModern(resume, prefs),
@@ -276,10 +271,8 @@ void main() {
           expect(imageType(bundled, prefs), ImageType.banner);
         }
 
-        await prefs.set(UserPreferences.homeRowsUniversalOverride, true);
-        await prefs.set(
-          UserPreferences.homeRowsUniversalImageType,
-          ImageType.thumb,
+        await prefs.setHomeRows(
+          prefs.homeRowsSettings.withAll(imageType: ImageType.thumb),
         );
         expect(imageType(standalone, prefs), ImageType.thumb);
         expect(imageType(bundled, prefs), ImageType.thumb);
@@ -289,14 +282,8 @@ void main() {
     test('Since You Watched and Rewatch follow their own rows, not Latest Media',
         () async {
       final prefs = await createPreferences();
-      await prefs.set(
-        UserPreferences.homeRowImageType(HomeSectionType.latestMedia),
-        ImageType.banner,
-      );
-      await prefs.set(
-        UserPreferences.homeRowImageType(HomeSectionType.sinceYouWatched2),
-        ImageType.thumb,
-      );
+      await _setImageType(prefs, HomeSectionType.latestMedia, ImageType.banner);
+      await _setImageType(prefs, HomeSectionType.sinceYouWatched2, ImageType.thumb);
 
       expect(
         imageType(_row('sinceYouWatched2', HomeRowType.latestMedia), prefs),
@@ -324,21 +311,16 @@ void main() {
       };
 
       for (final MapEntry(key: id, value: type) in filterRows.entries) {
-        await prefs.set(UserPreferences.homeRowImageType(type), ImageType.poster);
+        await _setImageType(prefs, type, ImageType.poster);
         expect(imageType(_row(id), prefs), ImageType.thumb, reason: id);
       }
     });
 
-    test('the universal override still wins', () async {
+    test('All rows image type wins over the rows that follow it', () async {
       final prefs = await createPreferences();
-      await prefs.set(
-        UserPreferences.homeRowImageType(HomeSectionType.seasonal),
-        ImageType.thumb,
-      );
-      await prefs.set(UserPreferences.homeRowsUniversalOverride, true);
-      await prefs.set(
-        UserPreferences.homeRowsUniversalImageType,
-        ImageType.banner,
+      await _setImageType(prefs, HomeSectionType.seasonal, ImageType.thumb);
+      await prefs.setHomeRows(
+        prefs.homeRowsSettings.withAll(imageType: ImageType.banner),
       );
 
       expect(imageType(_row('seasonal'), prefs), ImageType.banner);
@@ -434,4 +416,20 @@ class _PrimaryWidthImageApi extends _TagEchoImageApi {
     maxWidths.add(maxWidth);
     return super.getPrimaryImageUrl(itemId, tag: tag);
   }
+}
+
+/// Picks [imageType] for [section]'s row, keeping its other choices.
+Future<void> _setImageType(
+  UserPreferences prefs,
+  HomeSectionType section,
+  ImageType imageType,
+) {
+  final config = HomeSectionConfig(type: section);
+  final row = prefs.homeRowsSettings.entryFor(config);
+  return prefs.setHomeRows(
+    prefs.homeRowsSettings.withRow(
+      config,
+      HomeRowEntry(type: row.type, details: row.details, imageType: imageType),
+    ),
+  );
 }

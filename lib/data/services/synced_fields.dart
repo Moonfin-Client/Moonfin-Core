@@ -3,6 +3,7 @@ import 'package:custom_tv_text_field/custom_tv_text_field.dart'
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 
 import '../../playback/subtitle_fonts.dart';
+import '../../preference/home_rows.dart';
 import '../../preference/preference_constants.dart' as prefs;
 import '../../preference/user_preferences.dart';
 import '../../ui/widgets/navigation_layout.dart';
@@ -123,6 +124,12 @@ final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('showPosterLabels', UserPreferences.showPosterLabels, SyncCodec.boolean),
   SyncedField('cardFocusExpansion', UserPreferences.cardFocusExpansion, SyncCodec.boolean),
   SyncedField('homeRowsStyle', UserPreferences.homeRowsStyle, SyncCodec.enumName, enumValues: prefs.HomeRowsStyle.values),
+  // Each row's type, details and image type (pref homeRows). Not "homeRows":
+  // Smart-TV syncs its row list under that name. The old fields above and
+  // below are worked out from it for older apps, see
+  // PluginSyncService._applyHomeRows. A value this app can't read would
+  // replace the rows' own choices.
+  SyncedField('homeRowTypes', UserPreferences.homeRows, SyncCodec.text, normalize: (v) => HomeRowsSettings.decode(v) == null ? null : v),
   SyncedField('modernHomeRowsPadding', UserPreferences.modernHomeRowsPadding, SyncCodec.integer),
   SyncedField('classicHomeRowsPadding', UserPreferences.classicHomeRowsPadding, SyncCodec.integer),
   SyncedField('modernCardsOnMyMediaRow', UserPreferences.modernCardsOnMyMediaRow, SyncCodec.boolean),

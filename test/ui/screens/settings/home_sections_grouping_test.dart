@@ -8,6 +8,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/home_rows.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -130,6 +131,12 @@ void main() {
       .firstWhere((c) => c.stableId == _idOf(collection))
       .enabled;
 
+  /// The switch on [label]'s row, since a tap on the row opens its page.
+  Finder switchOf(String label) => find.descendant(
+    of: find.ancestor(of: find.text(label), matching: find.byType(ListTile)),
+    matching: find.byType(Switch),
+  );
+
   double top(WidgetTester tester, String text) =>
       tester.getTopLeft(find.text(text)).dy;
 
@@ -158,6 +165,24 @@ void main() {
   }
 
   const longPress = Duration(milliseconds: 600);
+
+  testWidgets('the rows\' type lines follow a change to All rows', (
+    tester,
+  ) async {
+    await prefs.setHomeRows(
+      const HomeRowsSettings(allType: HomeRowKind.modern, allDetails: true),
+    );
+    await pump(tester, InterfaceLayout.desktop);
+    expect(find.textContaining('Follow All rows (Modern)'), findsWidgets);
+
+    await prefs.setHomeRows(
+      const HomeRowsSettings(allType: HomeRowKind.classic, allDetails: true),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Follow All rows (Modern)'), findsNothing);
+    expect(find.textContaining('Follow All rows (Classic)'), findsWidgets);
+  });
 
   testWidgets('disabled rows wait in a closed group until it opens', (
     tester,
@@ -282,14 +307,14 @@ void main() {
     await tester.pumpAndSettle();
     final handles = find.byIcon(Icons.drag_handle).evaluate().length;
 
-    await tester.tap(find.text('Pixar'));
+    await tester.tap(switchOf('Pixar'));
     await tester.pumpAndSettle();
 
     expect(enabledInPrefs('Pixar'), isTrue);
     expect(top(tester, 'Pixar'), lessThan(top(tester, 'Disabled')));
     expect(find.byIcon(Icons.drag_handle), findsNWidgets(handles + 1));
 
-    await tester.tap(find.text('Pixar'));
+    await tester.tap(switchOf('Pixar'));
     await tester.pumpAndSettle();
 
     expect(enabledInPrefs('Pixar'), isFalse);
@@ -310,7 +335,7 @@ void main() {
     await pump(tester, InterfaceLayout.phone);
     await tester.tap(find.text('Collections').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pixar'));
+    await tester.tap(switchOf('Pixar'));
     await tester.pumpAndSettle();
 
     expect(enabledInPrefs('Pixar'), isTrue);
@@ -353,7 +378,15 @@ void main() {
 
     await tester.tap(find.text('General'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Live TV'));
+    await tester.tap(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Live TV'),
+          matching: find.byType(ListTile),
+        ),
+        matching: find.byType(Switch),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(enabledOrder().last, 'builtin:livetv');
@@ -373,9 +406,29 @@ void main() {
     expect(enabledOrder(), [...before.skip(1), before.first]);
   });
 
-  testWidgets('on TV a grouped row has no move arrows and Select ticks down '
-      'the group', (tester) async {
+  testWidgets('on TV Select opens a row\'s page and Left leaves the rows '
+      'where they are until Arrange Rows is on', (tester) async {
     await pump(tester, InterfaceLayout.tv);
+    final before = enabledOrder();
+
+    Focus.of(tester.element(find.text('Recently Added Media'))).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(enabledOrder(), before);
+
+    Focus.of(tester.element(find.text('Continue Watching'))).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(find.text('Show on Home'), findsOneWidget);
+  });
+
+  testWidgets('on TV with Arrange Rows on, a grouped row has no move arrows '
+      'and Select ticks down the group', (tester) async {
+    await pump(tester, InterfaceLayout.tv);
+    await tester.tap(find.text('Arrange Rows'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Collections').first);
     await tester.pumpAndSettle();
 

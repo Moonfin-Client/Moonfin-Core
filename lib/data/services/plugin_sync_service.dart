@@ -26,6 +26,7 @@ import 'synced_fields.dart';
 import 'theme_store_service.dart';
 import '../../ui/widgets/navigation_layout.dart';
 import '../../preview/preview_mode.dart';
+import '../../preference/home_rows.dart';
 import '../../preference/home_section_config.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../../preference/preference_constants.dart' as prefs;
@@ -1909,6 +1910,7 @@ class PluginSyncService extends ChangeNotifier {
     _applyMediaBarMode(resolved);
     _applyMediaBarContentType(resolved);
     _applyHomeRowImageTypes(resolved);
+    await _applyHomeRows(resolved);
     _applyRatingSources(
       resolved,
       'mdblistRatingSources',
@@ -2374,6 +2376,8 @@ class PluginSyncService extends ChangeNotifier {
       for (final key in changes.keys) key: local[key],
       if (changes.containsKey('homeBackdropStyle'))
         'homeBackdropEnabled': local['homeBackdropEnabled'],
+      // The style alone can't bring back each row's own choices.
+      if (changes.containsKey('homeRowsStyle')) 'homeRowTypes': local['homeRowTypes'],
     };
     await _prefs.batchNotifications(() async {
       await _prefs.set(UserPreferences.themeLayoutSnapshot, jsonEncode(before));
@@ -2412,7 +2416,9 @@ class PluginSyncService extends ChangeNotifier {
   /// sending its default would turn that off on the other devices.
   bool _shouldExportSyncedField(SyncedField field) {
     if (field.pref == UserPreferences.hideDetailsMediaDescriptionMovie ||
-        field.pref == UserPreferences.hideDetailsMediaDescriptionEpisode) {
+        field.pref == UserPreferences.hideDetailsMediaDescriptionEpisode ||
+        // Not moved over yet. The old fields stand for it until then.
+        field.pref == UserPreferences.homeRows) {
       return _prefs.containsPreference(field.pref);
     }
     return true;
@@ -2505,6 +2511,60 @@ class PluginSyncService extends ChangeNotifier {
         imageType,
       );
     });
+  }
+
+  // The server's homeRowTypes when it has them, else this device's. An older
+  // app only changes the old fields, so where they no longer say what
+  // homeRowTypes works out to, that change goes on top. A server that drops
+  // homeRowTypes hands back the old fields this device sent, which change
+  // nothing, so it can't undo a row's own choices.
+  Future<void> _applyHomeRows(Map<String, dynamic> data) async {
+    // A profile that saved nothing about Home rows leaves them, and the old
+    // style, unset, so the setup wizard still asks.
+    const fields = [
+      'homeRowTypes',
+      'homeRowsStyle',
+      'homeRowInfoOverlay',
+      'modernCardsOnMyMediaRow',
+      'homeRowImageTypes',
+      'homeRowsImageTypeOverride',
+    ];
+    if (fields.every((key) => _readValue(data, key) == null)) return;
+    final value = _readString(data, 'homeRowTypes');
+    final synced = value == null ? null : HomeRowsSettings.decode(value);
+    final HomeRowsSettings rows;
+    if (synced == null) {
+      // The old fields from the server are stored by now.
+      rows = _prefs.homeRowsSettings.withLegacyChanges(
+        _prefs.legacyHomeRowValues(),
+      );
+    } else {
+      // Only the old fields sent with these row types can disagree with them.
+      final local = _prefs.legacyHomeRowValues();
+      final style = _readString(data, 'homeRowsStyle');
+      final overlay = _readValue(data, 'homeRowInfoOverlay');
+      final myMedia = _readValue(data, 'modernCardsOnMyMediaRow');
+      final imageTypes = _readString(data, 'homeRowImageTypes');
+      rows = synced.withLegacyChanges((
+        style:
+            prefs.HomeRowsStyle.values.asNameMap()[style] ?? synced.legacyStyle,
+        overlay: overlay is bool
+            ? overlay
+            : (synced.allType == HomeRowKind.classic
+                  ? synced.allDetails
+                  : local.overlay),
+        modernCardsOnMyMedia: myMedia is bool
+            ? myMedia
+            : synced.legacyModernCardsOnMyMedia,
+        universalImageType: _readValue(data, 'homeRowsImageTypeOverride') == true
+            ? local.universalImageType
+            : null,
+        rowImageTypes: imageTypes == null
+            ? const {}
+            : decodeHomeRowImageTypes(imageTypes),
+      ));
+    }
+    await _prefs.setHomeRows(rows);
   }
 
   void _applyBool(

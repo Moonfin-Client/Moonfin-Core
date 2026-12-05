@@ -46,6 +46,7 @@ import '../../../playback/inline_preview_engine.dart';
 import '../../../playback/media3_player_backend.dart';
 import '../../../playback/mpv_client_certificate.dart';
 import '../../../playback/mpv_player_registry.dart';
+import '../../../preference/home_rows.dart';
 import '../../../preference/home_section_config.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
@@ -101,6 +102,7 @@ import '../../../util/game_library.dart';
 import '../../../util/overview_text.dart';
 import 'home_backdrop.dart';
 import 'home_row_card_image.dart';
+import 'home_row_look.dart';
 import 'home_row_prefetch.dart';
 import 'home_row_shift.dart';
 import 'home_view_model.dart';
@@ -824,7 +826,7 @@ class _ContentRowsState extends State<_ContentRows>
   PosterSize? _cachedExtentPosterSize;
   double? _cachedExtentDesktopScale;
   bool? _cachedExtentFullScreenRows;
-  HomeRowsStyle? _cachedExtentHomeRowsStyle;
+  String? _cachedExtentHomeRows;
   bool? _cachedExtentShowInfoOverlay;
   NavbarPosition? _cachedExtentNavbarPosition;
   double? _cachedExtentViewportHeight;
@@ -1019,6 +1021,7 @@ class _ContentRowsState extends State<_ContentRows>
   late bool _lastMedia3PreviewPreference;
   List<double> _rowTopOffsets = [];
   List<double> _rowExtents = [];
+  double _infoOverlayPlaceholder = 0;
   // The game focused in a game row, by row id, for the Modern style's
   // description under the row.
   final _focusedGame = ValueNotifier<(String, AggregatedItem)?>(null);
@@ -1036,6 +1039,9 @@ class _ContentRowsState extends State<_ContentRows>
   bool _cachedRowTargetFullScreenRows = false;
   double _cachedRowTargetFocusTop = -1.0;
   double _overlayBottom = 0;
+
+  /// [_overlayBottom] for a row that doesn't show its details in the band.
+  double _plainOverlayBottom = 0;
   static const _previewScrollThreshold = 150.0;
   static const _previewOpenTimeout = Duration(seconds: 10);
   static const _pinTransitionDistance = 96.0;
@@ -1094,11 +1100,13 @@ class _ContentRowsState extends State<_ContentRows>
     _cachedRowTargetFocusTop = -1.0;
   }
 
-  double _desktopRowFocusTargetTop() {
+  /// Where [rowIndex] comes to rest: under the top band when it shows its
+  /// details there, else under the navbar. Without a row, the band decides.
+  double _desktopRowFocusTargetTop([int? rowIndex]) {
     if (!_scrollController.hasClients) return 0.0;
     final viewportHeight = _scrollController.position.viewportDimension;
     if (viewportHeight <= 0.0) return 0.0;
-    if (_showHomeRowInfoOverlay()) {
+    if (_rowShowsBand(rowIndex)) {
       return _overlayBottom.clamp(0.0, viewportHeight * 0.85);
     }
     final safeTop = MediaQuery.of(context).padding.top;
@@ -1138,7 +1146,10 @@ class _ContentRowsState extends State<_ContentRows>
                 0.0,
                 maxScrollExtent,
               )
-            : (_rowTopOffsets[i] - focusTargetTop).clamp(0.0, maxScrollExtent),
+            : (_rowTopOffsets[i] - _desktopRowFocusTargetTop(i)).clamp(
+                0.0,
+                maxScrollExtent,
+              ),
       );
     }
 
@@ -1235,7 +1246,7 @@ class _ContentRowsState extends State<_ContentRows>
   /// revealed during start-up stays drawn over the bar's own slide.
   void _collapsePinnedInfoIfMediaBarOwnsHero() {
     if (!_infoRevealed) return;
-    if (!_showHomeRowInfoOverlay()) return;
+    if (!_showHomeRowDetails()) return;
     if (!_isMediaBarIncluded() || _isBannerMode()) return;
     if (_activeFocusedRowIndex != null || _isSidebarFocus) return;
     if (_verticalNavInFlight) return;
@@ -1430,7 +1441,10 @@ class _ContentRowsState extends State<_ContentRows>
 
     final includeMediaBar = _isMediaBarIncluded();
     final bannerMode = _isBannerMode();
-    final showInfoOverlay = _showHomeRowInfoOverlay();
+    final showInfoOverlay = _showHomeRowDetails();
+    // The space for the band sits above the first row only when that row
+    // shows its details there.
+    final firstRowBand = _rowShowsBand(0);
     final safeTop = MediaQuery.of(context).padding.top;
     final navbarIsTop = prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
     final fullScreenRows = expandedHomeRows(prefs);
@@ -1439,9 +1453,9 @@ class _ContentRowsState extends State<_ContentRows>
         ? (fullScreenRows ? 95.0 : (navbarIsTop ? 45.0 : 15.0))
         : (navbarIsTop ? (PlatformDetection.useMobileUi ? 60.0 : 80.0) : (fullScreenRows ? 0.0 : 80.0));
 
-    final listTopPadding = includeMediaBar || showInfoOverlay
+    final listTopPadding = includeMediaBar || firstRowBand
         ? 0.0
-        : _isHomeRowsStyleV2()
+        : _pageUsesModernLayout()
             ? (fullScreenRows ? (safeTop + navbarHeight + 8.0).clamp(56.0, double.infinity) : safeTop + navbarHeight + 8)
             : safeTop + 56;
 
@@ -1455,15 +1469,30 @@ class _ContentRowsState extends State<_ContentRows>
     _computeRowPeek(rows, rowExtents, posterSize);
     // A peeking row already sits well below the info area, so it needs no band
     // reserved for it.
-    final infoOverlayPlaceholder = showInfoOverlay && _rowPeek == 0
+    var infoOverlayPlaceholder = firstRowBand && _rowPeek == 0
         ? infoTopPadding + infoAreaHeight + infoBottomPadding
         : 0.0;
 
-    final overlayBottom = _isHomeRowsStyleV2()
+    final plainOverlayBottom = _pageUsesModernLayout()
         ? (fullScreenRows ? (navbarHeight > 48.0 ? navbarHeight : 48.0) : navbarHeight)
-        : showInfoOverlay
-            ? infoTopPadding + infoAreaHeight
-            : (fullScreenRows ? safeTop + 48.0 : 0.0);
+        : (fullScreenRows ? safeTop + 48.0 : 0.0);
+    final overlayBottom = showInfoOverlay
+        ? infoTopPadding + infoAreaHeight
+        : plainOverlayBottom;
+
+    // A later row with its details in the band still has to fit under the
+    // band where Home can't scroll any higher.
+    if (!firstRowBand && showInfoOverlay && !includeMediaBar) {
+      final bandRow = rows.indexWhere(
+        (row) => HomeRowLook.of(row, prefs).details == HomeRowDetails.topBand,
+      );
+      if (bandRow > 0) {
+        final bandRowTop =
+            listTopPadding + rowExtents.take(bandRow).fold(0.0, (a, b) => a + b);
+        infoOverlayPlaceholder = math.max(0.0, overlayBottom + 8.0 - bandRowTop);
+      }
+    }
+    _infoOverlayPlaceholder = infoOverlayPlaceholder;
 
     final rowTopOffsets = <double>[];
     var currentTop =
@@ -1475,7 +1504,9 @@ class _ContentRowsState extends State<_ContentRows>
       currentTop += _mediaBarExtent();
     }
     final focusedRowSpacing =
-        PlatformDetection.isTV && !fullScreenRows && !showInfoOverlay
+        PlatformDetection.isTV &&
+            !fullScreenRows &&
+            !_rowShowsBand(_activeFocusedRowIndex)
         ? _focusedRowExtraSpacing * 2
         : 0.0;
 
@@ -1491,6 +1522,7 @@ class _ContentRowsState extends State<_ContentRows>
     _rowTopOffsets = rowTopOffsets;
     _rowExtents = rowExtents;
     _overlayBottom = overlayBottom;
+    _plainOverlayBottom = plainOverlayBottom;
   }
 
   @override
@@ -2512,20 +2544,40 @@ class _ContentRowsState extends State<_ContentRows>
         !OverlaySheetController.hasOpenSheet;
   }
 
-  bool _isHomeRowsStyleV2() {
-    return widget.prefs.get(UserPreferences.homeRowsStyle).usesModernCards;
-  }
+  /// Whether the page around the rows is laid out for Modern rows, as All
+  /// rows' look decides. Each row lays itself out from its own [HomeRowLook].
+  bool _pageUsesModernLayout() =>
+      HomeRowLook.forAll(widget.prefs.homeRowsSettings).modernSpacing;
+
+  bool _modernSpacing(HomeRow row) =>
+      HomeRowLook.of(row, widget.prefs).modernSpacing;
 
   PosterSize _homePosterSize() => widget.prefs.get(UserPreferences.posterSize);
 
-  bool _showHomeRowInfoOverlay() {
-    if (PlatformDetection.useMobileUi) {
-      return false;
+  /// Whether the page has the band at the top where Classic rows show the
+  /// focused item's details: while any row shows them there. It only shows
+  /// while such a row has focus.
+  bool _showHomeRowDetails() {
+    final rows = widget.viewModel.rows;
+    if (rows.isEmpty) {
+      return HomeRowLook.forAll(widget.prefs.homeRowsSettings).details ==
+          HomeRowDetails.topBand;
     }
-    if (_isHomeRowsStyleV2()) {
-      return false;
+    return rows.any(
+      (row) =>
+          HomeRowLook.of(row, widget.prefs).details == HomeRowDetails.topBand,
+    );
+  }
+
+  /// Whether [rowIndex] shows its focused item's details in the top band.
+  /// With no rows yet, All rows decides.
+  bool _rowShowsBand(int? rowIndex) {
+    final rows = widget.viewModel.rows;
+    if (rowIndex == null || rowIndex >= rows.length) {
+      return _showHomeRowDetails();
     }
-    return widget.prefs.get(UserPreferences.homeRowInfoOverlay);
+    return HomeRowLook.of(rows[rowIndex], widget.prefs).details ==
+        HomeRowDetails.topBand;
   }
 
   void _prefetchV2FocusedImage(
@@ -2795,7 +2847,7 @@ class _ContentRowsState extends State<_ContentRows>
     }
 
     final subtitle = _rowSubtitle(row, AppLocalizations.of(context));
-    return (_isHomeRowsStyleV2() ? 7.0 : 24.0) +
+    return (_modernSpacing(row) ? 7.0 : 24.0) +
         lineHeight(textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)) +
         (subtitle != null && subtitle.isNotEmpty
             ? (row.id == 'mdblist_watching_now' ? 14.0 : 2.0) + lineHeight(textTheme.bodySmall)
@@ -2864,7 +2916,7 @@ class _ContentRowsState extends State<_ContentRows>
     bool fromMouseHover = false,
   }) async {
     if (_infoRevealed) return;
-    if (!_showHomeRowInfoOverlay()) return;
+    if (!_showHomeRowDetails()) return;
 
     final now = DateTime.now();
     if (!ignoreScrollCooldown &&
@@ -3281,7 +3333,7 @@ class _ContentRowsState extends State<_ContentRows>
             headroom;
       }
     } else if (isGameHomeRow(row)) {
-      childHeight = _gameRowHeight(posterSize, prefs);
+      childHeight = _gameRowHeight(row, posterSize, prefs);
     } else if (row.rowType == HomeRowType.liveTv ||
         row.rowType == HomeRowType.watchParties ||
         row.rowType == HomeRowType.libraryTilesSmall) {
@@ -3349,6 +3401,8 @@ class _ContentRowsState extends State<_ContentRows>
         }
         totalHeight += isHomeRowCarousel(row, prefs)
             ? carouselRowPadding(prefs, desktopScale)
+            : HomeRowLook.of(row, prefs).labelsOnly
+            ? modernLabelRowPadding(prefs)
             : modernRowPadding(prefs);
       } else if (_isLibraryRow(row)) {
         final classicPadding = prefs
@@ -3362,7 +3416,8 @@ class _ContentRowsState extends State<_ContentRows>
   }
 
   double _tvTargetTopForRow(int rowIndex) {
-    final defaultTop = _overlayBottom + 8.0;
+    final defaultTop =
+        (_rowShowsBand(rowIndex) ? _overlayBottom : _plainOverlayBottom) + 8.0;
     final row = rowIndex < widget.viewModel.rows.length ? widget.viewModel.rows[rowIndex] : null;
     if (row == null) return defaultTop;
     final isRowsV2 = isHomeRowModern(row, widget.prefs);
@@ -3506,7 +3561,7 @@ class _ContentRowsState extends State<_ContentRows>
     final useTvBand = expandedHomeRows(widget.prefs);
     final targetTop = useTvBand
         ? _tvTargetTopForRow(rowIndex)
-        : _desktopRowFocusTargetTop();
+        : _desktopRowFocusTargetTop(rowIndex);
     return (_rowTopOffsets[rowIndex] - targetTop).clamp(
       0.0,
       _scrollController.position.maxScrollExtent,
@@ -3815,7 +3870,7 @@ class _ContentRowsState extends State<_ContentRows>
           _scrollController.hasClients &&
           rowIndex >= 0 &&
           rowIndex < _rowTopOffsets.length) {
-        final offsetAdjustment = _desktopRowFocusTargetTop();
+        final offsetAdjustment = _desktopRowFocusTargetTop(rowIndex);
         final targetOffset = (_rowTopOffsets[rowIndex] - offsetAdjustment)
             .clamp(0.0, _scrollController.position.maxScrollExtent);
         if ((_scrollController.offset - targetOffset).abs() > 10) {
@@ -3934,7 +3989,7 @@ class _ContentRowsState extends State<_ContentRows>
             final targetOffset =
                 (_scrollController.offset +
                         rowTopInViewport -
-                        _desktopRowFocusTargetTop())
+                        _desktopRowFocusTargetTop(target))
                     .clamp(0.0, _scrollController.position.maxScrollExtent);
             _animateRowScroll(targetOffset).whenComplete(() {
               if (!navComplete.isCompleted) navComplete.complete();
@@ -4250,7 +4305,7 @@ class _ContentRowsState extends State<_ContentRows>
       }
     }
 
-    if (_infoRevealed && _isMediaBarIncluded() && _showHomeRowInfoOverlay()) {
+    if (_infoRevealed && _isMediaBarIncluded() && _showHomeRowDetails()) {
       final collapseOffset = _pinnedInfoCollapseOffset();
       if (scrollingUp && offset < collapseOffset) {
         if (_infoRevealed) {
@@ -4441,7 +4496,7 @@ class _ContentRowsState extends State<_ContentRows>
       );
     } else if (isGameHomeRow(row)) {
       return _libraryRowExtent(
-        _gameRowHeight(posterSize, prefs),
+        _gameRowHeight(row, posterSize, prefs),
         metadataScale: metadataScale,
       );
     } else if (row.rowType == HomeRowType.liveTv ||
@@ -4500,8 +4555,14 @@ class _ContentRowsState extends State<_ContentRows>
       if (isRowsV2) {
         topOffset = (safeTop + navbarHeight + 8.0).clamp(56.0, double.infinity);
       } else {
-        final showInfoOverlay = prefs.get(UserPreferences.homeRowInfoOverlay);
-        if (showInfoOverlay) {
+        // Wide artwork and game rows keep still Classic cards in a Modern
+        // or Carousel row, and kept the old overlay switch's room there, so
+        // updating doesn't resize them.
+        final stillInModern =
+            prefs.homeRowsSettings.kindFor(homeRowSection(row, prefs)) !=
+            HomeRowKind.classic;
+        if (_rowShowsBand(rowIndex) ||
+            (stillInModern && prefs.get(UserPreferences.homeRowInfoOverlay))) {
           final infoTopBasePadding = (navbarHeight == 0) ? 14.0 : 8.0;
           final infoTopPadding = safeTop + navbarHeight + infoTopBasePadding;
           final infoAreaHeight = InfoArea.fixedHeight(
@@ -4532,8 +4593,8 @@ class _ContentRowsState extends State<_ContentRows>
     final fullScreenRows =
         !PlatformDetection.useMobileUi &&
         prefs.get(UserPreferences.fullScreenRows);
-    final homeRowsStyle = prefs.get(UserPreferences.homeRowsStyle);
-    final showInfoOverlay = prefs.get(UserPreferences.homeRowInfoOverlay);
+    final homeRows = prefs.get(UserPreferences.homeRows);
+    final showInfoOverlay = _showHomeRowDetails();
     final navbarPosition = prefs.get(UserPreferences.navbarPosition);
     final viewportHeight = MediaQuery.sizeOf(context).height;
 
@@ -4542,7 +4603,7 @@ class _ContentRowsState extends State<_ContentRows>
         _cachedExtentPosterSize == posterSize &&
         _cachedExtentDesktopScale == desktopScale &&
         _cachedExtentFullScreenRows == fullScreenRows &&
-        _cachedExtentHomeRowsStyle == homeRowsStyle &&
+        _cachedExtentHomeRows == homeRows &&
         _cachedExtentShowInfoOverlay == showInfoOverlay &&
         _cachedExtentNavbarPosition == navbarPosition &&
         _cachedExtentViewportHeight == viewportHeight &&
@@ -4561,7 +4622,7 @@ class _ContentRowsState extends State<_ContentRows>
     _cachedExtentPosterSize = posterSize;
     _cachedExtentDesktopScale = desktopScale;
     _cachedExtentFullScreenRows = fullScreenRows;
-    _cachedExtentHomeRowsStyle = homeRowsStyle;
+    _cachedExtentHomeRows = homeRows;
     _cachedExtentShowInfoOverlay = showInfoOverlay;
     _cachedExtentNavbarPosition = navbarPosition;
     _cachedExtentViewportHeight = viewportHeight;
@@ -4633,7 +4694,8 @@ class _ContentRowsState extends State<_ContentRows>
       final scale = _desktopUiScaleFactor();
       return _carouselPanelExtent(scale) / scale;
     }
-    if (PlatformDetection.useMobileUi && row.id != _grownV2RowId) {
+    if (HomeRowLook.of(row, prefs).details == HomeRowDetails.off ||
+        (PlatformDetection.useMobileUi && row.id != _grownV2RowId)) {
       return modernLabelBudget;
     }
     return modernMetadataBudget(prefs, UserPreferences.homeRowsRatings);
@@ -4800,22 +4862,24 @@ class _ContentRowsState extends State<_ContentRows>
     final fullScreenRows =
         !PlatformDetection.useMobileUi &&
         widget.prefs.get(UserPreferences.fullScreenRows);
-    final isRowsV2 =
-        widget.prefs.get(UserPreferences.homeRowsStyle).usesModernCards;
-    final overlayActive = showInfoOverlay && _infoRevealed;
-    final fullScreenV2 = isRowsV2 && fullScreenRows;
+    final pageModern = _pageUsesModernLayout();
+    final focusedRowIndex =
+        _focusedRowIndex(FocusManager.instance.primaryFocus) ?? 0;
+    final overlayActive =
+        showInfoOverlay && _infoRevealed && _rowShowsBand(focusedRowIndex);
+    final fullScreenV2 = pageModern && fullScreenRows;
     final rowExtent = rowExtents[rowIndex];
 
     var shift = HomeRowShift.none;
     if (overlayActive || fullScreenV2) {
-      final focusedRowIndex =
-          _focusedRowIndex(FocusManager.instance.primaryFocus) ?? 0;
       final rowViewportTop = rowTopOffsets[rowIndex] - _scrollOffset;
       final isFocusedRow = focusedRowIndex == rowIndex;
       shift = homeRowShiftFor(
         overlayActive: overlayActive,
         fullScreenV2: fullScreenV2,
-        classicMode: !fullScreenRows && !isRowsV2,
+        // The band clips the rows under it; only Expanded Rows hides
+        // neighbours.
+        classicMode: !fullScreenRows,
         isFocusedRow: isFocusedRow,
         rowDistance: (rowIndex - focusedRowIndex).abs(),
         rowViewportTop: rowViewportTop,
@@ -4921,7 +4985,7 @@ class _ContentRowsState extends State<_ContentRows>
     required PosterSize posterSize,
   }) {
     final safeTop = MediaQuery.of(context).padding.top;
-    final isRowsV2 = _isHomeRowsStyleV2();
+    final pageModern = _pageUsesModernLayout();
     final navbarIsTop =
         prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
     final tvTopNavbarInset =
@@ -4933,10 +4997,10 @@ class _ContentRowsState extends State<_ContentRows>
     final v2ImageHeight =
         modernImageHeight(posterSize, platformScale);
     final v2PortraitWidth = v2ImageHeight * (2 / 3);
-    final cardWidth = isRowsV2
+    final cardWidth = pageModern
         ? v2PortraitWidth
         : (posterSize.portraitHeight.toDouble() * platformScale * (2 / 3));
-    final imageHeight = isRowsV2
+    final imageHeight = pageModern
         ? v2ImageHeight
         : (posterSize.portraitHeight.toDouble() * platformScale);
 
@@ -4951,7 +5015,7 @@ class _ContentRowsState extends State<_ContentRows>
           for (int i = 0; i < 4; i++) ...[
             Padding(
               padding: EdgeInsets.only(
-                left: navbarLeftInset + (isRowsV2 ? _kHomeRowLabelInset : 0),
+                left: navbarLeftInset + (pageModern ? _kHomeRowLabelInset : 0),
                 bottom: 8.0,
                 top: i == 0 ? 0 : 24.0,
               ),
@@ -4965,9 +5029,9 @@ class _ContentRowsState extends State<_ContentRows>
               cardWidth: cardWidth,
               imageHeight: imageHeight,
               leadingPadding:
-                  navbarLeftInset + (isRowsV2 ? _kHomeRowLabelInset : 0),
+                  navbarLeftInset + (pageModern ? _kHomeRowLabelInset : 0),
               itemSpacing: 14.0,
-              isModern: isRowsV2,
+              isModern: pageModern,
               count: 8,
             ),
           ],
@@ -5030,9 +5094,8 @@ class _ContentRowsState extends State<_ContentRows>
     // The peeking row steps aside with the navbar while a trailer fills the
     // screen.
     final rowsFadeForTrailer = mediaBarRowPeek > 0;
-    final showInfoOverlay = _showHomeRowInfoOverlay();
+    final showInfoOverlay = _showHomeRowDetails();
     final safeTop = MediaQuery.of(context).padding.top;
-    final desktopScale = _desktopUiScaleFactor();
     final fullScreenRows =
         !PlatformDetection.useMobileUi &&
         prefs.get(UserPreferences.fullScreenRows);
@@ -5044,9 +5107,10 @@ class _ContentRowsState extends State<_ContentRows>
         : (navbarIsTop
               ? (PlatformDetection.useMobileUi ? 60.0 : 80.0)
               : (fullScreenRows ? 0.0 : 80.0));
-    final listTopPadding = includeMediaBar || showInfoOverlay
+    final firstRowBand = _rowShowsBand(0);
+    final listTopPadding = includeMediaBar || firstRowBand
         ? 0.0
-        : _isHomeRowsStyleV2()
+        : _pageUsesModernLayout()
         ? (fullScreenRows
               ? (safeTop + navbarHeight + 8.0).clamp(56.0, double.infinity)
               : safeTop + navbarHeight + 8)
@@ -5063,16 +5127,10 @@ class _ContentRowsState extends State<_ContentRows>
     final infoTopBasePadding =
         (!PlatformDetection.useMobileUi && navbarHeight == 0) ? 14.0 : 8.0;
     final infoTopPadding = safeTop + navbarHeight + infoTopBasePadding;
-    final infoAreaHeight = InfoArea.fixedHeight(
-      isMobile: PlatformDetection.useMobileUi,
-      desktopScale: desktopScale,
-    );
-    final infoBottomPadding = includeMediaBar ? 20.0 : 8.0;
     // Reserve the info band height up-front so revealing/hiding the InfoArea
     // overlay (a Stack child) does not shift row positions in the ListView.
-    final infoOverlayPlaceholder = showInfoOverlay && _rowPeek == 0
-        ? infoTopPadding + infoAreaHeight + infoBottomPadding
-        : 0.0;
+    // _updateOffsets works it out.
+    final infoOverlayPlaceholder = _infoOverlayPlaceholder;
 
     final infoPlaceholderHeightBuilder = bannerMode
         ? ValueListenableBuilder<bool>(
@@ -5088,7 +5146,7 @@ class _ContentRowsState extends State<_ContentRows>
     final rowExtents = _rowExtents;
     final headerCount = (includeMediaBar ? 1 : 0) + 1;
 
-    final minBottomPadding = _isHomeRowsStyleV2() ? 24.0 : 32.0;
+    final minBottomPadding = _pageUsesModernLayout() ? 24.0 : 32.0;
     final double neededBottomPadding;
     if (PlatformDetection.useMobileUi) {
       // Touch moves the list rather than a row at a time, so the room kept
@@ -5101,9 +5159,15 @@ class _ContentRowsState extends State<_ContentRows>
       // rows drift higher in the viewport as the user navigates downward.
       final viewportHeight = MediaQuery.of(context).size.height;
       final lastRowExtent = rowExtents.isEmpty ? 0.0 : rowExtents.last;
+      // The last row rests under the band only when it shows its details there.
+      final lastRowOverlayBottom =
+          rowExtents.isEmpty || _rowShowsBand(rowExtents.length - 1)
+          ? overlayBottom
+          : _plainOverlayBottom;
       neededBottomPadding =
           (viewportHeight -
-                  (overlayBottom + (_isHomeRowsStyleV2() ? 4.0 : 8.0)) -
+                  (lastRowOverlayBottom +
+                      (_pageUsesModernLayout() ? 4.0 : 8.0)) -
                   lastRowExtent)
               .clamp(minBottomPadding, double.infinity);
     }
@@ -5432,7 +5496,7 @@ class _ContentRowsState extends State<_ContentRows>
                             padding: EdgeInsets.symmetric(
                               vertical: (PlatformDetection.isTV &&
                                       !fullScreenRows &&
-                                      !showInfoOverlay &&
+                                      !_rowShowsBand(rowIndex) &&
                                       rowIndex == activeRowIndex)
                                   ? _focusedRowExtraSpacing
                                   : 0,
@@ -5495,6 +5559,13 @@ class _ContentRowsState extends State<_ContentRows>
                     child: ValueListenableBuilder<AggregatedItem?>(
                       valueListenable: widget.selectedItemNotifier,
                       builder: (context, selectedItem, _) {
+                        // Only a row that shows its details here fills the
+                        // band. Others show them under themselves, or not.
+                        if (!_rowShowsBand(
+                          _focusedRowIndex(FocusManager.instance.primaryFocus),
+                        )) {
+                          return const SizedBox.shrink();
+                        }
                         return InfoArea(item: selectedItem);
                       },
                     ),
@@ -5554,7 +5625,7 @@ class _ContentRowsState extends State<_ContentRows>
           height: rowHeight,
           itemExtent: squarePosterSide,
           itemSpacing: _rowItemSpacing(squarePosterSide, cardExpansion),
-          leadingPadding: _isHomeRowsStyleV2() ? _kHomeRowLabelInset : 0,
+          leadingPadding: _modernSpacing(row) ? _kHomeRowLabelInset : 0,
           clipBehavior: cardExpansion ? Clip.none : Clip.hardEdge,
           padding: const EdgeInsets.fromLTRB(_kHomeRowLabelInset, 5, 20, 5),
           onIndexChanged: (_, _) {
@@ -5590,10 +5661,11 @@ class _ContentRowsState extends State<_ContentRows>
     );
   }
 
-  /// The Modern style has no info overlay, so a game row keeps room under its
-  /// cards for the focused game's description. Touch never focuses a card.
-  bool _showsGameDescription() =>
-      _isHomeRowsStyleV2() && !PlatformDetection.useMobileUi;
+  /// A Modern or Carousel game row has no top band, so it keeps room under
+  /// its cards for the focused game's description. Touch never focuses a
+  /// card.
+  bool _showsGameDescription(HomeRow row) =>
+      _modernSpacing(row) && !PlatformDetection.useMobileUi;
 
   static const double _kGameDescriptionLineHeight = 1.4;
 
@@ -5621,12 +5693,16 @@ class _ContentRowsState extends State<_ContentRows>
         _focusHeadroom(artHeight, cardExpansion);
   }
 
-  double _gameRowHeight(PosterSize posterSize, UserPreferences prefs) =>
+  double _gameRowHeight(
+    HomeRow row,
+    PosterSize posterSize,
+    UserPreferences prefs,
+  ) =>
       _gameCardsHeight(
         posterSize,
         prefs.get(UserPreferences.cardFocusExpansion),
       ) +
-      (_showsGameDescription() ? _gameDescriptionHeight() : 0);
+      (_showsGameDescription(row) ? _gameDescriptionHeight() : 0);
 
   /// A game library's recent games, each card shaped like its box art the way
   /// the game screens draw it.
@@ -5648,7 +5724,7 @@ class _ContentRowsState extends State<_ContentRows>
     ];
     final gamesApi = GetIt.instance<MediaServerClient>().gamesApi;
     final edgeGlow = AppColorScheme.edgeGlow;
-    final showDescription = _showsGameDescription();
+    final showDescription = _showsGameDescription(row);
 
     void open(AggregatedItem item) => context.push(
       Destinations.gameDetailOf(gameItemLibraryId(item), item.id),
@@ -5704,7 +5780,7 @@ class _ContentRowsState extends State<_ContentRows>
       title: _localizedRowTitle(row, AppLocalizations.of(context)),
       rowIndex: rowIndex,
       hasItems: true,
-      height: _gameRowHeight(posterSize, widget.prefs),
+      height: _gameRowHeight(row, posterSize, widget.prefs),
       child: !showDescription
           ? cards
           : Column(
@@ -5805,7 +5881,7 @@ class _ContentRowsState extends State<_ContentRows>
         height: rowHeight,
         itemExtent: width,
         itemSpacing: _rowItemSpacing(side, false),
-        leadingPadding: _isHomeRowsStyleV2() ? _kHomeRowLabelInset : 0,
+        leadingPadding: _modernSpacing(row) ? _kHomeRowLabelInset : 0,
         clipBehavior: Clip.hardEdge,
         padding: const EdgeInsets.fromLTRB(_kHomeRowLabelInset, 5, 20, 5),
         onIndexChanged: (_, _) => _onHomeRowTileFocused(null),
@@ -5901,7 +5977,7 @@ class _ContentRowsState extends State<_ContentRows>
           height: rowHeight,
           itemExtent: squarePosterSide,
           itemSpacing: _rowItemSpacing(squarePosterSide, cardExpansion),
-          leadingPadding: _isHomeRowsStyleV2() ? _kHomeRowLabelInset : 0,
+          leadingPadding: _modernSpacing(row) ? _kHomeRowLabelInset : 0,
           clipBehavior: cardExpansion ? Clip.none : Clip.hardEdge,
           padding: EdgeInsets.fromLTRB(
             _kHomeRowLabelInset,
@@ -5979,9 +6055,11 @@ class _ContentRowsState extends State<_ContentRows>
       row.items,
     );
     final isSeerrRowOverride = isSeerrFilterRow(row);
-    final isRowsV2 = isHomeRowModern(row, prefs);
-    final isCarousel = isHomeRowCarousel(row, prefs);
-    final isModernMyMediaStatic = isHomeRowModernMyMediaStatic(row, prefs);
+    final look = HomeRowLook.of(row, prefs);
+    final isRowsV2 = look.cards != HomeRowCards.classic;
+    final isCarousel = look.details == HomeRowDetails.panelUnderRow;
+    final isModernMyMediaStatic = look.cards == HomeRowCards.modernStill;
+    final showsCardDetails = look.details == HomeRowDetails.underCard;
     final phoneKeyboard = PlatformDetection.useMobileUi &&
         isRowsV2 &&
         InputModeTracker.of(context) == InputMode.keyboard;
@@ -6396,13 +6474,15 @@ class _ContentRowsState extends State<_ContentRows>
                     overflow: TextOverflow.ellipsis,
                     style: subtitleStyle,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    row3Text,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: subtitleStyle,
-                  ),
+                  if (look.details != HomeRowDetails.off) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      row3Text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: subtitleStyle,
+                    ),
+                  ],
                 ],
               );
             } else if (isRowsV2) {
@@ -6517,7 +6597,7 @@ class _ContentRowsState extends State<_ContentRows>
                     focusColor: (row.rowType == HomeRowType.genres && row.id == 'genres')
                         ? ThemeRegistry.active.borders.focusBorder.color
                         : focusColor,
-                    cardFocusExpansion: _isHomeRowsStyleV2() ? false : cardExpansion && !showPreviewVideo,
+                    cardFocusExpansion: _modernSpacing(row) ? false : cardExpansion && !showPreviewVideo,
                     externalIsFocused: v2Highlighted,
                     suppressImageFocusBorder: showPreviewVideo,
                     suppressFocusGlow: suppressFocusGlow,
@@ -6599,7 +6679,7 @@ class _ContentRowsState extends State<_ContentRows>
                       card: previewWrappedCard,
                       prefs: prefs,
                       open: glide != null ? v2Open : null,
-                      details: !isCarousel && v2Open >= modernDetailsStart
+                      details: showsCardDetails && v2Open >= modernDetailsStart
                           ? ModernHoverBuilder(
                               expansion: _v2Expansion,
                               cardKey: previewKey,
@@ -6871,7 +6951,10 @@ class _ContentRowsState extends State<_ContentRows>
     required double height,
     required Widget child,
   }) {
-    final isRowsV2 = _isHomeRowsStyleV2();
+    final rows = widget.viewModel.rows;
+    final isRowsV2 = rowIndex < rows.length
+        ? _modernSpacing(rows[rowIndex])
+        : _pageUsesModernLayout();
     final showHeaderControls =
         hasItems && PlatformDetection.useDesktopUi && !PlatformDetection.isTV;
     return RepaintBoundary(

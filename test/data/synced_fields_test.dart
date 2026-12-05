@@ -161,6 +161,7 @@ void main() {
     'homeRowsMdblistShowRatingNames',
     'homeRowsTmdbEpisodeRatingsEnabled',
     'homeRowsStyle',
+    'homeRowTypes',
     'modernHomeRowsPadding',
     'classicHomeRowsPadding',
     'modernCardsOnMyMediaRow',

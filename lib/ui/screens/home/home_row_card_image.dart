@@ -3,15 +3,15 @@ import 'package:server_core/server_core.dart' show ImageApi;
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/models/home_row.dart';
 import '../../../data/repositories/tmdb_repository.dart';
+import '../../../preference/home_rows.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/artwork_request_size.dart';
-import '../../../util/game_library.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/tmdb_thumb.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/modern_row.dart';
-import 'home_view_model.dart';
+import 'home_row_look.dart';
 
 /// The artwork a home row card paints and the size it paints it at.
 typedef HomeRowCardImage = ({String? url, double width, double aspectRatio});
@@ -33,53 +33,14 @@ typedef HomeRowImageUrlResolver = String? Function(
 double homeRowPlatformScale(double desktopScale) =>
     PlatformDetection.isTV ? 0.8 * desktopScale : desktopScale;
 
-/// Seerr shortcut, genre, studio and network rows, which draw wide filter
-/// cards.
-bool isSeerrFilterRow(HomeRow row) =>
-    row.id == 'seerr_shortcuts' ||
-    row.id == 'seerr_movie_genres' ||
-    row.id == 'seerr_series_genres' ||
-    row.id == 'seerr_studios' ||
-    row.id == 'seerr_networks';
+/// Whether [row] draws Modern cards, still or widening. Rows with wide logo
+/// artwork and game rows keep Classic cards whichever type is picked.
+bool isHomeRowModern(HomeRow row, UserPreferences prefs) =>
+    HomeRowLook.of(row, prefs).cards != HomeRowCards.classic;
 
-/// Rows whose artwork is a wide logo rather than cover art. The modern style
-/// draws every card portrait, which crops those, so these rows stay on the
-/// classic layout whichever style is picked.
-bool _isWideArtworkRow(HomeRow row) =>
-    isSeerrFilterRow(row) ||
-    row.id == 'mdblist_watching_now' ||
-    (row.rowType == HomeRowType.studios && row.id == 'studios');
-
-/// Whether [row] draws in the Modern style. Rows with wide logo artwork stay
-/// Classic whichever style is picked, and so do game rows, which draw the
-/// game screens' cards.
-bool isHomeRowModern(HomeRow row, UserPreferences prefs) {
-  if (!prefs.get(UserPreferences.homeRowsStyle).usesModernCards) {
-    return false;
-  }
-  if (_isWideArtworkRow(row)) {
-    return false;
-  }
-  return !isGameHomeRow(row);
-}
-
-/// A Modern row that draws the Carousel panel under its cards. Audio and My
-/// Media rows keep plain Modern cards.
+/// A row that draws the Carousel panel under its cards.
 bool isHomeRowCarousel(HomeRow row, UserPreferences prefs) =>
-    prefs.get(UserPreferences.homeRowsStyle) == HomeRowsStyle.carousel &&
-    isHomeRowModern(row, prefs) &&
-    !row.isAudio &&
-    row.rowType != HomeRowType.libraryTiles &&
-    row.rowType != HomeRowType.libraryTilesSmall;
-
-/// A My Media row in the Modern style whose cards stay static because Modern
-/// cards are turned off for it.
-bool isHomeRowModernMyMediaStatic(HomeRow row, UserPreferences prefs) {
-  return isHomeRowModern(row, prefs) &&
-      (row.rowType == HomeRowType.libraryTiles ||
-          row.rowType == HomeRowType.libraryTilesSmall) &&
-      !prefs.get(UserPreferences.modernCardsOnMyMediaRow);
-}
+    HomeRowLook.of(row, prefs).details == HomeRowDetails.panelUnderRow;
 
 String? carouselBackdropUrl(AggregatedItem item, ImageApi imageApi) {
   if (item.backdropImageTags.isNotEmpty) {
@@ -202,12 +163,12 @@ String? _resolveLandscapeImageUrl(
 }
 
 /// The image type a Classic card in [row] asks for: forced for audio, Seerr
-/// and music rows, else the universal override or the row's section setting.
-/// [perRow] reads that section setting in place of the saved one.
+/// and music rows, else the row's own or All rows' image type. [settings]
+/// stands in for that, as the settings preview does.
 ImageType homeRowImageTypeForRow(
   HomeRow row,
   UserPreferences prefs, {
-  ImageType Function(HomeSectionType section)? perRow,
+  HomeRowsSettings? settings,
 }) {
   if (row.isAudio) {
     return ImageType.poster;
@@ -219,21 +180,12 @@ ImageType homeRowImageTypeForRow(
     return ImageType.poster;
   }
 
-  if (prefs.get(UserPreferences.homeRowsUniversalOverride)) {
-    return prefs.get(UserPreferences.homeRowsUniversalImageType);
-  }
-
-  final sectionType = _sectionTypeForRow(row, prefs);
-  if (sectionType == null) {
+  final section = homeRowSection(row, prefs);
+  if (section == null) {
     return ImageType.poster;
   }
-  return perRow != null
-      ? perRow(sectionType)
-      : prefs.get(UserPreferences.homeRowImageType(sectionType));
+  return (settings ?? prefs.homeRowsSettings).imageTypeFor(section);
 }
-
-HomeSectionType? _sectionTypeForRow(HomeRow row, UserPreferences prefs) =>
-    HomeViewModel.sectionConfigForRow(row, prefs.homeSectionsConfig)?.type;
 
 bool _isLatestMusicRow(HomeRow row) {
   if (row.rowType != HomeRowType.latestMedia || row.items.isEmpty) {
@@ -260,15 +212,16 @@ HomeRowCardImage homeRowCardImage(
   required double platformScale,
   required ImageApi imageApi,
   HomeRowImageUrlResolver resolveUrl = resolveRowImageUrl,
-  ImageType Function(HomeSectionType section)? perRowImageType,
+  HomeRowsSettings? settings,
 }) {
-  final isRowsV2 = isHomeRowModern(row, prefs);
-  final isModernMyMediaStatic = isHomeRowModernMyMediaStatic(row, prefs);
+  final cards = HomeRowLook.of(row, prefs, settings: settings).cards;
+  final isRowsV2 = cards != HomeRowCards.classic;
+  final isModernMyMediaStatic = cards == HomeRowCards.modernStill;
   final rowImageType = isSeerrFilterRow(row)
       ? ImageType.thumb
       : (isRowsV2
             ? (isModernMyMediaStatic ? ImageType.thumb : ImageType.poster)
-            : homeRowImageTypeForRow(row, prefs, perRow: perRowImageType));
+            : homeRowImageTypeForRow(row, prefs, settings: settings));
   final isMyMediaRow = row.rowType == HomeRowType.libraryTiles;
   if (row.id == 'mdblist_watching_now') {
     final height = posterSize.landscapeHeight.toDouble() * platformScale;
