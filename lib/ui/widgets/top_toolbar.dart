@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
@@ -1535,8 +1536,8 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
                   child: ExpandableIconButton(
                     key: const ValueKey('toolbar_shuffle'),
                     forceExpanded: alwaysExpanded,
-                    icon: Icons.shuffle_rounded,
-                    label: l10n.shuffle,
+                    icon: Symbols.featured_seasonal_and_gifts_rounded,
+                    label: l10n.shufflePickSurprise,
                     baseColor: nextNavColor(),
                     onPressed: () => showShuffleOverlay(context),
                   ),

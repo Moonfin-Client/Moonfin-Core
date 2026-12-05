@@ -5140,6 +5140,12 @@ abstract class AppLocalizations {
   /// **'Search failed: {error}'**
   String searchFailedError(String error);
 
+  /// Search screen, next to a small spinner while the rest of the results already show. {sources} is the names of the result sections that haven't answered yet, such as "Seerr · Games"
+  ///
+  /// In en, this message translates to:
+  /// **'Still searching {sources}'**
+  String searchStillSearching(String sources);
+
   /// Seerr brand name
   ///
   /// In en, this message translates to:
@@ -8650,10 +8656,10 @@ abstract class AppLocalizations {
   /// **'Left Sidebar'**
   String get leftSidebar;
 
-  /// Setting for showing shuffle button
+  /// Setting for showing the Surprise me button in the navigation
   ///
   /// In en, this message translates to:
-  /// **'Show Shuffle Button'**
+  /// **'Show Surprise Me Button'**
   String get showShuffleButton;
 
   /// Setting for showing genres button
@@ -20758,18 +20764,6 @@ abstract class AppLocalizations {
   /// **'Shuffle By'**
   String get shuffleBy;
 
-  /// No description provided for @shuffleSelectLibrary.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Library'**
-  String get shuffleSelectLibrary;
-
-  /// No description provided for @shuffleSelectGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Genre'**
-  String get shuffleSelectGenre;
-
   /// No description provided for @shuffleLibrary.
   ///
   /// In en, this message translates to:
@@ -20781,18 +20775,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Genre'**
   String get shuffleGenre;
-
-  /// No description provided for @shuffleNoLibraries.
-  ///
-  /// In en, this message translates to:
-  /// **'No compatible libraries available.'**
-  String get shuffleNoLibraries;
-
-  /// No description provided for @shuffleNoGenres.
-  ///
-  /// In en, this message translates to:
-  /// **'No genres found for this shuffle mode.'**
-  String get shuffleNoGenres;
 
   /// No description provided for @posterDisplayTitle.
   ///
@@ -21397,7 +21379,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsShowShuffleButtonInNavigation.
   ///
   /// In en, this message translates to:
-  /// **'Show the shuffle button in the navigation bar'**
+  /// **'Show the Surprise me button in the navigation bar'**
   String get settingsShowShuffleButtonInNavigation;
 
   /// No description provided for @settingsShowGenresButtonInNavigation.
@@ -26302,30 +26284,6 @@ abstract class AppLocalizations {
   /// **'CB7 extraction plugin is not available on this platform.'**
   String get cb7ExtractionPluginUnavailable;
 
-  /// No description provided for @loadingShuffle.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading shuffle...'**
-  String get loadingShuffle;
-
-  /// No description provided for @libraryShuffleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'LIBRARY SHUFFLE'**
-  String get libraryShuffleLabel;
-
-  /// No description provided for @randomShuffleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'RANDOM SHUFFLE'**
-  String get randomShuffleLabel;
-
-  /// No description provided for @genresShuffleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'GENRES SHUFFLE'**
-  String get genresShuffleLabel;
-
   /// No description provided for @autoHdrSwitching.
   ///
   /// In en, this message translates to:
@@ -29687,7 +29645,7 @@ abstract class AppLocalizations {
   /// **'Play Count'**
   String get playlistSortPlayCount;
 
-  /// Label for sorting playlist items randomly
+  /// Random, as a playlist sort option and as the shuffle button that picks without asking more questions
   ///
   /// In en, this message translates to:
   /// **'Random'**
@@ -33298,6 +33256,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That password doesn\'t open this PDF'**
   String get readerPdfWrongPassword;
+
+  /// Help me pick shuffle: label on the pill at the top of the shuffle opened from the nav
+  ///
+  /// In en, this message translates to:
+  /// **'HELP ME PICK'**
+  String get shufflePickBadge;
+
+  /// Help me pick shuffle: which question is showing
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String shufflePickProgress(int current, int total);
+
+  /// Help me pick shuffle: short question counter on phones
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String shufflePickProgressShort(int current, int total);
+
+  /// Help me pick shuffle: heading over the list of questions and answers on TV
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR ANSWERS'**
+  String get shufflePickYourAnswers;
+
+  /// Help me pick shuffle: button beside an answer that reopens its question
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get shufflePickChange;
+
+  /// Help me pick shuffle: small caption above the question
+  ///
+  /// In en, this message translates to:
+  /// **'QUESTION {number}'**
+  String shufflePickQuestionCaption(int number);
+
+  /// Help me pick shuffle: first question
+  ///
+  /// In en, this message translates to:
+  /// **'Movie or a show?'**
+  String get shufflePickTypeTitle;
+
+  /// Help me pick shuffle: hint under the first question
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one, or let it be either.'**
+  String get shufflePickTypeSub;
+
+  /// Help me pick shuffle: answer and answer chip for a movie
+  ///
+  /// In en, this message translates to:
+  /// **'A movie'**
+  String get shufflePickMovie;
+
+  /// Help me pick shuffle: answer and answer chip for a TV show
+  ///
+  /// In en, this message translates to:
+  /// **'A show'**
+  String get shufflePickShow;
+
+  /// Help me pick shuffle: answer that leaves a question open
+  ///
+  /// In en, this message translates to:
+  /// **'Either'**
+  String get shufflePickEither;
+
+  /// Help me pick shuffle: hint under Either on the movie or show question
+  ///
+  /// In en, this message translates to:
+  /// **'Anything goes'**
+  String get shufflePickAnythingGoes;
+
+  /// Help me pick shuffle: answer chip when the user picked Either for movie or show
+  ///
+  /// In en, this message translates to:
+  /// **'Movie or show'**
+  String get shufflePickMovieOrShow;
+
+  /// Help me pick shuffle: how many movies a choice holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 movie} other{{count} movies}}'**
+  String shufflePickMovieCount(int count);
+
+  /// Help me pick shuffle: how many shows a choice holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 show} other{{count} shows}}'**
+  String shufflePickShowCount(int count);
+
+  /// Help me pick shuffle: how many movies and shows a library holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 title} other{{count} titles}}'**
+  String shufflePickTitleCount(int count);
+
+  /// Help me pick shuffle: library question
+  ///
+  /// In en, this message translates to:
+  /// **'Which library?'**
+  String get shufflePickLibraryTitle;
+
+  /// Help me pick shuffle: hint under the library question after picking a movie
+  ///
+  /// In en, this message translates to:
+  /// **'Only libraries with movies are listed.'**
+  String get shufflePickLibrarySubMovies;
+
+  /// Help me pick shuffle: hint under the library question after picking a show
+  ///
+  /// In en, this message translates to:
+  /// **'Only libraries with shows are listed.'**
+  String get shufflePickLibrarySubShows;
+
+  /// Help me pick shuffle: hint under the library question after picking Either
+  ///
+  /// In en, this message translates to:
+  /// **'Only libraries with movies or shows are listed.'**
+  String get shufflePickLibrarySubBoth;
+
+  /// Help me pick shuffle: answer that searches every library
+  ///
+  /// In en, this message translates to:
+  /// **'All libraries'**
+  String get shufflePickAllLibraries;
+
+  /// Help me pick shuffle: genre question
+  ///
+  /// In en, this message translates to:
+  /// **'Any genre in mind?'**
+  String get shufflePickGenreTitle;
+
+  /// Help me pick shuffle: hint under the genre question
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one, or leave it open.'**
+  String get shufflePickGenreSub;
+
+  /// Help me pick shuffle: answer that allows every genre
+  ///
+  /// In en, this message translates to:
+  /// **'Any genre'**
+  String get shufflePickAnyGenre;
+
+  /// Help me pick shuffle: runtime question, asked for movies only
+  ///
+  /// In en, this message translates to:
+  /// **'How much time do you have?'**
+  String get shufflePickTimeTitle;
+
+  /// Help me pick shuffle: hint under the runtime question
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll only pick movies that fit.'**
+  String get shufflePickTimeSub;
+
+  /// Help me pick shuffle: runtime answer for short movies
+  ///
+  /// In en, this message translates to:
+  /// **'Under 90 minutes'**
+  String get shufflePickTimeShort;
+
+  /// Help me pick shuffle: hint under Under 90 minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Something quick'**
+  String get shufflePickTimeShortHint;
+
+  /// Help me pick shuffle: runtime answer for movies between 90 and 140 minutes
+  ///
+  /// In en, this message translates to:
+  /// **'About 2 hours'**
+  String get shufflePickTimeNormal;
+
+  /// Help me pick shuffle: hint under About 2 hours
+  ///
+  /// In en, this message translates to:
+  /// **'A normal movie night'**
+  String get shufflePickTimeNormalHint;
+
+  /// Help me pick shuffle: runtime answer for movies over 140 minutes
+  ///
+  /// In en, this message translates to:
+  /// **'An epic'**
+  String get shufflePickTimeLong;
+
+  /// Help me pick shuffle: hint under An epic
+  ///
+  /// In en, this message translates to:
+  /// **'Long ones welcome'**
+  String get shufflePickTimeLongHint;
+
+  /// Help me pick shuffle: answer or hint that leaves a question open
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t matter'**
+  String get shufflePickDoesntMatter;
+
+  /// Help me pick shuffle: hint and answer chip when runtime doesn't matter
+  ///
+  /// In en, this message translates to:
+  /// **'Any length'**
+  String get shufflePickAnyLength;
+
+  /// Help me pick shuffle: watched question
+  ///
+  /// In en, this message translates to:
+  /// **'Seen it before?'**
+  String get shufflePickSeenTitle;
+
+  /// Help me pick shuffle: hint under the watched question
+  ///
+  /// In en, this message translates to:
+  /// **'Stick to new ones, or go back to an old favorite.'**
+  String get shufflePickSeenSub;
+
+  /// Help me pick shuffle: answer and chip for titles not watched yet
+  ///
+  /// In en, this message translates to:
+  /// **'Something new'**
+  String get shufflePickSomethingNew;
+
+  /// Help me pick shuffle: hint under Something new
+  ///
+  /// In en, this message translates to:
+  /// **'Haven\'t watched it'**
+  String get shufflePickSomethingNewHint;
+
+  /// Help me pick shuffle: answer and chip for titles already watched
+  ///
+  /// In en, this message translates to:
+  /// **'A rewatch'**
+  String get shufflePickRewatch;
+
+  /// Help me pick shuffle: hint under A rewatch
+  ///
+  /// In en, this message translates to:
+  /// **'An old favorite'**
+  String get shufflePickRewatchHint;
+
+  /// Help me pick shuffle: answer chip when watched doesn't matter
+  ///
+  /// In en, this message translates to:
+  /// **'Seen or not'**
+  String get shufflePickSeenOrNot;
+
+  /// Help me pick shuffle: question for shows about whether they were started
+  ///
+  /// In en, this message translates to:
+  /// **'Something new or keep watching?'**
+  String get shufflePickProgressTitle;
+
+  /// Help me pick shuffle: hint under the show progress question
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new show or pick one back up.'**
+  String get shufflePickProgressSub;
+
+  /// Help me pick shuffle: answer for shows not started yet
+  ///
+  /// In en, this message translates to:
+  /// **'Start something new'**
+  String get shufflePickStartNew;
+
+  /// Help me pick shuffle: hint under Start something new
+  ///
+  /// In en, this message translates to:
+  /// **'Shows you haven\'t started'**
+  String get shufflePickStartNewHint;
+
+  /// Help me pick shuffle: answer and chip for shows already started
+  ///
+  /// In en, this message translates to:
+  /// **'Keep watching'**
+  String get shufflePickKeepWatching;
+
+  /// Help me pick shuffle: hint under Keep watching
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up where you left off'**
+  String get shufflePickKeepWatchingHint;
+
+  /// Help me pick shuffle: answer chip when show progress doesn't matter
+  ///
+  /// In en, this message translates to:
+  /// **'New or started'**
+  String get shufflePickNewOrStarted;
+
+  /// Help me pick shuffle: the nav entry that opens it, in the top bar, sidebar and phone hub
+  ///
+  /// In en, this message translates to:
+  /// **'Surprise me'**
+  String get shufflePickSurprise;
+
+  /// Help me pick shuffle: caption above the pick
+  ///
+  /// In en, this message translates to:
+  /// **'PICKED FOR YOU'**
+  String get shufflePickPicked;
+
+  /// Help me pick shuffle: caption above a pick that ignores some answers
+  ///
+  /// In en, this message translates to:
+  /// **'CLOSEST MATCH'**
+  String get shufflePickClosest;
+
+  /// Help me pick shuffle: note when answers were dropped to find a pick. answers is a list like 'time and genre'
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Nothing matched every answer, so this pick ignores your {answers} answer.} other{Nothing matched every answer, so this pick ignores your {answers} answers.}}'**
+  String shufflePickRelaxed(int count, String answers);
+
+  /// Help me pick shuffle: names the watched answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'seen it'**
+  String get shufflePickRelaxSeen;
+
+  /// Help me pick shuffle: names the show progress answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'new or started'**
+  String get shufflePickRelaxProgress;
+
+  /// Help me pick shuffle: names the runtime answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'time'**
+  String get shufflePickRelaxTime;
+
+  /// Help me pick shuffle: names the genre answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'genre'**
+  String get shufflePickRelaxGenre;
+
+  /// Help me pick shuffle: names the library answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'library'**
+  String get shufflePickRelaxLibrary;
+
+  /// Help me pick shuffle: joins two ignored answers in the note
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String shufflePickAnd(String first, String second);
+
+  /// Help me pick shuffle: opens the pick's details page
+  ///
+  /// In en, this message translates to:
+  /// **'More info'**
+  String get shufflePickMoreInfo;
+
+  /// Help me pick shuffle: shows the next pick
+  ///
+  /// In en, this message translates to:
+  /// **'Not this one'**
+  String get shufflePickNotThisOne;
+
+  /// Help me pick shuffle: picks again when only one title matched
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle again'**
+  String get shufflePickShuffleAgain;
+
+  /// Help me pick shuffle: clears the answers and asks again
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get shufflePickStartOver;
+
+  /// Help me pick shuffle: which pick is showing out of every match
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{Pick {current} of 1 match} other{Pick {current} of {total} matches}}'**
+  String shufflePickCount(int current, int total);
+
+  /// Help me pick shuffle: heading over other titles that match
+  ///
+  /// In en, this message translates to:
+  /// **'ALSO FITS'**
+  String get shufflePickAlsoFits;
+
+  /// Help me pick shuffle: badge on a pick the user started
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get shufflePickInProgress;
+
+  /// Help me pick shuffle: shown when no title matches even after ignoring answers
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to pick from'**
+  String get shufflePickNothing;
+
+  /// Help me pick shuffle: shown when a request fails, above a retry button
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load from the server.'**
+  String get shufflePickLoadFailed;
 }
 
 class _AppLocalizationsDelegate

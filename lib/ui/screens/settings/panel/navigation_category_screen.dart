@@ -205,7 +205,7 @@ class _NavigationCategoryScreenState extends State<_NavigationCategoryScreen> {
                     preference: UserPreferences.showShuffleButton,
                     title: l10n.showShuffleButton,
                     subtitle: l10n.settingsShowShuffleButtonInNavigation,
-                    icon: Icons.shuffle,
+                    icon: Symbols.featured_seasonal_and_gifts_rounded,
                     onChanged: _pushPersonalizationSync,
                   ),
                   if (prefs.get(UserPreferences.showShuffleButton))

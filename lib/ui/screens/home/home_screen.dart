@@ -846,6 +846,10 @@ class _ContentRowsState extends State<_ContentRows>
   // focus can be restored to the same row+item on return.
   String? _lastFocusedRowId;
   bool _returnFocusToMediaBar = false;
+
+  /// A dialog opened from the top navbar hands focus back to the button that
+  /// opened it, so Home leaves focus alone when it closes.
+  bool _returnFocusToNavbar = false;
   // Row the viewport was anchored to when a details route covered home. An id
   // rather than an index, since the return refresh can delete a row above it.
   // Separate from _lastFocusedRowId because desktop never writes that one, as
@@ -3575,6 +3579,10 @@ class _ContentRowsState extends State<_ContentRows>
       return;
     }
     if (!_mayRestoreHomeFocus()) return;
+    if (_returnFocusToNavbar) {
+      _returnFocusToNavbar = false;
+      return;
+    }
 
     if (_returnFocusToMediaBar) {
       if (_isMediaBarIncluded()) {
@@ -3623,14 +3631,18 @@ class _ContentRowsState extends State<_ContentRows>
   /// Runs before the pushed route's focus change lands, so the outgoing focus
   /// still reads true here.
   void noteLeavingHome() {
-    // Leaving from the top navbar returns to the media bar, like pressing
-    // down from it does.
+    final fromNavbar = TopToolbar.isFocusedNotifier.value;
+    _returnFocusToNavbar =
+        fromNavbar && routeLifecycleObserver.lastPushed is PopupRoute;
+    // Leaving from the top navbar for a page returns to the media bar, like
+    // pressing down from it does.
     _returnFocusToMediaBar =
-        _mediaBarFocusNode.hasFocus || TopToolbar.isFocusedNotifier.value;
+        !_returnFocusToNavbar && (_mediaBarFocusNode.hasFocus || fromNavbar);
     _returnScrollRowId = null;
     _returnScrollRowShift = null;
-    // The media bar return path scrolls itself back to the top.
-    if (_returnFocusToMediaBar) return;
+    // The media bar return path scrolls itself back to the top, and a navbar
+    // dialog leaves the rows where they were.
+    if (_returnFocusToMediaBar || _returnFocusToNavbar) return;
     final rowIndex = _activeFocusedRowIndex;
     final rows = widget.viewModel.rows;
     if (rowIndex == null || rowIndex < 0 || rowIndex >= rows.length) return;

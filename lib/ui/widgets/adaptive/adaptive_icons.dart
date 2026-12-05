@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 const _appleIconPalette = <Color>[
   Color(0xFF34C759),
@@ -63,6 +64,7 @@ final _cupertinoForMaterial = <IconData, IconData>{
   Icons.play_arrow: CupertinoIcons.play_arrow,
   Icons.pause: CupertinoIcons.pause,
   Icons.shuffle: CupertinoIcons.shuffle,
+  Symbols.featured_seasonal_and_gifts_rounded: CupertinoIcons.gift,
   Icons.volume_up: CupertinoIcons.speaker_3,
   Icons.wifi: CupertinoIcons.wifi,
   Icons.notifications: CupertinoIcons.bell,
@@ -325,6 +327,8 @@ final _sfForMaterial = <IconData, String>{
   Icons.search_rounded: 'magnifyingglass',
   Icons.settings_rounded: 'gearshape',
   Icons.shuffle_rounded: 'shuffle',
+  Symbols.featured_seasonal_and_gifts_rounded: 'gift',
+  Icons.casino_rounded: 'dice',
   Icons.skip_previous: 'backward.end',
   Icons.stop: 'stop',
   Icons.video_file: 'film',
