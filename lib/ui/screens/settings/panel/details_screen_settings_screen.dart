@@ -402,6 +402,7 @@ const _seriesThumbnailStyles = {
   DetailScreenStyle.minimalist,
   DetailScreenStyle.stage,
   DetailScreenStyle.premiere,
+  DetailScreenStyle.marquee,
 };
 
 /// Every style but Classic hands some pages to Modern: a playlist, and on
