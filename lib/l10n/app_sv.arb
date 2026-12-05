@@ -20095,5 +20095,14 @@
     "readerPdfWrongPassword": "Det lösenordet öppnar inte den här PDF-filen",
     "@readerPdfWrongPassword": {
         "description": "Shown under the password field when the password typed for a locked PDF was wrong"
+    },
+    "searchStillSearching": "Vi fortsätter att söka {sources}",
+    "@searchStillSearching": {
+        "description": "Search screen, next to a small spinner while the rest of the results already show. {sources} is the names of the result sections that haven't answered yet, such as \"Seerr · Games\"",
+        "placeholders": {
+            "sources": {
+                "type": "String"
+            }
+        }
     }
 }
