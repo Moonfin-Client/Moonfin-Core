@@ -503,16 +503,22 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   /// the start episode, or at the top of a season without it. Not on a
   /// phone, whose tiles scroll with the page: that would take the tabs and
   /// the season picker out of view.
-  void _scrollToStartEpisode(List<AggregatedItem> episodes, {required bool phone}) {
+  void _scrollToStartEpisode(
+    List<AggregatedItem> episodes, {
+    required bool phone,
+  }) {
     if (!_showStartEpisode || episodes.isEmpty) return;
     _showStartEpisode = false;
     if (phone) return;
     final index = _startEpisodeIn(episodes);
-    final target = index < 0 ? 0 : index;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final context = _node(_Tab.episodes, target).context;
+      final context = _node(_Tab.episodes, index < 0 ? 0 : index).context;
       if (!mounted || context == null || !context.mounted) return;
-      Scrollable.ensureVisible(context, alignment: target == 0 ? 0 : 0.2);
+      if (index > 0) {
+        Scrollable.ensureVisible(context, alignment: 0.2);
+      } else {
+        Scrollable.maybeOf(context)?.position.jumpTo(0);
+      }
     });
   }
 

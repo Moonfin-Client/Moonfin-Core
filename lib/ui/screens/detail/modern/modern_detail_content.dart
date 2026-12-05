@@ -1604,12 +1604,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   bool _initializedExpandedSeasons = false;
 
   /// Once per opening of the tab. Runs after the tab's own scroll to its
-  /// content, which it replaces. Not on TV, where the tab keeps focus and
-  /// has to stay in view; focus coming down brings the list along.
+  /// content, which it replaces.
   void _scrollToNextUpEpisode() {
     if (!_showNextUpEpisode) return;
     _showNextUpEpisode = false;
-    if (PlatformDetection.isTV) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = _nextUpEpisodeKey.currentContext;
       if (!mounted || context == null) return;
@@ -5336,7 +5334,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       final tabs = _tabsFor(item, l10n);
       if (index >= 0 && index < tabs.length) {
         _selectedTabId = tabs[index].id;
-        _showNextUpEpisode = tabs[index].id == 'episodes';
+        // Not on TV, where the tab keeps focus and has to stay in view;
+        // focus coming down brings the list along.
+        _showNextUpEpisode =
+            tabs[index].id == 'episodes' && !PlatformDetection.isTV;
       }
     }
     setState(() => _selectedTab = index);
