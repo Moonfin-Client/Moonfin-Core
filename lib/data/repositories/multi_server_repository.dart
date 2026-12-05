@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 import 'package:server_core/server_core.dart';
@@ -72,6 +73,9 @@ class MultiServerRepository {
       'ParentBackdropItemId,ParentBackdropImageTags,ParentThumbItemId,'
       'ParentThumbImageTag,SeriesId,SeriesPrimaryImageTag,'
       'ParentLogoItemId,ParentLogoImageTag,PrimaryImageTag,PrimaryImageAspectRatio';
+  // With the provider ids that match a title across servers.
+  static const _latestFields = '$_fields,ProviderIds';
+
   // Cap image tags to one per type (server returns all by default)
   static const _imageTypes = 'Primary,Backdrop,Thumb,Banner,Logo';
   static const _imageTypeLimit = 1;
@@ -242,6 +246,11 @@ class MultiServerRepository {
 
   ({int generation, Map<String, List<AggregatedLibrary>> byServer})?
   _lastLibraries;
+
+  /// The signed-in server's watch history: [keys] once all of it is read,
+  /// [partial] filling up while it is.
+  ({int generation, Future<Set<String>?> keys, Set<String> partial})?
+  _playedOnHome;
 
   Future<List<AggregatedLibrary>> getAggregatedLibraries() {
     final generation = _sessionRepo.accountSelectionGeneration;
@@ -1051,10 +1060,18 @@ class MultiServerRepository {
                   if (serverId != rowServerId) return const <AggregatedItem>[];
 
                   nextOffsets[cacheKey] = startIndex + _defaultLimit;
-                  final targetLimit = startIndex + _defaultLimit;
                   final hideWatched =
                       prefs?.get(UserPreferences.hideWatchedInRecentRows) ??
                       false;
+                  // Another server's titles watched here are only taken out
+                  // once every server answered, so its row reads all it can
+                  // at once rather than ending on a page they all fill.
+                  final targetLimit =
+                      hideWatched &&
+                          sessions.length > 1 &&
+                          serverId != _sessionRepo.activeServerId
+                      ? _maxItems
+                      : startIndex + _defaultLimit;
                   var fetchLimit = latestMediaFetchLimitForCollection(
                     null,
                     defaultLimit: targetLimit,
@@ -1065,7 +1082,7 @@ class MultiServerRepository {
                   var response = await session.client.itemsApi.getLatestItems(
                     parentId: parentId,
                     limit: fetchLimit,
-                    fields: _fields,
+                    fields: _latestFields,
                     enableImageTypes: _imageTypes,
                     imageTypeLimit: _imageTypeLimit,
                   );
@@ -1083,7 +1100,7 @@ class MultiServerRepository {
                     response = await session.client.itemsApi.getLatestItems(
                       parentId: parentId,
                       limit: fetchLimit,
-                      fields: _fields,
+                      fields: _latestFields,
                       enableImageTypes: _imageTypes,
                       imageTypeLimit: _imageTypeLimit,
                     );
@@ -1134,10 +1151,17 @@ class MultiServerRepository {
     // Looked up once the servers have answered, so a slow lookup can't push a
     // server past its time limit and lose its page.
     if (row.rowType == HomeRowType.latestMedia) {
-      uniqueCombined = await withSeriesDetails(
-        uniqueCombined,
-        _itemsApiAmong(sessions),
+      uniqueCombined = _withoutPlayedOnHome(
+        await withSeriesDetails(uniqueCombined, _itemsApiAmong(sessions)),
+        await _currentPlayedOnHome(
+          prefs?.get(UserPreferences.hideWatchedInRecentRows) ?? false,
+        ),
       );
+      // The servers counted the titles watched here too. When none of the new
+      // ones is left, the row ends, or it would keep asking for the same page.
+      if (uniqueCombined.length <= row.items.length) {
+        return (uniqueCombined, uniqueCombined.length);
+      }
     }
 
     final List<AggregatedItem> sortedCombined;
@@ -1331,6 +1355,140 @@ class MultiServerRepository {
     );
   }
 
+  static const _playedPageSize = 1000;
+
+  /// Past this many played titles the rest aren't read, so a huge watch
+  /// history can't hold the home screen up.
+  static const _playedTitlesRead = 10000;
+
+  /// How long the latest rows wait for the watch history, from when its read
+  /// starts. Past that they leave out what was read so far, and the rest is
+  /// read on for later pages and the next load.
+  static const _playedWait = Duration(seconds: 5);
+
+  /// The title keys of every movie played on the signed-in server, for the
+  /// other servers' recent rows to leave out. Null when there is no other
+  /// server or the list can't be read, so nothing is left out.
+  ///
+  /// Shows aren't read: a show played there only covers the episodes it
+  /// holds, and nothing tells whether another server's copy has the same.
+  ///
+  /// Each page's keys go into [partial] as they come.
+  Future<Set<String>?> _readPlayedOnHome(
+    List<ServerUserSession> sessions,
+    int generation,
+    Set<String> partial,
+  ) async {
+    final homeId = _sessionRepo.activeServerId;
+    final home = sessions.where((s) => s.server.id == homeId).firstOrNull;
+    if (home == null || sessions.length < 2) return null;
+    try {
+      final keys = partial;
+      var start = 0;
+      while (start < _playedTitlesRead) {
+        final response = await _withTimeout(
+          () => home.client.itemsApi.getItems(
+            recursive: true,
+            includeItemTypes: const ['Movie'],
+            filters: const ['IsPlayed'],
+            fields: 'ProviderIds',
+            sortBy: 'SortName',
+            startIndex: start,
+            limit: _playedPageSize,
+            enableUserData: true,
+            enableImageTypes: '',
+            imageTypeLimit: 0,
+            enableTotalRecordCount: true,
+          ),
+          label: 'played titles from ${home.server.name}',
+        );
+        final items = response['Items'] as List? ?? const [];
+        for (final raw in items) {
+          // Checked as well as asked for, so a server that ignored the filter
+          // can't hide every title it holds.
+          if (raw is! Map ||
+              raw['Type'] != 'Movie' ||
+              !isRawItemWatchedForRecentRow(raw.cast())) {
+            continue;
+          }
+          keys.addAll(
+            titleMatchKeys(
+              AggregatedItem(
+                id: raw['Id']?.toString() ?? '',
+                serverId: home.server.id,
+                rawData: raw.cast<String, dynamic>(),
+              ),
+            ),
+          );
+        }
+        start += items.length;
+        // The total decides when there is one, since a server may send fewer
+        // titles a page than asked for. Without it, a short page is the last.
+        final total = response['TotalRecordCount'] as int?;
+        if (items.isEmpty ||
+            (total == null ? items.length < _playedPageSize : start >= total)) {
+          break;
+        }
+      }
+      if (_sessionRepo.accountSelectionGeneration != generation) return null;
+      return keys;
+    } catch (e) {
+      _logger.w('MultiServer: Failed to read played titles: $e');
+      return null;
+    }
+  }
+
+  /// What the latest rows last read of the signed-in server's watch history,
+  /// while it still belongs to this account and [hideWatched] is on.
+  ///
+  /// Waits at most [wait] for the read to finish, then takes what it has read
+  /// so far, so neither the rows nor their later pages wait on a slow server.
+  Future<Set<String>?> _currentPlayedOnHome(
+    bool hideWatched, {
+    Duration wait = Duration.zero,
+  }) async {
+    final read = _playedOnHome;
+    if (!hideWatched ||
+        read == null ||
+        read.generation != _sessionRepo.accountSelectionGeneration) {
+      return null;
+    }
+    return read.keys.timeout(wait, onTimeout: () => read.partial);
+  }
+
+  /// [widen] keeps room for the cards folding or the watch history takes out.
+  Future<List<AggregatedItem>> _recentCards(
+    List<AggregatedItem> items, {
+    required String collectionType,
+    required bool hideWatched,
+    required ItemsApi? Function(String serverId) itemsApiFor,
+    required bool widen,
+  }) => withSeriesDetails(
+    normalizeLatestMediaItems(
+      items,
+      collectionType: collectionType,
+      limit: widen ? _maxItems : _defaultLimit,
+      hideWatched: hideWatched,
+    ),
+    itemsApiFor,
+  );
+
+  /// [items] without other servers' copies of titles played on the signed-in
+  /// server, which only the signed-in server knows were watched.
+  List<AggregatedItem> _withoutPlayedOnHome(
+    List<AggregatedItem> items,
+    Set<String>? played,
+  ) {
+    if (played == null || played.isEmpty) return items;
+    final homeId = _sessionRepo.activeServerId;
+    return [
+      for (final item in items)
+        if (item.serverId == homeId ||
+            !titleMatchKeys(item).any(played.contains))
+          item,
+    ];
+  }
+
   Future<List<HomeRow>> getAggregatedLatestMediaRows() async {
     final sessions = await getLoggedInServers();
     final hasMultiple = sessions.length > 1;
@@ -1344,8 +1502,35 @@ class MultiServerRepository {
     final hideWatched =
         prefs?.get(UserPreferences.hideWatchedInRecentRows) ?? false;
     final foldsCopies = mergeByType && mergesLibraries;
-    final fields = foldsCopies ? '$_fields,ProviderIds' : _fields;
+    // A title watched on the signed-in server is left out of the other
+    // servers' rows too, matched by its provider ids. Read while the rows
+    // load, and kept for their later pages.
+    final generation = _sessionRepo.accountSelectionGeneration;
+    final filtersPlayed = hideWatched && hasMultiple && generation != null;
+    if (filtersPlayed) {
+      final partial = <String>{};
+      _playedOnHome = (
+        generation: generation,
+        keys: _readPlayedOnHome(sessions, generation, partial),
+        partial: partial,
+      );
+    }
+    final readingPlayed = clock.stopwatch()..start();
+    final homeId = _sessionRepo.activeServerId;
+    const fields = _latestFields;
     final groupedItems = <String, List<List<AggregatedItem>>>{};
+    // The rows are finished once every server has answered, so none of them
+    // waits on the watch history while the others are still loading.
+    final perServer =
+        <
+          ({
+            ServerUserSession session,
+            String libraryId,
+            String name,
+            String collectionType,
+            List<AggregatedItem> cards,
+          })
+        >[];
 
     for (final session in sessions) {
       try {
@@ -1371,12 +1556,16 @@ class MultiServerRepository {
           if (latestExcludes.contains(id)) continue;
 
           final name = view.name;
-          var fetchLimit = latestMediaFetchLimitForCollection(
-            collectionType,
-            defaultLimit: _defaultLimit,
-            maxLimit: _maxItems,
-            hideWatched: hideWatched,
-          );
+          // The watch history isn't read yet, so another server's row can't
+          // tell how many of its titles it takes out: it asks for them all.
+          var fetchLimit = filtersPlayed && session.server.id != homeId
+              ? _maxItems
+              : latestMediaFetchLimitForCollection(
+                  collectionType,
+                  defaultLimit: _defaultLimit,
+                  maxLimit: _maxItems,
+                  hideWatched: hideWatched,
+                );
 
           try {
             var latestResponse = await _withTimeout(
@@ -1426,35 +1615,21 @@ class MultiServerRepository {
               continue;
             }
 
-            final items = await withSeriesDetails(
-              normalizeLatestMediaItems(
-                parsed,
-                collectionType: collectionType,
-                limit: _defaultLimit,
-                hideWatched: hideWatched,
-              ),
-              (_) => session.client.itemsApi,
+            final cards = await _recentCards(
+              parsed,
+              collectionType: collectionType,
+              hideWatched: hideWatched,
+              itemsApiFor: (_) => session.client.itemsApi,
+              widen: filtersPlayed && session.server.id != homeId,
             );
-            if (items.isEmpty) continue;
-
-            final displayName = hasMultiple
-                ? '$name (${session.server.name})'
-                : name;
-            final totalCount = items.length < _defaultLimit
-                ? items.length
-                : _maxItems;
-            _rowTotals['latest_${session.server.id}_${id}_${session.server.id}'] =
-                totalCount;
-            rows.add(
-              HomeRow(
-                id: 'latest_${session.server.id}_$id',
-                title: _l10n.latestLibraryName(displayName),
-                items: items,
-                rowType: HomeRowType.latestMedia,
-                totalCount: totalCount,
-                isAudio: collectionType == 'music',
-              ),
-            );
+            if (cards.isEmpty) continue;
+            perServer.add((
+              session: session,
+              libraryId: id,
+              name: name,
+              collectionType: collectionType,
+              cards: cards,
+            ));
           } catch (e) {
             _logger.w('MultiServer: Failed to load latest for $name: $e');
           }
@@ -1466,35 +1641,69 @@ class MultiServerRepository {
       }
     }
 
+    final elapsed = readingPlayed.elapsed;
+    final played = await _currentPlayedOnHome(
+      filtersPlayed,
+      wait: elapsed < _playedWait ? _playedWait - elapsed : Duration.zero,
+    );
+    for (final row in perServer) {
+      final server = row.session.server;
+      final items = _withoutPlayedOnHome(
+        row.cards,
+        played,
+      ).take(_defaultLimit).toList();
+      if (items.isEmpty) continue;
+
+      final displayName = hasMultiple
+          ? '${row.name} (${server.name})'
+          : row.name;
+      final totalCount = items.length < _defaultLimit
+          ? items.length
+          : _maxItems;
+      _rowTotals['latest_${server.id}_${row.libraryId}_${server.id}'] =
+          totalCount;
+      rows.add(
+        HomeRow(
+          id: 'latest_${server.id}_${row.libraryId}',
+          title: _l10n.latestLibraryName(displayName),
+          items: items,
+          rowType: HomeRowType.latestMedia,
+          totalCount: totalCount,
+          isAudio: row.collectionType == 'music',
+        ),
+      );
+    }
+
     if (!mergeByType) return rows;
 
     for (final entry in groupedItems.entries) {
       final collectionType = entry.key;
 
-      // A title in two libraries, or on two servers, is kept once.
+      // A title in two libraries of a server is kept once. Keyed by server
+      // too, since two servers can give different titles the same id.
       final seenIds = <String>{};
       final allItems = [
         for (final item in mergeNewestFirst(entry.value, latestAddedDate))
-          if (seenIds.add(item.id)) item,
+          if (seenIds.add('${item.serverId}_${item.id}')) item,
       ];
       if (allItems.isEmpty) continue;
 
-      final normalized = normalizeLatestMediaItems(
-        allItems,
-        collectionType: collectionType,
-        limit: foldsCopies ? _maxItems : _defaultLimit,
-        hideWatched: hideWatched,
-      );
       // Looked up before folding: a show one episode was added to comes as
       // that episode, and its card only gets the show's ids from the lookup.
-      final detailed = await withSeriesDetails(
-        normalized,
-        _itemsApiAmong(sessions),
+      final detailed = _withoutPlayedOnHome(
+        await _recentCards(
+          allItems,
+          collectionType: collectionType,
+          hideWatched: hideWatched,
+          itemsApiFor: _itemsApiAmong(sessions),
+          widen: foldsCopies || played != null,
+        ),
+        played,
       );
       // A title several servers hold shows once, carrying the rest as copies.
-      final items = foldsCopies
-          ? foldCopies(detailed).take(_defaultLimit).toList()
-          : detailed;
+      final items = (foldsCopies ? foldCopies(detailed) : detailed)
+          .take(_defaultLimit)
+          .toList();
       if (items.isEmpty) continue;
 
       final rowId = '${mergedTypeRowIdPrefix}latest_$collectionType';
