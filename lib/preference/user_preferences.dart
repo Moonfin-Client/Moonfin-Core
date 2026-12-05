@@ -1961,19 +1961,10 @@ class UserPreferences extends ChangeNotifier {
   /// On by default on Apple TV. Off there routes controller input to the
   /// GameController profiles instead of the responder chain, which takes the
   /// arrow presses third party remotes send along with it.
-  ///
-  /// On by default on Android TV too. Off, the native side swallows a pad's
-  /// buttons outside a game and nothing else moves focus, so a controller that
-  /// plays games can't move around the menus.
   static final gamepadNavigationEnabled = Preference(
     key: 'pref_gamepad_navigation_enabled',
-    defaultValue: defaultGamepadNavigation(),
+    defaultValue: PlatformDetection.isAppleTV,
   );
-
-  @visibleForTesting
-  static bool defaultGamepadNavigation() =>
-      PlatformDetection.isAppleTV ||
-      (PlatformDetection.isAndroid && PlatformDetection.isTV);
 
   /// How far a Siri Remote touchpad swipe moves focus on Apple TV. Belongs to
   /// the device, since it tunes a physical remote, so it isn't synced.

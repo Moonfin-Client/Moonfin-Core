@@ -152,23 +152,12 @@ internal class GameInputRouter(
             return true
         }
 
-        // Outside a game the d-pad and the left stick drive UI focus. The hat has
-        // to be read here: Android only turns a hat into d-pad keys for joystick
-        // motion nobody handled, and the gamepads plugin answers true for every
-        // motion event from a pad it knows, so MainActivity consumes the event
-        // and those keys never arrive. A pad whose d-pad is a hat (DualSense,
-        // Xbox) could then only use its stick.
+        // A DualSense or Xbox pad reports its d-pad as a hat. The gamepads plugin
+        // consumes every pad motion event, so Android never turns the hat into
+        // d-pad keys and it has to be read here.
         if (!gameActive && navigationEnabled && isJoystickMove(event)) {
-            updateNavigation(
-                "h",
-                UiNavigationDirection.of(event.getAxisValue(MotionEvent.AXIS_HAT_X), event.getAxisValue(MotionEvent.AXIS_X)),
-                navX,
-            ) { navX = it }
-            updateNavigation(
-                "v",
-                UiNavigationDirection.of(event.getAxisValue(MotionEvent.AXIS_HAT_Y), event.getAxisValue(MotionEvent.AXIS_Y)),
-                navY,
-            ) { navY = it }
+            updateNavigation("h", axisDirection(event, MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_X), navX) { navX = it }
+            updateNavigation("v", axisDirection(event, MotionEvent.AXIS_HAT_Y, MotionEvent.AXIS_Y), navY) { navY = it }
         }
         return false
     }
@@ -356,7 +345,7 @@ internal class GameInputRouter(
     }
 
     private companion object {
-        const val AXIS_PRESS_THRESHOLD = UiNavigationDirection.PRESS_THRESHOLD
+        const val AXIS_PRESS_THRESHOLD = 0.5f
         // Events that arrive without an InputDevice share one bucket rather
         // than colliding with a real controller's state.
         const val UNKNOWN_DEVICE_KEY = ""
