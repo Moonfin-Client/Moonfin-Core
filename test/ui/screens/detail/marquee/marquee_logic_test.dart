@@ -8,11 +8,11 @@ import 'package:moonfin/l10n/app_localizations_en.dart';
 import 'package:moonfin/preference/detail_metadata_layout.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_collection.dart';
-import 'package:moonfin/ui/screens/detail/marquee/marquee_detail_content.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_info_line.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_hero.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_layout.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_loaders.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_media_line.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_music.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_person.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_series.dart';
@@ -245,13 +245,14 @@ void main() {
     });
   });
 
-  test('chapter starts read like a clock', () {
-    expect(marqueeTimecode(Duration.zero), '0:00');
-    expect(marqueeTimecode(const Duration(minutes: 9, seconds: 42)), '9:42');
+  test("the HDR label names the format, Emby's included", () {
     expect(
-      marqueeTimecode(const Duration(hours: 1, minutes: 2, seconds: 5)),
-      '1:02:05',
+      marqueeVideoRange({'VideoRangeType': 'DOVIWithHDR10'}),
+      'Dolby Vision',
     );
+    expect(marqueeVideoRange({'ExtendedVideoType': 'Hdr10Plus'}), 'HDR10+');
+    expect(marqueeVideoRange({'VideoRangeType': 'SDR'}), isNull);
+    expect(marqueeVideoRange(const {}), isNull);
   });
 
   group('series', () {

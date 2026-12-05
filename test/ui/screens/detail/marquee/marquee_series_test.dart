@@ -2207,6 +2207,31 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('on desktop an episode that failed to load asks again when '
+      'it is picked again', (tester) async {
+    await openShow(tester);
+    await tester.tap(find.text('Season 2').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    itemsApi.pending['ep-2-1']!.complete(episode(2, 1));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    await tester.tap(find.text('E2 · Episode 2.2'));
+    await tester.pump(const Duration(milliseconds: 600));
+    final first = itemsApi.pending['ep-2-2']!;
+    first.completeError(Exception('server down'));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    await tester.tap(find.text('E2 · Episode 2.2'));
+    await tester.pump();
+    expect(itemsApi.pending['ep-2-2'], isNot(same(first)));
+    itemsApi.pending['ep-2-2']!.complete(episode(2, 2));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Overview 2.2'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('a narrow browser window reaches the phone list with the '
       'keyboard: the still and the row both take focus', (tester) async {
     await openShow(tester);

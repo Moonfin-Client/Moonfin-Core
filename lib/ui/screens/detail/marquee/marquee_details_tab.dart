@@ -474,6 +474,8 @@ class _DirectPlayChipState extends State<_DirectPlayChip> {
           l10n: l10n,
           selectedAudioIndex: audioIndex,
           selectedSubtitleIndex: subtitleIndex,
+          maxStreamingBitrate: (profile?['MaxStreamingBitrate'] as num?)
+              ?.toInt(),
         ).firstOrNull?.description;
       }
       setState(() => _verdict = (direct: direct, reason: reason));

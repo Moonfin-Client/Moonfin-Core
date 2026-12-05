@@ -6,6 +6,7 @@ import 'package:server_core/server_core.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
+import '../../../../util/person_kind_labels.dart';
 import '../../../navigation/destinations.dart';
 import '../../../widgets/focus/locked_focus_row.dart';
 import '../../../widgets/navigation_layout.dart';
@@ -48,35 +49,8 @@ String? _roleOf(Map<String, dynamic> person, AppLocalizations l10n) {
   if (role != null && role.isNotEmpty) return role;
   final type = (person['Type'] as String?)?.trim();
   if (type == null || type.isEmpty) return null;
-  // The server's PersonKind, named as the metadata editor names it.
-  return switch (type) {
-    'Actor' => l10n.adminMetadataPersonKindActor,
-    'Director' => l10n.adminMetadataPersonKindDirector,
-    'Composer' => l10n.adminMetadataPersonKindComposer,
-    'Writer' => l10n.adminMetadataPersonKindWriter,
-    'GuestStar' => l10n.adminMetadataPersonKindGuestStar,
-    'Producer' => l10n.adminMetadataPersonKindProducer,
-    'Conductor' => l10n.adminMetadataPersonKindConductor,
-    'Lyricist' => l10n.adminMetadataPersonKindLyricist,
-    'Arranger' => l10n.adminMetadataPersonKindArranger,
-    'Engineer' => l10n.adminMetadataPersonKindEngineer,
-    'Mixer' => l10n.adminMetadataPersonKindMixer,
-    'Remixer' => l10n.adminMetadataPersonKindRemixer,
-    'Creator' => l10n.adminMetadataPersonKindCreator,
-    'Artist' => l10n.adminMetadataPersonKindArtist,
-    'AlbumArtist' => l10n.adminMetadataPersonKindAlbumArtist,
-    'Author' => l10n.adminMetadataPersonKindAuthor,
-    'Illustrator' => l10n.adminMetadataPersonKindIllustrator,
-    'Penciller' => l10n.adminMetadataPersonKindPenciller,
-    'Inker' => l10n.adminMetadataPersonKindInker,
-    'Colorist' => l10n.adminMetadataPersonKindColorist,
-    'Letterer' => l10n.adminMetadataPersonKindLetterer,
-    'CoverArtist' => l10n.adminMetadataPersonKindCoverArtist,
-    'Editor' => l10n.adminMetadataPersonKindEditor,
-    'Translator' => l10n.adminMetadataPersonKindTranslator,
-    'Narrator' => l10n.adminMetadataPersonKindNarrator,
-    _ => type,
-  };
+  return personKindLabels(l10n).where((k) => k.$1 == type).firstOrNull?.$2 ??
+      type;
 }
 
 /// A round photo with the name and role under it.

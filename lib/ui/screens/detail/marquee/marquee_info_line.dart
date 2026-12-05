@@ -11,6 +11,7 @@ import '../../../../util/date_format_util.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
 import '../../../widgets/seerr/seerr_status_pill.dart';
+import '../item_detail_screen.dart';
 import '../upcoming_episode_badge.dart';
 import 'marquee_layout.dart';
 import 'marquee_music.dart';
@@ -43,12 +44,16 @@ marqueeInfoGroups(Iterable<DetailMetadataItem> ordered) => (
 class MarqueeInfoLine extends StatelessWidget {
   final AggregatedItem item;
   final ItemDetailViewModel vm;
+
+  /// The version picked for [item], whose runtime the line shows.
+  final String? selectedMediaSourceId;
   final MarqueeMetrics metrics;
 
   const MarqueeInfoLine({
     super.key,
     required this.item,
     required this.vm,
+    this.selectedMediaSourceId,
     required this.metrics,
   });
 
@@ -181,8 +186,11 @@ class MarqueeInfoLine extends StatelessWidget {
             ?marqueeTotalLabel(vm.tracks),
           ];
         }
-        final runtime = item.runtime;
-        if (runtime == null || runtime <= Duration.zero) return const [];
+        final runtime = detailRuntimeForItem(
+          item,
+          selectedMediaSourceForItem(item, selectedMediaSourceId),
+        );
+        if (runtime == null) return const [];
         // A title not in the library has no file to finish.
         if (vm.isSeerrOnly) return [formatRuntimeShort(runtime)];
         final ends = formatPlaybackEndsAt(

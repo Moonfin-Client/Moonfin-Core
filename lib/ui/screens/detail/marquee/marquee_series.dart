@@ -143,6 +143,13 @@ class MarqueeItemModels {
     return vm;
   }
 
+  /// Loads [id] again when its last load failed. Unlike [retried] it never
+  /// makes a model, since on TV and desktop the build makes it.
+  void retryFailed(String id) {
+    final vm = _models[id];
+    if (vm != null && vm.state == ItemDetailState.error) unawaited(vm.load());
+  }
+
   void dispose() {
     for (final MapEntry(:key, value: vm) in _models.entries) {
       final listener = _listeners[key];

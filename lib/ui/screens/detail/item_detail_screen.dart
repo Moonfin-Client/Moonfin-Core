@@ -2083,31 +2083,6 @@ class _DetailContentState extends State<_DetailContent> {
     ];
   }
 
-  String? _bookAuthorName(AggregatedItem item) {
-    final directAuthor = (item.rawData['Author'] as String?)?.trim();
-    if (directAuthor != null && directAuthor.isNotEmpty) return directAuthor;
-
-    final authors = (item.rawData['Authors'] as List?)
-        ?.whereType<String>()
-        .map((name) => name.trim())
-        .where((name) => name.isNotEmpty)
-        .toList();
-    if (authors != null && authors.isNotEmpty) return authors.first;
-
-    final peopleAuthor = item.people
-        .where((person) {
-          final type = (person['Type'] as String?)?.toLowerCase();
-          return type == 'author' || type == 'writer';
-        })
-        .map((person) => (person['Name'] as String?)?.trim() ?? '')
-        .firstWhere((name) => name.isNotEmpty, orElse: () => '');
-    if (peopleAuthor.isNotEmpty) return peopleAuthor;
-
-    if (item.artists.isNotEmpty) return item.artists.first;
-
-    return null;
-  }
-
   String? _bookAuthorPersonId(AggregatedItem item) {
     for (final person in item.people) {
       final type = (person['Type'] as String?)?.toLowerCase();
@@ -2149,7 +2124,7 @@ class _DetailContentState extends State<_DetailContent> {
     item = viewModel.seriesFeaturedBook ?? item;
     final l10n = AppLocalizations.of(context);
     final bookTheme = ThemeRegistry.active.book;
-    final author = _bookAuthorName(item);
+    final author = bookAuthorName(item);
     final authorDisplay = author ?? l10n.unknownAuthor;
     final overview = item.overview?.trim();
     final hasOverview = overview != null && overview.isNotEmpty;
@@ -12518,6 +12493,33 @@ bool _showsEpisodeOverview(AggregatedItem episode, UserPreferences prefs) =>
       prefs: prefs,
       isSeerr: episode.serverId == 'seerr',
     );
+
+/// A book's author: its Author field, its Authors, an author or writer
+/// among its people, else its first artist.
+String? bookAuthorName(AggregatedItem item) {
+  final directAuthor = (item.rawData['Author'] as String?)?.trim();
+  if (directAuthor != null && directAuthor.isNotEmpty) return directAuthor;
+
+  final authors = (item.rawData['Authors'] as List?)
+      ?.whereType<String>()
+      .map((name) => name.trim())
+      .where((name) => name.isNotEmpty)
+      .toList();
+  if (authors != null && authors.isNotEmpty) return authors.first;
+
+  final peopleAuthor = item.people
+      .where((person) {
+        final type = (person['Type'] as String?)?.toLowerCase();
+        return type == 'author' || type == 'writer';
+      })
+      .map((person) => (person['Name'] as String?)?.trim() ?? '')
+      .firstWhere((name) => name.isNotEmpty, orElse: () => '');
+  if (peopleAuthor.isNotEmpty) return peopleAuthor;
+
+  if (item.artists.isNotEmpty) return item.artists.first;
+
+  return null;
+}
 
 bool _isReadableBookItem(AggregatedItem item) {
   final mediaType = item.rawData['MediaType'] as String?;

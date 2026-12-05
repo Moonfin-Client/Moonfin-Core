@@ -9,6 +9,7 @@ import '../../../../util/original_title.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/rating_display.dart';
+import '../item_detail_screen.dart';
 import 'marquee_info_line.dart';
 import 'marquee_layout.dart';
 import 'marquee_media_line.dart';
@@ -26,6 +27,7 @@ import 'marquee_theme.dart';
 class MarqueeHero extends StatelessWidget {
   final AggregatedItem item;
   final ItemDetailViewModel vm;
+  final String? selectedMediaSourceId;
   final UserPreferences prefs;
   final MarqueeMetrics metrics;
   final DetailSectionVisibility sections;
@@ -60,6 +62,7 @@ class MarqueeHero extends StatelessWidget {
     super.key,
     required this.item,
     required this.vm,
+    this.selectedMediaSourceId,
     required this.prefs,
     required this.metrics,
     required this.sections,
@@ -206,7 +209,12 @@ class MarqueeHero extends StatelessWidget {
         // A person's facts are the line above.
         if (item.type != 'Person') ...[
           SizedBox(height: m.gap * 0.6),
-          MarqueeInfoLine(item: item, vm: vm, metrics: m),
+          MarqueeInfoLine(
+            item: item,
+            vm: vm,
+            selectedMediaSourceId: selectedMediaSourceId,
+            metrics: m,
+          ),
         ],
         if (synopsis != null) ...[SizedBox(height: m.gap * 0.8), synopsis],
       ],
@@ -396,7 +404,14 @@ class MarqueeHero extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 12 * m.scale,
               children: [
-                Flexible(child: MarqueeInfoLine(item: item, vm: vm, metrics: m)),
+                Flexible(
+                  child: MarqueeInfoLine(
+                    item: item,
+                    vm: vm,
+                    selectedMediaSourceId: selectedMediaSourceId,
+                    metrics: m,
+                  ),
+                ),
                 if (ratings != null)
                   SizedBox(
                     height: ratingsHeight,
@@ -410,7 +425,12 @@ class MarqueeHero extends StatelessWidget {
             ),
           )
         else
-          MarqueeInfoLine(item: item, vm: vm, metrics: m),
+          MarqueeInfoLine(
+            item: item,
+            vm: vm,
+            selectedMediaSourceId: selectedMediaSourceId,
+            metrics: m,
+          ),
       ],
       if (ratings != null && !inlineRatings) ...[
         SizedBox(height: m.gap * 0.6),
@@ -591,34 +611,10 @@ String? marqueeByline(AggregatedItem item, AppLocalizations l10n) {
   final series = item.type == 'Book' ? item.seriesName?.trim() : null;
   final number = item.indexNumber;
   final parts = [
-    ?marqueeAuthor(item),
+    ?bookAuthorName(item),
     if (series != null && series.isNotEmpty)
       number == null ? series : l10n.marqueeSeriesBook(series, number),
   ];
   return parts.isEmpty ? null : parts.join(' · ');
-}
-
-/// A book's author, read the way the shared book page reads it: its Author
-/// field, its Authors, an author or writer among its people, else its
-/// first artist.
-String? marqueeAuthor(AggregatedItem item) {
-  String? clean(Object? value) {
-    final text = (value as String?)?.trim();
-    return text == null || text.isEmpty ? null : text;
-  }
-
-  final direct = clean(item.rawData['Author']);
-  if (direct != null) return direct;
-  for (final name in (item.rawData['Authors'] as List?) ?? const []) {
-    final author = clean(name is String ? name : null);
-    if (author != null) return author;
-  }
-  for (final person in item.people) {
-    final type = (person['Type'] as String?)?.toLowerCase();
-    if (type != 'author' && type != 'writer') continue;
-    final name = clean(person['Name']);
-    if (name != null) return name;
-  }
-  return item.artists.firstOrNull;
 }
 

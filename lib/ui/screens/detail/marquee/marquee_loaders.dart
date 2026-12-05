@@ -223,13 +223,8 @@ Future<List<AggregatedItem>> _seriesBooks(
 }
 
 /// The client for [serverId], the active one when it has none.
-MediaServerClient marqueeClientFor(String? serverId) {
-  final factory = GetIt.instance<MediaServerClientFactory>();
-  return serverId != null
-      ? factory.getClientIfExists(serverId) ??
-            GetIt.instance<MediaServerClient>()
-      : GetIt.instance<MediaServerClient>();
-}
+MediaServerClient marqueeClientFor(String? serverId) =>
+    GetIt.instance<MediaServerClientFactory>().clientForServerOrActive(serverId);
 
 /// An album's artist and that artist's albums, oldest first and without the
 /// ones Kids Mode blocks, for the album's Artist tab. No artist and no albums when the album names no

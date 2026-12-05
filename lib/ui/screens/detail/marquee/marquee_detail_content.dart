@@ -40,6 +40,7 @@ import '../detail_episode_images.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
 import '../item_detail_screen.dart';
+import '../minimalist/widgets/minimalist_episodes_section.dart';
 import 'marquee_bulbs.dart';
 import 'marquee_collection.dart';
 import 'marquee_details_tab.dart';
@@ -297,7 +298,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     target.requestFocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = node.context;
-      if (!mounted || ctx == null || !ctx.mounted || _inFullView(ctx)) return;
+      if (!mounted || ctx == null || !ctx.mounted || offScreen(ctx) == 0) {
+        return;
+      }
       Scrollable.ensureVisible(
         ctx,
         alignment: alignment,
@@ -305,21 +308,6 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         curve: Curves.easeOut,
       );
     });
-  }
-
-  /// Whether [context] sits whole inside the page's view: the page then
-  /// stays put, so the hero above stays in sight.
-  bool _inFullView(BuildContext context) {
-    final box = context.findRenderObject();
-    final view = pageScroll.hasClients
-        ? pageScroll.position.context.notificationContext?.findRenderObject()
-        : null;
-    if (box is! RenderBox || view is! RenderBox) return false;
-    if (!box.attached || !view.attached) return false;
-    final top = box.localToGlobal(Offset.zero).dy;
-    final viewTop = view.localToGlobal(Offset.zero).dy;
-    return top >= viewTop &&
-        top + box.size.height <= viewTop + view.size.height;
   }
 
   void _toStrip() {
@@ -450,6 +438,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   void _onBook(AggregatedItem book, AggregatedItem home) {
     if ((_shownId ?? home.id) != book.id) {
       _pickTimer?.cancel();
+      _models?.retryFailed(book.id);
       setState(() => _bookId = book.id);
       return;
     }
@@ -473,6 +462,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       return _openSeason(season, focusRow: !m.isPhone);
     }
     _pickTimer?.cancel();
+    _models?.retryFailed(season.id);
     setState(() => _posterId = season.id);
   }
 
@@ -491,6 +481,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       setState(() => _offstageId = _playWhenReady = episode.id);
       return;
     }
+    _models?.retryFailed(episode.id);
     setState(() {
       _pickedId = episode.id;
       _playWhenShown = episode.id;
@@ -650,6 +641,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       return;
     }
     _pickTimer?.cancel();
+    _models?.retryFailed(episode.id);
     setState(() => _pickedId = episode.id);
   }
 
@@ -935,6 +927,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     final hero = MarqueeHero(
       item: heroItem,
       vm: heroVm,
+      selectedMediaSourceId: shown != null
+          ? _sourceIds[shown.id]
+          : widget.selectedMediaSourceId,
       prefs: widget.prefs,
       metrics: m,
       sections: sections,
@@ -1829,27 +1824,14 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     ];
   }
 
-  /// An episode's still, or the show's art with series thumbnails on, so the
-  /// still stays hidden.
-  String? _episodeImage(AggregatedItem episode, MarqueeMetrics m) {
-    final maxWidth = (m.wideCard * 2).round();
-    if (widget.prefs.effectiveDetailUseSeriesThumbnails) {
-      final art = resolveSeriesLandscapeThumbnailUrl(
+  String? _episodeImage(AggregatedItem episode, MarqueeMetrics m) =>
+      minimalistEpisodeImageUrl(
         episode,
-        _vm.imageApi,
-        maxWidth: maxWidth,
+        _vm,
+        prefs: widget.prefs,
+        cardWidth: m.wideCard,
+        devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
       );
-      if (art != null) return art;
-    }
-    final tag = episode.primaryImageTag;
-    return tag == null
-        ? null
-        : _vm.imageApi.getPrimaryImageUrl(
-            episode.id,
-            maxWidth: maxWidth,
-            tag: tag,
-          );
-  }
 
   /// An episode card: "E3 · Name", its runtime and the time left.
   MarqueeCard _episodeCard(
@@ -2104,8 +2086,8 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           MarqueeCard(
             title: c.name,
             subtitle: i == current && c.left != null
-                ? l10n.timeRemaining(marqueeTimecode(c.left!))
-                : (c.length == null ? null : marqueeTimecode(c.length!)),
+                ? l10n.timeRemaining(formatPlaybackDuration(c.left!))
+                : (c.length == null ? null : formatPlaybackDuration(c.length!)),
             aspectRatio: 16 / 9,
             art: MarqueeChapterTile(
               done: c.played,
@@ -2213,6 +2195,15 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       return null;
     }
     final width = m.wideCard;
+    final maxWidth = (width * 2).round();
+    // Series thumbnails hide chapter frames too, so they give nothing away.
+    final seriesArt = widget.prefs.effectiveDetailUseSeriesThumbnails
+        ? resolveSeriesLandscapeThumbnailUrl(
+            item,
+            _vm.imageApi,
+            maxWidth: maxWidth,
+          )
+        : null;
     return _row('chapters', l10n.chapters, [
       for (final (i, chapter) in chapters.indexed)
         () {
@@ -2225,15 +2216,17 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           return MarqueeCard(
             title:
                 '${i + 1} · ${name == null || name.isEmpty ? l10n.chapterNumber(i + 1) : name}',
-            subtitle: marqueeTimecode(start),
-            imageUrl: tag == null || tag.isEmpty
-                ? null
-                : _vm.imageApi.getChapterImageUrl(
-                    item.id,
-                    index: i,
-                    maxWidth: (width * 2).round(),
-                    tag: tag,
-                  ),
+            subtitle: formatPlaybackDuration(start),
+            imageUrl:
+                seriesArt ??
+                (tag == null || tag.isEmpty
+                    ? null
+                    : _vm.imageApi.getChapterImageUrl(
+                        item.id,
+                        index: i,
+                        maxWidth: maxWidth,
+                        tag: tag,
+                      )),
             onTap: () => widget.onPlayFromChapter?.call(start),
           );
         }(),
@@ -2281,7 +2274,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         for (final t in tracks)
           MarqueeListEntry(
             title: t.name,
-            trailing: marqueeTrackLength(t, marqueeTimecode),
+            trailing: marqueeTrackLength(t, formatPlaybackDuration),
           ),
       ],
       m,
@@ -2307,7 +2300,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
             line: marqueeEntryLine(i, l10n),
             // A track reads as a clock, a film or an episode as a runtime.
             trailing: i.type == 'Audio'
-                ? marqueeTrackLength(i, marqueeTimecode)
+                ? marqueeTrackLength(i, formatPlaybackDuration)
                 : marqueeTrackLength(i, formatRuntimeShort),
             imageUrl: _thumbOf(i),
             aspectRatio: switch (i.type) {
@@ -2884,10 +2877,3 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   }
 }
 
-/// A chapter's start as a clock reads it: "9:42", "1:02:05".
-String marqueeTimecode(Duration d) {
-  final h = d.inHours;
-  final mm = d.inMinutes.remainder(60);
-  final ss = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-  return h > 0 ? '$h:${mm.toString().padLeft(2, '0')}:$ss' : '$mm:$ss';
-}

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../data/models/aggregated_item.dart';
+import '../../../../data/utils/video_range_label.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../util/detail_track_highlight.dart';
@@ -130,12 +131,11 @@ class MarqueeMediaLine extends StatelessWidget {
   }
 }
 
-/// A video stream's HDR kind ("HDR10", "DOVI"), the precise field first,
-/// as the other styles read it. Null for SDR or when the server says
-/// nothing.
+/// A video stream's HDR label ("HDR10", "Dolby Vision"). Null for SDR or
+/// when the server says nothing.
 String? marqueeVideoRange(Map<String, dynamic> video) {
-  final range = (video['VideoRangeType'] ?? video['VideoRange'])?.toString();
-  return range == null || range.isEmpty || range == 'SDR' ? null : range;
+  final range = videoRangeLabel(video);
+  return range == 'SDR' ? null : range;
 }
 
 /// Plain parts in the media line's look, for a page with no file of its
