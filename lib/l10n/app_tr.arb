@@ -20162,5 +20162,21 @@
     "readerFontBook": "Kitap",
     "@readerFontBook": {
         "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "homeRowOptions": "Seçenekler",
+    "@homeRowOptions": {
+        "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "marqueePerson": "Kişi",
+    "@marqueePerson": {
+        "description": "First tab label on a person's Marquee details page"
+    },
+    "marqueeArtist": "Sanatçı",
+    "@marqueeArtist": {
+        "description": "Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist"
+    },
+    "shufflePickAllLibraries": "Tüm kütüphaneler",
+    "@shufflePickAllLibraries": {
+        "description": "Help me pick shuffle: answer that searches every library"
     }
 }
