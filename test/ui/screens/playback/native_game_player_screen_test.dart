@@ -544,11 +544,18 @@ void main() {
       tester,
     ) async {
       player.analogPorts = 1;
-      await withWindowsPlayer(tester, () async {
-        await axis(tester, '0', 'leftThumbstickX', 0);
-        await axis(tester, '1', 'leftThumbstickX', .1);
-        expect(player.padStates.last, [0, 2675, 0, 0, 0]);
-      });
+      await withWindowsPlayer(
+        tester,
+        () async {
+          // A pad plugged in mid-game reports its resting axes, and Linux
+          // turns a raw 0 into a tiny non-zero value.
+          await axis(tester, '0', '0', 0);
+          await axis(tester, '1', '0', 6553);
+          expect(player.padStates.last, [0, 6018, 0, 0, 0]);
+        },
+        target: TargetPlatform.linux,
+        gamepads: GamepadPlatform.linux,
+      );
     });
 
     testWidgets('retry converts a held D-pad fallback to analog input', (

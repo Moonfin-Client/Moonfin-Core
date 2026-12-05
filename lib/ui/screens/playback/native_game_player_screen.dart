@@ -650,11 +650,12 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       if (_windowsStickDeviceId != deviceId) {
         // Taking over from another pad requires deliberate movement, even
         // though analog gameplay accepts smaller movements on the active pad.
-        // A centered stick never claims the sticks, so an idle pad's resting
-        // event can't lock out the pad that moves first.
+        // A resting stick never claims the sticks, so an idle pad can't lock
+        // out the pad that moves first. Linux normalizes a raw 0 to about
+        // 1.5e-5 and real sticks drift, so exact 0 never matches.
         if (!event.value.isFinite) return;
         if (_windowsStickDeviceId == null
-            ? event.value == 0
+            ? event.value.abs() <= nativeStickDeadZone
             : event.value.abs() < _gamepadDeadzone) {
           return;
         }
