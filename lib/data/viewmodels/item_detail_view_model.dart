@@ -404,6 +404,11 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// turns true on a fetch that worked, because a failed one is tried again.
   bool get seriesEpisodesLoaded => _seriesEpisodesLoaded;
 
+  /// Whether the last [loadAllSeriesEpisodes] failed. It doesn't notify, so
+  /// a caller that wants to show the failure awaits the load and reads this.
+  bool get seriesEpisodesFailed => _seriesEpisodesFailed;
+  bool _seriesEpisodesFailed = false;
+
   /// All episodes of a Series across every season, in the server's
   /// season/episode order. Empty until [loadAllSeriesEpisodes] completes.
   List<AggregatedItem> get seriesEpisodes => _seriesEpisodes;
@@ -1476,6 +1481,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (seriesId == null || seriesId.isEmpty) return;
     if (_seriesEpisodesRequested) return;
     _seriesEpisodesRequested = true;
+    _seriesEpisodesFailed = false;
     try {
       final data = await _client.itemsApi.getEpisodes(
         seriesId,
@@ -1493,6 +1499,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       // build, so the next rebuild gets another go, and notifying here would
       // turn that into a loop against a server that is down.
       _seriesEpisodesRequested = false;
+      _seriesEpisodesFailed = true;
     }
   }
 

@@ -59,6 +59,8 @@ import 'nouveau/hero/nouveau_action_buttons.dart';
 import 'modern/modern_detail_content.dart';
 import 'spotlight/spotlight_detail_content.dart';
 import 'frost/frost_detail_content.dart';
+import 'marquee/marquee_detail_content.dart';
+import 'marquee/marquee_ticket.dart';
 import 'premiere/premiere_detail_content.dart';
 import 'quick_look/quick_look_detail_content.dart';
 import 'stage/stage_detail_content.dart';
@@ -1103,6 +1105,30 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
                     setState(() => _actionsExpanded = val),
               )
             : _buildModernContent(),
+
+        DetailScreenStyle.marquee => MarqueeDetailContent(
+          viewModel: _viewModel,
+          prefs: _prefs,
+          backdropUrl: _backdropUrl,
+          selectedMediaSourceId: _selectedMediaSourceId,
+          initialFocusNode: _ensureInitialFocusNode(),
+          onSelectedMediaSourceChanged: (id) {
+            setState(() => _selectedMediaSourceId = id);
+            _viewModel.load(mediaSourceId: id);
+          },
+          autoPlay: widget.autoPlay,
+          actionsExpanded: _actionsExpanded,
+          onActionsExpandedChanged: (val) =>
+              setState(() => _actionsExpanded = val),
+          onPlayFromChapter: (position) => unawaited(
+            _playFromChapter(
+              context,
+              _viewModel.item!,
+              position,
+              _selectedMediaSourceId,
+            ),
+          ),
+        ),
       }),
     };
   }
@@ -2057,31 +2083,6 @@ class _DetailContentState extends State<_DetailContent> {
     ];
   }
 
-  String? _bookAuthorName(AggregatedItem item) {
-    final directAuthor = (item.rawData['Author'] as String?)?.trim();
-    if (directAuthor != null && directAuthor.isNotEmpty) return directAuthor;
-
-    final authors = (item.rawData['Authors'] as List?)
-        ?.whereType<String>()
-        .map((name) => name.trim())
-        .where((name) => name.isNotEmpty)
-        .toList();
-    if (authors != null && authors.isNotEmpty) return authors.first;
-
-    final peopleAuthor = item.people
-        .where((person) {
-          final type = (person['Type'] as String?)?.toLowerCase();
-          return type == 'author' || type == 'writer';
-        })
-        .map((person) => (person['Name'] as String?)?.trim() ?? '')
-        .firstWhere((name) => name.isNotEmpty, orElse: () => '');
-    if (peopleAuthor.isNotEmpty) return peopleAuthor;
-
-    if (item.artists.isNotEmpty) return item.artists.first;
-
-    return null;
-  }
-
   String? _bookAuthorPersonId(AggregatedItem item) {
     for (final person in item.people) {
       final type = (person['Type'] as String?)?.toLowerCase();
@@ -2123,7 +2124,7 @@ class _DetailContentState extends State<_DetailContent> {
     item = viewModel.seriesFeaturedBook ?? item;
     final l10n = AppLocalizations.of(context);
     final bookTheme = ThemeRegistry.active.book;
-    final author = _bookAuthorName(item);
+    final author = bookAuthorName(item);
     final authorDisplay = author ?? l10n.unknownAuthor;
     final overview = item.overview?.trim();
     final hasOverview = overview != null && overview.isNotEmpty;
@@ -5067,6 +5068,11 @@ class DetailActionButtons extends StatefulWidget {
   /// take a lighter platter when focused, with the label floating above.
   final bool frosted;
 
+  /// Marquee's strip: Play is a ticket with [marqueeStub] on its stub and the
+  /// rest are square icon buttons. Needs [modernStyle].
+  final bool marqueeStyle;
+  final String? marqueeStub;
+
   const DetailActionButtons({
     super.key,
     required this.viewModel,
@@ -5100,6 +5106,8 @@ class DetailActionButtons extends StatefulWidget {
     this.labelsUnderCircles = false,
     this.centerRow = false,
     this.frosted = false,
+    this.marqueeStyle = false,
+    this.marqueeStub,
   });
 
   @override
@@ -6717,6 +6725,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   /// [node] defaults to Play's. A person page leads with Favorite instead.
   void _ensureTvPlayFocus(String itemId, {FocusNode? node}) {
     if (PlatformDetection.useMobileUi) return;
+    // Marquee swaps rows as episodes are picked and claims Play once itself.
+    if (widget.marqueeStyle) return;
     if (_tvPlayFocusAppliedForItemId == itemId) return;
     // Every build asks until focus lands, so only the first one retries.
     if (_tvPlayFocusRetryItemId == itemId) return;
@@ -7432,8 +7442,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       // On a phone every button is a round tile with its label underneath,
       // Seerr included, rather than one wide Favorite.
       final compact = _isCompact(context);
+      // Marquee's person page lists the Seerr credits itself.
       final hasSeerrButton =
           compact &&
+          !widget.marqueeStyle &&
           (item.tmdbId?.isNotEmpty ?? false) &&
           GetIt.instance<PluginSyncService>().seerrAvailable;
       final favoriteFocusNode = widget.tvPlayFocusNode ?? _primaryFocusNode(0);
@@ -7518,7 +7530,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           ),
       ];
 
-      final alignStart = widget.modernStyle;
+      // Marquee centers its phone row, as it does its hero.
+      final alignStart =
+          widget.modernStyle && !(widget.marqueeStyle && compact);
       return Align(
         alignment: alignStart ? Alignment.centerLeft : Alignment.center,
         child: Column(
@@ -8301,7 +8315,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         (widget.modernStyle && _isCompact(context)) ||
         !_useDesktopDetailLayout(context);
     final desktopScale = _desktopUiScale();
-    final buttonSpacing = compact ? 4.0 : 8.0 * desktopScale;
+    // Marquee's phone row is centered with a fixed gap (MarqueeMetrics.stripGap).
+    final buttonSpacing = widget.marqueeStyle && compact
+        ? 8.0
+        : compact
+        ? 4.0
+        : 8.0 * desktopScale;
     final buttonRunSpacing = compact ? 10.0 : 12.0 * desktopScale;
     final stacked = _stackedLayout(context);
     final rowFit = _rowFit(context, stacked, hasPrimary: primaryAction != null);
@@ -8492,7 +8511,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         );
         return keyed(button, wired, fNode);
       }).toList();
-      final startsRow = widget.modernStyle && !widget.centerRow;
+      final startsRow =
+          widget.modernStyle &&
+          !widget.centerRow &&
+          !(widget.marqueeStyle && compact);
       final rowAlignment = startsRow
           ? AlignmentDirectional.centerStart
           : Alignment.center;
@@ -8715,7 +8737,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           // Primary row keeps the More/Less button pinned at its end; the extra
           // buttons reveal in a second wrap below, so More/Less never moves.
           rowContent = Align(
-            alignment: widget.centerRow
+            alignment: widget.centerRow || (widget.marqueeStyle && compact)
                 ? Alignment.center
                 : AlignmentDirectional.centerStart,
             child: Column(
@@ -12472,6 +12494,33 @@ bool _showsEpisodeOverview(AggregatedItem episode, UserPreferences prefs) =>
       isSeerr: episode.serverId == 'seerr',
     );
 
+/// A book's author: its Author field, its Authors, an author or writer
+/// among its people, else its first artist.
+String? bookAuthorName(AggregatedItem item) {
+  final directAuthor = (item.rawData['Author'] as String?)?.trim();
+  if (directAuthor != null && directAuthor.isNotEmpty) return directAuthor;
+
+  final authors = (item.rawData['Authors'] as List?)
+      ?.whereType<String>()
+      .map((name) => name.trim())
+      .where((name) => name.isNotEmpty)
+      .toList();
+  if (authors != null && authors.isNotEmpty) return authors.first;
+
+  final peopleAuthor = item.people
+      .where((person) {
+        final type = (person['Type'] as String?)?.toLowerCase();
+        return type == 'author' || type == 'writer';
+      })
+      .map((person) => (person['Name'] as String?)?.trim() ?? '')
+      .firstWhere((name) => name.isNotEmpty, orElse: () => '');
+  if (peopleAuthor.isNotEmpty) return peopleAuthor;
+
+  if (item.artists.isNotEmpty) return item.artists.first;
+
+  return null;
+}
+
 bool _isReadableBookItem(AggregatedItem item) {
   final mediaType = item.rawData['MediaType'] as String?;
   return item.type == 'Book' && mediaType != 'Audio';
@@ -13973,6 +14022,18 @@ class _DetailActionButtonState extends State<_DetailActionButton>
     required Color labelColor,
   }) {
     final host = context.findAncestorWidgetOfExactType<DetailActionButtons>();
+    if (host?.marqueeStyle ?? false) {
+      return MarqueeButtonFace(
+        label: widget.label,
+        icon: widget.icon,
+        iconBuilder: widget.iconBuilder,
+        isPrimary: widget.isPrimary,
+        isActive: widget.isActive,
+        activeColor: widget.activeColor,
+        focused: showHighlight,
+        stub: host!.marqueeStub,
+      );
+    }
     if (host?.frosted ?? false) {
       return _FrostedButtonFace(
         label: widget.label,
@@ -14380,6 +14441,13 @@ class _DetailActionButtonState extends State<_DetailActionButton>
           }
         },
         onKeyEvent: (_, event) {
+          // Marquee's strip while a new pick loads: nothing to press yet.
+          if (MarqueeHold.of(context) &&
+              (event.logicalKey.isSelectKey ||
+                  event.logicalKey.isContextMenuKey ||
+                  isActivateKey(event))) {
+            return KeyEventResult.handled;
+          }
           final isNavigationEvent =
               event is KeyDownEvent || event is KeyRepeatEvent;
           if (isNavigationEvent &&

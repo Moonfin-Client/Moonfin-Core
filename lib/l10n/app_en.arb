@@ -645,6 +645,10 @@
   "@detailScreenStyleFrost": {
     "description": "Detail screen style option: the title in a glass window over a blurred copy of its art, with tabs under the buttons"
   },
+  "detailScreenStyleMarquee": "Marquee",
+  "@detailScreenStyleMarquee": {
+    "description": "Detail screen style option: tabs ringed with bulbs over the title, a ticket-shaped Play button, and each part of the page behind its own tab"
+  },
   "quickLookOpenFullPage": "Open full page",
   "@quickLookOpenFullPage": {
     "description": "Button at the foot of the Quick Look drawer that opens the title's full details page"
@@ -15274,6 +15278,136 @@
   "setupDetailFrostHint": "The title in a glass window over its blurred art, with tabs under the buttons.",
   "@setupDetailFrostHint": {
     "description": "What the Frost detail screen style gives you"
+  },
+  "setupStyleMarquee": "Marquee",
+  "@setupStyleMarquee": {
+    "description": "Name of the detail layout with tabs ringed with bulbs and a ticket-shaped Play button, offered in the setup wizard"
+  },
+  "setupDetailMarqueeHint": "Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.",
+  "@setupDetailMarqueeHint": {
+    "description": "What the Marquee detail screen style gives you"
+  },
+  "marqueeNowShowing": "Now showing",
+  "@marqueeNowShowing": {
+    "description": "Small spaced-out label over the title on the Marquee details page, like a cinema sign"
+  },
+  "marqueeDirectorsWriters": "Directors and writers",
+  "@marqueeDirectorsWriters": {
+    "description": "Title of the row of directors and writers in the Cast & Crew tab of the Marquee details page"
+  },
+  "marqueePartOf": "Part of",
+  "@marqueePartOf": {
+    "description": "Title of the row of collections a title belongs to, first row of the Similar tab on the Marquee details page"
+  },
+  "marqueeSeasonEpisode": "S{season} · E{episode}",
+  "@marqueeSeasonEpisode": {
+    "description": "Short season and episode number on the Marquee details page, on the Play ticket and under the logo, like S2 · E3",
+    "placeholders": {
+      "season": {"type": "int"},
+      "episode": {"type": "int"}
+    }
+  },
+  "marqueeEpisodeNumber": "E{episode}",
+  "@marqueeEpisodeNumber": {
+    "description": "Short episode number before an episode's name in the Marquee phone episode list, like E4",
+    "placeholders": {
+      "episode": {"type": "int"}
+    }
+  },
+  "marqueeDirectPlayYes": "Direct Play on this device",
+  "@marqueeDirectPlayYes": {
+    "description": "Chip in the Details tab of the Marquee details page when this device plays the file as it is"
+  },
+  "marqueeEpisodeDetails": "Episode details",
+  "@marqueeEpisodeDetails": {
+    "description": "Title of the block under a season's episodes on the Marquee details page, with the picked episode's file, streams and Direct Play check"
+  },
+  "marqueeOpenSeason": "Open season",
+  "@marqueeOpenSeason": {
+    "description": "Tooltip of the button on a season poster of the Marquee details page that opens that season's tab"
+  },
+  "marqueeNowReading": "Now reading",
+  "@marqueeNowReading": {
+    "description": "Kicker above a book's title on the Marquee details page, like 'Now showing' for a film"
+  },
+  "marqueeSeriesBook": "{series}, book {number}",
+  "@marqueeSeriesBook": {
+    "description": "Under a book's title on the Marquee details page: its series and its number in it, e.g. 'Dune Chronicles, book 2'",
+    "placeholders": {
+      "series": {"type": "String"},
+      "number": {"type": "int"}
+    }
+  },
+  "marqueeChapterOf": "Chapter {number} of {count}",
+  "@marqueeChapterOf": {
+    "description": "Above an audiobook's chapter list on the Marquee details page: the chapter being listened to, e.g. 'Chapter 4 of 32'",
+    "placeholders": {
+      "number": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
+  "marqueePerson": "Person",
+  "@marqueePerson": {
+    "description": "First tab label on a person's Marquee details page"
+  },
+  "marqueeInTitles": "{count, plural, =1{In 1 title} other{In {count} titles}}",
+  "@marqueeInTitles": {
+    "description": "Kicker over a person's name on the Marquee details page: how many titles of the library they appear in",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "marqueeComingSoon": "Coming soon",
+  "@marqueeComingSoon": {
+    "description": "Kicker over a title on the Marquee details page when it is not out yet"
+  },
+  "marqueeNotInLibrary": "Not in your library",
+  "@marqueeNotInLibrary": {
+    "description": "On the Marquee details page of a title from Seerr that the library does not have, where a library title shows its file"
+  },
+  "marqueeRequestedOn": "Requested {date}",
+  "@marqueeRequestedOn": {
+    "description": "On the Marquee details page of a title from Seerr: when it was requested, e.g. 'Requested Nov 28'",
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "marqueeArtist": "Artist",
+  "@marqueeArtist": {
+    "description": "Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist"
+  },
+  "marqueeItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@marqueeItemCount": {
+    "description": "How many items a playlist holds, on the Marquee details page (kicker, info line, Play button stub)",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "marqueeFilmCount":"{count, plural, =1{1 film} other{{count} films}}",
+  "@marqueeFilmCount": {
+    "description": "How many films a collection holds, on the Marquee details page (kicker, info line, Play button stub)",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "marqueeFilmOf": "{position} of {count}",
+  "@marqueeFilmOf": {
+    "description": "Stub of a collection's Resume button on the Marquee details page: which film Play resumes, e.g. '2 of 3'",
+    "placeholders": {
+      "position": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
+  "marqueeInLibrary": "{count} in your library",
+  "@marqueeInLibrary": {
+    "description": "Info line of a collection on the Marquee details page: how many of its films the library holds, when Seerr lists the others",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "marqueeDirectPlayNo": "Transcodes on this device",
+  "@marqueeDirectPlayNo": {
+    "description": "Chip in the Details tab of the Marquee details page when the server has to convert the file for this device, followed by the reason"
   },
   "setupNavbarStyleQuestion": "How should the bottom bar look?",
   "@setupNavbarStyleQuestion": {
