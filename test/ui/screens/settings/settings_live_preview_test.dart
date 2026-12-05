@@ -94,6 +94,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/preview_screen.dart';
 
+HomeSectionConfig _row(HomeSectionType type) => HomeSectionConfig(type: type);
+
 class _Users extends Mock implements UserRepository {}
 
 class _Saved extends Mock implements SavedMediaPresence {}
@@ -1359,7 +1361,7 @@ void main() {
     test('the Home row and card settings show on Home', () {
       for (final key in [
         UserPreferences.homeSectionsJson.key,
-        homeRowsPreviewKey(HomeSectionType.resume, 'imageType'),
+        homeRowsPreviewKey(_row(HomeSectionType.resume), 'imageType'),
         homeRowsPreviewKey(null, 'type'),
         UserPreferences.favoritesRowSortBy.key,
         UserPreferences.studiosRowSortOrder.key,
@@ -4784,9 +4786,9 @@ void main() {
           items: [watched('Dune', const {})],
         ),
       ]);
-      final key = homeRowsPreviewKey(HomeSectionType.resume, 'imageType');
+      final key = homeRowsPreviewKey(_row(HomeSectionType.resume), 'imageType');
       HomeRowsSettings trying(ImageType type) => prefs.homeRowsSettings
-          .withRow(HomeSectionType.resume, HomeRowEntry(imageType: type));
+          .withRow(_row(HomeSectionType.resume), HomeRowEntry(imageType: type));
       final controller = SettingsPreviewController()
         ..focus(SettingsPreviewEntry(title: 'Image Type', prefKey: key))
         ..tryValue(key, trying(ImageType.poster));
@@ -4830,13 +4832,13 @@ void main() {
           items: [item('Severance', 'Series')],
         ),
       ]);
-      final key = homeRowsPreviewKey(HomeSectionType.latestMedia, 'type');
+      final key = homeRowsPreviewKey(_row(HomeSectionType.latestMedia), 'type');
       final controller = SettingsPreviewController()
         ..focus(SettingsPreviewEntry(title: 'Row Type', prefKey: key))
         ..tryValue(
           key,
           prefs.homeRowsSettings.withRow(
-            HomeSectionType.latestMedia,
+            _row(HomeSectionType.latestMedia),
             const HomeRowEntry(type: HomeRowKind.carousel),
           ),
         );
@@ -4861,7 +4863,7 @@ void main() {
       controller.tryValue(
         key,
         prefs.homeRowsSettings.withRow(
-          HomeSectionType.resume,
+          _row(HomeSectionType.resume),
           const HomeRowEntry(type: HomeRowKind.carousel),
         ),
       );

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import 'home_section_config.dart';
 import 'preference_constants.dart';
 
 /// The row types a Home row can pick. Each is a preset for the row's look,
@@ -100,7 +101,8 @@ ImageType homeRowsDefaultImageType(HomeSectionType section) =>
     : ImageType.poster;
 
 /// How every Home row looks: All rows, and the rows that chose for
-/// themselves. Stored and synced as one JSON value, `homeRows`.
+/// themselves, kept under each row's [HomeSectionConfig.stableId] so plugin
+/// rows can choose too. Stored as one JSON value and synced as `homeRowTypes`.
 class HomeRowsSettings {
   const HomeRowsSettings({
     required this.allType,
@@ -114,23 +116,21 @@ class HomeRowsSettings {
 
   /// Null leaves each row on its own default image type.
   final ImageType? allImageType;
-  final Map<HomeSectionType, HomeRowEntry> rows;
+  final Map<String, HomeRowEntry> rows;
 
   static const allKey = 'all';
 
-  HomeRowEntry entryFor(HomeSectionType section) =>
-      rows[section] ?? const HomeRowEntry();
+  HomeRowEntry entryFor(HomeSectionConfig? section) =>
+      rows[section?.stableId] ?? const HomeRowEntry();
 
-  bool followsAll(HomeSectionType section) => entryFor(section).type == null;
+  bool followsAll(HomeSectionConfig section) => entryFor(section).type == null;
 
-  HomeRowKind kindFor(HomeSectionType? section) => _drawable(
-    section,
-    (section == null ? null : entryFor(section).type) ?? allType,
-  );
+  HomeRowKind kindFor(HomeSectionConfig? section) =>
+      _drawable(section?.type, entryFor(section).type ?? allType);
 
   /// The type [section] gets while it follows All rows.
-  HomeRowKind followedKindFor(HomeSectionType section) =>
-      _drawable(section, allType);
+  HomeRowKind followedKindFor(HomeSectionConfig section) =>
+      _drawable(section.type, allType);
 
   /// Music, My Media and wide artwork rows can't draw Carousel, so they draw
   /// Modern.
@@ -141,20 +141,20 @@ class HomeRowsSettings {
       ? HomeRowKind.modern
       : kind;
 
-  bool detailsFor(HomeSectionType? section) {
-    final entry = section == null ? const HomeRowEntry() : entryFor(section);
+  bool detailsFor(HomeSectionConfig? section) {
+    final entry = entryFor(section);
     if (entry.type == null) return allDetails;
     // Music and My Media have no Details switch, so a type of their own
     // shows none. HomeRowLook still gives their Modern cards the short
     // info they always had.
-    if (homeRowsSectionSkipsCarousel(section)) return false;
+    if (homeRowsSectionSkipsCarousel(section?.type)) return false;
     return entry.details ?? allDetails;
   }
 
-  ImageType imageTypeFor(HomeSectionType section) =>
+  ImageType imageTypeFor(HomeSectionConfig section) =>
       entryFor(section).imageType ??
       allImageType ??
-      homeRowsDefaultImageType(section);
+      homeRowsDefaultImageType(section.type);
 
   /// All rows with [type], [details] or [imageType] changed. A new image type
   /// clears the one on every row that follows All rows, so they all show it.
@@ -183,7 +183,7 @@ class HomeRowsSettings {
 
   /// [section] set to [entry]. Picking a type of its own starts the row with
   /// the details it showed while following.
-  HomeRowsSettings withRow(HomeSectionType section, HomeRowEntry entry) {
+  HomeRowsSettings withRow(HomeSectionConfig section, HomeRowEntry entry) {
     final previous = entryFor(section);
     if (entry.type != null && previous.type == null && entry.details == null) {
       entry = HomeRowEntry(
@@ -194,9 +194,9 @@ class HomeRowsSettings {
     }
     final newRows = Map.of(rows);
     if (entry.isEmpty) {
-      newRows.remove(section);
+      newRows.remove(section.stableId);
     } else {
-      newRows[section] = entry;
+      newRows[section.stableId] = entry;
     }
     return HomeRowsSettings(
       allType: allType,
@@ -230,11 +230,13 @@ class HomeRowsSettings {
   /// any image type picked for them.
   factory HomeRowsSettings.fromLegacy(LegacyHomeRows old) {
     final universal = old.universalImageType;
-    final rows = <HomeSectionType, HomeRowEntry>{
+    final rows = <String, HomeRowEntry>{
       // The universal type replaced every row's own type.
       if (universal == null)
         for (final entry in old.rowImageTypes.entries)
-          entry.key: HomeRowEntry(imageType: entry.value),
+          HomeSectionConfig(type: entry.key).stableId: HomeRowEntry(
+            imageType: entry.value,
+          ),
     };
     final settings = HomeRowsSettings(
       allType: switch (old.style) {
@@ -267,10 +269,11 @@ class HomeRowsSettings {
       return result;
     }
     for (final entry in old.rowImageTypes.entries) {
-      if (entry.value == result.imageTypeFor(entry.key)) continue;
-      final row = result.entryFor(entry.key);
+      final section = HomeSectionConfig(type: entry.key);
+      if (entry.value == result.imageTypeFor(section)) continue;
+      final row = result.entryFor(section);
       result = result.withRow(
-        entry.key,
+        section,
         HomeRowEntry(type: row.type, details: row.details, imageType: entry.value),
       );
     }
@@ -286,7 +289,8 @@ class HomeRowsSettings {
       return this;
     }
     var result = this;
-    for (final section in homeRowsMyMediaSections) {
+    for (final type in homeRowsMyMediaSections) {
+      final section = HomeSectionConfig(type: type);
       final row = entryFor(section);
       result = result.withRow(
         section,
@@ -301,7 +305,8 @@ class HomeRowsSettings {
 
   /// The My Media switch older apps read.
   bool get legacyModernCardsOnMyMedia =>
-      kindFor(HomeSectionType.libraryTilesSmall) != HomeRowKind.classic;
+      kindFor(const HomeSectionConfig(type: HomeSectionType.libraryTilesSmall)) !=
+      HomeRowKind.classic;
 
   String encode() => jsonEncode({
     allKey: {
@@ -310,12 +315,12 @@ class HomeRowsSettings {
       'imageType': ?allImageType?.name,
     },
     for (final entry in rows.entries)
-      if (entry.key != HomeSectionType.none && !entry.value.isEmpty)
-        entry.key.serializedName: entry.value.toJson(),
+      if (!entry.value.isEmpty) entry.key: entry.value.toJson(),
   });
 
   /// Null when [value] isn't a stored or synced homeRows value, or names no
-  /// type for All rows. Unknown rows and values are skipped.
+  /// type for All rows. Rows this app doesn't know are kept, so a newer
+  /// client's rows survive, and unknown values are skipped.
   static HomeRowsSettings? decode(String value) {
     if (value.isEmpty) return null;
     final Object? json;
@@ -328,13 +333,11 @@ class HomeRowsSettings {
     final all = HomeRowEntry.fromJson(json[allKey]);
     final allType = all.type;
     if (allType == null) return null;
-    final rows = <HomeSectionType, HomeRowEntry>{};
-    for (final entry in json.entries) {
-      if (entry.key == allKey || entry.key is! String) continue;
-      final section = HomeSectionType.fromSerialized(entry.key as String);
-      if (section == HomeSectionType.none) continue;
-      final row = HomeRowEntry.fromJson(entry.value);
-      if (!row.isEmpty) rows[section] = row;
+    final rows = <String, HomeRowEntry>{};
+    for (final MapEntry(:key, :value) in json.entries) {
+      if (key is! String || key == allKey) continue;
+      final row = HomeRowEntry.fromJson(value);
+      if (!row.isEmpty) rows[key] = row;
     }
     return HomeRowsSettings(
       allType: allType,

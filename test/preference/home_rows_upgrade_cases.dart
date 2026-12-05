@@ -3,6 +3,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/models/home_row.dart';
 import 'package:moonfin/preference/home_rows.dart';
+import 'package:moonfin/preference/home_section_config.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/home/home_row_card_image.dart';
@@ -84,7 +85,7 @@ class LegacyHomeLook {
     }
     final section = homeRowSection(row, prefs);
     if (section == null) return ImageType.poster;
-    return prefs.get(UserPreferences.homeRowImageType(section));
+    return prefs.get(UserPreferences.homeRowImageType(section.type));
   }
 }
 
@@ -230,7 +231,12 @@ void runUpgradeCases(
       // thumbnails.
       expect(
         rows.rows.keys.toSet(),
-        defaultType == HomeRowKind.classic ? isEmpty : homeRowsMyMediaSections,
+        defaultType == HomeRowKind.classic
+            ? isEmpty
+            : {
+                for (final type in homeRowsMyMediaSections)
+                  HomeSectionConfig(type: type).stableId,
+              },
       );
     });
 

@@ -193,7 +193,7 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
         !isMobileUi &&
         _prefs.get(UserPreferences.fullScreenRows);
     // Row Padding is off only while every row on Home shows the band.
-    final homeSections = _prefs.activeHomeSectionConfigs.map((c) => c.type);
+    final homeSections = _prefs.activeHomeSectionConfigs;
     final isInfoOverlayOn = homeSections.isEmpty
         ? allLook.details == HomeRowDetails.topBand
         : homeSections.every(

@@ -8,6 +8,7 @@ import 'package:server_core/server_core.dart' hide ImageType;
 import '../../../data/services/plugin_sync_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/home_rows.dart';
+import '../../../preference/home_section_config.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
@@ -36,11 +37,11 @@ String _imageTypeLabel(ImageType type, AppLocalizations l10n) => switch (type) {
 /// Whether a row of [kind] in [section] offers the Details switch. Music and
 /// My Media never do, wide artwork rows only on Classic, and phones never
 /// show Classic's details.
-bool _offersDetails(HomeSectionType? section, HomeRowKind kind) =>
-    !homeRowsSectionSkipsCarousel(section) &&
+bool _offersDetails(HomeSectionConfig? section, HomeRowKind kind) =>
+    !homeRowsSectionSkipsCarousel(section?.type) &&
     (kind == HomeRowKind.classic
         ? !PlatformDetection.useMobileUi
-        : !homeRowsWideArtworkSections.contains(section));
+        : !homeRowsWideArtworkSections.contains(section?.type));
 
 /// Rows that draw the same artwork whatever image type is picked.
 const _fixedArtworkSections = {
@@ -52,21 +53,21 @@ const _fixedArtworkSections = {
   HomeSectionType.mdblistWatchingNow,
 };
 
-bool _offersImageType(HomeSectionType? section, HomeRowKind kind) =>
+bool _offersImageType(HomeSectionConfig? section, HomeRowKind kind) =>
     kind == HomeRowKind.classic &&
-    !homeRowsSectionSkipsCarousel(section) &&
-    !_fixedArtworkSections.contains(section);
+    !homeRowsSectionSkipsCarousel(section?.type) &&
+    !_fixedArtworkSections.contains(section?.type);
 
 /// Whether [section] is Next Up merged into Continue Watching's row, which
 /// Home draws with Continue Watching's look.
-bool homeRowMergedNextUp(HomeSectionType section) =>
-    section == HomeSectionType.nextUp &&
+bool homeRowMergedNextUp(HomeSectionConfig section) =>
+    section.type == HomeSectionType.nextUp &&
     GetIt.instance<UserPreferences>().effectiveMergeContinueWatchingNextUp;
 
 /// The line under [section] in the Rows list, such as "Carousel · Details on"
 /// or "Follow All rows (Carousel)".
 String homeRowTypeLine(
-  HomeSectionType section,
+  HomeSectionConfig section,
   HomeRowsSettings rows,
   AppLocalizations l10n,
 ) {
@@ -390,7 +391,7 @@ class HomeRowSettingsScreen extends StatefulWidget {
     this.onShownOnHomeChanged,
   });
 
-  final HomeSectionType section;
+  final HomeSectionConfig section;
   final String title;
 
   /// Whether the row is on Home. Null leaves the switch out.
@@ -423,9 +424,9 @@ class _HomeRowSettingsScreenState extends State<HomeRowSettingsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final section = widget.section;
-    final skipsCarousel = homeRowsSectionSkipsCarousel(section);
+    final skipsCarousel = homeRowsSectionSkipsCarousel(section.type);
     final noCarousel =
-        skipsCarousel || homeRowsWideArtworkSections.contains(section);
+        skipsCarousel || homeRowsWideArtworkSections.contains(section.type);
     final merged = homeRowMergedNextUp(section);
     final typeKey = homeRowsPreviewKey(section, 'type');
     return withCleanSettingsTypography(
@@ -550,7 +551,7 @@ class _HomeRowSettingsScreenState extends State<HomeRowSettingsScreen> {
                             Padding(
                               padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
                               child: Text(
-                                homeRowsMusicSections.contains(section)
+                                homeRowsMusicSections.contains(section.type)
                                     ? l10n.homeRowMusicNote
                                     : l10n.homeRowMyMediaNote,
                                 style: TextStyle(

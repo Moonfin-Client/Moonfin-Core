@@ -184,11 +184,11 @@ ImageType homeRowImageTypeForRow(
     return ImageType.poster;
   }
 
-  final sectionType = homeRowSection(row, prefs);
-  if (sectionType == null) {
+  final section = homeRowSection(row, prefs);
+  if (section == null) {
     return ImageType.poster;
   }
-  return (settings ?? prefs.homeRowsSettings).imageTypeFor(sectionType);
+  return (settings ?? prefs.homeRowsSettings).imageTypeFor(section);
 }
 
 bool _isLatestMusicRow(HomeRow row) {

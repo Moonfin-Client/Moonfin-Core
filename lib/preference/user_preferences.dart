@@ -1185,14 +1185,15 @@ class UserPreferences extends ChangeNotifier {
     }
     for (final section in HomeSectionType.values) {
       if (section == HomeSectionType.none) continue;
-      if (allImageType == null && settings.entryFor(section).imageType == null) {
+      final row = HomeSectionConfig(type: section);
+      if (allImageType == null && settings.entryFor(row).imageType == null) {
         // No saved type is how older apps knew a row kept its default. A
         // bare key from before accounts had their own would show through, so
         // that account saves the default instead.
         final bare = homeRowImageType(section);
         final saved = getEffectivePreference(bare);
         if (saved.key != bare.key && _store.containsKey(bare.key)) {
-          await _store.set(saved, settings.imageTypeFor(section));
+          await _store.set(saved, settings.imageTypeFor(row));
         } else if (_store.containsKey(saved.key)) {
           await _store.delete(saved);
         }
@@ -1200,7 +1201,7 @@ class UserPreferences extends ChangeNotifier {
       }
       await _store.set(
         getEffectivePreference(homeRowImageType(section)),
-        settings.imageTypeFor(section),
+        settings.imageTypeFor(row),
       );
     }
   }

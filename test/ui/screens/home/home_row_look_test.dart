@@ -9,6 +9,8 @@ import 'package:moonfin/ui/screens/home/home_row_look.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+HomeSectionConfig _row(HomeSectionType type) => HomeSectionConfig(type: type);
+
 void main() {
   late UserPreferences prefs;
 
@@ -59,7 +61,7 @@ void main() {
           allType: HomeRowKind.modern,
           allDetails: true,
         ).withRow(
-          HomeSectionType.audioAlbums,
+          _row(HomeSectionType.audioAlbums),
           const HomeRowEntry(type: HomeRowKind.classic),
         );
 
@@ -98,13 +100,13 @@ void main() {
       HomeSectionConfig(type: HomeSectionType.radarrCalendar, enabled: true),
       HomeSectionConfig(type: HomeSectionType.sonarrCalendar, enabled: true),
     ]);
-    expect(homeRowSection(calendar, prefs), HomeSectionType.radarrCalendar);
+    expect(homeRowSection(calendar, prefs)?.type, HomeSectionType.radarrCalendar);
 
     // The merged calendar comes from Sonarr's section once Radarr's is off.
     await prefs.setHomeSectionsConfig(const [
       HomeSectionConfig(type: HomeSectionType.radarrCalendar, enabled: false),
       HomeSectionConfig(type: HomeSectionType.sonarrCalendar, enabled: true),
     ]);
-    expect(homeRowSection(calendar, prefs), HomeSectionType.sonarrCalendar);
+    expect(homeRowSection(calendar, prefs)?.type, HomeSectionType.sonarrCalendar);
   });
 }

@@ -143,20 +143,22 @@ const _homeRowsKeys = {
 /// The preview key for the Rows settings of [section], or All rows when it's
 /// null. A tile adds `:` and what it sets, and tries whole [HomeRowsSettings]
 /// under its key.
-String homeRowsPreviewKey(HomeSectionType? section, [String? part]) => [
-  homeRowsPreviewKeyPrefix + (section?.serializedName ?? HomeRowsSettings.allKey),
+String homeRowsPreviewKey(HomeSectionConfig? section, [String? part]) => [
+  homeRowsPreviewKeyPrefix + (section?.stableId ?? HomeRowsSettings.allKey),
   ?part,
 ].join(':');
 
 const homeRowsPreviewKeyPrefix = 'homeRows:';
 
-/// The section a [homeRowsPreviewKey] is for: null for All rows or any other
-/// key.
-HomeSectionType? _homeRowsPreviewSection(String? key) {
+/// The row in [configs] a [homeRowsPreviewKey] is for: null for All rows or
+/// any other key. Row ids hold colons too, so each row's own key is matched.
+String? _homeRowsPreviewRow(String? key, List<HomeSectionConfig> configs) {
   if (key == null || !key.startsWith(homeRowsPreviewKeyPrefix)) return null;
-  final name = key.substring(homeRowsPreviewKeyPrefix.length).split(':').first;
-  final section = HomeSectionType.fromSerialized(name);
-  return section == HomeSectionType.none ? null : section;
+  for (final config in configs) {
+    final own = homeRowsPreviewKey(config);
+    if (key == own || key.startsWith('$own:')) return config.stableId;
+  }
+  return null;
 }
 
 /// Home's rows as the preview found them the first time a Row Options
@@ -618,10 +620,10 @@ bool Function(HomeRow row)? _rowShowing(
 ) {
   // A row's own settings bring its first row into focus. Recently Added
   // makes a row for each library, all from one section.
-  final section = _homeRowsPreviewSection(key);
-  if (section != null) {
+  final id = _homeRowsPreviewRow(key, configs);
+  if (id != null) {
     return (row) =>
-        HomeViewModel.sectionConfigForRow(row, configs)?.type == section;
+        HomeViewModel.sectionConfigForRow(row, configs)?.stableId == id;
   }
   final bool Function(AggregatedItem item)? shows = switch (key) {
     'pref_hide_home_watch_progress' => (i) => (i.playedPercentage ?? 0) > 0,

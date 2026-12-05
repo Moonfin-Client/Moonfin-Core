@@ -9,6 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/preference/home_rows.dart';
+import 'package:moonfin/preference/home_section_config.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -57,6 +58,8 @@ class _Adapter implements HttpClientAdapter {
   @override
   void close({bool force = false}) {}
 }
+
+HomeSectionConfig _row(HomeSectionType type) => HomeSectionConfig(type: type);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -116,7 +119,7 @@ void main() {
     allType: HomeRowKind.carousel,
     allDetails: true,
     rows: {
-      HomeSectionType.resume: HomeRowEntry(
+      'builtin:resume': HomeRowEntry(
         type: HomeRowKind.classic,
         details: false,
         imageType: ImageType.thumb,
@@ -139,13 +142,13 @@ void main() {
         final rows = prefs.homeRowsSettings;
         expect(rows.allType, HomeRowKind.classic);
         expect(rows.allDetails, isFalse);
-        expect(rows.followsAll(HomeSectionType.nextUp), isTrue);
-        expect(rows.imageTypeFor(HomeSectionType.nextUp), ImageType.thumb);
+        expect(rows.followsAll(_row(HomeSectionType.nextUp)), isTrue);
+        expect(rows.imageTypeFor(_row(HomeSectionType.nextUp)), ImageType.thumb);
         expect(
-          rows.imageTypeFor(HomeSectionType.latestMedia),
+          rows.imageTypeFor(_row(HomeSectionType.latestMedia)),
           ImageType.banner,
         );
-        expect(rows.imageTypeFor(HomeSectionType.resume), ImageType.poster);
+        expect(rows.imageTypeFor(_row(HomeSectionType.resume)), ImageType.poster);
       },
     );
 
@@ -157,7 +160,7 @@ void main() {
       final rows = prefs.homeRowsSettings;
       expect(rows.allType, HomeRowKind.modern);
       for (final section in homeRowsMyMediaSections) {
-        expect(rows.kindFor(section), HomeRowKind.classic);
+        expect(rows.kindFor(_row(section)), HomeRowKind.classic);
       }
     });
 
@@ -187,8 +190,8 @@ void main() {
       expect(rows.allType, HomeRowKind.classic);
       expect(rows.allDetails, isTrue);
       expect(
-        rows.entryFor(HomeSectionType.resume),
-        carouselWithClassicResume.entryFor(HomeSectionType.resume),
+        rows.entryFor(_row(HomeSectionType.resume)),
+        carouselWithClassicResume.entryFor(_row(HomeSectionType.resume)),
       );
     });
 
@@ -289,7 +292,7 @@ void main() {
           allDetails: true,
           allImageType: ImageType.banner,
         ).withRow(
-          HomeSectionType.resume,
+          _row(HomeSectionType.resume),
           const HomeRowEntry(
             type: HomeRowKind.classic,
             imageType: ImageType.poster,
@@ -315,8 +318,8 @@ void main() {
           allType: HomeRowKind.classic,
           allDetails: true,
           rows: {
-            HomeSectionType.nextUp: HomeRowEntry(imageType: ImageType.banner),
-            HomeSectionType.resume: HomeRowEntry(
+            'builtin:nextup': HomeRowEntry(imageType: ImageType.banner),
+            'builtin:resume': HomeRowEntry(
               type: HomeRowKind.carousel,
               details: true,
             ),
@@ -377,8 +380,8 @@ void main() {
         final rows = prefs.homeRowsSettings;
         expect(rows.allType, HomeRowKind.modern);
         expect(
-          rows.entryFor(HomeSectionType.resume),
-          carouselWithClassicResume.entryFor(HomeSectionType.resume),
+          rows.entryFor(_row(HomeSectionType.resume)),
+          carouselWithClassicResume.entryFor(_row(HomeSectionType.resume)),
         );
       },
     );

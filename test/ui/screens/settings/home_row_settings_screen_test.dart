@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/home_rows.dart';
+import 'package:moonfin/preference/home_section_config.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/settings/home_row_settings_screen.dart';
@@ -14,6 +15,8 @@ import 'package:moonfin/ui/screens/settings/live_preview/preview_row_options_hom
 import 'package:moonfin/ui/widgets/settings/settings_preview_scope.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+HomeSectionConfig _row(HomeSectionType type) => HomeSectionConfig(type: type);
 
 class _MockSyncService extends Mock implements PluginSyncService {}
 
@@ -48,7 +51,10 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    Widget page = HomeRowSettingsScreen(section: section, title: 'Row');
+    Widget page = HomeRowSettingsScreen(
+      section: HomeSectionConfig(type: section),
+      title: 'Row',
+    );
     if (controller != null) {
       page = SettingsPreviewScope(controller: controller, child: page);
     }
@@ -72,8 +78,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final rows = prefs.homeRowsSettings;
-    expect(rows.kindFor(HomeSectionType.resume), HomeRowKind.carousel);
-    expect(rows.kindFor(HomeSectionType.nextUp), HomeRowKind.modern);
+    expect(rows.kindFor(_row(HomeSectionType.resume)), HomeRowKind.carousel);
+    expect(rows.kindFor(_row(HomeSectionType.nextUp)), HomeRowKind.modern);
     expect(rows.allType, HomeRowKind.modern);
     // A row with a type of its own gets its own Details switch.
     expect(find.text('Details'), findsOneWidget);
@@ -90,8 +96,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final rows = prefs.homeRowsSettings;
-    expect(rows.kindFor(HomeSectionType.resume), HomeRowKind.carousel);
-    expect(rows.detailsFor(HomeSectionType.resume), isTrue);
+    expect(rows.kindFor(_row(HomeSectionType.resume)), HomeRowKind.carousel);
+    expect(rows.detailsFor(_row(HomeSectionType.resume)), isTrue);
     expect(rows.allDetails, isFalse);
   });
 
@@ -127,7 +133,7 @@ void main() {
       'its image type', (tester) async {
     await prefs.setHomeRows(
       prefs.homeRowsSettings.withRow(
-        HomeSectionType.resume,
+        _row(HomeSectionType.resume),
         const HomeRowEntry(
           type: HomeRowKind.classic,
           details: false,
@@ -140,7 +146,7 @@ void main() {
     await tester.tap(find.text('Follow All rows'));
     await tester.pumpAndSettle();
 
-    final entry = prefs.homeRowsSettings.entryFor(HomeSectionType.resume);
+    final entry = prefs.homeRowsSettings.entryFor(_row(HomeSectionType.resume));
     expect(entry.type, isNull);
     expect(entry.details, isNull);
     expect(entry.imageType, ImageType.thumb);
@@ -153,7 +159,7 @@ void main() {
         allType: HomeRowKind.classic,
         allDetails: true,
       ).withRow(
-        HomeSectionType.resume,
+        _row(HomeSectionType.resume),
         const HomeRowEntry(imageType: ImageType.thumb),
       ),
     );
@@ -175,8 +181,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final rows = prefs.homeRowsSettings;
-    expect(rows.entryFor(HomeSectionType.resume).imageType, isNull);
-    expect(rows.imageTypeFor(HomeSectionType.resume), ImageType.poster);
+    expect(rows.entryFor(_row(HomeSectionType.resume)).imageType, isNull);
+    expect(rows.imageTypeFor(_row(HomeSectionType.resume)), ImageType.poster);
   });
 
   testWidgets('a type under the pointer is tried in the preview until the '
@@ -184,7 +190,7 @@ void main() {
     final controller = SettingsPreviewController();
     addTearDown(controller.dispose);
     await pump(tester, HomeSectionType.resume, controller: controller);
-    final key = homeRowsPreviewKey(HomeSectionType.resume, 'type');
+    final key = homeRowsPreviewKey(_row(HomeSectionType.resume), 'type');
 
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
@@ -194,11 +200,11 @@ void main() {
 
     expect(controller.focused?.prefKey, key);
     final tried = controller.tryingValue(key) as HomeRowsSettings;
-    expect(tried.kindFor(HomeSectionType.resume), HomeRowKind.carousel);
+    expect(tried.kindFor(_row(HomeSectionType.resume)), HomeRowKind.carousel);
     expect(controller.tryingIndex(key), 1);
     // Nothing is saved until it's picked.
     expect(
-      prefs.homeRowsSettings.entryFor(HomeSectionType.resume).type,
+      prefs.homeRowsSettings.entryFor(_row(HomeSectionType.resume)).type,
       isNull,
     );
 
@@ -256,7 +262,7 @@ void main() {
     );
     expect(
       homeRowTypeLine(
-        HomeSectionType.nextUp,
+        _row(HomeSectionType.nextUp),
         prefs.homeRowsSettings,
         lookupAppLocalizations(const Locale('en')),
       ),
@@ -265,7 +271,7 @@ void main() {
 
     await tester.tap(find.text('Classic'), warnIfMissed: false);
     await tester.pumpAndSettle();
-    expect(prefs.homeRowsSettings.followsAll(HomeSectionType.nextUp), isTrue);
+    expect(prefs.homeRowsSettings.followsAll(_row(HomeSectionType.nextUp)), isTrue);
   });
 
   testWidgets('on TV, merged Next Up\'s page starts on Show on Home', (
@@ -281,7 +287,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: HomeRowSettingsScreen(
-          section: HomeSectionType.nextUp,
+          section: _row(HomeSectionType.nextUp),
           title: 'Row',
           shownOnHome: true,
           onShownOnHomeChanged: (_) {},

@@ -1,7 +1,6 @@
 import '../../../data/models/home_row.dart';
 import '../../../preference/home_rows.dart';
 import '../../../preference/home_section_config.dart';
-import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/game_library.dart';
 import '../../../util/platform_detection.dart';
@@ -133,8 +132,8 @@ class HomeRowLook {
 
 /// The Home section [row] comes from, which its type and details are kept
 /// under.
-HomeSectionType? homeRowSection(HomeRow row, UserPreferences prefs) =>
-    _sectionConfigFor(row, prefs)?.type;
+HomeSectionConfig? homeRowSection(HomeRow row, UserPreferences prefs) =>
+    _sectionConfigFor(row, prefs);
 
 // Home looks rows up many times a frame, and the search walks every section.
 // The saved list is a new object whenever it changes, and the search only

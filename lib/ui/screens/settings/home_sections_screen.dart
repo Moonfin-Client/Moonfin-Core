@@ -2928,7 +2928,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         ? 'MDBList'
         : null;
     if (!_hasRowPage(section)) return source;
-    final line = homeRowTypeLine(section.type, _prefs.homeRowsSettings, l10n);
+    final line = homeRowTypeLine(section, _prefs.homeRowsSettings, l10n);
     return source == null ? line : '$source · $line';
   }
 
@@ -2938,7 +2938,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     AppLocalizations l10n,
   ) => SettingsPreviewEntry(
     title: _labelFor(section, l10n),
-    prefKey: homeRowsPreviewKey(section.type),
+    prefKey: homeRowsPreviewKey(section),
   );
 
   /// The entry of the row whose tile has focus, if it has a page. A merged
@@ -2986,7 +2986,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         .pushSettingsScreen(
           previewPath: [...SettingsPreviewPath.of(context), title],
           HomeRowSettingsScreen(
-            section: section.type,
+            section: section,
             title: title,
             shownOnHome: tv ? section.enabled && !isEmpty : null,
             onShownOnHomeChanged: tv && !isEmpty

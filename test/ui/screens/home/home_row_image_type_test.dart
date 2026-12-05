@@ -424,10 +424,11 @@ Future<void> _setImageType(
   HomeSectionType section,
   ImageType imageType,
 ) {
-  final row = prefs.homeRowsSettings.entryFor(section);
+  final config = HomeSectionConfig(type: section);
+  final row = prefs.homeRowsSettings.entryFor(config);
   return prefs.setHomeRows(
     prefs.homeRowsSettings.withRow(
-      section,
+      config,
       HomeRowEntry(type: row.type, details: row.details, imageType: imageType),
     ),
   );

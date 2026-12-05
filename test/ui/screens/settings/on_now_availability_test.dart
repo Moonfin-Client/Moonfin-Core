@@ -16,6 +16,8 @@ import 'package:moonfin/util/platform_detection.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+HomeSectionConfig _row(HomeSectionType type) => HomeSectionConfig(type: type);
+
 class _MockClient extends Mock implements MediaServerClient {}
 
 class _MockLiveTvApi extends Mock implements LiveTvApi {}
@@ -176,7 +178,7 @@ void main() {
 
     expect(
       controller.focused?.prefKey,
-      homeRowsPreviewKey(HomeSectionType.liveTv),
+      homeRowsPreviewKey(_row(HomeSectionType.liveTv)),
     );
     await tester.pump(SettingsPreviewController.focusRest);
   });
