@@ -126,27 +126,6 @@ class NavigationLayout extends StatefulWidget {
     return true;
   }
 
-  /// Scrolls the page to the top. Returns false if it was already there.
-  static bool scrollContentToTop(BuildContext context) =>
-      context
-          .findAncestorStateOfType<_NavigationLayoutState>()
-          ?._scrollContentToTop() ??
-      false;
-
-  /// Sends scroll-to-top taps to [returnToStart]. Call the result to detach.
-  /// Returns null when [context] has no layout above it.
-  static VoidCallback? attachQuickReturn(
-    BuildContext context,
-    bool Function() returnToStart,
-  ) {
-    final state = context.findAncestorStateOfType<_NavigationLayoutState>();
-    if (state == null) return null;
-    state._quickReturn = returnToStart;
-    return () {
-      if (state._quickReturn == returnToStart) state._quickReturn = null;
-    };
-  }
-
   const NavigationLayout({
     super.key,
     this.activeRoute,
@@ -176,9 +155,6 @@ class _NavigationLayoutState extends State<NavigationLayout>
   bool _userScrolling = false;
   double _scrollTravel = 0;
   ModalRoute<dynamic>? _observedRoute;
-  // Outermost vertical scrollables that have moved.
-  final _pageScrollables = <ScrollableState>{};
-  bool Function()? _quickReturn;
   final _playbackManager = GetIt.instance<PlaybackManager>();
   StreamSubscription? _playSub;
   StreamSubscription? _queueSub;
@@ -232,49 +208,6 @@ class _NavigationLayoutState extends State<NavigationLayout>
   void _expandBottomBar() {
     _scrollTravel = 0;
     _bottomMinimized.value = false;
-  }
-
-  bool _trackPageScrollable(ScrollNotification n) {
-    if (n.metrics.axis != Axis.vertical || n.depth > 1) return false;
-    final notificationContext = n.context;
-    if (notificationContext == null) return false;
-    final scrollable = Scrollable.maybeOf(notificationContext);
-    if (scrollable != null) _pageScrollables.add(scrollable);
-    return false;
-  }
-
-  bool _scrollContentToTop() {
-    _pageScrollables.removeWhere((scrollable) => !scrollable.mounted);
-    final alreadyMoving = {
-      for (final scrollable in _pageScrollables)
-        if (scrollable.position.isScrollingNotifier.value) scrollable,
-    };
-    final handled = _quickReturn?.call() ?? false;
-    var moved = false;
-    for (final scrollable in _pageScrollables) {
-      final position = scrollable.position;
-      // Skip lists the Quick Return callback just started moving.
-      if (!position.hasPixels ||
-          position.pixels <= position.minScrollExtent ||
-          (position.isScrollingNotifier.value &&
-              !alreadyMoving.contains(scrollable))) {
-        continue;
-      }
-      position.animateTo(
-        position.minScrollExtent,
-        duration: const Duration(milliseconds: 1000),
-        curve: Curves.easeOutCirc,
-      );
-      moved = true;
-    }
-    return handled || moved;
-  }
-
-  // Scaffold only scrolls PrimaryScrollController, which most pages don't use.
-  @override
-  void handleStatusBarTap() {
-    if (!mounted || !(_observedRoute?.isCurrent ?? true)) return;
-    _scrollContentToTop();
   }
 
   bool _onBottomScroll(ScrollNotification n) {
@@ -397,13 +330,10 @@ class _NavigationLayoutState extends State<NavigationLayout>
   /// instead of tearing it down and building it again.
   Widget get _content => KeyedSubtree(
     key: _contentKey,
-    child: NotificationListener<ScrollNotification>(
-      onNotification: _trackPageScrollable,
-      child: Focus(
-        focusNode: _contentFocusNode,
-        skipTraversal: true,
-        child: widget.child,
-      ),
+    child: Focus(
+      focusNode: _contentFocusNode,
+      skipTraversal: true,
+      child: widget.child,
     ),
   );
 

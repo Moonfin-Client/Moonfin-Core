@@ -6,7 +6,6 @@ import '../../l10n/app_localizations.dart';
 import '../../util/platform_detection.dart';
 import '../navigation/route_lifecycle_observer.dart';
 import 'bottom_nav/bottom_navbar.dart';
-import 'navigation_layout.dart';
 import 'overlay_sheet.dart';
 
 const _kScrolledAwayThreshold = 20.0;
@@ -66,12 +65,11 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
   bool _interceptorRegistered = false;
   bool _routeIsOnTop = true;
   ModalRoute<dynamic>? _observedRoute;
-  VoidCallback? _detachQuickReturn;
-  bool _quickReturnAttached = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     widget.scrollController?.addListener(_updateScrollState);
     widget.isAtStart?.addListener(_updateScrollState);
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateScrollState());
@@ -80,14 +78,6 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_quickReturnAttached) {
-      _quickReturnAttached = true;
-      _detachQuickReturn = NavigationLayout.attachQuickReturn(
-        context,
-        _returnIfAway,
-      );
-      if (_detachQuickReturn == null) WidgetsBinding.instance.addObserver(this);
-    }
     final route = ModalRoute.of(context);
     if (route == null || route == _observedRoute) return;
     if (_observedRoute != null) routeLifecycleObserver.unsubscribe(this);
@@ -117,7 +107,6 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
 
   @override
   void dispose() {
-    _detachQuickReturn?.call();
     WidgetsBinding.instance.removeObserver(this);
     _unregisterInterceptor();
     if (_observedRoute != null) routeLifecycleObserver.unsubscribe(this);
@@ -157,23 +146,16 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
     _interceptorRegistered = false;
   }
 
+  @override
+  void handleStatusBarTap() {
+    if (mounted && _routeIsOnTop && _isScrolledAway) _returnToStart();
+  }
+
   /// Focus on [topFocusNode] already means the screen is back at its start, so
   /// Back leaves from there even if the offset hasn't settled under the
   /// threshold.
   bool _returnFromBack() {
     if (widget.topFocusNode?.hasFocus ?? false) return false;
-    _returnToStart();
-    return true;
-  }
-
-  // Only registered when no NavigationLayout above handles the tap.
-  @override
-  void handleStatusBarTap() {
-    if (mounted && _routeIsOnTop) _returnIfAway();
-  }
-
-  bool _returnIfAway() {
-    if (!_isScrolledAway) return false;
     _returnToStart();
     return true;
   }

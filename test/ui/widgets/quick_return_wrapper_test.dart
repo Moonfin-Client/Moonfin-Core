@@ -401,7 +401,7 @@ void main() {
     });
   });
 
-  group('status-bar tap without a navigation layout', () {
+  group('status-bar tap', () {
     testWidgets('returns to the start', (tester) async {
       final controller = await _pumpWrapper(tester);
       controller.jumpTo(2000);
