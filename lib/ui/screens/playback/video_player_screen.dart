@@ -124,6 +124,7 @@ import 'episode_browser_panel.dart';
 import 'osd_buttons.dart';
 import 'playback_ended_by_server.dart';
 import 'trickplay_housing_inset.dart';
+import 'video_queue_panel.dart';
 
 class _SubtitleLoadingSpinner extends StatefulWidget {
   const _SubtitleLoadingSpinner();
@@ -503,6 +504,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   List<Map<String, dynamic>> _castPeople = const [];
   EpisodeBrowserController? _episodeBrowser;
   ModalRoute<dynamic>? _episodeBrowserRoute;
+  ModalRoute<dynamic>? _queuePanelRoute;
+  bool _queuePanelOpen = false;
+  int _queuePanelGeneration = 0;
   int _trickplayLoadGeneration = 0;
   static const int _trickplayFrameWidth = 320;
 
@@ -1072,7 +1076,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       }
     }
     _queueSub = _queue.queueChangedStream.listen((_) {
+      // A quick seek's target belongs to the item it started on.
+      _directSeekSettle?.cancel();
+      _directSeekTarget = null;
       _closeEpisodeBrowser();
+      if (!_queueButtonEligible) _closeQueuePanel();
       _loadSegmentsForCurrentItem();
       unawaited(_loadNextAirDate());
       _manager.suppressAutoNext = false;
@@ -1183,6 +1191,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   @override
   void dispose() {
     if (kIsWeb) unawaited(BrowserContextMenu.enableContextMenu());
+    _closeQueuePanel();
     _cancelPopAfterBackKeyUp?.call();
     _trickplayLoadGeneration++;
     _hdrStatus?.removeListener(_onHdrStatusChanged);
@@ -2468,6 +2477,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _configureCinemaSkip();
     _syncMediaQueuingPreference();
     if (!mounted) return;
+    if (!_queueButtonEligible) _closeQueuePanel();
     _applySubtitleStyle();
     final zoom = _prefs.get(UserPreferences.playerZoomMode);
     if (zoom != _zoomMode) {
@@ -6455,6 +6465,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               extent: secondaryExtent,
               tooltip: l10n.chapters,
             ),
+          if (shows(OsdButton.queue) && _queueButtonEligible)
+            OsdButton.queue: _controlButton(
+              Icons.playlist_play_rounded,
+              onPressed: _showQueue,
+              size: secondaryIconSize,
+              extent: secondaryExtent,
+              tooltip: l10n.playerQueue,
+            ),
           if (canBrowse && shows(OsdButton.episodes))
             OsdButton.episodes: _controlButton(
               Icons.video_library_outlined,
@@ -8312,6 +8330,81 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _seekDirect(Duration(microseconds: startTicks(chapters[result]) ~/ 10));
     }());
     _showControls();
+  }
+
+  bool get _queueButtonEligible =>
+      isQueueButtonVisible(_prefs, _queue, offline: _manager.isOfflinePlayback);
+
+  // A watch party, SyncPlay or a cast device moves the queue for everyone,
+  // so then the panel only shows it.
+  bool _canNavigateQueue() =>
+      mounted &&
+      !_manager.bringupState.phase.isInProgress &&
+      _syncPlayManager?.state.enabled != true &&
+      _watchParty?.controlsPlayback != true &&
+      !_castOwnsTransport;
+
+  void _showQueue() {
+    if (_queuePanelOpen || !_queueButtonEligible) return;
+    _queuePanelOpen = true;
+    final opening = ++_queuePanelGeneration;
+    unawaited(() async {
+      try {
+        await showStyledPlayerDialog<void>(
+          context,
+          title: AppLocalizations.of(context).playerQueue,
+          maxWidth: 760,
+          showCancel: true,
+          builder: (dialogCtx) {
+            final route = ModalRoute.of(dialogCtx);
+            // Closed before it was built, so it takes itself down.
+            if (!mounted ||
+                opening != _queuePanelGeneration ||
+                !_queueButtonEligible) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (route?.isActive == true) {
+                  route!.navigator?.removeRoute(route);
+                }
+              });
+              return const SizedBox.shrink();
+            }
+            _queuePanelRoute = route;
+            return VideoQueuePanel(
+              queue: _queue,
+              canNavigate: _canNavigateQueue,
+              navigationChanges: Listenable.merge([
+                _syncPlayManager,
+                _watchParty,
+                _castService.activeKindNotifier,
+              ]),
+              onSelect: (index) async {
+                _dropScrubSession(resume: false);
+                await _manager.playFromQueue(index);
+                if (mounted) _noteViewerActivity();
+              },
+            );
+          },
+        );
+      } finally {
+        if (opening == _queuePanelGeneration) {
+          _queuePanelRoute = null;
+          _queuePanelOpen = false;
+        }
+        if (mounted && !_queuePanelOpen) _showControls();
+      }
+    }());
+    _showControls();
+  }
+
+  void _closeQueuePanel() {
+    _queuePanelGeneration++;
+    _queuePanelOpen = false;
+    final route = _queuePanelRoute;
+    _queuePanelRoute = null;
+    if (route == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (route.isActive) route.navigator?.removeRoute(route);
+    });
   }
 
   bool _canBrowseEpisodes(dynamic item) => canBrowseEpisodes(

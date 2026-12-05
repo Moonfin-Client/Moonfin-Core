@@ -253,7 +253,7 @@ void main() {
       messenger.setMockMethodCallHandler(_events, null);
     });
     queue.setQueue([
-      {'Id': 'movie', 'RunTimeTicks': 900000000},
+      {'Id': 'movie', 'RunTimeTicks': 900000000, 'PlaylistItemId': '1'},
     ]);
     await tester.pumpWidget(
       MaterialApp(
@@ -266,6 +266,82 @@ void main() {
 
     final metadata = calls.lastWhere((c) => c.method == 'setUiMetadata');
     expect((metadata.arguments as Map)['osdButtons'], contains('audio'));
+    // The room moves the queue, so this player offers no way to.
+    expect((metadata.arguments as Map)['canBrowseQueue'], isFalse);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('opens a playlist queue in the native panel and plays the pick', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferenceStore();
+    await store.init();
+    final prefs = UserPreferences(store);
+    GetIt.instance.registerSingleton<UserPreferences>(prefs);
+    final backend = NativeApplePlayerBackend(prefs);
+    addTearDown(backend.dispose);
+    GetIt.instance.registerSingleton<NativeApplePlayerBackend>(backend);
+    when(() => manager.isOfflinePlayback).thenReturn(false);
+    when(() => manager.isTranscodeForced).thenReturn(false);
+    when(
+      () => manager.bringupState,
+    ).thenReturn(const PlaybackBringupState(phase: PlaybackBringupPhase.ready));
+    when(() => manager.playFromQueue(any())).thenAnswer((_) async {});
+
+    final calls = <MethodCall>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(_control, (call) async {
+      calls.add(call);
+      return null;
+    });
+    messenger.setMockMethodCallHandler(_events, (_) async => null);
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(_control, null);
+      messenger.setMockMethodCallHandler(_events, null);
+    });
+    Future<void> send(Map<String, dynamic> event) async {
+      await messenger.handlePlatformMessage(
+        _events.name,
+        const StandardMethodCodec().encodeSuccessEnvelope(event),
+        (_) {},
+      );
+      await tester.pump();
+    }
+
+    queue.setQueue([
+      {'Id': 'a', 'Name': 'A', 'Type': 'Movie', 'PlaylistItemId': '1'},
+      {'Id': 'b', 'Name': 'B', 'Type': 'Movie', 'PlaylistItemId': '2'},
+    ]);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en')],
+        home: const AppleTvPlayerHostScreen(),
+      ),
+    );
+    await tester.pump();
+    final metadata =
+        calls.lastWhere((c) => c.method == 'setUiMetadata').arguments as Map;
+    expect(metadata['canBrowseQueue'], isTrue);
+
+    await send({'event': 'openQueue'});
+    final panel =
+        calls.lastWhere((c) => c.method == 'showEpisodeBrowser').arguments
+            as Map;
+    expect(panel['title'], 'Playback queue');
+    final rows = (panel['episodes'] as List).cast<Map>();
+    expect(rows.map((row) => row['title']), ['A', 'B']);
+    expect(rows.map((row) => row['playing']), [true, false]);
+
+    await send({'event': 'selectEpisode', 'episodeId': '1:other'});
+    verifyNever(() => manager.playFromQueue(any()));
+
+    await send({'event': 'openQueue'});
+    await send({'event': 'selectEpisode', 'episodeId': rows[1]['id']});
+    verify(() => manager.playFromQueue(1)).called(1);
+
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpWidget(const SizedBox());
   });
