@@ -11374,5 +11374,17 @@
     "readerFontBook": "Knyga",
     "@readerFontBook": {
         "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "marqueePerson": "Asmuo",
+    "@marqueePerson": {
+        "description": "First tab label on a person's Marquee details page"
+    },
+    "marqueeArtist": "Atlikėjas",
+    "@marqueeArtist": {
+        "description": "Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist"
+    },
+    "shufflePickAllLibraries": "Visos bibliotekos",
+    "@shufflePickAllLibraries": {
+        "description": "Help me pick shuffle: answer that searches every library"
     }
 }
