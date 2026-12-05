@@ -527,7 +527,8 @@ final appRouter = GoRouter(
         return ItemDetailScreen(
           // The browsed season decides which episode list this screen loads, so
           // a change of context has to remount rather than reuse the view model.
-          key: ValueKey('$itemId|${contextSeasonId ?? ''}'),
+          // So does another server's copy, which can share the item id.
+          key: ValueKey('$itemId|${serverId ?? ''}|${contextSeasonId ?? ''}'),
           itemId: itemId,
           serverId: serverId,
           autoPlay: autoPlay,

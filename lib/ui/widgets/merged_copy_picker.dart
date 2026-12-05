@@ -38,12 +38,34 @@ Future<void> openPickedCopy(
     open(item);
     return;
   }
-  if (_picking) return;
+  final picked = await pickCopy(context, copies);
+  if (picked == null || !context.mounted) return;
+  // So the detail page of whichever copy opens can switch to the others.
+  rememberOpenedCopies(copies);
+  open(picked);
+}
+
+/// Asks which of [copies] to open, showing each server's name, its video,
+/// audio and size, and how far it was watched there. [current] is marked as
+/// the one already open. Null when the dialog is dismissed, or while another
+/// picker is still loading.
+Future<AggregatedItem?> pickCopy(
+  BuildContext context,
+  List<AggregatedItem> copies, {
+  AggregatedItem? current,
+}) async {
+  if (_picking) return null;
   _picking = true;
   try {
     final details = await Future.wait(copies.map(_detailsOf));
-    if (!context.mounted) return;
+    if (!context.mounted) return null;
     final l10n = AppLocalizations.of(context);
+    final selected = current == null
+        ? -1
+        : copies.indexWhere(
+            (copy) =>
+                copy.serverId == current.serverId && copy.id == current.id,
+          );
     final picked = await TrackSelectorDialog.show(
       context,
       title: l10n.selectServer,
@@ -51,9 +73,9 @@ Future<void> openPickedCopy(
         for (final (index, copy) in copies.indexed)
           _optionFor(copy, details[index], l10n),
       ],
+      selectedIndex: selected < 0 ? null : selected,
     );
-    if (picked == null || !context.mounted) return;
-    open(copies[picked]);
+    return picked == null ? null : copies[picked];
   } finally {
     _picking = false;
   }

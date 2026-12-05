@@ -296,11 +296,13 @@ class MultiServerRepository {
 
     if (_sessionRepo.accountSelectionGeneration != generation) return const [];
     final libraries = results.expand((e) => e).toList();
-    if (!_mergesLibraries) return libraries;
+    if (!mergesLibraries) return libraries;
     return mergeLibrariesByType(libraries, nameOf: _mergedLibraryName);
   }
 
-  static bool get _mergesLibraries =>
+  /// Whether one library stands for each kind across every server, which is
+  /// when a title's copies from several servers share one card.
+  static bool get mergesLibraries =>
       GetIt.instance.isRegistered<UserPreferences>() &&
       GetIt.instance<UserPreferences>().effectiveMergeLibrariesByType;
 
@@ -1318,7 +1320,7 @@ class MultiServerRepository {
         prefs?.get(UserPreferences.mergeRecentRowsByType) ?? false;
     final hideWatched =
         prefs?.get(UserPreferences.hideWatchedInRecentRows) ?? false;
-    final foldsCopies = mergeByType && _mergesLibraries;
+    final foldsCopies = mergeByType && mergesLibraries;
     final fields = foldsCopies ? '$_fields,ProviderIds' : _fields;
     final groupedItems = <String, List<List<AggregatedItem>>>{};
 
