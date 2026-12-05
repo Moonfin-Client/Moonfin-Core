@@ -1062,6 +1062,123 @@
   "@gamePlaybackUnsupported": {
     "description": "Shown when the device cannot run the retro-game emulator"
   },
+  "streamStartingNamed": "Starting {label}…",
+  "@streamStartingNamed": {
+    "description": "Shown while RomM starts a streaming container; label is the emulator's name, like DuckStation",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "streamStarting": "Starting the stream…",
+  "@streamStarting": {
+    "description": "Shown while RomM starts a streaming container when the emulator has no name"
+  },
+  "streamUnpacking": "Unpacking the game…",
+  "@streamUnpacking": {
+    "description": "RomM's progress phase while a large game is unpacked before streaming"
+  },
+  "streamQuitTitle": "Save and quit?",
+  "@streamQuitTitle": {
+    "description": "Title of the menu that ends a RomM stream"
+  },
+  "streamQuitSubtitle": "RomM saves your game when the stream ends.",
+  "@streamQuitSubtitle": {
+    "description": "Reassurance under the stream's save-and-quit menu"
+  },
+  "streamSaveAndQuit": "Save and quit",
+  "@streamSaveAndQuit": {
+    "description": "Tooltip of the button that opens the stream's save-and-quit menu"
+  },
+  "streamNoGames": "This server does not support games.",
+  "@streamNoGames": {
+    "description": "Shown when the signed-in server has no games API"
+  },
+  "streamNoRoom": "RomM reported the stream ready without a room.",
+  "@streamNoRoom": {
+    "description": "Shown when RomM says a stream is ready but carries no room URL"
+  },
+  "streamCouldNotStart": "RomM could not start this game.",
+  "@streamCouldNotStart": {
+    "description": "Shown when RomM ends a streaming session before it is ready"
+  },
+  "streamTooSlow": "RomM took too long to start this game.",
+  "@streamTooSlow": {
+    "description": "Shown when the streaming container is not ready in time"
+  },
+  "streamStartFailed": "Could not start the stream. ({detail})",
+  "@streamStartFailed": {
+    "description": "Shown when the stream request itself failed",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "streamPlayerFailed": "The stream could not be started. ({detail})",
+  "@streamPlayerFailed": {
+    "description": "Shown when the WebRTC session failed to come up",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "streamEnded": "The stream ended. RomM saved your game.",
+  "@streamEnded": {
+    "description": "Shown when RomM ends the session while the app is open"
+  },
+  "streamEndedInBackground": "The stream ended while Moonfin was in the background. RomM saved your game.",
+  "@streamEndedInBackground": {
+    "description": "Shown when a backgrounded stream is ended to free the container"
+  },
+  "streamBusy": "All of RomM's streaming stations are busy. Try again shortly.",
+  "@streamBusy": {
+    "description": "Shown when every streaming container is in use"
+  },
+  "streamBusyWithGame": "All of RomM's streaming stations are busy ({name} is playing). Try again shortly.",
+  "@streamBusyWithGame": {
+    "description": "Shown when every streaming container is in use; name is the running game",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "streamAlreadyPlaying": "You are already streaming a game for this system. End it first, or wait three minutes after closing it elsewhere.",
+  "@streamAlreadyPlaying": {
+    "description": "Shown when the user already holds a stream for this system"
+  },
+  "streamAlreadyPlayingWithGame": "You are already streaming a game for this system ({name}). End it first, or wait three minutes after closing it elsewhere.",
+  "@streamAlreadyPlayingWithGame": {
+    "description": "As streamAlreadyPlaying, naming the running game",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "streamNeedsRelink": "Link your RomM account again in Settings to stream games.",
+  "@streamNeedsRelink": {
+    "description": "Shown when the user's RomM link predates streaming"
+  },
+  "streamNotLinked": "Link your RomM account in Settings to stream games.",
+  "@streamNotLinked": {
+    "description": "Shown when the user has not linked RomM"
+  },
+  "streamNeedsCardImport": "Start this game once from RomM's own player to set up its memory card.",
+  "@streamNeedsCardImport": {
+    "description": "Shown when RomM needs a memory card created before streaming"
+  },
+  "streamUnreachable": "Could not reach RomM. Try again shortly.",
+  "@streamUnreachable": {
+    "description": "Shown when the RomM server cannot be reached"
+  },
+  "streamUnavailable": "This game can't stream right now.",
+  "@streamUnavailable": {
+    "description": "Fallback explanation for a stream RomM refused"
+  },
   "noHomeRowsLoaded": "No home rows could be loaded",
   "@noHomeRowsLoaded": {
     "description": "Heading when home screen has no rows to display"
