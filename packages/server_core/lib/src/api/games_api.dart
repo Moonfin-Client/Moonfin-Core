@@ -74,6 +74,15 @@ abstract class GamesApi {
     int limit = 20,
   }) async => const [];
 
+  /// PUT /Moonfin/Games/{libraryId}/Games/{gameId}/Favorite: sets or clears
+  /// the current user's RomM favorite. Throws [GameFavoriteException] with the
+  /// server's reason when it cannot.
+  Future<bool> setGameFavorite(
+    String libraryId,
+    String gameId, {
+    required bool favorite,
+  }) async => throw const GameFavoriteException('unavailable');
+
   /// GET /Moonfin/Games/{libraryId}/Games/{gameId}
   Future<GameDetail?> getGame(String libraryId, String gameId);
 

@@ -391,6 +391,45 @@ void main() {
     expect(adapter.last?.path, endsWith('/Favorites'));
     expect(adapter.last?.queryParameters['limit'], 12);
   });
+
+  test('setGameFavorite PUTs the state and returns the server value', () async {
+    final adapter = _JsonAdapter('{"favorite": true}');
+    final api = MoonbaseGamesApi(
+      Dio()..httpClientAdapter = adapter,
+      () => 'http://redstar.example:8101',
+      () => 'test-token',
+      ServerType.jellyfin,
+    );
+
+    expect(
+      await api.setGameFavorite('Retro Games', 'romm-42', favorite: true),
+      isTrue,
+    );
+    expect(adapter.last?.method, 'PUT');
+    expect(adapter.last?.path, endsWith('/romm-42/Favorite'));
+    expect(adapter.last?.data, {'favorite': true});
+  });
+
+  test('a refused favorite keeps the server reason', () async {
+    final adapter = _JsonAdapter('{"error": "needsRelink"}', statusCode: 403);
+    final api = MoonbaseGamesApi(
+      Dio()..httpClientAdapter = adapter,
+      () => 'http://redstar.example:8101',
+      () => 'test-token',
+      ServerType.jellyfin,
+    );
+
+    expect(
+      () => api.setGameFavorite('Retro Games', 'romm-42', favorite: true),
+      throwsA(
+        isA<GameFavoriteException>().having(
+          (e) => e.error,
+          'error',
+          'needsRelink',
+        ),
+      ),
+    );
+  });
 }
 
 class _BlockingArtworkAdapter implements HttpClientAdapter {
@@ -420,9 +459,10 @@ class _BlockingArtworkAdapter implements HttpClientAdapter {
 }
 
 class _JsonAdapter implements HttpClientAdapter {
-  _JsonAdapter(this.body);
+  _JsonAdapter(this.body, {this.statusCode = 200});
 
   final String body;
+  final int statusCode;
   RequestOptions? last;
 
   @override
@@ -434,7 +474,7 @@ class _JsonAdapter implements HttpClientAdapter {
     last = options;
     return ResponseBody.fromString(
       body,
-      200,
+      statusCode,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },
