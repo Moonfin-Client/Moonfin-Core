@@ -198,7 +198,7 @@ LegacyAnswers newAnswers(UserPreferences prefs, LegacyAnswers legacy) {
     for (final row in upgradeTestRows) ...{
       '${row.id} modern': isHomeRowModern(row, prefs),
       '${row.id} carousel': isHomeRowCarousel(row, prefs),
-      '${row.id} myMediaStatic': isHomeRowModernMyMediaStatic(row, prefs),
+      '${row.id} myMediaStatic': HomeRowLook.of(row, prefs).cards == HomeRowCards.modernStill,
       '${row.id} cardDetails':
           HomeRowLook.of(row, prefs).details == HomeRowDetails.underCard,
       '${row.id} spacing': HomeRowLook.of(row, prefs).modernSpacing,

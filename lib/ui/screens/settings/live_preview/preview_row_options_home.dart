@@ -831,7 +831,7 @@ class _HomeFrame {
 
   /// [focusedRow] is the row the preview brings into focus, which decides
   /// whether the top band shows.
-  factory _HomeFrame.of(BuildContext context, {HomeRow? focusedRow}) {
+  factory _HomeFrame.of(BuildContext context, {required HomeRow focusedRow}) {
     final prefs = GetIt.instance<UserPreferences>();
     final controller = SettingsPreviewScope.maybeOf(context);
     final phone = PlatformDetection.useMobileUi;
@@ -849,10 +849,9 @@ class _HomeFrame {
     final desktopScale = prefs.get(UserPreferences.desktopUiScale).scaleFactor;
     final navbarTop =
         prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
-    final infoArea = focusedRow == null
-        ? !phone && allLook.details == HomeRowDetails.topBand
-        : HomeRowLook.of(focusedRow, prefs, settings: rowsSettings).details ==
-              HomeRowDetails.topBand;
+    final infoArea =
+        HomeRowLook.of(focusedRow, prefs, settings: rowsSettings).details ==
+        HomeRowDetails.topBand;
     // _ContentRows' rowLeftInset.
     final rowLeftInset =
         (!navbarTop && !phone ? 56.0 : (navbarTop && tv ? tvTopNavbarRowInset : 0.0)) +

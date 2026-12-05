@@ -132,16 +132,7 @@ class HomeRowLook {
 
 /// The Home section [row] comes from, which its type and details are kept
 /// under.
-HomeSectionConfig? homeRowSection(HomeRow row, UserPreferences prefs) =>
-    _sectionConfigFor(row, prefs);
-
-// Home looks rows up many times a frame, and the search walks every section.
-// The saved list is a new object whenever it changes, and the search only
-// reads a row's id and type.
-List<HomeSectionConfig>? _cachedConfigs;
-final _cachedSections = <(String, HomeRowType), HomeSectionConfig?>{};
-
-HomeSectionConfig? _sectionConfigFor(HomeRow row, UserPreferences prefs) {
+HomeSectionConfig? homeRowSection(HomeRow row, UserPreferences prefs) {
   final configs = prefs.homeSectionsConfig;
   if (!identical(configs, _cachedConfigs)) {
     _cachedConfigs = configs;
@@ -152,6 +143,12 @@ HomeSectionConfig? _sectionConfigFor(HomeRow row, UserPreferences prefs) {
     () => HomeViewModel.sectionConfigForRow(row, configs),
   );
 }
+
+// Home looks rows up many times a frame, and the search walks every section.
+// The saved list is a new object whenever it changes, and the search only
+// reads a row's id and type.
+List<HomeSectionConfig>? _cachedConfigs;
+final _cachedSections = <(String, HomeRowType), HomeSectionConfig?>{};
 
 /// Seerr shortcut, genre, studio and network rows, which draw wide filter
 /// cards.

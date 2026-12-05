@@ -78,6 +78,13 @@ String homeRowTypeLine(
   ].join(' · ');
 }
 
+String _typeDescription(HomeRowKind kind, AppLocalizations l10n) =>
+    switch (kind) {
+      HomeRowKind.carousel => l10n.homeRowTypeCarouselDescription,
+      HomeRowKind.modern => l10n.homeRowTypeModernDescription,
+      HomeRowKind.classic => l10n.homeRowTypeClassicDescription,
+    };
+
 String _detailsDescription(HomeRowKind kind, AppLocalizations l10n) =>
     switch (kind) {
       HomeRowKind.carousel => l10n.homeRowDetailsCarouselDescription,
@@ -101,37 +108,14 @@ Future<void> _save(HomeRowsSettings next) async {
 }
 
 /// Rebuilds [builder] whenever the saved settings change.
-class _RowsBuilder extends StatefulWidget {
-  const _RowsBuilder({required this.builder});
-
-  final Widget Function(BuildContext context, HomeRowsSettings rows) builder;
-
-  @override
-  State<_RowsBuilder> createState() => _RowsBuilderState();
-}
-
-class _RowsBuilderState extends State<_RowsBuilder> {
-  final _prefs = GetIt.instance<UserPreferences>();
-
-  @override
-  void initState() {
-    super.initState();
-    _prefs.addListener(_changed);
-  }
-
-  @override
-  void dispose() {
-    _prefs.removeListener(_changed);
-    super.dispose();
-  }
-
-  void _changed() {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      widget.builder(context, _prefs.homeRowsSettings);
+Widget _rowsBuilder({
+  required Widget Function(BuildContext context, HomeRowsSettings rows) builder,
+}) {
+  final prefs = GetIt.instance<UserPreferences>();
+  return ListenableBuilder(
+    listenable: prefs,
+    builder: (context, _) => builder(context, prefs.homeRowsSettings),
+  );
 }
 
 /// A tile that shows its value in a bubble and picks a new one from a list.
@@ -147,7 +131,6 @@ class _PickerTile<T> extends StatefulWidget {
     required this.labelOf,
     required this.settingsFor,
     this.subtitleOf,
-    this.autofocus = false,
   });
 
   final String previewKey;
@@ -161,7 +144,6 @@ class _PickerTile<T> extends StatefulWidget {
 
   /// The settings saved when [value] is picked.
   final HomeRowsSettings Function(T value) settingsFor;
-  final bool autofocus;
 
   @override
   State<_PickerTile<T>> createState() => _PickerTileState<T>();
@@ -216,7 +198,6 @@ class _PickerTileState<T> extends State<_PickerTile<T>> {
       child: TvFocusHighlight(
         builder: (context, focused) => ListTile(
           focusNode: _focusNode,
-          autofocus: widget.autofocus,
           leading: buildSettingsLeadingIconShell(
             context,
             icon: Icon(widget.icon),
@@ -315,7 +296,7 @@ class HomeRowsAllTiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return _RowsBuilder(
+    return _rowsBuilder(
       builder: (context, rows) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -330,11 +311,7 @@ class HomeRowsAllTiles extends StatelessWidget {
                 values: HomeRowKind.values,
                 current: rows.allType,
                 labelOf: (kind) => homeRowKindLabel(kind, l10n),
-                subtitleOf: (kind) => switch (kind) {
-                  HomeRowKind.carousel => l10n.homeRowTypeCarouselDescription,
-                  HomeRowKind.modern => l10n.homeRowTypeModernDescription,
-                  HomeRowKind.classic => l10n.homeRowTypeClassicDescription,
-                },
+                subtitleOf: (kind) => _typeDescription(kind, l10n),
                 // Carousel without details draws like Modern, so it brings
                 // its panel with it.
                 settingsFor: (kind) => rows.withAll(
@@ -426,7 +403,7 @@ class _HomeRowSettingsScreenState extends State<HomeRowSettingsScreen> {
       context,
       Scaffold(
         appBar: buildSettingsAppBar(context, Text(widget.title)),
-        body: _RowsBuilder(
+        body: _rowsBuilder(
           builder: (context, rows) {
             final own = rows.entryFor(section);
             final kind = rows.kindFor(section);
@@ -442,11 +419,9 @@ class _HomeRowSettingsScreenState extends State<HomeRowSettingsScreen> {
               null => l10n.homeRowFollowAllRowsNow(
                 homeRowKindLabel(rows.followedKindFor(section), l10n),
               ),
-              HomeRowKind.carousel => l10n.homeRowTypeCarouselDescription,
-              HomeRowKind.modern => l10n.homeRowTypeModernDescription,
               HomeRowKind.classic when skipsCarousel =>
                 l10n.homeRowTypeClassicPlainDescription,
-              HomeRowKind.classic => l10n.homeRowTypeClassicDescription,
+              final k => _typeDescription(k, l10n),
             };
             // Carousel without details draws like Modern, so it brings its
             // panel with it.

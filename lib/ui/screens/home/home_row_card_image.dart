@@ -42,10 +42,6 @@ bool isHomeRowModern(HomeRow row, UserPreferences prefs) =>
 bool isHomeRowCarousel(HomeRow row, UserPreferences prefs) =>
     HomeRowLook.of(row, prefs).details == HomeRowDetails.panelUnderRow;
 
-/// A My Media row that draws still thumbnails at the Modern height.
-bool isHomeRowModernMyMediaStatic(HomeRow row, UserPreferences prefs) =>
-    HomeRowLook.of(row, prefs).cards == HomeRowCards.modernStill;
-
 String? carouselBackdropUrl(AggregatedItem item, ImageApi imageApi) {
   if (item.backdropImageTags.isNotEmpty) {
     return imageApi.getBackdropImageUrl(
