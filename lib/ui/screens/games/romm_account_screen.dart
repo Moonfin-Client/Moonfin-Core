@@ -15,7 +15,11 @@ import '../../widgets/sign_in_qr_code.dart';
 /// flow, run by the server's plugin. Until then the server browses RomM with
 /// its shared key and keeps the user's saves itself.
 class RommAccountScreen extends StatefulWidget {
-  const RommAccountScreen({super.key});
+  const RommAccountScreen({super.key, this.dialog = false});
+
+  /// Shown over the game screen instead of as a route: the caller is in the
+  /// middle of choosing a player, and a full page would throw that choice away.
+  final bool dialog;
 
   @override
   State<RommAccountScreen> createState() => _RommAccountScreenState();
@@ -29,6 +33,10 @@ class _RommAccountScreenState extends State<RommAccountScreen> {
   bool _loadFailed = false;
   bool _busy = false;
   Timer? _poll;
+
+  /// Whether the account was linked when this sheet first answered. A link
+  /// completed afterwards closes the sheet, handing the caller true.
+  bool? _linkedOnEntry;
 
   @override
   void initState() {
@@ -63,6 +71,7 @@ class _RommAccountScreenState extends State<RommAccountScreen> {
         _loadFailed = false;
         _busy = false;
       });
+      _noteLinkState(account);
     } catch (e) {
       debugPrint('[RommAccountScreen] $e');
       if (!mounted) return;
@@ -78,6 +87,21 @@ class _RommAccountScreenState extends State<RommAccountScreen> {
       _actionFocus.requestFocus();
     }
     _schedulePoll();
+  }
+
+  /// In a dialog, close as soon as a link that was not there when the sheet
+  /// opened completes, so the caller can finish the player choice it started.
+  void _noteLinkState(RommAccount account) {
+    final entry = _linkedOnEntry;
+    if (entry == null) {
+      _linkedOnEntry = account.linked;
+      return;
+    }
+    if (widget.dialog && !entry && account.linked) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.of(context).pop(true);
+      });
+    }
   }
 
   String get _shownState {
@@ -101,6 +125,49 @@ class _RommAccountScreenState extends State<RommAccountScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (widget.dialog) {
+      return Dialog(
+        backgroundColor: AppColorScheme.background,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 12, 16, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.rommAccount,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).closeButtonTooltip,
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.of(context).pop(false),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: _buildBody(l10n),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppColorScheme.background,
       appBar: AppBar(title: Text(l10n.rommAccount)),
