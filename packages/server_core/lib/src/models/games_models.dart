@@ -387,6 +387,10 @@ class GameDetail {
   /// game from RomM's emulator containers; null follows normal routing.
   final String? userBackendOverride;
 
+  /// Set when this RomM game can stream from RomM's emulator containers for
+  /// the signed-in user, or when they must link RomM again to stream it.
+  final GameStreamOffer? stream;
+
   /// Server-provided explanation for why [recommendedCore] (or the sole
   /// available core) was chosen, e.g. "Validated against both installed
   /// FBNeo and MAME DATs; FBNeo is preferred." Null when the server has no
@@ -421,6 +425,7 @@ class GameDetail {
     this.supportsBackendOverrides = false,
     this.userCoreOverride,
     this.userBackendOverride,
+    this.stream,
     this.coreCompatibilityReason,
     this.genre,
     this.developer,
@@ -448,6 +453,9 @@ class GameDetail {
         : false,
     userCoreOverride: json['userCoreOverride'] as String?,
     userBackendOverride: json['userBackendOverride'] as String?,
+    stream: json['stream'] is Map
+        ? GameStreamOffer.fromJson((json['stream'] as Map).cast<String, dynamic>())
+        : null,
     coreCompatibilityReason: json['coreCompatibilityReason'] as String?,
     fileName: (json['fileName'] as String?) ?? '',
     sizeBytes: (json['sizeBytes'] as num?)?.toInt() ?? 0,
@@ -464,6 +472,24 @@ class GameDetail {
     players: (json['players'] as num?)?.toInt(),
     overview: json['overview'] as String?,
     rating: (json['rating'] as num?)?.toDouble(),
+  );
+}
+
+/// A RomM game's `stream` field: it can stream from one of RomM's emulator
+/// containers ([label] is RomM's play button text, like "DuckStation"), or the
+/// user's RomM link predates streaming and must be made again.
+class GameStreamOffer {
+  final String? label;
+  final bool needsRelink;
+
+  const GameStreamOffer({this.label, this.needsRelink = false});
+
+  /// The game streams for this user now.
+  bool get available => label != null && !needsRelink;
+
+  factory GameStreamOffer.fromJson(Map<String, dynamic> json) => GameStreamOffer(
+    label: _stringValue(json['label']),
+    needsRelink: json['needsRelink'] == true,
   );
 }
 
