@@ -299,6 +299,17 @@ class GameSummary {
       );
 }
 
+/// Why a favorite could not be changed, as the server reports it: `notLinked`,
+/// `needsRelink`, `unreachable` or `unavailable`.
+class GameFavoriteException implements Exception {
+  final String error;
+
+  const GameFavoriteException(this.error);
+
+  @override
+  String toString() => 'GameFavoriteException($error)';
+}
+
 /// A game in a library's Recently Added or Recently Released home row.
 class RecentGame extends GameSummary {
   final int? year;
@@ -378,6 +389,13 @@ class GameDetail {
   /// [availableCores] response field.
   final bool supportsBackendOverrides;
 
+  /// Whether the current user has this RomM game in their RomM favorites.
+  final bool favorite;
+
+  /// Whether this game can be favorited: a RomM game whose user has a RomM
+  /// link. False for local games, which have no favorites.
+  final bool favoritesSupported;
+
   /// The current user's explicit core choice, or null when following the
   /// server recommendation.
   final String? userCoreOverride;
@@ -418,6 +436,8 @@ class GameDetail {
     this.availableCores = const [],
     bool? supportsCoreOverrides,
     this.supportsBackendOverrides = false,
+    this.favorite = false,
+    this.favoritesSupported = false,
     this.userCoreOverride,
     this.userBackendOverride,
     this.coreCompatibilityReason,
@@ -445,6 +465,8 @@ class GameDetail {
     supportsBackendOverrides: json['backendOverrideSupported'] is bool
         ? json['backendOverrideSupported'] as bool
         : false,
+    favorite: json['favorite'] == true,
+    favoritesSupported: json['favoritesSupported'] == true,
     userCoreOverride: json['userCoreOverride'] as String?,
     userBackendOverride: json['userBackendOverride'] as String?,
     coreCompatibilityReason: json['coreCompatibilityReason'] as String?,

@@ -376,6 +376,60 @@ void main() {
     await adapter.allCancelled.future;
     expect(adapter.active, 0);
   });
+
+  test('favorite games call the library Favorites route', () async {
+    final adapter = _JsonAdapter('[]');
+    final api = MoonbaseGamesApi(
+      Dio()..httpClientAdapter = adapter,
+      () => 'http://redstar.example:8101',
+      () => 'test-token',
+      ServerType.jellyfin,
+    );
+
+    expect(await api.getFavoriteGames('Retro Games', limit: 12), isEmpty);
+    expect(adapter.last?.path, contains('Retro%20Games'));
+    expect(adapter.last?.path, endsWith('/Favorites'));
+    expect(adapter.last?.queryParameters['limit'], 12);
+  });
+
+  test('setGameFavorite PUTs the state and returns the server value', () async {
+    final adapter = _JsonAdapter('{"favorite": true}');
+    final api = MoonbaseGamesApi(
+      Dio()..httpClientAdapter = adapter,
+      () => 'http://redstar.example:8101',
+      () => 'test-token',
+      ServerType.jellyfin,
+    );
+
+    expect(
+      await api.setGameFavorite('Retro Games', 'romm-42', favorite: true),
+      isTrue,
+    );
+    expect(adapter.last?.method, 'PUT');
+    expect(adapter.last?.path, endsWith('/romm-42/Favorite'));
+    expect(adapter.last?.data, {'favorite': true});
+  });
+
+  test('a refused favorite keeps the server reason', () async {
+    final adapter = _JsonAdapter('{"error": "needsRelink"}', statusCode: 403);
+    final api = MoonbaseGamesApi(
+      Dio()..httpClientAdapter = adapter,
+      () => 'http://redstar.example:8101',
+      () => 'test-token',
+      ServerType.jellyfin,
+    );
+
+    expect(
+      () => api.setGameFavorite('Retro Games', 'romm-42', favorite: true),
+      throwsA(
+        isA<GameFavoriteException>().having(
+          (e) => e.error,
+          'error',
+          'needsRelink',
+        ),
+      ),
+    );
+  });
 }
 
 class _BlockingArtworkAdapter implements HttpClientAdapter {
@@ -398,6 +452,33 @@ class _BlockingArtworkAdapter implements HttpClientAdapter {
       if (active == 0 && !allCancelled.isCompleted) allCancelled.complete();
     }
     throw DioException(requestOptions: options, type: DioExceptionType.cancel);
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _JsonAdapter implements HttpClientAdapter {
+  _JsonAdapter(this.body, {this.statusCode = 200});
+
+  final String body;
+  final int statusCode;
+  RequestOptions? last;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    last = options;
+    return ResponseBody.fromString(
+      body,
+      statusCode,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
   }
 
   @override

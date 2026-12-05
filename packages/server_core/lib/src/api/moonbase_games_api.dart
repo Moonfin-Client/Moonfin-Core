@@ -189,6 +189,46 @@ class MoonbaseGamesApi implements GamesApi {
   }
 
   @override
+  Future<List<RecentGame>> getFavoriteGames(
+    String libraryId, {
+    int limit = 20,
+  }) async {
+    final response = await _dio.get(
+      '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Favorites',
+      queryParameters: {'limit': limit},
+    );
+    return _asList(
+      response.data,
+    ).map((m) => RecentGame.fromJson(m)).toList(growable: false);
+  }
+
+  @override
+  Future<bool> setGameFavorite(
+    String libraryId,
+    String gameId, {
+    required bool favorite,
+  }) async {
+    try {
+      final response = await _dio.put(
+        '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Games/${Uri.encodeComponent(gameId)}/Favorite',
+        data: {'favorite': favorite},
+      );
+      final data = response.data;
+      if (data is Map && data['favorite'] is bool) {
+        return data['favorite'] as bool;
+      }
+      return favorite;
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      final reason =
+          data is Map && data['error'] is String
+              ? data['error'] as String
+              : 'unavailable';
+      throw GameFavoriteException(reason);
+    }
+  }
+
+  @override
   Future<GameDetail?> getGame(String libraryId, String gameId) async {
     final response = await _dio.get(
       '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Games/${Uri.encodeComponent(gameId)}',
