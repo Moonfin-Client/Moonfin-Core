@@ -1017,7 +1017,7 @@
             }
         }
     },
-    "endsAt": "Termina en {time}",
+    "endsAt": "Termina a las {time}",
     "@endsAt": {
         "description": "Label showing when media will end",
         "placeholders": {
@@ -7536,7 +7536,7 @@
             }
         }
     },
-    "endsIn": "Termina en {time}",
+    "endsIn": "Termina a las {time}",
     "@endsIn": {
         "description": "Label showing remaining time for segment or timeout",
         "placeholders": {
