@@ -7588,9 +7588,14 @@ class _OverlayTopClipper extends CustomClipper<Rect> {
 
   final double top;
 
+  // Only the top is cut, so a focused card can still grow past the row's sides.
   @override
-  Rect getClip(Size size) =>
-      Rect.fromLTRB(0, top.clamp(0.0, size.height), size.width, size.height);
+  Rect getClip(Size size) => Rect.fromLTRB(
+    -size.width,
+    top.clamp(0.0, size.height),
+    size.width * 2,
+    size.height,
+  );
 
   @override
   bool shouldReclip(_OverlayTopClipper oldClipper) => oldClipper.top != top;
