@@ -194,6 +194,10 @@ class FrostDetailContent extends StatefulWidget {
 class _FrostDetailContentState extends State<FrostDetailContent>
     with DetailPage<FrostDetailContent> {
   _Tab _tab = _Tab.overview;
+
+  /// Set when the episodes come into view (the tab, or another season), so
+  /// the list is brought to the episode it starts on once its tiles exist.
+  bool _showStartEpisode = false;
   _Seg? _seg;
   int? _season;
   bool _overviewOpen = false;
@@ -242,7 +246,10 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
   void _selectTab(_Tab tab) {
     if (_tab == tab) return;
-    setState(() => _tab = tab);
+    setState(() {
+      _tab = tab;
+      _showStartEpisode = tab == _Tab.episodes;
+    });
     final type = _vm.item?.type;
     if (tab == _Tab.episodes &&
         !_vm.isSeerrOnly &&
@@ -482,10 +489,29 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
   /// The episode the viewer would carry on with, or this page's own.
   int _startEpisode() {
-    final episodes = _episodes;
-    final wanted = _vm.item?.type == 'Episode' ? _vm.item?.id : _vm.nextUp?.id;
-    final index = episodes.indexWhere((episode) => episode.id == wanted);
+    final index = _startEpisodeIn(_episodes);
     return index < 0 ? 0 : index;
+  }
+
+  int _startEpisodeIn(List<AggregatedItem> episodes) {
+    final wanted = _vm.item?.type == 'Episode' ? _vm.item?.id : _vm.nextUp?.id;
+    return episodes.indexWhere((episode) => episode.id == wanted);
+  }
+
+  /// Focus scrolls the list to a tile only once it lands there, so a mouse
+  /// or a touch would otherwise open the list at its top. A season without
+  /// the start episode is left at its top, unless next up arrives later.
+  void _scrollToStartEpisode(List<AggregatedItem> episodes) {
+    if (!_showStartEpisode || episodes.isEmpty) return;
+    final index = _startEpisodeIn(episodes);
+    if (index < 0) return;
+    _showStartEpisode = false;
+    if (index == 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _node(_Tab.episodes, index).context;
+      if (!mounted || context == null || !context.mounted) return;
+      Scrollable.ensureVisible(context, alignment: 0.2);
+    });
   }
 
   List<_Poster> _libraryPosters(DetailSectionVisibility sections) {
@@ -1807,6 +1833,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       onPick: (index) => setState(() {
         _season = numbers[index];
         _memory.remove(_Tab.episodes);
+        _showStartEpisode = true;
       }),
       onDown: () => _node(_Tab.episodes, _startEpisode()).requestFocus(),
       phone: phone,
@@ -1815,6 +1842,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
   List<Widget> _episodeTiles({required bool phone, VoidCallback? upFromTop}) {
     final episodes = _episodes;
+    _scrollToStartEpisode(episodes);
     return [
       for (final (index, episode) in episodes.indexed)
         _episodeTile(

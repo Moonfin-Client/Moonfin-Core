@@ -11,6 +11,7 @@ import '../../../../data/models/aggregated_item.dart';
 import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/focus/dpad_keys.dart';
+import '../../../../util/focus/scroll_utils.dart';
 import '../../../navigation/destinations.dart';
 import '../../../widgets/focus/hub_focus_memory.dart';
 import '../../../widgets/focus/locked_focus_row.dart';
@@ -301,6 +302,11 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
   /// A card loads once the mouse rests on it, not as it sweeps past.
   Timer? _hover;
 
+  /// Whether the row has been brought to its start card. Focus scrolls the
+  /// row only once it arrives, so without this a mouse or a touch never
+  /// sees the start card.
+  bool _placed = false;
+
   @override
   void dispose() {
     _hover?.cancel();
@@ -357,6 +363,21 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
     final aspect = cards.first.aspectRatio;
     final width = widget.cardWidth ?? m.cardWidthFor(aspect);
     final gap = marqueeCardGap(m, width);
+    if (!_placed) {
+      _placed = true;
+      final index = HubFocusMemory.peek(hubKey) ?? 0;
+      if (index > 0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          scrollListToIndex(
+            _scroll,
+            index,
+            itemExtent: width + gap,
+            animate: false,
+          );
+        });
+      }
+    }
     final headroom = MediaCard.focusHeadroom(
       width / aspect,
       expansion: expansion,

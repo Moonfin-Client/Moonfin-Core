@@ -208,6 +208,12 @@ class ModernDetailContent extends StatefulWidget {
 
 class _ModernDetailContentState extends State<ModernDetailContent> {
   int _selectedTab = 0;
+
+  /// Set when the episodes tab opens, so the page is brought to the episode
+  /// up next once its card exists. Focus only scrolls on arrival, so a mouse
+  /// or a touch would otherwise see the list from its top.
+  bool _showNextUpEpisode = false;
+  final _nextUpEpisodeKey = GlobalKey();
   String? _selectedTabId;
   String? _lastItemId;
   bool _tabPickedByUser = false;
@@ -1598,6 +1604,23 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   bool _initializedExpandedSeasons = false;
 
   /// All episodes of a Series grouped into collapsible season containers.
+  /// Once per opening of the tab. Runs after the tab's own scroll to its
+  /// content, which it replaces.
+  void _scrollToNextUpEpisode() {
+    if (!_showNextUpEpisode) return;
+    _showNextUpEpisode = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _nextUpEpisodeKey.currentContext;
+      if (!mounted || context == null) return;
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.2,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
+
   Widget _seriesEpisodesTab(BuildContext context, AggregatedItem item) {
     final l10n = AppLocalizations.of(context);
     final episodes = _vm.seriesEpisodes;
@@ -1691,13 +1714,16 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: eps.map((episode) {
+                final isNextUp = episode.id == _vm.nextUp?.id;
+                if (isNextUp) _scrollToNextUpEpisode();
                 return Padding(
+                  key: isNextUp ? _nextUpEpisodeKey : null,
                   padding: const EdgeInsets.only(bottom: 8),
                   child: DetailEpisodeCard(
                     episode: episode,
                     imageApi: _vm.imageApi,
                     onChanged: () => _vm.load(),
-                    isActive: episode.id == _vm.nextUp?.id,
+                    isActive: isNextUp,
                   ),
                 );
               }).toList(),
@@ -5299,6 +5325,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       final tabs = _tabsFor(item, l10n);
       if (index >= 0 && index < tabs.length) {
         _selectedTabId = tabs[index].id;
+        _showNextUpEpisode = tabs[index].id == 'episodes';
       }
     }
     setState(() => _selectedTab = index);
