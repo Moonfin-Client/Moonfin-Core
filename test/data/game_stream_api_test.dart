@@ -14,6 +14,24 @@ MoonbaseGamesApi _api(
 );
 
 void main() {
+  test('a RomM game detail reads its stream offer', () {
+    final streams = GameDetail.fromJson({
+      'id': 'romm-42',
+      'stream': {'label': 'DuckStation'},
+    });
+    expect(streams.stream?.available, isTrue);
+    expect(streams.stream?.label, 'DuckStation');
+
+    final relink = GameDetail.fromJson({
+      'id': 'romm-42',
+      'stream': {'needsRelink': true},
+    });
+    expect(relink.stream?.available, isFalse);
+    expect(relink.stream?.needsRelink, isTrue);
+
+    expect(GameDetail.fromJson({'id': 'game'}).stream, isNull);
+  });
+
   test('stream calls go to the game\'s Stream routes', () async {
     final calls = <String>[];
     final api = _api((options, handler) {
