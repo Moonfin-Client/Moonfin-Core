@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "id": "fixture_8bit_hero",
+  "displayName": "8-bit Hero",
+  "fontFamily": "EightBitHero",
+  "navColorCycle": [
+    "#FFEF7D57",
+    "#FFFFCD75",
+    "#FFA7F070",
+    "#FF41A6F6"
+  ],
+  "isPixel": true,
+  "colors": {
+    "background": "#FF1A1C2C",
+    "onBackground": "#FFF4F4F4",
+    "surface": "#FF333C57",
+    "onSurface": "#FFF4F4F4",
+    "surfaceVariant": "#FF566C86",
+    "scrim": "#CC1A1C2C",
+    "accent": "#FFEF7D57",
+    "onAccent": "#FF1A1C2C",
+    "buttonNormal": "#FF29366F",
+    "buttonFocused": "#FFFFCD75",
+    "buttonDisabled": "#FF333C57",
+    "buttonActive": "#FFEF7D57",
+    "onButtonNormal": "#FFF4F4F4",
+    "onButtonFocused": "#FF1A1C2C",
+    "onButtonDisabled": "#FF566C86",
+    "inputBackground": "#FF333C57",
+    "inputFocused": "#FF333C57",
+    "inputBorder": "#FF566C86",
+    "inputBorderFocused": "#FFFFCD75",
+    "rangeTrack": "#FF333C57",
+    "rangeProgress": "#FFA7F070",
+    "rangeThumb": "#FFFFCD75",
+    "seekbarBuffered": "#CC333C57",
+    "badgeBackground": "#FFB13E53",
+    "onBadge": "#FFF4F4F4",
+    "badgeUnplayed": "#FF41A6F6",
+    "badgeWatched": "#FF38B764",
+    "recordingActive": "#FFB13E53",
+    "recordingScheduled": "#FFFFCD75"
+  },
+  "borders": {
+    "cardBorder": {
+      "color": "#FF566C86",
+      "width": 2.0
+    },
+    "chipBorder": {
+      "color": "#FFF4F4F4",
+      "width": 2.0
+    },
+    "focusBorder": {
+      "color": "#FFFFCD75",
+      "width": 3.0
+    },
+    "cardRadius": 0.0,
+    "chipRadius": 0.0,
+    "chipBackground": "#FF29366F",
+    "focusGlow": [
+      {
+        "color": "#99FFCD75",
+        "blurRadius": 0.0,
+        "spreadRadius": 0.0,
+        "offsetX": 4.0,
+        "offsetY": 4.0
+      }
+    ],
+    "navBorder": {
+      "color": "#FF566C86",
+      "width": 2.0
+    }
+  },
+  "semantic": {
+    "statusAvailable": "#FF38B764",
+    "statusRequested": "#FF5D275D",
+    "statusPending": "#FFFFCD75",
+    "statusDownloading": "#FF41A6F6",
+    "statusError": "#FFB13E53",
+    "mediaTypeBadgeMovie": "#FF3B5DC9",
+    "mediaTypeBadgeShow": "#FFB13E53"
+  },
+  "book": {
+    "background": "#FF0F182A",
+    "accent": "#FF32B9E8",
+    "mutedText": "#FF9EDBFF",
+    "primaryText": "#FFDCEFFF",
+    "sectionTitle": "#FFFFE6C3",
+    "divider": "#223E5F82",
+    "placeholder": "#FF2C77B7",
+    "shadow": "#24000000",
+    "gradientTop": "#FF18263D",
+    "gradientBottom": "#FF0B1424",
+    "inactiveChip": "#556388A8",
+    "placeholderPalette": [
+      "#FF1A5C9A",
+      "#FF2E7D32",
+      "#FF6A1B9A",
+      "#FF00695C",
+      "#FFC62828",
+      "#FF4527A0",
+      "#FF558B2F",
+      "#FF283593",
+      "#FF4E342E",
+      "#FF00838F"
+    ]
+  }
+}

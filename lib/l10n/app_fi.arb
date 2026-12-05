@@ -2064,7 +2064,7 @@
     "@readerFallbackModeActive": {
         "description": "Title for fallback reader mode"
     },
-    "platformCannotHostDocumentEngine": "Tämä alusta ei voi isännöidä {extension} tiedostojen upotettua asiakirjamoottoria.",
+    "platformCannotHostDocumentEngine": "Tämä alusta ei tue {extension}tiedostojen upotettua dokumenttimoottoria.",
     "@platformCannotHostDocumentEngine": {
         "description": "Fallback description when platform lacks document engine",
         "placeholders": {
@@ -13940,7 +13940,7 @@
     "@shortcutSkipSegment": {
         "description": "Player shortcut action that presses the skip intro or credits button while it is showing"
     },
-    "buttonShownInSyncPlayGroup": "Näkyy vain, kun olet watch partyssä",
+    "buttonShownInSyncPlayGroup": "Näkyy vain, kun olet watch partyissä",
     "@buttonShownInSyncPlayGroup": {
         "description": "Hint under the SyncPlay and Watch with group buttons in the button settings, which only appear once the user has joined a group"
     },
@@ -16113,7 +16113,7 @@
     "@watchPartyVoteHelp": {
         "description": "Under the host's vote list in a Watch Party"
     },
-    "watchPartyGuestVoteHelp": "Äänestä sitä, mitä haluat katsoa. Juontaja toistaa yhden valinnan.",
+    "watchPartyGuestVoteHelp": "Äänestä sitä, mitä haluat katsoa. Järjestäjä toistaa yhden valinnan.",
     "@watchPartyGuestVoteHelp": {
         "description": "Under a guest's vote list in a Watch Party"
     },
@@ -16150,11 +16150,11 @@
     "@watchPartyRoomCode": {
         "description": "Label for a Watch Party room's join code"
     },
-    "watchPartyStart": "Aloita Watch Party",
+    "watchPartyStart": "Aloita watch partyt",
     "@watchPartyStart": {
         "description": "Button that opens a new Watch Party room"
     },
-    "watchPartyPickTitle": "Avaa elokuva tai sarja ja valitse ”Katso ryhmän kanssa” -vaihtoehto, jotta voit valita, mitä kaikki katsovat.",
+    "watchPartyPickTitle": "Avaa jokin nimike ja katso ryhmän kanssa vaihtoehto jotta voit valita mitä kaikki katsovat.",
     "@watchPartyPickTitle": {
         "description": "How a Watch Party host picks what to watch"
     },
@@ -19908,5 +19908,331 @@
     "backdropDuration": "Taustan kesto",
     "@backdropDuration": {
         "description": "Setting for how long each backdrop image is displayed before cycling to the next on the details screen"
+    },
+    "goToAlbum": "Siirry albumiin",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "Siirry Artistiin",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "goToAlbumOrArtist": "Siirry albumiin tai artistiin",
+    "@goToAlbumOrArtist": {
+        "description": "Tooltip of the Now Playing button that lists the playing track's album and artists to open"
+    },
+    "recommendationSystemHybrid": "Hybridi",
+    "@recommendationSystemHybrid": {
+        "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
+    },
+    "downloadQualityMedium": "Keskikokoinen",
+    "@downloadQualityMedium": {
+        "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
+    },
+    "downloadQualityMobile": "mobiili",
+    "@downloadQualityMobile": {
+        "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
+    },
+    "focusColorThemeDefault": "Oletusteema",
+    "@focusColorThemeDefault": {
+        "description": "Focus border color option that uses the active theme's own focus color"
+    },
+    "themePreview": "Esikatselu",
+    "@themePreview": {
+        "description": "Button that draws a theme on screen without saving it"
+    },
+    "themePreviewKeep": "Säilytä",
+    "@themePreviewKeep": {
+        "description": "Button in the theme preview bar that picks the theme being previewed"
+    },
+    "readerLayoutVertical": "Pystysuora",
+    "@readerLayoutVertical": {
+        "description": "Comic reader layout where pages run down one long strip you scroll, like a webtoon"
+    },
+    "readerRightToLeft": "Oikealta vasemmalle (manga)",
+    "@readerRightToLeft": {
+        "description": "Comic reader reading direction where pages turn right to left, as in manga"
+    },
+    "readerLeftToRight": "Vasemmalta oikealle",
+    "@readerLeftToRight": {
+        "description": "Comic reader reading direction where pages turn left to right"
+    },
+    "readerContents": "Sisältö",
+    "@readerContents": {
+        "description": "Book reader button and panel listing chapters, bookmarks and highlights"
+    },
+    "readerThemeOriginal": "Alkuperäinen",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerThemePaper": "Paperi",
+    "@readerThemePaper": {
+        "description": "Book reader page color, a warm sepia like old paper"
+    },
+    "readerThemeQuiet": "Hiljainen",
+    "@readerThemeQuiet": {
+        "description": "Book reader page color, a soft dark gray"
+    },
+    "readerThemeCalm": "Rauhallinen",
+    "@readerThemeCalm": {
+        "description": "Book reader page color, a soft warm tone"
+    },
+    "readerThemeNight": "Yö",
+    "@readerThemeNight": {
+        "description": "Book reader page color, black with light text"
+    },
+    "readerFontSystem": "Järjestelmä",
+    "@readerFontSystem": {
+        "description": "Book reader font choice that uses the device font"
+    },
+    "readerFontSerif": "Serif",
+    "@readerFontSerif": {
+        "description": "Book reader font choice for a serif typeface"
+    },
+    "readerFontSans": "Sans",
+    "@readerFontSans": {
+        "description": "Book reader font choice for a sans serif typeface"
+    },
+    "readerFontMono": "Mono",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerJustify": "Tasaa",
+    "@readerJustify": {
+        "description": "Book reader toggle that lines up text on both the left and right edges"
+    },
+    "readerBold": "Lihavoitu",
+    "@readerBold": {
+        "description": "Book reader toggle that makes all text heavier"
+    },
+    "readerInvertColors": "Käännä värit",
+    "@readerInvertColors": {
+        "description": "Comic reader button that swaps the page colors, white for black"
+    },
+    "timesUpMessageNamed": "{name}:n tili ei ole tällä hetkellä käytettävissä.",
+    "@timesUpMessageNamed": {
+        "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpBackIn": "{minutes, plural, =1{Takaisin 1 minuutin kuluttua} other{Takaisin {minutes} minuutin kuluttua}}",
+    "@timesUpBackIn": {
+        "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "downloadQualityHigh": "Korkea",
+    "@downloadQualityHigh": {
+        "description": "Download quality preset with the largest converted file, shown before its bitrate, like High • 4 Mbps"
+    },
+    "downloadQualityLow": "Alhainen",
+    "@downloadQualityLow": {
+        "description": "Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps"
+    },
+    "bitrateValueKbps": "{kbps} kbps",
+    "@bitrateValueKbps": {
+        "description": "Bitrate label in kilobits per second, like 500 kbps",
+        "placeholders": {
+            "kbps": {
+                "type": "int"
+            }
+        }
+    },
+    "actionButtonsOnScreenCappedDescription": "Stage sovelluksessa on enintään 5 painiketta, Quick Lookissa 6 ja Frostissa 5 tai 6 näytöstä riippuen. Loput löytyvät lisää kohdasta.",
+    "@actionButtonsOnScreenCappedDescription": {
+        "description": "Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row"
+    },
+    "detailSectionMinimalistFallbackSubtitle": "Näkyy sivuilla Minimalistisina osoittimina Kohokohtiin",
+    "@detailSectionMinimalistFallbackSubtitle": {
+        "description": "Subtitle under a Details section switch that the Minimalist style only shows on the pages it leaves to the Spotlight style"
+    },
+    "themeStoreNetworkErrorMessage": "Tätä teemaa ei voitu ladata. Tarkista verkkoyhteytesi ja yritä uudelleen.",
+    "@themeStoreNetworkErrorMessage": {
+        "description": "Shown when a Theme Store theme can't be downloaded because the network failed"
+    },
+    "savedThemesListDescription": "Palvelimeltasi peräisin olevat teemat sekä Teemakaupasta tallentamasi teemat. Täältä voi poistaa vain Teemakaupasta ladattuja teemoja.",
+    "@savedThemesListDescription": {
+        "description": "Description at the top of the Saved Themes screen, which lists server and Theme Store themes"
+    },
+    "themePreviewRevert": "Palauta",
+    "@themePreviewRevert": {
+        "description": "Button in the theme preview bar that goes back to the theme shown before the preview"
+    },
+    "themeLayoutPromptTitle": "{themeName} sillä on oma ulkoasunsa",
+    "@themeLayoutPromptTitle": {
+        "description": "Title of the question asked after picking a theme that comes with its own layout settings",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "themeLayoutPromptMessage": "Käytetäänkö samaa asettelua myös tällä laitteella? Se muuttuu: {settings}.",
+    "@themeLayoutPromptMessage": {
+        "description": "Body of the theme layout question. settings is a comma separated list of the setting names it would change",
+        "placeholders": {
+            "settings": {
+                "type": "String"
+            }
+        }
+    },
+    "themeLayoutUse": "Käytä sen asettelua",
+    "@themeLayoutUse": {
+        "description": "Button that applies a picked theme's layout settings on this device"
+    },
+    "themeLayoutKeepMine": "Pidä omani",
+    "@themeLayoutKeepMine": {
+        "description": "Button that keeps the user's own layout settings after picking a theme that has its own"
+    },
+    "themeLayoutRestore": "Palauta edellinen asettelu",
+    "@themeLayoutRestore": {
+        "description": "Theme screen action that puts back the layout settings a theme's layout replaced"
+    },
+    "atmosSpeakerLayout": "Atmos kaiuttimien sijoittelu",
+    "@atmosSpeakerLayout": {
+        "description": "Apple TV setting for the Dolby Atmos speaker layout of the receiver or soundbar. Atmos is a product name"
+    },
+    "atmosSpeakerLayoutDescription": "Säilyttää Dolby Atmos tuen videoissa, jotka Apple TV purkaa itse, kuten AV1-formaatissa. Valitse vastaanottimesi tai soundbarisi kaiutinjärjestys tai jätä asetus pois päältä, jos laitteessa ei ole Atmos-tukea.",
+    "@atmosSpeakerLayoutDescription": {
+        "description": "Description for the Atmos speaker layout setting. Atmos and AV1 are names and stay as is"
+    },
+    "quickSubtitleToggle": "Tekstityksen nopea kytkeminen päälle/pois",
+    "@quickSubtitleToggle": {
+        "description": "Setting title for one-press subtitle toggling"
+    },
+    "quickSubtitleToggleDescriptionTv": "Paina Up-näppäintä, kun ohjauspainikkeet ovat piilossa, tai paina lyhyesti CC-kaukosäätimen painiketta kytkeäksesi tekstityksen päälle tai pois päältä. Paina CC-painiketta pitkään valitaksesi ääniraidan.",
+    "@quickSubtitleToggleDescriptionTv": {
+        "description": "Description for quick subtitle toggle on TV devices"
+    },
+    "quickSubtitleToggleDescriptionMobile": "Napauta tekstityspainiketta kytkeäksesi tekstityksen päälle tai pois päältä. Paina painiketta pitkään valitaksesi ääniraidan.",
+    "@quickSubtitleToggleDescriptionMobile": {
+        "description": "Description for quick subtitle toggle on mobile devices"
+    },
+    "quickSubtitleToggleDescriptionDesktop": "Paina C-näppäintä tai napsauta tekstityspainiketta, jotta voit kytkeä tekstityksen päälle tai pois päältä. Paina painiketta pitkään, jotta voit valita ääniraidan.",
+    "@quickSubtitleToggleDescriptionDesktop": {
+        "description": "Description for quick subtitle toggle on desktop and web"
+    },
+    "quickSubtitleToggleToast": "Ilmoitus tekstityksen näyttämisestä tai piilottamisesta",
+    "@quickSubtitleToggleToast": {
+        "description": "Setting title for showing a toast when quick-toggling subtitles"
+    },
+    "quickSubtitleToggleToastDescription": "Näytä lyhyt ilmoitus, kun tekstitystä kytketään nopeasti päälle tai pois päältä.",
+    "@quickSubtitleToggleToastDescription": {
+        "description": "Description for showing a toast when quick-toggling subtitles"
+    },
+    "playerSubtitlesOff": "Tekstitys: Pois päältä",
+    "@playerSubtitlesOff": {
+        "description": "Player toast shown when subtitles are toggled off"
+    },
+    "playerSubtitlesOn": "Tekstitykset: {track}",
+    "@playerSubtitlesOn": {
+        "description": "Player toast shown when subtitles are toggled on",
+        "placeholders": {
+            "track": {
+                "type": "String"
+            }
+        }
+    },
+    "playerNoSubtitlesAvailable": "Tekstityksiä ei ole saatavilla",
+    "@playerNoSubtitlesAvailable": {
+        "description": "Player toast shown when quick-toggling subtitles on media with no subtitle tracks"
+    },
+    "setupTopNavbarStyleQuestion": "Miltä yläpalkin pitäisi näyttää?",
+    "@setupTopNavbarStyleQuestion": {
+        "description": "Setup question asking which style the top navigation bar should use"
+    },
+    "setupSidebarStyleQuestion": "Miltä sivupalkin pitäisi näyttää?",
+    "@setupSidebarStyleQuestion": {
+        "description": "Setup question asking which style the left navigation sidebar should use"
+    },
+    "readerLayoutSingle": "Yksittäinen",
+    "@readerLayoutSingle": {
+        "description": "Comic reader layout showing one page at a time"
+    },
+    "readerLayoutTwoPage": "Kaksisivuinen",
+    "@readerLayoutTwoPage": {
+        "description": "Comic reader layout showing two pages side by side, like an open book"
+    },
+    "readerThumbnails": "Pikkukuvat",
+    "@readerThumbnails": {
+        "description": "Comic reader button that shows or hides a strip of small page previews"
+    },
+    "readerHighlight": "Kohokohta",
+    "@readerHighlight": {
+        "description": "Action that saves the selected text of a book as a highlight"
+    },
+    "readerHighlightSaved": "Kohokohta tallennettu",
+    "@readerHighlightSaved": {
+        "description": "Message shown after the selected text of a book was saved as a highlight"
+    },
+    "readerTextSelected": "Valittu teksti",
+    "@readerTextSelected": {
+        "description": "Message shown while text is selected in a book, next to the Highlight action"
+    },
+    "readerSearchInDocument": "Aloita haku asiakirjasta",
+    "@readerSearchInDocument": {
+        "description": "Hint in the search field of the PDF reader"
+    },
+    "readerHighlights": "Kohokohdat",
+    "@readerHighlights": {
+        "description": "Tab in the book reader contents panel listing the saved highlights"
+    },
+    "readerNoHighlights": "Ei vielä kohokohtia",
+    "@readerNoHighlights": {
+        "description": "Shown in the book reader contents panel before any text was highlighted"
+    },
+    "readerSettings": "Lukuasetukset",
+    "@readerSettings": {
+        "description": "Tooltip of the book reader button that opens text size, font and page color settings"
+    },
+    "readerScroll": "Vieritä",
+    "@readerScroll": {
+        "description": "Book reader toggle that scrolls through the book instead of turning pages"
+    },
+    "readerMarkRead": "Merkitse luetuksi",
+    "@readerMarkRead": {
+        "description": "Book reader contents panel action that marks the book as finished"
+    },
+    "readerReload": "Lataa uudelleen",
+    "@readerReload": {
+        "description": "Book reader contents panel action that downloads and opens the book again"
+    },
+    "readerFontBook": "Kirja",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "readerZoom": "Zoom",
+    "@readerZoom": {
+        "description": "Comic reader button on TV that zooms into the page, which the remote then moves around"
+    },
+    "readerLinkFailed": "Tätä linkkiä ei voitu avata",
+    "@readerLinkFailed": {
+        "description": "Message shown when a web or mail link in a book can't be opened on this device"
+    },
+    "readerFitPage": "Sovita sivu",
+    "@readerFitPage": {
+        "description": "Comic reader button showing the whole page on screen"
+    },
+    "readerFitWidth": "Sovita leveys",
+    "@readerFitWidth": {
+        "description": "Comic reader button making the page as wide as the screen, scrolling down through it"
+    },
+    "readerFitHeight": "Sovita korkeus",
+    "@readerFitHeight": {
+        "description": "Comic reader button making the page as tall as the screen, scrolling across it"
+    },
+    "readerReadNextIssue": "Lue seuraava numero",
+    "@readerReadNextIssue": {
+        "description": "Button at the end of a comic that opens the next issue in the series"
+    },
+    "readerPdfWrongPassword": "Tuo salasana ei avaa tätä PDF tiedostoa",
+    "@readerPdfWrongPassword": {
+        "description": "Shown under the password field when the password typed for a locked PDF was wrong"
     }
 }

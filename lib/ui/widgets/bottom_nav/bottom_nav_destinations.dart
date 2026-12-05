@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/bottom_nav_tabs.dart';
@@ -40,7 +41,7 @@ String bottomNavHubActionLabel(
 }) =>
     switch (action) {
       BottomNavHubAction.saved => l10n.savedMedia,
-      BottomNavHubAction.shuffle => l10n.shuffle,
+      BottomNavHubAction.shuffle => l10n.shufflePickSurprise,
       BottomNavHubAction.syncPlay => l10n.watchParties,
       BottomNavHubAction.quickConnect =>
         silo ? l10n.siloApproveSignIn : l10n.quickConnect,
@@ -66,7 +67,7 @@ String bottomNavbarStyleHint(AppLocalizations l10n, BottomNavbarStyle style) =>
 
 IconData bottomNavHubActionIcon(BottomNavHubAction action) => switch (action) {
       BottomNavHubAction.saved => Icons.download_for_offline,
-      BottomNavHubAction.shuffle => Icons.shuffle_rounded,
+      BottomNavHubAction.shuffle => Symbols.featured_seasonal_and_gifts_rounded,
       BottomNavHubAction.syncPlay => Icons.groups_rounded,
       BottomNavHubAction.quickConnect => Icons.devices,
       BottomNavHubAction.remoteControl => Icons.settings_remote_rounded,

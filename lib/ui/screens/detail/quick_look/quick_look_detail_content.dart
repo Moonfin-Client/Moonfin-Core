@@ -527,6 +527,7 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
       fullWidthPrimary: !landscape,
       overflowAsMenu: true,
       maxVisibleButtonsOverride: prefLimit > 0 ? math.min(prefLimit + 1, 6) : 6,
+      capsAll: true,
       actionsExpanded: widget.actionsExpanded,
       onActionsExpandedChanged: widget.onActionsExpandedChanged,
       omitTrackButtons: true,

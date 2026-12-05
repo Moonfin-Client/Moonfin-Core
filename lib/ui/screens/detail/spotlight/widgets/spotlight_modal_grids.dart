@@ -150,12 +150,11 @@ class SpotlightMediaGridSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final edgeGlow = AppColorScheme.edgeGlow;
     final cardExpansion = prefs.get(UserPreferences.cardFocusExpansion);
-    final focusColor = isNeon
-        ? AppColorScheme.accent
-        : Color(prefs.get(UserPreferences.focusColor).colorValue);
-    final titleColor = isNeon ? AppColorScheme.accent : null;
+    final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
+    final titleColor =
+        AppColorScheme.accentTitles ? AppColorScheme.accent : null;
     final watchedBehavior = prefs.get(UserPreferences.watchedIndicatorBehavior);
     final seerrStyle = seerrBadgeStyle(prefs);
 
@@ -223,7 +222,7 @@ class SpotlightMediaGridSection extends StatelessWidget {
                       focusNode: i == 0 ? firstFocusNode : null,
                       focusColor: focusColor,
                       cardFocusExpansion: cardExpansion,
-                      suppressFocusGlow: isNeon,
+                      suppressFocusGlow: edgeGlow,
                       watchedBehavior: isSeerrItem
                           ? WatchedIndicatorBehavior.never
                           : watchedBehavior,
@@ -255,8 +254,8 @@ class SpotlightMediaGridSection extends StatelessWidget {
                                   borderRadius:
                                       ThemeRegistry.active.borders.cardRadius,
                                   border: Border.all(
-                                    color: isNeon
-                                        ? const Color(0xFF00FFFF)
+                                    color: edgeGlow
+                                        ? AppColorScheme.accentSecondary
                                         : AppColorScheme.accent
                                               .withValues(alpha: 0.7),
                                     width: 1.5,
@@ -303,11 +302,9 @@ class SpotlightSeerrGridSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final edgeGlow = AppColorScheme.edgeGlow;
     final cardExpansion = prefs.get(UserPreferences.cardFocusExpansion);
-    final focusColor = isNeon
-        ? AppColorScheme.accent
-        : Color(prefs.get(UserPreferences.focusColor).colorValue);
+    final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -345,7 +342,7 @@ class SpotlightSeerrGridSection extends StatelessWidget {
                       focusNode: i == 0 ? firstFocusNode : null,
                       focusColor: focusColor,
                       cardFocusExpansion: cardExpansion,
-                      suppressFocusGlow: isNeon,
+                      suppressFocusGlow: edgeGlow,
                       seerrMediaType: entry.mediaType,
                       seerrStatus: entry.mediaInfo?.status,
                       onFocus: () => spotlightScrollCellIntoView(cellContext),
@@ -466,10 +463,7 @@ class _SpotlightPersonCellState extends State<_SpotlightPersonCell>
     with FocusStateMixin {
   @override
   Widget build(BuildContext context) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
-    // The detail screens paint neon focus in the accent rather than the
-    // theme's focus border colour the mixin returns.
-    final accent = isNeon ? AppColorScheme.accent : focusColor;
+    final accentTitles = AppColorScheme.accentTitles;
     final avatarRadius = (widget.width / 2 - 10).clamp(28.0, 45.0);
 
     return MouseRegion(
@@ -510,7 +504,9 @@ class _SpotlightPersonCellState extends State<_SpotlightPersonCell>
                       shape: BoxShape.circle,
                       border: Border.fromBorderSide(
                         ThemeRegistry.active.borders.focusBorder.copyWith(
-                          color: showFocusBorder ? accent : Colors.transparent,
+                          color: showFocusBorder
+                              ? focusColor
+                              : Colors.transparent,
                           width: 1.5,
                         ),
                       ),
@@ -534,7 +530,7 @@ class _SpotlightPersonCellState extends State<_SpotlightPersonCell>
                   Text(
                     widget.name,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: isNeon
+                      color: accentTitles
                           ? AppColorScheme.accent
                           : AppColorScheme.onSurface,
                       fontWeight: FontWeight.w600,
@@ -547,8 +543,8 @@ class _SpotlightPersonCellState extends State<_SpotlightPersonCell>
                     Text(
                       widget.role!,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: isNeon
-                            ? AppColorScheme.onSurface
+                        color: accentTitles
+                            ? AppColorScheme.accentSecondary
                             : AppColorScheme.onSurface.withValues(alpha: 0.6),
                         fontSize: 11,
                       ),

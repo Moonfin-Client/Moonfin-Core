@@ -553,7 +553,8 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
 
   /// Full-bleed cinematic backdrop. Layered scrims keep the hero text
   /// readable, and the background blur preference is consumed as a darkening
-  /// opacity.
+  /// opacity. With the backdrop switched off only the plain background is
+  /// left.
   Widget _buildBackdrop(bool landscape, String? backdropUrl) {
     final base = AppColorScheme.background;
     final item = _vm.item;
@@ -565,7 +566,9 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
             tag: item.backdropImageTags.first,
           )
         : null;
-    final url = item?.type == 'Person'
+    final url = !widget.prefs.get(UserPreferences.detailsBackdropEnabled)
+        ? null
+        : item?.type == 'Person'
         ? _personBackdropUrl
         : (backdropUrl ?? itemBackdrop);
     final blurAmount = widget.prefs
@@ -594,7 +597,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
               errorWidget: (context, url, error) => const SizedBox.shrink(),
             ),
           ),
-          ColoredBox(color: Colors.black.withValues(alpha: alpha)),
+          ColoredBox(color: AppColorScheme.scrim.withValues(alpha: alpha)),
         ],
         if (landscape) ...[
           BakedGradient(
@@ -664,7 +667,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
   // ---------------------------------------------------------------------------
   // Hero pieces
 
-  Color get _titleColor => ThemeRegistry.active.id == ThemeRegistry.neonPulseId
+  Color get _titleColor => AppColorScheme.accentTitles
       ? AppColorScheme.accent
       : Colors.white;
 
@@ -1024,13 +1027,12 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
   }
 
   Widget _techChip(ThemeData theme, String label) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         border: Border.fromBorderSide(
           ThemeRegistry.active.borders.chipBorder.copyWith(
-            color: isNeon
+            color: AppColorScheme.edgeGlow
                 ? AppColorScheme.accent.withValues(alpha: 0.7)
                 : Colors.white.withValues(alpha: 0.3),
           ),
@@ -1109,7 +1111,6 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
 
   Widget _buildPersonHeader(BuildContext context, AggregatedItem item) {
     final textTheme = Theme.of(context).textTheme;
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
     final focusColor = Color(
       widget.prefs.get(UserPreferences.focusColor).colorValue,
     );
@@ -1122,7 +1123,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: isNeon ? AppColorScheme.accent : focusColor,
+              color: focusColor,
               width: 3.0,
             ),
           ),
@@ -1177,12 +1178,13 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
       widget.selectedMediaSourceId,
     );
     final showTech =
-        !isPerson && widget.prefs.get(UserPreferences.detailShowTechnicalDetails);
+        !isPerson && widget.prefs.effectiveDetailShowTechnicalDetails;
     final techRow = showTech
         ? _buildTechnicalDetailsRow(context, item, selectedSource)
         : null;
     final showRatings =
         !isPerson &&
+        widget.prefs.effectiveShowDetailRatings &&
         (_vm.ratings.isNotEmpty ||
             item.communityRating != null ||
             item.criticRating != null ||

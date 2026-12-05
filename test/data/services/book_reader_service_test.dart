@@ -154,4 +154,129 @@ void main() {
     expect(BookReaderService.fileName(item), 'Dune');
     expect(BookReaderService.detectExtension(item), isNull);
   });
+
+  test('a dot in a title is no format, so the container decides', () {
+    final item = _book({'Name': 'Saga Vol. 2', 'Container': 'cbz'});
+
+    expect(BookReaderService.detectExtension(item), 'cbz');
+  });
+
+  test('a title that ends in a real format still names it', () {
+    expect(BookReaderService.detectExtension(_book({'Name': 'Dune.epub'})), 'epub');
+  });
+
+  test('comic pages sort by number and skip macOS resource forks', () {
+    final names = [
+      '__MACOSX/Issue 1/._page2.jpg',
+      'Issue 1/page10.jpg',
+      'Issue 1/.thumb.png',
+      'Issue 1/Page2.JPG',
+      'Issue 1/page1.png',
+      'Issue 1/ComicInfo.xml',
+    ].where(BookReaderService.isComicPageName).toList()
+      ..sort(BookReaderService.compareComicPageNames);
+
+    expect(names, ['Issue 1/page1.png', 'Issue 1/Page2.JPG', 'Issue 1/page10.jpg']);
+  });
+
+  group('ComicInfo.xml', () {
+    test('manga read right to left, double pages and page shapes', () {
+      final info = BookReaderService.parseComicInfo('''
+<?xml version="1.0"?>
+<ComicInfo>
+  <Series>Test</Series>
+  <Manga>YesAndRightToLeft</Manga>
+  <Pages>
+    <Page Image="0" Type="FrontCover" ImageWidth="800" ImageHeight="1200" />
+    <Page Image="3" DoublePage="True" ImageWidth="1600" ImageHeight="1200"/>
+  </Pages>
+</ComicInfo>''')!;
+
+      expect(info.rightToLeft, isTrue);
+      expect(info.doublePages, {3});
+      expect(info.aspects[0], closeTo(0.667, 0.001));
+      expect(info.aspects[3], closeTo(1.333, 0.001));
+    });
+
+    test('a manga flag alone is no reading direction', () {
+      expect(
+        BookReaderService.parseComicInfo(
+          '<ComicInfo><Manga>Yes</Manga></ComicInfo>',
+        ),
+        isNull,
+      );
+    });
+  });
+
+  test('spreads keep the cover and wide pages alone', () {
+    expect(BookReaderService.comicSpreads(7, (_) => false), [
+      (0, null),
+      (1, 2),
+      (3, 4),
+      (5, 6),
+    ]);
+    // Page 3 is drawn across both sides, so 2 has no partner after it.
+    expect(BookReaderService.comicSpreads(7, (i) => i == 3), [
+      (0, null),
+      (1, 2),
+      (3, null),
+      (4, 5),
+      (6, null),
+    ]);
+  });
+
+  group('nextIssue', () {
+    AggregatedItem issue(
+      String id,
+      String name, {
+      int? index,
+      String? series,
+    }) => AggregatedItem(
+      id: id,
+      serverId: 's1',
+      rawData: {
+        'Type': 'Book',
+        'Name': name,
+        'Path': '/comics/$name.cbz',
+        'IndexNumber': ?index,
+        'SeriesName': ?series,
+      },
+    );
+
+    test('goes by number, then by name with numbers as numbers', () {
+      final books = [
+        issue('c', 'Saga 10'),
+        issue('a', 'Saga 2'),
+        issue('b', 'Saga 9'),
+      ];
+      expect(BookReaderService.nextIssue(books[1], books)?.id, 'b');
+      expect(BookReaderService.nextIssue(books[2], books)?.id, 'c');
+      expect(BookReaderService.nextIssue(books[0], books), isNull);
+
+      final numbered = [
+        issue('x', 'Zeta', index: 1),
+        issue('y', 'Alpha', index: 2),
+      ];
+      expect(BookReaderService.nextIssue(numbered[0], numbered)?.id, 'y');
+    });
+
+    test('skips other series and books that aren\'t comics', () {
+      final current = issue('a', 'Saga 1', series: 'Saga');
+      final books = [
+        current,
+        issue('b', 'Saga 1 Artbook', series: 'Saga Extras'),
+        AggregatedItem(
+          id: 'p',
+          serverId: 's1',
+          rawData: {
+            'Type': 'Book',
+            'Name': 'Saga 1.5',
+            'Path': '/c/Saga 1.5.pdf',
+          },
+        ),
+        issue('c', 'Saga 2', series: 'Saga'),
+      ];
+      expect(BookReaderService.nextIssue(current, books)?.id, 'c');
+    });
+  });
 }

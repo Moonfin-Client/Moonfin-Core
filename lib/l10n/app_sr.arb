@@ -13825,5 +13825,49 @@
     "originalTitleModeOff": "Искључено",
     "@originalTitleModeOff": {
         "description": "Option label to show only the localized title"
+    },
+    "goToAlbum": "Иди на албум",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "Иди на извођача",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "downloadQualityMedium": "Средње",
+    "@downloadQualityMedium": {
+        "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
+    },
+    "downloadQualityMobile": "Мобилни",
+    "@downloadQualityMobile": {
+        "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
+    },
+    "themePreview": "Преглед",
+    "@themePreview": {
+        "description": "Button that draws a theme on screen without saving it"
+    },
+    "themePreviewKeep": "Задржи",
+    "@themePreviewKeep": {
+        "description": "Button in the theme preview bar that picks the theme being previewed"
+    },
+    "readerLayoutVertical": "Усправно",
+    "@readerLayoutVertical": {
+        "description": "Comic reader layout where pages run down one long strip you scroll, like a webtoon"
+    },
+    "readerThemeOriginal": "Оригинални",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerThemeCalm": "Смирена",
+    "@readerThemeCalm": {
+        "description": "Book reader page color, a soft warm tone"
+    },
+    "readerFontMono": "Моно",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerFontBook": "Књига",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
     }
 }

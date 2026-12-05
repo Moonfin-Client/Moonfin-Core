@@ -16,6 +16,7 @@ import '../../../data/repositories/seerr_repository.dart';
 import '../../../data/services/seerr/seerr_discover_sliders.dart';
 import '../../../data/utils/playlist_utils.dart';
 import '../../../data/services/plugin_sync_service.dart';
+import '../../../preference/home_rows.dart';
 import '../../../preference/home_section_config.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
@@ -30,10 +31,13 @@ import '../../../util/server_url.dart';
 import '../../widgets/skeleton/skeleton_shimmer.dart';
 import '../../widgets/settings/clean_settings_typography.dart';
 import '../../widgets/settings/preference_tiles.dart';
+import '../../widgets/settings/settings_panel.dart';
 import '../../widgets/settings/settings_preview_scope.dart';
 import '../../widgets/settings/settings_section_header.dart';
+import 'live_preview/preview_row_options_home.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../util/signed_in_server_features.dart';
+import 'home_row_settings_screen.dart';
 import 'settings_app_bar.dart';
 
 const double _kHomeSectionTileRadius = 16;
@@ -103,6 +107,10 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
   final Map<String, FocusNode> _focusNodesByStableId = {};
   bool _isLoading = true;
   bool _showOverlay = true;
+
+  /// Arrange Rows on TV. While it's on, Select turns rows on and off and
+  /// Left and Right move them instead of opening a row's page.
+  bool _arranging = false;
 
   final Set<String> _emptySectionIds = {};
 
@@ -799,6 +807,8 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
   @override
   void initState() {
     super.initState();
+    _homeRowsShown = _prefs.homeRowsSettings;
+    _prefs.addListener(_homeRowsChanged);
     final all = _prefs.homeSectionsConfig;
     _mediaBarConfig = all
         .where((s) => s.type == HomeSectionType.mediaBar)
@@ -1486,8 +1496,18 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     }
   }
 
+  /// The rows' type lines read All rows, so they follow its changes.
+  late HomeRowsSettings _homeRowsShown;
+
+  void _homeRowsChanged() {
+    final rows = _prefs.homeRowsSettings;
+    if (rows == _homeRowsShown || !mounted) return;
+    setState(() => _homeRowsShown = rows);
+  }
+
   @override
   void dispose() {
+    _prefs.removeListener(_homeRowsChanged);
     for (final n in _focusNodesByStableId.values) {
       n.dispose();
     }
@@ -1631,8 +1651,9 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
 
     // Focus the row that slides into the toggled one's place, so ticking down
     // a group or unticking down the Enabled list keeps going. Inner rows of a
-    // merged tile aren't listed and keep their focus.
-    if (at < 0) return;
+    // merged tile aren't listed and keep their focus. Under a row's page the
+    // list is covered, so focus stays on the page.
+    if (at < 0 || ModalRoute.of(context)?.isCurrent == false) return;
     final neighborId = at + 1 < leaving.length
         ? leaving[at + 1]
         : (at > 0 ? leaving[at - 1] : null);
@@ -1958,10 +1979,13 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
           ],
         ),
         body: SettingsPreviewReporter(
-          describe: () => SettingsPreviewEntry(
-            title: l10n.homeRows,
-            prefKey: UserPreferences.homeSectionsJson.key,
-          ),
+          // Reports after a row's own reporter, so it names that row too.
+          describe: () =>
+              _focusedRowEntry(l10n) ??
+              SettingsPreviewEntry(
+                title: l10n.homeRows,
+                prefKey: UserPreferences.homeSectionsJson.key,
+              ),
           child: ExcludeFocus(
             excluding: _isLoading,
             child: IgnorePointer(
@@ -1989,17 +2013,22 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
     ];
     return CustomScrollView(
       slivers: [
+        const SliverToBoxAdapter(child: HomeRowsAllTiles()),
         SliverToBoxAdapter(child: SettingsSectionHeader(l10n.enabled)),
         SliverReorderableList(
           itemCount: enabledIndices.length,
           onReorderItem: (oldIndex, newIndex) =>
               _reorderEnabled(enabledIndices, oldIndex, newIndex),
           itemBuilder: (context, index) {
-            final row = _buildTouchRow(
-              context,
+            final row = _reportRow(
+              _sections[enabledIndices[index]],
+              _buildTouchRow(
+                context,
+                l10n,
+                enabledIndices[index],
+                dragIndex: index,
+              ),
               l10n,
-              enabledIndices[index],
-              dragIndex: index,
             );
             return PlatformDetection.useMobileUi
                 ? ReorderableDelayedDragStartListener(
@@ -2014,8 +2043,11 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
           visibleIndices,
           l10n,
           hasEnabledRows: enabledIndices.isNotEmpty,
-          rowBuilder: (context, sectionIndex) =>
-              _buildTouchRow(context, l10n, sectionIndex),
+          rowBuilder: (context, sectionIndex) => _reportRow(
+            _sections[sectionIndex],
+            _buildTouchRow(context, l10n, sectionIndex),
+            l10n,
+          ),
         ),
         SliverToBoxAdapter(
           child: SizedBox(height: 16 + MediaQuery.paddingOf(context).bottom),
@@ -2081,7 +2113,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
               ).colorScheme.surfaceContainerLow.withValues(alpha: 0.82),
               borderRadius: AppRadius.circular(_kHomeSectionTileRadius),
               border: Border.all(
-                color: const Color(0xFF00F0FF), // Neon cyan border
+                color: AppColorScheme.accentSecondary,
                 width: 1.5,
               ),
             ),
@@ -2107,17 +2139,6 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                             ),
                             minLeadingWidth: 44,
                             horizontalTitleGap: 14,
-                            leading: buildSettingsLeadingIconShell(
-                              context,
-                              icon: Icon(
-                                (section.enabled && !isEmpty)
-                                    ? Icons.check_box
-                                    : Icons.check_box_outline_blank,
-                              ),
-                              focused: false,
-                              iconColor: AppColorScheme.onSurface
-                                  .withValues(alpha: 0.78),
-                            ),
                             title: Text(
                               _labelFor(section, l10n),
                               style: const TextStyle(
@@ -2126,17 +2147,26 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                                 fontFamily: kCleanSettingsFontFamily,
                               ),
                             ),
-                            onTap: isEmpty
-                                ? null
-                                : () => _toggleSection(
-                                    sectionIndex,
-                                    !section.enabled,
-                                  ),
+                            subtitle: Text(
+                              _subtitleFor(section, l10n) ?? '',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontFamily: kCleanSettingsFontFamily,
+                                color: AppColorScheme.onSurface
+                                    .withValues(alpha: 0.7),
+                              ),
+                            ),
+                            onTap: _touchTap(section, sectionIndex, isEmpty),
+                            trailing: _touchTrailing(
+                              section,
+                              sectionIndex,
+                              isEmpty,
+                            ),
                           ),
                         ),
-                        const Divider(
+                        Divider(
                           height: 1,
-                          color: Color(0xFF00F0FF),
+                          color: AppColorScheme.accentSecondary,
                           indent: 16,
                           endIndent: 16,
                         ),
@@ -2154,17 +2184,6 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                             ),
                             minLeadingWidth: 44,
                             horizontalTitleGap: 14,
-                            leading: buildSettingsLeadingIconShell(
-                              context,
-                              icon: Icon(
-                                (nextUpSection.enabled && !isNextUpEmpty)
-                                    ? Icons.check_box
-                                    : Icons.check_box_outline_blank,
-                              ),
-                              focused: false,
-                              iconColor: AppColorScheme.onSurface
-                                  .withValues(alpha: 0.78),
-                            ),
                             title: Text(
                               _labelFor(nextUpSection, l10n),
                               style: const TextStyle(
@@ -2173,12 +2192,25 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                                 fontFamily: kCleanSettingsFontFamily,
                               ),
                             ),
-                            onTap: isNextUpEmpty
-                                ? null
-                                : () => _toggleSection(
-                                    nextUpIndex,
-                                    !nextUpSection.enabled,
-                                  ),
+                            subtitle: Text(
+                              _subtitleFor(nextUpSection, l10n) ?? '',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontFamily: kCleanSettingsFontFamily,
+                                color: AppColorScheme.onSurface
+                                    .withValues(alpha: 0.7),
+                              ),
+                            ),
+                            onTap: _touchTap(
+                              nextUpSection,
+                              nextUpIndex,
+                              isNextUpEmpty,
+                            ),
+                            trailing: _touchTrailing(
+                              nextUpSection,
+                              nextUpIndex,
+                              isNextUpEmpty,
+                            ),
                           ),
                         ),
                       ],
@@ -2190,9 +2222,9 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                       padding: const EdgeInsets.only(right: 16),
                       child: _dragHandle(
                         dragIndex,
-                        const Icon(
+                        Icon(
                           Icons.drag_handle,
-                          color: Color(0xFF00F0FF), // Neon cyan handle
+                          color: AppColorScheme.accentSecondary,
                         ),
                       ),
                     ),
@@ -2231,7 +2263,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
               ).colorScheme.surfaceContainerLow.withValues(alpha: 0.82),
               borderRadius: AppRadius.circular(_kHomeSectionTileRadius),
               border: Border.all(
-                color: const Color(0xFF00F0FF), // Neon cyan border
+                color: AppColorScheme.accentSecondary,
                 width: 1.5,
               ),
             ),
@@ -2257,17 +2289,6 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                             ),
                             minLeadingWidth: 44,
                             horizontalTitleGap: 14,
-                            leading: buildSettingsLeadingIconShell(
-                              context,
-                              icon: Icon(
-                                (section.enabled && !isEmpty)
-                                    ? Icons.check_box
-                                    : Icons.check_box_outline_blank,
-                              ),
-                              focused: false,
-                              iconColor: AppColorScheme.onSurface
-                                  .withValues(alpha: 0.78),
-                            ),
                             title: Text(
                               _labelFor(section, l10n),
                               style: const TextStyle(
@@ -2276,17 +2297,26 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                                 fontFamily: kCleanSettingsFontFamily,
                               ),
                             ),
-                            onTap: isEmpty
-                                ? null
-                                : () => _toggleSection(
-                                    sectionIndex,
-                                    !section.enabled,
-                                  ),
+                            subtitle: Text(
+                              _subtitleFor(section, l10n) ?? '',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontFamily: kCleanSettingsFontFamily,
+                                color: AppColorScheme.onSurface
+                                    .withValues(alpha: 0.7),
+                              ),
+                            ),
+                            onTap: _touchTap(section, sectionIndex, isEmpty),
+                            trailing: _touchTrailing(
+                              section,
+                              sectionIndex,
+                              isEmpty,
+                            ),
                           ),
                         ),
-                        const Divider(
+                        Divider(
                           height: 1,
-                          color: Color(0xFF00F0FF),
+                          color: AppColorScheme.accentSecondary,
                           indent: 16,
                           endIndent: 16,
                         ),
@@ -2304,17 +2334,6 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                             ),
                             minLeadingWidth: 44,
                             horizontalTitleGap: 14,
-                            leading: buildSettingsLeadingIconShell(
-                              context,
-                              icon: Icon(
-                                (sonarrSection.enabled && !isSonarrEmpty)
-                                    ? Icons.check_box
-                                    : Icons.check_box_outline_blank,
-                              ),
-                              focused: false,
-                              iconColor: AppColorScheme.onSurface
-                                  .withValues(alpha: 0.78),
-                            ),
                             title: Text(
                               _labelFor(sonarrSection, l10n),
                               style: const TextStyle(
@@ -2323,12 +2342,25 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                                 fontFamily: kCleanSettingsFontFamily,
                               ),
                             ),
-                            onTap: isSonarrEmpty
-                                ? null
-                                : () => _toggleSection(
-                                    sonarrIndex,
-                                    !sonarrSection.enabled,
-                                  ),
+                            subtitle: Text(
+                              _subtitleFor(sonarrSection, l10n) ?? '',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontFamily: kCleanSettingsFontFamily,
+                                color: AppColorScheme.onSurface
+                                    .withValues(alpha: 0.7),
+                              ),
+                            ),
+                            onTap: _touchTap(
+                              sonarrSection,
+                              sonarrIndex,
+                              isSonarrEmpty,
+                            ),
+                            trailing: _touchTrailing(
+                              sonarrSection,
+                              sonarrIndex,
+                              isSonarrEmpty,
+                            ),
                           ),
                         ),
                       ],
@@ -2340,9 +2372,9 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                       padding: const EdgeInsets.only(right: 16),
                       child: _dragHandle(
                         dragIndex,
-                        const Icon(
+                        Icon(
                           Icons.drag_handle,
-                          color: Color(0xFF00F0FF), // Neon cyan handle
+                          color: AppColorScheme.accentSecondary,
                         ),
                       ),
                     ),
@@ -2372,18 +2404,6 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
               contentPadding: _kHomeSectionTileContentPadding,
               minLeadingWidth: 44,
               horizontalTitleGap: 14,
-              leading: buildSettingsLeadingIconShell(
-                context,
-                icon: Icon(
-                  (section.enabled && !isEmpty)
-                      ? Icons.check_box
-                      : Icons.check_box_outline_blank,
-                ),
-                focused: false,
-                iconColor: AppColorScheme.onSurface.withValues(
-                  alpha: 0.78,
-                ),
-              ),
               title: Row(
                 children: [
                   Text(
@@ -2422,96 +2442,33 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                   ],
                 ],
               ),
-              subtitle: section.isPluginDynamic
-                  ? Text(
-                      _pluginSubtitle(section),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontFamily: kCleanSettingsFontFamily,
-                        color: AppColorScheme.onSurface.withValues(
-                          alpha: 0.7,
+              subtitle: switch (_subtitleFor(section, l10n)) {
+                final subtitle? => Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontFamily: kCleanSettingsFontFamily,
+                    color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+                  ),
+                ),
+                null => null,
+              },
+              onTap: _touchTap(section, sectionIndex, isEmpty),
+              trailing: _touchTrailing(
+                section,
+                sectionIndex,
+                isEmpty,
+                dragHandle: dragIndex == null
+                    ? null
+                    : _dragHandle(
+                        dragIndex,
+                        Icon(
+                          Icons.drag_handle,
+                          color: AppColorScheme.onSurface.withValues(
+                            alpha: 0.7,
+                          ),
                         ),
                       ),
-                    )
-                  : (_isAudioSectionType(section.type)
-                        ? Text(
-                            'Audio row',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontFamily: kCleanSettingsFontFamily,
-                              color: AppColorScheme.onSurface.withValues(
-                                alpha: 0.7,
-                              ),
-                            ),
-                          )
-                        : (_isSeerrSectionType(section.type)
-                              ? Text(
-                                  'Seerr Discovery Rows',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontFamily: kCleanSettingsFontFamily,
-                                    color: AppColorScheme.onSurface
-                                        .withValues(alpha: 0.7),
-                                  ),
-                                )
-                              : (_isImdbSectionType(section.type)
-                                    ? Text(
-                                        'IMDb List',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontFamily:
-                                              kCleanSettingsFontFamily,
-                                          color: AppColorScheme.onSurface
-                                              .withValues(alpha: 0.7),
-                                        ),
-                                      )
-                                    : ((_isTmdbSectionType(section.type) ||
-                                              externalCharts.containsKey(section.type))
-                                          ? Text(
-                                              externalCharts[section.type]?.label ?? 'TMDB Lists',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontFamily:
-                                                    kCleanSettingsFontFamily,
-                                                color: AppColorScheme
-                                                    .onSurface
-                                                    .withValues(
-                                                      alpha: 0.7,
-                                                    ),
-                                              ),
-                                            )
-                                          : (section.type == HomeSectionType.mdblistWatchingNow
-                                                ? Text(
-                                                    'MDBList',
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      fontFamily:
-                                                          kCleanSettingsFontFamily,
-                                                      color: AppColorScheme
-                                                          .onSurface
-                                                          .withValues(
-                                                            alpha: 0.7,
-                                                          ),
-                                                    ),
-                                                  )
-                                                : null))))),
-              onTap: isEmpty
-                  ? null
-                  : () => _toggleSection(sectionIndex, !section.enabled),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (dragIndex != null)
-                    _dragHandle(
-                      dragIndex,
-                      Icon(
-                        Icons.drag_handle,
-                        color: AppColorScheme.onSurface.withValues(
-                          alpha: 0.7,
-                        ),
-                      ),
-                    ),
-                ],
               ),
             ),
           ),
@@ -2530,11 +2487,15 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
 
     // [position] is the row's place in the Enabled list. Disabled rows have
     // none, so they don't move and don't take the first focus.
-    Widget buildRow(BuildContext context, int sectionIndex, {int? position}) {
+    Widget buildTile(BuildContext context, int sectionIndex, {int? position}) {
       final section = _sections[sectionIndex];
       final isEmpty = _emptySectionIds.contains(section.stableId);
-      final isFirst = position == null || position == 0;
-      final isLast = position == null || position == enabledIndices.length - 1;
+      // Rows only move while Arrange Rows is on.
+      final isFirst = !_arranging || position == null || position == 0;
+      final isLast =
+          !_arranging ||
+          position == null ||
+          position == enabledIndices.length - 1;
       final autofocus = position == 0;
       final mergeEnabled = _prefs.get(
         UserPreferences.mergeContinueWatchingNextUp,
@@ -2584,20 +2545,10 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         type: section.type,
         autofocus: autofocus,
         label: _labelFor(section, l10n),
-        subtitle: section.isPluginDynamic
-            ? _pluginSubtitle(section)
-            : (_isAudioSectionType(section.type)
-                  ? 'Audio row'
-                  : (_isSeerrSectionType(section.type)
-                        ? 'Seerr Discovery Rows'
-                        : (_isImdbSectionType(section.type)
-                              ? 'IMDb List'
-                              : (_isTmdbSectionType(section.type) ||
-                                        externalCharts.containsKey(section.type)
-                                    ? externalCharts[section.type]?.label ?? 'TMDB Lists'
-                                    : (section.type == HomeSectionType.mdblistWatchingNow
-                                          ? 'MDBList'
-                                          : null))))),
+        subtitle: _subtitleFor(section, l10n),
+        onOpen: _opensPage(section)
+            ? () => _openRowPage(section, isEmpty: isEmpty)
+            : null,
         enabled: section.enabled,
         isFirst: isFirst,
         isLast: isLast,
@@ -2614,9 +2565,18 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
       );
     }
 
+    Widget buildRow(BuildContext context, int sectionIndex, {int? position}) =>
+        _reportRow(
+          _sections[sectionIndex],
+          buildTile(context, sectionIndex, position: position),
+          l10n,
+        );
+
     return CustomScrollView(
       cacheExtent: 3000.0,
       slivers: [
+        const SliverToBoxAdapter(child: HomeRowsAllTiles()),
+        SliverToBoxAdapter(child: _buildArrangeToggle(l10n)),
         SliverToBoxAdapter(child: SettingsSectionHeader(l10n.enabled)),
         ReorderableAnimatedListImpl<HomeSectionConfig>(
           items: items,
@@ -2736,7 +2696,7 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
                 ),
                 Divider(
                   height: 1,
-                  color: const Color(0xFF00F0FF).withValues(alpha: 0.4),
+                  color: AppColorScheme.accentSecondary.withValues(alpha: 0.4),
                   indent: 16,
                   endIndent: 16,
                 ),
@@ -2830,7 +2790,9 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         }
         if (event.logicalKey == LogicalKeyboardKey.select ||
             event.logicalKey == LogicalKeyboardKey.enter) {
-          if (!isEmpty) {
+          if (_opensPage(section)) {
+            _openRowPage(section, isEmpty: isEmpty);
+          } else if (!isEmpty) {
             onToggle(!section.enabled);
           }
           return KeyEventResult.handled;
@@ -2844,106 +2806,289 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
             color: focused ? AppColorScheme.onSurface : Colors.transparent,
             borderRadius: AppRadius.circular(12),
           ),
-          child: ListTile(
-            focusColor: Colors.transparent,
-            hoverColor: Colors.transparent,
-            contentPadding: _kHomeSectionTileContentPadding,
-            minLeadingWidth: 44,
-            horizontalTitleGap: 14,
-            leading: buildSettingsLeadingIconShell(
-              context,
-              icon: Icon(
-                (section.enabled && !isEmpty)
-                    ? Icons.check_box
-                    : Icons.check_box_outline_blank,
+          child: Material(
+            type: MaterialType.transparency,
+            child: ListTile(
+              focusColor: Colors.transparent,
+              hoverColor: Colors.transparent,
+              contentPadding: _kHomeSectionTileContentPadding,
+              minLeadingWidth: 44,
+              horizontalTitleGap: 14,
+              leading: buildSettingsLeadingIconShell(
+                context,
+                icon: Icon(
+                  (section.enabled && !isEmpty)
+                      ? Icons.check_box
+                      : Icons.check_box_outline_blank,
+                ),
+                focused: focused,
+                iconColor: focused
+                    ? AppColors.black.withValues(alpha: 0.54)
+                    : AppColorScheme.onSurface.withValues(alpha: 0.78),
               ),
-              focused: focused,
-              iconColor: focused
-                  ? AppColors.black.withValues(alpha: 0.54)
-                  : AppColorScheme.onSurface.withValues(alpha: 0.78),
-            ),
-            title: Row(
-              children: [
-                Text(
-                  label,
+              title: Row(
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: kCleanSettingsFontFamily,
+                      color: focused
+                          ? AppColors.black.withValues(alpha: 0.87)
+                          : AppColorScheme.onSurface,
+                    ),
+                  ),
+                  if (isEmpty) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.red.withValues(alpha: 0.15),
+                        borderRadius: AppRadius.circular(4),
+                        border: Border.all(
+                          color: Colors.red.withValues(alpha: 0.5),
+                          width: 0.8,
+                        ),
+                      ),
+                      child: Text(
+                        l10n.empty,
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Colors.red,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: kCleanSettingsFontFamily,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              subtitle: switch (_subtitleFor(section, l10n)) {
+                final subtitle? => Text(
+                  subtitle,
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
                     fontFamily: kCleanSettingsFontFamily,
                     color: focused
-                        ? AppColors.black.withValues(alpha: 0.87)
-                        : AppColorScheme.onSurface,
+                        ? AppColors.black.withValues(alpha: 0.54)
+                        : AppColorScheme.onSurface.withValues(alpha: 0.7),
                   ),
                 ),
-                if (isEmpty) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.red.withValues(alpha: 0.15),
-                      borderRadius: AppRadius.circular(4),
-                      border: Border.all(
-                        color: Colors.red.withValues(alpha: 0.5),
-                        width: 0.8,
+                null => null,
+              },
+              onTap: _opensPage(section)
+                  ? () => _openRowPage(section, isEmpty: isEmpty)
+                  : null,
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (showArrows) ...[
+                    if (!isFirst)
+                      Icon(
+                        Icons.arrow_left,
+                        size: 18,
+                        color: focused
+                            ? AppColors.black.withValues(alpha: 0.54)
+                            : AppColorScheme.onSurface.withValues(alpha: 0.7),
                       ),
-                    ),
-                    child: Text(
-                      l10n.empty,
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: Colors.red,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: kCleanSettingsFontFamily,
+                    if (!isLast)
+                      Icon(
+                        Icons.arrow_right,
+                        size: 18,
+                        color: focused
+                            ? AppColors.black.withValues(alpha: 0.54)
+                            : AppColorScheme.onSurface.withValues(alpha: 0.7),
                       ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            subtitle: section.isPluginDynamic
-                ? Text(_pluginSubtitle(section))
-                : (_isAudioSectionType(section.type)
-                      ? const Text('Audio row')
-                      : (_isSeerrSectionType(section.type)
-                            ? const Text('Seerr Discovery Rows')
-                            : (_isImdbSectionType(section.type)
-                                  ? const Text('IMDb List')
-                                  : (_isTmdbSectionType(section.type) ||
-                                            externalCharts.containsKey(section.type)
-                                        ? Text(externalCharts[section.type]?.label ?? 'TMDB Lists')
-                                        : (section.type == HomeSectionType.mdblistWatchingNow
-                                              ? const Text('MDBList')
-                                              : null))))),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (showArrows) ...[
-                  if (!isFirst)
+                  ],
+                  if (_opensPage(section))
                     Icon(
-                      Icons.arrow_left,
-                      size: 18,
-                      color: focused
-                          ? AppColors.black.withValues(alpha: 0.54)
-                          : AppColorScheme.onSurface.withValues(alpha: 0.7),
-                    ),
-                  if (!isLast)
-                    Icon(
-                      Icons.arrow_right,
-                      size: 18,
+                      Icons.chevron_right,
                       color: focused
                           ? AppColors.black.withValues(alpha: 0.54)
                           : AppColorScheme.onSurface.withValues(alpha: 0.7),
                     ),
                 ],
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  /// The media bar has no page, and neither does Continue Reading, which
+  /// never gets a row on Home in this app.
+  bool _hasRowPage(HomeSectionConfig section) =>
+      section.isPluginDynamic ||
+      (section.type != HomeSectionType.mediaBar &&
+          section.type != HomeSectionType.resumeBook &&
+          section.type != HomeSectionType.none);
+
+  /// Whether selecting [section] opens its page rather than turning it on or
+  /// off, which it does while Arrange Rows is on.
+  bool _opensPage(HomeSectionConfig section) =>
+      !_arranging && _hasRowPage(section);
+
+  Widget _buildArrangeToggle(AppLocalizations l10n) => SettingsPreviewReporter(
+    describe: () => SettingsPreviewEntry(
+      prefKey: UserPreferences.homeSectionsJson.key,
+      title: l10n.arrangeRows,
+      description: l10n.arrangeRowsSubtitle,
+    ),
+    child: TvFocusHighlight(
+      builder: (context, focused) => SwitchListTile.adaptive(
+        secondary: buildSettingsLeadingIconShell(
+          context,
+          icon: const Icon(Icons.swap_vert),
+          focused: focused,
+          iconColor: focused && settingsTileInvertsOnFocus
+              ? AppColors.black.withValues(alpha: 0.54)
+              : AppColorScheme.onSurface.withValues(alpha: 0.78),
+        ),
+        title: Text(l10n.arrangeRows),
+        subtitle: Text(l10n.arrangeRowsSubtitle),
+        value: _arranging,
+        onChanged: (value) => setState(() => _arranging = value),
+      ),
+    ),
+  );
+
+  /// Where the row comes from, then its type, such as "IMDb List · Follow
+  /// All rows (Carousel)".
+  String? _subtitleFor(HomeSectionConfig section, AppLocalizations l10n) {
+    final source = section.isPluginDynamic
+        ? _pluginSubtitle(section)
+        : _isAudioSectionType(section.type)
+        ? 'Audio row'
+        : _isSeerrSectionType(section.type)
+        ? 'Seerr Discovery Rows'
+        : _isImdbSectionType(section.type)
+        ? 'IMDb List'
+        : _isTmdbSectionType(section.type) ||
+              externalCharts.containsKey(section.type)
+        ? externalCharts[section.type]?.label ?? 'TMDB Lists'
+        : section.type == HomeSectionType.mdblistWatchingNow
+        ? 'MDBList'
+        : null;
+    if (!_hasRowPage(section)) return source;
+    final line = homeRowTypeLine(section, _prefs.homeRowsSettings, l10n);
+    return source == null ? line : '$source · $line';
+  }
+
+  /// What a row reports, so the live preview focuses that row on Home.
+  SettingsPreviewEntry _rowEntry(
+    HomeSectionConfig section,
+    AppLocalizations l10n,
+  ) => SettingsPreviewEntry(
+    title: _labelFor(section, l10n),
+    prefKey: homeRowsPreviewKey(section),
+  );
+
+  /// The entry of the row whose tile has focus, if it has a page. A merged
+  /// tile reports its first row, which Home takes the look from.
+  SettingsPreviewEntry? _focusedRowEntry(AppLocalizations l10n) {
+    for (var i = 0; i < _sections.length && i < _focusNodes.length; i++) {
+      if (!_focusNodes[i].hasFocus) continue;
+      var section = _sections[i];
+      final resume = _sections.indexWhere(
+        (s) => s.type == HomeSectionType.resume,
+      );
+      if (section.type == HomeSectionType.nextUp &&
+          resume >= 0 &&
+          _prefs.get(UserPreferences.mergeContinueWatchingNextUp)) {
+        section = _sections[resume];
+      }
+      return _hasRowPage(section) ? _rowEntry(section, l10n) : null;
+    }
+    return null;
+  }
+
+  /// [tile] reports its row while the pointer is over it or it has focus.
+  Widget _reportRow(
+    HomeSectionConfig section,
+    Widget tile,
+    AppLocalizations l10n,
+  ) {
+    if (!_hasRowPage(section)) return tile;
+    return KeyedSubtree(
+      key: tile.key,
+      child: SettingsPreviewReporter(
+        describe: () => _rowEntry(section, l10n),
+        child: tile,
+      ),
+    );
+  }
+
+  /// Opens [section]'s page. A TV list opens it on select, so the page has
+  /// the switch that turns the row on or off there.
+  void _openRowPage(HomeSectionConfig section, {required bool isEmpty}) {
+    final l10n = AppLocalizations.of(context);
+    final tv = PlatformDetection.isTV;
+    final title = _labelFor(section, l10n);
+    context
+        .pushSettingsScreen(
+          previewPath: [...SettingsPreviewPath.of(context), title],
+          HomeRowSettingsScreen(
+            section: section,
+            title: title,
+            shownOnHome: tv ? section.enabled && !isEmpty : null,
+            onShownOnHomeChanged: tv && !isEmpty
+                ? (enabled) {
+                    final index = _sections.indexWhere(
+                      (s) => s.stableId == section.stableId,
+                    );
+                    if (index >= 0) _toggleSection(index, enabled);
+                  }
+                : null,
+          ),
+        );
+  }
+
+  /// A touch row's switch, and the chevron to its page.
+  Widget _touchTrailing(
+    HomeSectionConfig section,
+    int sectionIndex,
+    bool isEmpty, {
+    Widget? dragHandle,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // The tile opens the page, so the switch names its row itself.
+        Semantics(
+          label: _labelFor(section, AppLocalizations.of(context)),
+          child: Switch.adaptive(
+            value: section.enabled && !isEmpty,
+            onChanged: isEmpty
+                ? null
+                : (enabled) => _toggleSection(sectionIndex, enabled),
+          ),
+        ),
+        if (_hasRowPage(section))
+          Icon(
+            Icons.chevron_right,
+            color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+          ),
+        ?dragHandle,
+      ],
+    );
+  }
+
+  /// What tapping a touch row does: open its page, or turn a row without
+  /// one on or off.
+  VoidCallback? _touchTap(
+    HomeSectionConfig section,
+    int sectionIndex,
+    bool isEmpty,
+  ) {
+    if (_hasRowPage(section)) {
+      return () => _openRowPage(section, isEmpty: isEmpty);
+    }
+    return isEmpty ? null : () => _toggleSection(sectionIndex, !section.enabled);
   }
 
   String _pluginSubtitle(HomeSectionConfig section) {
@@ -3022,6 +3167,10 @@ class _HomeSectionTile extends StatefulWidget {
   final bool autofocus;
   final bool isEmpty;
   final ValueChanged<bool> onToggle;
+
+  /// Opens the row's page. Null for a row without one, which select turns
+  /// on or off.
+  final VoidCallback? onOpen;
   final VoidCallback onMoveUp;
   final VoidCallback onMoveDown;
 
@@ -3037,6 +3186,7 @@ class _HomeSectionTile extends StatefulWidget {
     this.autofocus = false,
     this.isEmpty = false,
     required this.onToggle,
+    this.onOpen,
     required this.onMoveUp,
     required this.onMoveDown,
   });
@@ -3102,7 +3252,9 @@ class _HomeSectionTileState extends State<_HomeSectionTile> {
         }
         if (event.logicalKey == LogicalKeyboardKey.select ||
             event.logicalKey == LogicalKeyboardKey.enter) {
-          if (!widget.isEmpty) {
+          if (widget.onOpen case final open?) {
+            open();
+          } else if (!widget.isEmpty) {
             widget.onToggle(!widget.enabled);
           }
           return KeyEventResult.handled;
@@ -3129,9 +3281,11 @@ class _HomeSectionTileState extends State<_HomeSectionTile> {
               child: ListTile(
                 // The select key handled this alone, so a pointer could reach
                 // a row but never turn it on.
-                onTap: widget.isEmpty
-                    ? null
-                    : () => widget.onToggle(!widget.enabled),
+                onTap:
+                    widget.onOpen ??
+                    (widget.isEmpty
+                        ? null
+                        : () => widget.onToggle(!widget.enabled)),
                 focusColor: Colors.transparent,
                 hoverColor: Colors.transparent,
                 contentPadding: _kHomeSectionTileContentPadding,
@@ -3217,6 +3371,13 @@ class _HomeSectionTileState extends State<_HomeSectionTile> {
                       Icon(
                         Icons.arrow_right,
                         size: 18,
+                        color: _focused
+                            ? AppColors.black.withValues(alpha: 0.54)
+                            : AppColorScheme.onSurface.withValues(alpha: 0.7),
+                      ),
+                    if (widget.onOpen != null)
+                      Icon(
+                        Icons.chevron_right,
                         color: _focused
                             ? AppColors.black.withValues(alpha: 0.54)
                             : AppColorScheme.onSurface.withValues(alpha: 0.7),

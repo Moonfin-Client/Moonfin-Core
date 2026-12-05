@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -102,6 +103,48 @@ bool isRawItemWatchedForRecentRow(Map<String, dynamic> rawData) {
 
 bool _isItemWatchedForRecentRow(AggregatedItem item) =>
     isRawItemWatchedForRecentRow(item.rawData);
+
+/// When something in [item] was last added. A show's own DateCreated is when
+/// it first arrived, so a new season only moves its DateLastMediaAdded.
+DateTime? latestAddedDate(AggregatedItem item) {
+  final created = item.dateCreated;
+  final lastAdded = parseServerDate(item.rawData['DateLastMediaAdded']);
+  if (created == null || lastAdded == null) return created ?? lastAdded;
+  return lastAdded.isAfter(created) ? lastAdded : created;
+}
+
+/// Several recent rows as one, newest first. Each row comes in its server's
+/// order, but a season card only carries the date it first arrived, so a card
+/// counts as no older than the cards after it in its own row. That way merging
+/// never reorders a row against itself.
+List<AggregatedItem> mergeNewestFirst(
+  Iterable<List<AggregatedItem>> rows,
+  DateTime? Function(AggregatedItem item) dateOf,
+) {
+  final dated = <(AggregatedItem, DateTime?)>[];
+  for (final row in rows) {
+    DateTime? newest;
+    final lifted = <(AggregatedItem, DateTime?)>[];
+    for (final item in row.reversed) {
+      final date = dateOf(item);
+      if (date != null && (newest == null || date.isAfter(newest))) {
+        newest = date;
+      }
+      lifted.add((item, newest));
+    }
+    dated.addAll(lifted.reversed);
+  }
+  mergeSort(
+    dated,
+    compare: (a, b) => switch ((a.$2, b.$2)) {
+      (final da?, final db?) => db.compareTo(da),
+      (_?, null) => -1,
+      (null, _?) => 1,
+      _ => 0,
+    },
+  );
+  return [for (final (item, _) in dated) item];
+}
 
 List<AggregatedItem> normalizeLatestMediaItems(
   List<AggregatedItem> items, {

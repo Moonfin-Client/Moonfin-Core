@@ -15752,7 +15752,7 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "Apple'ın yerel stilindeki oynatıcıda yayınlama, ses gecikmesi veya PiP düğmesi yoktur ve döndürme kilidi yalnızca Canlı TV'de bulunur",
+    "settingsApplePlayerUiDescription": "Apple'ın yerel stilindeki oynatıcıda yayınlama veya ekran içinde ekran düğmesi yoktur ve döndürme kilidi yalnızca Canlı TV'de bulunur",
     "@settingsApplePlayerUiDescription": {
         "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
     },
@@ -19770,5 +19770,397 @@
     "originalTitleModeOff": "Kapalı",
     "@originalTitleModeOff": {
         "description": "Option label to show only the localized title"
+    },
+    "goToAlbum": "Albüme Git",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "Sanatçıya Git",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "downloadQualityMedium": "Orta",
+    "@downloadQualityMedium": {
+        "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
+    },
+    "downloadQualityMobile": "Mobil",
+    "@downloadQualityMobile": {
+        "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
+    },
+    "themePreview": "Önizleme",
+    "@themePreview": {
+        "description": "Button that draws a theme on screen without saving it"
+    },
+    "themePreviewKeep": "Sakla",
+    "@themePreviewKeep": {
+        "description": "Button in the theme preview bar that picks the theme being previewed"
+    },
+    "readerLayoutVertical": "Dikey",
+    "@readerLayoutVertical": {
+        "description": "Comic reader layout where pages run down one long strip you scroll, like a webtoon"
+    },
+    "readerContents": "İçerik",
+    "@readerContents": {
+        "description": "Book reader button and panel listing chapters, bookmarks and highlights"
+    },
+    "readerThemeOriginal": "Orijinal",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerThemeCalm": "Sakin",
+    "@readerThemeCalm": {
+        "description": "Book reader page color, a soft warm tone"
+    },
+    "readerFontSystem": "Sistem",
+    "@readerFontSystem": {
+        "description": "Book reader font choice that uses the device font"
+    },
+    "readerFontMono": "Mono",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
+    },
+    "timesUpMessageNamed": "{name} kullanıcısının hesabı şu anda kullanılamıyor.",
+    "@timesUpMessageNamed": {
+        "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpBackIn": "{minutes, plural, =1{1 dakika sonra tekrar kullanılabilir} other{{minutes} dakika sonra tekrar kullanılabilir}}",
+    "@timesUpBackIn": {
+        "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "profilePictureChange": "Resmi değiştir",
+    "@profilePictureChange": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that opens a picker for a new profile picture"
+    },
+    "profilePictureRemove": "Resmi kaldır",
+    "@profilePictureRemove": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that removes its profile picture"
+    },
+    "profilePictureEditHint": "Profil resmini değiştir",
+    "@profilePictureEditHint": {
+        "description": "Tooltip and screen reader label of the camera button on the signed-in profile's avatar in the Switch User screen"
+    },
+    "profilePictureUnsupported": "Bu resim {server} üzerinde profil resmi olarak kullanılamaz",
+    "@profilePictureUnsupported": {
+        "description": "Error under the signed-in profile in the Switch User screen when the picked file can't be used. {server} is the server's product name",
+        "placeholders": {
+            "server": {
+                "type": "String",
+                "example": "Jellyfin"
+            }
+        }
+    },
+    "profilePictureFailed": "Profil resmi güncellenemedi",
+    "@profilePictureFailed": {
+        "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
+    },
+    "recommendationSystemHybrid": "Hibrit",
+    "@recommendationSystemHybrid": {
+        "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
+    },
+    "goToAlbumOrArtist": "Albüme veya Sanatçıya Git",
+    "@goToAlbumOrArtist": {
+        "description": "Tooltip of the Now Playing button that lists the playing track's album and artists to open"
+    },
+    "downloadQualityHigh": "Yüksek",
+    "@downloadQualityHigh": {
+        "description": "Download quality preset with the largest converted file, shown before its bitrate, like High • 4 Mbps"
+    },
+    "downloadQualityLow": "Düşük",
+    "@downloadQualityLow": {
+        "description": "Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps"
+    },
+    "bitrateValueKbps": "{kbps} kbps",
+    "@bitrateValueKbps": {
+        "description": "Bitrate label in kilobits per second, like 500 kbps",
+        "placeholders": {
+            "kbps": {
+                "type": "int"
+            }
+        }
+    },
+    "focusColorThemeDefault": "Tema Varsayılanı",
+    "@focusColorThemeDefault": {
+        "description": "Focus border color option that uses the active theme's own focus color"
+    },
+    "actionButtonsOnScreenCappedDescription": "Stage en fazla 5, Quick Look 6 düğme gösterir; Frost ise ekrana göre 5 ya da 6 düğme gösterir. Kalanlar Daha Fazla altında yer alır.",
+    "@actionButtonsOnScreenCappedDescription": {
+        "description": "Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row"
+    },
+    "detailSectionMinimalistFallbackSubtitle": "Minimalist stilinin Spotlight stiline bıraktığı sayfalarda gösterilir",
+    "@detailSectionMinimalistFallbackSubtitle": {
+        "description": "Subtitle under a Details section switch that the Minimalist style only shows on the pages it leaves to the Spotlight style"
+    },
+    "preferFileDefaultAudioTrackDescription": "Diller eşleştirilmeden önce dosyanın varsayılan olarak işaretlediği ses izini seç.",
+    "@preferFileDefaultAudioTrackDescription": {
+        "description": "Description for the Prefer Default Audio Track setting, which picks the track the file flags as default before any language matching"
+    },
+    "settingsAudioPassthroughSystemNote": "Hangi sesin AV alıcınıza değiştirilmeden ulaşacağına Apple cihazınız kendisi karar verir. DTS ve TrueHD her zaman önce cihazda çözülür.",
+    "@settingsAudioPassthroughSystemNote": {
+        "description": "Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls"
+    },
+    "mediaBarSortOrderDescription": "Seçilen medya çubuğu slaytlarının görüntülenme sırası",
+    "@mediaBarSortOrderDescription": {
+        "description": "Description for the media bar sort order setting"
+    },
+    "mediaBarSortDefault": "Kaynak Varsayılanı",
+    "@mediaBarSortDefault": {
+        "description": "Media bar sort order option: keep the order chosen by the selected source"
+    },
+    "mediaBarSortReleaseDateNewest": "Yayın Tarihi (Önce En Yeni)",
+    "@mediaBarSortReleaseDateNewest": {
+        "description": "Media bar sort order option: newest release or air date first"
+    },
+    "mediaBarSortReleaseDateOldest": "Yayın Tarihi (Önce En Eski)",
+    "@mediaBarSortReleaseDateOldest": {
+        "description": "Media bar sort order option: oldest release or air date first"
+    },
+    "mediaBarFollowedFirst": "Takip Edilen Diziler Önce",
+    "@mediaBarFollowedFirst": {
+        "description": "Setting that puts series the user has started at the front of the media bar"
+    },
+    "mediaBarFollowedFirstDescription": "Başladığınız veya favori olarak işaretlediğiniz diziler önce gelir.",
+    "@mediaBarFollowedFirstDescription": {
+        "description": "Description of the followed series first setting"
+    },
+    "themeStoreNetworkErrorMessage": "Bu tema indirilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "@themeStoreNetworkErrorMessage": {
+        "description": "Shown when a Theme Store theme can't be downloaded because the network failed"
+    },
+    "savedThemesListDescription": "Sunucunuzdaki temalar ve Tema Mağazası'ndan kaydettikleriniz. Burada yalnızca Tema Mağazası temaları silinebilir.",
+    "@savedThemesListDescription": {
+        "description": "Description at the top of the Saved Themes screen, which lists server and Theme Store themes"
+    },
+    "themePreviewRevert": "Geri Al",
+    "@themePreviewRevert": {
+        "description": "Button in the theme preview bar that goes back to the theme shown before the preview"
+    },
+    "themeLayoutPromptTitle": "{themeName} temasının kendi düzeni var",
+    "@themeLayoutPromptTitle": {
+        "description": "Title of the question asked after picking a theme that comes with its own layout settings",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "themeLayoutPromptMessage": "Temanın düzeni bu cihazda da kullanılsın mı? Değiştirdiği ayarlar: {settings}.",
+    "@themeLayoutPromptMessage": {
+        "description": "Body of the theme layout question. settings is a comma separated list of the setting names it would change",
+        "placeholders": {
+            "settings": {
+                "type": "String"
+            }
+        }
+    },
+    "themeLayoutUse": "Düzenini kullan",
+    "@themeLayoutUse": {
+        "description": "Button that applies a picked theme's layout settings on this device"
+    },
+    "themeLayoutKeepMine": "Benimkini koru",
+    "@themeLayoutKeepMine": {
+        "description": "Button that keeps the user's own layout settings after picking a theme that has its own"
+    },
+    "themeLayoutRestore": "Önceki düzenimi geri yükle",
+    "@themeLayoutRestore": {
+        "description": "Theme screen action that puts back the layout settings a theme's layout replaced"
+    },
+    "atmosSpeakerLayout": "Atmos hoparlör düzeni",
+    "@atmosSpeakerLayout": {
+        "description": "Apple TV setting for the Dolby Atmos speaker layout of the receiver or soundbar. Atmos is a product name"
+    },
+    "atmosSpeakerLayoutDescription": "Apple TV'nin kendisinin çözdüğü AV1 gibi videolarda Dolby Atmos'u korur. AV alıcınızın veya soundbar'ınızın hoparlör düzenini seçin; Atmos desteği yoksa kapalı bırakın.",
+    "@atmosSpeakerLayoutDescription": {
+        "description": "Description for the Atmos speaker layout setting. Atmos and AV1 are names and stay as is"
+    },
+    "quickSubtitleToggle": "Hızlı Altyazı Aç/Kapat",
+    "@quickSubtitleToggle": {
+        "description": "Setting title for one-press subtitle toggling"
+    },
+    "quickSubtitleToggleDescriptionTv": "Kontroller gizliyken Yukarı tuşuna basın veya altyazıları açıp kapatmak için kumandadaki CC düğmesine kısa basın. Bir iz seçmek için CC düğmesine uzun basın.",
+    "@quickSubtitleToggleDescriptionTv": {
+        "description": "Description for quick subtitle toggle on TV devices"
+    },
+    "quickSubtitleToggleDescriptionMobile": "Altyazıları açıp kapatmak için altyazı düğmesine dokunun. Bir iz seçmek için düğmeye uzun basın.",
+    "@quickSubtitleToggleDescriptionMobile": {
+        "description": "Description for quick subtitle toggle on mobile devices"
+    },
+    "quickSubtitleToggleDescriptionDesktop": "Altyazıları açıp kapatmak için C tuşuna basın veya altyazı düğmesine tıklayın. Bir iz seçmek için düğmeyi basılı tutun.",
+    "@quickSubtitleToggleDescriptionDesktop": {
+        "description": "Description for quick subtitle toggle on desktop and web"
+    },
+    "quickSubtitleToggleToast": "Altyazı Aç/Kapat Bildirimi",
+    "@quickSubtitleToggleToast": {
+        "description": "Setting title for showing a toast when quick-toggling subtitles"
+    },
+    "quickSubtitleToggleToastDescription": "Altyazılar hızlıca açılıp kapatılırken kısa bir bildirim göster.",
+    "@quickSubtitleToggleToastDescription": {
+        "description": "Description for showing a toast when quick-toggling subtitles"
+    },
+    "playerSubtitlesOff": "Altyazı: Kapalı",
+    "@playerSubtitlesOff": {
+        "description": "Player toast shown when subtitles are toggled off"
+    },
+    "playerSubtitlesOn": "Altyazı: {track}",
+    "@playerSubtitlesOn": {
+        "description": "Player toast shown when subtitles are toggled on",
+        "placeholders": {
+            "track": {
+                "type": "String"
+            }
+        }
+    },
+    "playerNoSubtitlesAvailable": "Kullanılabilir altyazı yok",
+    "@playerNoSubtitlesAvailable": {
+        "description": "Player toast shown when quick-toggling subtitles on media with no subtitle tracks"
+    },
+    "setupTopNavbarStyleQuestion": "Üst çubuk nasıl görünsün?",
+    "@setupTopNavbarStyleQuestion": {
+        "description": "Setup question asking which style the top navigation bar should use"
+    },
+    "setupSidebarStyleQuestion": "Kenar çubuğu nasıl görünsün?",
+    "@setupSidebarStyleQuestion": {
+        "description": "Setup question asking which style the left navigation sidebar should use"
+    },
+    "shuffleBackdrops": "Arka Planları Karıştır",
+    "@shuffleBackdrops": {
+        "description": "Setting to randomize the order of cycling backdrop images on the details screen"
+    },
+    "shuffleBackdropsDescription": "Arka planları sunucu sırasıyla veya rastgele sırayla göster",
+    "@shuffleBackdropsDescription": {
+        "description": "Subtitle explaining the Shuffle Backdrops setting on the details screen"
+    },
+    "backdropDuration": "Arka Plan Süresi",
+    "@backdropDuration": {
+        "description": "Setting for how long each backdrop image is displayed before cycling to the next on the details screen"
+    },
+    "showOriginalTitle": "Orijinal Başlığı Göster",
+    "@showOriginalTitle": {
+        "description": "Settings label for choosing how an item's original title is displayed"
+    },
+    "showOriginalTitleDetailsDescription": "Yerelleştirilmiş başlıktan farklıysa ayrıntı sayfalarında orijinal başlığı göster",
+    "@showOriginalTitleDetailsDescription": {
+        "description": "Subtitle for the Show Original Title setting on the Details Page settings screen"
+    },
+    "showOriginalTitleLibraryDescription": "Yerelleştirilmiş başlıktan farklıysa kütüphane öğelerinde orijinal başlığı göster",
+    "@showOriginalTitleLibraryDescription": {
+        "description": "Subtitle for the Show Original Title setting on the Libraries settings screen"
+    },
+    "originalTitleModeReplace": "Orijinal Başlığı Göster",
+    "@originalTitleModeReplace": {
+        "description": "Option label to replace the localized title with the original title"
+    },
+    "originalTitleModeSubtitle": "Alt Başlık Olarak Göster",
+    "@originalTitleModeSubtitle": {
+        "description": "Option label to display the original title on a smaller line beneath the localized title"
+    },
+    "originalTitleModeParentheses": "Parantez İçinde Göster",
+    "@originalTitleModeParentheses": {
+        "description": "Option label to append the original title in parentheses after the localized title"
+    },
+    "readerLayoutSingle": "Tek",
+    "@readerLayoutSingle": {
+        "description": "Comic reader layout showing one page at a time"
+    },
+    "readerLayoutTwoPage": "Çift sayfa",
+    "@readerLayoutTwoPage": {
+        "description": "Comic reader layout showing two pages side by side, like an open book"
+    },
+    "readerRightToLeft": "Sağdan sola (manga)",
+    "@readerRightToLeft": {
+        "description": "Comic reader reading direction where pages turn right to left, as in manga"
+    },
+    "readerLeftToRight": "Soldan sağa",
+    "@readerLeftToRight": {
+        "description": "Comic reader reading direction where pages turn left to right"
+    },
+    "readerThumbnails": "Küçük resimler",
+    "@readerThumbnails": {
+        "description": "Comic reader button that shows or hides a strip of small page previews"
+    },
+    "readerHighlight": "Vurgula",
+    "@readerHighlight": {
+        "description": "Action that saves the selected text of a book as a highlight"
+    },
+    "readerHighlightSaved": "Vurgu kaydedildi",
+    "@readerHighlightSaved": {
+        "description": "Message shown after the selected text of a book was saved as a highlight"
+    },
+    "readerTextSelected": "Metin seçildi",
+    "@readerTextSelected": {
+        "description": "Message shown while text is selected in a book, next to the Highlight action"
+    },
+    "readerSearchInDocument": "Belgede ara",
+    "@readerSearchInDocument": {
+        "description": "Hint in the search field of the PDF reader"
+    },
+    "readerHighlights": "Vurgular",
+    "@readerHighlights": {
+        "description": "Tab in the book reader contents panel listing the saved highlights"
+    },
+    "readerNoHighlights": "Henüz vurgu yok",
+    "@readerNoHighlights": {
+        "description": "Shown in the book reader contents panel before any text was highlighted"
+    },
+    "readerSettings": "Okuma ayarları",
+    "@readerSettings": {
+        "description": "Tooltip of the book reader button that opens text size, font and page color settings"
+    },
+    "readerThemePaper": "Kâğıt",
+    "@readerThemePaper": {
+        "description": "Book reader page color, a warm sepia like old paper"
+    },
+    "readerThemeQuiet": "Sakin",
+    "@readerThemeQuiet": {
+        "description": "Book reader page color, a soft dark gray"
+    },
+    "readerThemeNight": "Gece",
+    "@readerThemeNight": {
+        "description": "Book reader page color, black with light text"
+    },
+    "readerFontSerif": "Serifli",
+    "@readerFontSerif": {
+        "description": "Book reader font choice for a serif typeface"
+    },
+    "readerFontSans": "Serifsiz",
+    "@readerFontSans": {
+        "description": "Book reader font choice for a sans serif typeface"
+    },
+    "readerJustify": "İki yana yasla",
+    "@readerJustify": {
+        "description": "Book reader toggle that lines up text on both the left and right edges"
+    },
+    "readerBold": "Kalın",
+    "@readerBold": {
+        "description": "Book reader toggle that makes all text heavier"
+    },
+    "readerScroll": "Kaydır",
+    "@readerScroll": {
+        "description": "Book reader toggle that scrolls through the book instead of turning pages"
+    },
+    "readerInvertColors": "Renkleri ters çevir",
+    "@readerInvertColors": {
+        "description": "Comic reader button that swaps the page colors, white for black"
+    },
+    "readerMarkRead": "Okundu olarak işaretle",
+    "@readerMarkRead": {
+        "description": "Book reader contents panel action that marks the book as finished"
+    },
+    "readerReload": "Yeniden yükle",
+    "@readerReload": {
+        "description": "Book reader contents panel action that downloads and opens the book again"
+    },
+    "readerFontBook": "Kitap",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
     }
 }

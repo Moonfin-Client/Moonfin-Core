@@ -155,9 +155,15 @@ class SettingsPreviewController extends ChangeNotifier {
     'detailMetadataOrderTv': SettingsPreviewScene.details,
     'detailMetadataOrderMobile': SettingsPreviewScene.details,
     'detailMetadataOrderDesktop': SettingsPreviewScene.details,
+    'hiddenDetailMetadataTv': SettingsPreviewScene.details,
+    'hiddenDetailMetadataMobile': SettingsPreviewScene.details,
+    'hiddenDetailMetadataDesktop': SettingsPreviewScene.details,
     'detailButtonOrderTv': SettingsPreviewScene.details,
     'detailButtonOrderMobile': SettingsPreviewScene.details,
     'detailButtonOrderDesktop': SettingsPreviewScene.details,
+    'hiddenDetailButtonsTv': SettingsPreviewScene.details,
+    'hiddenDetailButtonsMobile': SettingsPreviewScene.details,
+    'hiddenDetailButtonsDesktop': SettingsPreviewScene.details,
     'detailButtonsMaxVisible': SettingsPreviewScene.details,
     'enableAdditionalRatings': SettingsPreviewScene.details,
     'enabledRatings': SettingsPreviewScene.details,
@@ -254,12 +260,11 @@ class SettingsPreviewController extends ChangeNotifier {
     'pref_book_library_style': SettingsPreviewScene.library,
   };
 
-  /// The screensaver comes on over Home, and each row's image type shows on
-  /// Home, so all of those settings show there.
+  /// The screensaver comes on over Home, and each row's type, details and
+  /// image type show on Home, so all of those settings show there.
   static SettingsPreviewScene? sceneForKey(String? key) => key == null
       ? null
-      : key.startsWith('pref_screensaver_') ||
-            key.startsWith('homeRowImageType_')
+      : key.startsWith('pref_screensaver_') || key.startsWith('homeRows:')
       ? SettingsPreviewScene.home
       : _sceneByKey[key];
 

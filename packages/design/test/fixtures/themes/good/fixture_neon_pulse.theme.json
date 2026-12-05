@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "id": "fixture_neon_pulse",
+  "displayName": "Neon Pulse",
+  "fontFamily": "NeonPulseDisplay",
+  "bodyFontFamily": "NeonPulseBody",
+  "textGlow": [
+    {
+      "color": "#6600E5FF",
+      "blurRadius": 8.0,
+      "offsetX": 0.0,
+      "offsetY": 0.0
+    }
+  ],
+  "navColorCycle": [
+    "#FFFF2E92",
+    "#FF00E5FF"
+  ],
+  "transparentNavbarSurface": true,
+  "navSurface": "transparent",
+  "accentTitles": true,
+  "edgeGlow": true,
+  "outlinePanels": true,
+  "colors": {
+    "background": "#FF0B0420",
+    "onBackground": "#FF00E5FF",
+    "surface": "#CC1E0A3F",
+    "onSurface": "#FF00E5FF",
+    "surfaceVariant": "#CC1E0A3F",
+    "scrim": "#CC0B0420",
+    "accent": "#FFFF2E92",
+    "onAccent": "#FFFFFFFF",
+    "buttonNormal": "#00000000",
+    "buttonFocused": "#FF00E5FF",
+    "buttonDisabled": "#22FFFFFF",
+    "buttonActive": "#FFFF2E92",
+    "onButtonNormal": "#FFFF2E92",
+    "onButtonFocused": "#FFFFFFFF",
+    "onButtonDisabled": "#AAFFFFFF",
+    "inputBackground": "#331E0A3F",
+    "inputFocused": "#331E0A3F",
+    "inputBorder": "#66FF2E92",
+    "inputBorderFocused": "#FFFF2E92",
+    "rangeTrack": "#66201840",
+    "rangeProgress": "#FFFF2E92",
+    "rangeThumb": "#FFFF2E92",
+    "seekbarBuffered": "#CC201840",
+    "badgeBackground": "#FFFF2E92",
+    "onBadge": "#FFFFFFFF",
+    "badgeUnplayed": "#FFFF2E92",
+    "badgeWatched": "#FFFF2E92",
+    "recordingActive": "#FFFF2E92",
+    "recordingScheduled": "#FF00E5FF",
+    "error": "#FFFF003C",
+    "accentSecondary": "#FF00E5FF"
+  },
+  "borders": {
+    "cardBorder": {
+      "color": "#66FF2E92",
+      "width": 1.0
+    },
+    "chipBorder": {
+      "color": "#CCFF2E92",
+      "width": 1.2
+    },
+    "focusBorder": {
+      "color": "#FFFF2E92",
+      "width": 1.4
+    },
+    "cardRadius": 10.0,
+    "chipRadius": 8.0,
+    "chipBackground": "#00000000",
+    "focusGlow": [
+      {
+        "color": "#99FF2E92",
+        "blurRadius": 8.0,
+        "spreadRadius": 0.5,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      },
+      {
+        "color": "#6600E5FF",
+        "blurRadius": 5.0,
+        "spreadRadius": 0.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    ],
+    "navBorder": {
+      "color": "#CCFF2E92",
+      "width": 1.0
+    }
+  },
+  "semantic": {
+    "statusAvailable": "#FF22C55E",
+    "statusRequested": "#FF9333EA",
+    "statusPending": "#FFEAB308",
+    "statusDownloading": "#FF6366F1",
+    "statusError": "#FFEF4444",
+    "mediaTypeBadgeMovie": "#FF3B82F6",
+    "mediaTypeBadgeShow": "#FF8B5CF6"
+  },
+  "book": {
+    "background": "#FF0F182A",
+    "accent": "#FF32B9E8",
+    "mutedText": "#FF9EDBFF",
+    "primaryText": "#FFDCEFFF",
+    "sectionTitle": "#FFFFE6C3",
+    "divider": "#223E5F82",
+    "placeholder": "#FF2C77B7",
+    "shadow": "#24000000",
+    "gradientTop": "#FF18263D",
+    "gradientBottom": "#FF0B1424",
+    "inactiveChip": "#556388A8",
+    "placeholderPalette": [
+      "#FF1A5C9A",
+      "#FF2E7D32",
+      "#FF6A1B9A",
+      "#FF00695C",
+      "#FFC62828",
+      "#FF4527A0",
+      "#FF558B2F",
+      "#FF283593",
+      "#FF4E342E",
+      "#FF00838F"
+    ]
+  }
+}

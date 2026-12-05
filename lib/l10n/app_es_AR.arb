@@ -19676,5 +19676,109 @@
     "backdropDuration": "Duración de los fondos",
     "@backdropDuration": {
         "description": "Setting for how long each backdrop image is displayed before cycling to the next on the details screen"
+    },
+    "goToAlbum": "Ir al álbum",
+    "@goToAlbum": {
+        "description": "Now Playing menu entry that opens the album of the playing track"
+    },
+    "goToArtist": "Ir al artista",
+    "@goToArtist": {
+        "description": "Now Playing menu entry that opens the artist of the playing track"
+    },
+    "recommendationSystemHybrid": "Híbrido",
+    "@recommendationSystemHybrid": {
+        "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
+    },
+    "downloadQualityMedium": "Mediano",
+    "@downloadQualityMedium": {
+        "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
+    },
+    "downloadQualityMobile": "Móvil",
+    "@downloadQualityMobile": {
+        "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
+    },
+    "focusColorThemeDefault": "Por defecto del tema",
+    "@focusColorThemeDefault": {
+        "description": "Focus border color option that uses the active theme's own focus color"
+    },
+    "themePreview": "Vista previa",
+    "@themePreview": {
+        "description": "Button that draws a theme on screen without saving it"
+    },
+    "themePreviewKeep": "Conservar",
+    "@themePreviewKeep": {
+        "description": "Button in the theme preview bar that picks the theme being previewed"
+    },
+    "readerLayoutVertical": "Vertical",
+    "@readerLayoutVertical": {
+        "description": "Comic reader layout where pages run down one long strip you scroll, like a webtoon"
+    },
+    "readerRightToLeft": "Derecha a izquierda (manga)",
+    "@readerRightToLeft": {
+        "description": "Comic reader reading direction where pages turn right to left, as in manga"
+    },
+    "readerLeftToRight": "Izquierda a derecha",
+    "@readerLeftToRight": {
+        "description": "Comic reader reading direction where pages turn left to right"
+    },
+    "readerContents": "Contenido",
+    "@readerContents": {
+        "description": "Book reader button and panel listing chapters, bookmarks and highlights"
+    },
+    "readerThemeOriginal": "Original",
+    "@readerThemeOriginal": {
+        "description": "Book reader page color that follows the app light or dark theme"
+    },
+    "readerThemePaper": "Papel",
+    "@readerThemePaper": {
+        "description": "Book reader page color, a warm sepia like old paper"
+    },
+    "readerThemeQuiet": "Silencioso",
+    "@readerThemeQuiet": {
+        "description": "Book reader page color, a soft dark gray"
+    },
+    "readerThemeCalm": "Tranquilo",
+    "@readerThemeCalm": {
+        "description": "Book reader page color, a soft warm tone"
+    },
+    "readerThemeNight": "Noche",
+    "@readerThemeNight": {
+        "description": "Book reader page color, black with light text"
+    },
+    "readerFontSystem": "Sistema",
+    "@readerFontSystem": {
+        "description": "Book reader font choice that uses the device font"
+    },
+    "readerFontSerif": "Serif",
+    "@readerFontSerif": {
+        "description": "Book reader font choice for a serif typeface"
+    },
+    "readerFontSans": "Sans",
+    "@readerFontSans": {
+        "description": "Book reader font choice for a sans serif typeface"
+    },
+    "readerFontMono": "Mono",
+    "@readerFontMono": {
+        "description": "Book reader font choice for a monospaced typeface"
+    },
+    "readerJustify": "Justificar",
+    "@readerJustify": {
+        "description": "Book reader toggle that lines up text on both the left and right edges"
+    },
+    "readerBold": "Negrita",
+    "@readerBold": {
+        "description": "Book reader toggle that makes all text heavier"
+    },
+    "readerInvertColors": "Invertir colores",
+    "@readerInvertColors": {
+        "description": "Comic reader button that swaps the page colors, white for black"
+    },
+    "readerFontBook": "Libro",
+    "@readerFontBook": {
+        "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "readerZoom": "Zoom",
+    "@readerZoom": {
+        "description": "Comic reader button on TV that zooms into the page, which the remote then moves around"
     }
 }

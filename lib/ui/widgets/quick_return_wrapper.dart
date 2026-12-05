@@ -60,7 +60,7 @@ class QuickReturnWrapper extends StatefulWidget {
 }
 
 class _QuickReturnWrapperState extends State<QuickReturnWrapper>
-    with RouteAware {
+    with RouteAware, WidgetsBindingObserver {
   bool _isScrolledAway = false;
   bool _interceptorRegistered = false;
   bool _routeIsOnTop = true;
@@ -69,6 +69,7 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     widget.scrollController?.addListener(_updateScrollState);
     widget.isAtStart?.addListener(_updateScrollState);
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateScrollState());
@@ -106,6 +107,7 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _unregisterInterceptor();
     if (_observedRoute != null) routeLifecycleObserver.unsubscribe(this);
     widget.scrollController?.removeListener(_updateScrollState);
@@ -142,6 +144,11 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
     if (!_interceptorRegistered) return;
     InlineBackInterceptor.remove(_returnFromBack);
     _interceptorRegistered = false;
+  }
+
+  @override
+  void handleStatusBarTap() {
+    if (mounted && _routeIsOnTop && _isScrolledAway) _returnToStart();
   }
 
   /// Focus on [topFocusNode] already means the screen is back at its start, so

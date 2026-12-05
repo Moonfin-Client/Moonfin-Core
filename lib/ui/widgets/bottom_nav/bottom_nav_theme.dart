@@ -4,7 +4,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/idiom/glass_capability.dart';
 import '../../../util/overlay_color_palette.dart';
-import '../adaptive/adaptive_glass.dart';
+import '../../theme/focus_foreground.dart';
 import '../settings/settings_preview_scope.dart';
 
 /// Colours and surface treatment for the bottom navbar, taken from the active
@@ -19,9 +19,9 @@ class BottomNavTheme {
   final bool glass;
   final bool pixel;
 
-  /// Border and glow for themes that ask for a see-through navbar (Neon
-  /// Pulse). Drawn over whichever surface was picked.
-  final Color? neonEdge;
+  /// The accent edge and glow of an edgeGlow theme, drawn over whichever
+  /// surface was picked.
+  final Color? edgeGlow;
 
   /// The theme's own nav border, or a faint line where it has none.
   final BorderSide hairline;
@@ -33,7 +33,7 @@ class BottomNavTheme {
     required this.accent,
     required this.glass,
     required this.pixel,
-    required this.neonEdge,
+    required this.edgeGlow,
     required this.hairline,
     required this.labelStyle,
   });
@@ -43,11 +43,14 @@ class BottomNavTheme {
     final spec = ThemeRegistry.active;
     final accent = AppColorScheme.accent;
     final pixel = AppColorScheme.isPixel;
-    final glass = !pixel && !preview && GlassCapability.glassLookActive;
-    final transparent = spec.transparentNavbarSurface;
+    final glass =
+        !pixel &&
+        !preview &&
+        (GlassCapability.glassLookActive ||
+            spec.navSurface == ThemeNavSurface.glass);
 
-    final Color surface;
-    if (transparent) {
+    Color surface;
+    if (spec.transparentNavbarSurface) {
       // A see-through bar over artwork can't be read, so it keeps the theme's
       // own background and lets the edge carry the look.
       surface = Color.alphaBlend(
@@ -66,6 +69,7 @@ class BottomNavTheme {
         ).withValues(alpha: 0.78 + 0.19 * opacity),
         AppColorScheme.surface,
       );
+      surface = AppColorScheme.navFill(surface);
     }
 
     final onBar = _readableOn(surface, AppColorScheme.onSurface);
@@ -77,7 +81,7 @@ class BottomNavTheme {
       accent: accent,
       glass: glass,
       pixel: pixel,
-      neonEdge: transparent && !AppColorScheme.isGlass ? accent : null,
+      edgeGlow: AppColorScheme.edgeGlow ? accent : null,
       hairline: spec.borders.navBorder ??
           BorderSide(color: onBar.withValues(alpha: 0.08)),
       labelStyle: base.copyWith(
@@ -92,18 +96,10 @@ class BottomNavTheme {
   // A custom light theme can hand over an onSurface that disappears on the
   // navbar colour the user picked. Fall back to plain black or white then.
   static Color _readableOn(Color background, Color preferred) {
-    if (_contrast(preferred, background) >= 3) return preferred;
+    if (contrastRatio(preferred, background) >= 3) return preferred;
     return ThemeData.estimateBrightnessForColor(background) == Brightness.dark
         ? Colors.white
         : Colors.black;
-  }
-
-  static double _contrast(Color a, Color b) {
-    final la = a.computeLuminance();
-    final lb = b.computeLuminance();
-    final hi = la > lb ? la : lb;
-    final lo = la > lb ? lb : la;
-    return (hi + 0.05) / (lo + 0.05);
   }
 
   Color? _slotColor(int slot) => AppColorScheme.navColorForSlot(slot);
@@ -170,10 +166,13 @@ class BottomNavSurface extends StatelessWidget {
         child: inked,
       );
     } else if (theme.glass) {
-      final glass = adaptiveGlass(
+      // At the user's Glass Quality whenever the bar is glass at all, which
+      // is the glass look or a theme's glass navSurface.
+      final glass = glassPane(
+        tier: GlassSettings.tier,
         context: context,
         cornerRadius: topOnly ? 0 : radius,
-        blur: 28,
+        sigma: 28,
         tint: theme.accent.withValues(alpha: 0.05),
         fallbackColor: theme.surface,
         child: inked,
@@ -192,7 +191,7 @@ class BottomNavSurface extends StatelessWidget {
       );
     }
 
-    final edge = theme.neonEdge;
+    final edge = theme.edgeGlow;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: borderRadius,

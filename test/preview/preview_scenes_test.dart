@@ -1,0 +1,226 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:moonfin/auth/store/authentication_store.dart';
+import 'package:moonfin/data/database/offline_database.dart';
+import 'package:moonfin/data/offline/offline_catalog.dart';
+import 'package:moonfin/data/repositories/offline_repository.dart';
+import 'package:moonfin/data/services/connectivity_service.dart';
+import 'package:moonfin/data/services/pending_rating_store.dart';
+import 'package:moonfin/data/services/recent_searches_store.dart';
+import 'package:moonfin/data/services/storage_path_service.dart';
+import 'package:moonfin/di/modules/app_module.dart';
+import 'package:moonfin/di/modules/auth_module.dart';
+import 'package:moonfin/di/modules/preference_module.dart';
+import 'package:moonfin/di/modules/server_module.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preview/preview_mode.dart';
+import 'package:moonfin/preview/preview_scenes.dart';
+import 'package:moonfin/preview/preview_session.dart';
+import 'package:moonfin/ui/navigation/app_router.dart';
+import 'package:moonfin/ui/screens/browse/book_library_screen.dart';
+import 'package:moonfin/ui/screens/browse/library_browse_screen.dart';
+import 'package:moonfin/ui/screens/browse/music_library_screen.dart';
+import 'package:moonfin/ui/screens/calendar/calendar_screen.dart';
+import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
+import 'package:moonfin/ui/screens/home/home_screen.dart';
+import 'package:moonfin/ui/screens/livetv/live_tv_guide_screen.dart';
+import 'package:moonfin/ui/screens/search/search_screen.dart';
+import 'package:moonfin/ui/screens/seerr/seerr_discover_screen.dart';
+import 'package:moonfin/ui/screens/settings/settings_side_panel.dart';
+import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/util/platform_detection.dart';
+import 'package:moonfin_design/moonfin_design.dart';
+import 'package:playback_core/playback_core.dart';
+import 'package:server_core/server_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/focus_crawler.dart';
+import 'sample_server_test.dart' show loadSample;
+
+/// Nothing is playing, and the screens only look.
+class _Playback extends Fake implements PlaybackManager {
+  @override
+  final PlayerState state = PlayerState();
+
+  @override
+  final QueueService queueService = QueueService();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+/// What each scene should put on screen.
+const _screens = <String, Type>{
+  'home': HomeScreen,
+  'details-movie': ItemDetailScreen,
+  'details-series': ItemDetailScreen,
+  'library-video': LibraryBrowseScreen,
+  'library-music': MusicLibraryScreen,
+  'library-books': BookLibraryScreen,
+  'player': PreviewPlayerScene,
+  'search': SearchScreen,
+  'livetv': LiveTvGuideScreen,
+  'settings': SettingsSidePanel,
+  'seerr': SeerrDiscoverScreen,
+  'calendar': CalendarScreen,
+};
+
+/// A sample title each scene shows once its content has loaded.
+const _titles = {
+  'library-video': 'Night Train',
+  'library-books': 'The Quiet Shore',
+  'library-music': 'Tide Songs',
+  'livetv': 'Morning Tide',
+  'search': 'Blue Harbor',
+  'calendar': 'Harbor Lights',
+};
+
+/// The app's own registrations, minus the native player and the platform
+/// probes, with the downloads database in memory.
+Future<void> _registerApp() async {
+  final getIt = GetIt.instance;
+  final store = PreferenceStore();
+  await store.init();
+  getIt.registerSingleton<DeviceInfo>(
+    const DeviceInfo(
+      id: 'dev',
+      name: 'test',
+      appName: 'Moonfin',
+      appVersion: '0.0.0',
+    ),
+  );
+  registerPreferenceModule(store);
+  getIt.registerLazySingleton(() => RecentSearchesStore(store));
+  getIt.registerSingleton(StoragePathService());
+  final db = OfflineDatabase(NativeDatabase.memory());
+  final repo = OfflineRepository(db);
+  getIt
+    ..registerSingleton<OfflineDatabase>(db)
+    ..registerSingleton<OfflineRepository>(repo)
+    ..registerSingleton<OfflineCatalog>(OfflineCatalog(repo))
+    ..registerSingleton(PendingRatingStore(store))
+    ..registerSingleton(ConnectivityService());
+  registerServerModule();
+  registerAuthModule();
+  await getIt<AuthenticationStore>().init();
+  getIt
+    ..registerSingleton<PlaybackManager>(_Playback())
+    ..registerSingleton(PlaybackArbiter());
+  registerAppModule();
+}
+
+void main() {
+  for (final (profile, layout) in [
+    ('tv', InterfaceLayout.tv),
+    ('mobile', InterfaceLayout.phone),
+  ]) {
+    testWidgets('every scene opens on the sample server, $profile', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      // The download engine has no plugin under test, and nothing downloads.
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('com.bbflight.background_downloader'),
+        (_) async => null,
+      );
+      PreviewMode.activate({
+        'themePreview': '1',
+        'profile': profile,
+        'source': 'sample',
+      });
+      PlatformDetection.setInterfaceLayout(layout);
+      if (profile == 'tv') {
+        useTvView(tester);
+      } else {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+      }
+      addTearDown(() {
+        tester.view.reset();
+        PreviewMode.reset();
+        PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
+      });
+      // The test font draws every glyph a full em wide, so labels that fit
+      // in the app overflow here.
+      final reportError = FlutterError.onError;
+      FlutterError.onError = (details) {
+        if (details.exceptionAsString().contains('overflowed by')) return;
+        reportError?.call(details);
+      };
+      await tester.runAsync(_registerApp);
+      final catalog = await tester.runAsync(
+        () => loadSample('test/fixtures/preview/library.json'),
+      );
+      loadSampleCatalog = () async => catalog!;
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp.router(
+            theme: AppTheme.buildTheme(ThemeRegistry.active),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: profile == 'tv' ? tvAppBuilder : null,
+            routerConfig: appRouter,
+          ),
+        ),
+      );
+      // The startup screen signs in to the sample server and opens Home.
+      for (var i = 0; i < 20 && find.byType(HomeScreen).evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(HomeScreen), findsOneWidget);
+
+      final scenes = (await tester.runAsync(
+        () => PreviewScenes.resolve(sample: true),
+      ))!;
+      expect(scenes.available, PreviewScenes.ids);
+
+      for (final scene in scenes.available) {
+        final opening = scenes.open(appRouter, scene);
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await opening;
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(
+          find.byType(_screens[scene]!),
+          findsWidgets,
+          reason: '$scene should show ${_screens[scene]}',
+        );
+        if (_titles[scene] case final title?) {
+          expect(find.textContaining(title), findsWidgets, reason: scene);
+        }
+        expect(tester.takeException(), isNull, reason: scene);
+      }
+
+      // A scene opened again builds afresh, so a setting it reads once shows.
+      Future<State> openGuide() async {
+        final opening = scenes.open(appRouter, 'livetv');
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await opening;
+        await tester.pump(const Duration(milliseconds: 500));
+        return tester.state(find.byType(LiveTvGuideScreen));
+      }
+
+      final guide = await openGuide();
+      expect(await openGuide(), isNot(same(guide)));
+      expect(tester.takeException(), isNull);
+
+      // Lets the screens' own timers run out before the tree goes.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(minutes: 1));
+      await tester.runAsync(() => GetIt.instance<OfflineDatabase>().close());
+      // Disposes the screensaver's idle timer with everything else.
+      await GetIt.instance.reset();
+      FlutterError.onError = reportError;
+    });
+  }
+}

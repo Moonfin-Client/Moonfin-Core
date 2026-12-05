@@ -143,8 +143,24 @@ void main() {
 
       expect(showsTvDownloadActions(prefs), isFalse);
 
-      await prefs.set(UserPreferences.tvOfflineDownloads, true);
+      await setTvDownloadActionsShown(prefs, true);
       expect(showsTvDownloadActions(prefs), isTrue);
+    });
+
+    test('the synced TV button list is the switch', () async {
+      PlatformDetection.setTvMode(true);
+      final prefs = await _prefs();
+
+      // As a sync from another TV would write it.
+      await prefs.set(UserPreferences.hiddenDetailButtonsTv, 'trailer');
+      expect(showsTvDownloadActions(prefs), isTrue);
+
+      await setTvDownloadActionsShown(prefs, false);
+      expect(showsTvDownloadActions(prefs), isFalse);
+      expect(
+        prefs.get(UserPreferences.hiddenDetailButtonsTv),
+        'trailer,download',
+      );
     });
 
     test('non-TV platforms offer downloads unconditionally', () async {

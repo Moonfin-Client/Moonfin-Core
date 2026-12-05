@@ -205,8 +205,12 @@ class _SearchScreenState extends State<SearchScreen>
       _tabSelectionQuery = query;
       _tabPicked = false;
       _selectedTab = _defaultTab;
-    } else if (widget.preferRequests && requestsArrived && !_tabPicked) {
-      // The request results came after the library's.
+    } else if (widget.preferRequests &&
+        requestsArrived &&
+        !_tabPicked &&
+        !_allRowNodes.containsValue(FocusManager.instance.primaryFocus)) {
+      // The request results came after the library's. Someone already on a
+      // result card stays there.
       _selectedTab = _defaultTab;
     } else if (keptTab >= 0) {
       _selectedTab = keptTab;
@@ -1122,7 +1126,17 @@ class _SearchScreenState extends State<SearchScreen>
         }
         return _buildResults();
       case SearchState.ready
-          when _vm.results.isEmpty && _vm.seerrResults.isEmpty && !_hasSmart:
+          when _vm.results.isEmpty &&
+              _vm.seerrResults.isEmpty &&
+              !_hasGames &&
+              !_hasSmart &&
+              _pendingSources.isNotEmpty:
+        return Center(child: _buildStillSearching());
+      case SearchState.ready
+          when _vm.results.isEmpty &&
+              _vm.seerrResults.isEmpty &&
+              !_hasGames &&
+              !_hasSmart:
         return Center(
           child: Text(
             AppLocalizations.of(context).noResultsForQuery(_vm.query),
@@ -1143,6 +1157,44 @@ class _SearchScreenState extends State<SearchScreen>
           ),
         );
     }
+  }
+
+  // The result sections the plugin hasn't answered for yet, by their names.
+  List<String> get _pendingSources {
+    final l10n = AppLocalizations.of(context);
+    final kidsMode = GetIt.instance<UserPreferences>().get(
+      UserPreferences.kidsModeEnabled,
+    );
+    return [
+      if (_vm.seerrPending && !kidsMode)
+        GetIt.instance<SeerrPreferences>().labelOrDefault(l10n.seerr),
+      if (_vm.gamesPending) l10n.games,
+    ];
+  }
+
+  Widget _buildStillSearching() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(
+          width: 14,
+          height: 14,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            AppLocalizations.of(
+              context,
+            ).searchStillSearching(_pendingSources.join(' · ')),
+            style: TextStyle(
+              color: AppColorScheme.onSurface.withAlpha(179),
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   int _currentTabItemCount() {
@@ -1210,6 +1262,19 @@ class _SearchScreenState extends State<SearchScreen>
             },
           ),
         ),
+        if (_pendingSources.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              4,
+              horizontalPadding,
+              4,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _buildStillSearching(),
+            ),
+          ),
         Expanded(
           // Close the keyboard on any drag of the results, even when they fit
           // and can't scroll. Trackpads drag too, so desktop is left alone.

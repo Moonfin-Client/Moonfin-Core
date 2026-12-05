@@ -11,7 +11,8 @@ import 'package:moonfin/ui/widgets/playback/track_picker.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _Backend extends Fake implements MediaKitPlayerBackend {
+class _Backend extends Fake
+    implements MediaKitPlayerBackend, SavedAudioDelay {
   @override
   double subtitleDelaySeconds = 0;
   _Backend({
@@ -23,6 +24,9 @@ class _Backend extends Fake implements MediaKitPlayerBackend {
   final bool secondarySize;
   final bool secondaryColor;
   final audioDelays = <double>[];
+
+  @override
+  double audioDelayBaseSeconds = 0;
   final subtitleDelays = <double>[];
   final primaryOffsets = <double>[];
 
@@ -297,7 +301,38 @@ void main() {
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
-    expect(backend.audioDelays, [0.1]);
+    // Right of Reset is the fine step, and one further is the coarse step.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(backend.audioDelays, [0.01, 0.11]);
+  });
+
+  testWidgets('the audio delay shows the saved default and edits around it', (
+    tester,
+  ) async {
+    TrackPicker.resetDelays();
+    final backend = _Backend()..audioDelayBaseSeconds = -0.12;
+    await openPicker(tester, _Manager(backend));
+    // The saved default shows even though nothing was dialed in yet.
+    expect(find.text('-120 ms'), findsOneWidget);
+    await tester.tap(find.text(l10n.audioDelay));
+    await tester.pumpAndSettle();
+
+    // One fine step later reads -110 ms, and the backend gets only this
+    // playback's part of it.
+    await tester.tap(find.byTooltip(l10n.delayPlusMs(10)));
+    await tester.pump();
+    expect(find.text('-110 ms'), findsOneWidget);
+    expect(backend.audioDelays, [0.01]);
+
+    // Reset returns to the saved default, not to zero.
+    await tester.tap(find.text(l10n.reset));
+    await tester.pump();
+    expect(find.text('-120 ms'), findsOneWidget);
+    expect(backend.audioDelays, [0.01, 0.0]);
+    TrackPicker.resetDelays();
   });
 
   testWidgets('unnamed subtitle slots show labels and keep controls above the track list', (tester) async {

@@ -10,6 +10,11 @@ const absEbookRunTimeTicks = absTicksPerSecond;
 /// The reader stores a PDF or comic position as the zero based page times this.
 const absTicksPerPage = 10000;
 
+/// Ebook formats the reader keeps a page for, which Audiobookshelf stores as
+/// `ebookLocation`. Every other format, Kindle books included since they open
+/// as EPUB, keeps a share of the book in `ebookProgress`.
+const absPagedEbookFormats = {'pdf', 'cbz', 'cbr', 'cb7', 'cbt', 'zip'};
+
 int? absTicks(Object? seconds) =>
     seconds is num ? (seconds * absTicksPerSecond).round() : null;
 
@@ -140,7 +145,7 @@ Map<String, dynamic> absUserData(
   final double share;
   if (ebook) {
     share = (progress['ebookProgress'] as num? ?? 0).toDouble();
-    if (ebookFormat == 'pdf') {
+    if (absPagedEbookFormats.contains(ebookFormat)) {
       final page = int.tryParse('${progress['ebookLocation'] ?? ''}');
       position = page != null && page > 0 ? (page - 1) * absTicksPerPage : 0;
     } else {

@@ -32,9 +32,10 @@ class LibrivoxBookDetailScreen extends StatelessWidget {
         book.id.hashCode.abs() % audiobookPlaceholderColors.length;
     final accent = audiobookPlaceholderColors[colorIndex];
     final l10n = AppLocalizations.of(context);
+    final bookTheme = ThemeRegistry.active.book;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F182A),
+      backgroundColor: bookTheme.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -98,12 +99,12 @@ class LibrivoxBookDetailScreen extends StatelessWidget {
                           },
                           child: Text(
                             book.authorName,
-                            style: const TextStyle(
-                              color: Color(0xFF9EDBFF),
+                            style: TextStyle(
+                              color: bookTheme.mutedText,
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                               decoration: TextDecoration.underline,
-                              decorationColor: Color(0xFF9EDBFF),
+                              decorationColor: bookTheme.mutedText,
                             ),
                           ),
                         ),

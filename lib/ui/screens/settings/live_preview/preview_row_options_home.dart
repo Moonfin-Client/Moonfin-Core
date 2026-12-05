@@ -14,6 +14,7 @@ import '../../../../data/services/background_service.dart';
 import '../../../../data/services/row_data_source.dart';
 import '../../../../data/utils/media_type_badges.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../preference/home_rows.dart';
 import '../../../../preference/home_section_config.dart';
 import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
@@ -29,6 +30,7 @@ import '../../../widgets/modern_row.dart';
 import '../../../widgets/settings/settings_preview_scope.dart';
 import '../../home/home_backdrop.dart';
 import '../../home/home_row_card_image.dart';
+import '../../home/home_row_look.dart';
 import '../../home/home_view_model.dart';
 import '../../setup/setup_wizard_previews.dart';
 import 'preview_row_samples.dart';
@@ -119,7 +121,7 @@ enum RowOptionsGroup {
 /// the sample rows can't show it.
 bool drawsHomeRows(String? key) =>
     key != null &&
-    (key.startsWith('homeRowImageType_') || _homeRowsKeys.contains(key));
+    (key.startsWith(homeRowsPreviewKeyPrefix) || _homeRowsKeys.contains(key));
 
 const _homeRowsKeys = {
   'home_sections_config',
@@ -136,8 +138,28 @@ const _homeRowsKeys = {
   'pref_card_focus_expansion',
   'pref_classic_home_rows_padding',
   'pref_modern_home_rows_padding',
-  'pref_home_row_info_overlay',
 };
+
+/// The preview key for the Rows settings of [section], or All rows when it's
+/// null. A tile adds `:` and what it sets, and tries whole [HomeRowsSettings]
+/// under its key.
+String homeRowsPreviewKey(HomeSectionConfig? section, [String? part]) => [
+  homeRowsPreviewKeyPrefix + (section?.stableId ?? HomeRowsSettings.allKey),
+  ?part,
+].join(':');
+
+const homeRowsPreviewKeyPrefix = 'homeRows:';
+
+/// The row in [configs] a [homeRowsPreviewKey] is for: null for All rows or
+/// any other key. Row ids hold colons too, so each row's own key is matched.
+String? _homeRowsPreviewRow(String? key, List<HomeSectionConfig> configs) {
+  if (key == null || !key.startsWith(homeRowsPreviewKeyPrefix)) return null;
+  for (final config in configs) {
+    final own = homeRowsPreviewKey(config);
+    if (key == own || key.startsWith('$own:')) return config.stableId;
+  }
+  return null;
+}
 
 /// Home's rows as the preview found them the first time a Row Options
 /// setting showed with Home fully loaded, kept for the rest of the settings
@@ -338,7 +360,7 @@ class _PreviewRowOptionsHomeState extends State<PreviewRowOptionsHome> {
   }
 
   _Rows _rowsFor(BuildContext context, _Plan plan) {
-    final frame = _HomeFrame.of(context);
+    final frame = _HomeFrame.of(context, focusedRow: plan.rows!.first);
     final key = ValueKey('${plan.signature}|${frame.look(plan.rows!)}');
     final kept = _rows;
     if (kept != null && kept.key == key) return kept;
@@ -379,7 +401,7 @@ class _PreviewRowOptionsHomeState extends State<PreviewRowOptionsHome> {
   /// drawn at.
   Future<void> _precache(List<HomeRow> rows) async {
     final row = rows.first;
-    final frame = _HomeFrame.of(context);
+    final frame = _HomeFrame.of(context, focusedRow: row);
     final loads = <Future<void>>[];
     final backdrop = _backdropUrl(row.items.first);
     if (backdrop != null) {
@@ -596,12 +618,12 @@ bool Function(HomeRow row)? _rowShowing(
   String? key,
   List<HomeSectionConfig> configs,
 ) {
-  if (key != null && key.startsWith('homeRowImageType_')) {
-    return (row) {
-      final section = HomeViewModel.sectionConfigForRow(row, configs)?.type;
-      return section != null &&
-          UserPreferences.homeRowImageType(section).key == key;
-    };
+  // A row's own settings bring its first row into focus. Recently Added
+  // makes a row for each library, all from one section.
+  final id = _homeRowsPreviewRow(key, configs);
+  if (id != null) {
+    return (row) =>
+        HomeViewModel.sectionConfigForRow(row, configs)?.stableId == id;
   }
   final bool Function(AggregatedItem item)? shows = switch (key) {
     'pref_hide_home_watch_progress' => (i) => (i.playedPercentage ?? 0) > 0,
@@ -614,6 +636,10 @@ bool Function(HomeRow row)? _rowShowing(
   };
   return shows == null ? null : (row) => row.items.any(shows);
 }
+
+/// Watching on MDBList puts each title on its card, so Home draws no label
+/// under it and leaves no room for one.
+bool _namedOnCard(HomeRow row) => row.id == 'mdblist_watching_now';
 
 enum _OffReason { rows, kidsMode }
 
@@ -784,6 +810,7 @@ class _HomeFrame {
   final PosterSize posterSize;
   final bool cardExpansion;
   final bool infoArea;
+  final HomeRowsSettings rowsSettings;
   final double rowLeftInset;
   final double infoTop;
   final double focusTop;
@@ -800,23 +827,35 @@ class _HomeFrame {
     required this.posterSize,
     required this.cardExpansion,
     required this.infoArea,
+    required this.rowsSettings,
     required this.rowLeftInset,
     required this.infoTop,
     required this.focusTop,
   });
 
-  factory _HomeFrame.of(BuildContext context) {
+  /// [focusedRow] is the row the preview brings into focus, which decides
+  /// whether the top band shows.
+  factory _HomeFrame.of(BuildContext context, {required HomeRow focusedRow}) {
     final prefs = GetIt.instance<UserPreferences>();
+    final controller = SettingsPreviewScope.maybeOf(context);
     final phone = PlatformDetection.useMobileUi;
     final tv = PlatformDetection.useLeanbackUi;
-    // Read straight from the saved settings, since none of these is tried in
-    // a picker.
-    final modern = prefs.get(UserPreferences.homeRowsStyle).usesModernCards;
+    // The rows' types as a Rows setting being looked at would leave them.
+    final key = controller?.focused?.prefKey;
+    final tried = key != null && controller!.isTrying(key)
+        ? controller.tryingValue(key)
+        : null;
+    final rowsSettings = tried is HomeRowsSettings
+        ? tried
+        : prefs.homeRowsSettings;
+    final allLook = HomeRowLook.forAll(rowsSettings);
+    final modern = allLook.modernSpacing;
     final desktopScale = prefs.get(UserPreferences.desktopUiScale).scaleFactor;
     final navbarTop =
         prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
     final infoArea =
-        !phone && !modern && prefs.get(UserPreferences.homeRowInfoOverlay);
+        HomeRowLook.of(focusedRow, prefs, settings: rowsSettings).details ==
+        HomeRowDetails.topBand;
     // _ContentRows' rowLeftInset.
     final rowLeftInset =
         (!navbarTop && !phone ? 56.0 : (navbarTop && tv ? tvTopNavbarRowInset : 0.0)) +
@@ -844,7 +883,7 @@ class _HomeFrame {
     return _HomeFrame._(
       size: setupPreviewSize(),
       prefs: prefs,
-      controller: SettingsPreviewScope.maybeOf(context),
+      controller: controller,
       phone: phone,
       tv: tv,
       modern: modern,
@@ -853,6 +892,7 @@ class _HomeFrame {
       posterSize: prefs.get(UserPreferences.posterSize),
       cardExpansion: prefs.get(UserPreferences.cardFocusExpansion),
       infoArea: infoArea,
+      rowsSettings: rowsSettings,
       rowLeftInset: rowLeftInset,
       infoTop: infoTop,
       focusTop: focusTop,
@@ -870,16 +910,13 @@ class _HomeFrame {
     return prefs.get(preference);
   }
 
-  ImageType _perRowImageType(HomeSectionType section) =>
-      value(UserPreferences.homeRowImageType(section));
-
   ImageType _imageType(HomeRow row) =>
-      homeRowImageTypeForRow(row, prefs, perRow: _perRowImageType);
+      homeRowImageTypeForRow(row, prefs, settings: rowsSettings);
 
   /// Everything the cards are drawn from, so rows kept between builds are
   /// built again once one of them changes.
   String look(List<HomeRow> rows) => [
-    prefs.get(UserPreferences.homeRowsStyle),
+    rowsSettings.encode(),
     prefs.get(UserPreferences.hideHomeMediaDescription),
     desktopScale,
     posterSize,
@@ -910,13 +947,22 @@ class _HomeFrame {
     return null;
   }
 
-  bool isModern(HomeRow row) => isHomeRowModern(row, prefs);
+  /// [row]'s look with the Rows settings being looked at.
+  HomeRowLook rowLook(HomeRow row) =>
+      HomeRowLook.of(row, prefs, settings: rowsSettings);
+
+  bool isModern(HomeRow row) => rowLook(row).cards != HomeRowCards.classic;
 
   /// Whether [row] holds its first card in focus. A phone has no focus, so
   /// only a Modern card grows there, the way a tap grows it on Home.
   bool focuses(HomeRow row) => !phone || isModern(row);
 
-  bool isCarousel(HomeRow row) => isHomeRowCarousel(row, prefs);
+  bool isCarousel(HomeRow row) =>
+      rowLook(row).details == HomeRowDetails.panelUnderRow;
+
+  /// Whether [row]'s focused Modern card shows the details under it.
+  bool showsCardDetails(HomeRow row) =>
+      rowLook(row).details == HomeRowDetails.underCard;
 
   /// The Carousel panel for [row]'s first card, which is the one Home shows
   /// before the row is focused.
@@ -1013,7 +1059,7 @@ class _HomeFrame {
       requestScale: 1.0,
       platformScale: platformScale,
       imageApi: api,
-      perRowImageType: _perRowImageType,
+      settings: rowsSettings,
     );
   }
 
@@ -1061,7 +1107,7 @@ class _HomeFrame {
     }
     final budget = row.rowType == HomeRowType.libraryTiles
         ? 38.0
-        : phone && !focused
+        : (phone && !focused) || !showsCardDetails(row)
         ? modernLabelBudget
         : modernMetadataBudget(prefs, UserPreferences.homeRowsRatings);
     return budget * _metadataScale;
@@ -1092,10 +1138,9 @@ class _HomeFrame {
           .toDouble();
       return (padding - 10.0).clamp(0.0, 120.0);
     }
-    final custom = prefs.get(UserPreferences.modernHomeRowsPadding).toDouble();
-    final offset = (custom - 400.0).clamp(-40.0, 200.0);
-    if (phone) return 20.0 + offset / 2;
-    return offset + (_isLibraryRow(row) ? 100.0 : 0.0);
+    if (rowLook(row).labelsOnly) return modernLabelRowPadding(prefs);
+    return modernRowPadding(prefs) +
+        (!phone && _isLibraryRow(row) ? 100.0 : 0.0);
   }
 }
 
@@ -1303,7 +1348,8 @@ class _Row extends StatelessWidget {
   static double _leading(_HomeFrame frame, HomeRow row) =>
       !frame.phone &&
           frame.isModern(row) &&
-          (row.isAudio || isHomeRowModernMyMediaStatic(row, frame.prefs))
+          (row.isAudio ||
+              frame.rowLook(row).cards == HomeRowCards.modernStill)
       ? 0.0
       : 16.0;
 
@@ -1347,7 +1393,7 @@ class _Row extends StatelessWidget {
                   item: item,
                   image: image,
                   classicLabel: !modern,
-                  showLabel: !carousel,
+                  showLabel: !carousel && !_namedOnCard(row),
                 ),
         ),
       );
@@ -1456,7 +1502,7 @@ class _Row extends StatelessWidget {
       aspectRatio: image.aspectRatio,
       isBanner: image.aspectRatio == kBannerAspectRatio,
       classicHomeLabel: !modern,
-      showLabel: !carousel,
+      showLabel: !carousel && !_namedOnCard(row),
       isFavorite: item.isFavorite,
       isPlayed: item.isPlayed,
       unplayedCount: prefs.get(UserPreferences.hideHomeUnwatchedCount)
@@ -1490,16 +1536,18 @@ class _Row extends StatelessWidget {
     return ModernExpandingCard(
       card: still,
       prefs: prefs,
-      details: ModernCardDetails(
-        prefs: prefs,
-        ratingSettings: UserPreferences.homeRowsRatings,
-        cardWidth: image.width,
-        detailsWidth: rightEdge - left - 16 - 20,
-        overview: row.isAudio ? null : item.overview,
-        communityRating: item.communityRating,
-        criticRating: item.criticRating,
-        personalRating: item.personalRating,
-      ),
+      details: !frame.showsCardDetails(row)
+          ? null
+          : ModernCardDetails(
+              prefs: prefs,
+              ratingSettings: UserPreferences.homeRowsRatings,
+              cardWidth: image.width,
+              detailsWidth: rightEdge - left - 16 - 20,
+              overview: row.isAudio ? null : item.overview,
+              communityRating: item.communityRating,
+              criticRating: item.criticRating,
+              personalRating: item.personalRating,
+            ),
     );
   }
 }

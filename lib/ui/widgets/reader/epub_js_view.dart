@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -20,12 +21,16 @@ class EpubJsLocation {
   final bool atEnd;
   final int? minutesLeftInSection;
 
+  /// The last table of contents anchor in the section the page has reached.
+  final String? tocAnchor;
+
   const EpubJsLocation({
     required this.cfi,
     required this.sectionIndex,
     this.fraction,
     this.atEnd = false,
     this.minutesLeftInSection,
+    this.tocAnchor,
   });
 
   static EpubJsLocation? tryParse(Object? raw) {
@@ -48,12 +53,15 @@ class EpubJsLocation {
           : null,
       atEnd: raw['atEnd'] == true,
       minutesLeftInSection: minutes is int && minutes > 0 ? minutes : null,
+      tocAnchor: raw['anchor'] is String ? raw['anchor'] as String : null,
     );
   }
 }
 
 class EpubJsController {
   InAppWebViewController? _web;
+  final Map<int, Completer<List<String>>> _searches = {};
+  int _nextSearch = 0;
 
   Future<void> _run(String call) async {
     await _web?.evaluateJavascript(
@@ -67,11 +75,58 @@ class EpubJsController {
 
   Future<void> displaySection(int index) => _run('display($index)');
 
-  Future<String> selectedText() async {
-    final text = await _web?.evaluateJavascript(
-      source: 'window.__moonfin ? __moonfin.selectedText() : ""',
+  Future<void> displayCfi(String cfi) => _run('display(${jsonEncode(cfi)})');
+
+  Future<void> displayAnchor(int index, String? anchor) =>
+      _run('displayAnchor($index, ${jsonEncode(anchor)})');
+
+  Future<void> displayFraction(double fraction) =>
+      _run('displayFraction($fraction)');
+
+  /// Draws [cfis], the saved highlights, in place of the ones shown before.
+  Future<void> showMarks(List<String> cfis) =>
+      _run('marks(${jsonEncode(cfis)})');
+
+  /// The CFI of every place [query] appears, in reading order. It reads the
+  /// whole book, so a long book takes a moment.
+  Future<List<String>> search(String query) {
+    final web = _web;
+    if (web == null) return Future.value(const []);
+    final id = _nextSearch++;
+    final done = _searches[id] = Completer<List<String>>();
+    web.evaluateJavascript(
+      source:
+          'window.__moonfin && __moonfin.search($id, ${jsonEncode(query)})',
     );
-    return text is String ? text : '';
+    return done.future;
+  }
+
+  void _finishSearch(Object? id, Object? hits) {
+    final done = _searches.remove(id);
+    if (done == null) return;
+    done.complete([
+      if (hits is List)
+        for (final cfi in hits)
+          if (cfi is String && cfi.startsWith('epubcfi(')) cfi,
+    ]);
+  }
+
+  /// Shows a search hit and marks it until the next one.
+  Future<void> showHit(String cfi) => _run('showHit(${jsonEncode(cfi)})');
+
+  Future<void> clearHit() => _run('clearHit()');
+
+  Future<({String text, String? cfi})> selection() async {
+    final raw = await _web?.evaluateJavascript(
+      source: 'window.__moonfin ? __moonfin.selection() : null',
+    );
+    if (raw is! Map) return (text: '', cfi: null);
+    final text = raw['text'];
+    final cfi = raw['cfi'];
+    return (
+      text: text is String ? text : '',
+      cfi: cfi is String && cfi.startsWith('epubcfi(') ? cfi : null,
+    );
   }
 }
 
@@ -97,6 +152,25 @@ class EpubJsView extends StatefulWidget {
   final double? startFraction;
   final int startSection;
   final ContextMenu? contextMenu;
+
+  /// Called when text is selected, for platforms that can't add a
+  /// highlight item to the text menu.
+  final VoidCallback? onSelected;
+
+  /// The location index saved from an earlier open of this book, which
+  /// spares epub.js reading the whole book again to build it.
+  final String? locations;
+  final ValueChanged<String>? onLocations;
+
+  /// A web or mail link in the book.
+  final ValueChanged<String>? onLink;
+
+  /// The text of a footnote the reader tapped.
+  final ValueChanged<String>? onNote;
+
+  /// The page's web process died. The view can't come back, so it has to be
+  /// built again.
+  final VoidCallback? onCrashed;
   final void Function(int sectionCount, bool rtl) onReady;
   final ValueChanged<EpubJsLocation> onRelocated;
   final VoidCallback onToggleChrome;
@@ -116,6 +190,12 @@ class EpubJsView extends StatefulWidget {
     this.startFraction,
     this.startSection = 0,
     this.contextMenu,
+    this.onSelected,
+    this.locations,
+    this.onLocations,
+    this.onLink,
+    this.onNote,
+    this.onCrashed,
   });
 
   @override
@@ -128,10 +208,17 @@ class _EpubJsViewState extends State<EpubJsView> {
   static const _baseUrl = 'https://moonfin-reader.invalid/';
   static const _chunkBytes = 512 * 1024;
 
+  // Android has no Georgia, so the serif choice brings its own face.
+  static const _fonts = [
+    {'family': 'Literata', 'weight': 400, 'name': 'Literata-Regular'},
+    {'family': 'Literata', 'weight': 600, 'name': 'Literata-SemiBold'},
+  ];
+
   static Future<List<String>>? _host;
 
   String? _html;
   bool _ready = false;
+  InAppWebViewController? _web;
 
   @override
   void initState() {
@@ -161,7 +248,7 @@ class _EpubJsViewState extends State<EpubJsView> {
 
   @override
   void dispose() {
-    widget.controller._web = null;
+    if (widget.controller._web == _web) widget.controller._web = null;
     super.dispose();
   }
 
@@ -199,6 +286,7 @@ class _EpubJsViewState extends State<EpubJsView> {
     'maxWidth': s.maxWidthPx,
     'justify': s.justify,
     'bold': s.bold,
+    'publisher': s.publisher,
     'bg': s.backgroundCss ?? '#fafafa',
     'fg': s.foregroundCss ?? '#222222',
     'link': s.linkCss ?? '#1b4f9c',
@@ -210,6 +298,15 @@ class _EpubJsViewState extends State<EpubJsView> {
     if (offset is! int || offset < 0 || offset >= bytes.length) return '';
     final end = math.min(offset + _chunkBytes, bytes.length);
     return base64Encode(Uint8List.sublistView(bytes, offset, end));
+  }
+
+  Future<String> _onFont(List<dynamic> args) async {
+    final name = args.isNotEmpty ? args.first : null;
+    if (!_fonts.any((f) => f['name'] == name)) return '';
+    final data = await rootBundle.load('assets/fonts/$name.ttf');
+    return base64Encode(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    );
   }
 
   Object? _onMessage(List<dynamic> args) {
@@ -228,10 +325,32 @@ class _EpubJsViewState extends State<EpubJsView> {
         if (location != null) widget.onRelocated(location);
       case 'toggle':
         widget.onToggleChrome();
+      case 'selected':
+        widget.onSelected?.call();
+      case 'locations':
+        final data = msg['data'];
+        if (data is String && data.length > 2) widget.onLocations?.call(data);
+      case 'link':
+        final href = msg['href'];
+        if (href is String) widget.onLink?.call(href);
+      case 'note':
+        final text = msg['text'];
+        if (text is String && text.isNotEmpty) widget.onNote?.call(text);
+      case 'search':
+        widget.controller._finishSearch(msg['id'], msg['hits']);
       case 'error':
         widget.onError();
     }
     return null;
+  }
+
+  void _crashed() {
+    if (widget.controller._web == _web) widget.controller._web = null;
+    for (final search in widget.controller._searches.values) {
+      search.complete(const []);
+    }
+    widget.controller._searches.clear();
+    if (mounted) widget.onCrashed?.call();
   }
 
   @override
@@ -255,13 +374,19 @@ class _EpubJsViewState extends State<EpubJsView> {
         mediaPlaybackRequiresUserGesture: true,
         allowFileAccess: false,
         allowContentAccess: false,
+        useOnRenderProcessGone: true,
       ),
       contextMenu: widget.contextMenu,
       onWebViewCreated: (controller) {
+        _web = controller;
         widget.controller._web = controller;
         controller.addJavaScriptHandler(
           handlerName: 'moonfinEpubChunk',
           callback: _onChunk,
+        );
+        controller.addJavaScriptHandler(
+          handlerName: 'moonfinFont',
+          callback: _onFont,
         );
         controller.addJavaScriptHandler(
           handlerName: 'moonfinEpub',
@@ -275,7 +400,10 @@ class _EpubJsViewState extends State<EpubJsView> {
           'fraction': widget.startFraction ?? 0,
           'section': widget.startSection,
           'scrolled': widget.scrolled,
+          'select': widget.onSelected != null,
           'style': _styleJson(widget.style),
+          'locations': widget.locations,
+          'fonts': _fonts,
         };
         await controller.evaluateJavascript(
           source: '__moonfin.open(${jsonEncode(open)})',
@@ -295,6 +423,8 @@ class _EpubJsViewState extends State<EpubJsView> {
       onReceivedError: (controller, request, error) {
         if (request.isForMainFrame ?? true) widget.onError();
       },
+      onRenderProcessGone: (controller, detail) => _crashed(),
+      onWebContentProcessDidTerminate: (controller) => _crashed(),
     );
 
     return Stack(

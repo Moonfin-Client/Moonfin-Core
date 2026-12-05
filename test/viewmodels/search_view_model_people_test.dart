@@ -19,6 +19,8 @@ class _MockItemsApi extends Mock implements ItemsApi {}
 
 class _MockSeerr extends Mock implements SeerrRepository {}
 
+class _MockGamesApi extends Mock implements GamesApi {}
+
 void main() {
   late _MockClient client;
   late _MockItemsApi itemsApi;
@@ -108,6 +110,168 @@ void main() {
 
       verifyNever(() => seerr.search('a', limit: any(named: 'limit')));
       verify(() => seerr.search('al', limit: any(named: 'limit'))).called(1);
+      vm.dispose();
+    });
+  });
+
+  _MockSeerr seerrAnswering(Future<SeerrDiscoverPage> page) {
+    final seerr = _MockSeerr();
+    when(() => seerr.ensureInitialized()).thenAnswer((_) async {});
+    when(() => seerr.isAvailable).thenReturn(true);
+    when(() => seerr.minSearchQueryLength).thenReturn(1);
+    when(
+      () => seerr.search(any(), limit: any(named: 'limit')),
+    ).thenAnswer((_) => page);
+    return seerr;
+  }
+
+  test('slow Seerr results fill in after the library results are up', () {
+    fakeAsync((async) {
+      itemsFor('alien', [('m1', 'Movie')]);
+      peopleFor('alien').complete(person('p1'));
+      final page = Completer<SeerrDiscoverPage>();
+      final vm = SearchViewModel(
+        SearchRepository(client),
+        client,
+        seerrRepository: seerrAnswering(page.future),
+      );
+
+      vm.searchImmediate('alien');
+      async.elapse(const Duration(seconds: 1));
+
+      expect(vm.state, SearchState.ready);
+      expect(groupTypes(vm), ['Movie', 'Person']);
+      expect(vm.seerrPending, isTrue);
+
+      page.complete(
+        const SeerrDiscoverPage(results: [SeerrDiscoverItem(id: 7)]),
+      );
+      async.flushMicrotasks();
+
+      expect(vm.seerrPending, isFalse);
+      expect(vm.seerrResults.single.id, 7);
+      vm.dispose();
+    });
+  });
+
+  test('a library miss with Seerr still out does not wait for people', () {
+    fakeAsync((async) {
+      itemsFor('alien', []);
+      final people = peopleFor('alien');
+      final page = Completer<SeerrDiscoverPage>();
+      final vm = SearchViewModel(
+        SearchRepository(client),
+        client,
+        seerrRepository: seerrAnswering(page.future),
+      );
+
+      vm.searchImmediate('alien');
+      async.elapse(const Duration(seconds: 2));
+
+      expect(vm.state, SearchState.ready);
+      expect(vm.seerrPending, isTrue);
+
+      page.complete(
+        const SeerrDiscoverPage(results: [SeerrDiscoverItem(id: 7)]),
+      );
+      async.flushMicrotasks();
+
+      expect(vm.seerrResults.single.id, 7);
+      people.complete(person('p1'));
+      async.flushMicrotasks();
+      vm.dispose();
+    });
+  });
+
+  test('Seerr results that answer in time come up with the rest', () {
+    fakeAsync((async) {
+      itemsFor('alien', [('m1', 'Movie')]);
+      peopleFor('alien').complete(person('p1'));
+      final vm = SearchViewModel(
+        SearchRepository(client),
+        client,
+        seerrRepository: seerrAnswering(
+          Future.value(
+            const SeerrDiscoverPage(results: [SeerrDiscoverItem(id: 7)]),
+          ),
+        ),
+      );
+
+      vm.searchImmediate('alien');
+      async.flushMicrotasks();
+
+      expect(vm.state, SearchState.ready);
+      expect(vm.seerrPending, isFalse);
+      expect(vm.seerrResults.single.id, 7);
+      vm.dispose();
+    });
+  });
+
+  test('slow Seerr results for an older search stay out of a newer one', () {
+    fakeAsync((async) {
+      for (final term in ['alien', 'aliens']) {
+        itemsFor(term, [('m1', 'Movie')]);
+        peopleFor(term).complete(person('p1'));
+      }
+      final oldPage = Completer<SeerrDiscoverPage>();
+      final seerr = seerrAnswering(oldPage.future);
+      when(
+        () => seerr.search('aliens', limit: any(named: 'limit')),
+      ).thenAnswer((_) async => const SeerrDiscoverPage());
+      final vm = SearchViewModel(
+        SearchRepository(client),
+        client,
+        seerrRepository: seerr,
+      );
+
+      vm.searchImmediate('alien');
+      async.elapse(const Duration(seconds: 1));
+      vm.searchImmediate('aliens');
+      async.flushMicrotasks();
+      oldPage.complete(
+        const SeerrDiscoverPage(results: [SeerrDiscoverItem(id: 7)]),
+      );
+      async.flushMicrotasks();
+
+      expect(vm.seerrPending, isFalse);
+      expect(vm.seerrResults, isEmpty);
+      vm.dispose();
+    });
+  });
+
+  test('slow games fill in after the library results are up', () {
+    fakeAsync((async) {
+      itemsFor('zelda', [('m1', 'Movie')]);
+      peopleFor('zelda').complete(person('p1'));
+      final gamesApi = _MockGamesApi();
+      final libraries = Completer<List<GameLibrary>>();
+      when(() => client.gamesApi).thenReturn(gamesApi);
+      when(() => gamesApi.getLibraries()).thenAnswer((_) => libraries.future);
+      when(() => gamesApi.getGames('g')).thenAnswer(
+        (_) async => const [
+          GameSummary(
+            id: 'z1',
+            title: 'Zelda',
+            system: 'nes',
+            core: 'fceumm',
+            fileName: 'zelda.nes',
+          ),
+        ],
+      );
+      final vm = SearchViewModel(SearchRepository(client), client);
+
+      vm.searchImmediate('zelda');
+      async.elapse(const Duration(seconds: 1));
+
+      expect(vm.state, SearchState.ready);
+      expect(groupTypes(vm), ['Movie', 'Person']);
+      expect(vm.gamesPending, isTrue);
+
+      libraries.complete(const [GameLibrary(id: 'g', name: 'Games')]);
+      async.flushMicrotasks();
+
+      expect(vm.gamesPending, isFalse);
+      expect(vm.gameResults.single.game.id, 'z1');
       vm.dispose();
     });
   });

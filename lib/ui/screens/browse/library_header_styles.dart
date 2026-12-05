@@ -846,7 +846,7 @@ BoxDecoration _controlDecoration({
     radius: radius,
     color: focusColor,
     backgroundColor: focused ? AppColorScheme.onSurface : idle,
-    suppressFocusGlow: ThemeRegistry.active.id == ThemeRegistry.neonPulseId,
+    suppressFocusGlow: AppColorScheme.edgeGlow,
   );
   if (decoration.border != null) return decoration;
   return decoration.copyWith(

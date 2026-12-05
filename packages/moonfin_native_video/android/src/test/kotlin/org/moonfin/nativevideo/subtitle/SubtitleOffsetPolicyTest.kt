@@ -128,11 +128,12 @@ class SubtitleOffsetPolicyTest {
     }
 
     @Test
-    fun `the sync delays payload carries both delays`() {
-        val payload = syncDelaysPayload(audioDelayMs = -200L, subtitleDelayMs = 300L)
+    fun `the sync delays payload carries both delays and the saved base`() {
+        val payload = syncDelaysPayload(audioDelayMs = -200L, subtitleDelayMs = 300L, audioDelayBaseMs = -40L)
         assertEquals("syncDelays", payload["event"])
         assertEquals(-200L, payload["audioDelayMs"])
+        assertEquals(-40L, payload["audioDelayBaseMs"])
         assertEquals(300L, payload["subtitleDelayMs"])
-        assertEquals(3, payload.size)
+        assertEquals(4, payload.size)
     }
 }

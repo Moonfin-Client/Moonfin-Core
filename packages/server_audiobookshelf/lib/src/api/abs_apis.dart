@@ -420,7 +420,8 @@ class AbsUserLibraryApi implements UserLibraryApi, ResumeVisibilityApi {
   });
 
   /// An ebook position comes in the reader's units: a share of one second's
-  /// ticks for an EPUB, or the zero based page times [absTicksPerPage].
+  /// ticks for an EPUB or Kindle book, or the zero based page times
+  /// [absTicksPerPage] for the formats in [absPagedEbookFormats].
   @override
   Future<void> updatePlayedPosition(
     String itemId, {
@@ -429,12 +430,12 @@ class AbsUserLibraryApi implements UserLibraryApi, ResumeVisibilityApi {
     final item = await _items.getItem(itemId);
     if (item['Type'] == 'Book') {
       final format = item['AbsEbookFormat'] as String?;
-      if (format == 'epub') {
-        final share = (positionTicks / absEbookRunTimeTicks).clamp(0.0, 1.0);
-        await _patch(itemId, {'ebookProgress': share});
-      } else {
+      if (absPagedEbookFormats.contains(format)) {
         final page = positionTicks ~/ absTicksPerPage + 1;
         await _patch(itemId, {'ebookLocation': '$page'});
+      } else {
+        final share = (positionTicks / absEbookRunTimeTicks).clamp(0.0, 1.0);
+        await _patch(itemId, {'ebookProgress': share});
       }
       return;
     }

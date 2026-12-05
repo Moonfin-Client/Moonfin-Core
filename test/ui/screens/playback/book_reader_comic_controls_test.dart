@@ -288,7 +288,9 @@ void main() {
       expect(walked.toSet().toList(), [
         'Two-page',
         'Vertical',
+        'Fit page',
         'Left to right',
+        'Zoom',
         'Thumbnails',
         'Invert colors',
         'Controls hide automatically',
@@ -305,7 +307,7 @@ void main() {
         'once they are hidden', (tester) async {
       await openComic(tester);
       await press(tester, LogicalKeyboardKey.arrowDown);
-      await press(tester, LogicalKeyboardKey.arrowRight, times: 6);
+      await press(tester, LogicalKeyboardKey.arrowRight, times: 8);
       expect(focusedControl(), 'Controls hide automatically');
       await press(tester, LogicalKeyboardKey.select);
       expect(find.byTooltip('Controls stay visible'), findsOneWidget);
@@ -348,11 +350,11 @@ void main() {
     ) async {
       await openComic(tester);
       await press(tester, LogicalKeyboardKey.arrowDown);
-      await press(tester, LogicalKeyboardKey.arrowRight, times: 4);
+      await press(tester, LogicalKeyboardKey.arrowRight, times: 6);
       expect(focusedControl(), 'Thumbnails');
       await press(tester, LogicalKeyboardKey.select);
 
-      await press(tester, LogicalKeyboardKey.arrowLeft, times: 4);
+      await press(tester, LogicalKeyboardKey.arrowLeft, times: 6);
       expect(focusedControl(), 'Single');
       await press(tester, LogicalKeyboardKey.arrowDown);
       expect(focusIsIn<ListView>(), isTrue);

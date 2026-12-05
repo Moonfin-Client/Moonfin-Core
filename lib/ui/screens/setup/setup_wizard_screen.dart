@@ -649,6 +649,10 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
         l10n.setupStyleFrost,
         l10n.setupDetailFrostHint,
       ),
+      DetailScreenStyle.marquee: (
+        l10n.setupStyleMarquee,
+        l10n.setupDetailMarqueeHint,
+      ),
     };
     final selected =
         _detailStyle ?? _prefs.get(UserPreferences.detailScreenStyle);
@@ -703,7 +707,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
   }
 
   Future<void> _applyTheme(VisualThemeId theme) async {
-    await _prefs.set(UserPreferences.visualTheme, theme);
+    await AppThemeScope.of(context).applyThemeSelection(_prefs, theme);
     if (mounted) setState(() {});
   }
 

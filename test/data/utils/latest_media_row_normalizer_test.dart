@@ -624,4 +624,72 @@ void main() {
       expect(result.map((i) => i.unplayedItemCount), [3, 8]);
     });
   });
+
+  group('latestAddedDate', () {
+    AggregatedItem item(Map<String, dynamic> dates) =>
+        AggregatedItem(id: 'a', serverId: 's', rawData: dates);
+
+    test('a show with a new season goes by its newest episode', () {
+      final show = item({
+        'DateCreated': '2023-02-01T00:00:00Z',
+        'DateLastMediaAdded': '2026-12-03T00:00:00Z',
+      });
+      expect(latestAddedDate(show), DateTime.utc(2026, 12, 3));
+    });
+
+    test('an older last added date never pulls a card back', () {
+      final movie = item({
+        'DateCreated': '2026-12-01T00:00:00Z',
+        'DateLastMediaAdded': '2026-11-01T00:00:00Z',
+      });
+      expect(latestAddedDate(movie), DateTime.utc(2026, 12, 1));
+    });
+  });
+
+  group('mergeNewestFirst', () {
+    AggregatedItem card(String id, String? created) => AggregatedItem(
+      id: id,
+      serverId: 's',
+      rawData: {'DateCreated': ?created},
+    );
+    List<String> ids(List<AggregatedItem> items) => [
+      for (final item in items) item.id,
+    ];
+
+    test('a season the server ranked first stays ahead of its own row', () {
+      final shows = [
+        card('season', '2026-09-13T00:00:00Z'),
+        card('episode', '2026-11-30T00:00:00Z'),
+        card('older', '2026-11-01T00:00:00Z'),
+      ];
+      final anime = [
+        card('newest', '2026-12-01T00:00:00Z'),
+        card('middle', '2026-11-15T00:00:00Z'),
+      ];
+
+      expect(ids(mergeNewestFirst([shows, anime], latestAddedDate)), [
+        'newest',
+        'season',
+        'episode',
+        'middle',
+        'older',
+      ]);
+    });
+
+    test('an undated card keeps its place in its row', () {
+      expect(
+        ids(
+          mergeNewestFirst([
+            [card('a', '2026-11-01T00:00:00Z')],
+            [
+              card('undated', null),
+              card('b', '2026-10-01T00:00:00Z'),
+              card('last', null),
+            ],
+          ], latestAddedDate),
+        ),
+        ['a', 'undated', 'b', 'last'],
+      );
+    });
+  });
 }

@@ -65,7 +65,7 @@ class _FocusableToolbarButtonState extends State<FocusableToolbarButton>
         radius: 6,
         color: focusColor,
         backgroundColor: _backgroundColor(),
-        suppressFocusGlow: ThemeRegistry.active.id == ThemeRegistry.neonPulseId,
+        suppressFocusGlow: AppColorScheme.edgeGlow,
       ),
       child: Icon(
         widget.icon,

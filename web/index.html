@@ -19,6 +19,53 @@
   <title>Moonfin</title>
   <link rel="manifest" href="manifest.json">
 
+  <script>
+    // The theme editor's preview shares this origin's storage and sign-in
+    // with the real app, so only reads may leave it. It turns on the way the
+    // app's preview mode does, with ?themePreview=1 in a framed page.
+    (function () {
+      if (window.parent === window ||
+          !/[?&]themePreview=1(&|$)/.test(window.location.search)) {
+        return;
+      }
+      window.moonfinThemePreview = true;
+      function allowed(method, url) {
+        method = String(method || 'GET').toUpperCase();
+        // The sample server's host never resolves, so nothing is sent there.
+        if (/^[a-z]+:\/\/[^\/?#]*\.invalid([:\/?#]|$)/i.test(String(url))) {
+          return false;
+        }
+        if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
+          return true;
+        }
+        // Jellyfin's guide reads a long channel list through a POST.
+        return method === 'POST' && /\/LiveTv\/Programs(\?|$)/.test(String(url));
+      }
+      function refused(method, url) {
+        return new Error('The theme preview did not send ' + method + ' ' + url);
+      }
+      var open = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (method, url) {
+        if (!allowed(method, url)) {
+          throw refused(method, url);
+        }
+        return open.apply(this, arguments);
+      };
+      var fetch = window.fetch;
+      window.fetch = function (input, init) {
+        var method = (init && init.method) || (input && input.method) || 'GET';
+        var url = typeof input === 'string' ? input : (input && input.url) || String(input);
+        if (!allowed(method, url)) {
+          return Promise.reject(refused(method, url));
+        }
+        return fetch.apply(this, arguments);
+      };
+      navigator.sendBeacon = function () {
+        return false;
+      };
+    })();
+  </script>
+
   <style>
     html,
     body {
@@ -228,6 +275,38 @@
       <div class="moonfin-loader__label">Loading Moonfin</div>
     </div>
   </div>
+  <script>
+    // Browsers only offer navigator.clipboard over https or on localhost, and
+    // Flutter copies through nothing else, so a server on plain http gets the
+    // older copy command instead.
+    (function () {
+      if (navigator.clipboard) {
+        return;
+      }
+      function writeText(text) {
+        var focused = document.activeElement;
+        var area = document.createElement('textarea');
+        area.value = String(text);
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        var copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (e) {}
+        document.body.removeChild(area);
+        if (focused && focused.focus) {
+          focused.focus({ preventScroll: true });
+        }
+        return copied ? Promise.resolve() : Promise.reject(new Error('Copy failed'));
+      }
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: writeText },
+      });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

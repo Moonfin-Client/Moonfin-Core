@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -16,6 +17,7 @@ import '../../widgets/overlay_sheet.dart';
 import '../../widgets/settings/clean_settings_typography.dart';
 import '../../widgets/settings/preference_tiles.dart';
 import 'settings_app_bar.dart';
+import 'theme_pick.dart';
 
 class ThemeStoreScreen extends StatefulWidget {
   const ThemeStoreScreen({super.key});
@@ -36,6 +38,13 @@ class _ThemeStoreScreenState extends State<ThemeStoreScreen> {
   bool _actionsOpen = false;
   String? _busyId;
   List<ThemeStoreCatalogEntry> _catalog = const [];
+
+  /// The id inside each saved theme file, by catalog entry id, for a catalog
+  /// whose entry and file ids disagree.
+  final Map<String, String> _savedIdByEntry = {};
+
+  String _themeIdOf(ThemeStoreCatalogEntry entry) =>
+      _savedIdByEntry[entry.id] ?? entry.id;
 
   @override
   void initState() {
@@ -71,22 +80,27 @@ class _ThemeStoreScreenState extends State<ThemeStoreScreen> {
     }
   }
 
+  /// [fetched] is the theme file when a preview already downloaded it.
   Future<void> _saveTheme(
     ThemeStoreCatalogEntry entry, {
     required bool apply,
+    ThemeSpec? fetched,
   }) async {
     if (_busyId != null) return;
     final l10n = AppLocalizations.of(context);
     setState(() => _busyId = entry.id);
     try {
-      final spec = await _service.fetchThemeSpec(entry.file);
+      final spec = fetched ?? await _service.fetchThemeSpec(entry.file);
       await _service.saveStoreTheme(spec);
-      if (apply && mounted) {
-        await AppThemeScope.of(context).applyThemeById(_prefs, spec.id);
-      }
+      _savedIdByEntry[entry.id] = spec.id;
       if (!mounted) return;
       setState(() => _busyId = null);
       _showMessage(l10n.themeStoreSavedMessage(spec.displayName));
+      if (apply) await pickTheme(context, spec.id);
+    } on DioException {
+      if (!mounted) return;
+      setState(() => _busyId = null);
+      _showMessage(l10n.themeStoreNetworkErrorMessage);
     } catch (_) {
       if (!mounted) return;
       setState(() => _busyId = null);
@@ -94,14 +108,44 @@ class _ThemeStoreScreenState extends State<ThemeStoreScreen> {
     }
   }
 
+  /// Draws the theme without saving it. A theme not saved yet is downloaded
+  /// first, and Keep saves and applies it.
+  Future<void> _previewTheme(ThemeStoreCatalogEntry entry, bool saved) async {
+    if (_busyId != null) return;
+    final l10n = AppLocalizations.of(context);
+    var spec = saved ? ThemeRegistry.availableThemes[_themeIdOf(entry)] : null;
+    if (spec == null) {
+      setState(() => _busyId = entry.id);
+      try {
+        spec = await _service.fetchThemeSpec(entry.file);
+      } on DioException {
+        if (mounted) _showMessage(l10n.themeStoreNetworkErrorMessage);
+      } catch (_) {
+        if (mounted) _showMessage(l10n.themeStoreInvalidMessage);
+      }
+      if (!mounted) return;
+      setState(() => _busyId = null);
+    }
+    final previewed = spec;
+    if (previewed == null) return;
+    await previewTheme(
+      context,
+      previewed,
+      () => saved
+          ? pickTheme(context, previewed.id)
+          : _saveTheme(entry, apply: true, fetched: previewed),
+    );
+  }
+
   Future<void> _removeTheme(ThemeStoreCatalogEntry entry) async {
     if (_busyId != null) return;
     final l10n = AppLocalizations.of(context);
     final controller = AppThemeScope.of(context);
-    final wasCurrent = _prefs.get(UserPreferences.customThemeId) == entry.id;
+    final themeId = _themeIdOf(entry);
+    final wasCurrent = _prefs.get(UserPreferences.customThemeId) == themeId;
     setState(() => _busyId = entry.id);
     try {
-      await _service.deleteStoreTheme(entry.id);
+      await _service.deleteStoreTheme(themeId);
       if (wasCurrent && mounted) {
         await controller.applyCustomTheme(_prefs, '');
       }
@@ -122,8 +166,8 @@ class _ThemeStoreScreenState extends State<ThemeStoreScreen> {
     if (_actionsOpen) return;
     _actionsOpen = true;
     final l10n = AppLocalizations.of(context);
-    final controller = AppThemeScope.of(context);
-    final isCurrent = _prefs.get(UserPreferences.customThemeId) == entry.id;
+    final themeId = _themeIdOf(entry);
+    final isCurrent = _prefs.get(UserPreferences.customThemeId) == themeId;
     try {
       await showFocusRestoringDialog<void>(
         context: context,
@@ -135,6 +179,14 @@ class _ThemeStoreScreenState extends State<ThemeStoreScreen> {
                 ? Text(entry.description!)
                 : null,
             actions: [
+              if (!isCurrent)
+                adaptiveDialogAction(
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+                    unawaited(_previewTheme(entry, saved));
+                  },
+                  child: Text(l10n.themePreview),
+                ),
               if (!saved) ...[
                 adaptiveDialogAction(
                   onPressed: () {
@@ -155,7 +207,7 @@ class _ThemeStoreScreenState extends State<ThemeStoreScreen> {
                   adaptiveDialogAction(
                     onPressed: () {
                       Navigator.of(dialogContext).pop();
-                      unawaited(controller.applyThemeById(_prefs, entry.id));
+                      unawaited(pickTheme(context, themeId));
                     },
                     child: Text(l10n.apply),
                   ),
@@ -253,7 +305,7 @@ class _ThemeStoreScreenState extends State<ThemeStoreScreen> {
                         context,
                         i,
                         entry,
-                        savedIds.contains(entry.id),
+                        savedIds.contains(_themeIdOf(entry)),
                       ),
                   ],
                 ),
@@ -281,6 +333,9 @@ class _ThemeStoreScreenState extends State<ThemeStoreScreen> {
     final subtitle = entry.description != null && entry.description!.isNotEmpty
         ? entry.description!
         : (saved ? l10n.themeStoreSaved : entry.id);
+    final leading = entry.swatch.isEmpty
+        ? const Icon(Icons.storefront_outlined)
+        : _Swatch(entry.swatch);
 
     if (PlatformDetection.isTV) {
       return Padding(
@@ -288,7 +343,7 @@ class _ThemeStoreScreenState extends State<ThemeStoreScreen> {
         child: TvFocusHighlight(
           builder: (context, focused) => ListTile(
             focusNode: index == 0 ? _firstItemFocusNode : null,
-            leading: const Icon(Icons.storefront_outlined),
+            leading: leading,
             title: Text(entry.displayName),
             subtitle: Text(subtitle),
             trailing: trailing,
@@ -302,11 +357,35 @@ class _ThemeStoreScreenState extends State<ThemeStoreScreen> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Card(
         child: ListTile(
-          leading: const Icon(Icons.storefront_outlined),
+          leading: leading,
           title: Text(entry.displayName),
           subtitle: Text(subtitle),
           trailing: trailing,
           onTap: busy ? null : () => unawaited(_showActions(entry, saved)),
+        ),
+      ),
+    );
+  }
+}
+
+/// The catalog's background, surface, accent and focus colors as stripes.
+class _Swatch extends StatelessWidget {
+  const _Swatch(this.colors);
+
+  final List<Color> colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: AppRadius.circular(8),
+      child: SizedBox(
+        width: 40,
+        height: 40,
+        child: Row(
+          children: [
+            for (final color in colors)
+              Expanded(child: ColoredBox(color: color)),
+          ],
         ),
       ),
     );

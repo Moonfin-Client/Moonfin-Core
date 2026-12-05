@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' show min;
+import 'dart:math' show max, min;
 
 import 'package:background_downloader/background_downloader.dart' as bgd;
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -24,6 +24,7 @@ import '../../preference/user_preferences.dart';
 import '../../util/disk_free_space.dart';
 import '../../util/download_grouping.dart' show downloadNotificationLabel;
 import '../../util/download_utils.dart';
+import '../../util/mp4_duration.dart';
 import '../../util/platform_detection.dart';
 import '../../util/server_url.dart';
 import '../database/offline_database.dart';
@@ -252,6 +253,20 @@ bool isSweepableStagingFile(
   } catch (_) {
     return false;
   }
+}
+
+/// Whether a transcode holds clearly less media than the item runs for. A
+/// server that stops a transcode early still ends the stream cleanly, so the
+/// short file would otherwise pass as complete.
+@visibleForTesting
+bool transcodeEndedEarly({
+  required Duration downloaded,
+  required Duration runtime,
+}) {
+  final tolerance = Duration(
+    milliseconds: max(30000, runtime.inMilliseconds * 3 ~/ 100),
+  );
+  return runtime - downloaded > tolerance;
 }
 
 /// The native engine rejected the server's TLS certificate, so the download
@@ -1705,18 +1720,24 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     DownloadQuality quality,
   ) async {
     final file = File(savePath);
-    await _validateDownloadedFile(file, quality, bytesReceived: 0);
+    final row = await _offlineRepo.getItem(itemId);
+    final item = row == null
+        ? null
+        : AggregatedItem(
+            id: itemId,
+            serverId: row.serverId,
+            rawData: _offlineRepo.rowToRawData(row),
+          );
+    await _validateDownloadedFile(
+      file,
+      quality,
+      bytesReceived: 0,
+      runtime: item?.runtime,
+    );
     final finalSize = await file.length();
     await _offlineRepo.setLocalFilePath(itemId, savePath, fileSize: finalSize);
     await _offlineRepo.updateDownloadStatus(itemId, 2);
-
-    final row = await _offlineRepo.getItem(itemId);
-    if (row == null) return;
-    final item = AggregatedItem(
-      id: itemId,
-      serverId: row.serverId,
-      rawData: _offlineRepo.rowToRawData(row),
-    );
+    if (item == null) return;
     unawaited(
       _runPostCompletionTasks(
         item: item,
@@ -2167,6 +2188,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     DownloadQuality quality, {
     required int bytesReceived,
     Response? response,
+    Duration? runtime,
   }) async {
     if (!await file.exists()) {
       throw StateError('Downloaded file is missing on disk');
@@ -2221,6 +2243,16 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
       throw StateError(
         'Transcoded file signature does not match expected container ${quality.container}',
       );
+    }
+
+    if (quality.isTranscoded && runtime != null) {
+      final downloaded = await readMp4Duration(file);
+      if (downloaded != null &&
+          transcodeEndedEarly(downloaded: downloaded, runtime: runtime)) {
+        throw StateError(
+          'Transcode ended early (${downloaded.inSeconds} s of ${runtime.inSeconds} s)',
+        );
+      }
     }
   }
 
@@ -2988,6 +3020,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
           quality,
           bytesReceived: bytesReceived,
           response: downloadResponse,
+          runtime: fullItem.runtime,
         );
       }
 

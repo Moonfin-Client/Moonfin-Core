@@ -26,7 +26,9 @@ class GameCardFocusFrame extends StatelessWidget {
     final borders = ThemeRegistry.active.borders;
     final effectiveFocusColor = FocusTheme.resolveColor(context, focusColor);
     final showGlow =
-        active && !suppressFocusGlow && borders.focusGlow.isNotEmpty;
+        active &&
+        borders.focusGlow.isNotEmpty &&
+        (!suppressFocusGlow || AppColorScheme.cardFocusGlow);
 
     // The glow and border slots are always present, so [child] keeps the same
     // index in this Stack. Inserting the glow ahead of it only while active

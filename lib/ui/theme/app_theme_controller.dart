@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
@@ -8,16 +10,20 @@ import 'vibrance.dart';
 
 class AppThemeController extends ChangeNotifier {
   ThemeSpec _activeSpec;
+
+  /// The resolved spec before OLED Mode, kept to spot a theme edited in place.
+  ThemeSpec _baseSpec;
   VisualThemeId _activeThemeId;
   String _activeCustomId;
   OledMode _activeOled;
+  bool _previewing = false;
 
   AppThemeController(
     this._activeSpec,
     this._activeThemeId,
     this._activeCustomId,
     this._activeOled,
-  ) {
+  ) : _baseSpec = _activeSpec {
     ThemeRegistry.setActiveById(_activeSpec.id);
     ThemeRegistry.setOledTuning(_activeOled.tuning);
     Vibrance.apply(_activeOled.tuning);
@@ -26,6 +32,12 @@ class AppThemeController extends ChangeNotifier {
   }
 
   ThemeSpec get activeSpec => _activeSpec;
+
+  /// Whether [preview] is drawing a theme over the picked one.
+  bool get previewing => _previewing;
+
+  /// The theme drawn when no preview is up.
+  String get pickedThemeId => _baseSpec.id;
   VisualThemeId get activeThemeId => _activeThemeId;
 
   /// Empty string when no plugin-supplied theme is active.
@@ -72,29 +84,42 @@ class AppThemeController extends ChangeNotifier {
     _apply(themeId, _activeCustomId, _activeOled);
   }
 
-  void _apply(VisualThemeId builtIn, String customId, OledMode oled) {
-    ThemeSpec resolved;
-    final hasCustom =
+  /// The spec to draw and the custom id behind it, empty for a built-in.
+  /// A reserved [customId] picks that built-in. A custom id that isn't
+  /// registered (yet) draws [builtIn] and leaves the stored choice alone.
+  static (ThemeSpec, String) _resolve(VisualThemeId builtIn, String customId) {
+    final reserved = _builtInThemeForId(customId);
+    if (reserved == null &&
         customId.isNotEmpty &&
-        !ThemeRegistry.builtInIds.contains(customId) &&
-        ThemeRegistry.availableThemes.containsKey(customId);
-    if (hasCustom) {
-      resolved = ThemeRegistry.resolveById(customId);
-    } else {
-      resolved = ThemeRegistry.resolveById(builtInThemeIdFor(builtIn));
+        ThemeRegistry.availableThemes.containsKey(customId)) {
+      return (ThemeRegistry.resolveById(customId), customId);
     }
+    return (ThemeRegistry.resolveById(builtInThemeIdFor(reserved ?? builtIn)), '');
+  }
+
+  static bool _sameSpec(ThemeSpec a, ThemeSpec b) =>
+      identical(a, b) ||
+      (a.id == b.id &&
+          jsonEncode(a.toStoredJson()) == jsonEncode(b.toStoredJson()));
+
+  void _apply(VisualThemeId builtIn, String customId, OledMode oled) {
+    final (resolved, activeCustomId) = _resolve(builtIn, customId);
 
     // OLED Mode changes no theme id, so it has to be part of this guard or
     // toggling it would be a silent no-op.
-    if (resolved.id == _activeSpec.id &&
+    if (_sameSpec(resolved, _baseSpec) &&
         builtIn == _activeThemeId &&
-        customId == _activeCustomId &&
+        activeCustomId == _activeCustomId &&
         oled == _activeOled) {
+      // A refetch of the same content, so later checks stay on the fast path.
+      _baseSpec = resolved;
       return;
     }
+    _baseSpec = resolved;
     _activeThemeId = builtIn;
-    _activeCustomId = hasCustom ? customId : '';
+    _activeCustomId = activeCustomId;
     _activeOled = oled;
+    _previewing = false;
     ThemeRegistry.setActiveById(resolved.id);
     ThemeRegistry.setOledTuning(oled.tuning);
     Vibrance.apply(oled.tuning);
@@ -103,69 +128,75 @@ class AppThemeController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Draws [spec] without saving or pushing anything, until [endPreview] or
+  /// the next theme change.
+  void preview(ThemeSpec spec) {
+    _previewing = true;
+    ThemeRegistry.setActiveSpec(spec);
+    _activeSpec = ThemeRegistry.active;
+    notifyListeners();
+  }
+
+  /// Draws the picked theme again after [preview].
+  void endPreview() {
+    if (!_previewing) return;
+    _previewing = false;
+    ThemeRegistry.setActiveSpec(_baseSpec);
+    _activeSpec = ThemeRegistry.active;
+    notifyListeners();
+  }
+
+  /// A built-in pick writes both fields, so 3.1 apps that read only one of
+  /// them still agree.
   Future<void> applyThemeSelection(
     UserPreferences prefs,
     VisualThemeId themeId,
   ) async {
     await prefs.set(UserPreferences.visualTheme, themeId);
-    await prefs.set(UserPreferences.customThemeId, '');
+    await prefs.set(UserPreferences.customThemeId, builtInThemeIdFor(themeId));
     await prefs.set(UserPreferences.focusColor, _defaultFocusColorForTheme(themeId));
-    _apply(themeId, '', _activeOled);
+    _apply(themeId, builtInThemeIdFor(themeId), _activeOled);
   }
 
-  /// Applies a theme by registry id. Built-in IDs map to [visualTheme], while
-  /// non-built-in IDs are stored as [customThemeId].
+  /// Applies a theme by registry id. Built-in IDs go through
+  /// [applyThemeSelection], other registered ids through [applyCustomTheme].
   Future<void> applyThemeById(UserPreferences prefs, String themeId) async {
     final builtIn = _builtInThemeForId(themeId);
     if (builtIn != null) {
       await applyThemeSelection(prefs, builtIn);
       return;
     }
-    if (!ThemeRegistry.availableThemes.containsKey(themeId)) {
-      await applyThemeSelection(prefs, VisualThemeId.moonfin);
-      return;
-    }
     await applyCustomTheme(prefs, themeId);
   }
 
   /// Switch to a plugin-supplied theme by its string id. Pass an empty string
-  /// to clear the custom override and fall back to [visualTheme].
+  /// to clear the custom override and fall back to [visualTheme]. An id that
+  /// isn't registered changes nothing.
   Future<void> applyCustomTheme(UserPreferences prefs, String customId) async {
     if (customId.isEmpty) {
       await prefs.set(UserPreferences.customThemeId, '');
       _apply(prefs.get(UserPreferences.visualTheme), '', _activeOled);
       return;
     }
-    if (ThemeRegistry.builtInIds.contains(customId)) {
-      final builtIn = _builtInThemeForId(customId);
-      if (builtIn != null) {
-        await applyThemeSelection(prefs, builtIn);
-        return;
-      }
-    }
-    if (!ThemeRegistry.availableThemes.containsKey(customId)) {
-      await prefs.set(UserPreferences.customThemeId, '');
-      _apply(prefs.get(UserPreferences.visualTheme), '', _activeOled);
+    final builtIn = _builtInThemeForId(customId);
+    if (builtIn != null) {
+      await applyThemeSelection(prefs, builtIn);
       return;
     }
+    if (!ThemeRegistry.availableThemes.containsKey(customId)) return;
     await prefs.set(UserPreferences.customThemeId, customId);
+    await prefs.set(UserPreferences.focusColor, AppTheme.themeDefault);
     _apply(prefs.get(UserPreferences.visualTheme), customId, _activeOled);
   }
 
   static AppThemeController fromPreferences(UserPreferences prefs) {
     final prefTheme = prefs.get(UserPreferences.visualTheme);
-    final customId = prefs.get(UserPreferences.customThemeId);
-    final hasCustom =
-      customId.isNotEmpty &&
-      !ThemeRegistry.builtInIds.contains(customId) &&
-      ThemeRegistry.availableThemes.containsKey(customId);
-    final initial = hasCustom
-        ? ThemeRegistry.resolveById(customId)
-      : ThemeRegistry.resolveById(builtInThemeIdFor(prefTheme));
+    final (initial, customId) =
+        _resolve(prefTheme, prefs.get(UserPreferences.customThemeId));
     return AppThemeController(
       initial,
       prefTheme,
-      hasCustom ? customId : '',
+      customId,
       prefs.get(UserPreferences.oledMode),
     );
   }

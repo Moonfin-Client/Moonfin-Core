@@ -5,6 +5,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../util/focus/dpad_keys.dart';
 import '../../util/idiom/glass_capability.dart';
+import '../theme/focus_foreground.dart';
 import 'focus/glass_focus_halo.dart';
 import 'scroll_edge_arrows.dart';
 
@@ -348,11 +349,12 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
     final glass = GlassCapability.glassLookActive;
     final jelly = glass && GlassSettings.usePackageRenderer;
     final onSurface = AppColorScheme.onSurface;
-    final accent = AppColorScheme.accent;
     final selectedIndex = widget.selectedIndex;
 
-    final thumbColor = glass ? onSurface.withValues(alpha: 0.22) : accent;
-    final selectedTextColor = glass ? onSurface : AppColorScheme.onAccent;
+    final thumbColor = glass
+        ? onSurface.withValues(alpha: 0.22)
+        : AppColorScheme.buttonActive;
+    final selectedTextColor = glass ? onSurface : inkOnButtonActive();
 
     // The thumb only renders once segments are measured, so its first frame is
     // already at the right geometry. Later selection changes animate from

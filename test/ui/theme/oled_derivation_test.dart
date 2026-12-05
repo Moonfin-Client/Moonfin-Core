@@ -37,6 +37,32 @@ void main() {
       expect(out.colors.background, _black);
     });
 
+    test('a translucent glass button darkens on screen instead of turning grey', () {
+      final base = _spec(isGlass: true);
+      final out = applyOled(base, OledTuning.vivid);
+      double overBlack(Color c) => c.r * c.a;
+      expect(base.colors.buttonNormal.a, lessThan(1));
+      expect(
+        overBlack(out.colors.buttonNormal),
+        lessThan(overBlack(base.colors.buttonNormal)),
+      );
+      // Every app derives this same value.
+      expect(out.colors.buttonNormal.toARGB32(), 0x8F1C1C1C);
+    });
+
+    test('opaque colors darken the same as a plain lerp', () {
+      final base = _spec();
+      final out = applyOled(base, OledTuning.subtle);
+      expect(
+        out.colors.surfaceVariant.toARGB32(),
+        Color.lerp(
+          base.colors.surfaceVariant,
+          _black,
+          OledTuning.subtle.surfaceCrush,
+        )!.toARGB32(),
+      );
+    });
+
     test('non-glass surfaces are crushed', () {
       final base = _spec();
       final out = applyOled(base, OledTuning.vivid);

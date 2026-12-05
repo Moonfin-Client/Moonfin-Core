@@ -271,6 +271,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   void _goHome() {
     setState(() => _tab = _Tab.overview);
     widget.initialFocusNode?.requestFocus();
+    // Play may already hold focus, and then no focus change rechecks it.
+    _trackHome();
   }
 
   void _enter(FocusNode? node) {
@@ -892,6 +894,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       maxVisibleButtonsOverride: prefLimit > 0
           ? math.min(prefLimit + 1, cap)
           : cap,
+      capsAll: true,
       actionsExpanded: widget.actionsExpanded,
       onActionsExpandedChanged: widget.onActionsExpandedChanged,
       omitTrackButtons: true,

@@ -16,6 +16,7 @@ import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/syncplay/syncplay_manager.dart';
 import 'package:moonfin/ui/screens/settings/settings_side_panel.dart';
 import 'package:moonfin/ui/screens/setup/setup_wizard_previews.dart';
+import 'package:moonfin/util/download_utils.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/watch_party/silo_watch_party_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -189,7 +190,7 @@ void main() {
     await pump(tester);
     expect(find.text(l10n.showDownloadsButton), findsNothing);
 
-    await prefs.set(UserPreferences.tvOfflineDownloads, true);
+    await setTvDownloadActionsShown(prefs, true);
     await tester.pumpAndSettle();
     expect(find.text(l10n.showDownloadsButton), findsOneWidget);
     debugDefaultTargetPlatformOverride = null;

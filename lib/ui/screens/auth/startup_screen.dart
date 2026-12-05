@@ -14,6 +14,8 @@ import '../../../data/services/connectivity_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../util/pin_code_util.dart';
 import '../../../preference/preference_constants.dart';
+import '../../../preview/preview_mode.dart';
+import '../../../preview/preview_session.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/adaptive/adaptive_dialog.dart';
 import '../../widgets/overlay_sheet.dart';
@@ -99,6 +101,11 @@ class _StartupScreenState extends State<StartupScreen>
     }
 
     await serverRepo.loadStoredServers();
+
+    if (PreviewMode.active) {
+      await startPreviewSession();
+      return;
+    }
 
     if (widget.bootstrapActiveSession && session.activeUserId != null) {
       await _waitForNetworkSettle();

@@ -102,6 +102,7 @@ final class NativeApplePlayerViewController: UIViewController {
     var onSelectEpisodesSeason: ((String) -> Void)?
     var onSelectEpisode: ((String) -> Void)?
     var onEpisodesClosed: (() -> Void)?
+    var onOpenQueue: (() -> Void)?
     /// In a watch party, play and pause are asked of the room, which moves
     /// every player, so this one doesn't move itself.
     var onPartyAction: (([String: Any]) -> Void)?
@@ -141,6 +142,7 @@ final class NativeApplePlayerViewController: UIViewController {
     private var isFavorite = false
     private var canDownloadSubtitles = false
     private var canBrowseEpisodes = false
+    private var canBrowseQueue = false
     private weak var episodeBrowser: EpisodeBrowserViewController?
     /// The searching / downloading alert. Dart raises and clears it, so both
     /// halves of the flow report their own ending instead of the search one
@@ -275,52 +277,87 @@ final class NativeApplePlayerViewController: UIViewController {
 
     private enum TrickplayMode: String { case disabled, single, strip, full }
 
-    private enum Zone { case scrubber, buttons }
+    /// The transport sits in a glass capsule beside the timeline, and the rest
+    /// of the buttons in a glass dock above its right end.
+    private enum Zone { case scrubber, buttons, dock }
     private enum ControlId {
         case prev, skipBack, playPause, skipForward, next
-        case speed, chapters, episodes, subtitles, audio, cast, quality, zoom, info
-        case channels, favorite, guide, syncplay, goLive, record, orientation
+        case speed, chapters, episodes, queue, subtitles, audio, cast, quality, zoom, info
+        case channels, favorite, guide, syncplay, goLive, record, orientation, more
     }
     private var focusedZone: Zone = .buttons
     private var focusedControlIndex = 0
+    private var focusedDockIndex = 0
+    /// The transport capsule's buttons.
     private var controls: [ControlId] = []
+    private var dockControls: [ControlId] = []
+    /// The buttons the dock had no room for, listed by its More button.
+    private var moreControls: [ControlId] = []
     private var controlViews: [ControlId: UIView] = [:]
     private var controlIcons: [ControlId: UIImageView] = [:]
 
     private let osdContainer = UIView()
     private let gradientLayer = CAGradientLayer()
     private let scrubber = UIProgressView(progressViewStyle: .default)
-    private let aboveRow = UIView()
-    private let belowRow = UIView()
-    private let aboveLeftLabel = UILabel()
-    private let aboveCenterLabel = UILabel()
-    private let aboveRightLabel = UILabel()
+    private let scrubKnob = UIView()
     private let belowLeftLabel = UILabel()
-    private let belowCenterLabel = UILabel()
     private let belowRightLabel = UILabel()
+    /// The time slots that don't sit at the ends of the timeline, joined into
+    /// one line under the title.
+    private let metaLabel = UILabel()
+    private let titleBlock = UIStackView()
     private let chapterOverlay = UIView()
-    private let controlBar = UIView()
-    private let controlStack = UIStackView()
+    private let transportGlass = NativeApplePlayerViewController.makeGlass(
+        radius: (NativeApplePlayerViewController.controlSize + 16) / 2)
+    private let transportStack = UIStackView()
+    private let dockGlass = NativeApplePlayerViewController.makeGlass(
+        radius: (NativeApplePlayerViewController.controlSize + 16) / 2)
+    private let dockStack = UIStackView()
+    private let timelineGlass = NativeApplePlayerViewController.makeGlass(
+        radius: NativeApplePlayerViewController.timelineHeight / 2)
+    private var timelineAfterTransport: NSLayoutConstraint?
+    private var timelineAtMargin: NSLayoutConstraint?
+    private var chromeHiddenForScrub = false
 
     #if os(iOS)
-    /// The whole player is shrunk to fit a phone or tablet, so the buttons are
-    /// drawn larger to stay a comfortable size to tap once scaled.
-    private static let controlSize: CGFloat = 120
+    /// The whole player is shrunk to fit a phone or tablet, so everything is
+    /// drawn larger to stay a comfortable size to read and tap once scaled.
+    private static let controlSize: CGFloat = 104
+    private static let timelineHeight: CGFloat = 112
+    private static let barHeight: CGFloat = 16
+    private static let timeFontSize: CGFloat = 30
+    private static let metaFontSize: CGFloat = 30
+    private static let bottomInset: CGFloat = 48
     #else
-    private static let controlSize: CGFloat = 64
+    private static let controlSize: CGFloat = 80
+    private static let timelineHeight: CGFloat = 96
+    private static let barHeight: CGFloat = 14
+    private static let timeFontSize: CGFloat = 28
+    private static let metaFontSize: CGFloat = 26
+    private static let bottomInset: CGFloat = 64
     #endif
+    private static let margin: CGFloat = 96
+    private static let dockCapacity = 5
     private static var controlScale: CGFloat { controlSize / 64 }
-    /// The size the current row of buttons is drawn at. Only iOS shrinks it.
-    private var controlSide = controlSize
+    /// How far up the skip button sits while the controls are on screen, clear
+    /// of the dock.
+    private static var skipRaisedInset: CGFloat {
+        bottomInset + timelineHeight + 20 + controlSize + 16 + 20
+    }
+    private static let skipRestingInset: CGFloat = 120
+    /// The highest the subtitles sit while the controls are up, as a percent
+    /// of the height, so they clear the title and the dock.
+    #if os(iOS)
+    private static let subtitleRaisedPosition = 58
+    #else
+    private static let subtitleRaisedPosition = 62
+    #endif
     #if os(iOS)
     /// Set from Dart. Off, the transport sits in the middle of the picture the
     /// way the Flutter player draws it on a touch screen.
     private var transportDocked = true
     private let centerTransport = UIStackView()
     private var builtCenterControls: [ControlId] = []
-    private static let transportIds: Set<ControlId> = [
-        .prev, .skipBack, .playPause, .skipForward, .next,
-    ]
     /// Set from Dart: the volume and brightness swipes setting, and whether
     /// their indicators sit on the side opposite the swipe.
     private var swipeGesturesEnabled = false
@@ -357,13 +394,15 @@ final class NativeApplePlayerViewController: UIViewController {
 
     private let osdScrim = UIView()
     private let topContainer = UIView()
+    #if os(iOS)
     private let topGradientLayer = CAGradientLayer()
+    #endif
     private let headerStack = UIStackView()
     private let logoImageView = UIImageView()
     private lazy var logoWidthConstraint = logoImageView.widthAnchor.constraint(
         equalToConstant: Self.logoMaxWidth)
-    private static let logoHeight: CGFloat = 82
-    private static let logoMaxWidth: CGFloat = 480
+    private static let logoHeight: CGFloat = 72
+    private static let logoMaxWidth: CGFloat = 420
     private let titleLabel = UILabel()
     private let subtitleLabel = UILabel()
 
@@ -491,27 +530,23 @@ final class NativeApplePlayerViewController: UIViewController {
         return UIColor(red: r, green: g, blue: b, alpha: a)
     }
 
-    /// The row keeps the label's line height even when every slot in it is
-    /// empty, so the scrubber does not move when a user hides the times.
-    private func setupTimeRow(
-        _ row: UIView, leading: UILabel, center: UILabel, trailing: UILabel, fontSize: CGFloat
-    ) {
-        let font = UIFont.monospacedDigitSystemFont(ofSize: fontSize, weight: .medium)
-        row.translatesAutoresizingMaskIntoConstraints = false
-        osdContainer.addSubview(row)
-        row.heightAnchor.constraint(equalToConstant: font.lineHeight).isActive = true
-        for label in [leading, center, trailing] {
-            label.translatesAutoresizingMaskIntoConstraints = false
-            label.font = font
-            label.textColor = UIColor(white: 1, alpha: 0.7)
-            row.addSubview(label)
-            label.centerYAnchor.constraint(equalTo: row.centerYAnchor).isActive = true
+    /// Liquid Glass where the system has it, and a dark blur before iOS and
+    /// tvOS 26.
+    static func makeGlass(radius: CGFloat, tint: UIColor? = nil) -> UIVisualEffectView {
+        let glass: UIVisualEffectView
+        if #available(iOS 26.0, tvOS 26.0, *) {
+            let effect = UIGlassEffect(style: .regular)
+            effect.tintColor = tint
+            glass = UIVisualEffectView(effect: effect)
+            glass.cornerConfiguration = .corners(radius: .fixed(Double(radius)))
+        } else {
+            glass = UIVisualEffectView(effect: UIBlurEffect(style: .dark))
+            glass.layer.cornerRadius = radius
+            glass.layer.cornerCurve = .continuous
         }
-        NSLayoutConstraint.activate([
-            leading.leadingAnchor.constraint(equalTo: row.leadingAnchor),
-            center.centerXAnchor.constraint(equalTo: row.centerXAnchor),
-            trailing.trailingAnchor.constraint(equalTo: row.trailingAnchor),
-        ])
+        glass.clipsToBounds = true
+        glass.translatesAutoresizingMaskIntoConstraints = false
+        return glass
     }
 
     func applyTimeSlots(_ args: [String: Any]) {
@@ -566,7 +601,7 @@ final class NativeApplePlayerViewController: UIViewController {
 
     private func setupOsd() {
         osdScrim.translatesAutoresizingMaskIntoConstraints = false
-        osdScrim.backgroundColor = UIColor(white: 0, alpha: 0.3)
+        osdScrim.backgroundColor = UIColor(white: 0, alpha: 0.12)
         osdScrim.alpha = 0
         view.addSubview(osdScrim)
         NSLayoutConstraint.activate([
@@ -583,14 +618,16 @@ final class NativeApplePlayerViewController: UIViewController {
             topContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             topContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             topContainer.topAnchor.constraint(equalTo: view.topAnchor),
-            topContainer.heightAnchor.constraint(equalToConstant: 280),
+            topContainer.heightAnchor.constraint(equalToConstant: 220),
         ])
-
+        #if os(iOS)
+        // Only a touch screen puts buttons along the top, so only it needs the shade.
         topGradientLayer.colors = [
-            UIColor(white: 0, alpha: 0.85).cgColor,
+            UIColor(white: 0, alpha: 0.5).cgColor,
             UIColor.clear.cgColor,
         ]
         topContainer.layer.addSublayer(topGradientLayer)
+        #endif
 
         logoImageView.translatesAutoresizingMaskIntoConstraints = false
         logoImageView.contentMode = .scaleAspectFit
@@ -612,44 +649,45 @@ final class NativeApplePlayerViewController: UIViewController {
         headerStack.axis = .vertical
         headerStack.alignment = .leading
         headerStack.spacing = 10
-        topContainer.addSubview(headerStack)
-        NSLayoutConstraint.activate([
-            headerStack.leadingAnchor.constraint(
-                equalTo: topContainer.leadingAnchor, constant: 90),
-            headerStack.trailingAnchor.constraint(
-                lessThanOrEqualTo: topContainer.trailingAnchor, constant: -90),
-            headerStack.topAnchor.constraint(
-                equalTo: topContainer.safeAreaLayoutGuide.topAnchor, constant: 40),
-        ])
+
+        metaLabel.translatesAutoresizingMaskIntoConstraints = false
+        metaLabel.font = .systemFont(ofSize: Self.metaFontSize, weight: .semibold)
+        metaLabel.textColor = UIColor(white: 1, alpha: 0.82)
+        metaLabel.numberOfLines = 1
 
         osdContainer.translatesAutoresizingMaskIntoConstraints = false
         osdContainer.alpha = 0
         view.addSubview(osdContainer)
-        NSLayoutConstraint.activate([
-            osdContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            osdContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            osdContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            osdContainer.heightAnchor.constraint(equalToConstant: 296 + Self.controlSize),
-        ])
 
         gradientLayer.colors = [
             UIColor.clear.cgColor,
-            UIColor(white: 0, alpha: 0.9).cgColor,
+            UIColor(white: 0, alpha: 0.78).cgColor,
         ]
         osdContainer.layer.addSublayer(gradientLayer)
 
-        controlBar.translatesAutoresizingMaskIntoConstraints = false
-        osdContainer.addSubview(controlBar)
+        titleBlock.translatesAutoresizingMaskIntoConstraints = false
+        titleBlock.axis = .vertical
+        titleBlock.alignment = .leading
+        titleBlock.spacing = 12
+        titleBlock.addArrangedSubview(headerStack)
+        titleBlock.addArrangedSubview(metaLabel)
+        osdContainer.addSubview(titleBlock)
 
-        controlStack.translatesAutoresizingMaskIntoConstraints = false
-        controlStack.axis = .horizontal
-        controlStack.alignment = .center
-        controlStack.spacing = 20
-        #if os(iOS)
-        // Spread across the width so each button gets room around it.
-        controlStack.distribution = .equalSpacing
-        #endif
-        controlBar.addSubview(controlStack)
+        for (glass, stack) in [(transportGlass, transportStack), (dockGlass, dockStack)] {
+            osdContainer.addSubview(glass)
+            stack.translatesAutoresizingMaskIntoConstraints = false
+            stack.axis = .horizontal
+            stack.alignment = .center
+            stack.spacing = 6
+            glass.contentView.addSubview(stack)
+            NSLayoutConstraint.activate([
+                stack.leadingAnchor.constraint(equalTo: glass.contentView.leadingAnchor, constant: 8),
+                stack.trailingAnchor.constraint(equalTo: glass.contentView.trailingAnchor, constant: -8),
+                stack.centerYAnchor.constraint(equalTo: glass.contentView.centerYAnchor),
+                glass.heightAnchor.constraint(equalToConstant: Self.controlSize + 16),
+            ])
+        }
+        osdContainer.addSubview(timelineGlass)
 
         tooltipView.backgroundColor = UIColor(white: 0, alpha: 0.78)
         tooltipView.layer.cornerRadius = 8
@@ -659,65 +697,93 @@ final class NativeApplePlayerViewController: UIViewController {
         tooltipLabel.textColor = .white
         tooltipView.addSubview(tooltipLabel)
 
+        let timeline = timelineGlass.contentView
         scrubber.translatesAutoresizingMaskIntoConstraints = false
         scrubber.progressTintColor = UIColor(red: 0.9, green: 0.1, blue: 0.55, alpha: 1)
-        scrubber.trackTintColor = UIColor(white: 1, alpha: 0.25)
-        scrubber.layer.cornerRadius = 3
+        scrubber.trackTintColor = UIColor(white: 1, alpha: 0.28)
+        scrubber.layer.cornerRadius = Self.barHeight / 2
         scrubber.clipsToBounds = true
-        osdContainer.addSubview(scrubber)
+        timeline.addSubview(scrubber)
 
         chapterOverlay.translatesAutoresizingMaskIntoConstraints = false
         chapterOverlay.isUserInteractionEnabled = false
-        osdContainer.addSubview(chapterOverlay)
+        chapterOverlay.layer.cornerRadius = Self.barHeight / 2
+        chapterOverlay.clipsToBounds = true
+        timeline.addSubview(chapterOverlay)
 
-        setupTimeRow(
-            aboveRow, leading: aboveLeftLabel, center: aboveCenterLabel, trailing: aboveRightLabel,
-            fontSize: 24)
-        setupTimeRow(
-            belowRow, leading: belowLeftLabel, center: belowCenterLabel, trailing: belowRightLabel,
-            fontSize: 26)
+        let knob = Self.barHeight * 2
+        scrubKnob.translatesAutoresizingMaskIntoConstraints = false
+        scrubKnob.isUserInteractionEnabled = false
+        scrubKnob.backgroundColor = .white
+        scrubKnob.layer.cornerRadius = knob / 2
+        scrubKnob.layer.shadowColor = UIColor.black.cgColor
+        scrubKnob.layer.shadowOpacity = 0.4
+        scrubKnob.layer.shadowRadius = 4
+        scrubKnob.layer.shadowOffset = CGSize(width: 0, height: 2)
+        timeline.addSubview(scrubKnob)
 
-        #if os(iOS)
-        let controlStackTrailing = controlStack.trailingAnchor.constraint(
-            equalTo: controlBar.trailingAnchor)
-        #else
-        let controlStackTrailing = controlStack.trailingAnchor.constraint(
-            lessThanOrEqualTo: controlBar.trailingAnchor)
-        #endif
+        let timeFont = UIFont.monospacedDigitSystemFont(ofSize: Self.timeFontSize, weight: .semibold)
+        for label in [belowLeftLabel, belowRightLabel] {
+            label.translatesAutoresizingMaskIntoConstraints = false
+            label.font = timeFont
+            label.setContentHuggingPriority(.required, for: .horizontal)
+            label.setContentCompressionResistancePriority(.required, for: .horizontal)
+            timeline.addSubview(label)
+        }
+        belowLeftLabel.textColor = .white
+        belowRightLabel.textColor = UIColor(white: 1, alpha: 0.75)
+
+        let afterTransport = timelineGlass.leadingAnchor.constraint(
+            equalTo: transportGlass.trailingAnchor, constant: 20)
+        timelineAfterTransport = afterTransport
+        timelineAtMargin = timelineGlass.leadingAnchor.constraint(
+            equalTo: osdContainer.leadingAnchor, constant: Self.margin)
 
         NSLayoutConstraint.activate([
-            controlBar.leadingAnchor.constraint(
-                equalTo: osdContainer.leadingAnchor, constant: 90),
-            controlBar.trailingAnchor.constraint(
-                equalTo: osdContainer.trailingAnchor, constant: -90),
-            controlBar.bottomAnchor.constraint(
-                equalTo: osdContainer.bottomAnchor, constant: -56),
-            controlBar.heightAnchor.constraint(equalToConstant: Self.controlSize + 8),
+            osdContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            osdContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            osdContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            osdContainer.heightAnchor.constraint(equalToConstant: 480),
 
-            controlStack.leadingAnchor.constraint(equalTo: controlBar.leadingAnchor),
-            controlStack.centerYAnchor.constraint(equalTo: controlBar.centerYAnchor),
-            controlStackTrailing,
+            timelineGlass.trailingAnchor.constraint(
+                equalTo: osdContainer.trailingAnchor, constant: -Self.margin),
+            timelineGlass.bottomAnchor.constraint(
+                equalTo: osdContainer.bottomAnchor, constant: -Self.bottomInset),
+            timelineGlass.heightAnchor.constraint(equalToConstant: Self.timelineHeight),
+            afterTransport,
 
-            belowRow.leadingAnchor.constraint(equalTo: controlBar.leadingAnchor),
-            belowRow.trailingAnchor.constraint(equalTo: controlBar.trailingAnchor),
-            belowRow.bottomAnchor.constraint(
-                equalTo: controlBar.topAnchor, constant: -16),
+            transportGlass.leadingAnchor.constraint(
+                equalTo: osdContainer.leadingAnchor, constant: Self.margin),
+            transportGlass.centerYAnchor.constraint(equalTo: timelineGlass.centerYAnchor),
 
-            scrubber.leadingAnchor.constraint(equalTo: controlBar.leadingAnchor),
-            scrubber.trailingAnchor.constraint(equalTo: controlBar.trailingAnchor),
-            scrubber.bottomAnchor.constraint(
-                equalTo: belowRow.topAnchor, constant: -10),
-            scrubber.heightAnchor.constraint(equalToConstant: 6),
+            dockGlass.trailingAnchor.constraint(equalTo: timelineGlass.trailingAnchor),
+            dockGlass.bottomAnchor.constraint(equalTo: timelineGlass.topAnchor, constant: -20),
+
+            titleBlock.leadingAnchor.constraint(
+                equalTo: osdContainer.leadingAnchor, constant: Self.margin),
+            titleBlock.trailingAnchor.constraint(
+                lessThanOrEqualTo: dockGlass.leadingAnchor, constant: -40),
+            titleBlock.bottomAnchor.constraint(equalTo: timelineGlass.topAnchor, constant: -24),
+
+            belowLeftLabel.leadingAnchor.constraint(equalTo: timeline.leadingAnchor, constant: 34),
+            belowLeftLabel.centerYAnchor.constraint(equalTo: timeline.centerYAnchor),
+            belowRightLabel.trailingAnchor.constraint(equalTo: timeline.trailingAnchor, constant: -34),
+            belowRightLabel.centerYAnchor.constraint(equalTo: timeline.centerYAnchor),
+
+            scrubber.leadingAnchor.constraint(equalTo: belowLeftLabel.trailingAnchor, constant: 28),
+            scrubber.trailingAnchor.constraint(equalTo: belowRightLabel.leadingAnchor, constant: -28),
+            scrubber.centerYAnchor.constraint(equalTo: timeline.centerYAnchor),
+            scrubber.heightAnchor.constraint(equalToConstant: Self.barHeight),
 
             chapterOverlay.leadingAnchor.constraint(equalTo: scrubber.leadingAnchor),
             chapterOverlay.trailingAnchor.constraint(equalTo: scrubber.trailingAnchor),
             chapterOverlay.centerYAnchor.constraint(equalTo: scrubber.centerYAnchor),
-            chapterOverlay.heightAnchor.constraint(equalToConstant: 16),
+            chapterOverlay.heightAnchor.constraint(equalToConstant: Self.barHeight),
 
-            aboveRow.leadingAnchor.constraint(equalTo: controlBar.leadingAnchor),
-            aboveRow.trailingAnchor.constraint(equalTo: controlBar.trailingAnchor),
-            aboveRow.bottomAnchor.constraint(
-                equalTo: scrubber.topAnchor, constant: -8),
+            scrubKnob.widthAnchor.constraint(equalToConstant: knob),
+            scrubKnob.heightAnchor.constraint(equalToConstant: knob),
+            scrubKnob.centerYAnchor.constraint(equalTo: scrubber.centerYAnchor),
+            scrubKnob.centerXAnchor.constraint(equalTo: scrubber.leadingAnchor),
         ])
 
         setupTrickplay()
@@ -811,7 +877,7 @@ final class NativeApplePlayerViewController: UIViewController {
         subtitleLoadingPill.addSubview(row)
 
         let aboveOsd = subtitleLoadingPill.bottomAnchor.constraint(
-            equalTo: aboveRow.topAnchor, constant: -16)
+            equalTo: titleBlock.topAnchor, constant: -16)
         subtitleLoadingAboveOsd = aboveOsd
         subtitleLoadingInCorner = subtitleLoadingPill.bottomAnchor.constraint(
             equalTo: view.bottomAnchor, constant: -56)
@@ -939,7 +1005,7 @@ final class NativeApplePlayerViewController: UIViewController {
         skipSegmentRow.setCustomSpacing(26, after: skipSegmentTimerLabel)
 
         let bottom = skipSegmentButton.bottomAnchor.constraint(
-            equalTo: view.bottomAnchor, constant: -240)
+            equalTo: view.bottomAnchor, constant: -Self.skipRestingInset)
         skipBottomConstraint = bottom
         NSLayoutConstraint.activate([
             skipSegmentButton.trailingAnchor.constraint(
@@ -1014,7 +1080,7 @@ final class NativeApplePlayerViewController: UIViewController {
         liveHeaderStack.isHidden = true
         liveHeaderStack.addArrangedSubview(liveChannelRow)
         liveHeaderStack.addArrangedSubview(programLabel)
-        topContainer.addSubview(liveHeaderStack)
+        titleBlock.insertArrangedSubview(liveHeaderStack, at: 1)
 
         statsStack.translatesAutoresizingMaskIntoConstraints = false
         statsStack.axis = .horizontal
@@ -1024,16 +1090,9 @@ final class NativeApplePlayerViewController: UIViewController {
         osdContainer.addSubview(statsStack)
 
         NSLayoutConstraint.activate([
-            liveHeaderStack.leadingAnchor.constraint(
-                equalTo: topContainer.leadingAnchor, constant: 90),
-            liveHeaderStack.trailingAnchor.constraint(
-                equalTo: topContainer.trailingAnchor, constant: -90),
-            liveHeaderStack.topAnchor.constraint(
-                equalTo: topContainer.safeAreaLayoutGuide.topAnchor, constant: 40),
-
-            statsStack.leadingAnchor.constraint(equalTo: controlBar.leadingAnchor),
+            statsStack.leadingAnchor.constraint(equalTo: timelineGlass.leadingAnchor),
             statsStack.bottomAnchor.constraint(
-                equalTo: scrubber.topAnchor, constant: -10),
+                equalTo: timelineGlass.topAnchor, constant: -10),
         ])
     }
 
@@ -1070,7 +1129,7 @@ final class NativeApplePlayerViewController: UIViewController {
 
     private func setupTrickplay() {
         trickplayContainer.backgroundColor = .black
-        trickplayContainer.layer.cornerRadius = 8
+        trickplayContainer.layer.cornerRadius = 16
         trickplayContainer.layer.borderWidth = 2
         trickplayContainer.clipsToBounds = true
         trickplayContainer.isHidden = true
@@ -1352,6 +1411,7 @@ final class NativeApplePlayerViewController: UIViewController {
         case .speed: return "gauge.with.dots.needle.67percent"
         case .chapters: return "list.bullet"
         case .episodes: return "rectangle.stack"
+        case .queue: return "text.line.first.and.arrowtriangle.forward"
         case .subtitles: return "captions.bubble"
         case .audio: return "speaker.wave.2"
         case .cast: return "person.2"
@@ -1365,6 +1425,7 @@ final class NativeApplePlayerViewController: UIViewController {
         case .goLive: return "dot.radiowaves.left.and.right"
         case .record: return liveRecord?.series == true ? "smallcircle.filled.circle" : "circle.fill"
         case .orientation: return orientationLock == false ? "rotate.right" : "lock.rotation"
+        case .more: return "ellipsis"
         }
     }
 
@@ -1376,13 +1437,24 @@ final class NativeApplePlayerViewController: UIViewController {
         return record.series ? RecordingMarkView.skippedColor : UIColor(white: 1, alpha: 0.85)
     }
 
-    private func makeControl(_ id: ControlId, side: CGFloat? = nil) -> UIView {
-        let side = side ?? controlSide
+    private func makeControl(_ id: ControlId, side: CGFloat? = nil, glass: Bool = false) -> UIView {
+        let side = side ?? Self.controlSize
         // The icon keeps the proportions the 64 point TV button has.
         let iconScale = side / 64
         let container = UIView()
         container.translatesAutoresizingMaskIntoConstraints = false
         container.layer.cornerRadius = side / 2
+        if glass {
+            let circle = Self.makeGlass(radius: side / 2)
+            circle.isUserInteractionEnabled = false
+            container.addSubview(circle)
+            NSLayoutConstraint.activate([
+                circle.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+                circle.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+                circle.topAnchor.constraint(equalTo: container.topAnchor),
+                circle.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            ])
+        }
         let iconView = UIImageView()
         iconView.translatesAutoresizingMaskIntoConstraints = false
         iconView.contentMode = .scaleAspectFit
@@ -1415,6 +1487,7 @@ final class NativeApplePlayerViewController: UIViewController {
         case .speed: return "speed"
         case .chapters: return "chapters"
         case .episodes: return "episodes"
+        case .queue: return "queue"
         case .subtitles: return "subtitles"
         case .audio: return "audio"
         case .cast: return "castAndCrew"
@@ -1425,7 +1498,7 @@ final class NativeApplePlayerViewController: UIViewController {
         case .syncplay: return "syncPlay"
         case .orientation: return "orientation"
         case .prev, .skipBack, .playPause, .skipForward, .next, .channels, .guide, .goLive,
-            .record:
+            .record, .more:
             return nil
         }
     }
@@ -1448,55 +1521,56 @@ final class NativeApplePlayerViewController: UIViewController {
     }
 
     private func rebuildControls() {
-        var ids: [ControlId] = []
+        var transport: [ControlId] = []
+        var secondary: [ControlId] = []
         controlsBuiltWithRewind = rewindRange != nil
         if isLive {
             if controlsBuiltWithRewind {
-                ids += [.skipBack, .playPause, .skipForward, .goLive]
+                transport = [.skipBack, .playPause, .skipForward, .goLive]
             } else {
-                ids.append(.playPause)
+                transport = [.playPause]
             }
-            if !channelList.isEmpty { ids.append(.channels) }
-            ids.append(.guide)
-            if orientationLock != nil, osdShows(.orientation) { ids.append(.orientation) }
-            if audioTracks.count > 1, osdShows(.audio) { ids.append(.audio) }
-            if !subtitleTracks.isEmpty, osdShows(.subtitles) { ids.append(.subtitles) }
-            if osdShows(.quality) { ids.append(.quality) }
-            if liveRecord != nil { ids.append(.record) }
-            if canFavorite, osdShows(.favorite) { ids.append(.favorite) }
-            if !streamInfoSections.isEmpty, osdShows(.info) { ids.append(.info) }
+            if !channelList.isEmpty { secondary.append(.channels) }
+            secondary.append(.guide)
+            if orientationLock != nil, osdShows(.orientation) { secondary.append(.orientation) }
+            if audioTracks.count > 1, osdShows(.audio) { secondary.append(.audio) }
+            if !subtitleTracks.isEmpty, osdShows(.subtitles) { secondary.append(.subtitles) }
+            if osdShows(.quality) { secondary.append(.quality) }
+            if liveRecord != nil { secondary.append(.record) }
+            if canFavorite, osdShows(.favorite) { secondary.append(.favorite) }
+            if !streamInfoSections.isEmpty, osdShows(.info) { secondary.append(.info) }
         } else {
             // Both always present, because they step chapters before they
             // step the queue, so they have something to do on a lone movie.
-            ids.append(.prev)
-            ids.append(.skipBack)
-            ids.append(.playPause)
-            ids.append(.skipForward)
-            ids.append(.next)
+            transport = [.prev, .skipBack, .playPause, .skipForward, .next]
 
             // Everything past the transport answers to the player button
             // settings, both for whether it appears and where it sits.
-            var secondary: [ControlId] = []
-            if canFavorite { secondary.append(.favorite) }
-            secondary.append(.speed)
-            if chapters.count > 1 { secondary.append(.chapters) }
-            if canBrowseEpisodes { secondary.append(.episodes) }
-            if !subtitleTracks.isEmpty || canDownloadSubtitles { secondary.append(.subtitles) }
-            if audioTracks.count > 1 { secondary.append(.audio) }
-            if hasCast { secondary.append(.cast) }
-            if syncPlayEnabled || party != nil { secondary.append(.syncplay) }
-            secondary.append(.quality)
-            secondary.append(.zoom)
-            if !streamInfoSections.isEmpty { secondary.append(.info) }
-            ids += arrangedOsdControls(secondary)
+            var offered: [ControlId] = []
+            if canFavorite { offered.append(.favorite) }
+            offered.append(.speed)
+            if chapters.count > 1 { offered.append(.chapters) }
+            if canBrowseEpisodes { offered.append(.episodes) }
+            if canBrowseQueue { offered.append(.queue) }
+            if !subtitleTracks.isEmpty || canDownloadSubtitles { offered.append(.subtitles) }
+            if audioTracks.count > 1 { offered.append(.audio) }
+            if hasCast { offered.append(.cast) }
+            if syncPlayEnabled || party != nil { offered.append(.syncplay) }
+            offered.append(.quality)
+            offered.append(.zoom)
+            if !streamInfoSections.isEmpty { offered.append(.info) }
+            secondary = arrangedOsdControls(offered)
         }
+        let (dock, more) = Self.splitDock(secondary, live: isLive)
 
         #if os(iOS)
-        let centered = transportDocked ? [] : ids.filter { Self.transportIds.contains($0) }
-        ids.removeAll { centered.contains($0) }
-        let sameButtons = ids == controls && centered == builtCenterControls
+        let centered = transportDocked ? [] : transport
+        if !transportDocked { transport = [] }
+        let sameButtons =
+            transport == controls && dock == dockControls && more == moreControls
+            && centered == builtCenterControls
         #else
-        let sameButtons = ids == controls
+        let sameButtons = transport == controls && dock == dockControls && more == moreControls
         #endif
         // Metadata arrives often, so the same buttons keep their views and only
         // redraw icons. That way a tap that's landing isn't lost to a new set.
@@ -1508,9 +1582,11 @@ final class NativeApplePlayerViewController: UIViewController {
             updateFocusHighlight()
             return
         }
-        controlStack.arrangedSubviews.forEach {
-            controlStack.removeArrangedSubview($0)
-            $0.removeFromSuperview()
+        for stack in [transportStack, dockStack] {
+            stack.arrangedSubviews.forEach {
+                stack.removeArrangedSubview($0)
+                $0.removeFromSuperview()
+            }
         }
         controlViews.removeAll()
         controlIcons.removeAll()
@@ -1519,25 +1595,43 @@ final class NativeApplePlayerViewController: UIViewController {
         builtCenterControls = centered
         centerTransport.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for id in centered {
-            let side: CGFloat = id == .playPause ? 200 : (id == .prev || id == .next ? 130 : 160)
-            centerTransport.addArrangedSubview(makeControl(id, side: side))
+            let side: CGFloat = id == .playPause ? 160 : (id == .prev || id == .next ? 104 : 124)
+            centerTransport.addArrangedSubview(makeControl(id, side: side, glass: true))
         }
         #endif
-        controls = ids
-        #if os(iOS)
-        // The row sits on the 1920 wide canvas inside 90 point margins, and a
-        // long one only fits there with smaller buttons.
-        let room = 1920 - 180 - CGFloat(max(ids.count - 1, 0)) * controlStack.spacing
-        controlSide = min(Self.controlSize, (room / CGFloat(max(ids.count, 1))).rounded(.down))
-        #endif
-        for id in ids {
-            controlStack.addArrangedSubview(makeControl(id))
+        controls = transport
+        dockControls = dock
+        moreControls = more
+        for id in transport { transportStack.addArrangedSubview(makeControl(id)) }
+        for id in dock { dockStack.addArrangedSubview(makeControl(id)) }
+        transportGlass.isHidden = transport.isEmpty
+        dockGlass.isHidden = dock.isEmpty
+        if transport.isEmpty {
+            timelineAfterTransport?.isActive = false
+            timelineAtMargin?.isActive = true
+        } else {
+            timelineAtMargin?.isActive = false
+            timelineAfterTransport?.isActive = true
         }
 
         if !controls.indices.contains(focusedControlIndex) {
             focusedControlIndex = controls.firstIndex(of: .playPause) ?? 0
         }
+        if !dockControls.indices.contains(focusedDockIndex) { focusedDockIndex = 0 }
+        if focusedZone == .dock && dockControls.isEmpty { focusedZone = .buttons }
         updateFocusHighlight()
+    }
+
+    /// Subtitles and audio lead the dock, and on Live TV the channel tools do,
+    /// with the rest in the player button order. What doesn't fit goes behind
+    /// the More button.
+    private static func splitDock(_ ids: [ControlId], live: Bool) -> (
+        dock: [ControlId], more: [ControlId]
+    ) {
+        let lead: [ControlId] = live ? [.channels, .guide, .record, .subtitles, .audio] : [.subtitles, .audio]
+        let ordered = lead.filter(ids.contains) + ids.filter { !lead.contains($0) }
+        guard ordered.count > dockCapacity else { return (ordered, []) }
+        return (Array(ordered.prefix(dockCapacity - 1)) + [.more], Array(ordered.dropFirst(dockCapacity - 1)))
     }
 
     override func viewDidLayoutSubviews() {
@@ -1546,11 +1640,12 @@ final class NativeApplePlayerViewController: UIViewController {
             player.notifySurfaceReady()
         }
         gradientLayer.frame = osdContainer.bounds
-        topGradientLayer.frame = topContainer.bounds
         layoutPauseOverlay()
         layoutChapters()
+        positionScrubKnob()
         updateTooltip()
         #if os(iOS)
+        topGradientLayer.frame = topContainer.bounds
         layoutGestureIndicators()
         #endif
     }
@@ -1588,6 +1683,7 @@ final class NativeApplePlayerViewController: UIViewController {
         isFavorite = (args["isFavorite"] as? Bool) ?? false
         canDownloadSubtitles = (args["canDownloadSubtitles"] as? Bool) ?? false
         canBrowseEpisodes = (args["canBrowseEpisodes"] as? Bool) ?? false
+        canBrowseQueue = (args["canBrowseQueue"] as? Bool) ?? false
         // A push that carries no arrangement leaves the one already in hand
         // alone rather than emptying the row.
         if let osdButtons = args["osdButtons"] as? [String] {
@@ -1765,7 +1861,7 @@ final class NativeApplePlayerViewController: UIViewController {
         let wasActive = cinemaSkipActive
         cinemaSkipActive = (args["active"] as? Bool) ?? false
         cinemaSkipGeneration = (args["generation"] as? NSNumber)?.intValue ?? 0
-        skipBottomConstraint?.constant = cinemaSkipActive ? -48 : -240
+        layoutSkipButton(osdShown: isOsdOnScreen)
         view.layoutIfNeeded()
 
         guard cinemaSkipActive else {
@@ -1923,11 +2019,11 @@ final class NativeApplePlayerViewController: UIViewController {
             let fraction = min(1, max(0, Double(chapter.startMs) / durationMs))
             if fraction <= 0 { continue }
             let tick = UIView()
-            tick.backgroundColor = UIColor(white: 1, alpha: 0.9)
+            tick.backgroundColor = UIColor(white: 0, alpha: 0.45)
             tick.frame = CGRect(
-                x: CGFloat(fraction) * width - 1,
+                x: CGFloat(fraction) * width - 1.5,
                 y: 0,
-                width: 2,
+                width: 3,
                 height: chapterOverlay.bounds.height)
             chapterOverlay.addSubview(tick)
         }
@@ -2062,21 +2158,13 @@ final class NativeApplePlayerViewController: UIViewController {
         }
         switch recognizer.direction {
         case .up:
-            if isLive {
-                presentChannelCarousel()
-                return
-            }
-            focusedZone = .scrubber
-            updateFocusHighlight()
-            showOsd()
+            moveFocusVertically(up: true)
         case .down:
-            focusedZone = .buttons
-            updateFocusHighlight()
-            showOsd()
+            moveFocusVertically(up: false)
         case .left, .right:
             // Horizontal flicks travel the action buttons. Scrubbing is the
             // pan's job, and an engaged pan owns the scrubber zone anyway.
-            guard focusedZone == .buttons, isOsdOnScreen else { return }
+            guard focusedZone != .scrubber, isOsdOnScreen else { return }
             handleHorizontal(forward: recognizer.direction == .right)
             showOsd()
         default:
@@ -2264,18 +2352,10 @@ final class NativeApplePlayerViewController: UIViewController {
             // recognizer decides on release.
             return true
         case .upArrow:
-            if isLive {
-                presentChannelCarousel()
-                return true
-            }
-            focusedZone = .scrubber
-            updateFocusHighlight()
-            showOsd()
+            moveFocusVertically(up: true)
             return true
         case .downArrow:
-            focusedZone = .buttons
-            updateFocusHighlight()
-            showOsd()
+            moveFocusVertically(up: false)
             return true
         case .playPause:
             togglePlayPause()
@@ -2472,10 +2552,49 @@ final class NativeApplePlayerViewController: UIViewController {
         switch focusedZone {
         case .scrubber:
             togglePlayPause()
-        case .buttons:
-            guard controls.indices.contains(focusedControlIndex) else { return }
-            activate(controls[focusedControlIndex])
+        case .buttons, .dock:
+            guard let id = focusedControl else { return }
+            activate(id)
         }
+    }
+
+    private var focusedControl: ControlId? {
+        switch focusedZone {
+        case .buttons:
+            return controls.indices.contains(focusedControlIndex) ? controls[focusedControlIndex] : nil
+        case .dock:
+            return dockControls.indices.contains(focusedDockIndex) ? dockControls[focusedDockIndex] : nil
+        case .scrubber:
+            return nil
+        }
+    }
+
+    /// The dock sits over the right end of the timeline and the transport
+    /// beside its left end. Up reaches the dock, and down comes back to the
+    /// timeline and then the transport. On Live TV, up past the dock opens the
+    /// channels.
+    private func moveFocusVertically(up: Bool) {
+        let visible = isOsdOnScreen
+        let canScrub = !isLive || rewindRange != nil
+        if up {
+            if visible, focusedZone != .dock, !dockControls.isEmpty {
+                focusedZone = .dock
+            } else if isLive {
+                presentChannelCarousel()
+                return
+            } else if !visible || focusedZone != .dock {
+                focusedZone = .scrubber
+            }
+        } else {
+            switch focusedZone {
+            case .dock where visible && canScrub:
+                focusedZone = .scrubber
+            default:
+                focusedZone = !controls.isEmpty ? .buttons : (canScrub ? .scrubber : .dock)
+            }
+        }
+        updateFocusHighlight()
+        showOsd()
     }
 
     private var clickpadSeekingAllowed: Bool {
@@ -2529,8 +2648,17 @@ final class NativeApplePlayerViewController: UIViewController {
                 adjustScrub(byMs: forward ? skipForwardMs : -skipBackMs)
             }
         case .buttons:
-            let next = focusedControlIndex + (forward ? 1 : -1)
-            focusedControlIndex = min(controls.count - 1, max(0, next))
+            // The timeline sits right after the transport capsule.
+            if forward, focusedControlIndex >= controls.count - 1, !isLive || rewindRange != nil {
+                focusedZone = .scrubber
+            } else {
+                let next = focusedControlIndex + (forward ? 1 : -1)
+                focusedControlIndex = min(controls.count - 1, max(0, next))
+            }
+            updateFocusHighlight()
+        case .dock:
+            let next = focusedDockIndex + (forward ? 1 : -1)
+            focusedDockIndex = min(dockControls.count - 1, max(0, next))
             updateFocusHighlight()
         }
     }
@@ -2561,6 +2689,8 @@ final class NativeApplePlayerViewController: UIViewController {
             presentChapterMenu()
         case .episodes:
             onOpenEpisodes?()
+        case .queue:
+            onOpenQueue?()
         case .subtitles:
             presentSubtitleMenu()
         case .audio:
@@ -2591,6 +2721,8 @@ final class NativeApplePlayerViewController: UIViewController {
         case .goLive:
             player.seekToLiveEdge()
             if isPaused() { togglePlayPause() }
+        case .more:
+            presentMoreMenu()
         }
     }
 
@@ -2760,21 +2892,24 @@ final class NativeApplePlayerViewController: UIViewController {
             // A touch screen has no focus to show until a key is pressed.
             let showsFocus = keyboardDriven
             #endif
-            let isFocused =
-                showsFocus && focusedZone == .buttons && controls.indices.contains(focusedControlIndex)
-                && controls[focusedControlIndex] == id
+            let isFocused = showsFocus && focusedControl == id
             container.backgroundColor =
                 isFocused ? .white : UIColor(white: 1, alpha: 0)
             controlIcons[id]?.tintColor =
-                isFocused ? .black : (id == .record ? recordTint : UIColor(white: 1, alpha: 0.85))
+                isFocused ? .black : (id == .record ? recordTint : UIColor(white: 1, alpha: 0.9))
             container.transform =
-                isFocused ? CGAffineTransform(scaleX: 1.12, y: 1.12) : .identity
+                isFocused ? CGAffineTransform(scaleX: 1.1, y: 1.1) : .identity
+            // A centered transport button sits on its own glass, which the
+            // white focus fill replaces.
+            container.subviews.first { $0 is UIVisualEffectView }?.alpha = isFocused ? 0 : 1
         }
         let scrubFocused = focusedZone == .scrubber
-        scrubber.transform =
-            scrubFocused ? CGAffineTransform(scaleX: 1, y: 2.0) : .identity
+        let thicker = scrubFocused ? CGAffineTransform(scaleX: 1, y: 1.5) : .identity
+        scrubber.transform = thicker
+        chapterOverlay.transform = thicker
+        positionScrubKnob()
         scrubber.trackTintColor =
-            scrubFocused ? UIColor(white: 1, alpha: 0.45) : UIColor(white: 1, alpha: 0.25)
+            scrubFocused ? UIColor(white: 1, alpha: 0.45) : UIColor(white: 1, alpha: 0.28)
         updateTooltip()
     }
 
@@ -2788,6 +2923,7 @@ final class NativeApplePlayerViewController: UIViewController {
         case .speed: return "Playback Speed"
         case .chapters: return "Chapters"
         case .episodes: return "Episodes"
+        case .queue: return "Playback Queue"
         case .subtitles: return "Subtitles"
         case .audio: return "Audio"
         case .cast: return "Cast & Crew"
@@ -2801,6 +2937,7 @@ final class NativeApplePlayerViewController: UIViewController {
         case .goLive: return "Jump to Live"
         case .record: return liveRecord?.timer == true ? "Cancel Recording" : "Record"
         case .orientation: return orientationLock == true ? "Unlock Orientation" : "Lock Landscape"
+        case .more: return "More"
         }
     }
 
@@ -2812,30 +2949,32 @@ final class NativeApplePlayerViewController: UIViewController {
             return
         }
         #endif
-        guard focusedZone == .buttons,
-            controls.indices.contains(focusedControlIndex),
-            let control = controlViews[controls[focusedControlIndex]]
+        guard presentedViewController == nil, let focused = focusedControl,
+            let control = controlViews[focused]
         else {
             tooltipView.isHidden = true
             return
         }
-        tooltipLabel.text = tooltipText(for: controls[focusedControlIndex])
+        tooltipLabel.text = tooltipText(for: focused)
         tooltipLabel.sizeToFit()
         let padH: CGFloat = 16
         let padV: CGFloat = 8
         let width = tooltipLabel.bounds.width + padH * 2
         let height = tooltipLabel.bounds.height + padV * 2
         let controlFrame = control.convert(control.bounds, to: osdContainer)
-        let scrubFrame = scrubber.convert(scrubber.bounds, to: osdContainer)
         tooltipLabel.frame = CGRect(
             x: padH, y: padV, width: tooltipLabel.bounds.width,
             height: tooltipLabel.bounds.height)
         let minX: CGFloat = 90
         let maxX = osdContainer.bounds.width - 90 - width
         let x = min(max(minX, controlFrame.midX - width / 2), max(minX, maxX))
-        tooltipView.frame = CGRect(
-            x: x, y: scrubFrame.minY - height - 16,
-            width: width, height: height)
+        // Under the transport, which sits at the bottom edge, and over the dock,
+        // so neither covers the title.
+        let y =
+            controls.contains(focused)
+            ? min(controlFrame.maxY + 20, osdContainer.bounds.height - height - 4)
+            : controlFrame.minY - height - 24
+        tooltipView.frame = CGRect(x: x, y: y, width: width, height: height)
         tooltipView.isHidden = false
     }
 
@@ -3064,10 +3203,11 @@ final class NativeApplePlayerViewController: UIViewController {
             return
         }
         let aspect = CGFloat(tp.height) / CGFloat(tp.width)
+        // The preview stands on the timeline's glass, not on the bar inside it.
         let scrubberGap: CGFloat = 14
-        let previewBottom = scrubFrame.minY - scrubberGap
-        let scrubberTopInView = scrubber.convert(scrubber.bounds, to: view).minY
-        let budget = scrubberTopInView - scrubberGap - topContainer.frame.maxY
+        let previewBottom = timelineGlass.convert(timelineGlass.bounds, to: osdContainer).minY - scrubberGap
+        let timelineTopInView = timelineGlass.convert(timelineGlass.bounds, to: view).minY
+        let budget = timelineTopInView - scrubberGap - topContainer.frame.maxY
         let tile = resolveTileSize(trackWidth: trackWidth, aspect: aspect, budget: budget)
         let maxTravel = max(min(budget - tile.height, trackWidth), 0)
         let travel = CGFloat(min(100, max(0, trickplayVerticalPercent))) / 100 * maxTravel
@@ -3251,19 +3391,37 @@ final class NativeApplePlayerViewController: UIViewController {
 
     /// An appearance change can reset the native position while the OSD is still visible.
     func reapplySubtitleClearance() {
-        player.setSubtitlePosition(subtitlesRaised ? min(baseSubtitlePos, 70) : baseSubtitlePos)
+        player.setSubtitlePosition(
+            subtitlesRaised ? min(baseSubtitlePos, Self.subtitleRaisedPosition) : baseSubtitlePos)
     }
 
     /// The dim, the top bar, the bottom bar and, on iOS, the centered
     /// transport come and go together.
     private func setOsdAlpha(_ alpha: CGFloat) {
-        partyOverlay.setBottomInset(alpha > 0.5 ? 300 : 0)
+        partyOverlay.setBottomInset(alpha > 0.5 ? 340 : 0)
         osdScrim.alpha = alpha
         osdContainer.alpha = alpha
         topContainer.alpha = alpha
         #if os(iOS)
         centerTransport.alpha = alpha
         #endif
+        layoutSkipButton(osdShown: alpha > 0.5)
+        view.layoutIfNeeded()
+    }
+
+    /// Cinema Mode keeps its button low. Otherwise it rises over the dock
+    /// while the controls are up and settles back when they go.
+    private func layoutSkipButton(osdShown: Bool) {
+        skipBottomConstraint?.constant =
+            cinemaSkipActive ? -48 : -(osdShown ? Self.skipRaisedInset : Self.skipRestingInset)
+    }
+
+    /// A transform rather than a constraint, so moving it every tick doesn't
+    /// lay out the whole player.
+    private func positionScrubKnob() {
+        let x = CGFloat(scrubber.progress) * scrubber.bounds.width
+        let scale: CGFloat = focusedZone == .scrubber ? 1.3 : 1
+        scrubKnob.transform = CGAffineTransform(translationX: x, y: 0).scaledBy(x: scale, y: scale)
     }
 
     private func hideOsd() {
@@ -3292,18 +3450,61 @@ final class NativeApplePlayerViewController: UIViewController {
         return "\(prefix)\(track.label) · \(track.subtitle)"
     }
 
-    /// iPad shows an action sheet as a popover, which UIKit refuses to present
-    /// without a view to hang it from. The button that opened the menu is the
-    /// natural anchor. tvOS has no popover, so nothing changes there.
+    /// Every player menu opens as a glass card over the button that asked for
+    /// it. The sheet only carries the actions, and their handlers come from
+    /// makePlayerAction, the same ones the session remote runs.
     private func presentSheet(_ sheet: UIAlertController, from id: ControlId) {
-        #if os(iOS)
-        if let popover = sheet.popoverPresentationController {
-            let anchor: UIView = controlViews[id] ?? view
-            popover.sourceView = anchor
-            popover.sourceRect = anchor.bounds
+        let entries = sheet.actions.filter(\.isEnabled).map { action in
+            var title = action.title ?? ""
+            let checked = title.hasPrefix("\u{2713} ")
+            if checked { title.removeFirst(2) }
+            let run = remoteMenuActions[ObjectIdentifier(action)] ?? { _ in }
+            return GlassMenuViewController.Entry(
+                title: title, checked: checked, isCancel: action.style == .cancel,
+                run: { run(action) })
         }
-        #endif
-        present(sheet, animated: true)
+        presentGlassMenu(title: sheet.title, message: sheet.message, entries: entries, from: id)
+    }
+
+    private func presentGlassMenu(
+        title: String?, message: String?, entries: [GlassMenuViewController.Entry], from id: ControlId
+    ) {
+        // A menu reached through More hangs from the More button.
+        let anchor = controlViews[id] ?? controlViews[.more]
+        let menu = GlassMenuViewController(
+            title: title, message: message, entries: entries,
+            anchor: anchor.map { $0.convert($0.bounds, to: nil) })
+        menu.onClosed = { [weak self] in
+            guard let self else { return }
+            #if os(iOS)
+            self.becomeFirstResponder()
+            #endif
+            self.showOsd()
+            self.updateFocusHighlight()
+        }
+        present(menu, animated: true)
+        updateTooltip()
+    }
+
+    private func presentMoreMenu() {
+        let entries = moreControls.map { id in
+            GlassMenuViewController.Entry(
+                title: tooltipText(for: id), value: moreValue(for: id), symbol: iconName(for: id),
+                run: { [weak self] in self?.activate(id) })
+        }
+        presentGlassMenu(title: nil, message: nil, entries: entries, from: .more)
+    }
+
+    private func moreValue(for id: ControlId) -> String? {
+        switch id {
+        case .speed:
+            let rate = Double(player.rate)
+            return rate > 0 && abs(rate - 1) >= 0.01 ? String(format: "%g\u{00D7}", rate) : nil
+        case .quality:
+            return selectedBitrateMbps < 0 ? "Auto" : "\(selectedBitrateMbps) Mbps"
+        default:
+            return nil
+        }
     }
 
     private func presentAudioMenu() {
@@ -3956,12 +4157,19 @@ final class NativeApplePlayerViewController: UIViewController {
         let text = { (slot: TimeSlot) in
             self.timeSlotText(slot, current: current, duration: duration, rate: rate)
         }
-        aboveLeftLabel.text = text(timeSlots.aboveLeft)
-        aboveCenterLabel.text = text(timeSlots.aboveCenter)
-        aboveRightLabel.text = text(timeSlots.aboveRight)
         belowLeftLabel.text = text(timeSlots.belowLeft)
-        belowCenterLabel.text = text(timeSlots.belowCenter)
         belowRightLabel.text = text(timeSlots.belowRight)
+        setMetaLine([timeSlots.aboveLeft, timeSlots.aboveCenter, timeSlots.aboveRight, timeSlots.belowCenter].map(text))
+        positionScrubKnob()
+    }
+
+    /// The two outer slots of the lower row sit at the ends of the timeline.
+    /// The other four join into the line under the title.
+    private func setMetaLine(_ parts: [String]) {
+        let text = parts.filter { !$0.isEmpty }.joined(separator: "  \u{00B7}  ")
+        guard metaLabel.text != text else { return }
+        metaLabel.text = text
+        metaLabel.isHidden = text.isEmpty
     }
 
     /// Same fallbacks as the Dart formatter: a slot that can't be computed
@@ -3987,14 +4195,12 @@ final class NativeApplePlayerViewController: UIViewController {
         }
     }
 
-    /// Live has no runtime to lay out, so the program bounds take the outer
-    /// slots of the lower row. The episode sits above the timeline on the
-    /// left, where the Flutter player puts it, and everything else stays clear.
+    /// Live has no runtime to lay out, so the program bounds take the ends of
+    /// the timeline. The episode is the line under the title, and everything
+    /// else stays clear.
     private func renderLiveProgress() {
-        for label in [aboveCenterLabel, aboveRightLabel, belowCenterLabel] {
-            label.text = ""
-        }
-        aboveLeftLabel.text = liveProgram?.episodeLine ?? ""
+        setMetaLine([liveProgram?.episodeLine ?? ""])
+        defer { positionScrubKnob() }
         if let range = rewindRange {
             let span = range.upperBound - range.lowerBound
             let current =
@@ -4064,9 +4270,22 @@ final class NativeApplePlayerViewController: UIViewController {
         }
         pausedWithDescription = describing
 
+        // The title and the dock step aside while scrubbing, so the preview
+        // and the timeline have the picture to themselves.
+        let scrubbing = scrubTargetMs != nil || scrubFrozenMs != nil
+        if scrubbing != chromeHiddenForScrub {
+            chromeHiddenForScrub = scrubbing
+            UIView.animate(withDuration: 0.2) {
+                self.titleBlock.alpha = scrubbing ? 0 : 1
+                self.dockGlass.alpha = scrubbing ? 0 : 1
+            }
+        }
+
+        // A glass menu opens over its button, so the controls stay up under it.
         let shouldShow =
             !cinemaSkipActive && !osdDismissed && !nextUpVisible && delayPanel == nil
             && ((isPaused() && pauseOverview == nil) || scrubTargetMs != nil || scrubFrozenMs != nil
+                || presentedViewController is GlassMenuViewController
                 || (CACurrentMediaTime() - lastShowAt < 4.0))
         updateSubtitleLoadingPill(osdShown: shouldShow)
         let visible = osdContainer.alpha > 0.5
@@ -4176,22 +4395,25 @@ extension NativeApplePlayerViewController {
         centerTransport.translatesAutoresizingMaskIntoConstraints = false
         centerTransport.axis = .horizontal
         centerTransport.alignment = .center
-        centerTransport.spacing = 60
+        centerTransport.spacing = 44
         centerTransport.alpha = osdContainer.alpha
         view.addSubview(centerTransport)
+        // A little above center, which keeps it clear of the raised skip button.
         NSLayoutConstraint.activate([
             centerTransport.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            centerTransport.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            centerTransport.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -60),
         ])
     }
 
     /// The remote leaves with its Menu button, which a touch screen doesn't
-    /// have, so the top bar gets a close button. AirPlay sits beside it, since
-    /// a phone is where people pick a speaker or a TV.
+    /// have, so the top bar gets a close button on the left. AirPlay sits on
+    /// the right, since a phone is where people pick a speaker or a TV.
     private func setupTopBarButtons() {
+        let closeGlass = Self.makeGlass(radius: 52)
         let close = UIButton(type: .system)
         close.translatesAutoresizingMaskIntoConstraints = false
         close.tintColor = .white
+        close.accessibilityLabel = "Close"
         close.setImage(
             UIImage(
                 systemName: "xmark",
@@ -4200,26 +4422,39 @@ extension NativeApplePlayerViewController {
         close.addAction(
             UIAction { [weak self] _ in self?.dismiss(animated: true) },
             for: .primaryActionTriggered)
-        topContainer.addSubview(close)
+        topContainer.addSubview(closeGlass)
+        closeGlass.contentView.addSubview(close)
 
+        let airPlayGlass = Self.makeGlass(radius: 52)
         let airPlay = AVRoutePickerView()
         airPlay.translatesAutoresizingMaskIntoConstraints = false
         airPlay.tintColor = .white
         airPlay.activeTintColor = themeAccent
         airPlay.prioritizesVideoDevices = true
-        topContainer.addSubview(airPlay)
+        topContainer.addSubview(airPlayGlass)
+        airPlayGlass.contentView.addSubview(airPlay)
 
         NSLayoutConstraint.activate([
-            close.trailingAnchor.constraint(equalTo: topContainer.trailingAnchor, constant: -90),
-            close.topAnchor.constraint(
-                equalTo: topContainer.safeAreaLayoutGuide.topAnchor, constant: 40),
-            close.widthAnchor.constraint(equalToConstant: 96),
-            close.heightAnchor.constraint(equalToConstant: 96),
+            closeGlass.leadingAnchor.constraint(
+                equalTo: topContainer.leadingAnchor, constant: Self.margin),
+            closeGlass.topAnchor.constraint(
+                equalTo: topContainer.safeAreaLayoutGuide.topAnchor, constant: 36),
+            closeGlass.widthAnchor.constraint(equalToConstant: 104),
+            closeGlass.heightAnchor.constraint(equalToConstant: 104),
+            close.leadingAnchor.constraint(equalTo: closeGlass.contentView.leadingAnchor),
+            close.trailingAnchor.constraint(equalTo: closeGlass.contentView.trailingAnchor),
+            close.topAnchor.constraint(equalTo: closeGlass.contentView.topAnchor),
+            close.bottomAnchor.constraint(equalTo: closeGlass.contentView.bottomAnchor),
 
-            airPlay.trailingAnchor.constraint(equalTo: close.leadingAnchor, constant: -24),
-            airPlay.centerYAnchor.constraint(equalTo: close.centerYAnchor),
-            airPlay.widthAnchor.constraint(equalToConstant: 96),
-            airPlay.heightAnchor.constraint(equalToConstant: 96),
+            airPlayGlass.trailingAnchor.constraint(
+                equalTo: topContainer.trailingAnchor, constant: -Self.margin),
+            airPlayGlass.centerYAnchor.constraint(equalTo: closeGlass.centerYAnchor),
+            airPlayGlass.widthAnchor.constraint(equalToConstant: 104),
+            airPlayGlass.heightAnchor.constraint(equalToConstant: 104),
+            airPlay.centerXAnchor.constraint(equalTo: airPlayGlass.contentView.centerXAnchor),
+            airPlay.centerYAnchor.constraint(equalTo: airPlayGlass.contentView.centerYAnchor),
+            airPlay.widthAnchor.constraint(equalToConstant: 84),
+            airPlay.heightAnchor.constraint(equalToConstant: 84),
         ])
     }
 
@@ -5823,6 +6058,364 @@ private final class RemotePlayerMenu: UITableViewController, RemotePlayerNavigab
             return
         }
         super.pressesBegan(presses, with: event)
+    }
+}
+
+/// The player's menus, a glass card over the button that asked for one. The
+/// Siri Remote moves through it with the focus engine, a touch screen taps it,
+/// and the session remote and a keyboard go through handleRemoteNavigation.
+private final class GlassMenuViewController: UIViewController, RemotePlayerNavigable,
+    UITableViewDataSource, UITableViewDelegate
+{
+    struct Entry {
+        var title: String
+        var value: String? = nil
+        var symbol: String? = nil
+        var checked = false
+        var isCancel = false
+        let run: () -> Void
+    }
+
+    #if os(tvOS)
+    static let rowHeight: CGFloat = 72
+    static let width: CGFloat = 820
+    static let fontSize: CGFloat = 29
+    static let padding: CGFloat = 16
+    static let gap: CGFloat = 28
+    static let radius: CGFloat = 40
+    #else
+    static let rowHeight: CGFloat = 44
+    static let width: CGFloat = 340
+    static let fontSize: CGFloat = 16
+    static let padding: CGFloat = 6
+    static let gap: CGFloat = 10
+    static let radius: CGFloat = 22
+    #endif
+    static var textInset: CGFloat { rowHeight * 0.3 }
+
+    /// Runs once the card is gone, whichever way it went.
+    var onClosed: (() -> Void)?
+    private let rows: [Entry]
+    private let cancel: Entry?
+    private let anchor: CGRect?
+    private let hasLeading: Bool
+    private let backdrop = UIView()
+    // Tinted dark so the rows stay readable over a bright picture.
+    private let card = NativeApplePlayerViewController.makeGlass(
+        radius: GlassMenuViewController.radius, tint: UIColor(white: 0, alpha: 0.45))
+    private let header = UIStackView()
+    private let tableView = UITableView(frame: .zero, style: .plain)
+    private var selectedIndex: Int
+    private var chosen: Entry?
+    private var closing = false
+    private var scrolledToSelection = false
+    #if os(iOS)
+    private var keyboardDriven = false
+    #endif
+
+    /// The anchor is in window coordinates, so it holds on a phone too, where
+    /// the player is a scaled TV canvas.
+    init(title: String?, message: String?, entries: [Entry], anchor: CGRect?) {
+        rows = entries.filter { !$0.isCancel }
+        cancel = entries.first { $0.isCancel }
+        self.anchor = anchor
+        hasLeading = rows.contains { $0.checked || $0.symbol != nil }
+        selectedIndex = rows.firstIndex { $0.checked } ?? 0
+        super.init(nibName: nil, bundle: nil)
+        for (text, alpha, weight) in [
+            (title, CGFloat(0.6), UIFont.Weight.semibold), (message, CGFloat(0.5), UIFont.Weight.regular),
+        ] {
+            guard let text, !text.isEmpty else { continue }
+            let label = UILabel()
+            label.text = text
+            label.font = .systemFont(ofSize: Self.fontSize * 0.82, weight: weight)
+            label.textColor = UIColor(white: 1, alpha: alpha)
+            label.numberOfLines = 2
+            header.addArrangedSubview(label)
+        }
+        modalPresentationStyle = .overFullScreen
+        modalTransitionStyle = .crossDissolve
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .clear
+        backdrop.backgroundColor = UIColor(white: 0, alpha: 0.15)
+        backdrop.frame = view.bounds
+        backdrop.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(backdrop)
+        #if os(iOS)
+        backdrop.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(close)))
+        #else
+        // The system would take Menu and dismiss without the cancel action.
+        let menuTap = UITapGestureRecognizer(target: self, action: #selector(close))
+        menuTap.allowedPressTypes = [NSNumber(value: UIPress.PressType.menu.rawValue)]
+        view.addGestureRecognizer(menuTap)
+        #endif
+        card.translatesAutoresizingMaskIntoConstraints = true
+        view.addSubview(card)
+
+        header.translatesAutoresizingMaskIntoConstraints = false
+        header.axis = .vertical
+        header.spacing = 4
+        tableView.translatesAutoresizingMaskIntoConstraints = false
+        tableView.backgroundColor = .clear
+        #if os(iOS)
+        tableView.separatorStyle = .none
+        #endif
+        tableView.rowHeight = Self.rowHeight
+        tableView.contentInsetAdjustmentBehavior = .never
+        tableView.dataSource = self
+        tableView.delegate = self
+        tableView.register(GlassMenuCell.self, forCellReuseIdentifier: "row")
+        let content = card.contentView
+        content.addSubview(header)
+        content.addSubview(tableView)
+        let hasHeader = !header.arrangedSubviews.isEmpty
+        NSLayoutConstraint.activate([
+            header.topAnchor.constraint(equalTo: content.topAnchor, constant: hasHeader ? Self.padding + 8 : 0),
+            header.leadingAnchor.constraint(
+                equalTo: content.leadingAnchor, constant: Self.padding + Self.textInset),
+            header.trailingAnchor.constraint(
+                equalTo: content.trailingAnchor, constant: -(Self.padding + Self.textInset)),
+            tableView.topAnchor.constraint(equalTo: header.bottomAnchor, constant: hasHeader ? 8 : Self.padding),
+            tableView.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: Self.padding),
+            tableView.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -Self.padding),
+            tableView.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -Self.padding),
+        ])
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let bounds = view.bounds
+        let width = min(Self.width, bounds.width - Self.gap * 2)
+        var headerHeight = Self.padding
+        if !header.arrangedSubviews.isEmpty {
+            let fit = header.systemLayoutSizeFitting(
+                CGSize(width: width - (Self.padding + Self.textInset) * 2, height: 0),
+                withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel)
+            headerHeight = Self.padding + 8 + fit.height + 8
+        }
+        // The table's own measure, since tvOS spaces its rows past their height.
+        let rowsHeight = rows.isEmpty ? 0 : tableView.rect(forSection: 0).height
+        let wanted = headerHeight + rowsHeight + Self.padding
+        let anchorRect = anchor.map { view.convert($0, from: nil) }
+        let topLimit = view.safeAreaInsets.top + Self.gap
+        let bottomLimit = anchorRect.map { $0.minY - Self.gap } ?? bounds.maxY - Self.gap
+        let height = min(wanted, max(Self.rowHeight * 2, bottomLimit - topLimit))
+        var x = (bounds.width - width) / 2
+        var y = (bounds.height - height) / 2
+        if let rect = anchorRect {
+            // Under the right half it lines up with the button's right edge.
+            x = rect.midX > bounds.midX ? rect.maxX - width : rect.minX
+            y = max(topLimit, bottomLimit - height)
+        }
+        x = min(max(x, Self.gap), bounds.width - Self.gap - width)
+        card.frame = CGRect(x: x, y: y, width: width, height: height)
+        tableView.isScrollEnabled = wanted > height
+        if !scrolledToSelection, rows.indices.contains(selectedIndex) {
+            scrolledToSelection = true
+            tableView.layoutIfNeeded()
+            tableView.scrollToRow(at: IndexPath(row: selectedIndex, section: 0), at: .middle, animated: false)
+        }
+    }
+
+    override var preferredFocusEnvironments: [UIFocusEnvironment] { [tableView] }
+
+    #if os(iOS)
+    override var canBecomeFirstResponder: Bool { true }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        becomeFirstResponder()
+    }
+    #endif
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        guard !closing else { return }
+        closing = true
+        onClosed?()
+        (chosen ?? cancel)?.run()
+    }
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { rows.count }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: "row", for: indexPath)
+        if let row = cell as? GlassMenuCell {
+            row.configure(rows[indexPath.row], leading: hasLeading)
+            #if os(iOS)
+            row.setRemoteSelected(keyboardDriven && indexPath.row == selectedIndex)
+            #endif
+        }
+        return cell
+    }
+
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        activate(indexPath.row)
+    }
+
+    func tableView(
+        _ tableView: UITableView, didUpdateFocusIn context: UITableViewFocusUpdateContext,
+        with coordinator: UIFocusAnimationCoordinator
+    ) {
+        if let next = context.nextFocusedIndexPath { selectedIndex = next.row }
+    }
+
+    func indexPathForPreferredFocusedView(in tableView: UITableView) -> IndexPath? {
+        rows.isEmpty ? nil : IndexPath(row: selectedIndex, section: 0)
+    }
+
+    private func activate(_ index: Int) {
+        guard chosen == nil, !isBeingDismissed, rows.indices.contains(index) else { return }
+        chosen = rows[index]
+        dismiss(animated: true)
+    }
+
+    @objc private func close() {
+        guard chosen == nil, !isBeingDismissed else { return }
+        dismiss(animated: true)
+    }
+
+    func handleRemoteNavigation(_ command: String) {
+        guard chosen == nil, !isBeingDismissed else { return }
+        switch command {
+        case "back": close()
+        case "select": activate(selectedIndex)
+        case "moveup", "moveleft": moveSelection(by: -1)
+        case "movedown", "moveright": moveSelection(by: 1)
+        default: break
+        }
+    }
+
+    private func moveSelection(by step: Int) {
+        guard !rows.isEmpty else { return }
+        selectedIndex = min(rows.count - 1, max(0, selectedIndex + step))
+        let path = IndexPath(row: selectedIndex, section: 0)
+        tableView.scrollToRow(at: path, at: .none, animated: false)
+        tableView.layoutIfNeeded()
+        #if os(tvOS)
+        if let cell = tableView.cellForRow(at: path) {
+            let system = UIFocusSystem.focusSystem(for: view)
+            system?.requestFocusUpdate(to: cell)
+            system?.updateFocusIfNeeded()
+        }
+        #else
+        keyboardDriven = true
+        for case let cell as GlassMenuCell in tableView.visibleCells {
+            cell.setRemoteSelected(tableView.indexPath(for: cell)?.row == selectedIndex)
+        }
+        #endif
+    }
+
+    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        #if os(iOS)
+        let commands: [UIPress.PressType: String] = [
+            .menu: "back", .upArrow: "moveup", .downArrow: "movedown", .select: "select",
+        ]
+        if let command = presses.lazy.compactMap({ commands[$0.remoteType] }).first {
+            handleRemoteNavigation(command)
+            return
+        }
+        #else
+        if presses.contains(where: { $0.type == .menu }) {
+            close()
+            return
+        }
+        #endif
+        super.pressesBegan(presses, with: event)
+    }
+}
+
+private final class GlassMenuCell: UITableViewCell {
+    private let leadIcon = UIImageView()
+    private let titleLabel = UILabel()
+    private let valueLabel = UILabel()
+    #if os(iOS)
+    private var remoteSelected = false
+    #endif
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        backgroundColor = .clear
+        selectionStyle = .none
+        #if os(tvOS)
+        focusStyle = .custom
+        #endif
+        let inset = GlassMenuViewController.textInset
+        contentView.layer.cornerRadius = GlassMenuViewController.rowHeight * 0.32
+        contentView.layer.cornerCurve = .continuous
+        leadIcon.contentMode = .scaleAspectFit
+        valueLabel.setContentHuggingPriority(.required, for: .horizontal)
+        valueLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let row = UIStackView(arrangedSubviews: [leadIcon, titleLabel, valueLabel])
+        row.translatesAutoresizingMaskIntoConstraints = false
+        row.axis = .horizontal
+        row.alignment = .center
+        row.spacing = inset * 0.9
+        contentView.addSubview(row)
+        NSLayoutConstraint.activate([
+            row.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: inset),
+            row.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -inset),
+            row.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            leadIcon.widthAnchor.constraint(equalToConstant: GlassMenuViewController.fontSize * 1.2),
+            leadIcon.heightAnchor.constraint(equalTo: leadIcon.widthAnchor),
+        ])
+        applyHighlight(false)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    func configure(_ entry: GlassMenuViewController.Entry, leading: Bool) {
+        let size = GlassMenuViewController.fontSize
+        titleLabel.text = entry.title
+        titleLabel.font = .systemFont(ofSize: size, weight: .medium)
+        valueLabel.text = entry.value
+        valueLabel.font = .systemFont(ofSize: size, weight: .regular)
+        valueLabel.isHidden = entry.value == nil
+        let symbol = entry.checked ? "checkmark" : entry.symbol
+        leadIcon.image = symbol.flatMap {
+            UIImage(
+                systemName: $0,
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: size * 0.85, weight: .semibold))
+        }
+        leadIcon.isHidden = !leading
+        accessibilityLabel = [entry.title, entry.value].compactMap { $0 }.joined(separator: ", ")
+        accessibilityTraits = entry.checked ? [.button, .selected] : .button
+    }
+
+    #if os(tvOS)
+    override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+        super.didUpdateFocus(in: context, with: coordinator)
+        coordinator.addCoordinatedAnimations { self.applyHighlight(self.isFocused) }
+    }
+    #else
+    override func setHighlighted(_ highlighted: Bool, animated: Bool) {
+        super.setHighlighted(highlighted, animated: animated)
+        applyHighlight(highlighted || remoteSelected)
+    }
+
+    func setRemoteSelected(_ selected: Bool) {
+        remoteSelected = selected
+        applyHighlight(selected || isHighlighted)
+    }
+    #endif
+
+    private func applyHighlight(_ on: Bool) {
+        #if os(tvOS)
+        contentView.backgroundColor = on ? .white : .clear
+        let color: UIColor = on ? .black : .white
+        #else
+        contentView.backgroundColor = on ? UIColor(white: 1, alpha: 0.18) : .clear
+        let color = UIColor.white
+        #endif
+        titleLabel.textColor = color
+        leadIcon.tintColor = color
+        valueLabel.textColor = color.withAlphaComponent(0.55)
     }
 }
 

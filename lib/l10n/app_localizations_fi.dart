@@ -130,7 +130,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return '$name:n tili ei ole tällä hetkellä käytettävissä.';
   }
 
   @override
@@ -138,8 +138,8 @@ class AppLocalizationsFi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'Takaisin $minutes minuutin kuluttua',
+      one: 'Takaisin 1 minuutin kuluttua',
     );
     return '$_temp0';
   }
@@ -542,6 +542,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get detailScreenStyleFrost => 'Pakkanen';
 
   @override
+  String get detailScreenStyleMarquee => 'Marquee';
+
+  @override
   String get quickLookOpenFullPage => 'Avaa koko sivu';
 
   @override
@@ -588,6 +591,9 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get recommendationSystemTmdb => 'TMDb Samankaltaisuus';
+
+  @override
+  String get recommendationSystemHybrid => 'Hybridi';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -1689,13 +1695,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get goToSeries => 'Avaa sarja';
 
   @override
-  String get goToAlbum => 'Go to Album';
+  String get goToAlbum => 'Siirry albumiin';
 
   @override
-  String get goToArtist => 'Go to Artist';
+  String get goToArtist => 'Siirry Artistiin';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'Siirry albumiin tai artistiin';
 
   @override
   String get editMetadata => 'Muokkaa metatietoja';
@@ -1840,6 +1846,18 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get downloadQuality => 'Lataamisen Laatu';
+
+  @override
+  String get downloadQualityHigh => 'Korkea';
+
+  @override
+  String get downloadQualityMedium => 'Keskikokoinen';
+
+  @override
+  String get downloadQualityLow => 'Alhainen';
+
+  @override
+  String get downloadQualityMobile => 'mobiili';
 
   @override
   String get originalFileNoReencoding =>
@@ -2211,6 +2229,11 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String bitrateValueMbps(int mbps) {
     return '$mbps Mbps';
+  }
+
+  @override
+  String bitrateValueKbps(int kbps) {
+    return '$kbps kbps';
   }
 
   @override
@@ -2660,7 +2683,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String platformCannotHostDocumentEngine(String extension) {
-    return 'Tämä alusta ei voi isännöidä $extension tiedostojen upotettua asiakirjamoottoria.';
+    return 'Tämä alusta ei tue ${extension}tiedostojen upotettua dokumenttimoottoria.';
   }
 
   @override
@@ -2949,6 +2972,11 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String searchFailedError(String error) {
     return 'Haku epäonnistui: $error';
+  }
+
+  @override
+  String searchStillSearching(String sources) {
+    return 'Still searching $sources';
   }
 
   @override
@@ -3301,6 +3329,9 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get focusBorderColor => 'Kohdistuksen reunan väri';
+
+  @override
+  String get focusColorThemeDefault => 'Oletusteema';
 
   @override
   String get watchedIndicators => 'Katsotut indikaattorit';
@@ -3829,6 +3860,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Määritä, kuinka monta toimintopainiketta näkyy ennen kuin ne piilotetaan Lisää toimintoja -valikkoon.';
 
   @override
+  String get actionButtonsOnScreenCappedDescription =>
+      'Stage sovelluksessa on enintään 5 painiketta, Quick Lookissa 6 ja Frostissa 5 tai 6 näytöstä riippuen. Loput löytyvät lisää kohdasta.';
+
+  @override
   String get actionButtonsOnScreenAuto => 'Auto (Oletusasetus)';
 
   @override
@@ -4014,6 +4049,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'IMDb, TMDB ja sosiaalinen media';
 
   @override
+  String get detailSectionMinimalistFallbackSubtitle =>
+      'Näkyy sivuilla Minimalistisina osoittimina Kohokohtiin';
+
+  @override
   String get detailSectionGuestAppearances => 'Vierailut';
 
   @override
@@ -4125,7 +4164,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get buttonShownInSyncPlayGroup =>
-      'Näkyy vain, kun olet watch partyssä';
+      'Näkyy vain, kun olet watch partyissä';
 
   @override
   String get orientationLock => 'Suuntalukitus';
@@ -4325,6 +4364,20 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get settingsAudioPassthroughModeDescription =>
       'Miten pakattu surround-ääni välittyy televisioon tai vahvistimeen.';
+
+  @override
+  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+
+  @override
+  String get settingsAudioDelayDecodedDescription =>
+      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+
+  @override
+  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+
+  @override
+  String get settingsAudioDelayPassthroughDescription =>
+      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
@@ -5538,6 +5591,12 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get homeRowsPaddingDescription =>
       'Mukauta etusivu rivien täytön välistä etäisyyttä';
+
+  @override
+  String get homeRowsPaddingClassic => 'Classic Row Padding';
+
+  @override
+  String get homeRowsPaddingModern => 'Modern Row Padding';
 
   @override
   String get homeRowsGenresAndStudios => 'Genret & Studiot';
@@ -11878,24 +11937,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get shuffleBy => 'Satunnaistoiston peruste';
 
   @override
-  String get shuffleSelectLibrary => 'Valitse Kirjasto';
-
-  @override
-  String get shuffleSelectGenre => 'Valitse Genre';
-
-  @override
   String get shuffleLibrary => 'Kirjasto';
 
   @override
   String get shuffleGenre => 'Genre';
-
-  @override
-  String get shuffleNoLibraries =>
-      'Yhteensopivia kirjastoja ei ole saatavilla.';
-
-  @override
-  String get shuffleNoGenres =>
-      'Tälle shuffle tilalle ei löytynyt yhtään tyylilajia.';
 
   @override
   String get posterDisplayTitle => 'Näyttö';
@@ -12858,6 +12903,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get themeStoreInvalidMessage => 'Tätä teemaa ei voitu ladata.';
 
   @override
+  String get themeStoreNetworkErrorMessage =>
+      'Tätä teemaa ei voitu ladata. Tarkista verkkoyhteytesi ja yritä uudelleen.';
+
+  @override
   String themeStoreSavedMessage(String themeName) {
     return 'Teema \"$themeName\" tallennettu.';
   }
@@ -12876,12 +12925,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get savedThemesTitle => 'Tallennetut Teemat';
 
   @override
-  String get savedThemesDescription =>
-      'Nämä ovat teemoja, jotka on ladattu nykyisen palvelimen Moonfin laajennuksesta. Poistaminen poistaa vain tämän paikallisen kopion.';
-
-  @override
   String get savedThemesEmpty =>
       'Tälle palvelimelle ei löytynyt tallennettuja teemoja.';
+
+  @override
+  String get savedThemesListDescription =>
+      'Palvelimeltasi peräisin olevat teemat sekä Teemakaupasta tallentamasi teemat. Täältä voi poistaa vain Teemakaupasta ladattuja teemoja.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12894,6 +12943,34 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get savedThemesManageSubtitle =>
       'Hallinnoi ladattuja laajennusteemoja tällä laitteella';
+
+  @override
+  String get themePreview => 'Esikatselu';
+
+  @override
+  String get themePreviewKeep => 'Säilytä';
+
+  @override
+  String get themePreviewRevert => 'Palauta';
+
+  @override
+  String themeLayoutPromptTitle(String themeName) {
+    return '$themeName sillä on oma ulkoasunsa';
+  }
+
+  @override
+  String themeLayoutPromptMessage(String settings) {
+    return 'Käytetäänkö samaa asettelua myös tällä laitteella? Se muuttuu: $settings.';
+  }
+
+  @override
+  String get themeLayoutUse => 'Käytä sen asettelua';
+
+  @override
+  String get themeLayoutKeepMine => 'Pidä omani';
+
+  @override
+  String get themeLayoutRestore => 'Palauta edellinen asettelu';
 
   @override
   String get themeEditor => 'Teeman editori';
@@ -12933,6 +13010,83 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get modernCardsOnMyMediaRowDescription =>
       'Näytä muokattavia julisteita, jotka syventävät aihepiiriä. Poista tämä asetus käytöstä, jos haluat, että pikkukuvat näytetään aina vaakasuunnassa.';
+
+  @override
+  String get homeRowsAllRows => 'All rows';
+
+  @override
+  String get homeRowsAllRowsTypeDescription =>
+      'Rows set to Follow All rows use this';
+
+  @override
+  String get homeRowsAllRowsImageTypeDescription =>
+      'Card image for rows set to Follow All rows';
+
+  @override
+  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+
+  @override
+  String get homeRowTypeModernDescription => 'Short info line under the card';
+
+  @override
+  String get homeRowTypeClassicDescription =>
+      'Pick an image type, details at the top of Home';
+
+  @override
+  String get homeRowTypeClassicPlainDescription =>
+      'Cards keep their shape, no details';
+
+  @override
+  String get homeRowFollowAllRows => 'Follow All rows';
+
+  @override
+  String homeRowFollowAllRowsNow(String type) {
+    return '$type right now';
+  }
+
+  @override
+  String homeRowFollowAllRowsLine(String type) {
+    return 'Follow All rows ($type)';
+  }
+
+  @override
+  String get homeRowDetailsOn => 'Details on';
+
+  @override
+  String get homeRowDetailsOff => 'Details off';
+
+  @override
+  String get homeRowDetailsCarouselDescription =>
+      'Show the focused item\'s details in the panel under the row';
+
+  @override
+  String get homeRowDetailsModernDescription =>
+      'Show the focused item\'s ratings and overview under its card';
+
+  @override
+  String get homeRowDetailsClassicDescription =>
+      'Show the focused item\'s details at the top of Home';
+
+  @override
+  String get homeRowImageTypeDescription => 'Card image for this row';
+
+  @override
+  String get homeRowOptions => 'Options';
+
+  @override
+  String get homeRowShowOnHome => 'Show on Home';
+
+  @override
+  String get homeRowMusicNote =>
+      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+
+  @override
+  String get homeRowMyMediaNote =>
+      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+
+  @override
+  String get homeRowMergedNextUpNote =>
+      'Merged with Continue Watching, which sets this row\'s look.';
 
   @override
   String get sortOrder => 'Lajittelujärjestys';
@@ -13373,11 +13527,11 @@ class AppLocalizationsFi extends AppLocalizations {
       'Toistaa 5.1- ja 7.1-äänen 3D-stereona, jolloin surround-ääni kuuluu ympäriltäsi. Toiminto on käytössä vain, kun kuulokkeet on kytketty.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Atmos kaiuttimien sijoittelu';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'Säilyttää Dolby Atmos tuen videoissa, jotka Apple TV purkaa itse, kuten AV1-formaatissa. Valitse vastaanottimesi tai soundbarisi kaiutinjärjestys tai jätä asetus pois päältä, jos laitteessa ei ole Atmos-tukea.';
 
   @override
   String get loudnessTarget => 'Äänenvoimakkuustavoite';
@@ -13457,6 +13611,40 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get rewindSubtitlesDescription =>
       'Kun tekstitys on pois päältä, 30 sekuntia tai vähemmän taaksepäin kelattaessa tekstitys näkyy, kunnes toisto saavuttaa kyseisen kohdan.';
+
+  @override
+  String get quickSubtitleToggle => 'Tekstityksen nopea kytkeminen päälle/pois';
+
+  @override
+  String get quickSubtitleToggleDescriptionTv =>
+      'Paina Up-näppäintä, kun ohjauspainikkeet ovat piilossa, tai paina lyhyesti CC-kaukosäätimen painiketta kytkeäksesi tekstityksen päälle tai pois päältä. Paina CC-painiketta pitkään valitaksesi ääniraidan.';
+
+  @override
+  String get quickSubtitleToggleDescriptionMobile =>
+      'Napauta tekstityspainiketta kytkeäksesi tekstityksen päälle tai pois päältä. Paina painiketta pitkään valitaksesi ääniraidan.';
+
+  @override
+  String get quickSubtitleToggleDescriptionDesktop =>
+      'Paina C-näppäintä tai napsauta tekstityspainiketta, jotta voit kytkeä tekstityksen päälle tai pois päältä. Paina painiketta pitkään, jotta voit valita ääniraidan.';
+
+  @override
+  String get quickSubtitleToggleToast =>
+      'Ilmoitus tekstityksen näyttämisestä tai piilottamisesta';
+
+  @override
+  String get quickSubtitleToggleToastDescription =>
+      'Näytä lyhyt ilmoitus, kun tekstitystä kytketään nopeasti päälle tai pois päältä.';
+
+  @override
+  String get playerSubtitlesOff => 'Tekstitys: Pois päältä';
+
+  @override
+  String playerSubtitlesOn(String track) {
+    return 'Tekstitykset: $track';
+  }
+
+  @override
+  String get playerNoSubtitlesAvailable => 'Tekstityksiä ei ole saatavilla';
 
   @override
   String get webDiagnostics => 'Verkkodiagnostiikka';
@@ -13690,7 +13878,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get watchPartyGuestVoteHelp =>
-      'Äänestä sitä, mitä haluat katsoa. Juontaja toistaa yhden valinnan.';
+      'Äänestä sitä, mitä haluat katsoa. Järjestäjä toistaa yhden valinnan.';
 
   @override
   String get watchPartySearchMovies => 'Hae elokuvia';
@@ -13724,11 +13912,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get watchPartyRoomCode => 'Huoneen koodi';
 
   @override
-  String get watchPartyStart => 'Aloita Watch Party';
+  String get watchPartyStart => 'Aloita watch partyt';
 
   @override
   String get watchPartyPickTitle =>
-      'Avaa elokuva tai sarja ja valitse ”Katso ryhmän kanssa” -vaihtoehto, jotta voit valita, mitä kaikki katsovat.';
+      'Avaa jokin nimike ja katso ryhmän kanssa vaihtoehto jotta voit valita mitä kaikki katsovat.';
 
   @override
   String get watchPartyWaitingForHost =>
@@ -15117,18 +15305,6 @@ class AppLocalizationsFi extends AppLocalizations {
       'CB7 poistolaajennus ei ole saatavilla tällä alustalla.';
 
   @override
-  String get loadingShuffle => 'Ladataan satunnaistoistoa...';
-
-  @override
-  String get libraryShuffleLabel => 'KIRJASTON SEKOITUS';
-
-  @override
-  String get randomShuffleLabel => 'SATUNNAINEN SEKOITUS';
-
-  @override
-  String get genresShuffleLabel => 'GENRE SEKOITUS';
-
-  @override
   String get autoHdrSwitching => 'Automaattinen HDR Kytkentä';
 
   @override
@@ -16282,14 +16458,125 @@ class AppLocalizationsFi extends AppLocalizations {
       'Lasiruudussa oleva otsikko sumennetun taiteen yläpuolella, ja painikkeiden alla olevat välilehdet.';
 
   @override
+  String get setupStyleMarquee => 'Marquee';
+
+  @override
+  String get setupDetailMarqueeHint =>
+      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+
+  @override
+  String get marqueeNowShowing => 'Now showing';
+
+  @override
+  String get marqueeDirectorsWriters => 'Directors and writers';
+
+  @override
+  String get marqueePartOf => 'Part of';
+
+  @override
+  String marqueeSeasonEpisode(int season, int episode) {
+    return 'S$season · E$episode';
+  }
+
+  @override
+  String marqueeEpisodeNumber(int episode) {
+    return 'E$episode';
+  }
+
+  @override
+  String get marqueeDirectPlayYes => 'Direct Play on this device';
+
+  @override
+  String get marqueeEpisodeDetails => 'Episode details';
+
+  @override
+  String get marqueeOpenSeason => 'Open season';
+
+  @override
+  String get marqueeNowReading => 'Now reading';
+
+  @override
+  String marqueeSeriesBook(String series, int number) {
+    return '$series, book $number';
+  }
+
+  @override
+  String marqueeChapterOf(int number, int count) {
+    return 'Chapter $number of $count';
+  }
+
+  @override
+  String get marqueePerson => 'Person';
+
+  @override
+  String marqueeInTitles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count titles',
+      one: 'In 1 title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marqueeComingSoon => 'Coming soon';
+
+  @override
+  String get marqueeNotInLibrary => 'Not in your library';
+
+  @override
+  String marqueeRequestedOn(String date) {
+    return 'Requested $date';
+  }
+
+  @override
+  String get marqueeArtist => 'Artist';
+
+  @override
+  String marqueeItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marqueeFilmCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count films',
+      one: '1 film',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marqueeFilmOf(int position, int count) {
+    return '$position of $count';
+  }
+
+  @override
+  String marqueeInLibrary(int count) {
+    return '$count in your library';
+  }
+
+  @override
+  String get marqueeDirectPlayNo => 'Transcodes on this device';
+
+  @override
   String get setupNavbarStyleQuestion =>
       'Miltä alareunan palkin pitäisi näyttää?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion => 'Miltä yläpalkin pitäisi näyttää?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion => 'Miltä sivupalkin pitäisi näyttää?';
 
   @override
   String get setupNavbarStyleDockHint =>
@@ -16923,6 +17210,13 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get homeRows => 'Rivit';
+
+  @override
+  String get arrangeRows => 'Arrange Rows';
+
+  @override
+  String get arrangeRowsSubtitle =>
+      'Turn rows on and off and move them with Left and Right';
 
   @override
   String get homeRowsSubtitle =>
@@ -19247,4 +19541,387 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get originalTitleModeParentheses => 'Näytä suluissa';
+
+  @override
+  String get readerLayoutSingle => 'Yksittäinen';
+
+  @override
+  String get readerLayoutTwoPage => 'Kaksisivuinen';
+
+  @override
+  String get readerLayoutVertical => 'Pystysuora';
+
+  @override
+  String get readerRightToLeft => 'Oikealta vasemmalle (manga)';
+
+  @override
+  String get readerLeftToRight => 'Vasemmalta oikealle';
+
+  @override
+  String get readerThumbnails => 'Pikkukuvat';
+
+  @override
+  String get readerHighlight => 'Kohokohta';
+
+  @override
+  String get readerHighlightSaved => 'Kohokohta tallennettu';
+
+  @override
+  String get readerTextSelected => 'Valittu teksti';
+
+  @override
+  String get readerSearchInDocument => 'Aloita haku asiakirjasta';
+
+  @override
+  String get readerContents => 'Sisältö';
+
+  @override
+  String get readerHighlights => 'Kohokohdat';
+
+  @override
+  String get readerNoHighlights => 'Ei vielä kohokohtia';
+
+  @override
+  String get readerSettings => 'Lukuasetukset';
+
+  @override
+  String get readerThemeOriginal => 'Alkuperäinen';
+
+  @override
+  String get readerThemePaper => 'Paperi';
+
+  @override
+  String get readerThemeQuiet => 'Hiljainen';
+
+  @override
+  String get readerThemeCalm => 'Rauhallinen';
+
+  @override
+  String get readerThemeNight => 'Yö';
+
+  @override
+  String get readerFontSystem => 'Järjestelmä';
+
+  @override
+  String get readerFontSerif => 'Serif';
+
+  @override
+  String get readerFontSans => 'Sans';
+
+  @override
+  String get readerFontMono => 'Mono';
+
+  @override
+  String get readerJustify => 'Tasaa';
+
+  @override
+  String get readerBold => 'Lihavoitu';
+
+  @override
+  String get readerScroll => 'Vieritä';
+
+  @override
+  String get readerInvertColors => 'Käännä värit';
+
+  @override
+  String get readerMarkRead => 'Merkitse luetuksi';
+
+  @override
+  String get readerReload => 'Lataa uudelleen';
+
+  @override
+  String get readerFontBook => 'Kirja';
+
+  @override
+  String get readerLinkFailed => 'Tätä linkkiä ei voitu avata';
+
+  @override
+  String get readerFitPage => 'Sovita sivu';
+
+  @override
+  String get readerFitWidth => 'Sovita leveys';
+
+  @override
+  String get readerFitHeight => 'Sovita korkeus';
+
+  @override
+  String get readerZoom => 'Zoom';
+
+  @override
+  String get readerReadNextIssue => 'Lue seuraava numero';
+
+  @override
+  String get readerPdfWrongPassword =>
+      'Tuo salasana ei avaa tätä PDF tiedostoa';
+
+  @override
+  String get shufflePickBadge => 'HELP ME PICK';
+
+  @override
+  String shufflePickProgress(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String shufflePickProgressShort(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+
+  @override
+  String get shufflePickChange => 'Change';
+
+  @override
+  String shufflePickQuestionCaption(int number) {
+    return 'QUESTION $number';
+  }
+
+  @override
+  String get shufflePickTypeTitle => 'Movie or a show?';
+
+  @override
+  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+
+  @override
+  String get shufflePickMovie => 'A movie';
+
+  @override
+  String get shufflePickShow => 'A show';
+
+  @override
+  String get shufflePickEither => 'Either';
+
+  @override
+  String get shufflePickAnythingGoes => 'Anything goes';
+
+  @override
+  String get shufflePickMovieOrShow => 'Movie or show';
+
+  @override
+  String shufflePickMovieCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString movies',
+      one: '1 movie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shufflePickShowCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString shows',
+      one: '1 show',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shufflePickTitleCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString titles',
+      one: '1 title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shufflePickLibraryTitle => 'Which library?';
+
+  @override
+  String get shufflePickLibrarySubMovies =>
+      'Only libraries with movies are listed.';
+
+  @override
+  String get shufflePickLibrarySubShows =>
+      'Only libraries with shows are listed.';
+
+  @override
+  String get shufflePickLibrarySubBoth =>
+      'Only libraries with movies or shows are listed.';
+
+  @override
+  String get shufflePickAllLibraries => 'All libraries';
+
+  @override
+  String get shufflePickGenreTitle => 'Any genre in mind?';
+
+  @override
+  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+
+  @override
+  String get shufflePickAnyGenre => 'Any genre';
+
+  @override
+  String get shufflePickTimeTitle => 'How much time do you have?';
+
+  @override
+  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+
+  @override
+  String get shufflePickTimeShort => 'Under 90 minutes';
+
+  @override
+  String get shufflePickTimeShortHint => 'Something quick';
+
+  @override
+  String get shufflePickTimeNormal => 'About 2 hours';
+
+  @override
+  String get shufflePickTimeNormalHint => 'A normal movie night';
+
+  @override
+  String get shufflePickTimeLong => 'An epic';
+
+  @override
+  String get shufflePickTimeLongHint => 'Long ones welcome';
+
+  @override
+  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+
+  @override
+  String get shufflePickAnyLength => 'Any length';
+
+  @override
+  String get shufflePickSeenTitle => 'Seen it before?';
+
+  @override
+  String get shufflePickSeenSub =>
+      'Stick to new ones, or go back to an old favorite.';
+
+  @override
+  String get shufflePickSomethingNew => 'Something new';
+
+  @override
+  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+
+  @override
+  String get shufflePickRewatch => 'A rewatch';
+
+  @override
+  String get shufflePickRewatchHint => 'An old favorite';
+
+  @override
+  String get shufflePickSeenOrNot => 'Seen or not';
+
+  @override
+  String get shufflePickProgressTitle => 'Something new or keep watching?';
+
+  @override
+  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+
+  @override
+  String get shufflePickStartNew => 'Start something new';
+
+  @override
+  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+
+  @override
+  String get shufflePickKeepWatching => 'Keep watching';
+
+  @override
+  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+
+  @override
+  String get shufflePickNewOrStarted => 'New or started';
+
+  @override
+  String get shufflePickSurprise => 'Surprise me';
+
+  @override
+  String get shufflePickPicked => 'PICKED FOR YOU';
+
+  @override
+  String get shufflePickClosest => 'CLOSEST MATCH';
+
+  @override
+  String shufflePickRelaxed(int count, String answers) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Nothing matched every answer, so this pick ignores your $answers answers.',
+      one:
+          'Nothing matched every answer, so this pick ignores your $answers answer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shufflePickRelaxSeen => 'seen it';
+
+  @override
+  String get shufflePickRelaxProgress => 'new or started';
+
+  @override
+  String get shufflePickRelaxTime => 'time';
+
+  @override
+  String get shufflePickRelaxGenre => 'genre';
+
+  @override
+  String get shufflePickRelaxLibrary => 'library';
+
+  @override
+  String shufflePickAnd(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String get shufflePickMoreInfo => 'More info';
+
+  @override
+  String get shufflePickNotThisOne => 'Not this one';
+
+  @override
+  String get shufflePickShuffleAgain => 'Shuffle again';
+
+  @override
+  String get shufflePickStartOver => 'Start over';
+
+  @override
+  String shufflePickCount(int current, int total) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Pick $current of $totalString matches',
+      one: 'Pick $current of 1 match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shufflePickAlsoFits => 'ALSO FITS';
+
+  @override
+  String get shufflePickInProgress => 'In progress';
+
+  @override
+  String get shufflePickNothing => 'Nothing to pick from';
+
+  @override
+  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
 }

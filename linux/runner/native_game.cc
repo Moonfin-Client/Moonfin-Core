@@ -328,6 +328,25 @@ void HandleMethod(FlMethodChannel* channel, FlMethodCall* call,
     g_mask = static_cast<uint16_t>(LookupInt(args, "mask", 0));
     PushInput();
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (g_strcmp0(method, "setPadState") == 0) {
+    // Dart sends the sticks apart from the digital mask, so pass the current
+    // mask along to keep held buttons and Start/Select pulses.
+    if (g_host) {
+      auto value = [&](const char* key) { return LookupInt(args, key, 0); };
+      lh_set_pad_state(g_host, 0,
+                       static_cast<uint16_t>(g_mask.load() | g_pulse.load()),
+                       static_cast<int16_t>(value("lx")),
+                       static_cast<int16_t>(value("ly")),
+                       static_cast<int16_t>(value("rx")),
+                       static_cast<int16_t>(value("ry")),
+                       static_cast<uint16_t>(value("l2")),
+                       static_cast<uint16_t>(value("r2")));
+    }
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (g_strcmp0(method, "analogStickPorts") == 0) {
+    g_autoptr(FlValue) ports = fl_value_new_int(
+        g_host ? static_cast<int>(lh_analog_stick_ports(g_host)) : 0);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(ports));
   } else if (g_strcmp0(method, "pulseButton") == 0) {
     int index = LookupInt(args, "index", -1);
     int duration = LookupInt(args, "durationMs", 150);

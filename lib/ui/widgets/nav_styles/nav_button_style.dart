@@ -13,6 +13,42 @@ Color atlasBarColor(Color navbarColor, double opacity) => Color.alphaBlend(
   const Color(0xFF0C0E12),
 ).withValues(alpha: 0.92);
 
+/// A nav bar on the glass pane a theme's glass navSurface asks for, at the
+/// user's Glass Quality. [fallback] shows where the device draws no glass.
+Widget navGlassPane({
+  required double radius,
+  required Color fallback,
+  Widget? child,
+  bool reinforced = false,
+}) => glassPane(
+  tier: GlassSettings.tier,
+  fallbackColor: fallback,
+  cornerRadius: radius,
+  reinforced: reinforced,
+  shadow: true,
+  child: child,
+);
+
+/// [child] on a [navGlassPane] when the theme's navSurface is glass.
+Widget onNavGlass({
+  required double radius,
+  required Color fallback,
+  required Widget child,
+  bool reinforced = false,
+}) => AppColorScheme.navSurface == ThemeNavSurface.glass
+    ? navGlassPane(
+        radius: radius,
+        fallback: fallback,
+        reinforced: reinforced,
+        child: child,
+      )
+    : child;
+
+/// The theme's nav border, left off a pixel theme, where it belongs to the
+/// pixel chrome the app's own bars don't draw.
+BorderSide? navBorderUnlessPixel() =>
+    AppColorScheme.isPixel ? null : AppColorScheme.navBorder;
+
 /// The soft scrim Tabline's tabs sit on.
 const kTablineScrim = LinearGradient(
   begin: Alignment.topCenter,

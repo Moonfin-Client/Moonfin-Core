@@ -85,8 +85,15 @@ internal fun sourceTreeFor(
 internal fun externalFormatIdMatches(formatId: String?, targetId: String): Boolean =
     formatId != null && (formatId == targetId || formatId.endsWith(":$targetId"))
 
-internal fun syncDelaysPayload(audioDelayMs: Long, subtitleDelayMs: Long): Map<String, Any> = mapOf(
+internal fun syncDelaysPayload(
+    audioDelayMs: Long,
+    subtitleDelayMs: Long,
+    audioDelayBaseMs: Long = 0L,
+): Map<String, Any> = mapOf(
     "event" to "syncDelays",
     "audioDelayMs" to audioDelayMs,
+    // The saved default in effect for the current output kind, so the player
+    // UI can show the total delay rather than only this playback's part.
+    "audioDelayBaseMs" to audioDelayBaseMs,
     "subtitleDelayMs" to subtitleDelayMs,
 )

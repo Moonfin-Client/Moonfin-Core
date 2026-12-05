@@ -759,9 +759,8 @@ class NouveauHeroState extends State<NouveauHero> {
   }
 
   List<Widget> _technicalDetailsContent(AggregatedItem item, double scale) {
-    final showTechnicalDetails = widget.prefs.get(
-      UserPreferences.detailShowTechnicalDetails,
-    );
+    final showTechnicalDetails =
+        widget.prefs.effectiveDetailShowTechnicalDetails;
 
     if (!showTechnicalDetails) {
       return const [];

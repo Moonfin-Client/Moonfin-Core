@@ -1,3 +1,5 @@
+import 'package:moonfin_design/moonfin_design.dart' show ThemeRegistry;
+
 enum SubtitleMode {
   flagged,
   always,
@@ -176,7 +178,7 @@ enum PosterSize {
   final int portraitHeight;
   final int landscapeHeight;
 
-  /// Every size but Grandparents, which only the Classic home rows draw.
+  /// Every size but Grandparents, which only the home rows draw.
   static const gridValues = [small, medium, large, extraLarge];
 
   PosterSize get upToExtraLarge => this == grandparents ? extraLarge : this;
@@ -370,6 +372,8 @@ enum GlassSettledQuality { unset, minimal, standard, premium }
 enum OledMode { off, subtle, vivid }
 
 enum AppTheme {
+  /// Follows the active theme's focus border. Carried as `''` on the wire.
+  themeDefault(null),
   white(0xFFFFFFFF),
   black(0xFF000000),
   gray(0xFF808080),
@@ -387,8 +391,11 @@ enum AppTheme {
   neonPulseMagenta(0xFFFF2E92),
   eightBitGold(0xFFFFCD75);
 
-  const AppTheme(this.colorValue);
-  final int colorValue;
+  const AppTheme(this._colorValue);
+  final int? _colorValue;
+
+  int get colorValue =>
+      _colorValue ?? ThemeRegistry.active.borders.focusBorder.color.toARGB32();
 }
 
 enum VisualThemeId {
@@ -413,6 +420,8 @@ enum VisualThemeId {
 /// under it. [quickLook] opens a drawer over the screen the title was picked
 /// on, with Modern a press away for the full page. [frost] floats the title in
 /// a glass window over a blurred copy of its art, with tabs under its buttons.
+/// [marquee] puts every part of the page behind a tab ringed with bulbs, over
+/// the title and a ticket-shaped Play button.
 /// Stored per server and user.
 enum DetailScreenStyle {
   classic,
@@ -423,7 +432,8 @@ enum DetailScreenStyle {
   stage,
   premiere,
   quickLook,
-  frost;
+  frost,
+  marquee;
 }
 
 /// How an item's original title is shown when it differs from its localized
@@ -473,11 +483,13 @@ enum MusicLibraryStyle {
   immersive;
 }
 
-/// Selectable algorithm source for similarity recommendation system.
+/// Selectable algorithm source for similarity recommendation system. Hybrid
+/// leads with the server's picks and tops them up from Moonfin's own.
 enum RecommendationSystemSource {
   local,
   server,
-  online;
+  online,
+  hybrid;
 }
 
 /// Default mobile (portrait phone) view for the Live TV guide: a Now/Next

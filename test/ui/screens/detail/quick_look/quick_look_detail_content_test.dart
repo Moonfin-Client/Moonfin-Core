@@ -246,6 +246,27 @@ void main() {
     expect(opened, 1);
   });
 
+  testWidgets('All still fits only Play, four circles and More', (
+    tester,
+  ) async {
+    await prefs.set(UserPreferences.detailButtonsMaxVisible, -1);
+    await pumpContent(tester, viewModel('Movie', data: movieWithTracks()));
+
+    expect(
+      tester
+          .widget<DetailActionButtons>(find.byType(DetailActionButtons))
+          .maxVisibleButtonsOverride,
+      6,
+    );
+    // All's own row scrolls sideways instead of folding into More.
+    expect(
+      find.byWidgetPredicate(
+        (w) => '${w.runtimeType}' == '_HorizontalActionRow',
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('down from the buttons runs through the tracks to the full '
       'page, up comes back', (tester) async {
     final play = FocusNode(debugLabel: 'play');

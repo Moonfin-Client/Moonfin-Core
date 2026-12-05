@@ -1106,10 +1106,9 @@ class _GameSystemScreenState extends State<GameSystemScreen>
             _scheduleArtworkPriority();
           });
         }
-        final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
-        final focusColor = isNeon
-            ? ThemeRegistry.active.borders.focusBorder.color
-            : Color(_prefs.get(UserPreferences.focusColor).colorValue);
+        final focusColor =
+            Color(_prefs.get(UserPreferences.focusColor).colorValue);
+        final edgeGlow = AppColorScheme.edgeGlow;
         return NotificationListener<ScrollNotification>(
           onNotification: (notification) {
             if (notification is ScrollUpdateNotification) {
@@ -1218,7 +1217,7 @@ class _GameSystemScreenState extends State<GameSystemScreen>
                   focusNode: cardFocusNode,
                   focusColor: focusColor,
                   cardFocusExpansion: cardFocusExpansion,
-                  suppressFocusGlow: isNeon,
+                  suppressFocusGlow: edgeGlow,
                   autoScroll: false,
                   onFocus: () {
                     _focusedGridIndex = index;

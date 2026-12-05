@@ -95,6 +95,28 @@ class PosterBadgeRepository {
   /// Goes up when the admin changes the rules, so posters on screen ask again.
   final rulesChanged = ValueNotifier<int>(0);
 
+  /// The admin's default look as a label with no text, null until a server that
+  /// sends it has answered. The anime pills over artwork draw in it.
+  final defaultLook = ValueNotifier<PosterBadge?>(null);
+
+  @visibleForTesting
+  void readLook(Object? data) {
+    final raw = data is Map ? data['defaults'] : null;
+    if (_disposed || raw is! Map) return;
+    final look = _parseBadges([
+      {...raw, 'label': ''},
+    ]).single;
+    final was = defaultLook.value;
+    // Every answer carries it, so an unchanged look must not redraw every pill.
+    if (was?.style == look.style &&
+        was?.opacity == look.opacity &&
+        was?.size == look.size &&
+        was?.shape == look.shape) {
+      return;
+    }
+    defaultLook.value = look;
+  }
+
   /// A request can still be on its way when the user signs out.
   void _setAvailable(bool value) {
     if (!_disposed) available.value = value;
@@ -120,6 +142,7 @@ class PosterBadgeRepository {
         options: Options(headers: ep.headers),
       );
       final data = response.data;
+      readLook(data);
       _setAvailable(data is Map && data['enabled'] == true);
     } on DioException catch (e) {
       // An older Moonbase has no such route.
@@ -210,6 +233,7 @@ class PosterBadgeRepository {
         _badges[id] = _parseBadges(items is Map ? items[id] : null);
         _failedAt.remove(id);
       }
+      readLook(data);
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
         _unavailableSince = DateTime.now();
@@ -285,5 +309,6 @@ class PosterBadgeRepository {
     _dio.close(force: true);
     available.dispose();
     rulesChanged.dispose();
+    defaultLook.dispose();
   }
 }

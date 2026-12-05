@@ -13,6 +13,7 @@ import 'package:server_core/server_core.dart';
 
 import '../../auth/services/silo_token_storage.dart';
 import '../offline/connectivity_aware_media_server_client.dart';
+import '../../preview/preview_mode.dart';
 import 'log_service.dart';
 import 'websocket_message_parser.dart';
 
@@ -537,6 +538,8 @@ class SocketHandler {
 
   void connectTo(MediaServerClient client) {
     disconnect();
+    // The server would list the theme preview as a session it can control.
+    if (PreviewMode.active) return;
     _wsClient = _clientFactory(client);
     _forwardSub = _wsClient!.messages.listen(_eventController.add);
     _connectionSub = _wsClient!.connections.listen((_) {

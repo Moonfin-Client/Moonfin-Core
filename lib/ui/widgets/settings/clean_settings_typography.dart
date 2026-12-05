@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../util/idiom/app_ui_idiom.dart';
 
@@ -51,9 +52,20 @@ Widget withCleanSettingsTypography(BuildContext context, Widget child) {
         ),
       ),
     ),
-    child: DefaultTextStyle.merge(
-      style: const TextStyle(fontFamily: kCleanSettingsFontFamily),
-      child: child,
+    // NotoSans stands in for the theme's font here, so the pixel font's
+    // shrink is undone. The wrapper is always present so a theme change
+    // never rebuilds the screen below it.
+    child: MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        textScaler: TextScaler.linear(
+          MediaQuery.textScalerOf(context).scale(1) /
+              ThemeRegistry.active.textScale,
+        ),
+      ),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(fontFamily: kCleanSettingsFontFamily),
+        child: child,
+      ),
     ),
   );
 }

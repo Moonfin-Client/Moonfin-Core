@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tvos/flutter_tvos.dart'
@@ -31,8 +33,9 @@ class MediaCard extends StatefulWidget {
   ///
   /// A television gets the larger pop because it's read from across a room.
   /// Every television lays out on the same canvas, so which television it is
-  /// doesn't come into it.
-  static double get focusScale => PlatformDetection.isTV ? 1.12 : 1.05;
+  /// doesn't come into it. A theme's own card focus scale replaces both.
+  static double get focusScale =>
+      AppColorScheme.cardFocusScale ?? (PlatformDetection.isTV ? 1.12 : 1.05);
 
   /// How much room to leave beside a card of [extent] so a focused one keeps
   /// its edges.
@@ -130,6 +133,9 @@ class MediaCard extends StatefulWidget {
   final bool? externalIsFocused;
   final bool autofocus;
   final bool suppressImageFocusBorder;
+
+  /// Leaves out the theme's focus glow, unless the theme's card focus effect
+  /// asks for it.
   final bool suppressFocusGlow;
   final Color? titleColor;
   final Color? subtitleColor;
@@ -391,20 +397,21 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
+    final accentTitles = AppColorScheme.accentTitles;
+    final glow = ThemeRegistry.active.textGlow.isNotEmpty;
     final classic = widget.classicHomeLabel;
     final baseTextStyle = MediaCard._labelBaseStyle(context);
     final subtitleColor =
         widget.subtitleColor ??
-        (isNeon
-            ? AppColorScheme.onSurface
+        (accentTitles
+            ? AppColorScheme.accentSecondary
             : classic
             ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65)
             : Theme.of(context).colorScheme.onSurface.withAlpha(153));
     final titleStyle = baseTextStyle.copyWith(
       color:
           widget.titleColor ??
-          (isNeon ? AppColorScheme.accent : AppColorScheme.onSurface),
+          (accentTitles ? AppColorScheme.accent : AppColorScheme.onSurface),
       fontWeight: classic ? FontWeight.w600 : FontWeight.bold,
       fontSize: classic
           ? tvPx(22)
@@ -415,11 +422,11 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
     final subtitleStyle = baseTextStyle.copyWith(
       color: subtitleColor,
       fontSize: classic ? tvPx(20) : null,
-      fontWeight: isNeon
+      fontWeight: glow
           ? FontWeight.w600
           : (classic ? FontWeight.w400 : null),
       height: classic ? 28 / 20 : null,
-      shadows: isNeon
+      shadows: glow
           ? const [
               Shadow(blurRadius: 4, color: Colors.black),
               Shadow(blurRadius: 6, color: Colors.black87),
@@ -811,7 +818,9 @@ class _CardImage extends StatelessWidget {
             : Theme.of(context).colorScheme.primary);
     final borders = ThemeRegistry.active.borders;
     final showGlow =
-        showBorder && !suppressFocusGlow && borders.focusGlow.isNotEmpty;
+        showBorder &&
+        borders.focusGlow.isNotEmpty &&
+        (!suppressFocusGlow || AppColorScheme.cardFocusGlow);
     final seerrStyle = SeerrMediaStatus.hasDot(seerrStatus)
         ? seerrBadgeStyle()
         : null;
@@ -1053,7 +1062,9 @@ class _CardImage extends StatelessWidget {
                     border: Border.fromBorderSide(
                       borders.focusBorder.copyWith(
                         color: borderColor,
-                        width: 3.0,
+                        // Cards never draw thinner than the 3 px ring they
+                        // always had.
+                        width: math.max(3.0, borders.focusBorder.width),
                       ),
                     ),
                   ),

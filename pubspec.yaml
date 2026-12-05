@@ -37,6 +37,8 @@ dependencies:
 
   # Local Storage
   shared_preferences: ^2.5.5
+  # Direct because the theme preview swaps in its in-memory store.
+  shared_preferences_platform_interface: ^2.4.1
   flutter_secure_storage: ^10.0.0
   path: ^1.9.1
   path_provider: ^2.1.5

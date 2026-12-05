@@ -2,8 +2,38 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/models/reader_settings.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../util/platform_detection.dart';
 import '../focus/focusable_wrapper.dart';
+
+/// A tap target in the reader's panels. On TV the remote reaches it through
+/// focus, and OK presses it.
+Widget readerPressable({
+  required VoidCallback onTap,
+  required Widget child,
+  double radius = 12,
+  FocusNode? focusNode,
+  Color? focusColor,
+  bool autofocus = false,
+}) {
+  if (!PlatformDetection.isTV) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: child,
+    );
+  }
+  return FocusableWrapper(
+    onSelect: onTap,
+    focusNode: focusNode,
+    autofocus: autofocus,
+    borderRadius: radius,
+    autoScroll: true,
+    disableScale: true,
+    focusColor: focusColor,
+    child: child,
+  );
+}
 
 class _ChromePalette {
   final Color icon;
@@ -58,16 +88,20 @@ Widget _glassOrSolid({
 }
 
 class _ChromeIconButton extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final Widget? label;
   final String? tooltip;
   final VoidCallback? onPressed;
   final Color color;
+  final FocusNode? focusNode;
 
   const _ChromeIconButton({
-    required this.icon,
     required this.color,
+    this.icon,
+    this.label,
     this.tooltip,
     this.onPressed,
+    this.focusNode,
   });
 
   @override
@@ -76,17 +110,20 @@ class _ChromeIconButton extends StatelessWidget {
       width: _kChromeButtonSize,
       height: _kChromeButtonSize,
       child: Center(
-        child: Icon(
-          icon,
-          size: 24,
-          color: onPressed == null ? color.withValues(alpha: 0.35) : color,
-        ),
+        child:
+            label ??
+            Icon(
+              icon,
+              size: 24,
+              color: onPressed == null ? color.withValues(alpha: 0.35) : color,
+            ),
       ),
     );
     // On TV the remote reaches the button through focus, and OK presses it.
     final button = PlatformDetection.isTV
         ? FocusableWrapper(
             onSelect: onPressed,
+            focusNode: focusNode,
             borderRadius: _kChromeButtonSize / 2,
             disableScale: true,
             child: glyph,
@@ -117,6 +154,9 @@ class ReaderTopBar extends StatelessWidget {
 
   final bool showSettings;
 
+  /// The Contents button's focus, where a TV remote lands in the bar.
+  final FocusNode? contentsFocusNode;
+
   const ReaderTopBar({
     super.key,
     required this.title,
@@ -129,12 +169,14 @@ class ReaderTopBar extends StatelessWidget {
     this.hasBookmarks = false,
     this.onSearch,
     this.showSettings = true,
+    this.contentsFocusNode,
   });
 
   @override
   Widget build(BuildContext context) {
     final palette = _ChromePalette.from(pageColors);
     final apple = PlatformDetection.isApple;
+    final l10n = AppLocalizations.of(context);
 
     final backIcon = apple ? CupertinoIcons.back : Icons.arrow_back;
     final contentsIcon = apple ? CupertinoIcons.list_bullet : Icons.menu;
@@ -148,21 +190,28 @@ class ReaderTopBar extends StatelessWidget {
         _ChromeIconButton(
           icon: contentsIcon,
           color: palette.icon,
-          tooltip: 'Contents',
+          tooltip: l10n.readerContents,
           onPressed: onContents,
+          focusNode: contentsFocusNode,
         ),
       if (onSearch != null)
         _ChromeIconButton(
           icon: searchIcon,
           color: palette.icon,
-          tooltip: 'Search',
+          tooltip: l10n.search,
           onPressed: onSearch,
         ),
-      if (showSettings) _AaButton(color: palette.icon, onPressed: onSettings),
+      if (showSettings)
+        _ChromeIconButton(
+          color: palette.icon,
+          label: _AaGlyph(color: palette.icon),
+          tooltip: l10n.readerSettings,
+          onPressed: onSettings,
+        ),
       _ChromeIconButton(
         icon: bookmarkIcon,
         color: palette.icon,
-        tooltip: 'Bookmark',
+        tooltip: l10n.bookmark,
         onPressed: onBookmark,
       ),
     ];
@@ -187,7 +236,7 @@ class ReaderTopBar extends StatelessWidget {
               _ChromeIconButton(
                 icon: backIcon,
                 color: palette.icon,
-                tooltip: 'Back',
+                tooltip: l10n.back,
                 onPressed: onBack,
               ),
               if (apple) ...[
@@ -253,47 +302,33 @@ class _TitleBlock extends StatelessWidget {
   }
 }
 
-class _AaButton extends StatelessWidget {
+class _AaGlyph extends StatelessWidget {
   final Color color;
-  final VoidCallback onPressed;
 
-  const _AaButton({required this.color, required this.onPressed});
+  const _AaGlyph({required this.color});
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: 'Reading settings',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onPressed,
-        child: SizedBox(
-          width: _kChromeButtonSize,
-          height: _kChromeButtonSize,
-          child: Center(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'A',
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  TextSpan(
-                    text: 'a',
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: 'A',
+            style: TextStyle(
+              color: color,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        ),
+          TextSpan(
+            text: 'a',
+            style: TextStyle(
+              color: color,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -310,6 +345,7 @@ class ReaderBottomBar extends StatelessWidget {
   final double max;
   final int? divisions;
   final ValueChanged<double>? onChanged;
+  final ValueChanged<double>? onChangeEnd;
   final VoidCallback? onPrev;
   final VoidCallback? onNext;
 
@@ -325,6 +361,7 @@ class ReaderBottomBar extends StatelessWidget {
     this.captionLabel,
     this.divisions,
     this.onChanged,
+    this.onChangeEnd,
     this.onPrev,
     this.onNext,
   });
@@ -354,15 +391,19 @@ class ReaderBottomBar extends StatelessWidget {
 
     final Widget scrubber;
     if (apple) {
+      // CupertinoSlider divides by max - min, which is 0 while a PDF loads
+      // and on a one page PDF.
+      final scrubbable = max > min;
       scrubber = Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         child: CupertinoSlider(
-          value: value.clamp(min, max),
+          value: scrubbable ? value.clamp(min, max) : min,
           min: min,
-          max: max,
+          max: scrubbable ? max : min + 1,
           divisions: (divisions != null && divisions! > 0) ? divisions : null,
           activeColor: accent,
-          onChanged: onChanged,
+          onChanged: scrubbable ? onChanged : null,
+          onChangeEnd: onChangeEnd,
         ),
       );
     } else {
@@ -399,6 +440,7 @@ class ReaderBottomBar extends StatelessWidget {
                       ? divisions
                       : null,
                   onChanged: onChanged,
+                  onChangeEnd: onChangeEnd,
                 ),
               ),
             ),

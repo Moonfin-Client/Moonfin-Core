@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'oled_derivation.dart';
 import 'oled_tuning.dart';
 import 'theme_spec.dart';
@@ -35,6 +37,12 @@ class ThemeRegistry {
   /// so server theme syncs (which call [replaceCustomThemes]) never clear them.
   static final Map<String, ThemeSpec> _store = {};
 
+  static final ValueNotifier<int> _revision = ValueNotifier(0);
+
+  /// Fires whenever a server or store theme is added, replaced or removed, so
+  /// the active theme can be resolved again.
+  static Listenable get changes => _revision;
+
   /// All themes (built-in + plugin-supplied + store-saved) keyed by id.
   /// Plugin/server themes take precedence over store themes on id clash.
   static Map<String, ThemeSpec> get availableThemes => {
@@ -59,6 +67,12 @@ class ThemeRegistry {
     _recompute();
   }
 
+  /// Draws [spec] whether or not it is registered, for a preview.
+  static void setActiveSpec(ThemeSpec spec) {
+    _base = spec;
+    _recompute();
+  }
+
   static void setOledTuning(OledTuning tuning) {
     if (identical(tuning, _oled)) return;
     _oled = tuning;
@@ -80,6 +94,7 @@ class ThemeRegistry {
       );
     }
     _custom[spec.id] = spec;
+    _revision.value++;
   }
 
   /// Replace the entire set of custom themes (e.g. after fetching from the
@@ -90,10 +105,11 @@ class ThemeRegistry {
       ..addEntries(specs
           .where((s) => !builtInIds.contains(s.id))
           .map((s) => MapEntry(s.id, s)));
+    _revision.value++;
   }
 
   static void removeCustom(String id) {
-    _custom.remove(id);
+    if (_custom.remove(id) != null) _revision.value++;
   }
 
   static List<ThemeSpec> get customThemes => List.unmodifiable(_custom.values);
@@ -106,10 +122,11 @@ class ThemeRegistry {
       );
     }
     _store[spec.id] = spec;
+    _revision.value++;
   }
 
   static void removeStoreTheme(String id) {
-    _store.remove(id);
+    if (_store.remove(id) != null) _revision.value++;
   }
 
   static List<ThemeSpec> get storeThemes => List.unmodifiable(_store.values);

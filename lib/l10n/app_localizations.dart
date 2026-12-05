@@ -946,6 +946,12 @@ abstract class AppLocalizations {
   /// **'Frost'**
   String get detailScreenStyleFrost;
 
+  /// Detail screen style option: tabs ringed with bulbs over the title, a ticket-shaped Play button, and each part of the page behind its own tab
+  ///
+  /// In en, this message translates to:
+  /// **'Marquee'**
+  String get detailScreenStyleMarquee;
+
   /// Button at the foot of the Quick Look drawer that opens the title's full details page
   ///
   /// In en, this message translates to:
@@ -1029,6 +1035,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TMDb Similarity'**
   String get recommendationSystemTmdb;
+
+  /// Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get recommendationSystemHybrid;
 
   /// Label for the toggle that controls whether similar suggestions are capped by target media parental rating
   ///
@@ -3238,6 +3250,30 @@ abstract class AppLocalizations {
   /// **'Download Quality'**
   String get downloadQuality;
 
+  /// Download quality preset with the largest converted file, shown before its bitrate, like High • 4 Mbps
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get downloadQualityHigh;
+
+  /// Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get downloadQualityMedium;
+
+  /// Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get downloadQualityLow;
+
+  /// Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get downloadQualityMobile;
+
   /// Subtitle for original quality download option
   ///
   /// In en, this message translates to:
@@ -3801,6 +3837,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{mbps} Mbps'**
   String bitrateValueMbps(int mbps);
+
+  /// Bitrate label in kilobits per second, like 500 kbps
+  ///
+  /// In en, this message translates to:
+  /// **'{kbps} kbps'**
+  String bitrateValueKbps(int kbps);
 
   /// Title for audio delay adjuster
   ///
@@ -5104,6 +5146,12 @@ abstract class AppLocalizations {
   /// **'Search failed: {error}'**
   String searchFailedError(String error);
 
+  /// Search screen, next to a small spinner while the rest of the results already show. {sources} is the names of the result sections that haven't answered yet, such as "Seerr · Games"
+  ///
+  /// In en, this message translates to:
+  /// **'Still searching {sources}'**
+  String searchStillSearching(String sources);
+
   /// Seerr brand name
   ///
   /// In en, this message translates to:
@@ -5679,6 +5727,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Focus Border Color'**
   String get focusBorderColor;
+
+  /// Focus border color option that uses the active theme's own focus color
+  ///
+  /// In en, this message translates to:
+  /// **'Theme Default'**
+  String get focusColorThemeDefault;
 
   /// Setting for watched indicator display
   ///
@@ -6658,6 +6712,12 @@ abstract class AppLocalizations {
   /// **'Customize how many action buttons appear before folding into the More Actions menu.'**
   String get actionButtonsOnScreenDescription;
 
+  /// Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row
+  ///
+  /// In en, this message translates to:
+  /// **'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.'**
+  String get actionButtonsOnScreenCappedDescription;
+
   /// Option showing theme default number of action buttons
   ///
   /// In en, this message translates to:
@@ -7005,6 +7065,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'IMDb, TMDB and social media'**
   String get detailSectionPersonLinksSubtitle;
+
+  /// Subtitle under a Details section switch that the Minimalist style only shows on the pages it leaves to the Spotlight style
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on pages Minimalist hands to Spotlight'**
+  String get detailSectionMinimalistFallbackSubtitle;
 
   /// Details screen section: a person's guest appearances
   ///
@@ -7575,6 +7641,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How compressed surround sound reaches your TV or receiver.'**
   String get settingsAudioPassthroughModeDescription;
+
+  /// Title of the saved audio delay applied to audio the device decodes (Media3 and mpv engines)
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Delay (Decoded)'**
+  String get settingsAudioDelayDecoded;
+
+  /// No description provided for @settingsAudioDelayDecodedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to every video when this device decodes the audio. Negative plays the sound earlier.'**
+  String get settingsAudioDelayDecodedDescription;
+
+  /// Title of the saved audio delay applied to passthrough audio (Media3 and mpv engines)
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Delay (Passthrough)'**
+  String get settingsAudioDelayPassthrough;
+
+  /// No description provided for @settingsAudioDelayPassthroughDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.'**
+  String get settingsAudioDelayPassthroughDescription;
 
   /// No description provided for @settingsAudioPassthroughModeDisabled.
   ///
@@ -8596,10 +8686,10 @@ abstract class AppLocalizations {
   /// **'Left Sidebar'**
   String get leftSidebar;
 
-  /// Setting for showing shuffle button
+  /// Setting for showing the Surprise me button in the navigation
   ///
   /// In en, this message translates to:
-  /// **'Show Shuffle Button'**
+  /// **'Show Surprise Me Button'**
   String get showShuffleButton;
 
   /// Setting for showing genres button
@@ -9705,6 +9795,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customize padding between home rows'**
   String get homeRowsPaddingDescription;
+
+  /// Title for a second padding slider, shown when All rows is Modern or Carousel and some rows are set to Classic. It sets the padding under those Classic rows
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Row Padding'**
+  String get homeRowsPaddingClassic;
+
+  /// Title for a second padding slider, shown when All rows is Classic and some rows are set to Modern or Carousel. It sets the padding under those rows
+  ///
+  /// In en, this message translates to:
+  /// **'Modern Row Padding'**
+  String get homeRowsPaddingModern;
 
   /// Home Rows editor: heading of the group of disabled genre and studio rows
   ///
@@ -20704,18 +20806,6 @@ abstract class AppLocalizations {
   /// **'Shuffle By'**
   String get shuffleBy;
 
-  /// No description provided for @shuffleSelectLibrary.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Library'**
-  String get shuffleSelectLibrary;
-
-  /// No description provided for @shuffleSelectGenre.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Genre'**
-  String get shuffleSelectGenre;
-
   /// No description provided for @shuffleLibrary.
   ///
   /// In en, this message translates to:
@@ -20727,18 +20817,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Genre'**
   String get shuffleGenre;
-
-  /// No description provided for @shuffleNoLibraries.
-  ///
-  /// In en, this message translates to:
-  /// **'No compatible libraries available.'**
-  String get shuffleNoLibraries;
-
-  /// No description provided for @shuffleNoGenres.
-  ///
-  /// In en, this message translates to:
-  /// **'No genres found for this shuffle mode.'**
-  String get shuffleNoGenres;
 
   /// No description provided for @posterDisplayTitle.
   ///
@@ -21343,7 +21421,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsShowShuffleButtonInNavigation.
   ///
   /// In en, this message translates to:
-  /// **'Show the shuffle button in the navigation bar'**
+  /// **'Show the Surprise me button in the navigation bar'**
   String get settingsShowShuffleButtonInNavigation;
 
   /// No description provided for @settingsShowGenresButtonInNavigation.
@@ -22396,6 +22474,12 @@ abstract class AppLocalizations {
   /// **'This theme couldn\'t be loaded.'**
   String get themeStoreInvalidMessage;
 
+  /// Shown when a Theme Store theme can't be downloaded because the network failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download this theme. Check your connection and try again.'**
+  String get themeStoreNetworkErrorMessage;
+
   /// Status message shown after saving a Theme Store theme
   ///
   /// In en, this message translates to:
@@ -22420,17 +22504,17 @@ abstract class AppLocalizations {
   /// **'Saved Themes'**
   String get savedThemesTitle;
 
-  /// No description provided for @savedThemesDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'These are themes downloaded from the Moonfin plugin for the current server. Deleting removes only this local copy.'**
-  String get savedThemesDescription;
-
   /// No description provided for @savedThemesEmpty.
   ///
   /// In en, this message translates to:
   /// **'No saved themes were found for this server.'**
   String get savedThemesEmpty;
+
+  /// Description at the top of the Saved Themes screen, which lists server and Theme Store themes
+  ///
+  /// In en, this message translates to:
+  /// **'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.'**
+  String get savedThemesListDescription;
 
   /// Subtitle showing the saved theme id when it is currently selected
   ///
@@ -22449,6 +22533,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage downloaded plugin themes on this device'**
   String get savedThemesManageSubtitle;
+
+  /// Button that draws a theme on screen without saving it
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get themePreview;
+
+  /// Button in the theme preview bar that picks the theme being previewed
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get themePreviewKeep;
+
+  /// Button in the theme preview bar that goes back to the theme shown before the preview
+  ///
+  /// In en, this message translates to:
+  /// **'Revert'**
+  String get themePreviewRevert;
+
+  /// Title of the question asked after picking a theme that comes with its own layout settings
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} has its own layout'**
+  String themeLayoutPromptTitle(String themeName);
+
+  /// Body of the theme layout question. settings is a comma separated list of the setting names it would change
+  ///
+  /// In en, this message translates to:
+  /// **'Use its layout on this device too? It changes: {settings}.'**
+  String themeLayoutPromptMessage(String settings);
+
+  /// Button that applies a picked theme's layout settings on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Use its layout'**
+  String get themeLayoutUse;
+
+  /// Button that keeps the user's own layout settings after picking a theme that has its own
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get themeLayoutKeepMine;
+
+  /// Theme screen action that puts back the layout settings a theme's layout replaced
+  ///
+  /// In en, this message translates to:
+  /// **'Restore my previous layout'**
+  String get themeLayoutRestore;
 
   /// No description provided for @themeEditor.
   ///
@@ -22521,6 +22653,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.'**
   String get modernCardsOnMyMediaRowDescription;
+
+  /// Rows settings: heading of the section that sets the type, details and image type for every row that follows it
+  ///
+  /// In en, this message translates to:
+  /// **'All rows'**
+  String get homeRowsAllRows;
+
+  /// Rows settings: description under the All rows Row type tile
+  ///
+  /// In en, this message translates to:
+  /// **'Rows set to Follow All rows use this'**
+  String get homeRowsAllRowsTypeDescription;
+
+  /// Rows settings: description under the All rows Image Type tile, shown when All rows is Classic
+  ///
+  /// In en, this message translates to:
+  /// **'Card image for rows set to Follow All rows'**
+  String get homeRowsAllRowsImageTypeDescription;
+
+  /// Row type choice: what the Carousel type looks like
+  ///
+  /// In en, this message translates to:
+  /// **'Details panel under the row'**
+  String get homeRowTypeCarouselDescription;
+
+  /// Row type choice: what the Modern type looks like
+  ///
+  /// In en, this message translates to:
+  /// **'Short info line under the card'**
+  String get homeRowTypeModernDescription;
+
+  /// Row type choice: what the Classic type looks like
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an image type, details at the top of Home'**
+  String get homeRowTypeClassicDescription;
+
+  /// Row type choice: what Classic looks like for music and My Media rows, which have no details or image type
+  ///
+  /// In en, this message translates to:
+  /// **'Cards keep their shape, no details'**
+  String get homeRowTypeClassicPlainDescription;
+
+  /// Row type choice: the row uses the type set under All rows
+  ///
+  /// In en, this message translates to:
+  /// **'Follow All rows'**
+  String get homeRowFollowAllRows;
+
+  /// Row type choice: under Follow All rows, the type All rows has now, such as 'Carousel right now'
+  ///
+  /// In en, this message translates to:
+  /// **'{type} right now'**
+  String homeRowFollowAllRowsNow(String type);
+
+  /// Rows list: line under a row that follows All rows, with All rows' type, such as 'Follow All rows (Carousel)'
+  ///
+  /// In en, this message translates to:
+  /// **'Follow All rows ({type})'**
+  String homeRowFollowAllRowsLine(String type);
+
+  /// Rows list: part of the line under a row whose details are shown
+  ///
+  /// In en, this message translates to:
+  /// **'Details on'**
+  String get homeRowDetailsOn;
+
+  /// Rows list: part of the line under a row whose details are hidden
+  ///
+  /// In en, this message translates to:
+  /// **'Details off'**
+  String get homeRowDetailsOff;
+
+  /// Description of the Details switch for a Carousel row
+  ///
+  /// In en, this message translates to:
+  /// **'Show the focused item\'s details in the panel under the row'**
+  String get homeRowDetailsCarouselDescription;
+
+  /// Description of the Details switch for a Modern row
+  ///
+  /// In en, this message translates to:
+  /// **'Show the focused item\'s ratings and overview under its card'**
+  String get homeRowDetailsModernDescription;
+
+  /// Description of the Details switch for a Classic row
+  ///
+  /// In en, this message translates to:
+  /// **'Show the focused item\'s details at the top of Home'**
+  String get homeRowDetailsClassicDescription;
+
+  /// Description of the Image Type tile on one row's settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Card image for this row'**
+  String get homeRowImageTypeDescription;
+
+  /// Heading on one row's settings page above its Details and Image Type settings
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get homeRowOptions;
+
+  /// Switch at the top of one row's settings page on TV that turns the row on or off
+  ///
+  /// In en, this message translates to:
+  /// **'Show on Home'**
+  String get homeRowShowOnHome;
+
+  /// Note on a music row's settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.'**
+  String get homeRowMusicNote;
+
+  /// Note on a My Media row's settings page
+  ///
+  /// In en, this message translates to:
+  /// **'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.'**
+  String get homeRowMyMediaNote;
+
+  /// Note on the Next Up row's settings page, and its line in the Rows list, while Continue Watching and Next Up are merged into one row
+  ///
+  /// In en, this message translates to:
+  /// **'Merged with Continue Watching, which sets this row\'s look.'**
+  String get homeRowMergedNextUpNote;
 
   /// No description provided for @sortOrder.
   ///
@@ -23439,6 +23697,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With subtitles off, going back 30 seconds or less shows them until playback catches up.'**
   String get rewindSubtitlesDescription;
+
+  /// Setting title for one-press subtitle toggling
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Subtitle Toggle'**
+  String get quickSubtitleToggle;
+
+  /// Description for quick subtitle toggle on TV devices
+  ///
+  /// In en, this message translates to:
+  /// **'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.'**
+  String get quickSubtitleToggleDescriptionTv;
+
+  /// Description for quick subtitle toggle on mobile devices
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.'**
+  String get quickSubtitleToggleDescriptionMobile;
+
+  /// Description for quick subtitle toggle on desktop and web
+  ///
+  /// In en, this message translates to:
+  /// **'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.'**
+  String get quickSubtitleToggleDescriptionDesktop;
+
+  /// Setting title for showing a toast when quick-toggling subtitles
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle Toggle Notification'**
+  String get quickSubtitleToggleToast;
+
+  /// Description for showing a toast when quick-toggling subtitles
+  ///
+  /// In en, this message translates to:
+  /// **'Show a brief notification when quick-toggling subtitles.'**
+  String get quickSubtitleToggleToastDescription;
+
+  /// Player toast shown when subtitles are toggled off
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles: Off'**
+  String get playerSubtitlesOff;
+
+  /// Player toast shown when subtitles are toggled on
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles: {track}'**
+  String playerSubtitlesOn(String track);
+
+  /// Player toast shown when quick-toggling subtitles on media with no subtitle tracks
+  ///
+  /// In en, this message translates to:
+  /// **'No subtitles available'**
+  String get playerNoSubtitlesAvailable;
 
   /// No description provided for @webDiagnostics.
   ///
@@ -26140,30 +26452,6 @@ abstract class AppLocalizations {
   /// **'CB7 extraction plugin is not available on this platform.'**
   String get cb7ExtractionPluginUnavailable;
 
-  /// No description provided for @loadingShuffle.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading shuffle...'**
-  String get loadingShuffle;
-
-  /// No description provided for @libraryShuffleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'LIBRARY SHUFFLE'**
-  String get libraryShuffleLabel;
-
-  /// No description provided for @randomShuffleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'RANDOM SHUFFLE'**
-  String get randomShuffleLabel;
-
-  /// No description provided for @genresShuffleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'GENRES SHUFFLE'**
-  String get genresShuffleLabel;
-
   /// No description provided for @autoHdrSwitching.
   ///
   /// In en, this message translates to:
@@ -28183,6 +28471,150 @@ abstract class AppLocalizations {
   /// **'The title in a glass window over its blurred art, with tabs under the buttons.'**
   String get setupDetailFrostHint;
 
+  /// Name of the detail layout with tabs ringed with bulbs and a ticket-shaped Play button, offered in the setup wizard
+  ///
+  /// In en, this message translates to:
+  /// **'Marquee'**
+  String get setupStyleMarquee;
+
+  /// What the Marquee detail screen style gives you
+  ///
+  /// In en, this message translates to:
+  /// **'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.'**
+  String get setupDetailMarqueeHint;
+
+  /// Small spaced-out label over the title on the Marquee details page, like a cinema sign
+  ///
+  /// In en, this message translates to:
+  /// **'Now showing'**
+  String get marqueeNowShowing;
+
+  /// Title of the row of directors and writers in the Cast & Crew tab of the Marquee details page
+  ///
+  /// In en, this message translates to:
+  /// **'Directors and writers'**
+  String get marqueeDirectorsWriters;
+
+  /// Title of the row of collections a title belongs to, first row of the Similar tab on the Marquee details page
+  ///
+  /// In en, this message translates to:
+  /// **'Part of'**
+  String get marqueePartOf;
+
+  /// Short season and episode number on the Marquee details page, on the Play ticket and under the logo, like S2 · E3
+  ///
+  /// In en, this message translates to:
+  /// **'S{season} · E{episode}'**
+  String marqueeSeasonEpisode(int season, int episode);
+
+  /// Short episode number before an episode's name in the Marquee phone episode list, like E4
+  ///
+  /// In en, this message translates to:
+  /// **'E{episode}'**
+  String marqueeEpisodeNumber(int episode);
+
+  /// Chip in the Details tab of the Marquee details page when this device plays the file as it is
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Play on this device'**
+  String get marqueeDirectPlayYes;
+
+  /// Title of the block under a season's episodes on the Marquee details page, with the picked episode's file, streams and Direct Play check
+  ///
+  /// In en, this message translates to:
+  /// **'Episode details'**
+  String get marqueeEpisodeDetails;
+
+  /// Tooltip of the button on a season poster of the Marquee details page that opens that season's tab
+  ///
+  /// In en, this message translates to:
+  /// **'Open season'**
+  String get marqueeOpenSeason;
+
+  /// Kicker above a book's title on the Marquee details page, like 'Now showing' for a film
+  ///
+  /// In en, this message translates to:
+  /// **'Now reading'**
+  String get marqueeNowReading;
+
+  /// Under a book's title on the Marquee details page: its series and its number in it, e.g. 'Dune Chronicles, book 2'
+  ///
+  /// In en, this message translates to:
+  /// **'{series}, book {number}'**
+  String marqueeSeriesBook(String series, int number);
+
+  /// Above an audiobook's chapter list on the Marquee details page: the chapter being listened to, e.g. 'Chapter 4 of 32'
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number} of {count}'**
+  String marqueeChapterOf(int number, int count);
+
+  /// First tab label on a person's Marquee details page
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get marqueePerson;
+
+  /// Kicker over a person's name on the Marquee details page: how many titles of the library they appear in
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 title} other{In {count} titles}}'**
+  String marqueeInTitles(int count);
+
+  /// Kicker over a title on the Marquee details page when it is not out yet
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get marqueeComingSoon;
+
+  /// On the Marquee details page of a title from Seerr that the library does not have, where a library title shows its file
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your library'**
+  String get marqueeNotInLibrary;
+
+  /// On the Marquee details page of a title from Seerr: when it was requested, e.g. 'Requested Nov 28'
+  ///
+  /// In en, this message translates to:
+  /// **'Requested {date}'**
+  String marqueeRequestedOn(String date);
+
+  /// Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get marqueeArtist;
+
+  /// How many items a playlist holds, on the Marquee details page (kicker, info line, Play button stub)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String marqueeItemCount(int count);
+
+  /// How many films a collection holds, on the Marquee details page (kicker, info line, Play button stub)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 film} other{{count} films}}'**
+  String marqueeFilmCount(int count);
+
+  /// Stub of a collection's Resume button on the Marquee details page: which film Play resumes, e.g. '2 of 3'
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {count}'**
+  String marqueeFilmOf(int position, int count);
+
+  /// Info line of a collection on the Marquee details page: how many of its films the library holds, when Seerr lists the others
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in your library'**
+  String marqueeInLibrary(int count);
+
+  /// Chip in the Details tab of the Marquee details page when the server has to convert the file for this device, followed by the reason
+  ///
+  /// In en, this message translates to:
+  /// **'Transcodes on this device'**
+  String get marqueeDirectPlayNo;
+
   /// Setup question asking which style the bottom navigation bar should use
   ///
   /// In en, this message translates to:
@@ -29177,6 +29609,18 @@ abstract class AppLocalizations {
   /// **'Rows'**
   String get homeRows;
 
+  /// Switch above the Home rows list on TV. While on, Select turns rows on and off and Left/Right moves them instead of opening each row's page
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange Rows'**
+  String get arrangeRows;
+
+  /// Subtitle for the Arrange Rows switch
+  ///
+  /// In en, this message translates to:
+  /// **'Turn rows on and off and move them with Left and Right'**
+  String get arrangeRowsSubtitle;
+
   /// Subtitle for the Home rows entry
   ///
   /// In en, this message translates to:
@@ -29525,7 +29969,7 @@ abstract class AppLocalizations {
   /// **'Play Count'**
   String get playlistSortPlayCount;
 
-  /// Label for sorting playlist items randomly
+  /// Random, as a playlist sort option and as the shuffle button that picks without asking more questions
   ///
   /// In en, this message translates to:
   /// **'Random'**
@@ -32914,6 +33358,630 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show in Parentheses'**
   String get originalTitleModeParentheses;
+
+  /// Comic reader layout showing one page at a time
+  ///
+  /// In en, this message translates to:
+  /// **'Single'**
+  String get readerLayoutSingle;
+
+  /// Comic reader layout showing two pages side by side, like an open book
+  ///
+  /// In en, this message translates to:
+  /// **'Two-page'**
+  String get readerLayoutTwoPage;
+
+  /// Comic reader layout where pages run down one long strip you scroll, like a webtoon
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical'**
+  String get readerLayoutVertical;
+
+  /// Comic reader reading direction where pages turn right to left, as in manga
+  ///
+  /// In en, this message translates to:
+  /// **'Right to left (manga)'**
+  String get readerRightToLeft;
+
+  /// Comic reader reading direction where pages turn left to right
+  ///
+  /// In en, this message translates to:
+  /// **'Left to right'**
+  String get readerLeftToRight;
+
+  /// Comic reader button that shows or hides a strip of small page previews
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnails'**
+  String get readerThumbnails;
+
+  /// Action that saves the selected text of a book as a highlight
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get readerHighlight;
+
+  /// Message shown after the selected text of a book was saved as a highlight
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight saved'**
+  String get readerHighlightSaved;
+
+  /// Message shown while text is selected in a book, next to the Highlight action
+  ///
+  /// In en, this message translates to:
+  /// **'Text selected'**
+  String get readerTextSelected;
+
+  /// Hint in the search field of the PDF reader
+  ///
+  /// In en, this message translates to:
+  /// **'Search in document'**
+  String get readerSearchInDocument;
+
+  /// Book reader button and panel listing chapters, bookmarks and highlights
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get readerContents;
+
+  /// Tab in the book reader contents panel listing the saved highlights
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights'**
+  String get readerHighlights;
+
+  /// Shown in the book reader contents panel before any text was highlighted
+  ///
+  /// In en, this message translates to:
+  /// **'No highlights yet'**
+  String get readerNoHighlights;
+
+  /// Tooltip of the book reader button that opens text size, font and page color settings
+  ///
+  /// In en, this message translates to:
+  /// **'Reading settings'**
+  String get readerSettings;
+
+  /// Book reader page color that follows the app light or dark theme
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get readerThemeOriginal;
+
+  /// Book reader page color, a warm sepia like old paper
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get readerThemePaper;
+
+  /// Book reader page color, a soft dark gray
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet'**
+  String get readerThemeQuiet;
+
+  /// Book reader page color, a soft warm tone
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get readerThemeCalm;
+
+  /// Book reader page color, black with light text
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get readerThemeNight;
+
+  /// Book reader font choice that uses the device font
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get readerFontSystem;
+
+  /// Book reader font choice for a serif typeface
+  ///
+  /// In en, this message translates to:
+  /// **'Serif'**
+  String get readerFontSerif;
+
+  /// Book reader font choice for a sans serif typeface
+  ///
+  /// In en, this message translates to:
+  /// **'Sans'**
+  String get readerFontSans;
+
+  /// Book reader font choice for a monospaced typeface
+  ///
+  /// In en, this message translates to:
+  /// **'Mono'**
+  String get readerFontMono;
+
+  /// Book reader toggle that lines up text on both the left and right edges
+  ///
+  /// In en, this message translates to:
+  /// **'Justify'**
+  String get readerJustify;
+
+  /// Book reader toggle that makes all text heavier
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get readerBold;
+
+  /// Book reader toggle that scrolls through the book instead of turning pages
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll'**
+  String get readerScroll;
+
+  /// Comic reader button that swaps the page colors, white for black
+  ///
+  /// In en, this message translates to:
+  /// **'Invert colors'**
+  String get readerInvertColors;
+
+  /// Book reader contents panel action that marks the book as finished
+  ///
+  /// In en, this message translates to:
+  /// **'Mark read'**
+  String get readerMarkRead;
+
+  /// Book reader contents panel action that downloads and opens the book again
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get readerReload;
+
+  /// Book reader font choice that keeps the book's own fonts, line spacing and alignment
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get readerFontBook;
+
+  /// Message shown when a web or mail link in a book can't be opened on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this link'**
+  String get readerLinkFailed;
+
+  /// Comic reader button showing the whole page on screen
+  ///
+  /// In en, this message translates to:
+  /// **'Fit page'**
+  String get readerFitPage;
+
+  /// Comic reader button making the page as wide as the screen, scrolling down through it
+  ///
+  /// In en, this message translates to:
+  /// **'Fit width'**
+  String get readerFitWidth;
+
+  /// Comic reader button making the page as tall as the screen, scrolling across it
+  ///
+  /// In en, this message translates to:
+  /// **'Fit height'**
+  String get readerFitHeight;
+
+  /// Comic reader button on TV that zooms into the page, which the remote then moves around
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get readerZoom;
+
+  /// Button at the end of a comic that opens the next issue in the series
+  ///
+  /// In en, this message translates to:
+  /// **'Read next issue'**
+  String get readerReadNextIssue;
+
+  /// Shown under the password field when the password typed for a locked PDF was wrong
+  ///
+  /// In en, this message translates to:
+  /// **'That password doesn\'t open this PDF'**
+  String get readerPdfWrongPassword;
+
+  /// Help me pick shuffle: label on the pill at the top of the shuffle opened from the nav
+  ///
+  /// In en, this message translates to:
+  /// **'HELP ME PICK'**
+  String get shufflePickBadge;
+
+  /// Help me pick shuffle: which question is showing
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String shufflePickProgress(int current, int total);
+
+  /// Help me pick shuffle: short question counter on phones
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String shufflePickProgressShort(int current, int total);
+
+  /// Help me pick shuffle: heading over the list of questions and answers on TV
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR ANSWERS'**
+  String get shufflePickYourAnswers;
+
+  /// Help me pick shuffle: button beside an answer that reopens its question
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get shufflePickChange;
+
+  /// Help me pick shuffle: small caption above the question
+  ///
+  /// In en, this message translates to:
+  /// **'QUESTION {number}'**
+  String shufflePickQuestionCaption(int number);
+
+  /// Help me pick shuffle: first question
+  ///
+  /// In en, this message translates to:
+  /// **'Movie or a show?'**
+  String get shufflePickTypeTitle;
+
+  /// Help me pick shuffle: hint under the first question
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one, or let it be either.'**
+  String get shufflePickTypeSub;
+
+  /// Help me pick shuffle: answer and answer chip for a movie
+  ///
+  /// In en, this message translates to:
+  /// **'A movie'**
+  String get shufflePickMovie;
+
+  /// Help me pick shuffle: answer and answer chip for a TV show
+  ///
+  /// In en, this message translates to:
+  /// **'A show'**
+  String get shufflePickShow;
+
+  /// Help me pick shuffle: answer that leaves a question open
+  ///
+  /// In en, this message translates to:
+  /// **'Either'**
+  String get shufflePickEither;
+
+  /// Help me pick shuffle: hint under Either on the movie or show question
+  ///
+  /// In en, this message translates to:
+  /// **'Anything goes'**
+  String get shufflePickAnythingGoes;
+
+  /// Help me pick shuffle: answer chip when the user picked Either for movie or show
+  ///
+  /// In en, this message translates to:
+  /// **'Movie or show'**
+  String get shufflePickMovieOrShow;
+
+  /// Help me pick shuffle: how many movies a choice holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 movie} other{{count} movies}}'**
+  String shufflePickMovieCount(int count);
+
+  /// Help me pick shuffle: how many shows a choice holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 show} other{{count} shows}}'**
+  String shufflePickShowCount(int count);
+
+  /// Help me pick shuffle: how many movies and shows a library holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 title} other{{count} titles}}'**
+  String shufflePickTitleCount(int count);
+
+  /// Help me pick shuffle: library question
+  ///
+  /// In en, this message translates to:
+  /// **'Which library?'**
+  String get shufflePickLibraryTitle;
+
+  /// Help me pick shuffle: hint under the library question after picking a movie
+  ///
+  /// In en, this message translates to:
+  /// **'Only libraries with movies are listed.'**
+  String get shufflePickLibrarySubMovies;
+
+  /// Help me pick shuffle: hint under the library question after picking a show
+  ///
+  /// In en, this message translates to:
+  /// **'Only libraries with shows are listed.'**
+  String get shufflePickLibrarySubShows;
+
+  /// Help me pick shuffle: hint under the library question after picking Either
+  ///
+  /// In en, this message translates to:
+  /// **'Only libraries with movies or shows are listed.'**
+  String get shufflePickLibrarySubBoth;
+
+  /// Help me pick shuffle: answer that searches every library
+  ///
+  /// In en, this message translates to:
+  /// **'All libraries'**
+  String get shufflePickAllLibraries;
+
+  /// Help me pick shuffle: genre question
+  ///
+  /// In en, this message translates to:
+  /// **'Any genre in mind?'**
+  String get shufflePickGenreTitle;
+
+  /// Help me pick shuffle: hint under the genre question
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one, or leave it open.'**
+  String get shufflePickGenreSub;
+
+  /// Help me pick shuffle: answer that allows every genre
+  ///
+  /// In en, this message translates to:
+  /// **'Any genre'**
+  String get shufflePickAnyGenre;
+
+  /// Help me pick shuffle: runtime question, asked for movies only
+  ///
+  /// In en, this message translates to:
+  /// **'How much time do you have?'**
+  String get shufflePickTimeTitle;
+
+  /// Help me pick shuffle: hint under the runtime question
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll only pick movies that fit.'**
+  String get shufflePickTimeSub;
+
+  /// Help me pick shuffle: runtime answer for short movies
+  ///
+  /// In en, this message translates to:
+  /// **'Under 90 minutes'**
+  String get shufflePickTimeShort;
+
+  /// Help me pick shuffle: hint under Under 90 minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Something quick'**
+  String get shufflePickTimeShortHint;
+
+  /// Help me pick shuffle: runtime answer for movies between 90 and 140 minutes
+  ///
+  /// In en, this message translates to:
+  /// **'About 2 hours'**
+  String get shufflePickTimeNormal;
+
+  /// Help me pick shuffle: hint under About 2 hours
+  ///
+  /// In en, this message translates to:
+  /// **'A normal movie night'**
+  String get shufflePickTimeNormalHint;
+
+  /// Help me pick shuffle: runtime answer for movies over 140 minutes
+  ///
+  /// In en, this message translates to:
+  /// **'An epic'**
+  String get shufflePickTimeLong;
+
+  /// Help me pick shuffle: hint under An epic
+  ///
+  /// In en, this message translates to:
+  /// **'Long ones welcome'**
+  String get shufflePickTimeLongHint;
+
+  /// Help me pick shuffle: answer or hint that leaves a question open
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t matter'**
+  String get shufflePickDoesntMatter;
+
+  /// Help me pick shuffle: hint and answer chip when runtime doesn't matter
+  ///
+  /// In en, this message translates to:
+  /// **'Any length'**
+  String get shufflePickAnyLength;
+
+  /// Help me pick shuffle: watched question
+  ///
+  /// In en, this message translates to:
+  /// **'Seen it before?'**
+  String get shufflePickSeenTitle;
+
+  /// Help me pick shuffle: hint under the watched question
+  ///
+  /// In en, this message translates to:
+  /// **'Stick to new ones, or go back to an old favorite.'**
+  String get shufflePickSeenSub;
+
+  /// Help me pick shuffle: answer and chip for titles not watched yet
+  ///
+  /// In en, this message translates to:
+  /// **'Something new'**
+  String get shufflePickSomethingNew;
+
+  /// Help me pick shuffle: hint under Something new
+  ///
+  /// In en, this message translates to:
+  /// **'Haven\'t watched it'**
+  String get shufflePickSomethingNewHint;
+
+  /// Help me pick shuffle: answer and chip for titles already watched
+  ///
+  /// In en, this message translates to:
+  /// **'A rewatch'**
+  String get shufflePickRewatch;
+
+  /// Help me pick shuffle: hint under A rewatch
+  ///
+  /// In en, this message translates to:
+  /// **'An old favorite'**
+  String get shufflePickRewatchHint;
+
+  /// Help me pick shuffle: answer chip when watched doesn't matter
+  ///
+  /// In en, this message translates to:
+  /// **'Seen or not'**
+  String get shufflePickSeenOrNot;
+
+  /// Help me pick shuffle: question for shows about whether they were started
+  ///
+  /// In en, this message translates to:
+  /// **'Something new or keep watching?'**
+  String get shufflePickProgressTitle;
+
+  /// Help me pick shuffle: hint under the show progress question
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new show or pick one back up.'**
+  String get shufflePickProgressSub;
+
+  /// Help me pick shuffle: answer for shows not started yet
+  ///
+  /// In en, this message translates to:
+  /// **'Start something new'**
+  String get shufflePickStartNew;
+
+  /// Help me pick shuffle: hint under Start something new
+  ///
+  /// In en, this message translates to:
+  /// **'Shows you haven\'t started'**
+  String get shufflePickStartNewHint;
+
+  /// Help me pick shuffle: answer and chip for shows already started
+  ///
+  /// In en, this message translates to:
+  /// **'Keep watching'**
+  String get shufflePickKeepWatching;
+
+  /// Help me pick shuffle: hint under Keep watching
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up where you left off'**
+  String get shufflePickKeepWatchingHint;
+
+  /// Help me pick shuffle: answer chip when show progress doesn't matter
+  ///
+  /// In en, this message translates to:
+  /// **'New or started'**
+  String get shufflePickNewOrStarted;
+
+  /// Help me pick shuffle: the nav entry that opens it, in the top bar, sidebar and phone hub
+  ///
+  /// In en, this message translates to:
+  /// **'Surprise me'**
+  String get shufflePickSurprise;
+
+  /// Help me pick shuffle: caption above the pick
+  ///
+  /// In en, this message translates to:
+  /// **'PICKED FOR YOU'**
+  String get shufflePickPicked;
+
+  /// Help me pick shuffle: caption above a pick that ignores some answers
+  ///
+  /// In en, this message translates to:
+  /// **'CLOSEST MATCH'**
+  String get shufflePickClosest;
+
+  /// Help me pick shuffle: note when answers were dropped to find a pick. answers is a list like 'time and genre'
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Nothing matched every answer, so this pick ignores your {answers} answer.} other{Nothing matched every answer, so this pick ignores your {answers} answers.}}'**
+  String shufflePickRelaxed(int count, String answers);
+
+  /// Help me pick shuffle: names the watched answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'seen it'**
+  String get shufflePickRelaxSeen;
+
+  /// Help me pick shuffle: names the show progress answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'new or started'**
+  String get shufflePickRelaxProgress;
+
+  /// Help me pick shuffle: names the runtime answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'time'**
+  String get shufflePickRelaxTime;
+
+  /// Help me pick shuffle: names the genre answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'genre'**
+  String get shufflePickRelaxGenre;
+
+  /// Help me pick shuffle: names the library answer inside the note about ignored answers
+  ///
+  /// In en, this message translates to:
+  /// **'library'**
+  String get shufflePickRelaxLibrary;
+
+  /// Help me pick shuffle: joins two ignored answers in the note
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String shufflePickAnd(String first, String second);
+
+  /// Help me pick shuffle: opens the pick's details page
+  ///
+  /// In en, this message translates to:
+  /// **'More info'**
+  String get shufflePickMoreInfo;
+
+  /// Help me pick shuffle: shows the next pick
+  ///
+  /// In en, this message translates to:
+  /// **'Not this one'**
+  String get shufflePickNotThisOne;
+
+  /// Help me pick shuffle: picks again when only one title matched
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle again'**
+  String get shufflePickShuffleAgain;
+
+  /// Help me pick shuffle: clears the answers and asks again
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get shufflePickStartOver;
+
+  /// Help me pick shuffle: which pick is showing out of every match
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{Pick {current} of 1 match} other{Pick {current} of {total} matches}}'**
+  String shufflePickCount(int current, int total);
+
+  /// Help me pick shuffle: heading over other titles that match
+  ///
+  /// In en, this message translates to:
+  /// **'ALSO FITS'**
+  String get shufflePickAlsoFits;
+
+  /// Help me pick shuffle: badge on a pick the user started
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get shufflePickInProgress;
+
+  /// Help me pick shuffle: shown when no title matches even after ignoring answers
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to pick from'**
+  String get shufflePickNothing;
+
+  /// Help me pick shuffle: shown when a request fails, above a retry button
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load from the server.'**
+  String get shufflePickLoadFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -182,6 +182,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
     const minAlpha = 0.35;
     const maxAlpha = 0.85;
     final alpha = minAlpha + (amount / 25.0) * (maxAlpha - minAlpha);
+    final showImage = widget.prefs.get(UserPreferences.detailsBackdropEnabled);
 
     return RepaintBoundary(
       child: ValueListenableBuilder<String?>(
@@ -192,7 +193,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
             fit: StackFit.expand,
             children: [
               ColoredBox(color: AppColorScheme.background),
-              if (url != null && url.isNotEmpty)
+              if (showImage && url != null && url.isNotEmpty)
                 DetailBackdropFit(
                   prefs: widget.prefs,
                   child: FullscreenBackdropSwitcher(
@@ -203,7 +204,9 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
                         : Alignment.topCenter,
                   ),
                 ),
-              ColoredBox(color: AppColors.black.withValues(alpha: alpha)),
+              ColoredBox(
+                color: AppColorScheme.scrim.withValues(alpha: alpha),
+              ),
             ],
           );
         },

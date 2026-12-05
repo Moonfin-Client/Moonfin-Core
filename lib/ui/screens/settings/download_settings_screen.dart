@@ -57,7 +57,7 @@ class DownloadSettingsScreen extends ConsumerWidget {
     final imageCacheLimitMb = prefs.get(UserPreferences.imageCacheLimitMb);
     final concurrentCount = prefs.get(UserPreferences.downloadConcurrentCount);
     final customPath = prefs.get(UserPreferences.customDownloadPath);
-    final tvOfflineDownloads = prefs.get(UserPreferences.tvOfflineDownloads);
+    final tvOfflineDownloads = showsTvDownloadActions(prefs);
     final storage = ref.watch(storageUsedProvider);
     final l10n = AppLocalizations.of(context);
     final downloads = PlatformDetection.supportsOfflineDownloads;
@@ -79,8 +79,7 @@ class DownloadSettingsScreen extends ConsumerWidget {
                     title: Text(l10n.tvOfflineDownloads),
                     subtitle: Text(l10n.tvOfflineDownloadsSubtitle),
                     value: tvOfflineDownloads,
-                    onChanged: (v) =>
-                        prefs.set(UserPreferences.tvOfflineDownloads, v),
+                    onChanged: (v) => setTvDownloadActionsShown(prefs, v),
                   ),
                 ],
               ),

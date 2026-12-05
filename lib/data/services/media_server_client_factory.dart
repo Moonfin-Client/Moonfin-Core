@@ -70,6 +70,11 @@ class MediaServerClientFactory {
     });
   }
 
+  /// Hands out [client] for [serverId] from now on, for the theme preview's
+  /// sample server, which no server type builds.
+  void putClient(String serverId, MediaServerClient client) =>
+      _clients[serverId] = client;
+
   MediaServerClient? getClientIfExists(String serverId) {
     final client = _clients[serverId];
     if (client != null) return client;

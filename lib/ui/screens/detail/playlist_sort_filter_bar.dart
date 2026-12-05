@@ -432,7 +432,6 @@ class _PlaylistPillButtonState extends State<_PlaylistPillButton>
     final accent = AppColorScheme.accent;
     final isFocused = showFocusBorder;
     final isHovered = hovered;
-    final isNeon = ThemeRegistry.active.id == ThemeRegistry.neonPulseId;
 
     Color effectiveFocusColor;
     try {
@@ -458,7 +457,7 @@ class _PlaylistPillButtonState extends State<_PlaylistPillButton>
                 : Colors.white.withValues(alpha: 0.05);
 
     final foregroundColor = isFocused
-        ? (isNeon ? accent : Colors.white)
+        ? (AppColorScheme.accentTitles ? accent : Colors.white)
         : widget.isActive
             ? accent
             : Colors.white.withValues(alpha: 0.88);
@@ -505,7 +504,7 @@ class _PlaylistPillButtonState extends State<_PlaylistPillButton>
               radius: 18,
               color: borderColor,
               backgroundColor: bgColor,
-              suppressFocusGlow: isNeon,
+              suppressFocusGlow: AppColorScheme.edgeGlow,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

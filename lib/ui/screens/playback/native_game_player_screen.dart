@@ -27,6 +27,7 @@ import '../../../util/game_sram_sync.dart';
 import '../../../util/game_storage.dart';
 import '../../../util/core_input_descriptors.dart';
 import '../../../util/native_controller_mapping.dart';
+import '../../../util/windows_native_gamepad.dart';
 import '../../../util/native_controller_player_assignments.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/settings_save_retry.dart';
@@ -281,6 +282,10 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   StreamSubscription<NormalizedGamepadEvent>? _gamepadEvents;
   int _gamepadMask = 0;
   int _stickMask = 0;
+  Offset _windowsLeftStick = Offset.zero;
+  Offset _windowsRightStick = Offset.zero;
+  String? _windowsStickDeviceId;
+  int _windowsDpadMask = 0;
   static const _gamepadDeadzone = 0.5;
   static const _gamepadButtonToBit = <GamepadButton, int>{
     GamepadButton.a: 1 << 0,
@@ -568,7 +573,26 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   }
 
   void _sendMask() {
-    _player.setInput(0, _keyboardMask | _touchMask | _gamepadMask | _stickMask);
+    _player.setInput(
+      0,
+      _keyboardMask | _touchMask | _gamepadMask | _stickMask | _windowsDpadMask,
+    );
+  }
+
+  void _sendWindowsSticks() {
+    final left = windowsNativeStick(
+      _windowsLeftStick.dx,
+      _windowsLeftStick.dy,
+      analog: (_analogPorts & 1) != 0,
+    );
+    final right = windowsNativeStick(
+      _windowsRightStick.dx,
+      _windowsRightStick.dy,
+      analog: true,
+    );
+    _windowsDpadMask = left.dpad;
+    unawaited(_player.setPadState(0, left.x, left.y, right.x, right.y));
+    _sendMask();
   }
 
   void _onGamepadEvent(NormalizedGamepadEvent event) {
@@ -617,6 +641,44 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     }
     final axis = event.axis;
     if (axis == null || _overlayOpen) return;
+    if (_readsGamepadsInDart &&
+        (axis == GamepadAxis.leftStickX ||
+            axis == GamepadAxis.leftStickY ||
+            axis == GamepadAxis.rightStickX ||
+            axis == GamepadAxis.rightStickY)) {
+      final deviceId = desktopControllerDeviceId(event.gamepadId);
+      if (_windowsStickDeviceId != deviceId) {
+        // Taking over from another pad requires deliberate movement, even
+        // though analog gameplay accepts smaller movements on the active pad.
+        // A resting stick never claims the sticks, so an idle pad can't lock
+        // out the pad that moves first. Linux normalizes a raw 0 to about
+        // 1.5e-5 and real sticks drift, so exact 0 never matches.
+        if (!event.value.isFinite) return;
+        if (_windowsStickDeviceId == null
+            ? event.value.abs() <= nativeStickDeadZone
+            : event.value.abs() < _gamepadDeadzone) {
+          return;
+        }
+        // Desktop currently shares port 0. Never mix one pad's X with another's Y.
+        _windowsLeftStick = Offset.zero;
+        _windowsRightStick = Offset.zero;
+        _windowsStickDeviceId = deviceId;
+      }
+      switch (axis) {
+        case GamepadAxis.leftStickX:
+          _windowsLeftStick = Offset(event.value, _windowsLeftStick.dy);
+        case GamepadAxis.leftStickY:
+          _windowsLeftStick = Offset(_windowsLeftStick.dx, event.value);
+        case GamepadAxis.rightStickX:
+          _windowsRightStick = Offset(event.value, _windowsRightStick.dy);
+        case GamepadAxis.rightStickY:
+          _windowsRightStick = Offset(_windowsRightStick.dx, event.value);
+        default:
+          break;
+      }
+      _sendWindowsSticks();
+      return;
+    }
     switch (axis) {
       case GamepadAxis.leftStickX:
         _setStickBits(1 << 6, 1 << 7, event.value);
@@ -761,6 +823,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     final ports = await _player.analogStickPorts();
     if (mounted && ports != _analogPorts) {
       setState(() => _analogPorts = ports);
+      if (_readsGamepadsInDart) _sendWindowsSticks();
     }
   }
 
@@ -1121,6 +1184,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       await _loadControllerTypes(coreId, games);
       if (usesOnScreenControls) {
         await _applyTouchPadType(coreId);
+      }
+      if (usesOnScreenControls || _readsGamepadsInDart) {
         await _refreshAnalogPorts();
         // The host only knows a port is analog once the core has read a
         // stick, a couple of frames in, so ask again once the game is running.
@@ -1537,6 +1602,14 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       _overlayBack();
     } else {
       _player.pause();
+      if (_readsGamepadsInDart) {
+        _windowsLeftStick = Offset.zero;
+        _windowsRightStick = Offset.zero;
+        _gamepadMask = 0;
+        _stickMask = 0;
+        _triggerBits.clear();
+        _sendWindowsSticks();
+      }
       if (usesOnScreenControls) {
         // The pad leaves the tree while the menu is open, so its fingers never
         // get an up event. Release whatever it was holding.
@@ -1940,6 +2013,9 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
             id: desktopControllerDeviceId(pad.id),
             name: pad.name.isEmpty ? 'Gamepad ${pad.id}' : pad.name,
             connectionId: desktopControllerDeviceId(pad.id),
+            // The Windows runner routes desktop input to port 0. Labels must
+            // query that same port rather than treating the pad as unassigned.
+            port: PlatformDetection.isWindows ? 0 : null,
           ),
         )
         .toList(growable: false);

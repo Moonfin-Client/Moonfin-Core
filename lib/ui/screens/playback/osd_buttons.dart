@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
+import 'package:playback_core/playback_core.dart';
 
+import '../../../data/models/aggregated_item.dart';
 import '../../../data/models/trickplay_preview_layout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/button_layout.dart';
@@ -20,6 +22,7 @@ enum OsdButton {
   speed('speed'),
   chapters('chapters'),
   episodes('episodes'),
+  queue('queue'),
   subtitles('subtitles'),
   audio('audio'),
   castAndCrew('castAndCrew'),
@@ -62,6 +65,7 @@ enum OsdButton {
     OsdButton.speed => Icons.speed_rounded,
     OsdButton.chapters => Icons.bookmark_outline_rounded,
     OsdButton.episodes => Icons.video_library_outlined,
+    OsdButton.queue => Icons.playlist_play_rounded,
     OsdButton.subtitles => Icons.subtitles_outlined,
     OsdButton.audio => Icons.audiotrack_outlined,
     OsdButton.castAndCrew => Icons.people_outline_rounded,
@@ -83,6 +87,7 @@ enum OsdButton {
     OsdButton.speed => l10n.playerTooltipPlaybackSpeed,
     OsdButton.chapters => l10n.chapters,
     OsdButton.episodes => l10n.episodes,
+    OsdButton.queue => l10n.playerQueue,
     OsdButton.subtitles => l10n.subtitles,
     OsdButton.audio => l10n.audio,
     OsdButton.castAndCrew => l10n.castAndCrew,
@@ -113,6 +118,22 @@ List<String> visibleOsdButtonIds(UserPreferences prefs) {
     ))
       if (button.isOffered && !hidden.contains(button.id)) button.id,
   ];
+}
+
+/// Whether the Playback queue button shows. Only a playlist's items carry a
+/// PlaylistItemId, so that alone marks a playlist queue.
+bool isQueueButtonVisible(
+  UserPreferences prefs,
+  QueueService queue, {
+  bool offline = false,
+}) =>
+    !offline &&
+    !osdButtonLayout.hidden(prefs).contains(OsdButton.queue.id) &&
+    queue.items.any(_isPlaylistEntry);
+
+bool _isPlaylistEntry(dynamic item) {
+  final data = item is AggregatedItem ? item.rawData : item;
+  return data is Map && data['PlaylistItemId'] != null;
 }
 
 final osdButtonLayout = ButtonLayout(
@@ -245,9 +266,7 @@ SliderThemeData osdSeekBarTheme({required bool thumbFocused}) =>
       ),
       overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
       activeTrackColor: AppColorScheme.rangeProgress,
-      secondaryActiveTrackColor: AppColorScheme.rangeTrack.withValues(
-        alpha: 0.8,
-      ),
+      secondaryActiveTrackColor: AppColorScheme.seekbarBuffered,
       inactiveTrackColor: AppColorScheme.rangeTrack,
       thumbColor: PlatformDetection.isTV && thumbFocused
           ? Colors.white

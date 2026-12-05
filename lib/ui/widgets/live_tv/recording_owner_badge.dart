@@ -36,7 +36,7 @@ Color _currentUserRingColor() {
   final getIt = GetIt.instance;
   if (!getIt.isRegistered<UserPreferences>()) return cyan;
   final focus = getIt<UserPreferences>().get(UserPreferences.focusColor);
-  return focus == AppTheme.moonfinCyan ? gold : cyan;
+  return focus.colorValue == AppTheme.moonfinCyan.colorValue ? gold : cyan;
 }
 
 /// A picture, or the owner's initial on a colour picked from a stable hash of

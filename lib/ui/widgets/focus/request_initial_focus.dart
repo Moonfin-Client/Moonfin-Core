@@ -35,12 +35,23 @@ class _RequestInitialFocusState extends State<RequestInitialFocus> {
   @override
   void initState() {
     super.initState();
+    widget.targetNode?.addListener(_onTargetFocusChange);
     _scheduleFrameFocusCheck(0);
+  }
+
+  // Focus can reach the target another way between tries, and once it has,
+  // an arrow pressed before the next try mustn't be pulled back.
+  void _onTargetFocusChange() {
+    if (widget.targetNode?.hasFocus ?? false) _settled = true;
   }
 
   @override
   void didUpdateWidget(RequestInitialFocus oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.targetNode, widget.targetNode)) {
+      oldWidget.targetNode?.removeListener(_onTargetFocusChange);
+      widget.targetNode?.addListener(_onTargetFocusChange);
+    }
     if (!identical(oldWidget.targetNode, widget.targetNode) &&
         widget.targetNode != null) {
       // A target arriving late, usually once async content loads, is the
@@ -60,6 +71,7 @@ class _RequestInitialFocusState extends State<RequestInitialFocus> {
 
   @override
   void dispose() {
+    widget.targetNode?.removeListener(_onTargetFocusChange);
     _retryTimer?.cancel();
     super.dispose();
   }
@@ -81,10 +93,6 @@ class _RequestInitialFocusState extends State<RequestInitialFocus> {
       }
       if (attached && canReq) {
         scope.requestFocus(target);
-        if (target.hasFocus) {
-          _settled = true;
-          return;
-        }
       }
       if (attempt + 1 >= _maxAttemptsTarget) {
         return;

@@ -64,6 +64,8 @@ import '../../widgets/user_avatar_image.dart';
 import '../detail/detail_buttons.dart';
 import '../detail/detail_layout_metrics.dart';
 import '../detail/frost/frost_detail_content.dart' show frostStageSize;
+import '../detail/marquee/marquee_bulbs.dart';
+import '../detail/marquee/marquee_theme.dart';
 import '../home/home_backdrop.dart';
 
 /// The artwork behind every preview, shared with the home screen.
@@ -3423,6 +3425,7 @@ Widget detailStylePreview(DetailScreenStyle style) => _liveOrFallback(
       DetailScreenStyle.premiere => _premiereDetail(context, items.first),
       DetailScreenStyle.quickLook => _quickLookDetail(context, items),
       DetailScreenStyle.frost => _frostDetail(context, items.first),
+      DetailScreenStyle.marquee => _marqueeDetail(context, items.first),
     };
   },
   fallback: _fallbackDetail(style),
@@ -3443,32 +3446,39 @@ const _sampleDetailButtons = [
 /// The buttons after Play as the Detail Buttons settings have them on this
 /// kind of device, in their order, without the hidden ones, and cut to the
 /// number on screen with More holding the rest. [auto] is how many the style
-/// fits when that number is left on Auto. Styles whose More is a menu fold as
-/// soon as the number is reached, the others keep a last button that would
-/// only have been swapped for More.
+/// fits when that number is left on Auto, and with [capped] also the most it
+/// ever fits. Styles whose More is a menu fold as soon as the number is
+/// reached, the others keep a last button that would only have been swapped
+/// for More.
 List<(IconData, String)> _detailButtons(
   BuildContext context, {
   required int auto,
   bool menu = true,
+  bool capped = false,
 }) {
   final l10n = AppLocalizations.of(context);
   final prefs = GetIt.instance<UserPreferences>();
-  final hidden = detailButtonLayout.hidden(prefs);
+  final hidden = previewValue(
+    context,
+    detailButtonLayout.hiddenPreference,
+  ).split(',');
   final shown = [
     for (final button in detailButtonLayout.ordered(
       _sampleDetailButtons,
       (button) => button.id,
       prefs,
+      order: previewValue(context, detailButtonLayout.orderPreference),
     ))
       if (!hidden.contains(button.id)) button,
   ];
   final limit = previewValue(context, UserPreferences.detailButtonsMaxVisible);
-  final visible = switch (limit) {
+  final wanted = switch (limit) {
     -1 => shown.length,
     > 0 when !menu && shown.length <= limit => shown.length,
     > 0 => limit - 1,
     _ => auto,
   };
+  final visible = capped && wanted > auto ? auto : wanted;
   return [
     for (final button in shown.take(visible)) (button.icon, button.label(l10n)),
     if (shown.length > visible) (Icons.more_horiz_rounded, l10n.more),
@@ -3484,7 +3494,10 @@ List<(DetailMetadataItem, String)> _detailMeta(
   String genreJoin = ' • ',
 }) {
   final prefs = GetIt.instance<UserPreferences>();
-  final hidden = detailMetadataLayout.hidden(prefs);
+  final hidden = previewValue(
+    context,
+    detailMetadataLayout.hiddenPreference,
+  ).split(',');
   final showFullDate = previewValue(context, UserPreferences.detailShowFullDate);
   final locale = Localizations.maybeLocaleOf(context)?.toString();
   String? yearText() {
@@ -3510,6 +3523,7 @@ List<(DetailMetadataItem, String)> _detailMeta(
       DetailMetadataItem.values,
       (entry) => entry.id,
       prefs,
+      order: previewValue(context, detailMetadataLayout.orderPreference),
     ))
       if (!hidden.contains(entry.id))
         if (textOf(entry) case final text?) (entry, text),
@@ -4006,13 +4020,17 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
                 )
               : _artwork(item.backdropUrl),
         ),
-      const DecoratedBox(
+      DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xCC000000), Color(0x66000000), Color(0xCC000000)],
-            stops: [0.0, 0.3, 1.0],
+            colors: [
+              AppColorScheme.scrim.withAlpha(0xCC),
+              AppColorScheme.scrim.withAlpha(0x66),
+              AppColorScheme.scrim.withAlpha(0xCC),
+            ],
+            stops: const [0.0, 0.3, 1.0],
           ),
         ),
       ),
@@ -4342,7 +4360,7 @@ Widget _stageDetail(BuildContext context, MediaBarSlideItem item) {
   final l10n = AppLocalizations.of(context);
   final landscape = _detailLandscape;
   final posterWidth = landscape ? 258.0 : 160.0;
-  final buttons = _detailButtons(context, auto: 3);
+  final buttons = _detailButtons(context, auto: 3, capped: true);
 
   final poster = SizedBox(
     width: posterWidth,
@@ -4630,7 +4648,7 @@ Widget _premiereDetail(BuildContext context, MediaBarSlideItem item) {
 Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
   final phone = !_detailLandscape;
   final l10n = AppLocalizations.of(context);
-  final buttons = _detailButtons(context, auto: 4);
+  final buttons = _detailButtons(context, auto: 4, capped: true);
   final meta = _modernDetailMeta(context, item);
   const glass = Color(0xE6303036);
   const muted = Color(0x99EBEBF5);
@@ -5011,6 +5029,350 @@ Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
   );
 }
 
+/// The Marquee page as it ships, at the preview's size: a movie's tabs with
+/// the first one ringed in bulbs, NOW SHOWING over the logo (not on the
+/// phone), the info line, ratings, the synopsis, the ticket with its stub
+/// and square icon tiles, the file's line, and a row of chapters. A phone
+/// centers the hero under a window onto the art.
+Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
+  final l10n = AppLocalizations.of(context);
+  final landscape = _detailLandscape;
+  final base = AppColorScheme.background;
+  final onSurface = MarqueeTheme.text;
+  final align = landscape
+      ? CrossAxisAlignment.start
+      : CrossAxisAlignment.center;
+  final meta = [for (final (_, text) in _detailMeta(context, item)) text];
+  final buttons = _detailButtons(context, auto: landscape ? 5 : 3);
+  final stub = item.runtime == null ? null : _runtimeText(item.runtime);
+  // The page's own sizes: desktop's on a wide preview, the phone's else.
+  final stripHeight = landscape ? 52.0 : 48.0;
+  final cell = landscape ? 52.0 : 48.0;
+  final ticketWidth = landscape ? 300.0 : 192.0;
+  final radius = MarqueeTheme.radius(stripHeight * 0.3);
+  // As wide as the strip: the ticket and five icons.
+  final heroWidth = ticketWidth + 5 * (cell + 8);
+
+  // A movie's tabs: the cast sits on its first tab.
+  final tabs = DecoratedBox(
+    decoration: BoxDecoration(
+      color: MarqueeTheme.tabBar,
+      borderRadius: MarqueeTheme.circular(20),
+      border: Border.all(color: MarqueeTheme.barBorder),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, label) in [
+          l10n.movie,
+          l10n.extras,
+          l10n.similar,
+          l10n.details,
+        ].indexed)
+          Stack(
+            children: [
+              Container(
+                height: 40,
+                constraints: BoxConstraints(minWidth: landscape ? 104 : 80),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: i == 0
+                    ? BoxDecoration(
+                        color: MarqueeTheme.pillFocusFill,
+                        borderRadius: MarqueeTheme.circular(20),
+                      )
+                    : null,
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
+                      color: i == 0 ? onSurface : MarqueeTheme.muted,
+                    ),
+                  ),
+                ),
+              ),
+              if (i == 0)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: MarqueeBulbs(
+                      chasing: false,
+                      radius: MarqueeTheme.radius(20),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+      ],
+    ),
+  );
+
+  final ink = MarqueeTheme.onTicketFocused;
+  final ticket = Container(
+    width: ticketWidth,
+    height: stripHeight,
+    decoration: BoxDecoration(
+      color: MarqueeTheme.ticketFocused,
+      borderRadius: BorderRadius.circular(radius),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 6,
+            children: [
+              Icon(Icons.play_arrow_rounded, size: 23, color: ink),
+              Flexible(
+                child: Text(
+                  l10n.play,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: ink,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (stub != null) ...[
+          // The dotted tear line between the ticket and its stub.
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 3,
+            children: [
+              for (var i = 0; i < 6; i++)
+                Container(
+                  width: 3,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: ink,
+                    shape: MarqueeTheme.pixel
+                        ? BoxShape.rectangle
+                        : BoxShape.circle,
+                  ),
+                ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(
+              stub,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: ink,
+              ),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+
+  final strip = Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 8,
+    children: [
+      ticket,
+      for (final (icon, _) in buttons)
+        Container(
+          width: cell,
+          height: stripHeight,
+          decoration: BoxDecoration(
+            color: MarqueeTheme.bar,
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(color: MarqueeTheme.barBorder),
+          ),
+          child: Icon(icon, size: 22, color: onSurface),
+        ),
+    ],
+  );
+  // What Play plays: languages, resolution and size, as grey bars here.
+  final mediaLine = Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 10,
+    children: [
+      _bar(36, 8, _weak),
+      _bar(36, 8, _weak),
+      _bar(44, 8, _weak),
+      _bar(48, 8, _weak),
+    ],
+  );
+
+  // The row runs off the right edge, as it scrolls on the real page.
+  final cards = Row(
+    spacing: 20,
+    children: [
+      for (var i = 0; i < 5; i++)
+        Container(
+          width: landscape ? 280 : 200,
+          height: landscape ? 158 : 112,
+          decoration: BoxDecoration(
+            color: _posterFill,
+            borderRadius: AppRadius.circular(8),
+          ),
+        ),
+    ],
+  );
+  final rowTitle = Text(
+    l10n.chapters,
+    style: TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: onSurface,
+    ),
+  );
+
+  // A phone preview is narrower than a phone: its one line of tabs and its
+  // strip shrink to fit rather than spill.
+  Widget fit(Widget child) => landscape
+      ? child
+      : FittedBox(fit: BoxFit.scaleDown, child: child);
+
+  final hero = Column(
+    crossAxisAlignment: align,
+    children: [
+      fit(tabs),
+      // The phone leaves a window onto the art under its tabs, and has no
+      // NOW SHOWING.
+      if (landscape) ...[
+        const SizedBox(height: 26),
+        Text(
+          l10n.marqueeNowShowing.toUpperCase(),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 2,
+            color: MarqueeTheme.faint,
+          ),
+        ),
+        const SizedBox(height: 8),
+      ] else
+        SizedBox(height: _designSize().height * 0.2),
+      _logoOrTitle(
+        item,
+        width: landscape ? 440 : 240,
+        height: landscape ? 124 : 64,
+        alignment: landscape ? Alignment.bottomLeft : Alignment.bottomCenter,
+        fallbackStyle: TextStyle(
+          fontSize: landscape ? 44 : 24,
+          fontWeight: FontWeight.w700,
+          color: onSurface,
+        ),
+      ),
+      if (meta.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        Text(
+          meta.join(' · '),
+          maxLines: landscape ? 1 : 2,
+          textAlign: landscape ? TextAlign.start : TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: MarqueeTheme.muted,
+          ),
+        ),
+      ],
+      const SizedBox(height: 8),
+      _sampleRatings(
+        context,
+        item,
+        UserPreferences.detailsRatings,
+        personal: true,
+        singleLine: true,
+      ),
+      if (item.overview != null) ...[
+        const SizedBox(height: 12),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: landscape ? heroWidth : 560),
+          child: Text(
+            item.overview!,
+            maxLines: 3,
+            textAlign: TextAlign.justify,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.45,
+              color: MarqueeTheme.muted,
+            ),
+          ),
+        ),
+      ],
+      const SizedBox(height: 18),
+      if (landscape)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 20,
+          children: [strip, mediaLine],
+        )
+      else ...[
+        fit(strip),
+        const SizedBox(height: 12),
+        mediaLine,
+      ],
+      const SizedBox(height: 26),
+      if (landscape) ...[
+        rowTitle,
+        const SizedBox(height: 14),
+        cards,
+      ] else ...[
+        Align(alignment: Alignment.centerLeft, child: rowTitle),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: 112,
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.centerLeft,
+              maxWidth: double.infinity,
+              child: cards,
+            ),
+          ),
+        ),
+      ],
+    ],
+  );
+
+  return Stack(
+    fit: StackFit.expand,
+    children: [
+      ColoredBox(color: base),
+      _detailBackdrop(
+        context,
+        _artwork(
+          item.backdropUrl,
+          alignment: landscape ? Alignment.centerRight : Alignment.topCenter,
+        ),
+      ),
+      ColoredBox(
+        color: AppColors.black.withValues(
+          alpha: 0.45 + 0.35 * _detailBackgroundAmount(context),
+        ),
+      ),
+      ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          maxHeight: double.infinity,
+          maxWidth: double.infinity,
+          child: Padding(
+            padding: landscape
+                ? EdgeInsets.fromLTRB(64, _tv ? 80 : 72, 0, 0)
+                : const EdgeInsets.fromLTRB(16, 100, 16, 0),
+            child: landscape
+                ? hero
+                : SizedBox(width: _designSize().width - 32, child: hero),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 /// The drawer down the right over a dimmed row of titles, or the sheet up
 /// from the foot of a phone, with the backdrop, the title, its ratings, play
 /// and the circles, and Open full page at its foot.
@@ -5019,7 +5381,7 @@ Widget _quickLookDetail(BuildContext context, List<MediaBarSlideItem> items) {
   final landscape = _detailLandscape;
   final item = items.first;
   final meta = [for (final (_, text) in _detailMeta(context, item)) text].join(' · ');
-  final buttons = _detailButtons(context, auto: 4);
+  final buttons = _detailButtons(context, auto: 4, capped: true);
   final surface = Color.alphaBlend(
     AppColorScheme.onSurface.withValues(alpha: 0.03),
     AppColorScheme.background,

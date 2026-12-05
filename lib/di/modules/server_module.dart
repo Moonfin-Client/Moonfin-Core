@@ -25,6 +25,7 @@ import '../../playback/server_transcode_capabilities.dart';
 import '../../util/download_grouping.dart' show downloadNotificationLabel;
 import '../../util/download_utils.dart' show formatBytes;
 import '../../preference/user_preferences.dart';
+import '../../preview/preview_mode.dart';
 
 final _getIt = GetIt.instance;
 
@@ -76,9 +77,12 @@ void registerServerModule() {
 
 /// [background] marks a headless engine (the Android auto-download worker):
 /// it runs one check and never schedules, so it gets no scheduling binding.
+/// [offlineRouting] false registers [client] as it is, for the theme
+/// preview's sample server, which the wrapper would send to the downloads.
 void setActiveServerClient(
   MediaServerClient client, {
   bool background = false,
+  bool offlineRouting = true,
 }) {
   // The raw client keeps serving downloads, playback, and sockets, while the
   // registered singleton is a wrapper that answers browse and read calls from
@@ -86,14 +90,16 @@ void setActiveServerClient(
   final rawClient = client is ConnectivityAwareMediaServerClient
       ? client.onlineClient
       : client;
-  final wrapped = ConnectivityAwareMediaServerClient(
-    rawClient,
-    useOffline: shouldUseOfflineCatalog,
-    catalog: _getIt<OfflineCatalog>(),
-    storagePath: _getIt<StoragePathService>(),
-    pendingRatings: _getIt<PendingRatingStore>(),
-    offlineRepo: _getIt<OfflineRepository>(),
-  );
+  final wrapped = offlineRouting
+      ? ConnectivityAwareMediaServerClient(
+          rawClient,
+          useOffline: shouldUseOfflineCatalog,
+          catalog: _getIt<OfflineCatalog>(),
+          storagePath: _getIt<StoragePathService>(),
+          pendingRatings: _getIt<PendingRatingStore>(),
+          offlineRepo: _getIt<OfflineRepository>(),
+        )
+      : rawClient;
 
   if (_getIt.isRegistered<MediaServerClient>()) {
     _getIt.unregister<MediaServerClient>();
@@ -141,7 +147,9 @@ void setActiveServerClient(
   // Absent on the background isolates, which never sync progress. On the app
   // engine a new client is the moment to push progress recorded offline, as
   // no reachability edge follows a sign-in or a restore on a live network.
-  if (!background && _getIt.isRegistered<ConnectivityService>()) {
+  if (!background &&
+      !PreviewMode.active &&
+      _getIt.isRegistered<ConnectivityService>()) {
     unawaited(
       _getIt<ConnectivityService>().onServerClientReady(
         _getIt<MediaServerClientFactory>().serverIdOf(rawClient),

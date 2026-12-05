@@ -7,79 +7,98 @@
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body data-view="guided">
 
-<div class="topbar">
+<header class="topbar">
   <div class="topbar-logo">
-    <img class="topbar-logo-mark" src="../assets/assets/icons/moonfin_logo.svg" alt="Moonfin">
+    <img class="topbar-logo-mark" src="../assets/assets/icons/moonfin_logo.svg" alt="" onerror="this.hidden=true">
     <span>Theme Editor</span>
   </div>
-  <div class="tf"><label>ID</label><input id="tId" value="my-theme" maxlength="40" style="width:100px" oninput="onMeta()"></div>
-  <div class="tf"><label>Name</label><input id="tName" value="My Theme" maxlength="60" oninput="onMeta()"></div>
-  <div class="tf"><label>Description</label><input id="tDesc" value="" placeholder="optional" style="width:180px" oninput="onMeta()"></div>
-  <div class="tf">
-    <label>Preview Nav</label>
-    <select id="pNavMode" onchange="onMeta()">
-      <option value="left">Left Sidebar</option>
-      <option value="top">Top Toolbar</option>
-    </select>
+  <label for="topName" class="sr">Theme name</label>
+  <input id="topName" class="name-in" data-meta="displayName" maxlength="60" oninput="onMeta(this)">
+  <div class="notice" id="notice" role="status" hidden>
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>
+    <span id="noticeText"></span>
+    <button type="button" id="noticeUndo" onclick="undoNotice()">Undo</button>
   </div>
-  <div class="tf">
-    <label>Profile</label>
-    <select id="pProfile" onchange="onMeta()">
-      <option value="desktop">Desktop / TV</option>
-      <option value="mobile">Mobile</option>
-    </select>
-  </div>
-  <div class="topbar-break"></div>
-  <span class="status-pill" id="statusPill">Ready</span>
-  <button class="btn btn-s" onclick="clearDraft()">Clear</button>
-  <input type="file" id="impFile" accept=".json" style="display:none" onchange="doImport(event)">
-  <button class="btn btn-s" onclick="document.getElementById('impFile').click()">↑ Import JSON</button>
-  <button class="btn btn-s" onclick="loadPreset('moonfin')">Moonfin</button>
-  <button class="btn btn-s" onclick="loadPreset('neon')">Neon Pulse</button>
-  <button class="btn btn-s" onclick="randomizeTheme()">Random</button>
-  <button class="btn btn-s" onclick="runValidation(true)">Validate</button>
-  <button class="btn btn-p" onclick="doExport()">↓ Export JSON</button>
-</div>
-
-<div class="constraint-banner">
-  Strict export constraints: blur 0-64, spread -32-32, border width 0-16, corner radius 0-9999,
-  text glow spread fixed to 0, and placeholder palette requires at least 1 color.
-</div>
+  <div class="grow"></div>
+  <span class="status-pill" id="statusPill" role="status">Ready</span>
+  <label class="switch">
+    <input type="checkbox" role="switch" id="expertToggle" onchange="setView(this.checked?'expert':'guided')">
+    Edit every token
+  </label>
+  <button type="button" class="btn btn-s" onclick="clearDraft()">Clear</button>
+  <input type="file" id="impFile" accept=".json,application/json" hidden onchange="doImport(event)">
+  <button type="button" class="btn btn-s" onclick="document.getElementById('impFile').click()">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+    Import
+  </button>
+  <button type="button" class="btn btn-p" id="exportBtn" onclick="doExport()">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>
+    Export JSON
+  </button>
+</header>
 
 <div class="layout">
-
-  <div class="editor">
-    <div class="escroll" id="escroll">
+  <section class="editor" aria-label="Theme">
+    <ul class="issue-list" id="issueList"></ul>
+    <div class="guided">
+      <ol class="steps" id="steps" aria-label="Steps"></ol>
     </div>
-    <div class="editor-footer">
-      <div class="editor-meta"><span id="draftStamp">No draft saved</span><span id="dirtyFlag">Clean</span></div>
-      <ul class="issue-list" id="issueList"></ul>
+    <div class="expert">
+      <div class="escroll" id="escroll"></div>
+      <div class="editor-footer">
+        <div class="editor-meta"><span id="draftStamp">No draft saved</span><span id="dirtyFlag">Clean</span></div>
+        <ul class="warn-list" id="warnList"></ul>
+      </div>
     </div>
-  </div>
+  </section>
 
   <div class="editor-resizer" id="editorResizer" aria-label="Resize editor panel" role="separator"></div>
 
-  <div class="preview">
-    <div class="ptabs">
-      <div class="ptab on" onclick="setTab('home')">Home</div>
-      <div class="ptab" onclick="setTab('detail')">Detail</div>
-      <div class="ptab" onclick="setTab('player')">Player</div>
-      <div class="ptab" onclick="setTab('search')">Search</div>
-      <div class="ptab" onclick="setTab('library')">Library</div>
-      <div class="ptab" onclick="setTab('epg')">Live TV</div>
-      <div class="ptab" onclick="setTab('settings')">Settings</div>
+  <section class="preview" aria-label="Live preview">
+    <div class="scene-tabs" id="sceneTabs" role="tablist" aria-label="Scene" hidden></div>
+    <div class="pv-bar">
+      <div class="pv-group" role="group" aria-labelledby="pvProfile">
+        <span id="pvProfile" class="muted">Profile</span>
+        <div class="seg" id="profileSeg"></div>
+      </div>
+      <div class="pv-group" role="group" aria-labelledby="pvSource">
+        <span id="pvSource" class="muted">Content</span>
+        <div class="seg" id="sourceSeg"></div>
+      </div>
+      <span class="muted" id="sourceNote" role="status"></span>
     </div>
-    <div class="pframe on" id="pf-home"><div class="pdevice" id="pd-home"></div></div>
-    <div class="pframe" id="pf-detail"><div class="pdevice" id="pd-detail"></div></div>
-    <div class="pframe" id="pf-player"><div class="pdevice" id="pd-player"></div></div>
-    <div class="pframe" id="pf-search"><div class="pdevice" id="pd-search"></div></div>
-    <div class="pframe" id="pf-library"><div class="pdevice" id="pd-library"></div></div>
-    <div class="pframe" id="pf-epg"><div class="pdevice" id="pd-epg"></div></div>
-    <div class="pframe" id="pf-settings"><div class="pdevice" id="pd-settings"></div></div>
-  </div>
+    <div class="stage" id="stage" data-state="idle">
+      <div class="stage-box" id="stageBox">
+        <iframe id="previewFrame" title="Moonfin Web preview"></iframe>
+      </div>
+      <div class="stage-msg" id="stageMsg" role="status" hidden></div>
+      <div class="stage-err" id="stageErr" role="alert" hidden></div>
+    </div>
+    <section class="try" id="tryPanel" aria-labelledby="tryTitle" hidden>
+      <div class="try-head">
+        <h2 id="tryTitle">Try Home with</h2>
+        <label class="switch small">
+          <input type="checkbox" role="switch" id="useLayout" checked onchange="onUseLayout(this)">
+          Use this theme's layout
+        </label>
+        <span class="grow"></span>
+        <span class="muted">These only change the preview. Step 4 saves styles in the theme.</span>
+      </div>
+      <div class="try-controls" id="tryControls"></div>
+    </section>
+    <ul class="checks" id="previewChecks" aria-label="Checks"></ul>
+  </section>
 </div>
+
+<footer class="foot">
+  <span>Exports schema version 2. Moonfin 3.1 apps get a version 1 copy from the server.</span>
+  <span id="licenseLine"></span>
+</footer>
+
   <script src="js/app.js"></script>
+  <script src="js/guided.js"></script>
+  <script src="js/preview.js"></script>
 </body>
 </html>

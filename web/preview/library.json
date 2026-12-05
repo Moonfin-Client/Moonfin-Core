@@ -1,0 +1,7031 @@
+{
+ "version": 1,
+ "licenseLine": "Stills from Blender open movies (CC BY) and Sita Sings the Blues by Nina Paley (CC0), cropped, with our own lettering. Book covers: Standard Ebooks (CC0).",
+ "credits": [
+  {
+   "title": "Elephants Dream",
+   "by": "Orange Open Movie Project, Blender Foundation",
+   "license": "CC BY 2.5",
+   "url": "https://orange.blender.org/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Big Buck Bunny",
+   "by": "Blender Foundation",
+   "license": "CC BY 3.0",
+   "url": "https://peach.blender.org/about/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Sintel",
+   "by": "Blender Foundation",
+   "license": "CC BY 3.0",
+   "url": "https://durian.blender.org/about/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Cosmos Laundromat: First Cycle",
+   "by": "Blender Foundation",
+   "license": "CC BY 3.0",
+   "url": "https://gooseberry.blender.org/about/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Glass Half",
+   "by": "Blender Foundation",
+   "license": "CC BY 4.0",
+   "url": "https://studio.blender.org/projects/glass-half/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "The Daily Dweebs",
+   "by": "Blender Foundation",
+   "license": "CC BY 4.0",
+   "url": "https://studio.blender.org/projects/dailydweebs/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Hero",
+   "by": "Blender Foundation",
+   "license": "CC BY 4.0",
+   "url": "https://studio.blender.org/projects/hero/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Spring",
+   "by": "Blender Foundation",
+   "license": "CC BY 4.0",
+   "url": "https://studio.blender.org/projects/spring/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Coffee Run",
+   "by": "Blender Foundation",
+   "license": "CC BY 4.0",
+   "url": "https://studio.blender.org/projects/coffee-run/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Sprite Fright",
+   "by": "Blender Foundation",
+   "license": "CC BY 4.0",
+   "url": "https://studio.blender.org/projects/sprite-fright/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Charge",
+   "by": "Blender Foundation",
+   "license": "CC BY 4.0",
+   "url": "https://studio.blender.org/projects/charge/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Wing It!",
+   "by": "Blender Foundation",
+   "license": "CC BY 4.0",
+   "url": "https://studio.blender.org/projects/wing-it/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Singularity",
+   "by": "Blender Foundation",
+   "license": "CC BY 4.0",
+   "url": "https://studio.blender.org/projects/singularity/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Sita Sings the Blues",
+   "by": "Nina Paley",
+   "license": "CC0",
+   "url": "https://www.sitasingstheblues.com/",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Caminandes: Llama Drama",
+   "license": "CC BY 3.0",
+   "by": "Pablo Vazquez, Beorn Leonard and Francesco Siddi",
+   "url": "https://archive.org/details/Caminandes1LlamaDrama",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Caminandes: Gran Dillama",
+   "license": "CC BY 4.0",
+   "by": "Blender Foundation",
+   "url": "https://studio.blender.org/projects/caminandes-2/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Caminandes: Llamigos",
+   "license": "CC BY 4.0",
+   "by": "Blender Foundation",
+   "url": "https://studio.blender.org/projects/caminandes-3/",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "Stills cropped and resized, with our own title lettering."
+  },
+  {
+   "title": "Pride and Prejudice (cover)",
+   "by": "Standard Ebooks",
+   "license": "CC0",
+   "url": "https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Resized."
+  },
+  {
+   "title": "Frankenstein (cover)",
+   "by": "Standard Ebooks",
+   "license": "CC0",
+   "url": "https://standardebooks.org/ebooks/mary-shelley/frankenstein",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Resized."
+  },
+  {
+   "title": "Moby-Dick (cover)",
+   "by": "Standard Ebooks",
+   "license": "CC0",
+   "url": "https://standardebooks.org/ebooks/herman-melville/moby-dick",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Resized."
+  },
+  {
+   "title": "The Time Machine (cover)",
+   "by": "Standard Ebooks",
+   "license": "CC0",
+   "url": "https://standardebooks.org/ebooks/h-g-wells/the-time-machine",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Resized."
+  },
+  {
+   "title": "Dracula (cover)",
+   "by": "Standard Ebooks",
+   "license": "CC0",
+   "url": "https://standardebooks.org/ebooks/bram-stoker/dracula",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Resized."
+  },
+  {
+   "title": "The Adventures of Sherlock Holmes (cover)",
+   "by": "Standard Ebooks",
+   "license": "CC0",
+   "url": "https://standardebooks.org/ebooks/arthur-conan-doyle/the-adventures-of-sherlock-holmes",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Resized."
+  },
+  {
+   "title": "Alice's Adventures in Wonderland (cover)",
+   "by": "Standard Ebooks",
+   "license": "CC0",
+   "url": "https://standardebooks.org/ebooks/lewis-carroll/alices-adventures-in-wonderland",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Resized."
+  },
+  {
+   "title": "Treasure Island (cover)",
+   "by": "Standard Ebooks",
+   "license": "CC0",
+   "url": "https://standardebooks.org/ebooks/robert-louis-stevenson/treasure-island",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changes": "Resized."
+  },
+  {
+   "title": "Title lettering fonts",
+   "by": "Roboto (Apache 2.0), Archivo Narrow, Orbitron, Rajdhani and Press Start 2P (SIL OFL 1.1)",
+   "license": "Apache 2.0 / OFL 1.1",
+   "url": "https://fonts.google.com/",
+   "licenseUrl": "https://openfontlicense.org/"
+  }
+ ],
+ "views": [
+  {
+   "Id": "c1d6fff7eadef349c51b1426219de6ce",
+   "Name": "Movies",
+   "Type": "CollectionFolder",
+   "CollectionType": "movies",
+   "IsFolder": true,
+   "ImageTags": {
+    "Primary": "b7f0e05a590e3b9c353749c455efcd3b"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Id": "e7c556276e696931df939e42df20e1e5",
+   "Name": "Shows",
+   "Type": "CollectionFolder",
+   "CollectionType": "tvshows",
+   "IsFolder": true,
+   "ImageTags": {
+    "Primary": "fd033a40c9166c5d3f904c37e28f46c3"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Id": "3e85328a3cf74a12f63bc3b43c14d62b",
+   "Name": "Music",
+   "Type": "CollectionFolder",
+   "CollectionType": "music",
+   "IsFolder": true,
+   "ImageTags": {
+    "Primary": "bf156a6599e1980b460a80316163523b"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Id": "ea41437212167588ea37729bf52742bd",
+   "Name": "Books",
+   "Type": "CollectionFolder",
+   "CollectionType": "books",
+   "IsFolder": true,
+   "ImageTags": {
+    "Primary": "67dcf23f3ca912dc627f0f3fa0ebaf18"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Id": "c980b94af884a47fc8e371c2f19ac449",
+   "Name": "Live TV",
+   "Type": "UserView",
+   "CollectionType": "livetv",
+   "IsFolder": true,
+   "ImageTags": {
+    "Primary": "84cf3ba94553f2a6181b87562e350684"
+   },
+   "BackdropImageTags": []
+  }
+ ],
+ "items": [
+  {
+   "Name": "Elephants Dream",
+   "Id": "f2093ff2ee20dbb4c66cdb36138a0ad4",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "elephants dream",
+   "DateCreated": "2026-08-27T09:00:00.0000000Z",
+   "PremiereDate": "2006-03-24T00:00:00.0000000Z",
+   "ProductionYear": 2006,
+   "OfficialRating": "PG",
+   "CommunityRating": 6.4,
+   "RunTimeTicks": 6540000000,
+   "Overview": "Deep inside an endless, humming machine, old Proog leads young Emo from one impossible room to the next and insists he alone knows how the place works. Emo starts to see it differently, and their quarrel grows into something neither of them can control.",
+   "Taglines": [
+    "Trust the machine. Or don't."
+   ],
+   "Genres": [
+    "Animation",
+    "Science Fiction",
+    "Fantasy"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Science Fiction",
+     "Id": "5ab15a17b396579d8ef16a09098d4a3e"
+    },
+    {
+     "Name": "Fantasy",
+     "Id": "745ccea3390e55da86136bb80fce625f"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Foundation",
+     "Id": "eac004e467a7d01e9c23e937ee33d48e"
+    }
+   ],
+   "People": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 1,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "f2093ff2ee20dbb4c66cdb36138a0ad4",
+    "ItemId": "f2093ff2ee20dbb4c66cdb36138a0ad4",
+    "LastPlayedDate": "2026-09-14T20:12:00Z"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "f2093ff2ee20dbb4c66cdb36138a0ad4",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Elephants Dream",
+     "IsRemote": false,
+     "RunTimeTicks": 6540000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "1.78:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "04d1db5414373342e7c88a75fc453a8f",
+    "Logo": "f7125cdf023033ba9a71596dc576151d"
+   },
+   "BackdropImageTags": [
+    "6f375cd827fda3350ddfbce6bcdf6578"
+   ]
+  },
+  {
+   "Name": "Big Buck Bunny",
+   "Id": "83673628fa563410149c1b36066d04b4",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "big buck bunny",
+   "DateCreated": "2026-09-03T09:00:00.0000000Z",
+   "PremiereDate": "2008-04-10T00:00:00.0000000Z",
+   "ProductionYear": 2008,
+   "OfficialRating": "G",
+   "CommunityRating": 7.2,
+   "RunTimeTicks": 5960000000,
+   "Overview": "A big, good-natured rabbit only wants a quiet, sunny morning in the meadow. When three troublemaking rodents pick on him and the smallest creatures of the forest, he trades his gentle ways for a revenge plan built from vines, rocks and sharpened sticks.",
+   "Taglines": [
+    "Payback has never been this fluffy."
+   ],
+   "Genres": [
+    "Animation",
+    "Comedy",
+    "Family"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Comedy",
+     "Id": "1a703bdaad2c28efffad1ce12d4982cf"
+    },
+    {
+     "Name": "Family",
+     "Id": "fc1baa35f19a6f62bb496e00070479c4"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Foundation",
+     "Id": "eac004e467a7d01e9c23e937ee33d48e"
+    }
+   ],
+   "People": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 3,
+    "IsFavorite": true,
+    "Played": true,
+    "Key": "83673628fa563410149c1b36066d04b4",
+    "ItemId": "83673628fa563410149c1b36066d04b4",
+    "LastPlayedDate": "2026-10-12T17:40:00Z"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "83673628fa563410149c1b36066d04b4",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Big Buck Bunny",
+     "IsRemote": false,
+     "RunTimeTicks": 5960000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "1.78:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "b7273e7143f3b055f2b7136dc96d6980",
+    "Logo": "aca7d709c4a7ead844965f700c7065ba"
+   },
+   "BackdropImageTags": [
+    "91db94b6f53819a4aeafae83b83fe61f"
+   ]
+  },
+  {
+   "Name": "Sintel",
+   "Id": "3ea15c012f91f32e3cf9bdc68a7bda35",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "sintel",
+   "DateCreated": "2026-09-10T09:00:00.0000000Z",
+   "PremiereDate": "2010-09-27T00:00:00.0000000Z",
+   "ProductionYear": 2010,
+   "OfficialRating": "PG-13",
+   "CommunityRating": 7.4,
+   "RunTimeTicks": 8880000000,
+   "Overview": "A lone young woman crosses snowfields, crowded markets and barren cliffs in search of the baby dragon she once rescued and raised. The journey costs her more than she knows, and the answer waiting at the end of it is not the one she hoped for.",
+   "Taglines": [
+    "Some searches never really end."
+   ],
+   "Genres": [
+    "Animation",
+    "Fantasy",
+    "Adventure"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Fantasy",
+     "Id": "745ccea3390e55da86136bb80fce625f"
+    },
+    {
+     "Name": "Adventure",
+     "Id": "37ec471c4b9b53af5ca1aa37e83b0ad4"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Foundation",
+     "Id": "eac004e467a7d01e9c23e937ee33d48e"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Colin Levy",
+     "Id": "8f4562a057facf6f5941325014c32ab6",
+     "Role": "Director",
+     "Type": "Director"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 4084800000,
+    "PlayCount": 0,
+    "IsFavorite": true,
+    "Played": false,
+    "Key": "3ea15c012f91f32e3cf9bdc68a7bda35",
+    "ItemId": "3ea15c012f91f32e3cf9bdc68a7bda35",
+    "PlayedPercentage": 46,
+    "LastPlayedDate": "2026-11-29T20:41:00Z"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "3ea15c012f91f32e3cf9bdc68a7bda35",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Sintel",
+     "IsRemote": false,
+     "RunTimeTicks": 8880000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 818,
+       "AspectRatio": "2.35:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "Language": "eng",
+       "DisplayTitle": "English - AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "ca9650f4c5a49b9364291b82c797fad8",
+    "Logo": "27f74132fc3de8a5213439dd94f901ad"
+   },
+   "BackdropImageTags": [
+    "692e7fa5c84f5120902aa1691b8adfb4"
+   ]
+  },
+  {
+   "Name": "Cosmos Laundromat: First Cycle",
+   "Id": "6bac6d3b6bc8eb6815b35584edac0848",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "cosmos laundromat",
+   "DateCreated": "2026-09-17T09:00:00.0000000Z",
+   "ProductionYear": 2015,
+   "OfficialRating": "PG-13",
+   "CommunityRating": 7,
+   "RunTimeTicks": 7300000000,
+   "Overview": "On a windswept island, a weary sheep named Franck is ready to give up on everything. Then a smooth-talking stranger called Victor turns up with an offer of brand new lives, and the first one looks nothing like the island.",
+   "Taglines": [
+    "Every life deserves a second spin."
+   ],
+   "Genres": [
+    "Animation",
+    "Science Fiction",
+    "Drama"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Science Fiction",
+     "Id": "5ab15a17b396579d8ef16a09098d4a3e"
+    },
+    {
+     "Name": "Drama",
+     "Id": "bf1edef2a3bbc39e82e53f5f38b7dbe6"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Institute",
+     "Id": "00c02e064d07e121f7a6b711e6e0d14d"
+    }
+   ],
+   "People": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 2044000000,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "6bac6d3b6bc8eb6815b35584edac0848",
+    "ItemId": "6bac6d3b6bc8eb6815b35584edac0848",
+    "PlayedPercentage": 28,
+    "LastPlayedDate": "2026-11-28T21:10:00Z"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "6bac6d3b6bc8eb6815b35584edac0848",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Cosmos Laundromat: First Cycle",
+     "IsRemote": false,
+     "RunTimeTicks": 7300000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 804,
+       "AspectRatio": "2.39:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "Language": "eng",
+       "DisplayTitle": "English - AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "bc04ff0c847943e50c70524e960a5f30",
+    "Logo": "76579e10fccf5af572bff88612b99149"
+   },
+   "BackdropImageTags": [
+    "534dab98fea5a3528b8d6c4c93dbbd29"
+   ]
+  },
+  {
+   "Name": "Glass Half",
+   "Id": "9f57ea1e20432503842bc3a7bcac156e",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "glass half",
+   "DateCreated": "2026-09-24T09:00:00.0000000Z",
+   "ProductionYear": 2015,
+   "OfficialRating": "PG",
+   "CommunityRating": 6.6,
+   "RunTimeTicks": 1930000000,
+   "Overview": "Two self-appointed art experts stroll through a gallery and can't agree on a single piece. Every painting sets off a louder argument and a wilder daydream, and the other visitors are caught in the crossfire.",
+   "Taglines": [
+    "Everyone's a critic."
+   ],
+   "Genres": [
+    "Animation",
+    "Comedy"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Comedy",
+     "Id": "1a703bdaad2c28efffad1ce12d4982cf"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Institute",
+     "Id": "00c02e064d07e121f7a6b711e6e0d14d"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Beorn Leonard",
+     "Id": "3fd38d01578f6bcaf8845fb7daa459df",
+     "Role": "Director",
+     "Type": "Director"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 2,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "9f57ea1e20432503842bc3a7bcac156e",
+    "ItemId": "9f57ea1e20432503842bc3a7bcac156e",
+    "LastPlayedDate": "2026-10-30T19:02:00Z"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "9f57ea1e20432503842bc3a7bcac156e",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Glass Half",
+     "IsRemote": false,
+     "RunTimeTicks": 1930000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "1.78:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "29358c219526235e7f6931b2bb850245",
+    "Logo": "b145d027605d6ca4fd25340acfe9642d"
+   },
+   "BackdropImageTags": [
+    "09412963da1d5c119057f107e3c4f01a"
+   ]
+  },
+  {
+   "Name": "The Daily Dweebs",
+   "Id": "27f384ddb529ea65a58a89ad4749d97d",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "daily dweebs",
+   "DateCreated": "2026-10-01T09:00:00.0000000Z",
+   "ProductionYear": 2017,
+   "OfficialRating": "G",
+   "CommunityRating": 6.8,
+   "RunTimeTicks": 600000000,
+   "Overview": "Dixey the dog has a food bowl, a backyard and a very short fuse. When a chicken wanders onto the deck at dinnertime, a perfectly ordinary evening turns into a one-minute emotional rollercoaster.",
+   "Taglines": [
+    "Dinner is serious business."
+   ],
+   "Genres": [
+    "Animation",
+    "Comedy",
+    "Family"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Comedy",
+     "Id": "1a703bdaad2c28efffad1ce12d4982cf"
+    },
+    {
+     "Name": "Family",
+     "Id": "fc1baa35f19a6f62bb496e00070479c4"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Institute",
+     "Id": "00c02e064d07e121f7a6b711e6e0d14d"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Hjalti Hjalmarsson",
+     "Id": "4cc7e605266fc66246c29e998aeb694d",
+     "Role": "Director",
+     "Type": "Director"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 4,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "27f384ddb529ea65a58a89ad4749d97d",
+    "ItemId": "27f384ddb529ea65a58a89ad4749d97d",
+    "LastPlayedDate": "2026-11-02T08:15:00Z"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "27f384ddb529ea65a58a89ad4749d97d",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "The Daily Dweebs",
+     "IsRemote": false,
+     "RunTimeTicks": 600000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "1.78:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "63c0f0d5ab166c943f5ab7a2662adeea",
+    "Logo": "0f86c29b95f7f0285069e7ee3dc7082b"
+   },
+   "BackdropImageTags": [
+    "effe2976ebf9b1f0deebbd81002269bd"
+   ]
+  },
+  {
+   "Name": "Hero",
+   "Id": "7aae0316ea83decbfa9aae3e57212c52",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "hero",
+   "DateCreated": "2026-10-08T09:00:00.0000000Z",
+   "ProductionYear": 2018,
+   "OfficialRating": "PG",
+   "CommunityRating": 6.9,
+   "RunTimeTicks": 2370000000,
+   "Overview": "A young pilot is sent off with full honors to face an enemy squadron above the clouds. Drawn by hand inside Blender, his story moves from a solemn farewell to a frantic dogfight and a long walk home across the desert.",
+   "Taglines": [
+    "Hand drawn. Sky high."
+   ],
+   "Genres": [
+    "Animation",
+    "Action",
+    "Adventure"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Action",
+     "Id": "c2314b8c28d93eb2bfa3f142d4b9bde4"
+    },
+    {
+     "Name": "Adventure",
+     "Id": "37ec471c4b9b53af5ca1aa37e83b0ad4"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Institute",
+     "Id": "00c02e064d07e121f7a6b711e6e0d14d"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Daniel Martinez Lara",
+     "Id": "ade82c60bb96986a9befa887ce7a0061",
+     "Role": "Director",
+     "Type": "Director"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 1,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "7aae0316ea83decbfa9aae3e57212c52",
+    "ItemId": "7aae0316ea83decbfa9aae3e57212c52",
+    "LastPlayedDate": "2026-11-08T21:30:00Z"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "7aae0316ea83decbfa9aae3e57212c52",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Hero",
+     "IsRemote": false,
+     "RunTimeTicks": 2370000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 804,
+       "AspectRatio": "2.39:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "53845680d78128952fc54a6b2086173a",
+    "Logo": "7125063ba4649aa756de9dff980b3d40"
+   },
+   "BackdropImageTags": [
+    "e4c9546cfa451a6e3decc940caaa4b1d"
+   ]
+  },
+  {
+   "Name": "Spring",
+   "Id": "22c8204f77cd15fc33e23ff1780e3015",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "spring",
+   "DateCreated": "2026-10-15T09:00:00.0000000Z",
+   "ProductionYear": 2019,
+   "OfficialRating": "PG",
+   "CommunityRating": 7.5,
+   "RunTimeTicks": 4640000000,
+   "Overview": "High in the mountains, a young shepherd girl and her loyal dog are pulled into a dark forest ruled by ancient spirits. To bring the seasons back, she has to stand up to the oldest of them.",
+   "Taglines": [
+    "Winter has to end somewhere."
+   ],
+   "Genres": [
+    "Animation",
+    "Fantasy",
+    "Family"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Fantasy",
+     "Id": "745ccea3390e55da86136bb80fce625f"
+    },
+    {
+     "Name": "Family",
+     "Id": "fc1baa35f19a6f62bb496e00070479c4"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Animation Studio",
+     "Id": "6447c6bec3d1634def1aca8266ab837a"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Andy Goralczyk",
+     "Id": "891123e12fd42be9f2a9c90f9c0100c9",
+     "Role": "Director",
+     "Type": "Director"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 2923200000,
+    "PlayCount": 0,
+    "IsFavorite": true,
+    "Played": false,
+    "Key": "22c8204f77cd15fc33e23ff1780e3015",
+    "ItemId": "22c8204f77cd15fc33e23ff1780e3015",
+    "PlayedPercentage": 63,
+    "LastPlayedDate": "2026-11-27T19:05:00Z"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "22c8204f77cd15fc33e23ff1780e3015",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Spring",
+     "IsRemote": false,
+     "RunTimeTicks": 4640000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 804,
+       "AspectRatio": "2.39:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "42d063e63e03971c0a93140cb8218ac8",
+    "Logo": "cb749c4a7035e1155a0441d52df050ea"
+   },
+   "BackdropImageTags": [
+    "bc55eab786aedf4d3d6dd946eca84e36"
+   ]
+  },
+  {
+   "Name": "Coffee Run",
+   "Id": "d10d895e72f6c8fc37d1eefc01c7fd6c",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "coffee run",
+   "DateCreated": "2026-10-22T09:00:00.0000000Z",
+   "PremiereDate": "2020-05-29T00:00:00.0000000Z",
+   "ProductionYear": 2020,
+   "OfficialRating": "PG",
+   "CommunityRating": 6.9,
+   "RunTimeTicks": 1840000000,
+   "Overview": "Wired on far too much coffee, a young woman sprints through the city, and every street she crosses pulls her back into a moment from a relationship she can't quite let go of.",
+   "Taglines": [
+    "One more cup. One more memory."
+   ],
+   "Genres": [
+    "Animation",
+    "Drama",
+    "Romance"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Drama",
+     "Id": "bf1edef2a3bbc39e82e53f5f38b7dbe6"
+    },
+    {
+     "Name": "Romance",
+     "Id": "de435c417daa27e5fe46c9fa410978f9"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Studio",
+     "Id": "f110d092fffe08b064dc38d6ae2b77f5"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Hjalti Hjalmarsson",
+     "Id": "4cc7e605266fc66246c29e998aeb694d",
+     "Role": "Director",
+     "Type": "Director"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 2,
+    "IsFavorite": true,
+    "Played": true,
+    "Key": "d10d895e72f6c8fc37d1eefc01c7fd6c",
+    "ItemId": "d10d895e72f6c8fc37d1eefc01c7fd6c",
+    "LastPlayedDate": "2026-11-16T07:48:00Z"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "d10d895e72f6c8fc37d1eefc01c7fd6c",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Coffee Run",
+     "IsRemote": false,
+     "RunTimeTicks": 1840000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 804,
+       "AspectRatio": "2.39:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "daf5cfb2a8d7cfa421d736f6dc14d9bc",
+    "Logo": "e315c9d0e7acdded3f9372f50472a734"
+   },
+   "BackdropImageTags": [
+    "48f13c2d79d0b6b8ec53b5729c0cdc86"
+   ]
+  },
+  {
+   "Name": "Sprite Fright",
+   "Id": "0d602346674c5cafa47548281a0538f0",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "sprite fright",
+   "DateCreated": "2026-11-05T09:00:00.0000000Z",
+   "ProductionYear": 2021,
+   "OfficialRating": "PG-13",
+   "CommunityRating": 7.3,
+   "RunTimeTicks": 6300000000,
+   "Overview": "A group of loud, careless teenagers sets up camp deep in a quiet forest and meets the tiny mushroom folk who live there. The sprites seem adorable at first, right up until the campers start trashing their home.",
+   "Taglines": [
+    "Leave no trace. Seriously."
+   ],
+   "Genres": [
+    "Animation",
+    "Horror",
+    "Comedy"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Horror",
+     "Id": "f116b84c382955006e068b6a4f451740"
+    },
+    {
+     "Name": "Comedy",
+     "Id": "1a703bdaad2c28efffad1ce12d4982cf"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Studio",
+     "Id": "f110d092fffe08b064dc38d6ae2b77f5"
+    }
+   ],
+   "People": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "0d602346674c5cafa47548281a0538f0",
+    "ItemId": "0d602346674c5cafa47548281a0538f0"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "0d602346674c5cafa47548281a0538f0",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Sprite Fright",
+     "IsRemote": false,
+     "RunTimeTicks": 6300000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 804,
+       "AspectRatio": "2.39:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "ef0dc77e632e1c8790b7b800342bc4da",
+    "Logo": "f777dce1696f5115d9b697ee2243b8f0"
+   },
+   "BackdropImageTags": [
+    "c5615f8ac7b3acc9943b09f8fa3cf71e"
+   ]
+  },
+  {
+   "Name": "Charge",
+   "Id": "3cd2f68200a4a2f0aebce51733d62bfd",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "charge",
+   "DateCreated": "2026-11-12T09:00:00.0000000Z",
+   "PremiereDate": "2022-12-15T00:00:00.0000000Z",
+   "ProductionYear": 2022,
+   "OfficialRating": "PG-13",
+   "CommunityRating": 7.1,
+   "RunTimeTicks": 2630000000,
+   "Overview": "In a city starved of energy, an old man breaks into a heavily guarded battery plant to steal just enough power to get by. Getting in is the easy part. Getting out past a relentless security droid is not.",
+   "Taglines": [
+    "Power has a price."
+   ],
+   "Genres": [
+    "Animation",
+    "Science Fiction",
+    "Action"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Science Fiction",
+     "Id": "5ab15a17b396579d8ef16a09098d4a3e"
+    },
+    {
+     "Name": "Action",
+     "Id": "c2314b8c28d93eb2bfa3f142d4b9bde4"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Studio",
+     "Id": "f110d092fffe08b064dc38d6ae2b77f5"
+    }
+   ],
+   "People": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "3cd2f68200a4a2f0aebce51733d62bfd",
+    "ItemId": "3cd2f68200a4a2f0aebce51733d62bfd"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "3cd2f68200a4a2f0aebce51733d62bfd",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Charge",
+     "IsRemote": false,
+     "RunTimeTicks": 2630000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 804,
+       "AspectRatio": "2.39:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "06976b9b276ed6aacbd32a6681fb4d80",
+    "Logo": "42fa962f80904f68d99efe6baec4cd7a"
+   },
+   "BackdropImageTags": [
+    "6c49269619d83d1582b1f5fb6a5eaf8b"
+   ]
+  },
+  {
+   "Name": "Wing It!",
+   "Id": "96f6ef10821bcf150e11c15979227aa7",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "wing it",
+   "DateCreated": "2026-11-20T09:00:00.0000000Z",
+   "ProductionYear": 2023,
+   "OfficialRating": "G",
+   "CommunityRating": 7,
+   "RunTimeTicks": 2380000000,
+   "Overview": "A fussy cat engineer is quietly finishing a homemade space shuttle in the barn when an overexcited dog decides to help. One wrong lever later, both of them are rocketing into the sky with no idea how to land.",
+   "Taglines": [
+    "Some assembly required."
+   ],
+   "Genres": [
+    "Animation",
+    "Comedy",
+    "Family"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Comedy",
+     "Id": "1a703bdaad2c28efffad1ce12d4982cf"
+    },
+    {
+     "Name": "Family",
+     "Id": "fc1baa35f19a6f62bb496e00070479c4"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Studio",
+     "Id": "f110d092fffe08b064dc38d6ae2b77f5"
+    }
+   ],
+   "People": [],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": true,
+    "Played": false,
+    "Key": "96f6ef10821bcf150e11c15979227aa7",
+    "ItemId": "96f6ef10821bcf150e11c15979227aa7"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "96f6ef10821bcf150e11c15979227aa7",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Wing It!",
+     "IsRemote": false,
+     "RunTimeTicks": 2380000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "1.78:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "c804e9e97baa65d0b270fff8271966cf",
+    "Logo": "197ac899423bfe13ad934addbff2a160"
+   },
+   "BackdropImageTags": [
+    "c6dceaa76e83d0369652c773bcf61de4"
+   ]
+  },
+  {
+   "Name": "Singularity",
+   "Id": "bf875083cb76d9213d2df7762a7ae915",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "singularity",
+   "DateCreated": "2026-11-28T09:00:00.0000000Z",
+   "ProductionYear": 2026,
+   "OfficialRating": "PG",
+   "CommunityRating": 7.6,
+   "RunTimeTicks": 3910000000,
+   "Overview": "Born on a frozen world in the early days of the universe, a tiny space critter watches his home vanish into a black hole. Drifting through the dark, he stumbles on a glowing community of strange creatures and the enormous being that keeps watch over them.",
+   "Taglines": [
+    "Even the smallest light finds its way."
+   ],
+   "Genres": [
+    "Animation",
+    "Science Fiction",
+    "Adventure"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Science Fiction",
+     "Id": "5ab15a17b396579d8ef16a09098d4a3e"
+    },
+    {
+     "Name": "Adventure",
+     "Id": "37ec471c4b9b53af5ca1aa37e83b0ad4"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Studio",
+     "Id": "f110d092fffe08b064dc38d6ae2b77f5"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Andy Goralczyk",
+     "Id": "891123e12fd42be9f2a9c90f9c0100c9",
+     "Role": "Director",
+     "Type": "Director"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "bf875083cb76d9213d2df7762a7ae915",
+    "ItemId": "bf875083cb76d9213d2df7762a7ae915"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "bf875083cb76d9213d2df7762a7ae915",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Singularity",
+     "IsRemote": false,
+     "RunTimeTicks": 3910000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 804,
+       "AspectRatio": "2.39:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "a6767b3b6212e71e6bbffb52932bdbec",
+    "Logo": "e7f948c15951313aab7e72461e04f378"
+   },
+   "BackdropImageTags": [
+    "529bb2b3af8611814d54c440836f11bd"
+   ]
+  },
+  {
+   "Name": "Sita Sings the Blues",
+   "Id": "395e3de46cd964533add512d4fde8ae0",
+   "Type": "Movie",
+   "ParentId": "c1d6fff7eadef349c51b1426219de6ce",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "SortName": "sita sings the blues",
+   "DateCreated": "2026-10-29T09:00:00.0000000Z",
+   "ProductionYear": 2008,
+   "OfficialRating": "PG-13",
+   "CommunityRating": 7.6,
+   "RunTimeTicks": 48910000000,
+   "Overview": "The goddess Sita stays devoted to her husband Rama even as he doubts her at every turn. Her story from the Ramayana is told with shadow puppets, painted miniatures and 1920s jazz records, side by side with a present-day animator going through a heartbreak of her own.",
+   "Taglines": [
+    "An ancient epic. A modern heartbreak."
+   ],
+   "Genres": [
+    "Animation",
+    "Music",
+    "Comedy",
+    "Drama"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Music",
+     "Id": "325911759d04d4991afb37e544d12281"
+    },
+    {
+     "Name": "Comedy",
+     "Id": "1a703bdaad2c28efffad1ce12d4982cf"
+    },
+    {
+     "Name": "Drama",
+     "Id": "bf1edef2a3bbc39e82e53f5f38b7dbe6"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Nina Paley",
+     "Id": "edea9283d63d4d42fcf0744238f42fd6"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Nina Paley",
+     "Id": "255301bfc0666e87ecda79357a123913",
+     "Role": "Director",
+     "Type": "Director"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "CanDelete": false,
+   "CanDownload": false,
+   "HasSubtitles": false,
+   "UserData": {
+    "PlaybackPositionTicks": 18096700000,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "395e3de46cd964533add512d4fde8ae0",
+    "ItemId": "395e3de46cd964533add512d4fde8ae0",
+    "PlayedPercentage": 37,
+    "LastPlayedDate": "2026-11-25T22:30:00Z"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "395e3de46cd964533add512d4fde8ae0",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Sita Sings the Blues",
+     "IsRemote": false,
+     "RunTimeTicks": 48910000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "1.78:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "Language": "eng",
+       "DisplayTitle": "English - AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "6a0752c952878d5e5c87b7aeacb468dd",
+    "Logo": "a40c8d960db52530bdebefae33fab891"
+   },
+   "BackdropImageTags": [
+    "d8362d449cf339fb48a47df33226a43e"
+   ]
+  },
+  {
+   "Name": "Caminandes",
+   "Id": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "Type": "Series",
+   "ParentId": "e7c556276e696931df939e42df20e1e5",
+   "IsFolder": true,
+   "SortName": "caminandes",
+   "DateCreated": "2026-11-18T09:00:00.0000000Z",
+   "ProductionYear": 2013,
+   "EndDate": "2016-12-31T00:00:00.0000000Z",
+   "Status": "Ended",
+   "OfficialRating": "TV-G",
+   "CommunityRating": 7.3,
+   "Overview": "Koro is a stubborn young llama from the Patagonian hills, and whatever he wants always seems to be on the other side of something. These short, wordless cartoons follow his schemes to get there, which almost never go to plan.",
+   "Genres": [
+    "Animation",
+    "Comedy",
+    "Family"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Animation",
+     "Id": "438ce22ed49cb1f98e255371900f0b72"
+    },
+    {
+     "Name": "Comedy",
+     "Id": "1a703bdaad2c28efffad1ce12d4982cf"
+    },
+    {
+     "Name": "Family",
+     "Id": "fc1baa35f19a6f62bb496e00070479c4"
+    }
+   ],
+   "Studios": [
+    {
+     "Name": "Blender Institute",
+     "Id": "00c02e064d07e121f7a6b711e6e0d14d"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Pablo Vazquez",
+     "Id": "eee96b9a87d9d19885cf460fd2061778",
+     "Role": "Director",
+     "Type": "Director"
+    }
+   ],
+   "RunTimeTicks": 1300000000,
+   "ChildCount": 2,
+   "RecursiveItemCount": 3,
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": true,
+    "Played": false,
+    "Key": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+    "ItemId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+    "UnplayedItemCount": 2,
+    "PlayedPercentage": 33.3
+   },
+   "ImageTags": {
+    "Primary": "553c4b841ec72c0bdf5b8ee353ad8788",
+    "Logo": "d5dd954b940996c2f0dcaa9b24df8368"
+   },
+   "BackdropImageTags": [
+    "b471e5e557fdce1ee8e8584f252dee59"
+   ]
+  },
+  {
+   "Name": "Season 1",
+   "Id": "006911bbd7bc8cc63e24e7abeb20ffde",
+   "Type": "Season",
+   "ParentId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "IsFolder": true,
+   "IndexNumber": 1,
+   "ProductionYear": 2013,
+   "DateCreated": "2026-11-18T09:00:00.0000000Z",
+   "ChildCount": 2,
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "SeriesId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "SeriesName": "Caminandes",
+   "SeriesPrimaryImageTag": "553c4b841ec72c0bdf5b8ee353ad8788",
+   "ParentBackdropItemId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "ParentBackdropImageTags": [
+    "b471e5e557fdce1ee8e8584f252dee59"
+   ],
+   "ParentLogoItemId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "ParentLogoImageTag": "d5dd954b940996c2f0dcaa9b24df8368",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "006911bbd7bc8cc63e24e7abeb20ffde",
+    "ItemId": "006911bbd7bc8cc63e24e7abeb20ffde",
+    "UnplayedItemCount": 1
+   },
+   "ImageTags": {
+    "Primary": "fba0bbeaf71079620caacdddfe79f67e"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Llama Drama",
+   "Id": "163106b432f0d9137c49b48291bf4f0e",
+   "Type": "Episode",
+   "ParentId": "006911bbd7bc8cc63e24e7abeb20ffde",
+   "SeasonId": "006911bbd7bc8cc63e24e7abeb20ffde",
+   "SeasonName": "Season 1",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "IndexNumber": 1,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2013,
+   "DateCreated": "2026-11-18T09:00:00.0000000Z",
+   "OfficialRating": "TV-G",
+   "RunTimeTicks": 900000000,
+   "Overview": "All Koro wants is to reach the far side of a lonely desert road. It should take seconds, but the road has a talent for getting in his way.",
+   "PrimaryImageAspectRatio": 1.7777777777777777,
+   "SeriesId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "SeriesName": "Caminandes",
+   "SeriesPrimaryImageTag": "553c4b841ec72c0bdf5b8ee353ad8788",
+   "ParentBackdropItemId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "ParentBackdropImageTags": [
+    "b471e5e557fdce1ee8e8584f252dee59"
+   ],
+   "ParentLogoItemId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "ParentLogoImageTag": "d5dd954b940996c2f0dcaa9b24df8368",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 1,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "163106b432f0d9137c49b48291bf4f0e",
+    "ItemId": "163106b432f0d9137c49b48291bf4f0e",
+    "LastPlayedDate": "2026-11-29T18:02:00Z"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "163106b432f0d9137c49b48291bf4f0e",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Llama Drama",
+     "IsRemote": false,
+     "RunTimeTicks": 900000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "1.78:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "7ba6c3a071ea49e52419b7829ca73e69"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Gran Dillama",
+   "Id": "4272d9ed54b33bcaf8fe3c2780308089",
+   "Type": "Episode",
+   "ParentId": "006911bbd7bc8cc63e24e7abeb20ffde",
+   "SeasonId": "006911bbd7bc8cc63e24e7abeb20ffde",
+   "SeasonName": "Season 1",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "IndexNumber": 2,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2013,
+   "DateCreated": "2026-11-18T09:00:00.0000000Z",
+   "OfficialRating": "TV-G",
+   "RunTimeTicks": 1460000000,
+   "Overview": "The grass really is greener on the other side of the fence, and the fence is electric. Koro tries every trick he can think of to get through it.",
+   "PrimaryImageAspectRatio": 1.7777777777777777,
+   "SeriesId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "SeriesName": "Caminandes",
+   "SeriesPrimaryImageTag": "553c4b841ec72c0bdf5b8ee353ad8788",
+   "ParentBackdropItemId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "ParentBackdropImageTags": [
+    "b471e5e557fdce1ee8e8584f252dee59"
+   ],
+   "ParentLogoItemId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "ParentLogoImageTag": "d5dd954b940996c2f0dcaa9b24df8368",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "4272d9ed54b33bcaf8fe3c2780308089",
+    "ItemId": "4272d9ed54b33bcaf8fe3c2780308089"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "4272d9ed54b33bcaf8fe3c2780308089",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Gran Dillama",
+     "IsRemote": false,
+     "RunTimeTicks": 1460000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "1.78:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "9b208e622ff0b4886e0eeed7e42ff008"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Season 2",
+   "Id": "5858fdc8d04b3ab39c70b626e0ada091",
+   "Type": "Season",
+   "ParentId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "IsFolder": true,
+   "IndexNumber": 2,
+   "ProductionYear": 2016,
+   "DateCreated": "2026-11-18T09:00:00.0000000Z",
+   "ChildCount": 1,
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "SeriesId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "SeriesName": "Caminandes",
+   "SeriesPrimaryImageTag": "553c4b841ec72c0bdf5b8ee353ad8788",
+   "ParentBackdropItemId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "ParentBackdropImageTags": [
+    "b471e5e557fdce1ee8e8584f252dee59"
+   ],
+   "ParentLogoItemId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "ParentLogoImageTag": "d5dd954b940996c2f0dcaa9b24df8368",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "5858fdc8d04b3ab39c70b626e0ada091",
+    "ItemId": "5858fdc8d04b3ab39c70b626e0ada091",
+    "UnplayedItemCount": 1
+   },
+   "ImageTags": {
+    "Primary": "3037625053107aa497e8bfd51266172d"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Llamigos",
+   "Id": "b140e21c11eebbb623001b164acf5aba",
+   "Type": "Episode",
+   "ParentId": "5858fdc8d04b3ab39c70b626e0ada091",
+   "SeasonId": "5858fdc8d04b3ab39c70b626e0ada091",
+   "SeasonName": "Season 2",
+   "IsFolder": false,
+   "MediaType": "Video",
+   "VideoType": "VideoFile",
+   "LocationType": "FileSystem",
+   "IndexNumber": 1,
+   "ParentIndexNumber": 2,
+   "ProductionYear": 2016,
+   "DateCreated": "2026-11-18T09:00:00.0000000Z",
+   "OfficialRating": "TV-G",
+   "RunTimeTicks": 1500000000,
+   "Overview": "Winter has stripped the hills bare and Koro has his eye on the last berry around. So does Oti, a pushy little penguin, and only one of them can have it.",
+   "PrimaryImageAspectRatio": 1.7777777777777777,
+   "SeriesId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "SeriesName": "Caminandes",
+   "SeriesPrimaryImageTag": "553c4b841ec72c0bdf5b8ee353ad8788",
+   "ParentBackdropItemId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "ParentBackdropImageTags": [
+    "b471e5e557fdce1ee8e8584f252dee59"
+   ],
+   "ParentLogoItemId": "3f1b4a9801b930a8ebcb2fe1aac17bab",
+   "ParentLogoImageTag": "d5dd954b940996c2f0dcaa9b24df8368",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "b140e21c11eebbb623001b164acf5aba",
+    "ItemId": "b140e21c11eebbb623001b164acf5aba"
+   },
+   "MediaSources": [
+    {
+     "Protocol": "File",
+     "Id": "b140e21c11eebbb623001b164acf5aba",
+     "Type": "Default",
+     "Container": "mkv",
+     "Name": "Llamigos",
+     "IsRemote": false,
+     "RunTimeTicks": 1500000000,
+     "SupportsDirectPlay": true,
+     "SupportsDirectStream": true,
+     "SupportsTranscoding": true,
+     "VideoType": "VideoFile",
+     "Bitrate": 8192000,
+     "DefaultAudioStreamIndex": 1,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Index": 0,
+       "Codec": "h264",
+       "Profile": "High",
+       "Width": 1920,
+       "Height": 1080,
+       "AspectRatio": "1.78:1",
+       "BitRate": 8000000,
+       "RealFrameRate": 24,
+       "VideoRange": "SDR",
+       "IsDefault": true,
+       "DisplayTitle": "1080p H264 SDR"
+      },
+      {
+       "Type": "Audio",
+       "Index": 1,
+       "Codec": "aac",
+       "Channels": 2,
+       "ChannelLayout": "stereo",
+       "SampleRate": 48000,
+       "BitRate": 192000,
+       "IsDefault": true,
+       "DisplayTitle": "AAC - Stereo"
+      }
+     ]
+    }
+   ],
+   "ImageTags": {
+    "Primary": "07aab192d3f2c9eb3758047a30287090"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Neon Cartographers",
+   "Id": "ff8fa34fa74275928a1dce29f013da5f",
+   "Type": "MusicArtist",
+   "ParentId": "3e85328a3cf74a12f63bc3b43c14d62b",
+   "IsFolder": true,
+   "Overview": "A two-piece from a city that never quite sleeps, writing long-distance driving music on old analog gear.",
+   "Genres": [
+    "Synthwave",
+    "Electronic"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Synthwave",
+     "Id": "e85abdef81dd78330f4033b6e78a04bd"
+    },
+    {
+     "Name": "Electronic",
+     "Id": "349451332861a30fe30234b0482a6e66"
+    }
+   ],
+   "SortName": "neon cartographers",
+   "DateCreated": "2026-11-24T09:00:00.0000000Z",
+   "AlbumCount": 1,
+   "PrimaryImageAspectRatio": 1,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "ff8fa34fa74275928a1dce29f013da5f",
+    "ItemId": "ff8fa34fa74275928a1dce29f013da5f"
+   },
+   "ImageTags": {
+    "Primary": "e0061fd0c16d0b1cc17a62c69ebfa51d"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Night Routes",
+   "Id": "af6717ecd1626b1b90b68f1867ad7009",
+   "Type": "MusicAlbum",
+   "ParentId": "3e85328a3cf74a12f63bc3b43c14d62b",
+   "IsFolder": true,
+   "SortName": "night routes",
+   "DateCreated": "2026-11-24T09:00:00.0000000Z",
+   "ProductionYear": 2024,
+   "Genres": [
+    "Synthwave",
+    "Electronic"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Synthwave",
+     "Id": "e85abdef81dd78330f4033b6e78a04bd"
+    },
+    {
+     "Name": "Electronic",
+     "Id": "349451332861a30fe30234b0482a6e66"
+    }
+   ],
+   "AlbumArtist": "Neon Cartographers",
+   "AlbumArtists": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "Artists": [
+    "Neon Cartographers"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "ChildCount": 8,
+   "RunTimeTicks": 20320000000,
+   "PrimaryImageAspectRatio": 1,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": true,
+    "Played": false,
+    "Key": "af6717ecd1626b1b90b68f1867ad7009",
+    "ItemId": "af6717ecd1626b1b90b68f1867ad7009"
+   },
+   "ImageTags": {
+    "Primary": "f007eccf98042a92e07faa0b616f93e4"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Exit 41",
+   "Id": "8a1d7c8352a31029d6ddcb2bf531cf36",
+   "Type": "Audio",
+   "ParentId": "af6717ecd1626b1b90b68f1867ad7009",
+   "AlbumId": "af6717ecd1626b1b90b68f1867ad7009",
+   "Album": "Night Routes",
+   "AlbumArtist": "Neon Cartographers",
+   "AlbumArtists": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "Artists": [
+    "Neon Cartographers"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "IndexNumber": 1,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2024,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2320000000,
+   "Genres": [
+    "Synthwave",
+    "Electronic"
+   ],
+   "DateCreated": "2026-11-24T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "f007eccf98042a92e07faa0b616f93e4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 9,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "8a1d7c8352a31029d6ddcb2bf531cf36",
+    "ItemId": "8a1d7c8352a31029d6ddcb2bf531cf36",
+    "LastPlayedDate": "2026-11-24T21:10:00Z"
+   }
+  },
+  {
+   "Name": "Map of Lights",
+   "Id": "4df68dd17b54f67100c40bbfc2a15500",
+   "Type": "Audio",
+   "ParentId": "af6717ecd1626b1b90b68f1867ad7009",
+   "AlbumId": "af6717ecd1626b1b90b68f1867ad7009",
+   "Album": "Night Routes",
+   "AlbumArtist": "Neon Cartographers",
+   "AlbumArtists": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "Artists": [
+    "Neon Cartographers"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "IndexNumber": 2,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2024,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2680000000,
+   "Genres": [
+    "Synthwave",
+    "Electronic"
+   ],
+   "DateCreated": "2026-11-24T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "f007eccf98042a92e07faa0b616f93e4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 7,
+    "IsFavorite": true,
+    "Played": true,
+    "Key": "4df68dd17b54f67100c40bbfc2a15500",
+    "ItemId": "4df68dd17b54f67100c40bbfc2a15500",
+    "LastPlayedDate": "2026-11-24T21:11:00Z"
+   }
+  },
+  {
+   "Name": "Overpass",
+   "Id": "22e54ccf1f056f51e9b67da23a76f681",
+   "Type": "Audio",
+   "ParentId": "af6717ecd1626b1b90b68f1867ad7009",
+   "AlbumId": "af6717ecd1626b1b90b68f1867ad7009",
+   "Album": "Night Routes",
+   "AlbumArtist": "Neon Cartographers",
+   "AlbumArtists": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "Artists": [
+    "Neon Cartographers"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "IndexNumber": 3,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2024,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2010000000,
+   "Genres": [
+    "Synthwave",
+    "Electronic"
+   ],
+   "DateCreated": "2026-11-24T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "f007eccf98042a92e07faa0b616f93e4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 5,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "22e54ccf1f056f51e9b67da23a76f681",
+    "ItemId": "22e54ccf1f056f51e9b67da23a76f681",
+    "LastPlayedDate": "2026-11-24T21:12:00Z"
+   }
+  },
+  {
+   "Name": "Midnight Toll",
+   "Id": "965e14da4c8ddd52ef0ac2055b5d2dd2",
+   "Type": "Audio",
+   "ParentId": "af6717ecd1626b1b90b68f1867ad7009",
+   "AlbumId": "af6717ecd1626b1b90b68f1867ad7009",
+   "Album": "Night Routes",
+   "AlbumArtist": "Neon Cartographers",
+   "AlbumArtists": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "Artists": [
+    "Neon Cartographers"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "IndexNumber": 4,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2024,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2540000000,
+   "Genres": [
+    "Synthwave",
+    "Electronic"
+   ],
+   "DateCreated": "2026-11-24T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "f007eccf98042a92e07faa0b616f93e4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 3,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "965e14da4c8ddd52ef0ac2055b5d2dd2",
+    "ItemId": "965e14da4c8ddd52ef0ac2055b5d2dd2",
+    "LastPlayedDate": "2026-11-24T21:13:00Z"
+   }
+  },
+  {
+   "Name": "Low Fuel, High Hopes",
+   "Id": "eaa26d52498ce82edb12a964172ca342",
+   "Type": "Audio",
+   "ParentId": "af6717ecd1626b1b90b68f1867ad7009",
+   "AlbumId": "af6717ecd1626b1b90b68f1867ad7009",
+   "Album": "Night Routes",
+   "AlbumArtist": "Neon Cartographers",
+   "AlbumArtists": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "Artists": [
+    "Neon Cartographers"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "IndexNumber": 5,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2024,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2230000000,
+   "Genres": [
+    "Synthwave",
+    "Electronic"
+   ],
+   "DateCreated": "2026-11-24T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "f007eccf98042a92e07faa0b616f93e4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 1,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "eaa26d52498ce82edb12a964172ca342",
+    "ItemId": "eaa26d52498ce82edb12a964172ca342",
+    "LastPlayedDate": "2026-11-24T21:14:00Z"
+   }
+  },
+  {
+   "Name": "Coastline Grid",
+   "Id": "29c78055d5a23ce751390a28600a8159",
+   "Type": "Audio",
+   "ParentId": "af6717ecd1626b1b90b68f1867ad7009",
+   "AlbumId": "af6717ecd1626b1b90b68f1867ad7009",
+   "Album": "Night Routes",
+   "AlbumArtist": "Neon Cartographers",
+   "AlbumArtists": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "Artists": [
+    "Neon Cartographers"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "IndexNumber": 6,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2024,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2970000000,
+   "Genres": [
+    "Synthwave",
+    "Electronic"
+   ],
+   "DateCreated": "2026-11-24T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "f007eccf98042a92e07faa0b616f93e4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "29c78055d5a23ce751390a28600a8159",
+    "ItemId": "29c78055d5a23ce751390a28600a8159"
+   }
+  },
+  {
+   "Name": "Rearview",
+   "Id": "b5c6f64dfe22ed697e0ec5dc095a9131",
+   "Type": "Audio",
+   "ParentId": "af6717ecd1626b1b90b68f1867ad7009",
+   "AlbumId": "af6717ecd1626b1b90b68f1867ad7009",
+   "Album": "Night Routes",
+   "AlbumArtist": "Neon Cartographers",
+   "AlbumArtists": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "Artists": [
+    "Neon Cartographers"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "IndexNumber": 7,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2024,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2450000000,
+   "Genres": [
+    "Synthwave",
+    "Electronic"
+   ],
+   "DateCreated": "2026-11-24T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "f007eccf98042a92e07faa0b616f93e4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "b5c6f64dfe22ed697e0ec5dc095a9131",
+    "ItemId": "b5c6f64dfe22ed697e0ec5dc095a9131"
+   }
+  },
+  {
+   "Name": "Home Before Dawn",
+   "Id": "fa4248eb32af8f3eefddd154b1fcff2b",
+   "Type": "Audio",
+   "ParentId": "af6717ecd1626b1b90b68f1867ad7009",
+   "AlbumId": "af6717ecd1626b1b90b68f1867ad7009",
+   "Album": "Night Routes",
+   "AlbumArtist": "Neon Cartographers",
+   "AlbumArtists": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "Artists": [
+    "Neon Cartographers"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Neon Cartographers",
+     "Id": "ff8fa34fa74275928a1dce29f013da5f"
+    }
+   ],
+   "IndexNumber": 8,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2024,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 3120000000,
+   "Genres": [
+    "Synthwave",
+    "Electronic"
+   ],
+   "DateCreated": "2026-11-24T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "f007eccf98042a92e07faa0b616f93e4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "fa4248eb32af8f3eefddd154b1fcff2b",
+    "ItemId": "fa4248eb32af8f3eefddd154b1fcff2b"
+   }
+  },
+  {
+   "Name": "Juniper & the Low Tide",
+   "Id": "2304ae9ecedcabde932514a17ac56c0c",
+   "Type": "MusicArtist",
+   "ParentId": "3e85328a3cf74a12f63bc3b43c14d62b",
+   "IsFolder": true,
+   "Overview": "Harmonies, a battered parlor guitar and songs about every harbor town they have ever played.",
+   "Genres": [
+    "Folk",
+    "Acoustic"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Folk",
+     "Id": "47a76b5c1bc08f376dde54cfc6d10d6f"
+    },
+    {
+     "Name": "Acoustic",
+     "Id": "fa538600fc5159f2ec800621b9964243"
+    }
+   ],
+   "SortName": "juniper & the low tide",
+   "DateCreated": "2026-11-03T09:00:00.0000000Z",
+   "AlbumCount": 1,
+   "PrimaryImageAspectRatio": 1,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": true,
+    "Played": false,
+    "Key": "2304ae9ecedcabde932514a17ac56c0c",
+    "ItemId": "2304ae9ecedcabde932514a17ac56c0c"
+   },
+   "ImageTags": {
+    "Primary": "f85cd54fb6364278677554d146de44b4"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Saltwater Hymns",
+   "Id": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "Type": "MusicAlbum",
+   "ParentId": "3e85328a3cf74a12f63bc3b43c14d62b",
+   "IsFolder": true,
+   "SortName": "saltwater hymns",
+   "DateCreated": "2026-11-03T09:00:00.0000000Z",
+   "ProductionYear": 2022,
+   "Genres": [
+    "Folk",
+    "Acoustic"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Folk",
+     "Id": "47a76b5c1bc08f376dde54cfc6d10d6f"
+    },
+    {
+     "Name": "Acoustic",
+     "Id": "fa538600fc5159f2ec800621b9964243"
+    }
+   ],
+   "AlbumArtist": "Juniper & the Low Tide",
+   "AlbumArtists": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "Artists": [
+    "Juniper & the Low Tide"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "ChildCount": 7,
+   "RunTimeTicks": 15440000000,
+   "PrimaryImageAspectRatio": 1,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "8c03e5a30914fd23fa219ff7702aa4d2",
+    "ItemId": "8c03e5a30914fd23fa219ff7702aa4d2"
+   },
+   "ImageTags": {
+    "Primary": "bbd95e918f40e65c20070cc911cc424f"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Lantern on the Pier",
+   "Id": "5779141d15b5b44d3dddc370db82b778",
+   "Type": "Audio",
+   "ParentId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "AlbumId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "Album": "Saltwater Hymns",
+   "AlbumArtist": "Juniper & the Low Tide",
+   "AlbumArtists": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "Artists": [
+    "Juniper & the Low Tide"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "IndexNumber": 1,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2022,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2140000000,
+   "Genres": [
+    "Folk",
+    "Acoustic"
+   ],
+   "DateCreated": "2026-11-03T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "bbd95e918f40e65c20070cc911cc424f",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 1,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "5779141d15b5b44d3dddc370db82b778",
+    "ItemId": "5779141d15b5b44d3dddc370db82b778",
+    "LastPlayedDate": "2026-11-03T21:10:00Z"
+   }
+  },
+  {
+   "Name": "Gulls",
+   "Id": "29a09a89120387ee90d3d7973e4a1b0f",
+   "Type": "Audio",
+   "ParentId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "AlbumId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "Album": "Saltwater Hymns",
+   "AlbumArtist": "Juniper & the Low Tide",
+   "AlbumArtists": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "Artists": [
+    "Juniper & the Low Tide"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "IndexNumber": 2,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2022,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 1870000000,
+   "Genres": [
+    "Folk",
+    "Acoustic"
+   ],
+   "DateCreated": "2026-11-03T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "bbd95e918f40e65c20070cc911cc424f",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 1,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "29a09a89120387ee90d3d7973e4a1b0f",
+    "ItemId": "29a09a89120387ee90d3d7973e4a1b0f",
+    "LastPlayedDate": "2026-11-03T21:11:00Z"
+   }
+  },
+  {
+   "Name": "The Long Way Round",
+   "Id": "1c66b7f0c3f70206299902a7bb84ba2e",
+   "Type": "Audio",
+   "ParentId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "AlbumId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "Album": "Saltwater Hymns",
+   "AlbumArtist": "Juniper & the Low Tide",
+   "AlbumArtists": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "Artists": [
+    "Juniper & the Low Tide"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "IndexNumber": 3,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2022,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2460000000,
+   "Genres": [
+    "Folk",
+    "Acoustic"
+   ],
+   "DateCreated": "2026-11-03T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "bbd95e918f40e65c20070cc911cc424f",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "1c66b7f0c3f70206299902a7bb84ba2e",
+    "ItemId": "1c66b7f0c3f70206299902a7bb84ba2e"
+   }
+  },
+  {
+   "Name": "Driftwood Chair",
+   "Id": "38208ac7a1700647ada618802874effe",
+   "Type": "Audio",
+   "ParentId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "AlbumId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "Album": "Saltwater Hymns",
+   "AlbumArtist": "Juniper & the Low Tide",
+   "AlbumArtists": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "Artists": [
+    "Juniper & the Low Tide"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "IndexNumber": 4,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2022,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 1990000000,
+   "Genres": [
+    "Folk",
+    "Acoustic"
+   ],
+   "DateCreated": "2026-11-03T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "bbd95e918f40e65c20070cc911cc424f",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "38208ac7a1700647ada618802874effe",
+    "ItemId": "38208ac7a1700647ada618802874effe"
+   }
+  },
+  {
+   "Name": "Fog Bell",
+   "Id": "d7e3ae3bc3394567101db5c7d12d0371",
+   "Type": "Audio",
+   "ParentId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "AlbumId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "Album": "Saltwater Hymns",
+   "AlbumArtist": "Juniper & the Low Tide",
+   "AlbumArtists": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "Artists": [
+    "Juniper & the Low Tide"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "IndexNumber": 5,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2022,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2310000000,
+   "Genres": [
+    "Folk",
+    "Acoustic"
+   ],
+   "DateCreated": "2026-11-03T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "bbd95e918f40e65c20070cc911cc424f",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "d7e3ae3bc3394567101db5c7d12d0371",
+    "ItemId": "d7e3ae3bc3394567101db5c7d12d0371"
+   }
+  },
+  {
+   "Name": "Mended Nets",
+   "Id": "082947b05772af245659b7945c017d41",
+   "Type": "Audio",
+   "ParentId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "AlbumId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "Album": "Saltwater Hymns",
+   "AlbumArtist": "Juniper & the Low Tide",
+   "AlbumArtists": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "Artists": [
+    "Juniper & the Low Tide"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "IndexNumber": 6,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2022,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2050000000,
+   "Genres": [
+    "Folk",
+    "Acoustic"
+   ],
+   "DateCreated": "2026-11-03T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "bbd95e918f40e65c20070cc911cc424f",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "082947b05772af245659b7945c017d41",
+    "ItemId": "082947b05772af245659b7945c017d41"
+   }
+  },
+  {
+   "Name": "Weathervane",
+   "Id": "a6f3a468794b073d746563b49ee5f414",
+   "Type": "Audio",
+   "ParentId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "AlbumId": "8c03e5a30914fd23fa219ff7702aa4d2",
+   "Album": "Saltwater Hymns",
+   "AlbumArtist": "Juniper & the Low Tide",
+   "AlbumArtists": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "Artists": [
+    "Juniper & the Low Tide"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Juniper & the Low Tide",
+     "Id": "2304ae9ecedcabde932514a17ac56c0c"
+    }
+   ],
+   "IndexNumber": 7,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2022,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2620000000,
+   "Genres": [
+    "Folk",
+    "Acoustic"
+   ],
+   "DateCreated": "2026-11-03T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "bbd95e918f40e65c20070cc911cc424f",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "a6f3a468794b073d746563b49ee5f414",
+    "ItemId": "a6f3a468794b073d746563b49ee5f414"
+   }
+  },
+  {
+   "Name": "Glasshouse Orchestra",
+   "Id": "0a2153dee4d4326d30fd905628dece58",
+   "Type": "MusicArtist",
+   "ParentId": "3e85328a3cf74a12f63bc3b43c14d62b",
+   "IsFolder": true,
+   "Overview": "A chamber ensemble that records late at night in whatever room is quietest.",
+   "Genres": [
+    "Classical",
+    "Ambient"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Classical",
+     "Id": "ad51ffa5a71b6db4e26929a3108472d0"
+    },
+    {
+     "Name": "Ambient",
+     "Id": "ab8da011c211b8284d04b0ac20a526e0"
+    }
+   ],
+   "SortName": "glasshouse orchestra",
+   "DateCreated": "2026-10-19T09:00:00.0000000Z",
+   "AlbumCount": 1,
+   "PrimaryImageAspectRatio": 1,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "0a2153dee4d4326d30fd905628dece58",
+    "ItemId": "0a2153dee4d4326d30fd905628dece58"
+   },
+   "ImageTags": {
+    "Primary": "672b7d570dfd2aca0b81fd13a36989f8"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Nocturnes for Small Rooms",
+   "Id": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+   "Type": "MusicAlbum",
+   "ParentId": "3e85328a3cf74a12f63bc3b43c14d62b",
+   "IsFolder": true,
+   "SortName": "nocturnes for small rooms",
+   "DateCreated": "2026-10-19T09:00:00.0000000Z",
+   "ProductionYear": 2021,
+   "Genres": [
+    "Classical",
+    "Ambient"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Classical",
+     "Id": "ad51ffa5a71b6db4e26929a3108472d0"
+    },
+    {
+     "Name": "Ambient",
+     "Id": "ab8da011c211b8284d04b0ac20a526e0"
+    }
+   ],
+   "AlbumArtist": "Glasshouse Orchestra",
+   "AlbumArtists": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "Artists": [
+    "Glasshouse Orchestra"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "ChildCount": 6,
+   "RunTimeTicks": 15040000000,
+   "PrimaryImageAspectRatio": 1,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+    "ItemId": "a969a7623dfcb7d8ed44ad2ef7c52f96"
+   },
+   "ImageTags": {
+    "Primary": "6cdcc5c4d739a9691693fd65f1c998e8"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Prelude in Lamplight",
+   "Id": "434e6eca956030a1a1ab6be99fff4757",
+   "Type": "Audio",
+   "ParentId": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+   "AlbumId": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+   "Album": "Nocturnes for Small Rooms",
+   "AlbumArtist": "Glasshouse Orchestra",
+   "AlbumArtists": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "Artists": [
+    "Glasshouse Orchestra"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "IndexNumber": 1,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2021,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 1840000000,
+   "Genres": [
+    "Classical",
+    "Ambient"
+   ],
+   "DateCreated": "2026-10-19T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "6cdcc5c4d739a9691693fd65f1c998e8",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 1,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "434e6eca956030a1a1ab6be99fff4757",
+    "ItemId": "434e6eca956030a1a1ab6be99fff4757",
+    "LastPlayedDate": "2026-10-19T21:10:00Z"
+   }
+  },
+  {
+   "Name": "Window Seat",
+   "Id": "44d2b5a7179759b75d1ce336d1c43b76",
+   "Type": "Audio",
+   "ParentId": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+   "AlbumId": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+   "Album": "Nocturnes for Small Rooms",
+   "AlbumArtist": "Glasshouse Orchestra",
+   "AlbumArtists": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "Artists": [
+    "Glasshouse Orchestra"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "IndexNumber": 2,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2021,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 3020000000,
+   "Genres": [
+    "Classical",
+    "Ambient"
+   ],
+   "DateCreated": "2026-10-19T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "6cdcc5c4d739a9691693fd65f1c998e8",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 1,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "44d2b5a7179759b75d1ce336d1c43b76",
+    "ItemId": "44d2b5a7179759b75d1ce336d1c43b76",
+    "LastPlayedDate": "2026-10-19T21:11:00Z"
+   }
+  },
+  {
+   "Name": "The Kettle Waltz",
+   "Id": "f8a475edd582ba2be880c0022b84b9de",
+   "Type": "Audio",
+   "ParentId": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+   "AlbumId": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+   "Album": "Nocturnes for Small Rooms",
+   "AlbumArtist": "Glasshouse Orchestra",
+   "AlbumArtists": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "Artists": [
+    "Glasshouse Orchestra"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "IndexNumber": 3,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2021,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2160000000,
+   "Genres": [
+    "Classical",
+    "Ambient"
+   ],
+   "DateCreated": "2026-10-19T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "6cdcc5c4d739a9691693fd65f1c998e8",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "f8a475edd582ba2be880c0022b84b9de",
+    "ItemId": "f8a475edd582ba2be880c0022b84b9de"
+   }
+  },
+  {
+   "Name": "Hallway, 2 a.m.",
+   "Id": "478c900ee142b991cef9c01f86aed26c",
+   "Type": "Audio",
+   "ParentId": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+   "AlbumId": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+   "Album": "Nocturnes for Small Rooms",
+   "AlbumArtist": "Glasshouse Orchestra",
+   "AlbumArtists": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "Artists": [
+    "Glasshouse Orchestra"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "IndexNumber": 4,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2021,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2710000000,
+   "Genres": [
+    "Classical",
+    "Ambient"
+   ],
+   "DateCreated": "2026-10-19T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "6cdcc5c4d739a9691693fd65f1c998e8",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "478c900ee142b991cef9c01f86aed26c",
+    "ItemId": "478c900ee142b991cef9c01f86aed26c"
+   }
+  },
+  {
+   "Name": "Rain on Skylight",
+   "Id": "5ad9557c6fd370ab2c0110631c440edc",
+   "Type": "Audio",
+   "ParentId": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+   "AlbumId": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+   "Album": "Nocturnes for Small Rooms",
+   "AlbumArtist": "Glasshouse Orchestra",
+   "AlbumArtists": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "Artists": [
+    "Glasshouse Orchestra"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "IndexNumber": 5,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2021,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 3380000000,
+   "Genres": [
+    "Classical",
+    "Ambient"
+   ],
+   "DateCreated": "2026-10-19T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "6cdcc5c4d739a9691693fd65f1c998e8",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "5ad9557c6fd370ab2c0110631c440edc",
+    "ItemId": "5ad9557c6fd370ab2c0110631c440edc"
+   }
+  },
+  {
+   "Name": "Coda for Slippers",
+   "Id": "3bc5e4025300fcb4140e3fc7594561fd",
+   "Type": "Audio",
+   "ParentId": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+   "AlbumId": "a969a7623dfcb7d8ed44ad2ef7c52f96",
+   "Album": "Nocturnes for Small Rooms",
+   "AlbumArtist": "Glasshouse Orchestra",
+   "AlbumArtists": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "Artists": [
+    "Glasshouse Orchestra"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Glasshouse Orchestra",
+     "Id": "0a2153dee4d4326d30fd905628dece58"
+    }
+   ],
+   "IndexNumber": 6,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2021,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 1930000000,
+   "Genres": [
+    "Classical",
+    "Ambient"
+   ],
+   "DateCreated": "2026-10-19T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "6cdcc5c4d739a9691693fd65f1c998e8",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "3bc5e4025300fcb4140e3fc7594561fd",
+    "ItemId": "3bc5e4025300fcb4140e3fc7594561fd"
+   }
+  },
+  {
+   "Name": "Static Bloom",
+   "Id": "8fd767a9ee719a60359aa68dc408d0e6",
+   "Type": "MusicArtist",
+   "ParentId": "3e85328a3cf74a12f63bc3b43c14d62b",
+   "IsFolder": true,
+   "Overview": "Bedroom producers turned festival regulars, building songs out of radio hiss and bright synth hooks.",
+   "Genres": [
+    "Electronic",
+    "Indie"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Electronic",
+     "Id": "349451332861a30fe30234b0482a6e66"
+    },
+    {
+     "Name": "Indie",
+     "Id": "9b05d6d96144783d7e8a82cad5767609"
+    }
+   ],
+   "SortName": "static bloom",
+   "DateCreated": "2026-11-14T09:00:00.0000000Z",
+   "AlbumCount": 1,
+   "PrimaryImageAspectRatio": 1,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "8fd767a9ee719a60359aa68dc408d0e6",
+    "ItemId": "8fd767a9ee719a60359aa68dc408d0e6"
+   },
+   "ImageTags": {
+    "Primary": "7037b6196314a63025de540b15579267"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Signal & Noise",
+   "Id": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "Type": "MusicAlbum",
+   "ParentId": "3e85328a3cf74a12f63bc3b43c14d62b",
+   "IsFolder": true,
+   "SortName": "signal & noise",
+   "DateCreated": "2026-11-14T09:00:00.0000000Z",
+   "ProductionYear": 2025,
+   "Genres": [
+    "Electronic",
+    "Indie"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Electronic",
+     "Id": "349451332861a30fe30234b0482a6e66"
+    },
+    {
+     "Name": "Indie",
+     "Id": "9b05d6d96144783d7e8a82cad5767609"
+    }
+   ],
+   "AlbumArtist": "Static Bloom",
+   "AlbumArtists": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "Artists": [
+    "Static Bloom"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "ChildCount": 8,
+   "RunTimeTicks": 18970000000,
+   "PrimaryImageAspectRatio": 1,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+    "ItemId": "280b14fddb5fd8a3d9c4ad53757c3ea1"
+   },
+   "ImageTags": {
+    "Primary": "2783502ed59ab9ca2d8b799d292e32c4"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Carrier Wave",
+   "Id": "13f8adff1090c9123b8cd147b8196804",
+   "Type": "Audio",
+   "ParentId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "AlbumId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "Album": "Signal & Noise",
+   "AlbumArtist": "Static Bloom",
+   "AlbumArtists": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "Artists": [
+    "Static Bloom"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "IndexNumber": 1,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2025,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2210000000,
+   "Genres": [
+    "Electronic",
+    "Indie"
+   ],
+   "DateCreated": "2026-11-14T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "2783502ed59ab9ca2d8b799d292e32c4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 1,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "13f8adff1090c9123b8cd147b8196804",
+    "ItemId": "13f8adff1090c9123b8cd147b8196804",
+    "LastPlayedDate": "2026-11-14T21:10:00Z"
+   }
+  },
+  {
+   "Name": "Petals in the Feedback",
+   "Id": "805fc3465449c953ea212e0e24bbd02f",
+   "Type": "Audio",
+   "ParentId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "AlbumId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "Album": "Signal & Noise",
+   "AlbumArtist": "Static Bloom",
+   "AlbumArtists": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "Artists": [
+    "Static Bloom"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "IndexNumber": 2,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2025,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2470000000,
+   "Genres": [
+    "Electronic",
+    "Indie"
+   ],
+   "DateCreated": "2026-11-14T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "2783502ed59ab9ca2d8b799d292e32c4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 1,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "805fc3465449c953ea212e0e24bbd02f",
+    "ItemId": "805fc3465449c953ea212e0e24bbd02f",
+    "LastPlayedDate": "2026-11-14T21:11:00Z"
+   }
+  },
+  {
+   "Name": "Interference",
+   "Id": "45efd16a4eea02054352c843b0a1ac44",
+   "Type": "Audio",
+   "ParentId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "AlbumId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "Album": "Signal & Noise",
+   "AlbumArtist": "Static Bloom",
+   "AlbumArtists": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "Artists": [
+    "Static Bloom"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "IndexNumber": 3,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2025,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 1930000000,
+   "Genres": [
+    "Electronic",
+    "Indie"
+   ],
+   "DateCreated": "2026-11-14T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "2783502ed59ab9ca2d8b799d292e32c4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "45efd16a4eea02054352c843b0a1ac44",
+    "ItemId": "45efd16a4eea02054352c843b0a1ac44"
+   }
+  },
+  {
+   "Name": "Bloom Cycle",
+   "Id": "185beb085d80b5652907aaaa73886d63",
+   "Type": "Audio",
+   "ParentId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "AlbumId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "Album": "Signal & Noise",
+   "AlbumArtist": "Static Bloom",
+   "AlbumArtists": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "Artists": [
+    "Static Bloom"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "IndexNumber": 4,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2025,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2760000000,
+   "Genres": [
+    "Electronic",
+    "Indie"
+   ],
+   "DateCreated": "2026-11-14T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "2783502ed59ab9ca2d8b799d292e32c4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "185beb085d80b5652907aaaa73886d63",
+    "ItemId": "185beb085d80b5652907aaaa73886d63"
+   }
+  },
+  {
+   "Name": "Weak Signal",
+   "Id": "e7d27cd7c2df8a6b441efad65a00d5ba",
+   "Type": "Audio",
+   "ParentId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "AlbumId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "Album": "Signal & Noise",
+   "AlbumArtist": "Static Bloom",
+   "AlbumArtists": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "Artists": [
+    "Static Bloom"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "IndexNumber": 5,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2025,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2380000000,
+   "Genres": [
+    "Electronic",
+    "Indie"
+   ],
+   "DateCreated": "2026-11-14T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "2783502ed59ab9ca2d8b799d292e32c4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "e7d27cd7c2df8a6b441efad65a00d5ba",
+    "ItemId": "e7d27cd7c2df8a6b441efad65a00d5ba"
+   }
+  },
+  {
+   "Name": "Antenna Garden",
+   "Id": "de431f2fe2a79f74e9c505ae99a7dd4a",
+   "Type": "Audio",
+   "ParentId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "AlbumId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "Album": "Signal & Noise",
+   "AlbumArtist": "Static Bloom",
+   "AlbumArtists": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "Artists": [
+    "Static Bloom"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "IndexNumber": 6,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2025,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2590000000,
+   "Genres": [
+    "Electronic",
+    "Indie"
+   ],
+   "DateCreated": "2026-11-14T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "2783502ed59ab9ca2d8b799d292e32c4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "de431f2fe2a79f74e9c505ae99a7dd4a",
+    "ItemId": "de431f2fe2a79f74e9c505ae99a7dd4a"
+   }
+  },
+  {
+   "Name": "Hiss",
+   "Id": "6392c0232242cab11beddbad3296874d",
+   "Type": "Audio",
+   "ParentId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "AlbumId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "Album": "Signal & Noise",
+   "AlbumArtist": "Static Bloom",
+   "AlbumArtists": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "Artists": [
+    "Static Bloom"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "IndexNumber": 7,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2025,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 1740000000,
+   "Genres": [
+    "Electronic",
+    "Indie"
+   ],
+   "DateCreated": "2026-11-14T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "2783502ed59ab9ca2d8b799d292e32c4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "6392c0232242cab11beddbad3296874d",
+    "ItemId": "6392c0232242cab11beddbad3296874d"
+   }
+  },
+  {
+   "Name": "Clear Channel",
+   "Id": "b585ebddadfcc8bb6cd12d25e3370c87",
+   "Type": "Audio",
+   "ParentId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "AlbumId": "280b14fddb5fd8a3d9c4ad53757c3ea1",
+   "Album": "Signal & Noise",
+   "AlbumArtist": "Static Bloom",
+   "AlbumArtists": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "Artists": [
+    "Static Bloom"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Static Bloom",
+     "Id": "8fd767a9ee719a60359aa68dc408d0e6"
+    }
+   ],
+   "IndexNumber": 8,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2025,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2890000000,
+   "Genres": [
+    "Electronic",
+    "Indie"
+   ],
+   "DateCreated": "2026-11-14T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "2783502ed59ab9ca2d8b799d292e32c4",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "b585ebddadfcc8bb6cd12d25e3370c87",
+    "ItemId": "b585ebddadfcc8bb6cd12d25e3370c87"
+   }
+  },
+  {
+   "Name": "Pixel Pilots",
+   "Id": "562a627f823e76496eda730bbbca6605",
+   "Type": "MusicArtist",
+   "ParentId": "3e85328a3cf74a12f63bc3b43c14d62b",
+   "IsFolder": true,
+   "Overview": "Two friends with a box of old handheld consoles and an unhealthy love of square waves.",
+   "Genres": [
+    "Chiptune",
+    "Electronic"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Chiptune",
+     "Id": "4fb5a7a6bbe108cb4a49098e73a32a18"
+    },
+    {
+     "Name": "Electronic",
+     "Id": "349451332861a30fe30234b0482a6e66"
+    }
+   ],
+   "SortName": "pixel pilots",
+   "DateCreated": "2026-10-06T09:00:00.0000000Z",
+   "AlbumCount": 1,
+   "PrimaryImageAspectRatio": 1,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "562a627f823e76496eda730bbbca6605",
+    "ItemId": "562a627f823e76496eda730bbbca6605"
+   },
+   "ImageTags": {
+    "Primary": "1fc9c40c32adaa5966d47c94693f86d5"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Extra Life",
+   "Id": "3c69ec314d953ab539d57e12b91c4212",
+   "Type": "MusicAlbum",
+   "ParentId": "3e85328a3cf74a12f63bc3b43c14d62b",
+   "IsFolder": true,
+   "SortName": "extra life",
+   "DateCreated": "2026-10-06T09:00:00.0000000Z",
+   "ProductionYear": 2023,
+   "Genres": [
+    "Chiptune",
+    "Electronic"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Chiptune",
+     "Id": "4fb5a7a6bbe108cb4a49098e73a32a18"
+    },
+    {
+     "Name": "Electronic",
+     "Id": "349451332861a30fe30234b0482a6e66"
+    }
+   ],
+   "AlbumArtist": "Pixel Pilots",
+   "AlbumArtists": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "Artists": [
+    "Pixel Pilots"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "ChildCount": 7,
+   "RunTimeTicks": 10710000000,
+   "PrimaryImageAspectRatio": 1,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": true,
+    "Played": false,
+    "Key": "3c69ec314d953ab539d57e12b91c4212",
+    "ItemId": "3c69ec314d953ab539d57e12b91c4212"
+   },
+   "ImageTags": {
+    "Primary": "c38c52eac5dcb7f54cb4d8df6f751e03"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Insert Coin",
+   "Id": "cd80d2f06858cd5853601049c2e0e553",
+   "Type": "Audio",
+   "ParentId": "3c69ec314d953ab539d57e12b91c4212",
+   "AlbumId": "3c69ec314d953ab539d57e12b91c4212",
+   "Album": "Extra Life",
+   "AlbumArtist": "Pixel Pilots",
+   "AlbumArtists": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "Artists": [
+    "Pixel Pilots"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "IndexNumber": 1,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2023,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 960000000,
+   "Genres": [
+    "Chiptune",
+    "Electronic"
+   ],
+   "DateCreated": "2026-10-06T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "c38c52eac5dcb7f54cb4d8df6f751e03",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 9,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "cd80d2f06858cd5853601049c2e0e553",
+    "ItemId": "cd80d2f06858cd5853601049c2e0e553",
+    "LastPlayedDate": "2026-10-06T21:10:00Z"
+   }
+  },
+  {
+   "Name": "Level 1-1",
+   "Id": "eb5761837fda4d1021d0552f48f44ba0",
+   "Type": "Audio",
+   "ParentId": "3c69ec314d953ab539d57e12b91c4212",
+   "AlbumId": "3c69ec314d953ab539d57e12b91c4212",
+   "Album": "Extra Life",
+   "AlbumArtist": "Pixel Pilots",
+   "AlbumArtists": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "Artists": [
+    "Pixel Pilots"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "IndexNumber": 2,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2023,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 1420000000,
+   "Genres": [
+    "Chiptune",
+    "Electronic"
+   ],
+   "DateCreated": "2026-10-06T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "c38c52eac5dcb7f54cb4d8df6f751e03",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 7,
+    "IsFavorite": true,
+    "Played": true,
+    "Key": "eb5761837fda4d1021d0552f48f44ba0",
+    "ItemId": "eb5761837fda4d1021d0552f48f44ba0",
+    "LastPlayedDate": "2026-10-06T21:11:00Z"
+   }
+  },
+  {
+   "Name": "Boss Rush",
+   "Id": "e82b32ee2acab82029cc5ffc345cf648",
+   "Type": "Audio",
+   "ParentId": "3c69ec314d953ab539d57e12b91c4212",
+   "AlbumId": "3c69ec314d953ab539d57e12b91c4212",
+   "Album": "Extra Life",
+   "AlbumArtist": "Pixel Pilots",
+   "AlbumArtists": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "Artists": [
+    "Pixel Pilots"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "IndexNumber": 3,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2023,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 1670000000,
+   "Genres": [
+    "Chiptune",
+    "Electronic"
+   ],
+   "DateCreated": "2026-10-06T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "c38c52eac5dcb7f54cb4d8df6f751e03",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 5,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "e82b32ee2acab82029cc5ffc345cf648",
+    "ItemId": "e82b32ee2acab82029cc5ffc345cf648",
+    "LastPlayedDate": "2026-10-06T21:12:00Z"
+   }
+  },
+  {
+   "Name": "Save Point",
+   "Id": "98b86e9f362d46d3ac114ad5e9ee7cf2",
+   "Type": "Audio",
+   "ParentId": "3c69ec314d953ab539d57e12b91c4212",
+   "AlbumId": "3c69ec314d953ab539d57e12b91c4212",
+   "Album": "Extra Life",
+   "AlbumArtist": "Pixel Pilots",
+   "AlbumArtists": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "Artists": [
+    "Pixel Pilots"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "IndexNumber": 4,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2023,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 1280000000,
+   "Genres": [
+    "Chiptune",
+    "Electronic"
+   ],
+   "DateCreated": "2026-10-06T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "c38c52eac5dcb7f54cb4d8df6f751e03",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 3,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "98b86e9f362d46d3ac114ad5e9ee7cf2",
+    "ItemId": "98b86e9f362d46d3ac114ad5e9ee7cf2",
+    "LastPlayedDate": "2026-10-06T21:13:00Z"
+   }
+  },
+  {
+   "Name": "Warp Zone",
+   "Id": "389ac2fd5ab3d6280a1960a65722b19a",
+   "Type": "Audio",
+   "ParentId": "3c69ec314d953ab539d57e12b91c4212",
+   "AlbumId": "3c69ec314d953ab539d57e12b91c4212",
+   "Album": "Extra Life",
+   "AlbumArtist": "Pixel Pilots",
+   "AlbumArtists": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "Artists": [
+    "Pixel Pilots"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "IndexNumber": 5,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2023,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 1530000000,
+   "Genres": [
+    "Chiptune",
+    "Electronic"
+   ],
+   "DateCreated": "2026-10-06T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "c38c52eac5dcb7f54cb4d8df6f751e03",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 1,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "389ac2fd5ab3d6280a1960a65722b19a",
+    "ItemId": "389ac2fd5ab3d6280a1960a65722b19a",
+    "LastPlayedDate": "2026-10-06T21:14:00Z"
+   }
+  },
+  {
+   "Name": "High Score",
+   "Id": "e169e1bbba96c8ebc1ffd3f793b1fb64",
+   "Type": "Audio",
+   "ParentId": "3c69ec314d953ab539d57e12b91c4212",
+   "AlbumId": "3c69ec314d953ab539d57e12b91c4212",
+   "Album": "Extra Life",
+   "AlbumArtist": "Pixel Pilots",
+   "AlbumArtists": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "Artists": [
+    "Pixel Pilots"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "IndexNumber": 6,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2023,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 1810000000,
+   "Genres": [
+    "Chiptune",
+    "Electronic"
+   ],
+   "DateCreated": "2026-10-06T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "c38c52eac5dcb7f54cb4d8df6f751e03",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "e169e1bbba96c8ebc1ffd3f793b1fb64",
+    "ItemId": "e169e1bbba96c8ebc1ffd3f793b1fb64"
+   }
+  },
+  {
+   "Name": "Credits Roll",
+   "Id": "5bb42f48da5819ea5ff5a8e0628b0183",
+   "Type": "Audio",
+   "ParentId": "3c69ec314d953ab539d57e12b91c4212",
+   "AlbumId": "3c69ec314d953ab539d57e12b91c4212",
+   "Album": "Extra Life",
+   "AlbumArtist": "Pixel Pilots",
+   "AlbumArtists": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "Artists": [
+    "Pixel Pilots"
+   ],
+   "ArtistItems": [
+    {
+     "Name": "Pixel Pilots",
+     "Id": "562a627f823e76496eda730bbbca6605"
+    }
+   ],
+   "IndexNumber": 7,
+   "ParentIndexNumber": 1,
+   "ProductionYear": 2023,
+   "IsFolder": false,
+   "MediaType": "Audio",
+   "RunTimeTicks": 2040000000,
+   "Genres": [
+    "Chiptune",
+    "Electronic"
+   ],
+   "DateCreated": "2026-10-06T09:00:00.0000000Z",
+   "AlbumPrimaryImageTag": "c38c52eac5dcb7f54cb4d8df6f751e03",
+   "ImageTags": {},
+   "BackdropImageTags": [],
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "5bb42f48da5819ea5ff5a8e0628b0183",
+    "ItemId": "5bb42f48da5819ea5ff5a8e0628b0183"
+   }
+  },
+  {
+   "Name": "Pride and Prejudice",
+   "Id": "3216d618cbc4ff93e8ec8622caf557d2",
+   "Type": "Book",
+   "ParentId": "ea41437212167588ea37729bf52742bd",
+   "IsFolder": false,
+   "MediaType": "Book",
+   "Container": "epub",
+   "SortName": "pride and prejudice",
+   "DateCreated": "2026-11-21T09:00:00.0000000Z",
+   "ProductionYear": 1813,
+   "Overview": "Elizabeth Bennet has a quick wit and firm opinions, and her first impression of the proud Mr. Darcy is not a good one. As family scandals, sharp conversations and second chances pile up, both of them learn how wrong a first impression can be.",
+   "Genres": [
+    "Romance",
+    "Classics"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Romance",
+     "Id": "de435c417daa27e5fe46c9fa410978f9"
+    },
+    {
+     "Name": "Classics",
+     "Id": "a2b444a6b2127a0bf649c220a3487ca7"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Jane Austen",
+     "Id": "1b38aadfca24fad171976240448199b2",
+     "Role": "Author",
+     "Type": "Author"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "UserData": {
+    "PlaybackPositionTicks": 4200000000,
+    "PlayCount": 0,
+    "IsFavorite": true,
+    "Played": false,
+    "Key": "3216d618cbc4ff93e8ec8622caf557d2",
+    "ItemId": "3216d618cbc4ff93e8ec8622caf557d2",
+    "PlayedPercentage": 42,
+    "LastPlayedDate": "2026-11-26T22:14:00Z"
+   },
+   "ImageTags": {
+    "Primary": "41361a845d02b32c898cf8af004358d4"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Frankenstein",
+   "Id": "f8529acb1005640ebabb7e739448d8be",
+   "Type": "Book",
+   "ParentId": "ea41437212167588ea37729bf52742bd",
+   "IsFolder": false,
+   "MediaType": "Book",
+   "Container": "epub",
+   "SortName": "frankenstein",
+   "DateCreated": "2026-10-25T09:00:00.0000000Z",
+   "ProductionYear": 1818,
+   "Overview": "A gifted young scientist discovers how to give life to dead matter and is horrified by what he creates. Abandoned by its maker, the creature sets out to understand the world that rejects it, and to make its creator answer for that rejection.",
+   "Genres": [
+    "Horror",
+    "Science Fiction",
+    "Classics"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Horror",
+     "Id": "f116b84c382955006e068b6a4f451740"
+    },
+    {
+     "Name": "Science Fiction",
+     "Id": "5ab15a17b396579d8ef16a09098d4a3e"
+    },
+    {
+     "Name": "Classics",
+     "Id": "a2b444a6b2127a0bf649c220a3487ca7"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Mary Shelley",
+     "Id": "a14e753ebdcf382ac0bf26c82c709a1f",
+     "Role": "Author",
+     "Type": "Author"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "f8529acb1005640ebabb7e739448d8be",
+    "ItemId": "f8529acb1005640ebabb7e739448d8be",
+    "LastPlayedDate": "2026-10-31T23:40:00Z"
+   },
+   "ImageTags": {
+    "Primary": "01a1879bcdfa89dd3f4e6b885f197051"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Moby-Dick",
+   "Id": "08c6d160e9b6b4a653bdf82238c8105b",
+   "Type": "Book",
+   "ParentId": "ea41437212167588ea37729bf52742bd",
+   "IsFolder": false,
+   "MediaType": "Book",
+   "Container": "epub",
+   "SortName": "moby-dick",
+   "DateCreated": "2026-11-09T09:00:00.0000000Z",
+   "ProductionYear": 1851,
+   "Overview": "A restless sailor signs on to a whaling ship and soon learns that its captain cares about only one thing: hunting down the white whale that took his leg. The voyage becomes a long, strange chase across every ocean.",
+   "Genres": [
+    "Adventure",
+    "Classics"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Adventure",
+     "Id": "37ec471c4b9b53af5ca1aa37e83b0ad4"
+    },
+    {
+     "Name": "Classics",
+     "Id": "a2b444a6b2127a0bf649c220a3487ca7"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Herman Melville",
+     "Id": "351258d37bfb31bec0bd26f80873bdfd",
+     "Role": "Author",
+     "Type": "Author"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "08c6d160e9b6b4a653bdf82238c8105b",
+    "ItemId": "08c6d160e9b6b4a653bdf82238c8105b"
+   },
+   "ImageTags": {
+    "Primary": "e913726837fec4ee4ff25a1286d36a98"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "The Time Machine",
+   "Id": "55e2ca35e88c78a5e5832f827e584031",
+   "Type": "Book",
+   "ParentId": "ea41437212167588ea37729bf52742bd",
+   "IsFolder": false,
+   "MediaType": "Book",
+   "Container": "epub",
+   "SortName": "the time machine",
+   "DateCreated": "2026-11-17T09:00:00.0000000Z",
+   "ProductionYear": 1895,
+   "Overview": "A Victorian inventor tells his dinner guests that he has traveled to the year 802,701. The gentle people he met there, and the ones who lived beneath them, paint a troubling picture of where humanity might be heading.",
+   "Genres": [
+    "Science Fiction",
+    "Classics"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Science Fiction",
+     "Id": "5ab15a17b396579d8ef16a09098d4a3e"
+    },
+    {
+     "Name": "Classics",
+     "Id": "a2b444a6b2127a0bf649c220a3487ca7"
+    }
+   ],
+   "People": [
+    {
+     "Name": "H. G. Wells",
+     "Id": "bfb5515ef028275d2c9b208f6944633c",
+     "Role": "Author",
+     "Type": "Author"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "UserData": {
+    "PlaybackPositionTicks": 1800000000,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "55e2ca35e88c78a5e5832f827e584031",
+    "ItemId": "55e2ca35e88c78a5e5832f827e584031",
+    "PlayedPercentage": 18,
+    "LastPlayedDate": "2026-11-22T21:05:00Z"
+   },
+   "ImageTags": {
+    "Primary": "e4d22695c3c0f69ab696cc73767e2071"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Dracula",
+   "Id": "edb25480f4e48dbaf515c566bbe80ff7",
+   "Type": "Book",
+   "ParentId": "ea41437212167588ea37729bf52742bd",
+   "IsFolder": false,
+   "MediaType": "Book",
+   "Container": "epub",
+   "SortName": "dracula",
+   "DateCreated": "2026-10-11T09:00:00.0000000Z",
+   "ProductionYear": 1897,
+   "Overview": "A young lawyer travels to a remote castle in Transylvania to finalize a property sale and finds that his host never eats, never sleeps and casts no reflection. Told through letters and diaries, the hunt that follows stretches from the Carpathians to the streets of London.",
+   "Genres": [
+    "Horror",
+    "Classics"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Horror",
+     "Id": "f116b84c382955006e068b6a4f451740"
+    },
+    {
+     "Name": "Classics",
+     "Id": "a2b444a6b2127a0bf649c220a3487ca7"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Bram Stoker",
+     "Id": "fdad35b7ee038124a0c686f1a2f1bcd2",
+     "Role": "Author",
+     "Type": "Author"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "edb25480f4e48dbaf515c566bbe80ff7",
+    "ItemId": "edb25480f4e48dbaf515c566bbe80ff7"
+   },
+   "ImageTags": {
+    "Primary": "2dd755d9d90d50cd444cce5aa5bba633"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "The Adventures of Sherlock Holmes",
+   "Id": "08049c7bfed4c473c5f9ea10b0781c88",
+   "Type": "Book",
+   "ParentId": "ea41437212167588ea37729bf52742bd",
+   "IsFolder": false,
+   "MediaType": "Book",
+   "Container": "epub",
+   "SortName": "adventures of sherlock holmes",
+   "DateCreated": "2026-08-30T09:00:00.0000000Z",
+   "ProductionYear": 1892,
+   "Overview": "Twelve cases from the rooms at 221B Baker Street, where a famously observant detective and his loyal friend Dr. Watson untangle blackmail, disappearances and a very unusual league of red-headed men.",
+   "Genres": [
+    "Mystery",
+    "Classics"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Mystery",
+     "Id": "e7632d083a19d569d7073bbe692e1d88"
+    },
+    {
+     "Name": "Classics",
+     "Id": "a2b444a6b2127a0bf649c220a3487ca7"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Arthur Conan Doyle",
+     "Id": "812edb4d123b5a258b2cda84b3dd07bf",
+     "Role": "Author",
+     "Type": "Author"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": true,
+    "Key": "08049c7bfed4c473c5f9ea10b0781c88",
+    "ItemId": "08049c7bfed4c473c5f9ea10b0781c88",
+    "LastPlayedDate": "2026-09-03T20:00:00Z"
+   },
+   "ImageTags": {
+    "Primary": "237f9fbe43b4cd8425b66116405aebdf"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Alice's Adventures in Wonderland",
+   "Id": "9e41169f36b01feda1d4ef9bd5ffa9c3",
+   "Type": "Book",
+   "ParentId": "ea41437212167588ea37729bf52742bd",
+   "IsFolder": false,
+   "MediaType": "Book",
+   "Container": "epub",
+   "SortName": "alice's adventures in wonderland",
+   "DateCreated": "2026-09-20T09:00:00.0000000Z",
+   "ProductionYear": 1865,
+   "Overview": "A bored girl follows a hurried white rabbit down a hole and lands in a world where size changes with every snack, tea parties never end and a furious queen wants everyone beheaded.",
+   "Genres": [
+    "Fantasy",
+    "Children"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Fantasy",
+     "Id": "745ccea3390e55da86136bb80fce625f"
+    },
+    {
+     "Name": "Children",
+     "Id": "bb85b856aa3cb510b22450873fa0793d"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Lewis Carroll",
+     "Id": "ffd33ac35b8b3b31052052537e235c89",
+     "Role": "Author",
+     "Type": "Author"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "9e41169f36b01feda1d4ef9bd5ffa9c3",
+    "ItemId": "9e41169f36b01feda1d4ef9bd5ffa9c3"
+   },
+   "ImageTags": {
+    "Primary": "a0c4ad9c52eec9506fcb6813f634f1b7"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Name": "Treasure Island",
+   "Id": "14e386f16b39e1fcc23b486a600c808d",
+   "Type": "Book",
+   "ParentId": "ea41437212167588ea37729bf52742bd",
+   "IsFolder": false,
+   "MediaType": "Book",
+   "Container": "epub",
+   "SortName": "treasure island",
+   "DateCreated": "2026-10-02T09:00:00.0000000Z",
+   "ProductionYear": 1883,
+   "Overview": "Young Jim Hawkins finds a pirate's map in an old sea chest and joins a voyage to recover the buried gold. The friendly one-legged cook on board turns out to have plans of his own.",
+   "Genres": [
+    "Adventure",
+    "Children",
+    "Classics"
+   ],
+   "GenreItems": [
+    {
+     "Name": "Adventure",
+     "Id": "37ec471c4b9b53af5ca1aa37e83b0ad4"
+    },
+    {
+     "Name": "Children",
+     "Id": "bb85b856aa3cb510b22450873fa0793d"
+    },
+    {
+     "Name": "Classics",
+     "Id": "a2b444a6b2127a0bf649c220a3487ca7"
+    }
+   ],
+   "People": [
+    {
+     "Name": "Robert Louis Stevenson",
+     "Id": "9db61f30a0829cfbecf97a6f8de37604",
+     "Role": "Author",
+     "Type": "Author"
+    }
+   ],
+   "PrimaryImageAspectRatio": 0.6666666666666666,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "14e386f16b39e1fcc23b486a600c808d",
+    "ItemId": "14e386f16b39e1fcc23b486a600c808d"
+   },
+   "ImageTags": {
+    "Primary": "02af0ea16ba67ec0ff1d65da59057c6d"
+   },
+   "BackdropImageTags": []
+  }
+ ],
+ "images": {
+  "f2093ff2ee20dbb4c66cdb36138a0ad4": {
+   "Primary": "img/elephants-dream-poster.webp",
+   "Backdrop": [
+    "img/elephants-dream-backdrop.webp"
+   ],
+   "Logo": "img/elephants-dream-logo.webp"
+  },
+  "83673628fa563410149c1b36066d04b4": {
+   "Primary": "img/big-buck-bunny-poster.webp",
+   "Backdrop": [
+    "img/big-buck-bunny-backdrop.webp"
+   ],
+   "Logo": "img/big-buck-bunny-logo.webp"
+  },
+  "3ea15c012f91f32e3cf9bdc68a7bda35": {
+   "Primary": "img/sintel-poster.webp",
+   "Backdrop": [
+    "img/sintel-backdrop.webp"
+   ],
+   "Logo": "img/sintel-logo.webp"
+  },
+  "6bac6d3b6bc8eb6815b35584edac0848": {
+   "Primary": "img/cosmos-laundromat-poster.webp",
+   "Backdrop": [
+    "img/cosmos-laundromat-backdrop.webp"
+   ],
+   "Logo": "img/cosmos-laundromat-logo.webp"
+  },
+  "9f57ea1e20432503842bc3a7bcac156e": {
+   "Primary": "img/glass-half-poster.webp",
+   "Backdrop": [
+    "img/glass-half-backdrop.webp"
+   ],
+   "Logo": "img/glass-half-logo.webp"
+  },
+  "27f384ddb529ea65a58a89ad4749d97d": {
+   "Primary": "img/the-daily-dweebs-poster.webp",
+   "Backdrop": [
+    "img/the-daily-dweebs-backdrop.webp"
+   ],
+   "Logo": "img/the-daily-dweebs-logo.webp"
+  },
+  "7aae0316ea83decbfa9aae3e57212c52": {
+   "Primary": "img/hero-poster.webp",
+   "Backdrop": [
+    "img/hero-backdrop.webp"
+   ],
+   "Logo": "img/hero-logo.webp"
+  },
+  "22c8204f77cd15fc33e23ff1780e3015": {
+   "Primary": "img/spring-poster.webp",
+   "Backdrop": [
+    "img/spring-backdrop.webp"
+   ],
+   "Logo": "img/spring-logo.webp"
+  },
+  "d10d895e72f6c8fc37d1eefc01c7fd6c": {
+   "Primary": "img/coffee-run-poster.webp",
+   "Backdrop": [
+    "img/coffee-run-backdrop.webp"
+   ],
+   "Logo": "img/coffee-run-logo.webp"
+  },
+  "0d602346674c5cafa47548281a0538f0": {
+   "Primary": "img/sprite-fright-poster.webp",
+   "Backdrop": [
+    "img/sprite-fright-backdrop.webp"
+   ],
+   "Logo": "img/sprite-fright-logo.webp"
+  },
+  "3cd2f68200a4a2f0aebce51733d62bfd": {
+   "Primary": "img/charge-poster.webp",
+   "Backdrop": [
+    "img/charge-backdrop.webp"
+   ],
+   "Logo": "img/charge-logo.webp"
+  },
+  "96f6ef10821bcf150e11c15979227aa7": {
+   "Primary": "img/wing-it-poster.webp",
+   "Backdrop": [
+    "img/wing-it-backdrop.webp"
+   ],
+   "Logo": "img/wing-it-logo.webp"
+  },
+  "bf875083cb76d9213d2df7762a7ae915": {
+   "Primary": "img/singularity-poster.webp",
+   "Backdrop": [
+    "img/singularity-backdrop.webp"
+   ],
+   "Logo": "img/singularity-logo.webp"
+  },
+  "395e3de46cd964533add512d4fde8ae0": {
+   "Primary": "img/sita-sings-the-blues-poster.webp",
+   "Backdrop": [
+    "img/sita-sings-the-blues-backdrop.webp"
+   ],
+   "Logo": "img/sita-sings-the-blues-logo.webp"
+  },
+  "3f1b4a9801b930a8ebcb2fe1aac17bab": {
+   "Primary": "img/caminandes-poster.webp",
+   "Backdrop": [
+    "img/caminandes-backdrop.webp"
+   ],
+   "Logo": "img/caminandes-logo.webp"
+  },
+  "006911bbd7bc8cc63e24e7abeb20ffde": {
+   "Primary": "img/caminandes-s1-poster.webp"
+  },
+  "163106b432f0d9137c49b48291bf4f0e": {
+   "Primary": "img/caminandes-s1e1.webp"
+  },
+  "4272d9ed54b33bcaf8fe3c2780308089": {
+   "Primary": "img/caminandes-s1e2.webp"
+  },
+  "5858fdc8d04b3ab39c70b626e0ada091": {
+   "Primary": "img/caminandes-s2-poster.webp"
+  },
+  "b140e21c11eebbb623001b164acf5aba": {
+   "Primary": "img/caminandes-s2e1.webp"
+  },
+  "ff8fa34fa74275928a1dce29f013da5f": {
+   "Primary": "img/artist-neon-cartographers.webp"
+  },
+  "af6717ecd1626b1b90b68f1867ad7009": {
+   "Primary": "img/album-night-routes.webp"
+  },
+  "2304ae9ecedcabde932514a17ac56c0c": {
+   "Primary": "img/artist-juniper-the-low-tide.webp"
+  },
+  "8c03e5a30914fd23fa219ff7702aa4d2": {
+   "Primary": "img/album-saltwater-hymns.webp"
+  },
+  "0a2153dee4d4326d30fd905628dece58": {
+   "Primary": "img/artist-glasshouse-orchestra.webp"
+  },
+  "a969a7623dfcb7d8ed44ad2ef7c52f96": {
+   "Primary": "img/album-nocturnes-for-small-rooms.webp"
+  },
+  "8fd767a9ee719a60359aa68dc408d0e6": {
+   "Primary": "img/artist-static-bloom.webp"
+  },
+  "280b14fddb5fd8a3d9c4ad53757c3ea1": {
+   "Primary": "img/album-signal-noise.webp"
+  },
+  "562a627f823e76496eda730bbbca6605": {
+   "Primary": "img/artist-pixel-pilots.webp"
+  },
+  "3c69ec314d953ab539d57e12b91c4212": {
+   "Primary": "img/album-extra-life.webp"
+  },
+  "3216d618cbc4ff93e8ec8622caf557d2": {
+   "Primary": "img/book-pride-and-prejudice.webp"
+  },
+  "f8529acb1005640ebabb7e739448d8be": {
+   "Primary": "img/book-frankenstein.webp"
+  },
+  "08c6d160e9b6b4a653bdf82238c8105b": {
+   "Primary": "img/book-moby-dick.webp"
+  },
+  "55e2ca35e88c78a5e5832f827e584031": {
+   "Primary": "img/book-the-time-machine.webp"
+  },
+  "edb25480f4e48dbaf515c566bbe80ff7": {
+   "Primary": "img/book-dracula.webp"
+  },
+  "08049c7bfed4c473c5f9ea10b0781c88": {
+   "Primary": "img/book-the-adventures-of-sherlock-holmes.webp"
+  },
+  "9e41169f36b01feda1d4ef9bd5ffa9c3": {
+   "Primary": "img/book-alices-adventures-in-wonderland.webp"
+  },
+  "14e386f16b39e1fcc23b486a600c808d": {
+   "Primary": "img/book-treasure-island.webp"
+  },
+  "a82ded2f43961f8fc0c91f52e788c9b8": {
+   "Primary": "img/channel-101.webp"
+  },
+  "3582984e76985899f0b221974411ef08": {
+   "Primary": "img/channel-102.webp"
+  },
+  "4016aea551ec98ba97e97cee401a3771": {
+   "Primary": "img/channel-103.webp"
+  },
+  "0da7193a16c8a67d51eceefb080973fb": {
+   "Primary": "img/channel-104.webp"
+  },
+  "4d93e9d52ebd6c421c7bfef807ade10e": {
+   "Primary": "img/channel-105.webp"
+  },
+  "09e72ba33619084aea97799d4c23d4b0": {
+   "Primary": "img/channel-106.webp"
+  },
+  "0ceab2a3228aaf8de80a682ba411716d": {
+   "Primary": "img/channel-107.webp"
+  },
+  "083fdd1629b54fffb8bb16009a5ee198": {
+   "Primary": "img/channel-108.webp"
+  },
+  "df2d1bd9e1ea74097cae5731cd9585d8": {
+   "Primary": "img/channel-109.webp"
+  },
+  "fa86c85572117b0f0c7bac2c2adfae43": {
+   "Primary": "img/channel-110.webp"
+  },
+  "c1d6fff7eadef349c51b1426219de6ce": {
+   "Primary": "img/view-movies.webp"
+  },
+  "e7c556276e696931df939e42df20e1e5": {
+   "Primary": "img/view-shows.webp"
+  },
+  "3e85328a3cf74a12f63bc3b43c14d62b": {
+   "Primary": "img/view-music.webp"
+  },
+  "ea41437212167588ea37729bf52742bd": {
+   "Primary": "img/view-books.webp"
+  },
+  "c980b94af884a47fc8e371c2f19ac449": {
+   "Primary": "img/view-livetv.webp"
+  }
+ },
+ "channels": [
+  {
+   "Id": "a82ded2f43961f8fc0c91f52e788c9b8",
+   "Name": "Lumenwave",
+   "Number": "101",
+   "ChannelNumber": "101",
+   "Type": "TvChannel",
+   "ChannelType": "TV",
+   "MediaType": "Video",
+   "IsFolder": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": true,
+    "Played": false,
+    "Key": "a82ded2f43961f8fc0c91f52e788c9b8",
+    "ItemId": "a82ded2f43961f8fc0c91f52e788c9b8"
+   },
+   "ImageTags": {
+    "Primary": "118c5cd47992c60e3ef153b1a34f5282"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Id": "3582984e76985899f0b221974411ef08",
+   "Name": "Northpoint News",
+   "Number": "102",
+   "ChannelNumber": "102",
+   "Type": "TvChannel",
+   "ChannelType": "TV",
+   "MediaType": "Video",
+   "IsFolder": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "3582984e76985899f0b221974411ef08",
+    "ItemId": "3582984e76985899f0b221974411ef08"
+   },
+   "ImageTags": {
+    "Primary": "940d0e24fcf94c780154877c9720a6b2"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Id": "4016aea551ec98ba97e97cee401a3771",
+   "Name": "Pitchline Sports",
+   "Number": "103",
+   "ChannelNumber": "103",
+   "Type": "TvChannel",
+   "ChannelType": "TV",
+   "MediaType": "Video",
+   "IsFolder": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "4016aea551ec98ba97e97cee401a3771",
+    "ItemId": "4016aea551ec98ba97e97cee401a3771"
+   },
+   "ImageTags": {
+    "Primary": "d8330b772c3f03a38543476af6440141"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Id": "0da7193a16c8a67d51eceefb080973fb",
+   "Name": "Simmer",
+   "Number": "104",
+   "ChannelNumber": "104",
+   "Type": "TvChannel",
+   "ChannelType": "TV",
+   "MediaType": "Video",
+   "IsFolder": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "0da7193a16c8a67d51eceefb080973fb",
+    "ItemId": "0da7193a16c8a67d51eceefb080973fb"
+   },
+   "ImageTags": {
+    "Primary": "1de697acd943a219a902956c8536a0ab"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Id": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Pocket Planet",
+   "Number": "105",
+   "ChannelNumber": "105",
+   "Type": "TvChannel",
+   "ChannelType": "TV",
+   "MediaType": "Video",
+   "IsFolder": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "4d93e9d52ebd6c421c7bfef807ade10e",
+    "ItemId": "4d93e9d52ebd6c421c7bfef807ade10e"
+   },
+   "ImageTags": {
+    "Primary": "34d8f1878b9ce680bd0271a9e09d856b"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Id": "09e72ba33619084aea97799d4c23d4b0",
+   "Name": "Reelhouse Classics",
+   "Number": "106",
+   "ChannelNumber": "106",
+   "Type": "TvChannel",
+   "ChannelType": "TV",
+   "MediaType": "Video",
+   "IsFolder": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "09e72ba33619084aea97799d4c23d4b0",
+    "ItemId": "09e72ba33619084aea97799d4c23d4b0"
+   },
+   "ImageTags": {
+    "Primary": "9ac7c6f5136f4240fedaa50b9ff914c1"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Id": "0ceab2a3228aaf8de80a682ba411716d",
+   "Name": "Wildframe",
+   "Number": "107",
+   "ChannelNumber": "107",
+   "Type": "TvChannel",
+   "ChannelType": "TV",
+   "MediaType": "Video",
+   "IsFolder": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": true,
+    "Played": false,
+    "Key": "0ceab2a3228aaf8de80a682ba411716d",
+    "ItemId": "0ceab2a3228aaf8de80a682ba411716d"
+   },
+   "ImageTags": {
+    "Primary": "7252f7e0048f298847850df7cd06559f"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Id": "083fdd1629b54fffb8bb16009a5ee198",
+   "Name": "Pixel Parade",
+   "Number": "108",
+   "ChannelNumber": "108",
+   "Type": "TvChannel",
+   "ChannelType": "TV",
+   "MediaType": "Video",
+   "IsFolder": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "083fdd1629b54fffb8bb16009a5ee198",
+    "ItemId": "083fdd1629b54fffb8bb16009a5ee198"
+   },
+   "ImageTags": {
+    "Primary": "42fe3a82b896b008fcef22020c292a83"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Id": "df2d1bd9e1ea74097cae5731cd9585d8",
+   "Name": "Tideline Music",
+   "Number": "109",
+   "ChannelNumber": "109",
+   "Type": "TvChannel",
+   "ChannelType": "TV",
+   "MediaType": "Video",
+   "IsFolder": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "df2d1bd9e1ea74097cae5731cd9585d8",
+    "ItemId": "df2d1bd9e1ea74097cae5731cd9585d8"
+   },
+   "ImageTags": {
+    "Primary": "d7b9f663813aee1933d1225097d1ba84"
+   },
+   "BackdropImageTags": []
+  },
+  {
+   "Id": "fa86c85572117b0f0c7bac2c2adfae43",
+   "Name": "Compass Travel",
+   "Number": "110",
+   "ChannelNumber": "110",
+   "Type": "TvChannel",
+   "ChannelType": "TV",
+   "MediaType": "Video",
+   "IsFolder": false,
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayCount": 0,
+    "IsFavorite": false,
+    "Played": false,
+    "Key": "fa86c85572117b0f0c7bac2c2adfae43",
+    "ItemId": "fa86c85572117b0f0c7bac2c2adfae43"
+   },
+   "ImageTags": {
+    "Primary": "95462c22589c09ed25b99dd990969c1c"
+   },
+   "BackdropImageTags": []
+  }
+ ],
+ "programs": [
+  {
+   "ChannelId": "a82ded2f43961f8fc0c91f52e788c9b8",
+   "Name": "Back Lot Stories",
+   "Overview": "Crew members from small film sets share how their strangest shots came together.",
+   "Genres": [
+    "Documentary"
+   ],
+   "startOffsetMinutes": -120,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "a82ded2f43961f8fc0c91f52e788c9b8",
+   "Name": "The Late Bench",
+   "Overview": "A late-night chat show taped on a park bench, with guests who wander by.",
+   "Genres": [
+    "Talk"
+   ],
+   "startOffsetMinutes": -60,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "a82ded2f43961f8fc0c91f52e788c9b8",
+   "Name": "Overnight Detours",
+   "Overview": "A camera crew rides night buses to the end of the line and sees what is there.",
+   "Genres": [
+    "Travel"
+   ],
+   "startOffsetMinutes": -30,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "a82ded2f43961f8fc0c91f52e788c9b8",
+   "Name": "Studio Nine",
+   "Overview": "A sketch troupe tries out new material in front of a live audience.",
+   "Genres": [
+    "Comedy"
+   ],
+   "startOffsetMinutes": 30,
+   "durationMinutes": 60,
+   "EpisodeTitle": "The Fire Drill",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "a82ded2f43961f8fc0c91f52e788c9b8",
+   "Name": "Second Draft",
+   "Overview": "A screenwriter keeps rewriting the same family dinner, and the family keeps noticing.",
+   "Genres": [
+    "Drama"
+   ],
+   "startOffsetMinutes": 90,
+   "durationMinutes": 30,
+   "EpisodeTitle": "Act Two",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "a82ded2f43961f8fc0c91f52e788c9b8",
+   "Name": "Back Lot Stories",
+   "Overview": "Crew members from small film sets share how their strangest shots came together.",
+   "Genres": [
+    "Documentary"
+   ],
+   "startOffsetMinutes": 120,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "a82ded2f43961f8fc0c91f52e788c9b8",
+   "Name": "The Late Bench",
+   "Overview": "A late-night chat show taped on a park bench, with guests who wander by.",
+   "Genres": [
+    "Talk"
+   ],
+   "startOffsetMinutes": 180,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "a82ded2f43961f8fc0c91f52e788c9b8",
+   "Name": "Overnight Detours",
+   "Overview": "A camera crew rides night buses to the end of the line and sees what is there.",
+   "Genres": [
+    "Travel"
+   ],
+   "startOffsetMinutes": 210,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "a82ded2f43961f8fc0c91f52e788c9b8",
+   "Name": "Studio Nine",
+   "Overview": "A sketch troupe tries out new material in front of a live audience.",
+   "Genres": [
+    "Comedy"
+   ],
+   "startOffsetMinutes": 270,
+   "durationMinutes": 60,
+   "EpisodeTitle": "The Fire Drill",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "a82ded2f43961f8fc0c91f52e788c9b8",
+   "Name": "Second Draft",
+   "Overview": "A screenwriter keeps rewriting the same family dinner, and the family keeps noticing.",
+   "Genres": [
+    "Drama"
+   ],
+   "startOffsetMinutes": 330,
+   "durationMinutes": 30,
+   "EpisodeTitle": "Act Two",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "World Desk",
+   "Overview": "International headlines, explained without the jargon.",
+   "Genres": [
+    "News"
+   ],
+   "startOffsetMinutes": -150,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "Market Close",
+   "Overview": "What moved the markets today and why it matters at home.",
+   "Genres": [
+    "News",
+    "Business"
+   ],
+   "startOffsetMinutes": -120,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "Weather Watch",
+   "Overview": "A slow, detailed look at the week's forecast.",
+   "Genres": [
+    "News"
+   ],
+   "startOffsetMinutes": -90,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "Northpoint Tonight",
+   "Overview": "The day's top stories with field reports and a look at tomorrow.",
+   "Genres": [
+    "News"
+   ],
+   "startOffsetMinutes": -60,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": true
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "World Desk",
+   "Overview": "International headlines, explained without the jargon.",
+   "Genres": [
+    "News"
+   ],
+   "startOffsetMinutes": 0,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "Market Close",
+   "Overview": "What moved the markets today and why it matters at home.",
+   "Genres": [
+    "News",
+    "Business"
+   ],
+   "startOffsetMinutes": 30,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "Weather Watch",
+   "Overview": "A slow, detailed look at the week's forecast.",
+   "Genres": [
+    "News"
+   ],
+   "startOffsetMinutes": 60,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "Northpoint Tonight",
+   "Overview": "The day's top stories with field reports and a look at tomorrow.",
+   "Genres": [
+    "News"
+   ],
+   "startOffsetMinutes": 90,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": true
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "World Desk",
+   "Overview": "International headlines, explained without the jargon.",
+   "Genres": [
+    "News"
+   ],
+   "startOffsetMinutes": 150,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "Market Close",
+   "Overview": "What moved the markets today and why it matters at home.",
+   "Genres": [
+    "News",
+    "Business"
+   ],
+   "startOffsetMinutes": 180,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "Weather Watch",
+   "Overview": "A slow, detailed look at the week's forecast.",
+   "Genres": [
+    "News"
+   ],
+   "startOffsetMinutes": 210,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "Northpoint Tonight",
+   "Overview": "The day's top stories with field reports and a look at tomorrow.",
+   "Genres": [
+    "News"
+   ],
+   "startOffsetMinutes": 240,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": true
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "World Desk",
+   "Overview": "International headlines, explained without the jargon.",
+   "Genres": [
+    "News"
+   ],
+   "startOffsetMinutes": 300,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "3582984e76985899f0b221974411ef08",
+   "Name": "Market Close",
+   "Overview": "What moved the markets today and why it matters at home.",
+   "Genres": [
+    "News",
+    "Business"
+   ],
+   "startOffsetMinutes": 330,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4016aea551ec98ba97e97cee401a3771",
+   "Name": "Track Day",
+   "Overview": "Amateur racers take on a twisty mountain circuit.",
+   "Genres": [
+    "Sports",
+    "Racing"
+   ],
+   "startOffsetMinutes": -120,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": true,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4016aea551ec98ba97e97cee401a3771",
+   "Name": "The Bench Report",
+   "Overview": "Former players argue about this week's biggest calls.",
+   "Genres": [
+    "Sports",
+    "Talk"
+   ],
+   "startOffsetMinutes": -60,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": true,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4016aea551ec98ba97e97cee401a3771",
+   "Name": "Harbor City vs. Valley United",
+   "Overview": "League match from Harbor Stadium, with pre-game analysis.",
+   "Genres": [
+    "Sports",
+    "Soccer"
+   ],
+   "startOffsetMinutes": -30,
+   "durationMinutes": 120,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": true,
+   "IsKids": false,
+   "IsLive": true
+  },
+  {
+   "ChannelId": "4016aea551ec98ba97e97cee401a3771",
+   "Name": "Full Time",
+   "Overview": "Goals, saves and post-match reaction from around the league.",
+   "Genres": [
+    "Sports"
+   ],
+   "startOffsetMinutes": 90,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": true,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4016aea551ec98ba97e97cee401a3771",
+   "Name": "Track Day",
+   "Overview": "Amateur racers take on a twisty mountain circuit.",
+   "Genres": [
+    "Sports",
+    "Racing"
+   ],
+   "startOffsetMinutes": 120,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": true,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4016aea551ec98ba97e97cee401a3771",
+   "Name": "The Bench Report",
+   "Overview": "Former players argue about this week's biggest calls.",
+   "Genres": [
+    "Sports",
+    "Talk"
+   ],
+   "startOffsetMinutes": 180,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": true,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4016aea551ec98ba97e97cee401a3771",
+   "Name": "Harbor City vs. Valley United",
+   "Overview": "League match from Harbor Stadium, with pre-game analysis.",
+   "Genres": [
+    "Sports",
+    "Soccer"
+   ],
+   "startOffsetMinutes": 210,
+   "durationMinutes": 120,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": true,
+   "IsKids": false,
+   "IsLive": true
+  },
+  {
+   "ChannelId": "4016aea551ec98ba97e97cee401a3771",
+   "Name": "Full Time",
+   "Overview": "Goals, saves and post-match reaction from around the league.",
+   "Genres": [
+    "Sports"
+   ],
+   "startOffsetMinutes": 330,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": true,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0da7193a16c8a67d51eceefb080973fb",
+   "Name": "The Spice Drawer",
+   "Overview": "One spice, three dishes, and a little history.",
+   "Genres": [
+    "Food"
+   ],
+   "startOffsetMinutes": -150,
+   "durationMinutes": 30,
+   "EpisodeTitle": "Cardamom",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0da7193a16c8a67d51eceefb080973fb",
+   "Name": "One Pan Weeknights",
+   "Overview": "Fast dinners that leave exactly one pan to wash.",
+   "Genres": [
+    "Food"
+   ],
+   "startOffsetMinutes": -120,
+   "durationMinutes": 30,
+   "EpisodeTitle": "Lemon Chicken",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0da7193a16c8a67d51eceefb080973fb",
+   "Name": "Street Food Atlas",
+   "Overview": "A food writer eats her way through a night market.",
+   "Genres": [
+    "Food",
+    "Travel"
+   ],
+   "startOffsetMinutes": -90,
+   "durationMinutes": 60,
+   "EpisodeTitle": "Night Market",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0da7193a16c8a67d51eceefb080973fb",
+   "Name": "Bake Off the Grid",
+   "Overview": "Home bakers cook with wood-fired ovens on a remote farm.",
+   "Genres": [
+    "Food",
+    "Reality"
+   ],
+   "startOffsetMinutes": -30,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0da7193a16c8a67d51eceefb080973fb",
+   "Name": "The Spice Drawer",
+   "Overview": "One spice, three dishes, and a little history.",
+   "Genres": [
+    "Food"
+   ],
+   "startOffsetMinutes": 30,
+   "durationMinutes": 30,
+   "EpisodeTitle": "Cardamom",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0da7193a16c8a67d51eceefb080973fb",
+   "Name": "One Pan Weeknights",
+   "Overview": "Fast dinners that leave exactly one pan to wash.",
+   "Genres": [
+    "Food"
+   ],
+   "startOffsetMinutes": 60,
+   "durationMinutes": 30,
+   "EpisodeTitle": "Lemon Chicken",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0da7193a16c8a67d51eceefb080973fb",
+   "Name": "Street Food Atlas",
+   "Overview": "A food writer eats her way through a night market.",
+   "Genres": [
+    "Food",
+    "Travel"
+   ],
+   "startOffsetMinutes": 90,
+   "durationMinutes": 60,
+   "EpisodeTitle": "Night Market",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0da7193a16c8a67d51eceefb080973fb",
+   "Name": "Bake Off the Grid",
+   "Overview": "Home bakers cook with wood-fired ovens on a remote farm.",
+   "Genres": [
+    "Food",
+    "Reality"
+   ],
+   "startOffsetMinutes": 150,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0da7193a16c8a67d51eceefb080973fb",
+   "Name": "The Spice Drawer",
+   "Overview": "One spice, three dishes, and a little history.",
+   "Genres": [
+    "Food"
+   ],
+   "startOffsetMinutes": 210,
+   "durationMinutes": 30,
+   "EpisodeTitle": "Cardamom",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0da7193a16c8a67d51eceefb080973fb",
+   "Name": "One Pan Weeknights",
+   "Overview": "Fast dinners that leave exactly one pan to wash.",
+   "Genres": [
+    "Food"
+   ],
+   "startOffsetMinutes": 240,
+   "durationMinutes": 30,
+   "EpisodeTitle": "Lemon Chicken",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0da7193a16c8a67d51eceefb080973fb",
+   "Name": "Street Food Atlas",
+   "Overview": "A food writer eats her way through a night market.",
+   "Genres": [
+    "Food",
+    "Travel"
+   ],
+   "startOffsetMinutes": 270,
+   "durationMinutes": 60,
+   "EpisodeTitle": "Night Market",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0da7193a16c8a67d51eceefb080973fb",
+   "Name": "Bake Off the Grid",
+   "Overview": "Home bakers cook with wood-fired ovens on a remote farm.",
+   "Genres": [
+    "Food",
+    "Reality"
+   ],
+   "startOffsetMinutes": 330,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Moss and Pebble",
+   "Overview": "Two tiny friends explore the garden one leaf at a time.",
+   "Genres": [
+    "Kids",
+    "Animation"
+   ],
+   "startOffsetMinutes": -120,
+   "durationMinutes": 30,
+   "EpisodeTitle": "The Big Puddle",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Rocket Rangers",
+   "Overview": "A crew of young space rangers answers distress calls across the galaxy.",
+   "Genres": [
+    "Kids",
+    "Animation"
+   ],
+   "startOffsetMinutes": -90,
+   "durationMinutes": 30,
+   "EpisodeTitle": "Comet Tail",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Why Is the Sky?",
+   "Overview": "Simple science experiments you can try at the kitchen table.",
+   "Genres": [
+    "Kids",
+    "Educational"
+   ],
+   "startOffsetMinutes": -60,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Story Lantern",
+   "Overview": "Picture books read aloud before bedtime.",
+   "Genres": [
+    "Kids"
+   ],
+   "startOffsetMinutes": -30,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Moss and Pebble",
+   "Overview": "Two tiny friends explore the garden one leaf at a time.",
+   "Genres": [
+    "Kids",
+    "Animation"
+   ],
+   "startOffsetMinutes": 0,
+   "durationMinutes": 30,
+   "EpisodeTitle": "The Big Puddle",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Rocket Rangers",
+   "Overview": "A crew of young space rangers answers distress calls across the galaxy.",
+   "Genres": [
+    "Kids",
+    "Animation"
+   ],
+   "startOffsetMinutes": 30,
+   "durationMinutes": 30,
+   "EpisodeTitle": "Comet Tail",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Why Is the Sky?",
+   "Overview": "Simple science experiments you can try at the kitchen table.",
+   "Genres": [
+    "Kids",
+    "Educational"
+   ],
+   "startOffsetMinutes": 60,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Story Lantern",
+   "Overview": "Picture books read aloud before bedtime.",
+   "Genres": [
+    "Kids"
+   ],
+   "startOffsetMinutes": 90,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Moss and Pebble",
+   "Overview": "Two tiny friends explore the garden one leaf at a time.",
+   "Genres": [
+    "Kids",
+    "Animation"
+   ],
+   "startOffsetMinutes": 120,
+   "durationMinutes": 30,
+   "EpisodeTitle": "The Big Puddle",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Rocket Rangers",
+   "Overview": "A crew of young space rangers answers distress calls across the galaxy.",
+   "Genres": [
+    "Kids",
+    "Animation"
+   ],
+   "startOffsetMinutes": 150,
+   "durationMinutes": 30,
+   "EpisodeTitle": "Comet Tail",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Why Is the Sky?",
+   "Overview": "Simple science experiments you can try at the kitchen table.",
+   "Genres": [
+    "Kids",
+    "Educational"
+   ],
+   "startOffsetMinutes": 180,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Story Lantern",
+   "Overview": "Picture books read aloud before bedtime.",
+   "Genres": [
+    "Kids"
+   ],
+   "startOffsetMinutes": 210,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Moss and Pebble",
+   "Overview": "Two tiny friends explore the garden one leaf at a time.",
+   "Genres": [
+    "Kids",
+    "Animation"
+   ],
+   "startOffsetMinutes": 240,
+   "durationMinutes": 30,
+   "EpisodeTitle": "The Big Puddle",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Rocket Rangers",
+   "Overview": "A crew of young space rangers answers distress calls across the galaxy.",
+   "Genres": [
+    "Kids",
+    "Animation"
+   ],
+   "startOffsetMinutes": 270,
+   "durationMinutes": 30,
+   "EpisodeTitle": "Comet Tail",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Why Is the Sky?",
+   "Overview": "Simple science experiments you can try at the kitchen table.",
+   "Genres": [
+    "Kids",
+    "Educational"
+   ],
+   "startOffsetMinutes": 300,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "4d93e9d52ebd6c421c7bfef807ade10e",
+   "Name": "Story Lantern",
+   "Overview": "Picture books read aloud before bedtime.",
+   "Genres": [
+    "Kids"
+   ],
+   "startOffsetMinutes": 330,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": true,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "09e72ba33619084aea97799d4c23d4b0",
+   "Name": "Midnight on the Orient Line",
+   "Overview": "A sleeper train, a stolen necklace and a passenger who is not who she claims to be.",
+   "Genres": [
+    "Mystery"
+   ],
+   "startOffsetMinutes": -165,
+   "durationMinutes": 95,
+   "IsMovie": true,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "09e72ba33619084aea97799d4c23d4b0",
+   "Name": "Two Tickets to Nowhere",
+   "Overview": "Two strangers win the same raffle prize and have to share the trip.",
+   "Genres": [
+    "Comedy"
+   ],
+   "startOffsetMinutes": -70,
+   "durationMinutes": 90,
+   "IsMovie": true,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "09e72ba33619084aea97799d4c23d4b0",
+   "Name": "The Clockmaker's Apprentice",
+   "Overview": "A young apprentice discovers a clock that runs a few minutes ahead of the world.",
+   "Genres": [
+    "Adventure",
+    "Family"
+   ],
+   "startOffsetMinutes": 20,
+   "durationMinutes": 110,
+   "IsMovie": true,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "09e72ba33619084aea97799d4c23d4b0",
+   "Name": "The Lighthouse Keeper's Daughter",
+   "Overview": "A storm strands a traveling painter at a lonely lighthouse for one long winter.",
+   "Genres": [
+    "Drama",
+    "Romance"
+   ],
+   "startOffsetMinutes": 130,
+   "durationMinutes": 105,
+   "IsMovie": true,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "09e72ba33619084aea97799d4c23d4b0",
+   "Name": "Midnight on the Orient Line",
+   "Overview": "A sleeper train, a stolen necklace and a passenger who is not who she claims to be.",
+   "Genres": [
+    "Mystery"
+   ],
+   "startOffsetMinutes": 235,
+   "durationMinutes": 95,
+   "IsMovie": true,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "09e72ba33619084aea97799d4c23d4b0",
+   "Name": "Two Tickets to Nowhere",
+   "Overview": "Two strangers win the same raffle prize and have to share the trip.",
+   "Genres": [
+    "Comedy"
+   ],
+   "startOffsetMinutes": 330,
+   "durationMinutes": 90,
+   "IsMovie": true,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0ceab2a3228aaf8de80a682ba411716d",
+   "Name": "Small Wonders",
+   "Overview": "Macro lenses reveal the drama of a single meadow.",
+   "Genres": [
+    "Documentary",
+    "Nature"
+   ],
+   "startOffsetMinutes": -120,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0ceab2a3228aaf8de80a682ba411716d",
+   "Name": "Flyways",
+   "Overview": "Migrating birds cross a continent in a single season.",
+   "Genres": [
+    "Documentary",
+    "Nature"
+   ],
+   "startOffsetMinutes": -90,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0ceab2a3228aaf8de80a682ba411716d",
+   "Name": "Kingdom of Kelp",
+   "Overview": "Life in the underwater forests along a cold, rocky coast.",
+   "Genres": [
+    "Documentary",
+    "Nature"
+   ],
+   "startOffsetMinutes": -30,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0ceab2a3228aaf8de80a682ba411716d",
+   "Name": "Night Shift",
+   "Overview": "Hidden cameras follow the animals that come out after dark.",
+   "Genres": [
+    "Documentary",
+    "Nature"
+   ],
+   "startOffsetMinutes": 30,
+   "durationMinutes": 60,
+   "EpisodeTitle": "Desert",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0ceab2a3228aaf8de80a682ba411716d",
+   "Name": "Small Wonders",
+   "Overview": "Macro lenses reveal the drama of a single meadow.",
+   "Genres": [
+    "Documentary",
+    "Nature"
+   ],
+   "startOffsetMinutes": 90,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0ceab2a3228aaf8de80a682ba411716d",
+   "Name": "Flyways",
+   "Overview": "Migrating birds cross a continent in a single season.",
+   "Genres": [
+    "Documentary",
+    "Nature"
+   ],
+   "startOffsetMinutes": 120,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0ceab2a3228aaf8de80a682ba411716d",
+   "Name": "Kingdom of Kelp",
+   "Overview": "Life in the underwater forests along a cold, rocky coast.",
+   "Genres": [
+    "Documentary",
+    "Nature"
+   ],
+   "startOffsetMinutes": 180,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0ceab2a3228aaf8de80a682ba411716d",
+   "Name": "Night Shift",
+   "Overview": "Hidden cameras follow the animals that come out after dark.",
+   "Genres": [
+    "Documentary",
+    "Nature"
+   ],
+   "startOffsetMinutes": 240,
+   "durationMinutes": 60,
+   "EpisodeTitle": "Desert",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0ceab2a3228aaf8de80a682ba411716d",
+   "Name": "Small Wonders",
+   "Overview": "Macro lenses reveal the drama of a single meadow.",
+   "Genres": [
+    "Documentary",
+    "Nature"
+   ],
+   "startOffsetMinutes": 300,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "0ceab2a3228aaf8de80a682ba411716d",
+   "Name": "Flyways",
+   "Overview": "Migrating birds cross a continent in a single season.",
+   "Genres": [
+    "Documentary",
+    "Nature"
+   ],
+   "startOffsetMinutes": 330,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "083fdd1629b54fffb8bb16009a5ee198",
+   "Name": "Co-op Couch",
+   "Overview": "Four friends try to finish a puzzle game without arguing.",
+   "Genres": [
+    "Gaming",
+    "Comedy"
+   ],
+   "startOffsetMinutes": -150,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "083fdd1629b54fffb8bb16009a5ee198",
+   "Name": "Speedrun Sunday",
+   "Overview": "Runners race through classic games while explaining every trick.",
+   "Genres": [
+    "Gaming"
+   ],
+   "startOffsetMinutes": -90,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": true
+  },
+  {
+   "ChannelId": "083fdd1629b54fffb8bb16009a5ee198",
+   "Name": "Cartridge Club",
+   "Overview": "Collectors dig through flea markets for forgotten consoles.",
+   "Genres": [
+    "Gaming"
+   ],
+   "startOffsetMinutes": -30,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "083fdd1629b54fffb8bb16009a5ee198",
+   "Name": "Patch Notes",
+   "Overview": "The week in game updates, in plain language.",
+   "Genres": [
+    "Gaming",
+    "News"
+   ],
+   "startOffsetMinutes": 0,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "083fdd1629b54fffb8bb16009a5ee198",
+   "Name": "Co-op Couch",
+   "Overview": "Four friends try to finish a puzzle game without arguing.",
+   "Genres": [
+    "Gaming",
+    "Comedy"
+   ],
+   "startOffsetMinutes": 30,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "083fdd1629b54fffb8bb16009a5ee198",
+   "Name": "Speedrun Sunday",
+   "Overview": "Runners race through classic games while explaining every trick.",
+   "Genres": [
+    "Gaming"
+   ],
+   "startOffsetMinutes": 90,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": true
+  },
+  {
+   "ChannelId": "083fdd1629b54fffb8bb16009a5ee198",
+   "Name": "Cartridge Club",
+   "Overview": "Collectors dig through flea markets for forgotten consoles.",
+   "Genres": [
+    "Gaming"
+   ],
+   "startOffsetMinutes": 150,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "083fdd1629b54fffb8bb16009a5ee198",
+   "Name": "Patch Notes",
+   "Overview": "The week in game updates, in plain language.",
+   "Genres": [
+    "Gaming",
+    "News"
+   ],
+   "startOffsetMinutes": 180,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": true,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "083fdd1629b54fffb8bb16009a5ee198",
+   "Name": "Co-op Couch",
+   "Overview": "Four friends try to finish a puzzle game without arguing.",
+   "Genres": [
+    "Gaming",
+    "Comedy"
+   ],
+   "startOffsetMinutes": 210,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "083fdd1629b54fffb8bb16009a5ee198",
+   "Name": "Speedrun Sunday",
+   "Overview": "Runners race through classic games while explaining every trick.",
+   "Genres": [
+    "Gaming"
+   ],
+   "startOffsetMinutes": 270,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": true
+  },
+  {
+   "ChannelId": "083fdd1629b54fffb8bb16009a5ee198",
+   "Name": "Cartridge Club",
+   "Overview": "Collectors dig through flea markets for forgotten consoles.",
+   "Genres": [
+    "Gaming"
+   ],
+   "startOffsetMinutes": 330,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "df2d1bd9e1ea74097cae5731cd9585d8",
+   "Name": "Live at the Boathouse",
+   "Overview": "Intimate sets recorded in a converted boathouse.",
+   "Genres": [
+    "Music"
+   ],
+   "startOffsetMinutes": -120,
+   "durationMinutes": 60,
+   "EpisodeTitle": "Juniper & the Low Tide",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "df2d1bd9e1ea74097cae5731cd9585d8",
+   "Name": "Deep Cuts",
+   "Overview": "B-sides and rarities picked by a different guest each week.",
+   "Genres": [
+    "Music"
+   ],
+   "startOffsetMinutes": -60,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "df2d1bd9e1ea74097cae5731cd9585d8",
+   "Name": "Night Drive Radio",
+   "Overview": "Hours of synth, soul and late-night radio favorites.",
+   "Genres": [
+    "Music"
+   ],
+   "startOffsetMinutes": 0,
+   "durationMinutes": 120,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": true
+  },
+  {
+   "ChannelId": "df2d1bd9e1ea74097cae5731cd9585d8",
+   "Name": "First Listen",
+   "Overview": "Artists play a new album front to back and talk about it.",
+   "Genres": [
+    "Music",
+    "Talk"
+   ],
+   "startOffsetMinutes": 120,
+   "durationMinutes": 30,
+   "EpisodeTitle": "Static Bloom",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "df2d1bd9e1ea74097cae5731cd9585d8",
+   "Name": "Live at the Boathouse",
+   "Overview": "Intimate sets recorded in a converted boathouse.",
+   "Genres": [
+    "Music"
+   ],
+   "startOffsetMinutes": 150,
+   "durationMinutes": 60,
+   "EpisodeTitle": "Juniper & the Low Tide",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "df2d1bd9e1ea74097cae5731cd9585d8",
+   "Name": "Deep Cuts",
+   "Overview": "B-sides and rarities picked by a different guest each week.",
+   "Genres": [
+    "Music"
+   ],
+   "startOffsetMinutes": 210,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "df2d1bd9e1ea74097cae5731cd9585d8",
+   "Name": "Night Drive Radio",
+   "Overview": "Hours of synth, soul and late-night radio favorites.",
+   "Genres": [
+    "Music"
+   ],
+   "startOffsetMinutes": 270,
+   "durationMinutes": 120,
+   "IsMovie": false,
+   "IsSeries": false,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": true
+  },
+  {
+   "ChannelId": "fa86c85572117b0f0c7bac2c2adfae43",
+   "Name": "48 Hours In",
+   "Overview": "Two days, one city and a strict budget.",
+   "Genres": [
+    "Travel"
+   ],
+   "startOffsetMinutes": -150,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "fa86c85572117b0f0c7bac2c2adfae43",
+   "Name": "Islands Apart",
+   "Overview": "Life on small islands that are only reachable by ferry.",
+   "Genres": [
+    "Travel",
+    "Documentary"
+   ],
+   "startOffsetMinutes": -120,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "fa86c85572117b0f0c7bac2c2adfae43",
+   "Name": "Map Room",
+   "Overview": "How old maps got the world wrong, and sometimes right.",
+   "Genres": [
+    "Travel",
+    "Educational"
+   ],
+   "startOffsetMinutes": -60,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "fa86c85572117b0f0c7bac2c2adfae43",
+   "Name": "Slow Trains",
+   "Overview": "Long rail journeys filmed from the window seat.",
+   "Genres": [
+    "Travel",
+    "Documentary"
+   ],
+   "startOffsetMinutes": -30,
+   "durationMinutes": 60,
+   "EpisodeTitle": "The Coast Line",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "fa86c85572117b0f0c7bac2c2adfae43",
+   "Name": "48 Hours In",
+   "Overview": "Two days, one city and a strict budget.",
+   "Genres": [
+    "Travel"
+   ],
+   "startOffsetMinutes": 30,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "fa86c85572117b0f0c7bac2c2adfae43",
+   "Name": "Islands Apart",
+   "Overview": "Life on small islands that are only reachable by ferry.",
+   "Genres": [
+    "Travel",
+    "Documentary"
+   ],
+   "startOffsetMinutes": 60,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "fa86c85572117b0f0c7bac2c2adfae43",
+   "Name": "Map Room",
+   "Overview": "How old maps got the world wrong, and sometimes right.",
+   "Genres": [
+    "Travel",
+    "Educational"
+   ],
+   "startOffsetMinutes": 120,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "fa86c85572117b0f0c7bac2c2adfae43",
+   "Name": "Slow Trains",
+   "Overview": "Long rail journeys filmed from the window seat.",
+   "Genres": [
+    "Travel",
+    "Documentary"
+   ],
+   "startOffsetMinutes": 150,
+   "durationMinutes": 60,
+   "EpisodeTitle": "The Coast Line",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "fa86c85572117b0f0c7bac2c2adfae43",
+   "Name": "48 Hours In",
+   "Overview": "Two days, one city and a strict budget.",
+   "Genres": [
+    "Travel"
+   ],
+   "startOffsetMinutes": 210,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "fa86c85572117b0f0c7bac2c2adfae43",
+   "Name": "Islands Apart",
+   "Overview": "Life on small islands that are only reachable by ferry.",
+   "Genres": [
+    "Travel",
+    "Documentary"
+   ],
+   "startOffsetMinutes": 240,
+   "durationMinutes": 60,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "fa86c85572117b0f0c7bac2c2adfae43",
+   "Name": "Map Room",
+   "Overview": "How old maps got the world wrong, and sometimes right.",
+   "Genres": [
+    "Travel",
+    "Educational"
+   ],
+   "startOffsetMinutes": 300,
+   "durationMinutes": 30,
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  },
+  {
+   "ChannelId": "fa86c85572117b0f0c7bac2c2adfae43",
+   "Name": "Slow Trains",
+   "Overview": "Long rail journeys filmed from the window seat.",
+   "Genres": [
+    "Travel",
+    "Documentary"
+   ],
+   "startOffsetMinutes": 330,
+   "durationMinutes": 60,
+   "EpisodeTitle": "The Coast Line",
+   "IsMovie": false,
+   "IsSeries": true,
+   "IsNews": false,
+   "IsSports": false,
+   "IsKids": false,
+   "IsLive": false
+  }
+ ]
+}

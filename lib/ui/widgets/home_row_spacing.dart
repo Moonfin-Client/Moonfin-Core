@@ -35,6 +35,12 @@ double modernRowPadding(UserPreferences prefs) {
   return PlatformDetection.useMobileUi ? 20 + offset / 2 : offset;
 }
 
+/// What the Row Padding setting adds under a Modern row with only labels
+/// under its cards. The slider's lowest step would pull the next row's title
+/// over them, so TV and desktop count from that step instead.
+double modernLabelRowPadding(UserPreferences prefs) =>
+    modernRowPadding(prefs) + (PlatformDetection.useMobileUi ? 0.0 : 40.0);
+
 /// What the Row Padding setting adds under a Carousel row. Its panel fills
 /// all the room under the cards, so this counts from the slider's lowest step
 /// instead of overlapping the panel, plus room so the next row's title

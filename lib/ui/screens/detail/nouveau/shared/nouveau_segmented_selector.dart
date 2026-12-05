@@ -97,7 +97,7 @@ class NouveauSegmentedSelectorState<T>
   void requestFocusAt(T value) {
     final node = _focusNodeFor(value);
 
-    if (node.canRequestFocus && node.context != null) {
+    if (node.canRequestFocus && node.context?.mounted == true) {
       node.requestFocus();
     }
   }

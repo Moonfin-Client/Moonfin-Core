@@ -19,6 +19,7 @@ import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/ui/widgets/rating_display.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
@@ -67,6 +68,7 @@ void main() {
 
     final plugin = _PluginSync();
     when(() => plugin.seerrAvailable).thenReturn(false);
+    when(() => plugin.tmdbPersonLinksAvailable).thenReturn(false);
     GetIt.instance.registerSingleton<PluginSyncService>(plugin);
     GetIt.instance.registerSingleton<UserPreferences>(prefs);
     GetIt.instance.registerSingleton<UserRepository>(UserRepository());
@@ -90,6 +92,14 @@ void main() {
         any(),
         index: any(named: 'index'),
         maxWidth: any(named: 'maxWidth'),
+        tag: any(named: 'tag'),
+      ),
+    ).thenReturn('');
+    when(
+      () => imageApi.getPrimaryImageUrl(
+        any(),
+        maxWidth: any(named: 'maxWidth'),
+        maxHeight: any(named: 'maxHeight'),
         tag: any(named: 'tag'),
       ),
     ).thenReturn('');
@@ -139,17 +149,61 @@ void main() {
     );
   }
 
+  ItemDetailViewModel person() {
+    final raw = <String, dynamic>{
+      'Id': 'person-1',
+      'Name': 'A singer',
+      'Type': 'Person',
+      'ProviderIds': const {},
+    };
+    when(() => itemsApi.getItem('person-1')).thenAnswer((_) async => raw);
+    when(
+      () => itemsApi.getItem(
+        'person-1',
+        mediaSourceId: any(named: 'mediaSourceId'),
+      ),
+    ).thenAnswer((_) async => raw);
+    when(
+      () => itemsApi.getItems(
+        personIds: any(named: 'personIds'),
+        includeItemTypes: any(named: 'includeItemTypes'),
+        sortBy: any(named: 'sortBy'),
+        sortOrder: any(named: 'sortOrder'),
+        recursive: any(named: 'recursive'),
+        limit: any(named: 'limit'),
+        fields: any(named: 'fields'),
+        enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          {'Id': 'video-1', 'Name': 'A music video', 'Type': 'MusicVideo'},
+        ],
+      },
+    );
+    return ItemDetailViewModel(
+      itemId: 'person-1',
+      client: client,
+      mutations: ItemMutationRepository(client),
+      mdbListRepository: MdbListRepository(client, TmdbRepository(client)),
+      tmdbRepository: TmdbRepository(client),
+    );
+  }
+
   Future<void> hide(List<DetailSection> sections) => prefs.set(
     detailSectionLayout.hiddenPreference,
     sections.map((s) => s.id).join(','),
   );
 
-  Future<FocusNode> pumpMovie(WidgetTester tester) async {
+  Future<FocusNode> pumpMovie(
+    WidgetTester tester, {
+    ItemDetailViewModel? viewModel,
+  }) async {
     tester.view.physicalSize = const Size(1920, 1080);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    final vm = movie();
+    final vm = viewModel ?? movie();
     await vm.load();
     final play = FocusNode(debugLabel: 'play');
     addTearDown(play.dispose);
@@ -255,5 +309,39 @@ void main() {
       await press(tester, LogicalKeyboardKey.arrowDown),
       'detailMovieCast',
     );
+  });
+
+  testWidgets('a person shows their music videos until the section is off', (
+    tester,
+  ) async {
+    await pumpMovie(tester, viewModel: person());
+    expect(find.text('Music Videos'), findsOneWidget);
+
+    await hide([DetailSection.musicVideos]);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Music Videos'), findsNothing);
+  });
+
+  testWidgets('Kids Mode leaves the ratings off', (tester) async {
+    final vm = movie();
+    final rated = {
+      'Id': 'item-1',
+      'Name': 'Movie title',
+      'Type': 'Movie',
+      'CommunityRating': 8.1,
+    };
+    when(() => itemsApi.getItem('item-1')).thenAnswer((_) async => rated);
+    when(
+      () => itemsApi.getItem(
+        'item-1',
+        mediaSourceId: any(named: 'mediaSourceId'),
+      ),
+    ).thenAnswer((_) async => rated);
+    await pumpMovie(tester, viewModel: vm);
+    expect(find.byType(RatingsRow), findsOneWidget);
+
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(RatingsRow), findsNothing);
   });
 }

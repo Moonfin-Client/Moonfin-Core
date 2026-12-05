@@ -131,5 +131,14 @@ void main() {
       expect(info?.season, 2);
       expect(info?.episode, 5);
     });
+
+    test('episodes out the same day name the highest number', () {
+      final info = _infoOf([
+        _episode(2, DateTime.utc(2026, 10, 30, 8), number: 6),
+        _episode(2, DateTime.utc(2026, 10, 30, 12), number: 5),
+      ]);
+      expect(info?.season, 2);
+      expect(info?.episode, 6);
+    });
   });
 }

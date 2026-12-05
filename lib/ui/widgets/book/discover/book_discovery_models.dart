@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 
 const bookDiscoverPageSize = 24;
 
 const bookDiscoverSubjectsPrefKey = 'book_discover_subjects';
 const bookDiscoverAudiobookGenresPrefKey = 'book_discover_audiobook_genres';
-
-const bookDiscoverAccent = Color(0xFF32B9E8);
 
 const bookDiscoverGenrePool = <String>[
   'architecture',
@@ -131,18 +130,8 @@ const librivoxGenrePool = <String>[
   'Westerns',
 ];
 
-const audiobookPlaceholderColors = <Color>[
-  Color(0xFF1A5C9A),
-  Color(0xFF2E7D32),
-  Color(0xFF6A1B9A),
-  Color(0xFF00695C),
-  Color(0xFFC62828),
-  Color(0xFF4527A0),
-  Color(0xFF558B2F),
-  Color(0xFF283593),
-  Color(0xFF4E342E),
-  Color(0xFF00838F),
-];
+List<Color> get audiobookPlaceholderColors =>
+    ThemeRegistry.active.book.placeholderPalette;
 
 String displayBookGenre(String slug) {
   final overridden = bookDiscoverSubjectLabelOverrides[slug];
