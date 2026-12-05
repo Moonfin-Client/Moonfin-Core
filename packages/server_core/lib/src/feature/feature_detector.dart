@@ -169,6 +169,10 @@ class FeatureDetector {
   /// Installing Moonbase from the app, through the admin plugins API.
   bool get supportsMoonbaseInstall => _isJellyfin;
 
+  /// Viewers report problems with titles to the server itself (Silo's
+  /// issues). Elsewhere Report issue goes to Seerr.
+  bool get supportsMediaIssues => _isSilo;
+
   /// Reading whether the server may encode HEVC (Jellyfin's `encoding`
   /// configuration).
   bool get supportsHevcEncodingSetting => _isJellyfin;

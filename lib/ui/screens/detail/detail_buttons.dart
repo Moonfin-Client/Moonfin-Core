@@ -79,9 +79,12 @@ enum DetailButton {
       DetailButton.seerrRequest ||
       DetailButton.seerrRequest4k ||
       DetailButton.seerrWatchlist ||
-      DetailButton.seerrReportIssue ||
       DetailButton.seerrManage =>
         GetIt.instance<PluginSyncService>().seerrAvailable,
+      // Silo takes reports itself, with or without Seerr.
+      DetailButton.seerrReportIssue =>
+        GetIt.instance<PluginSyncService>().seerrAvailable ||
+            mediaIssuesOnAnySignedInServer(),
       DetailButton.watchWithGroup => _syncPlayAvailable,
       DetailButton.keepAsComplete =>
         _incompleteRecordingsSupported && canManageLiveTv(),
