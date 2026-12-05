@@ -946,6 +946,12 @@ abstract class AppLocalizations {
   /// **'Frost'**
   String get detailScreenStyleFrost;
 
+  /// Detail screen style option: tabs ringed with bulbs over the title, a ticket-shaped Play button, and each part of the page behind its own tab
+  ///
+  /// In en, this message translates to:
+  /// **'Marquee'**
+  String get detailScreenStyleMarquee;
+
   /// Button at the foot of the Quick Look drawer that opens the title's full details page
   ///
   /// In en, this message translates to:
@@ -9765,6 +9771,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customize padding between home rows'**
   String get homeRowsPaddingDescription;
+
+  /// Title for a second padding slider, shown when All rows is Modern or Carousel and some rows are set to Classic. It sets the padding under those Classic rows
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Row Padding'**
+  String get homeRowsPaddingClassic;
+
+  /// Title for a second padding slider, shown when All rows is Classic and some rows are set to Modern or Carousel. It sets the padding under those rows
+  ///
+  /// In en, this message translates to:
+  /// **'Modern Row Padding'**
+  String get homeRowsPaddingModern;
 
   /// Home Rows editor: heading of the group of disabled genre and studio rows
   ///
@@ -22612,6 +22630,132 @@ abstract class AppLocalizations {
   /// **'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.'**
   String get modernCardsOnMyMediaRowDescription;
 
+  /// Rows settings: heading of the section that sets the type, details and image type for every row that follows it
+  ///
+  /// In en, this message translates to:
+  /// **'All rows'**
+  String get homeRowsAllRows;
+
+  /// Rows settings: description under the All rows Row type tile
+  ///
+  /// In en, this message translates to:
+  /// **'Rows set to Follow All rows use this'**
+  String get homeRowsAllRowsTypeDescription;
+
+  /// Rows settings: description under the All rows Image Type tile, shown when All rows is Classic
+  ///
+  /// In en, this message translates to:
+  /// **'Card image for rows set to Follow All rows'**
+  String get homeRowsAllRowsImageTypeDescription;
+
+  /// Row type choice: what the Carousel type looks like
+  ///
+  /// In en, this message translates to:
+  /// **'Details panel under the row'**
+  String get homeRowTypeCarouselDescription;
+
+  /// Row type choice: what the Modern type looks like
+  ///
+  /// In en, this message translates to:
+  /// **'Short info line under the card'**
+  String get homeRowTypeModernDescription;
+
+  /// Row type choice: what the Classic type looks like
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an image type, details at the top of Home'**
+  String get homeRowTypeClassicDescription;
+
+  /// Row type choice: what Classic looks like for music and My Media rows, which have no details or image type
+  ///
+  /// In en, this message translates to:
+  /// **'Cards keep their shape, no details'**
+  String get homeRowTypeClassicPlainDescription;
+
+  /// Row type choice: the row uses the type set under All rows
+  ///
+  /// In en, this message translates to:
+  /// **'Follow All rows'**
+  String get homeRowFollowAllRows;
+
+  /// Row type choice: under Follow All rows, the type All rows has now, such as 'Carousel right now'
+  ///
+  /// In en, this message translates to:
+  /// **'{type} right now'**
+  String homeRowFollowAllRowsNow(String type);
+
+  /// Rows list: line under a row that follows All rows, with All rows' type, such as 'Follow All rows (Carousel)'
+  ///
+  /// In en, this message translates to:
+  /// **'Follow All rows ({type})'**
+  String homeRowFollowAllRowsLine(String type);
+
+  /// Rows list: part of the line under a row whose details are shown
+  ///
+  /// In en, this message translates to:
+  /// **'Details on'**
+  String get homeRowDetailsOn;
+
+  /// Rows list: part of the line under a row whose details are hidden
+  ///
+  /// In en, this message translates to:
+  /// **'Details off'**
+  String get homeRowDetailsOff;
+
+  /// Description of the Details switch for a Carousel row
+  ///
+  /// In en, this message translates to:
+  /// **'Show the focused item\'s details in the panel under the row'**
+  String get homeRowDetailsCarouselDescription;
+
+  /// Description of the Details switch for a Modern row
+  ///
+  /// In en, this message translates to:
+  /// **'Show the focused item\'s ratings and overview under its card'**
+  String get homeRowDetailsModernDescription;
+
+  /// Description of the Details switch for a Classic row
+  ///
+  /// In en, this message translates to:
+  /// **'Show the focused item\'s details at the top of Home'**
+  String get homeRowDetailsClassicDescription;
+
+  /// Description of the Image Type tile on one row's settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Card image for this row'**
+  String get homeRowImageTypeDescription;
+
+  /// Heading on one row's settings page above its Details and Image Type settings
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get homeRowOptions;
+
+  /// Switch at the top of one row's settings page on TV that turns the row on or off
+  ///
+  /// In en, this message translates to:
+  /// **'Show on Home'**
+  String get homeRowShowOnHome;
+
+  /// Note on a music row's settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.'**
+  String get homeRowMusicNote;
+
+  /// Note on a My Media row's settings page
+  ///
+  /// In en, this message translates to:
+  /// **'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.'**
+  String get homeRowMyMediaNote;
+
+  /// Note on the Next Up row's settings page, and its line in the Rows list, while Continue Watching and Next Up are merged into one row
+  ///
+  /// In en, this message translates to:
+  /// **'Merged with Continue Watching, which sets this row\'s look.'**
+  String get homeRowMergedNextUpNote;
+
   /// No description provided for @sortOrder.
   ///
   /// In en, this message translates to:
@@ -28303,6 +28447,150 @@ abstract class AppLocalizations {
   /// **'The title in a glass window over its blurred art, with tabs under the buttons.'**
   String get setupDetailFrostHint;
 
+  /// Name of the detail layout with tabs ringed with bulbs and a ticket-shaped Play button, offered in the setup wizard
+  ///
+  /// In en, this message translates to:
+  /// **'Marquee'**
+  String get setupStyleMarquee;
+
+  /// What the Marquee detail screen style gives you
+  ///
+  /// In en, this message translates to:
+  /// **'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.'**
+  String get setupDetailMarqueeHint;
+
+  /// Small spaced-out label over the title on the Marquee details page, like a cinema sign
+  ///
+  /// In en, this message translates to:
+  /// **'Now showing'**
+  String get marqueeNowShowing;
+
+  /// Title of the row of directors and writers in the Cast & Crew tab of the Marquee details page
+  ///
+  /// In en, this message translates to:
+  /// **'Directors and writers'**
+  String get marqueeDirectorsWriters;
+
+  /// Title of the row of collections a title belongs to, first row of the Similar tab on the Marquee details page
+  ///
+  /// In en, this message translates to:
+  /// **'Part of'**
+  String get marqueePartOf;
+
+  /// Short season and episode number on the Marquee details page, on the Play ticket and under the logo, like S2 · E3
+  ///
+  /// In en, this message translates to:
+  /// **'S{season} · E{episode}'**
+  String marqueeSeasonEpisode(int season, int episode);
+
+  /// Short episode number before an episode's name in the Marquee phone episode list, like E4
+  ///
+  /// In en, this message translates to:
+  /// **'E{episode}'**
+  String marqueeEpisodeNumber(int episode);
+
+  /// Chip in the Details tab of the Marquee details page when this device plays the file as it is
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Play on this device'**
+  String get marqueeDirectPlayYes;
+
+  /// Title of the block under a season's episodes on the Marquee details page, with the picked episode's file, streams and Direct Play check
+  ///
+  /// In en, this message translates to:
+  /// **'Episode details'**
+  String get marqueeEpisodeDetails;
+
+  /// Tooltip of the button on a season poster of the Marquee details page that opens that season's tab
+  ///
+  /// In en, this message translates to:
+  /// **'Open season'**
+  String get marqueeOpenSeason;
+
+  /// Kicker above a book's title on the Marquee details page, like 'Now showing' for a film
+  ///
+  /// In en, this message translates to:
+  /// **'Now reading'**
+  String get marqueeNowReading;
+
+  /// Under a book's title on the Marquee details page: its series and its number in it, e.g. 'Dune Chronicles, book 2'
+  ///
+  /// In en, this message translates to:
+  /// **'{series}, book {number}'**
+  String marqueeSeriesBook(String series, int number);
+
+  /// Above an audiobook's chapter list on the Marquee details page: the chapter being listened to, e.g. 'Chapter 4 of 32'
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number} of {count}'**
+  String marqueeChapterOf(int number, int count);
+
+  /// First tab label on a person's Marquee details page
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get marqueePerson;
+
+  /// Kicker over a person's name on the Marquee details page: how many titles of the library they appear in
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 title} other{In {count} titles}}'**
+  String marqueeInTitles(int count);
+
+  /// Kicker over a title on the Marquee details page when it is not out yet
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get marqueeComingSoon;
+
+  /// On the Marquee details page of a title from Seerr that the library does not have, where a library title shows its file
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your library'**
+  String get marqueeNotInLibrary;
+
+  /// On the Marquee details page of a title from Seerr: when it was requested, e.g. 'Requested Nov 28'
+  ///
+  /// In en, this message translates to:
+  /// **'Requested {date}'**
+  String marqueeRequestedOn(String date);
+
+  /// Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get marqueeArtist;
+
+  /// How many items a playlist holds, on the Marquee details page (kicker, info line, Play button stub)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String marqueeItemCount(int count);
+
+  /// How many films a collection holds, on the Marquee details page (kicker, info line, Play button stub)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 film} other{{count} films}}'**
+  String marqueeFilmCount(int count);
+
+  /// Stub of a collection's Resume button on the Marquee details page: which film Play resumes, e.g. '2 of 3'
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {count}'**
+  String marqueeFilmOf(int position, int count);
+
+  /// Info line of a collection on the Marquee details page: how many of its films the library holds, when Seerr lists the others
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in your library'**
+  String marqueeInLibrary(int count);
+
+  /// Chip in the Details tab of the Marquee details page when the server has to convert the file for this device, followed by the reason
+  ///
+  /// In en, this message translates to:
+  /// **'Transcodes on this device'**
+  String get marqueeDirectPlayNo;
+
   /// Setup question asking which style the bottom navigation bar should use
   ///
   /// In en, this message translates to:
@@ -29296,6 +29584,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rows'**
   String get homeRows;
+
+  /// Switch above the Home rows list on TV. While on, Select turns rows on and off and Left/Right moves them instead of opening each row's page
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange Rows'**
+  String get arrangeRows;
+
+  /// Subtitle for the Arrange Rows switch
+  ///
+  /// In en, this message translates to:
+  /// **'Turn rows on and off and move them with Left and Right'**
+  String get arrangeRowsSubtitle;
 
   /// Subtitle for the Home rows entry
   ///

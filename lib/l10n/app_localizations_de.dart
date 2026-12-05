@@ -129,7 +129,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return 'Das Konto von $name ist gerade nicht verfügbar.';
   }
 
   @override
@@ -137,8 +137,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'Wieder verfügbar in $minutes Minuten',
+      one: 'Wieder verfügbar in 1 Minute',
     );
     return '$_temp0';
   }
@@ -537,6 +537,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get detailScreenStyleFrost => 'Frost';
+
+  @override
+  String get detailScreenStyleMarquee => 'Marquee';
 
   @override
   String get quickLookOpenFullPage => 'Detailseite öffnen';
@@ -1919,13 +1922,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get downloadQuality => 'Downloadqualität';
 
   @override
-  String get downloadQualityHigh => 'High';
+  String get downloadQualityHigh => 'Hoch';
 
   @override
   String get downloadQualityMedium => 'Mittel';
 
   @override
-  String get downloadQualityLow => 'Low';
+  String get downloadQualityLow => 'Niedrig';
 
   @override
   String get downloadQualityMobile => 'Mobil';
@@ -2301,7 +2304,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String bitrateValueKbps(int kbps) {
-    return '$kbps kbps';
+    return '$kbps kbit/s';
   }
 
   @override
@@ -3930,7 +3933,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      '„Bühne“ zeigt höchstens 5 Schaltflächen, „Schnellansicht“ 6 und „Frost“ je nach Bildschirm 5 oder 6. Die übrigen findest du unter „Mehr“.';
 
   @override
   String get actionButtonsOnScreenAuto => 'Auto (Standard-Design)';
@@ -4119,7 +4122,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Wird auf Seiten angezeigt, die „Minimalistisch“ an „Spotlight“ übergibt';
 
   @override
   String get detailSectionGuestAppearances => 'Gastauftritte';
@@ -5657,6 +5660,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get homeRowsPaddingDescription =>
       'Abstand zwischen den Startseitenzeilen anpassen';
+
+  @override
+  String get homeRowsPaddingClassic => 'Classic Row Padding';
+
+  @override
+  String get homeRowsPaddingModern => 'Modern Row Padding';
 
   @override
   String get homeRowsGenresAndStudios => 'Genres und Studios';
@@ -7423,7 +7432,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get adminDatabaseOptimizeHelp =>
-      'Meist bewirkt das nichts, aber hin und wieder wird eine Analyse ausgeführt, die die Abfragen des Servers verbessert. Das Herunterfahren kann länger dauern.';
+      'Meist bewirkt das nichts, aber hin und wieder wird eine Analyse ausgeführt, welche die Abfragen des Servers verbessert. Das Herunterfahren kann länger dauern.';
 
   @override
   String get adminDatabaseAnalysisLimit => 'Zeilenlimit für die Analyse';
@@ -12993,7 +13002,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'Das Theme konnte nicht heruntergeladen werden. Prüfe deine Verbindung und versuche es erneut.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -13019,7 +13028,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'Themes von deinem Server und die, die du aus dem Theme-Store gespeichert hast. Nur Themes aus dem Theme-Store können hier gelöscht werden.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -13040,26 +13049,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get themePreviewKeep => 'Behalten';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => 'Zurücksetzen';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return '$themeName hat ein eigenes Layout';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'Sein Layout auch auf diesem Gerät verwenden? Folgendes ändert sich: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'Sein Layout verwenden';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => 'Meins behalten';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => 'Mein vorheriges Layout wiederherstellen';
 
   @override
   String get themeEditor => 'Theme-Editor';
@@ -13100,6 +13109,83 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get modernCardsOnMyMediaRowDescription =>
       'Anpassbare Poster anzeigen, die sich beim Fokussieren vergrößern. Deaktivieren, um immer ein Querformat-Miniaturbild anzuzeigen.';
+
+  @override
+  String get homeRowsAllRows => 'All rows';
+
+  @override
+  String get homeRowsAllRowsTypeDescription =>
+      'Rows set to Follow All rows use this';
+
+  @override
+  String get homeRowsAllRowsImageTypeDescription =>
+      'Card image for rows set to Follow All rows';
+
+  @override
+  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+
+  @override
+  String get homeRowTypeModernDescription => 'Short info line under the card';
+
+  @override
+  String get homeRowTypeClassicDescription =>
+      'Pick an image type, details at the top of Home';
+
+  @override
+  String get homeRowTypeClassicPlainDescription =>
+      'Cards keep their shape, no details';
+
+  @override
+  String get homeRowFollowAllRows => 'Follow All rows';
+
+  @override
+  String homeRowFollowAllRowsNow(String type) {
+    return '$type right now';
+  }
+
+  @override
+  String homeRowFollowAllRowsLine(String type) {
+    return 'Follow All rows ($type)';
+  }
+
+  @override
+  String get homeRowDetailsOn => 'Details on';
+
+  @override
+  String get homeRowDetailsOff => 'Details off';
+
+  @override
+  String get homeRowDetailsCarouselDescription =>
+      'Show the focused item\'s details in the panel under the row';
+
+  @override
+  String get homeRowDetailsModernDescription =>
+      'Show the focused item\'s ratings and overview under its card';
+
+  @override
+  String get homeRowDetailsClassicDescription =>
+      'Show the focused item\'s details at the top of Home';
+
+  @override
+  String get homeRowImageTypeDescription => 'Card image for this row';
+
+  @override
+  String get homeRowOptions => 'Options';
+
+  @override
+  String get homeRowShowOnHome => 'Show on Home';
+
+  @override
+  String get homeRowMusicNote =>
+      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+
+  @override
+  String get homeRowMyMediaNote =>
+      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+
+  @override
+  String get homeRowMergedNextUpNote =>
+      'Merged with Continue Watching, which sets this row\'s look.';
 
   @override
   String get sortOrder => 'Sortierreihenfolge';
@@ -13542,11 +13628,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Spielt 5.1- und 7.1-Ton als 3D-Stereo ab, sodass der Surround-Sound von überall um dich herum kommt. Wird nur verwendet, wenn Kopfhörer verbunden sind.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Atmos-Lautsprecherlayout';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'Behält Dolby Atmos bei Videos bei, die das Apple TV selbst dekodiert, z. B. AV1. Wähle das Lautsprecherlayout deines Receivers oder deiner Soundbar, oder lass die Option deaktiviert, wenn er kein Atmos unterstützt.';
 
   @override
   String get loudnessTarget => 'Ziellautheit';
@@ -13628,37 +13714,38 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wenn Untertitel aus sind, werden sie nach einem Rücksprung um 30 Sekunden oder weniger angezeigt, bis die Wiedergabe wieder aufgeholt hat.';
 
   @override
-  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+  String get quickSubtitleToggle => 'Untertitel per Tastendruck';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+      'Drücke bei ausgeblendeter Steuerung nach oben oder drücke kurz die CC-Taste der Fernbedienung, um Untertitel ein- und auszuschalten. Halte CC gedrückt, um eine Spur auszuwählen.';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+      'Tippe auf die Untertitel-Schaltfläche, um Untertitel ein- und auszuschalten. Halte sie gedrückt, um eine Spur auszuwählen.';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+      'Drücke C oder klicke auf die Untertitel-Schaltfläche, um Untertitel ein- und auszuschalten. Halte die Schaltfläche gedrückt, um eine Spur auszuwählen.';
 
   @override
-  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+  String get quickSubtitleToggleToast =>
+      'Hinweis beim Umschalten der Untertitel';
 
   @override
   String get quickSubtitleToggleToastDescription =>
-      'Show a brief notification when quick-toggling subtitles.';
+      'Beim schnellen Umschalten der Untertitel kurz einen Hinweis anzeigen.';
 
   @override
-  String get playerSubtitlesOff => 'Subtitles: Off';
+  String get playerSubtitlesOff => 'Untertitel: Aus';
 
   @override
   String playerSubtitlesOn(String track) {
-    return 'Subtitles: $track';
+    return 'Untertitel: $track';
   }
 
   @override
-  String get playerNoSubtitlesAvailable => 'No subtitles available';
+  String get playerNoSubtitlesAvailable => 'Keine Untertitel verfügbar';
 
   @override
   String get webDiagnostics => 'Webdiagnose';
@@ -16494,13 +16581,125 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Titel in einem Glasfenster über dem verschwommenen Artwork, mit Tabs unter den Schaltflächen.';
 
   @override
+  String get setupStyleMarquee => 'Marquee';
+
+  @override
+  String get setupDetailMarqueeHint =>
+      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+
+  @override
+  String get marqueeNowShowing => 'Now showing';
+
+  @override
+  String get marqueeDirectorsWriters => 'Directors and writers';
+
+  @override
+  String get marqueePartOf => 'Part of';
+
+  @override
+  String marqueeSeasonEpisode(int season, int episode) {
+    return 'S$season · E$episode';
+  }
+
+  @override
+  String marqueeEpisodeNumber(int episode) {
+    return 'E$episode';
+  }
+
+  @override
+  String get marqueeDirectPlayYes => 'Direct Play on this device';
+
+  @override
+  String get marqueeEpisodeDetails => 'Episode details';
+
+  @override
+  String get marqueeOpenSeason => 'Open season';
+
+  @override
+  String get marqueeNowReading => 'Now reading';
+
+  @override
+  String marqueeSeriesBook(String series, int number) {
+    return '$series, book $number';
+  }
+
+  @override
+  String marqueeChapterOf(int number, int count) {
+    return 'Chapter $number of $count';
+  }
+
+  @override
+  String get marqueePerson => 'Person';
+
+  @override
+  String marqueeInTitles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count titles',
+      one: 'In 1 title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marqueeComingSoon => 'Coming soon';
+
+  @override
+  String get marqueeNotInLibrary => 'Not in your library';
+
+  @override
+  String marqueeRequestedOn(String date) {
+    return 'Requested $date';
+  }
+
+  @override
+  String get marqueeArtist => 'Artist';
+
+  @override
+  String marqueeItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marqueeFilmCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count films',
+      one: '1 film',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marqueeFilmOf(int position, int count) {
+    return '$position of $count';
+  }
+
+  @override
+  String marqueeInLibrary(int count) {
+    return '$count in your library';
+  }
+
+  @override
+  String get marqueeDirectPlayNo => 'Transcodes on this device';
+
+  @override
   String get setupNavbarStyleQuestion => 'Wie soll die untere Leiste aussehen?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion =>
+      'Wie soll die obere Leiste aussehen?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion => 'Wie soll die Seitenleiste aussehen?';
 
   @override
   String get setupNavbarStyleDockHint =>
@@ -17135,6 +17334,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeRows => 'Zeilen';
+
+  @override
+  String get arrangeRows => 'Arrange Rows';
+
+  @override
+  String get arrangeRowsSubtitle =>
+      'Turn rows on and off and move them with Left and Right';
 
   @override
   String get homeRowsSubtitle =>
@@ -19480,10 +19686,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get originalTitleModeParentheses => 'In Klammern anzeigen';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Einzelseite';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Doppelseite';
 
   @override
   String get readerLayoutVertical => 'Vertikal';
@@ -19495,31 +19701,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get readerLeftToRight => 'Von links nach rechts';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Miniaturansichten';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'Markieren';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'Markierung gespeichert';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Text ausgewählt';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Im Dokument suchen';
 
   @override
   String get readerContents => 'Inhalt';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Markierungen';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Noch keine Markierungen';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Leseeinstellungen';
 
   @override
   String get readerThemeOriginal => 'Original';
@@ -19555,19 +19761,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get readerBold => 'Fett';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Scrollen';
 
   @override
   String get readerInvertColors => 'Farben umkehren';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Als gelesen markieren';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'Neu laden';
 
   @override
-  String get readerFontBook => 'Book';
+  String get readerFontBook => 'Buch';
 
   @override
   String get readerLinkFailed => 'Couldn\'t open this link';
