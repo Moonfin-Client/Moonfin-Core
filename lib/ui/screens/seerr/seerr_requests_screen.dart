@@ -27,6 +27,7 @@ import '../../widgets/navigation_layout.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/seerr_download_progress_bar.dart';
 import '../../widgets/seerr/seerr_media_type_badge.dart';
+import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/seerr/seerr_request_tile_caption.dart';
 import '../../widgets/seerr/seerr_text_field.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
@@ -891,12 +892,31 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
   }
 }
 
-String _issueTypeLabel(AppLocalizations l10n, int type) => switch (type) {
-  SeerrIssue.typeVideo => l10n.issueTypeVideo,
-  SeerrIssue.typeAudio => l10n.issueTypeAudio,
-  SeerrIssue.typeSubtitles => l10n.subtitles,
-  _ => l10n.other,
-};
+String _issueTypeLabel(AppLocalizations l10n, SeerrIssue issue) =>
+    switch (issue.category) {
+      'metadata' => l10n.issueTypeMetadata,
+      'version' => l10n.issueTypeVersion,
+      _ => switch (issue.issueType) {
+        SeerrIssue.typeVideo => l10n.issueTypeVideo,
+        SeerrIssue.typeAudio => l10n.issueTypeAudio,
+        SeerrIssue.typeSubtitles => l10n.subtitles,
+        _ => l10n.other,
+      },
+    };
+
+/// Who reported it. A Silo admin issue gathers several people's reports;
+/// its list leaves the reporters out until the thread is opened.
+String _issueReporterLabel(AppLocalizations l10n, SeerrIssue issue) {
+  final name = issue.createdBy?.bestName;
+  if (name == null) {
+    return issue.reportCount > 0
+        ? l10n.issueReportCount(issue.reportCount)
+        : l10n.reportedByName(l10n.unknown);
+  }
+  return issue.reportCount > 1
+      ? l10n.reportedByNameAndOthers(name, issue.reportCount - 1)
+      : l10n.reportedByName(name);
+}
 
 String _issueScopeLabel(AppLocalizations l10n, SeerrIssue issue) {
   if (issue.problemSeason <= 0) return '';
@@ -2198,12 +2218,12 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
     final posterPath = media?.posterPath ?? widget.summary?.posterPath;
     final title =
         media?.title ?? media?.name ?? widget.summary?.title ?? l10n.unknown;
-    final reporter = issue.createdBy?.bestName ?? l10n.unknown;
+    final reporter = _issueReporterLabel(l10n, issue);
     final date = _formatRequestDate(context, issue.createdAt);
     final scope = _issueScopeLabel(l10n, issue);
     final typeLine = scope.isEmpty
-        ? _issueTypeLabel(l10n, issue.issueType).toUpperCase()
-        : '${_issueTypeLabel(l10n, issue.issueType).toUpperCase()} · $scope';
+        ? _issueTypeLabel(l10n, issue).toUpperCase()
+        : '${_issueTypeLabel(l10n, issue).toUpperCase()} · $scope';
     final replyCount = issue.comments.length - 1;
 
     return _CardActionFocus(
@@ -2255,7 +2275,8 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
               width: _cardPosterWidth * scale,
               child: posterPath != null
                   ? OfflineAwareImage(
-                      imageUrl: '$_tmdbPosterBase$posterPath',
+                      // Silo's posters come as whole URLs.
+                      imageUrl: seerrImageUrl(_tmdbPosterBase, posterPath),
                       fit: BoxFit.cover,
                       height: double.infinity,
                       placeholder: (_, _) =>
@@ -2297,7 +2318,7 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
                     const Spacer(),
                     Row(
                       children: [
-                        _IssueStatusChip(isOpen: issue.isOpen),
+                        _IssueStatusChip(issue: issue),
                         if (replyCount > 0) ...[
                           const SizedBox(width: 8),
                           Text(
@@ -2324,7 +2345,7 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
                       children: [
                         Expanded(
                           child: Text(
-                            l10n.reportedByName(reporter),
+                            reporter,
                             style: TextStyle(
                               color: onSurface.withValues(alpha: 0.54),
                               fontSize: 12 * scale,
@@ -2369,15 +2390,20 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
 }
 
 class _IssueStatusChip extends StatelessWidget {
-  final bool isOpen;
+  final SeerrIssue issue;
 
-  const _IssueStatusChip({required this.isOpen});
+  const _IssueStatusChip({required this.issue});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isOpen = issue.isOpen;
     return _StatusPill(
-      label: isOpen ? l10n.openStatus : l10n.resolvedStatus,
+      label: isOpen
+          ? l10n.openStatus
+          : issue.dismissed
+          ? l10n.issueStatusDismissed
+          : l10n.resolvedStatus,
       color: isOpen
           ? AppColorScheme.statusPending
           : AppColorScheme.statusAvailable,
@@ -2430,19 +2456,25 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
     }
   }
 
-  void _confirmDelete() {
+  void _confirmDelete(SeerrIssue issue) {
     final l10n = AppLocalizations.of(context);
     final onSurface = AppColorScheme.onSurface;
+    final withdraw = issue.siloScope == 'report';
+    final action = withdraw ? l10n.withdrawIssueAction : l10n.delete;
     showFocusRestoringDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog.adaptive(
         backgroundColor: AppColorScheme.surface,
         title: Text(
-          l10n.delete,
+          action,
           style: TextStyle(color: onSurface),
         ),
         content: Text(
-          l10n.deleteIssueConfirm,
+          switch (issue.siloScope) {
+            'report' => l10n.withdrawIssueConfirm,
+            'issue' => l10n.deleteSiloIssueConfirm,
+            _ => l10n.deleteIssueConfirm,
+          },
           style: TextStyle(color: onSurface.withValues(alpha: 0.7)),
         ),
         actions: [
@@ -2459,7 +2491,7 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
             style: TextButton.styleFrom(
               foregroundColor: AppColorScheme.statusError,
             ),
-            child: Text(l10n.delete),
+            child: Text(action),
           ),
         ],
       ),
@@ -2493,12 +2525,12 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
         children: [
           Row(
             children: [
-              _IssueStatusChip(isOpen: issue.isOpen),
+              _IssueStatusChip(issue: issue),
               const SizedBox(width: 8),
               Text(
                 scope.isEmpty
-                    ? _issueTypeLabel(l10n, issue.issueType)
-                    : '${_issueTypeLabel(l10n, issue.issueType)} · $scope',
+                    ? _issueTypeLabel(l10n, issue)
+                    : '${_issueTypeLabel(l10n, issue)} · $scope',
                 style: TextStyle(
                   color: onSurface.withValues(alpha: 0.7),
                   fontSize: 13,
@@ -2558,6 +2590,16 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
                 ),
               ],
             ),
+            if (issue.commentsSharedWithTracker) ...[
+              const SizedBox(height: 6),
+              Text(
+                l10n.issueCommentSharedWithTracker,
+                style: TextStyle(
+                  color: onSurface.withValues(alpha: 0.54),
+                  fontSize: 12,
+                ),
+              ),
+            ],
           ],
           const SizedBox(height: 16),
           Row(
@@ -2581,9 +2623,11 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: SeerrDialogButton(
-                    label: l10n.delete,
+                    label: issue.siloScope == 'report'
+                        ? l10n.withdrawIssueAction
+                        : l10n.delete,
                     foreground: AppColorScheme.statusError,
-                    onPressed: isActioning ? null : _confirmDelete,
+                    onPressed: isActioning ? null : () => _confirmDelete(issue),
                   ),
                 ),
               ],

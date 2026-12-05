@@ -8801,6 +8801,47 @@
   "@issueReported": {
     "description": "Message after a Silo issue report was sent"
   },
+  "issueStatusDismissed": "Dismissed",
+  "@issueStatusDismissed": {
+    "description": "Status of a Silo issue the admins closed without a fix"
+  },
+  "issueReportCount": "{count, plural, =1{1 report} other{{count} reports}}",
+  "@issueReportCount": {
+    "description": "On an issue card in a Silo admin's Issues tab: how many people reported it",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportedByNameAndOthers": "Reported by {name} and {count} more",
+  "@reportedByNameAndOthers": {
+    "description": "On an issue card in a Silo admin's Issues tab when several people reported the same issue",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "issueCommentSharedWithTracker": "Comments also go to the issue tracker your server's admins use.",
+  "@issueCommentSharedWithTracker": {
+    "description": "Under the comment box of a Silo issue whose comments are also sent to an issue tracker such as Seerr"
+  },
+  "withdrawIssueAction": "Withdraw issue",
+  "@withdrawIssueAction": {
+    "description": "Button that removes the viewer's own issue report from a Silo server"
+  },
+  "withdrawIssueConfirm": "Withdraw this issue? Your report and comments will be deleted.",
+  "@withdrawIssueConfirm": {
+    "description": "Confirmation before withdrawing the viewer's own issue report on Silo"
+  },
+  "deleteSiloIssueConfirm": "Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.",
+  "@deleteSiloIssueConfirm": {
+    "description": "Confirmation before a Silo admin deletes an issue with everyone's reports"
+  },
   "issueReportDisabled": "Issues are turned off on this server.",
   "@issueReportDisabled": {
     "description": "Error when reporting an issue on a Silo server where issues were turned off"

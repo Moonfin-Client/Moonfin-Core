@@ -1472,6 +1472,27 @@ class SeerrIssue {
   final String? createdAt;
   final String? updatedAt;
 
+  /// Silo's category, which also names ones Seerr's types don't have
+  /// (`metadata`, `version`). Null on Seerr.
+  final String? category;
+
+  /// Closed on Silo without a fix, which Seerr counts as resolved.
+  final bool dismissed;
+
+  /// Set on Silo, whose lists only hold what the viewer may act on: `report`
+  /// for the viewer's own report, `issue` for an issue in the admin queue,
+  /// which gathers everyone's reports of the same problem.
+  final String? siloScope;
+
+  /// People who reported a Silo admin issue.
+  final int reportCount;
+
+  /// Silo without comments on reports.
+  final bool commentsClosed;
+
+  /// Comments also go to the issue tracker the Silo admins use.
+  final bool commentsSharedWithTracker;
+
   const SeerrIssue({
     required this.id,
     required this.issueType,
@@ -1484,6 +1505,12 @@ class SeerrIssue {
     this.comments = const [],
     this.createdAt,
     this.updatedAt,
+    this.category,
+    this.dismissed = false,
+    this.siloScope,
+    this.reportCount = 0,
+    this.commentsClosed = false,
+    this.commentsSharedWithTracker = false,
   });
 
   bool get isOpen => status == statusOpen;

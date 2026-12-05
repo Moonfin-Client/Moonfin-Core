@@ -10,6 +10,8 @@ class SiloIssueStatus {
     required this.allowed,
     required this.categories,
     required this.sharedWithTracker,
+    this.commentsSupported = false,
+    this.commentsSharedWithTracker = false,
   });
 
   factory SiloIssueStatus.fromJson(Map<String, dynamic> json) {
@@ -21,6 +23,8 @@ class SiloIssueStatus {
           ? categories.where(_known.contains).cast<String>().toList()
           : const [],
       sharedWithTracker: json['shared_with_tracker'] == true,
+      commentsSupported: json['comments_supported'] == true,
+      commentsSharedWithTracker: json['comments_shared_with_tracker'] == true,
     );
   }
 
@@ -54,6 +58,12 @@ class SiloIssueStatus {
   /// New reports are also sent, with the reporter's name, to the issue
   /// tracker the admins use. Silo asks clients to say so where people report.
   final bool sharedWithTracker;
+
+  /// Reporters can comment on their reports.
+  final bool commentsSupported;
+
+  /// Comments on new reports also go to that tracker.
+  final bool commentsSharedWithTracker;
 
   bool get canReport =>
       allowed && state == 'available' && categories.isNotEmpty;

@@ -18,6 +18,7 @@ class _Silo implements HttpClientAdapter {
   final Map<String, (int, Object?)> routes;
   final List<String> calls = [];
   final Map<String, Object?> bodies = {};
+  final Map<String, Map<String, dynamic>> headers = {};
 
   @override
   Future<ResponseBody> fetch(
@@ -27,6 +28,7 @@ class _Silo implements HttpClientAdapter {
   ) async {
     final key = '${options.method} ${options.uri.path}';
     calls.add('$key${options.uri.hasQuery ? '?${options.uri.query}' : ''}');
+    headers[key] = options.headers;
     if (requestStream != null) {
       final bytes = await requestStream.expand((b) => b).toList();
       if (bytes.isNotEmpty) bodies[key] = jsonDecode(utf8.decode(bytes));
@@ -896,6 +898,285 @@ void main() {
         await client.getPersonCombinedCredits(id),
       );
       expect(credits.cast, isEmpty);
+    });
+  });
+
+  group('issues', () {
+    const statusOn = {
+      'state': 'available',
+      'allowed': true,
+      'categories': ['video', 'audio', 'subtitles', 'metadata', 'version', 'other'],
+      'comments_supported': true,
+    };
+
+    Map<String, Object?> report(
+      String id,
+      String status, {
+      String category = 'audio',
+      Map<String, Object?> target = const {
+        'kind': 'movie',
+        'content_id': 'movie-1',
+        'title': 'Heat',
+      },
+    }) => {
+      'id': id,
+      'issue_id': 'i-$id',
+      'status': status,
+      'category': category,
+      'receipt': false,
+      'target': target,
+      'description': 'Out of sync.',
+      'created_at': '2026-01-02T03:04:05Z',
+      'updated_at': '2026-01-02T03:04:05Z',
+    };
+
+    Map<String, (int, Object?)> routes({
+      bool admin = false,
+      Object status = statusOn,
+    }) => {
+      ..._base(admin: admin),
+      'GET /api/v2/issues/status': (200, status),
+    };
+
+    test('a user lists their own reports, with Silo\'s categories and states',
+        () async {
+      final silo = _Silo({
+        ...routes(),
+        'GET /api/v2/issues': (
+          200,
+          {
+            'items': [
+              report('1', 'open'),
+              report(
+                '2',
+                'dismissed',
+                category: 'metadata',
+                target: {
+                  'kind': 'episode',
+                  'content_id': 'ep-1',
+                  'series_id': 'series-1',
+                  'season_number': 1,
+                  'episode_number': 3,
+                  'title': 'Severance',
+                },
+              ),
+              report('3', 'resolved', category: 'version'),
+            ],
+            'page': {'next_cursor': null},
+          },
+        ),
+      });
+      final client = _client(silo);
+      await client.getMoonfinStatus();
+
+      final resolved = SeerrIssueListResponse.fromJson(
+        await client.getIssues(filter: 'resolved'),
+      ).results;
+      expect(resolved.map((i) => i.id), [2, 3]);
+      final episode = resolved.first;
+      expect(episode.status, SeerrIssue.statusResolved);
+      expect(episode.dismissed, isTrue);
+      expect(episode.category, 'metadata');
+      expect(episode.issueType, SeerrIssue.typeOther);
+      expect((episode.problemSeason, episode.problemEpisode), (1, 3));
+      expect(episode.media?.name, 'Severance');
+      // The card is a poster, so an episode shows its series'.
+      expect(episode.media?.posterPath, contains('series-1'));
+      expect(episode.siloScope, 'report');
+      expect(episode.createdBy?.bestName, 'pat');
+
+      await client.getIssues(filter: 'open');
+      expect(silo.calls.last, contains('status=open'));
+      expect(silo.calls.any((c) => c.startsWith('GET /api/v2/admin/issues')), isFalse);
+    });
+
+    test('issues turned off list nothing, without reading them', () async {
+      final silo = _Silo(routes(status: const {'state': 'disabled', 'allowed': false}));
+      final client = _client(silo);
+      final list = SeerrIssueListResponse.fromJson(await client.getIssues());
+      expect(list.results, isEmpty);
+      expect(silo.calls.where((c) => c.startsWith('GET /api/v2/issues?')), isEmpty);
+    });
+
+    test('issues turned off after the status read list nothing', () async {
+      final silo = _Silo({
+        ...routes(),
+        'GET /api/v2/issues': _problem(409, 'capability_disabled'),
+      });
+      final list = SeerrIssueListResponse.fromJson(
+        await _client(silo).getIssues(),
+      );
+      expect(list.results, isEmpty);
+    });
+
+    test('a report\'s thread starts with its description, then the timeline',
+        () async {
+      final silo = _Silo({
+        ...routes(status: {...statusOn, 'comments_supported': false}),
+        'GET /api/v2/issues/1': (
+          200,
+          {
+            ...report('1', 'open'),
+            'comments_shared_with_tracker': true,
+            'activity': [
+              {'kind': 'comment', 'author': 'admin', 'author_name': 'Sam', 'body': 'Replaced the file.'},
+              {'kind': 'status', 'author': 'system', 'body': '', 'status_to': 'resolved'},
+              {'kind': 'comment', 'author': 'you', 'body': 'Thanks!'},
+            ],
+          },
+        ),
+      });
+      final client = _client(silo);
+      await client.getMoonfinStatus();
+
+      final issue = SeerrIssue.fromJson(await client.getIssue(1));
+      expect(
+        issue.comments.map((c) => '${c.user?.bestName}: ${c.message}'),
+        ['pat: Out of sync.', 'Sam: Replaced the file.', 'pat: Thanks!'],
+      );
+      expect(issue.commentsClosed, isTrue);
+      expect(issue.commentsSharedWithTracker, isTrue);
+    });
+
+    test('a user comments, resolves, reopens and withdraws their report',
+        () async {
+      final silo = _Silo({
+        ...routes(),
+        'GET /api/v2/issues/1': (
+          200,
+          {...report('1', 'open'), 'comments_shared_with_tracker': true},
+        ),
+        'POST /api/v2/issues/1/comments': (201, {'id': 'a1'}),
+        'POST /api/v2/issues/1/resolve': (200, report('1', 'resolved')),
+        'POST /api/v2/issues/1/reopen': (200, report('1', 'open')),
+        'DELETE /api/v2/issues/1': (204, null),
+      });
+      final client = _client(silo);
+      await client.getIssue(1);
+
+      await client.commentOnIssue(1, 'Still broken.');
+      expect(silo.bodies['POST /api/v2/issues/1/comments'], {
+        'body': 'Still broken.',
+        'tracker_disclosure_shown': true,
+      });
+      final resolved = SeerrIssue.fromJson(await client.setIssueStatus(1, 'resolved'));
+      expect(resolved.isOpen, isFalse);
+      final reopened = SeerrIssue.fromJson(await client.setIssueStatus(1, 'open'));
+      expect(reopened.isOpen, isTrue);
+      await client.deleteIssue(1);
+      expect(silo.calls, contains('DELETE /api/v2/issues/1'));
+    });
+
+    group('an admin', () {
+      Map<String, Object?> adminIssue(String status) => {
+        'id': '10',
+        'etag': '"v1"',
+        'status': status,
+        'category': 'video',
+        'target': {'kind': 'movie', 'content_id': 'movie-1', 'title': 'Heat'},
+        'report_count': 3,
+        'created_at': '2026-01-02T03:04:05Z',
+        'updated_at': '2026-01-02T03:04:05Z',
+      };
+
+      test('sees the queue, with how many reported each issue', () async {
+        final silo = _Silo({
+          ...routes(admin: true),
+          'GET /api/v2/admin/issues': (
+            200,
+            {
+              'items': [adminIssue('open')],
+            },
+          ),
+          'GET /api/v2/admin/issues/counts': (
+            200,
+            {'enabled': true, 'open': 4, 'resolved': 2, 'dismissed': 1},
+          ),
+        });
+        final client = _client(silo);
+        final status = await client.getMoonfinStatus();
+        final user = SeerrUser(id: 7, permissions: status.permissions);
+        // The count, without Seerr's own report button.
+        expect(user.canViewAllIssues, isTrue);
+        expect(user.canCreateIssues, isFalse);
+
+        final issue = SeerrIssueListResponse.fromJson(
+          await client.getIssues(filter: 'open'),
+        ).results.single;
+        expect(issue.siloScope, 'issue');
+        expect(issue.reportCount, 3);
+        expect(issue.createdBy, isNull);
+        expect(silo.calls.any((c) => c.startsWith('GET /api/v2/issues?')), isFalse);
+
+        final counts = SeerrIssueCounts.fromJson(await client.getIssueCount());
+        expect((counts.open, counts.closed), (4, 3));
+      });
+
+      test('reads every report into the thread, in time order', () async {
+        final silo = _Silo({
+          ...routes(admin: true),
+          'GET /api/v2/admin/issues/10': (
+            200,
+            {
+              ...adminIssue('open'),
+              'reports': [
+                {'id': 'r1', 'user_id': '9', 'reporter_name': 'sam', 'description': 'Green frames.', 'created_at': '2026-01-02T03:00:00Z'},
+                {'id': 'r2', 'user_id': '7', 'reporter_name': 'pat', 'description': 'Same here.', 'created_at': '2026-01-02T05:00:00Z'},
+              ],
+              'activity': [
+                {'kind': 'comment', 'author': 'admin', 'author_name': 'ana', 'body': 'Looking.', 'created_at': '2026-01-02T04:00:00Z'},
+              ],
+            },
+          ),
+        });
+        final issue = SeerrIssue.fromJson(await _client(silo).getIssue(10));
+        expect(issue.createdBy?.bestName, 'sam');
+        expect(
+          issue.comments.map((c) => '${c.user?.bestName}: ${c.message}'),
+          ['sam: Green frames.', 'ana: Looking.', 'pat: Same here.'],
+        );
+        expect(issue.commentsClosed, isFalse);
+      });
+
+      test('replies to every reporter and changes the issue with its validator',
+          () async {
+        final silo = _Silo({
+          ...routes(admin: true),
+          'GET /api/v2/admin/issues/10': (200, adminIssue('open')),
+          'POST /api/v2/admin/issues/10/replies': (201, {'id': 'a1'}),
+          'PATCH /api/v2/admin/issues/10': (200, adminIssue('resolved')),
+          'DELETE /api/v2/admin/issues/10': (204, null),
+        });
+        final client = _client(silo);
+        await client.getMoonfinStatus();
+
+        await client.commentOnIssue(10, 'Fixed the file.');
+        expect(silo.bodies['POST /api/v2/admin/issues/10/replies'], {
+          'body': 'Fixed the file.',
+        });
+        await client.setIssueStatus(10, 'resolved');
+        expect(silo.bodies['PATCH /api/v2/admin/issues/10'], {'status': 'resolved'});
+        expect(silo.headers['PATCH /api/v2/admin/issues/10']?['If-Match'], '"v1"');
+        await client.deleteIssue(10);
+        expect(silo.headers['DELETE /api/v2/admin/issues/10']?['If-Match'], '"v1"');
+      });
+
+      test('a stale change is refused and the issue read again', () async {
+        final silo = _Silo({
+          ...routes(admin: true),
+          'GET /api/v2/admin/issues/10': (200, adminIssue('open')),
+          'PATCH /api/v2/admin/issues/10': _problem(412, 'precondition_failed'),
+        });
+        final client = _client(silo);
+        await client.getIssue(10);
+        final reads = silo.calls.where((c) => c == 'GET /api/v2/admin/issues/10').length;
+
+        await expectLater(client.setIssueStatus(10, 'resolved'), throwsA(isA<DioException>()));
+        expect(
+          silo.calls.where((c) => c == 'GET /api/v2/admin/issues/10').length,
+          reads + 1,
+        );
+      });
     });
   });
 }
