@@ -419,13 +419,13 @@ void main() {
   group('Windows native sticks', () {
     Future<void> withWindowsPlayer(
       WidgetTester tester,
-      Future<void> Function() check,
-    ) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      Future<void> Function() check, {
+      TargetPlatform target = TargetPlatform.windows,
+      GamepadPlatform gamepads = GamepadPlatform.windows,
+    }) async {
+      debugDefaultTargetPlatformOverride = target;
       final previousNormalizer = Gamepads.normalizer;
-      Gamepads.normalizer = GamepadNormalizer.forPlatform(
-        GamepadPlatform.windows,
-      );
+      Gamepads.normalizer = GamepadNormalizer.forPlatform(gamepads);
       const channel = MethodChannel('xyz.luan/gamepads');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (call) async {
@@ -521,6 +521,41 @@ void main() {
         expect(player.padStates.last, [0, 0, 0, 0, 0]);
         expect(player.inputMasks.last, 0);
       });
+    });
+
+    testWidgets('Linux forwards the left stick as analog input', (
+      tester,
+    ) async {
+      player.analogPorts = 1;
+      await withWindowsPlayer(
+        tester,
+        () async {
+          // Linux reports up as negative on raw axis 1.
+          await axis(tester, '0', '1', -32768);
+          expect(player.padStates.last, [0, 0, -32767, 0, 0]);
+          expect(player.inputMasks.last, 0);
+        },
+        target: TargetPlatform.linux,
+        gamepads: GamepadPlatform.linux,
+      );
+    });
+
+    testWidgets('a centered idle pad does not claim the sticks', (
+      tester,
+    ) async {
+      player.analogPorts = 1;
+      await withWindowsPlayer(
+        tester,
+        () async {
+          // A pad plugged in mid-game reports its resting axes, and Linux
+          // turns a raw 0 into a tiny non-zero value.
+          await axis(tester, '0', '0', 0);
+          await axis(tester, '1', '0', 6553);
+          expect(player.padStates.last, [0, 6018, 0, 0, 0]);
+        },
+        target: TargetPlatform.linux,
+        gamepads: GamepadPlatform.linux,
+      );
     });
 
     testWidgets('retry converts a held D-pad fallback to analog input', (

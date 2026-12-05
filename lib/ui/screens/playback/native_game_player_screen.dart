@@ -641,7 +641,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     }
     final axis = event.axis;
     if (axis == null || _overlayOpen) return;
-    if (PlatformDetection.isWindows &&
+    if (_readsGamepadsInDart &&
         (axis == GamepadAxis.leftStickX ||
             axis == GamepadAxis.leftStickY ||
             axis == GamepadAxis.rightStickX ||
@@ -650,9 +650,13 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       if (_windowsStickDeviceId != deviceId) {
         // Taking over from another pad requires deliberate movement, even
         // though analog gameplay accepts smaller movements on the active pad.
+        // A resting stick never claims the sticks, so an idle pad can't lock
+        // out the pad that moves first. Linux normalizes a raw 0 to about
+        // 1.5e-5 and real sticks drift, so exact 0 never matches.
         if (!event.value.isFinite) return;
-        if (_windowsStickDeviceId != null &&
-            event.value.abs() < _gamepadDeadzone) {
+        if (_windowsStickDeviceId == null
+            ? event.value.abs() <= nativeStickDeadZone
+            : event.value.abs() < _gamepadDeadzone) {
           return;
         }
         // Desktop currently shares port 0. Never mix one pad's X with another's Y.
@@ -819,7 +823,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     final ports = await _player.analogStickPorts();
     if (mounted && ports != _analogPorts) {
       setState(() => _analogPorts = ports);
-      if (PlatformDetection.isWindows) _sendWindowsSticks();
+      if (_readsGamepadsInDart) _sendWindowsSticks();
     }
   }
 
@@ -1181,7 +1185,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       if (usesOnScreenControls) {
         await _applyTouchPadType(coreId);
       }
-      if (usesOnScreenControls || PlatformDetection.isWindows) {
+      if (usesOnScreenControls || _readsGamepadsInDart) {
         await _refreshAnalogPorts();
         // The host only knows a port is analog once the core has read a
         // stick, a couple of frames in, so ask again once the game is running.
@@ -1598,7 +1602,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       _overlayBack();
     } else {
       _player.pause();
-      if (PlatformDetection.isWindows) {
+      if (_readsGamepadsInDart) {
         _windowsLeftStick = Offset.zero;
         _windowsRightStick = Offset.zero;
         _gamepadMask = 0;
