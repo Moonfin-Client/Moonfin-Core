@@ -3413,7 +3413,7 @@
     "@applyImageTypeToAllLibraries": {
         "description": "Description for override per-library settings"
     },
-    "multiServerLibraries": "Bibliotecas multiservisor",
+    "multiServerLibraries": "Bibliotecas Multi-Servidor",
     "@multiServerLibraries": {
         "description": "Setting for multi-server libraries"
     },
