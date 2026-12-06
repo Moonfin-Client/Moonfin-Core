@@ -103,6 +103,15 @@ class SubtitleSyncPanel extends StatelessWidget {
               const SizedBox(height: 10),
               if (controller.loading || controller.busy)
                 const LinearProgressIndicator(minHeight: 3)
+              // A job given up on still reads as running: the error says why
+              // it stopped.
+              else if (controller.error != null)
+                _note(
+                  controller.errorIsForbidden
+                      ? l10n.subtitleSyncForbidden
+                      : l10n.subtitleSyncError,
+                  warn: true,
+                )
               else if (job != null && job.isActive) ...[
                 LinearProgressIndicator(
                   value: job.progress == null || job.phase == 'queued'
@@ -112,14 +121,7 @@ class SubtitleSyncPanel extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 _note(_progressText(l10n, job)),
-              ] else if (controller.error != null)
-                _note(
-                  controller.errorIsForbidden
-                      ? l10n.subtitleSyncForbidden
-                      : l10n.subtitleSyncError,
-                  warn: true,
-                )
-              else if (outcome != null)
+              ] else if (outcome != null)
                 _note(outcome, warn: warn)
               else
                 _note(l10n.subtitleSyncHint),

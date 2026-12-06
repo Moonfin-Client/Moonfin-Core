@@ -7,7 +7,8 @@ import 'package:test/test.dart';
 
 import 'fixture_server.dart';
 
-var _now = DateTime.utc(2026, 12, 6, 12);
+final _start = DateTime.utc(2026, 12, 6, 12);
+var _now = _start;
 
 const _device = DeviceInfo(
   id: 'device-1',
@@ -64,6 +65,8 @@ ResponseBody _json(int status, Object body, {String? etag}) =>
     );
 
 void main() {
+  setUp(() => _now = _start);
+
   group('status', () {
     test('available and allowed can sync, sidecars only when external', () async {
       final server = FixtureServer({

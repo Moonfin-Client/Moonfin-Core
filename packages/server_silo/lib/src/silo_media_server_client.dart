@@ -140,6 +140,7 @@ class SiloMediaServerClient extends MediaServerClient
     downloadsApi.invalidateCapability();
     playbackApi.forgetCapabilities();
     playbackControlApi.forget();
+    subtitleSyncApi.forgetStatus();
   }
 
   /// Proof that a PIN-locked profile was unlocked (`X-Profile-Token`).

@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 
+import '../silo_kept_reads.dart';
+
 /// Whether this viewer may sync subtitles to the audio, from
 /// `GET /subtitles/sync/status`.
 class SiloSubtitleSyncStatus {
@@ -146,38 +148,38 @@ class SiloSubtitleSyncApi {
   final Dio _dio;
   final DateTime Function() _clock;
 
-  static const _statusLifetime = Duration(minutes: 5);
-  SiloSubtitleSyncStatus? _status;
-  DateTime? _statusAt;
+  /// How long a status answer is reused. Profile changes forget it.
+  static const statusLifetime = Duration(minutes: 1);
 
-  /// The sync capability for the signed-in profile, kept for a few minutes
-  /// so the track picker doesn't ask each time it opens.
-  /// [SiloSubtitleSyncStatus.off] on a Silo without the route, or one that
-  /// has sync turned off (503).
-  Future<SiloSubtitleSyncStatus> status() async {
-    final at = _statusAt;
-    if (_status != null &&
-        at != null &&
-        _clock().difference(at) < _statusLifetime) {
-      return _status!;
-    }
-    SiloSubtitleSyncStatus status;
+  late final _status = SiloKeptReads<String, SiloSubtitleSyncStatus>(
+    lifetime: statusLifetime,
+    clock: _clock,
+  );
+
+  /// The sync capability for the signed-in profile, read at most once a
+  /// minute (concurrent callers share one read) so the track picker doesn't
+  /// ask each time it opens. [SiloSubtitleSyncStatus.off] on a Silo without
+  /// the route, or one that has sync turned off (503).
+  Future<SiloSubtitleSyncStatus> status() =>
+      _status.get('status', _readStatus);
+
+  /// Forgets the status, for a change of profile.
+  void forgetStatus() => _status.forget();
+
+  Future<SiloSubtitleSyncStatus> _readStatus() async {
     try {
       final response = await _dio.get<dynamic>(
         '/api/v2/subtitles/sync/status',
       );
       final json = asJsonMap(response.data);
-      status = json == null
+      return json == null
           ? SiloSubtitleSyncStatus.off
           : SiloSubtitleSyncStatus.fromJson(json);
     } on DioException catch (e) {
       final code = e.response?.statusCode;
       if (code != 404 && code != 503) rethrow;
-      status = SiloSubtitleSyncStatus.off;
+      return SiloSubtitleSyncStatus.off;
     }
-    _status = status;
-    _statusAt = _clock();
-    return status;
   }
 
   /// The subtitle [key] of file [fileId], with its validator.

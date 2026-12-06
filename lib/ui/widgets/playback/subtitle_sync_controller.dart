@@ -17,6 +17,7 @@ class SubtitleSyncController extends ChangeNotifier {
     required this.fileId,
     required this.syncKey,
     required this.onApplied,
+    this.keepGoing,
     this.pollInterval = const Duration(milliseconds: 1500),
     this.maxWait = const Duration(minutes: 15),
   });
@@ -28,6 +29,10 @@ class SubtitleSyncController extends ChangeNotifier {
   /// Runs once Silo serves the subtitle with new timing.
   final Future<void> Function() onApplied;
 
+  /// Whether a job is still worth following, checked before each poll:
+  /// false once the file stopped playing.
+  final bool Function()? keepGoing;
+
   final Duration pollInterval;
 
   /// How long a job is followed before giving up on it. Reading a long
@@ -37,10 +42,11 @@ class SubtitleSyncController extends ChangeNotifier {
   SiloSubtitleSyncState? _state;
   bool _loading = true;
   bool _busy = false;
+  bool _following = false;
   Object? _error;
   SubtitleSyncOutcome? _outcome;
   SiloSubtitleSyncJob? _finishedJob;
-  Future<void>? _following;
+  Future<void>? _run;
   bool _disposed = false;
 
   SiloSubtitleSyncState? get state => _state;
@@ -58,13 +64,22 @@ class SubtitleSyncController extends ChangeNotifier {
 
   bool get jobActive => _state?.job?.isActive ?? false;
 
-  /// While a job is followed: completes when it ends or is given up on.
-  Future<void>? get following => _following;
+  /// A sync is being started or its job followed.
+  bool get following => _following;
 
-  bool get canSync => !_loading && !_busy && !jobActive && _state != null;
+  /// Something is under way that should still be seen through when the
+  /// panel closes.
+  bool get inProgress => _busy || _following;
+
+  /// While [inProgress]: completes when the work ends or is given up on.
+  Future<void>? get done => _run;
+
+  /// Sync can also be pressed after a failed read, and on a job that was
+  /// given up on (Silo joins the one running).
+  bool get canSync => !_loading && !_busy && !_following;
 
   bool get canReset =>
-      canSync && !(_state?.timing.isOriginal ?? true);
+      canSync && !jobActive && !(_state?.timing.isOriginal ?? true);
 
   Future<void> load() async {
     try {
@@ -85,11 +100,16 @@ class SubtitleSyncController extends ChangeNotifier {
     _notify();
     // A job already running (one Silo started itself, or another viewer's)
     // is followed too, so its result reaches the player.
-    if (jobActive) _following = _follow();
+    if (jobActive) _run = _follow();
   }
 
-  Future<void> sync() async {
-    if (!canSync) return;
+  /// Starts a sync and follows it to the end.
+  Future<void> sync() {
+    if (!canSync) return Future.value();
+    return _run = _startAndFollow();
+  }
+
+  Future<void> _startAndFollow() async {
     _busy = true;
     _error = null;
     _outcome = null;
@@ -99,17 +119,20 @@ class SubtitleSyncController extends ChangeNotifier {
       _state = await api.start(fileId, syncKey);
     } catch (e) {
       _error = e;
+      return;
+    } finally {
       _busy = false;
       _notify();
-      return;
     }
-    _busy = false;
-    _notify();
-    await (_following = _follow());
+    await _follow();
   }
 
-  Future<void> reset() async {
-    if (!canReset) return;
+  Future<void> reset() {
+    if (!canReset) return Future.value();
+    return _run = _reset();
+  }
+
+  Future<void> _reset() async {
     _busy = true;
     _error = null;
     _outcome = null;
@@ -127,29 +150,34 @@ class SubtitleSyncController extends ChangeNotifier {
   }
 
   Future<void> _follow() async {
-    final started = DateTime.now();
-    var misses = 0;
-    while (!_disposed && jobActive) {
-      await Future<void>.delayed(pollInterval);
-      if (_disposed) return;
-      if (DateTime.now().difference(started) > maxWait) return;
-      try {
-        _state = await api.get(fileId, syncKey);
-        misses = 0;
-      } catch (e) {
-        // One dropped poll isn't worth showing.
-        if (++misses < 3) continue;
-        _error = e;
+    _following = true;
+    _notify();
+    try {
+      final started = DateTime.now();
+      var misses = 0;
+      while (!_disposed && jobActive) {
+        await Future<void>.delayed(pollInterval);
+        if (_disposed || keepGoing?.call() == false) return;
+        if (DateTime.now().difference(started) > maxWait) return;
+        try {
+          _state = await api.get(fileId, syncKey);
+          misses = 0;
+        } catch (e) {
+          // One dropped poll isn't worth showing.
+          if (++misses < 3) continue;
+          _error = e;
+          return;
+        }
         _notify();
-        return;
       }
+      if (_disposed) return;
+      final job = _state?.job;
+      _outcome = _outcomeOf(job);
+      _finishedJob = job;
+    } finally {
+      _following = false;
       _notify();
     }
-    if (_disposed) return;
-    final job = _state?.job;
-    _outcome = _outcomeOf(job);
-    _finishedJob = job;
-    _notify();
     if (_outcome == SubtitleSyncOutcome.synced) await onApplied();
   }
 

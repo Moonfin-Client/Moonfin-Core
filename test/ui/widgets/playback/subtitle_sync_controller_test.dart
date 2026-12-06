@@ -14,10 +14,13 @@ const _path = '/api/v2/subtitles/4598/sync/stored-17';
 /// Answers the subtitle's route from [reads] in turn (the last one repeats),
 /// a sync with [started] and a timing change with the original timing.
 class _Silo implements HttpClientAdapter {
-  _Silo(this.reads, {this.started});
+  _Silo(this.reads, {this.started, this.failAfter});
 
   final List<Map<String, dynamic>> reads;
   final Map<String, dynamic>? started;
+
+  /// Reads after this many answer 500.
+  final int? failAfter;
   final List<String> calls = [];
   var _read = 0;
 
@@ -34,6 +37,10 @@ class _Silo implements HttpClientAdapter {
     } else if (options.method == 'POST') {
       body = started!;
     } else {
+      final limit = failAfter;
+      if (limit != null && _read >= limit) {
+        return ResponseBody.fromString('{}', 500);
+      }
       body = reads[_read < reads.length ? _read++ : reads.length - 1];
     }
     return ResponseBody.fromString(
@@ -68,7 +75,11 @@ Map<String, dynamic> _state({int offsetMs = 0, String? status, String? phase}) =
       },
     };
 
-SubtitleSyncController _controller(_Silo silo, List<String> applied) {
+SubtitleSyncController _controller(
+  _Silo silo,
+  List<String> applied, {
+  bool Function()? keepGoing,
+}) {
   final dio = Dio(BaseOptions(baseUrl: 'https://silo.example'))
     ..httpClientAdapter = silo;
   return SubtitleSyncController(
@@ -76,6 +87,7 @@ SubtitleSyncController _controller(_Silo silo, List<String> applied) {
     fileId: '4598',
     syncKey: 'stored-17',
     onApplied: () async => applied.add('reload'),
+    keepGoing: keepGoing,
     pollInterval: Duration.zero,
   );
 }
@@ -134,7 +146,7 @@ void main() {
     await controller.load();
     expect(controller.jobActive, isTrue);
     expect(controller.canSync, isFalse);
-    await controller.following;
+    await controller.done;
 
     expect(controller.outcome, SubtitleSyncOutcome.synced);
     expect(applied, ['reload']);
@@ -156,6 +168,69 @@ void main() {
     expect(controller.outcome, SubtitleSyncOutcome.reset);
     expect(applied, ['reload']);
     expect(silo.calls.last, 'PUT $_path/timing');
+  });
+
+  test('a sync is under way from the press, before Silo answers', () async {
+    final applied = <String>[];
+    final controller = _controller(
+      _Silo([_state(), _state(offsetMs: 500, status: 'synced')],
+          started: _state(status: 'pending', phase: 'queued')),
+      applied,
+    );
+    await controller.load();
+
+    final run = controller.sync();
+    // The panel may close now; the caller still sees it running.
+    expect(controller.inProgress, isTrue);
+    expect(controller.done, isNotNull);
+    await run;
+
+    expect(controller.inProgress, isFalse);
+    expect(applied, ['reload']);
+  });
+
+  test('a job given up on shows the error and can be synced again',
+      () async {
+    final controller = _controller(
+      _Silo(
+        [_state(status: 'running', phase: 'analyzing')],
+        started: _state(status: 'running', phase: 'analyzing'),
+        failAfter: 1,
+      ),
+      [],
+    );
+    await controller.load();
+    await controller.done;
+
+    expect(controller.error, isNotNull);
+    expect(controller.following, isFalse);
+    expect(controller.canSync, isTrue);
+  });
+
+  test('stops following once the file stopped playing', () async {
+    final applied = <String>[];
+    var playing = true;
+    final silo = _Silo([_state(status: 'running', phase: 'analyzing')]);
+    final controller = _controller(silo, applied, keepGoing: () => playing);
+    await controller.load();
+    playing = false;
+    await controller.done;
+
+    expect(controller.following, isFalse);
+    expect(applied, isEmpty);
+    expect(silo.calls, hasLength(1));
+  });
+
+  test('a failed read leaves Sync pressable', () async {
+    final controller = _controller(
+      _Silo([_state()], started: _state(status: 'no_match'), failAfter: 0),
+      [],
+    );
+    await controller.load();
+    expect(controller.error, isNotNull);
+    expect(controller.canSync, isTrue);
+    await controller.sync();
+    expect(controller.outcome, SubtitleSyncOutcome.noMatch);
   });
 
   testWidgets('the panel shows the result, and Sync keeps focus while a '
