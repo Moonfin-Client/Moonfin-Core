@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../detail_layout_metrics.dart';
+import '../detail_hold.dart';
 
 /// Arranges the Spotlight detail pieces for portrait phones and tablets: a
 /// full-bleed backdrop fading into the content, then a vertical stack of hero
@@ -32,25 +33,27 @@ class SpotlightPortraitLayout extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         backdrop,
-        SafeArea(
-          bottom: false,
-          child: SingleChildScrollView(
-            controller: scrollController,
-            padding: EdgeInsets.only(bottom: bottomContentInset(context)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: detailPortraitBackdropGap(size, topInset)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: hero,
-                ),
-                const SizedBox(height: 20),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  child: cards,
-                ),
-              ],
+        DetailHold(
+          child: SafeArea(
+            bottom: false,
+            child: SingleChildScrollView(
+              controller: scrollController,
+              padding: EdgeInsets.only(bottom: bottomContentInset(context)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: detailPortraitBackdropGap(size, topInset)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: hero,
+                  ),
+                  const SizedBox(height: 20),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: cards,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

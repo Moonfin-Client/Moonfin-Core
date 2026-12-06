@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../../util/platform_detection.dart';
+import '../widgets/focus/request_initial_focus.dart';
 import '../widgets/navigation_layout.dart';
 
 /// Grants initial focus to the first focusable content descendant of a
@@ -50,6 +51,7 @@ class FocusRouteObserver extends NavigatorObserver {
 
     final scope = FocusScope.of(ctx);
     if (_scopeHasFocusedDescendant(scope)) return;
+    if (RequestInitialFocus.waitsIn(route)) return;
 
     final target = _firstContentDescendant(scope);
     if (target != null) {

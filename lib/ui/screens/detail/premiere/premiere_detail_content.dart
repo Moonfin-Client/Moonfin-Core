@@ -19,6 +19,7 @@ import '../../../widgets/logo_view.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/rating_display.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
+import '../detail_hold.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
 import '../item_detail_screen.dart';
@@ -193,6 +194,55 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
     );
     final moreBelow = landscape && parts.isNotEmpty;
 
+    final foreground = Padding(
+      padding: landscape
+          ? side
+          : EdgeInsets.fromLTRB(20, heroHeight * 0.42, 20, 0),
+      child: landscape
+          ? SizedBox(
+              height: heroHeight,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Flexible(
+                    child: _buildHeroText(item, sections, landscape, size),
+                  ),
+                  const SizedBox(height: 22),
+                  _buildActions(landscape),
+                  if (ratings != null) ...[const SizedBox(height: 16), ratings],
+                  if (moreBelow)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: GestureDetector(
+                        onTap: () => _scrollPast(heroHeight),
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: Icon(
+                            Icons.keyboard_arrow_down,
+                            size: 30,
+                            color: AppColorScheme.onBackground.withValues(
+                              alpha: 0.65,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  SizedBox(
+                    height: moreBelow || PlatformDetection.isTV ? 12 : 40,
+                  ),
+                ],
+              ),
+            )
+          : Column(
+              children: [
+                _buildHeroText(item, sections, landscape, size),
+                const SizedBox(height: 18),
+                _buildActions(landscape),
+                if (ratings != null) ...[const SizedBox(height: 16), ratings],
+                ..._portraitOverview(item),
+              ],
+            ),
+    );
     final hero = Stack(
       children: [
         Positioned(
@@ -202,61 +252,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
           height: heroHeight,
           child: _buildBackdrop(item),
         ),
-        Padding(
-          padding: landscape
-              ? side
-              : EdgeInsets.fromLTRB(20, heroHeight * 0.42, 20, 0),
-          child: landscape
-              ? SizedBox(
-                  height: heroHeight,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Flexible(
-                        child: _buildHeroText(item, sections, landscape, size),
-                      ),
-                      const SizedBox(height: 22),
-                      _buildActions(landscape),
-                      if (ratings != null) ...[
-                        const SizedBox(height: 16),
-                        ratings,
-                      ],
-                      if (moreBelow)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: GestureDetector(
-                            onTap: () => _scrollPast(heroHeight),
-                            child: MouseRegion(
-                              cursor: SystemMouseCursors.click,
-                              child: Icon(
-                                Icons.keyboard_arrow_down,
-                                size: 30,
-                                color: AppColorScheme.onBackground.withValues(
-                                  alpha: 0.65,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      SizedBox(
-                        height: moreBelow || PlatformDetection.isTV ? 12 : 40,
-                      ),
-                    ],
-                  ),
-                )
-              : Column(
-                  children: [
-                    _buildHeroText(item, sections, landscape, size),
-                    const SizedBox(height: 18),
-                    _buildActions(landscape),
-                    if (ratings != null) ...[
-                      const SizedBox(height: 16),
-                      ratings,
-                    ],
-                    ..._portraitOverview(item),
-                  ],
-                ),
-        ),
+        if (landscape) DetailHold(child: foreground) else foreground,
       ],
     );
 

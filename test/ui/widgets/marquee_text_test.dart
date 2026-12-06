@@ -77,4 +77,33 @@ void main() {
 
     await pumpUntil(tester, () => position.pixels == 0);
   });
+
+  testWidgets('a capped line runs through once, then rests at the start', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 80,
+            child: MarqueeText(
+              text: 'Resume from 1h 49m',
+              style: TextStyle(fontSize: 16),
+              maxPasses: 1,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable))
+        .position;
+    await pumpUntil(tester, () => position.pixels > 0);
+    await pumpUntil(tester, () => position.pixels == 0);
+
+    await tester.pump(const Duration(seconds: 30));
+    expect(position.pixels, 0);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
 }

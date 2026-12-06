@@ -1536,7 +1536,17 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
         final hero = RepaintBoundary(
           child: _buildHero(context, currentItem, cardSpecs),
         );
-        final cards = _buildCards(context, cardSpecs);
+        // A show's seasons card leads the row, so the row waits for the
+        // seasons instead of shuffling its cards along when they land.
+        final cardsHeld = currentItem.type == 'Series' && !_vm.seasonsLoaded;
+        final cards = ExcludeFocus(
+          excluding: cardsHeld,
+          child: AnimatedOpacity(
+            opacity: cardsHeld ? 0 : 1,
+            duration: const Duration(milliseconds: 200),
+            child: _buildCards(context, cardSpecs),
+          ),
+        );
         final backdrop = RepaintBoundary(
           child: ValueListenableBuilder<String?>(
             valueListenable: widget.backdropUrl,

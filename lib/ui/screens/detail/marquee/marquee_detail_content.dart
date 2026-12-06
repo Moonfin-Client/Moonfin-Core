@@ -61,6 +61,7 @@ import 'marquee_tabs.dart';
 import 'marquee_theme.dart';
 import 'marquee_ticket.dart';
 import 'marquee_types.dart';
+import '../detail_hold.dart';
 
 /// The Marquee details page: every part of the page sits behind a tab ringed
 /// with bulbs, over the title and a ticket-shaped Play button. It draws every
@@ -863,6 +864,13 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       );
     }
     _stops = [for (final s in content) ?s.node];
+    // The seasons lead a show's page, so the sections wait for them instead
+    // of sliding down when they land.
+    final sectionsHeld = content.isNotEmpty &&
+        season == null &&
+        isSeries &&
+        _tab == MarqueeTab.main &&
+        !_vm.seasonsLoaded;
 
     // The strip is the shown pick's, the show's until one is in. Focus on
     // Play stays on Play when it changes.
@@ -1093,7 +1101,17 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
             child: const MarqueeBulbRule(),
           ),
         ],
-        for (final s in content) ...[SizedBox(height: m.gap * 2), s.child],
+        for (final s in content) ...[
+          SizedBox(height: m.gap * 2),
+          ExcludeFocus(
+            excluding: sectionsHeld,
+            child: AnimatedOpacity(
+              opacity: sectionsHeld ? 0 : 1,
+              duration: const Duration(milliseconds: 200),
+              child: s.child,
+            ),
+          ),
+        ],
       ],
     );
 
@@ -1120,7 +1138,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
             ),
             Padding(
               padding: EdgeInsets.only(left: m.side, top: m.top),
-              child: column,
+              child: DetailHold(child: column),
             ),
           ],
         ),
@@ -1129,7 +1147,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       page = SingleChildScrollView(
         controller: pageScroll,
         padding: EdgeInsets.only(left: m.side, top: m.top, bottom: bottom),
-        child: column,
+        child: DetailHold(child: column),
       );
     }
 

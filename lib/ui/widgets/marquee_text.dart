@@ -29,6 +29,10 @@ class MarqueeText extends StatefulWidget {
   final double millisPerPixel;
   final double gap;
   final int pauseDurationMs;
+
+  /// How many times the text runs through before it rests at the start, or
+  /// null to keep going for as long as it's shown.
+  final int? maxPasses;
   final bool showDotSeparator;
   final double dotSize;
   final TextAlign textAlign;
@@ -44,6 +48,7 @@ class MarqueeText extends StatefulWidget {
     this.millisPerPixel = 50,
     this.gap = 16.0,
     this.pauseDurationMs = 1500,
+    this.maxPasses,
     this.showDotSeparator = true,
     this.dotSize = 4.0,
     this.textAlign = TextAlign.start,
@@ -62,6 +67,7 @@ class _MarqueeTextState extends State<MarqueeText>
   int _holdMs = 0;
   int _endHoldMs = 0;
   bool _overflows = false;
+  int _passes = 0;
   _MarqueeGroupState? _group;
 
   /// What gets painted and measured, the spans when given, otherwise [text].
@@ -135,6 +141,7 @@ class _MarqueeTextState extends State<MarqueeText>
       _pauseTimer = null;
       _anim.stop();
       _anim.value = 0.0;
+      _passes = 0;
     }
   }
 
@@ -159,11 +166,14 @@ class _MarqueeTextState extends State<MarqueeText>
   void _restart() {
     if (_controller.hasClients) _controller.jumpTo(0);
     _anim.value = 0;
+    _passes++;
     _scheduleScroll();
   }
 
   void _scheduleScroll() {
     if (!_overflows || _pauseTimer != null || _anim.isAnimating) return;
+    final maxPasses = widget.maxPasses;
+    if (maxPasses != null && _passes >= maxPasses) return;
     _pauseTimer = Timer(Duration(milliseconds: _holdMs), () {
       _pauseTimer = null;
       if (mounted && _overflows) _anim.forward(from: 0);

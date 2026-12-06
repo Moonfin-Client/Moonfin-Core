@@ -506,6 +506,8 @@ class _RatingIcon extends StatelessWidget {
     return Image.asset(
       assetPath,
       height: height,
+      width: height * RatingIconProvider.aspectRatio(assetPath),
+      fit: BoxFit.contain,
       filterQuality: FilterQuality.medium,
     );
   }

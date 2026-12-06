@@ -237,11 +237,45 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     return budget - chrome - _titleBlockHeight(context, double.infinity);
   }
 
+  double _cardWidth(
+    BuildContext context,
+    BoxConstraints constraints,
+    bool showTabs,
+  ) => minimalistEpisodeCardWidth(
+    constraints.maxWidth,
+    landscape: widget.landscape,
+    maxStillHeight: _stillBudget(context, showTabs),
+    prefs: widget.prefs,
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final all = _allEpisodes;
-    if (all.isEmpty) return const SizedBox.shrink();
+    if (all.isEmpty) {
+      // The card's copy may already have started the load, so the model, not
+      // this widget's own call, says whether it's done.
+      if (!_loadStarted ||
+          _vm.seriesEpisodesLoaded ||
+          _vm.seriesEpisodesFailed) {
+        return const SizedBox.shrink();
+      }
+      // Holds the rail's room while a show's episodes are on their way, so
+      // the title and buttons above it don't jump up when they land.
+      // Until the seasons are in, the show's season count says whether
+      // there'll be tabs.
+      final seasonCount = _vm.seasonsLoaded
+          ? _vm.seasons.length
+          : (_vm.item?.childCount ?? 0);
+      final showTabs = seasonCount > 1;
+      return LayoutBuilder(
+        builder: (context, constraints) => SizedBox(
+          height:
+              (showTabs ? SlidingPillTabs.height + _kTabsToRail : 0) +
+              _railHeight(context, _cardWidth(context, constraints, showTabs)),
+        ),
+      );
+    }
 
     final seasons = _seasonNumbers(all);
     // Landing on an episode opens its own season rather than the first one,
@@ -271,12 +305,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     // layout put either side of it, rather than the width of the screen.
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cardWidth = minimalistEpisodeCardWidth(
-          constraints.maxWidth,
-          landscape: widget.landscape,
-          maxStillHeight: _stillBudget(context, showTabs),
-          prefs: widget.prefs,
-        );
+        final cardWidth = _cardWidth(context, constraints, showTabs);
         final railHeight = _railHeight(context, cardWidth);
         _railStride =
             cardWidth + minimalistEpisodeRailGap(landscape: widget.landscape);

@@ -726,9 +726,10 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// slower Seerr answer adds its buttons when it lands.
   static const actionsWaitCap = Duration(milliseconds: 250);
 
-  /// Whether everything that adds, removes or relabels an action button has
-  /// come back (or [actionsWaitCap] ran out), so the row can show complete
-  /// rather than gaining a button a moment later. Stays true for reloads of
+  /// Whether everything that adds, removes or relabels an action button, or
+  /// adds a line like the ratings to the page, has come back (or
+  /// [actionsWaitCap] ran out), so the page can show complete rather than
+  /// gaining a button or a line a moment later. Stays true for reloads of
   /// the same item, so switching version doesn't hide the row again.
   bool _actionsSettled = false;
   bool get actionsSettled => _actionsSettled;
@@ -1365,9 +1366,10 @@ class ItemDetailViewModel extends ChangeNotifier {
   Future<void> _loadSecondary() async {
     final type = _item?.type;
     final futures = <Future>[];
-    // The loads that change which action buttons show or what they say. Only
-    // quick ones belong here: parent collections stay out, since finding them
-    // can mean scanning every collection in the library.
+    // The loads that change which action buttons show or what they say, or
+    // add a line like the ratings to the page. Only quick ones belong here:
+    // parent collections stay out, since finding them can mean scanning every
+    // collection in the library.
     final actionInputs = <Future>[];
     Future<void> forActions(Future<void> load) {
       actionInputs.add(load);
@@ -1385,21 +1387,21 @@ class ItemDetailViewModel extends ChangeNotifier {
     } else if (type == 'Series') {
       unawaited(_loadReviews());
       unawaited(_syncSeriesTrackChoices());
-      futures.add(_loadRatings());
+      futures.add(forActions(_loadRatings()));
       futures.add(forActions(_loadSeasons()));
       futures.add(forActions(_loadNextUp()));
       futures.add(_loadSimilar());
       futures.add(forActions(_loadFeatures()));
-      unawaited(_loadUpcomingEpisode());
+      unawaited(forActions(_loadUpcomingEpisode()));
     } else if (type == 'Season') {
       unawaited(_syncSeriesTrackChoices());
-      futures.add(_loadRatings());
+      futures.add(forActions(_loadRatings()));
       futures.add(forActions(_loadEpisodes()));
       futures.add(_loadSeasonCast());
       futures.add(forActions(_loadFeatures()));
     } else if (type == 'Episode') {
       unawaited(_syncSeriesTrackChoices());
-      futures.add(_loadRatings());
+      futures.add(forActions(_loadRatings()));
       futures.add(_loadEpisodes());
       futures.add(_loadParentCast());
       futures.add(_loadSimilar());
@@ -1411,7 +1413,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     } else if (type == 'MusicAlbum' || type == 'Playlist') {
       futures.add(forActions(_loadTracks()));
     } else if (type == 'AudioBook') {
-      futures.add(_loadRatings());
+      futures.add(forActions(_loadRatings()));
       futures.add(_loadSimilar());
     } else if (type == 'Audio') {
       futures.add(_loadLyrics());
@@ -1425,12 +1427,12 @@ class ItemDetailViewModel extends ChangeNotifier {
         type == 'Movie' ||
         type == 'Trailer' ||
         type == 'Video') {
-      futures.add(_loadRatings());
+      futures.add(forActions(_loadRatings()));
       futures.add(_loadSimilar());
       futures.add(forActions(_loadFeatures()));
       if (type == 'Movie') unawaited(_loadReviews());
     } else {
-      futures.add(_loadRatings());
+      futures.add(forActions(_loadRatings()));
       futures.add(_loadSimilar());
     }
     unawaited(_settleActions(actionInputs));
@@ -2528,7 +2530,11 @@ class ItemDetailViewModel extends ChangeNotifier {
       !_isDisposed && load == _parentCollectionsLoad;
 
   /// Loads membership only for a detail layout that draws the collections row.
-  Future<void> loadParentCollections() async {
+  /// The scan can run to hundreds of requests, so it yields to the page's own.
+  Future<void> loadParentCollections() =>
+      runAsBackgroundRequests(_loadParentCollections);
+
+  Future<void> _loadParentCollections() async {
     final item = _item;
     // Waits for the full item, so the card copy doesn't start a scan that
     // competes with getItem.

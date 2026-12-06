@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +10,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
+import '../../../widgets/bounded_network_image.dart';
 import '../../../widgets/fullscreen_backdrop_switcher.dart';
+import '../../../widgets/image_source.dart' show ArtworkDecode;
 import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/navigation_layout.dart';
@@ -21,6 +22,7 @@ import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
 import '../item_detail_screen.dart';
 import '../../../../util/original_title.dart';
+import '../detail_hold.dart';
 
 /// The poster-led detail screen. On a TV or desktop the poster stands on the
 /// left with play and the other buttons under it, and the title, ratings,
@@ -204,7 +206,10 @@ class _StageDetailContentState extends State<StageDetailContent>
 
     return Stack(
       fit: StackFit.expand,
-      children: [_buildBackdrop(item, landscape), page],
+      children: [
+        _buildBackdrop(item, landscape),
+        if (landscape) page else DetailHold(child: page),
+      ],
     );
   }
 
@@ -339,6 +344,7 @@ class _StageDetailContentState extends State<StageDetailContent>
     final alpha = 0.55 + (amount / 25.0) * 0.3;
     final blur = GlassSettings.blursBackdrop && amount > 0;
     final showImage = widget.prefs.get(UserPreferences.detailsBackdropEnabled);
+    final alignment = landscape ? Alignment.center : Alignment.topCenter;
 
     return RepaintBoundary(
       child: ValueListenableBuilder<String?>(
@@ -352,19 +358,20 @@ class _StageDetailContentState extends State<StageDetailContent>
               if (showImage && url != null && url.isNotEmpty)
                 DetailBackdropFit(
                   prefs: widget.prefs,
-                  child: ImageFiltered(
-                    enabled: blur,
-                    imageFilter: ImageFilter.blur(
-                      sigmaX: GlassSettings.capSigma(amount),
-                      sigmaY: GlassSettings.capSigma(amount),
-                    ),
-                    child: FullscreenBackdropSwitcher(
-                      imageUrl: url,
-                      duration: const Duration(milliseconds: 350),
-                      alignment: landscape
-                          ? Alignment.center
-                          : Alignment.topCenter,
-                    ),
+                  child: FullscreenBackdropSwitcher(
+                    imageUrl: url,
+                    duration: const Duration(milliseconds: 350),
+                    alignment: alignment,
+                    imageBuilder: blur
+                        ? (imageUrl) => BoundedNetworkImage(
+                            imageUrl: imageUrl,
+                            alignment: alignment,
+                            sourceAspectRatio: 16 / 9,
+                            maxWidth: ArtworkDecode.maxSourceWidth,
+                            blurSigma: GlassSettings.capSigma(amount),
+                            priority: ImageFetchPriority.high,
+                          )
+                        : null,
                   ),
                 ),
               ColoredBox(
@@ -593,15 +600,24 @@ class _StageDetailContentState extends State<StageDetailContent>
       title: showName,
       hasLogo: hasLogo,
     );
+    // The logo's box is sized ahead of it, so the text under it stays put
+    // when it loads.
+    final logoHeight = landscape ? math.min(110.0, size.height * 0.16) : 90.0;
     final Widget mark = hasLogo
-        ? LogoView(
-            imageUrl: _vm.imageApi.getLogoImageUrl(
-              logoId,
-              maxWidth: 700,
-              tag: logoTag,
+        ? SizedBox(
+            height: logoHeight,
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: LogoView(
+                imageUrl: _vm.imageApi.getLogoImageUrl(
+                  logoId,
+                  maxWidth: 700,
+                  tag: logoTag,
+                ),
+                maxWidth: landscape ? 360 : 240,
+                maxHeight: logoHeight,
+              ),
             ),
-            maxWidth: landscape ? 360 : 240,
-            maxHeight: landscape ? math.min(110.0, size.height * 0.16) : 90,
           )
         : Text(
             detailHeading(widget.prefs, item, title: showName),

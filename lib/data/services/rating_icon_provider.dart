@@ -9,6 +9,17 @@ class RatingIconProvider {
     return 'assets/icons/ratings/$file';
   }
 
+  /// Width over height of an icon, so a row can make room for it before the
+  /// asset decodes. Anything not listed is square.
+  static double aspectRatio(String assetPath) =>
+      switch (assetPath.substring(assetPath.lastIndexOf('/') + 1)) {
+        'imdb.png' => 2,
+        'rt-audience-down.png' => 1.32,
+        'rt-audience-up.png' => 0.76,
+        'rogerebert.png' => 1.1,
+        _ => 1,
+      };
+
   static String? _getIconFile(String source, int? score) {
     return switch (source) {
       'tomatoes' when score != null && score >= 75 => 'rt-certified.png',
