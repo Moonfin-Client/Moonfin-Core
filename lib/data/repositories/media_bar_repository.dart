@@ -1034,7 +1034,67 @@ class MediaBarRepository {
         return null;
       },
     );
+    await _annotateUnstartedMultiSeason(slides, releases);
     return releases;
+  }
+
+  /// For multi-season series that got a New Episodes label, checks whether the
+  /// user has started them so the banner can show "2 Seasons" instead of
+  /// "S2 E10" without asking for RecursiveItemCount on every media bar load.
+  Future<void> _annotateUnstartedMultiSeason(
+    List<MediaBarSlideItem> slides,
+    Map<String, MediaBarNewReleaseInfo> releases,
+  ) async {
+    final candidates = <String, int>{};
+    for (final slide in slides) {
+      final release = releases[slide.itemId];
+      final seasons = slide.childCount;
+      if (release != null &&
+          release.kind == MediaBarNewRelease.newEpisodes &&
+          seasons != null &&
+          seasons > 1) {
+        candidates[slide.itemId] = seasons;
+      }
+    }
+    if (candidates.isEmpty) return;
+    try {
+      final response = await _client.itemsApi
+          .getItems(
+            ids: candidates.keys.toList(),
+            fields: 'RecursiveItemCount',
+            enableTotalRecordCount: false,
+          )
+          .timeout(const Duration(seconds: 15));
+      for (final raw in (response['Items'] as List? ?? [])
+          .cast<Map<String, dynamic>>()) {
+        final id = raw['Id']?.toString();
+        final seasons = id == null ? null : candidates[id];
+        final total = (raw['RecursiveItemCount'] as num?)?.toInt();
+        final userData = raw['UserData'];
+        if (id == null ||
+            seasons == null ||
+            total == null ||
+            total <= 0 ||
+            userData is! Map ||
+            userData['UnplayedItemCount'] == null) {
+          continue;
+        }
+        if (!CalendarSeriesProgress.fromItem(raw).started) {
+          final current = releases[id]!;
+          releases[id] = MediaBarNewReleaseInfo(
+            kind: current.kind,
+            season: current.season,
+            episode: current.episode,
+            firstEpisode: current.firstEpisode,
+            episodeCount: current.episodeCount,
+            seasonCount: seasons,
+            tagline: current.tagline,
+          );
+        }
+      }
+    } catch (_) {
+      // Keep the episode label if the server can't report watch counts.
+    }
   }
 
   Future<List<Map<String, dynamic>>> _fetchItemsFromFallbackSource(
@@ -1366,7 +1426,13 @@ class MediaBarRepository {
 /// still a season aired week by week.
 const _seasonDropEpisodes = 3;
 
-/// An episode that is really on the server and aired within the last [days].
+/// Episodes on streaming services often drop a few days ahead of the linear
+/// broadcast PremiereDate that metadata providers record.
+const _earlyReleaseGraceDays = 7;
+
+/// An episode that is really on the server and aired within the last [days]
+/// (or is already on disk ahead of a PremiereDate up to [_earlyReleaseGraceDays]
+/// days away).
 @visibleForTesting
 bool isRecentlyAiredEpisode(
   Map<String, dynamic> episode, {
@@ -1377,7 +1443,8 @@ bool isRecentlyAiredEpisode(
   if (episode['LocationType'] == 'Virtual') return false;
   final aired = DateTime.tryParse(episode['PremiereDate'] as String? ?? '');
   if (aired == null) return false;
-  return !aired.isAfter(now) && !aired.isBefore(now.subtract(Duration(days: days)));
+  return !aired.isAfter(now.add(const Duration(days: _earlyReleaseGraceDays))) &&
+      !aired.isBefore(now.subtract(Duration(days: days)));
 }
 
 int _seasonOf(Map<String, dynamic> episode) =>
@@ -1475,11 +1542,26 @@ MediaBarNewReleaseInfo? mediaBarNewReleaseOf(
       return byDay != 0 ? byDay : _episodeOf(a).compareTo(_episodeOf(b));
     });
   final latest = inSeason.last;
+  final latestEpisode = (latest['IndexNumber'] as num?)?.toInt();
+  final numbers = {
+    for (final episode in inSeason)
+      if ((episode['IndexNumber'] as num?)?.toInt() case final n? when n > 0) n,
+  };
+  int? firstEpisode;
+  if (latestEpisode != null && numbers.length > 1) {
+    final minEp = numbers.reduce(math.min);
+    final maxEp = numbers.reduce(math.max);
+    if (latestEpisode == maxEp && maxEp - minEp + 1 == numbers.length) {
+      firstEpisode = minEp;
+    }
+  }
 
   return MediaBarNewReleaseInfo(
     kind: MediaBarNewRelease.newEpisodes,
     season: season,
-    episode: (latest['IndexNumber'] as num?)?.toInt(),
+    episode: latestEpisode,
+    firstEpisode: firstEpisode,
+    episodeCount: aired.length,
   );
 }
 

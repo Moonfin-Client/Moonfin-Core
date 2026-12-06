@@ -39,7 +39,10 @@ class MediaBarNewReleaseLine extends StatelessWidget {
     final label = switch (release.kind) {
       MediaBarNewRelease.newSeries => l10n.mediaBarNewSeries,
       MediaBarNewRelease.newSeason => l10n.mediaBarNewSeason,
-      MediaBarNewRelease.newEpisodes => l10n.mediaBarNewEpisodes,
+      MediaBarNewRelease.newEpisodes =>
+        release.seasonCount == null && release.episodeCount == 1
+            ? l10n.mediaBarNewEpisode
+            : l10n.mediaBarNewEpisodes,
       MediaBarNewRelease.newMovie => l10n.mediaBarNewMovie,
     };
     final detail = showMessage ? _detail(l10n) : null;
@@ -121,9 +124,15 @@ class MediaBarNewReleaseLine extends StatelessWidget {
 
   String? _detail(AppLocalizations l10n) {
     final episode = release.episode;
+    final first = release.firstEpisode;
+    final seasons = release.seasonCount;
     return switch (release.kind) {
       MediaBarNewRelease.newSeries ||
       MediaBarNewRelease.newSeason => l10n.seasonNumber(release.season),
+      MediaBarNewRelease.newEpisodes when seasons != null && seasons > 1 =>
+        l10n.seasonCount(seasons),
+      _ when episode != null && first != null && first < episode =>
+        '${l10n.seasonEpisodeLabel(release.season, first)}–$episode',
       _ when episode != null => l10n.seasonEpisodeLabel(
         release.season,
         episode,

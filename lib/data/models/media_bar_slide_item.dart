@@ -11,6 +11,16 @@ class MediaBarNewReleaseInfo {
   /// The latest new episode, when the season comes out episode by episode.
   final int? episode;
 
+  /// The first episode of a contiguous new-episode range ending at [episode].
+  final int? firstEpisode;
+
+  /// How many episodes aired in the window, for singular vs. plural labels.
+  final int episodeCount;
+
+  /// Total seasons on the server when the user hasn't started a multi-season
+  /// series, shown in place of an episode number.
+  final int? seasonCount;
+
   /// A new movie's tagline, in the server's metadata language only.
   final String? tagline;
 
@@ -18,6 +28,9 @@ class MediaBarNewReleaseInfo {
     required this.kind,
     this.season = 0,
     this.episode,
+    this.firstEpisode,
+    this.episodeCount = 1,
+    this.seasonCount,
     this.tagline,
   });
 
@@ -25,6 +38,9 @@ class MediaBarNewReleaseInfo {
     'kind': kind.name,
     'season': season,
     'episode': ?episode,
+    'firstEpisode': ?firstEpisode,
+    if (episodeCount != 1) 'episodeCount': episodeCount,
+    'seasonCount': ?seasonCount,
     'tagline': ?tagline,
   };
 
@@ -38,6 +54,9 @@ class MediaBarNewReleaseInfo {
       kind: kind,
       season: json['season'] as int? ?? 0,
       episode: json['episode'] as int?,
+      firstEpisode: json['firstEpisode'] as int?,
+      episodeCount: json['episodeCount'] as int? ?? 1,
+      seasonCount: json['seasonCount'] as int?,
       tagline: json['tagline'] as String?,
     );
   }
