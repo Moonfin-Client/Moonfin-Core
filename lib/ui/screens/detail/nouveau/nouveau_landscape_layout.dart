@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import 'shared/nouveau_spacing.dart';
+import '../detail_hold.dart';
 
 class NouveauLandscapeLayout extends StatelessWidget {
   final Widget backdrop;
@@ -59,78 +60,80 @@ class NouveauLandscapeLayout extends StatelessWidget {
       children: [
         Positioned.fill(child: backdrop),
 
-        CustomScrollView(
-          controller: scrollController,
-          physics: const ClampingScrollPhysics(),
-          slivers: [
-            if (compactFirstFold) ...[
-              SliverToBoxAdapter(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: size.height),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        height: compactHeroFrameHeight,
-                        child: Padding(padding: heroPadding, child: hero),
-                      ),
-
-                      if (compactHeroToSectionSpacing > 0)
-                        SizedBox(height: compactHeroToSectionSpacing),
-
-                      Padding(
-                        padding: firstSectionPadding,
-                        child: firstSection,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              if (remainingSections.isNotEmpty)
+        DetailHold(
+          child: CustomScrollView(
+            controller: scrollController,
+            physics: const ClampingScrollPhysics(),
+            slivers: [
+              if (compactFirstFold) ...[
                 SliverToBoxAdapter(
-                  child: Padding(
-                    padding: remainingSectionsPadding,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: size.height),
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: remainingSections,
+                      children: [
+                        SizedBox(
+                          height: compactHeroFrameHeight,
+                          child: Padding(padding: heroPadding, child: hero),
+                        ),
+
+                        if (compactHeroToSectionSpacing > 0)
+                          SizedBox(height: compactHeroToSectionSpacing),
+
+                        Padding(
+                          padding: firstSectionPadding,
+                          child: firstSection,
+                        ),
+                      ],
                     ),
                   ),
                 ),
-            ] else ...[
-              SliverToBoxAdapter(
-                child: Padding(padding: nonCompactHeroPadding, child: hero),
-              ),
 
-              if (sections.isNotEmpty)
-                SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: NouveauSpacing.sectionGap),
-
-                      Padding(
-                        padding: firstSectionPadding,
-                        child: firstSection,
+                if (remainingSections.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: remainingSectionsPadding,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: remainingSections,
                       ),
-
-                      if (remainingSections.isNotEmpty)
-                        Padding(
-                          padding: remainingSectionsPadding,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: remainingSections,
-                          ),
-                        ),
-                    ],
+                    ),
                   ),
+              ] else ...[
+                SliverToBoxAdapter(
+                  child: Padding(padding: nonCompactHeroPadding, child: hero),
                 ),
+
+                if (sections.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: NouveauSpacing.sectionGap),
+
+                        Padding(
+                          padding: firstSectionPadding,
+                          child: firstSection,
+                        ),
+
+                        if (remainingSections.isNotEmpty)
+                          Padding(
+                            padding: remainingSectionsPadding,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: remainingSections,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+              SliverToBoxAdapter(
+                child: SizedBox(height: bottomContentInset(context)),
+              ),
             ],
-            SliverToBoxAdapter(
-              child: SizedBox(height: bottomContentInset(context)),
-            ),
-          ],
+          ),
         ),
       ],
     );

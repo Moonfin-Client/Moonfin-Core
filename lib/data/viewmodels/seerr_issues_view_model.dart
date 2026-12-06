@@ -230,20 +230,23 @@ class SeerrIssuesViewModel extends ChangeNotifier {
 
   Future<void> refresh() => load(isRefresh: true);
 
+  // Silo's lists only hold the viewer's own reports, or an admin's queue.
   bool canResolve(SeerrIssue issue) {
     final user = _state.currentUser;
     if (user == null) return false;
+    if (issue.siloScope != null) return true;
     return user.canManageIssues || issue.createdBy?.id == user.id;
   }
 
   bool canDelete(SeerrIssue issue) {
     final user = _state.currentUser;
     if (user == null) return false;
-    if (user.canManageIssues) return true;
+    if (issue.siloScope != null || user.canManageIssues) return true;
     return issue.createdBy?.id == user.id && issue.comments.length <= 1;
   }
 
-  bool canComment(SeerrIssue issue) => canResolve(issue);
+  bool canComment(SeerrIssue issue) =>
+      canResolve(issue) && !issue.commentsClosed;
 
   Future<void> resolveIssue(int issueId) => _runAction(
     issueId,

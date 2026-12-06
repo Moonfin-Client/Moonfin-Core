@@ -24,6 +24,13 @@ abstract final class SubtitleCueLoader {
   static String? _loadedKey;
   static List<SubtitleCue>? _loadedCues;
 
+  /// Drops the kept lines, for a track whose file changed behind the same
+  /// address (a Silo subtitle sync).
+  static void forget() {
+    _loadedKey = null;
+    _loadedCues = null;
+  }
+
   /// The lines of track [streamIndex] of what [manager] is playing. Null at
   /// once for a track that can't have any, and null later when they can't be
   /// read.

@@ -20,21 +20,36 @@ class RequestInitialFocus extends StatefulWidget {
 
   const RequestInitialFocus({super.key, required this.child, this.targetNode});
 
+  /// Whether a screen in [route] is still waiting to hand focus to the node it
+  /// named, which is already on screen but can't take focus yet, like Play
+  /// while a details page's buttons settle. FocusRouteObserver leaves such a
+  /// route alone rather than parking focus further down the page meanwhile.
+  static bool waitsIn(Route<dynamic> route) =>
+      _RequestInitialFocusState._live.any((state) => state._waitsIn(route));
+
   @override
   State<RequestInitialFocus> createState() => _RequestInitialFocusState();
 }
 
 class _RequestInitialFocusState extends State<RequestInitialFocus> {
+  static final _live = <_RequestInitialFocusState>{};
   static const _maxAttemptsScope = 60;
   static const _maxAttemptsTarget = 60;
   static const _retryDelay = Duration(milliseconds: 50);
   Timer? _retryTimer;
   bool _settled = false;
   bool _frameCheckQueued = false;
+  ModalRoute<dynamic>? _route;
+
+  bool _waitsIn(Route<dynamic> route) =>
+      !_settled &&
+      identical(_route, route) &&
+      widget.targetNode?.context?.mounted == true;
 
   @override
   void initState() {
     super.initState();
+    _live.add(this);
     widget.targetNode?.addListener(_onTargetFocusChange);
     _scheduleFrameFocusCheck(0);
   }
@@ -43,6 +58,12 @@ class _RequestInitialFocusState extends State<RequestInitialFocus> {
   // an arrow pressed before the next try mustn't be pulled back.
   void _onTargetFocusChange() {
     if (widget.targetNode?.hasFocus ?? false) _settled = true;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
   }
 
   @override
@@ -61,7 +82,11 @@ class _RequestInitialFocusState extends State<RequestInitialFocus> {
       final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
       final chromeHasFocus = LeftSidebar.isFocusedNotifier.value ||
           TopToolbar.isFocusedNotifier.value;
-      if (isCurrent && (!FocusScope.of(context).hasFocus || chromeHasFocus)) {
+      // The scope itself holding focus, as it does after a loading screen with
+      // nothing focusable, counts as nothing focused yet.
+      final scope = FocusScope.of(context);
+      final contentHasFocus = scope.hasFocus && !scope.hasPrimaryFocus;
+      if (isCurrent && (!contentHasFocus || chromeHasFocus)) {
         _retryTimer?.cancel();
         _settled = false;
         _scheduleFrameFocusCheck(0);
@@ -71,6 +96,7 @@ class _RequestInitialFocusState extends State<RequestInitialFocus> {
 
   @override
   void dispose() {
+    _live.remove(this);
     widget.targetNode?.removeListener(_onTargetFocusChange);
     _retryTimer?.cancel();
     super.dispose();

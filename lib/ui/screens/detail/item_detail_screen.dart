@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import '../../theme/focus_foreground.dart';
 import '../../widgets/baked_gradient.dart';
@@ -113,6 +112,7 @@ import '../../widgets/seerr/seerr_stats_card.dart';
 import '../../widgets/seerr/seerr_streaming_row.dart';
 import '../../widgets/seerr/seerr_status_dot.dart';
 import '../../widgets/seerr/seerr_status_pill.dart';
+import '../../widgets/status_pill.dart';
 import '../../widgets/change_artwork_dialog.dart';
 import '../../widgets/navigation_layout.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
@@ -162,6 +162,7 @@ import '../../../util/platform_detection.dart';
 import '../../../util/original_title.dart';
 import '../../../util/signed_in_server_features.dart';
 import '../../../util/wheel_scroll_controller.dart';
+import 'detail_hold.dart';
 import 'detail_layout_metrics.dart';
 import 'play_item_on_screen.dart';
 
@@ -1143,7 +1144,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       ignoring: cardCopy,
       child: ExcludeFocus(
         excluding: cardCopy,
-        child: KeyedSubtree(key: ValueKey(cardCopy), child: content),
+        child: KeyedSubtree(
+          key: ValueKey(cardCopy),
+          child: DetailHoldScope(
+            held: cardCopy || !_viewModel.actionsSettled,
+            child: content,
+          ),
+        ),
       ),
     );
   }
@@ -1938,68 +1945,70 @@ class _DetailContentState extends State<_DetailContent> {
                 ],
               )
             else
-              CustomScrollView(
-                controller: _scrollController,
-                cacheExtent: 4000,
-                slivers: [
-                  if (item.type != 'Person' &&
-                      item.type != 'MusicArtist' &&
-                      item.type != 'MusicAlbum' &&
-                      item.type != 'Playlist' &&
-                      !_isReadableBookItem(item))
-                    SliverToBoxAdapter(
-                      child: _HeaderSection(
-                        viewModel: widget.viewModel,
-                        prefs: widget.prefs,
-                        selectedMediaSource: selectedMediaSource,
-                        overviewFocusNode: headerOverviewFocusNode,
-                        onArrowUp: _tryFocusNavbar,
-                        onArrowDown: () {
-                          final type = item.type;
-                          final targetNode = switch (type) {
-                            'BoxSet' => _sectionFocusNode(
-                              'detailBoxSetActionButtons',
-                            ),
-                            _ =>
-                              widget.initialFocusNode ??
-                                  _sectionFocusNode('detailActionButtons'),
-                          };
-                          _requestSectionFocus(targetNode);
-                        },
-                        onArrowLeft: () => _tryFocusSidebar(),
-                        onCollapseBiography: () => setState(() {}),
+              DetailHold(
+                child: CustomScrollView(
+                  controller: _scrollController,
+                  cacheExtent: 4000,
+                  slivers: [
+                    if (item.type != 'Person' &&
+                        item.type != 'MusicArtist' &&
+                        item.type != 'MusicAlbum' &&
+                        item.type != 'Playlist' &&
+                        !_isReadableBookItem(item))
+                      SliverToBoxAdapter(
+                        child: _HeaderSection(
+                          viewModel: widget.viewModel,
+                          prefs: widget.prefs,
+                          selectedMediaSource: selectedMediaSource,
+                          overviewFocusNode: headerOverviewFocusNode,
+                          onArrowUp: _tryFocusNavbar,
+                          onArrowDown: () {
+                            final type = item.type;
+                            final targetNode = switch (type) {
+                              'BoxSet' => _sectionFocusNode(
+                                'detailBoxSetActionButtons',
+                              ),
+                              _ =>
+                                widget.initialFocusNode ??
+                                    _sectionFocusNode('detailActionButtons'),
+                            };
+                            _requestSectionFocus(targetNode);
+                          },
+                          onArrowLeft: () => _tryFocusSidebar(),
+                          onCollapseBiography: () => setState(() {}),
+                        ),
                       ),
+                    SliverPadding(
+                      padding: isReadableBook
+                          ? EdgeInsets.fromLTRB(
+                              _isCompact(context) ? 16 : 48,
+                              MediaQuery.of(context).padding.top +
+                                  (_isCompact(context) ? 60 : 80),
+                              _isCompact(context) ? 16 : 48,
+                              0,
+                            )
+                          : EdgeInsets.fromLTRB(
+                              _isCompact(context) ? 16 : 48,
+                              0,
+                              _isCompact(context) ? 16 : 48,
+                              (bottomContentInset(context) + 48.0) *
+                                  _desktopUiScale(),
+                            ),
+                      sliver: isAlbumOrPlaylist
+                          ? SliverToBoxAdapter(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: _buildContentForType(context, item),
+                              ),
+                            )
+                          : SliverList(
+                              delegate: SliverChildListDelegate(
+                                _buildContentForType(context, item),
+                              ),
+                            ),
                     ),
-                  SliverPadding(
-                    padding: isReadableBook
-                        ? EdgeInsets.fromLTRB(
-                            _isCompact(context) ? 16 : 48,
-                            MediaQuery.of(context).padding.top +
-                                (_isCompact(context) ? 60 : 80),
-                            _isCompact(context) ? 16 : 48,
-                            0,
-                          )
-                        : EdgeInsets.fromLTRB(
-                            _isCompact(context) ? 16 : 48,
-                            0,
-                            _isCompact(context) ? 16 : 48,
-                            (bottomContentInset(context) + 48.0) *
-                                _desktopUiScale(),
-                          ),
-                    sliver: isAlbumOrPlaylist
-                        ? SliverToBoxAdapter(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: _buildContentForType(context, item),
-                            ),
-                          )
-                        : SliverList(
-                            delegate: SliverChildListDelegate(
-                              _buildContentForType(context, item),
-                            ),
-                          ),
-                  ),
-                ],
+                  ],
+                ),
               ),
           ],
         ),
@@ -4097,27 +4106,14 @@ class _Backdrop extends StatelessWidget {
 
   Widget _blurredImage(String imageUrl, double blur) {
     final blurred = blur > 0;
-    final image = OfflineAwareImage(
+    return BoundedNetworkImage(
       imageUrl: imageUrl,
-      fit: BoxFit.cover,
-      fadeInDuration: Duration.zero,
       memCacheWidth: blurred
           ? BackgroundService.backdropBlurredDecodeWidth
           : BackgroundService.backdropMaxWidth,
+      blurSigma: blurred ? GlassSettings.decorativeSigma(blur) : 0,
       priority: ImageFetchPriority.high,
-      errorWidget: (_, _, _) => const SizedBox.shrink(),
-    );
-    if (!blurred) return image;
-    final sigma = GlassSettings.decorativeSigma(blur);
-    return RepaintBoundary(
-      child: ImageFiltered(
-        imageFilter: ImageFilter.blur(
-          sigmaX: sigma,
-          sigmaY: sigma,
-          tileMode: TileMode.decal,
-        ),
-        child: image,
-      ),
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
     );
   }
 }
@@ -4238,27 +4234,25 @@ class _HeaderSection extends StatelessWidget {
         if (hasLogo)
           Padding(
             padding: EdgeInsets.only(bottom: origSubtitle != null ? 6 : 12),
-            child: isMobile
-                ? Center(
-                    child: LogoView(
-                      imageUrl: imageApi.getLogoImageUrl(
-                        item.id,
-                        maxWidth: 240,
-                        tag: item.logoImageTag,
-                      ),
-                      maxHeight: 56,
-                      maxWidth: 240,
-                    ),
-                  )
-                : LogoView(
-                    imageUrl: imageApi.getLogoImageUrl(
-                      item.id,
-                      maxWidth: 350,
-                      tag: item.logoImageTag,
-                    ),
-                    maxHeight: 80,
-                    maxWidth: 350,
+            // Sized ahead of the logo, so the text under it stays put when it
+            // loads.
+            child: SizedBox(
+              height: isMobile ? 56 : 80,
+              child: Align(
+                alignment: isMobile
+                    ? Alignment.bottomCenter
+                    : Alignment.bottomLeft,
+                child: LogoView(
+                  imageUrl: imageApi.getLogoImageUrl(
+                    item.id,
+                    maxWidth: isMobile ? 240 : 350,
+                    tag: item.logoImageTag,
                   ),
+                  maxHeight: isMobile ? 56 : 80,
+                  maxWidth: isMobile ? 240 : 350,
+                ),
+              ),
+            ),
           )
         else
           Text(
@@ -4819,8 +4813,8 @@ class DetailMetadataRow extends StatelessWidget {
               parts.add(_text(theme, l10n.endsAt(endsAt)));
             }
           case DetailMetadataItem.status:
-            if (item.type == 'Series' && item.status != null) {
-              parts.add(_statusBadge(context, theme, item.status!));
+            if (item.type == 'Series' && SeriesStatus.of(item.status) != null) {
+              parts.add(SeriesStatusPill(status: item.status));
             }
           case DetailMetadataItem.upcomingEpisodeDate:
             if (item.type == 'Series' && upcomingEpisode != null) {
@@ -4928,26 +4922,6 @@ class DetailMetadataRow extends StatelessWidget {
         style: theme.textTheme.labelSmall?.copyWith(
           color: AppColorScheme.onSurface,
           shadows: _textShadows,
-        ),
-      ),
-    );
-  }
-
-  Widget _statusBadge(BuildContext context, ThemeData theme, String status) {
-    final isEnded = status.toLowerCase() == 'ended';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: isEnded ? const Color(0xFFB71C1C) : const Color(0xFF2E7D32),
-        borderRadius: AppRadius.circular(4),
-      ),
-      child: Text(
-        isEnded
-            ? AppLocalizations.of(context).ended
-            : AppLocalizations.of(context).continuing,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -9584,7 +9558,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   bool _supportsShuffle(AggregatedItem item) {
     switch (item.type) {
       case 'Series':
-        return viewModel.nextUp != null || viewModel.seasons.isNotEmpty;
+        // The seasons can land after the buttons show, so the item's own
+        // season count stands in until then.
+        return viewModel.nextUp != null ||
+            (viewModel.seasonsLoaded
+                ? viewModel.seasons.isNotEmpty
+                : (item.childCount ?? 0) > 0);
       case 'Season':
         return viewModel.episodes.length > 1;
       case 'BoxSet':
@@ -14225,10 +14204,10 @@ class _DetailActionButtonState extends State<_DetailActionButton>
     }
 
     final double minWidth = height;
-    // A labeled Play keeps its label all the time, so it gets the room for
-    // one like "Resume from 1h 12m" without scrolling it.
+    // Play gets the room for a label like "Resume from 1h 12m" without
+    // scrolling it, since it holds focus while the page is read.
     final double maxWidth = isExpanded
-        ? (labeledPlay ? 280.0 : 200.0) * scale
+        ? (widget.isPrimary ? 280.0 : 200.0) * scale
         : height;
     final double maxLabelWidth =
         (maxWidth -
@@ -14275,6 +14254,7 @@ class _DetailActionButtonState extends State<_DetailActionButton>
                   constraints: BoxConstraints(maxWidth: maxLabelWidth),
                   child: MarqueeText(
                     text: widget.label,
+                    maxPasses: 1,
                     style:
                         Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: labelColor,

@@ -139,6 +139,65 @@ void main() {
       ]);
       expect(info?.season, 2);
       expect(info?.episode, 6);
+      expect(info?.firstEpisode, 5);
+      expect(info?.episodeCount, 2);
+    });
+
+    test('a single recent episode sets episodeCount to 1 with no range', () {
+      final info = _infoOf([
+        _episode(4, DateTime.utc(2026, 11, 1), number: 3),
+      ]);
+      expect(info?.season, 4);
+      expect(info?.episode, 3);
+      expect(info?.firstEpisode, isNull);
+      expect(info?.episodeCount, 1);
+    });
+
+    test('non-contiguous recent episodes omit firstEpisode', () {
+      final info = _infoOf([
+        _episode(2, DateTime.utc(2026, 10, 23), number: 4),
+        _episode(2, DateTime.utc(2026, 10, 30), number: 6),
+      ]);
+      expect(info?.episode, 6);
+      expect(info?.firstEpisode, isNull);
+      expect(info?.episodeCount, 2);
+    });
+
+    test("out-of-order air dates don't emit a misleading range", () {
+      final info = _infoOf([
+        _episode(2, DateTime.utc(2026, 10, 20), number: 3),
+        _episode(2, DateTime.utc(2026, 10, 25), number: 5),
+        _episode(2, DateTime.utc(2026, 10, 30), number: 4),
+      ]);
+      expect(info?.episode, 4);
+      expect(info?.firstEpisode, isNull);
+      expect(info?.episodeCount, 3);
+    });
+
+    test('only counts episodes from the latest season', () {
+      final info = _infoOf([
+        _episode(3, DateTime.utc(2026, 10, 12), number: 10),
+        _episode(4, DateTime.utc(2026, 11, 1), number: 1),
+      ]);
+      expect(info?.season, 4);
+      expect(info?.episode, 1);
+      expect(info?.episodeCount, 1);
+    });
+
+    test('on-disk early streaming drops within 7 days of PremiereDate count', () {
+      final early = _episode(4, DateTime.utc(2026, 11, 5), number: 3);
+      expect(isRecentlyAiredEpisode(early, now: _now, days: 30), isTrue);
+
+      final virtualEarly = _episode(
+        4,
+        DateTime.utc(2026, 11, 5),
+        number: 3,
+        virtual: true,
+      );
+      expect(isRecentlyAiredEpisode(virtualEarly, now: _now, days: 30), isFalse);
+
+      final farFuture = _episode(4, DateTime.utc(2026, 11, 12), number: 4);
+      expect(isRecentlyAiredEpisode(farFuture, now: _now, days: 30), isFalse);
     });
   });
 }

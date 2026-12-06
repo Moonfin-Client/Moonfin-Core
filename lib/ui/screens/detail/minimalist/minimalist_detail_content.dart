@@ -31,6 +31,7 @@ import 'minimalist_landscape_layout.dart';
 import 'minimalist_portrait_layout.dart';
 import 'widgets/minimalist_episodes_section.dart';
 import '../../../../util/original_title.dart';
+import '../detail_hold.dart';
 
 /// The item types Minimalist draws. A playlist goes to Modern, and everything
 /// else falls through to Spotlight, which already knows how to render a person
@@ -137,15 +138,17 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
       children: [
         _buildBackdrop(landscape),
         if (landscape)
-          MinimalistLandscapeLayout(
-            branding: branding,
-            actions: actions,
-            ratings: ratings,
-            episodes: _hasEpisodes(item)
-                ? (maxHeight) =>
-                      _buildEpisodes(item, landscape, maxHeight: maxHeight)!
-                : null,
-            aside: _buildEpisodeStill(context, item),
+          DetailHold(
+            child: MinimalistLandscapeLayout(
+              branding: branding,
+              actions: actions,
+              ratings: ratings,
+              episodes: _hasEpisodes(item)
+                  ? (maxHeight) =>
+                        _buildEpisodes(item, landscape, maxHeight: maxHeight)!
+                  : null,
+              aside: _buildEpisodeStill(context, item),
+            ),
           )
         else
           MinimalistPortraitLayout(

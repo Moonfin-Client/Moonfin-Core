@@ -829,12 +829,14 @@ class _NouveauPrimaryButtonState extends State<_NouveauPrimaryButton> {
                         ),
                         SizedBox(width: phone ? 10 : 12.0 * scale),
                         // The pill is width capped, so a long label scrolls
-                        // while focused instead of losing its end. The phone
-                        // button is full width and never needs it.
+                        // through once when focused instead of losing its
+                        // end. The phone button is full width and never needs
+                        // it.
                         Flexible(
                           child: _highlighted && !phone
                               ? MarqueeText(
                                   text: action.label,
+                                  maxPasses: 1,
                                   style: labelStyle,
                                 )
                               : Text(

@@ -43,6 +43,7 @@ import '../detail_page.dart';
 import '../item_detail_screen.dart';
 import '../play_item_on_screen.dart';
 import '../../../../util/original_title.dart';
+import '../detail_hold.dart';
 
 enum _Tab {
   overview,
@@ -880,6 +881,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       imageUrl: url,
       fit: BoxFit.cover,
       alignment: alignment,
+      sourceAspectRatio: 16 / 9,
+      priority: ImageFetchPriority.high,
       errorWidget: (_, _, _) => const SizedBox.shrink(),
     );
   }
@@ -1091,9 +1094,11 @@ class _FrostDetailContentState extends State<FrostDetailContent>
           navbarTop: navbarIsTop,
           child: MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.15,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [window, toolbar, tabBar],
+            child: DetailHold(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [window, toolbar, tabBar],
+              ),
             ),
           ),
         ),

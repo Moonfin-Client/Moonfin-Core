@@ -48,6 +48,26 @@ class _ItemsApi extends Mock implements ItemsApi {
     String? fields,
     String? mediaSourceId,
   }) => (pending[itemId] = Completer<Map<String, dynamic>>()).future;
+
+  Completer<List<Map<String, dynamic>>>? features;
+
+  @override
+  Future<List<Map<String, dynamic>>> getSpecialFeatures(String itemId) =>
+      features?.future ?? Future.value(const []);
+
+  Completer<Map<String, dynamic>>? seasons;
+  Completer<Map<String, dynamic>>? episodes;
+
+  @override
+  Future<Map<String, dynamic>> getSeasons(String seriesId, {String? fields}) =>
+      seasons?.future ?? Future.value(const {'Items': []});
+
+  @override
+  Future<Map<String, dynamic>> getEpisodes(
+    String seriesId, {
+    String? seasonId,
+    String? fields,
+  }) => episodes?.future ?? Future.value(const {'Items': []});
 }
 
 class _ImageApi extends Fake implements ImageApi {
@@ -204,6 +224,238 @@ void main() {
       }
     }
   }
+
+  // The layouts that would shift when the full item lands hold their text
+  // until then.
+  const held = {
+    InterfaceLayout.tv: {
+      DetailScreenStyle.classic,
+      DetailScreenStyle.modern,
+      DetailScreenStyle.spotlight,
+      DetailScreenStyle.nouveau,
+      DetailScreenStyle.minimalist,
+      DetailScreenStyle.premiere,
+      DetailScreenStyle.frost,
+      DetailScreenStyle.marquee,
+    },
+    InterfaceLayout.phone: {
+      DetailScreenStyle.classic,
+      DetailScreenStyle.modern,
+      DetailScreenStyle.spotlight,
+      DetailScreenStyle.nouveau,
+      DetailScreenStyle.stage,
+      DetailScreenStyle.marquee,
+    },
+  };
+
+  Finder hidden(String name) => find.ancestor(
+    of: named(name),
+    matching: find.byWidgetPredicate(
+      (w) => w is AnimatedOpacity && w.opacity == 0,
+    ),
+  );
+
+  for (final MapEntry(key: layout, value: styles) in held.entries) {
+    for (final style in DetailScreenStyle.values) {
+      final holds = styles.contains(style);
+      testWidgets('${style.name} on ${layout.name} '
+          "${holds ? 'hides' : 'shows'} the card's text before the full "
+          'item', (tester) async {
+        if (layout == InterfaceLayout.tv) {
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = const Size(1920, 1080);
+          addTearDown(tester.view.reset);
+        } else {
+          usePhoneView(tester);
+        }
+        PlatformDetection.setInterfaceLayout(layout);
+        await prefs.set(UserPreferences.detailScreenStyle, style);
+
+        await pumpScreen(
+          tester,
+          _movieCard,
+          quickLook: style == DetailScreenStyle.quickLook,
+        );
+        expect(hidden('From the card'), holds ? findsWidgets : findsNothing);
+
+        itemsApi.pending['item-1']!.complete({
+          ..._movieCard.rawData,
+          'Name': 'The full item',
+          'Overview': 'An overview',
+        });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(named('The full item'), findsWidgets);
+        expect(hidden('The full item'), findsNothing);
+
+        await unmount(tester);
+      });
+    }
+  }
+
+  testWidgets('holds the text until the late details are in, then shows it '
+      'in place', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1920, 1080);
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    await prefs.set(UserPreferences.detailScreenStyle, DetailScreenStyle.premiere);
+    itemsApi.features = Completer();
+
+    await pumpScreen(tester, _movieCard);
+    itemsApi.pending['item-1']!.complete({
+      ..._movieCard.rawData,
+      'Name': 'The full item',
+      'Overview': 'An overview',
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(hidden('The full item'), findsWidgets);
+    final title = tester.element(named('The full item').first);
+
+    itemsApi.features!.complete(const []);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(hidden('The full item'), findsNothing);
+    // Letting go of the hold doesn't rebuild the page underneath it.
+    expect(tester.element(named('The full item').first), same(title));
+
+    await unmount(tester);
+  });
+
+  /// Where each piece of text on screen sits, leaving out text held at
+  /// opacity 0, which nobody can see move, and the buttons, which can still
+  /// change once late lookups land after the action wait.
+  Map<String, Offset> visibleText(WidgetTester tester) {
+    final hiddenBy = find.byWidgetPredicate(
+      (w) =>
+          (w is Opacity && w.opacity == 0) ||
+          (w is AnimatedOpacity && w.opacity == 0) ||
+          w is DetailActionButtons,
+    );
+    final hidden = find.descendant(of: hiddenBy, matching: find.byType(Text));
+    final hiddenElements = hidden.evaluate().toSet();
+    return {
+      for (final e in find.byType(Text).evaluate())
+        if (!hiddenElements.contains(e) && e.renderObject is RenderBox)
+          (e.widget as Text).data ?? '${e.widget.hashCode}':
+              (e.renderObject! as RenderBox).localToGlobal(Offset.zero),
+    };
+  }
+
+  for (final style in [
+    DetailScreenStyle.minimalist,
+    DetailScreenStyle.spotlight,
+    DetailScreenStyle.marquee,
+  ]) {
+    testWidgets("${style.name} doesn't move a show's page when its seasons "
+        'land late', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1920, 1080);
+      addTearDown(tester.view.reset);
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+      await prefs.set(UserPreferences.detailScreenStyle, style);
+      itemsApi
+        ..seasons = Completer()
+        ..episodes = Completer();
+      const show = {'Id': 'item-1', 'Name': 'The show', 'Type': 'Series'};
+
+      await pumpScreen(
+        tester,
+        const AggregatedItem(id: 'item-1', serverId: 'srv1', rawData: show),
+      );
+      itemsApi.pending['item-1']!.complete({
+        ...show,
+        'Overview': 'An overview',
+        'ChildCount': 2,
+        'People': [
+          {'Id': 'p1', 'Name': 'An actor', 'Type': 'Actor'},
+        ],
+      });
+      await tester.pump();
+      // Past the action wait, so the page shows while the seasons are out.
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 300));
+      final before = visibleText(tester);
+      expect(before, isNotEmpty);
+
+      itemsApi.seasons!.complete({
+        'Items': [
+          for (final n in [1, 2])
+            {
+              'Id': 's$n',
+              'Name': 'Season $n',
+              'Type': 'Season',
+              'IndexNumber': n,
+              'SeriesId': 'item-1',
+              'ChildCount': 1,
+            },
+        ],
+      });
+      itemsApi.episodes!.complete({
+        'Items': [
+          for (final n in [1, 2])
+            {
+              'Id': 'e$n',
+              'Name': 'Episode in season $n',
+              'Type': 'Episode',
+              'IndexNumber': 1,
+              'ParentIndexNumber': n,
+              'SeriesId': 'item-1',
+              'SeasonId': 's$n',
+            },
+        ],
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final after = visibleText(tester);
+      for (final MapEntry(key: text, value: at) in before.entries) {
+        if (after[text] case final moved?) {
+          expect(moved, at, reason: '"$text" moved');
+        }
+      }
+      expect(before.keys, contains('The show'));
+
+      await unmount(tester);
+    });
+  }
+
+  testWidgets("a show offers Shuffle by its season count until the seasons "
+      'land', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1920, 1080);
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    await prefs.set(
+      UserPreferences.detailScreenStyle,
+      DetailScreenStyle.classic,
+    );
+    itemsApi.seasons = Completer();
+    const show = {
+      'Id': 'item-1',
+      'Name': 'The show',
+      'Type': 'Series',
+      'ChildCount': 2,
+    };
+
+    await pumpScreen(
+      tester,
+      const AggregatedItem(id: 'item-1', serverId: 'srv1', rawData: show),
+    );
+    itemsApi.pending['item-1']!.complete(show);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(named('Shuffle'), findsOneWidget);
+
+    itemsApi.seasons!.complete(const {'Items': []});
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(named('Shuffle'), findsNothing);
+
+    await unmount(tester);
+  });
 
   testWidgets('theme music waits for the full item to pass the parental gate', (
     tester,

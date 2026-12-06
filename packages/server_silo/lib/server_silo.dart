@@ -32,6 +32,7 @@ export 'src/api/silo_playback_api.dart';
 export 'src/api/silo_playback_control_api.dart';
 export 'src/api/silo_profiles_api.dart';
 export 'src/api/silo_remote_subtitles.dart';
+export 'src/api/silo_subtitle_sync_api.dart';
 export 'src/silo_image_cache_key.dart';
 export 'src/silo_image_registry.dart';
 export 'src/silo_image_resolver.dart';

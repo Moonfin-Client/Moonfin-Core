@@ -27,9 +27,11 @@ import '../../widgets/navigation_layout.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/seerr_download_progress_bar.dart';
 import '../../widgets/seerr/seerr_media_type_badge.dart';
+import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/seerr/seerr_request_tile_caption.dart';
 import '../../widgets/seerr/seerr_text_field.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
+import '../../widgets/status_pill.dart';
 import '../../widgets/seerr/seerr_tv_controls.dart';
 import '../../widgets/track_selector_dialog.dart';
 import '../../../l10n/app_localizations.dart';
@@ -75,11 +77,6 @@ String _formatRequestDate(BuildContext context, String? iso) {
   final locale = Localizations.localeOf(context).toString();
   return DateFormat.yMMMd(locale).format(parsed.toLocal());
 }
-
-/// Badge text in a light tint of the badge colour, like Seerr does. Keeps the
-/// badge one hue instead of dropping flat white or black into it.
-Color _badgeForeground(Color background) =>
-    Color.lerp(background, Colors.white, 0.82) ?? Colors.white;
 
 /// Poster grid on desktop and TV, stacked card on phone and tablet.
 ///
@@ -891,19 +888,39 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
   }
 }
 
-String _issueTypeLabel(AppLocalizations l10n, int type) => switch (type) {
-  SeerrIssue.typeVideo => l10n.issueTypeVideo,
-  SeerrIssue.typeAudio => l10n.issueTypeAudio,
-  SeerrIssue.typeSubtitles => l10n.subtitles,
-  _ => l10n.other,
-};
+String _issueTypeLabel(AppLocalizations l10n, SeerrIssue issue) =>
+    switch (issue.category) {
+      'metadata' => l10n.issueTypeMetadata,
+      'version' => l10n.issueTypeVersion,
+      _ => switch (issue.issueType) {
+        SeerrIssue.typeVideo => l10n.issueTypeVideo,
+        SeerrIssue.typeAudio => l10n.issueTypeAudio,
+        SeerrIssue.typeSubtitles => l10n.subtitles,
+        _ => l10n.other,
+      },
+    };
+
+/// Who reported it. A Silo admin issue gathers several people's reports;
+/// its list leaves the reporters out until the thread is opened.
+String _issueReporterLabel(AppLocalizations l10n, SeerrIssue issue) {
+  final name = issue.createdBy?.bestName;
+  if (name == null) {
+    return issue.reportCount > 0
+        ? l10n.issueReportCount(issue.reportCount)
+        : l10n.reportedByName(l10n.unknown);
+  }
+  return issue.reportCount > 1
+      ? l10n.reportedByNameAndOthers(name, issue.reportCount - 1)
+      : l10n.reportedByName(name);
+}
 
 String _issueScopeLabel(AppLocalizations l10n, SeerrIssue issue) {
-  if (issue.problemSeason <= 0) return '';
-  if (issue.problemEpisode <= 0) {
-    return l10n.seasonNumber(issue.problemSeason);
+  // Specials are season 0, so the episode is checked first.
+  if (issue.problemEpisode > 0) {
+    return l10n.seasonEpisodeLabel(issue.problemSeason, issue.problemEpisode);
   }
-  return l10n.seasonEpisodeLabel(issue.problemSeason, issue.problemEpisode);
+  if (issue.problemSeason > 0) return l10n.seasonNumber(issue.problemSeason);
+  return '';
 }
 
 /// One-shot fade and slide entrance, staggered by [slot].
@@ -1515,39 +1532,6 @@ class _HubCardShell extends StatelessWidget {
   }
 }
 
-/// One badge shape for the request card, so the type badge and the status
-/// pill match in height.
-class _Badge extends StatelessWidget {
-  final String label;
-  final Color color;
-
-  const _Badge({required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    final scale = _uiScale();
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8 * scale, vertical: 3 * scale),
-      decoration: BoxDecoration(
-        // Seerr's badge treatment: fill at 80%, a full border of the same
-        // hue, light text of that hue. Reads better on dark than solid with
-        // white text.
-        color: color.withValues(alpha: 0.8),
-        border: Border.all(color: color),
-        borderRadius: AppRadius.circular(4),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: _badgeForeground(color),
-          fontSize: 11 * scale,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
 class _RequestCard extends StatefulWidget {
   final SeerrRequest request;
   final SeerrMediaSummary? summary;
@@ -1792,9 +1776,9 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
                   reasonMaxLines: 0,
                 )
               : widget.wait != null
-              ? SeerrArrWaitLabel(
+              ? _WaitPill(
                   wait: widget.wait!,
-                  scale: scale,
+                  color: statusColor,
                   showLastSearch: false,
                 )
               : _StatusPill(label: statusLabel, color: statusColor),
@@ -1879,7 +1863,10 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
                   if (downloadSummary != null)
                     SeerrDownloadProgressBar(summary: downloadSummary)
                   else if (widget.wait != null)
-                    SeerrArrWaitLabel(wait: widget.wait!)
+                    _WaitPill(
+                      wait: widget.wait!,
+                      color: _StatusChip.infoFor(request, l10n).$2,
+                    )
                   else
                     _StatusChip(request: request),
                   // Pins the provenance to the foot so it lines up across the
@@ -2081,11 +2068,41 @@ class _StatusStripe extends StatelessWidget {
 class _StatusPill extends StatelessWidget {
   final String label;
   final Color color;
+  final IconData? icon;
 
-  const _StatusPill({required this.label, required this.color});
+  const _StatusPill({required this.label, required this.color, this.icon});
 
   @override
-  Widget build(BuildContext context) => _Badge(label: label, color: color);
+  Widget build(BuildContext context) => StatusPill(
+    label: label,
+    color: color,
+    icon: icon,
+    fontSize: StatusPill.size * _uiScale(),
+  );
+}
+
+/// What Radarr or Sonarr is waiting on, as a pill in the request's colour,
+/// where the status pill would be.
+class _WaitPill extends StatelessWidget {
+  final ArrWait wait;
+  final Color color;
+  final bool showLastSearch;
+
+  const _WaitPill({
+    required this.wait,
+    required this.color,
+    this.showLastSearch = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, label) = arrWaitLine(
+      context,
+      wait,
+      showLastSearch: showLastSearch,
+    );
+    return _StatusPill(label: label, color: color, icon: icon);
+  }
 }
 
 class _StatusChip extends StatelessWidget {
@@ -2198,13 +2215,14 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
     final posterPath = media?.posterPath ?? widget.summary?.posterPath;
     final title =
         media?.title ?? media?.name ?? widget.summary?.title ?? l10n.unknown;
-    final reporter = issue.createdBy?.bestName ?? l10n.unknown;
+    final reporter = _issueReporterLabel(l10n, issue);
     final date = _formatRequestDate(context, issue.createdAt);
     final scope = _issueScopeLabel(l10n, issue);
     final typeLine = scope.isEmpty
-        ? _issueTypeLabel(l10n, issue.issueType).toUpperCase()
-        : '${_issueTypeLabel(l10n, issue.issueType).toUpperCase()} · $scope';
-    final replyCount = issue.comments.length - 1;
+        ? _issueTypeLabel(l10n, issue).toUpperCase()
+        : '${_issueTypeLabel(l10n, issue).toUpperCase()} · $scope';
+    // Silo's threads hold every reporter's words, so they aren't counted.
+    final replyCount = issue.siloScope == null ? issue.comments.length - 1 : 0;
 
     return _CardActionFocus(
       cardFocus: _cardFocus,
@@ -2255,7 +2273,8 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
               width: _cardPosterWidth * scale,
               child: posterPath != null
                   ? OfflineAwareImage(
-                      imageUrl: '$_tmdbPosterBase$posterPath',
+                      // Silo's posters come as whole URLs.
+                      imageUrl: seerrImageUrl(_tmdbPosterBase, posterPath),
                       fit: BoxFit.cover,
                       height: double.infinity,
                       placeholder: (_, _) =>
@@ -2297,7 +2316,7 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
                     const Spacer(),
                     Row(
                       children: [
-                        _IssueStatusChip(isOpen: issue.isOpen),
+                        _IssueStatusChip(issue: issue),
                         if (replyCount > 0) ...[
                           const SizedBox(width: 8),
                           Text(
@@ -2324,7 +2343,7 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
                       children: [
                         Expanded(
                           child: Text(
-                            l10n.reportedByName(reporter),
+                            reporter,
                             style: TextStyle(
                               color: onSurface.withValues(alpha: 0.54),
                               fontSize: 12 * scale,
@@ -2369,17 +2388,25 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
 }
 
 class _IssueStatusChip extends StatelessWidget {
-  final bool isOpen;
+  final SeerrIssue issue;
 
-  const _IssueStatusChip({required this.isOpen});
+  const _IssueStatusChip({required this.issue});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isOpen = issue.isOpen;
     return _StatusPill(
-      label: isOpen ? l10n.openStatus : l10n.resolvedStatus,
+      label: isOpen
+          ? l10n.openStatus
+          : issue.dismissed
+          ? l10n.issueStatusDismissed
+          : l10n.resolvedStatus,
       color: isOpen
           ? AppColorScheme.statusPending
+          : issue.dismissed
+          // Closed without a fix, which isn't a success.
+          ? AppColorScheme.onSurface.withValues(alpha: 0.54)
           : AppColorScheme.statusAvailable,
     );
   }
@@ -2430,19 +2457,25 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
     }
   }
 
-  void _confirmDelete() {
+  void _confirmDelete(SeerrIssue issue) {
     final l10n = AppLocalizations.of(context);
     final onSurface = AppColorScheme.onSurface;
+    final withdraw = issue.siloScope == 'report';
+    final action = withdraw ? l10n.withdrawIssueAction : l10n.delete;
     showFocusRestoringDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog.adaptive(
         backgroundColor: AppColorScheme.surface,
         title: Text(
-          l10n.delete,
+          action,
           style: TextStyle(color: onSurface),
         ),
         content: Text(
-          l10n.deleteIssueConfirm,
+          switch (issue.siloScope) {
+            'report' => l10n.withdrawIssueConfirm,
+            'issue' => l10n.deleteSiloIssueConfirm,
+            _ => l10n.deleteIssueConfirm,
+          },
           style: TextStyle(color: onSurface.withValues(alpha: 0.7)),
         ),
         actions: [
@@ -2459,7 +2492,7 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
             style: TextButton.styleFrom(
               foregroundColor: AppColorScheme.statusError,
             ),
-            child: Text(l10n.delete),
+            child: Text(action),
           ),
         ],
       ),
@@ -2493,12 +2526,12 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
         children: [
           Row(
             children: [
-              _IssueStatusChip(isOpen: issue.isOpen),
+              _IssueStatusChip(issue: issue),
               const SizedBox(width: 8),
               Text(
                 scope.isEmpty
-                    ? _issueTypeLabel(l10n, issue.issueType)
-                    : '${_issueTypeLabel(l10n, issue.issueType)} · $scope',
+                    ? _issueTypeLabel(l10n, issue)
+                    : '${_issueTypeLabel(l10n, issue)} · $scope',
                 style: TextStyle(
                   color: onSurface.withValues(alpha: 0.7),
                   fontSize: 13,
@@ -2516,9 +2549,12 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
                   for (final (index, comment) in issue.comments.indexed)
                     _CommentBubble(
                       // The first comment is the description, written by
-                      // whoever reported the issue.
+                      // whoever reported the issue. Silo names its authors,
+                      // so one without a name is its tracker or the server.
                       author: comment.user?.bestName ??
-                          (index == 0 ? issue.createdBy?.bestName : null) ??
+                          (index == 0 && issue.siloScope == null
+                              ? issue.createdBy?.bestName
+                              : null) ??
                           l10n.unknown,
                       message: comment.message ?? '',
                     ),
@@ -2558,6 +2594,16 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
                 ),
               ],
             ),
+            if (issue.commentsSharedWithTracker) ...[
+              const SizedBox(height: 6),
+              Text(
+                l10n.issueCommentSharedWithTracker,
+                style: TextStyle(
+                  color: onSurface.withValues(alpha: 0.54),
+                  fontSize: 12,
+                ),
+              ),
+            ],
           ],
           const SizedBox(height: 16),
           Row(
@@ -2581,9 +2627,11 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: SeerrDialogButton(
-                    label: l10n.delete,
+                    label: issue.siloScope == 'report'
+                        ? l10n.withdrawIssueAction
+                        : l10n.delete,
                     foreground: AppColorScheme.statusError,
-                    onPressed: isActioning ? null : _confirmDelete,
+                    onPressed: isActioning ? null : () => _confirmDelete(issue),
                   ),
                 ),
               ],

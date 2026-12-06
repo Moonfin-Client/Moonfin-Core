@@ -22,9 +22,12 @@ void main() {
         {'Url': 'https://example.com/trailer'},
       ],
       newRelease: const MediaBarNewReleaseInfo(
-        kind: MediaBarNewRelease.newSeason,
+        kind: MediaBarNewRelease.newEpisodes,
         season: 2,
-        episode: 3,
+        episode: 5,
+        firstEpisode: 3,
+        episodeCount: 3,
+        unstarted: true,
       ),
       childCount: 4,
       isFavorite: true,
@@ -35,7 +38,10 @@ void main() {
 
     expect(back.toJson(), slide.toJson());
     expect(back.runtime, const Duration(minutes: 93));
-    expect(back.newRelease?.kind, MediaBarNewRelease.newSeason);
+    expect(back.newRelease?.kind, MediaBarNewRelease.newEpisodes);
+    expect(back.newRelease?.firstEpisode, 3);
+    expect(back.newRelease?.episodeCount, 3);
+    expect(back.newRelease?.unstarted, isTrue);
     expect(back.dateAdded, DateTime.utc(2026, 12, 1));
   });
 

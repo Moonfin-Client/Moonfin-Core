@@ -18,8 +18,9 @@ import '../../../../widgets/offline_aware_image.dart';
 import '../../../../widgets/rating_display.dart';
 import '../../../../widgets/seerr/seerr_item_status.dart';
 import '../../../../widgets/live_tv/incomplete_recording.dart';
-import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../../../widgets/seerr/seerr_status_pill.dart';
+import '../../../../widgets/status_pill.dart';
+import '../../upcoming_episode_badge.dart';
 import '../../detail_layout_metrics.dart';
 import '../../item_detail_screen.dart';
 import '../../../../../util/original_title.dart';
@@ -298,18 +299,9 @@ class NouveauHeroState extends State<NouveauHero> {
     final showSeerr = !hiddenMetadata.contains(DetailMetadataItem.seerrAvailability.id);
     final seerrStatus = showSeerr ? seerrItemStatus(viewModel) : null;
 
-    final l10n = AppLocalizations.of(context);
-
-    final hasNoteworthySeerr =
-        seerrStatus != null &&
-        seerrStatusTracks(
-          seerrStatus,
-          l10n,
-        ).any((track) => seerrStatusIsNoteworthy(track.$1));
-
-    final seerrPills = hasNoteworthySeerr
-        ? _nouveauSeerrPills(context, seerrStatus, scale)
-        : const <Widget>[];
+    final seerrPills = seerrStatus == null
+        ? const <Widget>[]
+        : _nouveauSeerrPills(context, seerrStatus, scale);
 
     final showUpcoming = !hiddenMetadata.contains(DetailMetadataItem.upcomingEpisodeDate.id);
     final upcomingText = showUpcoming &&
@@ -825,21 +817,8 @@ class NouveauHeroState extends State<NouveauHero> {
   }
 
   String? _normalizedSeriesStatus(AggregatedItem item) {
-    if (item.type != 'Series') {
-      return null;
-    }
-
-    final status = item.status?.trim();
-
-    if (status == null || status.isEmpty) {
-      return null;
-    }
-
-    return switch (status.toLowerCase()) {
-      'continuing' => 'continuing',
-      'ended' => 'ended',
-      _ => null,
-    };
+    if (item.type != 'Series') return null;
+    return SeriesStatus.of(item.status) == null ? null : item.status;
   }
 
   List<Widget> _metadataContent(
@@ -972,11 +951,12 @@ class NouveauHeroState extends State<NouveauHero> {
     required double scale,
   }) {
     final badges = <Widget>[];
+    final fontSize = StatusPill.size * scale;
     if (status != null) {
-      badges.add(_statusBadge(context, status, scale));
+      badges.add(SeriesStatusPill(status: status, fontSize: fontSize));
     }
     if (upcomingText != null) {
-      badges.add(_upcomingEpisodeBadge(context, upcomingText, scale));
+      badges.add(UpcomingEpisodeBadge(text: upcomingText, fontSize: fontSize));
     }
     for (var index = 0; index < seerrPills.length; index++) {
       badges.add(
@@ -1000,45 +980,6 @@ class NouveauHeroState extends State<NouveauHero> {
     );
   }
 
-  Widget _upcomingEpisodeBadge(BuildContext context, String text, double scale) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColorScheme.accent.withValues(alpha: 0.15),
-        borderRadius: AppRadius.circular((6.0 * scale).clamp(5.0, 7.0)),
-        border: Border.all(color: AppColorScheme.accent.withValues(alpha: 0.40)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: (10.0 * scale).clamp(9.0, 11.0),
-          vertical: (5.0 * scale).clamp(4.5, 6.0),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.event_available,
-              size: (13.0 * scale).clamp(12.0, 14.0),
-              color: AppColorScheme.accent,
-            ),
-            SizedBox(width: (4.0 * scale).clamp(3.0, 5.0)),
-            Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: AppColorScheme.accent,
-                fontSize: (12.5 * scale).clamp(11.5, 13.5),
-                fontWeight: FontWeight.w600,
-                height: 1.0,
-                letterSpacing: 0.1,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   List<Widget> _nouveauSeerrPills(
     BuildContext context,
     SeerrMediaDetailState state,
@@ -1049,96 +990,13 @@ class NouveauHeroState extends State<NouveauHero> {
     return [
       for (final track in seerrStatusTracks(state, l10n))
         if (seerrStatusIsNoteworthy(track.$1))
-          _nouveauSeerrPill(track.$1, track.$2, l10n, scale),
+          SeerrStatusPill(
+            track: track.$1,
+            qualityLabel: track.$2,
+            fontSize: StatusPill.size * scale,
+          ),
     ];
   }
-
-  Widget _nouveauSeerrPill(
-    SeerrQualityStatus track,
-    String? qualityLabel,
-    AppLocalizations l10n,
-    double scale,
-  ) {
-    final text = qualityLabel == null
-        ? seerrStatusLabel(track, l10n)
-        : '$qualityLabel · ${seerrStatusLabel(track, l10n)}';
-
-    final effectiveStatus = track.status > SeerrMediaStatus.unknown
-        ? track.status
-        : track.hasExistingRequest
-        ? SeerrMediaStatus.processing
-        : SeerrMediaStatus.unknown;
-
-    final color = seerrStatusColor(effectiveStatus);
-
-    final height = (30.0 * scale).clamp(27.0, 32.0);
-
-    return Container(
-      height: height,
-      padding: EdgeInsets.symmetric(
-        horizontal: (11.0 * scale).clamp(9.0, 12.0),
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        border: Border.fromBorderSide(
-          ThemeRegistry.active.borders.chipBorder.copyWith(
-            color: color.withValues(alpha: 0.90),
-          ),
-        ),
-        borderRadius: AppRadius.circular((6.0 * scale).clamp(5.0, 7.0)),
-      ),
-      child: Center(
-        child: Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.w600,
-            fontSize: (13.0 * scale).clamp(11.5, 14.0),
-            height: 1.0,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _statusBadge(BuildContext context, String status, double scale) {
-    final l10n = AppLocalizations.of(context);
-
-    final color = status == 'ended'
-        ? const Color(0xFFB71C1C)
-        : const Color(0xFF2E7D32);
-
-    final label = status == 'ended' ? l10n.ended : l10n.continuing;
-
-    return Container(
-      height: (30.0 * scale).clamp(27.0, 32.0),
-      padding: EdgeInsets.symmetric(
-        horizontal: (11.0 * scale).clamp(9.0, 12.0),
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: AppRadius.circular((6.0 * scale).clamp(5.0, 7.0)),
-      ),
-      child: Center(
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-            fontSize: (13.0 * scale).clamp(11.5, 14.0),
-            height: 1.0,
-          ),
-        ),
-      ),
-    );
-  }
-
 }
 
 class _NouveauBadgeEntrance extends StatefulWidget {
