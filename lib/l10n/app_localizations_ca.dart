@@ -539,7 +539,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get detailScreenStyleFrost => 'Esmerilat';
 
   @override
-  String get detailScreenStyleMarquee => 'Marquee';
+  String get detailScreenStyleMarquee => 'Marquesina';
 
   @override
   String get quickLookOpenFullPage => 'Obre la pàgina completa';
@@ -2196,13 +2196,13 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => 'Cua de reproducció';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => 'Element anterior de la cua';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => 'Element següent de la cua';
 
   @override
   String get queueIsEmpty => 'La cua està buida';
@@ -4401,18 +4401,18 @@ class AppLocalizationsCa extends AppLocalizations {
       'Com el so envoltant comprimit arriba al teu televisor o receptor.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => 'Retard d\'àudio (descodificat)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'S\'aplica a tots els vídeos quan aquest dispositiu descodifica l\'àudio. Un valor negatiu reprodueix el so abans.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough => 'Retard d\'àudio (passthrough)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      'S\'aplica a tots els vídeos quan l\'àudio es transmet en passthrough al teu televisor o receptor. Un valor negatiu reprodueix el so abans.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
@@ -5001,7 +5001,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get leftSidebar => 'Barra lateral esquerra';
 
   @override
-  String get showShuffleButton => 'Mostra el botó de barreja';
+  String get showShuffleButton => 'Mostra el botó «Sorprèn-me»';
 
   @override
   String get showGenresButton => 'Botó Mostra els gèneres';
@@ -5639,10 +5639,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'Personalitza la separació entre les fileres d\'inici';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'Separació de les files clàssiques';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'Separació de les files modernes';
 
   @override
   String get homeRowsGenresAndStudios => 'Gèneres i estudis';
@@ -6713,6 +6713,53 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get issueTypeAudio => 'Àudio';
+
+  @override
+  String get issueTypeMetadata => 'Details or artwork';
+
+  @override
+  String get issueTypeVersion => 'Wrong version or edition';
+
+  @override
+  String get issueDetailsOptional => 'Details (optional)';
+
+  @override
+  String get issueDetailsRequiredHint =>
+      'Describe the issue to report it under Other.';
+
+  @override
+  String issueDetailsTooLong(int max) {
+    return 'Use $max characters or fewer.';
+  }
+
+  @override
+  String get issueReportPrivate =>
+      'Only you and the admins can see your report.';
+
+  @override
+  String get issueReportSharedWithTracker =>
+      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+
+  @override
+  String get issueReported => 'Issue reported';
+
+  @override
+  String get issueReportDisabled => 'Issues are turned off on this server.';
+
+  @override
+  String get issueReportUnavailable =>
+      'This title isn\'t available to you anymore.';
+
+  @override
+  String get issueReportQuota =>
+      'You have too many open issues. You can report more once some are resolved.';
+
+  @override
+  String get issueReportLater =>
+      'You can\'t report more issues right now. Try again later.';
+
+  @override
+  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
 
   @override
   String get whatsWrong => 'Què passa?';
@@ -12418,7 +12465,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get settingsShowShuffleButtonInNavigation =>
-      'Mostra el botó de reproducció aleatòria a la barra de navegació';
+      'Mostra el botó «Sorprèn-me» a la barra de navegació';
 
   @override
   String get settingsShowGenresButtonInNavigation =>
@@ -13157,81 +13204,83 @@ class AppLocalizationsCa extends AppLocalizations {
       'Mostra pòsters personalitzables que s\'amplien en enfocar-los. Desactiva-ho per mostrar sempre la miniatura apaïsada.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'Totes les files';
 
   @override
   String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+      'Ho fan servir les files configurades per seguir «Totes les files»';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      'Imatge de la targeta per a les files configurades per seguir «Totes les files»';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription => 'Panell de detalls sota la fila';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription =>
+      'Línia d\'informació breu sota la targeta';
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+      'Tria un tipus d\'imatge; detalls a dalt de la pantalla d\'inici';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+      'Les targetes mantenen la forma, sense detalls';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => 'Segueix «Totes les files»';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return '$type ara mateix';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return 'Segueix «Totes les files» ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => 'Detalls activats';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => 'Detalls desactivats';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      'Mostra els detalls de l\'element enfocat al panell sota la fila';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      'Mostra les valoracions i la visió general de l\'element enfocat sota la seva targeta';
 
   @override
   String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+      'Mostra els detalls de l\'element enfocat a la part superior de la pantalla d\'inici';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription =>
+      'Imatge de les targetes d\'aquesta fila';
 
   @override
-  String get homeRowOptions => 'Options';
+  String get homeRowOptions => 'Opcions';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'Mostra a l\'inici';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Les files de música mantenen les caràtules quadrades i mai no mostren detalls, per això aquí no s\'ofereixen «Carrusel», «Tipus d\'imatge» ni «Detalls».';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      '«Els meus mitjans» manté les rajoles de les biblioteques i mai no mostra detalls, per això aquí no s\'ofereixen «Carrusel», «Tipus d\'imatge» ni «Detalls».';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      'Fusionada amb «Continua mirant», que defineix l\'aspecte d\'aquesta fila.';
 
   @override
   String get sortOrder => 'Ordre de classificació';
@@ -16626,24 +16675,24 @@ class AppLocalizationsCa extends AppLocalizations {
       'El títol en una finestra de vidre sobre la seva il·lustració difuminada, amb pestanyes sota els botons.';
 
   @override
-  String get setupStyleMarquee => 'Marquee';
+  String get setupStyleMarquee => 'Marquesina';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'Pestanyes il·luminades sobre el títol, una entrada per reproduir i cada part de la pàgina darrere la seva pròpia pestanya.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => 'En cartellera';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => 'Direcció i guió';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => 'Forma part de';
 
   @override
   String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
+    return 'T$season · E$episode';
   }
 
   @override
@@ -16652,62 +16701,62 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => 'Reproducció nativa en aquest dispositiu';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'Detalls de l\'episodi';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'Obre la temporada';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => 'Llegint ara';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, llibre $number';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return 'Capítol $number de $count';
   }
 
   @override
-  String get marqueePerson => 'Person';
+  String get marqueePerson => 'Persona';
 
   @override
   String marqueeInTitles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: 'En $count títols',
+      one: 'En 1 títol',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => 'Properament';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'No és a la teva biblioteca';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return 'Sol·licitat: $date';
   }
 
   @override
-  String get marqueeArtist => 'Artist';
+  String get marqueeArtist => 'Artista';
 
   @override
   String marqueeItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count elements',
+      one: '1 element',
     );
     return '$_temp0';
   }
@@ -16717,24 +16766,24 @@ class AppLocalizationsCa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
-      one: '1 film',
+      other: '$count pel·lícules',
+      one: '1 pel·lícula',
     );
     return '$_temp0';
   }
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position de $count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return '$count a la teva biblioteca';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'Es transcodifica en aquest dispositiu';
 
   @override
   String get setupNavbarStyleQuestion =>
@@ -17389,11 +17438,11 @@ class AppLocalizationsCa extends AppLocalizations {
   String get homeRows => 'Files';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => 'Organitza les files';
 
   @override
   String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+      'Activa i desactiva les files i mou-les amb Esquerra i Dreta';
 
   @override
   String get homeRowsSubtitle =>
@@ -19852,49 +19901,50 @@ class AppLocalizationsCa extends AppLocalizations {
   String get readerPdfWrongPassword => 'Aquesta contrasenya no obre aquest PDF';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => 'AJUDA\'M A TRIAR';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return 'Pregunta $current de $total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current de $total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'LES TEVES RESPOSTES';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => 'Canvia';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return 'PREGUNTA $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => 'Pel·lícula o sèrie?';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub =>
+      'Tria\'n una o deixa que sigui qualsevol de les dues.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => 'Una pel·lícula';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'Una sèrie';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'Qualsevol de les dues';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'Tant se val';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => 'Pel·lícula o sèrie';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -19905,8 +19955,8 @@ class AppLocalizationsCa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '$countString pel·lícules',
+      one: '1 pel·lícula',
     );
     return '$_temp0';
   }
@@ -19920,8 +19970,8 @@ class AppLocalizationsCa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: '$countString sèries',
+      one: '1 sèrie',
     );
     return '$_temp0';
   }
@@ -19935,120 +19985,121 @@ class AppLocalizationsCa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '$countString títols',
+      one: '1 títol',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'Quina biblioteca?';
 
   @override
   String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+      'Només es mostren les biblioteques amb pel·lícules.';
 
   @override
   String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+      'Només es mostren les biblioteques amb sèries.';
 
   @override
   String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+      'Només es mostren les biblioteques amb pel·lícules o sèries.';
 
   @override
-  String get shufflePickAllLibraries => 'All libraries';
+  String get shufflePickAllLibraries => 'Totes les biblioteques';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => 'Tens algun gènere en ment?';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub => 'Tria\'n un o deixa-ho obert.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'Qualsevol gènere';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'Quant de temps tens?';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub => 'Només triarem pel·lícules que hi encaixin.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => 'Menys de 90 minuts';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => 'Alguna cosa ràpida';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => 'Unes 2 hores';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => 'Una nit de cinema normal';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => 'Una epopeia';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'Les llargues són benvingudes';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => 'Tant se val';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => 'Qualsevol durada';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => 'Ja l\'has vista?';
 
   @override
   String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+      'Limita\'t a les noves o torna a una de les teves preferides de sempre.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => 'Alguna cosa nova';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'No l\'he vista';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => 'Una per tornar a veure';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => 'Una preferida de sempre';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => 'Vist o no';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle => 'Alguna cosa nova o continuar veient?';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub =>
+      'Comença una sèrie nova o reprèn-ne una.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => 'Comença alguna cosa nova';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'Sèries que no has començat';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => 'Continua veient';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => 'Reprèn on ho vas deixar';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => 'Nou o començat';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'Sorprèn-me';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'TRIAT PER A TU';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => 'COINCIDÈNCIA MÉS PROPERA';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
@@ -20056,44 +20107,44 @@ class AppLocalizationsCa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
+          'Res no coincidia amb totes les respostes, així que aquesta proposta no té en compte les teves respostes de $answers.',
       one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+          'Res no coincidia amb totes les respostes, així que aquesta proposta no té en compte la teva resposta de $answers.',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => 'ja l\'he vista';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => 'nou o començat';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => 'temps';
 
   @override
-  String get shufflePickRelaxGenre => 'genre';
+  String get shufflePickRelaxGenre => 'gènere';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => 'biblioteca';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first i $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => 'Més informació';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => 'Aquest no';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'Torna a barrejar';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => 'Torna a començar';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -20104,21 +20155,22 @@ class AppLocalizationsCa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: 'Proposta $current de $totalString coincidències',
+      one: 'Proposta $current d\'1 coincidència',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'TAMBÉ ENCAIXA';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => 'En curs';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => 'No hi ha res per triar';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed =>
+      'No s\'ha pogut carregar des del servidor.';
 }

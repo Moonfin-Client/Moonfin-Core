@@ -6607,6 +6607,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get issueTypeAudio => 'Audio';
 
   @override
+  String get issueTypeMetadata => 'Details or artwork';
+
+  @override
+  String get issueTypeVersion => 'Wrong version or edition';
+
+  @override
+  String get issueDetailsOptional => 'Details (optional)';
+
+  @override
+  String get issueDetailsRequiredHint =>
+      'Describe the issue to report it under Other.';
+
+  @override
+  String issueDetailsTooLong(int max) {
+    return 'Use $max characters or fewer.';
+  }
+
+  @override
+  String get issueReportPrivate =>
+      'Only you and the admins can see your report.';
+
+  @override
+  String get issueReportSharedWithTracker =>
+      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+
+  @override
+  String get issueReported => 'Issue reported';
+
+  @override
+  String get issueReportDisabled => 'Issues are turned off on this server.';
+
+  @override
+  String get issueReportUnavailable =>
+      'This title isn\'t available to you anymore.';
+
+  @override
+  String get issueReportQuota =>
+      'You have too many open issues. You can report more once some are resolved.';
+
+  @override
+  String get issueReportLater =>
+      'You can\'t report more issues right now. Try again later.';
+
+  @override
+  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+
+  @override
   String get whatsWrong => 'What\'s wrong?';
 
   @override
@@ -29609,6 +29656,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
       'Display customisable posters that expand on focus. Disable to always show landscape thumbnail.';
 
   @override
+  String get homeRowOptions => 'Options';
+
+  @override
   String get sortOrder => 'Sort Order';
 
   @override
@@ -31717,6 +31767,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get setupStylePremiere => 'Premiere';
+
+  @override
+  String get marqueeArtist => 'Artist';
 
   @override
   String get setupPickALook => 'Pick a look';
