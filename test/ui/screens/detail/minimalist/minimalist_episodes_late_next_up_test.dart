@@ -106,6 +106,7 @@ void main() {
 
     node.requestFocus();
     await tester.pump();
+    expect(node.hasFocus, isTrue);
     expect(rail(tester).focusedIndex, 4);
   });
 

@@ -1610,7 +1610,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     _showNextUpEpisode = false;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = _nextUpEpisodeKey.currentContext;
-      if (!mounted || context == null) return;
+      // A tab focused while the episodes loaded has to stay in view.
+      if (!mounted ||
+          context == null ||
+          _tabFocusNodes.any((node) => node.hasFocus)) {
+        return;
+      }
       Scrollable.ensureVisible(
         context,
         alignment: 0.2,

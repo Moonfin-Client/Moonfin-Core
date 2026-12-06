@@ -635,6 +635,8 @@ void main() {
   });
 
   group('a series Episodes tab with next up far down the list', () {
+    late List<AggregatedItem> season;
+
     setUp(() {
       AggregatedItem episode(int number) => AggregatedItem(
             id: 'episode-$number',
@@ -647,7 +649,7 @@ void main() {
               'IndexNumber': number,
             },
           );
-      final season = [for (var i = 1; i <= 12; i++) episode(i)];
+      season = [for (var i = 1; i <= 12; i++) episode(i)];
       when(() => vm.item).thenReturn(seriesItem());
       when(() => vm.seriesEpisodes).thenReturn(season);
       when(() => vm.seriesEpisodesLoaded).thenReturn(true);
@@ -694,6 +696,28 @@ void main() {
       await settle(tester);
 
       expect(selectedTabLabel(tester), 'Episodes');
+      expect(onScreen(tester, find.text('Episodes')), isTrue);
+    });
+
+    testWidgets('a tab focused while its episodes load stays in view once '
+        'they arrive', (tester) async {
+      when(() => vm.seriesEpisodes).thenReturn(const []);
+      when(() => vm.seriesEpisodesLoaded).thenReturn(false);
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.tap(find.text('Episodes'));
+      await settle(tester);
+      final bar = tester.widget<DetailsTabBar>(find.byType(DetailsTabBar));
+      bar.focusNodeFor(bar.labels.indexOf('Episodes')).requestFocus();
+      await settle(tester);
+
+      when(() => vm.seriesEpisodes).thenReturn(season);
+      when(() => vm.seriesEpisodesLoaded).thenReturn(true);
+      await tester.pumpWidget(buildTestWidget());
+      await settle(tester);
+
+      expect(find.byType(DetailEpisodeCard), findsWidgets);
       expect(onScreen(tester, find.text('Episodes')), isTrue);
     });
   });
