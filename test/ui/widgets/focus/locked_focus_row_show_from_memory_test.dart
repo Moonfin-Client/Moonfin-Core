@@ -20,8 +20,8 @@ void main() {
   Widget row() => MaterialApp(
     home: LockedFocusRow<String>(
       key: rowKey,
-      items: [for (var i = 0; i < 6; i++) 'e$i'],
-      hubKey: 'sync',
+      items: [for (var i = 0; i < 30; i++) 'e$i'],
+      hubKey: 'row',
       itemExtent: 40,
       itemSpacing: 0,
       height: 40,
@@ -31,14 +31,18 @@ void main() {
     ),
   );
 
-  testWidgets('a place remembered after the row was built is where focus '
-      'lands when it enters directly', (tester) async {
+  testWidgets('a place remembered after the row was built is shown, and is '
+      'where focus lands when it enters directly', (tester) async {
     await tester.pumpWidget(row());
     // Next up arrives after the row read its place.
-    HubFocusMemory.set('sync', 3);
-    rowKey.currentState!.syncFromMemory();
+    HubFocusMemory.set('row', 3);
+    rowKey.currentState!.showFromMemory();
     await tester.pump();
     expect(node.hasFocus, isFalse);
+    expect(
+      tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels,
+      120,
+    );
 
     node.requestFocus();
     await tester.pump();
@@ -49,8 +53,8 @@ void main() {
     await tester.pumpWidget(row());
     node.requestFocus();
     await tester.pump();
-    HubFocusMemory.set('sync', 4);
-    rowKey.currentState!.syncFromMemory();
+    HubFocusMemory.set('row', 4);
+    rowKey.currentState!.showFromMemory();
     await tester.pump();
     expect(rowKey.currentState!.focusedIndex, 0);
   });

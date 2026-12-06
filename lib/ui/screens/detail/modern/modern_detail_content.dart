@@ -5334,10 +5334,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       final tabs = _tabsFor(item, l10n);
       if (index >= 0 && index < tabs.length) {
         _selectedTabId = tabs[index].id;
-        // Not on TV, where the tab keeps focus and has to stay in view;
-        // focus coming down brings the list along.
+        // A focused tab has to stay in view, and focus coming down brings
+        // the list along.
         _showNextUpEpisode =
-            tabs[index].id == 'episodes' && !PlatformDetection.isTV;
+            tabs[index].id == 'episodes' &&
+            item.type == 'Series' &&
+            !_tabNode(index).hasFocus;
       }
     }
     setState(() => _selectedTab = index);

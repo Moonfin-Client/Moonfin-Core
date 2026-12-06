@@ -489,13 +489,10 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
   /// The episode the viewer would carry on with, or this page's own.
   int _startEpisode() {
-    final index = _startEpisodeIn(_episodes);
-    return index < 0 ? 0 : index;
-  }
-
-  int _startEpisodeIn(List<AggregatedItem> episodes) {
+    final episodes = _episodes;
     final wanted = _vm.item?.type == 'Episode' ? _vm.item?.id : _vm.nextUp?.id;
-    return episodes.indexWhere((episode) => episode.id == wanted);
+    final index = episodes.indexWhere((episode) => episode.id == wanted);
+    return index < 0 ? 0 : index;
   }
 
   /// Focus scrolls the list to a tile only once it lands there, so a mouse
@@ -510,9 +507,9 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     if (!_showStartEpisode || episodes.isEmpty) return;
     _showStartEpisode = false;
     if (phone) return;
-    final index = _startEpisodeIn(episodes);
+    final index = _startEpisode();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final context = _node(_Tab.episodes, index < 0 ? 0 : index).context;
+      final context = _node(_Tab.episodes, index).context;
       if (!mounted || context == null || !context.mounted) return;
       if (index > 0) {
         Scrollable.ensureVisible(context, alignment: 0.2);

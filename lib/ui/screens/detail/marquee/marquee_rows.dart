@@ -11,7 +11,6 @@ import '../../../../data/models/aggregated_item.dart';
 import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/focus/dpad_keys.dart';
-import '../../../../util/focus/scroll_utils.dart';
 import '../../../navigation/destinations.dart';
 import '../../../widgets/focus/hub_focus_memory.dart';
 import '../../../widgets/focus/locked_focus_row.dart';
@@ -302,9 +301,7 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
   /// A card loads once the mouse rests on it, not as it sweeps past.
   Timer? _hover;
 
-  /// Whether the row has been brought to its start card. Focus scrolls the
-  /// row only once it arrives, so without this a mouse or a touch never
-  /// sees the start card.
+  /// Whether the row has been brought to its start card.
   bool _placed = false;
 
   @override
@@ -357,28 +354,18 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
     if (start != null && HubFocusMemory.peek(hubKey) == null) {
       HubFocusMemory.set(hubKey, start);
     }
+    if (start != null && !_placed) {
+      _placed = true;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _rowKey.currentState?.showFromMemory(),
+      );
+    }
     final m = widget.metrics;
     final prefs = GetIt.instance<UserPreferences>();
     final expansion = prefs.get(UserPreferences.cardFocusExpansion);
     final aspect = cards.first.aspectRatio;
     final width = widget.cardWidth ?? m.cardWidthFor(aspect);
     final gap = marqueeCardGap(m, width);
-    if (!_placed) {
-      _placed = true;
-      // Clamped as the row clamps it, so it shows the card focus lands on.
-      final index = HubFocusMemory.getForHub(hubKey, cards.length);
-      if (index > 0) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          scrollListToIndex(
-            _scroll,
-            index,
-            itemExtent: width + gap,
-            animate: false,
-          );
-        });
-      }
-    }
     final headroom = MediaCard.focusHeadroom(
       width / aspect,
       expansion: expansion,

@@ -180,13 +180,11 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     final hubKey = _hubKey(season);
     if (current > 0 && HubFocusMemory.peek(hubKey) == null) {
       HubFocusMemory.set(hubKey, current);
-      // Next up can arrive after the rail was built, which read its place
-      // then. Without tabs, focus enters the rail directly, not from memory.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _railKey.currentState?.syncFromMemory();
-      });
     }
-    _showRememberedEpisode(season);
+    // A rail built before next up arrived still holds the first episode.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _railKey.currentState?.showFromMemory();
+    });
   }
 
   void _showEpisodeMenu(BuildContext context, AggregatedItem episode) {
@@ -323,6 +321,13 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                   height: railHeight,
                   controller: _railController,
                   focusNode: showTabs ? null : widget.episodesFocusNode,
+                  // Once the viewer is in the rail, a late next up leaves it
+                  // alone.
+                  onFocusChange: (has) {
+                    if (!has || _startedOnEpisode) return;
+                    _startedOnEpisode = true;
+                    _openedIn = selected;
+                  },
                   onLeftEdge: widget.onLeftEdge,
                   clipBehavior: Clip.none,
                   // The row handles the remote's select and hold. The card
