@@ -11632,6 +11632,84 @@ abstract class AppLocalizations {
   /// **'Audio'**
   String get issueTypeAudio;
 
+  /// Issue type option on Silo: wrong title details or artwork
+  ///
+  /// In en, this message translates to:
+  /// **'Details or artwork'**
+  String get issueTypeMetadata;
+
+  /// Issue type option on Silo
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong version or edition'**
+  String get issueTypeVersion;
+
+  /// Label of the text box in Silo's Report Issue dialog when a description isn't required
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get issueDetailsOptional;
+
+  /// Hint in Silo's Report Issue dialog when Other is picked and the text box is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the issue to report it under Other.'**
+  String get issueDetailsRequiredHint;
+
+  /// Hint in Silo's Report Issue dialog when the description is too long
+  ///
+  /// In en, this message translates to:
+  /// **'Use {max} characters or fewer.'**
+  String issueDetailsTooLong(int max);
+
+  /// Note in Silo's Report Issue dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Only you and the admins can see your report.'**
+  String get issueReportPrivate;
+
+  /// Note in Silo's Report Issue dialog when the server forwards reports to an issue tracker such as Seerr
+  ///
+  /// In en, this message translates to:
+  /// **'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.'**
+  String get issueReportSharedWithTracker;
+
+  /// Message after a Silo issue report was sent
+  ///
+  /// In en, this message translates to:
+  /// **'Issue reported'**
+  String get issueReported;
+
+  /// Error when reporting an issue on a Silo server where issues were turned off
+  ///
+  /// In en, this message translates to:
+  /// **'Issues are turned off on this server.'**
+  String get issueReportDisabled;
+
+  /// Error when reporting an issue for a title the profile can no longer open
+  ///
+  /// In en, this message translates to:
+  /// **'This title isn\'t available to you anymore.'**
+  String get issueReportUnavailable;
+
+  /// Error when the account has too many open issue reports
+  ///
+  /// In en, this message translates to:
+  /// **'You have too many open issues. You can report more once some are resolved.'**
+  String get issueReportQuota;
+
+  /// Error when the account reached the daily issue report limit
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t report more issues right now. Try again later.'**
+  String get issueReportLater;
+
+  /// Generic error when an issue report fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t report this issue. Try again.'**
+  String get issueReportFailed;
+
   /// Label for the issue description field
   ///
   /// In en, this message translates to:

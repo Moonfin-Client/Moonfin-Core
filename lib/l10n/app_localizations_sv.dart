@@ -13,16 +13,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get appTitle => 'Moonfin';
 
   @override
-  String get animeMarkerFiller => 'Fyllmedel';
+  String get animeMarkerFiller => 'Utfyllnadsavsnitt';
 
   @override
   String get animeMarkerMixed => 'Mixat';
 
   @override
-  String get animeMarkerAnimeCanon => 'Anime Canon';
+  String get animeMarkerAnimeCanon => 'Animekanon';
 
   @override
-  String get animeMarkerMangaCanon => 'Manga Canon';
+  String get animeMarkerMangaCanon => 'Mangakanon';
 
   @override
   String get animeMarkerSubbed => 'Undertextad';
@@ -34,16 +34,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get animeMarkerSubbedAndDubbed => 'Undertextad/dubbad';
 
   @override
-  String get animeMarkerSubbedShort => 'Sub';
+  String get animeMarkerSubbedShort => 'Textad';
 
   @override
-  String get animeMarkerDubbedShort => 'Dub';
+  String get animeMarkerDubbedShort => 'Dubbad';
 
   @override
-  String get animeMarkerSubbedAndDubbedShort => 'Sub/Dub';
+  String get animeMarkerSubbedAndDubbedShort => 'Text/dubb';
 
   @override
-  String get animeMarkerPending => 'I avvaktan på';
+  String get animeMarkerPending => 'Väntar';
 
   @override
   String get animeMarkerRecap => 'Sammanfattning';
@@ -69,7 +69,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get absApiKey => 'API Nyckel';
+  String get absApiKey => 'API-nyckel';
 
   @override
   String get absApiKeyHint =>
@@ -111,7 +111,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get quickConnectInstruction =>
-      'Ange den här koden på din servers webbinstrumentpanel:';
+      'Ange koden i serverns webbaserade kontrollpanel:';
 
   @override
   String get quickConnectScanHint =>
@@ -129,7 +129,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name:s konto är för närvarande inte tillgängligt.';
+    return 'Kontot för $name är tillfälligt otillgängligt.';
   }
 
   @override
@@ -145,21 +145,21 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String timesUpResumesToday(String time) {
-    return 'Du kan använda den igen idag kl. $time.';
+    return 'Kontot blir tillgängligt igen i dag kl. $time.';
   }
 
   @override
   String timesUpResumesTomorrow(String time) {
-    return 'Du kan använda den igen i morgon kl. $time.';
+    return 'Kontot blir tillgängligt igen i morgon kl. $time.';
   }
 
   @override
   String timesUpResumesOn(String day, String time) {
-    return 'Du kan använda den igen på $day at $time.';
+    return 'Kontot blir tillgängligt igen $day kl. $time.';
   }
 
   @override
-  String get waitingForAuthorization => 'Väntar pa auktorisering…';
+  String get waitingForAuthorization => 'Väntar på godkännande…';
 
   @override
   String get back => 'Tillbaka';
@@ -176,12 +176,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String quickConnectUnavailable(String detail) {
-    return 'QuickConnect är inte tillgängligt: $detail';
+    return 'Quick Connect är inte tillgängligt: $detail';
   }
 
   @override
   String quickConnectUnavailableWithStatus(String status, String detail) {
-    return 'QuickConnect är inte tillgängligt ($status): $detail';
+    return 'Quick Connect är inte tillgängligt ($status): $detail';
   }
 
   @override
@@ -235,7 +235,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get addUser => 'Lägg till användare';
 
   @override
-  String get selectServer => 'Välj Server';
+  String get selectServer => 'Välj server';
 
   @override
   String appVersionFooter(String version) {
@@ -258,7 +258,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get addServer => 'Lägg till server';
 
   @override
-  String get embyConnect => 'Emby Anslut';
+  String get embyConnect => 'Emby Connect';
 
   @override
   String get removeServer => 'Ta bort server';
@@ -284,20 +284,20 @@ class AppLocalizationsSv extends AppLocalizations {
   String get serverAddressHint => 'https://your-server.example.com';
 
   @override
-  String get connect => 'Ansluta';
+  String get connect => 'Anslut';
 
   @override
   String get secureStorageUnavailable => 'Säker lagring är inte tillgänglig';
 
   @override
   String get secureStorageUnavailableMessage =>
-      'Moonfin kunde inte komma åt din systemnyckelring. Inloggningen kan fortsätta, men säker tokenlagring kan vara otillgänglig förrän nyckelringen är upplåst.';
+      'Moonfin kunde inte komma åt systemets nyckelring. Du kan fortsätta logga in, men dina åtkomsttoken kanske inte kan lagras säkert förrän nyckelringen har låsts upp.';
 
   @override
   String get ok => 'OK';
 
   @override
-  String get settingsAppearanceTheme => 'App-tema';
+  String get settingsAppearanceTheme => 'Apptema';
 
   @override
   String get detailScreenStyle => 'Stil för detaljsida';
@@ -360,7 +360,7 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
+      other: '$count personer',
       one: '1 person',
     );
     return '$_temp0';
@@ -371,8 +371,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count facts',
-      one: '1 fact',
+      other: '$count faktauppgifter',
+      one: '1 faktauppgift',
     );
     return '$_temp0';
   }
@@ -382,8 +382,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tags',
-      one: '1 tag',
+      other: '$count taggar',
+      one: '1 tagg',
     );
     return '$_temp0';
   }
@@ -393,7 +393,7 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count studios',
+      other: '$count studior',
       one: '1 studio',
     );
     return '$_temp0';
@@ -404,8 +404,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count chapters',
-      one: '1 chapter',
+      other: '$count kapitel',
+      one: '1 kapitel',
     );
     return '$_temp0';
   }
@@ -415,8 +415,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count extras',
-      one: '1 extra',
+      other: '$count extrainslag',
+      one: '1 extrainslag',
     );
     return '$_temp0';
   }
@@ -426,8 +426,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seasons',
-      one: '1 season',
+      other: '$count säsonger',
+      one: '1 säsong',
     );
     return '$_temp0';
   }
@@ -437,8 +437,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count avsnitt',
+      one: '1 avsnitt',
     );
     return '$_temp0';
   }
@@ -448,8 +448,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count movies',
-      one: '1 movie',
+      other: '$count filmer',
+      one: '1 film',
     );
     return '$_temp0';
   }
@@ -459,8 +459,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count shows',
-      one: '1 show',
+      other: '$count serier',
+      one: '1 serie',
     );
     return '$_temp0';
   }
@@ -470,8 +470,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tracks',
-      one: '1 track',
+      other: '$count spår',
+      one: '1 spår',
     );
     return '$_temp0';
   }
@@ -481,8 +481,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count objekt',
+      one: '1 objekt',
     );
     return '$_temp0';
   }
@@ -492,7 +492,7 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count albums',
+      other: '$count album',
       one: '1 album',
     );
     return '$_temp0';
@@ -503,8 +503,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count collections',
-      one: '1 collection',
+      other: '$count samlingar',
+      one: '1 samling',
     );
     return '$_temp0';
   }
@@ -514,8 +514,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count titles',
-      one: '1 title',
+      other: '$count titlar',
+      one: '1 titel',
     );
     return '$_temp0';
   }
@@ -545,11 +545,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get quickLookOpenFullPage => 'Öppna helsida';
 
   @override
-  String get quickLookBackToClose => 'Tillbaka till stängning';
+  String get quickLookBackToClose => 'Tryck på Tillbaka för att stänga';
 
   @override
   String quickLookSeasonPlayed(int played, int total) {
-    return '$played of $total';
+    return '$played av $total';
   }
 
   @override
@@ -564,7 +564,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get showTechnicalDetailsSubtitle =>
-      'Visa codec, upplösning och streaminformation i bannersammanfattningen';
+      'Visa kodek, upplösning och ströminformation i bannerns sammanfattning';
 
   @override
   String get detailShowFullDate => 'Visa hela datumet';
@@ -578,13 +578,13 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get recommendationSystemSubtitle =>
-      'Använd algoritmen ”Moonfin Recommends” för lokala bibliotek, ”Server Recommends” från din mediaserver eller likhetsmått från TMDb online. Obs! Online-rekommendationer kräver integration med Seerr.';
+      'Välj ”Moonfin rekommenderar” för förslag från ditt lokala bibliotek, ”Servern rekommenderar” för förslag från medieservern eller TMDb för likhetsbaserade förslag online. Förslag online kräver Seerr.';
 
   @override
-  String get recommendationSystemMoonfin => 'Moonfin Recommends';
+  String get recommendationSystemMoonfin => 'Moonfin rekommenderar';
 
   @override
-  String get recommendationSystemJellyfin => 'Serverens rekommendationer';
+  String get recommendationSystemJellyfin => 'Servern rekommenderar';
 
   @override
   String get recommendationSystemTmdb => 'TMDb-likhet';
@@ -594,18 +594,18 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get recommendationsApplyParentalRatingCap =>
-      'Tillämpa betygsgräns på rekommendationer';
+      'Använd åldersgränsen för rekommendationer';
 
   @override
   String get recommendationsApplyParentalRatingCapSubtitle =>
-      'Begränsa förslag från Moonfin Recommends efter målmediets åldersgräns';
+      'Begränsa förslagen från Moonfin rekommenderar efter innehållets åldersgräns';
 
   @override
   String get interfaceStyle => 'Gränssnittsstil';
 
   @override
   String get interfaceStyleSubtitle =>
-      'Automatiskt matchar din enhet. Välj Apple eller Material för att framtvinga ett utseende.';
+      'I automatiskt läge följer utseendet din enhet. Välj Apple eller Material för att använda en viss stil.';
 
   @override
   String get interfaceStyleAutomatic => 'Automatiskt';
@@ -649,11 +649,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get oledModeSubtle => 'Subtil';
 
   @override
-  String get oledModeVivid => 'Vivid';
+  String get oledModeVivid => 'Livfull';
 
   @override
   String get glassQualitySubtitle =>
-      'Auto väljer den bästa glaseffekten för den här enheten. Full framtvingar äkta oskärpa; Reducerad använder ett lättviktigt glas som sparar GPU-kraft.';
+      'I automatiskt läge väljs den glaseffekt som passar enheten bäst. Full ger bakgrundsoskärpa. Reducerad ger en enklare glaseffekt som avlastar grafikprocessorn.';
 
   @override
   String get glassQualityAuto => 'Auto';
@@ -669,7 +669,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get performanceModeSubtitle =>
-      'Funktionen mäter automatiskt enheten och begränsar användningen på enheter med begränsat minne, vilket innebär att färre bilder sparas i minnet och att trailrar sparas som stillbilder. Ändringen träder i kraft vid nästa start.';
+      'I automatiskt läge anpassas prestandan efter enheten. På enheter med lite minne sparas färre bilder i minnet och trailrar visas som stillbilder. Ändringen får full effekt vid nästa start.';
 
   @override
   String get performanceModeAuto => 'Auto';
@@ -678,7 +678,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get performanceModeStandard => 'Standard';
 
   @override
-  String get performanceModeReduced => 'Nedsatt';
+  String get performanceModeReduced => 'Reducerad';
 
   @override
   String get rendererMode => 'Renderare';
@@ -699,7 +699,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsAppearanceThemeSubtitle =>
-      'Använd ett helt anpassat tema och växla mellan ett användargränssnitt inspirerat av Apple eller Material.';
+      'Välj ett eget tema och växla mellan ett gränssnitt inspirerat av Apple och ett inspirerat av Material.';
 
   @override
   String get customThemeTitle => 'Anpassat tema';
@@ -713,25 +713,25 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get keyboardStyleDescription =>
-      'I läget ”Native” används TV:ns eget tangentbord. ”Classic” är det ursprungliga Moonfin-tangentbordet. ”Glass” är en frostat panel med större tangenter. I läget ”Docked” fyller tangentbordet hela skärmens nedre del och visar vad du skriver ovanför tangenterna.';
+      'Inbyggt använder tv:ns eget tangentbord. Klassiskt är Moonfins ursprungliga tangentbord. Glas har större tangenter på en panel som liknar frostat glas. Dockat fyller nedre delen av skärmen och visar det du skriver ovanför tangenterna.';
 
   @override
-  String get keyboardStyleNative => 'Native';
+  String get keyboardStyleNative => 'Inbyggt';
 
   @override
   String get keyboardStyleClassic => 'Klassisk';
 
   @override
-  String get keyboardStyleGlass => 'Glass';
+  String get keyboardStyleGlass => 'Glas';
 
   @override
-  String get keyboardStyleDocked => 'I docka';
+  String get keyboardStyleDocked => 'Dockat';
 
   @override
   String get keyboardSpace => 'mellanslag';
 
   @override
-  String get keyboardHoldForAccents => 'lämna utrymme för accenter';
+  String get keyboardHoldForAccents => 'håll ned för att välja accenttecken';
 
   @override
   String get keyboardClose => 'stäng';
@@ -751,17 +751,17 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get themeMoonfinSubtitle =>
-      'Den ursprungliga, rena standardversionen av Moonfin.';
+      'Moonfins ursprungliga, avskalade standardtema.';
 
   @override
   String get themeNeonPulse => 'Neon Pulse';
 
   @override
   String get themeNeonPulseSubtitle =>
-      'Synthwave-styling med magenta glöd, cyan text och starkare kromkontrast';
+      'Synthwave-inspirerat tema med magentasken, cyanblå text och tydligare kontrast i gränssnittet';
 
   @override
-  String get themeGlass => 'Glass';
+  String get themeGlass => 'Glas';
 
   @override
   String get themeGlassSubtitle =>
@@ -779,7 +779,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Logga in med ditt Emby Connect-konto';
 
   @override
-  String get emailOrUsername => 'E-post eller användarnamn';
+  String get emailOrUsername => 'E-postadress eller användarnamn';
 
   @override
   String get selectAServer => 'Välj en server';
@@ -835,11 +835,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get connectingToServerEllipsis => 'Ansluter till server...';
 
   @override
-  String get noReachableAddress => 'Ingen nåbar adress har angetts';
+  String get noReachableAddress => 'Ingen av de angivna adresserna gick att nå';
 
   @override
   String get invalidServerExchangeResponse =>
-      'Ogiltigt svar från serverutbytesslutpunkt';
+      'Ogiltigt svar från serverns slutpunkt för utbyte av inloggningsuppgifter';
 
   @override
   String unableToConnectTo(String target) {
@@ -874,16 +874,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get gameFastForward => 'Snabbspolning framåt';
 
   @override
-  String get gameOrientation => 'Spelets inriktning';
+  String get gameOrientation => 'Skärmorientering för spel';
 
   @override
-  String get gameOrientationSubtitle => 'Skärmens orientering vid spelande';
+  String get gameOrientationSubtitle =>
+      'Skärmens orientering när du spelar spel';
 
   @override
-  String get landscape => 'Landskap';
+  String get landscape => 'Liggande';
 
   @override
-  String get portrait => 'Porträtt';
+  String get portrait => 'Stående';
 
   @override
   String get gameEmulatorSettings => 'Emulatorinställningar';
@@ -916,14 +917,15 @@ class AppLocalizationsSv extends AppLocalizations {
       'Spel stöds inte på den här enheten än.';
 
   @override
-  String get noHomeRowsLoaded => 'Inga hemmarader kunde laddas';
+  String get noHomeRowsLoaded =>
+      'Det gick inte att läsa in några rader på startskärmen';
 
   @override
   String get noHomeRowsHint =>
-      'Försök att uppdatera eller minska aktiva hemsektioner.';
+      'Försök uppdatera eller visa färre avsnitt på startskärmen.';
 
   @override
-  String get retryHomeRows => 'Försök Hemrader igen';
+  String get retryHomeRows => 'Läs in startskärmens rader igen';
 
   @override
   String get guide => 'Tablå';
@@ -938,7 +940,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get series => 'Serier';
 
   @override
-  String get noItemsFound => 'Inga föremål hittades';
+  String get noItemsFound => 'Inga objekt hittades';
 
   @override
   String get home => 'Hem';
@@ -974,7 +976,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get library => 'Bibliotek';
 
   @override
-  String get displaySettings => 'Displayinställningar';
+  String get displaySettings => 'Visningsinställningar';
 
   @override
   String get allGenres => 'Alla genrer';
@@ -999,7 +1001,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get failedToLoadFavorites => 'Det gick inte att läsa in favoriter';
 
   @override
-  String get retry => 'Forsok igen';
+  String get retry => 'Försök igen';
 
   @override
   String get noFavoritesYet => 'Inga favoriter än';
@@ -1013,13 +1015,13 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get continuing => 'Fortlöpande';
+  String get continuing => 'Pågående';
 
   @override
-  String get ended => 'Avslutade';
+  String get ended => 'Avslutad';
 
   @override
-  String get sortAndFilter => 'Sortera & Filtrera';
+  String get sortAndFilter => 'Sortera och filtrera';
 
   @override
   String get type => 'Typ';
@@ -1037,7 +1039,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get posterSize => 'Affischstorlek';
 
   @override
-  String get small => 'Små';
+  String get small => 'Liten';
 
   @override
   String get medium => 'Mellan';
@@ -1046,22 +1048,22 @@ class AppLocalizationsSv extends AppLocalizations {
   String get large => 'Stor';
 
   @override
-  String get extraLarge => 'Extra large';
+  String get extraLarge => 'Extra stor';
 
   @override
-  String get uiScaleGrandparents => 'Far- och morföräldrar';
+  String get uiScaleGrandparents => 'Mor- och farföräldrar';
 
   @override
-  String get uiScaleGreatGrandparents => 'Farfar- och farmorföräldrar';
+  String get uiScaleGreatGrandparents => 'Mor- och farföräldrars föräldrar';
 
   @override
   String get scrollDirection => 'Rullningsriktning';
 
   @override
-  String get scrollDirectionVertical => 'Vertikal';
+  String get scrollDirectionVertical => 'Lodrät';
 
   @override
-  String get scrollDirectionHorizontal => 'Horisontellt';
+  String get scrollDirectionHorizontal => 'Vågrät';
 
   @override
   String libraryGenresTitle(String name) {
@@ -1069,7 +1071,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get views => 'Visningar';
+  String get views => 'Vyer';
 
   @override
   String get albums => 'Album';
@@ -1117,7 +1119,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get discoverySubjects => 'Upptäcktsämnen';
+  String get discoverySubjects => 'Ämnen att upptäcka';
 
   @override
   String get apply => 'Tillämpa';
@@ -1129,7 +1131,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get scanWithYourPhone => 'Skanna med din telefon';
 
   @override
-  String get audiobookGenres => 'Ljudbok genrer';
+  String get audiobookGenres => 'Ljudboksgenrer';
 
   @override
   String get scrollLeft => 'Bläddra åt vänster';
@@ -1138,7 +1140,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get scrollRight => 'Bläddra åt höger';
 
   @override
-  String get scrollToTop => 'Bläddra till toppen';
+  String get scrollToTop => 'Rulla högst upp';
 
   @override
   String get couldNotLoadGenre =>
@@ -1148,7 +1150,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get continueReading => 'Fortsätt läsa';
 
   @override
-  String get savedHighlights => 'Sparade höjdpunkter';
+  String get savedHighlights => 'Sparade markeringar';
 
   @override
   String get continueListening => 'Fortsätt lyssna';
@@ -1163,23 +1165,23 @@ class AppLocalizationsSv extends AppLocalizations {
   String get failedToLoadLibrary => 'Det gick inte att läsa in biblioteket';
 
   @override
-  String get popularNow => 'Populär nu';
+  String get popularNow => 'Populärt just nu';
 
   @override
-  String get savedForLater => 'Sparad för senare';
+  String get savedForLater => 'Sparat till senare';
 
   @override
-  String get topListens => 'Topplyssnar';
+  String get topListens => 'Mest lyssnat';
 
   @override
   String get unreadDiscoveries => 'Olästa upptäckter';
 
   @override
-  String get pickUpAgain => 'Plocka upp igen';
+  String get pickUpAgain => 'Fortsätt där du slutade';
 
   @override
   String get bookHighlightsDescription =>
-      'Dina böcker med höjdpunkter, favoriter eller läsframsteg.';
+      'Dina böcker med markeringar, favoriter eller påbörjad läsning.';
 
   @override
   String get handPickedFromLibrary => 'Handplockat från ditt bibliotek.';
@@ -1190,11 +1192,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get booksWithHighlights =>
-      'Böcker med höjdpunkter, favoriter eller läsframsteg.';
+      'Böcker med markeringar, favoriter eller påbörjad läsning.';
 
   @override
-  String get jumpBackNarration =>
-      'Hoppa tillbaka till berättandet utan att leta efter din plats.';
+  String get jumpBackNarration => 'Fortsätt lyssna precis där du slutade.';
 
   @override
   String get unreadBooksReady => 'Olästa böcker redo för nästa tysta timme.';
@@ -1228,11 +1229,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String percentCompleted(int percent) {
-    return '$percent% klart';
+    return '$percent % klart';
   }
 
   @override
-  String get readyWhenYouAre => 'Klar när du är';
+  String get readyWhenYouAre => 'Redo när du är det';
 
   @override
   String get details => 'Detaljer';
@@ -1245,7 +1246,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String titlesArrangedForBrowsing(int count) {
-    return '$count titlar ordnade för läsvänlig bläddring.';
+    return 'Bläddra bland $count titlar och välj vad du vill läsa.';
   }
 
   @override
@@ -1264,7 +1265,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get browseByGenre => 'Bläddra efter genre';
 
   @override
-  String get discover => 'Upptäcka';
+  String get discover => 'Upptäck';
 
   @override
   String get noBookmarkedItems => 'Inga bokmärkta objekt ännu';
@@ -1291,19 +1292,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get readingStatus => 'Lässtatus';
 
   @override
-  String get playedStatus => 'Spelad status';
+  String get playedStatus => 'Uppspelningsstatus';
 
   @override
-  String get readStatus => 'Läsa';
+  String get readStatus => 'Läst';
 
   @override
-  String get watched => 'Visad';
+  String get watched => 'Sedd';
 
   @override
   String get unread => 'Oläst';
 
   @override
-  String get unwatched => 'Inte spelad';
+  String get unwatched => 'Osedd';
 
   @override
   String get seriesStatus => 'Seriestatus';
@@ -1321,10 +1322,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get latestAudiobooks => 'Senaste ljudböckerna';
 
   @override
-  String get latestComics => 'Senaste serierna';
+  String get latestComics => 'Senaste serietidningarna';
 
   @override
-  String get comics => 'Serier';
+  String get comics => 'Serietidningar';
 
   @override
   String bookSeriesItemCount(int count) {
@@ -1355,7 +1356,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String bookPercentRead(int percent) {
-    return '$percent% läst';
+    return '$percent % läst';
   }
 
   @override
@@ -1383,25 +1384,25 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get noLibrivoxDescription =>
-      'Ingen beskrivning tillhandahållen av LibriVox för denna titel ännu.';
+      'LibriVox har ännu ingen beskrivning av den här titeln.';
 
   @override
-  String get readers => 'Läsare';
+  String get readers => 'Inläsare';
 
   @override
   String get openLinks => 'Öppna länkar';
 
   @override
-  String get librivoxPage => 'LibriVox Sida';
+  String get librivoxPage => 'Sida på LibriVox';
 
   @override
-  String get internetArchive => 'Internetarkiv';
+  String get internetArchive => 'Internet Archive';
 
   @override
   String get rssFeed => 'RSS-flöde';
 
   @override
-  String get downloadZip => 'Ladda ner Zip';
+  String get downloadZip => 'Ladda ner zip-fil';
 
   @override
   String sectionCountLabel(int count) {
@@ -1415,7 +1416,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get noOpenLibraryOverview =>
-      'Ingen översikt tillgänglig från Open Library för denna titel ännu.';
+      'Open Library har ännu ingen beskrivning av den här titeln.';
 
   @override
   String get subjects => 'Ämnen';
@@ -1433,7 +1434,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att ladda detta ämne just nu.';
 
   @override
-  String get audiobookDetails => 'Ljudbok detaljer';
+  String get audiobookDetails => 'Information om ljudboken';
 
   @override
   String authorsCountTitle(int count) {
@@ -1470,7 +1471,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get moreLikeThis => 'Mer sånt här';
 
   @override
-  String get castAndCrew => 'Skådespelare & team';
+  String get castAndCrew => 'Skådespelare och filmteam';
 
   @override
   String get collection => 'Samling';
@@ -1479,7 +1480,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get episodes => 'Avsnitt';
 
   @override
-  String get nextUp => 'Nästa upp';
+  String get nextUp => 'Näst på tur';
 
   @override
   String get seasons => 'Säsonger';
@@ -1488,7 +1489,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get chapters => 'Kapitel';
 
   @override
-  String get features => 'Innehåll';
+  String get features => 'Extramaterial';
 
   @override
   String get movies => 'Filmer';
@@ -1565,7 +1566,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get extras => 'Extramaterial';
 
   @override
-  String get additionalParts => 'Tilläggsdelar';
+  String get additionalParts => 'Ytterligare delar';
 
   @override
   String get behindTheScenes => 'Bakom kulisserna';
@@ -1574,7 +1575,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get deletedScenes => 'Borttagna scener';
 
   @override
-  String get featurettes => 'Featurettes';
+  String get featurettes => 'Korta dokumentärer';
 
   @override
   String get interviews => 'Intervjuer';
@@ -1586,7 +1587,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get shorts => 'Kortfilmer';
 
   @override
-  String get trailers => 'Trailers';
+  String get trailers => 'Trailrar';
 
   @override
   String timeRemaining(String time) {
@@ -1599,13 +1600,13 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get view => 'Se';
+  String get view => 'Visa';
 
   @override
   String get resumeReading => 'Återuppta läsning';
 
   @override
-  String get read => 'Läsa';
+  String get read => 'Läs';
 
   @override
   String resumeFrom(String position) {
@@ -1625,7 +1626,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get readOffline => 'Läs offline';
 
   @override
-  String get playOffline => 'Spela offline';
+  String get playOffline => 'Spela upp offline';
 
   @override
   String get audio => 'Ljud';
@@ -1664,15 +1665,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get finalizingDownload => 'Slutför…';
 
   @override
-  String get queuedDownload => 'Queued';
+  String get queuedDownload => 'I kö';
 
   @override
   String queuedMoreCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more queued',
-      one: '1 more queued',
+      other: 'Ytterligare $count i kö',
+      one: 'Ytterligare 1 i kö',
     );
     return '$_temp0';
   }
@@ -1693,7 +1694,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goToAlbum => 'Gå till albumet';
 
   @override
-  String get goToArtist => 'Gå till Artisten';
+  String get goToArtist => 'Gå till artisten';
 
   @override
   String get goToAlbumOrArtist => 'Gå till albumet eller artisten';
@@ -1771,7 +1772,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get itemDeleted => 'Objekt raderade';
+  String get itemDeleted => 'Objektet har tagits bort';
 
   @override
   String get noPlayableTrailerFound => 'Ingen spelbar trailer hittades.';
@@ -1806,7 +1807,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get searchingSubtitles => 'Söker efter undertexter…';
 
   @override
-  String get fetchingSubtitles => 'Hämta undertexter';
+  String get fetchingSubtitles => 'Hämtar undertexter';
 
   @override
   String get downloadingSubtitle => 'Hämtar undertexter…';
@@ -1829,7 +1830,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get selectVersion => 'Välj Version';
+  String get selectVersion => 'Välj version';
 
   @override
   String versionNumber(int number) {
@@ -1840,7 +1841,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get downloadAllQuality => 'Ladda ner alla — kvalitet';
 
   @override
-  String get downloadQuality => 'Ladda ner kvalitet';
+  String get downloadQuality => 'Nedladdningskvalitet';
 
   @override
   String get downloadQualityHigh => 'Hög';
@@ -1864,7 +1865,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get noEpisodesLoaded => 'Inga avsnitt laddade';
 
   @override
-  String get downloadScopeTitle => 'Vad ska man ladda ner';
+  String get downloadScopeTitle => 'Vad vill du ladda ner?';
 
   @override
   String get downloadAllEpisodes => 'Alla avsnitt';
@@ -1882,7 +1883,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get downloadScopeLoading => 'Laddar objekt...';
 
   @override
-  String get downloadScopeLoadFailed => 'Det gick inte att ladda ner filerna';
+  String get downloadScopeLoadFailed =>
+      'Det gick inte att läsa in listan över objekt att ladda ner';
 
   @override
   String downloadEstimateTotal(String size) {
@@ -1891,7 +1893,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String downloadBytesOfTotal(String received, String total) {
-    return '$received of $total';
+    return '$received av $total';
   }
 
   @override
@@ -1932,10 +1934,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get deleteFiles => 'Ta bort filer';
 
   @override
-  String get director => 'DIREKTÖR';
+  String get director => 'REGISSÖR';
 
   @override
-  String get starring => 'MED';
+  String get starring => 'I ROLLERNA';
 
   @override
   String get directors => 'REGISSÖRER';
@@ -1951,7 +1953,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String episodeDirectorWithRole(String role) {
-    return '$role (Avsnitt Direktör)';
+    return '$role (avsnittsregissör)';
   }
 
   @override
@@ -1959,7 +1961,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String episodeWriterWithRole(String role) {
-    return '$role (Manusförfattare)';
+    return '$role (avsnittets manusförfattare)';
   }
 
   @override
@@ -1967,7 +1969,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String guestStarWithRole(String role) {
-    return '$role (Gästroll)';
+    return '$role (gästroll)';
   }
 
   @override
@@ -2032,7 +2034,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String age(int age) {
-    return 'Ålder $age';
+    return '$age år';
   }
 
   @override
@@ -2045,13 +2047,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get shuffle => 'Blanda';
 
   @override
-  String get shuffleAll => 'Slumpa Alla';
+  String get shuffleAll => 'Slumpa alla';
 
   @override
   String get shuffleAllMusic => 'Blanda all musik';
 
   @override
-  String get carSignInPrompt => 'Logga in på Moonfin i din telefon';
+  String get carSignInPrompt => 'Logga in på Moonfin på din telefon';
 
   @override
   String get carServerUnreachable => 'Kan inte nå din server';
@@ -2095,27 +2097,27 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String remoteSubtitlePermissionError(String action) {
-    return 'Fjärrundertext $action kräver Jellyfin-behörigheten för undertexthantering för den här användaren.';
+    return 'Du behöver behörighet att hantera undertexter i Jellyfin för att utföra åtgärden ”$action”.';
   }
 
   @override
   String remoteSubtitleNotFoundError(String action) {
-    return 'Objektet kunde inte hittas på servern för fjärrundertext $action.';
+    return 'Objektet hittades inte på servern när åtgärden ”$action” skulle utföras för externa undertexter.';
   }
 
   @override
   String remoteSubtitleDetailError(String action, String detail) {
-    return 'Fjärrundertext $action misslyckades: $detail';
+    return 'Åtgärden ”$action” för externa undertexter misslyckades: $detail';
   }
 
   @override
   String remoteSubtitleHttpError(String action, int status) {
-    return 'Fjärrundertext $action misslyckades (HTTP $status).';
+    return 'Åtgärden ”$action” för externa undertexter misslyckades (HTTP $status).';
   }
 
   @override
   String remoteSubtitleGenericError(String action) {
-    return 'Kunde inte $action fjärrundertexter.';
+    return 'Åtgärden ”$action” för externa undertexter misslyckades.';
   }
 
   @override
@@ -2131,11 +2133,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get stillWatching => 'Tittar du fortfarande?';
 
   @override
-  String get unableToLoadTrailerStream =>
-      'Det gick inte att ladda trailerström.';
+  String get unableToLoadTrailerStream => 'Det gick inte att läsa in trailern.';
 
   @override
-  String get trailerTimedOut => 'Trailern tog timeout under lastning.';
+  String get trailerTimedOut =>
+      'Tidsgränsen för att läsa in trailern överskreds.';
 
   @override
   String get playbackFailedForTrailer =>
@@ -2183,13 +2185,13 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => 'Uppspelningskö';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => 'Föregående i kön';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => 'Nästa i kön';
 
   @override
   String get queueIsEmpty => 'Kön är tom';
@@ -2206,10 +2208,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get castingToGoogleCast => 'Castar till Google Cast';
 
   @override
-  String get castingViaAirPlay => 'Casta via AirPlay';
+  String get castingViaAirPlay => 'Castar via AirPlay';
 
   @override
-  String get castingViaDlna => 'Casta via DLNA';
+  String get castingViaDlna => 'Castar via DLNA';
 
   @override
   String secondsCount(int seconds) {
@@ -2217,7 +2219,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get longPressToUnlock => 'Långt tryck för att låsa upp';
+  String get longPressToUnlock => 'Håll ned för att låsa upp';
 
   @override
   String get off => 'Av';
@@ -2245,12 +2247,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String delayMinusMs(int value) {
-    return '-${value}ms';
+    return '−$value ms';
   }
 
   @override
   String delayPlusMs(int value) {
-    return '+${value}ms';
+    return '+$value ms';
   }
 
   @override
@@ -2269,7 +2271,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get showMpvStats => 'Visa mpv-statistik (Skift+I)';
 
   @override
-  String get hideMpvStats => 'Dölj mpv-statistik (Shift+I)';
+  String get hideMpvStats => 'Dölj mpv-statistik (Skift+I)';
 
   @override
   String get showPlaybackStats => 'Visa uppspelningsstatistik';
@@ -2281,13 +2283,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playbackStatsNetworkActivity => 'Nätverksaktivitet';
 
   @override
-  String get playbackStatsBufferHealth => 'Buffer Health';
+  String get playbackStatsBufferHealth => 'Buffertstatus';
 
   @override
   String get playbackStatsBufferMemory => 'Buffertminne';
 
   @override
-  String get playbackStatsRebuffers => 'Återföringsenheter';
+  String get playbackStatsRebuffers => 'Antal ombuffringar';
 
   @override
   String get keyboardShortcutsTitle => 'Tangentbordsgenvägar';
@@ -2298,7 +2300,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get keyboardShortcutsPlayerHint =>
-      'Tangenter för appen, videospelaren och läsaren.';
+      'Tryck på ? eller F1 under uppspelningen för att visa listan utan att lämna spelaren.';
 
   @override
   String get keyboardShortcutsSectionApp => 'Överallt';
@@ -2324,31 +2326,31 @@ class AppLocalizationsSv extends AppLocalizations {
   String get keyNameArrowKeys => 'Piltangenterna';
 
   @override
-  String get keyNameSpace => 'Rymden';
+  String get keyNameSpace => 'Mellanslag';
 
   @override
-  String get keyNameEnter => 'Tryck på Enter';
+  String get keyNameEnter => 'Enter';
 
   @override
   String get keyNameEsc => 'Esc';
 
   @override
-  String get keyNameBackspace => 'Backspace';
+  String get keyNameBackspace => 'Backsteg';
 
   @override
   String get keyNameDelete => 'Radera';
 
   @override
-  String get keyNamePageUp => 'Sidan upp';
+  String get keyNamePageUp => 'Page Up';
 
   @override
-  String get keyNamePageDown => 'Sida nedåt';
+  String get keyNamePageDown => 'Page Down';
 
   @override
   String get keyNameHome => 'Hem';
 
   @override
-  String get keyNameEnd => 'Slut';
+  String get keyNameEnd => 'End';
 
   @override
   String get keyNameShift => 'Skift';
@@ -2383,13 +2385,13 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get shortcutShowControlsOrPlayPause =>
-      'Visa kontrollerna, eller uppspelning/paus om de visas';
+      'Visa kontrollerna, eller växla mellan uppspelning och paus om de redan visas';
 
   @override
-  String get shortcutSeekBack => 'Sök bakåt (håll ned för större hopp)';
+  String get shortcutSeekBack => 'Hoppa bakåt (håll ned för längre hopp)';
 
   @override
-  String get shortcutSeekForward => 'Titta framåt (håll kvar för större hopp)';
+  String get shortcutSeekForward => 'Hoppa framåt (håll ned för längre hopp)';
 
   @override
   String get shortcutVolumeUp => 'Höj volymen';
@@ -2404,23 +2406,23 @@ class AppLocalizationsSv extends AppLocalizations {
   String get shortcutToggleSubtitles => 'Slå på eller stäng av undertexter';
 
   @override
-  String get shortcutSlower => 'Ta det lugnt';
+  String get shortcutSlower => 'Sänk uppspelningshastigheten';
 
   @override
-  String get shortcutFaster => 'Snabba upp';
+  String get shortcutFaster => 'Höj uppspelningshastigheten';
 
   @override
   String get shortcutPlaybackInfo => 'Visa uppspelningsinformation';
 
   @override
-  String get shortcutMpvStats => 'Aktivera eller inaktivera mpv statistik';
+  String get shortcutMpvStats => 'Visa eller dölj mpv-statistik';
 
   @override
   String get shortcutRecropBlackBars => 'Beskär svarta fält';
 
   @override
   String get shortcutLeaveFullscreenOrStop =>
-      'Avsluta helskärmsläget, eller avbryt om det inte är helskärmsläge';
+      'Avsluta helskärmsläget eller stoppa uppspelningen om helskärmsläget är av';
 
   @override
   String get shortcutHideControls => 'Dölj kontrollerna';
@@ -2429,10 +2431,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get shortcutStopPlayback => 'Avbryt uppspelningen';
 
   @override
-  String get shortcutNextItem => 'Nästa punkt';
+  String get shortcutNextItem => 'Nästa objekt';
 
   @override
-  String get shortcutPreviousItem => 'Föregående post';
+  String get shortcutPreviousItem => 'Föregående objekt';
 
   @override
   String get shortcutSkipSegment =>
@@ -2466,19 +2468,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playback => 'Uppspelning';
 
   @override
-  String get playMethod => 'Spelmetod';
+  String get playMethod => 'Uppspelningsmetod';
 
   @override
-  String get directPlay => 'Direktspel';
+  String get directPlay => 'Direktuppspelning';
 
   @override
-  String get directStream => 'Direktström';
+  String get directStream => 'Direktströmning';
 
   @override
   String get transcoding => 'Omkodning';
 
   @override
-  String get transcodeReasons => 'Omkodningsskäl';
+  String get transcodeReasons => 'Orsaker till omkodning';
 
   @override
   String get player => 'Spelare';
@@ -2503,13 +2505,13 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get videoRendererDescription =>
-      'I ”Native”-fönstret får du den jämnaste rörelsen och HDR-bilden skickas vidare till skärmen utan att bearbetas. Prova ett annat alternativ om videon inte fungerar som den ska.';
+      'Ett inbyggt fönster ger jämnast rörelser och skickar HDR-bilden till skärmen utan att bearbeta den. Prova ett annat alternativ om videon inte visas som den ska.';
 
   @override
   String get videoRendererNativeWindow => 'Inbyggt fönster (rekommenderas)';
 
   @override
-  String get videoRendererNativeHdrOnly => 'Eget fönster endast för HDR';
+  String get videoRendererNativeHdrOnly => 'Inbyggt fönster endast för HDR';
 
   @override
   String get videoRendererInApp => 'I appen (äldre version)';
@@ -2521,7 +2523,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get channels => 'Kanaler';
 
   @override
-  String get format => 'Formatera';
+  String get format => 'Format';
 
   @override
   String get external => 'Extern';
@@ -2562,7 +2564,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get couldNotOpenExternalViewer =>
-      'Det gick inte att öppna extern visningsprogram.';
+      'Det gick inte att öppna ett externt visningsprogram.';
 
   @override
   String failedToOpenInAppReader(String error) {
@@ -2593,7 +2595,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get position => 'Placera';
+  String get position => 'Position';
 
   @override
   String get bookReader => 'Bokläsare';
@@ -2605,20 +2607,20 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String percentRead(String percent) {
-    return '$percent% läst';
+    return '$percent % läst';
   }
 
   @override
   String get updating => 'Uppdaterar...';
 
   @override
-  String get markUnread => 'Markera oläst';
+  String get markUnread => 'Markera som oläst';
 
   @override
   String get markAsRead => 'Markera som läst';
 
   @override
-  String get reloadReader => 'Ladda om Reader';
+  String get reloadReader => 'Läs in läsaren igen';
 
   @override
   String get noPagesFound => 'Inga sidor hittades.';
@@ -2632,10 +2634,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get singlePage => 'Enstaka sida';
+  String get singlePage => 'En sida';
 
   @override
-  String get twoPageSpread => 'Uppslag på två sidor';
+  String get twoPageSpread => 'Uppslag';
 
   @override
   String get addBookmark => 'Lägg till bokmärke';
@@ -2658,7 +2660,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get themeSystem => 'Tema: System';
 
   @override
-  String get themeLight => 'Tema: Ljus';
+  String get themeLight => 'Tema: Ljust';
 
   @override
   String get themeDark => 'Tema: Mörkt';
@@ -2679,7 +2681,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pdfDataNotAvailable => 'PDF-data är inte tillgängliga.';
 
   @override
-  String get readerFallbackModeActive => 'Reservläge för läsare är aktivt';
+  String get readerFallbackModeActive => 'Läsarens reservläge är aktivt';
 
   @override
   String platformCannotHostDocumentEngine(String extension) {
@@ -2688,10 +2690,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get reloadReaderPlatformHint =>
-      'Använd Reload Reader efter att du har bytt till ett plattformsmål som stöds (Android, iOS, macOS).';
+      'Välj ”Läs in läsaren igen” när du har bytt till en plattform som stöds (Android, iOS eller macOS).';
 
   @override
-  String get openExternally => 'Öppna Externt';
+  String get openExternally => 'Öppna externt';
 
   @override
   String get noEpubChaptersFound => 'Inga EPUB-kapitel hittades.';
@@ -2718,10 +2720,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get premiere => 'Premiär';
 
   @override
-  String get guideRepeatBadge => 'Upprepa';
+  String get guideRepeatBadge => 'Repris';
 
   @override
-  String get guideTimeline => 'Guide Tidslinje';
+  String get guideTimeline => 'Tablåns tidslinje';
 
   @override
   String failedToLoadGuide(String error) {
@@ -2735,10 +2737,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get noProgramData => 'Inga programuppgifter';
 
   @override
-  String get liveBadge => 'BO';
+  String get liveBadge => 'DIREKT';
 
   @override
-  String get liveTvJumpToLive => 'Gå till Live';
+  String get liveTvJumpToLive => 'Gå till direktsändningen';
 
   @override
   String guideNextProgram(String time, String title) {
@@ -2774,10 +2776,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att uppdatera favoritkanalen';
 
   @override
-  String get unfavoriteChannel => 'Ofavoritkanal';
+  String get unfavoriteChannel => 'Ta bort kanalen från favoriter';
 
   @override
-  String get favoriteChannel => 'Favoritkanal';
+  String get favoriteChannel => 'Lägg till kanalen i favoriter';
 
   @override
   String get record => 'Spela in';
@@ -2793,7 +2795,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get seriesRecordingSkipsShowing =>
-      'Serien kommer att hoppa över detta avsnitt vid inspelningen';
+      'Den här sändningen hoppas över vid serieinspelningen';
 
   @override
   String get seriesRecordingEpisodesQuestion => 'Vilka avsnitt bör spelas in?';
@@ -2824,7 +2826,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get seriesRecordingSettings => 'Serieinställningar';
 
   @override
-  String get seriesRecordingUpdated => 'Uppdatering av serieinspelningarna';
+  String get seriesRecordingUpdated => 'Serieinspelningen har uppdaterats';
 
   @override
   String get failedToUpdateSeriesRecording =>
@@ -2852,13 +2854,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get unableToCreateRecording => 'Kunde inte skapa inspelning';
 
   @override
-  String get recordSeries => 'Rekordserie';
+  String get recordSeries => 'Spela in serien';
 
   @override
-  String get seriesSetToRecord => 'Serien är redo att slå rekord';
+  String get seriesSetToRecord => 'Serien är schemalagd för inspelning';
 
   @override
-  String get seriesRecordingCancelled => 'Serieinspelningen har ställts in';
+  String get seriesRecordingCancelled => 'Serieinspelningen har avbrutits';
 
   @override
   String get unableToCreateSeriesRecording =>
@@ -2895,12 +2897,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String liveReconnecting(int attempt, int total) {
-    return 'Återansluter… ($attempt of $total)';
+    return 'Återansluter … ($attempt av $total)';
   }
 
   @override
   String playerMatchingDisplayRate(String fps) {
-    return 'Anpassa skärmen till $fps fps…';
+    return 'Anpassar skärmens uppdateringsfrekvens till $fps bilder/s…';
   }
 
   @override
@@ -2952,7 +2954,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get cancelSeriesRecordingQuestion =>
-      'Vill du avbryta serieinspelning?';
+      'Vill du avbryta serieinspelningen?';
 
   @override
   String stopRecordingName(String name) {
@@ -2967,7 +2969,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get searchThisLibrary => 'Sök i det här biblioteket...';
 
   @override
-  String get searchEllipsis => 'Söka...';
+  String get searchEllipsis => 'Sök…';
 
   @override
   String noResultsForQuery(String query) {
@@ -2981,14 +2983,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Vi fortsätter att söka $sources';
+    return 'Söker fortfarande i $sources';
   }
 
   @override
   String get seerr => 'Seerr';
 
   @override
-  String get seerrAccountType => 'Seerr kontotyp';
+  String get seerrAccountType => 'Kontotyp för Seerr';
 
   @override
   String get jellyfinAccount => 'Jellyfin';
@@ -3009,10 +3011,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get musicAlbums => 'Musikalbum';
 
   @override
-  String get noMediaInFilter => 'Inget media i detta filter';
+  String get noMediaInFilter => 'Inga medier matchar filtret';
 
   @override
-  String get noDownloadedMediaYet => 'Inga nedladdade media ännu';
+  String get noDownloadedMediaYet => 'Inga nedladdade medier ännu';
 
   @override
   String get browseLibrary => 'Bläddra i biblioteket';
@@ -3098,7 +3100,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get specials => 'Specialerbjudanden';
+  String get specials => 'Specialavsnitt';
 
   @override
   String get deleteSeason => 'Ta bort säsong';
@@ -3123,7 +3125,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get storageManagement => 'Lagringshantering';
 
   @override
-  String get storageBreakdown => 'Lagringsuppdelning';
+  String get storageBreakdown => 'Fördelning av lagringsutrymme';
 
   @override
   String get downloadedItems => 'Nedladdade objekt';
@@ -3136,19 +3138,19 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count objekt',
+      one: '1 objekt',
     );
     return '$_temp0';
   }
 
   @override
   String savedMediaOfLimit(String used, String limit) {
-    return '$used of $limit';
+    return '$used av $limit';
   }
 
   @override
-  String get savedMediaSelectItems => 'Välj artiklar';
+  String get savedMediaSelectItems => 'Välj objekt';
 
   @override
   String get savedMediaNoDownloads => 'Inget har sparats ännu';
@@ -3184,21 +3186,21 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete $count episodes',
-      one: 'Delete 1 episode',
+      other: 'Ta bort $count avsnitt',
+      one: 'Ta bort 1 avsnitt',
     );
     return '$_temp0';
   }
 
   @override
-  String get savedMediaOpenShow => 'Öppen utställning';
+  String get savedMediaOpenShow => 'Öppna serien';
 
   @override
   String get savedMediaPlayNextUnwatched =>
       'Spela upp nästa som du inte har sett';
 
   @override
-  String get savedMediaRead => 'Läsa';
+  String get savedMediaRead => 'Läs';
 
   @override
   String get savedMediaCancelDownload => 'Avbryt nedladdningen';
@@ -3210,7 +3212,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sortByName => 'Namn';
 
   @override
-  String get sortByDateAdded => 'Datum för tillägg';
+  String get sortByDateAdded => 'Datum tillagd';
 
   @override
   String get storageLimit => 'Lagringsgräns';
@@ -3237,7 +3239,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get musicAndAudiobooks => 'Musik & ljudböcker';
+  String get musicAndAudiobooks => 'Musik och ljudböcker';
 
   @override
   String get images => 'Bilder';
@@ -3254,7 +3256,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settings => 'Inställningar';
 
   @override
-  String get settingsSearchHint => 'Sökinställning';
+  String get settingsSearchHint => 'Sök bland inställningarna';
 
   @override
   String get authentication => 'Autentisering';
@@ -3274,7 +3276,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get contentRatingRestrictions =>
-      'Begränsningar för innehållsklassificering';
+      'Begränsningar efter åldersklassificering';
 
   @override
   String get bitRateResolutionBehavior => 'Bithastighet, upplösning, beteende';
@@ -3283,10 +3285,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get languageSizeAppearance => 'Språk, storlek, utseende';
 
   @override
-  String get qualityStorage => 'Kvalitet, förvaring';
+  String get qualityStorage => 'Kvalitet, lagring';
 
   @override
-  String get mediaRequestIntegration => 'Integration av mediaförfrågningar';
+  String get mediaRequestIntegration => 'Integration för medieförfrågningar';
 
   @override
   String get switchServer => 'Byt server';
@@ -3320,7 +3322,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get videoAndSubtitles => 'Video och undertexter';
 
   @override
-  String get pluginAndRequests => 'Plugin och förfrågningar';
+  String get pluginAndRequests => 'Tillägg och förfrågningar';
 
   @override
   String get customizeAccountPlaybackInterface =>
@@ -3332,16 +3334,16 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get themeAndAppearance => 'Tema & Utseende';
+  String get themeAndAppearance => 'Tema och utseende';
 
   @override
-  String get focusBorderColor => 'Fokus kantfärg';
+  String get focusBorderColor => 'Färg på fokusramen';
 
   @override
-  String get focusColorThemeDefault => 'Standardtema';
+  String get focusColorThemeDefault => 'Temats standardfärg';
 
   @override
-  String get watchedIndicators => 'Bevakade indikatorer';
+  String get watchedIndicators => 'Markering av sett innehåll';
 
   @override
   String get showPosterLabels => 'Etiketter för affischer';
@@ -3357,7 +3359,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get mixedRowsOnly => 'Endast blandade rader';
 
   @override
-  String get hideUnwatched => 'Dölj obevakad';
+  String get hideUnwatched => 'Dölj markering för osedda objekt';
 
   @override
   String get episodesOnly => 'Endast avsnitt';
@@ -3369,28 +3371,28 @@ class AppLocalizationsSv extends AppLocalizations {
   String get focusExpansionAnimation => 'Animering vid fokusexpansion';
 
   @override
-  String get desktopUiScale => 'Desktop UI-skala';
+  String get desktopUiScale => 'Gränssnittets skala';
 
   @override
   String get scaleFocusedCards =>
-      'Skala fokuserade eller svävade kort och brickor';
+      'Förstora kort och rutor när de är i fokus eller när du håller pekaren över dem';
 
   @override
   String get seriesThumbnails => 'Serieminiatyrer';
 
   @override
   String get seriesThumbnailsDescription =>
-      'Endast avsnitt: använd seriebilder som matchar varje radbildstyp.';
+      'Visa seriens huvudbild i stället för avsnittets miniatyrbild.';
 
   @override
-  String get homeRowInfoOverlay => 'Hemrad infoöverlägg';
+  String get homeRowInfoOverlay => 'Information på startskärmens rader';
 
   @override
   String get showTitleMetadataOnHomeRows =>
-      'Visa titel och metadata när du bläddrar i hemrader';
+      'Visa titel och metadata när du bläddrar bland raderna på startskärmen';
 
   @override
-  String get clockDisplay => 'Klockdisplay';
+  String get clockDisplay => 'Klockvisning';
 
   @override
   String get inMenus => 'I menyer';
@@ -3420,7 +3422,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get loadingAnimationImage => 'Bild';
 
   @override
-  String get loadingAnimationImageMoonfinLogo => 'Moonfin logotypen';
+  String get loadingAnimationImageMoonfinLogo => 'Moonfin-logotypen';
 
   @override
   String get loadingAnimationImageSpinner => 'Spinner';
@@ -3444,7 +3446,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get loadingAnimationSizeThumbnail => 'Miniatyrbild';
 
   @override
-  String get loadingAnimationSizeSmall => 'Små';
+  String get loadingAnimationSizeSmall => 'Liten';
 
   @override
   String get loadingAnimationSizeMedium => 'Mellan';
@@ -3465,13 +3467,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get loadingAnimationPositionTopRight => 'Övre högra hörnet';
 
   @override
-  String get loadingAnimationPositionMiddleLeft => 'Mitten-vänster';
+  String get loadingAnimationPositionMiddleLeft => 'Mitten till vänster';
 
   @override
   String get loadingAnimationPositionMiddle => 'Mitten';
 
   @override
-  String get loadingAnimationPositionMiddleRight => 'Mitten-höger';
+  String get loadingAnimationPositionMiddleRight => 'Mitten till höger';
 
   @override
   String get loadingAnimationPositionBottomLeft => 'Nederst till vänster';
@@ -3525,40 +3527,40 @@ class AppLocalizationsSv extends AppLocalizations {
   String get seasonalPetals => 'Vårens blomblad';
 
   @override
-  String get seasonalFireflies => 'Tulikärpäset';
+  String get seasonalFireflies => 'Eldflugor';
 
   @override
   String get seasonalHalloween => 'Halloween';
 
   @override
-  String get seasonalDensity => 'Densitet';
+  String get seasonalDensity => 'Täthet';
 
   @override
-  String get seasonalDensityLight => 'Ljus';
+  String get seasonalDensityLight => 'Gles';
 
   @override
   String get seasonalDensityNormal => 'Normal';
 
   @override
-  String get seasonalDensityHeavy => 'Tung';
+  String get seasonalDensityHeavy => 'Tät';
 
   @override
-  String get seasonalFollower => 'Focus Follower';
+  String get seasonalFollower => 'Följ markeringen';
 
   @override
   String get seasonalFollowerDescription =>
-      'Ett högtidsinslag, som planchettan till Halloween, följer det du väljer på startsidan';
+      'En högtidssymbol följer markeringen på startsidan, till exempel en ouijapekare till halloween';
 
   @override
   String get seasonalFollowerPointerDescription =>
-      'Ett högtidssymbol, till exempel en planchette till Halloween, ersätter muspekaren på startsidan';
+      'En högtidssymbol ersätter muspekaren på startsidan, till exempel en ouijapekare till halloween';
 
   @override
   String get seasonalRow => 'Säsongsrad';
 
   @override
   String get seasonalRowDescription =>
-      'Visa en rad julfilmer från ditt bibliotek, med förslag från Seerr om sådana finns.';
+      'Visa en rad med filmer för den aktuella högtiden från ditt bibliotek, med förslag från Seerr när sådana finns.';
 
   @override
   String get seasonalRowSubtitle => 'Säsongsbetonat';
@@ -3602,7 +3604,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get holidayEaster => 'Påsk';
 
   @override
-  String get holidayPride => 'Stolthet';
+  String get holidayPride => 'Pride';
 
   @override
   String get holidayHalloween => 'Halloween';
@@ -3620,25 +3622,25 @@ class AppLocalizationsSv extends AppLocalizations {
   String get holidayDiwali => 'Ljusfestivalen';
 
   @override
-  String get themeMusic => 'Tema musik';
+  String get themeMusic => 'Temamusik';
 
   @override
   String get playThemeMusicOnDetailPages => 'Spela temamusik på detaljsidor';
 
   @override
-  String get themeMusicVolume => 'Tema musikvolym';
+  String get themeMusicVolume => 'Temamusikens volym';
 
   @override
   String percentValue(int value) {
-    return '$value%';
+    return '$value %';
   }
 
   @override
-  String get themeMusicOnHomeRows => 'Temamusik på Home Rows';
+  String get themeMusicOnHomeRows => 'Temamusik på startskärmen';
 
   @override
   String get playWhenBrowsingHomeScreen =>
-      'Spela när du surfar på startskärmen';
+      'Spela upp när du bläddrar på startskärmen';
 
   @override
   String get loopThemeMusic => 'Loopa temamusik';
@@ -3648,24 +3650,24 @@ class AppLocalizationsSv extends AppLocalizations {
       'Upprepa spåret i stället för att spela det en gång';
 
   @override
-  String get detailsBackgroundBlur => 'Detaljer Bakgrundsskärpa';
+  String get detailsBackgroundBlur => 'Bakgrundsoskärpa på detaljsidor';
 
   @override
   String get detailsBackgroundOpacity => 'Bakgrundsopacitet för detaljvy';
 
   @override
   String pixelValue(int value) {
-    return '${value}px';
+    return '$value px';
   }
 
   @override
-  String get browsingBackgroundBlur => 'Bläddrar bakgrundsoskärpa';
+  String get browsingBackgroundBlur => 'Bakgrundsoskärpa vid bläddring';
 
   @override
-  String get maxStreamingBitrate => 'Max strömningsbithastighet';
+  String get maxStreamingBitrate => 'Högsta bithastighet vid strömning';
 
   @override
-  String get maxResolution => 'Max upplösning';
+  String get maxResolution => 'Högsta upplösning';
 
   @override
   String get playerZoomMode => 'Spelarens zoomläge';
@@ -3690,7 +3692,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playerTooltipVolume => 'Volym';
 
   @override
-  String get fit => 'Färdig';
+  String get fit => 'Anpassa till skärmen';
 
   @override
   String get autoCrop => 'Zooma för att fylla bilden';
@@ -3703,10 +3705,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Identifiera kodade letterbox-ränder efter att uppspelningen har startat, beskär dem och fyll sedan skärmen. Beskär på nytt med hjälp av spelarens zoomknapp.';
 
   @override
-  String get cropBlackBarsRecropInterval => 'Intervall mellan skördar';
+  String get cropBlackBarsRecropInterval => 'Beskärningsintervall';
 
   @override
-  String get cropBlackBarsOnce => 'När man väl är vid start';
+  String get cropBlackBarsOnce => 'En gång vid start';
 
   @override
   String get cropBlackBarsEverySecond => 'Varje sekund';
@@ -3729,7 +3731,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att upptäcka svarta fält. Försök igen i en ljusare scen';
 
   @override
-  String get stretch => 'Sträcka';
+  String get stretch => 'Sträck ut';
 
   @override
   String get refreshRateSwitching => 'Byte av uppdateringsfrekvens';
@@ -3738,7 +3740,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get disabled => 'Inaktiverad';
 
   @override
-  String get manual => 'Handbok';
+  String get manual => 'Manuell';
 
   @override
   String get autoDetect => 'Automatisk detektering';
@@ -3750,11 +3752,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get scaleOnDevice => 'Skala på enheten';
 
   @override
-  String get trickPlay => 'Trickspel';
+  String get trickPlay => 'Förhandsvisning vid spolning';
 
   @override
   String get showPreviewThumbnailsWhenSeeking =>
-      'Visa förhandsgranskningsminiatyrer när du söker';
+      'Visa miniatyrbilder när du spolar';
 
   @override
   String get trickplayDisplayStyleSingle => 'Enstaka miniatyrbild';
@@ -3767,34 +3769,34 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get trickplaySettingsPreviewHint =>
-      'Dra i skjutreglaget för att förhandsgranska skrubbningen';
+      'Dra i reglaget för att förhandsvisa olika delar av videon';
 
   @override
   String get trickplayPreviewScale => 'Förhandsgranskningsstorlek';
 
   @override
-  String get trickplayVerticalOffset => 'Avstånd från sökfältet';
+  String get trickplayVerticalOffset => 'Avstånd från tidslinjen';
 
   @override
-  String get trickplayFollowScrubPosition => 'Följ skrubbpositionen';
+  String get trickplayFollowScrubPosition => 'Följ positionen på tidslinjen';
 
   @override
   String get trickplayFollowScrubPositionSubtitle =>
-      'Förhandsgranska bilderna längs sökreglaget när du drar med fingret, istället för att de förblir centrerade';
+      'Förhandsvisningen följer reglaget när du drar det längs tidslinjen.';
 
   @override
-  String get trickplayPauseWhileScrubbing => 'Paus under skrubbning';
+  String get trickplayPauseWhileScrubbing => 'Pausa när du drar i tidslinjen';
 
   @override
   String get trickplayPauseWhileScrubbingSubtitle =>
       'Uppspelningen pausas medan du söker och återupptas när du trycker på uppspelningsknappen. Stäng av den här funktionen för att fortsätta uppspelningen och hoppa direkt till den nya platsen';
 
   @override
-  String get showDescriptionOnPause => 'Visa beskrivning på paus';
+  String get showDescriptionOnPause => 'Visa beskrivning vid paus';
 
   @override
   String get dimVideoShowOverview =>
-      'Dimma videon och visa översiktstext medan den är pausad';
+      'Tona ned videon och visa beskrivningen när uppspelningen är pausad';
 
   @override
   String get showChapterMarkers => 'Kapitelmarkeringar';
@@ -3811,19 +3813,18 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa en låsknapp som blockerar beröringsinmatning tills den trycks ner länge';
 
   @override
-  String get playerSwipeGestures =>
-      'Markera var varje kapitel börjar på sökreglaget';
+  String get playerSwipeGestures => 'Svepgester för volym och ljusstyrka';
 
   @override
   String get playerSwipeGesturesDescription =>
       'Dra uppåt eller nedåt på spelaren för att justera ljusstyrkan till vänster och volymen till höger';
 
   @override
-  String get playerSwipeSeek => 'Svep för att söka';
+  String get playerSwipeSeek => 'Svep för att spola';
 
   @override
   String get playerSwipeSeekDescription =>
-      'Svep åt vänster eller höger på spelaren för att gå tillbaka eller framåt när kontrollerna är dolda';
+      'Svep åt vänster eller höger i spelaren för att spola bakåt eller framåt när kontrollerna är dolda';
 
   @override
   String get invertGestureIndicators => 'Vänd gestindikatorer';
@@ -3836,7 +3837,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get gestureIndicatorSame => 'Samma';
 
   @override
-  String get gestureIndicatorInverted => 'Upp och ned';
+  String get gestureIndicatorInverted => 'Omvända';
 
   @override
   String get osdButtons => 'Spelarknappar';
@@ -3868,7 +3869,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'I Stage-appen finns högst 5 knappar, i Quick Look 6 och i Frost 5 eller 6, beroende på skärm. Resten hittar du här.';
+      'Stilen Stage visar högst 5 knappar och Översikt visar 6. Frost visar 5 eller 6 beroende på skärmen. Övriga knappar finns under Mer.';
 
   @override
   String get actionButtonsOnScreenAuto =>
@@ -3898,7 +3899,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get detailMetadataParentalRating => 'Åldersgräns';
 
   @override
-  String get detailMetadataRuntimeAndSeasons => 'Sändningstid & säsonger';
+  String get detailMetadataRuntimeAndSeasons => 'Speltid och säsonger';
 
   @override
   String get detailMetadataStatus => 'Seriestatus';
@@ -3967,7 +3968,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get detailSectionVersionBadge => 'Versionsmärkning';
 
   @override
-  String get detailSectionUpNext => 'Nästa avsnitt';
+  String get detailSectionUpNext => 'Näst på tur';
 
   @override
   String get detailSectionLyrics => 'Låttexter';
@@ -4022,7 +4023,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get detailSectionSeerrStreaming => 'Streamingtjänster';
 
   @override
-  String get seerrStreamingOn => 'Streaming på';
+  String get seerrStreamingOn => 'Streamas på';
 
   @override
   String get detailSectionSeerrRecommendations => 'Rekommendationer';
@@ -4057,7 +4058,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Visas på sidorna som minimalistiska markörer för höjdpunkter';
+      'Visas på de sidor där stilen Minimalistisk använder Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Gästframträdanden';
@@ -4098,19 +4099,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get arrCalendarsRowSubtitle => 'Radarr- och Sonarr-kalendrar';
 
   @override
-  String get radarrCalendarRowSubtitle => 'Radarr kalendern';
+  String get radarrCalendarRowSubtitle => 'Radarr-kalendern';
 
   @override
-  String get sonarrCalendarRowSubtitle => 'Sonarr Kalendern';
+  String get sonarrCalendarRowSubtitle => 'Sonarr-kalendern';
 
   @override
   String calendarReleaseIn(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'In $days days',
-      one: 'Tomorrow',
-      zero: 'Today',
+      other: 'Om $days dagar',
+      one: 'I morgon',
+      zero: 'I dag',
     );
     return '$_temp0 ($date)';
   }
@@ -4170,7 +4171,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get buttonShownInSyncPlayGroup =>
-      'Visas endast när du deltar i en watch party';
+      'Visas bara när du deltar i en tittargrupp';
 
   @override
   String get orientationLock => 'Skärmorienteringslås';
@@ -4182,7 +4183,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get audioBehavior => 'Ljudbeteende';
 
   @override
-  String get downmixToStereo => 'Downmix till stereo';
+  String get downmixToStereo => 'Mixa ned till stereo';
 
   @override
   String get defaultAudioLanguage => 'Standardljudspråk';
@@ -4244,7 +4245,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get hindi => 'hindi';
 
   @override
-  String get dutch => 'holländska';
+  String get dutch => 'nederländska';
 
   @override
   String get swedish => 'svenska';
@@ -4262,17 +4263,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get polish => 'polska';
 
   @override
-  String get ac3Passthrough => 'AC3-genomföring';
+  String get ac3Passthrough => 'Direktöverföring av AC3';
 
   @override
-  String get dtsPassthrough => 'DTS-genomföring';
+  String get dtsPassthrough => 'Direktöverföring av DTS';
 
   @override
   String get trueHdSupport => 'TrueHD-stöd';
 
   @override
   String get enableDtsPassthrough =>
-      'Bitstream DTS-ljud endast till AVR; kräver stöd för mottagare och DTS-källspår';
+      'Skicka DTS-ljudet oförändrat till hemmabioreceivern. Det kräver ett DTS-ljudspår och en receiver som stöder DTS.';
 
   @override
   String get settingsAudioFallbackCodec => 'Reservcodec för ljud';
@@ -4346,44 +4347,45 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsMaxAudioChannels7_1 => '7.1 Surround';
 
   @override
-  String get settingsAudioPassthroughAdvanced => 'Passthrough (avancerat)';
+  String get settingsAudioPassthroughAdvanced => 'Direktöverföring (avancerat)';
 
   @override
-  String get settingsAudioCodecPassthrough => 'Codec-passthrough';
+  String get settingsAudioCodecPassthrough => 'Direktöverföring per ljudformat';
 
   @override
   String get settingsAudioCodecPassthroughDescription =>
       'Aktivera endast format som din AVR eller HDMI-mottagare stöder.';
 
   @override
-  String get settingsAudioEac3Passthrough => 'EAC3-passthrough';
+  String get settingsAudioEac3Passthrough => 'Direktöverföring av EAC3';
 
   @override
-  String get settingsAudioDtsCorePassthrough => 'DTS Core-passthrough';
+  String get settingsAudioDtsCorePassthrough => 'Direktöverföring av DTS Core';
 
   @override
-  String get settingsAudioDtsHdPassthrough => 'DTS-HD MA-passthrough';
+  String get settingsAudioDtsHdPassthrough => 'Direktöverföring av DTS-HD MA';
 
   @override
-  String get settingsAudioPassthroughMode => 'Passthrough';
+  String get settingsAudioPassthroughMode => 'Direktöverföring av ljud';
 
   @override
   String get settingsAudioPassthroughModeDescription =>
       'Hur komprimerat surroundljud når din TV eller din receiver.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => 'Ljudfördröjning (avkodat ljud)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'Gäller alla videor när enheten avkodar ljudet. Ett negativt värde gör att ljudet spelas upp tidigare.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough =>
+      'Ljudfördröjning (genomströmning)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      'Gäller alla videor när ljudet skickas vidare till tv:n eller receivern utan avkodning. Ett negativt värde gör att ljudet spelas upp tidigare.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
@@ -4391,37 +4393,38 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughModeAuto =>
-      'Auto (stöd för enheter som identifierats automatiskt)';
+      'Automatiskt (efter enhetens formatstöd)';
 
   @override
   String get settingsAudioPassthroughModeManual =>
-      'Handbok (välj format nedan)';
+      'Manuellt (välj format nedan)';
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Din Apple enhet avgör själv vilket ljud som ska skickas vidare till din mottagare utan att bearbetas. DTS och TrueHD avkodas alltid först på enheten.';
+      'Din Apple-enhet avgör vilket ljud som skickas oförändrat till receivern. DTS och TrueHD avkodas alltid först på enheten.';
 
   @override
-  String get settingsAudioPassthroughOutput => 'Genomgångsutgång';
+  String get settingsAudioPassthroughOutput =>
+      'Utmatning vid ljudgenomströmning';
 
   @override
   String get settingsAudioPassthroughOutputDescription =>
-      'Den som packar bitströmmar för HDMI-anslutningen. Prova appen Packer om passthrough inte fungerar eller krånglar på den här enheten.';
+      'Välj vad som paketerar bitströmmen för HDMI. Prova att låta appen göra det om ljudet uteblir eller hackar vid genomströmning på enheten.';
 
   @override
   String get settingsAudioPassthroughOutputPlatform =>
-      'Automatisk systempackare (AudioTrack RAW)';
+      'Automatiskt, systemet paketerar (AudioTrack RAW)';
 
   @override
   String get settingsAudioPassthroughOutputIec =>
-      'App-packare (AudioTrack IEC)';
+      'Appen paketerar (AudioTrack IEC)';
 
   @override
   String get settingsAudioPassthroughOutputIecLabel => 'App (IEC)';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App-packer endast för TrueHD';
+      'Låt appen paketera enbart TrueHD';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdLabel =>
@@ -4433,18 +4436,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Prova detta om passthrough inte ger något ljud eller fungerar ojämnt med inställningen ”Automatisk”.';
+      'Prova det här om direktöverföringen ger tyst eller hackigt ljud i automatiskt läge.';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Prova detta om TrueHD spelas upp utan Atmos i läget ”Automatisk”, men andra format inte startar med app-packaren.';
+      'Prova det här om TrueHD spelas upp utan Atmos i automatiskt läge och andra format inte fungerar när appen paketerar ljudet.';
 
   @override
-  String get settingsAudioPassthroughFallback => 'Avkoda tyst genomströmning';
+  String get settingsAudioPassthroughFallback =>
+      'Avkoda ljudet om inget hörs vid direktöverföring';
 
   @override
   String get settingsAudioPassthroughFallbackDescription =>
-      'Om utgången inte kan spela upp ett passthrough-spår och det förblir tyst, ska du istället avkoda det på den här enheten.';
+      'Om ljudutgången inte kan spela upp ett direktöverfört spår och ljudet uteblir, avkodas spåret på enheten i stället.';
 
   @override
   String get settingsDownmixToStereoDescription =>
@@ -4452,18 +4456,18 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsAudioEac3IncludesAtmos =>
-      'Bitstream E-AC-3, inklusive Dolby Atmos (JOC).';
+      'Skicka E-AC-3 som bitström, inklusive Dolby Atmos (JOC).';
 
   @override
   String get settingsAudioDtsHdIncludesDtsX =>
-      'Bitstream DTS-HD, inklusive DTS:X.';
+      'Skicka DTS-HD som bitström, inklusive DTS:X.';
 
   @override
   String get settingsAudioTrueHdIncludesAtmos =>
-      'Bitstream TrueHD, inklusive Dolby Atmos.';
+      'Skicka TrueHD som bitström, inklusive Dolby Atmos.';
 
   @override
-  String get settingsAudioTrueHdPassthrough => 'TrueHD-passthrough';
+  String get settingsAudioTrueHdPassthrough => 'Direktöverföring av TrueHD';
 
   @override
   String get settingsDetectedAudioCapabilities =>
@@ -4471,7 +4475,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsDetectedAudioCapabilitiesUnavailable =>
-      'Ingen ögonblicksbild av körtidsfunktioner finns än.';
+      'Enhetens ljudfunktioner har ännu inte kunnat avläsas.';
 
   @override
   String get settingsAudioRouteLabel => 'Ljudväg';
@@ -4480,7 +4484,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsAudioDecodeLabel => 'Avkodning';
 
   @override
-  String get settingsAudioPassthroughLabel => 'Passthrough';
+  String get settingsAudioPassthroughLabel => 'Direktöverföring';
 
   @override
   String get settingsAudioHdRoute => 'HD-ljudväg';
@@ -4505,14 +4509,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String settingsAudioPcmChannels(int count) {
-    return '$count kanaler PCM';
+    return 'PCM med $count kanaler';
   }
 
   @override
   String get nightMode => 'Nattläge';
 
   @override
-  String get compressDynamicRange => 'Komprimera dynamiskt område';
+  String get compressDynamicRange => 'Komprimera ljudets dynamiska omfång';
 
   @override
   String get advancedMpv => 'Avancerat mpv';
@@ -4529,7 +4533,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get unsafeMpvOptionsDescription =>
-      'Tillåt en bredare uppsättning mpv-alternativ. Kan bryta uppspelningsbeteendet.';
+      'Tillåt fler mpv-alternativ. Vissa kan göra att uppspelningen slutar fungera.';
 
   @override
   String get hardwareDecoding => 'Hårdvaruavkodning';
@@ -4539,13 +4543,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'Kan förbättra prestandan men kan orsaka uppspelningsproblem på vissa enheter.';
 
   @override
-  String get nextUpAndQueuing => 'Nästa Upp & Kö';
+  String get nextUpAndQueuing => 'Näst på tur och uppspelningskö';
 
   @override
-  String get nextUpDisplay => 'Next Up Beteende';
+  String get nextUpDisplay => 'Visning av Näst på tur';
 
   @override
-  String get extended => 'Förlängd';
+  String get extended => 'Utökad';
 
   @override
   String get minimal => 'Minimal';
@@ -4555,17 +4559,18 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String secondsValue(int value) {
-    return '${value}s';
+    return '$value s';
   }
 
   @override
-  String get mediaQueuing => 'Mediaköer';
+  String get mediaQueuing => 'Uppspelningskö';
 
   @override
-  String get autoQueueNextEpisodes => 'Autokö nästa avsnitt';
+  String get autoQueueNextEpisodes =>
+      'Lägg automatiskt till nästa avsnitt i kön';
 
   @override
-  String get stillWatchingPrompt => 'Tittar fortfarande på Prompt';
+  String get stillWatchingPrompt => 'Fråga om du fortfarande tittar';
 
   @override
   String afterEpisodesAndHours(int episodes, double hours) {
@@ -4573,13 +4578,13 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get resumeAndSkip => 'Återuppta & Hoppa över';
+  String get resumeAndSkip => 'Återuppta och hoppa över';
 
   @override
-  String get resumeRewind => 'Fortsätt spola tillbaka';
+  String get resumeRewind => 'Spola tillbaka när uppspelningen återupptas';
 
   @override
-  String get unpauseRewind => 'Avbryt spola tillbaka';
+  String get unpauseRewind => 'Spola tillbaka efter paus';
 
   @override
   String get fiveSeconds => '5 sekunder';
@@ -4594,17 +4599,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get thirtySeconds => '30 sekunder';
 
   @override
-  String get skipBackLength => 'Hoppa tillbaka Längd';
+  String get skipBackLength => 'Längd på hopp bakåt';
 
   @override
-  String get skipForwardLength => 'Hoppa framåt Längd';
+  String get skipForwardLength => 'Längd på hopp framåt';
 
   @override
-  String get customMpvConfPath => 'Anpassad mpv.conf sökväg';
+  String get customMpvConfPath => 'Sökväg till egen mpv.conf';
 
   @override
   String get notSetMpvConf =>
-      'Inte inställt. Moonfin kommer att prova en standard mpv.conf i app-/datamappar.';
+      'Ingen sökväg har angetts. Moonfin söker efter mpv.conf i app- och datamapparna.';
 
   @override
   String get selectMpvConf => 'Välj mpv.conf';
@@ -4614,7 +4619,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get subtitleStyleDescription =>
-      'Stilinställningar (storlek, färg, offset) gäller för textbaserad undertext (SRT, VTT, TTML). ASS/SSA-undertexter använder sin egen inbäddade stil om inte \"ASS/SSA Direct Play\" är avstängd. Bitmappsundertexter (PGS, DVB, VobSub) kan inte ändras.';
+      'Stilinställningarna (storlek, färg och förskjutning) gäller textbaserade undertexter (SRT, VTT, TTML). ASS/SSA-undertexter använder sin inbyggda stil när ”Direktuppspelning av ASS/SSA” är aktiverat. Bildbaserade undertexter (PGS, DVB, VobSub) har en fast stil.';
 
   @override
   String get defaultSubtitleLanguage => 'Standardspråk för textning';
@@ -4629,14 +4634,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get preferredSecondarySubtitleLanguage =>
-      'Önskat språk för undertexter (alternativ)';
+      'Föredraget språk för det andra undertextspåret';
 
   @override
   String get secondarySubtitlesEnabledSubtitle =>
-      'Visa ett andra undertextspår samtidigt. I undertextmenyn frågas man då först vilket spår som ska vara det primära och vilket det sekundära';
+      'Visa två undertextspår samtidigt. I undertextmenyn får du då först välja om du vill ändra det primära eller det sekundära spåret.';
 
   @override
-  String get defaultToNoSubtitles => 'Standard är Inga undertexter';
+  String get defaultToNoSubtitles => 'Inga undertexter som standard';
 
   @override
   String get turnOffSubtitlesByDefault => 'Stäng av undertexter som standard';
@@ -4645,7 +4650,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get subtitleSize => 'Undertextstorlek';
 
   @override
-  String get primarySubtitleSlot => 'Grundspår';
+  String get primarySubtitleSlot => 'Primärt spår';
 
   @override
   String get secondarySubtitleSlot => 'Andra spåret';
@@ -4654,11 +4659,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get secondarySubtitleTrack => 'Sekundära undertexter';
 
   @override
-  String get secondaryDelayAdjustment => 'Justering av sekundärfördröjning';
+  String get secondaryDelayAdjustment =>
+      'Justera fördröjningen för det andra undertextspåret';
 
   @override
   String decreaseValue(String setting) {
-    return 'Minskning $setting';
+    return 'Minska $setting';
   }
 
   @override
@@ -4667,13 +4673,13 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get textFillColor => 'Text fyllningsfärg';
+  String get textFillColor => 'Textfärg';
 
   @override
   String get backgroundColor => 'Bakgrundsfärg';
 
   @override
-  String get textStrokeColor => 'Text Stroke Färg';
+  String get textStrokeColor => 'Textens konturfärg';
 
   @override
   String get subtitleCustomization => 'Anpassning av undertexter';
@@ -4728,19 +4734,20 @@ class AppLocalizationsSv extends AppLocalizations {
       'Den kvicka bruna räven hoppar över den lata hunden';
 
   @override
-  String get verticalOffset => 'Vertikal offset';
+  String get verticalOffset => 'Vertikal förskjutning';
 
   @override
-  String get pgsDirectPlay => 'PGS direktspel';
+  String get pgsDirectPlay => 'Direktuppspelning av PGS';
 
   @override
   String get directPlayPgsSubtitles => 'Spela PGS-undertexter direkt';
 
   @override
-  String get assSsaDirectPlay => 'ASS/SSA direktspel';
+  String get assSsaDirectPlay => 'Direktuppspelning av ASS/SSA';
 
   @override
-  String get directPlayAssSsaSubtitles => 'Spela ASS/SSA undertexter direkt';
+  String get directPlayAssSsaSubtitles =>
+      'Spela upp ASS/SSA-undertexter direkt';
 
   @override
   String get white => 'Vit';
@@ -4764,7 +4771,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get transparent => 'Transparent';
 
   @override
-  String get semiTransparentBlack => 'Halvtransparent Svart';
+  String get semiTransparentBlack => 'Halvgenomskinlig svart';
 
   @override
   String get semiTransparentWhite => 'Halvgenomskinligt vitt';
@@ -4827,7 +4834,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String profileReset(String profile) {
-    return 'Återställde profilen $profile till standard.';
+    return 'Standardinställningarna för profilen $profile har återställts.';
   }
 
   @override
@@ -4835,10 +4842,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get resetRatingsDescription =>
-      'Detta återställer alla betygssinställningar till standard, inklusive vilka källor som visas och i vilken ordning de visas.';
+      'Alla betygsinställningar återställs till sina standardvärden, även vilka källor som visas och i vilken ordning.';
 
   @override
-  String get ratingsReset => 'Återställde alla betyg till standard.';
+  String get ratingsReset => 'Betygsinställningarna har återställts.';
 
   @override
   String failedToResetProfile(String profile) {
@@ -4850,26 +4857,26 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get enablePluginSyncDescription =>
-      'Aktivera Server Plugin Sync i Plugin-inställningarna för att visa profilkontroller här.';
+      'Aktivera synkronisering med servertillägget i tilläggsinställningarna för att visa profilalternativen här.';
 
   @override
   String get quality => 'Kvalitet';
 
   @override
-  String get defaultDownloadQuality => 'Standard nedladdningskvalitet';
+  String get defaultDownloadQuality => 'Förvald nedladdningskvalitet';
 
   @override
   String get network => 'Nätverk';
 
   @override
-  String get wifiOnlyDownloads => 'Endast WiFi-nedladdningar';
+  String get wifiOnlyDownloads => 'Ladda bara ner via wifi';
 
   @override
-  String get tvOfflineDownloads => 'Aktivera nedladdningar offline';
+  String get tvOfflineDownloads => 'Tillåt nedladdning för visning offline';
 
   @override
   String get tvOfflineDownloadsSubtitle =>
-      'Visa nedladdningsalternativ på artikelsidorna';
+      'Visa nedladdningsalternativ på objektens detaljsidor';
 
   @override
   String get reportDownloadsActivity => 'Visa nedladdningar på servern';
@@ -4880,19 +4887,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onlyDownloadOnWifi =>
-      'Ladda bara ned när du är ansluten till WiFi';
+      'Ladda bara ner när enheten är ansluten till wifi';
 
   @override
   String get storage => 'Lagring';
 
   @override
-  String get storageUsed => 'Förvaring används';
+  String get storageUsed => 'Använt lagringsutrymme';
 
   @override
   String get manage => 'Hantera';
 
   @override
-  String get calculating => 'Beräknande...';
+  String get calculating => 'Beräknar…';
 
   @override
   String get downloadLocation => 'Nedladdningsplats';
@@ -4968,25 +4975,26 @@ class AppLocalizationsSv extends AppLocalizations {
   String get leftSidebar => 'Vänster sidofält';
 
   @override
-  String get showShuffleButton => 'Visa Shuffle-knappen';
+  String get showShuffleButton => 'Visa knappen Överraska mig';
 
   @override
-  String get showGenresButton => 'Knappen Visa genrer';
+  String get showGenresButton => 'Visa knappen Genrer';
 
   @override
-  String get showFavoritesButton => 'Knappen Visa favoriter';
+  String get showFavoritesButton => 'Visa knappen Favoriter';
 
   @override
-  String get showLiveTvButton => 'Knappen ”Visa direktsänd TV”';
+  String get showLiveTvButton => 'Visa knappen Direktsänd TV';
 
   @override
-  String get showDownloadsButton => 'Visa knappen Hämta';
+  String get showDownloadsButton => 'Visa knappen Nedladdningar';
 
   @override
   String get showLibrariesInToolbar => 'Visa bibliotek i verktygsfältet';
 
   @override
-  String get showLibrariesIndividually => 'Visa bibliotek ett i taget';
+  String get showLibrariesIndividually =>
+      'Visa varje bibliotek som en egen knapp';
 
   @override
   String get showLibrariesIndividuallySubtitle =>
@@ -4997,13 +5005,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa alltid etiketter i navigeringsfältet';
 
   @override
-  String get showSeerrButton => 'Visa Seerr-knapp';
+  String get showSeerrButton => 'Visa Seerr-knappen';
 
   @override
-  String get navbarOpacity => 'Navbar Opacitet';
+  String get navbarOpacity => 'Navigeringsfältets opacitet';
 
   @override
-  String get navbarColor => 'Navbar färg';
+  String get navbarColor => 'Navigeringsfältets färg';
 
   @override
   String get gray => 'Grå';
@@ -5015,13 +5023,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get purple => 'Purpur';
 
   @override
-  String get teal => 'Kricka';
+  String get teal => 'Blågrön';
 
   @override
-  String get navy => 'Marin';
+  String get navy => 'Marinblå';
 
   @override
-  String get charcoal => 'Kol';
+  String get charcoal => 'Kolgrå';
 
   @override
   String get brown => 'Brun';
@@ -5033,7 +5041,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get darkGreen => 'Mörkgrön';
 
   @override
-  String get slate => 'Skiffer';
+  String get slate => 'Skiffergrå';
 
   @override
   String get indigo => 'Indigo';
@@ -5077,14 +5085,15 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'On $count servers',
+      other: 'På $count servrar',
+      one: 'På $count server',
     );
     return '$_temp0';
   }
 
   @override
   String mergedCopiesNotChanged(String servers) {
-    return 'Har inte ändrats den $servers';
+    return 'Ändrades inte på $servers';
   }
 
   @override
@@ -5112,11 +5121,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get libraryStyleDescription =>
-      '”Classic” är den ursprungliga rubriken med ikonknappar. ”Modern” samlar sökfunktionen samt märkta knappar för sortering, gruppering och filtrering i en enda rad. ”Docked” flyttar kontrollerna och bokstäverna till en sidopanel.';
+      'Klassiskt visar det ursprungliga sidhuvudet med ikonknappar. Modernt samlar sökning och textknappar för sortering, gruppering och filtrering i ett fält. Dockat placerar reglagen och bokstäverna i en sidopanel.';
 
   @override
   String get libraryStyleDescriptionPhone =>
-      '”Classic” är den ursprungliga rubriken med ikonknappar. ”Modern” lägger till etiketterade sorterings-, grupperings- och filterrutor under sökfältet. ”Docked” placerar kontrollerna i en rad längst ned på skärmen.';
+      'Klassiskt visar det ursprungliga sidhuvudet med ikonknappar. Modernt har knappar för sortering, gruppering och filtrering under sökfältet. Dockat placerar reglagen i ett fält längst ned på skärmen.';
 
   @override
   String get libraryStyleClassic => 'Klassisk';
@@ -5125,14 +5134,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get libraryStyleModern => 'Modern';
 
   @override
-  String get libraryStyleDocked => 'I docka';
+  String get libraryStyleDocked => 'Dockad';
 
   @override
   String get bookLibraryStyle => 'Bokbibliotekets stil';
 
   @override
   String get bookLibraryStyleDescription =>
-      '”Classic” visar de ursprungliga hyllorna under en utvald titel. ”Reading Room” visar det du läser just nu på stora kort. ”Bookstore” låter dig bläddra igenom hela biblioteket i ett rutnät.';
+      'Klassiskt visar de ursprungliga bokhyllorna under en utvald titel. Läsesalen visar det du läser just nu på stora kort. I Bokhandel kan du bläddra i hela biblioteket i ett rutnät.';
 
   @override
   String get bookLibraryStyleClassic => 'Klassisk';
@@ -5148,19 +5157,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get musicLibraryStyleDescription =>
-      '”Classic” visar de ursprungliga raderna under ett ”Jump Back In”-kort. ”Quick Access” inleds med ett rutnät med dina senaste album och spellistor. ”Immersive” inleds med det album du lyssnar på just nu.';
+      'Klassiskt visar de ursprungliga raderna under kortet Fortsätt lyssna. Snabbåtkomst börjar med dina senaste album och spellistor i ett rutnät. Uppslukande lyfter fram det album du lyssnar på.';
 
   @override
   String get musicLibraryStyleClassic => 'Klassisk';
 
   @override
-  String get musicLibraryStyleQuickAccess => 'Snabbtillgång';
+  String get musicLibraryStyleQuickAccess => 'Snabbåtkomst';
 
   @override
-  String get musicLibraryStyleImmersive => 'Fängslande';
+  String get musicLibraryStyleImmersive => 'Uppslukande';
 
   @override
-  String get jumpBackIn => 'Kom tillbaka';
+  String get jumpBackIn => 'Fortsätt lyssna';
 
   @override
   String get yourPlaylists => 'Dina spellistor';
@@ -5176,8 +5185,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count series',
-      one: '1 series',
+      other: '$count serier',
+      one: '1 serie',
     );
     return '$_temp0';
   }
@@ -5192,8 +5201,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Browse all $count titles',
-      one: 'Browse 1 title',
+      other: 'Bläddra bland alla $count titlar',
+      one: 'Bläddra bland 1 titel',
     );
     return '$_temp0';
   }
@@ -5222,14 +5231,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get groupItemsIntoCollectionsDialogMessage =>
-      'För att kunna använda den här inställningen måste biblioteksinställningarna \"Group movies into collections\" och/eller \"Group shows into collections\" vara aktiverade under bibliotekets visningsinställningar på din Jellyfin- eller Emby-server.';
+      'Aktivera ”Gruppera filmer i samlingar” eller ”Gruppera serier i samlingar”, eller båda, i bibliotekets visningsinställningar på din Jellyfin- eller Emby-server.';
 
   @override
   String get libraryVisibility => 'Bibliotekets synlighet';
 
   @override
   String get libraryVisibilityDescription =>
-      'Växla hemsidans synlighet per bibliotek. Starta om Moonfin för att ändringarna ska träda i kraft.';
+      'Välj vilka bibliotek som ska visas på startskärmen. Starta om Moonfin för att ändringarna ska börja gälla.';
 
   @override
   String get showInNavigation => 'Visa i navigering';
@@ -5238,7 +5247,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get showInLatestMedia => 'Visa bland nyligen tillagda/släppta medier';
 
   @override
-  String get libraryOrder => 'Biblioteksbeställning';
+  String get libraryOrder => 'Bibliotekens ordning';
 
   @override
   String get libraryOrderSubtitle =>
@@ -5254,7 +5263,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get libraryOrderSaveFailed =>
-      'Det gick inte att spara biblioteksbeställningen';
+      'Det gick inte att spara bibliotekens ordning';
 
   @override
   String get sourceLibraries => 'Källbibliotek';
@@ -5266,7 +5275,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get excludedGenres => 'Exkluderade genrer';
 
   @override
-  String get selectAll => 'Välj Alla';
+  String get selectAll => 'Markera alla';
 
   @override
   String itemsSelected(int count) {
@@ -5286,14 +5295,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get seconds => 'sekunder';
 
   @override
-  String get mediaBarMode => 'Mediefaltsstil';
+  String get mediaBarMode => 'Mediefältets stil';
 
   @override
   String get mediaBarModeDescription =>
       'Välj mellan olika mediefältsstilar eller stäng av mediefältet';
 
   @override
-  String get peekHomeRows => 'Peek-startsidor';
+  String get peekHomeRows => 'Visa en del av första raden';
 
   @override
   String get peekHomeRowsDescription =>
@@ -5321,11 +5330,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get mediaBarModeAya => 'Aya';
 
   @override
-  String get enableMediaBar => 'Aktivera Media Bar';
+  String get enableMediaBar => 'Aktivera mediefältet';
 
   @override
   String get showFeaturedContentSlideshow =>
-      'Visa bildspel med utvalt innehåll hemma';
+      'Visa ett bildspel med utvalt innehåll på startskärmen';
 
   @override
   String get contentType => 'Innehållstyp';
@@ -5344,16 +5353,16 @@ class AppLocalizationsSv extends AppLocalizations {
       'Ordning i vilken de valda bilderna i mediefältet visas';
 
   @override
-  String get mediaBarSortDefault => 'Standardkälla';
+  String get mediaBarSortDefault => 'Källans standardordning';
 
   @override
   String get mediaBarSortRandom => 'Slumpmässigt';
 
   @override
-  String get mediaBarSortDateAddedNewest => 'Tillagt datum (nyaste först)';
+  String get mediaBarSortDateAddedNewest => 'Datum tillagt (nyast först)';
 
   @override
-  String get mediaBarSortDateAddedOldest => 'Tillagt datum (äldsta först)';
+  String get mediaBarSortDateAddedOldest => 'Datum tillagt (äldst först)';
 
   @override
   String get mediaBarSortReleaseDateNewest => 'Utgivningsdatum (nyaste först)';
@@ -5394,10 +5403,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get mediaBarNewReleaseKinds => 'Etiketter';
 
   @override
-  String get mediaBarNewEpisodeDays => 'Fönster för nytt avsnitt';
+  String get mediaBarNewEpisodeDays => 'Hur länge avsnitt räknas som nya';
 
   @override
-  String get mediaBarNewMovieDays => 'Nytt filmfönster';
+  String get mediaBarNewMovieDays => 'Hur länge filmer räknas som nya';
 
   @override
   String get mediaBarNewMovieDaysDescription =>
@@ -5411,7 +5420,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Under ”Ny film” visas filmens slogan. Om det inte finns någon slogan visas endast rubriken.';
 
   @override
-  String get mediaBarFollowedFirst => 'Följde serien först';
+  String get mediaBarFollowedFirst => 'Följda serier först';
 
   @override
   String get mediaBarFollowedFirstDescription =>
@@ -5427,7 +5436,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tvShowsOnly => 'Endast TV-program';
 
   @override
-  String get itemCount => 'Antal föremål';
+  String get itemCount => 'Antal objekt';
 
   @override
   String get noneSelected => 'Ingen vald';
@@ -5442,14 +5451,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get autoAdvanceSlides => 'Gå automatiskt vidare till nästa bild';
 
   @override
-  String get autoAdvanceInterval => 'Autoavanceringsintervall';
+  String get autoAdvanceInterval => 'Tid mellan bildbyten';
 
   @override
   String get trailerPreview => 'Förhandsvisning av trailer';
 
   @override
   String get autoPlayTrailers =>
-      'Spela upp trailers automatiskt i mediafältet efter 3 sekunder';
+      'Spela upp trailrar automatiskt i mediefältet efter 3 sekunder';
 
   @override
   String get trailerAudio => 'Trailerljud';
@@ -5461,8 +5470,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get trailerVolume => 'Trailerns volym';
 
   @override
-  String get trailerVolumeDescription =>
-      'Hur högt mediebarstrailers spelas upp';
+  String get trailerVolumeDescription => 'Volym för trailrar i mediefältet';
 
   @override
   String get trailerCaptions => 'Undertexter till trailern';
@@ -5475,15 +5483,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get episodePreview => 'Förhandsvisning av avsnitt';
 
   @override
-  String get mediaPreview => 'Medieforhandsvisning';
+  String get mediaPreview => 'Medieförhandsvisning';
 
   @override
   String get episodePreviewDescription =>
-      'Spela en 30-sekunders inline-förhandsvisning på fokuserade, svävade eller långtryckta kort';
+      'Visa en 30 sekunder lång förhandsvisning direkt på kortet när du fokuserar på det, håller pekaren över det eller trycker länge på det';
 
   @override
   String get mediaPreviewDescription =>
-      'Spela en 30-sekunders inline-förhandsvisning på fokuserade, svävade eller långtryckta kort';
+      'Visa en 30 sekunder lång förhandsvisning direkt på kortet när du fokuserar på det, håller pekaren över det eller trycker länge på det';
 
   @override
   String get previewAudio => 'Förhandsgranska ljud';
@@ -5492,14 +5500,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get enablePreviewAudio => 'Aktivera ljud för medieförhandsvisningar';
 
   @override
-  String get previewVolume => 'Förhandsgranska volym';
+  String get previewVolume => 'Volym för förhandsvisningar';
 
   @override
   String get previewVolumeDescription =>
-      'Hur högt spelas medieförhandsvisningar på korten';
+      'Volymen för medieförhandsvisningar på korten';
 
   @override
-  String get latestMedia => 'Senaste media';
+  String get latestMedia => 'Nyligen tillagda medier';
 
   @override
   String get recentlyReleased => 'Nyligen släppt';
@@ -5513,19 +5521,19 @@ class AppLocalizationsSv extends AppLocalizations {
       'Sortera de senaste serierna på startsidan efter serie, senaste säsong eller sändningsdatum för det senaste avsnittet';
 
   @override
-  String get myMedia => 'Min media';
+  String get myMedia => 'Mina medier';
 
   @override
-  String get myMediaSmall => 'Min media (liten)';
+  String get myMediaSmall => 'Mina medier (liten vy)';
 
   @override
   String get continueWatching => 'Fortsätt titta';
 
   @override
-  String get resumeAudio => 'Återuppta ljud';
+  String get resumeAudio => 'Fortsätt lyssna';
 
   @override
-  String get resumeBooks => 'Sammanfattningsböcker';
+  String get resumeBooks => 'Fortsätt läsa';
 
   @override
   String get activeRecordings => 'Aktiva inspelningar';
@@ -5543,26 +5551,26 @@ class AppLocalizationsSv extends AppLocalizations {
   String get resetToDefaults => 'Återställ till standardinställningar';
 
   @override
-  String get homeRowPosterSize => 'Hemrad affischstorlek';
+  String get homeRowPosterSize => 'Affischstorlek på startskärmens rader';
 
   @override
   String get configureImageTypeForEachRow =>
-      'Konfigurera bildtyp för varje aktiverad hemrad';
+      'Välj bildtyp för varje aktiv rad på startskärmen';
 
   @override
   String get mergeContinueWatchingAndNextUp =>
-      'Slå samman Fortsätt titta och Nästa';
+      'Slå ihop Fortsätt titta och Näst på tur';
 
   @override
   String get combineBothRows =>
-      'Kombinera båda raderna till en enda hemsektion';
+      'Visa båda raderna som ett avsnitt på startskärmen';
 
   @override
   String get continueWatchingDefaultAction => 'Standardåtgärd';
 
   @override
   String get continueWatchingDefaultActionDescription =>
-      'Vad som händer när man väljer ett alternativ under ”Fortsätt titta” eller ”Nästa”';
+      'Vad som händer när du väljer en titel under Fortsätt titta eller Näst på tur';
 
   @override
   String get goToDetailsScreen => 'Gå till detaljer';
@@ -5571,11 +5579,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playImmediately => 'Spela direkt';
 
   @override
-  String get nextUpMaxDays => 'Max antal dagar i ”Next Up”';
+  String get nextUpMaxDays => 'Högsta antal dagar i Näst på tur';
 
   @override
   String get nextUpMaxDaysDescription =>
-      'Hur länge ett program finns kvar i Next Up efter att du senast tittade på det';
+      'Hur länge en serie finns kvar i Näst på tur efter att du har sett ett avsnitt';
 
   @override
   String daysValue(int days) {
@@ -5583,11 +5591,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get fullScreenRows => 'Expanderade hemrader';
+  String get fullScreenRows => 'Utökade rader';
 
   @override
-  String get fullScreenRowsDescription =>
-      'Begränsa hemrader till 1 rad per skärm';
+  String get fullScreenRowsDescription => 'Visa en rad i taget på startskärmen';
 
   @override
   String get homeRowsPadding => 'Radavstånd';
@@ -5597,10 +5604,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Anpassa avståndet mellan hemraderna';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'Avstånd mellan klassiska rader';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'Avstånd mellan moderna rader';
 
   @override
   String get homeRowsGenresAndStudios => 'Genrer och studior';
@@ -5630,14 +5637,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get requirePasswordWithToken => 'Kräv lösenord även med lagrad token';
 
   @override
-  String get confirmExit => 'Bekräfta utgång';
+  String get confirmExit => 'Bekräfta avslut';
 
   @override
   String get showConfirmationBeforeExiting =>
       'Visa bekräftelse innan du avslutar';
 
   @override
-  String get blockContentWithRatings => 'Blockera innehåll med följande betyg:';
+  String get blockContentWithRatings =>
+      'Blockera innehåll med följande åldersklassificeringar:';
 
   @override
   String get noContentRatingsFound =>
@@ -5645,11 +5653,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get couldNotLoadServerRatings =>
-      'Kunde inte läsa in serverklassificeringar. Visar endast sparade betyg.';
+      'Det gick inte att läsa in serverns åldersklassificeringar. Endast sparade klassificeringar visas.';
 
   @override
   String get couldNotRefreshRatings =>
-      'Det gick inte att uppdatera betyg från servern. Visar sparade betyg.';
+      'Det gick inte att uppdatera åldersklassificeringarna från servern. Sparade klassificeringar visas.';
 
   @override
   String get enablePinCode => 'Aktivera PIN-kod';
@@ -5690,7 +5698,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get mode => 'Läge';
 
   @override
-  String get libraryArt => 'Bibliotekskonst';
+  String get libraryArt => 'Bilder från biblioteket';
 
   @override
   String get logo => 'Logotyp';
@@ -5707,7 +5715,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get dimmingLevel => 'Dimningsnivå';
+  String get dimmingLevel => 'Nedtoning';
 
   @override
   String get screensaverDuringAudio => 'Visa under musik och ljudböcker';
@@ -5728,10 +5736,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Efter en längre tid utan att du tryckt på någon knapp återgår skärmen till Apple TV:s egen skärmsläckare och viloläge. Moonfin förblir öppet, så du kan fortsätta precis där du slutade.';
 
   @override
-  String get maxAgeRating => 'Max åldersbetyg';
+  String get maxAgeRating => 'Högsta tillåtna åldersgräns';
 
   @override
-  String get any => 'Några';
+  String get any => 'Valfri';
 
   @override
   String agePlusValue(int age) {
@@ -5742,7 +5750,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get requireAgeRating => 'Kräv åldersklassificering';
 
   @override
-  String get onlyShowRatedContent => 'Visa endast betygsatt innehåll';
+  String get onlyShowRatedContent => 'Visa endast åldersklassificerat innehåll';
 
   @override
   String get displayClockDuringScreensaver =>
@@ -5785,7 +5793,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get screensaverAdditionalComponent => 'Tilläggskomponent';
 
   @override
-  String get screensaverComponentMoonfinLogo => 'Moonfin logotypen';
+  String get screensaverComponentMoonfinLogo => 'Moonfin-logotypen';
 
   @override
   String get screensaverComponentRunner => 'Löpare';
@@ -5815,7 +5823,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tmdb => 'TMDB';
 
   @override
-  String get metacritic => 'Metakritisk';
+  String get metacritic => 'Metacritic';
 
   @override
   String get metacriticUser => 'Metacritic (användare)';
@@ -5833,7 +5841,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get aniList => 'AniList';
 
   @override
-  String get communityRating => 'Gemenskapsbetyg';
+  String get communityRating => 'Användarbetyg';
 
   @override
   String get ratings => 'Betyg';
@@ -5846,12 +5854,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String watchingNowWatchersCount(int count) {
-    return '$count tittar på';
+    return '$count tittar just nu';
   }
 
   @override
   String watchingNowLiveSummary(String users, String movies, String shows) {
-    return '$users tittar just nu · $movies filmer · $shows shows';
+    return '$users tittar nu · $movies filmer · $shows serier';
   }
 
   @override
@@ -5860,7 +5868,7 @@ class AppLocalizationsSv extends AppLocalizations {
     String movies,
     String shows,
   ) {
-    return '$users såg idag · $movies filmer · $shows shows';
+    return '$users har tittat i dag · $movies filmer · $shows serier';
   }
 
   @override
@@ -5892,14 +5900,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Aktivera och ändra ordning på betygskällorna som visas i appen';
 
   @override
-  String get pluginDetected => 'Plugin upptäckt';
+  String get pluginDetected => 'Tillägget hittades';
 
   @override
-  String get pluginNotDetected => 'Plugin inte upptäckt';
+  String get pluginNotDetected => 'Tillägget hittades inte';
 
   @override
   String get pluginNotDetectedDescription =>
-      'Serverplugin identifieras för närvarande inte. Lokala inställningar använder fortfarande sina sparade värden eller inbyggda standardvärden.';
+      'Servertillägget hittades inte. De lokala inställningarna använder sparade värden eller inbyggda standardvärden.';
 
   @override
   String get moonbaseAddress => 'Adress till Moonbase';
@@ -5913,7 +5921,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get pluginSyncOn => 'Synkronisera på';
+  String get pluginSyncOn => 'Synkronisering på';
 
   @override
   String get pluginSyncOff => 'Synkronisering avstängd';
@@ -5942,14 +5950,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String resetNamedProfile(String profile) {
-    return 'Återställ $profile Profil';
+    return 'Återställ profilen $profile';
   }
 
   @override
   String get recentRequests => 'Senaste förfrågningar';
 
   @override
-  String get recentlyAdded => 'Nyligen tillagd';
+  String get recentlyAdded => 'Nyligen tillagt';
 
   @override
   String get trending => 'Trendigt';
@@ -5967,13 +5975,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get studios => 'Studior';
 
   @override
-  String get popularSeries => 'Populär serie';
+  String get popularSeries => 'Populära serier';
 
   @override
   String get seriesGenres => 'Seriegenrer';
 
   @override
-  String get upcomingSeries => 'Kommande serie';
+  String get upcomingSeries => 'Kommande serier';
 
   @override
   String get networks => 'Nätverk';
@@ -5985,7 +5993,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get genresAndTags => 'Genrer och taggar';
 
   @override
-  String get seerrDiscoveryRows => 'Seerr-upptäcktsrader';
+  String get seerrDiscoveryRows => 'Upptäcktsrader i Seerr';
 
   @override
   String get seerrDiscoverSliders => 'Seerr Discover reglage';
@@ -6001,11 +6009,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get showSeerrInNavigation =>
-      'Visa Seerr i navigering (kräver serverplugin)';
+      'Visa Seerr i navigeringen (kräver servertillägget)';
 
   @override
   String get seerrUnavailable =>
-      'Ej tillgänglig eftersom serverplugin Seerr-stöd är inaktiverat.';
+      'Seerr är inte tillgängligt eftersom stödet har stängts av i servertillägget.';
 
   @override
   String get nsfwFilter => 'NSFW-filter';
@@ -6018,7 +6026,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get showMissingCollectionItemsDesc =>
-      'Lägg till saknade artiklar på samlingssidorna';
+      'Visa även de objekt som saknas på samlingssidorna';
 
   @override
   String get showSeerrAvailabilityBadges => 'Visa Seerrs tillgänglighetsmärken';
@@ -6028,11 +6036,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa Seerr-statusen på affischer och säsonger i hela appen';
 
   @override
-  String get seerrBadgeStyle => 'Emblemstil';
+  String get seerrBadgeStyle => 'Märkets utseende';
 
   @override
   String get seerrBadgeStyleDescription =>
-      'Badgen placerar Seerrs prick i ett hörn. Bannern visar statusen längs affischens överkant.';
+      'Med Märke visas Seerrs statusprick i ett hörn. Med Banderoll visas statusen längs affischens överkant.';
 
   @override
   String get seerrBadgeStyleBadge => 'Märke';
@@ -6065,7 +6073,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get seerrNotifyNewMediaSubtitle =>
-      'Har något nytt lagts till i serverbiblioteket';
+      'När något nytt läggs till i serverbiblioteket';
 
   @override
   String get seerrTestNotification => 'Skicka testmeddelande';
@@ -6084,10 +6092,10 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString enheter',
+      one: '1 enhet',
     );
-    return 'Skickat till $_temp0.';
+    return 'Skickades till $_temp0.';
   }
 
   @override
@@ -6099,10 +6107,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att skicka testmeddelandet';
 
   @override
-  String get seerrPushServerStatus => 'Server Push';
+  String get seerrPushServerStatus => 'Pushaviseringar från servern';
 
   @override
-  String get seerrPushDeviceStatus => 'Push-meddelande från enheten';
+  String get seerrPushDeviceStatus => 'Pushaviseringar på enheten';
 
   @override
   String get seerrPushDeviceRegistered => 'Registrerad';
@@ -6116,7 +6124,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get discoverRows => 'Seerr-upptäcktssida';
+  String get discoverRows => 'Upptäck i Seerr';
 
   @override
   String get discoverRowsDescriptionPlugin =>
@@ -6141,7 +6149,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get openSourceLicenses => 'Open Source-licenser';
+  String get openSourceLicenses => 'Licenser för öppen källkod';
 
   @override
   String get sourceCode => 'Källkod';
@@ -6157,7 +6165,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Kontrollerar senaste skrivbordsversionen för den här plattformen';
 
   @override
-  String get youAreUpToDate => 'Du är uppdaterad.';
+  String get youAreUpToDate => 'Du har den senaste versionen.';
 
   @override
   String get couldNotCheckForUpdates =>
@@ -6190,7 +6198,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get updateNotifications => 'Uppdatera aviseringar';
+  String get updateNotifications => 'Aviseringar om uppdateringar';
 
   @override
   String get showWhenUpdatesAvailable =>
@@ -6202,7 +6210,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get readReleaseNotes => 'Läs Release Notes';
+  String get readReleaseNotes => 'Läs versionsinformationen';
 
   @override
   String get downloadingUpdate => 'Laddar ned uppdatering...';
@@ -6218,15 +6226,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get navigation => 'Navigering';
 
   @override
-  String get watchedIndicatorsBackdrops => 'Bevakade indikatorer, bakgrunder';
+  String get watchedIndicatorsBackdrops =>
+      'Markering av sett innehåll, bakgrundsbilder';
 
   @override
   String get focusColorWatchedIndicatorsBackdrops =>
-      'Fokusfärg, bevakade indikatorer, bakgrunder';
+      'Fokusfärg, markering av sett innehåll, bakgrundsbilder';
 
   @override
   String get navbarStyleToolbarAppearance =>
-      'Navbar stil, verktygsfältsknappar, utseende';
+      'Navigeringsfältets stil, knappar i verktygsfältet och utseende';
 
   @override
   String get featuredContentAppearance => 'Utvalt innehåll, utseende';
@@ -6263,7 +6272,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get seerrAvailableStatus => 'Tillgänglig';
 
   @override
-  String get seerrRequestedStatus => 'Begärde';
+  String get seerrRequestedStatus => 'Efterfrågad';
 
   @override
   String get seerrDownloading => 'Laddar ner';
@@ -6285,7 +6294,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String seerrDownloadingPercent(int percent) {
-    return 'Laddar ner · $percent%';
+    return 'Laddar ner · $percent %';
   }
 
   @override
@@ -6307,11 +6316,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get seerrNotFoundYet => 'Har inte hittats ännu';
 
   @override
-  String get seerrSearchingIndexers => 'Sökindexerare';
+  String get seerrSearchingIndexers => 'Söker hos indexerare';
 
   @override
   String seerrNotFoundYetSearched(String when) {
-    return 'Har inte hittats än · har sökts efter $when';
+    return 'Ingen träff ännu · senaste sökning: $when';
   }
 
   @override
@@ -6359,7 +6368,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get requestMore4k => 'Begär mer i 4K';
 
   @override
-  String get request => 'Begäran';
+  String get request => 'Efterfråga';
 
   @override
   String get request4k => 'Begär 4K';
@@ -6377,7 +6386,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playInMoonfin => 'Spela i Moonfin';
 
   @override
-  String get requestedByLabel => 'På begäran av';
+  String get requestedByLabel => 'Begärd av';
 
   @override
   String requestedByName(String name) {
@@ -6394,10 +6403,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get onWatchlist => 'På bevakningslistan';
 
   @override
-  String get approve => 'Godkänna';
+  String get approve => 'Godkänn';
 
   @override
-  String get declineAction => 'Nedgång';
+  String get declineAction => 'Avslå';
 
   @override
   String get similar => 'Liknande';
@@ -6416,10 +6425,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get keep => 'Hålla';
+  String get keep => 'Behåll';
 
   @override
-  String get removeRequest => 'Begäran om borttagning';
+  String get removeRequest => 'Ta bort förfrågan';
 
   @override
   String removeFailedRequestForTitle(String title) {
@@ -6468,14 +6477,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String requestSeriesOrMovie4k(String type) {
-    return 'Begär 4K $type';
+    return 'Begär $type i 4K';
   }
 
   @override
   String get submitRequest => 'Skicka in förfrågan';
 
   @override
-  String get allSeasons => 'Alla årstider';
+  String get allSeasons => 'Alla säsonger';
 
   @override
   String get seerrSeriesContinuing =>
@@ -6520,17 +6529,17 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String ageValue(int age) {
-    return 'ålder $age';
+    return '$age år';
   }
 
   @override
   String get noRequests => 'Inga förfrågningar';
 
   @override
-  String get pendingStatus => 'I avvaktan på';
+  String get pendingStatus => 'Väntar på godkännande';
 
   @override
-  String get declinedStatus => 'Avböjde';
+  String get declinedStatus => 'Avslagen';
 
   @override
   String get partiallyAvailable => 'Delvis tillgänglig';
@@ -6655,6 +6664,55 @@ class AppLocalizationsSv extends AppLocalizations {
   String get issueTypeAudio => 'Ljud';
 
   @override
+  String get issueTypeMetadata => 'Information eller bilder';
+
+  @override
+  String get issueTypeVersion => 'Fel version eller utgåva';
+
+  @override
+  String get issueDetailsOptional => 'Beskrivning (valfritt)';
+
+  @override
+  String get issueDetailsRequiredHint =>
+      'Beskriv problemet om du vill rapportera det under Övrigt.';
+
+  @override
+  String issueDetailsTooLong(int max) {
+    return 'Använd högst $max tecken.';
+  }
+
+  @override
+  String get issueReportPrivate =>
+      'Bara du och administratörerna kan se din rapport.';
+
+  @override
+  String get issueReportSharedWithTracker =>
+      'Bara du och administratörerna kan se rapporten i Silo. Rapporten skickas även med ditt namn till administratörernas ärendehanteringssystem.';
+
+  @override
+  String get issueReported => 'Problemet har rapporterats';
+
+  @override
+  String get issueReportDisabled =>
+      'Felrapportering är avstängd på den här servern.';
+
+  @override
+  String get issueReportUnavailable =>
+      'Du har inte längre tillgång till den här titeln.';
+
+  @override
+  String get issueReportQuota =>
+      'Du har för många öppna ärenden. Du kan rapportera fler problem när några av ärendena är lösta.';
+
+  @override
+  String get issueReportLater =>
+      'Du kan inte rapportera fler problem just nu. Försök igen senare.';
+
+  @override
+  String get issueReportFailed =>
+      'Det gick inte att rapportera problemet. Försök igen.';
+
+  @override
   String get whatsWrong => 'Vad är fel?';
 
   @override
@@ -6704,10 +6762,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get firstAirDateLabel => 'Första sändningsdatum';
 
   @override
-  String get revenueLabel => 'Inkomst';
+  String get revenueLabel => 'Intäkter';
 
   @override
-  String get runtimeLabel => 'Körning';
+  String get runtimeLabel => 'Speltid';
 
   @override
   String get budgetLabel => 'Budget';
@@ -6722,7 +6780,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get episodesLabel => 'Avsnitt';
 
   @override
-  String get access => 'Tillträde';
+  String get access => 'Åtkomst';
 
   @override
   String get add => 'Lägg till';
@@ -6788,7 +6846,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get next => 'Nästa';
 
   @override
-  String get path => 'Väg';
+  String get path => 'Sökväg';
 
   @override
   String get paused => 'Pausad';
@@ -6812,7 +6870,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get remote => 'Fjärrkontroll';
 
   @override
-  String get rename => 'Döpa om';
+  String get rename => 'Byt namn';
 
   @override
   String get revoke => 'Återkalla';
@@ -6824,13 +6882,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get root => 'Rot';
 
   @override
-  String get run => 'Sikt';
+  String get run => 'Kör';
 
   @override
   String get search => 'Sök';
 
   @override
-  String get select => 'Välja';
+  String get select => 'Välj';
 
   @override
   String get send => 'Skicka';
@@ -6839,7 +6897,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sessions => 'Sessioner';
 
   @override
-  String get set => 'Uppsättning';
+  String get set => 'Ange';
 
   @override
   String get status => 'Status';
@@ -6848,13 +6906,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get stop => 'Stoppa';
 
   @override
-  String get streaming => 'Streaming';
+  String get streaming => 'Strömning';
 
   @override
   String get time => 'Tid';
 
   @override
-  String get trickplay => 'Trickplay';
+  String get trickplay => 'Förhandsvisning vid spolning';
 
   @override
   String get uninstall => 'Avinstallera';
@@ -6872,13 +6930,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get unmute => 'Slå på ljudet';
 
   @override
-  String get mute => 'Ljud av';
+  String get mute => 'Stäng av ljudet';
 
   @override
   String get branding => 'Varumärke';
 
   @override
-  String get adminDrawerDashboard => 'Instrumentpanel';
+  String get adminDrawerDashboard => 'Kontrollpanel';
 
   @override
   String get adminDrawerAnalytics => 'Analys';
@@ -6911,10 +6969,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminDrawerResume => 'Återuppta';
 
   @override
-  String get adminDrawerStreaming => 'Streaming';
+  String get adminDrawerStreaming => 'Strömning';
 
   @override
-  String get adminDrawerTrickplay => 'Trickplay';
+  String get adminDrawerTrickplay => 'Förhandsvisning vid spolning';
 
   @override
   String get adminDrawerDevices => 'Enheter';
@@ -6929,7 +6987,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminDrawerApiKeys => 'API-nycklar';
 
   @override
-  String get adminDrawerBackups => 'Säkerhetskopieringar';
+  String get adminDrawerBackups => 'Säkerhetskopior';
 
   @override
   String get adminDrawerLogs => 'Loggar';
@@ -6938,16 +6996,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminDrawerScheduledTasks => 'Schemalagda uppgifter';
 
   @override
-  String get adminDrawerPlugins => 'Plugins';
+  String get adminDrawerPlugins => 'Tillägg';
 
   @override
-  String get adminDrawerRepositories => 'Förvar';
+  String get adminDrawerRepositories => 'Paketförråd';
 
   @override
   String get adminDrawerLiveTv => 'Direktsänd TV';
 
   @override
-  String get adminExitTooltip => 'Avsluta Admin';
+  String get adminExitTooltip => 'Lämna administrationen';
 
   @override
   String get adminPremiereNoteLiveTv =>
@@ -7026,7 +7084,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminEmbyFullBackup => 'Fullständig säkerhetskopiering';
 
   @override
-  String get adminEmbyLightBackups => 'Databasbackuper';
+  String get adminEmbyLightBackups => 'Säkerhetskopior av databasen';
 
   @override
   String adminEmbyBackupServerVersion(String version) {
@@ -7039,7 +7097,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get adminEmbyRestoreServerId => 'Återställ servern ID';
+  String get adminEmbyRestoreServerId => 'Återställ serverns ID';
 
   @override
   String get adminEmbyRestoreServerIdHelp =>
@@ -7051,11 +7109,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminHiddenRemotely =>
-      'Dölj inloggningsskärmarna vid fjärranslutning';
+      'Dölj användaren på inloggningsskärmen vid fjärranslutning';
 
   @override
   String get adminHiddenFromUnusedDevices =>
-      'Dölj inloggningsskärmarna på enheter där de aldrig har loggat in';
+      'Dölj användaren på inloggningsskärmen på enheter där användaren aldrig har loggat in';
 
   @override
   String get adminSimultaneousStreamLimitHelp =>
@@ -7066,11 +7124,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminAutoRemoteQuality =>
-      'Automatisk fjärrstyrningskvalitet (Mbps)';
+      'Automatisk kvalitet vid fjärruppspelning (Mbit/s)';
 
   @override
   String get adminAutoRemoteQualityHelp =>
-      'Used remotely when the player is set to auto quality. Leave empty to detect it.';
+      'Används vid fjärruppspelning när spelaren är inställd på automatisk kvalitet. Lämna tomt för automatisk identifiering.';
 
   @override
   String get adminAllowCameraUpload => 'Tillåt uppladdning via kamera';
@@ -7095,10 +7153,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Tillåt användarna att ändra sitt eget lösenord och sin profilbild';
 
   @override
-  String get adminTagMode => 'Dagsläge';
+  String get adminTagMode => 'Taggläge';
 
   @override
-  String get adminEmbyConnect => 'Emby Anslut';
+  String get adminEmbyConnect => 'Emby Connect';
 
   @override
   String get adminEmbyConnectUser =>
@@ -7109,7 +7167,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Gör det möjligt för den här användaren att logga in från vilken Emby-app som helst utan att känna till serveradressen.';
 
   @override
-  String get adminEmbyConnectLink => 'Länk';
+  String get adminEmbyConnectLink => 'Koppla konto';
 
   @override
   String get adminEmbyConnectUnlink => 'Ta bort länken';
@@ -7149,7 +7207,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminLibThumbnailEverySeconds(int count) {
-    return 'Varje $count sekunder';
+    return 'Intervall: $count sekunder';
   }
 
   @override
@@ -7184,7 +7242,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminPageDescLiveTvChannels =>
-      'Slå på och stänga av kanaler samt ställa in deras ordning';
+      'Aktivera eller inaktivera kanaler och ändra deras ordning';
 
   @override
   String get adminLiveTvChannelsEmpty =>
@@ -7198,11 +7256,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Med alternativet ”Avancerat” kan du välja och ordna hårdvarukodekerna.';
 
   @override
-  String get adminTranscodingHwDecoders => 'Rekommenderade hårdvarudekodare';
+  String get adminTranscodingHwDecoders => 'Föredragna hårdvaruavkodare';
 
   @override
-  String get adminTranscodingHwEncoders =>
-      'Rekommenderade hårdvarubaserade kodare';
+  String get adminTranscodingHwEncoders => 'Föredragna hårdvarukodare';
 
   @override
   String get adminTranscodingTempPathHelp =>
@@ -7218,7 +7275,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminTranscodingFontExtraction =>
-      'Tillåt utdragning av teckensnitt i realtid';
+      'Tillåt att inbäddade teckensnitt extraheras under uppspelning';
 
   @override
   String get adminTranscodingMaxResolution =>
@@ -7245,7 +7302,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminNetworkingLocalAddressHelp =>
-      'Den lokala adressen som servern tilldelar apparna. Lämna fältet tomt för att den ska upptäckas automatiskt.';
+      'Den lokala adress som servern uppger för appar. Lämna fältet tomt för automatisk identifiering.';
 
   @override
   String get adminNetworkingBehindProxy => 'HTTPS hanteras av en omvänd proxy';
@@ -7296,20 +7353,20 @@ class AppLocalizationsSv extends AppLocalizations {
       'Hur många videoklipp som kan spelas upp samtidigt på servern. 0 betyder att det inte finns någon begränsning.';
 
   @override
-  String get adminSyncJobsConversions => 'Konverteringsuppdrag';
+  String get adminSyncJobsConversions => 'Konverteringsjobb';
 
   @override
-  String get adminSyncJobsDownloads => 'Ladda ner jobb';
+  String get adminSyncJobsDownloads => 'Nedladdningsjobb';
 
   @override
-  String get adminSyncJobsEmpty => 'Inga lediga tjänster';
+  String get adminSyncJobsEmpty => 'Inga jobb';
 
   @override
-  String get adminSyncJobCancel => 'Avbryt uppdraget';
+  String get adminSyncJobCancel => 'Avbryt jobbet';
 
   @override
   String adminSyncJobCancelConfirm(String name) {
-    return 'Avbryt $name och ta bort den från listan?';
+    return 'Vill du avbryta jobbet $name och ta bort det från listan?';
   }
 
   @override
@@ -7329,8 +7386,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count objekt',
+      one: '1 objekt',
     );
     return '$_temp0';
   }
@@ -7361,14 +7418,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Vanligtvis händer ingenting, men då och då körs en analys som underlättar serverns sökningar. Avstängningen kan ta längre tid.';
 
   @override
-  String get adminDatabaseAnalysisLimit => 'Analys av radbegränsning';
+  String get adminDatabaseAnalysisLimit => 'Högsta antal rader att analysera';
 
   @override
   String get adminDatabaseAnalysisLimitHelp =>
       'Ungefär hur många rader av varje index som optimeringssteget läser in. Fler rader ger bättre resultat men kan göra avstängningarna långsammare.';
 
   @override
-  String get adminDatabaseVacuum => 'Rensa databasen vid nästa uppstart';
+  String get adminDatabaseVacuum => 'Kör VACUUM på databasen vid nästa start';
 
   @override
   String get adminDatabaseVacuumHelp =>
@@ -7393,10 +7450,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminCinemaIntrosLibrary =>
-      'Lägg till filmtrailers i mina bibliotek';
+      'Ta med trailrar från filmer i mina bibliotek';
 
   @override
-  String get adminCinemaIntrosLibraryHelp => 'Det behövs lokala släpvagnar.';
+  String get adminCinemaIntrosLibraryHelp => 'Kräver lokala trailrar.';
 
   @override
   String get adminCinemaIntrosCount => 'Antal trailrar som ska spelas upp';
@@ -7406,7 +7463,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminCinemaIntrosParentalHelp =>
-      'Väljer endast trailrar som har fått samma eller lägre betyg än den film som just nu visas.';
+      'Väljer bara trailrar med samma eller lägre åldersgräns än det du tittar på.';
 
   @override
   String get adminCinemaIntrosUnwatchedOnly =>
@@ -7458,7 +7515,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Gör det möjligt för servern att strömma media till DLNA-enheter.';
 
   @override
-  String get adminDlnaDefaultUser => 'Standard användare';
+  String get adminDlnaDefaultUser => 'Standardanvändare';
 
   @override
   String get adminDlnaDefaultUserHelp =>
@@ -7501,7 +7558,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminConversionsTempPathHelp =>
-      'Var lagras mediefilerna under konverteringen.';
+      'Här sparas mediefilerna under konverteringen.';
 
   @override
   String get adminConversionsFullSpeed => 'Konvertera i full fart';
@@ -7538,7 +7595,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Klistra in nyckeln från ditt e-postmeddelande från Emby Premiere.';
 
   @override
-  String get adminPremiereSaveKey => 'Spara-tangenten';
+  String get adminPremiereSaveKey => 'Spara nyckeln';
 
   @override
   String get adminPremiereRemoveKey => 'Ta bort nyckel';
@@ -7569,7 +7626,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get embyPremiereSaveAnyway => 'Spara ändå';
 
   @override
-  String get embyPremiereEnterKey => 'Enter-tangenten';
+  String get embyPremiereEnterKey => 'Ange nyckeln';
 
   @override
   String get adminPremiereNote =>
@@ -7577,17 +7634,17 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name Id';
+    return 'ID för $name';
   }
 
   @override
   String get adminExternalIdTypePerson => 'Person';
 
   @override
-  String get adminExternalIdTypeArtist => 'Konstnär';
+  String get adminExternalIdTypeArtist => 'Artist';
 
   @override
-  String get adminExternalIdTypeAlbumArtist => 'Album Artist';
+  String get adminExternalIdTypeAlbumArtist => 'Albumartist';
 
   @override
   String get adminExternalIdTypeOtherArtist => 'Andra artister';
@@ -7607,7 +7664,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Ändringar av metadatainställningarna gäller för nytt innehåll. För att uppdatera befintligt innehåll kan du uppdatera det från dess detaljsida eller uppdatera biblioteket.';
 
   @override
-  String get adminLibFetcherSettings => 'Inställningar för Fetcher';
+  String get adminLibFetcherSettings => 'Inställningar för metadatahämtning';
 
   @override
   String adminLibImageOptionsTitle(String type) {
@@ -7618,7 +7675,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminLibFetchImages => 'Hämta bilder';
 
   @override
-  String get adminLibMaxBackdrops => 'Högsta antal bakgrunder per artikel';
+  String get adminLibMaxBackdrops => 'Högsta antal bakgrundsbilder per objekt';
 
   @override
   String get adminLibMinBackdropWidth =>
@@ -7628,10 +7685,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminImageTypeArt => 'Clearart';
 
   @override
-  String get adminImageTypeBox => 'Låda';
+  String get adminImageTypeBox => 'Förpackning';
 
   @override
-  String get adminImageTypeBoxRear => 'Låda (baksida)';
+  String get adminImageTypeBoxRear => 'Förpackning (baksida)';
 
   @override
   String get adminImageTypeDisc => 'Skiva';
@@ -7656,7 +7713,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminMetadataFieldArtists => 'Artister';
 
   @override
-  String get adminMetadataFieldAlbumArtists => 'Artister på albumet';
+  String get adminMetadataFieldAlbumArtists => 'Albumartister';
 
   @override
   String get adminMetadataFieldAlbum => 'Album';
@@ -7680,7 +7737,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminMetadataFieldAirTime => 'Sändningstid';
 
   @override
-  String get adminMetadataFieldRuntime => 'Körtid i minuter';
+  String get adminMetadataFieldRuntime => 'Speltid i minuter';
 
   @override
   String get adminMetadataFieldPlaceOfBirth => 'Födelseort';
@@ -7721,16 +7778,15 @@ class AppLocalizationsSv extends AppLocalizations {
       'Ange ett namn eller ett externt ID.';
 
   @override
-  String get adminLibMetadataReaders => 'Metadatalesare';
+  String get adminLibMetadataReaders => 'Metadataläsare';
 
   @override
   String adminLibSimilarProvidersFor(String type) {
-    return 'Leverantörer av liknande produkter: $type';
+    return 'Källor till förslag på liknande objekt: $type';
   }
 
   @override
-  String get adminLibMediaSegmentProviders =>
-      'Leverantörer inom mediesegmentet';
+  String get adminLibMediaSegmentProviders => 'Källor för mediesegment';
 
   @override
   String get adminLibEnableLibrary => 'Aktivera biblioteket';
@@ -7760,7 +7816,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Objekt som ska uteslutas vid taggdelning, ett per rad.';
 
   @override
-  String get adminLibDownloadLanguages => 'Ladda ner språk';
+  String get adminLibDownloadLanguages => 'Språk för nedladdning';
 
   @override
   String get adminLibraryFolderRequired =>
@@ -7777,7 +7833,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminDeleteLibraryLocations =>
-      'Följande mediefiler kommer att tas bort från biblioteket:';
+      'Följande sökvägar tas bort från biblioteket:';
 
   @override
   String get adminRefreshMode => 'Uppdateringsläge';
@@ -7798,23 +7854,23 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminActivityCount(String shown, String total) {
-    return '$shown of $total';
+    return '$shown av $total';
   }
 
   @override
-  String get adminLiveTvTabSources => 'Stämapparater och guide';
+  String get adminLiveTvTabSources => 'Tv-mottagare och programguide';
 
   @override
   String get adminLiveTvTabRecordings => 'Inspelningar';
 
   @override
-  String get adminLiveTvAddTuner => 'Lägg till en tuner';
+  String get adminLiveTvAddTuner => 'Lägg till tv-mottagare';
 
   @override
-  String get adminLiveTvEditTuner => 'Redigera tunerenheten';
+  String get adminLiveTvEditTuner => 'Redigera tv-mottagare';
 
   @override
-  String get adminLiveTvTunerType => 'Typ av tuner';
+  String get adminLiveTvTunerType => 'Typ av tv-mottagare';
 
   @override
   String get adminLiveTvDetectDevices => 'Hitta mina enheter';
@@ -7826,24 +7882,25 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminLiveTvDrmNote => 'Kanaler med DRM importeras inte.';
 
   @override
-  String get adminLiveTvTunerSaved => 'Tuner sparad';
+  String get adminLiveTvTunerSaved => 'Tv-mottagaren har sparats';
 
   @override
-  String get adminLiveTvDeleteTuner => 'ete tuner enhet';
+  String get adminLiveTvDeleteTuner => 'Ta bort tv-mottagare';
 
   @override
   String get adminLiveTvDeleteTunerConfirm =>
-      'Är du säker på att du vill ta bort den här tunern?';
+      'Vill du ta bort den här tv-mottagaren?';
 
   @override
-  String get adminLiveTvDeleteProvider => 'Ta bort guide-leverantör';
+  String get adminLiveTvDeleteProvider => 'Ta bort leverantör av programguide';
 
   @override
   String get adminLiveTvDeleteProviderConfirm =>
-      'Är du säker på att du vill ta bort den här guide-leverantören?';
+      'Vill du ta bort den här leverantören av programguiden?';
 
   @override
-  String get adminLiveTvProviderSaved => 'Leverantör av reseguider sparad';
+  String get adminLiveTvProviderSaved =>
+      'Leverantören av programguiden har sparats';
 
   @override
   String get adminLiveTvAddProvider => 'Lägg till leverantör';
@@ -7852,7 +7909,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminLiveTvRefreshGuide => 'Uppdatera guidens data';
 
   @override
-  String get adminLiveTvMapChannels => 'Kartkanaler';
+  String get adminLiveTvMapChannels => 'Koppla kanaler';
 
   @override
   String get adminLiveTvNoTunerChannels => 'Inga kanaler hittades';
@@ -7870,7 +7927,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminLiveTvSdSignIn => 'Logga in';
 
   @override
-  String get adminLiveTvSdLineup => 'Spelarlista';
+  String get adminLiveTvSdLineup => 'Kanalutbud';
 
   @override
   String get adminLiveTvSdSelectLineup =>
@@ -7885,33 +7942,33 @@ class AppLocalizationsSv extends AppLocalizations {
       'Ju fler dagar du väljer, desto längre fram i tiden kan du planera och se fler program, men nedladdningen tar längre tid. Funktionen ”Automatisk” väljer ett värde utifrån antalet kanaler.';
 
   @override
-  String get adminLiveTvRecordingPath => 'ding-banan';
+  String get adminLiveTvRecordingPath => 'Standardsökväg för inspelningar';
 
   @override
   String get adminLiveTvRecordingPathHelp =>
       'Där inspelningarna sparas. Om fältet är tomt används serverns programdatamapp.';
 
   @override
-  String get adminLiveTvStartWhenPossible => 'Börja så snart det går';
+  String get adminLiveTvStartWhenPossible => 'Starta om möjligt';
 
   @override
-  String get adminLiveTvStopWhenPossible => 'Stanna när det är möjligt';
+  String get adminLiveTvStopWhenPossible => 'Stoppa om möjligt';
 
   @override
   String get adminLiveTvMinutesBefore => 'minuter före';
 
   @override
-  String get adminLiveTvMinutesAfter => 'några minuter efter';
+  String get adminLiveTvMinutesAfter => 'minuter efter';
 
   @override
-  String get adminLiveTvSectionGuide => 'Guidedata';
+  String get adminLiveTvSectionGuide => 'Programguidedata';
 
   @override
   String get adminLiveTvSectionDefaultRecording =>
       'Standardinställningar för inspelning';
 
   @override
-  String get adminLiveTvSectionMetadata => 'Registrering av metadata';
+  String get adminLiveTvSectionMetadata => 'Metadata för inspelningar';
 
   @override
   String adminUserLastActivity(String time) {
@@ -7922,7 +7979,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminCurrentPassword => 'Nuvarande lösenord';
 
   @override
-  String get adminChannelAccess => 'Tillgång till kanalen';
+  String get adminChannelAccess => 'Kanalåtkomst';
 
   @override
   String get adminDeviceAccess => 'Enhetsåtkomst';
@@ -7951,7 +8008,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminPlayMethodRemux => 'Remuxning';
 
   @override
-  String get adminPlayMethodDirectStream => 'Direktsändning';
+  String get adminPlayMethodDirectStream => 'Direktströmning';
 
   @override
   String get adminPlayMethodDirectPlay => 'Direktuppspelning';
@@ -7982,14 +8039,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminTaskLastRan(String time, String duration) {
-    return 'Senast kördes $time, att ta $duration.';
+    return 'Senaste körning: $time. Tidsåtgång: $duration.';
   }
 
   @override
   String get adminTaskResultFailed => 'Misslyckades';
 
   @override
-  String get adminTaskResultCancelled => 'Inställt';
+  String get adminTaskResultCancelled => 'Avbruten';
 
   @override
   String get adminTaskResultAborted =>
@@ -7997,7 +8054,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminDurationSecondsShort(String seconds) {
-    return '${seconds}s';
+    return '$seconds s';
   }
 
   @override
@@ -8009,12 +8066,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminTaskTriggerEveryMinutes(String minutes) {
-    return 'Varje $minutes minuter';
+    return 'Intervall: $minutes minuter';
   }
 
   @override
   String adminTaskTriggerEveryHours(String hours) {
-    return 'Varje $hours timmar';
+    return 'Intervall: $hours timmar';
   }
 
   @override
@@ -8028,7 +8085,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get adminTimeLimitHours => 'Tidsfrist (hours)';
+  String get adminTimeLimitHours => 'Tidsgräns (timmar)';
 
   @override
   String get adminTranscodingDecodingFor => 'Aktivera hårdvaruavkodning för';
@@ -8048,21 +8105,21 @@ class AppLocalizationsSv extends AppLocalizations {
       'Den version av FFmpeg som servern kör. Den konfigureras på servern, inte här.';
 
   @override
-  String get adminTranscodingAudioSeek => 'Strategi för ljudsökning';
+  String get adminTranscodingAudioSeek => 'Hantering av ljud vid spolning';
 
   @override
   String get adminTranscodingAudioSeekHelp =>
       'Hur servern hanterar ljudet när du hoppar framåt eller bakåt i en HLS-ström.';
 
   @override
-  String get adminTranscodingTrimCopiedAudio => 'Klippa det kopierade ljudet';
+  String get adminTranscodingTrimCopiedAudio => 'Trimma det kopierade ljudet';
 
   @override
   String get adminTranscodingTranscodeAudio => 'Omkoda ljud';
 
   @override
   String get adminResumeMinAudiobookMinutes =>
-      'Minsta längd för en ljudboks sammanfattning (minuter)';
+      'Minsta uppspelade tid för att återuppta en ljudbok (minuter)';
 
   @override
   String get adminResumeMinAudiobookHelp =>
@@ -8070,7 +8127,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminResumeAudiobookRemaining =>
-      'Återstående tid för ljudboken innan den fortsätter';
+      'Minsta återstående tid för att återuppta en ljudbok (minuter)';
 
   @override
   String get adminResumeAudiobookRemainingHelp =>
@@ -8108,7 +8165,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Brandväggs- och proxyinställningar';
 
   @override
-  String get adminNetworkingLocalHttpPort => 'Lokalt HTTP-portnummerr';
+  String get adminNetworkingLocalHttpPort => 'Lokalt HTTP-portnummer';
 
   @override
   String get adminNetworkingLocalHttpPortHelp =>
@@ -8254,7 +8311,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminLogWatch => 'Titta';
 
   @override
-  String get adminLogStopWatching => 'Sluta titta';
+  String get adminLogStopWatching => 'Sluta följa loggen';
 
   @override
   String get adminPluginInstallConfirmTitle =>
@@ -8305,10 +8362,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Mappar, skannrar och verktyg för hämtning av metadata';
 
   @override
-  String get adminPageDescDisplay => 'Hur biblioteken visar sig för användarna';
+  String get adminPageDescDisplay => 'Hur biblioteken visas för användarna';
 
   @override
-  String get adminPageDescMetadata => 'Standard språk, land och bilder';
+  String get adminPageDescMetadata =>
+      'Standardinställningar för språk, land och bilder';
 
   @override
   String get adminPageDescNfo => 'Läsa och spara NFO-filer i Kodi';
@@ -8330,8 +8388,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Begränsning av bithastigheten vid fjärranslutning';
 
   @override
-  String get adminPageDescTrickplay =>
-      'Sök efter förhandsgranskningsminiatyrer';
+  String get adminPageDescTrickplay => 'Förhandsvisningsbilder vid spolning';
 
   @override
   String get adminPageDescUsers => 'Konton, åtkomst och föräldrakontroll';
@@ -8356,11 +8413,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminPageDescPlugins => 'Installerade tillägg och katalogen';
 
   @override
-  String get adminPageDescRepositories => 'Varifrån kommer tillägg';
+  String get adminPageDescRepositories => 'Källor för tillägg';
 
   @override
   String get adminPageDescBackups =>
-      'Skapa och återställa säkerhetskopior av servern';
+      'Skapa och återställ säkerhetskopior av servern';
 
   @override
   String get adminPageDescLogs => 'Serverloggfiler';
@@ -8380,10 +8437,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminUnsavedChanges => 'Osparade ändringar';
 
   @override
-  String get adminDiscard => 'Kasta';
+  String get adminDiscard => 'Förkasta';
 
   @override
-  String get adminLeaveTitle => 'Vill du avbryta de osparade ändringarna?';
+  String get adminLeaveTitle => 'Vill du förkasta de osparade ändringarna?';
 
   @override
   String get adminLeaveMessage =>
@@ -8394,27 +8451,27 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminDashboardLoadFailed =>
-      'Det gick inte att läsa in instrumentpanelen';
+      'Det gick inte att läsa in kontrollpanelen';
 
   @override
-  String get adminMediaOverview => 'Mediaöversikt';
+  String get adminMediaOverview => 'Medieöversikt';
 
   @override
   String get adminMediaTotalsError =>
-      'Det gick inte att ladda serverns mediatotal.';
+      'Det gick inte att läsa in totalsiffrorna för serverns medieinnehåll.';
 
   @override
   String get adminMediaOverviewSubtitle =>
-      'En snabb läsning om hur mycket innehåll som finns på denna server.';
+      'Här ser du hur mycket innehåll som finns på servern.';
 
   @override
   String adminPluginUpdatesAvailable(int count) {
-    return 'Pluginuppdateringar tillgängliga: $count';
+    return 'Tillgängliga tilläggsuppdateringar: $count';
   }
 
   @override
   String adminPluginsRequiringRestart(int count) {
-    return 'Plugins som kräver omstart: $count';
+    return 'Tillägg som kräver omstart: $count';
   }
 
   @override
@@ -8423,10 +8480,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get analyticsMediaDistribution => 'Mediedistribution';
+  String get analyticsMediaDistribution => 'Fördelning av medieinnehåll';
 
   @override
-  String get analyticsVideoCodecs => 'Videocodec';
+  String get analyticsVideoCodecs => 'Videokodekar';
 
   @override
   String get analyticsAudioCodecs => 'Ljudkodekar';
@@ -8459,7 +8516,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminRestartPending => 'Omstart väntar';
 
   @override
-  String get adminServerPaths => 'Servervägar';
+  String get adminServerPaths => 'Sökvägar på servern';
 
   @override
   String get adminServerActions => 'Serveråtgärder';
@@ -8468,7 +8525,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminRestartServer => 'Starta om servern';
 
   @override
-  String get adminShutdownServer => 'Stäng av server';
+  String get adminShutdownServer => 'Stäng av servern';
 
   @override
   String get adminLibraryScanStarted => 'Biblioteksskanning startade';
@@ -8498,7 +8555,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminRecentActivity => 'Senaste aktivitet';
 
   @override
-  String get adminNoRecentActivity => 'Ingen senaste aktivitet';
+  String get adminNoRecentActivity => 'Ingen aktivitet på sistone';
 
   @override
   String adminCommandFailed(String error) {
@@ -8515,13 +8572,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminSetVolume => 'Ställ in volym';
 
   @override
-  String get sessionPrev => 'Föreg';
+  String get sessionPrev => 'Föregående';
 
   @override
   String get sessionRewind => 'Spola tillbaka';
 
   @override
-  String get sessionForward => 'Framåt';
+  String get sessionForward => 'Spola framåt';
 
   @override
   String get sessionNext => 'Nästa';
@@ -8551,13 +8608,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get audioCodec => 'Ljudcodec';
 
   @override
-  String get hwAccel => 'HW-accel';
+  String get hwAccel => 'Hårdvaruacceleration';
 
   @override
-  String get completion => 'Komplettering';
+  String get completion => 'Uppspelad andel';
 
   @override
-  String get adminClearDates => 'Klara datum';
+  String get adminClearDates => 'Rensa datum';
 
   @override
   String get adminActivitySeverityAll => 'Alla allvarlighetsgrader';
@@ -8616,7 +8673,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminDevicesDeletedPartial(int count) {
-    return 'Vissa enheter togs bort; $count kunde inte tas bort.';
+    return 'Några enheter togs bort. Antal som inte kunde tas bort: $count.';
   }
 
   @override
@@ -8699,7 +8756,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminLibraryLoadFailed => 'Det gick inte att läsa in biblioteket';
 
   @override
-  String get adminNoMediaPaths => 'Inga mediasökvägar har konfigurerats';
+  String get adminNoMediaPaths => 'Inga sökvägar till medier har angetts';
 
   @override
   String get adminAddPath => 'Lägg till sökväg';
@@ -8714,10 +8771,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminMetadataLanguageHint => 'till exempel sv, de, fr';
 
   @override
-  String get adminMetadataCountryCode => 'Metadata landskod';
+  String get adminMetadataCountryCode => 'Landskod för metadata';
 
   @override
-  String get adminMetadataCountryHint => 'till exempel USA, DE, FR';
+  String get adminMetadataCountryHint => 'till exempel SE, FI, US';
 
   @override
   String get adminLibraryTabPaths => 'Sökvägar';
@@ -8934,15 +8991,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminLibTrickplayExtraction =>
-      'Aktivera extrahering av trickplay-bilder';
+      'Skapa förhandsvisningsbilder för spolning';
 
   @override
   String get adminLibTrickplayDuringScan =>
-      'Extrahera trickplay-bilder under biblioteksgenomsökningen';
+      'Skapa förhandsvisningsbilder för spolning när biblioteket genomsöks';
 
   @override
   String get adminLibSaveTrickplayWithMedia =>
-      'Spara trickplay-bilder i mediemapparna';
+      'Spara förhandsvisningsbilder för spolning i mediemapparna';
 
   @override
   String get adminLibAutomaticSeriesGrouping =>
@@ -8975,7 +9032,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminLibraryName => 'Bibliotekets namn';
 
   @override
-  String get adminSelectedPaths => 'Valda vägar:';
+  String get adminSelectedPaths => 'Valda sökvägar:';
 
   @override
   String get adminCreateLibrary => 'Skapa bibliotek';
@@ -9046,7 +9103,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get adminPasswordsMismatch => 'Lösenord stämmer inte överens';
+  String get adminPasswordsMismatch => 'Lösenorden stämmer inte överens';
 
   @override
   String adminFailed(String error) {
@@ -9060,7 +9117,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminDeleteUser => 'Ta bort användare';
 
   @override
-  String get admin => 'Administration';
+  String get admin => 'Administratör';
 
   @override
   String get adminFullAccessWarning =>
@@ -9082,7 +9139,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminAllowVideoTranscoding => 'Tillåt videoomkodning';
 
   @override
-  String get adminAllowRemuxing => 'Tillåt återmixning';
+  String get adminAllowRemuxing =>
+      'Tillåt byte av behållarformat utan omkodning';
 
   @override
   String get adminForceRemoteTranscoding => 'Tvinga omkodning av fjärrkälla';
@@ -9104,16 +9162,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminAllowRemoteAccess => 'Tillåt fjärråtkomst';
 
   @override
-  String get adminLeaveEmptyNoLimit => 'Lämna tomt utan gräns';
+  String get adminLeaveEmptyNoLimit => 'Lämna tomt för obegränsat';
 
   @override
   String get adminMaxActiveSessions => 'Max aktiva sessioner';
 
   @override
-  String get adminAllowLiveTvAccess => 'Tillåt live-TV-åtkomst';
+  String get adminAllowLiveTvAccess => 'Tillåt åtkomst till direktsänd tv';
 
   @override
-  String get adminAllowLiveTvManagement => 'Tillåt direktsänd TV-hantering';
+  String get adminAllowLiveTvManagement => 'Tillåt hantering av direktsänd tv';
 
   @override
   String get adminAllowCollectionManagement => 'Tillåt samlingshantering';
@@ -9122,7 +9180,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminAllowSubtitleManagement => 'Tillåt undertexthantering';
 
   @override
-  String get adminAllowLyricManagement => 'Tillåt texthantering';
+  String get adminAllowLyricManagement => 'Tillåt hantering av låttexter';
 
   @override
   String get adminEnableAllLibraryAccess =>
@@ -9194,7 +9252,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminUnratedMusic => 'Musik';
 
   @override
-  String get adminUnratedTrailer => 'Trailers';
+  String get adminUnratedTrailer => 'Trailrar';
 
   @override
   String get adminUnratedSeries => 'Serier';
@@ -9274,11 +9332,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminLoginAttemptsBeforeLockout =>
-      'Högsta antal misslyckade inloggningsförsök före utelåsning';
+      'Högsta antal misslyckade inloggningsförsök innan kontot låses';
 
   @override
   String get adminLoginAttemptsHint =>
-      'Ange 0 för standardvärdet, eller -1 för att inaktivera utelåsning.';
+      'Ange 0 för standardvärdet eller -1 för att stänga av kontolåsning.';
 
   @override
   String get adminSyncPlayAccess => 'SyncPlay-åtkomst';
@@ -9332,7 +9390,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminApiKeyCreatedNoToken =>
-      'Nyckel skapad framgångsrikt. Servern returnerade inte token. Kontrollera serverns API-nycklar.';
+      'Nyckeln skapades, men servern skickade inte tillbaka någon åtkomsttoken. Kontrollera serverns API-nycklar.';
 
   @override
   String get adminKeyCopied => 'Nyckel kopierad till urklipp';
@@ -9397,13 +9455,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminBackupSubtitles => 'Undertexter';
 
   @override
-  String get adminBackupTrickplay => 'Trickplay-bilder';
+  String get adminBackupTrickplay => 'Förhandsvisningsbilder för spolning';
 
   @override
   String get adminCreatingBackup => 'Skapar säkerhetskopia...';
 
   @override
-  String get adminBackupCreated => 'Säkerhetskopieringen har skapats';
+  String get adminBackupCreated => 'Säkerhetskopian har skapats';
 
   @override
   String adminBackupCreateFailed(String error) {
@@ -9412,7 +9470,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminBackupPathMissing =>
-      'Säkerhetskopieringsväg saknas i serversvar';
+      'Sökvägen till säkerhetskopian saknas i serversvaret';
 
   @override
   String adminBackupManifest(String name) {
@@ -9449,7 +9507,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminViewDetails => 'Visa detaljer';
 
   @override
-  String get restore => 'Återställa';
+  String get restore => 'Återställ';
 
   @override
   String get adminLogsLoadFailed => 'Det gick inte att läsa in serverloggar';
@@ -9482,7 +9540,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminSearchInLog => 'Sök i logg';
 
   @override
-  String get adminNoMatchingLines => 'Inga matchande linjer';
+  String get adminNoMatchingLines => 'Inga matchande rader';
 
   @override
   String adminTasksLoadFailed(String error) {
@@ -9525,41 +9583,41 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get adminLastExecution => 'Senaste avrättningen';
+  String get adminLastExecution => 'Senaste körning';
 
   @override
   String get adminTriggers => 'Utlösare';
 
   @override
-  String get adminAddTrigger => 'Lägg till trigger';
+  String get adminAddTrigger => 'Lägg till utlösare';
 
   @override
   String get adminNoTriggers => 'Inga utlösare har konfigurerats';
 
   @override
-  String get adminTriggerType => 'Triggertyp';
+  String get adminTriggerType => 'Typ av utlösare';
 
   @override
   String get adminNoLimit => 'Ingen gräns';
 
   @override
   String adminHours(String hours) {
-    return '$hours timme/timmar';
+    return '$hours tim';
   }
 
   @override
   String get adminDayOfWeek => 'Veckodag';
 
   @override
-  String get adminSearchPlugins => 'Sök plugins...';
+  String get adminSearchPlugins => 'Sök efter tillägg…';
 
   @override
   String adminPluginToggleFailed(String error) {
-    return 'Kunde inte växla pluginet: $error';
+    return 'Kunde inte ändra tilläggets aktiveringsstatus: $error';
   }
 
   @override
-  String get adminUninstallPlugin => 'Avinstallera plugin';
+  String get adminUninstallPlugin => 'Avinstallera tillägg';
 
   @override
   String adminUninstallPluginConfirm(String name) {
@@ -9568,7 +9626,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminPluginUninstallFailed(String error) {
-    return 'Kunde inte avinstallera pluginet: $error';
+    return 'Kunde inte avinstallera tillägget: $error';
   }
 
   @override
@@ -9583,14 +9641,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminPluginsLoadFailed(String error) {
-    return 'Kunde inte läsa in plugins: $error';
+    return 'Kunde inte läsa in tilläggen: $error';
   }
 
   @override
-  String get adminNoPluginsMatchSearch => 'Inga plugins matchar din sökning';
+  String get adminNoPluginsMatchSearch => 'Inga tillägg matchar sökningen';
 
   @override
-  String get adminNoPluginsInstalled => 'Inga plugins installerade';
+  String get adminNoPluginsInstalled => 'Inga tillägg installerade';
 
   @override
   String adminInstallUpdate(String version) {
@@ -9613,10 +9671,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminExperimentalWarning =>
-      'Integrering av plugininställningar är fortfarande experimentell. Vissa inställningssidor kanske inte återges korrekt.';
+      'Stödet för tilläggsinställningar är fortfarande experimentellt. Vissa inställningssidor kan visas fel.';
 
   @override
-  String get continueAction => 'Fortsätta';
+  String get continueAction => 'Fortsätt';
 
   @override
   String adminPluginRemoveAfterRestart(String name) {
@@ -9635,11 +9693,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminPluginLoadFailed(String error) {
-    return 'Kunde inte läsa in pluginet: $error';
+    return 'Kunde inte läsa in tillägget: $error';
   }
 
   @override
-  String get adminPluginNotFound => 'Plugin hittades inte';
+  String get adminPluginNotFound => 'Tillägget hittades inte';
 
   @override
   String adminPluginVersion(String version) {
@@ -9647,10 +9705,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get adminEnablePlugin => 'Aktivera plugin';
+  String get adminEnablePlugin => 'Aktivera tillägg';
 
   @override
-  String get adminPluginSettingsPage => 'Inställningssida för plugin';
+  String get adminPluginSettingsPage => 'Tilläggets inställningssida';
 
   @override
   String get adminRevisionHistory => 'Revisionshistorik';
@@ -9659,7 +9717,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminNoChangelog => 'Ingen ändringslogg tillgänglig.';
 
   @override
-  String get adminRemoveRepository => 'Ta bort repository';
+  String get adminRemoveRepository => 'Ta bort paketförråd';
 
   @override
   String adminRemoveRepositoryConfirm(String name) {
@@ -9668,19 +9726,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminRepositoriesSaveFailed(String error) {
-    return 'Kunde inte spara arkiven: $error';
+    return 'Kunde inte spara paketförråden: $error';
   }
 
   @override
   String adminRepositoriesLoadFailed(String error) {
-    return 'Kunde inte läsa in arkiven: $error';
+    return 'Kunde inte läsa in paketförråden: $error';
   }
 
   @override
-  String get adminRepositoryNameHint => 'till exempel Jellyfin Stabil';
+  String get adminRepositoryNameHint => 'till exempel Jellyfin Stable';
 
   @override
-  String get adminRepositoryUrl => 'Arkivets URL';
+  String get adminRepositoryUrl => 'Paketförrådets webbadress';
 
   @override
   String get adminAddEntry => 'Lägg till post';
@@ -9690,7 +9748,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminPluginSettingsLoadFailed(String error) {
-    return 'Kunde inte läsa in plugininställningarna: $error';
+    return 'Kunde inte läsa in tilläggsinställningarna: $error';
   }
 
   @override
@@ -9714,17 +9772,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminPreferredMetadataCountry => 'Önskat land för metadata';
 
   @override
-  String get adminCachePath => 'Cache-väg';
+  String get adminCachePath => 'Sökväg till cachen';
 
   @override
   String get adminMetadataPath => 'Metadatasökväg';
 
   @override
-  String get adminLibraryScanConcurrency => 'Biblioteksskanning samtidigt';
+  String get adminLibraryScanConcurrency =>
+      'Antal samtidiga biblioteksgenomsökningar';
 
   @override
   String get adminParallelImageEncodingLimit =>
-      'Gräns för kodning av parallella bilder';
+      'Högsta antal samtidiga bildkodningar';
 
   @override
   String get adminSlowResponseThreshold => 'Tröskel för långsamt svar (ms)';
@@ -9751,15 +9810,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminStreamingLoadFailed =>
-      'Det gick inte att läsa in streaminginställningar';
+      'Det gick inte att läsa in strömningsinställningarna';
 
   @override
   String get adminStreamingDescription =>
-      'Ställ in globala bithastighetsgränser för streaming för fjärranslutningar.';
+      'Ange en gemensam gräns för bithastigheten vid strömning till fjärrklienter.';
 
   @override
   String get adminRemoteBitrateLimitMbps =>
-      'Fjärrklientbithastighetsgräns (Mbps)';
+      'Högsta bithastighet för fjärrklienter (Mbit/s)';
 
   @override
   String get adminLeaveEmptyForUnlimited => 'Lämna tomt eller 0 för obegränsat';
@@ -9781,45 +9840,45 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminEnableHardwareDecoding => 'Aktivera hårdvaruavkodning för:';
 
   @override
-  String get adminEncodingThreads => 'Kodning av trådar';
+  String get adminEncodingThreads => 'Antal kodningstrådar';
 
   @override
   String get adminAutomatic => '0 = automatisk';
 
   @override
-  String get adminTranscodingTempPath => 'Omkodning av temp sökväg';
+  String get adminTranscodingTempPath =>
+      'Sökväg för tillfälliga omkodningsfiler';
 
   @override
   String get adminEnableFallbackFont => 'Aktivera reservteckensnitt';
 
   @override
-  String get adminFallbackFontPath => 'Alternativ teckensnittssökväg';
+  String get adminFallbackFontPath => 'Sökväg till reservteckensnitt';
 
   @override
   String get adminAllowSegmentDeletion => 'Tillåt radering av segment';
 
   @override
-  String get adminSegmentKeepSeconds => 'Segmentbehåll (sekunder)';
+  String get adminSegmentKeepSeconds => 'Tid att behålla segment (sekunder)';
 
   @override
-  String get adminThrottleBuffering => 'Gasspjällsbuffring';
+  String get adminThrottleBuffering => 'Begränsa buffring';
 
   @override
   String get adminTrickplayLoadFailed =>
-      'Det gick inte att läsa in trickplay-inställningar';
+      'Det gick inte att läsa in inställningarna för förhandsvisning vid spolning';
 
   @override
   String get adminEnableHardwareAcceleration => 'Aktivera hårdvaruacceleration';
 
   @override
-  String get adminEnableKeyFrameExtraction =>
-      'Aktivera extrahering av endast nyckelram';
+  String get adminEnableKeyFrameExtraction => 'Extrahera endast nyckelbilder';
 
   @override
   String get adminKeyFrameSubtitle => 'Snabbare men lägre noggrannhet';
 
   @override
-  String get adminScanBehavior => 'Skanna beteende';
+  String get adminScanBehavior => 'Beteende vid genomsökning';
 
   @override
   String get adminProcessPriority => 'Processprioritet';
@@ -9831,49 +9890,51 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminIntervalMs => 'Intervall (ms)';
 
   @override
-  String get adminCaptureFrameSubtitle => 'Hur ofta ska man fånga ramar';
+  String get adminCaptureFrameSubtitle => 'Hur ofta bildrutor hämtas';
 
   @override
-  String get adminWidthResolutions => 'Breddupplösningar';
+  String get adminWidthResolutions => 'Bildbredder';
 
   @override
-  String get adminTileWidth => 'Kakel bredd';
+  String get adminTileWidth => 'Rutbredd';
 
   @override
-  String get adminTileHeight => 'Kakelhöjd';
+  String get adminTileHeight => 'Ruthöjd';
 
   @override
   String get adminQualitySubtitle =>
       'Lägre värden = bättre kvalitet, större filer';
 
   @override
-  String get adminProcessThreads => 'Bearbeta trådar';
+  String get adminProcessThreads => 'Antal bearbetningstrådar';
 
   @override
   String get adminResumeLoadFailed =>
-      'Det gick inte att läsa in inställningarna för återuppta';
+      'Det gick inte att läsa in inställningarna för att återuppta uppspelning';
 
   @override
   String get adminResumeDescription =>
       'Konfigurera när innehåll ska markeras som delvis uppspelat eller helt uppspelat.';
 
   @override
-  String get adminMinResumePercentage => 'Lägsta andel återanvändning';
+  String get adminMinResumePercentage =>
+      'Lägsta uppspelade andel för att återuppta';
 
   @override
   String get adminMinResumeSubtitle =>
-      'Innehåll måste spelas förbi denna procentsats för att spara framsteg';
+      'Uppspelningspositionen sparas först när den här andelen har passerats';
 
   @override
-  String get adminMaxResumePercentage => 'Maximal återuppta procent';
+  String get adminMaxResumePercentage =>
+      'Högsta uppspelade andel för att återuppta';
 
   @override
   String get adminMaxResumeSubtitle =>
-      'Innehållet anses vara fullt uppspelat efter denna procentandel';
+      'När den här andelen har passerats markeras innehållet som färdigspelat';
 
   @override
   String get adminMinResumeDuration =>
-      'Minsta återuppta varaktighet (sekunder)';
+      'Minsta speltid för att kunna återuppta (sekunder)';
 
   @override
   String get adminMinResumeDurationSubtitle =>
@@ -9881,11 +9942,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminMinAudiobookResume =>
-      'Minsta procentsats för återuppta ljudbok';
+      'Lägsta uppspelade andel för att återuppta en ljudbok';
 
   @override
   String get adminMaxAudiobookResume =>
-      'Maximal procentandel för återuppta ljudbok';
+      'Högsta uppspelade andel för att återuppta en ljudbok';
 
   @override
   String get adminNetworkingLoadFailed =>
@@ -9899,7 +9960,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminEnableRemoteAccess => 'Aktivera fjärråtkomst';
 
   @override
-  String get ports => 'Hamnar';
+  String get ports => 'Portar';
 
   @override
   String get adminHttpPort => 'HTTP-port';
@@ -9908,7 +9969,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminHttpsPort => 'HTTPS-port';
 
   @override
-  String get adminPublicHttpsPort => 'Offentlig HTTPS-port';
+  String get adminPublicHttpsPort => 'Publik HTTPS-port';
 
   @override
   String get adminBaseUrl => 'Bas-URL';
@@ -9929,22 +9990,22 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminLocalNetworkAddresses => 'Lokala nätverksadresser';
 
   @override
-  String get adminKnownProxies => 'Kända ombud';
+  String get adminKnownProxies => 'Kända proxyservrar';
 
   @override
-  String get adminRemoteIpFilter => 'Fjärr IP-filter';
+  String get adminRemoteIpFilter => 'Filter för externa IP-adresser';
 
   @override
-  String get adminRemoteIpFilterEntries => 'Fjärrstyrt IP-filter';
+  String get adminRemoteIpFilterEntries => 'Filter för externa IP-adresser';
 
   @override
   String get adminCertificatePath => 'Certifikatsökväg';
 
   @override
-  String get whitelist => 'Vitlista';
+  String get whitelist => 'Lista över tillåtna adresser';
 
   @override
-  String get blacklist => 'Svartlista';
+  String get blacklist => 'Lista över blockerade adresser';
 
   @override
   String get notSet => 'Inte inställt';
@@ -9978,7 +10039,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminRemoteResults => 'Fjärrresultat';
 
   @override
-  String get adminRemoteMetadataApplied => 'Fjärrmetadata tillämpas';
+  String get adminRemoteMetadataApplied => 'Externa metadata har tillämpats';
 
   @override
   String adminRemoteSearchFailed(String error) {
@@ -10004,7 +10065,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att läsa in metadataredigeraren';
 
   @override
-  String get adminNoPeopleEntries => 'Inga personer inlägg';
+  String get adminNoPeopleEntries => 'Inga personer har lagts till';
 
   @override
   String get adminNoExternalIds => 'Inga externa ID:n är tillgängliga';
@@ -10058,11 +10119,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminTunerDiscoveryFailed(String error) {
-    return 'Sökningen efter tuners misslyckades: $error';
+    return 'Sökningen efter tv-mottagare misslyckades: $error';
   }
 
   @override
-  String get adminTunerTypeM3u => 'M3U-tuner';
+  String get adminTunerTypeM3u => 'M3U-mottagare';
 
   @override
   String get adminTunerTypeHdHomerun => 'HDHomeRun';
@@ -10071,20 +10132,20 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminTunerFileOrUrl => 'Fil eller URL';
 
   @override
-  String get adminTunerIpAddress => 'Tunerns IP-adress';
+  String get adminTunerIpAddress => 'Tv-mottagarens IP-adress';
 
   @override
   String get adminTunerFriendlyName => 'Visningsnamn';
 
   @override
-  String get adminTunerUserAgent => 'User agent';
+  String get adminTunerUserAgent => 'Användaragent';
 
   @override
   String get adminTunerCount => 'Gräns för samtidiga anslutningar';
 
   @override
   String get adminTunerCountHelp =>
-      'Det största antal strömmar som tunern tillåter samtidigt. Ange 0 för obegränsat.';
+      'Hur många samtidiga strömmar tv-mottagaren tillåter. Ange 0 för obegränsat antal.';
 
   @override
   String get adminTunerFallbackBitrate =>
@@ -10156,11 +10217,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminSdPostalCode => 'Postnummer';
 
   @override
-  String get adminEnableAllTuners => 'Aktivera alla tuners';
+  String get adminEnableAllTuners => 'Aktivera alla tv-mottagare';
 
   @override
   String adminTunerRemoveFailed(String error) {
-    return 'Kunde inte ta bort tunern: $error';
+    return 'Kunde inte ta bort tv-mottagaren: $error';
   }
 
   @override
@@ -10169,7 +10230,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get adminSeriesRecordingPath => 'Serieinspelningsväg';
+  String get adminSeriesRecordingPath => 'Sökväg för serieinspelningar';
 
   @override
   String get adminMovieRecordingPath => 'Sökväg för filminspelningar';
@@ -10203,16 +10264,17 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminLiveTvLoadFailed =>
-      'Det gick inte att läsa in Live TV-administration';
+      'Det gick inte att läsa in administrationen för direktsänd tv';
 
   @override
-  String get adminTunerDevices => 'Tuner-enheter';
+  String get adminTunerDevices => 'Tv-mottagare';
 
   @override
-  String get adminNoTunerHosts => 'Inga tunervärdar har konfigurerats';
+  String get adminNoTunerHosts =>
+      'Inga värdar för tv-mottagare har konfigurerats';
 
   @override
-  String get adminGuideProviders => 'Guide leverantörer';
+  String get adminGuideProviders => 'Tablåleverantörer';
 
   @override
   String get adminGuideRefreshStarted => 'Uppdatering av tablådata har startat';
@@ -10223,18 +10285,18 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminNoListingProviders =>
-      'Inga listningsleverantörer har konfigurerats';
+      'Inga tablåleverantörer har konfigurerats';
 
   @override
   String get adminSettingsSaved => 'Inställningar sparade';
 
   @override
   String get adminBackupsNotAvailable =>
-      'Säkerhetskopieringar är inte tillgängliga på denna serverbyggnad.';
+      'Den här serverversionen stöder inte säkerhetskopiering.';
 
   @override
   String get adminRestoreWarning1 =>
-      'Återställning kommer att ersätta ALLA aktuella serverdata med backupdata.';
+      'En återställning ersätter ALLA befintliga serverdata med innehållet i säkerhetskopian.';
 
   @override
   String get adminRestoreWarning2 =>
@@ -10246,17 +10308,17 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminRestoreConfirmMessage(String name) {
-    return 'Återställa säkerhetskopian $name nu?';
+    return 'Vill du återställa säkerhetskopian $name nu?';
   }
 
   @override
-  String get adminBackupsTitle => 'Säkerhetskopieringar';
+  String get adminBackupsTitle => 'Säkerhetskopior';
 
   @override
   String get adminUnknownDate => 'Okänt datum';
 
   @override
-  String get adminUnnamedBackup => 'Namnlösa: Säkerhetskopiering';
+  String get adminUnnamedBackup => 'Namnlös säkerhetskopia';
 
   @override
   String get adminApply => 'Tillämpa';
@@ -10299,7 +10361,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get adminLogViewerNoMatches => 'Inga matchande linjer';
+  String get adminLogViewerNoMatches => 'Inga matchande rader';
 
   @override
   String get adminMetadataEditorTitle => 'Metadataredigerare';
@@ -10323,7 +10385,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminMetadataFieldTitle => 'Titel';
 
   @override
-  String get adminMetadataFieldSortTitle => 'Sortera titel';
+  String get adminMetadataFieldSortTitle => 'Sorteringstitel';
 
   @override
   String get adminMetadataFieldOriginalTitle => 'Originaltitel';
@@ -10338,16 +10400,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminMetadataFieldProductionYear => 'Produktionsår';
 
   @override
-  String get adminMetadataFieldOfficialRating => 'Officiellt betyg';
+  String get adminMetadataFieldOfficialRating =>
+      'Officiell åldersklassificering';
 
   @override
-  String get adminMetadataFieldCommunityRating => 'Samhällsbetyg';
+  String get adminMetadataFieldCommunityRating => 'Användarbetyg';
 
   @override
   String get adminMetadataFieldCriticRating => 'Kritikerbetyg';
 
   @override
-  String get adminMetadataFieldCustomRating => 'Anpassad betygsättning';
+  String get adminMetadataFieldCustomRating => 'Anpassad åldersklassificering';
 
   @override
   String get adminMetadataFieldTagline => 'Slogan';
@@ -10359,7 +10422,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminMetadataFieldDisplayOrder => 'Visningsordning';
 
   @override
-  String get adminMetadataDisplayOrderAired => 'Sändes';
+  String get adminMetadataDisplayOrderAired => 'Sändningsordning';
 
   @override
   String get adminMetadataDisplayOrderOriginalAirDate =>
@@ -10436,7 +10499,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminMetadataPersonKindProducer => 'Producent';
 
   @override
-  String get adminMetadataPersonKindConductor => 'Förare';
+  String get adminMetadataPersonKindConductor => 'Dirigent';
 
   @override
   String get adminMetadataPersonKindLyricist => 'Textförfattare';
@@ -10445,22 +10508,22 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminMetadataPersonKindArranger => 'Arrangör';
 
   @override
-  String get adminMetadataPersonKindEngineer => 'Ingenjör';
+  String get adminMetadataPersonKindEngineer => 'Ljudtekniker';
 
   @override
-  String get adminMetadataPersonKindMixer => 'Mixer';
+  String get adminMetadataPersonKindMixer => 'Ljudmixare';
 
   @override
-  String get adminMetadataPersonKindRemixer => 'Remixa';
+  String get adminMetadataPersonKindRemixer => 'Remixare';
 
   @override
   String get adminMetadataPersonKindCreator => 'Skapare';
 
   @override
-  String get adminMetadataPersonKindArtist => 'Konstnär';
+  String get adminMetadataPersonKindArtist => 'Artist';
 
   @override
-  String get adminMetadataPersonKindAlbumArtist => 'Albumets artist';
+  String get adminMetadataPersonKindAlbumArtist => 'Albumartist';
 
   @override
   String get adminMetadataPersonKindAuthor => 'Författare';
@@ -10478,7 +10541,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminMetadataPersonKindColorist => 'Färgläggare';
 
   @override
-  String get adminMetadataPersonKindLetterer => 'Brev';
+  String get adminMetadataPersonKindLetterer => 'Textare';
 
   @override
   String get adminMetadataPersonKindCoverArtist => 'Omslagsillustratör';
@@ -10522,8 +10585,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminMetadataLockFieldCast => 'Personer';
 
   @override
-  String get adminMetadataLockFieldProductionLocations =>
-      'Produktionsanläggningar';
+  String get adminMetadataLockFieldProductionLocations => 'Produktionsplatser';
 
   @override
   String get adminMetadataLockFieldBirthLocation => 'Födelseort';
@@ -10580,7 +10642,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminMetadataImageBanner => 'Baner';
 
   @override
-  String get adminMetadataImageThumb => 'Tumme';
+  String get adminMetadataImageThumb => 'Miniatyrbild';
 
   @override
   String get adminMetadataProvider => 'Leverantör';
@@ -10658,10 +10720,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminPluginsRestartRequired => 'Omstart krävs';
 
   @override
-  String get adminPluginsNoSearchResults => 'Inga plugins matchar din sökning';
+  String get adminPluginsNoSearchResults => 'Inga tillägg matchar sökningen';
 
   @override
-  String get adminPluginsNoneInstalled => 'Inga plugins installerade';
+  String get adminPluginsNoneInstalled => 'Inga tillägg installerade';
 
   @override
   String get adminPluginsNoneActive => 'Inga aktiva tillägg';
@@ -10716,15 +10778,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminPluginDetailExperimentalContent =>
-      'Integrering av plugininställningar är fortfarande experimentell. Vissa fält eller layouter kanske inte återges korrekt ännu.';
+      'Stödet för tilläggsinställningar är fortfarande experimentellt. Vissa fält och sidlayouter kan visas fel.';
 
   @override
   String get adminPluginDetailToggle404 =>
-      'Det gick inte att växla plugin. Servern kunde inte hitta denna plugin-version. Prova att uppdatera plugins och försök sedan igen.';
+      'Det gick inte att ändra tilläggets aktiveringsstatus. Servern hittade inte den här versionen av tillägget. Uppdatera listan med tillägg och försök igen.';
 
   @override
   String get adminPluginDetailToggleDioError =>
-      'Det gick inte att växla plugin. Kontrollera serverloggarna för detaljer.';
+      'Det gick inte att ändra tilläggets aktiveringsstatus. Mer information finns i serverloggarna.';
 
   @override
   String adminPluginDetailSettingsTitle(String name) {
@@ -10735,16 +10797,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminPluginDetailDetails => 'Detaljer';
 
   @override
-  String get adminPluginDetailDeveloper => 'Framkallare';
+  String get adminPluginDetailDeveloper => 'Utvecklare';
 
   @override
-  String get adminPluginDetailRepository => 'Förvar';
+  String get adminPluginDetailRepository => 'Paketförråd';
 
   @override
-  String get adminPluginDetailBundled => 'Bundet';
+  String get adminPluginDetailBundled => 'Medföljer';
 
   @override
-  String get adminPluginDetailEnablePlugin => 'Aktivera plugin';
+  String get adminPluginDetailEnablePlugin => 'Aktivera tillägg';
 
   @override
   String get adminPluginDetailRestartRequired =>
@@ -10752,27 +10814,27 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminPluginDetailRemovalPending =>
-      'Denna plugin kommer att tas bort efter omstart av servern.';
+      'Tillägget tas bort när servern startas om.';
 
   @override
   String get adminPluginDetailMalfunctioned =>
-      'Denna plugin har inte fungerat och kanske inte fungerar korrekt.';
+      'Ett fel har uppstått i tillägget och det kanske inte fungerar som det ska.';
 
   @override
   String get adminPluginDetailNotSupported =>
-      'Denna plugin stöds inte av den aktuella serverversionen.';
+      'Den här serverversionen stöder inte tillägget.';
 
   @override
   String get adminPluginDetailSuperseded =>
-      'Detta plugin har ersatts av en nyare version.';
+      'En nyare version har ersatt det här tillägget.';
 
   @override
   String adminReposLoadFailed(String error) {
-    return 'Kunde inte läsa in arkiven: $error';
+    return 'Kunde inte läsa in paketförråden: $error';
   }
 
   @override
-  String get adminReposRemoveTitle => 'Ta bort repository';
+  String get adminReposRemoveTitle => 'Ta bort paketförråd';
 
   @override
   String adminReposRemoveConfirm(String name) {
@@ -10784,30 +10846,30 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String adminReposSaveFailed(String error) {
-    return 'Kunde inte spara arkiven: $error';
+    return 'Kunde inte spara paketförråden: $error';
   }
 
   @override
-  String get adminReposEmpty => 'Inga förråd har konfigurerats';
+  String get adminReposEmpty => 'Inga paketförråd har konfigurerats';
 
   @override
   String get adminReposEmptySubtitle =>
-      'Lägg till ett arkiv för att bläddra bland tillgängliga plugins';
+      'Lägg till ett paketförråd för att se vilka tillägg som finns';
 
   @override
   String get adminReposUnnamed => '(namnlös)';
 
   @override
-  String get adminReposEditTitle => 'Redigera förråd';
+  String get adminReposEditTitle => 'Redigera paketförråd';
 
   @override
-  String get adminReposAddTitle => 'Lägg till arkiv';
+  String get adminReposAddTitle => 'Lägg till paketförråd';
 
   @override
-  String get adminReposUrl => 'Arkivets URL';
+  String get adminReposUrl => 'Paketförrådets webbadress';
 
   @override
-  String get adminReposNameHint => 'till exempel Jellyfin Stabil';
+  String get adminReposNameHint => 'till exempel Jellyfin Stable';
 
   @override
   String get adminPluginSettingsInvalidUrl => 'Ogiltig URL';
@@ -10825,15 +10887,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminGeneralMetadataCountry => 'Önskat land för metadata';
 
   @override
-  String get adminGeneralMetadataCountryHint => 'till exempel USA, DE, FR';
+  String get adminGeneralMetadataCountryHint => 'till exempel SE, FI, US';
 
   @override
   String get adminGeneralLibraryScanConcurrency =>
-      'Biblioteksskanning samtidigt';
+      'Antal samtidiga biblioteksgenomsökningar';
 
   @override
   String get adminGeneralImageEncodingLimit =>
-      'Gräns för kodning av parallella bilder';
+      'Högsta antal samtidiga bildkodningar';
 
   @override
   String get adminUnknownError => 'Okänt fel';
@@ -10858,16 +10920,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminNetworkingAddressHint => 'till exempel 192.168.1.0/24';
 
   @override
-  String get adminNetworkingKnownProxies => 'Kända ombud';
+  String get adminNetworkingKnownProxies => 'Kända proxyservrar';
 
   @override
   String get adminNetworkingProxyHint => 'till exempel 10.0.0.1';
 
   @override
-  String get adminNetworkingWhitelist => 'Vitlista';
+  String get adminNetworkingWhitelist => 'Lista över tillåtna adresser';
 
   @override
-  String get adminNetworkingBlacklist => 'Svartlista';
+  String get adminNetworkingBlacklist => 'Lista över blockerade adresser';
 
   @override
   String get adminNetworkingAddEntry => 'Lägg till post';
@@ -11037,16 +11099,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminPlaybackEncoding => 'Kodning';
 
   @override
-  String get adminPlaybackEncodingThreads => 'Kodning av trådar';
+  String get adminPlaybackEncodingThreads => 'Antal kodningstrådar';
 
   @override
   String get adminPlaybackFallbackFont => 'Aktivera reservteckensnitt';
 
   @override
-  String get adminPlaybackFallbackFontPath => 'Alternativ teckensnittssökväg';
+  String get adminPlaybackFallbackFontPath => 'Sökväg till reservteckensnitt';
 
   @override
-  String get adminPlaybackStreaming => 'Streaming';
+  String get adminPlaybackStreaming => 'Strömning';
 
   @override
   String get adminResumeVideo => 'Video';
@@ -11056,7 +11118,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminStreamingBitrateLimit =>
-      'Fjärrklientbithastighetsgräns (Mbps)';
+      'Högsta bithastighet för fjärrklienter (Mbit/s)';
 
   @override
   String get adminStreamingBitrateLimitHint =>
@@ -11069,8 +11131,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminTrickplayHwEncoding => 'Aktivera hårdvarukodning';
 
   @override
-  String get adminTrickplayKeyFrameOnly =>
-      'Aktivera extrahering av endast nyckelram';
+  String get adminTrickplayKeyFrameOnly => 'Extrahera endast nyckelbilder';
 
   @override
   String get adminTrickplayKeyFrameOnlySubtitle =>
@@ -11080,13 +11141,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminTrickplayNonBlocking => 'Icke-blockerande';
 
   @override
-  String get adminTrickplayBlocking => 'Blockering';
+  String get adminTrickplayBlocking => 'Blockerande';
 
   @override
   String get adminTrickplayPriorityHigh => 'Hög';
 
   @override
-  String get adminTrickplayPriorityAboveNormal => 'Över Normal';
+  String get adminTrickplayPriorityAboveNormal => 'Över normal';
 
   @override
   String get adminTrickplayPriorityNormal => 'Normal';
@@ -11095,7 +11156,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminTrickplayPriorityBelowNormal => 'Under normal';
 
   @override
-  String get adminTrickplayPriorityIdle => 'På tomgång';
+  String get adminTrickplayPriorityIdle => 'Endast vid inaktivitet';
 
   @override
   String get adminTrickplayImageSettings => 'Bildinställningar';
@@ -11104,7 +11165,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminTrickplayInterval => 'Intervall (ms)';
 
   @override
-  String get adminTrickplayIntervalSubtitle => 'Hur ofta ska man fånga ramar';
+  String get adminTrickplayIntervalSubtitle => 'Hur ofta bildrutor hämtas';
 
   @override
   String get adminTrickplayWidthResolutionsHint =>
@@ -11134,13 +11195,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'Inga uppgifter matchar det aktuella filtret';
 
   @override
-  String get adminTaskCancelling => 'Inställande...';
+  String get adminTaskCancelling => 'Avbryter…';
 
   @override
-  String get adminTaskRunning => 'Spring...';
+  String get adminTaskRunning => 'Körs…';
 
   @override
-  String get adminTaskNeverRun => 'Spring aldrig';
+  String get adminTaskNeverRun => 'Har aldrig körts';
 
   @override
   String get adminTaskStop => 'Stoppa';
@@ -11149,16 +11210,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminRunningTasks => 'Pågående uppgifter';
 
   @override
-  String get adminTaskRun => 'Sikt';
+  String get adminTaskRun => 'Kör';
 
   @override
-  String get adminTaskDetailLastExecution => 'Senaste avrättningen';
+  String get adminTaskDetailLastExecution => 'Senaste körning';
 
   @override
-  String get adminTaskDetailStarted => 'Startade';
+  String get adminTaskDetailStarted => 'Starttid';
 
   @override
-  String get adminTaskDetailEnded => 'Avslutade';
+  String get adminTaskDetailEnded => 'Sluttid';
 
   @override
   String get adminTaskDetailDuration => 'Varaktighet';
@@ -11177,7 +11238,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get adminTaskTriggerStartup => 'Vid applikationsstart';
+  String get adminTaskTriggerStartup => 'När appen startar';
 
   @override
   String get adminTaskTriggerTypeDaily => 'Dagligen';
@@ -11186,7 +11247,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminTaskTriggerTypeWeekly => 'Varje vecka';
 
   @override
-  String get adminTaskTriggerTypeInterval => 'På ett intervall';
+  String get adminTaskTriggerTypeInterval => 'Med jämna mellanrum';
 
   @override
   String get adminTaskTriggerIntervalLabel => 'Intervall';
@@ -11212,7 +11273,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminActivityJustNow => 'Just nu';
 
   @override
-  String get adminActivityLastHour => 'Sista timmen';
+  String get adminActivityLastHour => 'Senaste timmen';
 
   @override
   String get adminActivityToday => 'I dag';
@@ -11263,10 +11324,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminTrickplayDescription =>
-      'Konfigurera trickplay-bildgenerering för sökförhandsvisningsminiatyrer.';
+      'Välj hur miniatyrbilder för förhandsvisning vid spolning ska skapas.';
 
   @override
-  String get adminNetworkingPublicHttpsPort => 'Offentlig HTTPS-port';
+  String get adminNetworkingPublicHttpsPort => 'Publik HTTPS-port';
 
   @override
   String get adminNetworkingBaseUrl => 'Bas-URL';
@@ -11282,7 +11343,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get adminNetworkingRequireHttpsHint =>
-      'Omdirigera alla fjärranslutningar till HTTPS. Har ingen effekt om servern saknar ett giltigt certifikat.';
+      'Omdirigera alla externa anrop till HTTPS. Inställningen har ingen effekt om servern saknar ett giltigt certifikat.';
 
   @override
   String get adminNetworkingCertPassword => 'Certifikatlösenord';
@@ -11297,7 +11358,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminNetworkingLocalSubnets => 'LAN-nätverk';
 
   @override
-  String get adminNetworkingRemoteIpFilterLabel => 'Fjärrstyrt IP-filter';
+  String get adminNetworkingRemoteIpFilterLabel =>
+      'Filter för externa IP-adresser';
 
   @override
   String get adminPlaybackVaapiDevice => 'VA-API-enhet';
@@ -11306,16 +11368,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminPlaybackAutomatic => '0 = automatisk';
 
   @override
-  String get adminPlaybackTranscodeTempPath => 'Omkodning av temp sökväg';
+  String get adminPlaybackTranscodeTempPath =>
+      'Sökväg för tillfälliga omkodningsfiler';
 
   @override
   String get adminPlaybackSegmentDeletion => 'Tillåt radering av segment';
 
   @override
-  String get adminPlaybackSegmentKeep => 'Segmentbehåll (sekunder)';
+  String get adminPlaybackSegmentKeep => 'Tid att behålla segment (sekunder)';
 
   @override
-  String get adminPlaybackThrottleBuffering => 'Gasspjällsbuffring';
+  String get adminPlaybackThrottleBuffering => 'Begränsa buffring';
 
   @override
   String get adminPlaybackThrottleDelay =>
@@ -11326,44 +11389,44 @@ class AppLocalizationsSv extends AppLocalizations {
       'Tillåt extrahering av undertexter i realtid';
 
   @override
-  String get adminResumeMinPct => 'Lägsta andel återanvändning';
+  String get adminResumeMinPct => 'Lägsta uppspelade andel för att återuppta';
 
   @override
   String get adminResumeMinPctSubtitle =>
-      'Innehåll måste spelas förbi denna procentsats för att spara framsteg';
+      'Uppspelningspositionen sparas först när den här andelen har passerats';
 
   @override
-  String get adminResumeMaxPct => 'Maximal återuppta procent';
+  String get adminResumeMaxPct => 'Högsta uppspelade andel för att återuppta';
 
   @override
   String get adminResumeMaxPctSubtitle =>
-      'Innehållet anses vara fullt uppspelat efter denna procentandel';
+      'När den här andelen har passerats markeras innehållet som färdigspelat';
 
   @override
   String get adminResumeMinDuration =>
-      'Minsta återuppta varaktighet (sekunder)';
+      'Minsta speltid för att kunna återuppta (sekunder)';
 
   @override
   String get adminResumeMinDurationSubtitle =>
       'Objekt som är kortare än detta går inte att återuppta';
 
   @override
-  String get adminTrickplayScanBehavior => 'Skanna beteende';
+  String get adminTrickplayScanBehavior => 'Beteende vid genomsökning';
 
   @override
   String get adminTrickplayProcessPriority => 'Processprioritet';
 
   @override
-  String get adminTrickplayTileWidth => 'Kakel bredd';
+  String get adminTrickplayTileWidth => 'Rutbredd';
 
   @override
-  String get adminTrickplayTileHeight => 'Kakelhöjd';
+  String get adminTrickplayTileHeight => 'Ruthöjd';
 
   @override
-  String get adminTrickplayProcessThreads => 'Bearbeta trådar';
+  String get adminTrickplayProcessThreads => 'Antal bearbetningstrådar';
 
   @override
-  String get adminTrickplayWidthResolutions => 'Breddupplösningar';
+  String get adminTrickplayWidthResolutions => 'Bildbredder';
 
   @override
   String get adminMetadataDefault => 'Standard';
@@ -11400,7 +11463,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminGeneralSectionPerformance => 'Prestanda';
 
   @override
-  String get adminGeneralCachePath => 'Cache-väg';
+  String get adminGeneralCachePath => 'Sökväg till cachen';
 
   @override
   String get adminGeneralMetadataPath => 'Metadatasökväg';
@@ -11435,7 +11498,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get syncPlay => 'SyncPlay';
 
   @override
-  String get syncPlayDisabledTitle => 'SyncPlay inaktiverad';
+  String get syncPlayDisabledTitle => 'SyncPlay är inaktiverat';
 
   @override
   String get syncPlayDisabledMessage =>
@@ -11449,48 +11512,48 @@ class AppLocalizationsSv extends AppLocalizations {
       'SyncPlay kräver en Jellyfin-server. Den aktuella servern stöder inte det.';
 
   @override
-  String get syncPlayGroupFallbackName => 'SyncPlay Grupp';
+  String get syncPlayGroupFallbackName => 'SyncPlay-grupp';
 
   @override
-  String get syncPlayGroupTooltip => 'SyncPlay grupp';
+  String get syncPlayGroupTooltip => 'SyncPlay-grupp';
 
   @override
   String syncPlayParticipantCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count participants',
-      one: '$count participant',
+      other: '$count deltagare',
+      one: '$count deltagare',
     );
     return '$_temp0';
   }
 
   @override
-  String get syncPlayIgnoreWait => 'Ignorera vänta';
+  String get syncPlayIgnoreWait => 'Hoppa över väntetiden';
 
   @override
   String get syncPlayIgnoreWaitSubtitle =>
-      'Håll inte upp gruppen medan den här enheten buffrar';
+      'Låt gruppen fortsätta medan den här enheten buffrar';
 
   @override
   String get syncPlayContinueLocallyNoWait =>
-      'Fortsätt lokalt utan att vänta på långsamma medlemmar';
+      'Fortsätt uppspelningen här utan att vänta på deltagare som ligger efter';
 
   @override
   String get syncPlayRepeat => 'Upprepa';
 
   @override
-  String get syncPlayRepeatSubtitle => 'Spela upp ett objekt eller hela kön';
+  String get syncPlayRepeatSubtitle => 'Upprepa ett objekt eller hela kön';
 
   @override
   String get syncPlayRepeatOne => 'En';
 
   @override
   String get syncPlayShuffleSubtitle =>
-      'Spela låtarna i kö i ordning eller i slumpmässig ordning';
+      'Spela upp kön i ordning eller blanda den';
 
   @override
-  String get syncPlayShuffleModeShuffled => 'Blandade';
+  String get syncPlayShuffleModeShuffled => 'Blandad';
 
   @override
   String get syncPlayShuffleModeSorted => 'Sorterad';
@@ -11515,7 +11578,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get syncPlaySyncCurrentQueueSubtitle =>
-      'Byt ut gruppkön med det som spelas lokalt';
+      'Ersätt gruppens kö med det som spelas upp på den här enheten';
 
   @override
   String get syncPlayLeaveGroup => 'Lämna gruppen';
@@ -11536,13 +11599,13 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get syncPlayCreateGroupSubtitle =>
-      'Watch together tillsammans med alla som ansluter sig';
+      'Titta tillsammans med alla som ansluter';
 
   @override
   String get syncPlayGroupName => 'Gruppnamn';
 
   @override
-  String get syncPlayDefaultGroupName => 'Min SyncPlay grupp';
+  String get syncPlayDefaultGroupName => 'Min SyncPlay-grupp';
 
   @override
   String get syncPlayCreateGroup => 'Skapa grupp';
@@ -11563,7 +11626,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Grupper som andra personer skapar på den här servern kommer att visas här.';
 
   @override
-  String get syncPlayJoinGroupQuestion => 'Gå med i gruppen SyncPlay?';
+  String get syncPlayJoinGroupQuestion => 'Gå med i SyncPlay-gruppen?';
 
   @override
   String get syncPlayJoinGroupWarning =>
@@ -11574,13 +11637,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'Om du går med i en grupp kan det hända att din nuvarande uppspelningskö ersätts.';
 
   @override
-  String get syncPlayJoin => 'Ansluta sig till';
+  String get syncPlayJoin => 'Gå med';
 
   @override
-  String get syncPlayStateIdle => 'På tomgång';
+  String get syncPlayStateIdle => 'Inaktiv';
 
   @override
-  String get syncPlayStateWaiting => 'Väntan';
+  String get syncPlayStateWaiting => 'Väntar';
 
   @override
   String get syncPlayStatePaused => 'Pausad';
@@ -11599,11 +11662,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get syncPlayAccessDeniedTitle => 'SyncPlay åtkomst nekad';
+  String get syncPlayAccessDeniedTitle => 'Åtkomst till SyncPlay nekades';
 
   @override
   String get syncPlayAccessDeniedMessage =>
-      'Du har inte åtkomst till ett eller flera objekt i den här gruppen SyncPlay. Be gruppägaren att verifiera biblioteksbehörigheter eller välja en annan kö.';
+      'Du saknar åtkomst till ett eller flera objekt i den här SyncPlay-gruppen. Be gruppägaren kontrollera biblioteksbehörigheterna eller välja en annan kö.';
 
   @override
   String syncPlaySyncingPlaybackToGroup(String groupName) {
@@ -11615,27 +11678,27 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dolbyVisionDirectPlayFailedTitle =>
-      'Dolby Vision Direktuppspelning misslyckades';
+      'Direktuppspelning av Dolby Vision misslyckades';
 
   @override
   String get dolbyVisionDirectPlayFailedMessage =>
-      'Direktuppspelning kunde inte starta för denna Dolby Vision-ström. Försök att använda serveromkodning igen?';
+      'Direktuppspelningen av den här Dolby Vision-strömmen kunde inte starta. Vill du försöka igen med omkodning på servern?';
 
   @override
   String get retryWithTranscode => 'Försök igen med omkodning';
 
   @override
-  String get dolbyVisionNotSupportedTitle => 'Dolby Vision Stöds inte';
+  String get dolbyVisionNotSupportedTitle => 'Dolby Vision stöds inte';
 
   @override
   String get dolbyVisionNotSupportedMessage =>
-      'Den här enheten kan inte avkoda Dolby Vision innehåll direkt. Använd HDR10 reserv eller begär serveromkodning.';
+      'Den här enheten kan inte avkoda Dolby Vision-innehåll direkt. Spela upp i HDR10 eller begär omkodning på servern.';
 
   @override
   String get rememberMyChoice => 'Kom ihåg mitt val';
 
   @override
-  String get playHdr10Fallback => 'Spela HDR10 reserv';
+  String get playHdr10Fallback => 'Spela upp i HDR10';
 
   @override
   String get requestTranscode => 'Begär omkodning';
@@ -11655,7 +11718,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get seeAll => 'Se alla';
 
   @override
-  String get noItems => 'Inga föremål';
+  String get noItems => 'Inga objekt';
 
   @override
   String get switchUser => 'Byt användare';
@@ -11664,10 +11727,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get remoteControl => 'Fjärrkontroll';
 
   @override
-  String get mediaBarLoading => 'Laddar mediafältet...';
+  String get mediaBarLoading => 'Läser in mediefältet…';
 
   @override
-  String get mediaBarError => 'Mediafältet kunde inte laddas';
+  String get mediaBarError => 'Det gick inte att läsa in mediefältet';
 
   @override
   String get offlineServerUnavailable =>
@@ -11752,12 +11815,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String pinEnterNDigit(int length) {
-    return 'Ange en $length-siffrig PIN';
+    return 'Ange en $length-siffrig PIN-kod';
   }
 
   @override
   String pinEnterYourNDigit(int length) {
-    return 'Ange din $length-siffriga PIN';
+    return 'Ange din $length-siffriga PIN-kod';
   }
 
   @override
@@ -11765,14 +11828,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get kidsModeSubtitle =>
-      'Förenkla appen och lås utgången med en PIN-kod';
+      'Förenkla appen och kräv en PIN-kod för att lämna barnläget';
 
   @override
   String get kidsModeExit => 'Avsluta barnläget';
 
   @override
   String get kidsModeExitSubtitle =>
-      'Ange din PIN-kod för att återställa hela appen';
+      'Ange din PIN-kod för att få tillgång till hela appen igen';
 
   @override
   String kidsModePinToSwitchUser(String name) {
@@ -11835,7 +11898,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get quickConnectEnterCode => 'Ange kod';
 
   @override
-  String get quickConnectAuthorize => 'Godkänna';
+  String get quickConnectAuthorize => 'Godkänn';
 
   @override
   String remoteCommandFailed(String error) {
@@ -11850,7 +11913,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att läsa in sessioner';
 
   @override
-  String get remoteNoSessions => 'Inga kontrollerbara sessioner';
+  String get remoteNoSessions => 'Det finns inga sessioner att fjärrstyra';
 
   @override
   String get remoteStartPlayback => 'Starta uppspelning på en annan enhet';
@@ -11862,7 +11925,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get unknownItem => 'Okänd';
 
   @override
-  String get remoteNothingPlaying => 'Ingenting spelas på den här sessionen';
+  String get remoteNothingPlaying => 'Inget spelas upp i den här sessionen';
 
   @override
   String get castingStarted => 'Castningen startade på den valda enheten';
@@ -11880,7 +11943,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Inga fjärruppspelningsenheter tillgängliga.\n\nPå iOS kan AirPlay-mål vara otillgängliga i simulatorn.';
 
   @override
-  String get trackActionPlayNext => 'Spela Nästa';
+  String get trackActionPlayNext => 'Spela härnäst';
 
   @override
   String get trackActionViewDetails => 'Visa detaljer';
@@ -11907,13 +11970,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get trackActionRemoveFromFavorites => 'Ta bort från favoriter';
 
   @override
-  String get trackActionAddToFavorites => 'Lägg till i Favoriter';
+  String get trackActionAddToFavorites => 'Lägg till i favoriter';
 
   @override
-  String get trackActionGoToAlbum => 'Gå till Album';
+  String get trackActionGoToAlbum => 'Gå till albumet';
 
   @override
-  String get trackActionGoToArtist => 'Gå till Artist';
+  String get trackActionGoToArtist => 'Gå till artisten';
 
   @override
   String trackActionDownloading(String name) {
@@ -11921,14 +11984,14 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get trackActionDeletedFile => 'Raderad nedladdad fil';
+  String get trackActionDeletedFile => 'Den nedladdade filen har tagits bort';
 
   @override
   String get trackActionDeleteFileFailed =>
       'Det gick inte att ta bort den nedladdade filen';
 
   @override
-  String get shuffleBy => 'Blanda av';
+  String get shuffleBy => 'Blanda efter';
 
   @override
   String get shuffleLibrary => 'Bibliotek';
@@ -11952,7 +12015,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get imageTypeBanner => 'Baner';
 
   @override
-  String get playlistAddFailed => 'Det gick inte att lägga till spellistan';
+  String get playlistAddFailed =>
+      'Det gick inte att lägga till objektet i spellistan';
 
   @override
   String get playlistCreateFailed => 'Det gick inte att skapa spellista';
@@ -11985,13 +12049,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att ta bort från spellistan';
 
   @override
-  String get lyricsNotAvailable => 'Inga texter tillgängliga';
+  String get lyricsNotAvailable => 'Inga låttexter tillgängliga';
 
   @override
-  String get upNext => 'Upp Nästa';
+  String get upNext => 'Näst på tur';
 
   @override
-  String get playNext => 'Spela Nästa';
+  String get playNext => 'Spela härnäst';
 
   @override
   String get stillWatchingContent =>
@@ -12001,7 +12065,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get stillWatchingStop => 'Stoppa';
 
   @override
-  String get stillWatchingContinue => 'Fortsätta';
+  String get stillWatchingContinue => 'Fortsätt';
 
   @override
   String skipSegment(String segment) {
@@ -12012,7 +12076,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get liveTv => 'Direktsänd TV';
 
   @override
-  String get continueWatchingAndNextUp => 'Fortsätt titta och nästa';
+  String get continueWatchingAndNextUp => 'Fortsätt titta och Näst på tur';
 
   @override
   String downloadingBatchProgress(int current, int total, String fileName) {
@@ -12046,10 +12110,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playerTooltipExitFullscreen => 'Avsluta helskärm';
 
   @override
-  String get playerTooltipFloatOnTop => 'Flyt på toppen';
+  String get playerTooltipFloatOnTop => 'Visa överst';
 
   @override
-  String get playerTooltipExitFloatOnTop => 'Inaktivera flytande på toppen';
+  String get playerTooltipExitFloatOnTop => 'Sluta visa överst';
 
   @override
   String get playerTooltipPictureInPicture => 'Bild-i-bild';
@@ -12058,10 +12122,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playerTooltipExitPictureInPicture => 'Avsluta bild-i-bild-läget';
 
   @override
-  String get playerPlayingInPictureInPicture => 'Spela upp i bild-i-bild-läge';
+  String get playerPlayingInPictureInPicture => 'Spelas upp i bild-i-bild-läge';
 
   @override
-  String get playerTooltipLockLandscape => 'Lås landskap';
+  String get playerTooltipLockLandscape => 'Lås till liggande läge';
 
   @override
   String get playerTooltipUnlockOrientation => 'Tillåt rotation';
@@ -12070,10 +12134,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playerTooltipPrevious => 'Föregående';
 
   @override
-  String get playerTooltipSeekBack => 'Sök tillbaka';
+  String get playerTooltipSeekBack => 'Spola bakåt';
 
   @override
-  String get playerTooltipSeekForward => 'Sök framåt';
+  String get playerTooltipSeekForward => 'Spola framåt';
 
   @override
   String get playerTooltipMinimize => 'Minimera spelaren';
@@ -12126,11 +12190,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsDynamicContentSubtitle =>
-      'Media Bar och visuella överlägg';
+      'Mediefält och visuella överlägg';
 
   @override
   String get settingsAboutSubtitle =>
-      'Appversion, juridisk information och krediter';
+      'Appversion, juridisk information och medverkande';
 
   @override
   String get settingsSortServersBy => 'Sortera servrar efter';
@@ -12157,7 +12221,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String clientCertHost(String host) {
-    return 'Intyg för $host';
+    return 'Certifikat för $host';
   }
 
   @override
@@ -12223,7 +12287,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String clientCertExpires(String date) {
-    return 'Giltighetstid $date';
+    return 'Går ut $date';
   }
 
   @override
@@ -12234,27 +12298,27 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get clientCertAddHostPrompt =>
-      'Vilken serverleverantör behöver ett certifikat?';
+      'Vilken server ska använda klientcertifikatet?';
 
   @override
   String get itemBlockedByParentalControls => 'Det här finns inte tillgängligt';
 
   @override
   String get blockedRatingsCeilingHint =>
-      'Om man blockerar ett betyg blockeras även alla betyg som är högre än det.';
+      'Om du blockerar en åldersklassificering blockeras även alla högre åldersklassificeringar.';
 
   @override
   String get blockedRatingsUnrankedSection => 'Blockerar endast sig själv';
 
   @override
-  String get settingsHomePage => 'Hemsida';
+  String get settingsHomePage => 'Startsida';
 
   @override
   String get settingsTwentyFourHourClock => '24-timmarsklocka';
 
   @override
   String get settingsTwentyFourHourClockSubtitle =>
-      'Använd 24-timmars tidsformatering varhelst klockan visas';
+      'Visa klockslag i 24-timmarsformat överallt i appen';
 
   @override
   String get settingsDateFormat => 'Datumformat';
@@ -12267,14 +12331,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dateFormatSystem => 'Standardinställning för språk';
 
   @override
-  String get dateFormatMonthDay => 'Månad / Dag (10 nov)';
+  String get dateFormatMonthDay => 'Månad/dag (nov 10)';
 
   @override
-  String get dateFormatDayMonth => 'Dag / Månad (10 nov)';
+  String get dateFormatDayMonth => 'Dag/månad (10 nov)';
 
   @override
   String get settingsShowShuffleButtonInNavigation =>
-      'Visa blandningsknappen i navigeringsfältet';
+      'Visa knappen Överraska mig i navigeringsfältet';
 
   @override
   String get settingsShowGenresButtonInNavigation =>
@@ -12302,11 +12366,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsLibraryVisibilitySubtitle =>
-      'Växla hemsidans synlighet per bibliotek. Starta om Moonfin för att ändringarna ska träda i kraft.';
+      'Välj vilka bibliotek som ska visas på startskärmen. Starta om Moonfin för att ändringarna ska börja gälla.';
 
   @override
   String get settingsMediaBarAndLocalPreviews =>
-      'Mediabar och lokala förhandsvisningar';
+      'Mediefält och lokala förhandsvisningar';
 
   @override
   String get settingsVisualOverlays => 'Visuella överlägg';
@@ -12344,7 +12408,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String emulatorCoreResetSettings(String system) {
-    return 'Återställ $system återställa inställningarna till standardvärdena';
+    return 'Återställ standardinställningarna för $system';
   }
 
   @override
@@ -12414,13 +12478,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsReportAnIssue => 'Rapportera ett problem';
 
   @override
-  String get settingsReportAnIssueSubtitle => 'Öppna problemspåraren på GitHub';
+  String get settingsReportAnIssueSubtitle =>
+      'Öppna ärendehanteraren på GitHub';
 
   @override
   String get settingsJoinDiscord => 'Gå med i Discord';
 
   @override
-  String get settingsJoinDiscordSubtitle => 'Chatta med samhället';
+  String get settingsJoinDiscordSubtitle =>
+      'Chatta med andra Moonfin-användare';
 
   @override
   String get settingsJoinTheDiscord => 'Gå med i Discord';
@@ -12432,14 +12498,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsSupportMoonfinSubtitle => 'Bjud utvecklaren på en kaffe';
 
   @override
-  String get settingsLegal => 'RÄTTSLIG';
+  String get settingsLegal => 'JURIDISK INFORMATION';
 
   @override
   String get settingsLicenses => 'Licenser';
 
   @override
   String get settingsOpenSourceLicenseNotices =>
-      'Licensmeddelanden med öppen källkod';
+      'Licensinformation för programvara med öppen källkod';
 
   @override
   String get settingsPrivacyPolicy => 'Sekretesspolicy';
@@ -12455,30 +12521,30 @@ class AppLocalizationsSv extends AppLocalizations {
       'Sök efter den senaste versionen av Moonfin';
 
   @override
-  String get settingsBoth => 'Både';
+  String get settingsBoth => 'Båda';
 
   @override
-  String get settingsShuffleContentTypeFilter =>
-      'Blanda filter för innehållstyp';
+  String get settingsShuffleContentTypeFilter => 'Innehållstyper vid blandning';
 
   @override
   String get settingsAudioPreferencesSubtitle =>
-      'Alternativ för ljudspår, bearbetning och passthrough';
+      'Inställningar för ljudspår, ljudbearbetning och direktöverföring';
 
   @override
   String get settingsAutomationAndQueueSubtitle =>
-      'Automatiserad uppspelning och sekvensering';
+      'Automatisk uppspelning och uppspelningsordning';
 
   @override
   String get settingsSyncplaySubtitle =>
-      'Spela med vännerna på den här servern – alla i samma takt';
+      'Titta tillsammans med vänner på servern med synkroniserad uppspelning';
 
   @override
-  String get settingsSkipIntrosAndOutros => 'Hoppa över Intros och Outros?';
+  String get settingsSkipIntrosAndOutros =>
+      'Hoppa över intron och avslutningar?';
 
   @override
   String settingsMediaSegmentTypeAction(String segment) {
-    return '$segment Segment';
+    return 'Segment: $segment';
   }
 
   @override
@@ -12502,10 +12568,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Dölj automatiskt knappen för att hoppa över intro och outro efter några sekunder.';
 
   @override
-  String get settingsPromptUser => 'Fråga användare';
+  String get settingsPromptUser => 'Fråga användaren';
 
   @override
-  String get settingsSkip => 'Hoppa';
+  String get settingsSkip => 'Hoppa över';
 
   @override
   String get settingsDoNothing => 'Gör ingenting';
@@ -12520,7 +12586,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsPlayerZoomDescription =>
-      'Hur videon anpassas till skärmen. Funktionen ”Zoom to Fill” förstorar bilden tills den fyller skärmen och beskär kanterna. Den känner inte av svarta fält.';
+      'Välj hur videon anpassas till skärmen. ”Zooma för att fylla bilden” förstorar bilden så att den fyller skärmen och beskär kanterna. Svarta fält identifieras inte automatiskt.';
 
   @override
   String get settingsPlaybackEngineAndroidTv =>
@@ -12538,7 +12604,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsPlaybackEngineMpvLegacy => 'mpv (äldre)';
 
   @override
-  String get settingsRedetectDisplay => 'Visning av återdetektering';
+  String get settingsRedetectDisplay => 'Identifiera skärmen på nytt';
 
   @override
   String get settingsRedetectDisplayDescription =>
@@ -12549,7 +12615,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsDisplayIsSdrDescription =>
-      'Sluta marknadsföra HDR-stöd för den här skärmen. Använd den här funktionen endast om detekteringen hela tiden visar att det finns HDR som din TV egentligen inte kan återge.';
+      'Ange att skärmen saknar HDR-stöd. Använd bara detta om identifieringen upprepade gånger hittar HDR-format som tv:n inte kan visa.';
 
   @override
   String settingsDisplayRedetected(String formats) {
@@ -12560,10 +12626,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsDisplayNoHdrDetected => 'Inga HDR-format har upptäckts';
 
   @override
-  String get settingsDisplayMarkedSdr => 'Visas som SDR';
+  String get settingsDisplayMarkedSdr => 'Skärmen har sparats som SDR-skärm';
 
   @override
-  String get settingsDolbyVisionFallback => 'Dolby Vision Reserv';
+  String get settingsDolbyVisionFallback => 'Reservalternativ för Dolby Vision';
 
   @override
   String get settingsDolbyVisionFallbackDescription =>
@@ -12573,18 +12639,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsAskEachTime => 'Fråga varje gång';
 
   @override
-  String get settingsPreferHdr10Fallback => 'Föredrar HDR10 reserv';
+  String get settingsPreferHdr10Fallback => 'Föredra HDR10';
 
   @override
-  String get settingsPreferServerTranscode => 'Föredrar serveromkodning';
+  String get settingsPreferServerTranscode => 'Föredra omkodning på servern';
 
   @override
   String get settingsDolbyVisionProfile7DirectPlay =>
-      'Dolby Vision Profil 7 Direktspel';
+      'Direktuppspelning av Dolby Vision-profil 7';
 
   @override
   String get settingsDolbyVisionProfile7DirectPlayDescription =>
-      'Styr om Dolby Vision profil 7 förbättringslager strömmar ska styra uppspelning.';
+      'Välj om strömmar med Dolby Vision-profil 7 och ett förbättringslager ska spelas upp direkt.';
 
   @override
   String get settingsAutoAftkrtEnabled => 'Auto';
@@ -12597,15 +12663,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsResumeRewindDescription =>
-      'När du återupptar uppspelningen (från Fortsätt titta eller en sida med medieobjekt), hur många sekunder ska du spola tillbaka?';
+      'Hur många sekunder ska spelaren spola tillbaka när du återupptar uppspelningen från Fortsätt titta eller ett objekts detaljsida?';
 
   @override
   String get settingsUnpauseRewindDescription =>
-      'När du återupptar uppspelningen efter att du tryckt på pausknappen, hur många sekunder ska du spola tillbaka?';
+      'Hur många sekunder ska spelaren spola tillbaka när du återupptar uppspelningen efter en paus?';
 
   @override
   String get settingsSkipBackLengthDescription =>
-      'Hur många sekunder att hoppa tillbaka efter att ha tryckt på tillbakaspolningsknappen.';
+      'Hur många sekunder spelaren hoppar bakåt när du trycker på knappen för bakåtspolning.';
 
   @override
   String get settingsOneSecond => '1 sekund';
@@ -12621,7 +12687,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsSkipForwardLengthDescription =>
-      'Hur många sekunder att hoppa framåt efter att ha tryckt på snabbspolningsknappen.';
+      'Hur många sekunder spelaren hoppar framåt när du trycker på knappen för framåtspolning.';
 
   @override
   String get settingsHideControlsAfter => 'Dölj kontrollerna efter';
@@ -12631,33 +12697,33 @@ class AppLocalizationsSv extends AppLocalizations {
       'Hur länge spelkontrollerna visas på skärmen efter att du senast tryckt på en knapp, pekat eller rört musen.';
 
   @override
-  String get settingsHdrControlsDimming => 'Dimningsreglage i HDR';
+  String get settingsHdrControlsDimming => 'Tona ned kontrollerna i HDR';
 
   @override
   String get settingsHdrControlsDimmingDescription =>
-      'Vitt framstår som betydligt ljusare jämfört med HDR-video, så spelaren dämpar ljusstyrkan med just så mycket under uppspelningen.';
+      'Vitt ser betydligt ljusare ut intill HDR-video. Inställningen avgör hur mycket kontrollerna tonas ned under uppspelningen.';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder =>
-      'Bitström AC3 till extern dekoder';
+      'Skicka AC3-ljudet oförändrat till en extern avkodare';
 
   @override
   String get settingsCinemaMode => 'Bioläge';
 
   @override
   String get settingsCinemaModeSubtitle =>
-      'Spela trailers/prerolls före en huvudfunktion';
+      'Spela upp trailrar och förfilmer före huvudfilmen';
 
   @override
   String get settingsCinemaModeEpisodes => 'Biografläge för avsnitt';
 
   @override
   String get settingsCinemaModeEpisodesSubtitle =>
-      'Spela även prerolls innan TV-avsnitten';
+      'Spela även upp förfilmer före tv-avsnitt';
 
   @override
   String get settingsNextUpDisplayDescription =>
-      'Utökad visar ett helt kort med avsnittsbilder och beskrivning. Minimal visar en kompakt nedräkningsöverlagring. Inaktiverad döljer uppmaningen helt.';
+      'Utökad visar ett stort kort med avsnittsbild och beskrivning. Minimal visar en liten nedräkning. Med Inaktiverad visas inget meddelande.';
 
   @override
   String get settingsShort => 'Kort';
@@ -12684,74 +12750,76 @@ class AppLocalizationsSv extends AppLocalizations {
       'Aktivera direktuppspelning för live-tv';
 
   @override
-  String get settingsOpenGroups => 'Öppna Watch Parties';
+  String get settingsOpenGroups => 'Öppna Titta tillsammans';
 
   @override
   String get settingsOpenGroupsSubtitle =>
-      'Starta en eller gå med i en som redan pågår';
+      'Starta en tittargrupp eller gå med i en som redan är igång';
 
   @override
-  String get settingsSyncplayEnabled => 'Watch Parties';
+  String get settingsSyncplayEnabled => 'Titta tillsammans';
 
   @override
   String get settingsSyncplayEnabledSubtitle =>
-      'Spela med vänner på den här servern – alla i samma takt';
+      'Titta tillsammans med vänner på servern med synkroniserad uppspelning';
 
   @override
-  String get settingsSyncplayButton => 'Watch Parties knapp';
+  String get settingsSyncplayButton => 'Knappen Titta tillsammans';
 
   @override
   String get settingsSyncplayButtonSubtitle =>
-      'Visa Watch Parties knappen i navigeringsfältet';
+      'Visa knappen Titta tillsammans i navigeringsfältet';
 
   @override
   String get settingsSyncplayAdvancedCorrection => 'Avancerad korrigering';
 
   @override
   String get settingsSyncplayAdvancedCorrectionSubtitle =>
-      'Förseningar och extra kompensation';
+      'Fördröjningar och extra tidsförskjutning';
 
   @override
   String get settingsSyncplaySyncCorrection => 'Synkroniseringskorrigering';
 
   @override
   String get settingsSyncplaySyncCorrectionSubtitle =>
-      'Se till att enheten smälter in i rummet';
+      'Håll enhetens uppspelning synkroniserad med resten av gruppen';
 
   @override
-  String get settingsSyncplaySpeedToSync => 'Synkroniseringshastighet';
+  String get settingsSyncplaySpeedToSync =>
+      'Justera hastigheten för att synkronisera';
 
   @override
   String get settingsSyncplaySpeedToSyncSubtitle =>
       'Spela lite snabbare eller långsammare för att hinna ikapp';
 
   @override
-  String get settingsSyncplaySkipToSync => 'Hoppa till synkronisering';
+  String get settingsSyncplaySkipToSync => 'Hoppa framåt för att synkronisera';
 
   @override
   String get settingsSyncplaySkipToSyncSubtitle =>
-      'Hoppa framåt när det är för långt bort';
+      'Hoppa framåt när uppspelningen ligger för långt efter';
 
   @override
   String get settingsSyncplayMinimumSpeedDelay =>
-      'Minsta hastighetsfördröjning';
+      'Minsta tidsavvikelse för hastighetsjustering';
 
   @override
   String get settingsSyncplayMaximumSpeedDelay =>
-      'Maximal hastighetsfördröjning';
+      'Största tidsavvikelse för hastighetsjustering';
 
   @override
-  String get settingsSyncplaySpeedDuration => 'Hastighet Varaktighet';
+  String get settingsSyncplaySpeedDuration => 'Tid med justerad hastighet';
 
   @override
   String get settingsSyncplayMinimumSkipDelay =>
-      'Minsta överhoppningsfördröjning';
+      'Minsta tidsavvikelse för att hoppa framåt';
 
   @override
-  String get settingsSyncplayExtraOffset => 'SyncPlay Extra offset';
+  String get settingsSyncplayExtraOffset =>
+      'Extra tidsförskjutning för SyncPlay';
 
   @override
-  String get onNow => 'På nu';
+  String get onNow => 'Sänds nu';
 
   @override
   String get collections => 'Samlingar';
@@ -12766,7 +12834,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String latestLibraryName(String libraryName) {
-    return 'Nyligen tillagt $libraryName';
+    return 'Nyligen tillagt i $libraryName';
   }
 
   @override
@@ -12796,14 +12864,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Låt equalizer- och effektappar (t.ex. Wavelet) koppla in sig på Media3-uppspelningssessioner.';
 
   @override
-  String get disableTunnelingTitle => 'Inaktivera tunneling';
+  String get disableTunnelingTitle => 'Inaktivera tunnling';
 
   @override
   String get disableTunnelingSubtitle =>
-      'Framtvinga uppspelning utan tunneling. Användbart på enheter med ljud-/videoavbrott vid tunneling.';
+      'Tvinga fram uppspelning utan tunnling. Det kan hjälpa om ljudet eller bilden bryts när tunnling används.';
 
   @override
-  String get enableTunnelingTitle => 'Aktivera tunneling';
+  String get enableTunnelingTitle => 'Aktivera tunnling';
 
   @override
   String get enableTunnelingSubtitle =>
@@ -12834,7 +12902,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get subtitlesUseEmbeddedFontSizes =>
-      'Använd teckenstorlekar för inbäddade undertexter';
+      'Använd undertextspårets inbyggda teckenstorlekar';
 
   @override
   String get subtitlesUseEmbeddedFontSizesSubtitle =>
@@ -12919,7 +12987,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get savedThemesTitle => 'Spara teman';
+  String get savedThemesTitle => 'Sparade teman';
 
   @override
   String get savedThemesEmpty =>
@@ -12939,32 +13007,32 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get savedThemesManageSubtitle =>
-      'Hantera nedladdade plugin-teman på den här enheten';
+      'Hantera teman som har laddats ner från tillägget till den här enheten';
 
   @override
   String get themePreview => 'Förhandsgranskning';
 
   @override
-  String get themePreviewKeep => 'Hålla';
+  String get themePreviewKeep => 'Behåll';
 
   @override
   String get themePreviewRevert => 'Återställ';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName har sin egen design';
+    return '$themeName har en egen layout';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Används samma inställning även på den här enheten? Den ändras: $settings.';
+    return 'Vill du använda temats layout även på den här enheten? Följande inställningar ändras: $settings.';
   }
 
   @override
   String get themeLayoutUse => 'Använd den layouten';
 
   @override
-  String get themeLayoutKeepMine => 'Behåll det som är mitt';
+  String get themeLayoutKeepMine => 'Behåll min layout';
 
   @override
   String get themeLayoutRestore => 'Återställ föregående layout';
@@ -12977,7 +13045,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Öppna Moonfins temaredigerare i webbläsaren';
 
   @override
-  String get homeScreen => 'Hemskärm';
+  String get homeScreen => 'Startskärm';
 
   @override
   String get bottomBar => 'Nedre fält';
@@ -12992,10 +13060,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get homeRowsStyleCarousel => 'Karusell';
 
   @override
-  String get homeRowsSection => 'Hemrader';
+  String get homeRowsSection => 'Rader på startskärmen';
 
   @override
-  String get rowsType => 'Rows Type';
+  String get rowsType => 'Radtyp';
 
   @override
   String get rowsTypeDescription =>
@@ -13006,84 +13074,84 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get modernCardsOnMyMediaRowDescription =>
-      'Visa anpassningsbara affischer som fördjupar fokusområdet. Inaktivera för att alltid visa miniatyrbilder i liggande format.';
+      'Visa anpassningsbara affischer som förstoras när de får fokus. Stäng av för att alltid visa liggande miniatyrbilder.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'Alla rader';
 
   @override
   String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+      'Används för rader där du har valt Följ inställningen för alla rader';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      'Bild på korten i rader där du har valt Följ inställningen för alla rader';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription => 'Informationspanel under raden';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription => 'Kort inforad under kortet';
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+      'Välj bildtyp. Informationen visas högst upp på startsidan.';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+      'Korten behåller sin form. Ingen information visas.';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => 'Följ inställningen för alla rader';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return 'Just nu: $type';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return 'Följ inställningen för alla rader ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => 'Detaljer visas';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => 'Detaljer dolda';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      'Visa information om det markerade objektet i panelen under raden';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      'Visa betyg och beskrivning under det markerade kortet';
 
   @override
   String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+      'Visa information om det markerade objektet högst upp på startsidan';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription => 'Bild på korten i den här raden';
 
   @override
-  String get homeRowOptions => 'Options';
+  String get homeRowOptions => 'Alternativ';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'Visa på startsidan';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Musikrader har alltid kvadratiska omslag och visar inga detaljer. Därför kan du inte välja karusell, bildtyp eller detaljer här.';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Mina medier visar biblioteksrutorna utan detaljer. Därför kan du inte välja karusell, bildtyp eller detaljer här.';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      'Raden har slagits ihop med Fortsätt titta och använder samma utseende.';
 
   @override
   String get sortOrder => 'Sorteringsordning';
@@ -13099,7 +13167,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get displayFavoritesRowsSubtitle =>
-      'Visa favoritfilmer, favoritserier och andra favoritrader i hemsektionerna.';
+      'Visa favoritfilmer, favoritserier och andra favoritrader på startskärmen.';
 
   @override
   String get favoritesRowSorting => 'Sortering av favoritrader';
@@ -13117,7 +13185,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get displayCollectionsRowsSubtitle =>
-      'Visa samlingsrader i hemsektionerna.';
+      'Visa rader med samlingar på startskärmen.';
 
   @override
   String get collectionsRowSorting => 'Sortering av samlingsrader';
@@ -13141,7 +13209,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get displayGenresRows => 'Visa genrerader';
 
   @override
-  String get displayGenresRowsSubtitle => 'Visa genrerader i hemsektionerna.';
+  String get displayGenresRowsSubtitle =>
+      'Visa rader med genrer på startskärmen.';
 
   @override
   String get genresRowSorting => 'Sortering av genrerader';
@@ -13162,11 +13231,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa filmer, serier eller båda på genrerader.';
 
   @override
-  String get displayStudiosRows => 'Display Studio-rad';
+  String get displayStudiosRows => 'Visa studioraden';
 
   @override
-  String get displayStudiosRowsSubtitle =>
-      'Visa raden ”Studio” under ”Hem”-avsnitten.';
+  String get displayStudiosRowsSubtitle => 'Visa studioraden på startsidan.';
 
   @override
   String get sinceYouWatched => 'Eftersom du tittade på';
@@ -13176,34 +13244,34 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String sinceYouWatchedItemRowTitle(String title) {
-    return 'Eftersom du tittade på \"$title\"';
+    return 'Eftersom du tittade på ”$title”';
   }
 
   @override
   String sinceYouWatchedRowNumber(int number) {
-    return 'Sedan du tittade på raden $number';
+    return 'Rad $number i ”Eftersom du tittade på”';
   }
 
   @override
   String get displaySinceYouWatchedRows =>
-      'Visa antalet rader sedan du tittade';
+      'Visa rader med ”Eftersom du tittade på”';
 
   @override
   String get displaySinceYouWatchedRowsSubtitle =>
-      'Visa och anpassa raderna ”Sedan du tittade på” i avsnitten på startsidan.';
+      'Visa och anpassa raderna ”Eftersom du tittade på” på startsidan.';
 
   @override
   String get sinceYouWatchedSource => 'Källa till rekommendationen';
 
   @override
   String get sinceYouWatchedSourceDescription =>
-      'Välj rekommendationskälla (Moonfin Recommends – anpassad lokal algoritm, Server Recommends från din mediaserver eller TMDb:s likhetsmått. Obs! Online-rekommendationer kräver Seerr-integration).';
+      'Välj mellan Moonfins egna lokala rekommendationer, rekommendationer från din medieserver eller TMDb:s likhetsmått. För rekommendationer online krävs Seerr.';
 
   @override
-  String get sinceYouWatchedSourceLocal => 'Moonfin Recommends';
+  String get sinceYouWatchedSourceLocal => 'Moonfin rekommenderar';
 
   @override
-  String get sinceYouWatchedSourceServer => 'Serverens rekommendationer';
+  String get sinceYouWatchedSourceServer => 'Servern rekommenderar';
 
   @override
   String get sinceYouWatchedSourceOnline => 'TMDb-likhet';
@@ -13213,7 +13281,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get sinceYouWatchedSourceTypeDescription =>
-      'Välj vilken typ av artiklar som ska rekommenderas';
+      'Välj vilken typ av innehåll som ska rekommenderas';
 
   @override
   String get sinceYouWatchedSourceItem => 'Källobjekt';
@@ -13230,7 +13298,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get sinceYouWatchedNumRowsDescription =>
-      'Välj hur många rader från ”Sedan du tittade på” som ska visas (1–5)';
+      'Välj hur många rader med ”Eftersom du tittade på” som ska visas (1–5)';
 
   @override
   String get sinceYouWatchedIncludeWatched => 'Inkludera tidigare visade';
@@ -13240,11 +13308,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Inkludera titlar som du har sett i rekommendationerna';
 
   @override
-  String get studiosRowSorting => 'Sortering av Studio Row';
+  String get studiosRowSorting => 'Sortering av studioraden';
 
   @override
   String get studiosRowSortingDescription =>
-      'Studio-raden efter namn, nyligen tillagda och mer.';
+      'Sortera studioraden efter namn, senast tillagda med mera.';
 
   @override
   String get studiosRowSortOrderDescription =>
@@ -13258,7 +13326,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Välj vilka studior som ska visas på startsidan.';
 
   @override
-  String get selectAllStudios => 'Välj Alla';
+  String get selectAllStudios => 'Markera alla';
 
   @override
   String get deselectAllStudios => 'Avmarkera alla';
@@ -13273,7 +13341,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get selectedStudiosFilter => 'Utvalda studior';
 
   @override
-  String get unselectedStudiosFilter => 'Unselected Studios';
+  String get unselectedStudiosFilter => 'Studior som inte har valts';
 
   @override
   String get filtersHeader => 'Filter';
@@ -13286,7 +13354,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get displayPlaylistsRowsSubtitle =>
-      'Visa spellisterader i hemsektionerna.';
+      'Visa rader med spellistor på startskärmen.';
 
   @override
   String get playlistsRowSorting => 'Sortering av spellisterader';
@@ -13297,7 +13365,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get playlistsRowSortOrderDescription =>
-      'Sortera raderna i spellistan i stigande eller fallande ordning.';
+      'Sortera spellisteraderna i stigande eller fallande ordning.';
 
   @override
   String get playlistsRowShowEpisodes => 'Visa enskilda avsnitt';
@@ -13310,7 +13378,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get displayAudioRows => 'Visa ljudrader';
 
   @override
-  String get displayAudioRowsSubtitle => 'Visa ljudrader i hemsektionerna.';
+  String get displayAudioRowsSubtitle => 'Visa rader med ljud på startskärmen.';
 
   @override
   String get audioRowsSorting => 'Sortering av ljudrader';
@@ -13428,7 +13496,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get transcodeTargetCodecs => 'Målkodekar för omkodning';
 
   @override
-  String get passthrough => 'Passthrough';
+  String get passthrough => 'Direktöverföring';
 
   @override
   String get supportedOnThisDevice => 'Stöds på den här enheten';
@@ -13454,14 +13522,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa överlägget Näst på tur i stället för knappen Hoppa över outro.';
 
   @override
-  String get playerRouting => 'Spelardirigering';
+  String get playerRouting => 'Val av spelare';
 
   @override
   String get preferSoftwareDecoders => 'Föredra programvarubaserade avkodare';
 
   @override
   String get preferSoftwareDecodersSubtitle =>
-      'Använd FFmpeg (ljud) och libgav1 (AV1) före hårdvaruavkodare. Inaktivera om HDMI-ljudpassthrough slutar fungera.';
+      'Använd FFmpeg (ljud) och libgav1 (AV1) i första hand. Stäng av alternativet om direktöverföring av ljud via HDMI slutar fungera.';
 
   @override
   String get hevcSoftwareDirectPlay =>
@@ -13488,21 +13556,21 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get upscaleLowResolutionVideo =>
-      'Uppskalad video med upplösning lägre än 1080p';
+      'Skala upp video med lägre upplösning än 1080p';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Anpassar SD- och 720p-video så att den passar din skärm. Kräver iOS, tvOS eller macOS 26 och förbrukar mer ström. HDR och Dolby Vision spelas upp som vanligt.';
+      'Ger skarpare bild när SD- eller 720p-video skalas upp till din skärm. Kräver iOS, tvOS eller macOS 26 och drar mer ström. HDR och Dolby Vision spelas upp som vanligt.';
 
   @override
-  String get upscaleFullHdVideo => 'Uppskalad 1080p-video';
+  String get upscaleFullHdVideo => 'Skala upp 1080p-video';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Förbättrar 1080p-video på skärmar med högre upplösning än 1080p, till exempel en 4K-TV. Kräver iOS, tvOS eller macOS 26 och förbrukar mer ström. På Apple TV spelas Dolby Atmos i Dolby Digital Plus upp som vanlig surroundljud.';
+      'Ger skarpare bild för 1080p-video på skärmar med högre upplösning, till exempel en 4K-tv. Kräver iOS, tvOS eller macOS 26 och drar mer ström. På Apple TV spelas Dolby Atmos i Dolby Digital Plus upp som vanligt surroundljud.';
 
   @override
-  String get upscaleAnimationLineArt => 'Exklusiv anime med konturteckningar';
+  String get upscaleAnimationLineArt => 'Skala upp linjetecknad anime';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
@@ -13513,7 +13581,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get hdrToneMappingDescription =>
-      'Ställ in detta på skärmens högsta ljusstyrka, så kommer HDR10-titlar som har mastrats med högre ljusstyrka att tonmappas till detta värde i Moonfin istället för av skärmen. Kräver tvOS eller macOS 26. Dolby Vision och HDR10+ spelas upp som vanligt. På Apple TV spelas Dolby Atmos i Dolby Digital Plus upp som vanlig surroundljud.';
+      'Ange skärmens maximala ljusstyrka. För HDR10-titlar som mastrats för högre ljusstyrka sköter då Moonfin tonmappningen i stället för skärmen. Kräver tvOS eller macOS 26. Dolby Vision och HDR10+ spelas upp som vanligt. På Apple TV spelas Dolby Atmos i Dolby Digital Plus upp som vanligt surroundljud.';
 
   @override
   String get binauralHeadphones => 'Binauralt ljud för hörlurar';
@@ -13534,20 +13602,20 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get loudnessTargetDescription =>
-      'Justerar ljudnivån i filmer och program med varierande ljudnivå så att alla delar hörs lika högt. Det sänker aldrig ljudnivån på något. När funktionen är aktiverad spelas Atmos upp som vanligt surroundljud och genomkopplingsfunktionen är avstängd.';
+      'Höjer volymen i lågt mixade filmer och serier så att de når en jämn ljudstyrka. Inget ljud sänks. När funktionen är aktiv spelas Atmos upp som vanligt surroundljud och direktöverföringen är avstängd.';
 
   @override
   String get loudnessTargetStandard => 'Standard (-24 LUFS)';
 
   @override
-  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+  String get loudnessTargetLoud => 'Hög (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffert framöver';
+  String get bufferAhead => 'Buffring i förväg';
 
   @override
   String get bufferAheadDescription =>
-      'Hur långt framåt i videon som laddas medan den spelas upp. Ett högre värde underlättar vid en svag anslutning men tar upp mer lagringsutrymme. Live-TV och transkodade videor påverkas inte.';
+      'Hur mycket av videon som läses in i förväg under uppspelningen. Ett högre värde kan hjälpa vid svag anslutning men kräver mer lagringsutrymme. Direktsänd tv och omkodade videor påverkas inte.';
 
   @override
   String get bufferAheadWholeVideo => 'Hela videon';
@@ -13561,7 +13629,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get cadenceTipSlowdownHint =>
-      'Eller aktivera ”Smooth 24 fps” på en 60 Hz-TV i Moonfin under Uppspelning > Kvalitet och avkodning.';
+      'Du kan också aktivera ”Jämn bild med 24 fps på en 60 Hz-TV” i Moonfin under Uppspelning > Kvalitet och avkodning.';
 
   @override
   String get useExternalPlayer => 'Använd alltid en extern spelare';
@@ -13578,7 +13646,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Använd den externa spelaren för direktsänd TV och behåll allt annat i den inbyggda spelaren.';
 
   @override
-  String get automaticQueuing => 'Automatisk kö';
+  String get automaticQueuing => 'Automatisk köhantering';
 
   @override
   String get preferSdhSubtitles => 'Föredra SDH-undertexter';
@@ -13588,40 +13656,40 @@ class AppLocalizationsSv extends AppLocalizations {
       'Prioritera SDH-/CC-undertextspår vid automatiskt val.';
 
   @override
-  String get preferTextSubtitles => 'Föredrar textundertexter';
+  String get preferTextSubtitles => 'Föredra textbaserade undertexter';
 
   @override
   String get preferTextSubtitlesSubtitle =>
       'Prioritera textbaserade undertexter (SRT, VTT) framför bildbaserade format (PGS, VobSub).';
 
   @override
-  String get preferExternalSubtitles => 'Föredrar externa undertexter';
+  String get preferExternalSubtitles => 'Föredra externa undertexter';
 
   @override
   String get preferExternalSubtitlesSubtitle =>
       'Prioritera externa undertextfiler framför inbäddade spår.';
 
   @override
-  String get rewindSubtitles => 'Undertexter i ”Short Rewind”';
+  String get rewindSubtitles => 'Visa undertexter vid kort tillbakaspolning';
 
   @override
   String get rewindSubtitlesDescription =>
       'Om undertexterna är avstängda visas de när man spolar tillbaka 30 sekunder eller mindre, tills uppspelningen hinner ikapp.';
 
   @override
-  String get quickSubtitleToggle => 'Snabbt slå på/stänga av undertexter';
+  String get quickSubtitleToggle => 'Snabbväxling av undertexter';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Tryck på uppåtknappen när kontrollknapparna är dolda, eller tryck kort på CC-knappen på fjärrkontrollen för att slå på eller stänga av undertexterna. Håll CC-knappen intryckt för att välja ljudspår.';
+      'Tryck på uppåtknappen när kontrollerna är dolda eller tryck kort på fjärrkontrollens CC-knapp för att slå på eller av undertexterna. Håll ned CC för att välja undertextspår.';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tryck på undertextknappen för att slå på eller stänga av undertexterna. Håll knappen intryckt för att välja ljudspår.';
+      'Tryck på undertextknappen för att slå på eller av undertexterna. Håll ned knappen för att välja undertextspår.';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Tryck på C-tangenten eller klicka på undertextknappen för att slå på eller stänga av undertexterna. Håll knappen intryckt för att välja ljudspår.';
+      'Tryck på C eller klicka på undertextknappen för att slå på eller av undertexterna. Håll ned knappen för att välja undertextspår.';
 
   @override
   String get quickSubtitleToggleToast =>
@@ -13686,10 +13754,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get webDiagnosticsOrigin => 'Ursprung';
 
   @override
-  String get webDiagnosticsScheme => 'Schema';
+  String get webDiagnosticsScheme => 'URL-schema';
 
   @override
-  String get webDiagnosticsPluginMode => 'Pluginläge';
+  String get webDiagnosticsPluginMode => 'Tilläggsläge';
 
   @override
   String get webDiagnosticsWebRtcScan => 'WebRTC-genomsökning';
@@ -13793,11 +13861,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Taligenkänning är inte tillgänglig på den här enheten.';
 
   @override
-  String get openIosRoutePicker => 'Öppna iOS-utgångsväljaren';
+  String get openIosRoutePicker => 'Välj uppspelningsenhet i iOS';
 
   @override
   String get airPlayRoutePickerUnavailable =>
-      'AirPlay-utgångsväljaren är inte tillgänglig på den här enheten.';
+      'Det går inte att välja AirPlay-enhet på den här enheten.';
 
   @override
   String get videos => 'Videor';
@@ -13836,7 +13904,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get personWebsite => 'Officiell webbplats';
 
   @override
-  String get watchWithGroup => 'Titta med grupp';
+  String get watchWithGroup => 'Titta tillsammans med gruppen';
 
   @override
   String get watchPartyGroupSubtitles => 'Undertexter för alla';
@@ -13845,7 +13913,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get watchPartyOwnSubtitles => 'Varje persons val';
 
   @override
-  String get watchPartyLobby => 'I foajén';
+  String get watchPartyLobby => 'I lobbyn';
 
   @override
   String get watchPartyUpNextLabel => 'Nästa';
@@ -13871,7 +13939,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get watchPartyGuestVoteHelp =>
-      'Rösta på det du vill se. Programledaren spelar upp ett av dem.';
+      'Rösta på det du vill se. Värden väljer vad som ska spelas upp.';
 
   @override
   String get watchPartySearchMovies => 'Sök efter filmer';
@@ -13881,31 +13949,31 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det finns inga filmer att rösta på än.';
 
   @override
-  String get watchPartySuggested => 'Lagt till i omröstningen för Watch Party';
+  String get watchPartySuggested => 'Tillagd i tittargruppens omröstning';
 
   @override
   String watchPartyVoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count votes',
-      one: '$count vote',
+      other: '$count röster',
+      one: '$count röst',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchParty => 'Watch Party';
+  String get watchParty => 'Titta tillsammans';
 
   @override
   String get watchPartyUnavailable =>
-      'Den här servern erbjuder inte Watch Party.';
+      'Den här servern stöder inte Titta tillsammans.';
 
   @override
   String get watchPartyRoomCode => 'Rumskod';
 
   @override
-  String get watchPartyStart => 'Starta en watch party';
+  String get watchPartyStart => 'Starta en tittargrupp';
 
   @override
   String get watchPartyPickTitle =>
@@ -13917,7 +13985,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get watchPartyShareCode =>
-      'Andra ansluter sig med den här koden från sina Watch Party skärm.';
+      'Andra kan ansluta med den här koden under Titta tillsammans.';
 
   @override
   String get watchPartyReconnecting => 'Återansluter...';
@@ -13926,11 +13994,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get watchPartyOffline => 'offline';
 
   @override
-  String get watchPartyStartForEveryone => 'Start för alla';
+  String get watchPartyStartForEveryone => 'Starta för alla';
 
   @override
   String watchPartyResumeAt(String time) {
-    return 'Sammanfattning kl $time';
+    return 'Fortsätt från $time';
   }
 
   @override
@@ -13938,7 +14006,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String watchPartyResumeWhere(String name) {
-    return 'Var $name där vi slutade, vilket är det tidigaste någon här har nått.';
+    return 'Där $name slutade. Det är den tidigaste positionen någon i gruppen har nått.';
   }
 
   @override
@@ -13953,8 +14021,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people haven\'t started it yet.',
-      one: '1 person hasn\'t started it yet.',
+      other: '$count personer har inte börjat titta än.',
+      one: '1 person har inte börjat titta än.',
     );
     return '$_temp0';
   }
@@ -13966,13 +14034,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get watchPartyGuestsCanPause => 'Gästerna kan spela upp och pausa';
 
   @override
-  String get watchPartyEnd => 'Slut för alla';
+  String get watchPartyEnd => 'Avsluta för alla';
 
   @override
-  String get watchPartyEnded => 'Watch Party har avslutats.';
+  String get watchPartyEnded => 'Tittargruppen har avslutats.';
 
   @override
-  String get watchPartyStaged => 'Utvald till Watch Party';
+  String get watchPartyStaged => 'Vald för tittargruppen';
 
   @override
   String watchPartyUpNext(String title) {
@@ -13980,14 +14048,14 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get watchParties => 'Watch Parties';
+  String get watchParties => 'Titta tillsammans';
 
   @override
-  String get watchPartyStartWith => 'Inled festerna med';
+  String get watchPartyStartWith => 'Starta tittargrupper med';
 
   @override
   String get watchPartyServiceMoonbaseHint =>
-      'Chatt, reaktioner och omröstningar. Drivs på Moonbase.';
+      'Chatt, reaktioner och omröstningar via Moonbase.';
 
   @override
   String get watchPartyServiceSyncPlayHint =>
@@ -13998,7 +14066,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Du kan gå med i båda typerna av rum. Det här avgör endast vilket du startar.';
 
   @override
-  String get watchPartyDuringParty => 'Under en fest';
+  String get watchPartyDuringParty => 'När ni tittar tillsammans';
 
   @override
   String get watchPartyChatOverlay => 'Visa chatten över videon';
@@ -14008,14 +14076,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Nya meddelanden visas i några sekunder';
 
   @override
-  String get watchPartyAlerts => 'Partivarningar';
+  String get watchPartyAlerts => 'Aviseringar om tittargrupper';
 
   @override
   String get watchPartyAlertsSubtitle =>
-      'Säg till när någon på den här servern startar en';
+      'Meddela mig när någon på den här servern startar en tittargrupp';
 
   @override
-  String get watchPartyJoinWithCode => 'Registrera dig med en kod';
+  String get watchPartyJoinWithCode => 'Anslut med kod';
 
   @override
   String get watchPartyOnThisServer => 'På den här servern';
@@ -14031,26 +14099,26 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get watchPartyRoomsEmpty =>
-      'Parties Du kan se programmet här. Har du fått en kod av någon? Välj ”Gå med en kod”.';
+      'Här visas tittargrupper som du kan gå med i. Har du fått en kod? Välj ”Anslut med kod”.';
 
   @override
   String get watchPartyPasteHint =>
-      'Det går också bra att klistra in en inbjudningslänk här. På en mobil öppnar länken Moonfin direkt i festen.';
+      'Du kan även klistra in en inbjudningslänk här. På mobilen öppnar länken tittargruppen direkt i Moonfin.';
 
   @override
   String watchPartyWatchingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count watching',
-      one: '$count tittar på',
+      other: '$count tittar',
+      one: '$count tittar',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyHostsParty(String name) {
-    return '$name\'s party';
+    return 'Tittargrupp med $name';
   }
 
   @override
@@ -14061,7 +14129,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get watchPartyNeedsMoonbase =>
-      'Watch-grupper behöver Moonbase på den här servern';
+      'Den här servern behöver Moonbase för Titta tillsammans';
 
   @override
   String get watchPartyNeedsMoonbaseHint =>
@@ -14074,7 +14142,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get watchPartyTooManyTries => 'För många försök. Vänta lite.';
 
   @override
-  String get watchPartyFull => 'Det här kalaset är fullbokat.';
+  String get watchPartyFull => 'Tittargruppen är full.';
 
   @override
   String get watchPartyNoSuchCode => 'Inget rum har den koden.';
@@ -14084,10 +14152,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Du har inte tillgång till det de tittar på.';
 
   @override
-  String get watchPartyRemoved => 'Värden har tagit bort dig från festen.';
+  String get watchPartyRemoved =>
+      'Värden har tagit bort dig från tittargruppen.';
 
   @override
-  String get watchPartyYours => 'Din watch party';
+  String get watchPartyYours => 'Din tittargrupp';
 
   @override
   String get watchPartyInviteHint =>
@@ -14102,13 +14171,13 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get watchPartyStartsTogether =>
-      'Spelet väntar på att alla spelare ska vara klara, högst 10 sekunder, och räknar sedan ned 3, 2, 1.';
+      'Uppspelningen väntar i högst tio sekunder på att allas spelare ska bli redo. Sedan börjar nedräkningen: 3, 2, 1.';
 
   @override
   String get watchPartyStatusInSync => 'I synk';
 
   @override
-  String get watchPartyStatusCatchingUp => 'Att komma ikapp';
+  String get watchPartyStatusCatchingUp => 'Kommer ikapp';
 
   @override
   String get watchPartyStatusBuffering => 'Buffring';
@@ -14120,14 +14189,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get watchPartyStatusReady => 'Klar';
 
   @override
-  String get watchPartyStatusJoining => 'Ansluta sig till';
+  String get watchPartyStatusJoining => 'Ansluter';
 
   @override
   String get watchPartyHost => 'Värd';
 
   @override
   String watchPartyWaitingFor(String name) {
-    return 'Väntar på $name\'s spelare';
+    return 'Väntar på spelaren hos $name';
   }
 
   @override
@@ -14135,28 +14204,28 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Waiting for $count players',
-      one: 'Waiting for $count player',
+      other: 'Väntar på $count spelare',
+      one: 'Väntar på $count spelare',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyStartingAnyway(int seconds) {
-    return 'Börjar i alla fall i $seconds s';
+    return 'Startar ändå om $seconds s';
   }
 
   @override
-  String get watchPartyStartingTogether => 'Att börja tillsammans';
+  String get watchPartyStartingTogether => 'Startar samtidigt';
 
   @override
   String watchPartyToastPaused(String name) {
-    return '$name pausad';
+    return '$name pausade';
   }
 
   @override
   String watchPartyToastResumed(String name) {
-    return '$name återupptogs';
+    return '$name återupptog uppspelningen';
   }
 
   @override
@@ -14171,7 +14240,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String watchPartyToastLeft(String name) {
-    return '$name vänster';
+    return '$name lämnade gruppen';
   }
 
   @override
@@ -14184,7 +14253,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String watchPartyToastNewHost(String name) {
-    return '$name är programledare nu';
+    return '$name är nu värd';
   }
 
   @override
@@ -14200,24 +14269,24 @@ class AppLocalizationsSv extends AppLocalizations {
       'Endast värden kan styra uppspelningen.';
 
   @override
-  String get watchPartyToastReconnecting => 'Återansluter till festen...';
+  String get watchPartyToastReconnecting => 'Återansluter till tittargruppen …';
 
   @override
-  String get watchPartyToastReconnected => 'Tillbaka på festen';
+  String get watchPartyToastReconnected => 'Tillbaka i tittargruppen';
 
   @override
   String watchPartyToastEnded(String name) {
-    return '$name avslutade festen';
+    return '$name avslutade tittargruppen';
   }
 
   @override
-  String get watchPartyChat => 'Chatta';
+  String get watchPartyChat => 'Chatt';
 
   @override
-  String get watchPartySendToParty => 'Skicka till festen';
+  String get watchPartySendToParty => 'Skicka till tittargruppen';
 
   @override
-  String get watchPartyBackToClose => 'Tillbaka till stängning';
+  String get watchPartyBackToClose => 'Tryck på Tillbaka för att stänga';
 
   @override
   String get watchPartyType => 'Typ';
@@ -14226,19 +14295,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get watchPartyReplyHaha => 'Haha';
 
   @override
-  String get watchPartyReplyNoWay => 'No way';
+  String get watchPartyReplyNoWay => 'Aldrig i livet!';
 
   @override
-  String get watchPartyReplyPausePlease => 'Vänta lite, tack';
+  String get watchPartyReplyPausePlease => 'Pausa, tack';
 
   @override
-  String get watchPartyReplyBrb => 'Brb';
+  String get watchPartyReplyBrb => 'Strax tillbaka';
 
   @override
-  String get watchPartyReplyAgain => 'Again!';
+  String get watchPartyReplyAgain => 'Igen!';
 
   @override
-  String get watchPartyReactionLove => 'Love';
+  String get watchPartyReactionLove => 'Kärlek';
 
   @override
   String get watchPartyReactionHaha => 'Haha';
@@ -14247,16 +14316,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get watchPartyReactionWow => 'Wow';
 
   @override
-  String get watchPartyReactionSad => 'Sad';
+  String get watchPartyReactionSad => 'Ledsen';
 
   @override
-  String get watchPartyReactionFire => 'Fire';
+  String get watchPartyReactionFire => 'Eld';
 
   @override
   String get watchPartyReactionPopcorn => 'Popcorn';
 
   @override
-  String get watchPartyMakeHost => 'Skapa värd';
+  String get watchPartyMakeHost => 'Utse till värd';
 
   @override
   String get watchPartyEveryoneControls => 'Alla kan styra uppspelningen';
@@ -14276,16 +14345,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get watchPartyPinDigits => '4 till 8 siffror';
 
   @override
-  String get watchPartyLeave => 'Ledighet';
+  String get watchPartyLeave => 'Lämna';
 
   @override
   String watchPartyLeaveHandsOver(String name) {
-    return 'Ledighet · $name värdar';
+    return 'Lämna · $name blir värd';
   }
 
   @override
   String watchPartyStartedBy(String name) {
-    return '$name startade en watch party';
+    return '$name startade en tittargrupp';
   }
 
   @override
@@ -14293,19 +14362,19 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$title · $count in the lobby',
-      one: '$title · $count in the lobby',
+      other: '$title · $count i lobbyn',
+      one: '$title · $count i lobbyn',
     );
     return '$_temp0';
   }
 
   @override
   String get watchPartyFirstOnHome =>
-      'Det är först i Watch Parties på startsidan';
+      'Den visas först under Titta tillsammans på startsidan';
 
   @override
   String watchPartyAddServerQuestion(String address) {
-    return 'Den här inbjudan gäller en server som du ännu inte har lagt till, $address. Lägg till det och logga in för att gå med.';
+    return 'Inbjudan gäller en server som du ännu inte har lagt till, $address. Lägg till servern och logga in för att gå med.';
   }
 
   @override
@@ -14319,22 +14388,22 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get achievementBadgesSubtitle =>
-      'Märken, rangar och uppdrag som du tjänar in genom det du tittar på';
+      'Märken, nivåer och uppdrag som du låser upp genom att titta';
 
   @override
   String get achievementsBadges => 'Märken';
 
   @override
   String achievementsBadgeCount(int unlocked, int total) {
-    return '$unlocked of $total märken';
+    return '$unlocked av $total märken';
   }
 
   @override
-  String get achievementsUnlockToasts => 'Lås upp aviseringar';
+  String get achievementsUnlockToasts => 'Aviseringar om upplåsta märken';
 
   @override
   String get achievementsUnlockToastsSubtitle =>
-      'Visa ett meddelande när du låser upp en utmärkelse';
+      'Visa en avisering när du låser upp ett märke';
 
   @override
   String get achievementsUnlockedNotification => 'Prestation upplåst';
@@ -14344,8 +14413,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count achievements unlocked',
-      one: '$count achievement unlocked',
+      other: '$count prestationer upplåsta',
+      one: '$count prestation upplåst',
     );
     return '$_temp0';
   }
@@ -14360,7 +14429,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String achievementsQuestCount(int count) {
-    return '$count slutförd';
+    return 'Avklarade uppdrag: $count';
   }
 
   @override
@@ -14377,7 +14446,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get achievementsRecapSubtitle => 'Vad du har tittat på nyligen';
 
   @override
-  String get achievementsLibraryCompletion => 'Bibliotekets färdigställande';
+  String get achievementsLibraryCompletion =>
+      'Hur mycket du har sett i biblioteken';
 
   @override
   String achievementsLibraryCount(int count) {
@@ -14393,16 +14463,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get achievementsScoreLabel => 'Poäng';
 
   @override
-  String get achievementsTopRank => 'Högsta nådda placering';
+  String get achievementsTopRank => 'Högsta nivån uppnådd';
 
   @override
   String achievementsPointsToNextRank(int points, String tier) {
-    return '$points pekar på $tier';
+    return '$points poäng kvar till $tier';
   }
 
   @override
   String achievementsCurrentStreak(int days) {
-    return '$days dagars svit';
+    return '$days dagar i rad';
   }
 
   @override
@@ -14411,7 +14481,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get achievementsShowcase => 'Utställning';
+  String get achievementsShowcase => 'Utvalda märken';
 
   @override
   String get achievementsUnlocked => 'Upplåst';
@@ -14447,10 +14517,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get achievementsRerollDaily => 'Spela om dagliga uppdrag';
+  String get achievementsRerollDaily => 'Byt ut dagens uppdrag';
 
   @override
-  String get achievementsRerollWeekly => 'Gör om veckouppdragen';
+  String get achievementsRerollWeekly => 'Byt ut veckans uppdrag';
 
   @override
   String get achievementsRerollOffer =>
@@ -14458,22 +14528,21 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get achievementsRerollSpentDaily =>
-      'Används idag, återlämnas vid midnatt UTC';
+      'Dagens byte är förbrukat. Du får ett nytt vid midnatt UTC.';
 
   @override
   String get achievementsRerollSpentWeekly =>
-      'Används den här veckan, kommer tillbaka på måndag (UTC)';
+      'Veckans byte är förbrukat. Du får ett nytt på måndag UTC.';
 
   @override
-  String get achievementsRerollConfirm => 'Ska jag göra om dessa uppdrag?';
+  String get achievementsRerollConfirm => 'Vill du byta ut de här uppdragen?';
 
   @override
   String get achievementsRerollConfirmBody =>
-      'Du får en omstart per dag och en per vecka, och den här använder upp den.';
+      'Du kan byta dagsuppdrag en gång per dag och veckouppdrag en gång per vecka. Bytet för den här perioden förbrukas när du bekräftar.';
 
   @override
-  String get achievementsRerollFailed =>
-      'Det gick inte att göra om de där uppdragen.';
+  String get achievementsRerollFailed => 'Det gick inte att byta ut uppdragen.';
 
   @override
   String get achievementsSuggested => 'Förslag på saker att titta på';
@@ -14509,11 +14578,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get achievementsEquipped => 'Utrustad';
 
   @override
-  String get achievementsOwned => 'Ägs';
+  String get achievementsOwned => 'I din samling';
 
   @override
   String achievementsEarnedAt(int score) {
-    return 'Erhållet vid $score livstidsresultat';
+    return 'Låses upp vid totalt $score poäng';
   }
 
   @override
@@ -14525,20 +14594,20 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det gick inte att ändra profilens utseende.';
 
   @override
-  String get achievementsPowerUps => 'Power-ups';
+  String get achievementsPowerUps => 'Förstärkningar';
 
   @override
   String get achievementsStats => 'Statistik';
 
   @override
   String get achievementsStatsSubtitle =>
-      'Dina loggar och hur servern fungerar';
+      'Dina personliga rekord och statistik för servern';
 
   @override
-  String get achievementsStatsWatched => 'Visad';
+  String get achievementsStatsWatched => 'Sett';
 
   @override
-  String get achievementsStatsBests => 'Bäst';
+  String get achievementsStatsBests => 'Personliga rekord';
 
   @override
   String get achievementsStatsHabits => 'Vanor';
@@ -14550,19 +14619,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get achievementsStatsServer => 'Den här servern';
 
   @override
-  String get achievementsStatsClock => 'När du tittar på';
+  String get achievementsStatsClock => 'När på dygnet du tittar';
 
   @override
-  String get achievementsStatItems => 'Bevakade objekt';
+  String get achievementsStatItems => 'Sedda titlar';
 
   @override
-  String get achievementsStatMovies => 'Filmer jag har sett';
+  String get achievementsStatMovies => 'Sedda filmer';
 
   @override
-  String get achievementsStatSeries => 'Serien är avslutad';
+  String get achievementsStatSeries => 'Färdigtittade serier';
 
   @override
-  String get achievementsStatHours => 'Antal timmar som tittats på';
+  String get achievementsStatHours => 'Tittartid i timmar';
 
   @override
   String get achievementsStatDays => 'Antal visningsdagar';
@@ -14571,7 +14640,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get achievementsStatRewatches => 'Omtittningar';
 
   @override
-  String get achievementsStatBestWatchStreak => 'Längsta raden av tittande';
+  String get achievementsStatBestWatchStreak =>
+      'Flest dagar med tittande i rad';
 
   @override
   String get achievementsStatBestLoginStreak => 'Längsta inloggningssviten';
@@ -14583,7 +14653,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get achievementsStatMostMovies => 'Flest filmer på en dag';
 
   @override
-  String get achievementsStatLongestItem => 'Den längsta enskilda artikeln';
+  String get achievementsStatLongestItem => 'Längsta speltid för en titel';
 
   @override
   String get achievementsStatBestCombo => 'Bästa kombinationen';
@@ -14592,10 +14662,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get achievementsStatLateNight => 'Sena kvällssessioner';
 
   @override
-  String get achievementsStatEarlyMorning => 'Träningspass tidigt på morgonen';
+  String get achievementsStatEarlyMorning =>
+      'Tittartillfällen tidigt på morgonen';
 
   @override
-  String get achievementsStatWeekend => 'Helgkurser';
+  String get achievementsStatWeekend => 'Tittartillfällen på helger';
 
   @override
   String get achievementsStatDaysSignedIn => 'Antal inloggningsdagar';
@@ -14604,16 +14675,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get achievementsStatLibraries => 'Besökta bibliotek';
 
   @override
-  String get achievementsStatGenres => 'Genrer jag har tittat på';
+  String get achievementsStatGenres => 'Genrer du har sett';
 
   @override
-  String get achievementsStatDecades => 'Årtionden har gått';
+  String get achievementsStatDecades =>
+      'Årtionden representerade i det du sett';
 
   @override
-  String get achievementsStatCountries => 'Länder som övervakades';
+  String get achievementsStatCountries => 'Länder representerade i det du sett';
 
   @override
-  String get achievementsStatLanguages => 'Språk som följs';
+  String get achievementsStatLanguages => 'Språk representerade i det du sett';
 
   @override
   String get achievementsStatUsers => 'Användare';
@@ -14622,7 +14694,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get achievementsStatBadgesUnlocked => 'Upplåsta märken';
 
   @override
-  String get achievementsStatScoreEarned => 'Uppnått poängantal';
+  String get achievementsStatScoreEarned => 'Intjänade poäng';
 
   @override
   String get achievementsStatCommonBadge => 'Vanligaste märket';
@@ -14636,7 +14708,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String achievementsActivityUnlocked(String user, String badge) {
-    return '$user olåst $badge';
+    return '$user låste upp $badge';
   }
 
   @override
@@ -14655,47 +14727,47 @@ class AppLocalizationsSv extends AppLocalizations {
   String get achievementsShopEmpty => 'Det finns inget till salu just nu.';
 
   @override
-  String get achievementsBuyConfirm => 'Ska jag köpa den här?';
+  String get achievementsBuyConfirm => 'Vill du köpa den här?';
 
   @override
   String get achievementsBuyConfirmBody =>
-      'Det dras direkt från din poängbank.';
+      'Poängen dras direkt från ditt poängsaldo.';
 
   @override
-  String get achievementsBuyFailed => 'Det kunde jag inte gå med på.';
+  String get achievementsBuyFailed => 'Köpet misslyckades.';
 
   @override
-  String get achievementsScoreBank => 'Poängbank';
+  String get achievementsScoreBank => 'Poängsaldo';
 
   @override
-  String get achievementsBoost => 'XP Boost';
+  String get achievementsBoost => 'XP-bonus';
 
   @override
   String get achievementsBoostBody =>
-      'Poängen i dubbelspel räknas under en timme. Om du använder funktionen igen startar timmen om från början.';
+      'Ger dubbla poäng i en timme. Använder du förstärkningen igen börjar timmen om.';
 
   @override
-  String get achievementsDoubleCredit => 'Dubbel poäng';
+  String get achievementsDoubleCredit => 'Dubbel tillgodoräkning';
 
   @override
   String get achievementsDoubleCreditBody =>
-      'Nästa uppgift du slutför räknas dubbelt när det gäller märken.';
+      'Nästa titel du ser klart räknas dubbelt när du samlar märken.';
 
   @override
-  String get achievementsStreakFreeze => 'Streak Freeze';
+  String get achievementsStreakFreeze => 'Svitfrysning';
 
   @override
   String get achievementsStreakFreezeBody =>
-      'Gäller för en förlorad dag. Endast en dag kan sparas.';
+      'Skyddar din svit om du missar en dag. Du kan bara spara ett skydd åt gången.';
 
   @override
   String achievementsPowerUpHeld(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count held',
-      one: '1 held',
-      zero: 'None held',
+      other: 'Du har $count',
+      one: 'Du har 1',
+      zero: 'Du har inga',
     );
     return '$_temp0';
   }
@@ -14704,21 +14776,22 @@ class AppLocalizationsSv extends AppLocalizations {
   String get achievementsPowerUpActive => 'Pågår just nu';
 
   @override
-  String get achievementsUsePowerUp => 'Ska jag använda den här power-upen?';
+  String get achievementsUsePowerUp =>
+      'Vill du använda den här förstärkningen?';
 
   @override
   String get achievementsUsePowerUpBody =>
-      'Beloppet dras så fort du bekräftar.';
+      'Förstärkningen förbrukas så snart du bekräftar.';
 
   @override
   String get achievementsPowerUpFailed =>
-      'Det gick inte att använda den där power-upen.';
+      'Det gick inte att använda förstärkningen.';
 
   @override
-  String get achievementsHours => 'Öppettider';
+  String get achievementsHours => 'Timmar';
 
   @override
-  String get achievementsStreak => 'Streak';
+  String get achievementsStreak => 'Svit';
 
   @override
   String get achievementsPeriodWeek => 'Vecka';
@@ -14731,12 +14804,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String achievementsDaysWatched(int count) {
-    return '$count antal dagar som har tittats på';
+    return 'Tittardagar: $count';
   }
 
   @override
   String achievementsBadgesEarned(int count) {
-    return '$count uppnådda märken';
+    return 'Intjänade märken: $count';
   }
 
   @override
@@ -14757,7 +14830,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Se vilka som är online och chatta med användarna på den här servern';
 
   @override
-  String get friendsShowButton => 'Knappen ”Visa vänner”';
+  String get friendsShowButton => 'Visa knappen Vänner';
 
   @override
   String get friendsShowButtonSubtitle =>
@@ -14771,9 +14844,9 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count unread messages',
-      one: '1 unread message',
-      zero: 'No unread messages',
+      other: '$count olästa meddelanden',
+      one: '1 oläst meddelande',
+      zero: 'Inga olästa meddelanden',
     );
     return '$_temp0';
   }
@@ -14786,9 +14859,9 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count waiting for you',
-      one: '1 waiting for you',
-      zero: 'Nothing waiting',
+      other: '$count väntande förfrågningar',
+      one: '1 väntande förfrågan',
+      zero: 'Inga väntande förfrågningar',
     );
     return '$_temp0';
   }
@@ -14817,17 +14890,17 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String friendsWatching(String title) {
-    return 'Titta på $title';
+    return 'Tittar på $title';
   }
 
   @override
   String friendsLastWatched(String title) {
-    return 'Senast visade $title';
+    return 'Såg senast $title';
   }
 
   @override
   String friendsLastSeen(String time) {
-    return 'Senast sett $time';
+    return 'Senast aktiv $time';
   }
 
   @override
@@ -14850,14 +14923,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get friendsAccept => 'Godkänn';
 
   @override
-  String get friendsDecline => 'Nedgång';
+  String get friendsDecline => 'Avböj';
 
   @override
   String get friendsCancelRequest => 'Avbryt begäran';
 
   @override
   String friendsRequestFrom(String name) {
-    return '$name vill vara vänner';
+    return '$name vill bli vän med dig';
   }
 
   @override
@@ -14931,7 +15004,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get friendsHideNowPlayingSubtitle =>
-      'Dina vänner ser fortfarande att du är online, men inte vad du spelar';
+      'Dina vänner ser fortfarande att du är online, men vad du tittar på är dolt';
 
   @override
   String get friendsHideLastWatched => 'Dölj ”Senast visade”';
@@ -14948,11 +15021,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa en banner när en vän skickar ett meddelande till dig';
 
   @override
-  String get friendsMuteDuringPlayback => 'Stäng av ljudet under uppspelning';
+  String get friendsMuteDuringPlayback => 'Dölj aviseringar under uppspelning';
 
   @override
   String get friendsMuteDuringPlaybackSubtitle =>
-      'Inga meddelandebanderoller medan en video eller ett spel spelas upp';
+      'Dölj meddelandebanderoller när du tittar på video eller spelar spel';
 
   @override
   String get friendsSaveFailed => 'Det gick inte att spara dina inställningar.';
@@ -14990,7 +15063,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get chatEmojiSearch => 'Sök emoji';
 
   @override
-  String get chatNoRecentEmoji => 'Inga nya emoji';
+  String get chatNoRecentEmoji => 'Inga nyligen använda emojier';
 
   @override
   String get chatViewPhoto => 'Visa foto';
@@ -15020,7 +15093,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get chatDeleteBody => 'Ska det här meddelandet raderas för alla?';
 
   @override
-  String get chatClear => 'Tydlig konversation';
+  String get chatClear => 'Rensa konversationen';
 
   @override
   String get chatClearBody =>
@@ -15037,8 +15110,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count medlemmar',
+      one: '1 medlem',
     );
     return '$_temp0';
   }
@@ -15047,13 +15120,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get chatOwner => 'Ägare';
 
   @override
-  String get chatAdmin => 'Administration';
+  String get chatAdmin => 'Administratör';
 
   @override
-  String get chatMakeAdmin => 'Skapa administratör';
+  String get chatMakeAdmin => 'Gör till administratör';
 
   @override
-  String get chatRemoveAdmin => 'Ta bort administratör';
+  String get chatRemoveAdmin => 'Ta bort administratörsrollen';
 
   @override
   String get chatRemoveMember => 'Ta bort från gruppen';
@@ -15171,17 +15244,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get analyticsNoLibrariesAvailable => 'Inga bibliotek är tillgängliga.';
 
   @override
-  String get analyticsLibraryShare => 'Andel av poster per bibliotek';
+  String get analyticsLibraryShare => 'Fördelning av objekt per bibliotek';
 
   @override
-  String get analyticsTopRating => 'Vanligaste betyg';
+  String get analyticsTopRating => 'Vanligaste betyget';
 
   @override
-  String get analyticsTypicalRuntime => 'Typisk drifttid';
+  String get analyticsTypicalRuntime => 'Typisk speltid';
 
   @override
   String analyticsShareOfItems(String percent) {
-    return '$percent% antal artiklar';
+    return '$percent % av objekten';
   }
 
   @override
@@ -15206,14 +15279,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminServerPathTranscode => 'Omkodning';
 
   @override
-  String get adminServerPathWeb => 'Web';
+  String get adminServerPathWeb => 'Webb';
 
   @override
   String get adminNoServerPathsReturned => 'Servern returnerade inga sökvägar.';
 
   @override
   String adminPercentUsed(int percent) {
-    return '$percent% använt';
+    return '$percent % använt';
   }
 
   @override
@@ -15270,7 +15343,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get noReadableBookEndpointAvailable =>
-      'Ingen läsbar bokslutpunkt tillgänglig';
+      'Ingen tillgänglig källa för att läsa boken';
 
   @override
   String unsupportedComicArchiveFormat(String extension) {
@@ -15279,7 +15352,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get cbrExtractionPluginUnavailable =>
-      'Pluginet för CBR-extrahering är inte tillgängligt på den här plattformen.';
+      'Tillägget för att packa upp CBR-arkiv är inte tillgängligt på den här plattformen.';
 
   @override
   String get failedToExtractCbrArchive => 'Kunde inte extrahera .cbr-arkivet.';
@@ -15290,7 +15363,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get cb7ExtractionPluginUnavailable =>
-      'Pluginet för CB7-extrahering är inte tillgängligt på den här plattformen.';
+      'Tillägget för att packa upp CB7-arkiv är inte tillgängligt på den här plattformen.';
 
   @override
   String get autoHdrSwitching => 'Automatisk HDR-växling';
@@ -15334,7 +15407,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa endast omslagsbilder på gränssnittsspråket';
 
   @override
-  String get confirmClearAll => 'Bekräfta rensa alla';
+  String get confirmClearAll => 'Bekräfta att alla bilder ska tas bort';
 
   @override
   String get imageUploadSuccess => 'Bilden har laddats upp!';
@@ -15540,12 +15613,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String audiobookSkipBackSeconds(int seconds) {
-    return 'Bakåt ${seconds}s';
+    return '$seconds s bakåt';
   }
 
   @override
   String audiobookSkipForwardSeconds(int seconds) {
-    return 'Framåt ${seconds}s';
+    return '$seconds s framåt';
   }
 
   @override
@@ -15574,11 +15647,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get audiobookSpeedReset => 'Återställ till 1.0x';
+  String get audiobookSpeedReset => 'Återställ till normal hastighet (1,0×)';
 
   @override
   String audiobookSpeedCustomLabel(String value) {
-    return '${value}x';
+    return '$value×';
   }
 
   @override
@@ -15621,7 +15694,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get libraryWriteAccessFixSteps =>
-      '1. Ge Jellyfins tjänsteanvändare (t.ex. jellyfin eller Docker PUID/PGID) skrivbehörighet till ditt mediebiblioteks mappar på servern.\n\n2. Eller gå till Jellyfins kontrollpanel -> Bibliotek, redigera det här biblioteket och inaktivera \'Save artwork into media folders\' för att i stället lagra omslagsbilder i Jellyfins interna databas.';
+      '1. Ge Jellyfins tjänsteanvändare skrivbehörighet till mediebibliotekets mappar på servern (t.ex. användaren jellyfin eller det användar- och grupp-ID som angetts med PUID/PGID i Docker).\n\n2. Du kan också öppna Bibliotek i Jellyfins kontrollpanel, redigera biblioteket och stänga av ”Spara omslagsbilder i mediemapparna”. Då lagras bilderna i Jellyfins interna databas.';
 
   @override
   String get dismiss => 'Stäng';
@@ -15631,12 +15704,12 @@ class AppLocalizationsSv extends AppLocalizations {
     String libraryName,
     String failedPath,
   ) {
-    return 'Ditt bibliotek \"$libraryName\" är konfigurerat att spara omslagsbilder direkt i mediemapparna (\'Save artwork into media folders\' är aktiverat). Jellyfin har dock testat skrivåtkomsten och saknar behörighet att skriva filer till den här katalogen:\n\n$failedPath';
+    return 'Inställningen ”Spara omslagsbilder i mediemapparna” är aktiverad för biblioteket ”$libraryName”. Jellyfin har testat skrivåtkomsten och saknar behörighet att skriva till den här mappen:\n\n$failedPath';
   }
 
   @override
   String get libraryWriteAccessReactiveBody =>
-      'Det verkar som att Jellyfin inte kunde uppdatera omslagsbilden. Ditt bibliotek är konfigurerat att spara omslagsbilder direkt i mediemapparna (\'Save artwork into media folders\' är aktiverat). Felet uppstår vanligtvis när Jellyfins serverprocess saknar behörighet att skriva filer till dina mediekataloger.';
+      'Jellyfin verkar inte ha kunnat uppdatera omslagsbilden. Inställningen ”Spara omslagsbilder i mediemapparna” är aktiverad för biblioteket. Felet uppstår oftast när Jellyfins serverprocess saknar skrivbehörighet till mediemapparna.';
 
   @override
   String get replay => 'Spela upp igen';
@@ -15731,17 +15804,17 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String transcodeAudioCodecHintPassthrough(String codec) {
-    return 'Tips: Om din ljudmottagare eller soundbar stöder $codec, aktivera då ”Audio Passthrough” i ljudinställningarna.';
+    return 'Tips: Om din receiver eller soundbar stöder $codec kan du aktivera direktöverföring i ljudinställningarna.';
   }
 
   @override
   String transcodeAudioChannelsExceeded(int channels) {
-    return 'Antalet ljudkanaler (${channels}ch) överskrider spelarens gräns.';
+    return 'Ljudspårets $channels kanaler är fler än spelaren stöder.';
   }
 
   @override
   String get transcodeAudioChannelsHint =>
-      'Tips: Justera inställningen ”Max antal ljudkanaler” eller nedmixning till flerkanaligt ljud i ljudinställningarna.';
+      'Tips: Justera ”Max antal ljudkanaler” eller nedmixningen av flerkanalsljud i ljudinställningarna.';
 
   @override
   String get transcodeSubtitleBurnInAssDisabled =>
@@ -15749,7 +15822,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get transcodeSubtitleBurnInAssHint =>
-      'Tips: Aktivera ”ASS/SSA Direct Play” i uppspelningsinställningarna för att spela upp direkt utan omkodning.';
+      'Tips: Aktivera ”Direktuppspelning av ASS/SSA” i uppspelningsinställningarna för att spela upp utan omkodning.';
 
   @override
   String get transcodeSubtitleBurnInPgsDisabled =>
@@ -15757,7 +15830,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get transcodeSubtitleBurnInPgsHint =>
-      'Tips: Aktivera ”PGS Direct Play” i uppspelningsinställningarna för att spela upp direkt utan omkodning.';
+      'Tips: Aktivera ”Direktuppspelning av PGS” i uppspelningsinställningarna för att spela upp utan omkodning.';
 
   @override
   String transcodeSubtitleNotSupportedWithCodec(String codec) {
@@ -15774,11 +15847,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get transcodeBitrateHint =>
-      'Tips: Öka ”Maximal bithastighet” i uppspelningsinställningarna för att möjliggöra direktströmning.';
+      'Tips: Höj ”Högsta bithastighet vid strömning” i uppspelningsinställningarna för att tillåta direktströmning.';
 
   @override
   String get transcodeResolutionHint =>
-      'Tips: Öka ”Maximal upplösning” i uppspelningsinställningarna för att möjliggöra direktströmning.';
+      'Tips: Höj ”Högsta upplösning” i uppspelningsinställningarna för att tillåta direktströmning.';
 
   @override
   String get transcodeVideoRangeNotSupported =>
@@ -15790,15 +15863,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get transcodeDolbyVisionProfile7ElHint =>
-      'Tips: Aktivera ”Dolby Vision Profile 7 Direct Play” i uppspelningsinställningarna om din skärm stöder det.';
+      'Tips: Aktivera ”Direktuppspelning av Dolby Vision-profil 7” i uppspelningsinställningarna om skärmen stöder det.';
 
   @override
   String get transcodeDolbyVisionFallbackPreferenceTranscode =>
-      'Omkodning rekommenderas för Dolby Vision-fallback enligt användarens inställningar.';
+      'Omkodning är valt som reservalternativ för Dolby Vision.';
 
   @override
   String get transcodeDolbyVisionFallbackHint =>
-      'Tips: Ställ in ”Dolby Vision Fallback” på ”Spela upp som HDR10” i uppspelningsinställningarna för att undvika omkodning.';
+      'Tips: Välj HDR10 som reservalternativ för Dolby Vision i uppspelningsinställningarna för att undvika omkodning.';
 
   @override
   String get transcodeDisplayReportsNoHdr =>
@@ -15806,11 +15879,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get transcodeDisplayLacksHdr10ForFallback =>
-      'Den anslutna skärmen saknar stöd för HDR10, vilket krävs för fallback till Dolby Vision.';
+      'Den anslutna skärmen saknar det HDR10-stöd som krävs för att spela upp Dolby Vision-innehållet i HDR10.';
 
   @override
   String get transcodeAudioSampleRateNotSupported =>
-      'Ljudsamplingsfrekvens stöds inte.';
+      'Ljudets samplingsfrekvens stöds inte.';
 
   @override
   String get transcodeAudioBitDepthNotSupported =>
@@ -15818,7 +15891,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get transcodeRefFramesNotSupported =>
-      'Antalet referensramar i videon överskrider spelarens gränser.';
+      'Videon har fler referensbilder än spelaren stöder.';
 
   @override
   String get transcodeAnamorphicVideoNotSupported =>
@@ -15826,7 +15899,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get transcodeInterlacedVideoNotSupported =>
-      'Interlaced-video stöds inte.';
+      'Sammanflätad video stöds inte.';
 
   @override
   String get transcodeSecondaryAudioNotSupported =>
@@ -15837,16 +15910,16 @@ class AppLocalizationsSv extends AppLocalizations {
       'Direktuppspelning stöds inte för detta medieformat.';
 
   @override
-  String get sortServerOrder => 'Serverbeställning';
+  String get sortServerOrder => 'Serverns sorteringsordning';
 
   @override
   String get sortAlphabetical => 'Alfabetisk';
 
   @override
-  String get sortReleaseAscending => 'Releaseordning (stigande)';
+  String get sortReleaseAscending => 'Utgivningsordning (stigande)';
 
   @override
-  String get sortReleaseDescending => 'Releaseordning (fallande)';
+  String get sortReleaseDescending => 'Utgivningsordning (fallande)';
 
   @override
   String get sortCustomDragDrop => 'Anpassad (dra och släpp)';
@@ -15909,43 +15982,43 @@ class AppLocalizationsSv extends AppLocalizations {
   String get adminRefreshAllLibraries => 'Uppdatera alla bibliotek';
 
   @override
-  String get adminRepoSortDateOldest => 'Tillagt datum (äldsta först)';
+  String get adminRepoSortDateOldest => 'Datum tillagt (äldst först)';
 
   @override
-  String get adminRepoSortDateNewest => 'Tillagt datum (nyaste först)';
+  String get adminRepoSortDateNewest => 'Datum tillagt (nyast först)';
 
   @override
-  String get adminRepoSortNameAsc => 'Alfabetisk (A till Ö)';
+  String get adminRepoSortNameAsc => 'Alfabetiskt (A till Ö)';
 
   @override
-  String get adminRepoSortNameDesc => 'Alfabetisk (Ö till A)';
+  String get adminRepoSortNameDesc => 'Alfabetiskt (Ö till A)';
 
   @override
   String adminAnalyticsLoadingProgress(int percentage) {
-    return 'Läser in serveranalys... $percentage%';
+    return 'Läser in serverstatistik… $percentage %';
   }
 
   @override
   String get adminLibChapterImageResolutionMatchSource => 'Matcha källan';
 
   @override
-  String get imdbTop250Movies => 'IMDb Topp 250 filmer';
+  String get imdbTop250Movies => 'De 250 högst betygsatta filmerna på IMDb';
 
   @override
-  String get imdbTop250TvShows => 'IMDb Topp 250 TV-serier';
+  String get imdbTop250TvShows => 'De 250 högst betygsatta tv-serierna på IMDb';
 
   @override
-  String get imdbMostPopularMovies => 'IMDb Populäraste filmerna';
+  String get imdbMostPopularMovies => 'De populäraste filmerna på IMDb';
 
   @override
-  String get imdbMostPopularTvShows => 'IMDb Populäraste TV-serierna';
+  String get imdbMostPopularTvShows => 'De populäraste tv-serierna på IMDb';
 
   @override
-  String get imdbLowestRatedMovies => 'IMDb Lägst betygsatta filmer';
+  String get imdbLowestRatedMovies => 'De lägst betygsatta filmerna på IMDb';
 
   @override
   String get imdbTopEnglishMovies =>
-      'IMDb Högst betygsatta engelskspråkiga filmer';
+      'De högst betygsatta engelskspråkiga filmerna på IMDb';
 
   @override
   String get addToWatchlist => 'Lägg till i bevakningslistan';
@@ -15988,7 +16061,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playlistTypeMusicVideo => 'Musikvideo';
 
   @override
-  String get playlistTypeAudio => 'Audio';
+  String get playlistTypeAudio => 'Ljud (musik)';
 
   @override
   String get playlistTypeAudiobook => 'Ljudbok';
@@ -16009,7 +16082,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get musicVideoPlaylistsSection => 'Spellistor med musikvideor';
 
   @override
-  String get audioPlaylistsSection => 'Spellistor (audio)';
+  String get audioPlaylistsSection => 'Spellistor (ljud)';
 
   @override
   String get audiobookPlaylistsSection => 'Spellistor (ljudböcker)';
@@ -16027,14 +16100,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get currentTime => 'Aktuell tid';
 
   @override
-  String get playbackTimeDisplay => 'Tid för förloppsindikator';
+  String get playbackTimeDisplay => 'Tidsvisning vid förloppsindikatorn';
 
   @override
   String get settingsPlaybackTimeDisplayDescription =>
       'Välj vilka tidsmarkeringar som ska visas runt uppspelningsindikatorn.';
 
   @override
-  String get playbackTimeTotal => 'Total varaktighet';
+  String get playbackTimeTotal => 'Total speltid';
 
   @override
   String get playbackTimeRemaining => 'Återstående tid';
@@ -16111,16 +16184,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get personalRatingIntervals => 'Betygsintervall';
 
   @override
-  String get personalRatingIntervalWhole => 'Hela (1)';
+  String get personalRatingIntervalWhole => 'Hela poäng (1)';
 
   @override
-  String get personalRatingIntervalHalf => 'Hälften (0,5)';
+  String get personalRatingIntervalHalf => 'Halva poäng (0,5)';
 
   @override
-  String get personalRatingIntervalQuarter => 'Kvartal (0,25)';
+  String get personalRatingIntervalQuarter => 'Kvartspoäng (0,25)';
 
   @override
-  String get rate => 'Betyg';
+  String get rate => 'Sätt betyg';
 
   @override
   String get like => 'Gilla';
@@ -16129,10 +16202,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dislike => 'Ogilla';
 
   @override
-  String get personalRatingClear => 'Tydligt betyg';
+  String get personalRatingClear => 'Ta bort betyget';
 
   @override
-  String get personalRatingRated => 'Betyg';
+  String get personalRatingRated => 'Betygsatt';
 
   @override
   String get personalRatingMine => 'Mitt betyg';
@@ -16163,7 +16236,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get filterUnreleased => 'Ej släppt';
 
   @override
-  String get filterTrailers => 'Trailers';
+  String get filterTrailers => 'Trailrar';
 
   @override
   String get filterExtras => 'Extramaterial';
@@ -16190,7 +16263,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get clearFilters => 'Rensa filter';
 
   @override
-  String get seerrShortcutsRow => 'Seerr Bläddra';
+  String get seerrShortcutsRow => 'Bläddra i Seerr';
 
   @override
   String get seerrReleased => 'Släppt';
@@ -16218,7 +16291,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get subtitleBold => 'Fet text';
 
   @override
-  String get subtitleStrokeWidth => 'Textens streckbredd';
+  String get subtitleStrokeWidth => 'Textkonturens bredd';
 
   @override
   String get subtitleFont => 'Teckensnitt';
@@ -16242,7 +16315,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get subtitleShadowOffset => 'Skuggförskjutning';
 
   @override
-  String get subtitleShadowBlur => 'Skuggosuddighet';
+  String get subtitleShadowBlur => 'Skuggans oskärpa';
 
   @override
   String get scrollSensitivity => 'Rullningskänslighet';
@@ -16277,7 +16350,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Dölj mediebeskrivningar på olika detaljsidor.';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Mediebeskrivning – Synlighet';
+  String get mediaDescriptionVisibilityTitle => 'Visning av mediebeskrivningar';
 
   @override
   String get hideMediaDescriptionMovie => 'Filmsidor';
@@ -16287,11 +16360,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Dölj beskrivningar på filmsidorna';
 
   @override
-  String get hideMediaDescriptionShow => 'Visa sidor';
+  String get hideMediaDescriptionShow => 'Seriesidor';
 
   @override
   String get hideMediaDescriptionShowSubtitle =>
-      'Dölj beskrivningar på sidorna med information om TV-program';
+      'Dölj beskrivningar på seriernas detaljsidor';
 
   @override
   String get hideMediaDescriptionSeason => 'Säsongssidor';
@@ -16305,7 +16378,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Dölj beskrivningar på avsnittsdetaljsidor, säsongs- och avsnittslistor samt i spelarfönstret';
+      'Dölj beskrivningar på avsnittssidor, i säsongernas avsnittslistor och i spelarens sidopanel';
 
   @override
   String get hideMediaDescriptionBoxSet => 'Samlingssidor';
@@ -16319,7 +16392,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
-      'Ersätt alla miniatyrbilder på detaljsidan i Classic-läget med miniatyrbilder för serierl';
+      'Ersätt alla miniatyrbilder på den klassiska detaljsidan med seriens miniatyrbild';
 
   @override
   String get hideHomeMediaDescription => 'Dölj mediebeskrivningen';
@@ -16333,10 +16406,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get hideHomeWatchProgressSubtitle =>
-      'Dölj förloppsindikatorn på affischer som du har börjat titta på.';
+      'Dölj förloppsindikatorn på affischen för titlar du har börjat titta på.';
 
   @override
-  String get hideHomeUnwatchedCount => 'Dölj antalet icke-visade';
+  String get hideHomeUnwatchedCount => 'Dölj antalet osedda avsnitt';
 
   @override
   String get hideHomeUnwatchedCountSubtitle =>
@@ -16344,13 +16417,13 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get continueWatchingAndNextUpHeader =>
-      'Fortsätt titta och Nästa avsnitt';
+      'Fortsätt titta och Näst på tur';
 
   @override
-  String get setupSkip => 'Hoppa över installationen';
+  String get setupSkip => 'Hoppa över konfigurationen';
 
   @override
-  String get setupNavbarQuestion => 'Var ska navigeringsknappen placeras?';
+  String get setupNavbarQuestion => 'Var ska navigeringen visas?';
 
   @override
   String get setupMediaBarQuestion =>
@@ -16361,11 +16434,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get setupDetailQuestion =>
-      'Hur ska en film eller en serie se ut när man öppnar den?';
+      'Hur ska en film eller serie visas när du öppnar den?';
 
   @override
   String get setupTourQuestion =>
-      'Nu är du klar. Här är vad mer som finns här inne.';
+      'Nu är du klar. Här är fler funktioner att upptäcka.';
 
   @override
   String get setupPlaybackLanguages => 'Språk för uppspelning';
@@ -16395,14 +16468,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get setupDetailModernHint =>
-      'Filmisk, med flikar för skådespelare och statister.';
+      'Filmisk vy med flikar för medverkande och extramaterial.';
 
   @override
   String get setupStyleSpotlight => 'Spotlight';
 
   @override
   String get setupDetailSpotlightHint =>
-      'Hjälten i fokus, med popup-kort för skådespelare och statister.';
+      'Stor titelbild i fokus, med popupkort för medverkande och extramaterial.';
 
   @override
   String get setupStyleNouveau => 'Nouveau';
@@ -16423,75 +16496,75 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get setupDetailStageHint =>
-      'Affischen längst fram, med programmet under och informationen bredvid.';
+      'Affischen i förgrunden, med uppspelningsknappen under och informationen bredvid.';
 
   @override
   String get setupStylePremiere => 'Premiär';
 
   @override
   String get setupDetailPremiereHint =>
-      'Rubriken var centrerad mot en bakgrund som sträckte sig över hela skärmen, medan allt annat var placerat längre ner på sidan.';
+      'Titeln visas mitt på en bakgrundsbild i helskärm. All annan information finns längre ner på sidan.';
 
   @override
   String get setupStyleQuickLook => 'Översikt';
 
   @override
   String get setupDetailQuickLookHint =>
-      'En meny ovanför den skärm du befann dig på, med uppspelningsknappen och de grundläggande funktionerna, och hela sidan bara ett tryck bort.';
+      'En panel öppnas över den aktuella vyn med en uppspelningsknapp och grundläggande information. Hela detaljsidan finns ett tryck bort.';
 
   @override
   String get setupStyleFrost => 'Frost';
 
   @override
   String get setupDetailFrostHint =>
-      'Titeln i ett glasfönster ovanför den suddiga konstbilden, med flikar under knapparna.';
+      'Titeln visas i ett glasfönster mot en suddig bakgrundsbild. Flikarna ligger under knapparna.';
 
   @override
   String get setupStyleMarquee => 'Marquee';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'Upplysta flikar ovanför titeln, en biobiljett för att starta uppspelningen och en egen flik för varje del av sidan.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => 'Visas nu';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => 'Regissörer och manusförfattare';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => 'Del av';
 
   @override
   String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
+    return 'S$season · A$episode';
   }
 
   @override
   String marqueeEpisodeNumber(int episode) {
-    return 'E$episode';
+    return 'A$episode';
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => 'Kan spelas upp direkt på den här enheten';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'Avsnittsinformation';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'Öppna säsongen';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => 'Läser nu';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, bok $number';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return 'Kapitel $number av $count';
   }
 
   @override
@@ -16502,21 +16575,21 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: 'I $count titlar',
+      one: 'I 1 titel',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => 'Kommer snart';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'Finns inte i ditt bibliotek';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return 'Begärdes $date';
   }
 
   @override
@@ -16527,8 +16600,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count objekt',
+      one: '1 objekt',
     );
     return '$_temp0';
   }
@@ -16538,7 +16611,7 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
+      other: '$count filmer',
       one: '1 film',
     );
     return '$_temp0';
@@ -16546,19 +16619,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position av $count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return '$count i ditt bibliotek';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'Kräver omkodning för den här enheten';
 
   @override
-  String get setupNavbarStyleQuestion => 'Hur ska den nedre fältet se ut?';
+  String get setupNavbarStyleQuestion => 'Hur ska det nedre fältet se ut?';
 
   @override
   String get setupTopNavbarStyleQuestion => 'Hur ska den övre menyraden se ut?';
@@ -16568,7 +16641,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get setupNavbarStyleDockHint =>
-      'En flytande tablett med etiketter under varje flik.';
+      'Ett flytande, rundat fält med text under varje flik.';
 
   @override
   String get setupNavbarStyleSplitHint =>
@@ -16576,7 +16649,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get setupNavbarStyleStripHint =>
-      'En bar som sträcker sig över hela bredden längs den nedre kanten.';
+      'Ett fält längs hela skärmens nederkant.';
 
   @override
   String get setupPickALook => 'Välj en stil';
@@ -16610,7 +16683,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get setupMoonbaseHint =>
-      'Ett kostnadsfritt serverplugin som ger tillgång till fler funktioner i Moonfin';
+      'Ett kostnadsfritt servertillägg som ger Moonfin fler funktioner';
 
   @override
   String get setupMoonbaseIntro =>
@@ -16618,7 +16691,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get setupMoonbaseAskAdmin =>
-      'Endast en serveradministratör kan installera det. Skicka den här länken till dem.';
+      'Bara en serveradministratör kan installera tillägget. Skicka länken till administratören.';
 
   @override
   String get setupMoonbaseManualSteps =>
@@ -16647,15 +16720,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get moonbaseFeatureRows => 'Anpassade rader från dina favoritlistor';
 
   @override
-  String get moonbaseFeatureGames =>
-      'Retrospel med synkroniserade sparade spel';
+  String get moonbaseFeatureGames => 'Retrospel med synkroniserade spardata';
 
   @override
   String get moonbaseFeatureCalendar => 'En kalender över kommande evenemang';
 
   @override
   String get moonbaseFeatureCollections =>
-      'Din egen beställning för varje kollektion';
+      'Egen sorteringsordning för varje samling';
 
   @override
   String get moonbaseFeatureMessages =>
@@ -16683,11 +16755,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get setupMediaBarMoonfinHint =>
-      'Ett stort konstverk med titel, detaljer och översikt placerade ovanpå det.';
+      'Stor omslagsbild med titel, information och beskrivning ovanpå.';
 
   @override
   String get setupMediaBarMakdHint =>
-      'Ett stort konstverk med en stor titellogotyp i centrum.';
+      'Stor omslagsbild med titellogotypen i fokus.';
 
   @override
   String get setupMediaBarBookshelfHint =>
@@ -16695,22 +16767,22 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get setupMediaBarGalleryHint =>
-      'Den utvalda titeln öppnades, och de följande stod uppradade bredvid den.';
+      'Den utvalda titeln är utfälld, med de följande titlarna på rad bredvid.';
 
   @override
   String get setupMediaBarBannerHint =>
-      'En smalare banner ovanför raderna, så att fler av dem får plats på skärmen.';
+      'En lägre banner ovanför raderna gör att fler rader får plats på skärmen.';
 
   @override
   String get setupMediaBarAyaHint =>
-      'Konstverket placeras först i en inramad panel, med dina rader direkt under.';
+      'Omslagsbilden visas först i en inramad panel, med raderna direkt under.';
 
   @override
   String get setupMediaBarOffHint =>
-      'Inget särskilt utrymme. Från hallen kommer man direkt ut till raderna.';
+      'Startskärmen visar dina rader direkt, utan något område för utvalda titlar.';
 
   @override
-  String get runSetupAgain => 'Kör installationsprogrammet igen';
+  String get runSetupAgain => 'Kör inställningsguiden igen';
 
   @override
   String get serverMessages => 'Meddelanden';
@@ -16722,14 +16794,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get serverMessagesMarkAllRead => 'Markera alla som lästa';
 
   @override
-  String get serverMessagesShowButton => 'Knappen ”Visa meddelanden”';
+  String get serverMessagesShowButton => 'Visa knappen Meddelanden';
 
   @override
   String get serverMessagesShowButtonSubtitle =>
       'Lägger till en knapp i menyn för meddelanden som skickats av din serveradministratör';
 
   @override
-  String get showBookDiscoverTab => 'Visa bokbiblioteket Discovery';
+  String get showBookDiscoverTab =>
+      'Visa fliken Upptäck i bok- och ljudboksbibliotek';
 
   @override
   String get showBookDiscoverTabDescription =>
@@ -16743,18 +16816,18 @@ class AppLocalizationsSv extends AppLocalizations {
       'Behandla mappar som innehåller böcker som serier istället för att förlita sig på de enskilda böckernas metadata';
 
   @override
-  String get autoDownloadNewEpisodes => 'Automatisk nedladdning av nya avsnitt';
+  String get autoDownloadNewEpisodes => 'Ladda ner nya avsnitt automatiskt';
 
   @override
-  String get autoDownloadStop => 'Avbryt automatisk nedladdning';
+  String get autoDownloadStop => 'Stäng av automatisk nedladdning';
 
   @override
   String autoDownloadKeepUnwatchedSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Laddar ner nya avsnitt, upp till $count en i taget',
-      one: 'Laddar ner nya avsnitt, högst ett avsnitt som inte har visats åt gången',
+      other: 'Laddar ner nya avsnitt, med högst $count osedda avsnitt i taget',
+      one: 'Laddar ner nya avsnitt, med högst ett osett avsnitt i taget',
       zero: 'Laddar ner varje nytt avsnitt',
     );
     return '$_temp0';
@@ -16762,7 +16835,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String autoDownloadStopSubtitle(String quality) {
-    return 'On • $quality';
+    return 'På • $quality';
   }
 
   @override
@@ -16808,8 +16881,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Keeps the next $count episodes downloaded',
-      one: 'Keeps the next episode downloaded',
+      other: 'De närmaste $count avsnitten hålls nedladdade',
+      one: 'Nästa avsnitt hålls nedladdat',
     );
     return '$_temp0';
   }
@@ -16839,7 +16912,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get autoDownloadDeleteFollowedSubtitle =>
-      'När ska man ta bort avsnitt som man har laddat ner från serier man följer, efter att man har sett dem';
+      'Välj när automatiskt nedladdade avsnitt i serier du följer ska tas bort efter att du har sett dem';
 
   @override
   String get removeWatchedDownloads =>
@@ -16858,14 +16931,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String deleteFinishedDownloadMessage(String title) {
-    return 'Du har spelat klart $title. Ta bort nedladdningen för att frigöra utrymme, eller behåll den och sluta fråga.';
+    return 'Du har sett klart $title. Ta bort den nedladdade kopian för att frigöra utrymme eller behåll den för att slippa frågan igen.';
   }
 
   @override
   String get notNow => 'Inte nu';
 
   @override
-  String get keepDownloaded => 'Spara nedladdade filer';
+  String get keepDownloaded => 'Behåll nedladdningen';
 
   @override
   String get keepDownloadedSubtitle =>
@@ -16875,13 +16948,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get autoDownloadDeleteNever => 'Aldrig';
 
   @override
-  String get autoDownloadDeleteImmediately => 'Direkt efter att jag hade sett';
+  String get autoDownloadDeleteImmediately => 'Direkt efter visning';
 
   @override
-  String get autoDownloadDeleteAfterDay => '1 dag efter att jag sett';
+  String get autoDownloadDeleteAfterDay => 'En dag efter visning';
 
   @override
-  String get autoDownloadDeleteAfterWeek => '1 vecka efter att jag sett';
+  String get autoDownloadDeleteAfterWeek => 'En vecka efter visning';
 
   @override
   String get autoDownloadBackgroundRefresh => 'Kontrollera i bakgrunden';
@@ -16899,7 +16972,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Bakgrundsanvändningen är begränsad för Moonfin i Android-inställningarna.';
 
   @override
-  String get autoDownloadCheckNow => 'Kolla nu';
+  String get autoDownloadCheckNow => 'Kontrollera nu';
 
   @override
   String get autoDownloadChecking => 'Kontrollerar...';
@@ -16912,9 +16985,9 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       queued,
       locale: localeName,
-      other: '$queued episodes queued',
-      one: '1 episode queued',
-      zero: 'nothing new',
+      other: '$queued avsnitt lades i kön',
+      one: '1 avsnitt lades i kön',
+      zero: 'inget nytt',
     );
     return 'Senaste kontrollen $when: $_temp0';
   }
@@ -16950,7 +17023,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String downloadNotificationProgress(String name, int percent) {
-    return '$name — $percent%';
+    return '$name – $percent %';
   }
 
   @override
@@ -16973,7 +17046,7 @@ class AppLocalizationsSv extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Nedladdningarna är klara',
-      one: 'Ladda ner hela filen',
+      one: 'Nedladdningen är klar',
     );
     return '$_temp0';
   }
@@ -16988,7 +17061,7 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count objekt som sparats för användning offline',
+      other: '$count objekt sparade för offlinebruk',
       one: '1 objekt sparat för offlinebruk',
     );
     return '$_temp0';
@@ -16999,8 +17072,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count avsnitt',
+      one: '1 avsnitt',
     );
     return '$series: $_temp0';
   }
@@ -17025,33 +17098,33 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String downloadNotEnoughStorage(String needed, String free) {
-    return 'För lite lagringsutrymme: $needed behövs, $free gratis';
+    return 'För lite lagringsutrymme: $needed behövs, $free är ledigt';
   }
 
   @override
   String get autoDownloadStorageFullTitle =>
-      'Uusille jaksoille ei ole tarpeeksi tallennustilaa';
+      'För lite lagringsutrymme för nya avsnitt';
 
   @override
   String autoDownloadStorageFullBody(int count, String name, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count avsnitten väntar på att få plats.',
-      one: '$name behov $size.',
+      other: '$count avsnitt väntar på ledigt utrymme.',
+      one: '$name behöver $size.',
     );
     return '$_temp0 Frigör utrymme eller höj nedladdningsgränsen.';
   }
 
   @override
-  String get pageTransitions => 'Sidhopp';
+  String get pageTransitions => 'Sidövergångar';
 
   @override
   String get pageTransitionsSubtitle =>
       'Justerar övergångstiden vid navigering mellan sidor';
 
   @override
-  String get navigationSpeed => 'Fart under navigering';
+  String get navigationSpeed => 'Navigeringshastighet';
 
   @override
   String get navigationSpeedSubtitle =>
@@ -17081,16 +17154,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get animationSpeedOff => 'Av';
 
   @override
-  String get pageTransitionFadeNone => 'Ingen blekning';
+  String get pageTransitionFadeNone => 'Ingen toning';
 
   @override
-  String get pageTransitionFadeShort => 'Kort fade';
+  String get pageTransitionFadeShort => 'Kort toning';
 
   @override
-  String get pageTransitionFadeMedium => 'Medelstor uttoning';
+  String get pageTransitionFadeMedium => 'Medellång toning';
 
   @override
-  String get pageTransitionFadeLong => 'Lång uttoning';
+  String get pageTransitionFadeLong => 'Lång toning';
 
   @override
   String get siriRemoteSwipeSensitivity => 'Känslighet vid svep på pekplattan';
@@ -17110,14 +17183,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det som visas på Apple TV:s startskärm ovanför Moonfin-ikonen när den väljs. Denna inställning sparas på den här enheten.';
 
   @override
-  String get topShelfLatestMedia => 'Senaste nyheterna';
+  String get topShelfLatestMedia => 'Senaste medier';
 
   @override
   String get topShelfAppBanner => 'Moonfin-banner';
 
   @override
   String get keepVideoClearOfDynamicIsland =>
-      'Se till att videon inte täcker Dynamic Island';
+      'Håll videobilden fri från Dynamic Island';
 
   @override
   String get keepVideoClearOfDynamicIslandDescription =>
@@ -17130,10 +17203,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get bottomNavbarStyleDock => 'Docka';
 
   @override
-  String get bottomNavbarStyleSplit => 'Split';
+  String get bottomNavbarStyleSplit => 'Delat';
 
   @override
-  String get bottomNavbarStyleStrip => 'Strip';
+  String get bottomNavbarStyleStrip => 'Heltäckande';
 
   @override
   String get bottomNavbarTabs => 'Flikar i nedre fältet';
@@ -17163,7 +17236,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get bottomNavbarSplitSearchNote =>
-      'I Split-stilen har sökfunktionen alltid en egen knapp.';
+      'Med stilen ”Delat” har sökningen alltid en egen knapp.';
 
   @override
   String get bottomNavbarButtonsNote =>
@@ -17173,11 +17246,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get navYou => 'Du';
 
   @override
-  String get cinemaSkipPrerolls => 'Knapp för att hoppa över i biografläge';
+  String get cinemaSkipPrerolls => 'Hoppknapp i bioläge';
 
   @override
   String get cinemaSkipPrerollsDescription =>
-      'Visa en ”Hoppa över”-knapp under trailrar, reklamfilmer och andra pre-rolls i biografläge.';
+      'Visa knappen Hoppa över under trailrar, reklam och andra förfilmer i bioläge.';
 
   @override
   String get detailsPage => 'Detaljsida';
@@ -17193,7 +17266,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsSyncSubtitle =>
-      'Synkroniserings- och anpassningsprofiler för Moonbase-tillägget';
+      'Synkronisering med Moonbase-tillägget och profiler för anpassning';
 
   @override
   String get navigationBar => 'Navigeringsfält';
@@ -17202,11 +17275,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get homeRows => 'Rader';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => 'Ordna rader';
 
   @override
   String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+      'Visa eller dölj rader och flytta dem med vänster- och högerknapparna';
 
   @override
   String get homeRowsSubtitle =>
@@ -17225,21 +17298,21 @@ class AppLocalizationsSv extends AppLocalizations {
   String get externalSources => 'Externa källor';
 
   @override
-  String get qualityAndDecoding => 'Kvalitet & avkodning';
+  String get qualityAndDecoding => 'Kvalitet och avkodning';
 
   @override
   String get qualityAndDecodingSubtitle =>
       'Bithastighet, upplösning, avkodning, HDR och Dolby Vision';
 
   @override
-  String get skippingAndAutoplay => 'Hoppa över & Autoplay';
+  String get skippingAndAutoplay => 'Överhoppning och automatisk uppspelning';
 
   @override
   String get advancedPlayback => 'Avancerad uppspelning';
 
   @override
   String get advancedPlaybackSubtitle =>
-      'Spelarvägledning, externa spelare och mpv';
+      'Val av spelare, externa spelare och mpv';
 
   @override
   String get settingsAccountSubtitle =>
@@ -17259,15 +17332,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsLibrariesEntrySubtitle =>
-      'Bibliotekets synlighet, ordning och biblioteksidor';
+      'Vilka bibliotek som visas, deras ordning och bibliotekssidorna';
 
   @override
   String get settingsDetailsPageSubtitle =>
-      'Layout, knappar, avsnitt, betyg och ledmotiv';
+      'Layout, knappar, avsnitt, betyg och temamusik';
 
   @override
   String get settingsPlaybackSubtitle =>
-      'Spelare, kvalitet, ljud, undertexter, hoppa över och tittarfester';
+      'Spelare, kvalitet, ljud, undertexter, överhoppning och Titta tillsammans';
 
   @override
   String get settingsStorageSubtitle =>
@@ -17277,7 +17350,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsServicesSubtitle => 'Seerr och prestationsmärken';
 
   @override
-  String get settingsSignInSection => 'Logga in';
+  String get settingsSignInSection => 'Inloggning';
 
   @override
   String get settingsFamilySection => 'Familj';
@@ -17292,10 +17365,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsInputSection => 'Inmatning';
 
   @override
-  String get settingsMotionSection => 'Förslag';
+  String get settingsMotionSection => 'Rörelse';
 
   @override
-  String get settingsContentsSection => 'Innehållsförteckning';
+  String get settingsContentsSection => 'Innehåll';
 
   @override
   String get settingsLooksSection => 'Utseende';
@@ -17304,10 +17377,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsAudioAndSubtitlesSection => 'Ljud och undertexter';
 
   @override
-  String get settingsSkippingAndQueueSection => 'Hoppa över & Kö';
+  String get settingsSkippingAndQueueSection =>
+      'Överhoppning och uppspelningskö';
 
   @override
-  String get settingsWatchTogetherSection => 'Watch Parties';
+  String get settingsWatchTogetherSection => 'Titta tillsammans';
 
   @override
   String get settingsAdvancedSection => 'Avancerat';
@@ -17323,14 +17397,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsPassthroughSettingsSection =>
-      'Inställningar för vidarebefordran';
+      'Inställningar för direktöverföring';
 
   @override
   String get settingsSeerrHomePageRowsSection => 'Rader på Seerrs startsida';
 
   @override
   String get settingsSavedCustomHomeRowsSection =>
-      'Spara anpassade hemsidorader';
+      'Sparade anpassade rader på startskärmen';
 
   @override
   String get settingsRewatchSection => 'Se om';
@@ -17340,7 +17414,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get playerSettingsSubtitle =>
-      'Kontroller, sökning, spelarknappar och trickspel';
+      'Kontroller, spolning, spelarknappar och förhandsvisning vid spolning';
 
   @override
   String get siloPasswordChangeTitle => 'Välj ett nytt lösenord';
@@ -17363,8 +17437,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Use at least $count characters',
-      one: 'Use at least 1 character',
+      other: 'Använd minst $count tecken',
+      one: 'Använd minst 1 tecken',
     );
     return '$_temp0';
   }
@@ -17417,8 +17491,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active',
-      one: '1 active',
+      other: '$count aktiva filter',
+      one: '1 aktivt filter',
     );
     return '$_temp0';
   }
@@ -17430,7 +17504,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get librarySortPlaylistOrder => 'Spellistans ordning';
 
   @override
-  String get librarySortDateAdded => 'Datum Tillagt';
+  String get librarySortDateAdded => 'Datum tillagd';
 
   @override
   String get librarySortDateEpisodeAdded => 'Datum avsnitt lades till';
@@ -17442,13 +17516,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get librarySortMyRating => 'Mitt betyg';
 
   @override
-  String get librarySortAlbumArtist => 'Album Artist';
+  String get librarySortAlbumArtist => 'Albumartist';
 
   @override
   String get librarySortAlbum => 'Album';
 
   @override
-  String get librarySortArtist => 'Konstnär';
+  String get librarySortArtist => 'Artist';
 
   @override
   String get librarySortTrackNumber => 'Spårnummer';
@@ -17472,20 +17546,20 @@ class AppLocalizationsSv extends AppLocalizations {
   String get homeScreenBackdropCorner => 'Hörn';
 
   @override
-  String get homeScreenBackdropTop => 'Topp';
+  String get homeScreenBackdropTop => 'Överkant';
 
   @override
   String get detailsScreenBackdrop => 'Bakgrund på detaljsidan';
 
   @override
-  String get shuffleBackdrops => 'Blandade bakgrunder';
+  String get shuffleBackdrops => 'Blanda bakgrundsbilder';
 
   @override
   String get shuffleBackdropsDescription =>
       'Visa bakgrunder i serverordning eller slumpmässig ordning';
 
   @override
-  String get backdropDuration => 'Bakgrundens varaktighet';
+  String get backdropDuration => 'Visningstid per bakgrundsbild';
 
   @override
   String get detailsBackdropSize => 'Bakgrundens storlek';
@@ -17494,7 +17568,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get detailsBackdropFullScreen => 'Helskärm';
 
   @override
-  String get detailsBackdropFit => 'Färdig';
+  String get detailsBackdropFit => 'Visa hela bilden';
 
   @override
   String get libraryBackdrops => 'Biblioteksbakgrunder';
@@ -17557,7 +17631,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String playbackInfoConvertedFrom(String value, String source) {
-    return '$value (omräknat från $source)';
+    return '$value (omkodat från $source)';
   }
 
   @override
@@ -17566,7 +17640,7 @@ class AppLocalizationsSv extends AppLocalizations {
     String size,
     String source,
   ) {
-    return '$name ($size, omräknat från $source)';
+    return '$name ($size, omkodat från $source)';
   }
 
   @override
@@ -17587,7 +17661,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateSourceHeader => 'strömrubrik';
+  String get playbackInfoRateSourceHeader => 'strömhuvud';
 
   @override
   String get playbackInfoRateSourceMeasured => 'uppmätt';
@@ -17599,16 +17673,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playbackInfoServerFrameRate => 'Serverns bildfrekvens';
 
   @override
-  String get playbackInfoScan => 'Skanna';
+  String get playbackInfoScan => 'Bildavsökning';
 
   @override
   String get playbackInfoProgressive => 'Progressiv';
 
   @override
-  String get playbackInfoInterlaced => 'Interlaced';
+  String get playbackInfoInterlaced => 'Sammanflätad';
 
   @override
-  String get playbackInfoRepeatedFields => 'Telecined (upprepade fält)';
+  String get playbackInfoRepeatedFields => 'Telecine (upprepade halvbilder)';
 
   @override
   String get playbackInfoHdmiOutput => 'HDMI-utgång';
@@ -17619,14 +17693,15 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateCorrections => 'Räntekorrigeringar';
+  String get playbackInfoRateCorrections =>
+      'Justeringar av uppdateringsfrekvensen';
 
   @override
   String get playbackInfoAudioOutput => 'Utdata';
 
   @override
   String playbackInfoPassthroughOf(String codec) {
-    return 'Genomkoppling ($codec)';
+    return 'Direktöverföring ($codec)';
   }
 
   @override
@@ -17644,7 +17719,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get playbackInfoNoteTranscodeBoth =>
-      'Servern konverterar video- och ljudfilen så att den här enheten kan spela upp den.';
+      'Servern kodar om bilden och ljudet så att den här enheten kan spela upp dem.';
 
   @override
   String get playbackInfoNoteTranscodeUnknown =>
@@ -17720,7 +17795,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String playbackInfoWhyVideoResolution(String resolution) {
-    return 'Den här enheten kan inte spela upp $resolution video';
+    return 'Den här enheten kan inte spela upp video med upplösningen $resolution';
   }
 
   @override
@@ -17730,7 +17805,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get playbackInfoWhyInterlaced =>
-      'Den här enheten kan inte spela upp interlaced-video';
+      'Den här enheten kan inte spela upp sammanflätad video';
 
   @override
   String get playbackInfoWhyAnamorphic =>
@@ -17753,7 +17828,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String playbackInfoWhyAudioChannels(String channels) {
-    return 'Den här enheten kan inte spela upp $channels ljud';
+    return 'Den här enheten stöder inte ljud med kanalkonfigurationen $channels';
   }
 
   @override
@@ -17776,7 +17851,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String playbackInfoWhySubtitleFormat(String format) {
-    return '$format undertexter bränns in i videon';
+    return 'Undertexterna i formatet $format bränns in i videon';
   }
 
   @override
@@ -17803,47 +17878,48 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get playerTransportPositionDescription =>
-      'Visa knappar för uppspelning, hoppa över och sök mitt i videon eller placerade i den nedre fältet';
+      'Visa knapparna för uppspelning, hopp och spolning mitt i videon eller i det nedre fältet';
 
   @override
   String get playerTransportOnScreen => 'På skärmen';
 
   @override
-  String get playerTransportDocked => 'I docka';
+  String get playerTransportDocked => 'Dockade';
 
   @override
   String get incompleteRecording => 'Ofullständig';
 
   @override
   String incompleteRecordingMinutes(int recorded, int expected) {
-    return '$recorded of $expected min';
+    return '$recorded av $expected min';
   }
 
   @override
   String completeShowingScheduled(String dateTime) {
-    return 'Föreställningen är planerad till $dateTime';
+    return 'Inspelning av hela sändningen är schemalagd till $dateTime';
   }
 
   @override
   String completeCopyRecorded(String dateTime) {
-    return 'Fullständig kopia registrerad $dateTime';
+    return 'Hela sändningen spelades in $dateTime';
   }
 
   @override
-  String get noCompleteShowingFound => 'Inga fullständiga visningar hittades';
+  String get noCompleteShowingFound => 'Ingen fullständig sändning hittades';
 
   @override
-  String get keepAsComplete => 'Håll så komplett som möjligt';
+  String get keepAsComplete => 'Behåll som fullständig';
 
   @override
-  String get keptAsComplete => 'Markerad som slutförd';
+  String get keptAsComplete => 'Markerad som fullständig';
 
   @override
-  String get unableToKeepAsComplete => 'Det går inte att markera som slutfört';
+  String get unableToKeepAsComplete =>
+      'Det gick inte att markera inspelningen som fullständig';
 
   @override
   String recordPromptTitle(String name) {
-    return 'Lagring $name';
+    return 'Spela in $name';
   }
 
   @override
@@ -17852,33 +17928,33 @@ class AppLocalizationsSv extends AppLocalizations {
       minutes,
       locale: localeName,
       other:
-          'Denna föreställning började $minutes för några minuter sedan, så inspelningen kommer inte att få med början.',
-      one: 'Den här visningen började för 1 minut sedan, så inspelningen kommer inte att få med början.',
+          'Sändningen började för $minutes minuter sedan. Början kommer att saknas i inspelningen.',
+      one: 'Sändningen började för 1 minut sedan. Början kommer att saknas i inspelningen.',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptAlsoRecordLater =>
-      'Ska man även spela in den kommande visningen för att få en fullständig inspelning?';
+      'Vill du också spela in den kommande sändningen för att få med hela programmet?';
 
   @override
   String get recordPromptSearchLater =>
-      'Kan man också spela in ett kommande avsnitt automatiskt så snart det hittas, för att få en komplett inspelning?';
+      'Vill du också spela in en senare sändning automatiskt när en hittas, så att du får med hela programmet?';
 
   @override
   String get recordPromptNow => 'Nu';
 
   @override
-  String get recordPromptLater => 'Kommande föreställningar';
+  String get recordPromptLater => 'Kommande sändning';
 
   @override
   String recordPromptAired(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes min already aired',
-      one: '1 min already aired',
+      other: '$minutes minuter har redan sänts',
+      one: '1 minut har redan sänts',
     );
     return '$_temp0';
   }
@@ -17903,7 +17979,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get recordPromptTomorrow => 'I morgon';
 
   @override
-  String get recordNowOnly => 'Endast spela in nu';
+  String get recordNowOnly => 'Spela bara in nu';
 
   @override
   String recordNowAnd(String when) {
@@ -17911,31 +17987,31 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get recordNowAndLater => 'Spela in nu och framtida visningar';
+  String get recordNowAndLater => 'Spela in nu och vid en senare sändning';
 
   @override
   String recordOnlyLater(String when) {
-    return 'Spara $when Endast';
+    return 'Spela bara in $when';
   }
 
   @override
-  String get recordLaterShowingOnly => 'Visa endast framtida program';
+  String get recordLaterShowingOnly => 'Spela bara in den senare sändningen';
 
   @override
   String get laterShowingOnlyRequested =>
-      'Den kommande visningen kommer att spelas in.';
+      'Den senare sändningen kommer att spelas in.';
 
   @override
   String get unableToRequestLaterShowingOnly =>
-      'Det gick inte att boka den kommande visningen, så inget kommer att spelas in.';
+      'Det gick inte att schemalägga den senare sändningen. Inget kommer att spelas in.';
 
   @override
   String get laterShowingRequested =>
-      'Inspelningen har börjat. En framtida visning kommer också att spelas in.';
+      'Inspelningen har startat. En senare sändning kommer också att spelas in.';
 
   @override
   String get unableToRequestLaterShowing =>
-      'Inspelningen startade, men det gick inte att boka en senare visning.';
+      'Inspelningen har startat, men det gick inte att schemalägga en senare sändning.';
 
   @override
   String get siloCodeSignIn => 'Logga in med en kod';
@@ -17968,13 +18044,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det här kontot har ett tillfälligt lösenord. Logga in med lösenordet en gång för att byta ut det.';
 
   @override
-  String get siloApproveSignIn => 'Godkänna en inloggning';
+  String get siloApproveSignIn => 'Godkänn en inloggning';
 
   @override
   String get siloApproveSignInHint => 'Koden som visas på den andra enheten';
 
   @override
-  String get siloApproveSignInApprove => 'Godkänna';
+  String get siloApproveSignInApprove => 'Godkänn';
 
   @override
   String get siloApproveSignInDone => 'Godkänt. Den andra enheten loggar in.';
@@ -18027,8 +18103,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seconds',
-      one: '1 second',
+      other: '$count sekunder',
+      one: '1 sekund',
     );
     return '$_temp0';
   }
@@ -18038,8 +18114,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count minutes',
-      one: '1 minute',
+      other: '$count minuter',
+      one: '1 minut',
     );
     return '$_temp0';
   }
@@ -18050,7 +18126,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get siloPlaybackUpdateRequired =>
-      'Den här Silo-servern kräver en nyare version av Moonfin för att fungera.';
+      'Uppdatera Moonfin för att kunna spela upp innehåll från den här Silo-servern.';
 
   @override
   String get siloPlaybackEndedOnServer =>
@@ -18094,7 +18170,7 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trailers',
+      other: '$count trailrar',
       one: '1 trailer',
     );
     return '$_temp0';
@@ -18113,7 +18189,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get rommAccountIntro =>
-      'Koppla ditt RomM-konto för att spela från ditt eget RomM-bibliotek och spara dina spelstatusar i RomM.';
+      'Koppla ditt RomM-konto för att spela från ditt eget RomM-bibliotek och lagra dina spardata i RomM.';
 
   @override
   String get rommLinkAccount => 'Koppla RomM-konto';
@@ -18151,10 +18227,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get rommLinkExpired =>
-      'Koden gick ut innan den hann godkännas. Klicka på länken igen för att få en ny.';
+      'Koden löpte ut innan den godkändes. Starta kopplingen på nytt för att få en ny kod.';
 
   @override
-  String get rommLinkDenied => 'Länken avvisades i RomM.';
+  String get rommLinkDenied => 'Begäran om att koppla kontot avslogs i RomM.';
 
   @override
   String get rommUnreachable =>
@@ -18178,8 +18254,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
+      other: '$count recensioner',
+      one: '1 recension',
     );
     return '$_temp0';
   }
@@ -18212,7 +18288,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String addServerChecking(String address) {
-    return 'Kontroll $address';
+    return 'Kontrollerar $address';
   }
 
   @override
@@ -18223,7 +18299,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get addServerFound => 'Servern hittades';
 
   @override
-  String get addServerFoundNote => 'Fortsätt att välja vem som ska logga in.';
+  String get addServerFoundNote =>
+      'Fortsätt för att välja vem som ska logga in.';
 
   @override
   String get addServerUseDifferentAddress => 'Använd en annan adress';
@@ -18233,7 +18310,7 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count artists',
+      other: '$count artister',
       one: '1 artist',
     );
     return '$_temp0';
@@ -18244,8 +18321,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs',
-      one: '1 song',
+      other: '$count låtar',
+      one: '1 låt',
     );
     return '$_temp0';
   }
@@ -18255,8 +18332,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count playlists',
-      one: '1 playlist',
+      other: '$count spellistor',
+      one: '1 spellista',
     );
     return '$_temp0';
   }
@@ -18266,8 +18343,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count plays',
-      one: '1 play',
+      other: '$count uppspelningar',
+      one: '1 uppspelning',
     );
     return '$_temp0';
   }
@@ -18276,7 +18353,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get allArtists => 'Alla artister';
 
   @override
-  String get libraryZToA => 'Z till A';
+  String get libraryZToA => 'Ö till A';
 
   @override
   String get musicSortYear => 'År';
@@ -18294,7 +18371,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get openPlaylist => 'Öppna spellistan';
 
   @override
-  String get allSongsAToZ => 'Alla låtar från A till Z';
+  String get allSongsAToZ => 'Alla låtar från A till Ö';
 
   @override
   String get musicMix => 'Mix';
@@ -18309,7 +18386,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get mostPlayed => 'Mest spelade';
 
   @override
-  String get musicMixMostPlayedSubtitle => 'Dina 100 bästa';
+  String get musicMixMostPlayedSubtitle => 'Dina 100 mest spelade';
 
   @override
   String get musicMixFreshArrivals => 'Nyheter';
@@ -18329,7 +18406,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String bookSeriesPosition(int index, int total) {
-    return 'Bok $index of $total';
+    return 'Bok $index av $total';
   }
 
   @override
@@ -18337,14 +18414,14 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count favorites',
-      one: '1 favorite',
+      other: '$count favoriter',
+      one: '1 favorit',
     );
     return '$_temp0';
   }
 
   @override
-  String get bookSortZToA => 'Z till A';
+  String get bookSortZToA => 'Ö till A';
 
   @override
   String get bookSortMostTitles => 'Flest titlar';
@@ -18382,7 +18459,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String settingsPreviewShowsOn(String screen) {
-    return 'Program på $screen förhandsvisning';
+    return 'Visas i förhandsvisningen av $screen';
   }
 
   @override
@@ -18390,7 +18467,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
-    return 'Album, artister och ljudspellistor är alla inaktiverade. För att visa något av dem, gå till ”Rader” och öppna $group under $disabled, och slå på den.';
+    return 'Album, artister och ljudspellistor är avstängda. Visa en rad genom att gå till Rader, öppna $group under $disabled och aktivera raden.';
   }
 
   @override
@@ -18399,7 +18476,7 @@ class AppLocalizationsSv extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'För att kunna se album, artister eller ljudspellistor på startsidan måste du först aktivera $setting. Gå sedan till ”Rader” och öppna $group under $disabled, och slå på en.';
+    return 'Aktivera först $setting för att kunna visa album, artister eller ljudspellistor på startskärmen. Gå sedan till Rader, öppna $group under $disabled och aktivera en rad.';
   }
 
   @override
@@ -18435,19 +18512,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsPreviewKeptOffByKidsMode =>
-      'I barnläget är den här funktionen avstängd – Hem';
+      'Barnläget döljer detta på startskärmen';
 
   @override
   String get settingsPreviewAudioRowsEmpty =>
-      'Eftersom det inte finns någon musik att visa utelämnar Home dessa rader.';
+      'De här raderna är dolda på startskärmen eftersom det inte finns någon musik att visa.';
 
   @override
   String get settingsPreviewRowsEmpty =>
-      'Det finns inget att visa i dessa rader, så Home utelämnar dem.';
+      'De här raderna är dolda på startskärmen eftersom de saknar innehåll.';
 
   @override
   String get settingsPreviewCollectionsEmpty =>
-      'Det finns inga samlingar att visa, så Home utelämnar den här raden.';
+      'Raden är dold på startskärmen eftersom det inte finns några samlingar att visa.';
 
   @override
   String get settingsPreviewShowEpisodesNote =>
@@ -18468,7 +18545,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get calendar => 'Kalender';
 
   @override
-  String get showCalendarButton => 'Knapp för att visa kalendern';
+  String get showCalendarButton => 'Visa kalenderknappen';
 
   @override
   String get showCalendarButtonSubtitle =>
@@ -18487,19 +18564,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get calendarRemindMe => 'Påminn mig';
 
   @override
-  String get calendarReminderSet => 'Påminnelseserie';
+  String get calendarReminderSet => 'Påminnelsen har sparats';
 
   @override
   String get calendarReminderFailed => 'Det gick inte att spara påminnelsen';
 
   @override
-  String get calendarReadyToWatch => 'Redo att titta';
+  String get calendarReadyToWatch => 'Finns att titta på';
 
   @override
   String get calendarComingUpThisWeek => 'På programmet den här veckan';
 
   @override
-  String get calendarNothingUpcoming => 'Inga träffar';
+  String get calendarNothingUpcoming => 'Inget på gång';
 
   @override
   String get calendarNothingRecent => 'Inget har sänts på sistone';
@@ -18514,7 +18591,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get calendarUnitDays => 'dagar';
 
   @override
-  String get calendarUnitHours => 'hr';
+  String get calendarUnitHours => 'tim';
 
   @override
   String get calendarUnitMinutes => 'min';
@@ -18538,10 +18615,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get calendarBadgeMidseasonFinale =>
-      'Säsongsavslutning i mitten av säsongen';
+      'Sista avsnittet före säsongsuppehållet';
 
   @override
-  String get calendarBadgeSeriesFinale => 'Säsongsfinal';
+  String get calendarBadgeSeriesFinale => 'Seriefinal';
 
   @override
   String get calendarBadgeNew => 'NYTT';
@@ -18575,7 +18652,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Stil, filter och åtgärder för kalendern';
 
   @override
-  String get calendarSettingsView => 'Se';
+  String get calendarSettingsView => 'Vy';
 
   @override
   String get calendarSettingsStyle => 'Kalenderstil';
@@ -18585,39 +18662,39 @@ class AppLocalizationsSv extends AppLocalizations {
       'Vad som öppnas när man klickar på kalenderknappen. I båda fallen är det bara ett klick bort till hela månaden.';
 
   @override
-  String get calendarSettingsStyleAgenda => 'Dagordning';
+  String get calendarSettingsStyleAgenda => 'Kalenderlista';
 
   @override
   String get calendarSettingsStyleCountdown => 'Nedräkning';
 
   @override
-  String get calendarSettingsWeekStart => 'Veckan börjar den';
+  String get calendarSettingsWeekStart => 'Veckans första dag';
 
   @override
-  String get calendarSettingsWhatShows => 'Vilka program';
+  String get calendarSettingsWhatShows => 'Vad som visas';
 
   @override
   String get calendarSettingsScope => 'Visa';
 
   @override
   String get calendarSettingsScopeDescription =>
-      'I ”Mina program” sparas de serier som du har lagt till som favoriter eller börjat titta på';
+      '”Mina serier” visar serier som du har favoritmarkerat eller börjat titta på';
 
   @override
   String get calendarSettingsScopeEverything => 'Allt';
 
   @override
-  String get calendarSettingsScopeMyShows => 'Mina föreställningar';
+  String get calendarSettingsScopeMyShows => 'Mina serier';
 
   @override
-  String get calendarSettingsUnmonitored => 'Inkludera icke-övervakade';
+  String get calendarSettingsUnmonitored => 'Visa även sådant som inte bevakas';
 
   @override
   String get calendarSettingsUnmonitoredSubtitle =>
-      'Ange även avsnitt och filmer som Sonarr och Radarr inte är inställda på att ladda ner';
+      'Visa även avsnitt och filmer som Sonarr och Radarr inte är inställda på att ladda ner';
 
   @override
-  String get calendarSettingsSpecials => 'Specialerbjudanden';
+  String get calendarSettingsSpecials => 'Specialavsnitt';
 
   @override
   String get calendarSettingsSpecialsSubtitle =>
@@ -18628,7 +18705,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get calendarSettingsBadgesSubtitle =>
-      'Premiärer, säsongsavslutningar och nya säsonger av ”Mark”';
+      'Markera premiärer, finalavsnitt och nya säsonger';
 
   @override
   String get calendarSettingsColorBy => 'Färglägg efter';
@@ -18658,7 +18735,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get calendarSettingsActions => 'Åtgärder';
 
   @override
-  String get calendarSettingsSelectAction => 'Välja en artikel';
+  String get calendarSettingsSelectAction => 'När du väljer ett objekt';
 
   @override
   String get calendarSettingsSelectActionDescription =>
@@ -18668,14 +18745,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get calendarSettingsSelectDetails => 'Visa detaljer';
 
   @override
-  String get calendarSettingsSelectPlay => 'Spela upp när du är i biblioteket';
+  String get calendarSettingsSelectPlay =>
+      'Spela upp om titeln finns i biblioteket';
 
   @override
-  String get calendarSettingsRequestButton => 'Knappen ”Begär”';
+  String get calendarSettingsRequestButton => 'Knappen Efterfråga';
 
   @override
   String get calendarSettingsRequestButtonSubtitle =>
-      'Visa knappen ”Begär Seerr” för filmer och säsonger som saknas';
+      'Visa Seerrs knapp för att efterfråga filmer och säsonger som saknas';
 
   @override
   String get calendarSettingsReminders => 'Påminnelser';
@@ -18685,32 +18763,32 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa ”Påminn mig”, som skickar ett meddelande när en titel läggs till i ditt bibliotek';
 
   @override
-  String get calendarRowSeeAll => 'Visa alla kort';
+  String get calendarRowSeeAll => 'Kortet Visa alla';
 
   @override
   String get calendarRowSeeAllSubtitle =>
-      'Avsluta de kommande raderna med ett kort som öppnar kalendern';
+      'Avsluta raderna med kommande titlar med ett kort som öppnar kalendern';
 
   @override
   String get showNextAirDate => 'Nästa sändningsdatum anges i slutet';
 
   @override
   String get showNextAirDateSubtitle =>
-      'Om nästa avsnitt inte finns i ditt bibliotek ännu står det på kortet med avsnittets slut när det sänds';
+      'Om nästa avsnitt saknas i biblioteket visas sändningstiden på kortet i slutet av det föregående avsnittet';
 
   @override
   String get afterHoursTitle => 'Efter stängning';
 
   @override
-  String get afterHoursUnlocked => '”After Hours” har låsts upp';
+  String get afterHoursUnlocked => 'Efter stängning har låsts upp';
 
   @override
   String afterHoursPressesLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more presses',
-      one: '1 more press',
+      other: '$count knapptryckningar kvar',
+      one: '1 knapptryckning kvar',
     );
     return '$_temp0';
   }
@@ -18720,8 +18798,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more taps',
-      one: '1 more tap',
+      other: '$count tryck kvar',
+      one: '1 tryck kvar',
     );
     return '$_temp0';
   }
@@ -18733,7 +18811,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get afterHoursLeaderboards => 'Topplistor';
 
   @override
-  String get afterHoursTop3 => 'Top 3';
+  String get afterHoursTop3 => 'Topp 3';
 
   @override
   String afterHoursScoresFrom(String server) {
@@ -18744,11 +18822,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get afterHoursScoresOnDevice => 'Poäng på den här enheten';
 
   @override
-  String get afterHoursGameOver => 'Game over';
+  String get afterHoursGameOver => 'Spelet är slut';
 
   @override
   String afterHoursNewRank(int rank) {
-    return 'Nytt #$rank på tavlan';
+    return 'Ny placering på topplistan: $rank';
   }
 
   @override
@@ -18758,14 +18836,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get afterHoursBackToArcade => 'Tillbaka till spelhallen';
 
   @override
-  String get afterHoursArcade => 'Arkad';
+  String get afterHoursArcade => 'Spelhall';
 
   @override
   String get afterHoursLandscapeNote =>
       'Skärmen växlar till liggande läge medan du spelar';
 
   @override
-  String get afterHoursTouch => 'Touch';
+  String get afterHoursTouch => 'Pekskärm';
 
   @override
   String get afterHoursNewTag => 'NYTT';
@@ -18777,32 +18855,32 @@ class AppLocalizationsSv extends AppLocalizations {
   String get afterHoursPerfect => 'PERFEKT';
 
   @override
-  String get afterHoursBoxSet => 'BOX-SET';
+  String get afterHoursBoxSet => 'SAMLINGSBOX';
 
   @override
-  String get afterHoursBufferRun => 'Buffertkörning';
+  String get afterHoursBufferRun => 'Buffertloppet';
 
   @override
   String get afterHoursBufferRunGenre =>
-      'Endless runner med ett gravitationshopp';
+      'Löp så långt du kan och vänd gravitationen';
 
   @override
   String get afterHoursBufferRunPitch =>
-      'Löparen från laddningsskärmen kommer äntligen fram någonstans. Ett dubbelhopp och en gravitationsvändning får den att landa på taket.';
+      'Löparen från laddningsskärmen får äntligen springa någonstans. Hoppa en gång till i luften för att vända gravitationen och springa i taket.';
 
   @override
   String get afterHoursBufferRunRemote =>
-      'OK, hopp – återigen i luften för att byta sida. Glider ner. På taket byter man upp och ner.';
+      'OK hoppar, tryck igen i luften för att byta sida. Ned glider. I taket byts upp och ned.';
 
   @override
   String get afterHoursBufferRunTouch =>
-      'Tryck för att hoppa, och tryck igen i luften för att göra en volt. Svep åt den sida du springer på för att glida.';
+      'Tryck för hopp, igen i luften för att byta sida. Svep mot underlaget för att glida.';
 
   @override
   String get afterHoursFastForward => 'Spola framåt';
 
   @override
-  String get afterHoursFastForwardGenre => 'Trefältslöpare';
+  String get afterHoursFastForwardGenre => 'Löpning i tre banor';
 
   @override
   String get afterHoursFastForwardPitch =>
@@ -18810,41 +18888,42 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get afterHoursFastForwardRemote =>
-      'Upp och ner för att byta fil. OK för hopp.';
+      'Byt bana med upp och ned. Hoppa med OK.';
 
   @override
   String get afterHoursFastForwardTouch =>
       'Svep uppåt eller nedåt för att byta fil. Tryck för att hoppa.';
 
   @override
-  String get afterHoursCableCrawl => 'Cable Crawl';
+  String get afterHoursCableCrawl => 'Kabelkryp';
 
   @override
-  String get afterHoursCableCrawlGenre => 'Grid crawler';
+  String get afterHoursCableCrawlGenre => 'Ormspel på rutnät';
 
   @override
   String get afterHoursCableCrawlPitch =>
-      'Dra en HDMI-kabel runt baksidan av TV-skåpet och anslut den till signalen. Varje stapel gör den längre.';
+      'Styr HDMI-kabeln bakom tv-bänken och samla signalstaplar. Varje stapel gör kabeln längre.';
 
   @override
   String get afterHoursCableCrawlRemote =>
-      'Pilarna vänder. Kabeln stannar aldrig.';
+      'Styr med pilarna. Kabeln stannar aldrig.';
 
   @override
-  String get afterHoursCableCrawlTouch => 'Svep för att vända.';
+  String get afterHoursCableCrawlTouch => 'Svep för att svänga.';
 
   @override
-  String get afterHoursCaseStack => 'Fallstapel';
+  String get afterHoursCaseStack => 'Fodraltornet';
 
   @override
-  String get afterHoursCaseStackGenre => 'Staplare med en knapp';
+  String get afterHoursCaseStackGenre => 'Stapla med en knapp';
 
   @override
   String get afterHoursCaseStackPitch =>
       'Bygg ett torn av Blu-ray-fodral som når upp till hyllans överkant, där varje fodral innehåller en titel från din egen samling. Allt som hänger över kanten skärs bort, så se till att placera dem precis rätt.';
 
   @override
-  String get afterHoursCaseStackRemote => 'OK lägger ner ärendet.';
+  String get afterHoursCaseStackRemote =>
+      'Tryck på OK för att släppa fodralet.';
 
   @override
   String get afterHoursCaseStackTouch => 'Tryck var som helst för att släppa.';
@@ -18853,21 +18932,21 @@ class AppLocalizationsSv extends AppLocalizations {
   String get afterHoursPixelPurge => 'Pixelrensning';
 
   @override
-  String get afterHoursPixelPurgeGenre => 'Paddle breaker';
+  String get afterHoursPixelPurgeGenre => 'Krossa block med ett slagträ';
 
   @override
   String get afterHoursPixelPurgePitch =>
-      'En dålig kodning har gjort att bilden är full av blockiga artefakter, och de kryper lite grann nedåt för varje sekund. Tryck på uppspelningsknappen samtidigt som du håller muspekaren över sökreglaget för att ta bort dem innan de når dit.';
+      'En dålig videokodning har fyllt bilden med block som kryper nedåt varje sekund. Studsa uppspelningsknappen mot spolreglaget för att slå bort blocken innan de når det.';
 
   @override
   String get afterHoursPixelPurgeRemote =>
-      'Dra skrubbern åt vänster eller höger. Bollen skjuts iväg av sig själv.';
+      'Flytta spolreglaget med vänster och höger. Bollen startar automatiskt.';
 
   @override
-  String get afterHoursPixelPurgeTouch => 'Dra för att flytta skjutreglaget.';
+  String get afterHoursPixelPurgeTouch => 'Dra för att flytta spolreglaget.';
 
   @override
-  String get afterHoursHowToPlay => 'Hur man spelar';
+  String get afterHoursHowToPlay => 'Så spelar du';
 
   @override
   String get afterHoursStart => 'Start';
@@ -18882,41 +18961,41 @@ class AppLocalizationsSv extends AppLocalizations {
   String get afterHoursObstacles => 'Hinder';
 
   @override
-  String get afterHoursPowerups => 'Powerups';
+  String get afterHoursPowerups => 'Förstärkningar';
 
   @override
-  String get afterHoursCastShieldLine => 'Ett sköld som tål ett slag.';
+  String get afterHoursCastShieldLine => 'En sköld som tål en träff.';
 
   @override
   String get afterHoursCastPointsLine => '25 poäng vardera.';
 
   @override
-  String get afterHoursCastLagBat => 'Lag Bat';
+  String get afterHoursCastLagBat => 'Laggfladdermus';
 
   @override
   String get afterHoursCastLagBatLine =>
       'Den dyker ner i huvudhöjd. Glid under den.';
 
   @override
-  String get afterHoursCastGremlin => 'Static Gremlin';
+  String get afterHoursCastGremlin => 'Brusgremlin';
 
   @override
   String get afterHoursCastGremlinLine =>
       'Hoppar längs golvet eller taket mot dig. Hoppa över den.';
 
   @override
-  String get afterHoursCastCable => 'Cable Coil';
+  String get afterHoursCastCable => 'Kabelrulle';
 
   @override
   String get afterHoursCastCableLine =>
-      'Lågt på golvet eller i taket. Hoppa över det.';
+      'Ligger lågt på golvet eller i taket. Hoppa över den.';
 
   @override
   String get afterHoursCastBanner => 'Buffringsbanner';
 
   @override
   String get afterHoursCastBannerLine =>
-      'Kryp in under skylten. Stolpen fungerar som en vägg på andra sidan.';
+      'Glid under skylten. På andra sidan är stolpen i vägen.';
 
   @override
   String get afterHoursCastSkipIntro => 'Hoppa över introduktionen';
@@ -18929,31 +19008,31 @@ class AppLocalizationsSv extends AppLocalizations {
   String get afterHoursCastPopcorn => 'Popcorn';
 
   @override
-  String get afterHoursCastRollingReel => 'Loose Reel';
+  String get afterHoursCastRollingReel => 'Lös filmrulle';
 
   @override
   String get afterHoursCastRollingReelLine =>
       'Den rullar längs din fil snabbare än du springer. Hoppa över den.';
 
   @override
-  String get afterHoursCastUsher => 'Usher';
+  String get afterHoursCastUsher => 'Biografvakt';
 
   @override
   String get afterHoursCastUsherLine => 'Går mot dig och byter fil en gång.';
 
   @override
-  String get afterHoursCastVelvetRope => 'Velvet Rope';
+  String get afterHoursCastVelvetRope => 'Sammetsrep';
 
   @override
   String get afterHoursCastVelvetRopeLine =>
       'Lågt. Hoppa över det eller byt fil.';
 
   @override
-  String get afterHoursCastPopcornCart => 'Popcorn Varukorg';
+  String get afterHoursCastPopcornCart => 'Popcornvagn';
 
   @override
   String get afterHoursCastPopcornCartLine =>
-      'För högt för att hoppa. Byt fil.';
+      'För hög för att hoppa över. Byt bana.';
 
   @override
   String get afterHoursCastFrontRowPass => 'Biljett till första raden';
@@ -18963,35 +19042,36 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get afterHoursCastMagnetLine =>
-      'Hämtar biljetter från alla filer under åtta sekunder.';
+      'Drar till sig biljetter från alla banor i åtta sekunder.';
 
   @override
   String get afterHoursCastTicket => 'Biljett';
 
   @override
-  String get afterHoursCastBug => 'Avlyssningsenhet';
+  String get afterHoursCastBug => 'Störningskryp';
 
   @override
   String get afterHoursCastBugLine => 'Vandrar omkring på måfå.';
 
   @override
-  String get afterHoursCastTangle => 'Tangle';
+  String get afterHoursCastTangle => 'Kabeltrassel';
 
   @override
-  String get afterHoursCastTangleLine => 'Den jagar långsamt din plugg.';
+  String get afterHoursCastTangleLine => 'Följer långsamt efter din kontakt.';
 
   @override
   String get afterHoursCastStatic => 'Statisk';
 
   @override
   String get afterHoursCastStaticLine =>
-      'En död cell. En dyker upp var tredje signal.';
+      'En död ruta dyker upp för var tredje signal.';
 
   @override
-  String get afterHoursCastBrick => 'Power Brick';
+  String get afterHoursCastBrick => 'Nätadapter';
 
   @override
-  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+  String get afterHoursCastBrickLine =>
+      'Ett block på 2 × 2 rutor för var femte signal.';
 
   @override
   String get afterHoursCastGhost => 'Spöke';
@@ -19001,7 +19081,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Fem sekunder då man passerar genom allt utom kanten.';
 
   @override
-  String get afterHoursCastSnip => 'Snip';
+  String get afterHoursCastSnip => 'Kabelklipp';
 
   @override
   String get afterHoursCastSnipLine =>
@@ -19011,82 +19091,83 @@ class AppLocalizationsSv extends AppLocalizations {
   String get afterHoursCastSignal => 'Signal';
 
   @override
-  String get afterHoursCastSignalLine => 'Poäng och ytterligare två avsnitt.';
+  String get afterHoursCastSignalLine =>
+      'Ger poäng och förlänger kabeln med två segment.';
 
   @override
   String get afterHoursCastShelfCat => 'Hyllkatten';
 
   @override
   String get afterHoursCastShelfCatLine =>
-      'Slag på bollen när den kommer, så att den glider snabbare.';
+      'Slår till ett fodral med tassen så att det glider snabbare.';
 
   @override
   String get afterHoursCastBluCase => 'Blu-ray-fodral';
 
   @override
   String get afterHoursCastBluCaseLine =>
-      'En titel från ditt bibliotek. Det överhängande avsnittet klipps bort.';
+      'En titel ur ditt bibliotek. Det som sticker ut kapas av.';
 
   @override
   String get afterHoursCastSteelbook => 'Steelbook';
 
   @override
   String get afterHoursCastSteelbookLine =>
-      'Vart tionde fall. Går mycket snabbare.';
+      'Vart tionde fodral. Glider mycket snabbare.';
 
   @override
-  String get afterHoursCastPerfect => 'Perfekt kast';
+  String get afterHoursCastPerfect => 'Perfekt placering';
 
   @override
   String get afterHoursCastPerfectLine =>
       'Träffar du precis rätt blir stapeln lite bredare.';
 
   @override
-  String get afterHoursCastBoxSet => 'Box-set';
+  String get afterHoursCastBoxSet => 'Samlingsbox';
 
   @override
   String get afterHoursCastBoxSetLine =>
-      'Tre perfekta kast i rad gör att det blir betydligt bredare.';
+      'Tre perfekta placeringar i rad gör stapeln mycket bredare.';
 
   @override
   String get afterHoursCastDeadPixel => 'Död pixel';
 
   @override
   String get afterHoursCastDeadPixelLine =>
-      'Faller från rensade block. När man fångar upp det krymper skrubbern.';
+      'Faller från krossade block. Tar du den krymper spolreglaget.';
 
   @override
   String get afterHoursCastMacroblock => 'Makroblock';
 
   @override
   String get afterHoursCastMacroblockLine =>
-      'Ett träff räcker för att rensa bort det.';
+      'Det räcker med en träff för att slå bort blocket.';
 
   @override
   String get afterHoursCastKeyframe => 'Nyckelbild';
 
   @override
   String get afterHoursCastKeyframeLine =>
-      'Tar emot tre träffar och släpper en power-up.';
+      'Kräver tre träffar och släpper en förstärkning.';
 
   @override
   String get afterHoursCastHdrLine =>
-      'En skrubb som är dubbelt så bred i åtta sekunder.';
+      'Spolreglaget blir dubbelt så brett i åtta sekunder.';
 
   @override
   String get afterHoursCastBufferNet => 'Buffert';
 
   @override
   String get afterHoursCastBufferNetLine =>
-      'Ett nät under skrubbern som räddar en miss.';
+      'Ett nät under spolreglaget räddar en miss.';
 
   @override
   String get afterHoursBufferRunCardTouch =>
-      'Tryck för att hoppa, och tryck igen mitt i luften för att byta sida. Svep mot din sida för att glida.';
+      'Tryck för att hoppa, igen i luften för att byta sida. Svep mot underlaget för att glida.';
 
   @override
   String get afterHoursPixelPurgeCardRemote =>
-      'Dra skrubben åt vänster och höger.';
+      'Flytta spolreglaget med vänster och höger.';
 
   @override
   String get remoteMediaNotificationTitle => 'Meddelande om fjärruppspelning';
@@ -19096,17 +19177,17 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa systemets mediekontroller när du tittar på en annan enhet';
 
   @override
-  String get remoteActivityWatching => 'Titta på Moonfin';
+  String get remoteActivityWatching => 'Tittar i Moonfin';
 
   @override
-  String get remoteActivityListening => 'Lyssna på Moonfin';
+  String get remoteActivityListening => 'Lyssnar i Moonfin';
 
   @override
-  String get clickpadSeeking => 'Tillåt sökning med klickplattan';
+  String get clickpadSeeking => 'Tillåt spolning med klickplattan';
 
   @override
   String get clickpadSeekingDescription =>
-      'När man sveper åt vänster, höger eller på pekplattan kan man bläddra. I övriga fall visas kontrollerna när man sveper första gången.';
+      'Välj när vänster, höger och svep på pekplattan spolar i videon. Annars visar första trycket eller svepet kontrollerna.';
 
   @override
   String get clickpadSeekingControlsVisible => 'När kontrollerna visas';
@@ -19115,23 +19196,23 @@ class AppLocalizationsSv extends AppLocalizations {
   String get clickpadSeekingPausedOnly => 'Endast när den är pausad';
 
   @override
-  String get topNavbarStyle => 'Topp Barstil';
+  String get topNavbarStyle => 'Det övre fältets utseende';
 
   @override
   String get topNavbarStyleClassic => 'Klassisk';
 
   @override
-  String get topNavbarStyleTabline => 'Tabellrubrik';
+  String get topNavbarStyleTabline => 'Flikrad';
 
   @override
   String get topNavbarStyleAtlas => 'Atlas';
 
   @override
-  String get topNavbarStyleClassicHint => 'Standardbaren';
+  String get topNavbarStyleClassicHint => 'Standardfältet';
 
   @override
   String get topNavbarStyleTablineHint =>
-      'Textflikar med understrykning, utan pill';
+      'Textflikar med understrykning, utan rundad bakgrund';
 
   @override
   String get topNavbarStyleAtlasHint =>
@@ -19147,17 +19228,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sidebarStyleReel => 'Reel';
 
   @override
-  String get sidebarStyleMosaic => 'Mosaic';
+  String get sidebarStyleMosaic => 'Mosaik';
 
   @override
-  String get sidebarStyleClassicHint => 'Standard-sidomenyn';
+  String get sidebarStyleClassicHint => 'Standardsidofältet';
 
   @override
-  String get sidebarStyleReelHint => 'Ett hjul som snurrar genom resmålen';
+  String get sidebarStyleReelHint =>
+      'Ett hjul där du bläddrar mellan menyalternativen';
 
   @override
   String get sidebarStyleMosaicHint =>
-      'En kakelpanel med konstverk från biblioteket';
+      'En panel med rutor som visar bilder från biblioteken';
 
   @override
   String navContinueIn(String section) {
@@ -19182,11 +19264,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get siloSectionBecauseYouWatched => 'Eftersom du tittade';
+  String get siloSectionBecauseYouWatched => 'Baserat på vad du har sett';
 
   @override
   String siloSectionBecauseYouWatchedTitle(String title) {
-    return 'Eftersom du tittade $title';
+    return 'Eftersom du såg $title';
   }
 
   @override
@@ -19208,7 +19290,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get siloSectionPopularOnServer => 'Populärt på den här servern';
 
   @override
-  String get siloSectionProfilesLikeYouEnjoyed => 'Profiler som du har gillat';
+  String get siloSectionProfilesLikeYouEnjoyed =>
+      'Populärt bland tittare med liknande smak';
 
   @override
   String get siloSectionRandomPicks => 'Slumpmässiga val';
@@ -19222,11 +19305,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String siloSectionRecentlyAddedIn(String library) {
-    return 'Nyligen tillagda i $library';
+    return 'Nyligen tillagt i $library';
   }
 
   @override
-  String get siloSectionRecentlyAddedManga => 'Nyligen tillagda mangor';
+  String get siloSectionRecentlyAddedManga => 'Nyligen tillagd manga';
 
   @override
   String get siloSectionRecentlyAddedMovies => 'Nyligen tillagda filmer';
@@ -19252,7 +19335,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get siloSectionRecentlyReleasedManga => 'Nyligen utgivna mangor';
+  String get siloSectionRecentlyReleasedManga => 'Nyutgiven manga';
 
   @override
   String get siloSectionRecentlyReleasedMovies => 'Nyligen släppta filmer';
@@ -19273,14 +19356,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get siloSectionSeasonalChristmasFamily => 'Familjejul';
 
   @override
-  String get siloSectionSeasonalChristmasFavorites => 'Julklassiker';
+  String get siloSectionSeasonalChristmasFavorites => 'Julfavoriter';
 
   @override
   String get siloSectionSeasonalChristmasHallmark => 'Hallmark-jul';
 
   @override
-  String get siloSectionSeasonalChristmasRomcoms =>
-      'Romantiska komedier med jul-tema';
+  String get siloSectionSeasonalChristmasRomcoms => 'Romantiska julkomedier';
 
   @override
   String get siloSectionSeasonalEasterFaith => 'Påskberättelser';
@@ -19323,7 +19405,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get siloSectionSeasonalSaturdayMorningNineties =>
-      'Lördagmorgnar på 90-talet';
+      'Lördagsmorgnar på 90-talet';
 
   @override
   String get siloSectionSeasonalStPatricksIrishFilm => 'Irländsk film';
@@ -19375,13 +19457,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get siloSectionTopPicksToday => 'Dagens bästa val';
 
   @override
-  String get siloSectionTopRated => 'Högst rankade';
+  String get siloSectionTopRated => 'Högst betygsatt';
 
   @override
-  String get siloSectionTopRatedMovies => 'De högst rankade filmerna';
+  String get siloSectionTopRatedMovies => 'Filmer med högst betyg';
 
   @override
-  String get siloSectionTopRatedTv => 'Högst rankade TV-apparater';
+  String get siloSectionTopRatedTv => 'Tv-serier med högst betyg';
 
   @override
   String get siloSectionTrendingOnServer => 'Trender på servern';
@@ -19390,7 +19472,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get siloSectionTrendingThisWeek => 'Veckans trender';
 
   @override
-  String get recordingsScopeMine => 'Min';
+  String get recordingsScopeMine => 'Mina';
 
   @override
   String get recordingsScopeEveryone => 'Alla';
@@ -19406,7 +19488,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get addToMyRecordings => 'Lägg till i Mina inspelningar';
 
   @override
-  String get addedToMyRecordings => 'Lagt till i ”Mina inspelningar”';
+  String get addedToMyRecordings => 'Tillagd i Mina inspelningar';
 
   @override
   String get addSeriesToMyRecordings => 'Lägg till serien i Mina inspelningar';
@@ -19446,19 +19528,19 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Andra användare väntar också på detta',
+      other: '$count andra användare väntar också på detta',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name Det finns också i ”Mina inspelningar”. Om du avbryter stoppas det för alla.';
+    return '$name har också programmet i Mina inspelningar. Om du avbryter inspelningen stoppas den för alla.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first och $second har också detta i ”Mina inspelningar”. Om du avbryter stoppas det för alla.';
+    return '$first och $second har också programmet i Mina inspelningar. Om du avbryter inspelningen stoppas den för alla.';
   }
 
   @override
@@ -19467,19 +19549,19 @@ class AppLocalizationsSv extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count Andra användare har också detta i ”Mina inspelningar”. Om du avbryter stoppas det för alla.',
+          '$count andra användare har också programmet i Mina inspelningar. Om du avbryter inspelningen stoppas den för alla.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name Det finns även här i ”Mina inspelningar”. Om du tar bort det försvinner det för alla.';
+    return '$name har också programmet i Mina inspelningar. Om du tar bort inspelningen försvinner den för alla.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second Det här finns också i ”Mina inspelningar”. Om du tar bort det försvinner det för alla.';
+    return '$first och $second har också programmet i Mina inspelningar. Om du tar bort inspelningen försvinner den för alla.';
   }
 
   @override
@@ -19488,13 +19570,13 @@ class AppLocalizationsSv extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count Andra användare har också detta i ”Mina inspelningar”. Om du tar bort det försvinner det för alla.',
+          '$count andra användare har också programmet i Mina inspelningar. Om du tar bort inspelningen försvinner den för alla.',
     );
     return '$_temp0';
   }
 
   @override
-  String get sharedKeep => 'Hålla';
+  String get sharedKeep => 'Behåll';
 
   @override
   String get sharedCancelForEveryone => 'Avbryt för alla';
@@ -19510,7 +19592,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sharedKeepAsIs => 'Behåll som det är';
 
   @override
-  String get sharedChangeForEveryone => 'Förändring för alla';
+  String get sharedChangeForEveryone => 'Ändra för alla';
 
   @override
   String get showOriginalTitle => 'Visa originaltitel';
@@ -19536,10 +19618,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get originalTitleModeParentheses => 'Visa inom parentes';
 
   @override
-  String get readerLayoutSingle => 'Enskild';
+  String get readerLayoutSingle => 'En sida';
 
   @override
-  String get readerLayoutTwoPage => 'Tvåsidig';
+  String get readerLayoutTwoPage => 'Uppslag';
 
   @override
   String get readerLayoutVertical => 'Vertikal';
@@ -19554,25 +19636,25 @@ class AppLocalizationsSv extends AppLocalizations {
   String get readerThumbnails => 'Miniatyrbilder';
 
   @override
-  String get readerHighlight => 'Höjdpunkt';
+  String get readerHighlight => 'Markera text';
 
   @override
-  String get readerHighlightSaved => 'Höjdpunkt sparad';
+  String get readerHighlightSaved => 'Markeringen har sparats';
 
   @override
   String get readerTextSelected => 'Markerad text';
 
   @override
-  String get readerSearchInDocument => 'Börja sökningen i dokumentet';
+  String get readerSearchInDocument => 'Sök i dokumentet';
 
   @override
-  String get readerContents => 'Innehållsförteckning';
+  String get readerContents => 'Innehåll';
 
   @override
-  String get readerHighlights => 'Höjdpunkter';
+  String get readerHighlights => 'Textmarkeringar';
 
   @override
-  String get readerNoHighlights => 'Inga höjdpunkter än';
+  String get readerNoHighlights => 'Inga textmarkeringar än';
 
   @override
   String get readerSettings => 'Läsinställningar';
@@ -19584,7 +19666,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get readerThemePaper => 'Papper';
 
   @override
-  String get readerThemeQuiet => 'Tyst';
+  String get readerThemeQuiet => 'Dämpat';
 
   @override
   String get readerThemeCalm => 'Lugn';
@@ -19599,13 +19681,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get readerFontSerif => 'Serif';
 
   @override
-  String get readerFontSans => 'Sans';
+  String get readerFontSans => 'Sans-serif';
 
   @override
   String get readerFontMono => 'Mono';
 
   @override
-  String get readerJustify => 'Jämna ut';
+  String get readerJustify => 'Marginaljustera';
 
   @override
   String get readerBold => 'Fetstil';
@@ -19632,10 +19714,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get readerFitPage => 'Anpassa sidan';
 
   @override
-  String get readerFitWidth => 'Justera bredden';
+  String get readerFitWidth => 'Anpassa till bredden';
 
   @override
-  String get readerFitHeight => 'Justera höjden';
+  String get readerFitHeight => 'Anpassa till höjden';
 
   @override
   String get readerZoom => 'Zoom';
@@ -19648,49 +19730,49 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det lösenordet öppnar inte den här PDF-filen';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => 'HJÄLP MIG ATT VÄLJA';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return 'Fråga $current av $total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current av $total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'DINA SVAR';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => 'Ändra';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return 'FRÅGA $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => 'Film eller serie?';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub => 'Välj en typ eller lämna valet öppet.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => 'En film';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'En serie';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'Vilket som';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'Vad som helst';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => 'Film eller serie';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -19701,8 +19783,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '$countString filmer',
+      one: '1 film',
     );
     return '$_temp0';
   }
@@ -19716,8 +19798,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: '$countString serier',
+      one: '1 serie',
     );
     return '$_temp0';
   }
@@ -19731,120 +19813,122 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '$countString titlar',
+      one: '1 titel',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'Vilket bibliotek?';
 
   @override
   String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+      'Här visas bara bibliotek med filmer.';
 
   @override
   String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+      'Här visas bara bibliotek med serier.';
 
   @override
   String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+      'Här visas bara bibliotek med filmer eller serier.';
 
   @override
-  String get shufflePickAllLibraries => 'All libraries';
+  String get shufflePickAllLibraries => 'Alla bibliotek';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => 'Har du någon genre i åtanke?';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub => 'Välj en genre eller lämna valet öppet.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'Valfri genre';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'Hur mycket tid har du?';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub => 'Vi väljer bara filmer som du hinner se.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => 'Under 90 minuter';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => 'Något kort';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => 'Ungefär 2 timmar';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => 'En vanlig filmkväll';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => 'En riktig långfilm';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'Långa filmer går bra';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => 'Spelar ingen roll';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => 'Valfri längd';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => 'Har du sett den förut?';
 
   @override
   String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+      'Välj något du inte sett eller återse en gammal favorit.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => 'Något nytt';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'Som jag inte har sett';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => 'Se något igen';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => 'En gammal favorit';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => 'Sett eller osett';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle =>
+      'Börja på något nytt eller fortsätta titta?';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub =>
+      'Börja på en ny serie eller fortsätt där du slutade.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => 'Börja på något nytt';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'Serier du inte har börjat titta på';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => 'Fortsätt titta';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => 'Fortsätt där du slutade';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => 'Ny eller påbörjad';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'Överraska mig';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'UTVALT FÖR DIG';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => 'NÄRMASTE TRÄFF';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
@@ -19852,44 +19936,44 @@ class AppLocalizationsSv extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
+          'Inget matchade alla dina svar. Förslaget bortser därför från följande svar: $answers.',
       one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+          'Inget matchade alla dina svar. Förslaget bortser därför från ett svar: $answers.',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => 'redan sett';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => 'ny eller påbörjad';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => 'tid';
 
   @override
   String get shufflePickRelaxGenre => 'genre';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => 'bibliotek';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first och $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => 'Mer information';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => 'Inte den här';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'Slumpa igen';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => 'Börja om';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -19900,21 +19984,21 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: 'Förslag $current av $totalString träffar',
+      one: 'Förslag $current av 1 träff',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'PASSAR OCKSÅ';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => 'Påbörjad';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => 'Inget att välja bland';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed => 'Det gick inte att läsa in från servern.';
 }
