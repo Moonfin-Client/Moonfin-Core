@@ -174,6 +174,9 @@ class MarqueeRowTitle extends StatelessWidget {
   /// A control at the end of the line, before the arrows (a sort button).
   final Widget? trailing;
 
+  /// Right after the title, on its line (a show's pills after "Seasons").
+  final Widget? after;
+
   const MarqueeRowTitle({
     super.key,
     required this.title,
@@ -181,6 +184,7 @@ class MarqueeRowTitle extends StatelessWidget {
     this.count,
     this.controller,
     this.trailing,
+    this.after,
   });
 
   @override
@@ -198,11 +202,18 @@ class MarqueeRowTitle extends StatelessWidget {
     final controller = this.controller;
     final arrows = controller != null && metrics.layout == MarqueeLayout.desktop;
     final trailing = this.trailing;
-    if (!arrows && trailing == null) return text;
+    final after = this.after;
+    if (!arrows && trailing == null && after == null) return text;
     return Row(
       spacing: 12 * metrics.scale,
       children: [
-        Expanded(child: text),
+        if (after == null)
+          Expanded(child: text)
+        else ...[
+          Flexible(child: text),
+          after,
+          const Spacer(),
+        ],
         ?trailing,
         if (arrows) _RowArrows(controller: controller, metrics: metrics),
       ],
@@ -256,6 +267,9 @@ class MarqueeCardRow extends StatefulWidget {
   /// A control at the end of the title line.
   final Widget? trailing;
 
+  /// Right after the title, on its line.
+  final Widget? titleAfter;
+
   /// The cards' width, when not the layout's own for their shape.
   final double? cardWidth;
 
@@ -274,6 +288,7 @@ class MarqueeCardRow extends StatefulWidget {
     this.onFocusIndex,
     this.startIndex,
     this.trailing,
+    this.titleAfter,
     this.cardWidth,
   }) : super(key: key ?? ValueKey(hubKey));
 
@@ -396,6 +411,7 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
             metrics: m,
             controller: _scroll,
             trailing: widget.trailing,
+            after: widget.titleAfter,
           ),
         ),
         SizedBox(height: (m.isTv ? 10 : 12) * m.scale),

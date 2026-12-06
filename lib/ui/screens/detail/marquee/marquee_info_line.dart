@@ -43,8 +43,7 @@ marqueeInfoGroups(Iterable<DetailMetadataItem> ordered) => (
 enum MarqueeInfoParts { all, text, pills }
 
 /// The info line under the title: the text entries joined by "·", then the
-/// pills side by side. A show's pills come right after its season count.
-/// On the phone the pills go on a second line.
+/// pills side by side. On the phone the pills go on a second line.
 class MarqueeInfoLine extends StatelessWidget {
   final AggregatedItem item;
   final ItemDetailViewModel vm;
@@ -53,8 +52,13 @@ class MarqueeInfoLine extends StatelessWidget {
   final String? selectedMediaSourceId;
   final MarqueeMetrics metrics;
 
-  /// A title not in the library draws its pills beside the strip instead.
+  /// A show's Series tab draws its pills after the Seasons title, and a
+  /// title not in the library beside the strip.
   final MarqueeInfoParts parts;
+
+  /// Drawn before the pills when there are any (pills only): the dot after
+  /// a row title.
+  final Widget? lead;
 
   const MarqueeInfoLine({
     super.key,
@@ -63,6 +67,7 @@ class MarqueeInfoLine extends StatelessWidget {
     this.selectedMediaSourceId,
     required this.metrics,
     this.parts = MarqueeInfoParts.all,
+    this.lead,
   });
 
   @override
@@ -96,7 +101,7 @@ class MarqueeInfoLine extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8 * m.scale,
         runSpacing: 4,
-        children: pills,
+        children: [?lead, ...pills],
       );
     }
 
@@ -127,33 +132,6 @@ class MarqueeInfoLine extends StatelessWidget {
               runSpacing: 4,
               children: pills,
             ),
-        ],
-      );
-    }
-    // A show: "2019 · TV-MA · 4 Seasons", its pills, then the rest.
-    final seasonsAt = textEntries.indexOf(DetailMetadataItem.runtimeAndSeasons);
-    if (item.type == 'Series' && pills.isNotEmpty && seasonsAt >= 0) {
-      final head = [
-        for (final e in textEntries.take(seasonsAt + 1))
-          ..._textOf(e, context, l10n, prefs),
-      ];
-      final tail = [
-        for (final e in textEntries.skip(seasonsAt + 1))
-          ..._textOf(e, context, l10n, prefs),
-      ];
-      Text text(String value) => Text(
-        value,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: style,
-      );
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8 * m.scale,
-        children: [
-          if (head.isNotEmpty) text(head.join(' · ')),
-          ...pills,
-          if (tail.isNotEmpty) Flexible(child: text('· ${tail.join(' · ')}')),
         ],
       );
     }

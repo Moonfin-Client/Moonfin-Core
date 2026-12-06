@@ -1036,6 +1036,13 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           ? null
           : overviewText(shownSeason ?? heroItem),
       steady: (isSeries || bookPage) && !m.isPhone,
+      // The Series tab's Seasons title carries the show's pills.
+      pillsElsewhere:
+          !m.isPhone &&
+          season == null &&
+          isSeries &&
+          _tab == MarqueeTab.main &&
+          seasons.isNotEmpty,
       synopsisNode: _synopsisNode,
       onSynopsisUp: _toTabs,
       onSynopsisDown: _toStrip,
@@ -1666,7 +1673,8 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     return [
       ?_row(
         'seasons',
-        l10n.seasons,
+        // "4 Seasons", then the show's pills after a dot.
+        l10n.seasonCount(seasons.length),
         [
           for (final (i, season) in seasons.indexed)
             MarqueeCard.item(
@@ -1691,6 +1699,25 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
             ),
         ],
         m,
+        // The show's pills sit after "Seasons · 4" rather than in the hero's
+        // info line. The phone keeps them in the info line.
+        count: false,
+        titleAfter: m.isPhone
+            ? null
+            : MarqueeInfoLine(
+                item: item,
+                vm: _vm,
+                metrics: m,
+                parts: MarqueeInfoParts.pills,
+                lead: Text(
+                  '·',
+                  style: TextStyle(
+                    fontSize: m.rowTitleFont,
+                    fontWeight: FontWeight.w700,
+                    color: MarqueeTheme.text,
+                  ),
+                ),
+              ),
         // TV keeps the season posters smaller than other posters, so the
         // row fits under the hero and Down doesn't scroll the page. 90, not
         // 74, since the Series tab has no season name line (about 28 px
@@ -2022,6 +2049,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     double? cardWidth,
     int? startIndex,
     Widget? trailing,
+    Widget? titleAfter,
   }) {
     if (cards.isEmpty) return null;
     final node = pageNode('row-$id');
@@ -2039,6 +2067,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         cardWidth: cardWidth,
         startIndex: startIndex,
         trailing: trailing,
+        titleAfter: titleAfter,
       ),
     );
   }

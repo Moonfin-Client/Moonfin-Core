@@ -54,6 +54,10 @@ class MarqueeHero extends StatelessWidget {
   /// is this alone ("In 42 titles").
   final String? kickerNote;
 
+  /// The pills show elsewhere on the page (after a show's Seasons title),
+  /// so the info line keeps its text only.
+  final bool pillsElsewhere;
+
   const MarqueeHero({
     super.key,
     required this.item,
@@ -71,6 +75,7 @@ class MarqueeHero extends StatelessWidget {
     required this.onSynopsisDown,
     this.steady = false,
     this.kickerNote,
+    this.pillsElsewhere = false,
   });
 
   @override
@@ -245,8 +250,9 @@ class MarqueeHero extends StatelessWidget {
       : (_partOfShow ? item.seriesId : null);
 
   /// A title not in the library has its pills beside the strip.
-  MarqueeInfoParts get _infoParts =>
-      vm.isSeerrOnly ? MarqueeInfoParts.text : MarqueeInfoParts.all;
+  MarqueeInfoParts get _infoParts => vm.isSeerrOnly || pillsElsewhere
+      ? MarqueeInfoParts.text
+      : MarqueeInfoParts.all;
 
   bool get _hasLogo => _logoTag != null && (_logoId?.isNotEmpty ?? false);
 

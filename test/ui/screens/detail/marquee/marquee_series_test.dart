@@ -365,7 +365,7 @@ void main() {
     expect(find.text('Season 2'), findsWidgets);
     expect(find.text('Season 3'), findsNothing);
     expect(find.text('Remember my name.'), findsOneWidget);
-    expect(find.text('Seasons · 2'), findsOneWidget);
+    expect(find.text('2 Seasons'), findsOneWidget);
 
     // A season tab: its episodes, and the hero on the first one not
     // watched, by number and name.
@@ -784,7 +784,7 @@ void main() {
     });
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('The second season.'), findsOneWidget);
-    expect(find.text('Seasons · 2'), findsOneWidget);
+    expect(find.text('2 Seasons'), findsOneWidget);
 
     await tester.tap(find.text('Season 2').last);
     await tester.pump(const Duration(milliseconds: 600));
@@ -941,7 +941,7 @@ void main() {
     }
 
     for (final (title, node) in [
-      ('Seasons · 2', 'detail-row-seasons'),
+      ('2 Seasons', 'detail-row-seasons'),
       ('Cast · 14', 'detail-people-cast'),
       ('More Like This', 'detail-row-similar'),
     ]) {
@@ -2424,8 +2424,8 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('a show\'s pills come right after its season count, the rest '
-      'of the line after them', (tester) async {
+  testWidgets('on the Series tab a show\'s pills sit after the Seasons '
+      'title, not in the info line', (tester) async {
     await openShow(
       tester,
       item: {
@@ -2434,11 +2434,17 @@ void main() {
         'Genres': ['Drama'],
       },
     );
-    final seasons = tester.getRect(find.text('3 Seasons'));
-    final pill = tester.getRect(find.text('Continuing'));
-    final rest = tester.getRect(find.text('· Drama'));
-    expect(pill.left, greaterThan(seasons.right));
-    expect(rest.left, greaterThan(pill.right));
+    final pill = find.text('Continuing');
+    expect(pill, findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(MarqueeHero), matching: pill),
+      findsNothing,
+    );
+    expect(find.text('3 Seasons · Drama'), findsOneWidget);
+    final title = tester.getRect(find.text('2 Seasons'));
+    final rect = tester.getRect(pill);
+    expect(rect.left, greaterThan(title.right));
+    expect(rect.center.dy, moreOrLessEquals(title.center.dy, epsilon: 4));
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
