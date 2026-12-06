@@ -47,18 +47,24 @@ class SubtitleSyncPanel extends StatelessWidget {
     };
   }
 
+  /// Why the last action stopped, or null.
+  static String? errorText(
+    AppLocalizations l10n,
+    SubtitleSyncController controller,
+  ) => controller.error == null
+      ? null
+      : controller.errorIsForbidden
+      ? l10n.subtitleSyncForbidden
+      : controller.errorIsStillRunning
+      ? l10n.subtitleSyncStillRunning
+      : l10n.subtitleSyncError;
+
   /// The note shown when a sync ends after the panel closed: the result,
   /// or why it stopped.
   static String? noteText(
     AppLocalizations l10n,
     SubtitleSyncController controller,
-  ) =>
-      outcomeText(l10n, controller) ??
-      (controller.error == null
-          ? null
-          : controller.errorIsForbidden
-          ? l10n.subtitleSyncForbidden
-          : l10n.subtitleSyncError);
+  ) => outcomeText(l10n, controller) ?? errorText(l10n, controller);
 
   @override
   Widget build(BuildContext context) {
@@ -118,13 +124,8 @@ class SubtitleSyncPanel extends StatelessWidget {
                 const LinearProgressIndicator(minHeight: 3)
               // A job given up on still reads as running: the error says why
               // it stopped.
-              else if (controller.error != null)
-                _note(
-                  controller.errorIsForbidden
-                      ? l10n.subtitleSyncForbidden
-                      : l10n.subtitleSyncError,
-                  warn: true,
-                )
+              else if (errorText(l10n, controller) case final error?)
+                _note(error, warn: true)
               else if (job != null && job.isActive) ...[
                 LinearProgressIndicator(
                   value: job.progress == null || job.phase == 'queued'

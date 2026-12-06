@@ -249,6 +249,26 @@ void main() {
     expect(controller.outcome, SubtitleSyncOutcome.noMatch);
   });
 
+  test('one note per run, and disposable once the last holder lets go',
+      () async {
+    final controller = _controller(
+      _Silo([_state(), _state(status: 'already_synced')],
+          started: _state(status: 'pending', phase: 'queued')),
+      [],
+    );
+    controller
+      ..retain()
+      ..retain();
+    await controller.load();
+    await controller.sync();
+
+    expect(controller.claimNote(), isTrue);
+    expect(controller.claimNote(), isFalse);
+    expect(controller.release(), isFalse);
+    expect(controller.release(), isTrue);
+    controller.dispose();
+  });
+
   testWidgets('the panel shows the result, and Sync keeps focus while a '
       'job runs', (tester) async {
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));

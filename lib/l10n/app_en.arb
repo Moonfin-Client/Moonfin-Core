@@ -19916,5 +19916,9 @@
         "type": "String"
       }
     }
+  },
+  "subtitleSyncStillRunning": "The server is still syncing. The new timing shows the next time the subtitles load.",
+  "@subtitleSyncStillRunning": {
+    "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
   }
 }

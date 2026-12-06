@@ -585,10 +585,10 @@ abstract final class TrackPicker {
     );
   }
 
-  /// Syncs whose panel was closed while they ran, by file and sync key. A
-  /// panel opened again for the same subtitle takes over, so the job isn't
-  /// followed twice.
-  static final _runningSyncs = <String, SubtitleSyncController>{};
+  /// One controller per subtitle (file and sync key) while a panel shows it
+  /// or its sync is followed, so a panel opened again during a sync shows
+  /// that sync instead of following the job twice.
+  static final _syncs = <(String, String), SubtitleSyncController>{};
 
   /// Opens the sync panel for [target]. Once Silo serves the subtitle with
   /// new timing the track is loaded again. A sync still running when the
@@ -604,17 +604,14 @@ abstract final class TrackPicker {
     VoidCallback? onSubtitlesChanged,
     ValueChanged<bool>? onDialogOpenChanged,
   }) async {
-    final runningKey = '${target.fileId}|${target.key}';
-    // Its job is followed again by this panel's controller, which reloads
-    // through this player's callbacks.
-    _runningSyncs.remove(runningKey)?.dispose();
-
+    final syncKey = (target.fileId, target.key);
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
-    String? currentItemId() {
-      final current = manager.queueService.currentItem;
-      return current == null ? null : MediaStreamResolver.extractItemId(current);
-    }
+    // Offline queues hold plain addresses, which have no item id.
+    String? currentItemId() => switch (manager.queueService.currentItem) {
+      final AggregatedItem item => item.id,
+      _ => null,
+    };
 
     final itemId = currentItemId();
     // A re-resolve (an audio change, error recovery) leaves no resolution
@@ -660,14 +657,25 @@ abstract final class TrackPicker {
       }
     }
 
-    final controller = SubtitleSyncController(
-      api: target.client.subtitleSyncApi,
-      fileId: target.fileId,
-      syncKey: target.key,
-      onApplied: reload,
-      keepGoing: stillPlaying,
-    );
-    unawaited(controller.load());
+    final shared = _syncs[syncKey];
+    final controller =
+        shared ??
+        SubtitleSyncController(
+          api: target.client.subtitleSyncApi,
+          fileId: target.fileId,
+          syncKey: target.key,
+          onApplied: reload,
+        );
+    // A sync followed from an earlier panel now reloads through this one's
+    // player.
+    controller
+      ..onApplied = reload
+      ..keepGoing = stillPlaying
+      ..retain();
+    if (shared == null) {
+      _syncs[syncKey] = controller;
+      unawaited(controller.load());
+    }
     try {
       await _whileOpen(
         onDialogOpenChanged,
@@ -683,21 +691,17 @@ abstract final class TrackPicker {
       );
       final done = controller.done;
       if (done != null) {
-        _runningSyncs[runningKey] = controller;
         await done;
-        // Not when a newer panel took the sync over.
-        if (identical(_runningSyncs[runningKey], controller)) {
-          final text = SubtitleSyncPanel.noteText(l10n, controller);
-          if (text != null) {
-            messenger.showSnackBar(SnackBar(content: Text(text)));
-          }
+        final text = SubtitleSyncPanel.noteText(l10n, controller);
+        if (text != null && controller.claimNote()) {
+          messenger.showSnackBar(SnackBar(content: Text(text)));
         }
       }
     } finally {
-      if (identical(_runningSyncs[runningKey], controller)) {
-        _runningSyncs.remove(runningKey);
+      if (controller.release()) {
+        _syncs.remove(syncKey);
+        controller.dispose();
       }
-      controller.dispose();
     }
   }
 
