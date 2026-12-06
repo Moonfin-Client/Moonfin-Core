@@ -977,7 +977,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
           }
         case DetailMetadataItem.status:
           final status = item.status;
-          if (item.type == 'Series' && status != null && status.isNotEmpty) {
+          if (item.type == 'Series' && SeriesStatus.of(status) != null) {
             pieces.add(SeriesStatusPill(status: status));
           }
         case DetailMetadataItem.upcomingEpisodeDate:

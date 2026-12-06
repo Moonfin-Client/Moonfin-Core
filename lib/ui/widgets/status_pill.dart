@@ -16,7 +16,7 @@ class StatusPill extends StatelessWidget {
   });
 
   /// One size for every pill, whatever the text around it.
-  static const double size = 12;
+  static const double size = AppTypography.fontSizeXs;
 
   final String label;
   final Color color;
@@ -31,8 +31,8 @@ class StatusPill extends StatelessWidget {
   /// Black or white, whichever reads on [fill].
   static Color textOn(Color fill) =>
       ThemeData.estimateBrightnessForColor(fill) == Brightness.light
-      ? Colors.black
-      : Colors.white;
+      ? AppColors.black
+      : AppColors.white;
 
   @override
   Widget build(BuildContext context) {
@@ -102,9 +102,9 @@ enum SeriesStatus {
   };
 
   Color get color => switch (this) {
-    continuing => const Color(0xFF008080),
+    continuing => AppColors.seriesContinuing,
     // Neutral: a show that ended isn't a problem.
-    ended => const Color(0xFF708090),
+    ended => AppColors.seriesEnded,
     unreleased => AppColorScheme.statusPending,
   };
 }
