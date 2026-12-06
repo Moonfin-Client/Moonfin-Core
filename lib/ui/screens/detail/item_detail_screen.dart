@@ -113,6 +113,7 @@ import '../../widgets/seerr/seerr_stats_card.dart';
 import '../../widgets/seerr/seerr_streaming_row.dart';
 import '../../widgets/seerr/seerr_status_dot.dart';
 import '../../widgets/seerr/seerr_status_pill.dart';
+import '../../widgets/status_pill.dart';
 import '../../widgets/change_artwork_dialog.dart';
 import '../../widgets/navigation_layout.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
@@ -4820,7 +4821,7 @@ class DetailMetadataRow extends StatelessWidget {
             }
           case DetailMetadataItem.status:
             if (item.type == 'Series' && item.status != null) {
-              parts.add(_statusBadge(context, theme, item.status!));
+              parts.add(SeriesStatusPill(status: item.status));
             }
           case DetailMetadataItem.upcomingEpisodeDate:
             if (item.type == 'Series' && upcomingEpisode != null) {
@@ -4928,26 +4929,6 @@ class DetailMetadataRow extends StatelessWidget {
         style: theme.textTheme.labelSmall?.copyWith(
           color: AppColorScheme.onSurface,
           shadows: _textShadows,
-        ),
-      ),
-    );
-  }
-
-  Widget _statusBadge(BuildContext context, ThemeData theme, String status) {
-    final isEnded = status.toLowerCase() == 'ended';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: isEnded ? const Color(0xFFB71C1C) : const Color(0xFF2E7D32),
-        borderRadius: AppRadius.circular(4),
-      ),
-      child: Text(
-        isEnded
-            ? AppLocalizations.of(context).ended
-            : AppLocalizations.of(context).continuing,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );

@@ -41,6 +41,7 @@ import '../../../widgets/rating_display.dart';
 import '../../../widgets/seerr/seerr_image_urls.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
 import '../../../widgets/seerr/seerr_status_pill.dart';
+import '../../../widgets/status_pill.dart';
 import '../../../widgets/top_toolbar.dart';
 import '../detail_layout_metrics.dart';
 import '../item_detail_screen.dart'
@@ -977,30 +978,13 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
         case DetailMetadataItem.status:
           final status = item.status;
           if (item.type == 'Series' && status != null && status.isNotEmpty) {
-            final isEnded = status.toLowerCase() == 'ended';
-            pieces.add(
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: isEnded ? const Color(0xFFB71C1C) : const Color(0xFF2E7D32),
-                  borderRadius: JellyfinTokens.shapes.smallRadius,
-                ),
-                child: Text(
-                  status,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            );
+            pieces.add(SeriesStatusPill(status: status));
           }
         case DetailMetadataItem.upcomingEpisodeDate:
           if (item.type == 'Series' && _vm.upcomingEpisode != null) {
             pieces.add(
               UpcomingEpisodeBadge(
                 text: _vm.upcomingEpisode!.format(context),
-                borderRadius: JellyfinTokens.shapes.smallRadius,
               ),
             );
           }
