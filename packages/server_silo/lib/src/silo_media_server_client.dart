@@ -20,6 +20,7 @@ import 'api/silo_unsupported.dart';
 import 'api/silo_playback_api.dart';
 import 'api/silo_playback_control_api.dart';
 import 'api/silo_profiles_api.dart';
+import 'api/silo_subtitle_sync_api.dart';
 import 'api/silo_system_api.dart';
 import 'api/silo_user_views_api.dart';
 import 'api/silo_users_api.dart';
@@ -139,6 +140,7 @@ class SiloMediaServerClient extends MediaServerClient
     downloadsApi.invalidateCapability();
     playbackApi.forgetCapabilities();
     playbackControlApi.forget();
+    subtitleSyncApi.forgetStatus();
   }
 
   /// Proof that a PIN-locked profile was unlocked (`X-Profile-Token`).
@@ -403,6 +405,13 @@ class SiloMediaServerClient extends MediaServerClient
 
   /// Silo's media issue reports (no Moonfin interface, see [SiloIssuesApi]).
   late final SiloIssuesApi issuesApi = SiloIssuesApi(_dio);
+
+  /// Silo's subtitle sync to the audio (no Moonfin interface, see
+  /// [SiloSubtitleSyncApi]).
+  late final SiloSubtitleSyncApi subtitleSyncApi = SiloSubtitleSyncApi(
+    _dio,
+    clock: () => session.now,
+  );
 
   /// Silo's household profiles (no Moonfin interface, see [SiloProfilesApi]).
   late final SiloProfilesApi profilesApi = SiloProfilesApi(_dio);

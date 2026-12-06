@@ -141,6 +141,18 @@ SiloPlanSubtitles siloPlanSubtitles({
     );
   }
 
+  for (final entry in inventory) {
+    final key = entry['sync_key'];
+    final combined = entry['combined_index'];
+    final index = combined is int ? byCombined[combined] : null;
+    if (key is! String || key.isEmpty || index == null) continue;
+    for (final s in streams) {
+      if (s['Type'] == 'Subtitle' && s['Index'] == index) {
+        s[siloSubtitleSyncKey] = key;
+      }
+    }
+  }
+
   int? selected;
   final mode = subtitle['mode'];
   if (mode == 'off') {

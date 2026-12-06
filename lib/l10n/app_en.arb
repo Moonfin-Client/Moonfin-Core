@@ -19847,5 +19847,86 @@
   "shufflePickLoadFailed": "Couldn't load from the server.",
   "@shufflePickLoadFailed": {
     "description": "Help me pick shuffle: shown when a request fails, above a retry button"
+  },
+  "subtitleSyncTitle": "Sync to audio",
+  "@subtitleSyncTitle": {
+    "description": "Silo subtitle sync: track picker row and panel title"
+  },
+  "subtitleSyncAction": "Sync",
+  "@subtitleSyncAction": {
+    "description": "Silo subtitle sync: button that starts lining the subtitle up with the audio"
+  },
+  "subtitleSyncReset": "Reset timing",
+  "@subtitleSyncReset": {
+    "description": "Silo subtitle sync: button that puts back the subtitle's original timing"
+  },
+  "subtitleSyncOriginalTiming": "Original timing",
+  "@subtitleSyncOriginalTiming": {
+    "description": "Silo subtitle sync: the subtitle's timing was never moved"
+  },
+  "subtitleSyncHint": "The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.",
+  "@subtitleSyncHint": {
+    "description": "Silo subtitle sync: explanation under the panel title"
+  },
+  "subtitleSyncQueued": "Waiting for the server",
+  "@subtitleSyncQueued": {
+    "description": "Silo subtitle sync: job is queued"
+  },
+  "subtitleSyncAnalyzing": "Listening to the audio",
+  "@subtitleSyncAnalyzing": {
+    "description": "Silo subtitle sync: job is reading the audio"
+  },
+  "subtitleSyncMatching": "Matching the subtitles",
+  "@subtitleSyncMatching": {
+    "description": "Silo subtitle sync: job is aligning the cues"
+  },
+  "subtitleSyncAlreadySynced": "The subtitles already match the audio.",
+  "@subtitleSyncAlreadySynced": {
+    "description": "Silo subtitle sync: job found nothing to change"
+  },
+  "subtitleSyncNoMatch": "These subtitles don't match the audio. They're probably for another release.",
+  "@subtitleSyncNoMatch": {
+    "description": "Silo subtitle sync: job found no alignment"
+  },
+  "subtitleSyncNoAudio": "The server can't read this video's audio.",
+  "@subtitleSyncNoAudio": {
+    "description": "Silo subtitle sync: job failed, no readable audio"
+  },
+  "subtitleSyncUnavailable": "The server can't sync subtitles right now. Try again later.",
+  "@subtitleSyncUnavailable": {
+    "description": "Silo subtitle sync: job failed, no worker could analyze the audio"
+  },
+  "subtitleSyncChanged": "The subtitles changed while they were being synced. Try again.",
+  "@subtitleSyncChanged": {
+    "description": "Silo subtitle sync: job failed because the subtitle changed"
+  },
+  "subtitleSyncFailed": "The subtitles couldn't be synced.",
+  "@subtitleSyncFailed": {
+    "description": "Silo subtitle sync: job failed for another reason"
+  },
+  "subtitleSyncResetDone": "Original timing restored.",
+  "@subtitleSyncResetDone": {
+    "description": "Silo subtitle sync: after Reset timing"
+  },
+  "subtitleSyncError": "Couldn't reach the server's subtitle sync.",
+  "@subtitleSyncError": {
+    "description": "Silo subtitle sync: a request failed"
+  },
+  "subtitleSyncForbidden": "This account can't sync subtitles.",
+  "@subtitleSyncForbidden": {
+    "description": "Silo subtitle sync: the server refused (demo account)"
+  },
+  "subtitleSyncSynced": "Synced ({offset})",
+  "@subtitleSyncSynced": {
+    "description": "Silo subtitle sync: job moved the subtitles; offset like +1200 ms",
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      }
+    }
+  },
+  "subtitleSyncStillRunning": "The server is still syncing. The new timing shows the next time the subtitles load.",
+  "@subtitleSyncStillRunning": {
+    "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
   }
 }

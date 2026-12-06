@@ -109,6 +109,11 @@ int siloNextStreamIndex(Map<String, dynamic>? source) =>
 /// that subtitle's id.
 const siloStoredSubtitleKey = '_siloStoredSubtitle';
 
+/// Key under which a subtitle stream from a playback plan carries the key
+/// Silo's subtitle sync names it by (`sync_key`), on the tracks that can be
+/// synced. See `SiloSubtitleSyncApi`.
+const siloSubtitleSyncKey = '_siloSyncKey';
+
 /// Key under which a version carries the subtitles Silo keeps beside its file
 /// (`GET /subtitles/{file_id}`), which its own `subtitle_tracks` leave out.
 const siloStoredSubtitlesKey = '_siloStoredSubtitles';
