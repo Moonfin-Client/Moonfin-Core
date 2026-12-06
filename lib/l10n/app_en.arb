@@ -1257,6 +1257,10 @@
   "@ended": {
     "description": "Series status badge for ended series"
   },
+  "seriesStatusUnreleased": "Unreleased",
+  "@seriesStatusUnreleased": {
+    "description": "Series status badge for a series that hasn't started airing"
+  },
   "sortAndFilter": "Sort & Filter",
   "@sortAndFilter": {
     "description": "Dialog title for sort and filter options"

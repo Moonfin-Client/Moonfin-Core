@@ -3,6 +3,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../data/viewmodels/seerr_media_detail_view_model.dart';
 import '../../../l10n/app_localizations.dart';
+import '../status_pill.dart';
 import 'seerr_status_dot.dart';
 
 /// One quality track worth showing a status for, and the label that
@@ -61,7 +62,9 @@ bool seerrStatusIsNoteworthy(SeerrQualityStatus q) {
 /// Every quality track worth showing for a title, laid out together.
 class SeerrStatusPills extends StatelessWidget {
   final SeerrMediaDetailState state;
-  final bool solid;
+
+  /// The text size of the line the pills sit in.
+  final double fontSize;
 
   /// Drop the tracks that say nothing a library item doesn't already show.
   /// Renders nothing at all when that leaves none.
@@ -70,7 +73,7 @@ class SeerrStatusPills extends StatelessWidget {
   const SeerrStatusPills({
     super.key,
     required this.state,
-    this.solid = false,
+    this.fontSize = StatusPill.size,
     this.onlyNoteworthy = false,
   });
 
@@ -85,7 +88,7 @@ class SeerrStatusPills extends StatelessWidget {
       return SeerrStatusPill(
         track: tracks.first.$1,
         qualityLabel: tracks.first.$2,
-        solid: solid,
+        fontSize: fontSize,
       );
     }
     return Wrap(
@@ -93,13 +96,25 @@ class SeerrStatusPills extends StatelessWidget {
       runSpacing: 6,
       children: [
         for (final (q, prefix) in tracks)
-          SeerrStatusPill(track: q, qualityLabel: prefix, solid: solid),
+          SeerrStatusPill(track: q, qualityLabel: prefix, fontSize: fontSize),
       ],
     );
   }
 }
 
-/// The Seerr status of one quality track, as a chip.
+/// The color of a track's pill. An open request with no media status yet
+/// reads as requested, like [seerrStatusLabel] says, and a track Seerr knows
+/// nothing about is gray.
+Color seerrPillColor(SeerrQualityStatus track) {
+  if (track.status > SeerrMediaStatus.unknown) {
+    return seerrStatusColor(track.status);
+  }
+  return track.hasExistingRequest
+      ? seerrStatusColor(SeerrMediaStatus.processing)
+      : AppColors.seerrNotRequested;
+}
+
+/// The Seerr status of one quality track, as a [StatusPill].
 class SeerrStatusPill extends StatelessWidget {
   final SeerrQualityStatus track;
 
@@ -107,69 +122,23 @@ class SeerrStatusPill extends StatelessWidget {
   /// "4K Requested" rather than twice the same word.
   final String? qualityLabel;
 
-  /// The rounded, filled treatment the wide hero uses, instead of the bordered
-  /// chip that sits inline with metadata.
-  final bool solid;
+  /// The text size of the line the pill sits in.
+  final double fontSize;
 
   const SeerrStatusPill({
     super.key,
     required this.track,
+    this.fontSize = StatusPill.size,
     this.qualityLabel,
-    this.solid = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final label = seerrStatusLabel(track, AppLocalizations.of(context));
-    final text = qualityLabel == null ? label : '$qualityLabel · $label';
-
-    if (solid) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.55),
-          borderRadius: AppRadius.circular(999),
-        ),
-        child: Text(
-          text.toUpperCase(),
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.6,
-          ),
-        ),
-      );
-    }
-
-    final color = seerrStatusColor(_effectiveStatus);
-    // Seerr's badge treatment: fill at 80%, a full border of the same hue,
-    // light text of that hue. This pill sits over cover art, where a 20% tint
-    // is unreadable.
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.8),
-        border: Border.all(color: color),
-        borderRadius: AppRadius.circular(8),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: Color.lerp(color, Colors.white, 0.82),
-          fontWeight: FontWeight.w600,
-          fontSize: 13,
-        ),
-      ),
+    return StatusPill(
+      label: qualityLabel == null ? label : '$qualityLabel · $label',
+      color: seerrPillColor(track),
+      fontSize: fontSize,
     );
-  }
-
-  /// A track with no media status of its own but an open request still reads as
-  /// requested, matching what [seerrStatusLabel] says.
-  int get _effectiveStatus {
-    if (track.status > SeerrMediaStatus.unknown) return track.status;
-    return track.hasExistingRequest
-        ? SeerrMediaStatus.processing
-        : SeerrMediaStatus.unknown;
   }
 }

@@ -31,6 +31,7 @@ import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/seerr/seerr_request_tile_caption.dart';
 import '../../widgets/seerr/seerr_text_field.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
+import '../../widgets/status_pill.dart';
 import '../../widgets/seerr/seerr_tv_controls.dart';
 import '../../widgets/track_selector_dialog.dart';
 import '../../../l10n/app_localizations.dart';
@@ -76,11 +77,6 @@ String _formatRequestDate(BuildContext context, String? iso) {
   final locale = Localizations.localeOf(context).toString();
   return DateFormat.yMMMd(locale).format(parsed.toLocal());
 }
-
-/// Badge text in a light tint of the badge colour, like Seerr does. Keeps the
-/// badge one hue instead of dropping flat white or black into it.
-Color _badgeForeground(Color background) =>
-    Color.lerp(background, Colors.white, 0.82) ?? Colors.white;
 
 /// Poster grid on desktop and TV, stacked card on phone and tablet.
 ///
@@ -1536,39 +1532,6 @@ class _HubCardShell extends StatelessWidget {
   }
 }
 
-/// One badge shape for the request card, so the type badge and the status
-/// pill match in height.
-class _Badge extends StatelessWidget {
-  final String label;
-  final Color color;
-
-  const _Badge({required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    final scale = _uiScale();
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8 * scale, vertical: 3 * scale),
-      decoration: BoxDecoration(
-        // Seerr's badge treatment: fill at 80%, a full border of the same
-        // hue, light text of that hue. Reads better on dark than solid with
-        // white text.
-        color: color.withValues(alpha: 0.8),
-        border: Border.all(color: color),
-        borderRadius: AppRadius.circular(4),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: _badgeForeground(color),
-          fontSize: 11 * scale,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
 class _RequestCard extends StatefulWidget {
   final SeerrRequest request;
   final SeerrMediaSummary? summary;
@@ -1813,9 +1776,9 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
                   reasonMaxLines: 0,
                 )
               : widget.wait != null
-              ? SeerrArrWaitLabel(
+              ? _WaitPill(
                   wait: widget.wait!,
-                  scale: scale,
+                  color: statusColor,
                   showLastSearch: false,
                 )
               : _StatusPill(label: statusLabel, color: statusColor),
@@ -1900,7 +1863,10 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
                   if (downloadSummary != null)
                     SeerrDownloadProgressBar(summary: downloadSummary)
                   else if (widget.wait != null)
-                    SeerrArrWaitLabel(wait: widget.wait!)
+                    _WaitPill(
+                      wait: widget.wait!,
+                      color: _StatusChip.infoFor(request, l10n).$2,
+                    )
                   else
                     _StatusChip(request: request),
                   // Pins the provenance to the foot so it lines up across the
@@ -2102,11 +2068,41 @@ class _StatusStripe extends StatelessWidget {
 class _StatusPill extends StatelessWidget {
   final String label;
   final Color color;
+  final IconData? icon;
 
-  const _StatusPill({required this.label, required this.color});
+  const _StatusPill({required this.label, required this.color, this.icon});
 
   @override
-  Widget build(BuildContext context) => _Badge(label: label, color: color);
+  Widget build(BuildContext context) => StatusPill(
+    label: label,
+    color: color,
+    icon: icon,
+    fontSize: StatusPill.size * _uiScale(),
+  );
+}
+
+/// What Radarr or Sonarr is waiting on, as a pill in the request's colour,
+/// where the status pill would be.
+class _WaitPill extends StatelessWidget {
+  final ArrWait wait;
+  final Color color;
+  final bool showLastSearch;
+
+  const _WaitPill({
+    required this.wait,
+    required this.color,
+    this.showLastSearch = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, label) = arrWaitLine(
+      context,
+      wait,
+      showLastSearch: showLastSearch,
+    );
+    return _StatusPill(label: label, color: color, icon: icon);
+  }
 }
 
 class _StatusChip extends StatelessWidget {

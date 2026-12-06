@@ -11,6 +11,7 @@ import '../../../../util/date_format_util.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
 import '../../../widgets/seerr/seerr_status_pill.dart';
+import '../../../widgets/status_pill.dart';
 import '../item_detail_screen.dart';
 import '../upcoming_episode_badge.dart';
 import 'marquee_layout.dart';
@@ -215,14 +216,12 @@ class MarqueeInfoLine extends StatelessWidget {
     switch (entry) {
       case DetailMetadataItem.status:
         final status = item.status;
-        if (item.type != 'Series' || status == null) return null;
-        final ended = status.toLowerCase() == 'ended';
-        return _Pill(
-          text: ended ? l10n.ended : l10n.continuing,
-          color: ended
-              ? MarqueeTheme.statusError
-              : MarqueeTheme.statusAvailable,
-          fontSize: metrics.infoFont - 1,
+        if (item.type != 'Series' || SeriesStatus.of(status) == null) {
+          return null;
+        }
+        return SeriesStatusPill(
+          status: status,
+          fontSize: StatusPill.size * metrics.scale,
         );
       // Only the show's own page says how much of it the server has.
       case DetailMetadataItem.seerrAvailability
@@ -236,45 +235,21 @@ class MarqueeInfoLine extends StatelessWidget {
             ? vm.seerr?.state
             : seerrItemStatus(vm);
         if (state == null || state.tmdbId == 0) return null;
-        return SeerrStatusPills(state: state, onlyNoteworthy: !vm.isSeerrOnly);
+        return SeerrStatusPills(
+          state: state,
+          onlyNoteworthy: !vm.isSeerrOnly,
+          fontSize: StatusPill.size * metrics.scale,
+        );
       case DetailMetadataItem.upcomingEpisodeDate:
         final upcoming = vm.upcomingEpisode;
         if (item.type != 'Series' || upcoming == null) return null;
-        return UpcomingEpisodeBadge(text: upcoming.format(context));
+        return UpcomingEpisodeBadge(
+          text: upcoming.format(context),
+          fontSize: StatusPill.size * metrics.scale,
+        );
       default:
         return null;
     }
-  }
-}
-
-class _Pill extends StatelessWidget {
-  final String text;
-  final Color color;
-  final double fontSize;
-
-  const _Pill({
-    required this.text,
-    required this.color,
-    required this.fontSize,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: MarqueeTheme.circular(4),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: fontSize,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
-      ),
-    );
   }
 }
 
