@@ -6,8 +6,11 @@ import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
+import 'package:server_silo/server_silo.dart'
+    show SiloMediaServerClient, siloSubtitleSyncKey;
 
 import '../../../auth/repositories/user_repository.dart';
+import '../../../auth/services/silo_token_storage.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/services/log_service.dart';
 import '../../../l10n/app_localizations.dart';
@@ -24,6 +27,8 @@ import '../track_selector_dialog.dart';
 import 'delay_footer.dart';
 import 'subtitle_appearance_footer.dart';
 import 'subtitle_delay_panel.dart';
+import 'subtitle_sync_controller.dart';
+import 'subtitle_sync_panel.dart';
 import 'track_choices.dart';
 
 /// Runs a change to the player, returning false when it was refused.
@@ -122,6 +127,9 @@ abstract final class TrackPicker {
                       manager.canUseAsSecondarySubtitle(index);
                 })));
     final showControls = audio || secondary || chooseSubtitleSlot;
+    final syncTarget = !audio && !secondary && showControls && !showSlots
+        ? await _siloSyncTarget(manager, item, streams, clientFor)
+        : null;
     String trackLabel(int? index) {
       if (index == null || index < 0) return l10n.off;
       final trackNumber = streams.indexWhere((entry) => entry['Index'] == index);
@@ -200,6 +208,16 @@ abstract final class TrackPicker {
     String formatDelay(double seconds) => seconds == 0
         ? l10n.none
         : '${seconds >= 0 ? '+' : ''}${(seconds * 1000).round()} ms';
+    final syncRow = syncTarget == null ? null : options.length;
+    if (syncTarget != null) {
+      options.add(
+        TrackOption(
+          label: l10n.subtitleSyncTitle,
+          subtitle: trackLabel(syncTarget.streamIndex),
+          icon: Icons.graphic_eq,
+        ),
+      );
+    }
     if (delayLimits != null) {
       options.add(
         TrackOption(
@@ -305,13 +323,27 @@ abstract final class TrackPicker {
             : l10n.subtitleTrack,
         options: options,
         selectedIndex: showSlots ? null : choices.selectedIndex,
-        dividerBefore: delayLimits == null ? null : options.length - 1,
+        dividerBefore:
+            syncRow ?? (delayLimits == null ? null : options.length - 1),
         useRootNavigator: useRootNavigator,
         footer: footer,
         closeKeys: closeKeys,
       ),
     );
     if (result == null || !context.mounted) return;
+    if (syncTarget != null && result == syncRow) {
+      await _syncSubtitle(
+        context,
+        manager: manager,
+        target: syncTarget,
+        trackLabel: trackLabel(syncTarget.streamIndex),
+        useRootNavigator: useRootNavigator,
+        mutate: mutate,
+        onSubtitlesChanged: onSubtitlesChanged,
+        onDialogOpenChanged: onDialogOpenChanged,
+      );
+      return;
+    }
     if (delayLimits != null && result == options.length - 1) {
       final label = secondary ? l10n.secondaryDelayAdjustment : delayLabel;
       void onDelayChanged(double d) => secondary
@@ -482,6 +514,120 @@ abstract final class TrackPicker {
     ),
   );
 
+  /// The selected subtitle when Silo can sync it to the audio: a stored
+  /// subtitle or a sidecar the playback plan gave a sync key, on a server
+  /// where this viewer may sync.
+  static Future<_SiloSyncTarget?> _siloSyncTarget(
+    PlaybackManager manager,
+    Object? item,
+    List<Map<String, dynamic>> streams,
+    MediaServerClient Function(AggregatedItem item) clientFor,
+  ) async {
+    final index = manager.subtitleStreamIndex;
+    final fileId = manager.currentResolution?.mediaSourceId;
+    if (item is! AggregatedItem || index == null || index < 0) return null;
+    if (fileId == null || fileId.isEmpty) return null;
+    // The client factory wraps each client for offline use.
+    final client = siloClientOf(clientFor(item));
+    if (client == null) return null;
+    final stream = streams.firstWhere(
+      (s) => s['Index'] == index,
+      orElse: () => const {},
+    );
+    final key = stream[siloSubtitleSyncKey];
+    if (key is! String || key.isEmpty) return null;
+    try {
+      final status = await client.subtitleSyncApi.status();
+      if (!status.canSyncKey(key)) return null;
+    } catch (error) {
+      GetIt.instance<LogService>().playback(
+        'Could not read whether Silo can sync subtitles',
+        level: LogLevel.warning,
+        error: error,
+      );
+      return null;
+    }
+    return _SiloSyncTarget(
+      client: client,
+      fileId: fileId,
+      key: key,
+      streamIndex: index,
+    );
+  }
+
+  /// Opens the sync panel for [target]. Once Silo serves the subtitle with
+  /// new timing the track is loaded again. A job still running when the
+  /// panel closes is followed to the end and its result shown in a note.
+  static Future<void> _syncSubtitle(
+    BuildContext context, {
+    required PlaybackManager manager,
+    required _SiloSyncTarget target,
+    required String trackLabel,
+    required bool useRootNavigator,
+    required PlayerMutation mutate,
+    VoidCallback? onSubtitlesChanged,
+    ValueChanged<bool>? onDialogOpenChanged,
+  }) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    Future<void> reload() async {
+      // Not when the viewer moved on to another track or file meanwhile.
+      if (manager.subtitleStreamIndex != target.streamIndex ||
+          manager.currentResolution?.mediaSourceId != target.fileId) {
+        return;
+      }
+      try {
+        await mutate(
+          'subtitle_sync_${target.streamIndex}',
+          () => manager.changeSubtitleTrack(
+            target.streamIndex,
+            userInitiated: false,
+            refreshStreams: true,
+          ),
+        );
+        onSubtitlesChanged?.call();
+      } catch (error) {
+        GetIt.instance<LogService>().playback(
+          'Could not reload the synced subtitle',
+          level: LogLevel.warning,
+          error: error,
+        );
+      }
+    }
+
+    final controller = SubtitleSyncController(
+      api: target.client.subtitleSyncApi,
+      fileId: target.fileId,
+      syncKey: target.key,
+      onApplied: reload,
+    );
+    unawaited(controller.load());
+    try {
+      await _whileOpen(
+        onDialogOpenChanged,
+        () => _showDelayBar(
+          context,
+          useRootNavigator: useRootNavigator,
+          top: true,
+          bar: SubtitleSyncPanel(
+            controller: controller,
+            trackLabel: trackLabel,
+          ),
+        ),
+      );
+      final following = controller.following;
+      if (controller.jobActive && following != null) {
+        await following;
+        final text = SubtitleSyncPanel.outcomeText(l10n, controller);
+        if (text != null) {
+          messenger.showSnackBar(SnackBar(content: Text(text)));
+        }
+      }
+    } finally {
+      controller.dispose();
+    }
+  }
+
   static void _applyDelay(
     PlaybackManager manager, {
     required bool audio,
@@ -643,4 +789,18 @@ abstract final class TrackPicker {
       );
     }
   }
+}
+
+class _SiloSyncTarget {
+  const _SiloSyncTarget({
+    required this.client,
+    required this.fileId,
+    required this.key,
+    required this.streamIndex,
+  });
+
+  final SiloMediaServerClient client;
+  final String fileId;
+  final String key;
+  final int streamIndex;
 }

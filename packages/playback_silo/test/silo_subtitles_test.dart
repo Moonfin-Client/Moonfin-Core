@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:playback_core/playback_core.dart';
 import 'package:playback_silo/playback_silo.dart';
+import 'package:server_silo/server_silo.dart' show siloSubtitleSyncKey;
 import 'package:test/test.dart';
 
 import 'silo_contract.dart';
@@ -209,6 +210,31 @@ void main() {
         (s) => s['Index'] == 3,
       );
       expect(original, isNot(contains('DeliveryMethod')));
+    });
+
+    test('the tracks Silo can sync carry their sync key', () {
+      final plan = _plan({'mode': 'off'});
+      final inventory = (plan['subtitle'] as Map)['inventory'] as List;
+      (inventory[0] as Map)['sync_key'] = 'external-1f0e';
+      (inventory[3] as Map)['sync_key'] = 'stored-17';
+      final streams = siloPlanSubtitles(
+        plan: plan,
+        source: source,
+        baseUrl: _base,
+      ).mediaStreams;
+      Object? keyOf(int index) => streams.firstWhere(
+        (s) => s['Type'] == 'Subtitle' && s['Index'] == index,
+      )[siloSubtitleSyncKey];
+      // The sidecar and the downloaded track; embedded ones have none.
+      expect(keyOf(4), 'external-1f0e');
+      expect(keyOf(5), 'stored-17');
+      expect(keyOf(2), isNull);
+      expect(keyOf(3), isNull);
+      // The item's own streams are untouched.
+      final original = (source['MediaStreams'] as List).firstWhere(
+        (s) => s['Index'] == 4,
+      );
+      expect(original, isNot(contains(siloSubtitleSyncKey)));
     });
   });
 
