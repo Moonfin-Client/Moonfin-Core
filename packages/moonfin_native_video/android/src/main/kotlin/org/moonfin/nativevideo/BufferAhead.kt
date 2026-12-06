@@ -57,10 +57,15 @@ internal class BufferAheadSource(
     private val bitrate: Long,
     private val memoryBytes: Long,
     private val storageCap: () -> Long = { StatFs(dir.path).availableBytes / 4 },
+    // Tests swap in a file that fails writes.
+    private val ringOutput: (File) -> RandomAccessFile = { RandomAccessFile(it, "rw") },
 ) : DataSource.Factory {
     private val lock = Any()
     private var ring: BufferAheadRing? = null
     private var closed = false
+    // Set once a ring stops because its writes keep failing. A full or broken
+    // disk won't mend itself mid-video, so the rest is read directly.
+    private var diskFailed = false
 
     override fun createDataSource(): DataSource = Reader()
 
@@ -102,6 +107,18 @@ internal class BufferAheadSource(
     ): Pair<BufferAheadRing, BufferAheadRing.Cursor>? =
         synchronized(lock) {
             if (closed) return null
+            val current = ring
+            if (current != null && current.failed) {
+                diskFailed = true
+                if (current.readers() == 0) {
+                    current.close()
+                    ring = null
+                }
+            }
+            if (diskFailed) {
+                Log.i(TAG, "open at ${spec.position}: disk writes failed earlier, read directly")
+                return null
+            }
             // A short read, such as a container index near the end of the
             // file, doesn't need a ring and mustn't cost the one playback is
             // filling. Sized as if storage were free, so the old ring's file
@@ -110,7 +127,6 @@ internal class BufferAheadSource(
                 Log.i(TAG, "open at ${spec.position}: $length bytes left, read directly")
                 return null
             }
-            val current = ring
             if (current != null && current.readers() > 0) {
                 // Another load is still reading it.
                 Log.i(TAG, "open at ${spec.position}: ring in use, read directly")
@@ -133,14 +149,16 @@ internal class BufferAheadSource(
             dir.mkdirs()
             val file = File.createTempFile("ring", ".bin", dir)
             val next = try {
-                BufferAheadRing(file, disk, source, spec, spec.position + length, upstream, listeners)
+                BufferAheadRing(
+                    file, disk, source, spec, spec.position + length, upstream, listeners,
+                    output = ringOutput(file),
+                )
             } catch (e: IOException) {
                 file.delete()
                 throw e
             }
             ring = next
-            // A new ring starts at this position, so it always holds it.
-            next to checkNotNull(next.attach(spec.position))
+            next to next.first
         }
 
     private companion object {
@@ -275,6 +293,17 @@ internal class BufferAheadRing(
 
     val uri: Uri get() = spec.uri
 
+    /**
+     * The opening reader's cursor, attached before the download starts so
+     * the download can't run a ring past it first.
+     */
+    val first = Cursor(spec.position)
+
+    /** True once writes kept failing and the download stopped for good. */
+    @Volatile
+    var failed = false
+        private set
+
     private val lock = Object()
     // Plain files, not a FileChannel: Media3 interrupts its loader thread to
     // cancel a load, and an interrupt during a channel read closes the
@@ -287,12 +316,15 @@ internal class BufferAheadRing(
     }
     private val origin = spec.position
     private var frontier = spec.position
-    private val cursors = mutableListOf<Cursor>()
+    private val cursors = mutableListOf(first)
     // Where the last reader left off, while none is attached.
     private var lastReader = spec.position
     private var end = length
     private var error: IOException? = null
     private var errorSinceMs = 0L
+    // The furthest byte ever received. Only bytes past it are progress: a
+    // retry that fetches the same bytes again isn't.
+    private var furthest = spec.position
     // The chunk being downloaded: bytes from frontier that have arrived but
     // aren't in the file yet. A reader waiting at the frontier takes them
     // from here, so a socket read that then blocks can't hold them back.
@@ -317,7 +349,7 @@ internal class BufferAheadRing(
     fun attach(position: Long): Cursor? = synchronized(lock) {
         // A write in flight may be overwriting up to CHUNK bytes past the
         // oldest kept byte, so those don't count as kept.
-        val covered = !closed && position >= maxOf(origin, frontier - capacity + CHUNK) &&
+        val covered = !closed && !failed && position >= maxOf(origin, frontier - capacity + CHUNK) &&
             position <= frontier + SLACK_BYTES
         if (!covered) return null
         Cursor(position).also {
@@ -350,7 +382,7 @@ internal class BufferAheadRing(
             if (downloaderWaiting) lock.notifyAll()
             try {
                 if (position >= reachable() && frontier < end && !closed) readerStalls++
-                while (!closed && position >= reachable() && frontier < end && !errorExpired()) {
+                while (!closed && !failed && position >= reachable() && frontier < end && !errorExpired()) {
                     readerWaiting = true
                     lock.wait(WAIT_MS)
                 }
@@ -408,9 +440,10 @@ internal class BufferAheadRing(
     private fun errorExpired(): Boolean =
         error != null && nowMs() - errorSinceMs >= errorTimeoutMs
 
-    private fun download(first: DataSource) {
-        var source: DataSource? = first
+    private fun download(firstSource: DataSource) {
+        var source: DataSource? = firstSource
         var failures = 0
+        var writeFailures = 0
         try {
             while (true) {
                 val from: Long
@@ -451,8 +484,11 @@ internal class BufferAheadRing(
                         filled += read
                         synchronized(lock) {
                             chunkFilled = filled
-                            // Bytes arriving are progress, whatever failed before.
-                            if (error != null) errorSinceMs = nowMs()
+                            // New bytes arriving are progress, whatever failed before.
+                            if (from + filled > furthest) {
+                                furthest = from + filled
+                                if (error != null) errorSinceMs = nowMs()
+                            }
                             if (readerWaiting) lock.notifyAll()
                         }
                     }
@@ -465,12 +501,14 @@ internal class BufferAheadRing(
                         output.seek(from % capacity)
                         output.write(chunk, 0, written)
                     }
+                    writeFailures = 0
                 } catch (e: IOException) {
                     // Nothing was kept, so this isn't the end yet: retry
                     // from the same place instead of ending short.
                     written = 0
                     ended = false
-                    failure = failure ?: e
+                    failure = e
+                    writeFailures++
                 }
                 synchronized(lock) {
                     if (closed) return
@@ -479,17 +517,22 @@ internal class BufferAheadRing(
                     if (ended) end = frontier
                     if (failure == null) {
                         error = null
-                    } else if (error == null || filled > 0) {
-                        // Bytes that arrived before the failure are progress,
-                        // so the timeout counts from the latest failure.
+                    } else if (error == null || written > 0) {
+                        // Bytes kept before the failure are progress, so the
+                        // timeout counts from the latest failure.
                         error = failure
                         errorSinceMs = nowMs()
                     }
+                    if (writeFailures >= MAX_WRITE_FAILURES) {
+                        // Retrying would fetch the same bytes forever.
+                        Log.w(TAG, "ring: writes keep failing, stopping", failure)
+                        failed = true
+                    }
                     lock.notifyAll()
                 }
-                if (ended) return
-                // A connection that delivered something starts the back-off over.
-                if (failure == null || filled > 0) failures = 0
+                if (ended || failed) return
+                // A connection that delivered something kept starts the back-off over.
+                if (failure == null || written > 0) failures = 0
                 if (failure != null) {
                     runCatching { source?.close() }
                     source = null
@@ -528,6 +571,7 @@ internal class BufferAheadRing(
         // Matches the 20 s stream timeouts in Media3VideoView.
         const val ERROR_TIMEOUT_MS = 20_000L
         private const val SLACK_BYTES = 2L * 1024 * 1024
+        private const val MAX_WRITE_FAILURES = 3
         private const val WAIT_MS = 500L
         private const val REPORT_MS = 10_000L
         private const val MB = 1024L * 1024
