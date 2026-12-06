@@ -50,6 +50,7 @@ class _SiloReportIssueDialogState extends State<SiloReportIssueDialog> {
   bool _submitting = false;
   String? _error;
   final _messageController = TextEditingController();
+  String _lastText = '';
 
   /// The last report sent and its id. Sending the same report again after a
   /// lost answer reuses the id, so Silo doesn't file it twice.
@@ -68,7 +69,12 @@ class _SiloReportIssueDialogState extends State<SiloReportIssueDialog> {
     super.dispose();
   }
 
+  /// Cursor and selection moves notify too, so only a changed description
+  /// clears the error.
   void _clearError() {
+    final text = _messageController.text;
+    if (text == _lastText) return;
+    _lastText = text;
     if (_error != null) setState(() => _error = null);
   }
 
