@@ -88,6 +88,45 @@ List<AggregatedItem> copiesOf(AggregatedItem item) => [
 int serverCountOf(AggregatedItem item) =>
     copiesOf(item).map((copy) => copy.serverId).toSet().length;
 
+const _openedTitlesKept = 50;
+
+/// The copies of each title opened from a merged card, under every copy's
+/// key, oldest first. A detail page only gets an id and a server in its
+/// route, so this is how it learns which other servers hold its title.
+final _openedCopies = <String, List<AggregatedItem>>{};
+
+/// Keeps [copies] of one title, so the detail page of any of them can switch
+/// to another.
+void rememberOpenedCopies(List<AggregatedItem> copies) {
+  if (copies.length < 2) return;
+  final kept = List<AggregatedItem>.unmodifiable(copies);
+  // A title opened again may list fewer copies: its old list goes entirely,
+  // so it doesn't count twice against the limit.
+  final previous = {
+    for (final copy in copies) ?_openedCopies[_copyKey(copy)],
+  };
+  _openedCopies.removeWhere((_, value) => previous.contains(value));
+  for (final copy in copies) {
+    final key = _copyKey(copy);
+    // Taken out first so the title moves to the newest end.
+    _openedCopies.remove(key);
+    _openedCopies[key] = kept;
+  }
+  final titles = _openedCopies.values.toSet();
+  if (titles.length <= _openedTitlesKept) return;
+  for (final oldest in titles.take(titles.length - _openedTitlesKept)) {
+    _openedCopies.removeWhere((_, value) => identical(value, oldest));
+  }
+}
+
+/// Every copy of the title the copy [id] on [serverId] belongs to, in the
+/// order its card listed them, or empty when it wasn't opened from a merged
+/// card.
+List<AggregatedItem> openedCopiesOf(String serverId, String id) =>
+    _openedCopies[_copyKeyOf(serverId, id)] ?? const [];
+
+void forgetOpenedCopies() => _openedCopies.clear();
+
 /// The server whose copy a merged card should be, and the other servers'
 /// copies of its titles waiting for that card to come up.
 class PreferredCopies {
@@ -172,7 +211,9 @@ List<AggregatedItem> foldCopies(
 /// Marks a copy the index gave a card, which holds ids only.
 const _lightCopyKey = 'MergedLightCopy';
 
-String _copyKey(AggregatedItem copy) => '${copy.serverId}|${copy.id}';
+String _copyKey(AggregatedItem copy) => _copyKeyOf(copy.serverId, copy.id);
+
+String _copyKeyOf(String serverId, String id) => '$serverId|$id';
 
 /// Where [holders] keeps the card a copy sits on, beside the title keys. A
 /// title key can lead to another card than the one holding the copy, when a

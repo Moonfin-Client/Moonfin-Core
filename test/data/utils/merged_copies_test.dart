@@ -396,4 +396,71 @@ void main() {
       expect(copiesOf(cards[1]).last.rawData['SortName'], 'Quillmere');
     });
   });
+
+  group('rememberOpenedCopies', () {
+    tearDown(forgetOpenedCopies);
+
+    List<String> keysOf(List<AggregatedItem> copies) => [
+      for (final copy in copies) '${copy.serverId}|${copy.id}',
+    ];
+
+    test('every copy of a title leads back to all of them', () {
+      rememberOpenedCopies([_movie('m1', 'a'), _movie('m2', 'b')]);
+
+      expect(keysOf(openedCopiesOf('a', 'm1')), ['a|m1', 'b|m2']);
+      expect(keysOf(openedCopiesOf('b', 'm2')), ['a|m1', 'b|m2']);
+    });
+
+    test('a copy alone is not kept, and an unknown one has none', () {
+      rememberOpenedCopies([_movie('m1', 'a')]);
+
+      expect(openedCopiesOf('a', 'm1'), isEmpty);
+      expect(openedCopiesOf('c', 'm9'), isEmpty);
+    });
+
+    test('the same id on another server is another copy', () {
+      rememberOpenedCopies([_movie('m1', 'a'), _movie('m2', 'b')]);
+
+      expect(openedCopiesOf('b', 'm1'), isEmpty);
+    });
+
+    test('the oldest titles are forgotten past fifty', () {
+      for (var i = 0; i < 51; i++) {
+        rememberOpenedCopies([_movie('x$i', 'a'), _movie('y$i', 'b')]);
+      }
+
+      expect(openedCopiesOf('a', 'x0'), isEmpty);
+      expect(openedCopiesOf('b', 'y0'), isEmpty);
+      expect(keysOf(openedCopiesOf('a', 'x1')), ['a|x1', 'b|y1']);
+    });
+
+    test('opening a title again keeps it past newer ones', () {
+      rememberOpenedCopies([_movie('x0', 'a'), _movie('y0', 'b')]);
+      for (var i = 1; i < 50; i++) {
+        rememberOpenedCopies([_movie('x$i', 'a'), _movie('y$i', 'b')]);
+      }
+      rememberOpenedCopies([_movie('x0', 'a'), _movie('y0', 'b')]);
+      rememberOpenedCopies([_movie('x50', 'a'), _movie('y50', 'b')]);
+
+      expect(openedCopiesOf('a', 'x0'), hasLength(2));
+      expect(openedCopiesOf('a', 'x1'), isEmpty);
+    });
+
+    test('a title opened again with fewer copies counts once', () {
+      for (var i = 1; i < 50; i++) {
+        rememberOpenedCopies([_movie('x$i', 'a'), _movie('y$i', 'b')]);
+      }
+      rememberOpenedCopies([
+        _movie('x0', 'a'),
+        _movie('y0', 'b'),
+        _movie('z0', 'c'),
+      ]);
+      // Fifty titles before and after: none of the others goes.
+      rememberOpenedCopies([_movie('x0', 'a'), _movie('y0', 'b')]);
+
+      expect(keysOf(openedCopiesOf('a', 'x1')), ['a|x1', 'b|y1']);
+      expect(keysOf(openedCopiesOf('a', 'x0')), ['a|x0', 'b|y0']);
+      expect(openedCopiesOf('c', 'z0'), isEmpty);
+    });
+  });
 }

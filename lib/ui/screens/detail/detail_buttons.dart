@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../../data/repositories/multi_server_repository.dart';
 import '../../../data/services/incomplete_recordings_service.dart';
 import '../../../data/services/plugin_sync_service.dart';
 import '../../../data/services/recording_owners_service.dart';
@@ -29,6 +30,7 @@ enum DetailButton {
   audio('audio'),
   subtitles('subtitles'),
   version('version'),
+  server('server'),
   cast('cast'),
   trailer('trailer'),
   watchWithGroup('watchWithGroup'),
@@ -86,6 +88,9 @@ enum DetailButton {
         GetIt.instance<PluginSyncService>().seerrAvailable ||
             mediaIssuesOnAnySignedInServer(),
       DetailButton.watchWithGroup => _syncPlayAvailable,
+      // Only merged libraries put several servers' copies of a title on one
+      // card, so only they give the page another server to switch to.
+      DetailButton.server => MultiServerRepository.mergesLibraries,
       DetailButton.keepAsComplete =>
         _incompleteRecordingsSupported && canManageLiveTv(),
       DetailButton.addToMyRecordings =>
@@ -168,6 +173,7 @@ enum DetailButton {
     DetailButton.audio => Icons.audiotrack,
     DetailButton.subtitles => Icons.subtitles,
     DetailButton.version => Icons.video_file,
+    DetailButton.server => Icons.dns_rounded,
     DetailButton.cast => Icons.cast,
     DetailButton.trailer => Icons.movie_outlined,
     DetailButton.watchWithGroup => Icons.groups_rounded,
@@ -193,6 +199,7 @@ enum DetailButton {
     DetailButton.audio => l10n.audio,
     DetailButton.subtitles => l10n.subtitles,
     DetailButton.version => l10n.version,
+    DetailButton.server => l10n.server,
     DetailButton.cast => l10n.cast,
     DetailButton.trailer => l10n.trailer,
     DetailButton.watchWithGroup => l10n.watchWithGroup,

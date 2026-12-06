@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
+import '../../auth/repositories/session_repository.dart';
 import '../../auth/store/authentication_store.dart';
 import '../../data/models/aggregated_item.dart';
 import '../../data/services/media_server_client_factory.dart';
@@ -26,6 +27,12 @@ String mergedServerName(String serverId) =>
         ?.name ??
     serverId;
 
+/// Which account is signed in, to tell whether it changed while a picker was
+/// open. Null while it is changing, or in tests without a session.
+int? _accountGeneration() => GetIt.instance.isRegistered<SessionRepository>()
+    ? GetIt.instance<SessionRepository>().accountSelectionGeneration
+    : null;
+
 /// Opens [item], first asking which copy when several servers hold it. [open]
 /// gets the picked copy, or [item] itself when it has no others.
 Future<void> openPickedCopy(
@@ -38,12 +45,43 @@ Future<void> openPickedCopy(
     open(item);
     return;
   }
-  if (_picking) return;
+  final homeId = GetIt.instance.isRegistered<SessionRepository>()
+      ? GetIt.instance<SessionRepository>().activeServerId
+      : null;
+  final picked = await pickCopy(
+    context,
+    copies,
+    current: copies.where((copy) => copy.serverId == homeId).firstOrNull,
+  );
+  if (picked == null || !context.mounted) return;
+  // So the detail page of whichever copy opens can switch to the others.
+  rememberOpenedCopies(copies);
+  open(picked);
+}
+
+/// Asks which of [copies] to open, showing each server's name, its video,
+/// audio and size, and how far it was watched there. [current] is marked, as
+/// the one already open or the one to pick by default. Null when the dialog
+/// is dismissed, while another picker is still loading, or when the account
+/// changed meanwhile, since the copies belong to the old one.
+Future<AggregatedItem?> pickCopy(
+  BuildContext context,
+  List<AggregatedItem> copies, {
+  AggregatedItem? current,
+}) async {
+  if (_picking) return null;
   _picking = true;
+  final generation = _accountGeneration();
   try {
     final details = await Future.wait(copies.map(_detailsOf));
-    if (!context.mounted) return;
+    if (!context.mounted) return null;
     final l10n = AppLocalizations.of(context);
+    final selected = current == null
+        ? -1
+        : copies.indexWhere(
+            (copy) =>
+                copy.serverId == current.serverId && copy.id == current.id,
+          );
     final picked = await TrackSelectorDialog.show(
       context,
       title: l10n.selectServer,
@@ -51,9 +89,10 @@ Future<void> openPickedCopy(
         for (final (index, copy) in copies.indexed)
           _optionFor(copy, details[index], l10n),
       ],
+      selectedIndex: selected < 0 ? null : selected,
     );
-    if (picked == null || !context.mounted) return;
-    open(copies[picked]);
+    if (picked == null || _accountGeneration() != generation) return null;
+    return copies[picked];
   } finally {
     _picking = false;
   }

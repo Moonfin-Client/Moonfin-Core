@@ -2,14 +2,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/utils/latest_media_row_normalizer.dart';
+import 'package:moonfin/data/utils/merged_copies.dart';
 import 'package:server_core/server_core.dart';
 
 class _ItemsApi extends Mock implements ItemsApi {}
 
 Future<Map<String, dynamic>> _seriesLookup(_ItemsApi api) =>
-    api.getItems(ids: any(named: 'ids'), fields: 'UserData');
+    api.getItems(ids: any(named: 'ids'), fields: 'UserData,ProviderIds');
 
-void _answerSeries(_ItemsApi api, Map<String, int> unplayedById) {
+void _answerSeries(
+  _ItemsApi api,
+  Map<String, int> unplayedById, {
+  Map<String, String> tmdbById = const {},
+}) {
   when(() => _seriesLookup(api)).thenAnswer(
     (_) async => {
       'Items': [
@@ -18,6 +23,7 @@ void _answerSeries(_ItemsApi api, Map<String, int> unplayedById) {
             'Id': id,
             'Type': 'Series',
             'UserData': {'Played': false, 'UnplayedItemCount': unplayed},
+            if (tmdbById[id] case final tmdb?) 'ProviderIds': {'Tmdb': tmdb},
           },
       ],
     },
@@ -40,6 +46,7 @@ AggregatedItem _createItem({
   List<String>? backdropImageTags,
   String? parentLogoImageTag,
   String? parentLogoItemId,
+  String serverId = 'server1',
 }) {
   final imageTags = <String, dynamic>{};
   if (primaryImageTag != null) {
@@ -48,7 +55,7 @@ AggregatedItem _createItem({
 
   return AggregatedItem(
     id: id,
-    serverId: 'server1',
+    serverId: serverId,
     rawData: {
       'Id': id,
       'Name': name,
@@ -554,7 +561,7 @@ void main() {
     });
   });
 
-  group('withSeriesUserData', () {
+  group('withSeriesDetails', () {
     late _ItemsApi api;
 
     setUp(() => api = _ItemsApi());
@@ -584,18 +591,66 @@ void main() {
     test('series cards from episodes and seasons take the show counts', () async {
       _answerSeries(api, {'s1': 7, 's2': 9});
 
-      final result = await withSeriesUserData(latestTvRow(), (_) => api);
+      final result = await withSeriesDetails(latestTvRow(), (_) => api);
 
       expect(result.map((i) => i.unplayedItemCount), [7, 9, null]);
       verify(
-        () => api.getItems(ids: ['s1', 's2'], fields: 'UserData'),
+        () => api.getItems(ids: ['s1', 's2'], fields: 'UserData,ProviderIds'),
       ).called(1);
+    });
+
+    test('a card from one new episode folds with another server’s show', () async {
+      // The episode's own ids, which the card drops.
+      final episode = _createItem(
+        id: 'e1',
+        name: 'Episode',
+        type: 'Episode',
+        seriesId: 's1',
+        seriesName: 'Lantern Bay',
+      );
+      episode.rawData['ProviderIds'] = {'Tmdb': '9001'};
+      final fromEpisode = normalizeLatestMediaItems(
+        [episode],
+        collectionType: 'tvshows',
+        limit: 10,
+      );
+      expect(fromEpisode.single.providerIds, isEmpty);
+      final shown = AggregatedItem(
+        id: 'other-show',
+        serverId: 'server2',
+        rawData: {
+          'Id': 'other-show',
+          'Name': 'Lantern Bay',
+          'Type': 'Series',
+          'ProviderIds': {'Tmdb': '4242'},
+        },
+      );
+      _answerSeries(api, {'s1': 1}, tmdbById: {'s1': '4242'});
+
+      final detailed = await withSeriesDetails(
+        [...fromEpisode, shown],
+        (serverId) => serverId == 'server1' ? api : null,
+      );
+      final folded = foldCopies(detailed);
+
+      expect(folded.single.id, 's1');
+      expect(
+        copiesOf(folded.single).map((copy) => copy.serverId),
+        ['server1', 'server2'],
+      );
+    });
+
+    test('a show the server knows no ids for keeps the card as it was', () async {
+      _answerSeries(api, {});
+      final row = latestTvRow();
+
+      expect(await withSeriesDetails(row, (_) => api), same(row));
     });
 
     test('a row of shows sent as series asks for nothing', () async {
       final row = [_createItem(id: 's3', name: 'Series', type: 'Series')];
 
-      expect(await withSeriesUserData(row, (_) => api), same(row));
+      expect(await withSeriesDetails(row, (_) => api), same(row));
       verifyZeroInteractions(api);
     });
 
@@ -603,7 +658,7 @@ void main() {
       when(() => _seriesLookup(api)).thenThrow(Exception('offline'));
       final row = latestTvRow();
 
-      expect(await withSeriesUserData(row, (_) => api), same(row));
+      expect(await withSeriesDetails(row, (_) => api), same(row));
     });
 
     test('each server is asked about its own cards', () async {
@@ -616,7 +671,7 @@ void main() {
         AggregatedItem(id: 's1', serverId: 'server2', rawData: card.rawData),
       ];
 
-      final result = await withSeriesUserData(
+      final result = await withSeriesDetails(
         row,
         (serverId) => serverId == 'server1' ? api : other,
       );
@@ -691,5 +746,28 @@ void main() {
         ['a', 'undated', 'b', 'last'],
       );
     });
+  });
+
+  test('two servers whose shows share an id keep a card each', () {
+    final cards = normalizeLatestMediaItems(
+      [
+        for (final server in ['a', 'b'])
+          _createItem(
+            id: 'ep-$server',
+            name: 'Pilot',
+            type: 'Episode',
+            seriesId: 'show-7',
+            seriesName: 'Lantern Hollow',
+            serverId: server,
+          ),
+      ],
+      collectionType: 'tvshows',
+      limit: 15,
+    );
+
+    expect(cards.map((card) => '${card.serverId}/${card.id}'), [
+      'a/show-7',
+      'b/show-7',
+    ]);
   });
 }
