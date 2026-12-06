@@ -68,6 +68,31 @@ void main() {
       expect(find.text('S4 E1–3'), findsOneWidget);
     });
 
+    testWidgets(
+      'keeps trailing episode unit inside range for zh_Hant locale',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            locale: Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: MediaBarNewReleaseLine(
+                release: MediaBarNewReleaseInfo(
+                  kind: MediaBarNewRelease.newEpisodes,
+                  season: 4,
+                  episode: 3,
+                  firstEpisode: 1,
+                  episodeCount: 3,
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(find.text('第4季 第1–3集'), findsOneWidget);
+      },
+    );
+
     testWidgets('renders season count for unstarted multi-season series', (
       tester,
     ) async {

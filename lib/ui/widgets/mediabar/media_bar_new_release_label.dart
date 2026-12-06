@@ -132,12 +132,28 @@ class MediaBarNewReleaseLine extends StatelessWidget {
       MediaBarNewRelease.newEpisodes when seasons != null && seasons > 1 =>
         l10n.seasonCount(seasons),
       _ when episode != null && first != null && first < episode =>
-        '${l10n.seasonEpisodeLabel(release.season, first)}–$episode',
+        _episodeRange(l10n, release.season, first, episode),
       _ when episode != null => l10n.seasonEpisodeLabel(
         release.season,
         episode,
       ),
       _ => null,
     };
+  }
+
+  /// Inserts the range endpoint at the episode number so locales with a
+  /// trailing episode unit (e.g. zh_Hant "第4季 第1集") render "第4季 第1–3集".
+  static String _episodeRange(
+    AppLocalizations l10n,
+    int season,
+    int first,
+    int last,
+  ) {
+    final base = l10n.seasonEpisodeLabel(season, first);
+    final start = '$first';
+    final index = base.lastIndexOf(start);
+    return index >= 0
+        ? base.replaceRange(index, index + start.length, '$first–$last')
+        : '$base–$last';
   }
 }
