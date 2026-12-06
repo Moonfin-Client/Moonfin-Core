@@ -737,6 +737,10 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       return false;
     }
     _redirecting = true;
+    // The page builds afresh when the full item replaces the card's copy,
+    // which can be after it was already replaced by the show's: no second
+    // show page, which would find no season to open.
+    if (ModalRoute.of(context)?.isCurrent == false) return true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       MarqueeOpenOn.set(

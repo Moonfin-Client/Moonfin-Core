@@ -2597,33 +2597,48 @@ void main() {
       serverId: 'http://test-server',
       rawData: episode(2, 1),
     );
+    var opened = 0;
+    final router = GoRouter(
+      routes: [
+        // Home, with the card the episode page opens from.
+        GoRoute(path: '/', builder: (_, _) => const Text('home')),
+        GoRoute(
+          path: '/episode',
+          builder: (_, _) => ItemDetailScreen(itemId: 'ep-2-1', cardItem: card),
+        ),
+        GoRoute(
+          path: '/item/:id',
+          builder: (_, state) {
+            opened++;
+            return Text('page ${state.pathParameters['id']}');
+          },
+        ),
+      ],
+    );
     await tester.pumpWidget(
       MaterialApp.router(
         theme: AppTheme.buildTheme(ThemeRegistry.active),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: GoRouter(
-          routes: [
-            GoRoute(
-              path: '/',
-              builder: (_, _) =>
-                  ItemDetailScreen(itemId: 'ep-2-1', cardItem: card),
-            ),
-            GoRoute(
-              path: '/item/:id',
-              builder: (_, state) =>
-                  Text('page ${state.pathParameters['id']}'),
-            ),
-          ],
-        ),
+        routerConfig: router,
       ),
     );
+    unawaited(router.push('/episode'));
+    await tester.pump();
+    await tester.pump();
+
+    // The show's page is on its way before the full episode came.
+    expect(opened, 1);
+    // It lands on the episode's page as that leaves, which builds it again:
+    // no second show page.
+    itemsApi.pending['ep-2-1']!.complete(episode(2, 1));
+    await tester.pump();
+    itemsApi.pending['show']!.complete(show);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-
-    // The full episode never came, and the show's page is up.
-    expect(itemsApi.pending['ep-2-1']!.isCompleted, isFalse);
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('page show'), findsOneWidget);
+    expect(opened, 1);
     final open = MarqueeOpenOn.take('show');
     expect(open?.seasonId, 'season-2');
     expect(open?.episodeId, 'ep-2-1');
