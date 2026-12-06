@@ -4075,7 +4075,11 @@ class _ContentRowsState extends State<_ContentRows>
       if (OverlaySheetController.hasOpenSheet || SettingsPanel.isOpenNotifier.value) {
         return;
       }
-      if (_activePreviewKey != null) {
+      // A preview still waiting to start or still loading belongs to the card
+      // focus just left, so it ends too.
+      if (_activePreviewKey != null ||
+          _pendingPreviewKey != null ||
+          (_previewDelayTimer?.isActive ?? false)) {
         _finishSharedPreview();
       }
       _activeFocusedRowIndex = null;
