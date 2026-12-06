@@ -139,6 +139,7 @@ void main() {
     );
     final pill = tester.widget<StatusPill>(find.byType(StatusPill));
     expect(pill.label, '4K · Requested');
+    expect(pill.color, AppColorScheme.statusRequested);
     expect(pill.fontSize, 14);
   });
 

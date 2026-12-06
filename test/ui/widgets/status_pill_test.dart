@@ -77,33 +77,46 @@ void main() {
       expect(large, inInclusiveRange(20 * 1.2, 20 * 1.8));
     });
 
-    testWidgets('text reads on its fill: dark on light, white on dark', (
-      tester,
-    ) async {
-      Color textOf() =>
-          tester.widget<Text>(find.text('Next')).style!.color!;
+    testWidgets('text takes black or white, whichever contrasts more with '
+        'the fill', (tester) async {
+      // The colour the label is drawn in, span styles included.
+      Color drawn(String label) {
+        final rich = tester.widget<RichText>(
+          find
+              .descendant(
+                of: find.byType(StatusPill),
+                matching: find.byType(RichText),
+              )
+              .first,
+        );
+        Color? found;
+        void walk(InlineSpan span, Color? inherited) {
+          final colour = span.style?.color ?? inherited;
+          if (span is! TextSpan) return;
+          if (span.text == label) found = colour;
+          for (final child in span.children ?? const <InlineSpan>[]) {
+            walk(child, colour);
+          }
+        }
 
-      await tester.pumpWidget(
-        _app(
-          const StatusPill(
-            label: 'Next',
-            color: Color(0xFFEAB308),
-            fontSize: 12,
-          ),
-        ),
-      );
-      expect(textOf(), Colors.black);
+        walk(rich.text, null);
+        return found!;
+      }
 
-      await tester.pumpWidget(
-        _app(
-          const StatusPill(
-            label: 'Next',
-            color: Color(0xFF708090),
-            fontSize: 12,
-          ),
-        ),
-      );
-      expect(textOf(), Colors.white);
+      for (final (fill, text) in [
+        (const Color(0xFFEAB308), Colors.black), // amber
+        (const Color(0xFF708090), Colors.black), // slate: 5.2:1, white 4.0
+        (const Color(0xFF808080), Colors.black), // grey: 5.3:1, white 4.0
+        (const Color(0xFFEF4444), Colors.black), // red: 5.6:1, white 3.8
+        (const Color(0xFF00A4DC), Colors.black), // accent: 7.3:1, white 2.9
+        (const Color(0xFF008080), Colors.white), // teal: 4.8:1, black 4.4
+        (const Color(0xFF9333EA), Colors.white), // purple: 5.4:1, black 3.9
+      ]) {
+        await tester.pumpWidget(
+          _app(StatusPill(label: 'Next', color: fill, fontSize: 12)),
+        );
+        expect(drawn('Next'), text, reason: '$fill');
+      }
     });
 
     testWidgets('a long label stays on one line', (tester) async {
@@ -139,7 +152,7 @@ void main() {
             children: [
               StatusPill(
                 label: 'Not found yet',
-                color: Color(0xFF708090),
+                color: Color(0xFF9333EA),
                 fontSize: 12,
                 icon: Icons.search_off,
               ),
@@ -172,6 +185,8 @@ void main() {
       expect(radius(), BorderRadius.circular(4));
 
       ThemeRegistry.setActiveById(ThemeRegistry.eightbitHeroId);
+      // A fresh pill: the same const one would keep its first build.
+      await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
         _app(const StatusPill(label: 'Ended', color: Colors.teal, fontSize: 10)),
       );
