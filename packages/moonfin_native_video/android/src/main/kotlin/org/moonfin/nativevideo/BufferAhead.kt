@@ -63,6 +63,12 @@ internal class BufferAheadSource(
 
     override fun createDataSource(): DataSource = Reader()
 
+    /** The live ring's size in bytes, or 0 when none has started. */
+    fun ringCapacity(): Long = synchronized(lock) { ring?.capacity ?: 0 }
+
+    /** Bytes the ring holds past the player's read position, 0 without one. */
+    fun ringAheadBytes(): Long = synchronized(lock) { ring?.aheadBytes() ?: 0 }
+
     fun close() {
         synchronized(lock) {
             closed = true
@@ -169,7 +175,7 @@ internal class BufferAheadSource(
  */
 internal class BufferAheadRing(
     private val file: File,
-    private val capacity: Long,
+    val capacity: Long,
     firstSource: DataSource,
     private val spec: DataSpec,
     val length: Long,
@@ -196,6 +202,9 @@ internal class BufferAheadRing(
         !closed && position >= maxOf(origin, frontier - capacity + CHUNK) &&
             position <= frontier + SLACK_BYTES
     }
+
+    // The reader waiting past the frontier holds nothing ahead.
+    fun aheadBytes(): Long = synchronized(lock) { maxOf(0, frontier - reader) }
 
     fun moveReader(position: Long) = synchronized(lock) {
         reader = position

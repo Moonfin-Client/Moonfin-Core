@@ -95,6 +95,42 @@ class BufferAheadTest {
     }
 
     @Test
+    fun reportsTheRingFillAheadOfTheReader() {
+        val data = Random(11).nextBytes((40 * mb).toInt())
+        val dir = Files.createTempDirectory("ring").toFile()
+        val uri = Uri.parse("https://example.com/v.mkv")
+        val source = BufferAheadSource(
+            { ByteArrayDataSource(data) }, dir, uri, BufferAheadPlan.WHOLE, 40_000, 0, storageCap = { 20 * mb },
+        )
+        try {
+            assertEquals(0, source.ringCapacity())
+            assertEquals(0, source.ringAheadBytes())
+            val reader = source.createDataSource()
+            reader.open(DataSpec(uri))
+            assertEquals(20 * mb, source.ringCapacity())
+            // A paused reader: the download fills the whole ring and stops.
+            awaitAhead(source, 20 * mb)
+            readAll(reader, (5 * mb).toInt())
+            // Reading frees room, and the download takes it back.
+            awaitAhead(source, 20 * mb)
+            reader.close()
+
+            source.close()
+            assertEquals(0, source.ringCapacity())
+            assertEquals(0, source.ringAheadBytes())
+        } finally {
+            source.close()
+            dir.deleteRecursively()
+        }
+    }
+
+    private fun awaitAhead(source: BufferAheadSource, bytes: Long) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (source.ringAheadBytes() != bytes && System.currentTimeMillis() < deadline) Thread.sleep(10)
+        assertEquals(bytes, source.ringAheadBytes())
+    }
+
+    @Test
     fun ringStartsAbovePrefetchCache() {
         val data = Random(9).nextBytes((40 * mb).toInt())
         val uri = Uri.parse("https://example.com/v.mkv")

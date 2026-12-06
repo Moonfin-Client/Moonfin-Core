@@ -7,6 +7,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../playback/playback_info_sections.dart';
 import '../../../playback/playback_network_stats.dart';
+import '../../../util/playback_time_label.dart';
 
 /// Live network and buffer stats drawn over the playing video, with rolling
 /// graphs, like YouTube's "Stats for nerds".
@@ -96,6 +97,17 @@ class _PlaybackStatsOverlayState extends State<PlaybackStatsOverlay> {
           l10n.playbackStatsBufferMemory,
           '${_mb(stats.bufferedBytes ?? 0)} / ${_mb(target)} MB',
         ),
+      // Buffer Health stays memory only: it's what the player can play
+      // without reading again, against the ceiling it buffers to. The disk
+      // row explains the traffic that keeps going while paused.
+      if (stats.diskBufferCapacity case final capacity?)
+        _row(
+          l10n.playbackStatsDiskBuffer,
+          diskBufferAmount(stats.diskBufferedBytes ?? 0, capacity),
+          stats.diskBufferAhead == null
+              ? null
+              : Text('~${formatPlaybackDuration(stats.diskBufferAhead!)}'),
+        ),
       if (widget.serverBitrate case final bitrate?)
         _row(l10n.bitrate, formatPlaybackBitrate(bitrate)),
       if (stats.rebuffers case final rebuffers?)
@@ -131,7 +143,7 @@ class _PlaybackStatsOverlayState extends State<PlaybackStatsOverlay> {
     );
   }
 
-  TableRow _row(String label, String value, [Widget? graph]) {
+  TableRow _row(String label, String value, [Widget? extra]) {
     return TableRow(
       children: [
         Padding(
@@ -139,9 +151,9 @@ class _PlaybackStatsOverlayState extends State<PlaybackStatsOverlay> {
           child: Text(label),
         ),
         Text(value),
-        graph == null
+        extra == null
             ? const SizedBox.shrink()
-            : SizedBox(height: 16, child: graph),
+            : SizedBox(height: 16, child: extra),
       ],
     );
   }
@@ -158,6 +170,17 @@ class _PlaybackStatsOverlayState extends State<PlaybackStatsOverlay> {
   }
 
   static String _mb(int bytes) => (bytes / 1048576).toStringAsFixed(0);
+}
+
+/// Held and total disk buffer, in GB from 1 GB up so it fits the value
+/// column, like `1.2 / 3.0 GB` or `250 / 512 MB`.
+@visibleForTesting
+String diskBufferAmount(int held, int capacity) {
+  const gb = 1073741824;
+  if (capacity >= gb) {
+    return '${(held / gb).toStringAsFixed(1)} / ${(capacity / gb).toStringAsFixed(1)} GB';
+  }
+  return '${(held / 1048576).toStringAsFixed(0)} / ${(capacity / 1048576).toStringAsFixed(0)} MB';
 }
 
 class _SparklinePainter extends CustomPainter {

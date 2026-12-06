@@ -10,6 +10,9 @@ class PlaybackNetworkStats {
     this.bufferedBytes,
     this.targetBufferBytes,
     this.rebuffers,
+    this.diskBufferedBytes,
+    this.diskBufferCapacity,
+    this.diskBufferAhead,
   });
 
   /// How much is buffered past the play position.
@@ -27,6 +30,14 @@ class PlaybackNetworkStats {
 
   /// Times playback stalled to buffer this item, seeks left out.
   final int? rebuffers;
+
+  /// Bytes a disk buffer holds past what memory holds, and its size. Null
+  /// without one. It keeps downloading while paused, which is why it's shown.
+  final int? diskBufferedBytes;
+  final int? diskBufferCapacity;
+
+  /// [diskBufferedBytes] as play time, from the source's average bitrate.
+  final Duration? diskBufferAhead;
 }
 
 /// A player engine that can fill the playback stats overlay.

@@ -315,6 +315,7 @@ class Media3PlayerBackend extends PlayerBackend
   PlaybackNetworkStats _networkStatsFrom(Map<String, dynamic> map) {
     int? optional(String key) => map[key] == null ? null : _toInt(map[key]);
     final maxBufferMs = optional('maxBufferMs');
+    final diskAheadMs = optional('diskBufferAheadMs');
     final ahead = _toInt(map['bufferedMs']) - _toInt(map['positionMs']);
     return PlaybackNetworkStats(
       bufferAhead: Duration(milliseconds: ahead < 0 ? 0 : ahead),
@@ -325,6 +326,11 @@ class Media3PlayerBackend extends PlayerBackend
       bufferedBytes: optional('bufferedBytes'),
       targetBufferBytes: optional('targetBufferBytes'),
       rebuffers: optional('rebuffers'),
+      diskBufferedBytes: optional('diskBufferAheadBytes'),
+      diskBufferCapacity: optional('diskBufferCapacityBytes'),
+      diskBufferAhead: diskAheadMs == null
+          ? null
+          : Duration(milliseconds: diskAheadMs),
     );
   }
 

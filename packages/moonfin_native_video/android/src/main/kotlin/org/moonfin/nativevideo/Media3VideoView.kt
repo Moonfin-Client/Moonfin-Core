@@ -7271,6 +7271,10 @@ class Media3VideoView(
         val duration = player.duration
         val bufferedPosition = player.bufferedPosition
         val videoSize = player.videoSize
+        // The disk ring keeps downloading while paused, so the overlay shows
+        // its fill to explain that traffic.
+        val diskCapacity = bufferAheadSource?.ringCapacity() ?: 0
+        val diskAhead = bufferAheadSource?.ringAheadBytes() ?: 0
         return mapOf(
             "positionMs" to player.currentPosition,
             "durationMs" to if (duration > 0) duration else 0L,
@@ -7310,6 +7314,15 @@ class Media3VideoView(
                 streamingMaxBufferMs
             },
             "rebuffers" to rebufferCount,
+            // Null without a ring, and the overlay leaves the row out.
+            "diskBufferCapacityBytes" to diskCapacity.takeIf { it > 0 },
+            "diskBufferAheadBytes" to diskAhead.takeIf { diskCapacity > 0 },
+            // From the server's average bitrate, so only a rough figure.
+            "diskBufferAheadMs" to if (diskCapacity > 0 && currentSourceBitrate > 0) {
+                diskAhead * 8_000 / currentSourceBitrate
+            } else {
+                null
+            },
         )
     }
 
