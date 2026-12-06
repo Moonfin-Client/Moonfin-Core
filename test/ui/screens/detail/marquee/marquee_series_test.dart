@@ -2457,6 +2457,36 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('a season menu still waiting is dropped when another page '
+      'goes on top', (tester) async {
+    await prefs.set(UserPreferences.detailButtonsMaxVisible, 1);
+    await openShow(tester, withPlayer: true);
+    final poster = find.text('Season 2').last;
+    await tester.ensureVisible(poster);
+    await tester.longPress(poster);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Another page on top before the season is in.
+    GoRouter.of(tester.element(poster)).push(Destinations.audioPlayer);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    itemsApi.pending['season-2']!.complete({
+      'Id': 'season-2',
+      'Name': 'Season 2',
+      'Type': 'Season',
+      'IndexNumber': 2,
+      'SeriesId': 'show',
+      'SeriesName': 'The Show',
+    });
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('audio player'), findsOneWidget);
+    expect(find.text('More Actions'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('a picked season keeps the show\'s line under the logo: no '
       'season name there', (tester) async {
     await openShow(tester, item: {...show, 'Taglines': const []});
@@ -2577,6 +2607,72 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('an episode page covered while it loads opens its show once '
+      'back on top', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1440, 900);
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    await prefs.set(
+      UserPreferences.detailScreenStyle,
+      DetailScreenStyle.marquee,
+    );
+    var opened = 0;
+    final router = GoRouter(
+      observers: [routeLifecycleObserver],
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const Text('home')),
+        GoRoute(
+          path: '/episode',
+          builder: (_, _) => const ItemDetailScreen(itemId: 'ep-2-1'),
+        ),
+        GoRoute(path: '/cover', builder: (_, _) => const Text('cover')),
+        GoRoute(
+          path: '/item/:id',
+          builder: (_, state) {
+            opened++;
+            return Text('page ${state.pathParameters['id']}');
+          },
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.buildTheme(ThemeRegistry.active),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    unawaited(router.push('/episode'));
+    await tester.pump();
+    unawaited(router.push('/cover'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    // The episode comes in under the other page: no redirect yet.
+    itemsApi.pending['ep-2-1']!.complete(episode(2, 1));
+    await tester.pump();
+    itemsApi.pending['show']?.complete(show);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(opened, 0);
+
+    // Back on top, it goes.
+    router.pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('page show'), findsOneWidget);
+    expect(opened, 1);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('an episode card opens its show at once, without waiting for '

@@ -146,6 +146,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   String? _stripFor;
   bool _openTaken = false;
   bool _redirecting = false;
+  bool _redirectWaits = false;
 
   /// The tab node focus goes back to, for the tab on screen.
   FocusNode? _currentTabNode;
@@ -196,14 +197,20 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   }
 
   @override
-  void didPushNext() =>
-      _coveredFrom = _stops.where((s) => s.hasFocus).firstOrNull;
+  void didPushNext() {
+    _coveredFrom = _stops.where((s) => s.hasFocus).firstOrNull;
+    // A season's More menu still waiting for its buttons would open over
+    // the page on top.
+    _menuWhenShown = null;
+  }
 
   @override
   void didPopNext() {
     final stop = _coveredFrom;
     _coveredFrom = null;
     if (stop != null && !stop.hasFocus) _focus(stop);
+    // A redirect held while the page was covered goes now.
+    if (_redirectWaits) setState(() => _redirectWaits = false);
   }
 
   /// What the page last drew of each model on screen.
@@ -396,7 +403,10 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     final i = _stops.indexOf(node);
     // On TV, back up to the season posters shows the whole hero again, so
     // the picked season's synopsis is in view with them.
-    if (i == 1 && _onSeriesTab && PlatformDetection.isTV) {
+    if (i == 1 &&
+        _onSeriesTab &&
+        PlatformDetection.isTV &&
+        _stops.first == pageNode('row-seasons')) {
       final target = entryFor(_stops.first);
       if (target.context?.mounted == true) {
         target.requestFocus();
@@ -736,11 +746,15 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         seasonId.isEmpty) {
       return false;
     }
+    // Not while covered. The page builds afresh when the full item replaces
+    // the card's copy, which can be after the show's page replaced it: no
+    // second show page, which would find no season to open. Covered by
+    // another, it goes once back on top.
+    if (ModalRoute.of(context)?.isCurrent == false) {
+      _redirectWaits = true;
+      return true;
+    }
     _redirecting = true;
-    // The page builds afresh when the full item replaces the card's copy,
-    // which can be after it was already replaced by the show's: no second
-    // show page, which would find no season to open.
-    if (ModalRoute.of(context)?.isCurrent == false) return true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       MarqueeOpenOn.set(
