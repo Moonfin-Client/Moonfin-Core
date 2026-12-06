@@ -1,0 +1,636 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:gamepads/gamepads.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:server_core/server_core.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../../util/focus/gamepad/android_gamepad_channel.dart';
+import '../../../util/focus/gamepad/gamepad_suppressor.dart';
+import '../../../util/game_stream/native_stream_diag.dart';
+import '../../../util/game_stream/native_stream_session.dart';
+import '../../../util/platform_detection.dart';
+import '../../../util/system_ui.dart';
+import '../../screensaver/screensaver_controller.dart';
+import 'game_audio_owner.dart';
+import 'game_playback_ui.dart';
+import 'playback_takeover.dart';
+
+/// What the screen shows: waiting for RomM, the stream, or why there's none.
+enum _Phase { starting, playing, failed }
+
+/// Streams a RomM game from one of RomM's emulator containers.
+///
+/// The server only starts, keeps and ends the session. Everything the room
+/// needs after that goes straight to the station: the signaling WebSocket and
+/// the WebRTC connection in [NativeStreamSession] carry the video, the audio
+/// and the controller, so no WebView is in the path -- the old system
+/// WebViews mangle WebRTC audio on the boxes this is built for. Saves and play
+/// time are RomM's: its container saves the game when the session ends,
+/// however it ends.
+class GameStreamScreen extends StatefulWidget {
+  const GameStreamScreen({
+    super.key,
+    required this.libraryId,
+    required this.gameId,
+    this.gameName,
+    this.label,
+  });
+
+  final String libraryId;
+  final String gameId;
+
+  /// RomM's name for the game, for the waiting screen.
+  final String? gameName;
+
+  /// RomM's name for the emulator, like DuckStation, for the waiting screen.
+  final String? label;
+
+  @override
+  State<GameStreamScreen> createState() => _GameStreamScreenState();
+}
+
+class _GameStreamScreenState extends State<GameStreamScreen>
+    with GameAudioOwner, ImmersiveSystemUi, WidgetsBindingObserver {
+  /// RomM ends a session after three minutes without a heartbeat; its own
+  /// player beats every 30 seconds.
+  static const Duration _heartbeatEvery = Duration(seconds: 30);
+  static const Duration _pollEvery = Duration(milliseconds: 1500);
+
+  /// Large games unpack before they launch, so the wait is generous.
+  static const Duration _startTimeout = Duration(minutes: 5);
+
+  /// Containers are scarce, so a session left in the background is saved and
+  /// ended rather than held. A quick app switch keeps it.
+  static const Duration _backgroundGrace = Duration(seconds: 60);
+
+  /// Start and Select held together this long opens the quit menu.
+  static const Duration _comboHold = Duration(milliseconds: 800);
+
+  late AppLocalizations _l10n;
+
+  final MediaServerClient _client = GetIt.instance<MediaServerClient>();
+  ScreensaverController? _screensaver;
+  NativeStreamSession? _session;
+  StreamSubscription<NormalizedGamepadEvent>? _padsSub;
+
+  _Phase _phase = _Phase.starting;
+  String? _sessionId;
+  String? _status;
+  String? _failure;
+
+  Timer? _heartbeat;
+  Timer? _backgroundTimer;
+  bool _ended = false;
+  bool _exiting = false;
+
+  bool _menuOpen = false;
+  int _menuSelected = 0;
+
+  bool _startHeld = false;
+  bool _selectHeld = false;
+  Timer? _comboTimer;
+
+  GamesApi? get _games => _client.gamesApi;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    GamePlaybackSystemUi.enter(this, immersive: true);
+    detachTextInputForPlayback();
+    if (GetIt.instance.isRegistered<ScreensaverController>()) {
+      _screensaver = GetIt.instance<ScreensaverController>()
+        ..setPlaybackActive(true);
+    }
+    GamepadSuppressor.push();
+    claimGameAudio();
+    if (PlatformDetection.isAndroid) {
+      // Hand pad keys and motion to the `gamepads` plugin for the session:
+      // its normalized stream is the one gamepad contract, and the app's own
+      // router must not claim the events first. Keeping the game active holds
+      // whatever the router still sees off the UI.
+      AndroidGamepadChannel.ensureInstalled();
+      unawaited(AndroidGamepadChannel.setStreamInputActive(true));
+      AndroidGamepadChannel.setGameActive(true);
+      // The remote keeps the router's label path (the plugin only takes real
+      // pads), and the menu is index-driven, so it needs those labels.
+      AndroidGamepadChannel.setEmulatorInputHandler(_onRemoteLabel);
+    }
+    // Every platform's pads arrive on this one stream.
+    _padsSub = Gamepads.normalizedEvents.listen(
+      _onPadEvent,
+      // A plugin-side failure shouldn't take the stream down; the player
+      // keeps the keyboard.
+      onError: (Object _) {},
+    );
+    // After the first frame, so localizations are in hand for a failure the
+    // request reports immediately.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_start());
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _l10n = AppLocalizations.of(context);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _heartbeat?.cancel();
+    _backgroundTimer?.cancel();
+    _comboTimer?.cancel();
+    // Left some other way than Save & quit: RomM still saves on its way out.
+    _endSession();
+    _teardownStream();
+    _padsSub?.cancel();
+    _padsSub = null;
+    _screensaver?.setPlaybackActive(false);
+    releaseGameAudio();
+    if (PlatformDetection.isAndroid) {
+      AndroidGamepadChannel.setEmulatorInputHandler(null);
+      unawaited(AndroidGamepadChannel.setStreamInputActive(false));
+      AndroidGamepadChannel.setGameActive(false);
+    }
+    GamepadSuppressor.pop();
+    unawaited(GamePlaybackSystemUi.restore(this, immersive: true));
+    super.dispose();
+  }
+
+  @override
+  Future<void> pauseForAudioClaim() async => _quit();
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (_phase != _Phase.playing || _ended) return;
+    if (state == AppLifecycleState.resumed) {
+      _backgroundTimer?.cancel();
+      _backgroundTimer = null;
+      _startHeartbeat();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _heartbeat?.cancel();
+      _backgroundTimer ??= Timer(_backgroundGrace, () {
+        _endSession();
+        _fail(_l10n.streamEndedInBackground);
+      });
+    }
+  }
+
+  Future<void> _start() async {
+    final games = _games;
+    if (games == null) {
+      _fail(_l10n.streamNoGames);
+      return;
+    }
+    try {
+      final session = await games.startStream(widget.libraryId, widget.gameId);
+      if (!mounted || _exiting) {
+        // Left while RomM was still claiming: don't hold its container.
+        _ended = true;
+        unawaited(_endFor(games, session.sessionId));
+        return;
+      }
+      _sessionId = session.sessionId;
+      final deadline = DateTime.now().add(_startTimeout);
+      while (mounted && !_exiting) {
+        final state = await games.streamState(
+          widget.libraryId,
+          widget.gameId,
+          session.sessionId,
+        );
+        if (!mounted || _exiting) return;
+        if (state.isReady) {
+          final roomUrl = state.roomUrl;
+          if (roomUrl == null) {
+            _ended = true;
+            _fail(_l10n.streamNoRoom);
+            return;
+          }
+          setState(() => _phase = _Phase.playing);
+          _beginStream(roomUrl);
+          _startHeartbeat();
+          return;
+        }
+        if (state.hasEnded) {
+          _ended = true;
+          _fail(_l10n.streamCouldNotStart);
+          return;
+        }
+        if (DateTime.now().isAfter(deadline)) {
+          _fail(_l10n.streamTooSlow);
+          return;
+        }
+        if (state.phase != _status) setState(() => _status = state.phase);
+        await Future<void>.delayed(_pollEvery);
+      }
+    } on GameStreamException catch (e) {
+      if (e.error != 'busy' && e.error != 'alreadyPlaying') _ended = true;
+      _fail(describeStreamError(e, _l10n));
+    } catch (e) {
+      _fail(_l10n.streamStartFailed('$e'));
+    }
+  }
+
+  /// Raises the room's WebRTC session. A ready room is a new session, never a
+  /// reused one, so a re-stream can't inherit a disposed peer.
+  void _beginStream(String roomUrl) {
+    final stream = _session =
+        NativeStreamSession(roomUrl,
+            onStatus: (message) {
+              if (mounted) setState(() => _status = message);
+            },
+            onError: _fail);
+    unawaited(stream.start().catchError((Object e) {
+      _fail(_l10n.streamPlayerFailed('$e'));
+    }));
+  }
+
+  /// Drops the WebRTC session: its socket, its peer, and its input lanes.
+  void _teardownStream() {
+    final stream = _session;
+    _session = null;
+    if (stream != null) unawaited(stream.dispose().catchError((Object _) {}));
+  }
+
+  void _startHeartbeat() {
+    _heartbeat?.cancel();
+    _heartbeat = Timer.periodic(_heartbeatEvery, (_) => unawaited(_beat()));
+  }
+
+  Future<void> _beat() async {
+    final games = _games;
+    final sessionId = _sessionId;
+    if (games == null || sessionId == null || _ended) return;
+    try {
+      final state = await games.heartbeatStream(
+        widget.libraryId,
+        widget.gameId,
+        sessionId,
+      );
+      if (state.hasEnded && mounted && !_exiting) {
+        _ended = true;
+        _heartbeat?.cancel();
+        _fail(_l10n.streamEnded);
+      }
+    } catch (_) {
+      // One missed beat is fine; RomM waits three minutes.
+    }
+  }
+
+  void _fail(String message) {
+    _heartbeat?.cancel();
+    _teardownStream();
+    if (!mounted) return;
+    setState(() {
+      _phase = _Phase.failed;
+      _failure = message;
+      _menuOpen = false;
+    });
+  }
+
+  /// Ends the session at most once, without waiting.
+  void _endSession() {
+    final games = _games;
+    final sessionId = _sessionId;
+    if (_ended || games == null || sessionId == null) return;
+    _ended = true;
+    unawaited(_endFor(games, sessionId));
+  }
+
+  Future<void> _endFor(GamesApi games, String sessionId) => games
+      .endStream(widget.libraryId, widget.gameId, sessionId)
+      .timeout(const Duration(seconds: 10))
+      .catchError((Object _) {});
+
+  /// Saves in RomM, ends the session and leaves.
+  Future<void> _quit() async {
+    if (_exiting) return;
+    _exiting = true;
+    _heartbeat?.cancel();
+    if (mounted) {
+      setState(() {
+        _menuOpen = false;
+        _status = _l10n.gameSavingBeforeExit;
+      });
+    }
+    final games = _games;
+    final sessionId = _sessionId;
+    if (!_ended && games != null && sessionId != null) {
+      _ended = true;
+      await _endFor(games, sessionId);
+    }
+    if (mounted) context.pop();
+  }
+
+  void _openMenu() {
+    // The menu takes the controllers; nothing may stay held in the game.
+    _session?.releasePads();
+    setState(() {
+      _menuOpen = true;
+      _menuSelected = 0;
+    });
+  }
+
+  /// Every pad control from the `gamepads` package's normalized stream: to
+  /// the wire while the game runs, to the menu while it is open.
+  void _onPadEvent(NormalizedGamepadEvent event) {
+    final button = event.button;
+    final pressed = event.value != 0;
+    diag('pad ui: ${button ?? event.axis}=${event.value} '
+        'phase=$_phase menu=$_menuOpen');
+    if (button == GamepadButton.start) _trackCombo(start: pressed);
+    if (button == GamepadButton.back) _trackCombo(select: pressed);
+
+    if (_phase != _Phase.playing || _menuOpen) {
+      if (!pressed) return;
+      if (_menuOpen) {
+        _menuInput(button);
+      } else if (button == GamepadButton.a || button == GamepadButton.b) {
+        unawaited(_quit());
+      }
+      return;
+    }
+    _session?.padNormalized(event);
+  }
+
+  /// Start and Select held together open the menu, the one gesture that works
+  /// on every pad.
+  void _trackCombo({bool? start, bool? select}) {
+    if (start != null) _startHeld = start;
+    if (select != null) _selectHeld = select;
+    if (_startHeld && _selectHeld) {
+      _comboTimer ??= Timer(_comboHold, () {
+        _comboTimer = null;
+        if (mounted && _phase == _Phase.playing && !_menuOpen) _openMenu();
+      });
+    } else {
+      _comboTimer?.cancel();
+      _comboTimer = null;
+    }
+  }
+
+  /// The TV remote's keys, in the router's label vocabulary. Only the open
+  /// menu consumes them: pads ride the plugin stream, and the game gets
+  /// nothing from this path.
+  Future<dynamic> _onRemoteLabel(MethodCall call) async {
+    if (call.method != 'onButton' || !_menuOpen) return null;
+    final args = (call.arguments as Map).cast<String, dynamic>();
+    final label = args['label'] as String?;
+    if (label == null || args['pressed'] != true) return null;
+    switch (label) {
+      case 'DPAD_UP':
+      case 'DPAD_LEFT':
+      case 'DPAD_DOWN':
+      case 'DPAD_RIGHT':
+        setState(() => _menuSelected = 1 - _menuSelected);
+      case 'BUTTON_2':
+        _menuChoose(_menuSelected);
+      case 'BUTTON_1':
+        setState(() => _menuOpen = false);
+    }
+    return null;
+  }
+
+  void _menuInput(GamepadButton? button) {
+    switch (button) {
+      case GamepadButton.dpadUp:
+      case GamepadButton.dpadLeft:
+      case GamepadButton.dpadDown:
+      case GamepadButton.dpadRight:
+        setState(() => _menuSelected = 1 - _menuSelected);
+      case GamepadButton.a:
+        _menuChoose(_menuSelected);
+      case GamepadButton.b:
+        setState(() => _menuOpen = false);
+      default:
+        break;
+    }
+  }
+
+  void _menuChoose(int index) {
+    if (index == 0) {
+      setState(() => _menuOpen = false);
+    } else {
+      unawaited(_quit());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          children: [
+            if (_session != null)
+              Positioned.fill(child: _RoomPlayer(session: _session!)),
+            if (_phase != _Phase.playing || _exiting) _message(),
+            // Touch and mouse have no Back on iOS, and the page keeps Escape.
+            if (_phase == _Phase.playing &&
+                !_menuOpen &&
+                !_exiting &&
+                !PlatformDetection.isTV)
+              Positioned(
+                top: 8,
+                left: 8,
+                child: SafeArea(
+                  child: IconButton(
+                    tooltip: _l10n.streamSaveAndQuit,
+                    color: Colors.white70,
+                    style: IconButton.styleFrom(
+                      backgroundColor: const Color(0x66000000),
+                    ),
+                    icon: const Icon(Icons.close),
+                    onPressed: _openMenu,
+                  ),
+                ),
+              ),
+            if (_menuOpen) _menu(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _message() {
+    final failed = _phase == _Phase.failed && !_exiting;
+    final title = widget.gameName ?? '';
+    final text = failed
+        ? _failure ?? ''
+        : _exiting
+        ? (_status ?? _l10n.gameSavingBeforeExit)
+        : (widget.label == null
+                  ? _l10n.streamStarting
+                  : _l10n.streamStartingNamed(widget.label!)) +
+              _startingNote();
+    return Positioned.fill(
+      child: ColoredBox(
+        color: Colors.black,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (title.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style:
+                          const TextStyle(color: Colors.white, fontSize: 22),
+                    ),
+                  ),
+                if (!failed)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 16),
+                    child: CircularProgressIndicator(),
+                  ),
+                Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style:
+                      const TextStyle(color: Colors.white70, fontSize: 16),
+                ),
+                if (failed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 24),
+                    child: FilledButton(
+                      autofocus: true,
+                      onPressed: () => unawaited(_quit()),
+                      child: Text(_l10n.back),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _menu() {
+    Widget option(int index, String label) {
+      final selected = _menuSelected == index;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: selected
+            ? FilledButton(
+                onPressed: () => _menuChoose(index),
+                child: Text(label),
+              )
+            : OutlinedButton(
+                onPressed: () => _menuChoose(index),
+                child: Text(label),
+              ),
+      );
+    }
+
+    return Positioned.fill(
+      child: ColoredBox(
+        color: const Color(0xCC000000),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _l10n.streamQuitTitle,
+                style: const TextStyle(color: Colors.white, fontSize: 20),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _l10n.streamQuitSubtitle,
+                style: const TextStyle(color: Colors.white70),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  option(0, _l10n.gameKeepPlaying),
+                  option(1, _l10n.gameSaveAndExit),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _back() {
+    switch (_phase) {
+      case _Phase.playing:
+        if (_menuOpen) {
+          setState(() => _menuOpen = false);
+        } else {
+          _openMenu();
+        }
+      case _Phase.starting:
+      case _Phase.failed:
+        unawaited(_quit());
+    }
+  }
+
+  /// The one station phase worth putting on screen while a game starts, such
+  /// as unpacking a large one. The session's own progress lines are a trace for
+  /// whoever is debugging it, not something to show a player.
+  String _startingNote() {
+    final phase = _status;
+    return phase == 'extracting' || phase == 'unpacking'
+        ? '\n${_describePhase(phase!)}'
+        : '';
+  }
+
+  String _describePhase(String phase) => switch (phase) {
+    'extracting' || 'unpacking' => _l10n.streamUnpacking,
+    _ => phase,
+  };
+}
+
+/// The room's picture: the session's video renderer, and nothing over it once
+/// the game is up. Progress belongs to the starting overlay, which a spinner
+/// and one line carry; a strip of trace text over the game helps nobody.
+class _RoomPlayer extends StatelessWidget {
+  const _RoomPlayer({required this.session});
+
+  final NativeStreamSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: Colors.black,
+      child: RTCVideoView(session.renderer),
+    );
+  }
+}
+
+/// The message for a stream the server couldn't start.
+String describeStreamError(GameStreamException e, AppLocalizations l10n) =>
+    switch (e.error) {
+      'busy' =>
+        e.romName == null
+            ? l10n.streamBusy
+            : l10n.streamBusyWithGame(e.romName!),
+      'alreadyPlaying' =>
+        e.romName == null
+            ? l10n.streamAlreadyPlaying
+            : l10n.streamAlreadyPlayingWithGame(e.romName!),
+      'needsRelink' => l10n.streamNeedsRelink,
+      'notLinked' => l10n.streamNotLinked,
+      'needsCardImport' => l10n.streamNeedsCardImport,
+      'unreachable' => l10n.streamUnreachable,
+      _ => l10n.streamUnavailable,
+    };
