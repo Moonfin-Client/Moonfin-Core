@@ -90,11 +90,13 @@ SeerrQualityStatus _track(SeerrMediaDetailState state) =>
     : state.hd;
 
 /// What a title not in the library says where a library title shows its
-/// file: "Not in your library · Requested Nov 28 · Pending".
+/// file: "Not in your library · Requested Nov 28 · Pending". With [pills]
+/// the Seerr pill sits there instead, so the line keeps only the date.
 List<String> marqueeSeerrStatusParts(
   SeerrMediaDetailState state,
   AppLocalizations l10n, {
   required String locale,
+  bool pills = false,
 }) {
   final track = _track(state);
   final request =
@@ -102,11 +104,11 @@ List<String> marqueeSeerrStatusParts(
   final asked = DateTime.tryParse(request?.createdAt ?? '')?.toLocal();
   final status = seerrStatusLabel(track, l10n);
   return [
-    l10n.marqueeNotInLibrary,
+    if (!pills) l10n.marqueeNotInLibrary,
     if (asked != null)
       l10n.marqueeRequestedOn(formatShortDate(asked, locale: locale)),
     // "Not requested" says nothing the Request button doesn't.
-    if (status != l10n.notRequestedStatus) status,
+    if (!pills && status != l10n.notRequestedStatus) status,
   ];
 }
 

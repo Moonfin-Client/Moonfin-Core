@@ -6791,6 +6791,17 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
   }
 
+  /// The actions behind More, as of the last build.
+  List<Widget> _overflowButtons = const [];
+
+  /// Opens the More menu, as its button does, for a style that offers it
+  /// elsewhere too (Marquee's long press on a season poster). Does nothing
+  /// when every action fits on the row.
+  void openOverflowMenu() {
+    if (!mounted || !widget.overflowAsMenu) return;
+    unawaited(_showOverflowMenu(context, _overflowButtons));
+  }
+
   /// Spotlight overflow: opens the remaining actions as a popup menu. Each
   /// row invokes the original button's handler after the menu closes, so no
   /// action logic is duplicated. Focus returns to the ellipsis through the
@@ -8455,6 +8466,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
     _rowPrimaryIds = [for (final button in primaryButtons) idOf[button]!];
     _rowExtraIds = [for (final button in extraButtons) idOf[button]!];
+    _overflowButtons = const [];
     // The page's own nodes stay with their slot, so an action that moves into
     // or out of one changes node. Focus follows the action, not the node.
     final focused = FocusManager.instance.primaryFocus;
@@ -8656,6 +8668,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         return keyed(button, wired, fNode);
       }).toList();
 
+      _overflowButtons = extraButtons;
       final moreButton = _DetailActionButton(
         label: widget.overflowAsMenu
             ? l10n.spotlightMoreActions

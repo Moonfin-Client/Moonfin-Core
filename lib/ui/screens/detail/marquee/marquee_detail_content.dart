@@ -16,6 +16,7 @@ import '../../../../data/services/seerr/seerr_api_models.dart';
 import '../../../../data/viewmodels/seerr_media_detail_view_model.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../preference/detail_metadata_layout.dart';
 import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/seerr_preferences.dart';
 import '../../../../preference/user_preferences.dart';
@@ -23,10 +24,12 @@ import '../collection_sort_dialog.dart';
 import '../../../../util/item_watch_state.dart';
 import '../../../navigation/destinations.dart';
 import '../../../navigation/playback_launcher.dart';
+import '../../../navigation/route_lifecycle_observer.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/settings/settings_panel.dart';
+import '../../../widgets/skeleton/skeleton_shimmer.dart';
 import '../../../widgets/focus/can_claim_initial_focus.dart';
 import '../../../widgets/focus/hub_focus_memory.dart';
 import '../../../widgets/fullscreen_backdrop_switcher.dart';
@@ -45,6 +48,7 @@ import 'marquee_bulbs.dart';
 import 'marquee_collection.dart';
 import 'marquee_details_tab.dart';
 import 'marquee_hero.dart';
+import 'marquee_info_line.dart';
 import 'marquee_layout.dart';
 import 'marquee_lists.dart';
 import 'marquee_loaders.dart';
@@ -101,7 +105,7 @@ class MarqueeDetailContent extends StatefulWidget {
 typedef _Section = ({FocusNode? node, Widget child});
 
 class _MarqueeDetailContentState extends State<MarqueeDetailContent>
-    with DetailPage<MarqueeDetailContent> {
+    with DetailPage<MarqueeDetailContent>, RouteAware {
   MarqueeTab _tab = MarqueeTab.main;
   final _seen = <MarqueeTab>{};
 
@@ -142,6 +146,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   String? _stripFor;
   bool _openTaken = false;
   bool _redirecting = false;
+  bool _redirectWaits = false;
 
   /// The tab node focus goes back to, for the tab on screen.
   FocusNode? _currentTabNode;
@@ -167,9 +172,45 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
 
   @override
   void dispose() {
+    routeLifecycleObserver.unsubscribe(this);
     _pickTimer?.cancel();
     _models?.dispose();
     super.dispose();
+  }
+
+  ModalRoute<dynamic>? _route;
+
+  /// The stop that had focus when the player, or another page, went on top.
+  /// Back here focus goes back to it, so an episode played from its row has
+  /// focus again. Left to TV's route observer, a page that lost track of its
+  /// focus meanwhile hands it to the first tab.
+  FocusNode? _coveredFrom;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route == null || route == _route) return;
+    if (_route != null) routeLifecycleObserver.unsubscribe(this);
+    _route = route;
+    routeLifecycleObserver.subscribe(this, route);
+  }
+
+  @override
+  void didPushNext() {
+    _coveredFrom = _stops.where((s) => s.hasFocus).firstOrNull;
+    // A season's More menu still waiting for its buttons would open over
+    // the page on top.
+    _menuWhenShown = null;
+  }
+
+  @override
+  void didPopNext() {
+    final stop = _coveredFrom;
+    _coveredFrom = null;
+    if (stop != null && !stop.hasFocus) _focus(stop);
+    // A redirect held while the page was covered goes now.
+    if (_redirectWaits) setState(() => _redirectWaits = false);
   }
 
   /// What the page last drew of each model on screen.
@@ -190,7 +231,14 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         id != _offstageId) {
       return;
     }
-    final look = (vm.state, vm.item, vm.isCardCopy, vm.ratings);
+    // Settled actions too: a season's More menu waits for them.
+    final look = (
+      vm.state,
+      vm.item,
+      vm.isCardCopy,
+      vm.ratings,
+      vm.actionsSettled,
+    );
     // Another tab shows the picked book's similar titles and details, which
     // come after its item.
     final tabFollows =
@@ -347,9 +395,31 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     }
   }
 
+  /// The Series tab is on screen (not a season, not another tab).
+  bool _onSeriesTab = false;
+
   @override
   void moveUp(FocusNode node) {
     final i = _stops.indexOf(node);
+    // On TV, back up to the season posters shows the whole hero again, so
+    // the picked season's synopsis is in view with them.
+    if (i == 1 &&
+        _onSeriesTab &&
+        PlatformDetection.isTV &&
+        _stops.first == pageNode('row-seasons')) {
+      final target = entryFor(_stops.first);
+      if (target.context?.mounted == true) {
+        target.requestFocus();
+        if (pageScroll.hasClients) {
+          pageScroll.animateTo(
+            0,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+          );
+        }
+        return;
+      }
+    }
     if (i > 0) return _focus(_stops[i - 1]);
     _toStrip();
   }
@@ -453,6 +523,20 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
 
   void _pickPoster(AggregatedItem season) =>
       _settle(season.id, () => _posterId = season.id);
+
+  /// The season whose strip opens its More menu once it's in the hero.
+  String? _menuWhenShown;
+
+  /// A long press on a season poster: the season goes in the hero and its
+  /// More menu opens, as the ⋮ button does.
+  void _posterMenu(AggregatedItem season) {
+    _pickTimer?.cancel();
+    _models?.retryFailed(season.id);
+    setState(() {
+      _posterId = season.id;
+      _menuWhenShown = season.id;
+    });
+  }
 
   /// A season poster on the Series tab: the first click or Select shows the
   /// season in the hero, the next one opens its tab. The phone opens it at
@@ -646,19 +730,29 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   }
 
   /// A season or an episode opens as its show's page, on its season with
-  /// it picked. Not when it was opened to play, nor for a card's copy or a
-  /// title only in Seerr.
+  /// it picked. Not when it was opened to play, nor for a title only in
+  /// Seerr. A card's copy goes at once when it names its show and season
+  /// (a Continue Watching card does), so the full item isn't waited for.
   bool _redirect(AggregatedItem item) {
     if (_redirecting) return true;
     final seriesId = item.seriesId;
     final seasonId = item.type == 'Season' ? item.id : item.seasonId;
     if ((item.type != 'Season' && item.type != 'Episode') ||
         widget.autoPlay ||
-        _vm.isCardCopy ||
         _vm.isSeerrOnly ||
         seriesId == null ||
-        seasonId == null) {
+        seriesId.isEmpty ||
+        seasonId == null ||
+        seasonId.isEmpty) {
       return false;
+    }
+    // Not while covered. The page builds afresh when the full item replaces
+    // the card's copy, which can be after the show's page replaced it: no
+    // second show page, which would find no season to open. Covered by
+    // another, it goes once back on top.
+    if (ModalRoute.of(context)?.isCurrent == false) {
+      _redirectWaits = true;
+      return true;
     }
     _redirecting = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -710,6 +804,21 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         ? marqueeSeasonTabs(_vm.seasons)
         : const <AggregatedItem>[];
     final season = seasons.where((s) => s.id == _seasonId).firstOrNull;
+    // Opened for a season (an episode from Continue Watching): the skeleton
+    // stays until the seasons are in, rather than the Series tab showing
+    // first. A season that isn't among them falls back to the Series tab.
+    if (isSeries &&
+        _seasonId != null &&
+        season == null &&
+        !_vm.seasonsLoaded) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(color: MarqueeTheme.background),
+          const SkeletonShimmer(child: MarqueeSkeleton()),
+        ],
+      );
+    }
     final episodes = season == null
         ? const <AggregatedItem>[]
         : marqueeSeasonEpisodes(_vm.seriesEpisodes, season);
@@ -863,6 +972,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       );
     }
     _stops = [for (final s in content) ?s.node];
+    _onSeriesTab = season == null && isSeries && _tab == MarqueeTab.main;
 
     // The strip is the shown pick's, the show's until one is in. Focus on
     // Play stays on Play when it changes.
@@ -909,6 +1019,18 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       }
     }
     _stripFor = stripFor;
+    if (_menuWhenShown != _posterId) _menuWhenShown = null;
+    // Once its buttons are settled, so the menu lists them all (Shuffle
+    // waits for the season's episodes).
+    if (shown != null &&
+        _menuWhenShown == shown.id &&
+        shownVm!.actionsSettled) {
+      _menuWhenShown = null;
+      final id = shown.id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _rowKeys[id]?.currentState?.openOverflowMenu();
+      });
+    }
     // Another pick, or another season, drops a play still waiting: a later
     // plain click on that episode must only show it.
     if (_playWhenShown != _pickedId) _playWhenShown = null;
@@ -937,17 +1059,10 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       strip: strip,
       // A collection has no file of its own: the line is the film Play
       // starts, once it is in.
+      // A title not in the library: its pills, then when it was asked for.
+      // With the Seerr pill turned off, the line says it in words instead.
       mediaLine: _vm.isSeerrOnly
-          ? MarqueeTextLine(
-              parts: _vm.seerr?.state == null
-                  ? const []
-                  : marqueeSeerrStatusParts(
-                      _vm.seerr!.state,
-                      l10n,
-                      locale: Localizations.localeOf(context).toString(),
-                    ),
-              metrics: m,
-            )
+          ? _seerrLine(heroItem, m, l10n)
           : item.type == 'Playlist'
           ? MarqueeTextLine(
               parts: marqueePlaylistKinds(_vm.tracks, l10n),
@@ -998,8 +1113,14 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
               !sections.shows(DetailSection.biography)
           ? null
           : overviewText(shownSeason ?? heroItem),
-      titleLine: shownSeason?.name,
       steady: (isSeries || bookPage) && !m.isPhone,
+      // The Series tab's Seasons title carries the show's pills.
+      pillsElsewhere:
+          !m.isPhone &&
+          season == null &&
+          isSeries &&
+          _tab == MarqueeTab.main &&
+          seasons.isNotEmpty,
       synopsisNode: _synopsisNode,
       onSynopsisUp: _toTabs,
       onSynopsisDown: _toStrip,
@@ -1142,6 +1263,52 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           _art(item, m),
         page,
         if (phone) ?_offstageStrip(m),
+      ],
+    );
+  }
+
+  /// The line beside the strip on a title not in the library: its pills
+  /// ("Requested", "Continuing", next episode) and the request's date.
+  Widget _seerrLine(
+    AggregatedItem item,
+    MarqueeMetrics m,
+    AppLocalizations l10n,
+  ) {
+    final state = _vm.seerr?.state;
+    // The words give way only to a Seerr pill that will really show: request
+    // status on, its Metadata Row entry on, and a title Seerr knows.
+    final seerrPill =
+        state != null &&
+        state.tmdbId != 0 &&
+        GetIt.instance<SeerrPreferences>().showRequestStatus &&
+        !detailMetadataLayout
+            .hidden(widget.prefs)
+            .contains(DetailMetadataItem.seerrAvailability.id);
+    return Wrap(
+      alignment: m.isPhone ? WrapAlignment.center : WrapAlignment.start,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      runSpacing: 6,
+      children: [
+        // The status and next episode pills show either way; the Seerr one
+        // drops out on its own with request status off.
+        MarqueeInfoLine(
+          item: item,
+          vm: _vm,
+          metrics: m,
+          parts: MarqueeInfoParts.pills,
+          endGap: 12 * m.scale,
+        ),
+        MarqueeTextLine(
+          parts: state == null
+              ? const []
+              : marqueeSeerrStatusParts(
+                  state,
+                  l10n,
+                  locale: Localizations.localeOf(context).toString(),
+                  pills: seerrPill,
+                ),
+          metrics: m,
+        ),
       ],
     );
   }
@@ -1588,7 +1755,8 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     return [
       ?_row(
         'seasons',
-        l10n.seasons,
+        // "4 Seasons", then the show's pills.
+        l10n.seasonCount(seasons.length),
         [
           for (final (i, season) in seasons.indexed)
             MarqueeCard.item(
@@ -1599,6 +1767,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
                   ? null
                   : l10n.episodeCount(season.childCount!),
               onTap: () => _onPoster(season, i, m),
+              onLongPress: m.isPhone ? null : () => _posterMenu(season),
               onHover: m.isPhone ? null : () => _itemModels.of(season),
               selected: !m.isPhone && season.id == _posterId,
               // The mouse opens a season straight away.
@@ -1612,9 +1781,22 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
             ),
         ],
         m,
+        // The show's pills sit after "Seasons · 4" rather than in the hero's
+        // info line. The phone keeps them in the info line.
+        count: false,
+        titleAfter: m.isPhone
+            ? null
+            : MarqueeInfoLine(
+                item: item,
+                vm: _vm,
+                metrics: m,
+                parts: MarqueeInfoParts.pills,
+              ),
         // TV keeps the season posters smaller than other posters, so the
-        // row fits under the hero and Down doesn't scroll the page.
-        cardWidth: m.isTv ? 74 : null,
+        // row fits under the hero and Down doesn't scroll the page. 90, not
+        // 74, since the Series tab has no season name line (about 28 px
+        // freed, less the room a focused poster grows into).
+        cardWidth: m.isTv ? 90 : null,
         onFocusIndex: m.isPhone
             ? null
             : (i) => _pickPoster(seasons[i]),
@@ -1941,6 +2123,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     double? cardWidth,
     int? startIndex,
     Widget? trailing,
+    Widget? titleAfter,
   }) {
     if (cards.isEmpty) return null;
     final node = pageNode('row-$id');
@@ -1958,6 +2141,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         cardWidth: cardWidth,
         startIndex: startIndex,
         trailing: trailing,
+        titleAfter: titleAfter,
       ),
     );
   }
