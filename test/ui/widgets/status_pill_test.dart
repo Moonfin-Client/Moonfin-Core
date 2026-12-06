@@ -1,10 +1,3 @@
-// Every details style and the Seerr screens draw their statuses with this one
-// pill. If its size stops following the line's font, a pill towers over the
-// text on one style and shrinks under it on another. If its text colour stops
-// following the fill, a light status colour gets white text nobody can read.
-// If the series mapping slips, "Unreleased" reads as "Continuing" again, as it
-// did in every style. None of it fails anything else.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
@@ -31,6 +24,11 @@ void main() {
         ('ended', SeriesStatus.ended),
         ('ENDED', SeriesStatus.ended),
         (' Unreleased ', SeriesStatus.unreleased),
+        // TMDB's words, on a Seerr-only title.
+        ('Canceled', SeriesStatus.ended),
+        ('In Production', SeriesStatus.unreleased),
+        ('Planned', SeriesStatus.unreleased),
+        ('Pilot', SeriesStatus.unreleased),
         // A value the app doesn't know is still airing.
         ('Returning Series', SeriesStatus.continuing),
         ('', null),
@@ -77,45 +75,13 @@ void main() {
       expect(large, inInclusiveRange(20 * 1.2, 20 * 1.8));
     });
 
-    testWidgets('text takes black or white, whichever contrasts more with '
-        'the fill', (tester) async {
-      // The colour the label is drawn in, span styles included.
-      Color drawn(String label) {
-        final rich = tester.widget<RichText>(
-          find
-              .descendant(
-                of: find.byType(StatusPill),
-                matching: find.byType(RichText),
-              )
-              .first,
-        );
-        Color? found;
-        void walk(InlineSpan span, Color? inherited) {
-          final colour = span.style?.color ?? inherited;
-          if (span is! TextSpan) return;
-          if (span.text == label) found = colour;
-          for (final child in span.children ?? const <InlineSpan>[]) {
-            walk(child, colour);
-          }
-        }
-
-        walk(rich.text, null);
-        return found!;
-      }
-
-      for (final (fill, text) in [
-        (const Color(0xFFEAB308), Colors.black), // amber
-        (const Color(0xFF708090), Colors.black), // slate: 5.2:1, white 4.0
-        (const Color(0xFF808080), Colors.black), // grey: 5.3:1, white 4.0
-        (const Color(0xFFEF4444), Colors.black), // red: 5.6:1, white 3.8
-        (const Color(0xFF00A4DC), Colors.black), // accent: 7.3:1, white 2.9
-        (const Color(0xFF008080), Colors.white), // teal: 4.8:1, black 4.4
-        (const Color(0xFF9333EA), Colors.white), // purple: 5.4:1, black 3.9
-      ]) {
+    testWidgets('text is white whatever the fill', (tester) async {
+      for (final fill in [const Color(0xFFEAB308), const Color(0xFF708090)]) {
         await tester.pumpWidget(
           _app(StatusPill(label: 'Next', color: fill, fontSize: 12)),
         );
-        expect(drawn('Next'), text, reason: '$fill');
+        final text = tester.widget<Text>(find.byType(Text));
+        expect(text.style!.color, Colors.white);
       }
     });
 

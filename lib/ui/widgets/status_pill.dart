@@ -28,20 +28,8 @@ class StatusPill extends StatelessWidget {
   /// Padding and corners follow it.
   final double fontSize;
 
-  /// Black or white, whichever has more contrast with [fill]. Contrast with
-  /// black is (L + 0.05) / 0.05 and with white 1.05 / (L + 0.05), so black
-  /// wins once (L + 0.05)² reaches 0.0525. Flutter's brightness estimate
-  /// put white on slate, grey, red and the accent, below 4.5:1.
-  static Color textOn(Color fill) {
-    final l = fill.computeLuminance();
-    return (l + 0.05) * (l + 0.05) >= 0.0525
-        ? AppColors.black
-        : AppColors.white;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final textColor = textOn(color);
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: fontSize * 0.6,
@@ -51,8 +39,8 @@ class StatusPill extends StatelessWidget {
         color: color,
         borderRadius: AppRadius.circular(fontSize * 0.4),
       ),
-      // One text, icon included, so a long label still ends in an ellipsis
-      // and the pill works in a Row that gives it no width limit.
+      // One text with the icon inside, so the pill works in a Row with no
+      // width limit and still ends in an ellipsis when it gets one.
       child: Text.rich(
         TextSpan(
           children: [
@@ -61,7 +49,7 @@ class StatusPill extends StatelessWidget {
                 alignment: PlaceholderAlignment.middle,
                 child: Padding(
                   padding: EdgeInsets.only(right: fontSize * 0.35),
-                  child: Icon(icon, size: fontSize * 1.15, color: textColor),
+                  child: Icon(icon, size: fontSize * 1.15, color: Colors.white),
                 ),
               ),
             TextSpan(text: label),
@@ -71,7 +59,7 @@ class StatusPill extends StatelessWidget {
         softWrap: false,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          color: textColor,
+          color: Colors.white,
           fontSize: fontSize,
           fontWeight: FontWeight.w700,
           letterSpacing: fontSize * 0.05,
@@ -88,14 +76,15 @@ enum SeriesStatus {
   ended,
   unreleased;
 
-  /// The server's value, read case-insensitively. Anything it doesn't name
-  /// is still airing. Null when there is none.
+  /// The server's value in any case. Seerr-only titles carry TMDB's words,
+  /// like "Canceled" or "In Production". Anything else is still airing, and
+  /// a blank value gives null.
   static SeriesStatus? of(String? raw) {
     final value = raw?.trim().toLowerCase();
     if (value == null || value.isEmpty) return null;
     return switch (value) {
-      'ended' => ended,
-      'unreleased' => unreleased,
+      'ended' || 'canceled' => ended,
+      'unreleased' || 'planned' || 'in production' || 'pilot' => unreleased,
       _ => continuing,
     };
   }

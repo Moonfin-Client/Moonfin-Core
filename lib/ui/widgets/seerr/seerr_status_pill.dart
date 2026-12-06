@@ -102,22 +102,16 @@ class SeerrStatusPills extends StatelessWidget {
   }
 }
 
-/// The colour of a track's pill: its media status's, grey when Seerr knows
-/// nothing of it yet ("Not requested").
+/// The color of a track's pill. An open request with no media status yet
+/// reads as requested, like [seerrStatusLabel] says, and a track Seerr knows
+/// nothing about is gray.
 Color seerrPillColor(SeerrQualityStatus track) {
-  final status = seerrEffectiveStatus(track);
-  return status == SeerrMediaStatus.unknown
-      ? AppColors.seerrNotRequested
-      : seerrStatusColor(status);
-}
-
-/// A track's media status, where an open request with no media status of its
-/// own still reads as requested, matching what [seerrStatusLabel] says.
-int seerrEffectiveStatus(SeerrQualityStatus track) {
-  if (track.status > SeerrMediaStatus.unknown) return track.status;
+  if (track.status > SeerrMediaStatus.unknown) {
+    return seerrStatusColor(track.status);
+  }
   return track.hasExistingRequest
-      ? SeerrMediaStatus.processing
-      : SeerrMediaStatus.unknown;
+      ? seerrStatusColor(SeerrMediaStatus.processing)
+      : AppColors.seerrNotRequested;
 }
 
 /// The Seerr status of one quality track, as a [StatusPill].

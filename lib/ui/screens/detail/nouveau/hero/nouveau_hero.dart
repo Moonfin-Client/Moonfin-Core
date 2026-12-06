@@ -299,18 +299,9 @@ class NouveauHeroState extends State<NouveauHero> {
     final showSeerr = !hiddenMetadata.contains(DetailMetadataItem.seerrAvailability.id);
     final seerrStatus = showSeerr ? seerrItemStatus(viewModel) : null;
 
-    final l10n = AppLocalizations.of(context);
-
-    final hasNoteworthySeerr =
-        seerrStatus != null &&
-        seerrStatusTracks(
-          seerrStatus,
-          l10n,
-        ).any((track) => seerrStatusIsNoteworthy(track.$1));
-
-    final seerrPills = hasNoteworthySeerr
-        ? _nouveauSeerrPills(context, seerrStatus)
-        : const <Widget>[];
+    final seerrPills = seerrStatus == null
+        ? const <Widget>[]
+        : _nouveauSeerrPills(context, seerrStatus, scale);
 
     final showUpcoming = !hiddenMetadata.contains(DetailMetadataItem.upcomingEpisodeDate.id);
     final upcomingText = showUpcoming &&
@@ -960,11 +951,12 @@ class NouveauHeroState extends State<NouveauHero> {
     required double scale,
   }) {
     final badges = <Widget>[];
+    final fontSize = StatusPill.size * scale;
     if (status != null) {
-      badges.add(SeriesStatusPill(status: status));
+      badges.add(SeriesStatusPill(status: status, fontSize: fontSize));
     }
     if (upcomingText != null) {
-      badges.add(UpcomingEpisodeBadge(text: upcomingText));
+      badges.add(UpcomingEpisodeBadge(text: upcomingText, fontSize: fontSize));
     }
     for (var index = 0; index < seerrPills.length; index++) {
       badges.add(
@@ -991,6 +983,7 @@ class NouveauHeroState extends State<NouveauHero> {
   List<Widget> _nouveauSeerrPills(
     BuildContext context,
     SeerrMediaDetailState state,
+    double scale,
   ) {
     final l10n = AppLocalizations.of(context);
 
@@ -1000,6 +993,7 @@ class NouveauHeroState extends State<NouveauHero> {
           SeerrStatusPill(
             track: track.$1,
             qualityLabel: track.$2,
+            fontSize: StatusPill.size * scale,
           ),
     ];
   }
