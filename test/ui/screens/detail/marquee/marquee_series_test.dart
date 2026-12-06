@@ -2351,6 +2351,12 @@ void main() {
     final rect = tester.getRect(tab);
     expect(rect.left, greaterThanOrEqualTo(view.left));
     expect(rect.right, lessThanOrEqualTo(view.right));
+    // Scrolled, not focused: focus stays where the page put it.
+    expect(
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<MarqueeTabs>(),
+      isNull,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
@@ -2383,6 +2389,9 @@ void main() {
     await openShow(tester);
     final poster = find.text('Season 2').last;
     await tester.ensureVisible(poster);
+    // Counted before, so a More label already on screen can't pass for the
+    // menu.
+    final before = find.text('More Actions').evaluate().length;
     await tester.longPress(poster);
     await tester.pump(const Duration(milliseconds: 300));
     itemsApi.pending['season-2']!.complete({
@@ -2398,7 +2407,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('The second season.'), findsOneWidget);
-    expect(find.text('More Actions'), findsOneWidget);
+    expect(find.text('More Actions').evaluate().length, before + 1);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));

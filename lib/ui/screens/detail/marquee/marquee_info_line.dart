@@ -56,6 +56,9 @@ class MarqueeInfoLine extends StatelessWidget {
   /// title not in the library beside the strip.
   final MarqueeInfoParts parts;
 
+  /// Room after the pills, only when there are some (pills only).
+  final double endGap;
+
   const MarqueeInfoLine({
     super.key,
     required this.item,
@@ -63,6 +66,7 @@ class MarqueeInfoLine extends StatelessWidget {
     this.selectedMediaSourceId,
     required this.metrics,
     this.parts = MarqueeInfoParts.all,
+    this.endGap = 0,
   });
 
   @override
@@ -92,11 +96,14 @@ class MarqueeInfoLine extends StatelessWidget {
     if (texts.isEmpty && pills.isEmpty) return const SizedBox.shrink();
     final m = metrics;
     if (parts == MarqueeInfoParts.pills) {
-      return Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8 * m.scale,
-        runSpacing: 4,
-        children: pills,
+      return Padding(
+        padding: EdgeInsetsDirectional.only(end: endGap),
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8 * m.scale,
+          runSpacing: 4,
+          children: pills,
+        ),
       );
     }
 

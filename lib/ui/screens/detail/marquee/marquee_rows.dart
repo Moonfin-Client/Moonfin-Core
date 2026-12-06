@@ -210,9 +210,15 @@ class MarqueeRowTitle extends StatelessWidget {
         if (after == null)
           Expanded(child: text)
         else ...[
-          Flexible(child: text),
-          after,
-          const Spacer(),
+          // The title stays whole; the rest of the line goes to [after],
+          // which wraps there rather than running past the edge.
+          text,
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: after,
+            ),
+          ),
         ],
         ?trailing,
         if (arrows) _RowArrows(controller: controller, metrics: metrics),

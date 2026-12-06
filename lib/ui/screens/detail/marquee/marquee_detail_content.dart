@@ -193,7 +193,14 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         id != _offstageId) {
       return;
     }
-    final look = (vm.state, vm.item, vm.isCardCopy, vm.ratings);
+    // Settled actions too: a season's More menu waits for them.
+    final look = (
+      vm.state,
+      vm.item,
+      vm.isCardCopy,
+      vm.ratings,
+      vm.actionsSettled,
+    );
     // Another tab shows the picked book's similar titles and details, which
     // come after its item.
     final tabFollows =
@@ -964,7 +971,11 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     }
     _stripFor = stripFor;
     if (_menuWhenShown != _posterId) _menuWhenShown = null;
-    if (shown != null && _menuWhenShown == shown.id) {
+    // Once its buttons are settled, so the menu lists them all (Shuffle
+    // waits for the season's episodes).
+    if (shown != null &&
+        _menuWhenShown == shown.id &&
+        shownVm!.actionsSettled) {
       _menuWhenShown = null;
       final id = shown.id;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1215,36 +1226,40 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     AppLocalizations l10n,
   ) {
     final state = _vm.seerr?.state;
-    final pills =
+    // The words give way only to a Seerr pill that will really show: request
+    // status on, its Metadata Row entry on, and a title Seerr knows.
+    final seerrPill =
+        state != null &&
+        state.tmdbId != 0 &&
         GetIt.instance<SeerrPreferences>().showRequestStatus &&
         !detailMetadataLayout
             .hidden(widget.prefs)
             .contains(DetailMetadataItem.seerrAvailability.id);
-    final text = MarqueeTextLine(
-      parts: state == null
-          ? const []
-          : marqueeSeerrStatusParts(
-              state,
-              l10n,
-              locale: Localizations.localeOf(context).toString(),
-              pills: pills,
-            ),
-      metrics: m,
-    );
-    if (!pills) return text;
     return Wrap(
       alignment: m.isPhone ? WrapAlignment.center : WrapAlignment.start,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 12 * m.scale,
       runSpacing: 6,
       children: [
+        // The status and next episode pills show either way; the Seerr one
+        // drops out on its own with request status off.
         MarqueeInfoLine(
           item: item,
           vm: _vm,
           metrics: m,
           parts: MarqueeInfoParts.pills,
+          endGap: 12 * m.scale,
         ),
-        text,
+        MarqueeTextLine(
+          parts: state == null
+              ? const []
+              : marqueeSeerrStatusParts(
+                  state,
+                  l10n,
+                  locale: Localizations.localeOf(context).toString(),
+                  pills: seerrPill,
+                ),
+          metrics: m,
+        ),
       ],
     );
   }
