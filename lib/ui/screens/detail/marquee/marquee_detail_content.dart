@@ -24,6 +24,7 @@ import '../collection_sort_dialog.dart';
 import '../../../../util/item_watch_state.dart';
 import '../../../navigation/destinations.dart';
 import '../../../navigation/playback_launcher.dart';
+import '../../../navigation/route_lifecycle_observer.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
@@ -104,7 +105,7 @@ class MarqueeDetailContent extends StatefulWidget {
 typedef _Section = ({FocusNode? node, Widget child});
 
 class _MarqueeDetailContentState extends State<MarqueeDetailContent>
-    with DetailPage<MarqueeDetailContent> {
+    with DetailPage<MarqueeDetailContent>, RouteAware {
   MarqueeTab _tab = MarqueeTab.main;
   final _seen = <MarqueeTab>{};
 
@@ -170,9 +171,39 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
 
   @override
   void dispose() {
+    routeLifecycleObserver.unsubscribe(this);
     _pickTimer?.cancel();
     _models?.dispose();
     super.dispose();
+  }
+
+  ModalRoute<dynamic>? _route;
+
+  /// The stop that had focus when the player, or another page, went on top.
+  /// Back here focus goes back to it, so an episode played from its row has
+  /// focus again. Left to TV's route observer, a page that lost track of its
+  /// focus meanwhile hands it to the first tab.
+  FocusNode? _coveredFrom;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route == null || route == _route) return;
+    if (_route != null) routeLifecycleObserver.unsubscribe(this);
+    _route = route;
+    routeLifecycleObserver.subscribe(this, route);
+  }
+
+  @override
+  void didPushNext() =>
+      _coveredFrom = _stops.where((s) => s.hasFocus).firstOrNull;
+
+  @override
+  void didPopNext() {
+    final stop = _coveredFrom;
+    _coveredFrom = null;
+    if (stop != null && !stop.hasFocus) _focus(stop);
   }
 
   /// What the page last drew of each model on screen.

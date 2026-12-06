@@ -22,6 +22,9 @@ import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/row_data_source.dart';
 import 'package:moonfin/data/services/theme_music_service.dart';
+import 'package:moonfin/data/services/user_data_sync.dart';
+import 'package:moonfin/ui/navigation/focus_route_observer.dart';
+import 'package:moonfin/ui/navigation/route_lifecycle_observer.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/preference_constants.dart'
     show DetailScreenStyle, RecommendationSystemSource;
@@ -231,6 +234,9 @@ class _ThemeMusic extends Fake implements ThemeMusicService {
   Future<void> playForItem(AggregatedItem item) async => played.add(item.id);
 
   @override
+  Future<void> fadeOutAndStop() async {}
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
@@ -334,6 +340,7 @@ void main() {
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               routerConfig: GoRouter(
+                observers: [FocusRouteObserver(), routeLifecycleObserver],
                 routes: [
                   GoRoute(
                     path: '/',
@@ -688,6 +695,43 @@ void main() {
     expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
     verifyNever(GetIt.instance<PlaybackManager>().beginPlaybackPreparation);
     expect(find.text('player'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('on TV, back from playing an episode puts focus back on its '
+      'card', (tester) async {
+    await openShow(tester, layout: InterfaceLayout.tv, withPlayer: true);
+    Focus.of(tester.element(find.text('Season 2').first)).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump(const Duration(milliseconds: 600));
+    itemsApi.pending['ep-2-1']!.complete(episode(2, 1));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(focusedRowTitle(), 'Season 2 · 2 episodes');
+
+    // Select on the episode in the hero plays it.
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('player'), findsOneWidget);
+    // The page reloads the episode once playback is up.
+    itemsApi.pending['ep-2-1']?.complete(episode(2, 1));
+    await tester.pump(const Duration(milliseconds: 600));
+    // Stopping reports how far it got.
+    userDataSync.publish('ep-2-1', {
+      'PlaybackPositionTicks': 6000000000,
+      'PlayedPercentage': 30.0,
+      'Played': false,
+    });
+    addTearDown(userDataSync.reset);
+    await tester.pump(const Duration(milliseconds: 600));
+
+    GoRouter.of(tester.element(find.text('player'))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(focusedRowTitle(), 'Season 2 · 2 episodes');
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 4));
