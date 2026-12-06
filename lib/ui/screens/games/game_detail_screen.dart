@@ -83,6 +83,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
   _SaveReadiness _saveReadiness = _SaveReadiness.checking;
   int _saveCheckGeneration = 0;
   bool _hardwareRenderingEnabled = true;
+  bool _favorite = false;
+  bool _favoritesSupported = false;
+  bool _favoriteBusy = false;
   List<GameSummary> _related = const [];
   String? _artworkScope;
   RetroArtworkActivityGate? _retroArtworkActivityGate;
@@ -282,6 +285,8 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       unawaited(retainGameArtworkCacheScope(artworkScope));
       setState(() {
         _game = game;
+        _favorite = game.favorite;
+        _favoritesSupported = game.favoritesSupported;
         _saveReadiness = _SaveReadiness.checking;
         _loading = false;
       });
@@ -351,6 +356,76 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
             .toList(growable: false);
       });
     } catch (_) {}
+  }
+
+  /// Sets or clears the current user's RomM favorite, showing the new state at
+  /// once and putting it back if the server refuses.
+  Future<void> _toggleFavorite() async {
+    final games = _client.gamesApi;
+    final game = _game;
+    if (games == null || game == null || _favoriteBusy) return;
+
+    final next = !_favorite;
+    setState(() {
+      _favorite = next;
+      _favoriteBusy = true;
+    });
+    try {
+      final saved = await games.setGameFavorite(
+        widget.libraryId,
+        game.id,
+        favorite: next,
+      );
+      if (mounted) setState(() => _favorite = saved);
+    } on GameFavoriteException catch (e) {
+      if (!mounted) return;
+      setState(() => _favorite = !next);
+      await _explainFavoriteFailure(e.error);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _favorite = !next);
+      await _explainFavoriteFailure('unavailable');
+    } finally {
+      if (mounted) setState(() => _favoriteBusy = false);
+    }
+  }
+
+  Future<void> _explainFavoriteFailure(String error) async {
+    if (error == 'needsRelink' || error == 'notLinked') {
+      _ownDialogDepth++;
+      try {
+        final link = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('RomM link needs updating'),
+            content: const Text(
+              'Link your RomM account again to change your favorites.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text('Link RomM'),
+              ),
+            ],
+          ),
+        );
+        if (link == true && mounted) {
+          unawaited(context.push(Destinations.rommAccount));
+        }
+      } finally {
+        _ownDialogDepth--;
+      }
+      return;
+    }
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Could not update favorites ($error)')),
+    );
   }
 
   void _retrySaveCheck() {
@@ -436,6 +511,8 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       if (!mounted) return;
       setState(() {
         _game = detail;
+        _favorite = detail.favorite;
+        _favoritesSupported = detail.favoritesSupported;
         _saveCheckGeneration++;
         _saveReadiness = _SaveReadiness.checking;
       });
@@ -498,6 +575,14 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
             ),
           ),
         ),
+        actions: [
+          if (_favoritesSupported)
+            IconButton(
+              tooltip: _favorite ? 'Remove from favorites' : 'Add to favorites',
+              onPressed: _favoriteBusy ? null : _toggleFavorite,
+              icon: Icon(_favorite ? Icons.favorite : Icons.favorite_border),
+            ),
+        ],
       ),
       body: _buildBody(),
     );
