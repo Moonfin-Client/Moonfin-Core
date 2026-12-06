@@ -47,6 +47,19 @@ class SubtitleSyncPanel extends StatelessWidget {
     };
   }
 
+  /// The note shown when a sync ends after the panel closed: the result,
+  /// or why it stopped.
+  static String? noteText(
+    AppLocalizations l10n,
+    SubtitleSyncController controller,
+  ) =>
+      outcomeText(l10n, controller) ??
+      (controller.error == null
+          ? null
+          : controller.errorIsForbidden
+          ? l10n.subtitleSyncForbidden
+          : l10n.subtitleSyncError);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

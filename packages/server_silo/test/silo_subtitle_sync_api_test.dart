@@ -115,19 +115,25 @@ void main() {
       expect(unavailable.canSync, isFalse);
     });
 
-    test('is asked again only after a few minutes', () async {
+    test('is kept for a minute, and forgotten on request', () async {
       final server = FixtureServer({
         '/api/v2/subtitles/sync/status': (_) =>
             _json(200, {'state': 'available', 'allowed': true}),
       });
       final api = _client(server).subtitleSyncApi;
 
-      await api.status();
+      await Future.wait([api.status(), api.status()]);
+      expect(server.requests, hasLength(1));
+      _now = _now.add(const Duration(seconds: 50));
       await api.status();
       expect(server.requests, hasLength(1));
-      _now = _now.add(const Duration(minutes: 6));
+      _now = _now.add(const Duration(seconds: 20));
       await api.status();
       expect(server.requests, hasLength(2));
+      // As after a profile change.
+      api.forgetStatus();
+      await api.status();
+      expect(server.requests, hasLength(3));
     });
   });
 

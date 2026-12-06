@@ -72,7 +72,7 @@ class SubtitleSyncController extends ChangeNotifier {
   bool get inProgress => _busy || _following;
 
   /// While [inProgress]: completes when the work ends or is given up on.
-  Future<void>? get done => _run;
+  Future<void>? get done => inProgress ? _run : null;
 
   /// Sync can also be pressed after a failed read, and on a job that was
   /// given up on (Silo joins the one running).
@@ -158,7 +158,10 @@ class SubtitleSyncController extends ChangeNotifier {
       while (!_disposed && jobActive) {
         await Future<void>.delayed(pollInterval);
         if (_disposed || keepGoing?.call() == false) return;
-        if (DateTime.now().difference(started) > maxWait) return;
+        if (DateTime.now().difference(started) > maxWait) {
+          _error = TimeoutException('Silo is still syncing', maxWait);
+          return;
+        }
         try {
           _state = await api.get(fileId, syncKey);
           misses = 0;
@@ -174,11 +177,14 @@ class SubtitleSyncController extends ChangeNotifier {
       final job = _state?.job;
       _outcome = _outcomeOf(job);
       _finishedJob = job;
+      _notify();
+      // Still following until the track has reloaded, so Sync can't be
+      // pressed meanwhile.
+      if (_outcome == SubtitleSyncOutcome.synced) await onApplied();
     } finally {
       _following = false;
       _notify();
     }
-    if (_outcome == SubtitleSyncOutcome.synced) await onApplied();
   }
 
   static SubtitleSyncOutcome? _outcomeOf(SiloSubtitleSyncJob? job) =>
@@ -201,6 +207,8 @@ class SubtitleSyncController extends ChangeNotifier {
 
   @override
   void dispose() {
+    // A newer panel may have taken over this sync and disposed it already.
+    if (_disposed) return;
     _disposed = true;
     super.dispose();
   }

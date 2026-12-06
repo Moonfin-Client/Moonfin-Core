@@ -79,6 +79,7 @@ SubtitleSyncController _controller(
   _Silo silo,
   List<String> applied, {
   bool Function()? keepGoing,
+  Duration maxWait = const Duration(minutes: 15),
 }) {
   final dio = Dio(BaseOptions(baseUrl: 'https://silo.example'))
     ..httpClientAdapter = silo;
@@ -89,6 +90,7 @@ SubtitleSyncController _controller(
     onApplied: () async => applied.add('reload'),
     keepGoing: keepGoing,
     pollInterval: Duration.zero,
+    maxWait: maxWait,
   );
 }
 
@@ -219,6 +221,20 @@ void main() {
     expect(controller.following, isFalse);
     expect(applied, isEmpty);
     expect(silo.calls, hasLength(1));
+  });
+
+  test('a job running past the time limit says so', () async {
+    final controller = _controller(
+      _Silo([_state(status: 'running', phase: 'analyzing')]),
+      [],
+      maxWait: Duration.zero,
+    );
+    await controller.load();
+    await controller.done;
+
+    expect(controller.error, isNotNull);
+    expect(controller.canSync, isTrue);
+    expect(controller.done, isNull);
   });
 
   test('a failed read leaves Sync pressable', () async {

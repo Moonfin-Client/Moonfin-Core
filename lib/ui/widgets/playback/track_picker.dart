@@ -102,7 +102,8 @@ abstract final class TrackPicker {
     final mutate = runMutation ?? _runDirectly;
 
     // Asked alongside the track list so the picker doesn't wait for it.
-    final syncStatus = !audio && !secondary
+    final syncStatus =
+        !audio && !secondary && chooseSubtitleSlot && _selectedHasSyncKey(manager)
         ? _siloSyncStatus(item, clientFor)
         : null;
     final choices = await TrackChoices.load(
@@ -519,6 +520,15 @@ abstract final class TrackPicker {
     ),
   );
 
+  static bool _selectedHasSyncKey(PlaybackManager manager) {
+    final index = manager.subtitleStreamIndex;
+    return index != null &&
+        index >= 0 &&
+        (manager.currentResolution?.mediaStreams ?? const []).any(
+          (s) => s['Index'] == index && s[siloSubtitleSyncKey] is String,
+        );
+  }
+
   /// The Silo client and its subtitle sync status for [item], or null when
   /// it isn't on Silo. A status that's slow to come counts as off.
   static Future<(SiloMediaServerClient, SiloSubtitleSyncStatus)?>?
@@ -575,9 +585,10 @@ abstract final class TrackPicker {
     );
   }
 
-  /// The sync whose panel was closed while it ran, so opening the panel
-  /// again shows it rather than following the same job twice.
-  static SubtitleSyncController? _runningSync;
+  /// Syncs whose panel was closed while they ran, by file and sync key. A
+  /// panel opened again for the same subtitle takes over, so the job isn't
+  /// followed twice.
+  static final _runningSyncs = <String, SubtitleSyncController>{};
 
   /// Opens the sync panel for [target]. Once Silo serves the subtitle with
   /// new timing the track is loaded again. A sync still running when the
@@ -593,36 +604,33 @@ abstract final class TrackPicker {
     VoidCallback? onSubtitlesChanged,
     ValueChanged<bool>? onDialogOpenChanged,
   }) async {
-    Future<void> showPanel(SubtitleSyncController controller) => _whileOpen(
-      onDialogOpenChanged,
-      () => _showDelayBar(
-        context,
-        useRootNavigator: useRootNavigator,
-        top: true,
-        bar: SubtitleSyncPanel(controller: controller, trackLabel: trackLabel),
-      ),
-    );
-
-    final running = _runningSync;
-    if (running != null &&
-        running.inProgress &&
-        running.fileId == target.fileId &&
-        running.syncKey == target.key) {
-      // The call that started it reloads the track and shows the note.
-      await showPanel(running);
-      return;
-    }
+    final runningKey = '${target.fileId}|${target.key}';
+    // Its job is followed again by this panel's controller, which reloads
+    // through this player's callbacks.
+    _runningSyncs.remove(runningKey)?.dispose();
 
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
-    bool stillPlaying() =>
-        manager.currentResolution?.mediaSourceId == target.fileId;
+    String? currentItemId() {
+      final current = manager.queueService.currentItem;
+      return current == null ? null : MediaStreamResolver.extractItemId(current);
+    }
+
+    final itemId = currentItemId();
+    // A re-resolve (an audio change, error recovery) leaves no resolution
+    // for a moment; the same item still counts as playing.
+    bool stillPlaying() {
+      if (itemId == null || currentItemId() != itemId) return false;
+      final fileId = manager.currentResolution?.mediaSourceId;
+      return fileId == null || fileId == target.fileId;
+    }
+
     Future<void> reload() async {
       // Silo serves new cues behind the same address.
       SubtitleCueLoader.forget();
       // Not when the viewer moved on to another track or file meanwhile.
       if (manager.subtitleStreamIndex != target.streamIndex ||
-          !stillPlaying()) {
+          manager.currentResolution?.mediaSourceId != target.fileId) {
         return;
       }
       try {
@@ -661,18 +669,34 @@ abstract final class TrackPicker {
     );
     unawaited(controller.load());
     try {
-      await showPanel(controller);
+      await _whileOpen(
+        onDialogOpenChanged,
+        () => _showDelayBar(
+          context,
+          useRootNavigator: useRootNavigator,
+          top: true,
+          bar: SubtitleSyncPanel(
+            controller: controller,
+            trackLabel: trackLabel,
+          ),
+        ),
+      );
       final done = controller.done;
-      if (controller.inProgress && done != null) {
-        _runningSync = controller;
+      if (done != null) {
+        _runningSyncs[runningKey] = controller;
         await done;
-        final text = SubtitleSyncPanel.outcomeText(l10n, controller);
-        if (text != null) {
-          messenger.showSnackBar(SnackBar(content: Text(text)));
+        // Not when a newer panel took the sync over.
+        if (identical(_runningSyncs[runningKey], controller)) {
+          final text = SubtitleSyncPanel.noteText(l10n, controller);
+          if (text != null) {
+            messenger.showSnackBar(SnackBar(content: Text(text)));
+          }
         }
       }
     } finally {
-      if (identical(_runningSync, controller)) _runningSync = null;
+      if (identical(_runningSyncs[runningKey], controller)) {
+        _runningSyncs.remove(runningKey);
+      }
       controller.dispose();
     }
   }
