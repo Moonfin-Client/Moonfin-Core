@@ -1034,7 +1034,55 @@ class MediaBarRepository {
         return null;
       },
     );
+    await _markUnstarted(releases);
     return releases;
+  }
+
+  /// Marks the multi-season shows with new episodes that the user hasn't
+  /// started, so their label counts seasons. Only those shows are asked about,
+  /// since RecursiveItemCount costs a count per series.
+  Future<void> _markUnstarted(
+    Map<String, MediaBarNewReleaseInfo> releases,
+  ) async {
+    final ids = [
+      for (final MapEntry(:key, :value) in releases.entries)
+        if (value.kind == MediaBarNewRelease.newEpisodes && value.season > 1)
+          key,
+    ];
+    if (ids.isEmpty) return;
+    try {
+      final response = await _client.itemsApi
+          .getItems(
+            ids: ids,
+            // UserData makes Emby send LastPlayedDate.
+            fields: 'RecursiveItemCount,UserData',
+            enableTotalRecordCount: false,
+          )
+          .timeout(const Duration(seconds: 15));
+      for (final series
+          in (response['Items'] as List? ?? []).cast<Map<String, dynamic>>()) {
+        final id = series['Id']?.toString();
+        final release = releases[id];
+        // Without both counts a started series would read as unstarted.
+        if (id == null ||
+            release == null ||
+            ((series['RecursiveItemCount'] as num?) ?? 0) <= 0 ||
+            (series['UserData'] as Map?)?['UnplayedItemCount'] == null ||
+            CalendarSeriesProgress.fromItem(series).started) {
+          continue;
+        }
+        releases[id] = MediaBarNewReleaseInfo(
+          kind: release.kind,
+          season: release.season,
+          episode: release.episode,
+          firstEpisode: release.firstEpisode,
+          episodeCount: release.episodeCount,
+          unstarted: true,
+        );
+      }
+    } catch (_) {
+      // Without watch counts, the episode label stays.
+    }
   }
 
   Future<List<Map<String, dynamic>>> _fetchItemsFromFallbackSource(
@@ -1366,7 +1414,13 @@ class MediaBarRepository {
 /// still a season aired week by week.
 const _seasonDropEpisodes = 3;
 
-/// An episode that is really on the server and aired within the last [days].
+/// Streaming services often release an episode a few days before the TV air
+/// date that metadata providers record as its PremiereDate.
+const _earlyReleaseGraceDays = 7;
+
+/// An episode that is really on the server and aired within the last [days],
+/// or is already there up to [_earlyReleaseGraceDays] days before its
+/// PremiereDate.
 @visibleForTesting
 bool isRecentlyAiredEpisode(
   Map<String, dynamic> episode, {
@@ -1377,7 +1431,8 @@ bool isRecentlyAiredEpisode(
   if (episode['LocationType'] == 'Virtual') return false;
   final aired = DateTime.tryParse(episode['PremiereDate'] as String? ?? '');
   if (aired == null) return false;
-  return !aired.isAfter(now) && !aired.isBefore(now.subtract(Duration(days: days)));
+  return !aired.isAfter(now.add(const Duration(days: _earlyReleaseGraceDays))) &&
+      !aired.isBefore(now.subtract(Duration(days: days)));
 }
 
 int _seasonOf(Map<String, dynamic> episode) =>
@@ -1475,11 +1530,26 @@ MediaBarNewReleaseInfo? mediaBarNewReleaseOf(
       return byDay != 0 ? byDay : _episodeOf(a).compareTo(_episodeOf(b));
     });
   final latest = inSeason.last;
+  final latestEpisode = (latest['IndexNumber'] as num?)?.toInt();
+  final numbers = {
+    for (final episode in inSeason)
+      if (_episodeOf(episode) > 0) _episodeOf(episode),
+  };
+  int? firstEpisode;
+  if (numbers.length > 1) {
+    final minEp = numbers.reduce(math.min);
+    final maxEp = numbers.reduce(math.max);
+    if (latestEpisode == maxEp && maxEp - minEp + 1 == numbers.length) {
+      firstEpisode = minEp;
+    }
+  }
 
   return MediaBarNewReleaseInfo(
     kind: MediaBarNewRelease.newEpisodes,
     season: season,
-    episode: (latest['IndexNumber'] as num?)?.toInt(),
+    episode: latestEpisode,
+    firstEpisode: firstEpisode,
+    episodeCount: inSeason.length,
   );
 }
 

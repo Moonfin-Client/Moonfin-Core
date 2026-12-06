@@ -7021,9 +7021,13 @@
   "@mediaBarNewSeason": {
     "description": "Media bar label on a series whose latest season was released all at once recently"
   },
+  "mediaBarNewEpisode": "New Episode",
+  "@mediaBarNewEpisode": {
+    "description": "Media bar label on a series with a single episode that aired recently"
+  },
   "mediaBarNewEpisodes": "New Episodes",
   "@mediaBarNewEpisodes": {
-    "description": "Media bar label on a series with one or more episodes that aired recently"
+    "description": "Media bar label on a series with multiple episodes that aired recently"
   },
   "mediaBarNewMovie": "New Movie",
   "@mediaBarNewMovie": {

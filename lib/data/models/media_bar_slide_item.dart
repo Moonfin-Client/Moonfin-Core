@@ -11,6 +11,18 @@ class MediaBarNewReleaseInfo {
   /// The latest new episode, when the season comes out episode by episode.
   final int? episode;
 
+  /// The first episode of a contiguous new-episode range ending at [episode].
+  final int? firstEpisode;
+
+  /// How many episodes of [season] aired in the window, for singular vs.
+  /// plural labels. Null in labels cached by an older version, which show the
+  /// plural.
+  final int? episodeCount;
+
+  /// The user hasn't started this multi-season series, so the label counts
+  /// its seasons in place of an episode number.
+  final bool unstarted;
+
   /// A new movie's tagline, in the server's metadata language only.
   final String? tagline;
 
@@ -18,6 +30,9 @@ class MediaBarNewReleaseInfo {
     required this.kind,
     this.season = 0,
     this.episode,
+    this.firstEpisode,
+    this.episodeCount,
+    this.unstarted = false,
     this.tagline,
   });
 
@@ -25,6 +40,9 @@ class MediaBarNewReleaseInfo {
     'kind': kind.name,
     'season': season,
     'episode': ?episode,
+    'firstEpisode': ?firstEpisode,
+    'episodeCount': ?episodeCount,
+    if (unstarted) 'unstarted': true,
     'tagline': ?tagline,
   };
 
@@ -38,6 +56,9 @@ class MediaBarNewReleaseInfo {
       kind: kind,
       season: json['season'] as int? ?? 0,
       episode: json['episode'] as int?,
+      firstEpisode: json['firstEpisode'] as int?,
+      episodeCount: json['episodeCount'] as int?,
+      unstarted: json['unstarted'] == true,
       tagline: json['tagline'] as String?,
     );
   }
