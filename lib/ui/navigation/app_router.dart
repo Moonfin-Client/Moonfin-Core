@@ -599,8 +599,9 @@ final appRouter = GoRouter(
         final gameId = state.pathParameters['gameId']!;
         final core = state.uri.queryParameters['core'] ?? 'nes';
         final startFresh = state.uri.queryParameters['fresh'] == '1';
-        final forceEmulatorJs =
-            state.uri.queryParameters['backend'] == 'emulatorjs';
+        final forceEmulatorJs = honorsEmulatorJsRequest(
+          state.uri.queryParameters['backend'] == 'emulatorjs',
+        );
         final hardwareRenderingEnabled = state.uri.queryParameters['hw'] != '0';
         return _opaqueFullScreenPage<void>(
           state: state,

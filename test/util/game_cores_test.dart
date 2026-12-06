@@ -17,6 +17,31 @@ void main() {
 
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  group('resolveEmulatorJsRequest', () {
+    test('honours an EmulatorJS request where the WebView exists', () {
+      expect(
+        resolveEmulatorJsRequest(requested: true, emulatorAvailable: true),
+        isTrue,
+      );
+    });
+
+    test('ignores an EmulatorJS request where there is no WebView', () {
+      // A per-game override picked on another device must not open the
+      // WebView player on Linux or tvOS.
+      expect(
+        resolveEmulatorJsRequest(requested: true, emulatorAvailable: false),
+        isFalse,
+      );
+    });
+
+    test('stays native when nothing asked for EmulatorJS', () {
+      expect(
+        resolveEmulatorJsRequest(requested: false, emulatorAvailable: true),
+        isFalse,
+      );
+    });
+  });
+
   group('resolveNativeGameBackend', () {
     test('uses EmulatorJS when native emulation is disabled', () {
       expect(
