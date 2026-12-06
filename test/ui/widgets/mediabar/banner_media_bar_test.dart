@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/data/models/media_bar_slide_item.dart';
@@ -126,5 +127,50 @@ void main() {
 
     expect(imageUrls(tester), ['http://server/backdrop']);
     expect(find.text('The Show'), findsOneWidget);
+  });
+
+  testWidgets('Select only opens the item when the press started on the bar', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+    final opened = <String>[];
+    final menu = FocusNode();
+    final bar = FocusNode();
+    addTearDown(menu.dispose);
+    addTearDown(bar.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en')],
+        home: Scaffold(
+          body: Column(
+            children: [
+              Focus(focusNode: menu, child: const SizedBox(height: 10)),
+              BannerMediaBar(
+                viewModel: _ViewModel(withBanner),
+                prefs: prefs,
+                height: 240,
+                focusNode: bar,
+                onOpen: (item) => opened.add(item.itemId),
+                onPlay: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    // A menu takes the press, then hands focus to the bar while it's held.
+    menu.requestFocus();
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
+    bar.requestFocus();
+    await tester.pump();
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.select);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.select);
+    expect(opened, isEmpty);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    expect(opened, ['show']);
   });
 }

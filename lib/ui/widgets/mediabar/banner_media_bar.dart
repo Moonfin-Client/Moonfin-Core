@@ -118,21 +118,19 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
   KeyEventResult _handleKey(KeyEvent event, MediaBarSlideItem item) {
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.select || key == LogicalKeyboardKey.enter) {
-      if (event is KeyDownEvent || event is KeyRepeatEvent) {
-        _keyDownTime ??= DateTime.now();
+      if (event is KeyDownEvent) {
+        _keyDownTime = DateTime.now();
         return KeyEventResult.handled;
       }
       if (event is KeyUpEvent) {
         final downTime = _keyDownTime;
         _keyDownTime = null;
-        final longPress = downTime != null &&
-            DateTime.now().difference(downTime) >= _keyLongPressThreshold;
-        if (longPress) {
+        if (downTime == null) return KeyEventResult.handled;
+        if (DateTime.now().difference(downTime) >= _keyLongPressThreshold) {
           widget.onPlay(item);
         } else {
           widget.onOpen(item);
         }
-        return KeyEventResult.handled;
       }
       return KeyEventResult.handled;
     }
@@ -274,6 +272,7 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
         focusNode: widget.focusNode,
         autofocus: widget.focusNode == null && PlatformDetection.useLeanbackUi,
         onFocusChange: (f) {
+          _keyDownTime = null;
           if (mounted) setState(() => _focused = f);
         },
         onKeyEvent: (node, event) => _handleKey(event, item),
