@@ -9,6 +9,7 @@ import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheWriter
 import androidx.media3.datasource.cache.ContentMetadata
@@ -171,13 +172,16 @@ internal object StartupPrefetch {
     fun wrap(uri: Uri, upstream: DataSource.Factory): DataSource.Factory {
         val key = keyFor(uri) ?: return upstream
         val cache = synchronized(lock) { cache.takeIf { currentKey == key } } ?: return upstream
-        return CacheDataSource.Factory()
+        return readThrough(cache, key, upstream)
+    }
+
+    internal fun readThrough(cache: Cache, key: String, upstream: DataSource.Factory): DataSource.Factory =
+        CacheDataSource.Factory()
             .setCache(cache)
             .setCacheKeyFactory { key }
             .setUpstreamDataSourceFactory(upstream)
             .setCacheWriteDataSinkFactory(null)
             .setFlags(CacheDataSource.FLAG_BLOCK_ON_CACHE or CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
-    }
 
     private fun cache(context: Context): SimpleCache? = synchronized(lock) {
         cache ?: try {

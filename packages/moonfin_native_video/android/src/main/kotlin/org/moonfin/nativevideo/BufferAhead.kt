@@ -2,6 +2,7 @@ package org.moonfin.nativevideo
 
 import android.net.Uri
 import android.os.StatFs
+import android.util.Log
 import androidx.media3.common.C
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
@@ -70,6 +71,10 @@ internal class BufferAheadSource(
         }
     }
 
+    private companion object {
+        const val TAG = "BufferAhead"
+    }
+
     private inner class Reader : DataSource {
         private val listeners = mutableListOf<TransferListener>()
         private var openUri: Uri? = null
@@ -91,6 +96,7 @@ internal class BufferAheadSource(
                 reading = current
                 position = dataSpec.position
                 current.moveReader(position)
+                Log.i(TAG, "open at ${dataSpec.position}: from ring")
                 return current.length - position
             }
             val source = upstream.createDataSource()
@@ -109,6 +115,8 @@ internal class BufferAheadSource(
                     runCatching(storageCap).getOrDefault(0),
                 )
             }
+            // On logcat because the app's own log isn't readable over adb.
+            Log.i(TAG, "open at ${dataSpec.position}: unbounded=$unbounded length=$length disk=$disk")
             synchronized(lock) {
                 if (disk > 0 && !closed) {
                     ring?.close()

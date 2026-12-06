@@ -4,9 +4,16 @@ import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.ByteArrayDataSource
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.datasource.cache.CacheWriter
+import androidx.media3.datasource.cache.ContentMetadataMutations
+import androidx.media3.datasource.cache.NoOpCacheEvictor
+import androidx.media3.datasource.cache.SimpleCache
+import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
@@ -15,6 +22,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @OptIn(UnstableApi::class)
@@ -83,6 +91,55 @@ class BufferAheadTest {
         } finally {
             source.close()
             dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun ringStartsAbovePrefetchCache() {
+        val data = Random(9).nextBytes((40 * mb).toInt())
+        val uri = Uri.parse("https://example.com/v.mkv")
+        val upstream = DataSource.Factory { ByteArrayDataSource(data) }
+        val root = Files.createTempDirectory("prefetch").toFile()
+        val cache = SimpleCache(
+            File(root, "cache"),
+            NoOpCacheEvictor(),
+            StandaloneDatabaseProvider(RuntimeEnvironment.getApplication()),
+        )
+        val key = "file"
+        // What a startup prefetch leaves behind: the length, the header and an index at the end.
+        cache.applyContentMetadataMutations(
+            key,
+            ContentMetadataMutations().also { ContentMetadataMutations.setContentLength(it, data.size.toLong()) },
+        )
+        val writer = CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(upstream)
+            .setCacheKeyFactory { key }
+        for (start in listOf(0L, data.size - mb)) {
+            CacheWriter(writer.createDataSourceForDownloading(), DataSpec(uri, start, mb), null, null).cache()
+        }
+        val ringDir = File(root, "ring")
+        try {
+            // Under the cache the ring only ever sees bounded opens, so it never starts.
+            val under = BufferAheadSource(upstream, ringDir, uri, BufferAheadPlan.WHOLE, 40_000, 0, storageCap = { 100 * mb })
+            val below = StartupPrefetch.readThrough(cache, key, under).createDataSource()
+            below.open(DataSpec(uri))
+            assertArrayEquals(data.copyOfRange(0, (3 * mb).toInt()), readAll(below, (3 * mb).toInt()))
+            assertEquals(0, ringDir.listFiles().orEmpty().size)
+            below.close()
+            under.close()
+
+            val above = BufferAheadSource(
+                StartupPrefetch.readThrough(cache, key, upstream),
+                ringDir, uri, BufferAheadPlan.WHOLE, 40_000, 0, storageCap = { 100 * mb },
+            )
+            val reader = above.createDataSource()
+            assertEquals(data.size.toLong(), reader.open(DataSpec(uri)))
+            assertEquals(1, ringDir.listFiles()!!.size)
+            assertArrayEquals(data, readAll(reader, data.size))
+            reader.close()
+            above.close()
+        } finally {
+            cache.release()
+            root.deleteRecursively()
         }
     }
 

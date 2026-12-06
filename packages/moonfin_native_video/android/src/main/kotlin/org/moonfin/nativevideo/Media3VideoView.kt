@@ -5752,12 +5752,16 @@ class Media3VideoView(
         // Bind once on the application thread. A retired loader must never
         // borrow the next source's token when it eventually creates an extractor.
         val observations = streamObservationCallbacks()
+        // The ring reads through the prefetch cache, not under it. A cache
+        // that knows the file's length opens its upstream bounded, and the
+        // ring passes every bounded open straight through.
+        val prefetched = mediaItem.localConfiguration?.uri
+            ?.let { StartupPrefetch.wrap(it, bootDataSourceFactory) } ?: bootDataSourceFactory
         // Also lets go of the last source's ring when this one has none.
-        val bufferAhead = bufferAheadFactory(mediaItem)
+        val bufferAhead = bufferAheadFactory(mediaItem, prefetched)
         if (!usesObservedHlsSource(mediaItem)) {
-            val upstream = bufferAhead ?: bootDataSourceFactory
             return DefaultMediaSourceFactory(
-                mediaItem.localConfiguration?.uri?.let { StartupPrefetch.wrap(it, upstream) } ?: upstream,
+                bufferAhead ?: prefetched,
                 CadenceObservingExtractorsFactory(bootVideoExtractorsFactory) { observations },
             ).setSubtitleParserFactory(assParserFactory).createMediaSource(mediaItem)
         }
@@ -5776,7 +5780,7 @@ class Media3VideoView(
 
     // Only a file streamed whole gets the ring. A download is already on disk
     // and an adaptive stream loads in segments.
-    private fun bufferAheadFactory(mediaItem: MediaItem): DataSource.Factory? {
+    private fun bufferAheadFactory(mediaItem: MediaItem, upstream: DataSource.Factory): DataSource.Factory? {
         val local = mediaItem.localConfiguration
         val uri = local?.uri?.takeIf {
             it.scheme?.startsWith("http") == true &&
@@ -5794,7 +5798,7 @@ class Media3VideoView(
             dir.listFiles()?.forEach { it.delete() }
         }
         return BufferAheadSource(
-            bootDataSourceFactory,
+            upstream,
             dir,
             uri,
             bufferAheadSeconds,
