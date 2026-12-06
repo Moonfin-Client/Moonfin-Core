@@ -809,6 +809,65 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('the episode row opens at its picked card without focus, '
+      'for a mouse or a touch', (tester) async {
+    itemsApi.perSeason = 8;
+    MarqueeOpenOn.set(
+      seriesId: 'show',
+      seasonId: 'season-1',
+      episodeId: 'ep-1-4',
+    );
+    await openShow(tester);
+    // The row moves after its first frame.
+    await tester.pump();
+
+    expect(find.text('S1 · E4 · Episode 1.4'), findsOneWidget);
+    expect(focusedRowTitle(), isNull);
+    final card = find.text('E4 · Episode 1.4');
+    final row = find
+        .ancestor(of: card, matching: find.byType(Scrollable))
+        .first;
+    expect(tester.state<ScrollableState>(row).position.pixels, greaterThan(0));
+    // At the row's start, where focus would bring it, not scrolled past it.
+    expect(
+      tester.getTopLeft(card).dx - tester.getTopLeft(row).dx,
+      inInclusiveRange(-1, 40),
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('another season opens its row at its own start card', (
+    tester,
+  ) async {
+    itemsApi.perSeason = 8;
+    MarqueeOpenOn.set(
+      seriesId: 'show',
+      seasonId: 'season-1',
+      episodeId: 'ep-1-4',
+    );
+    await openShow(tester);
+    await tester.pump();
+    double rowOffset(String card) => tester
+        .state<ScrollableState>(
+          find
+              .ancestor(of: find.text(card), matching: find.byType(Scrollable))
+              .first,
+        )
+        .position
+        .pixels;
+    expect(rowOffset('E4 · Episode 1.4'), greaterThan(0));
+
+    await tester.tap(find.text('Season 2').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Season 2 · 8 episodes'), findsOneWidget);
+    expect(rowOffset('E1 · Episode 2.1'), 0);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('on TV a series page opened for an episode focuses its card, '
       'not Play', (tester) async {
     itemsApi.perSeason = 8;

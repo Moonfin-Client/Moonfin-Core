@@ -301,6 +301,9 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
   /// A card loads once the mouse rests on it, not as it sweeps past.
   Timer? _hover;
 
+  /// Whether the row has been brought to its start card.
+  bool _placed = false;
+
   @override
   void dispose() {
     _hover?.cancel();
@@ -350,6 +353,12 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
     final start = startIndex;
     if (start != null && HubFocusMemory.peek(hubKey) == null) {
       HubFocusMemory.set(hubKey, start);
+    }
+    if (start != null && !_placed) {
+      _placed = true;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _rowKey.currentState?.showFromMemory(),
+      );
     }
     final m = widget.metrics;
     final prefs = GetIt.instance<UserPreferences>();

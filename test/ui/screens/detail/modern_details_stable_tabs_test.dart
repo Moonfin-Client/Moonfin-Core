@@ -633,4 +633,92 @@ void main() {
       'seerrRecommendationsFirst',
     );
   });
+
+  group('a series Episodes tab with next up far down the list', () {
+    late List<AggregatedItem> season;
+
+    setUp(() {
+      AggregatedItem episode(int number) => AggregatedItem(
+            id: 'episode-$number',
+            serverId: 'server-1',
+            rawData: {
+              'Id': 'episode-$number',
+              'Name': 'Episode $number',
+              'Type': 'Episode',
+              'ParentIndexNumber': 1,
+              'IndexNumber': number,
+            },
+          );
+      season = [for (var i = 1; i <= 12; i++) episode(i)];
+      when(() => vm.item).thenReturn(seriesItem());
+      when(() => vm.seriesEpisodes).thenReturn(season);
+      when(() => vm.seriesEpisodesLoaded).thenReturn(true);
+      when(() => vm.nextUp).thenReturn(season[9]);
+    });
+
+    Finder nextUpCard() => find.byWidgetPredicate(
+          (widget) => widget is DetailEpisodeCard && widget.isActive,
+        );
+
+    bool onScreen(WidgetTester tester, Finder finder) {
+      final rect = tester.getRect(finder);
+      final view = tester.view;
+      return rect.top >= 0 &&
+          rect.bottom <= view.physicalSize.height / view.devicePixelRatio;
+    }
+
+    // A scroll's animation only starts ticking on the frame after it begins.
+    Future<void> settle(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    testWidgets('a click opens it on next up', (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.tap(find.text('Episodes'));
+      await settle(tester);
+
+      expect(selectedTabLabel(tester), 'Episodes');
+      expect(onScreen(tester, nextUpCard()), isTrue);
+    });
+
+    testWidgets('focus reaching the tab leaves the page where it is, so the '
+        'tab stays in view', (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // With Expanded Tabs, focus on a tab opens it.
+      final bar = tester.widget<DetailsTabBar>(find.byType(DetailsTabBar));
+      bar.focusNodeFor(bar.labels.indexOf('Episodes')).requestFocus();
+      await settle(tester);
+
+      expect(selectedTabLabel(tester), 'Episodes');
+      expect(onScreen(tester, find.text('Episodes')), isTrue);
+    });
+
+    testWidgets('a tab focused while its episodes load stays in view once '
+        'they arrive', (tester) async {
+      when(() => vm.seriesEpisodes).thenReturn(const []);
+      when(() => vm.seriesEpisodesLoaded).thenReturn(false);
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.tap(find.text('Episodes'));
+      await settle(tester);
+      final bar = tester.widget<DetailsTabBar>(find.byType(DetailsTabBar));
+      bar.focusNodeFor(bar.labels.indexOf('Episodes')).requestFocus();
+      await settle(tester);
+
+      when(() => vm.seriesEpisodes).thenReturn(season);
+      when(() => vm.seriesEpisodesLoaded).thenReturn(true);
+      await tester.pumpWidget(buildTestWidget());
+      await settle(tester);
+
+      expect(find.byType(DetailEpisodeCard), findsWidgets);
+      expect(onScreen(tester, find.text('Episodes')), isTrue);
+    });
+  });
 }

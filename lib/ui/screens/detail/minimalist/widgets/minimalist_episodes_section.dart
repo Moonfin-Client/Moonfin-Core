@@ -76,6 +76,11 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
   bool _loadStarted = false;
   bool _startedOnEpisode = false;
 
+  /// The season the rail opened on its start episode in. Kept, so a next up
+  /// that moves on (an episode marked watched) doesn't switch the season
+  /// under the viewer.
+  int? _openedIn;
+
   /// One card and the gap after it, from the last layout.
   double _railStride = 0;
 
@@ -83,6 +88,10 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
   bool get _isSeries => _vm.item?.type == 'Series';
   bool get _isSeason => _vm.item?.type == 'Season';
   bool get _isEpisode => _vm.item?.type == 'Episode';
+
+  /// The episode the rail opens on: the page's own, or on a series the one
+  /// up next.
+  AggregatedItem? get _startEpisode => _isEpisode ? _vm.item : _vm.nextUp;
 
   @override
   void initState() {
@@ -154,20 +163,28 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     });
   }
 
-  /// On an episode, the rail opens on it rather than on the season's first,
-  /// both where it's scrolled to and where focus lands coming down into it.
-  /// Once only, and not over a place the viewer already left the rail at.
+  /// On an episode, or a series with one up next, the rail opens on it
+  /// rather than on the season's first, both where it's scrolled to and
+  /// where focus lands coming down into it. Once only, and not over a place
+  /// the viewer already left the rail at.
   void _startOnEpisode(List<AggregatedItem> episodes, int? season) {
-    if (_startedOnEpisode || !_isEpisode) return;
-    final current = episodes.indexWhere((e) => e.id == _vm.item?.id);
+    final start = _startEpisode;
+    if (_startedOnEpisode || start == null) return;
+    // Next up can arrive after the viewer has picked a season of their own.
+    if (!_isEpisode && _selectedSeason != null) return;
+    final current = episodes.indexWhere((e) => e.id == start.id);
     // Not in this list yet, while the series' episodes are still arriving.
     if (current < 0) return;
     _startedOnEpisode = true;
+    _openedIn = season;
     final hubKey = _hubKey(season);
     if (current > 0 && HubFocusMemory.peek(hubKey) == null) {
       HubFocusMemory.set(hubKey, current);
     }
-    _showRememberedEpisode(season);
+    // A rail built before next up arrived still holds the first episode.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _railKey.currentState?.showFromMemory();
+    });
   }
 
   void _showEpisodeMenu(BuildContext context, AggregatedItem episode) {
@@ -227,8 +244,9 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     if (all.isEmpty) return const SizedBox.shrink();
 
     final seasons = _seasonNumbers(all);
-    // Landing on an episode opens its own season rather than the first one.
-    final arrivedIn = _isEpisode ? _vm.item?.parentIndexNumber : null;
+    // Landing on an episode opens its own season rather than the first one,
+    // and a series opens the season of the episode up next.
+    final arrivedIn = _openedIn ?? _startEpisode?.parentIndexNumber;
     final fallback = arrivedIn != null && seasons.contains(arrivedIn)
         ? arrivedIn
         : (seasons.isEmpty ? null : seasons.first);
@@ -303,6 +321,13 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                   height: railHeight,
                   controller: _railController,
                   focusNode: showTabs ? null : widget.episodesFocusNode,
+                  // Once the viewer is in the rail, a late next up leaves it
+                  // alone.
+                  onFocusChange: (has) {
+                    if (!has || _startedOnEpisode) return;
+                    _startedOnEpisode = true;
+                    _openedIn = selected;
+                  },
                   onLeftEdge: widget.onLeftEdge,
                   clipBehavior: Clip.none,
                   // The row handles the remote's select and hold. The card

@@ -208,6 +208,12 @@ class ModernDetailContent extends StatefulWidget {
 
 class _ModernDetailContentState extends State<ModernDetailContent> {
   int _selectedTab = 0;
+
+  /// Set when the episodes tab opens, so the page is brought to the episode
+  /// up next once its card exists. Focus only scrolls on arrival, so a mouse
+  /// or a touch would otherwise see the list from its top.
+  bool _showNextUpEpisode = false;
+  final _nextUpEpisodeKey = GlobalKey();
   String? _selectedTabId;
   String? _lastItemId;
   bool _tabPickedByUser = false;
@@ -1597,6 +1603,28 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   final Set<int> _expandedSeasons = {};
   bool _initializedExpandedSeasons = false;
 
+  /// Once per opening of the tab. Runs after the tab's own scroll to its
+  /// content, which it replaces.
+  void _scrollToNextUpEpisode() {
+    if (!_showNextUpEpisode) return;
+    _showNextUpEpisode = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _nextUpEpisodeKey.currentContext;
+      // A tab focused while the episodes loaded has to stay in view.
+      if (!mounted ||
+          context == null ||
+          _tabFocusNodes.any((node) => node.hasFocus)) {
+        return;
+      }
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.2,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
+
   /// All episodes of a Series grouped into collapsible season containers.
   Widget _seriesEpisodesTab(BuildContext context, AggregatedItem item) {
     final l10n = AppLocalizations.of(context);
@@ -1629,6 +1657,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       }
     }
 
+    var nextUpKeyed = false;
     final children = <Widget>[];
     for (final entry in seasonGroups.entries) {
       final season = entry.key;
@@ -1691,13 +1720,21 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: eps.map((episode) {
+                final isNextUp = episode.id == _vm.nextUp?.id;
+                // A list holding an episode twice gets one key.
+                final keyed = isNextUp && !nextUpKeyed;
+                if (keyed) {
+                  nextUpKeyed = true;
+                  _scrollToNextUpEpisode();
+                }
                 return Padding(
+                  key: keyed ? _nextUpEpisodeKey : null,
                   padding: const EdgeInsets.only(bottom: 8),
                   child: DetailEpisodeCard(
                     episode: episode,
                     imageApi: _vm.imageApi,
                     onChanged: () => _vm.load(),
-                    isActive: episode.id == _vm.nextUp?.id,
+                    isActive: isNextUp,
                   ),
                 );
               }).toList(),
@@ -1706,6 +1743,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         );
       }
     }
+    // Next up isn't in an open season: the page isn't moved later on, when
+    // the viewer opens it or next up changes.
+    if (!nextUpKeyed) _showNextUpEpisode = false;
 
     return Focus(
       canRequestFocus: false,
@@ -5299,6 +5339,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       final tabs = _tabsFor(item, l10n);
       if (index >= 0 && index < tabs.length) {
         _selectedTabId = tabs[index].id;
+        // A focused tab has to stay in view, and focus coming down brings
+        // the list along.
+        _showNextUpEpisode =
+            tabs[index].id == 'episodes' &&
+            item.type == 'Series' &&
+            !_tabNode(index).hasFocus;
       }
     }
     setState(() => _selectedTab = index);
