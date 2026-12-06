@@ -1083,6 +1083,31 @@ void main() {
       expect(silo.calls, contains('DELETE /api/v2/issues/1'));
     });
 
+    test('a comment says the tracker notice was shown only when its thread '
+        'showed it', () async {
+      final silo = _Silo({
+        ...routes(),
+        'GET /api/v2/issues/1': (200, report('1', 'open')),
+        'GET /api/v2/issues': (
+          200,
+          {
+            'items': [
+              {...report('1', 'open'), 'comments_shared_with_tracker': true},
+            ],
+            'page': {'next_cursor': null},
+          },
+        ),
+        'POST /api/v2/issues/1/comments': (201, {'id': 'a1'}),
+      });
+      final client = _client(silo);
+      await client.getIssue(1);
+      // Sharing turned on after the thread was read.
+      await client.getIssues();
+
+      await client.commentOnIssue(1, 'Hello.');
+      expect(silo.bodies['POST /api/v2/issues/1/comments'], {'body': 'Hello.'});
+    });
+
     group('an admin', () {
       Map<String, Object?> adminIssue(String status) => {
         'id': '10',

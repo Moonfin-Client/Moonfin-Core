@@ -1199,7 +1199,9 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
   /// `If-Match`.
   final Map<int, String> _issueEtags = {};
 
-  /// Reports whose comments also go to the issue tracker.
+  /// Reports whose thread, as last read, says comments also go to the issue
+  /// tracker. List reads leave it alone, so a comment only says the notice
+  /// was shown when the open thread showed it.
   final Set<int> _trackerShared = {};
 
   /// Read again with each first page, so issues turned off or on show on the
@@ -1244,15 +1246,22 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
   /// A report (the user's view) or an admin issue ([queue]) as Seerr's issue.
   /// The first comment is the description, as on Seerr. An admin issue's
   /// detail brings every reporter's words, in time order with the timeline.
-  Map<String, dynamic> _issue(Map r, {required bool queue}) {
+  /// [thread] marks a single issue's answer, which the open thread shows.
+  Map<String, dynamic> _issue(
+    Map r, {
+    required bool queue,
+    bool thread = false,
+  }) {
     final id = _intId('${r['id']}');
     final etag = r['etag'];
     if (queue && etag is String && etag.isNotEmpty) _issueEtags[id] = etag;
     final shared = !queue && r['comments_shared_with_tracker'] == true;
-    if (shared) {
-      _trackerShared.add(id);
-    } else {
-      _trackerShared.remove(id);
+    if (thread) {
+      if (shared) {
+        _trackerShared.add(id);
+      } else {
+        _trackerShared.remove(id);
+      }
     }
 
     final target = r['target'] is Map ? r['target'] as Map : const {};
@@ -1402,7 +1411,7 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
     final admin = await _isAdmin();
     // Whether reporters may comment.
     if (!admin) await _issuesStatus();
-    return _issue(await _get(path), queue: admin);
+    return _issue(await _get(path), queue: admin, thread: true);
   }
 
   /// An admin's reply goes to every reporter.
@@ -1438,7 +1447,9 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
       final action = status == 'open' ? 'reopen' : 'resolve';
       final response = await _dio.post<dynamic>('$_api$path/$action', data: {});
       final data = response.data;
-      return data is Map ? _issue(data, queue: false) : getIssue(issueId);
+      return data is Map
+          ? _issue(data, queue: false, thread: true)
+          : getIssue(issueId);
     }
     try {
       await _guarded(
