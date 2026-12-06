@@ -1,7 +1,18 @@
+// The Seerr pill now draws through the shared StatusPill. If its colour
+// mapping slips, "Not requested" turns a theme colour and competes with the
+// Request button, or a request with no media status yet loses its purple.
+// Nothing else checks those colours.
+
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
 import 'package:moonfin/data/viewmodels/seerr_media_detail_view_model.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/l10n/app_localizations_en.dart';
+import 'package:moonfin/ui/widgets/seerr/seerr_status_dot.dart';
 import 'package:moonfin/ui/widgets/seerr/seerr_status_pill.dart';
+import 'package:moonfin/ui/widgets/status_pill.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 
 SeerrQualityStatus _track({
   required bool is4k,
@@ -68,5 +79,78 @@ void main() {
       expect(track.hasExistingRequest, isTrue);
       expect(seerrStatusIsNoteworthy(track), isTrue);
     });
+  });
+
+  group('pill colour', () {
+    test('each media status keeps its Seerr colour', () {
+      for (final (status, colour) in [
+        (SeerrMediaStatus.available, AppColorScheme.statusAvailable),
+        (SeerrMediaStatus.partiallyAvailable, AppColorScheme.statusAvailable),
+        (SeerrMediaStatus.processing, AppColorScheme.statusRequested),
+        (SeerrMediaStatus.pending, AppColorScheme.statusPending),
+        (SeerrMediaStatus.blocklisted, AppColorScheme.statusError),
+        (SeerrMediaStatus.deleted, AppColorScheme.statusError),
+      ]) {
+        expect(
+          seerrPillColor(_track(is4k: false, status: status)),
+          colour,
+          reason: 'status $status',
+        );
+        expect(seerrStatusColor(status), colour);
+      }
+    });
+
+    test('"Not requested" is a quiet grey', () {
+      expect(
+        seerrPillColor(_track(is4k: false, status: SeerrMediaStatus.unknown)),
+        const Color(0xFF808080),
+      );
+    });
+
+    test('an open request with no media status yet reads as requested', () {
+      final track = _track(
+        is4k: false,
+        status: SeerrMediaStatus.unknown,
+        requests: [
+          const SeerrRequest(
+            id: 1,
+            status: SeerrRequest.statusPending,
+            type: 'movie',
+          ),
+        ],
+      );
+      expect(seerrPillColor(track), AppColorScheme.statusRequested);
+    });
+  });
+
+  testWidgets('draws through the shared pill, with its quality first', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: SeerrStatusPill(
+          track: _track(is4k: true, status: SeerrMediaStatus.processing),
+          qualityLabel: '4K',
+          fontSize: 14,
+        ),
+      ),
+    );
+    final pill = tester.widget<StatusPill>(find.byType(StatusPill));
+    expect(pill.label, '4K · Requested');
+    expect(pill.fontSize, 14);
+  });
+
+  test('a bare status, as Browse shows it, names partial availability', () {
+    final l10n = AppLocalizationsEn();
+    for (final (status, label) in [
+      (SeerrMediaStatus.pending, 'Pending'),
+      (SeerrMediaStatus.processing, 'Requested'),
+      (SeerrMediaStatus.partiallyAvailable, 'Partially Available'),
+      (SeerrMediaStatus.available, 'Available'),
+    ]) {
+      expect(seerrMediaStatusLabel(status, l10n), label, reason: '$status');
+    }
   });
 }

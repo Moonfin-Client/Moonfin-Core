@@ -312,6 +312,46 @@ class SeerrDownloadProgressBar extends StatelessWidget {
       prefixLabel != null ? '$prefixLabel \u00b7 $label' : label;
 }
 
+/// The icon and words for what Radarr or Sonarr is waiting on.
+(IconData, String) arrWaitLine(
+  BuildContext context,
+  ArrWait wait, {
+  bool showLastSearch = true,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final locale = Localizations.localeOf(context).toString();
+  return switch (wait) {
+    ArrSearching() => (Icons.travel_explore, l10n.seerrSearchingIndexers),
+    ArrNotFoundYet(:final lastSearch) => (
+      Icons.search_off,
+      // A search that only just ended would read "searched Just now".
+      lastSearch != null &&
+              showLastSearch &&
+              clock.now().difference(lastSearch).inMinutes >= 1
+          ? l10n.seerrNotFoundYetSearched(relativeTimeLabel(l10n, lastSearch))
+          : l10n.seerrNotFoundYet,
+    ),
+    // An episode that aired since the queue was read, with nothing grabbed,
+    // hasn't been found yet.
+    ArrNotReleased(nextEpisode: true, :final date?)
+        when !date.isAfter(clock.now()) =>
+      (Icons.search_off, l10n.seerrNotFoundYet),
+    ArrNotReleased(:final date, :final nextEpisode) => (
+      Icons.event,
+      // A date already gone would read as wrong.
+      switch (date != null && date.isAfter(clock.now()) ? date : null) {
+        null => l10n.seerrNotAvailableYet,
+        final date when nextEpisode => l10n.seerrNextEpisodeOn(
+          formatShortDate(date, locale: locale),
+        ),
+        final date => l10n.seerrAvailableOn(
+          formatShortDate(date, locale: locale),
+        ),
+      },
+    ),
+  };
+}
+
 /// What the arr is waiting on, where the download bar would be: a search
 /// running now, a title it hasn't found, or one that isn't out yet. No bar,
 /// since an empty one would read as a download stuck at 0%.
@@ -336,40 +376,13 @@ class SeerrArrWaitLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
     final scale = this.scale ?? SeerrDownloadProgressBar._barScale();
     final style = SeerrDownloadProgressBar._labelStyle(context, scale);
-    final (icon, text) = switch (wait) {
-      ArrSearching() => (Icons.travel_explore, l10n.seerrSearchingIndexers),
-      ArrNotFoundYet(:final lastSearch) => (
-        Icons.search_off,
-        // A search that only just ended would read "searched Just now".
-        lastSearch != null &&
-                showLastSearch &&
-                clock.now().difference(lastSearch).inMinutes >= 1
-            ? l10n.seerrNotFoundYetSearched(relativeTimeLabel(l10n, lastSearch))
-            : l10n.seerrNotFoundYet,
-      ),
-      // An episode that aired since the queue was read, with nothing grabbed,
-      // hasn't been found yet.
-      ArrNotReleased(nextEpisode: true, :final date?)
-          when !date.isAfter(clock.now()) =>
-        (Icons.search_off, l10n.seerrNotFoundYet),
-      ArrNotReleased(:final date, :final nextEpisode) => (
-        Icons.event,
-        // A date already gone would read as wrong.
-        switch (date != null && date.isAfter(clock.now()) ? date : null) {
-          null => l10n.seerrNotAvailableYet,
-          final date when nextEpisode => l10n.seerrNextEpisodeOn(
-            formatShortDate(date, locale: locale),
-          ),
-          final date => l10n.seerrAvailableOn(
-            formatShortDate(date, locale: locale),
-          ),
-        },
-      ),
-    };
+    final (icon, text) = arrWaitLine(
+      context,
+      wait,
+      showLastSearch: showLastSearch,
+    );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
