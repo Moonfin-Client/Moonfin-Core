@@ -11574,7 +11574,7 @@
     "@subtitleHdrSeparate": {
         "description": "Toggle for a second subtitle appearance used only while HDR is playing."
     },
-    "hideHomeUnwatchedCount": "Ocultar conteo de no vistos",
+    "hideHomeUnwatchedCount": "Ocultar el recuento de No vistos",
     "@hideHomeUnwatchedCount": {
         "description": "Setting title to hide the unwatched episode count badge on home screen posters"
     },
