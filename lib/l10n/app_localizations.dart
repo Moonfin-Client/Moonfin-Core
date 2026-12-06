@@ -11680,6 +11680,48 @@ abstract class AppLocalizations {
   /// **'Issue reported'**
   String get issueReported;
 
+  /// Status of a Silo issue the admins closed without a fix
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get issueStatusDismissed;
+
+  /// On an issue card in a Silo admin's Issues tab: how many people reported it
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 report} other{{count} reports}}'**
+  String issueReportCount(int count);
+
+  /// On an issue card in a Silo admin's Issues tab when several people reported the same issue
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by {name} and {count} more'**
+  String reportedByNameAndOthers(String name, int count);
+
+  /// Under the comment box of a Silo issue whose comments are also sent to an issue tracker such as Seerr
+  ///
+  /// In en, this message translates to:
+  /// **'Comments also go to the issue tracker your server\'s admins use.'**
+  String get issueCommentSharedWithTracker;
+
+  /// Button that removes the viewer's own issue report from a Silo server
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw issue'**
+  String get withdrawIssueAction;
+
+  /// Confirmation before withdrawing the viewer's own issue report on Silo
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this issue? Your report and comments will be deleted.'**
+  String get withdrawIssueConfirm;
+
+  /// Confirmation before a Silo admin deletes an issue with everyone's reports
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.'**
+  String get deleteSiloIssueConfirm;
+
   /// Error when reporting an issue on a Silo server where issues were turned off
   ///
   /// In en, this message translates to:
