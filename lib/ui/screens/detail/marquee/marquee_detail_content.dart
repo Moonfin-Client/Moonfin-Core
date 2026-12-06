@@ -28,6 +28,7 @@ import '../../../../util/platform_detection.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/settings/settings_panel.dart';
+import '../../../widgets/skeleton/skeleton_shimmer.dart';
 import '../../../widgets/focus/can_claim_initial_focus.dart';
 import '../../../widgets/focus/hub_focus_memory.dart';
 import '../../../widgets/fullscreen_backdrop_switcher.dart';
@@ -681,18 +682,20 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   }
 
   /// A season or an episode opens as its show's page, on its season with
-  /// it picked. Not when it was opened to play, nor for a card's copy or a
-  /// title only in Seerr.
+  /// it picked. Not when it was opened to play, nor for a title only in
+  /// Seerr. A card's copy goes at once when it names its show and season
+  /// (a Continue Watching card does), so the full item isn't waited for.
   bool _redirect(AggregatedItem item) {
     if (_redirecting) return true;
     final seriesId = item.seriesId;
     final seasonId = item.type == 'Season' ? item.id : item.seasonId;
     if ((item.type != 'Season' && item.type != 'Episode') ||
         widget.autoPlay ||
-        _vm.isCardCopy ||
         _vm.isSeerrOnly ||
         seriesId == null ||
-        seasonId == null) {
+        seriesId.isEmpty ||
+        seasonId == null ||
+        seasonId.isEmpty) {
       return false;
     }
     _redirecting = true;
@@ -745,6 +748,21 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         ? marqueeSeasonTabs(_vm.seasons)
         : const <AggregatedItem>[];
     final season = seasons.where((s) => s.id == _seasonId).firstOrNull;
+    // Opened for a season (an episode from Continue Watching): the skeleton
+    // stays until the seasons are in, rather than the Series tab showing
+    // first. A season that isn't among them falls back to the Series tab.
+    if (isSeries &&
+        _seasonId != null &&
+        season == null &&
+        !_vm.seasonsLoaded) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(color: MarqueeTheme.background),
+          const SkeletonShimmer(child: MarqueeSkeleton()),
+        ],
+      );
+    }
     final episodes = season == null
         ? const <AggregatedItem>[]
         : marqueeSeasonEpisodes(_vm.seriesEpisodes, season);

@@ -116,11 +116,19 @@ class _ItemsApi extends Mock implements ItemsApi {
     ],
   };
 
+  /// Holds the show's seasons back until completed.
+  Completer<void>? seasonsGate;
+
   @override
   Future<Map<String, dynamic>> getSeasons(
     String seriesId, {
     String? fields,
-  }) async => {
+  }) async {
+    await seasonsGate?.future;
+    return _seasons;
+  }
+
+  Map<String, dynamic> get _seasons => {
     'Items': [
       for (final n in [1, 2])
         {
@@ -2488,6 +2496,84 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(focusIn('detail-row-seasons'), isTrue);
     expect(page().pixels, 0);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('a page opened on a season keeps its skeleton until the '
+      'seasons are in, rather than showing the Series tab first', (
+    tester,
+  ) async {
+    itemsApi.seasonsGate = Completer<void>();
+    MarqueeOpenOn.set(
+      seriesId: 'show',
+      seasonId: 'season-2',
+      episodeId: 'ep-2-1',
+    );
+    await openShow(tester);
+
+    expect(find.byType(MarqueeSkeleton), findsOneWidget);
+    expect(find.byType(MarqueeTabs), findsNothing);
+
+    itemsApi.seasonsGate!.complete();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(MarqueeSkeleton), findsNothing);
+    expect(find.text('Season 2 · 2 episodes'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('an episode card opens its show at once, without waiting for '
+      'the full episode', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1440, 900);
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    await prefs.set(
+      UserPreferences.detailScreenStyle,
+      DetailScreenStyle.marquee,
+    );
+    final card = AggregatedItem(
+      id: 'ep-2-1',
+      serverId: 'http://test-server',
+      rawData: episode(2, 1),
+    );
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.buildTheme(ThemeRegistry.active),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) =>
+                  ItemDetailScreen(itemId: 'ep-2-1', cardItem: card),
+            ),
+            GoRoute(
+              path: '/item/:id',
+              builder: (_, state) =>
+                  Text('page ${state.pathParameters['id']}'),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // The full episode never came, and the show's page is up.
+    expect(itemsApi.pending['ep-2-1']!.isCompleted, isFalse);
+    expect(find.text('page show'), findsOneWidget);
+    final open = MarqueeOpenOn.take('show');
+    expect(open?.seasonId, 'season-2');
+    expect(open?.episodeId, 'ep-2-1');
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 4));
