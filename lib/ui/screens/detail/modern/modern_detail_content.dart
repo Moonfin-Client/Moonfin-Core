@@ -97,6 +97,7 @@ import '../../../widgets/seerr/seerr_item_chips.dart';
 import '../../../widgets/seerr/seerr_request_dialog.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
 import '../../../widgets/seerr/seerr_status_pill.dart';
+import '../../../widgets/status_pill.dart';
 import '../../../widgets/seerr/seerr_stats_card.dart';
 import '../../../widgets/seerr/seerr_streaming_row.dart';
 import '../../../widgets/detail_reviews.dart';
@@ -4897,15 +4898,14 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           }
         case DetailMetadataItem.status:
           final status = item.status;
-          if (item.type == 'Series' && status != null && status.isNotEmpty) {
-            pieces.add(_statusBadge(context, status));
+          if (item.type == 'Series' && SeriesStatus.of(status) != null) {
+            pieces.add(SeriesStatusPill(status: status));
           }
         case DetailMetadataItem.upcomingEpisodeDate:
           if (item.type == 'Series' && _vm.upcomingEpisode != null) {
             pieces.add(
               UpcomingEpisodeBadge(
                 text: _vm.upcomingEpisode!.format(context),
-                borderRadius: JellyfinTokens.shapes.smallRadius,
               ),
             );
           }
@@ -4928,26 +4928,6 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       spacing: 8,
       runSpacing: 6,
       children: pieces,
-    );
-  }
-
-  Widget _statusBadge(BuildContext context, String status) {
-    final isEnded = status.toLowerCase() == 'ended';
-    final color =
-        isEnded ? const Color(0xFFB71C1C) : const Color(0xFF2E7D32);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: JellyfinTokens.shapes.smallRadius,
-      ),
-      child: Text(
-        status,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
-      ),
     );
   }
 
