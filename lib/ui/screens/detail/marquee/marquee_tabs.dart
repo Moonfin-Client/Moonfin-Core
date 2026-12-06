@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../util/focus/dpad_keys.dart';
@@ -58,9 +59,55 @@ class _MarqueeTabsState extends State<MarqueeTabs> {
   int? _hovered;
 
   @override
+  void initState() {
+    super.initState();
+    _revealSelected(animate: false);
+  }
+
+  @override
+  void didUpdateWidget(MarqueeTabs oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selected != widget.selected ||
+        oldWidget.labels.length != widget.labels.length) {
+      _revealSelected(animate: true);
+    }
+  }
+
+  @override
   void dispose() {
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// Scrolls the bar so the selected tab shows, even when focus is elsewhere
+  /// (a page opened on an episode of a late season). Only the bar moves, not
+  /// the page.
+  void _revealSelected({required bool animate}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final i = widget.selected;
+      if (!mounted || !_scroll.hasClients || i < 0 || i >= widget.nodes.length) {
+        return;
+      }
+      final box = widget.nodes[i].context?.findRenderObject();
+      if (box == null || !box.attached) return;
+      final viewport = RenderAbstractViewport.maybeOf(box);
+      if (viewport == null) return;
+      final p = _scroll.position;
+      final to = viewport
+          .getOffsetToReveal(box, 0.5)
+          .offset
+          .clamp(p.minScrollExtent, p.maxScrollExtent);
+      if ((to - p.pixels).abs() < 1) return;
+      if (animate) {
+        _scroll.animateTo(
+          to,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+        );
+      } else {
+        _scroll.jumpTo(to);
+      }
+    });
   }
 
   KeyEventResult _onKey(int index, KeyEvent event) {

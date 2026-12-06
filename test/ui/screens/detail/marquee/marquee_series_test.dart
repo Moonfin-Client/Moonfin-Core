@@ -27,6 +27,7 @@ import 'package:moonfin/preference/preference_constants.dart'
     show DetailScreenStyle, RecommendationSystemSource;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_hero.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_lists.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_phone_episodes.dart';
 import 'package:moonfin/ui/screens/detail/marquee/marquee_series.dart';
@@ -2320,5 +2321,169 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
+  });
+
+
+  testWidgets('a page opened on a late season scrolls the tab bar to its '
+      'tab, though focus is elsewhere', (tester) async {
+    itemsApi.extraSeasons = 12;
+    MarqueeOpenOn.set(seriesId: 'show', seasonId: 'season-15');
+    await openShow(tester);
+    await tester.pump(const Duration(seconds: 1));
+
+    final bar = find.descendant(
+      of: find.byType(MarqueeTabs),
+      matching: find.byType(Scrollable),
+    );
+    final tab = find.descendant(
+      of: find.byType(MarqueeTabs),
+      matching: find.text('Season 15'),
+    );
+    final view = tester.getRect(bar.first);
+    final rect = tester.getRect(tab);
+    expect(rect.left, greaterThanOrEqualTo(view.left));
+    expect(rect.right, lessThanOrEqualTo(view.right));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a picked poster without focus has its own look: a faint '
+      'ring and no zoom', (tester) async {
+    await openShow(tester);
+    final poster = find.text('Season 2').last;
+    await tester.ensureVisible(poster);
+    await tester.tap(poster);
+    await tester.pump(const Duration(milliseconds: 600));
+
+    final card = tester.widget<MediaCard>(
+      find.ancestor(of: poster, matching: find.byType(MediaCard)),
+    );
+    expect(card.externalIsFocused, isTrue);
+    expect(card.cardFocusExpansion, isFalse);
+    expect(card.suppressFocusGlow, isTrue);
+    expect(card.focusColor!.a, lessThan(1));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a long press on a season poster picks it and opens its More '
+      'menu', (tester) async {
+    // One button on the row, so the rest are behind More.
+    await prefs.set(UserPreferences.detailButtonsMaxVisible, 1);
+    await openShow(tester);
+    final poster = find.text('Season 2').last;
+    await tester.ensureVisible(poster);
+    await tester.longPress(poster);
+    await tester.pump(const Duration(milliseconds: 300));
+    itemsApi.pending['season-2']!.complete({
+      'Id': 'season-2',
+      'Name': 'Season 2',
+      'Type': 'Season',
+      'IndexNumber': 2,
+      'SeriesId': 'show',
+      'SeriesName': 'The Show',
+      'Overview': 'The second season.',
+    });
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('The second season.'), findsOneWidget);
+    expect(find.text('More Actions'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a picked season keeps the show\'s line under the logo: no '
+      'season name there', (tester) async {
+    await openShow(tester, item: {...show, 'Taglines': const []});
+    Finder underLogo(String text) => find.descendant(
+      of: find.byType(MarqueeHero),
+      matching: find.text(text),
+    );
+    final poster = find.text('Season 2').last;
+    await tester.ensureVisible(poster);
+    await tester.tap(poster);
+    await tester.pump(const Duration(milliseconds: 600));
+    itemsApi.pending['season-2']!.complete({
+      'Id': 'season-2',
+      'Name': 'Season 2',
+      'Type': 'Season',
+      'IndexNumber': 2,
+      'SeriesId': 'show',
+      'Overview': 'The second season.',
+    });
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('The second season.'), findsOneWidget);
+    expect(underLogo('Season 2'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a show\'s pills come right after its season count, the rest '
+      'of the line after them', (tester) async {
+    await openShow(
+      tester,
+      item: {
+        ...show,
+        'Status': 'Continuing',
+        'Genres': ['Drama'],
+      },
+    );
+    final seasons = tester.getRect(find.text('3 Seasons'));
+    final pill = tester.getRect(find.text('Continuing'));
+    final rest = tester.getRect(find.text('· Drama'));
+    expect(pill.left, greaterThan(seasons.right));
+    expect(rest.left, greaterThan(pill.right));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('on TV, Up from the cast to the season posters brings the '
+      'page back to the top', (tester) async {
+    await openShow(
+      tester,
+      layout: InterfaceLayout.tv,
+      item: {
+        ...show,
+        'People': [
+          for (var i = 0; i < 14; i++)
+            {'Id': 'p$i', 'Name': 'Actor $i', 'Type': 'Actor'},
+        ],
+      },
+    );
+    tester.view.devicePixelRatio = 2;
+    await tester.pump(const Duration(seconds: 1));
+    ScrollPosition page() =>
+        tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    bool focusIn(String label) {
+      final focus = FocusManager.instance.primaryFocus;
+      return focus != null &&
+          [focus, ...focus.ancestors].any((n) => n.debugLabel == label);
+    }
+
+    for (var i = 0; i < 2; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(focusIn('detail-people-cast'), isTrue);
+    expect(page().pixels, greaterThan(0));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(focusIn('detail-row-seasons'), isTrue);
+    expect(page().pixels, 0);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
   });
 }

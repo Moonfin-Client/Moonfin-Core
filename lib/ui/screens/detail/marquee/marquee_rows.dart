@@ -89,6 +89,7 @@ class MarqueeCard {
     double? aspectRatio,
     VoidCallback? onTap,
     VoidCallback? onHover,
+    VoidCallback? onLongPress,
     bool selected = false,
     ({IconData icon, String tooltip, VoidCallback onTap})? action,
   }) {
@@ -109,6 +110,7 @@ class MarqueeCard {
       aspectRatio: aspectRatio ?? MediaCard.aspectRatioForType(item.type),
       onTap: onTap ?? () => openMarqueeItem(context, item),
       onHover: onHover,
+      onLongPress: onLongPress,
       selected: selected,
       action: action,
       isPlayed: !seerr && item.isPlayed,
@@ -433,7 +435,13 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                   ? () => NavigationLayout.focusNavbarNotifier.value?.call()
                   : null,
               // MediaCard takes the width its parent hands it.
-              itemBuilder: (context, card, index, focused) => Align(
+              itemBuilder: (context, card, index, focused) {
+                // The pick, while focus is elsewhere: a faint ring and no
+                // zoom, so it reads as "in the hero" rather than as focus.
+                // While the row has focus, focus alone is lit: the pick lags
+                // focus by a moment, and two boxes would show as it moves.
+                final picked = card.selected && !_rowFocused && !focused;
+                return Align(
                 alignment: AlignmentDirectional.topStart,
                 child: MouseRegion(
                   cursor: SystemMouseCursors.click,
@@ -457,14 +465,12 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                       title: card.title,
                       subtitle: card.subtitle,
                       imageUrl: card.imageUrl,
-                      externalIsFocused:
-                          // While the row has focus, focus alone is lit: the
-                          // pick lags focus by a moment, and two boxes would
-                          // show as focus moves on.
-                          (focused || (card.selected && !_rowFocused)) &&
-                          m.drawsFocus,
-                      focusColor: focusColor,
-                      cardFocusExpansion: expansion,
+                      externalIsFocused: (focused || picked) && m.drawsFocus,
+                      focusColor: picked
+                          ? focusColor.withValues(alpha: 0.45)
+                          : focusColor,
+                      cardFocusExpansion: expansion && !picked,
+                      suppressFocusGlow: picked,
                       isPlayed: card.isPlayed,
                       playedPercentage: card.playedPercentage,
                       unplayedCount: card.unplayedCount,
@@ -501,7 +507,8 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                     ),
                   ),
                 ),
-              ),
+              );
+              },
             ),
           ),
         ),
