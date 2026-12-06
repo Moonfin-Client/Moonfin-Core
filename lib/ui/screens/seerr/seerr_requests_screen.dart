@@ -919,11 +919,12 @@ String _issueReporterLabel(AppLocalizations l10n, SeerrIssue issue) {
 }
 
 String _issueScopeLabel(AppLocalizations l10n, SeerrIssue issue) {
-  if (issue.problemSeason <= 0) return '';
-  if (issue.problemEpisode <= 0) {
-    return l10n.seasonNumber(issue.problemSeason);
+  // Specials are season 0, so the episode is checked first.
+  if (issue.problemEpisode > 0) {
+    return l10n.seasonEpisodeLabel(issue.problemSeason, issue.problemEpisode);
   }
-  return l10n.seasonEpisodeLabel(issue.problemSeason, issue.problemEpisode);
+  if (issue.problemSeason > 0) return l10n.seasonNumber(issue.problemSeason);
+  return '';
 }
 
 /// One-shot fade and slide entrance, staggered by [slot].

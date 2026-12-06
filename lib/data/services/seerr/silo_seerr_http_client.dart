@@ -1319,7 +1319,6 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
         'mediaType': type,
         if (type == 'tv') 'name': ?title else 'title': ?title,
         if (poster.isNotEmpty) 'posterPath': poster,
-        'jellyfinMediaId': ?contentId,
       },
       'createdBy': !queue
           ? _meAsAuthor
