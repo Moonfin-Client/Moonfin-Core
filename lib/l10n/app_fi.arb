@@ -3371,7 +3371,7 @@
     "@leftSidebar": {
         "description": "Navigation style: left sidebar"
     },
-    "showShuffleButton": "Näytä satunnaistoistopainike",
+    "showShuffleButton": "Näytä Yllätä minut painike",
     "@showShuffleButton": {
         "description": "Setting for showing shuffle button"
     },
@@ -20255,5 +20255,676 @@
     "shufflePickAllLibraries": "Kaikki kirjastot",
     "@shufflePickAllLibraries": {
         "description": "Help me pick shuffle: answer that searches every library"
+    },
+    "detailScreenStyleMarquee": "Marquee",
+    "@detailScreenStyleMarquee": {
+        "description": "Detail screen style option: tabs ringed with bulbs over the title, a ticket-shaped Play button, and each part of the page behind its own tab"
+    },
+    "playerQueue": "Toistojono",
+    "@playerQueue": {
+        "description": "Video player control and dialog title for the queue of a playlist that's playing"
+    },
+    "playerPreviousQueueItem": "Edellinen jonokohde",
+    "@playerPreviousQueueItem": {
+        "description": "Go to the previous queued item, not a chapter"
+    },
+    "playerNextQueueItem": "Seuraava jonokohde",
+    "@playerNextQueueItem": {
+        "description": "Go to the next queued item, not a chapter"
+    },
+    "settingsAudioDelayDecoded": "Äänen viive (dekoodattu)",
+    "@settingsAudioDelayDecoded": {
+        "description": "Title of the saved audio delay applied to audio the device decodes (Media3 and mpv engines)"
+    },
+    "settingsAudioDelayDecodedDescription": "Tätä sovelletaan jokaiseen videoon, kun tämä laite purkaa äänen. Negatiivinen arvo toistaa äänen aikaisemmin.",
+    "settingsAudioDelayPassthrough": "Äänen viive (Passthrough)",
+    "@settingsAudioDelayPassthrough": {
+        "description": "Title of the saved audio delay applied to passthrough audio (Media3 and mpv engines)"
+    },
+    "settingsAudioDelayPassthroughDescription": "Tämä asetus koskee kaikkia videoita, joiden ääni välitetään televisioon tai vahvistimeen. Negatiivinen arvo aikaistaa äänen toistoa.",
+    "homeRowsPaddingClassic": "Klassinen rivin täyttö",
+    "@homeRowsPaddingClassic": {
+        "description": "Title for a second padding slider, shown when All rows is Modern or Carousel and some rows are set to Classic. It sets the padding under those Classic rows"
+    },
+    "homeRowsPaddingModern": "Moderni Rivi täyttö",
+    "@homeRowsPaddingModern": {
+        "description": "Title for a second padding slider, shown when All rows is Classic and some rows are set to Modern or Carousel. It sets the padding under those rows"
+    },
+    "issueTypeMetadata": "Tiedot tai kuvamateriaali",
+    "@issueTypeMetadata": {
+        "description": "Issue type option on Silo: wrong title details or artwork"
+    },
+    "issueTypeVersion": "Väärä versio tai painos",
+    "@issueTypeVersion": {
+        "description": "Issue type option on Silo"
+    },
+    "issueDetailsOptional": "Tiedot (valinnainen)",
+    "@issueDetailsOptional": {
+        "description": "Label of the text box in Silo's Report Issue dialog when a description isn't required"
+    },
+    "issueDetailsRequiredHint": "Kuvaile ongelma ja ilmoita siitä kohdassa Muu.",
+    "@issueDetailsRequiredHint": {
+        "description": "Hint in Silo's Report Issue dialog when Other is picked and the text box is empty"
+    },
+    "issueDetailsTooLong": "Käyttö {max} merkkiä tai vähemmän.",
+    "@issueDetailsTooLong": {
+        "description": "Hint in Silo's Report Issue dialog when the description is too long",
+        "placeholders": {
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "issueReportPrivate": "Vain sinä ja järjestelmänvalvojat voivat nähdä raporttisi.",
+    "@issueReportPrivate": {
+        "description": "Note in Silo's Report Issue dialog"
+    },
+    "issueReportSharedWithTracker": "Vain sinä ja järjestelmänvalvojat voivat nähdä ilmoituksesi Silossa. Se lähetetään myös nimesi kera järjestelmänvalvojien käyttämään vikaseurantajärjestelmään.",
+    "@issueReportSharedWithTracker": {
+        "description": "Note in Silo's Report Issue dialog when the server forwards reports to an issue tracker such as Seerr"
+    },
+    "issueReported": "Ongelma ilmoitettu",
+    "@issueReported": {
+        "description": "Message after a Silo issue report was sent"
+    },
+    "issueReportDisabled": "Tällä palvelimella ongelmat on poistettu käytöstä.",
+    "@issueReportDisabled": {
+        "description": "Error when reporting an issue on a Silo server where issues were turned off"
+    },
+    "issueReportUnavailable": "Tätä teosta ei ole enää saatavilla sinulle.",
+    "@issueReportUnavailable": {
+        "description": "Error when reporting an issue for a title the profile can no longer open"
+    },
+    "issueReportQuota": "Sinulla on liian monta avointa ongelmaa. Voit ilmoittaa lisää, kun osa niistä on ratkaistu.",
+    "@issueReportQuota": {
+        "description": "Error when the account has too many open issue reports"
+    },
+    "issueReportLater": "Et voi ilmoittaa lisää ongelmia juuri nyt. Yritä myöhemmin uudelleen.",
+    "@issueReportLater": {
+        "description": "Error when the account reached the daily issue report limit"
+    },
+    "issueReportFailed": "Tätä ongelmaa ei voitu ilmoittaa. Yritä uudelleen.",
+    "@issueReportFailed": {
+        "description": "Generic error when an issue report fails"
+    },
+    "homeRowsAllRows": "Kaikki rivit",
+    "@homeRowsAllRows": {
+        "description": "Rows settings: heading of the section that sets the type, details and image type for every row that follows it"
+    },
+    "homeRowsAllRowsTypeDescription": "Käytetään riveillä, joille olet valinnut vaihtoehdon Käytä tätä asetusta kaikille riveille",
+    "@homeRowsAllRowsTypeDescription": {
+        "description": "Rows settings: description under the All rows Row type tile"
+    },
+    "homeRowsAllRowsImageTypeDescription": "Kuva korteista riveittäin, kun olet valinnut Käytä tätä asetusta kaikkiin riveihin",
+    "@homeRowsAllRowsImageTypeDescription": {
+        "description": "Rows settings: description under the All rows Image Type tile, shown when All rows is Classic"
+    },
+    "homeRowTypeCarouselDescription": "Tietopaneeli rivien alla",
+    "@homeRowTypeCarouselDescription": {
+        "description": "Row type choice: what the Carousel type looks like"
+    },
+    "homeRowTypeModernDescription": "Lyhyt seloste kortin alla",
+    "@homeRowTypeModernDescription": {
+        "description": "Row type choice: what the Modern type looks like"
+    },
+    "homeRowTypeClassicDescription": "Valitse kuvatyyppi. Tiedot näkyvät aloitussivun yläosassa",
+    "@homeRowTypeClassicDescription": {
+        "description": "Row type choice: what the Classic type looks like"
+    },
+    "homeRowTypeClassicPlainDescription": "Kortit säilyttävät muotonsa, ei yksityiskohtia",
+    "@homeRowTypeClassicPlainDescription": {
+        "description": "Row type choice: what Classic looks like for music and My Media rows, which have no details or image type"
+    },
+    "homeRowFollowAllRows": "Seuraa kaikkia rivejä",
+    "@homeRowFollowAllRows": {
+        "description": "Row type choice: the row uses the type set under All rows"
+    },
+    "homeRowFollowAllRowsNow": "{type} juuri nyt",
+    "@homeRowFollowAllRowsNow": {
+        "description": "Row type choice: under Follow All rows, the type All rows has now, such as 'Carousel right now'",
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowFollowAllRowsLine": "Seuraa kaikkia rivejä ({type})",
+    "@homeRowFollowAllRowsLine": {
+        "description": "Rows list: line under a row that follows All rows, with All rows' type, such as 'Follow All rows (Carousel)'",
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowDetailsOn": "Lisätietoja",
+    "@homeRowDetailsOn": {
+        "description": "Rows list: part of the line under a row whose details are shown"
+    },
+    "homeRowDetailsOff": "Tiedot pois",
+    "@homeRowDetailsOff": {
+        "description": "Rows list: part of the line under a row whose details are hidden"
+    },
+    "homeRowDetailsCarouselDescription": "Näytä valitun kohteen tiedot rivin alla olevassa paneelissa",
+    "@homeRowDetailsCarouselDescription": {
+        "description": "Description of the Details switch for a Carousel row"
+    },
+    "homeRowDetailsModernDescription": "Näytä valitun kohteen arviot ja yleiskatsaus sen kortin alla",
+    "@homeRowDetailsModernDescription": {
+        "description": "Description of the Details switch for a Modern row"
+    },
+    "homeRowDetailsClassicDescription": "Näytä valitun kohteen tiedot Etusivun yläosassa",
+    "@homeRowDetailsClassicDescription": {
+        "description": "Description of the Details switch for a Classic row"
+    },
+    "homeRowImageTypeDescription": "Tämän rivin korttikuva",
+    "@homeRowImageTypeDescription": {
+        "description": "Description of the Image Type tile on one row's settings page"
+    },
+    "homeRowOptions": "Vaihtoehdot",
+    "@homeRowOptions": {
+        "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "homeRowShowOnHome": "Näytä etusivulla",
+    "@homeRowShowOnHome": {
+        "description": "Switch at the top of one row's settings page on TV that turns the row on or off"
+    },
+    "homeRowMusicNote": "Musiikkikokoelmien kansikuvat ovat aina neliönmuotoisia, eikä niissä näy yksityiskohtia. Siksi et voi valita tässä karusellia, kuvatyyppiä tai yksityiskohtia.",
+    "@homeRowMusicNote": {
+        "description": "Note on a music row's settings page"
+    },
+    "homeRowMyMediaNote": "Laitteissani kirjastoruudut näkyvät ilman yksityiskohtia. Siksi et voi valita tässä karusellia, kuvatyyppiä tai yksityiskohtia.",
+    "@homeRowMyMediaNote": {
+        "description": "Note on a My Media row's settings page"
+    },
+    "homeRowMergedNextUpNote": "Rivi on yhdistetty Jatka katsomista kohtaan ja sillä on sama ulkoasu.",
+    "@homeRowMergedNextUpNote": {
+        "description": "Note on the Next Up row's settings page, and its line in the Rows list, while Continue Watching and Next Up are merged into one row"
+    },
+    "setupStyleMarquee": "Marquee",
+    "@setupStyleMarquee": {
+        "description": "Name of the detail layout with tabs ringed with bulbs and a ticket-shaped Play button, offered in the setup wizard"
+    },
+    "setupDetailMarqueeHint": "Otsikon yläpuolella olevat valaistut välilehdet, elokuvalippu toiston käynnistämiseksi sekä oma välilehti sivun jokaiselle osalle.",
+    "@setupDetailMarqueeHint": {
+        "description": "What the Marquee detail screen style gives you"
+    },
+    "marqueeNowShowing": "Nyt esityksessä",
+    "@marqueeNowShowing": {
+        "description": "Small spaced-out label over the title on the Marquee details page, like a cinema sign"
+    },
+    "marqueeDirectorsWriters": "Ohjaajat ja käsikirjoittajat",
+    "@marqueeDirectorsWriters": {
+        "description": "Title of the row of directors and writers in the Cast & Crew tab of the Marquee details page"
+    },
+    "marqueePartOf": "Osa",
+    "@marqueePartOf": {
+        "description": "Title of the row of collections a title belongs to, first row of the Similar tab on the Marquee details page"
+    },
+    "marqueeSeasonEpisode": "S{season} · E{episode}",
+    "@marqueeSeasonEpisode": {
+        "description": "Short season and episode number on the Marquee details page, on the Play ticket and under the logo, like S2 · E3",
+        "placeholders": {
+            "season": {
+                "type": "int"
+            },
+            "episode": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeEpisodeNumber": "E{episode}",
+    "@marqueeEpisodeNumber": {
+        "description": "Short episode number before an episode's name in the Marquee phone episode list, like E4",
+        "placeholders": {
+            "episode": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeDirectPlayYes": "Suora toisto tällä laitteella",
+    "@marqueeDirectPlayYes": {
+        "description": "Chip in the Details tab of the Marquee details page when this device plays the file as it is"
+    },
+    "marqueeEpisodeDetails": "Jakson tiedot",
+    "@marqueeEpisodeDetails": {
+        "description": "Title of the block under a season's episodes on the Marquee details page, with the picked episode's file, streams and Direct Play check"
+    },
+    "marqueeOpenSeason": "Kauden avaus",
+    "@marqueeOpenSeason": {
+        "description": "Tooltip of the button on a season poster of the Marquee details page that opens that season's tab"
+    },
+    "marqueeNowReading": "Lukee parhaillaan",
+    "@marqueeNowReading": {
+        "description": "Kicker above a book's title on the Marquee details page, like 'Now showing' for a film"
+    },
+    "marqueeSeriesBook": "{series}, kirja {number}",
+    "@marqueeSeriesBook": {
+        "description": "Under a book's title on the Marquee details page: its series and its number in it, e.g. 'Dune Chronicles, book 2'",
+        "placeholders": {
+            "series": {
+                "type": "String"
+            },
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeChapterOf": "Luku {number} of {count}",
+    "@marqueeChapterOf": {
+        "description": "Above an audiobook's chapter list on the Marquee details page: the chapter being listened to, e.g. 'Chapter 4 of 32'",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeInTitles": "{count, plural, =1{In 1 title} other{In {count} titles}}",
+    "@marqueeInTitles": {
+        "description": "Kicker over a person's name on the Marquee details page: how many titles of the library they appear in",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeComingSoon": "Tulossa pian",
+    "@marqueeComingSoon": {
+        "description": "Kicker over a title on the Marquee details page when it is not out yet"
+    },
+    "marqueeNotInLibrary": "Ei kirjastossasi",
+    "@marqueeNotInLibrary": {
+        "description": "On the Marquee details page of a title from Seerr that the library does not have, where a library title shows its file"
+    },
+    "marqueeRequestedOn": "Pyydetty {date}",
+    "@marqueeRequestedOn": {
+        "description": "On the Marquee details page of a title from Seerr: when it was requested, e.g. 'Requested Nov 28'",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "marqueeItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+    "@marqueeItemCount": {
+        "description": "How many items a playlist holds, on the Marquee details page (kicker, info line, Play button stub)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeFilmCount": "{count, plural, =1{1 film} other{{count} films}}",
+    "@marqueeFilmCount": {
+        "description": "How many films a collection holds, on the Marquee details page (kicker, info line, Play button stub)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeFilmOf": "{position} / {count}",
+    "@marqueeFilmOf": {
+        "description": "Stub of a collection's Resume button on the Marquee details page: which film Play resumes, e.g. '2 of 3'",
+        "placeholders": {
+            "position": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeInLibrary": "{count} kirjastossasi",
+    "@marqueeInLibrary": {
+        "description": "Info line of a collection on the Marquee details page: how many of its films the library holds, when Seerr lists the others",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeDirectPlayNo": "Tämän laitteen transkoodaus",
+    "@marqueeDirectPlayNo": {
+        "description": "Chip in the Details tab of the Marquee details page when the server has to convert the file for this device, followed by the reason"
+    },
+    "arrangeRows": "Järjestä rivit",
+    "@arrangeRows": {
+        "description": "Switch above the Home rows list on TV. While on, Select turns rows on and off and Left/Right moves them instead of opening each row's page"
+    },
+    "arrangeRowsSubtitle": "Voit kytkeä rivit päälle ja pois päältä sekä siirtää niitä vasen- ja oikea-näppäimillä",
+    "@arrangeRowsSubtitle": {
+        "description": "Subtitle for the Arrange Rows switch"
+    },
+    "shufflePickBadge": "AUTA MINUA VALITSEMAAN",
+    "@shufflePickBadge": {
+        "description": "Help me pick shuffle: label on the pill at the top of the shuffle opened from the nav"
+    },
+    "shufflePickProgress": "Kysymys {current} / {total}",
+    "@shufflePickProgress": {
+        "description": "Help me pick shuffle: which question is showing",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickProgressShort": "{current} / {total}",
+    "@shufflePickProgressShort": {
+        "description": "Help me pick shuffle: short question counter on phones",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickYourAnswers": "VASTAUKSESI",
+    "@shufflePickYourAnswers": {
+        "description": "Help me pick shuffle: heading over the list of questions and answers on TV"
+    },
+    "shufflePickChange": "Muuta",
+    "@shufflePickChange": {
+        "description": "Help me pick shuffle: button beside an answer that reopens its question"
+    },
+    "shufflePickQuestionCaption": "KYSYMYS {number}",
+    "@shufflePickQuestionCaption": {
+        "description": "Help me pick shuffle: small caption above the question",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickTypeTitle": "Elokuva vai sarja?",
+    "@shufflePickTypeTitle": {
+        "description": "Help me pick shuffle: first question"
+    },
+    "shufflePickTypeSub": "Valitse yksi, tai anna sen olla kumpi tahansa.",
+    "@shufflePickTypeSub": {
+        "description": "Help me pick shuffle: hint under the first question"
+    },
+    "shufflePickMovie": "Elokuva",
+    "@shufflePickMovie": {
+        "description": "Help me pick shuffle: answer and answer chip for a movie"
+    },
+    "shufflePickShow": "Sarja",
+    "@shufflePickShow": {
+        "description": "Help me pick shuffle: answer and answer chip for a TV show"
+    },
+    "shufflePickEither": "Kumpi tahansa",
+    "@shufflePickEither": {
+        "description": "Help me pick shuffle: answer that leaves a question open"
+    },
+    "shufflePickAnythingGoes": "Kaikki käy",
+    "@shufflePickAnythingGoes": {
+        "description": "Help me pick shuffle: hint under Either on the movie or show question"
+    },
+    "shufflePickMovieOrShow": "Elokuva tai sarja",
+    "@shufflePickMovieOrShow": {
+        "description": "Help me pick shuffle: answer chip when the user picked Either for movie or show"
+    },
+    "shufflePickMovieCount": "{count, plural, =1{1 movie} other{{count} movies}}",
+    "@shufflePickMovieCount": {
+        "description": "Help me pick shuffle: how many movies a choice holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickShowCount": "{count, plural, =1{1 show} other{{count} shows}}",
+    "@shufflePickShowCount": {
+        "description": "Help me pick shuffle: how many shows a choice holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickTitleCount": "{count, plural, =1{1 title} other{{count} titles}}",
+    "@shufflePickTitleCount": {
+        "description": "Help me pick shuffle: how many movies and shows a library holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickLibraryTitle": "Mikä kirjasto?",
+    "@shufflePickLibraryTitle": {
+        "description": "Help me pick shuffle: library question"
+    },
+    "shufflePickLibrarySubMovies": "Luettelossa on vain kirjastot joissa on elokuvia.",
+    "@shufflePickLibrarySubMovies": {
+        "description": "Help me pick shuffle: hint under the library question after picking a movie"
+    },
+    "shufflePickLibrarySubShows": "Luettelossa on vain kirjastot joissa on sarjoja.",
+    "@shufflePickLibrarySubShows": {
+        "description": "Help me pick shuffle: hint under the library question after picking a show"
+    },
+    "shufflePickLibrarySubBoth": "Luettelossa on vain kirjastot, joissa on elokuvia tai sarjoja.",
+    "@shufflePickLibrarySubBoth": {
+        "description": "Help me pick shuffle: hint under the library question after picking Either"
+    },
+    "shufflePickGenreTitle": "Onko sinulla jotain tiettyä genreä mielessä?",
+    "@shufflePickGenreTitle": {
+        "description": "Help me pick shuffle: genre question"
+    },
+    "shufflePickGenreSub": "Valitse yksi vaihtoehto tai jätä valinta avoimeksi.",
+    "@shufflePickGenreSub": {
+        "description": "Help me pick shuffle: hint under the genre question"
+    },
+    "shufflePickAnyGenre": "Mikä tahansa genre",
+    "@shufflePickAnyGenre": {
+        "description": "Help me pick shuffle: answer that allows every genre"
+    },
+    "shufflePickTimeTitle": "Kuinka paljon aikaa sinulla on?",
+    "@shufflePickTimeTitle": {
+        "description": "Help me pick shuffle: runtime question, asked for movies only"
+    },
+    "shufflePickTimeSub": "Valitsemme vain elokuvia, joita ehdit katsoa.",
+    "@shufflePickTimeSub": {
+        "description": "Help me pick shuffle: hint under the runtime question"
+    },
+    "shufflePickTimeShort": "Alle 90 minuuttia",
+    "@shufflePickTimeShort": {
+        "description": "Help me pick shuffle: runtime answer for short movies"
+    },
+    "shufflePickTimeShortHint": "Jotain lyhyempää",
+    "@shufflePickTimeShortHint": {
+        "description": "Help me pick shuffle: hint under Under 90 minutes"
+    },
+    "shufflePickTimeNormal": "Noin 2 tuntia",
+    "@shufflePickTimeNormal": {
+        "description": "Help me pick shuffle: runtime answer for movies between 90 and 140 minutes"
+    },
+    "shufflePickTimeNormalHint": "Tavallinen elokuvailta",
+    "@shufflePickTimeNormalHint": {
+        "description": "Help me pick shuffle: hint under About 2 hours"
+    },
+    "shufflePickTimeLong": "Eeppistä",
+    "@shufflePickTimeLong": {
+        "description": "Help me pick shuffle: runtime answer for movies over 140 minutes"
+    },
+    "shufflePickTimeLongHint": "Pitkätkin ovat tervetulleita",
+    "@shufflePickTimeLongHint": {
+        "description": "Help me pick shuffle: hint under An epic"
+    },
+    "shufflePickDoesntMatter": "Ei sillä ole väliä",
+    "@shufflePickDoesntMatter": {
+        "description": "Help me pick shuffle: answer or hint that leaves a question open"
+    },
+    "shufflePickAnyLength": "Mikä tahansa pituus",
+    "@shufflePickAnyLength": {
+        "description": "Help me pick shuffle: hint and answer chip when runtime doesn't matter"
+    },
+    "shufflePickSeenTitle": "Oletko nähnyt tämän aiemmin?",
+    "@shufflePickSeenTitle": {
+        "description": "Help me pick shuffle: watched question"
+    },
+    "shufflePickSeenSub": "Pysy uusissa vai palaa vanhaan suosikkiisi.",
+    "@shufflePickSeenSub": {
+        "description": "Help me pick shuffle: hint under the watched question"
+    },
+    "shufflePickSomethingNew": "Jotain uutta",
+    "@shufflePickSomethingNew": {
+        "description": "Help me pick shuffle: answer and chip for titles not watched yet"
+    },
+    "shufflePickSomethingNewHint": "Jota en ole nähnyt",
+    "@shufflePickSomethingNewHint": {
+        "description": "Help me pick shuffle: hint under Something new"
+    },
+    "shufflePickRewatch": "Uudelleenkatselu",
+    "@shufflePickRewatch": {
+        "description": "Help me pick shuffle: answer and chip for titles already watched"
+    },
+    "shufflePickRewatchHint": "Vanha suosikki",
+    "@shufflePickRewatchHint": {
+        "description": "Help me pick shuffle: hint under A rewatch"
+    },
+    "shufflePickSeenOrNot": "Nähty vai ei",
+    "@shufflePickSeenOrNot": {
+        "description": "Help me pick shuffle: answer chip when watched doesn't matter"
+    },
+    "shufflePickProgressTitle": "Jotain uutta vai jatketaanko katsomista?",
+    "@shufflePickProgressTitle": {
+        "description": "Help me pick shuffle: question for shows about whether they were started"
+    },
+    "shufflePickProgressSub": "Aloita uusi sarja tai jatka jo aloittamaasi.",
+    "@shufflePickProgressSub": {
+        "description": "Help me pick shuffle: hint under the show progress question"
+    },
+    "shufflePickStartNew": "Aloita jotain uutta",
+    "@shufflePickStartNew": {
+        "description": "Help me pick shuffle: answer for shows not started yet"
+    },
+    "shufflePickStartNewHint": "Sarjat, joita et ole vielä aloittanut",
+    "@shufflePickStartNewHint": {
+        "description": "Help me pick shuffle: hint under Start something new"
+    },
+    "shufflePickKeepWatching": "Jatka katsomista",
+    "@shufflePickKeepWatching": {
+        "description": "Help me pick shuffle: answer and chip for shows already started"
+    },
+    "shufflePickKeepWatchingHint": "Jatka siitä, mihin jäit",
+    "@shufflePickKeepWatchingHint": {
+        "description": "Help me pick shuffle: hint under Keep watching"
+    },
+    "shufflePickNewOrStarted": "Uusi tai aloitettu",
+    "@shufflePickNewOrStarted": {
+        "description": "Help me pick shuffle: answer chip when show progress doesn't matter"
+    },
+    "shufflePickSurprise": "Yllätä minut",
+    "@shufflePickSurprise": {
+        "description": "Help me pick shuffle: the nav entry that opens it, in the top bar, sidebar and phone hub"
+    },
+    "shufflePickPicked": "SINULLE VALITTU",
+    "@shufflePickPicked": {
+        "description": "Help me pick shuffle: caption above the pick"
+    },
+    "shufflePickClosest": "LÄHIN OSUMA",
+    "@shufflePickClosest": {
+        "description": "Help me pick shuffle: caption above a pick that ignores some answers"
+    },
+    "shufflePickRelaxed": "{count, plural, =1{Mikään vaihtoehto ei vastannut kaikkia vastauksia, joten tässä valinnassa ei oteta huomioon {answers} answer.} other{Mikään vaihtoehto ei vastannut kaikkia vastauksia, joten tässä valinnassa ei oteta huomioon {answers} answers.}}",
+    "@shufflePickRelaxed": {
+        "description": "Help me pick shuffle: note when answers were dropped to find a pick. answers is a list like 'time and genre'",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "answers": {
+                "type": "String"
+            }
+        }
+    },
+    "shufflePickRelaxSeen": "nähnyt sen",
+    "@shufflePickRelaxSeen": {
+        "description": "Help me pick shuffle: names the watched answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxProgress": "uusi tai aloitettu",
+    "@shufflePickRelaxProgress": {
+        "description": "Help me pick shuffle: names the show progress answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxTime": "aika",
+    "@shufflePickRelaxTime": {
+        "description": "Help me pick shuffle: names the runtime answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxGenre": "genre",
+    "@shufflePickRelaxGenre": {
+        "description": "Help me pick shuffle: names the genre answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxLibrary": "kirjasto",
+    "@shufflePickRelaxLibrary": {
+        "description": "Help me pick shuffle: names the library answer inside the note about ignored answers"
+    },
+    "shufflePickAnd": "{first} ja {second}",
+    "@shufflePickAnd": {
+        "description": "Help me pick shuffle: joins two ignored answers in the note",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "shufflePickMoreInfo": "Lisätietoja",
+    "@shufflePickMoreInfo": {
+        "description": "Help me pick shuffle: opens the pick's details page"
+    },
+    "shufflePickNotThisOne": "Ei tämä",
+    "@shufflePickNotThisOne": {
+        "description": "Help me pick shuffle: shows the next pick"
+    },
+    "shufflePickShuffleAgain": "Sekoita uudelleen",
+    "@shufflePickShuffleAgain": {
+        "description": "Help me pick shuffle: picks again when only one title matched"
+    },
+    "shufflePickStartOver": "Aloita alusta",
+    "@shufflePickStartOver": {
+        "description": "Help me pick shuffle: clears the answers and asks again"
+    },
+    "shufflePickCount": "{total, plural, =1{Pick {current} of 1 match} other{Pick {current} of {total} matches}}",
+    "@shufflePickCount": {
+        "description": "Help me pick shuffle: which pick is showing out of every match",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickAlsoFits": "SOPII MYÖS",
+    "@shufflePickAlsoFits": {
+        "description": "Help me pick shuffle: heading over other titles that match"
+    },
+    "shufflePickInProgress": "Käynnissä",
+    "@shufflePickInProgress": {
+        "description": "Help me pick shuffle: badge on a pick the user started"
+    },
+    "shufflePickNothing": "Ei mitään, mistä valita",
+    "@shufflePickNothing": {
+        "description": "Help me pick shuffle: shown when no title matches even after ignoring answers"
+    },
+    "shufflePickLoadFailed": "Tiedostoa ei voitu ladata palvelimelta.",
+    "@shufflePickLoadFailed": {
+        "description": "Help me pick shuffle: shown when a request fails, above a retry button"
     }
 }
