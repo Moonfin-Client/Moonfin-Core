@@ -1061,7 +1061,7 @@ class MediaBarRepository {
       final response = await _client.itemsApi
           .getItems(
             ids: candidates.keys.toList(),
-            fields: 'RecursiveItemCount',
+            fields: 'RecursiveItemCount,UserData',
             enableTotalRecordCount: false,
           )
           .timeout(const Duration(seconds: 15));

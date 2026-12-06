@@ -15,7 +15,8 @@ class MediaBarNewReleaseInfo {
   final int? firstEpisode;
 
   /// How many episodes aired in the window, for singular vs. plural labels.
-  final int episodeCount;
+  /// Null on pre-upgrade cached entries, which fall back to the plural label.
+  final int? episodeCount;
 
   /// Total seasons on the server when the user hasn't started a multi-season
   /// series, shown in place of an episode number.
@@ -29,7 +30,7 @@ class MediaBarNewReleaseInfo {
     this.season = 0,
     this.episode,
     this.firstEpisode,
-    this.episodeCount = 1,
+    this.episodeCount,
     this.seasonCount,
     this.tagline,
   });
@@ -39,7 +40,7 @@ class MediaBarNewReleaseInfo {
     'season': season,
     'episode': ?episode,
     'firstEpisode': ?firstEpisode,
-    if (episodeCount != 1) 'episodeCount': episodeCount,
+    'episodeCount': ?episodeCount,
     'seasonCount': ?seasonCount,
     'tagline': ?tagline,
   };
@@ -55,7 +56,7 @@ class MediaBarNewReleaseInfo {
       season: json['season'] as int? ?? 0,
       episode: json['episode'] as int?,
       firstEpisode: json['firstEpisode'] as int?,
-      episodeCount: json['episodeCount'] as int? ?? 1,
+      episodeCount: json['episodeCount'] as int?,
       seasonCount: json['seasonCount'] as int?,
       tagline: json['tagline'] as String?,
     );

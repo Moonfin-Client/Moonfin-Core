@@ -87,6 +87,22 @@ void main() {
       expect(find.text('NEW EPISODES'), findsOneWidget);
       expect(find.text('2 Seasons'), findsOneWidget);
     });
+
+    testWidgets(
+      'keeps plural New Episodes for pre-upgrade cached entries missing episodeCount',
+      (tester) async {
+        final legacy = MediaBarNewReleaseInfo.fromJson(const {
+          'kind': 'newEpisodes',
+          'season': 2,
+          'episode': 5,
+        })!;
+        await tester.pumpWidget(
+          _wrap(MediaBarNewReleaseLine(release: legacy)),
+        );
+        expect(find.text('NEW EPISODES'), findsOneWidget);
+        expect(find.text('S2 E5'), findsOneWidget);
+      },
+    );
   });
 
   group('loadNewReleases unstarted multi-season check', () {
@@ -109,6 +125,7 @@ void main() {
             .subtract(const Duration(days: 2))
             .toIso8601String();
         final requestedCountIds = <List<String>>[];
+        final requestedCountFields = <String?>[];
 
         final items = _ItemsApi();
         when(
@@ -133,6 +150,7 @@ void main() {
           final ids = args[#ids] as List<String>?;
           if (ids != null) {
             requestedCountIds.add(ids);
+            requestedCountFields.add(args[#fields] as String?);
             return {
               'Items': [
                 {
@@ -217,8 +235,9 @@ void main() {
 
         final releases = await repo.loadNewReleases(slides);
 
-        // Single batched RecursiveItemCount request containing ONLY multi-season shows.
+        // Single batched request with RecursiveItemCount,UserData (for Emby LastPlayedDate).
         expect(requestedCountIds, hasLength(1));
+        expect(requestedCountFields, ['RecursiveItemCount,UserData']);
         expect(
           requestedCountIds.single,
           unorderedEquals([
