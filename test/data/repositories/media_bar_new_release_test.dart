@@ -139,6 +139,58 @@ void main() {
       ]);
       expect(info?.season, 2);
       expect(info?.episode, 6);
+      expect(info?.firstEpisode, 5);
+      expect(info?.episodeCount, 2);
+    });
+
+    test('a single recent episode sets episodeCount to 1 with no range', () {
+      final info = _infoOf([
+        _episode(4, DateTime.utc(2026, 11, 1), number: 3),
+      ]);
+      expect(info?.season, 4);
+      expect(info?.episode, 3);
+      expect(info?.firstEpisode, isNull);
+      expect(info?.episodeCount, 1);
+    });
+
+    test('non-contiguous recent episodes omit firstEpisode', () {
+      final info = _infoOf([
+        _episode(2, DateTime.utc(2026, 10, 23), number: 4),
+        _episode(2, DateTime.utc(2026, 10, 30), number: 6),
+      ]);
+      expect(info?.episode, 6);
+      expect(info?.firstEpisode, isNull);
+      expect(info?.episodeCount, 2);
+    });
+
+    test('out-of-order air dates do not emit a misleading range', () {
+      final info = _infoOf([
+        _episode(2, DateTime.utc(2026, 10, 20), number: 3),
+        _episode(2, DateTime.utc(2026, 10, 25), number: 5),
+        _episode(2, DateTime.utc(2026, 10, 30), number: 4),
+      ]);
+      expect(info?.episode, 4);
+      expect(info?.firstEpisode, isNull);
+      expect(info?.episodeCount, 3);
+    });
+
+    test('on-disk early streaming drops within 7 days of PremiereDate count', () {
+      // PremiereDate 3 days after _now (Nov 2 -> Nov 5), physically on disk.
+      final early = _episode(4, DateTime.utc(2026, 11, 5), number: 3);
+      expect(isRecentlyAiredEpisode(early, now: _now, days: 30), isTrue);
+
+      // Virtual metadata-only episode 3 days ahead still does not count.
+      final virtualEarly = _episode(
+        4,
+        DateTime.utc(2026, 11, 5),
+        number: 3,
+        virtual: true,
+      );
+      expect(isRecentlyAiredEpisode(virtualEarly, now: _now, days: 30), isFalse);
+
+      // Episode more than 7 days in the future still does not count.
+      final farFuture = _episode(4, DateTime.utc(2026, 11, 12), number: 4);
+      expect(isRecentlyAiredEpisode(farFuture, now: _now, days: 30), isFalse);
     });
   });
 }
