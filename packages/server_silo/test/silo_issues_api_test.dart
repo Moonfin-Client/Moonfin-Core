@@ -98,6 +98,20 @@ void main() {
       );
     });
 
+    test('leaves out categories Moonfin has no label for', () {
+      Map<String, dynamic> withCategories(List<Object?> categories) =>
+          _status()..['categories'] = categories;
+
+      final status = SiloIssueStatus.fromJson(
+        withCategories(['video', 'playback', 42, 'other']),
+      );
+      expect(status.categories, ['video', 'other']);
+      expect(
+        SiloIssueStatus.fromJson(withCategories(['playback'])).canReport,
+        isFalse,
+      );
+    });
+
     test('a Silo without issues answers off', () async {
       final status = await _client(FixtureServer({})).issuesApi.status();
       expect(status.canReport, isFalse);

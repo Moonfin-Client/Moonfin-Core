@@ -18,7 +18,7 @@ class SiloIssueStatus {
       state: json['state'] as String? ?? '',
       allowed: json['allowed'] == true,
       categories: categories is List
-          ? categories.whereType<String>().toList(growable: false)
+          ? categories.where(_known.contains).cast<String>().toList()
           : const [],
       sharedWithTracker: json['shared_with_tracker'] == true,
     );
@@ -37,8 +37,18 @@ class SiloIssueStatus {
   final String state;
   final bool allowed;
 
-  /// The categories a report may name, in the server's order: `video`,
-  /// `audio`, `subtitles`, `metadata`, `version`, `other`.
+  /// The categories Moonfin has a label for. Any others a newer server adds
+  /// are left out.
+  static const _known = {
+    'video',
+    'audio',
+    'subtitles',
+    'metadata',
+    'version',
+    'other',
+  };
+
+  /// The categories a report may name, in the server's order.
   final List<String> categories;
 
   /// New reports are also sent, with the reporter's name, to the issue
@@ -120,6 +130,9 @@ class SiloIssuesApi {
           'category': category,
           if (text.isNotEmpty) 'description': text,
         },
+        // The report sheet can't be closed while this waits, so don't hold
+        // it for the client's usual 3 minutes.
+        options: Options(receiveTimeout: const Duration(seconds: 30)),
       );
     } on DioException catch (e) {
       final problem = SiloProblem.of(e);

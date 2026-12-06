@@ -51,14 +51,15 @@ class _SiloReportIssueDialogState extends State<SiloReportIssueDialog> {
   String? _error;
   final _messageController = TextEditingController();
 
-  /// One id per report, so a retry after a lost answer can't file it twice.
-  /// A new category or description is a different report and gets a new id.
-  String _submissionId = const Uuid().v4();
+  /// The last report sent and its id. Sending the same report again after a
+  /// lost answer reuses the id, so Silo doesn't file it twice.
+  String? _sentReport;
+  String _submissionId = '';
 
   @override
   void initState() {
     super.initState();
-    _messageController.addListener(_onEdited);
+    _messageController.addListener(_clearError);
   }
 
   @override
@@ -67,15 +68,7 @@ class _SiloReportIssueDialogState extends State<SiloReportIssueDialog> {
     super.dispose();
   }
 
-  String _lastText = '';
-
-  /// A changed description is a new report. Cursor and selection moves
-  /// notify too, and keep the id.
-  void _onEdited() {
-    final text = _messageController.text;
-    if (text == _lastText) return;
-    _lastText = text;
-    _submissionId = const Uuid().v4();
+  void _clearError() {
     if (_error != null) setState(() => _error = null);
   }
 
@@ -83,6 +76,11 @@ class _SiloReportIssueDialogState extends State<SiloReportIssueDialog> {
 
   Future<void> _submit() async {
     if (_submitting) return;
+    final report = '$_category\n${_messageController.text.trim()}';
+    if (report != _sentReport) {
+      _sentReport = report;
+      _submissionId = const Uuid().v4();
+    }
     setState(() {
       _submitting = true;
       _error = null;
@@ -239,7 +237,6 @@ class _SiloReportIssueDialogState extends State<SiloReportIssueDialog> {
     return FocusableWrapper(
       autofocus: autofocus,
       onSelect: () => setState(() {
-        if (_category != value) _submissionId = const Uuid().v4();
         _category = value;
         _error = null;
       }),
