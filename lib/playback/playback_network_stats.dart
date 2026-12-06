@@ -31,12 +31,16 @@ class PlaybackNetworkStats {
   /// Times playback stalled to buffer this item, seeks left out.
   final int? rebuffers;
 
-  /// Bytes a disk buffer holds past what memory holds, and its size. Null
-  /// without one. It keeps downloading while paused, which is why it's shown.
+  /// Bytes a disk buffer holds past the engine's loading position, and the
+  /// disk buffer's size. Null without one. The memory buffer ends where the
+  /// engine is loading, so these bytes come after [bufferedBytes]: the two add
+  /// up to everything stored ahead of the play position. It keeps downloading
+  /// while paused, which is why it's shown.
   final int? diskBufferedBytes;
   final int? diskBufferCapacity;
 
-  /// [diskBufferedBytes] as play time, from the source's average bitrate.
+  /// [diskBufferedBytes] as play time, from the source's average bitrate. Comes
+  /// after [bufferAhead] in the same way.
   final Duration? diskBufferAhead;
 }
 

@@ -18,23 +18,24 @@ internal object BufferAheadPlan {
     private const val MIN_DISK_BYTES = 16L * 1024 * 1024
 
     /**
-     * 0 when memory already covers [seconds]. [bitrate] is the server's figure
-     * for the source in bits per second. [storageCap] is the share of free
-     * storage the ring may take.
+     * 0 when memory already covers [seconds], or when what's left of the
+     * stream past the open, [remaining] bytes, is too little to need a ring.
+     * [bitrate] is the server's figure for the source in bits per second.
+     * [storageCap] is the share of free storage the ring may take.
      */
     fun diskBytes(
         seconds: Int,
-        contentLength: Long,
+        remaining: Long,
         bitrate: Long,
         memoryBytes: Long,
         storageCap: Long,
     ): Long {
-        if (seconds == 0 || contentLength <= 0 || storageCap <= 0) return 0
+        if (seconds == 0 || remaining <= 0 || storageCap <= 0) return 0
         val wanted = if (seconds == WHOLE) {
-            contentLength
+            remaining
         } else {
             if (bitrate <= 0) return 0
-            seconds * bitrate / 8 - memoryBytes
+            minOf(seconds * bitrate / 8 - memoryBytes, remaining)
         }
         val bytes = minOf(wanted, storageCap)
         return if (bytes < MIN_DISK_BYTES) 0 else bytes
@@ -45,7 +46,8 @@ internal object BufferAheadPlan {
  * Feeds the main progressive stream to Media3 through a ring file that a
  * background download keeps filled up to the buffer-ahead choice, so the
  * read-ahead isn't capped by the heap. Bounded reads, streams of unknown
- * length and choices memory already covers go straight to [upstream].
+ * length, opens too short to need a ring and choices memory already covers
+ * go straight to [upstream].
  */
 internal class BufferAheadSource(
     private val upstream: DataSource.Factory,
@@ -65,7 +67,10 @@ internal class BufferAheadSource(
     /** The live ring's size in bytes, or 0 when none has started. */
     fun ringCapacity(): Long = synchronized(lock) { ring?.capacity ?: 0 }
 
-    /** Bytes the ring holds past the player's read position, 0 without one. */
+    /**
+     * Bytes the ring holds past the player's loading position, 0 without one.
+     * Media3's memory buffer ends at that position, so the two add up.
+     */
     fun ringAheadBytes(): Long = synchronized(lock) { ring?.aheadBytes() ?: 0 }
 
     fun close() {
@@ -76,6 +81,68 @@ internal class BufferAheadSource(
         }
     }
 
+    /** A cursor in the live ring at [spec]'s position, or null when it doesn't hold it. */
+    private fun attachToRing(spec: DataSpec): Pair<BufferAheadRing, BufferAheadRing.Cursor>? = synchronized(lock) {
+        val current = ring?.takeIf { it.uri == spec.uri } ?: return null
+        current.attach(spec.position)?.let { current to it }
+    }
+
+    /**
+     * A new ring for [source], already open at [spec] with [length] bytes
+     * left, with a cursor for its first reader. Attached under the lock, so
+     * no other open can replace the ring before its reader holds it. Null
+     * when this open should be read directly. Throws when the ring file
+     * can't be set up; [source] is left open either way.
+     */
+    private fun startRing(
+        spec: DataSpec,
+        length: Long,
+        source: DataSource,
+        listeners: List<TransferListener>,
+    ): Pair<BufferAheadRing, BufferAheadRing.Cursor>? =
+        synchronized(lock) {
+            if (closed) return null
+            // A short read, such as a container index near the end of the
+            // file, doesn't need a ring and mustn't cost the one playback is
+            // filling. Sized as if storage were free, so the old ring's file
+            // doesn't decide it.
+            if (BufferAheadPlan.diskBytes(seconds, length, bitrate, memoryBytes, Long.MAX_VALUE) == 0L) {
+                Log.i(TAG, "open at ${spec.position}: $length bytes left, read directly")
+                return null
+            }
+            val current = ring
+            if (current != null && current.readers() > 0) {
+                // Another load is still reading it.
+                Log.i(TAG, "open at ${spec.position}: ring in use, read directly")
+                return null
+            }
+            // The old ring goes first so its file doesn't count against the
+            // storage share the new one is sized from.
+            current?.close()
+            ring = null
+            val disk = BufferAheadPlan.diskBytes(
+                seconds,
+                length,
+                bitrate,
+                memoryBytes,
+                runCatching(storageCap).getOrDefault(0),
+            )
+            // On logcat because the app's own log isn't readable over adb.
+            Log.i(TAG, "open at ${spec.position}: length=$length disk=$disk")
+            if (disk == 0L) return null
+            dir.mkdirs()
+            val file = File.createTempFile("ring", ".bin", dir)
+            val next = try {
+                BufferAheadRing(file, disk, source, spec, spec.position + length, upstream, listeners)
+            } catch (e: IOException) {
+                file.delete()
+                throw e
+            }
+            ring = next
+            // A new ring starts at this position, so it always holds it.
+            next to checkNotNull(next.attach(spec.position))
+        }
+
     private companion object {
         const val TAG = "BufferAhead"
     }
@@ -85,6 +152,7 @@ internal class BufferAheadSource(
         private var openUri: Uri? = null
         private var direct: DataSource? = null
         private var reading: BufferAheadRing? = null
+        private var cursor: BufferAheadRing.Cursor? = null
         private var position = 0L
         // Matroska parsing reads a few bytes at a time, hundreds of reads per
         // MB. They're served from this copy of the ring instead of each taking
@@ -98,59 +166,41 @@ internal class BufferAheadSource(
         }
 
         override fun open(dataSpec: DataSpec): Long {
+            release()
             openUri = dataSpec.uri
-            windowLength = 0
             val unbounded = dataSpec.length == C.LENGTH_UNSET.toLong()
-            val current = synchronized(lock) { ring }
-            if (unbounded && current != null && current.uri == dataSpec.uri &&
-                current.covers(dataSpec.position)
-            ) {
-                reading = current
-                position = dataSpec.position
-                current.moveReader(position)
-                Log.i(TAG, "open at ${dataSpec.position}: from ring")
-                return current.length - position
+            if (unbounded) {
+                attachToRing(dataSpec)?.let { (current, attached) ->
+                    reading = current
+                    cursor = attached
+                    position = dataSpec.position
+                    Log.i(TAG, "open at ${dataSpec.position}: from ring")
+                    return current.length - position
+                }
             }
             val source = upstream.createDataSource()
             // Media3's bandwidth meter counts a transfer from its start, so it
             // has to be listening before the open.
             listeners.forEach(source::addTransferListener)
             val length = source.open(dataSpec)
-            synchronized(lock) {
-                val disk = if (!unbounded || length == C.LENGTH_UNSET.toLong() || closed) {
-                    0
-                } else {
-                    // The old ring goes first so its file doesn't count
-                    // against the storage share the new one is sized from.
-                    ring?.close()
-                    ring = null
-                    BufferAheadPlan.diskBytes(
-                        seconds,
-                        dataSpec.position + length,
-                        bitrate,
-                        memoryBytes,
-                        runCatching(storageCap).getOrDefault(0),
-                    )
-                }
-                // On logcat because the app's own log isn't readable over adb.
-                Log.i(TAG, "open at ${dataSpec.position}: unbounded=$unbounded length=$length disk=$disk")
-                if (disk > 0) {
-                    dir.mkdirs()
-                    val next = BufferAheadRing(
-                        File.createTempFile("ring", ".bin", dir),
-                        disk,
-                        source,
-                        dataSpec,
-                        dataSpec.position + length,
-                        upstream,
-                    )
-                    ring = next
-                    reading = next
-                    position = dataSpec.position
-                    return length
+            val next = if (!unbounded || length == C.LENGTH_UNSET.toLong()) {
+                null
+            } else {
+                try {
+                    startRing(dataSpec, length, source, listeners.toList())
+                } catch (e: IOException) {
+                    // No ring, but the stream is open and plays without one.
+                    Log.w(TAG, "open at ${dataSpec.position}: ring setup failed, read directly", e)
+                    null
                 }
             }
-            direct = source
+            if (next == null) {
+                direct = source
+                return length
+            }
+            reading = next.first
+            cursor = next.second
+            position = dataSpec.position
             return length
         }
 
@@ -158,10 +208,11 @@ internal class BufferAheadSource(
             if (length == 0) return 0
             direct?.let { return it.read(buffer, offset, length) }
             val ring = reading ?: throw IOException("Buffer ahead reader isn't open")
+            val cursor = cursor ?: throw IOException("Buffer ahead ring closed")
             var at = position - windowStart
             if (at < 0 || at >= windowLength) {
                 val target = window ?: ByteArray(BufferAheadRing.WINDOW_BYTES).also { window = it }
-                val read = ring.read(position, target, 0, target.size)
+                val read = ring.read(cursor, position, target, 0, target.size)
                 if (read == C.RESULT_END_OF_INPUT) return read
                 windowStart = position
                 windowLength = read
@@ -170,6 +221,9 @@ internal class BufferAheadSource(
             val count = minOf(length, windowLength - at.toInt())
             System.arraycopy(window!!, at.toInt(), buffer, offset, count)
             position += count
+            // What the window has handed out is no longer needed from the
+            // ring, so the stats and the download's room follow it.
+            cursor.position = position
             return count
         }
 
@@ -181,17 +235,23 @@ internal class BufferAheadSource(
         override fun close() {
             val source = direct
             direct = null
+            release()
+            source?.close()
+        }
+
+        private fun release() {
+            cursor?.let { reading?.detach(it) }
+            cursor = null
             reading = null
             windowLength = 0
-            source?.close()
         }
     }
 }
 
 /**
  * A fixed size file used as a ring: content byte p lives at p % capacity.
- * One thread downloads ahead, never more than [capacity] past the reader, so
- * the reader's bytes are never overwritten.
+ * One thread downloads ahead, never more than [capacity] past the slowest
+ * reader, so no reader's bytes are overwritten.
  */
 internal class BufferAheadRing(
     private val file: File,
@@ -200,27 +260,47 @@ internal class BufferAheadRing(
     private val spec: DataSpec,
     val length: Long,
     private val upstream: DataSource.Factory,
+    // Media3's bandwidth meter, for the connections the ring opens itself.
+    private val listeners: List<TransferListener> = emptyList(),
     private val errorTimeoutMs: Long = ERROR_TIMEOUT_MS,
     // Tests swap in a file that fails writes.
     private val output: RandomAccessFile = RandomAccessFile(file, "rw"),
 ) {
+    /** A reader's place in the ring. */
+    class Cursor internal constructor(start: Long) {
+        // Volatile rather than locked: it moves on every small read.
+        @Volatile
+        var position = start
+    }
+
     val uri: Uri get() = spec.uri
 
     private val lock = Object()
     // Plain files, not a FileChannel: Media3 interrupts its loader thread to
     // cancel a load, and an interrupt during a channel read closes the
     // channel for good. Writes never sync, so they stay in the page cache.
-    private val input = RandomAccessFile(file, "r")
+    private val input = try {
+        RandomAccessFile(file, "r")
+    } catch (e: IOException) {
+        runCatching { output.close() }
+        throw e
+    }
     private val origin = spec.position
     private var frontier = spec.position
-    private var reader = spec.position
+    private val cursors = mutableListOf<Cursor>()
+    // Where the last reader left off, while none is attached.
+    private var lastReader = spec.position
     private var end = length
     private var error: IOException? = null
     private var errorSinceMs = 0L
+    // The chunk being downloaded: bytes from frontier that have arrived but
+    // aren't in the file yet. A reader waiting at the frontier takes them
+    // from here, so a socket read that then blocks can't hold them back.
+    private val chunk = ByteArray(CHUNK.toInt())
+    private var chunkFilled = 0
     // Volatile so the download sees a close between socket reads.
     @Volatile
     private var closed = false
-    @Volatile
     private var readerWaiting = false
     private var downloaderWaiting = false
     // For the throughput line on logcat.
@@ -233,36 +313,44 @@ internal class BufferAheadRing(
         start()
     }
 
-    fun covers(position: Long): Boolean = synchronized(lock) {
+    /** A cursor at [position], or null when the ring doesn't hold it. */
+    fun attach(position: Long): Cursor? = synchronized(lock) {
         // A write in flight may be overwriting up to CHUNK bytes past the
         // oldest kept byte, so those don't count as kept.
-        !closed && position >= maxOf(origin, frontier - capacity + CHUNK) &&
+        val covered = !closed && position >= maxOf(origin, frontier - capacity + CHUNK) &&
             position <= frontier + SLACK_BYTES
+        if (!covered) return null
+        Cursor(position).also {
+            cursors += it
+            lock.notifyAll()
+        }
     }
 
-    // The reader waiting past the frontier holds nothing ahead.
-    fun aheadBytes(): Long = synchronized(lock) { maxOf(0, frontier - reader) }
-
-    fun moveReader(position: Long) = synchronized(lock) {
-        reader = position
+    fun detach(cursor: Cursor) = synchronized(lock) {
+        if (cursors.remove(cursor) && cursors.isEmpty()) lastReader = cursor.position
         lock.notifyAll()
     }
 
+    fun readers(): Int = synchronized(lock) { cursors.size }
+
+    // A reader waiting past the frontier holds nothing ahead.
+    fun aheadBytes(): Long = synchronized(lock) { maxOf(0, frontier - readerPosition()) }
+
     /**
-     * Up to [length] bytes at [position]. Waits for the download to reach
-     * it, through the download's own retries, and fails only once the
-     * download has been failing for [errorTimeoutMs].
+     * Up to [length] bytes at [position] for [cursor]. Waits for the download
+     * to reach it, through the download's own retries, and fails only once
+     * the download has been failing for [errorTimeoutMs].
      */
-    fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
+    fun read(cursor: Cursor, position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
         val available: Long
         synchronized(lock) {
-            reader = position
+            cursor.position = position
             // Reads come a window at a time, so each one frees enough room
             // to be worth waking the download for.
             if (downloaderWaiting) lock.notifyAll()
             try {
-                if (position >= frontier && frontier < end && !closed) readerStalls++
-                while (!closed && position >= frontier && frontier < end && !errorExpired()) {
+                if (position >= reachable() && frontier < end && !closed) readerStalls++
+                while (!closed && position >= reachable() && frontier < end && !errorExpired()) {
                     readerWaiting = true
                     lock.wait(WAIT_MS)
                 }
@@ -274,10 +362,19 @@ internal class BufferAheadRing(
             }
             if (closed) throw IOException("Buffer ahead ring closed")
             if (position >= end) return C.RESULT_END_OF_INPUT
-            if (position >= frontier) throw error ?: IOException("Buffer ahead starved")
-            // The download never runs more than a ring past the reader, so only
-            // a position behind it can have been overwritten.
+            // The download never runs more than a ring past the slowest
+            // reader, so only a position behind it can have been overwritten.
             if (position < frontier - capacity) throw IOException("Buffer ahead data overwritten")
+            if (position >= frontier) {
+                if (position >= reachable()) throw error ?: IOException("Buffer ahead starved")
+                // Arrived, not written yet. The download only appends past
+                // chunkFilled and resets it under this lock, so these bytes
+                // hold still while they're copied.
+                val at = (position - frontier).toInt()
+                val count = minOf(length, chunkFilled - at)
+                System.arraycopy(chunk, at, buffer, offset, count)
+                return count
+            }
             available = frontier - position
         }
         val ringOffset = position % capacity
@@ -302,12 +399,17 @@ internal class BufferAheadRing(
 
     private fun nowMs(): Long = System.nanoTime() / 1_000_000
 
+    // Under lock.
+    private fun readerPosition(): Long = cursors.minOfOrNull { it.position } ?: lastReader
+
+    // Under lock: the first byte no reader can have yet.
+    private fun reachable(): Long = frontier + chunkFilled
+
     private fun errorExpired(): Boolean =
         error != null && nowMs() - errorSinceMs >= errorTimeoutMs
 
     private fun download(first: DataSource) {
         var source: DataSource? = first
-        val buffer = ByteArray(CHUNK.toInt())
         var failures = 0
         try {
             while (true) {
@@ -315,14 +417,16 @@ internal class BufferAheadRing(
                 val room: Long
                 synchronized(lock) {
                     downloaderWaiting = true
-                    while (!closed && frontier < end && frontier - reader >= capacity) {
+                    while (!closed && frontier < end && frontier - readerPosition() >= capacity) {
                         report()
                         lock.wait(WAIT_MS)
                     }
                     downloaderWaiting = false
                     report()
                     from = frontier
-                    room = if (closed || frontier >= end) 0 else capacity - (frontier - reader)
+                    // A reader can be past the frontier after taking bytes
+                    // whose write then failed, so it never adds room.
+                    room = if (closed || frontier >= end) 0 else capacity - maxOf(0, frontier - readerPosition())
                 }
                 if (room <= 0) return
                 val want = minOf(room, CHUNK, capacity - from % capacity).toInt()
@@ -331,39 +435,47 @@ internal class BufferAheadRing(
                 var failure: IOException? = null
                 try {
                     val open = source ?: upstream.createDataSource().also {
+                        listeners.forEach(it::addTransferListener)
                         source = it
                         it.open(spec.buildUpon().setPosition(from).setLength(C.LENGTH_UNSET.toLong()).build())
                     }
                     // A socket read gives a few KB, and one write per chunk
-                    // costs far less than one per read. A reader waiting at
-                    // the frontier gets what has arrived instead.
+                    // costs far less than one per read. Each read is published
+                    // to a waiting reader straight away instead.
                     while (filled < want && !closed) {
-                        val read = open.read(buffer, filled, want - filled)
+                        val read = open.read(chunk, filled, want - filled)
                         if (read == C.RESULT_END_OF_INPUT) {
                             ended = true
                             break
                         }
                         filled += read
-                        if (readerWaiting) break
+                        synchronized(lock) {
+                            chunkFilled = filled
+                            // Bytes arriving are progress, whatever failed before.
+                            if (error != null) errorSinceMs = nowMs()
+                            if (readerWaiting) lock.notifyAll()
+                        }
                     }
                 } catch (e: IOException) {
                     failure = e
                 }
+                var written = filled
                 try {
-                    if (filled > 0) {
+                    if (written > 0) {
                         output.seek(from % capacity)
-                        output.write(buffer, 0, filled)
+                        output.write(chunk, 0, written)
                     }
                 } catch (e: IOException) {
                     // Nothing was kept, so this isn't the end yet: retry
                     // from the same place instead of ending short.
-                    filled = 0
+                    written = 0
                     ended = false
                     failure = failure ?: e
                 }
                 synchronized(lock) {
                     if (closed) return
-                    frontier = from + filled
+                    frontier = from + written
+                    chunkFilled = 0
                     if (ended) end = frontier
                     if (failure == null) {
                         error = null
@@ -396,12 +508,13 @@ internal class BufferAheadRing(
         val now = nowMs()
         val elapsed = now - reportAtMs
         if (elapsed < REPORT_MS) return
+        val reader = readerPosition()
         Log.i(
             TAG,
             "ring: download ${(frontier - reportFrontier) * 8 / 1000 / elapsed} Mbit/s, " +
                 "read ${(reader - reportReader) * 8 / 1000 / elapsed} Mbit/s, " +
                 "ahead ${maxOf(0, frontier - reader) / MB} of ${capacity / MB} MB, " +
-                "reader stalls $readerStalls, error ${error?.javaClass?.simpleName}",
+                "readers ${cursors.size}, reader stalls $readerStalls, error ${error?.javaClass?.simpleName}",
         )
         reportAtMs = now
         reportFrontier = frontier
