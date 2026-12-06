@@ -1,0 +1,441 @@
+/// The input lane: the stick's keyboard and gamepads onto the Selkies wire.
+///
+/// The web client's input is one object per page (`web/selkies-web-core/lib/
+/// input.ts`); this is its native twin for the data channel the server opens
+/// without a label. Keyboard rides `kd`/`ku`/`kh`, pads ride
+/// `js,c`/`js,d`/`js,b`/`js,a`/`js,h`. Cadences and the deadzone mirror the
+/// web client: key heartbeats every 100 ms while anything is held, pad
+/// heartbeats the same while any control is away from rest, sticks within
+/// 0.05 of center snapped to center. The numpad state follows the keyboard's
+/// numlock as [HardwareKeyboard] reports it, the same source the web client
+/// reads.
+///
+/// Pads come from the `gamepads` package's normalized events on every
+/// platform (flutter-gamepad-ref is the reference): one vocabulary, unique
+/// per-pad ids and the analog axes the wire's standard pad has. The slots
+/// those pads drive are the ones the server grants this client (its
+/// `AUTH_SUCCESS`/`ROLE_UPDATE` verdict, one-based there, zero-based here).
+/// A slot is a resource: a pad takes the lowest free one when it first acts,
+/// keeps it while it is present, and hands it back when it leaves. So a pad
+/// that arrives after the game started still joins if a slot is advertised,
+/// and a replacement pad lands on the slot the dead one held.
+library;
+
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:gamepads/gamepads.dart';
+
+import 'hardware_keys.dart';
+import 'native_stream_diag.dart';
+import 'selkies_wire.dart';
+
+/// One pad on the wire: the slot it holds and what was last sent, so the
+/// channel sees changes, not echoes.
+///
+/// Buttons and axes keep separate last-sent maps on purpose: the wire's index
+/// spaces overlap (buttons 0-3 are A/B/X/Y, axes 0-3 are the four stick
+/// directions), so one shared map would dedupe a face-button press against a
+/// stick's deflection at the same index and swallow it.
+class _PadLane {
+  _PadLane(this.deviceId);
+
+  final String deviceId;
+
+  /// The granted wire slot this pad drives, or null while it waits for one.
+  int? slot;
+
+  final Map<int, double> _buttons = {};
+  final Map<int, double> _axes = {};
+
+  double take(int control, double value, {required bool axis}) =>
+      (axis ? _axes : _buttons)[control] ?? -2;
+
+  void mark(int control, double value, {required bool axis}) {
+    (axis ? _axes : _buttons)[control] = value;
+  }
+
+  /// Every control this lane has sent, with its kind.
+  Iterable<(int, bool)> get sent => [
+        for (final control in _buttons.keys) (control, false),
+        for (final control in _axes.keys) (control, true),
+      ];
+
+  /// Controls away from rest, for the held-pad heartbeat.
+  int get offRest =>
+      _buttons.values.where((v) => v != 0).length +
+      _axes.values.where((v) => v != 0).length;
+}
+
+/// Drives the Selkies input wire from the stick's physical controls.
+///
+/// Give it one sink that takes wire lines (the input data channel's writer).
+/// [start] arms the keyboard listener and the roster sweep; [dispose]
+/// releases everything the server believes is still held, so a torn-down
+/// session leaves the game's keys up and its pads at rest.
+class NativeStreamInput {
+  // A function literal is a syntax error in an initializer list, hence the
+  // tear-off.
+  NativeStreamInput(
+    this._send, {
+    bool Function()? numLock,
+    Future<Iterable<String>> Function()? listPadIds,
+    void Function(int pads)? onPadsPresent,
+    // ignore: prefer_initializing_formals
+  })  : _numLockOn = numLock ?? _numLockOnDefault,
+        _listPadIds = listPadIds ?? _padIdsFromPlugin,
+        // ignore: prefer_initializing_formals
+        _onPadsPresent = onPadsPresent;
+
+  /// The numpad state as [HardwareKeyboard] reports it, the same source the
+  /// web client reads from the browser.
+  static bool _numLockOnDefault() =>
+      HardwareKeyboard.instance.lockModesEnabled.contains(KeyboardLockMode.numLock);
+
+  /// The connected pads' ids from the `gamepads` package's roster, which the
+  /// event stream reports against.
+  static Future<Iterable<String>> _padIdsFromPlugin() async =>
+      [for (final pad in await Gamepads.list()) pad.id];
+
+  /// One wire line for the input data channel.
+  final void Function(String line) _send;
+
+  final bool Function() _numLockOn;
+  final Future<Iterable<String>> Function() _listPadIds;
+
+  /// Told how many pads have acted, after each new one and on every sweep. A
+  /// host with more pads than the server granted this client slots uses it to
+  /// ask for the rest; the sweep repeats the count so a refused ask can be
+  /// made again without a timer of its own.
+  final void Function(int pads)? _onPadsPresent;
+
+  late final KeyEventCallback _keyHandler = _onKey;
+
+  static const Duration _beat = Duration(milliseconds: 100);
+  static const Duration _padSweepEvery = Duration(seconds: 2);
+  static const int _maxPads = 4;
+  static const double _stickDeadzone = 0.05;
+
+  // The standard-layout button index of each normalized button; null where
+  // the standard pad has no lane (the touchpad).
+  static const Map<GamepadButton, int> _buttonStd = {
+    GamepadButton.a: 0,
+    GamepadButton.b: 1,
+    GamepadButton.x: 2,
+    GamepadButton.y: 3,
+    GamepadButton.leftBumper: 4,
+    GamepadButton.rightBumper: 5,
+    GamepadButton.back: 8,
+    GamepadButton.start: 9,
+    GamepadButton.leftStick: 10,
+    GamepadButton.rightStick: 11,
+    GamepadButton.dpadUp: 12,
+    GamepadButton.dpadDown: 13,
+    GamepadButton.dpadLeft: 14,
+    GamepadButton.dpadRight: 15,
+    // The W3C standard layout's Menu/Guide slot, index 16.
+    GamepadButton.home: 16,
+  };
+
+  static const Map<GamepadAxis, int> _axisStd = {
+    GamepadAxis.leftStickX: 0,
+    GamepadAxis.leftStickY: 1,
+    GamepadAxis.rightStickX: 2,
+    GamepadAxis.rightStickY: 3,
+  };
+
+  /// The standard layout's triggers are buttons 6 and 7 with analog values;
+  /// the axis of the same name carries the travel, the button edge only the
+  /// threshold, so the axis is what the wire gets.
+  static const Map<GamepadAxis, int> _triggerAxisStd = {
+    GamepadAxis.leftTrigger: 6,
+    GamepadAxis.rightTrigger: 7,
+  };
+
+  static const Set<GamepadButton> _triggerButtons = {
+    GamepadButton.leftTrigger,
+    GamepadButton.rightTrigger,
+  };
+
+  /// Held keys in press order, keyed by identity so a second down on the
+  /// same key is not re-sent.
+  final Map<PhysicalKeyboardKey, int> _held = {};
+  Timer? _keyBeat;
+
+  /// Pads by device id, in the order they first acted.
+  final Map<String, _PadLane> _pads = {};
+  Timer? _padSweep;
+  Timer? _padBeat;
+  bool _sweeping = false;
+
+  /// The wire slots this client may drive, zero-based, in the server's grant
+  /// order. Until a verdict says otherwise every slot is fair game; a pad
+  /// past the grant waits without driving anything, as the web client's pads
+  /// do when their token holds no slot for them.
+  List<int> _slots = const [0, 1, 2, 3];
+
+  /// How many pads have acted this session, capped at the wire's four. Pads
+  /// that never act (a TV's phantom roster entries) never count.
+  int get padsPresent => _pads.length;
+
+  bool _armed = false;
+
+  /// Arms the listeners, the roster sweep and the heartbeats. Idempotent;
+  /// pads are fed by [padNormalized] as the host's stream delivers them.
+  void start() {
+    if (_armed) return;
+    _armed = true;
+    diag('input: start');
+    HardwareKeyboard.instance.addHandler(_keyHandler);
+    _padSweep ??= Timer.periodic(_padSweepEvery, (_) {
+      unawaited(sweepPads());
+    });
+  }
+
+  /// Cancels everything and releases what the server believes is held.
+  Future<void> dispose() async {
+    _armed = false;
+    HardwareKeyboard.instance.removeHandler(_keyHandler);
+    _keyBeat?.cancel();
+    _keyBeat = null;
+    _padSweep?.cancel();
+    _padSweep = null;
+    _padBeat?.cancel();
+    _padBeat = null;
+    for (final keysym in _held.values.toList()) {
+      _send(keyUp(keysym));
+    }
+    _held.clear();
+    for (final pad in _pads.values) {
+      _releasePad(pad);
+    }
+    _pads.clear();
+  }
+
+  /// The key handler attached to [HardwareKeyboard]; exposed so a test can
+  /// drive it without a bound keyboard.
+  bool handleKeyEvent(KeyEvent event) => _onKey(event);
+
+  bool _onKey(KeyEvent event) {
+    if (event is KeyRepeatEvent) return false; // The heartbeats carry the hold.
+    final physical = event.physicalKey;
+    final code = aospKeyCodeByKey[physical];
+    if (code == null) return false;
+    // wireKeysym applies the numpad rewrite the web client does at send time.
+    final keysym = wireKeysym(code, numLockOn: _numLockOn());
+    if (keysym == null) return false;
+    diag('key: ${event.runtimeType} $physical -> $keysym');
+    if (event is KeyDownEvent) {
+      if (_held.containsKey(physical)) return false;
+      _held[physical] = keysym;
+      _send(keyDown(keysym));
+      _keyBeat ??= Timer.periodic(_beat, _keyHeartbeat);
+    } else if (event is KeyUpEvent) {
+      if (!_held.containsKey(physical)) return false;
+      _held.remove(physical);
+      _send(keyUp(keysym));
+      if (_held.isEmpty) {
+        _keyBeat?.cancel();
+        _keyBeat = null;
+      }
+    }
+    return false;
+  }
+
+  void _keyHeartbeat(Timer _) {
+    if (_held.isEmpty) {
+      _keyBeat?.cancel();
+      _keyBeat = null;
+      return;
+    }
+    _send(keyHeartbeat(_held.values.toList()));
+  }
+
+  /// A normalized pad event from the `gamepads` package: the one contract
+  /// every platform's pads arrive on.
+  void padNormalized(NormalizedGamepadEvent event) {
+    final lane = _adopt(event.gamepadId);
+    if (lane == null) return; // Beyond the pad limit.
+    final button = event.button;
+    diag('pad event: ${event.gamepadId} '
+        '${button != null ? 'button:$button' : 'axis:${event.axis}'}=${event.value}');
+    if (button != null) {
+      if (_triggerButtons.contains(button)) return; // The axis carries it.
+      final index = _buttonStd[button];
+      if (index == null) return;
+      _padChange(lane, index, event.value, axis: false);
+      return;
+    }
+    final axis = event.axis;
+    if (axis == null) return;
+    final trigger = _triggerAxisStd[axis];
+    if (trigger != null) {
+      _padChange(lane, trigger, event.value, axis: false);
+      return;
+    }
+    final index = _axisStd[axis];
+    if (index == null) return;
+    var value = event.value;
+    if (value.abs() < _stickDeadzone) value = 0;
+    _padChange(lane, index, value, axis: true);
+  }
+
+  /// Applies the server's grant: the zero-based wire slots this client may
+  /// drive, in the order pads take them. A pad whose slot moved is
+  /// re-announced; one that lost its slot is retired for now.
+  void setSlots(List<int> slots) {
+    if (slots.length == _slots.length &&
+        Iterable<int>.generate(slots.length)
+            .every((i) => slots[i] == _slots[i])) {
+      return;
+    }
+    _slots = List<int>.unmodifiable(slots);
+    diag('slots granted: $_slots');
+    _assignSlots(remap: true);
+  }
+
+  /// The roster sweep: a pad the plugin no longer lists is gone (battery,
+  /// range, unplug), so its held controls are released, its slot is handed
+  /// back, and any waiting pad takes it. A roster that cannot be read keeps
+  /// the lanes as they are.
+  Future<void> sweepPads() async {
+    if (_sweeping || !_armed) return;
+    _sweeping = true;
+    try {
+      final present = (await _listPadIds()).toSet();
+      for (final lane in _pads.values.toList()) {
+        if (present.contains(lane.deviceId)) continue;
+        diag('pad gone: ${lane.deviceId}');
+        _releasePad(lane);
+        _pads.remove(lane.deviceId);
+      }
+      _assignSlots();
+      _onPadsPresent?.call(_pads.length);
+    } catch (_) {
+      // Unknown presence: keep what is holding a slot.
+    } finally {
+      _sweeping = false;
+    }
+  }
+
+  /// Returns every control to rest without retiring any pad, so an overlay
+  /// that takes the controllers cannot leave a button held in a game.
+  void releasePads() {
+    for (final pad in _pads.values) {
+      if (pad.slot == null) continue;
+      for (final (control, axis) in pad.sent.toList()) {
+        _padChange(pad, control, 0, axis: axis);
+      }
+    }
+  }
+
+  void _padChange(_PadLane lane, int control, double value,
+      {required bool axis}) {
+    if (lane.slot == null) return; // Waiting for a slot: drives nothing.
+    final sent = lane.take(control, value, axis: axis);
+    if (sent == value) return;
+    lane.mark(control, value, axis: axis);
+    _send(_padLine(lane, control, value, axis: axis));
+    _padHeartbeatArm();
+  }
+
+  String _padLine(_PadLane lane, int control, double value,
+      {required bool axis}) {
+    final slot = lane.slot!;
+    return axis
+        ? gamepadAxis(slot, control, value)
+        : gamepadButton(slot, control, value);
+  }
+
+  /// The pads holding a granted slot and away from rest.
+  Iterable<_PadLane> get _beating => _pads.values.where(
+        (pad) => pad.slot != null && pad.offRest > 0,
+      );
+
+  void _padHeartbeatArm() {
+    if (_beating.isNotEmpty && _padBeat == null) {
+      _padBeat ??= Timer.periodic(_beat, (_) {
+        for (final pad in _beating) {
+          _send(gamepadHeartbeat(pad.slot!));
+        }
+        if (_beating.isEmpty) {
+          _padBeat?.cancel();
+          _padBeat = null;
+        }
+      });
+    }
+  }
+
+  /// Claims a lane for a pad that first acted. Adoption order is the order
+  /// pads take the granted slots in.
+  _PadLane? _adopt(String id) {
+    var lane = _pads[id];
+    if (lane != null) return lane;
+    if (_pads.length >= _maxPads) return null;
+    lane = _PadLane(id);
+    _pads[id] = lane;
+    _assignSlots();
+    _onPadsPresent?.call(_pads.length);
+    return lane;
+  }
+
+  /// Hands each pad its slot. A new grant re-maps pads positionally, as the
+  /// web client maps its pads onto the granted list; a pad that left frees
+  /// only its own slot and the others keep theirs, so a replacement pad
+  /// takes the slot the dead one held. Pads past the grant wait without
+  /// driving anything until a slot frees.
+  void _assignSlots({bool remap = false}) {
+    if (remap) {
+      for (final lane in _pads.values) {
+        final old = lane.slot;
+        if (old == null) continue;
+        _releaseState(lane, old);
+        _send(gamepadRelease(old));
+        lane.slot = null;
+      }
+    } else {
+      for (final lane in _pads.values) {
+        final old = lane.slot;
+        if (old == null || _slots.contains(old)) continue;
+        _releaseState(lane, old);
+        _send(gamepadRelease(old));
+        lane.slot = null;
+      }
+    }
+
+    final taken = <int>{
+      for (final lane in _pads.values) ?lane.slot,
+    };
+    for (final lane in _pads.values) {
+      if (lane.slot != null) continue;
+      final free = _slots.where((slot) => !taken.contains(slot));
+      if (free.isEmpty) break;
+      lane.slot = free.first;
+      taken.add(lane.slot!);
+      diag('pad ${lane.deviceId} -> slot ${lane.slot}');
+      _send(gamepadConnect(lane.slot!, lane.deviceId, 4, 17));
+    }
+  }
+
+  /// Sends every control the lane holds down as released, on [slot].
+  void _releaseState(_PadLane lane, int slot) {
+    for (final (control, axis) in lane.sent) {
+      _send(axis
+          ? gamepadAxis(slot, control, 0)
+          : gamepadButton(slot, control, 0));
+    }
+    lane._buttons.clear();
+    lane._axes.clear();
+  }
+
+  void _releasePad(_PadLane lane) {
+    final slot = lane.slot;
+    if (slot == null) {
+      lane._buttons.clear();
+      lane._axes.clear();
+      return;
+    }
+    _releaseState(lane, slot);
+    _send(gamepadRelease(slot));
+  }
+}

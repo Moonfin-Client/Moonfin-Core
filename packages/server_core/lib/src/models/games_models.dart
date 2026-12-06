@@ -383,7 +383,8 @@ class GameDetail {
   final String? userCoreOverride;
 
   /// Explicit player backend selection. `emulatorjs` forces the WebView even
-  /// when a native libretro core is available; null follows normal routing.
+  /// when a native libretro core is available, and `stream` streams a RomM
+  /// game from RomM's emulator containers; null follows normal routing.
   final String? userBackendOverride;
 
   /// Server-provided explanation for why [recommendedCore] (or the sole
@@ -464,6 +465,51 @@ class GameDetail {
     overview: json['overview'] as String?,
     rating: (json['rating'] as num?)?.toDouble(),
   );
+}
+
+/// A stream RomM started. [sessionId] goes back on every later call.
+class GameStreamSession {
+  final String sessionId;
+  final String label;
+
+  const GameStreamSession({required this.sessionId, required this.label});
+
+  factory GameStreamSession.fromJson(Map<String, dynamic> json) => GameStreamSession(
+    sessionId: _stringValue(json['sessionId']) ?? '',
+    label: _stringValue(json['label']) ?? '',
+  );
+}
+
+/// Where a stream is: `starting` (with an optional [phase] such as unpacking),
+/// `ready` with the [roomUrl] to open, or `ended`.
+class GameStreamState {
+  final String state;
+  final String? phase;
+  final String? roomUrl;
+
+  const GameStreamState({required this.state, this.phase, this.roomUrl});
+
+  bool get isReady => state == 'ready' && roomUrl != null;
+  bool get hasEnded => state == 'ended';
+
+  factory GameStreamState.fromJson(Map<String, dynamic> json) => GameStreamState(
+    state: _stringValue(json['state']) ?? 'starting',
+    phase: _stringValue(json['phase']),
+    roomUrl: _stringValue(json['roomUrl']),
+  );
+}
+
+/// Why the server couldn't start or keep a stream: `busy`, `alreadyPlaying`,
+/// `needsRelink`, `notLinked`, `unavailable`, `needsCardImport` or
+/// `unreachable`. [romName] names the game holding the container, when known.
+class GameStreamException implements Exception {
+  final String error;
+  final String? romName;
+
+  const GameStreamException(this.error, {this.romName});
+
+  @override
+  String toString() => 'GameStreamException($error)';
 }
 
 /// The signed-in user's RomM link, from /Moonfin/Games/Romm/Account.

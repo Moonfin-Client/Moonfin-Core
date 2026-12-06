@@ -1,0 +1,368 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gamepads/gamepads.dart';
+import 'package:moonfin/util/game_stream/native_stream_input.dart';
+
+KeyEvent _down(PhysicalKeyboardKey key) => KeyDownEvent(
+      physicalKey: key,
+      logicalKey: LogicalKeyboardKey.keyA,
+      timeStamp: Duration.zero,
+    );
+
+KeyEvent _up(PhysicalKeyboardKey key) => KeyUpEvent(
+      physicalKey: key,
+      logicalKey: LogicalKeyboardKey.keyA,
+      timeStamp: Duration.zero,
+    );
+
+KeyEvent _repeat(PhysicalKeyboardKey key) => KeyRepeatEvent(
+      physicalKey: key,
+      logicalKey: LogicalKeyboardKey.keyA,
+      timeStamp: Duration.zero,
+    );
+
+NormalizedGamepadEvent _padEvent(
+  String id,
+  Object? buttonOrAxis,
+  double value, {
+  KeyType type = KeyType.button,
+}) {
+  final button = buttonOrAxis is GamepadButton ? buttonOrAxis : null;
+  return NormalizedGamepadEvent(
+    gamepadId: id,
+    timestamp: 0,
+    value: value,
+    button: button,
+    axis: button == null ? buttonOrAxis as GamepadAxis : null,
+    rawEvent: GamepadEvent(
+      gamepadId: id,
+      timestamp: 0,
+      type: type,
+      key: button == null ? 'axis' : 'button',
+      value: value,
+    ),
+  );
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('keyboard', () {
+    late List<String> sent;
+    late NativeStreamInput input;
+
+    setUp(() {
+      sent = <String>[];
+      input = NativeStreamInput(sent.add, numLock: () => true);
+    });
+
+    tearDown(() async {
+      await input.dispose();
+    });
+
+    test('a press and release ride kd and ku with decimal keysyms', () {
+      input.handleKeyEvent(_down(PhysicalKeyboardKey.keyA));
+      input.handleKeyEvent(_up(PhysicalKeyboardKey.keyA));
+      expect(sent, ['kd,97', 'ku,97']);
+    });
+
+    test('repeats do not re-send the down', () {
+      input.handleKeyEvent(_down(PhysicalKeyboardKey.keyA));
+      input.handleKeyEvent(_repeat(PhysicalKeyboardKey.keyA));
+      input.handleKeyEvent(_repeat(PhysicalKeyboardKey.keyA));
+      expect(sent, ['kd,97']);
+    });
+
+    test('the held-key heartbeat runs at 100 ms while keys are held',
+        () async {
+      input.handleKeyEvent(_down(PhysicalKeyboardKey.keyA));
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      expect(sent, containsAllInOrder(<String>['kd,97', 'kh,97']));
+      final beats = sent.where((l) => l == 'kh,97').length;
+      expect(beats, greaterThanOrEqualTo(1));
+      input.handleKeyEvent(_up(PhysicalKeyboardKey.keyA));
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      final after = sent.where((l) => l == 'kh,97').length;
+      expect(after, lessThanOrEqualTo(beats + 1),
+          reason: 'the heartbeat stops once nothing is held');
+    });
+
+    test('a release closes one key; the other stays held', () {
+      input.handleKeyEvent(_down(PhysicalKeyboardKey.keyA));
+      input.handleKeyEvent(_down(PhysicalKeyboardKey.keyB));
+      input.handleKeyEvent(_up(PhysicalKeyboardKey.keyA));
+      expect(sent, const ['kd,97', 'kd,98', 'ku,97']);
+    });
+
+    test('keys without a wire lane are dropped', () {
+      input.handleKeyEvent(_down(PhysicalKeyboardKey.launchMail));
+      expect(sent, isEmpty);
+    });
+  });
+
+  group('gamepads', () {
+    late List<String> sent;
+    late NativeStreamInput input;
+    late Set<String> roster;
+
+    setUp(() {
+      sent = <String>[];
+      roster = <String>{};
+      input = NativeStreamInput(
+        sent.add,
+        numLock: () => true,
+        listPadIds: () async => roster,
+      );
+      input.start();
+    });
+
+    tearDown(() async {
+      await input.dispose();
+    });
+
+    test('a first press announces the pad on the next free slot', () {
+      input.padNormalized(_padEvent('pad1', GamepadButton.a, 1));
+      expect(sent, ['js,c,0,cGFkMQ==,4,17', 'js,b,0,0,1']);
+    });
+
+    test('buttons diff against the last sent value', () {
+      input.padNormalized(_padEvent('pad1', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad1', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad1', GamepadButton.a, 0));
+      expect(sent, ['js,c,0,cGFkMQ==,4,17', 'js,b,0,0,1', 'js,b,0,0,0']);
+    });
+
+    test('sticks snap inside the deadzone', () {
+      input.padNormalized(_padEvent('pad1', GamepadAxis.leftStickX, 0.03,
+          type: KeyType.analog));
+      expect(sent.last, 'js,a,0,0,0');
+      input.padNormalized(_padEvent('pad1', GamepadAxis.leftStickX, 0.5,
+          type: KeyType.analog));
+      expect(sent.last, 'js,a,0,0,0.5');
+    });
+
+    test('triggers ride buttons 6 and 7 with their analog travel', () {
+      input.padNormalized(_padEvent('pad1', GamepadAxis.leftTrigger, 0.75,
+          type: KeyType.analog));
+      expect(sent.last, 'js,b,0,6,0.75');
+      // The digital edge of the same trigger says nothing new.
+      input.padNormalized(_padEvent('pad1', GamepadButton.leftTrigger, 1));
+      expect(sent.last, 'js,b,0,6,0.75');
+    });
+
+    test('a stick deflection does not swallow the button at the same index',
+        () {
+      // The wire's namespaces overlap: buttons 0-3 are A/B/X/Y and axes 0-3
+      // are the two sticks. A shared last-sent map deduped the face button
+      // against the stick, so only a stick at rest let the button through.
+      input.padNormalized(_padEvent('pad1', GamepadAxis.leftStickX, 1.0,
+          type: KeyType.analog));
+      expect(sent.last, 'js,a,0,0,1');
+      input.padNormalized(_padEvent('pad1', GamepadButton.a, 1));
+      expect(sent.last, 'js,b,0,0,1');
+      input.padNormalized(_padEvent('pad1', GamepadButton.a, 0));
+      expect(sent.last, 'js,b,0,0,0');
+      input.padNormalized(_padEvent('pad1', GamepadAxis.leftStickX, 0.0,
+          type: KeyType.analog));
+      expect(sent.last, 'js,a,0,0,0');
+
+      input.padNormalized(_padEvent('pad1', GamepadAxis.rightStickY, 1.0,
+          type: KeyType.analog));
+      expect(sent.last, 'js,a,0,3,1');
+      input.padNormalized(_padEvent('pad1', GamepadButton.y, 1));
+      expect(sent.last, 'js,b,0,3,1');
+    });
+
+    test('the pad that acts first owns slot 0, the next takes slot 1', () {
+      input.padNormalized(_padEvent('pad-b', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      expect(sent, [
+        'js,c,0,cGFkLWI=,4,17',
+        'js,b,0,0,1',
+        'js,c,1,cGFkLWE=,4,17',
+        'js,b,1,0,1',
+      ]);
+    });
+
+    test('the held-pad heartbeat beats while a control is off rest',
+        () async {
+      input.padNormalized(_padEvent('pad1', GamepadButton.a, 1));
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      expect(sent, contains('js,h,0'));
+      input.padNormalized(_padEvent('pad1', GamepadButton.a, 0));
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      final beats = sent.where((l) => l == 'js,h,0').length;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      expect(sent.where((l) => l == 'js,h,0').length, lessThanOrEqualTo(beats + 1),
+          reason: 'the heartbeat stops once the pad is at rest');
+    });
+
+    test('four pads ride the four slots, and a fifth is dropped', () {
+      // Selkies has four uinput gamepads (js0-js3); the wire's slots are the
+      // same four, and a token may grant all of them.
+      input.setSlots(const [0, 1, 2, 3]);
+      input.padNormalized(_padEvent('p1', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('p2', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('p3', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('p4', GamepadButton.a, 1));
+      expect(sent, [
+        'js,c,0,cDE=,4,17',
+        'js,b,0,0,1',
+        'js,c,1,cDI=,4,17',
+        'js,b,1,0,1',
+        'js,c,2,cDM=,4,17',
+        'js,b,2,0,1',
+        'js,c,3,cDQ=,4,17',
+        'js,b,3,0,1',
+      ]);
+
+      // A fifth pad has no lane at all: its presses go nowhere.
+      sent.clear();
+      input.padNormalized(_padEvent('p5', GamepadButton.a, 1));
+      expect(sent, isEmpty);
+    });
+
+    test('a pad past the granted slots drives nothing', () {
+      // The token holds one slot, so the second pad has none: the web client
+      // sends nothing for it rather than piling it onto player 1.
+      input.setSlots(const [0]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
+      expect(sent, [
+        'js,c,0,cGFkLWE=,4,17',
+        'js,b,0,0,1',
+      ]);
+    });
+
+    test('every new pad reports the count a seat can widen for', () async {
+      final counts = <int>[];
+      await input.dispose();
+      input = NativeStreamInput(
+        sent.add,
+        numLock: () => true,
+        listPadIds: () async => roster,
+        onPadsPresent: counts.add,
+      );
+      input.start();
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
+      expect(counts, [1, 2],
+          reason: 'a pad past the grant still counts: its slot is missing');
+      counts.clear();
+      roster = {'pad-a', 'pad-b'};
+      await input.sweepPads();
+      expect(counts, [2], reason: 'the sweep repeats the count for a retry');
+    });
+
+    test('a grant that moves pads re-announces them', () {
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
+      sent.clear();
+      input.setSlots(const [1, 0]);
+      // Every pad is let go of its old slot first -- held buttons released,
+      // then the pad retired -- before the new mapping is announced.
+      expect(sent, [
+        'js,b,0,0,0',
+        'js,d,0',
+        'js,b,1,1,0',
+        'js,d,1',
+        'js,c,1,cGFkLWE=,4,17',
+        'js,c,0,cGFkLWI=,4,17',
+      ]);
+    });
+
+    test('a pad that joins after the game still takes an advertised slot',
+        () {
+      input.setSlots(const [0, 1]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      expect(sent, ['js,c,0,cGFkLWE=,4,17', 'js,b,0,0,1']);
+      sent.clear();
+      // The second pad arrives later and is announced on its slot.
+      input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
+      expect(sent, ['js,c,1,cGFkLWI=,4,17', 'js,b,1,1,1']);
+    });
+
+    test('a replacement pad lands on the dead pad\'s slot', () async {
+      input.setSlots(const [0, 1]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
+      sent.clear();
+      // pad-a dies: the roster only lists pad-b now.
+      roster = {'pad-b'};
+      await input.sweepPads();
+      expect(sent, ['js,b,0,0,0', 'js,d,0']);
+      sent.clear();
+      // Its replacement takes the freed slot, and pad-b never moves.
+      input.padNormalized(_padEvent('pad-c', GamepadButton.x, 1));
+      expect(sent, ['js,c,0,cGFkLWM=,4,17', 'js,b,0,2,1']);
+    });
+
+    test('a waiting pad takes a slot the moment one frees', () async {
+      input.setSlots(const [0]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
+      expect(sent, ['js,c,0,cGFkLWE=,4,17', 'js,b,0,0,1']);
+      sent.clear();
+      roster = {'pad-b'};
+      await input.sweepPads();
+      expect(sent, [
+        'js,b,0,0,0',
+        'js,d,0',
+        'js,c,0,cGFkLWI=,4,17',
+      ]);
+    });
+
+    test('a roster that cannot be read keeps every pad in place', () async {
+      await input.dispose();
+      input = NativeStreamInput(
+        sent.add,
+        numLock: () => true,
+        listPadIds: () async => throw StateError('no plugin'),
+      );
+      input.start();
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      sent.clear();
+      await input.sweepPads();
+      expect(sent, isEmpty, reason: 'unknown presence must not retire a pad');
+    });
+
+    test('the same grant twice changes nothing', () {
+      input.setSlots(const [0, 1]);
+      expect(sent, isEmpty);
+      input.setSlots(const [0, 1]);
+      expect(sent, isEmpty);
+    });
+
+    test('releasePads returns held controls to rest without retiring', () {
+      input.padNormalized(_padEvent('pad1', GamepadButton.a, 1));
+      input.releasePads();
+      expect(sent.last, 'js,b,0,0,0');
+      input.padNormalized(_padEvent('pad1', GamepadButton.b, 1));
+      expect(sent.last, 'js,b,0,1,1');
+    });
+
+    test('the normalized vocabulary pins the W3C standard layout', () {
+      // Sticks click at 10 and 11, the d-pad at 12-15, Guide at 16.
+      input.padNormalized(_padEvent('pad1', GamepadButton.leftStick, 1));
+      expect(sent.last, 'js,b,0,10,1');
+      input.padNormalized(_padEvent('pad1', GamepadButton.rightStick, 1));
+      expect(sent.last, 'js,b,0,11,1');
+      input.padNormalized(_padEvent('pad1', GamepadButton.dpadUp, 1));
+      expect(sent.last, 'js,b,0,12,1');
+      input.padNormalized(_padEvent('pad1', GamepadButton.dpadDown, 1));
+      expect(sent.last, 'js,b,0,13,1');
+      input.padNormalized(_padEvent('pad1', GamepadButton.dpadLeft, 1));
+      expect(sent.last, 'js,b,0,14,1');
+      input.padNormalized(_padEvent('pad1', GamepadButton.dpadRight, 1));
+      expect(sent.last, 'js,b,0,15,1');
+      input.padNormalized(_padEvent('pad1', GamepadButton.home, 1));
+      expect(sent.last, 'js,b,0,16,1');
+    });
+
+    test('tearing down releases buttons and retires the slot', () async {
+      input.padNormalized(_padEvent('pad1', GamepadButton.a, 1));
+      await input.dispose();
+      expect(sent, containsAllInOrder(<String>['js,b,0,0,0', 'js,d,0']));
+    });
+  });
+}
