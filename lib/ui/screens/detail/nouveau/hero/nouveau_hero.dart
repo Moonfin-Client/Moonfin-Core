@@ -309,7 +309,7 @@ class NouveauHeroState extends State<NouveauHero> {
         ).any((track) => seerrStatusIsNoteworthy(track.$1));
 
     final seerrPills = hasNoteworthySeerr
-        ? _nouveauSeerrPills(context, seerrStatus, scale)
+        ? _nouveauSeerrPills(context, seerrStatus)
         : const <Widget>[];
 
     final showUpcoming = !hiddenMetadata.contains(DetailMetadataItem.upcomingEpisodeDate.id);
@@ -991,7 +991,6 @@ class NouveauHeroState extends State<NouveauHero> {
   List<Widget> _nouveauSeerrPills(
     BuildContext context,
     SeerrMediaDetailState state,
-    double scale,
   ) {
     final l10n = AppLocalizations.of(context);
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../data/viewmodels/seerr_media_detail_view_model.dart';
 import '../../../l10n/app_localizations.dart';
@@ -106,7 +107,7 @@ class SeerrStatusPills extends StatelessWidget {
 Color seerrPillColor(SeerrQualityStatus track) {
   final status = seerrEffectiveStatus(track);
   return status == SeerrMediaStatus.unknown
-      ? const Color(0xFF808080)
+      ? AppColors.seerrNotRequested
       : seerrStatusColor(status);
 }
 

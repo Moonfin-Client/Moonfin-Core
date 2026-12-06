@@ -4813,7 +4813,7 @@ class DetailMetadataRow extends StatelessWidget {
               parts.add(_text(theme, l10n.endsAt(endsAt)));
             }
           case DetailMetadataItem.status:
-            if (item.type == 'Series' && item.status != null) {
+            if (item.type == 'Series' && SeriesStatus.of(item.status) != null) {
               parts.add(SeriesStatusPill(status: item.status));
             }
           case DetailMetadataItem.upcomingEpisodeDate:

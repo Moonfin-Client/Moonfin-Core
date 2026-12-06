@@ -357,32 +357,17 @@ class SeerrDownloadProgressBar extends StatelessWidget {
 /// since an empty one would read as a download stuck at 0%.
 class SeerrArrWaitLabel extends StatelessWidget {
   final ArrWait wait;
-  final double? scale;
 
   /// "HD" when a 4K bar sits under it, as the bars label themselves.
   final String? prefixLabel;
 
-  /// Whether Not found yet says when the arr last searched. A poster tile
-  /// has no room for it.
-  final bool showLastSearch;
-
-  const SeerrArrWaitLabel({
-    super.key,
-    required this.wait,
-    this.scale,
-    this.prefixLabel,
-    this.showLastSearch = true,
-  });
+  const SeerrArrWaitLabel({super.key, required this.wait, this.prefixLabel});
 
   @override
   Widget build(BuildContext context) {
-    final scale = this.scale ?? SeerrDownloadProgressBar._barScale();
+    final scale = SeerrDownloadProgressBar._barScale();
     final style = SeerrDownloadProgressBar._labelStyle(context, scale);
-    final (icon, text) = arrWaitLine(
-      context,
-      wait,
-      showLastSearch: showLastSearch,
-    );
+    final (icon, text) = arrWaitLine(context, wait);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

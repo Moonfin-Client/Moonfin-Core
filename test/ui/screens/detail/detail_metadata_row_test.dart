@@ -60,6 +60,18 @@ void main() {
     expect(pill.color, SeriesStatus.ended.color);
   });
 
+  testWidgets('a blank status takes no slot on the line', (tester) async {
+    await _pump(
+      tester,
+      item: const AggregatedItem(
+        id: 'show',
+        serverId: 's',
+        rawData: {'Id': 'show', 'Name': 'Show', 'Type': 'Series', 'Status': ' '},
+      ),
+    );
+    expect(find.byType(SeriesStatusPill), findsNothing);
+  });
+
   testWidgets('a status turned off in Metadata Row stays off', (tester) async {
     await prefs.set(
       detailMetadataLayout.hiddenPreference,
