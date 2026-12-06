@@ -354,4 +354,51 @@ void main() {
 
     expect(idsByRow(rows)['latest_bar_bar-movies'], ['b2']);
   });
+
+  test('a later page failing keeps what the pages before it read', () async {
+    when(() => _playedLookup(fooItems, start: 0)).thenAnswer(
+      (_) async => {
+        'Items': [
+          _movie('f0', '100', played: true),
+          for (var i = 1; i < 1000; i++)
+            _movie('p$i', '${5000 + i}', played: true),
+        ],
+        'TotalRecordCount': 2000,
+      },
+    );
+    when(() => _playedLookup(fooItems, start: 1000))
+        .thenThrow(StateError('offline'));
+
+    final rows = await repository.getAggregatedLatestMediaRows();
+
+    expect(idsByRow(rows)['latest_bar_bar-movies'], ['b2']);
+  });
+
+  test(
+    'watched copies do not crowd older movies out of the merged row',
+    () async {
+      await prefs.set(UserPreferences.mergeRecentRowsByType, true);
+      // Bar's newest hundred were all watched on foo; f1 is older than them.
+      when(() => _playedLookup(fooItems)).thenAnswer(
+        (_) async => {
+          'Items': [
+            for (var i = 0; i < 100; i++)
+              _movie('w$i', '${7000 + i}', played: true),
+          ],
+          'TotalRecordCount': 100,
+        },
+      );
+      barLatest([
+        for (var i = 0; i < 100; i++)
+          {
+            ..._movie('c$i', '${7000 + i}'),
+            'DateCreated': '2026-11-02T00:00:00Z',
+          },
+      ]);
+
+      final rows = await repository.getAggregatedLatestMediaRows();
+
+      expect(rows.single.items.map((item) => item.id), ['f1']);
+    },
+  );
 }

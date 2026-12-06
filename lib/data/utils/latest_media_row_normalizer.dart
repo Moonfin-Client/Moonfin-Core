@@ -248,7 +248,8 @@ List<AggregatedItem> _collapseLatestTvItems(List<AggregatedItem> items) {
 
   for (final item in items) {
     final normalized = _seriesCardForLatestTvItem(item) ?? item;
-    if (seenIds.add(normalized.id)) {
+    // By server too: a merged row mixes servers, which can share an id.
+    if (seenIds.add('${normalized.serverId}|${normalized.id}')) {
       collapsed.add(normalized);
     }
   }

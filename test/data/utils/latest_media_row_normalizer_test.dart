@@ -46,6 +46,7 @@ AggregatedItem _createItem({
   List<String>? backdropImageTags,
   String? parentLogoImageTag,
   String? parentLogoItemId,
+  String serverId = 'server1',
 }) {
   final imageTags = <String, dynamic>{};
   if (primaryImageTag != null) {
@@ -54,7 +55,7 @@ AggregatedItem _createItem({
 
   return AggregatedItem(
     id: id,
-    serverId: 'server1',
+    serverId: serverId,
     rawData: {
       'Id': id,
       'Name': name,
@@ -745,5 +746,28 @@ void main() {
         ['a', 'undated', 'b', 'last'],
       );
     });
+  });
+
+  test('two servers whose shows share an id keep a card each', () {
+    final cards = normalizeLatestMediaItems(
+      [
+        for (final server in ['a', 'b'])
+          _createItem(
+            id: 'ep-$server',
+            name: 'Pilot',
+            type: 'Episode',
+            seriesId: 'show-7',
+            seriesName: 'Lantern Hollow',
+            serverId: server,
+          ),
+      ],
+      collectionType: 'tvshows',
+      limit: 15,
+    );
+
+    expect(cards.map((card) => '${card.serverId}/${card.id}'), [
+      'a/show-7',
+      'b/show-7',
+    ]);
   });
 }

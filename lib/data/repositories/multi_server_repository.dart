@@ -247,10 +247,7 @@ class MultiServerRepository {
   ({int generation, Map<String, List<AggregatedLibrary>> byServer})?
   _lastLibraries;
 
-  /// The signed-in server's watch history: [keys] once all of it is read,
-  /// [partial] filling up while it is.
-  ({int generation, Future<Set<String>?> keys, Set<String> partial})?
-  _playedOnHome;
+  _PlayedRead? _playedOnHome;
 
   Future<List<AggregatedLibrary>> getAggregatedLibraries() {
     final generation = _sessionRepo.accountSelectionGeneration;
@@ -286,15 +283,11 @@ class MultiServerRepository {
     final results = await _gatherPerServer(
       sessions,
       (session) async {
-        final libraries = await _librariesOf(
-          session,
-          withServerName: hasMultiple,
-        );
-        last[session.server.id] = libraries;
-        return libraries;
+        return _librariesOf(session, withServerName: hasMultiple);
       },
       label: 'libraries',
       fallback: (session) => last[session.server.id],
+      onAnswer: (session, libraries) => last[session.server.id] = libraries,
     );
 
     if (_sessionRepo.accountSelectionGeneration != generation) return const [];
@@ -1382,9 +1375,9 @@ class MultiServerRepository {
     final homeId = _sessionRepo.activeServerId;
     final home = sessions.where((s) => s.server.id == homeId).firstOrNull;
     if (home == null || sessions.length < 2) return null;
+    final keys = partial;
+    var start = 0;
     try {
-      final keys = partial;
-      var start = 0;
       while (start < _playedTitlesRead) {
         final response = await _withTimeout(
           () => home.client.itemsApi.getItems(
@@ -1434,26 +1427,38 @@ class MultiServerRepository {
       return keys;
     } catch (e) {
       _logger.w('MultiServer: Failed to read played titles: $e');
-      return null;
+      // The pages read before the failure still stand.
+      if (start == 0 ||
+          _sessionRepo.accountSelectionGeneration != generation) {
+        return null;
+      }
+      return keys;
     }
   }
 
-  /// What the latest rows last read of the signed-in server's watch history,
-  /// while it still belongs to this account and [hideWatched] is on.
+  /// What [read], by default the latest rows' last read of the signed-in
+  /// server's watch history, holds while it still belongs to this account
+  /// and [hideWatched] is on.
   ///
-  /// Waits at most [wait] for the read to finish, then takes what it has read
-  /// so far, so neither the rows nor their later pages wait on a slow server.
+  /// Waits for the read until [_playedWait] after it started, then takes
+  /// what it has read so far, so neither the rows nor their later pages wait
+  /// long on a slow server, and both go by the same rule.
   Future<Set<String>?> _currentPlayedOnHome(
-    bool hideWatched, {
-    Duration wait = Duration.zero,
-  }) async {
-    final read = _playedOnHome;
+    bool hideWatched, [
+    _PlayedRead? read,
+  ]) async {
+    read ??= _playedOnHome;
     if (!hideWatched ||
         read == null ||
         read.generation != _sessionRepo.accountSelectionGeneration) {
       return null;
     }
-    return read.keys.timeout(wait, onTimeout: () => read.partial);
+    final waited = clock.now().difference(read.started);
+    final partial = read.partial;
+    return read.keys.timeout(
+      waited < _playedWait ? _playedWait - waited : Duration.zero,
+      onTimeout: () => partial,
+    );
   }
 
   /// [widen] keeps room for the cards folding or the watch history takes out.
@@ -1507,15 +1512,18 @@ class MultiServerRepository {
     // load, and kept for their later pages.
     final generation = _sessionRepo.accountSelectionGeneration;
     final filtersPlayed = hideWatched && hasMultiple && generation != null;
+    // Kept for this load too, so a newer load replacing the shared one can't
+    // change what these rows leave out.
+    _PlayedRead? playedRead;
     if (filtersPlayed) {
       final partial = <String>{};
-      _playedOnHome = (
+      playedRead = _playedOnHome = (
         generation: generation,
         keys: _readPlayedOnHome(sessions, generation, partial),
         partial: partial,
+        started: clock.now(),
       );
     }
-    final readingPlayed = clock.stopwatch()..start();
     final homeId = _sessionRepo.activeServerId;
     const fields = _latestFields;
     final groupedItems = <String, List<List<AggregatedItem>>>{};
@@ -1641,11 +1649,7 @@ class MultiServerRepository {
       }
     }
 
-    final elapsed = readingPlayed.elapsed;
-    final played = await _currentPlayedOnHome(
-      filtersPlayed,
-      wait: elapsed < _playedWait ? _playedWait - elapsed : Duration.zero,
-    );
+    final played = await _currentPlayedOnHome(filtersPlayed, playedRead);
     for (final row in perServer) {
       final server = row.session.server;
       final items = _withoutPlayedOnHome(
@@ -1690,15 +1694,13 @@ class MultiServerRepository {
 
       // Looked up before folding: a show one episode was added to comes as
       // that episode, and its card only gets the show's ids from the lookup.
-      final detailed = _withoutPlayedOnHome(
-        await _recentCards(
-          allItems,
-          collectionType: collectionType,
-          hideWatched: hideWatched,
-          itemsApiFor: _itemsApiAmong(sessions),
-          widen: foldsCopies || played != null,
-        ),
-        played,
+      // Watched movies go first, so they don't take the room older ones need.
+      final detailed = await _recentCards(
+        _withoutPlayedOnHome(allItems, played),
+        collectionType: collectionType,
+        hideWatched: hideWatched,
+        itemsApiFor: _itemsApiAmong(sessions),
+        widen: foldsCopies,
       );
       // A title several servers hold shows once, carrying the rest as copies.
       final items = (foldsCopies ? foldCopies(detailed) : detailed)
@@ -1752,11 +1754,13 @@ class MultiServerRepository {
   /// outage apart from a legitimately empty result and keep the previous row.
   ///
   /// [fallback] stands in for a server that failed, when it has something.
+  /// [onAnswer] gets each answer that came in time, and none that came late.
   Future<List<List<T>>> _gatherPerServer<T>(
     List<ServerUserSession> sessions,
     Future<List<T>> Function(ServerUserSession session) task, {
     required String label,
     List<T>? Function(ServerUserSession session)? fallback,
+    void Function(ServerUserSession session, List<T> answer)? onAnswer,
   }) async {
     var failures = 0;
     final results = await Future.wait(
@@ -1764,7 +1768,10 @@ class MultiServerRepository {
         (session) => _withTimeout(
           () => task(session),
           label: '$label from ${session.server.name}',
-        ).catchError((_) {
+        ).then((answer) {
+          onAnswer?.call(session, answer);
+          return answer;
+        }).catchError((_) {
           // Counted even when something stands in, so a complete outage
           // still throws rather than showing only what was kept.
           failures++;
@@ -1927,3 +1934,12 @@ class MultiServerRepository {
     Future<Map<String, String>?> recentlyPlayed,
   ) => enrichNextUpItemsWithSeriesLastPlayed(items, client, recentlyPlayed);
 }
+
+/// A read of the signed-in server's watch history: [keys] once all of it is
+/// read, [partial] filling up while it is.
+typedef _PlayedRead = ({
+  int generation,
+  Future<Set<String>?> keys,
+  Set<String> partial,
+  DateTime started,
+});
