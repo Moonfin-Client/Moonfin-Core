@@ -14,6 +14,7 @@ import androidx.media3.datasource.cache.ContentMetadataMutations
 import androidx.media3.datasource.cache.NoOpCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
@@ -89,6 +90,173 @@ class BufferAheadTest {
             source.close()
             assertEquals(0, dir.listFiles()!!.size)
         } finally {
+            source.close()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun smallReadsComeBackIntact() {
+        val data = Random(17).nextBytes((24 * mb).toInt())
+        val dir = Files.createTempDirectory("ring").toFile()
+        val uri = Uri.parse("https://example.com/v.mkv")
+        // Smaller than the file, so the ring wraps under the window.
+        val source = BufferAheadSource(
+            { ByteArrayDataSource(data) }, dir, uri, BufferAheadPlan.WHOLE, 40_000, 0, storageCap = { 17 * mb },
+        )
+        try {
+            val reader = source.createDataSource()
+            reader.open(DataSpec(uri))
+            val out = ByteArray(data.size)
+            val sizes = Random(3)
+            var at = 0
+            while (at < out.size) {
+                // Like Matroska: mostly a few bytes, sometimes a frame.
+                val want = if (sizes.nextInt(8) == 0) sizes.nextInt(1, 200_000) else sizes.nextInt(1, 16)
+                val read = reader.read(out, at, minOf(want, out.size - at))
+                if (read == C.RESULT_END_OF_INPUT) break
+                at += read
+            }
+            assertEquals(out.size, at)
+            assertArrayEquals(data, out)
+            assertEquals(C.RESULT_END_OF_INPUT, reader.read(ByteArray(1), 0, 1))
+            reader.close()
+        } finally {
+            source.close()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun downloadErrorsAreRetriedUnderTheReader() {
+        val data = Random(19).nextBytes((24 * mb).toInt())
+        val opens = AtomicInteger()
+        val dir = Files.createTempDirectory("ring").toFile()
+        val uri = Uri.parse("https://example.com/v.mkv")
+        val upstream = DataSource.Factory {
+            when (opens.incrementAndGet()) {
+                // The connection drops 5 MB in, then the first reconnect fails.
+                1 -> FailingAfter(ByteArrayDataSource(data), 5 * mb)
+                2 -> FailingAfter(ByteArrayDataSource(data), 0)
+                else -> ByteArrayDataSource(data)
+            }
+        }
+        val source = BufferAheadSource(upstream, dir, uri, BufferAheadPlan.WHOLE, 40_000, 0, storageCap = { 64 * mb })
+        try {
+            val reader = source.createDataSource()
+            reader.open(DataSpec(uri))
+            assertArrayEquals(data, readAll(reader, data.size))
+            reader.close()
+            assertEquals(3, opens.get())
+            assertEquals(1, dir.listFiles()!!.size)
+        } finally {
+            source.close()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aDownloadThatKeepsFailingSurfacesAfterTheTimeout() {
+        val data = Random(23).nextBytes((4 * mb).toInt())
+        val dir = Files.createTempDirectory("ring").toFile()
+        val uri = Uri.parse("https://example.com/v.mkv")
+        val first = FailingAfter(ByteArrayDataSource(data), mb)
+        val spec = DataSpec(uri)
+        first.open(spec)
+        val ring = BufferAheadRing(
+            File(dir, "ring.bin"), 4 * mb, first, spec, data.size.toLong(),
+            { FailingAfter(ByteArrayDataSource(data), 0) },
+            errorTimeoutMs = 1_500,
+        )
+        try {
+            val buffer = ByteArray(mb.toInt())
+            var at = 0L
+            while (at < mb) at += ring.read(at, buffer, 0, buffer.size)
+            val start = System.nanoTime()
+            val failure = runCatching { ring.read(at, buffer, 0, buffer.size) }.exceptionOrNull()
+            val waitedMs = (System.nanoTime() - start) / 1_000_000
+            assertEquals(FailingAfter.Dropped::class.java, failure?.javaClass)
+            assertEquals(true, waitedMs >= 1_000)
+        } finally {
+            ring.close()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aReplacementRingIsSizedWithoutTheOldOne() {
+        val data = Random(29).nextBytes((40 * mb).toInt())
+        val dir = Files.createTempDirectory("ring").toFile()
+        val uri = Uri.parse("https://example.com/v.mkv")
+        // A share of what's free, which the old ring's file would shrink.
+        val source = BufferAheadSource(
+            { ByteArrayDataSource(data) }, dir, uri, BufferAheadPlan.WHOLE, 40_000, 0,
+            storageCap = { 60 * mb - dir.listFiles().orEmpty().sumOf { it.length() } },
+        )
+        try {
+            val reader = source.createDataSource()
+            reader.open(DataSpec(uri))
+            readAll(reader, data.size)
+            reader.close()
+            assertEquals(40 * mb, source.ringCapacity())
+
+            // The start has been overwritten, so this needs a new ring.
+            reader.open(DataSpec(uri))
+            assertEquals(40 * mb, source.ringCapacity())
+            assertArrayEquals(data.copyOfRange(0, mb.toInt()), readAll(reader, mb.toInt()))
+            reader.close()
+        } finally {
+            source.close()
+            dir.deleteRecursively()
+        }
+    }
+
+    /** Throws once [limit] bytes have been read. */
+    private class FailingAfter(private val inner: DataSource, private val limit: Long) : DataSource by inner {
+        class Dropped : IOException("connection dropped")
+
+        private var read = 0L
+
+        override fun open(dataSpec: DataSpec): Long {
+            if (limit == 0L) throw Dropped()
+            return inner.open(dataSpec)
+        }
+
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            if (read >= limit) throw Dropped()
+            val n = inner.read(buffer, offset, minOf(length.toLong(), limit - read).toInt())
+            if (n > 0) read += n
+            return n
+        }
+    }
+
+    @Test
+    fun aSeekInterruptLeavesTheRingReadable() {
+        val data = Random(13).nextBytes((40 * mb).toInt())
+        val opens = AtomicInteger()
+        val dir = Files.createTempDirectory("ring").toFile()
+        val uri = Uri.parse("https://example.com/v.mkv")
+        val source = BufferAheadSource(
+            { opens.incrementAndGet(); ByteArrayDataSource(data) },
+            dir, uri, BufferAheadPlan.WHOLE, 40_000, 0, storageCap = { 20 * mb },
+        )
+        try {
+            val reader = source.createDataSource()
+            reader.open(DataSpec(uri))
+            readAll(reader, (3 * mb).toInt())
+            // Media3 interrupts its loader thread to cancel a load on a seek.
+            Thread.currentThread().interrupt()
+            runCatching { reader.read(ByteArray(64 * 1024), 0, 64 * 1024) }
+            Thread.interrupted()
+            reader.close()
+
+            val at = 2 * mb
+            reader.open(DataSpec.Builder().setUri(uri).setPosition(at).build())
+            assertArrayEquals(data.copyOfRange(at.toInt(), (8 * mb).toInt()), readAll(reader, (6 * mb).toInt()))
+            reader.close()
+            assertEquals(1, opens.get())
+        } finally {
+            Thread.interrupted()
             source.close()
             dir.deleteRecursively()
         }
