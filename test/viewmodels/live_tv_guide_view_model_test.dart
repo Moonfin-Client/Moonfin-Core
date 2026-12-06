@@ -101,6 +101,7 @@ void _stubChannels(LiveTvApi liveTv, List<Map<String, dynamic>> channels) {
       fields: any(named: 'fields'),
       enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
       userId: any(named: 'userId'),
+      addCurrentProgram: any(named: 'addCurrentProgram'),
     ),
   ).thenAnswer((_) async => {'Items': channels});
 }
@@ -147,6 +148,7 @@ void main() {
         fields: any(named: 'fields'),
         enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
         userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
       ),
     ).thenAnswer((_) async => {'Items': channels});
 
@@ -242,6 +244,7 @@ void main() {
         fields: any(named: 'fields'),
         enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
         userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
       ),
     ).thenAnswer(
       (_) async => {
@@ -296,6 +299,7 @@ void main() {
         fields: any(named: 'fields'),
         enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
         userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
       ),
     ).thenAnswer(
       (_) async => {
@@ -352,6 +356,7 @@ void main() {
         fields: any(named: 'fields'),
         enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
         userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
       ),
     ).thenAnswer((_) async => {'Items': channels});
 
@@ -386,6 +391,7 @@ void main() {
           fields: any(named: 'fields'),
           enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
           userId: any(named: 'userId'),
+          addCurrentProgram: any(named: 'addCurrentProgram'),
         ),
       ).thenAnswer(
         (_) async => {
@@ -463,6 +469,7 @@ void main() {
           fields: any(named: 'fields'),
           enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
           userId: any(named: 'userId'),
+          addCurrentProgram: any(named: 'addCurrentProgram'),
         ),
       ).thenAnswer(
         (_) async => {
@@ -620,6 +627,7 @@ void main() {
             fields: any(named: 'fields'),
             enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
             userId: any(named: 'userId'),
+            addCurrentProgram: any(named: 'addCurrentProgram'),
           ),
         ).thenAnswer(
           (_) async => {
@@ -822,6 +830,7 @@ void main() {
           fields: any(named: 'fields'),
           enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
           userId: any(named: 'userId'),
+          addCurrentProgram: any(named: 'addCurrentProgram'),
         ),
       ).thenAnswer(
         (_) async => {
@@ -934,6 +943,7 @@ void main() {
           fields: any(named: 'fields'),
           enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
           userId: any(named: 'userId'),
+          addCurrentProgram: any(named: 'addCurrentProgram'),
         ),
       ).thenAnswer(
         (_) async => {
@@ -979,6 +989,7 @@ void main() {
           fields: any(named: 'fields'),
           enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
           userId: any(named: 'userId'),
+          addCurrentProgram: any(named: 'addCurrentProgram'),
         ),
       ).thenAnswer((_) async => {'Items': channels});
       final userLibrary = _MockUserLibraryApi();
@@ -1132,6 +1143,7 @@ void main() {
         fields: any(named: 'fields'),
         enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
         userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
       ),
     ).thenAnswer((_) => reply.future);
     final vm = LiveTvGuideViewModel(client);
