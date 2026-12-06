@@ -1691,7 +1691,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     return [
       ?_row(
         'seasons',
-        // "4 Seasons", then the show's pills after a dot.
+        // "4 Seasons", then the show's pills.
         l10n.seasonCount(seasons.length),
         [
           for (final (i, season) in seasons.indexed)
@@ -1727,14 +1727,6 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
                 vm: _vm,
                 metrics: m,
                 parts: MarqueeInfoParts.pills,
-                lead: Text(
-                  '·',
-                  style: TextStyle(
-                    fontSize: m.rowTitleFont,
-                    fontWeight: FontWeight.w700,
-                    color: MarqueeTheme.text,
-                  ),
-                ),
               ),
         // TV keeps the season posters smaller than other posters, so the
         // row fits under the hero and Down doesn't scroll the page. 90, not

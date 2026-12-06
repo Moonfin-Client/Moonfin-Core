@@ -56,10 +56,6 @@ class MarqueeInfoLine extends StatelessWidget {
   /// title not in the library beside the strip.
   final MarqueeInfoParts parts;
 
-  /// Drawn before the pills when there are any (pills only): the dot after
-  /// a row title.
-  final Widget? lead;
-
   const MarqueeInfoLine({
     super.key,
     required this.item,
@@ -67,7 +63,6 @@ class MarqueeInfoLine extends StatelessWidget {
     this.selectedMediaSourceId,
     required this.metrics,
     this.parts = MarqueeInfoParts.all,
-    this.lead,
   });
 
   @override
@@ -101,7 +96,7 @@ class MarqueeInfoLine extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8 * m.scale,
         runSpacing: 4,
-        children: [?lead, ...pills],
+        children: pills,
       );
     }
 
