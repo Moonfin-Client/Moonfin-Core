@@ -28,11 +28,16 @@ class StatusPill extends StatelessWidget {
   /// Padding and corners follow it.
   final double fontSize;
 
-  /// Black or white, whichever reads on [fill].
-  static Color textOn(Color fill) =>
-      ThemeData.estimateBrightnessForColor(fill) == Brightness.light
-      ? AppColors.black
-      : AppColors.white;
+  /// Black or white, whichever has more contrast with [fill]. Contrast with
+  /// black is (L + 0.05) / 0.05 and with white 1.05 / (L + 0.05), so black
+  /// wins once (L + 0.05)² reaches 0.0525. Flutter's brightness estimate
+  /// put white on slate, grey, red and the accent, below 4.5:1.
+  static Color textOn(Color fill) {
+    final l = fill.computeLuminance();
+    return (l + 0.05) * (l + 0.05) >= 0.0525
+        ? AppColors.black
+        : AppColors.white;
+  }
 
   @override
   Widget build(BuildContext context) {
