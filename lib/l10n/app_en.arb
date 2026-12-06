@@ -8764,6 +8764,63 @@
   "@issueTypeAudio": {
     "description": "Issue type option"
   },
+  "issueTypeMetadata": "Details or artwork",
+  "@issueTypeMetadata": {
+    "description": "Issue type option on Silo: wrong title details or artwork"
+  },
+  "issueTypeVersion": "Wrong version or edition",
+  "@issueTypeVersion": {
+    "description": "Issue type option on Silo"
+  },
+  "issueDetailsOptional": "Details (optional)",
+  "@issueDetailsOptional": {
+    "description": "Label of the text box in Silo's Report Issue dialog when a description isn't required"
+  },
+  "issueDetailsRequiredHint": "Describe the issue to report it under Other.",
+  "@issueDetailsRequiredHint": {
+    "description": "Hint in Silo's Report Issue dialog when Other is picked and the text box is empty"
+  },
+  "issueDetailsTooLong": "Use {max} characters or fewer.",
+  "@issueDetailsTooLong": {
+    "description": "Hint in Silo's Report Issue dialog when the description is too long",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "issueReportPrivate": "Only you and the admins can see your report.",
+  "@issueReportPrivate": {
+    "description": "Note in Silo's Report Issue dialog"
+  },
+  "issueReportSharedWithTracker": "Only you and the admins can see your report in Silo. It's also sent, with your name, to the issue tracker the admins use.",
+  "@issueReportSharedWithTracker": {
+    "description": "Note in Silo's Report Issue dialog when the server forwards reports to an issue tracker such as Seerr"
+  },
+  "issueReported": "Issue reported",
+  "@issueReported": {
+    "description": "Message after a Silo issue report was sent"
+  },
+  "issueReportDisabled": "Issues are turned off on this server.",
+  "@issueReportDisabled": {
+    "description": "Error when reporting an issue on a Silo server where issues were turned off"
+  },
+  "issueReportUnavailable": "This title isn't available to you anymore.",
+  "@issueReportUnavailable": {
+    "description": "Error when reporting an issue for a title the profile can no longer open"
+  },
+  "issueReportQuota": "You have too many open issues. You can report more once some are resolved.",
+  "@issueReportQuota": {
+    "description": "Error when the account has too many open issue reports"
+  },
+  "issueReportLater": "You can't report more issues right now. Try again later.",
+  "@issueReportLater": {
+    "description": "Error when the account reached the daily issue report limit"
+  },
+  "issueReportFailed": "Couldn't report this issue. Try again.",
+  "@issueReportFailed": {
+    "description": "Generic error when an issue report fails"
+  },
   "whatsWrong": "What's wrong?",
   "@whatsWrong": {
     "description": "Label for the issue description field"

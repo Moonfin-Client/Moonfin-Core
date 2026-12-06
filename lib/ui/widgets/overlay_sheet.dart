@@ -123,7 +123,8 @@ Future<T?> showFocusRestoringDialog<T>({
             return KeyEventResult.ignored;
           }
           DialogBackSuppressor.markDismissed();
-          Navigator.of(dialogContext).pop();
+          // maybePop lets a busy dialog's PopScope keep it open.
+          Navigator.of(dialogContext).maybePop();
           return KeyEventResult.handled;
         }
         if (event is KeyUpEvent) {

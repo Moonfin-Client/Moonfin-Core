@@ -21,6 +21,7 @@ export 'src/api/silo_user_library_api.dart';
 export 'src/api/silo_users_api.dart';
 export 'src/api/silo_watch_party_api.dart';
 export 'src/api/silo_instant_mix_api.dart';
+export 'src/api/silo_issues_api.dart';
 export 'src/api/silo_items_api.dart';
 export 'src/api/silo_markers.dart';
 export 'src/api/silo_shuffles.dart';

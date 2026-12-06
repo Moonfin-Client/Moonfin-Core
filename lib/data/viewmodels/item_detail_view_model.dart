@@ -5,7 +5,9 @@ import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 import 'package:dio/dio.dart';
+import 'package:server_silo/server_silo.dart';
 
+import '../../auth/services/silo_token_storage.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../../preference/detail_section_layout.dart';
 import '../../preference/preference_constants.dart';
@@ -647,6 +649,77 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// lands, and null forever when Seerr is off or doesn't know the title.
   SeerrMediaDetailViewModel? _seerr;
   SeerrMediaDetailViewModel? get seerr => _seerr;
+
+  /// Silo's issue reporting for this profile; null until it loads, and on
+  /// other servers. On Silo it takes the place of Seerr's Report issue.
+  SiloIssueStatus? _siloIssues;
+
+  /// The issue target kind of this item on a Silo server that takes reports
+  /// (`movie`, `series`, `season` or `episode`), else null.
+  String? get siloIssueKind {
+    if (_siloIssues?.canReport != true || _isSeerrOnly) return null;
+    return switch (_item?.type) {
+      'Movie' => 'movie',
+      'Series' => 'series',
+      'Season' => 'season',
+      'Episode' => 'episode',
+      _ => null,
+    };
+  }
+
+  /// The categories this server's reports take, in its order.
+  List<String> get siloIssueCategories => _siloIssues?.categories ?? const [];
+
+  /// Whether new reports also go to the admins' issue tracker.
+  bool get siloIssuesSharedWithTracker =>
+      _siloIssues?.sharedWithTracker ?? false;
+
+  Future<void> _loadSiloIssueStatus() async {
+    final silo = siloClientOf(_client);
+    if (silo == null || _siloIssues != null || _isSeerrOnly) return;
+    const reportable = {'Movie', 'Series', 'Season', 'Episode'};
+    if (!reportable.contains(_item?.type)) return;
+    try {
+      final status = await silo.issuesApi.status();
+      if (_isDisposed) return;
+      _siloIssues = status;
+      notifyListeners();
+    } catch (_) {
+      // No button is the right answer when the status can't be read.
+    }
+  }
+
+  /// Reports an issue with this item to Silo. [submissionId] keeps a retry of
+  /// the same report from making a second one. Throws
+  /// [SiloIssueReportError] when Silo refuses it.
+  Future<void> submitSiloIssue({
+    required String submissionId,
+    required String category,
+    String? description,
+  }) async {
+    final silo = siloClientOf(_client);
+    final kind = siloIssueKind;
+    final item = _item;
+    if (silo == null || kind == null || item == null) {
+      throw const SiloIssueReportError(SiloIssueReportFailure.disabled);
+    }
+    try {
+      await silo.issuesApi.create(
+        submissionId: submissionId,
+        kind: kind,
+        contentId: item.id,
+        category: category,
+        description: description,
+      );
+    } on SiloIssueReportError catch (e) {
+      // Turned off since the page loaded: drop the button.
+      if (e.failure == SiloIssueReportFailure.disabled && !_isDisposed) {
+        _siloIssues = SiloIssueStatus.off;
+        notifyListeners();
+      }
+      rethrow;
+    }
+  }
 
   /// Longest the action row waits on its late inputs. Long enough for the
   /// server's own lookups, short enough that the row still feels instant. A
@@ -1305,6 +1378,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     // Deliberately outside the Future.wait below, so a slow Seerr server never
     // holds up library content that is already here.
     unawaited(forActions(_loadSeerrOverlay()));
+    unawaited(forActions(_loadSiloIssueStatus()));
     if (type == 'Person') {
       futures.add(_loadFilmography());
       futures.add(forActions(_loadPersonAccounts()));

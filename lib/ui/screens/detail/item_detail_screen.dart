@@ -106,6 +106,7 @@ import '../../widgets/seerr/seerr_item_chips.dart';
 import '../../widgets/seerr/seerr_item_status.dart';
 import '../../widgets/seerr/seerr_manage_requests_sheet.dart';
 import '../../widgets/seerr/seerr_report_issue_dialog.dart';
+import '../../widgets/silo_report_issue_dialog.dart';
 import '../../widgets/seerr/seerr_request_action.dart';
 import '../../widgets/seerr/seerr_request_dialog.dart';
 import '../../widgets/seerr/seerr_stats_card.dart';
@@ -7968,7 +7969,15 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           isActive: onWatchlist,
           activeColor: AppColorScheme.accent,
         ),
-      if (seerr != null &&
+      if (viewModel.siloIssueKind != null &&
+          shows(DetailButton.seerrReportIssue))
+        DetailButton.seerrReportIssue: _DetailActionButton(
+          label: l10n.reportIssue,
+          icon: Icons.report_problem_outlined,
+          onPressed: () =>
+              showSiloReportIssueDialog(context: context, vm: viewModel),
+        )
+      else if (seerr != null &&
           seerr.canReportIssue &&
           shows(DetailButton.seerrReportIssue))
         DetailButton.seerrReportIssue: _DetailActionButton(

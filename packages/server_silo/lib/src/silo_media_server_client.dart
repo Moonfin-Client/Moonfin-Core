@@ -6,6 +6,7 @@ import 'package:server_core/server_core.dart';
 import 'api/silo_account_api.dart';
 import 'api/silo_admin_items_api.dart';
 import 'api/silo_instant_mix_api.dart';
+import 'api/silo_issues_api.dart';
 import 'api/silo_items_api.dart';
 import 'api/silo_user_library_api.dart';
 import 'api/silo_auth_api.dart';
@@ -399,6 +400,9 @@ class SiloMediaServerClient extends MediaServerClient
 
   @override
   late final SystemApi systemApi = SiloSystemApi(_dio);
+
+  /// Silo's media issue reports (no Moonfin interface, see [SiloIssuesApi]).
+  late final SiloIssuesApi issuesApi = SiloIssuesApi(_dio);
 
   /// Silo's household profiles (no Moonfin interface, see [SiloProfilesApi]).
   late final SiloProfilesApi profilesApi = SiloProfilesApi(_dio);
