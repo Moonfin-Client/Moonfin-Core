@@ -3946,6 +3946,12 @@ abstract class AppLocalizations {
   /// **'Buffer Memory'**
   String get playbackStatsBufferMemory;
 
+  /// Row in the playback stats over the video, shown only while Buffer Ahead keeps part of the video on disk: how much is downloaded ahead out of the space set aside, then roughly how much play time that is, like 1.2 / 3.0 GB  ~1:45. It keeps downloading while paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk Buffer'**
+  String get playbackStatsDiskBuffer;
+
   /// Row in the playback stats over the video: how many times playback stopped to load more, not counting seeks
   ///
   /// In en, this message translates to:

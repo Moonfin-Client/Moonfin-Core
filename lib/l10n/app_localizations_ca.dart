@@ -2300,6 +2300,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get playbackStatsBufferMemory => 'Memòria del búfer';
 
   @override
+  String get playbackStatsDiskBuffer => 'Disk Buffer';
+
+  @override
   String get playbackStatsRebuffers => 'Recàrregues del búfer';
 
   @override
