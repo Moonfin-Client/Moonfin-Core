@@ -27,7 +27,7 @@ void main() {
         episode: 5,
         firstEpisode: 3,
         episodeCount: 3,
-        seasonCount: 4,
+        unstarted: true,
       ),
       childCount: 4,
       isFavorite: true,
@@ -41,7 +41,7 @@ void main() {
     expect(back.newRelease?.kind, MediaBarNewRelease.newEpisodes);
     expect(back.newRelease?.firstEpisode, 3);
     expect(back.newRelease?.episodeCount, 3);
-    expect(back.newRelease?.seasonCount, 4);
+    expect(back.newRelease?.unstarted, isTrue);
     expect(back.dateAdded, DateTime.utc(2026, 12, 1));
   });
 

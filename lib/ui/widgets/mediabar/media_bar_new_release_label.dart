@@ -40,7 +40,7 @@ class MediaBarNewReleaseLine extends StatelessWidget {
       MediaBarNewRelease.newSeries => l10n.mediaBarNewSeries,
       MediaBarNewRelease.newSeason => l10n.mediaBarNewSeason,
       MediaBarNewRelease.newEpisodes =>
-        release.seasonCount == null && release.episodeCount == 1
+        !release.unstarted && release.episodeCount == 1
             ? l10n.mediaBarNewEpisode
             : l10n.mediaBarNewEpisodes,
       MediaBarNewRelease.newMovie => l10n.mediaBarNewMovie,
@@ -125,13 +125,12 @@ class MediaBarNewReleaseLine extends StatelessWidget {
   String? _detail(AppLocalizations l10n) {
     final episode = release.episode;
     final first = release.firstEpisode;
-    final seasons = release.seasonCount;
     return switch (release.kind) {
       MediaBarNewRelease.newSeries ||
       MediaBarNewRelease.newSeason => l10n.seasonNumber(release.season),
-      MediaBarNewRelease.newEpisodes when seasons != null && seasons > 1 =>
-        l10n.seasonCount(seasons),
-      _ when episode != null && first != null && first < episode =>
+      MediaBarNewRelease.newEpisodes when release.unstarted =>
+        l10n.seasonCount(release.season),
+      _ when episode != null && first != null =>
         _episodeRange(l10n, release.season, first, episode),
       _ when episode != null => l10n.seasonEpisodeLabel(
         release.season,
@@ -141,8 +140,8 @@ class MediaBarNewReleaseLine extends StatelessWidget {
     };
   }
 
-  /// Inserts the range endpoint at the episode number so locales with a
-  /// trailing episode unit (e.g. zh_Hant "第4季 第1集") render "第4季 第1–3集".
+  /// Puts the range where the episode number sits, so a locale with a unit
+  /// after the number, like zh_Hant's "第4季 第1集", reads "第4季 第1–3集".
   static String _episodeRange(
     AppLocalizations l10n,
     int season,

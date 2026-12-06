@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/models/media_bar_slide_item.dart';
@@ -15,10 +14,6 @@ class _Client extends Mock implements MediaServerClient {}
 
 class _ItemsApi extends Mock implements ItemsApi {}
 
-class _ImageApi extends Mock implements ImageApi {}
-
-class _UserViewsApi extends Mock implements UserViewsApi {}
-
 Widget _wrap(Widget child) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -26,8 +21,6 @@ Widget _wrap(Widget child) => MaterialApp(
 );
 
 void main() {
-  tearDown(() => GetIt.instance.reset());
-
   group('MediaBarNewReleaseLine', () {
     testWidgets('renders singular New Episode and seasonEpisodeLabel', (
       tester,
@@ -104,7 +97,7 @@ void main() {
               season: 2,
               episode: 10,
               episodeCount: 1,
-              seasonCount: 2,
+              unstarted: true,
             ),
           ),
         ),
@@ -138,8 +131,7 @@ void main() {
         final store = PreferenceStore();
         await store.init();
         final prefs = UserPreferences(store);
-        await prefs.set(UserPreferences.pluginSyncEnabled, false);
-        // Untick New Series to verify unstarted shows never lose their label.
+        // New Series unticked, so an unstarted show must keep its label.
         await prefs.set(
           UserPreferences.mediaBarNewReleaseKinds,
           UserPreferences.mediaBarNewEpisodes,
@@ -219,13 +211,8 @@ void main() {
 
         final client = _Client();
         when(() => client.itemsApi).thenReturn(items);
-        when(() => client.imageApi).thenReturn(_ImageApi());
-        when(() => client.userViewsApi).thenReturn(_UserViewsApi());
-        when(() => client.baseUrl).thenReturn('http://server');
-        when(() => client.userId).thenReturn('user');
 
         final repo = MediaBarRepository(client, prefs);
-        GetIt.instance.registerSingleton<MediaBarRepository>(repo);
 
         final slides = [
           const MediaBarSlideItem(
@@ -233,34 +220,31 @@ void main() {
             serverId: 'server',
             title: 'Unstarted Multi',
             itemType: 'Series',
-            childCount: 2,
           ),
           const MediaBarSlideItem(
             itemId: 'started-multi',
             serverId: 'server',
             title: 'Started Multi',
             itemType: 'Series',
-            childCount: 2,
           ),
           const MediaBarSlideItem(
             itemId: 'in-progress-multi',
             serverId: 'server',
             title: 'In Progress Multi',
             itemType: 'Series',
-            childCount: 2,
           ),
+          // One season plus Specials, which the server counts as a child.
           const MediaBarSlideItem(
             itemId: 'single-season',
             serverId: 'server',
             title: 'Single Season',
             itemType: 'Series',
-            childCount: 1,
+            childCount: 2,
           ),
         ];
 
         final releases = await repo.loadNewReleases(slides);
 
-        // Single batched request with RecursiveItemCount,UserData (for Emby LastPlayedDate).
         expect(requestedCountIds, hasLength(1));
         expect(requestedCountFields, ['RecursiveItemCount,UserData']);
         expect(
@@ -272,27 +256,24 @@ void main() {
           ]),
         );
 
-        // Unstarted multi-season: gets seasonCount: 2, stays kind: newEpisodes.
         expect(
           releases['unstarted-multi']?.kind,
           MediaBarNewRelease.newEpisodes,
         );
-        expect(releases['unstarted-multi']?.seasonCount, 2);
+        expect(releases['unstarted-multi']?.unstarted, isTrue);
 
-        // Started multi-season: keeps episode label (no seasonCount).
-        expect(releases['started-multi']?.seasonCount, isNull);
+        expect(releases['started-multi']?.unstarted, isFalse);
         expect(releases['started-multi']?.episode, 10);
 
-        // In-progress multi-season (LastPlayedDate set): treated as started.
-        expect(releases['in-progress-multi']?.seasonCount, isNull);
+        // LastPlayedDate alone means started.
+        expect(releases['in-progress-multi']?.unstarted, isFalse);
         expect(releases['in-progress-multi']?.episode, 10);
 
-        // Single-season: stays visible even with New Series unticked.
         expect(
           releases['single-season']?.kind,
           MediaBarNewRelease.newEpisodes,
         );
-        expect(releases['single-season']?.seasonCount, isNull);
+        expect(releases['single-season']?.unstarted, isFalse);
         expect(releases['single-season']?.episode, 10);
       },
     );
