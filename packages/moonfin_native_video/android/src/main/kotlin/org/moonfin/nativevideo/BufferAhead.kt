@@ -201,6 +201,8 @@ internal class BufferAheadRing(
     val length: Long,
     private val upstream: DataSource.Factory,
     private val errorTimeoutMs: Long = ERROR_TIMEOUT_MS,
+    // Tests swap in a file that fails writes.
+    private val output: RandomAccessFile = RandomAccessFile(file, "rw"),
 ) {
     val uri: Uri get() = spec.uri
 
@@ -208,7 +210,6 @@ internal class BufferAheadRing(
     // Plain files, not a FileChannel: Media3 interrupts its loader thread to
     // cancel a load, and an interrupt during a channel read closes the
     // channel for good. Writes never sync, so they stay in the page cache.
-    private val output = RandomAccessFile(file, "rw")
     private val input = RandomAccessFile(file, "r")
     private val origin = spec.position
     private var frontier = spec.position
@@ -216,6 +217,8 @@ internal class BufferAheadRing(
     private var end = length
     private var error: IOException? = null
     private var errorSinceMs = 0L
+    // Volatile so the download sees a close between socket reads.
+    @Volatile
     private var closed = false
     @Volatile
     private var readerWaiting = false
@@ -334,7 +337,7 @@ internal class BufferAheadRing(
                     // A socket read gives a few KB, and one write per chunk
                     // costs far less than one per read. A reader waiting at
                     // the frontier gets what has arrived instead.
-                    while (filled < want) {
+                    while (filled < want && !closed) {
                         val read = open.read(buffer, filled, want - filled)
                         if (read == C.RESULT_END_OF_INPUT) {
                             ended = true
@@ -352,7 +355,10 @@ internal class BufferAheadRing(
                         output.write(buffer, 0, filled)
                     }
                 } catch (e: IOException) {
+                    // Nothing was kept, so this isn't the end yet: retry
+                    // from the same place instead of ending short.
                     filled = 0
+                    ended = false
                     failure = failure ?: e
                 }
                 synchronized(lock) {
@@ -361,16 +367,18 @@ internal class BufferAheadRing(
                     if (ended) end = frontier
                     if (failure == null) {
                         error = null
-                    } else if (error == null) {
+                    } else if (error == null || filled > 0) {
+                        // Bytes that arrived before the failure are progress,
+                        // so the timeout counts from the latest failure.
                         error = failure
                         errorSinceMs = nowMs()
                     }
                     lock.notifyAll()
                 }
                 if (ended) return
-                if (failure == null) {
-                    failures = 0
-                } else {
+                // A connection that delivered something starts the back-off over.
+                if (failure == null || filled > 0) failures = 0
+                if (failure != null) {
                     runCatching { source?.close() }
                     source = null
                     failures++

@@ -15,7 +15,10 @@ import androidx.media3.datasource.cache.NoOpCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import java.io.File
 import java.io.IOException
+import java.io.RandomAccessFile
 import java.nio.file.Files
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
 import org.junit.Assert.assertArrayEquals
@@ -345,6 +348,103 @@ class BufferAheadTest {
             cache.release()
             root.deleteRecursively()
         }
+    }
+
+    @Test
+    fun closingStopsADownloadBetweenReads() {
+        val dir = Files.createTempDirectory("ring").toFile()
+        val uri = Uri.parse("https://example.com/v.mkv")
+        val closed = CountDownLatch(1)
+        // A byte a millisecond, and deaf to interrupts, like a slow socket.
+        val slow = object : DataSource by ByteArrayDataSource(ByteArray((8 * mb).toInt())) {
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                val until = System.nanoTime() + 1_000_000
+                while (System.nanoTime() < until) Thread.onSpinWait()
+                buffer[offset] = 0
+                return 1
+            }
+            override fun close() = closed.countDown()
+        }
+        val spec = DataSpec(uri)
+        slow.open(spec)
+        val ring = BufferAheadRing(File(dir, "ring.bin"), 4 * mb, slow, spec, 8 * mb, { slow })
+        try {
+            Thread.sleep(50)
+            ring.close()
+            // Without the check it would finish its 1 MB chunk first: about 17 minutes.
+            assertEquals(true, closed.await(2, TimeUnit.SECONDS))
+        } finally {
+            ring.close()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aFailedFinalWriteIsRetriedInsteadOfEndingShort() {
+        // Not a whole number of chunks, so the last chunk meets the end of input.
+        val data = Random(31).nextBytes((2.5 * mb).toInt())
+        val dir = Files.createTempDirectory("ring").toFile()
+        val uri = Uri.parse("https://example.com/v.mkv")
+        val file = File(dir, "ring.bin")
+        val failed = AtomicInteger()
+        val output = object : RandomAccessFile(file, "rw") {
+            override fun write(b: ByteArray, off: Int, len: Int) {
+                if (filePointer + len == data.size.toLong() && failed.getAndIncrement() == 0) {
+                    throw IOException("disk full")
+                }
+                super.write(b, off, len)
+            }
+        }
+        val spec = DataSpec(uri)
+        val first = ByteArrayDataSource(data).also { it.open(spec) }
+        val ring = BufferAheadRing(
+            file, 4 * mb, first, spec, data.size.toLong(), { ByteArrayDataSource(data) }, output = output,
+        )
+        try {
+            // Let the download reach the end before reading, so the failed
+            // write is the one that saw the end of input.
+            Thread.sleep(300)
+            assertArrayEquals(data, readAll(ring, data.size))
+            assertEquals(true, failed.get() >= 1)
+        } finally {
+            ring.close()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun partialProgressRestartsTheErrorTimeout() {
+        val data = Random(37).nextBytes(mb.toInt())
+        val dir = Files.createTempDirectory("ring").toFile()
+        val uri = Uri.parse("https://example.com/v.mkv")
+        // Every connection drops after a quarter of the file: the error never
+        // clears, but the download keeps moving, a second apart.
+        val upstream = DataSource.Factory { FailingAfter(ByteArrayDataSource(data), mb / 4) }
+        val spec = DataSpec(uri)
+        val first = upstream.createDataSource().also { it.open(spec) }
+        val ring = BufferAheadRing(
+            File(dir, "ring.bin"), 4 * mb, first, spec, data.size.toLong(), upstream, errorTimeoutMs = 1_800,
+        )
+        try {
+            // Paused through two drops, so the first failure is older than the
+            // timeout by the time the reader catches up with the download.
+            Thread.sleep(1_200)
+            assertArrayEquals(data, readAll(ring, data.size))
+        } finally {
+            ring.close()
+            dir.deleteRecursively()
+        }
+    }
+
+    private fun readAll(ring: BufferAheadRing, count: Int): ByteArray {
+        val out = ByteArray(count)
+        var at = 0
+        while (at < count) {
+            val read = ring.read(at.toLong(), out, at, minOf(64 * 1024, count - at))
+            if (read == C.RESULT_END_OF_INPUT) break
+            at += read
+        }
+        return out
     }
 
     private fun readAll(source: DataSource, count: Int): ByteArray {
