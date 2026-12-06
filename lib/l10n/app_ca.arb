@@ -3371,7 +3371,7 @@
     "@leftSidebar": {
         "description": "Navigation style: left sidebar"
     },
-    "showShuffleButton": "Mostra el botó de barreja",
+    "showShuffleButton": "Mostra el botó «Sorprèn-me»",
     "@showShuffleButton": {
         "description": "Setting for showing shuffle button"
     },
@@ -6494,7 +6494,7 @@
     "settingsLibrariesSubtitle": "Visibilitat de la biblioteca, visualització de carpetes i comportament multiservidor",
     "settingsTwentyFourHourClock": "Rellotge de 24 hores",
     "settingsTwentyFourHourClockSubtitle": "Utilitzeu el format de 24 hores allà on es mostri el rellotge",
-    "settingsShowShuffleButtonInNavigation": "Mostra el botó de reproducció aleatòria a la barra de navegació",
+    "settingsShowShuffleButtonInNavigation": "Mostra el botó «Sorprèn-me» a la barra de navegació",
     "settingsShowGenresButtonInNavigation": "Mostra el botó de gèneres a la barra de navegació",
     "settingsShowFavoritesButtonInNavigation": "Mostra el botó de preferits a la barra de navegació",
     "settingsShowLibrariesButtonInNavigation": "Mostra el botó de biblioteques a la barra de navegació",
@@ -20235,5 +20235,615 @@
     "shufflePickAllLibraries": "Totes les biblioteques",
     "@shufflePickAllLibraries": {
         "description": "Help me pick shuffle: answer that searches every library"
+    },
+    "detailScreenStyleMarquee": "Marquesina",
+    "@detailScreenStyleMarquee": {
+        "description": "Detail screen style option: tabs ringed with bulbs over the title, a ticket-shaped Play button, and each part of the page behind its own tab"
+    },
+    "playerQueue": "Cua de reproducció",
+    "@playerQueue": {
+        "description": "Video player control and dialog title for the queue of a playlist that's playing"
+    },
+    "playerPreviousQueueItem": "Element anterior de la cua",
+    "@playerPreviousQueueItem": {
+        "description": "Go to the previous queued item, not a chapter"
+    },
+    "playerNextQueueItem": "Element següent de la cua",
+    "@playerNextQueueItem": {
+        "description": "Go to the next queued item, not a chapter"
+    },
+    "settingsAudioDelayDecoded": "Retard d'àudio (descodificat)",
+    "@settingsAudioDelayDecoded": {
+        "description": "Title of the saved audio delay applied to audio the device decodes (Media3 and mpv engines)"
+    },
+    "settingsAudioDelayDecodedDescription": "S'aplica a tots els vídeos quan aquest dispositiu descodifica l'àudio. Un valor negatiu reprodueix el so abans.",
+    "settingsAudioDelayPassthrough": "Retard d'àudio (passthrough)",
+    "@settingsAudioDelayPassthrough": {
+        "description": "Title of the saved audio delay applied to passthrough audio (Media3 and mpv engines)"
+    },
+    "settingsAudioDelayPassthroughDescription": "S'aplica a tots els vídeos quan l'àudio es transmet en passthrough al teu televisor o receptor. Un valor negatiu reprodueix el so abans.",
+    "homeRowsPaddingClassic": "Separació de les files clàssiques",
+    "@homeRowsPaddingClassic": {
+        "description": "Title for a second padding slider, shown when All rows is Modern or Carousel and some rows are set to Classic. It sets the padding under those Classic rows"
+    },
+    "homeRowsPaddingModern": "Separació de les files modernes",
+    "@homeRowsPaddingModern": {
+        "description": "Title for a second padding slider, shown when All rows is Classic and some rows are set to Modern or Carousel. It sets the padding under those rows"
+    },
+    "homeRowsAllRows": "Totes les files",
+    "@homeRowsAllRows": {
+        "description": "Rows settings: heading of the section that sets the type, details and image type for every row that follows it"
+    },
+    "homeRowsAllRowsTypeDescription": "Ho fan servir les files configurades per seguir «Totes les files»",
+    "@homeRowsAllRowsTypeDescription": {
+        "description": "Rows settings: description under the All rows Row type tile"
+    },
+    "homeRowsAllRowsImageTypeDescription": "Imatge de la targeta per a les files configurades per seguir «Totes les files»",
+    "@homeRowsAllRowsImageTypeDescription": {
+        "description": "Rows settings: description under the All rows Image Type tile, shown when All rows is Classic"
+    },
+    "homeRowTypeCarouselDescription": "Panell de detalls sota la fila",
+    "@homeRowTypeCarouselDescription": {
+        "description": "Row type choice: what the Carousel type looks like"
+    },
+    "homeRowTypeModernDescription": "Línia d'informació breu sota la targeta",
+    "@homeRowTypeModernDescription": {
+        "description": "Row type choice: what the Modern type looks like"
+    },
+    "homeRowTypeClassicDescription": "Tria un tipus d'imatge; detalls a dalt de la pantalla d'inici",
+    "@homeRowTypeClassicDescription": {
+        "description": "Row type choice: what the Classic type looks like"
+    },
+    "homeRowTypeClassicPlainDescription": "Les targetes mantenen la forma, sense detalls",
+    "@homeRowTypeClassicPlainDescription": {
+        "description": "Row type choice: what Classic looks like for music and My Media rows, which have no details or image type"
+    },
+    "homeRowFollowAllRows": "Segueix «Totes les files»",
+    "@homeRowFollowAllRows": {
+        "description": "Row type choice: the row uses the type set under All rows"
+    },
+    "homeRowFollowAllRowsNow": "{type} ara mateix",
+    "@homeRowFollowAllRowsNow": {
+        "description": "Row type choice: under Follow All rows, the type All rows has now, such as 'Carousel right now'",
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowFollowAllRowsLine": "Segueix «Totes les files» ({type})",
+    "@homeRowFollowAllRowsLine": {
+        "description": "Rows list: line under a row that follows All rows, with All rows' type, such as 'Follow All rows (Carousel)'",
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowDetailsOn": "Detalls activats",
+    "@homeRowDetailsOn": {
+        "description": "Rows list: part of the line under a row whose details are shown"
+    },
+    "homeRowDetailsOff": "Detalls desactivats",
+    "@homeRowDetailsOff": {
+        "description": "Rows list: part of the line under a row whose details are hidden"
+    },
+    "homeRowDetailsCarouselDescription": "Mostra els detalls de l'element enfocat al panell sota la fila",
+    "@homeRowDetailsCarouselDescription": {
+        "description": "Description of the Details switch for a Carousel row"
+    },
+    "homeRowDetailsModernDescription": "Mostra les valoracions i la visió general de l'element enfocat sota la seva targeta",
+    "@homeRowDetailsModernDescription": {
+        "description": "Description of the Details switch for a Modern row"
+    },
+    "homeRowDetailsClassicDescription": "Mostra els detalls de l'element enfocat a la part superior de la pantalla d'inici",
+    "@homeRowDetailsClassicDescription": {
+        "description": "Description of the Details switch for a Classic row"
+    },
+    "homeRowImageTypeDescription": "Imatge de les targetes d'aquesta fila",
+    "@homeRowImageTypeDescription": {
+        "description": "Description of the Image Type tile on one row's settings page"
+    },
+    "homeRowShowOnHome": "Mostra a l'inici",
+    "@homeRowShowOnHome": {
+        "description": "Switch at the top of one row's settings page on TV that turns the row on or off"
+    },
+    "homeRowMusicNote": "Les files de música mantenen les caràtules quadrades i mai no mostren detalls, per això aquí no s'ofereixen «Carrusel», «Tipus d'imatge» ni «Detalls».",
+    "@homeRowMusicNote": {
+        "description": "Note on a music row's settings page"
+    },
+    "homeRowMyMediaNote": "«Els meus mitjans» manté les rajoles de les biblioteques i mai no mostra detalls, per això aquí no s'ofereixen «Carrusel», «Tipus d'imatge» ni «Detalls».",
+    "@homeRowMyMediaNote": {
+        "description": "Note on a My Media row's settings page"
+    },
+    "homeRowMergedNextUpNote": "Fusionada amb «Continua mirant», que defineix l'aspecte d'aquesta fila.",
+    "@homeRowMergedNextUpNote": {
+        "description": "Note on the Next Up row's settings page, and its line in the Rows list, while Continue Watching and Next Up are merged into one row"
+    },
+    "setupStyleMarquee": "Marquesina",
+    "@setupStyleMarquee": {
+        "description": "Name of the detail layout with tabs ringed with bulbs and a ticket-shaped Play button, offered in the setup wizard"
+    },
+    "setupDetailMarqueeHint": "Pestanyes il·luminades sobre el títol, una entrada per reproduir i cada part de la pàgina darrere la seva pròpia pestanya.",
+    "@setupDetailMarqueeHint": {
+        "description": "What the Marquee detail screen style gives you"
+    },
+    "marqueeNowShowing": "En cartellera",
+    "@marqueeNowShowing": {
+        "description": "Small spaced-out label over the title on the Marquee details page, like a cinema sign"
+    },
+    "marqueeDirectorsWriters": "Direcció i guió",
+    "@marqueeDirectorsWriters": {
+        "description": "Title of the row of directors and writers in the Cast & Crew tab of the Marquee details page"
+    },
+    "marqueePartOf": "Forma part de",
+    "@marqueePartOf": {
+        "description": "Title of the row of collections a title belongs to, first row of the Similar tab on the Marquee details page"
+    },
+    "marqueeSeasonEpisode": "T{season} · E{episode}",
+    "@marqueeSeasonEpisode": {
+        "description": "Short season and episode number on the Marquee details page, on the Play ticket and under the logo, like S2 · E3",
+        "placeholders": {
+            "season": {
+                "type": "int"
+            },
+            "episode": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeEpisodeNumber": "E{episode}",
+    "@marqueeEpisodeNumber": {
+        "description": "Short episode number before an episode's name in the Marquee phone episode list, like E4",
+        "placeholders": {
+            "episode": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeDirectPlayYes": "Reproducció nativa en aquest dispositiu",
+    "@marqueeDirectPlayYes": {
+        "description": "Chip in the Details tab of the Marquee details page when this device plays the file as it is"
+    },
+    "marqueeEpisodeDetails": "Detalls de l'episodi",
+    "@marqueeEpisodeDetails": {
+        "description": "Title of the block under a season's episodes on the Marquee details page, with the picked episode's file, streams and Direct Play check"
+    },
+    "marqueeOpenSeason": "Obre la temporada",
+    "@marqueeOpenSeason": {
+        "description": "Tooltip of the button on a season poster of the Marquee details page that opens that season's tab"
+    },
+    "marqueeNowReading": "Llegint ara",
+    "@marqueeNowReading": {
+        "description": "Kicker above a book's title on the Marquee details page, like 'Now showing' for a film"
+    },
+    "marqueeSeriesBook": "{series}, llibre {number}",
+    "@marqueeSeriesBook": {
+        "description": "Under a book's title on the Marquee details page: its series and its number in it, e.g. 'Dune Chronicles, book 2'",
+        "placeholders": {
+            "series": {
+                "type": "String"
+            },
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeChapterOf": "Capítol {number} de {count}",
+    "@marqueeChapterOf": {
+        "description": "Above an audiobook's chapter list on the Marquee details page: the chapter being listened to, e.g. 'Chapter 4 of 32'",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeInTitles": "{count, plural, =1{En 1 títol} other{En {count} títols}}",
+    "@marqueeInTitles": {
+        "description": "Kicker over a person's name on the Marquee details page: how many titles of the library they appear in",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeComingSoon": "Properament",
+    "@marqueeComingSoon": {
+        "description": "Kicker over a title on the Marquee details page when it is not out yet"
+    },
+    "marqueeNotInLibrary": "No és a la teva biblioteca",
+    "@marqueeNotInLibrary": {
+        "description": "On the Marquee details page of a title from Seerr that the library does not have, where a library title shows its file"
+    },
+    "marqueeRequestedOn": "Sol·licitat: {date}",
+    "@marqueeRequestedOn": {
+        "description": "On the Marquee details page of a title from Seerr: when it was requested, e.g. 'Requested Nov 28'",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "marqueeItemCount": "{count, plural, =1{1 element} other{{count} elements}}",
+    "@marqueeItemCount": {
+        "description": "How many items a playlist holds, on the Marquee details page (kicker, info line, Play button stub)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeFilmCount": "{count, plural, =1{1 pel·lícula} other{{count} pel·lícules}}",
+    "@marqueeFilmCount": {
+        "description": "How many films a collection holds, on the Marquee details page (kicker, info line, Play button stub)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeFilmOf": "{position} de {count}",
+    "@marqueeFilmOf": {
+        "description": "Stub of a collection's Resume button on the Marquee details page: which film Play resumes, e.g. '2 of 3'",
+        "placeholders": {
+            "position": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeInLibrary": "{count} a la teva biblioteca",
+    "@marqueeInLibrary": {
+        "description": "Info line of a collection on the Marquee details page: how many of its films the library holds, when Seerr lists the others",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeDirectPlayNo": "Es transcodifica en aquest dispositiu",
+    "@marqueeDirectPlayNo": {
+        "description": "Chip in the Details tab of the Marquee details page when the server has to convert the file for this device, followed by the reason"
+    },
+    "arrangeRows": "Organitza les files",
+    "@arrangeRows": {
+        "description": "Switch above the Home rows list on TV. While on, Select turns rows on and off and Left/Right moves them instead of opening each row's page"
+    },
+    "arrangeRowsSubtitle": "Activa i desactiva les files i mou-les amb Esquerra i Dreta",
+    "@arrangeRowsSubtitle": {
+        "description": "Subtitle for the Arrange Rows switch"
+    },
+    "shufflePickBadge": "AJUDA'M A TRIAR",
+    "@shufflePickBadge": {
+        "description": "Help me pick shuffle: label on the pill at the top of the shuffle opened from the nav"
+    },
+    "shufflePickProgress": "Pregunta {current} de {total}",
+    "@shufflePickProgress": {
+        "description": "Help me pick shuffle: which question is showing",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickProgressShort": "{current} de {total}",
+    "@shufflePickProgressShort": {
+        "description": "Help me pick shuffle: short question counter on phones",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickYourAnswers": "LES TEVES RESPOSTES",
+    "@shufflePickYourAnswers": {
+        "description": "Help me pick shuffle: heading over the list of questions and answers on TV"
+    },
+    "shufflePickChange": "Canvia",
+    "@shufflePickChange": {
+        "description": "Help me pick shuffle: button beside an answer that reopens its question"
+    },
+    "shufflePickQuestionCaption": "PREGUNTA {number}",
+    "@shufflePickQuestionCaption": {
+        "description": "Help me pick shuffle: small caption above the question",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickTypeTitle": "Pel·lícula o sèrie?",
+    "@shufflePickTypeTitle": {
+        "description": "Help me pick shuffle: first question"
+    },
+    "shufflePickTypeSub": "Tria'n una o deixa que sigui qualsevol de les dues.",
+    "@shufflePickTypeSub": {
+        "description": "Help me pick shuffle: hint under the first question"
+    },
+    "shufflePickMovie": "Una pel·lícula",
+    "@shufflePickMovie": {
+        "description": "Help me pick shuffle: answer and answer chip for a movie"
+    },
+    "shufflePickShow": "Una sèrie",
+    "@shufflePickShow": {
+        "description": "Help me pick shuffle: answer and answer chip for a TV show"
+    },
+    "shufflePickEither": "Qualsevol de les dues",
+    "@shufflePickEither": {
+        "description": "Help me pick shuffle: answer that leaves a question open"
+    },
+    "shufflePickAnythingGoes": "Tant se val",
+    "@shufflePickAnythingGoes": {
+        "description": "Help me pick shuffle: hint under Either on the movie or show question"
+    },
+    "shufflePickMovieOrShow": "Pel·lícula o sèrie",
+    "@shufflePickMovieOrShow": {
+        "description": "Help me pick shuffle: answer chip when the user picked Either for movie or show"
+    },
+    "shufflePickMovieCount": "{count, plural, =1{1 pel·lícula} other{{count} pel·lícules}}",
+    "@shufflePickMovieCount": {
+        "description": "Help me pick shuffle: how many movies a choice holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickShowCount": "{count, plural, =1{1 sèrie} other{{count} sèries}}",
+    "@shufflePickShowCount": {
+        "description": "Help me pick shuffle: how many shows a choice holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickTitleCount": "{count, plural, =1{1 títol} other{{count} títols}}",
+    "@shufflePickTitleCount": {
+        "description": "Help me pick shuffle: how many movies and shows a library holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickLibraryTitle": "Quina biblioteca?",
+    "@shufflePickLibraryTitle": {
+        "description": "Help me pick shuffle: library question"
+    },
+    "shufflePickLibrarySubMovies": "Només es mostren les biblioteques amb pel·lícules.",
+    "@shufflePickLibrarySubMovies": {
+        "description": "Help me pick shuffle: hint under the library question after picking a movie"
+    },
+    "shufflePickLibrarySubShows": "Només es mostren les biblioteques amb sèries.",
+    "@shufflePickLibrarySubShows": {
+        "description": "Help me pick shuffle: hint under the library question after picking a show"
+    },
+    "shufflePickLibrarySubBoth": "Només es mostren les biblioteques amb pel·lícules o sèries.",
+    "@shufflePickLibrarySubBoth": {
+        "description": "Help me pick shuffle: hint under the library question after picking Either"
+    },
+    "shufflePickGenreTitle": "Tens algun gènere en ment?",
+    "@shufflePickGenreTitle": {
+        "description": "Help me pick shuffle: genre question"
+    },
+    "shufflePickGenreSub": "Tria'n un o deixa-ho obert.",
+    "@shufflePickGenreSub": {
+        "description": "Help me pick shuffle: hint under the genre question"
+    },
+    "shufflePickAnyGenre": "Qualsevol gènere",
+    "@shufflePickAnyGenre": {
+        "description": "Help me pick shuffle: answer that allows every genre"
+    },
+    "shufflePickTimeTitle": "Quant de temps tens?",
+    "@shufflePickTimeTitle": {
+        "description": "Help me pick shuffle: runtime question, asked for movies only"
+    },
+    "shufflePickTimeSub": "Només triarem pel·lícules que hi encaixin.",
+    "@shufflePickTimeSub": {
+        "description": "Help me pick shuffle: hint under the runtime question"
+    },
+    "shufflePickTimeShort": "Menys de 90 minuts",
+    "@shufflePickTimeShort": {
+        "description": "Help me pick shuffle: runtime answer for short movies"
+    },
+    "shufflePickTimeShortHint": "Alguna cosa ràpida",
+    "@shufflePickTimeShortHint": {
+        "description": "Help me pick shuffle: hint under Under 90 minutes"
+    },
+    "shufflePickTimeNormal": "Unes 2 hores",
+    "@shufflePickTimeNormal": {
+        "description": "Help me pick shuffle: runtime answer for movies between 90 and 140 minutes"
+    },
+    "shufflePickTimeNormalHint": "Una nit de cinema normal",
+    "@shufflePickTimeNormalHint": {
+        "description": "Help me pick shuffle: hint under About 2 hours"
+    },
+    "shufflePickTimeLong": "Una epopeia",
+    "@shufflePickTimeLong": {
+        "description": "Help me pick shuffle: runtime answer for movies over 140 minutes"
+    },
+    "shufflePickTimeLongHint": "Les llargues són benvingudes",
+    "@shufflePickTimeLongHint": {
+        "description": "Help me pick shuffle: hint under An epic"
+    },
+    "shufflePickDoesntMatter": "Tant se val",
+    "@shufflePickDoesntMatter": {
+        "description": "Help me pick shuffle: answer or hint that leaves a question open"
+    },
+    "shufflePickAnyLength": "Qualsevol durada",
+    "@shufflePickAnyLength": {
+        "description": "Help me pick shuffle: hint and answer chip when runtime doesn't matter"
+    },
+    "shufflePickSeenTitle": "Ja l'has vista?",
+    "@shufflePickSeenTitle": {
+        "description": "Help me pick shuffle: watched question"
+    },
+    "shufflePickSeenSub": "Limita't a les noves o torna a una de les teves preferides de sempre.",
+    "@shufflePickSeenSub": {
+        "description": "Help me pick shuffle: hint under the watched question"
+    },
+    "shufflePickSomethingNew": "Alguna cosa nova",
+    "@shufflePickSomethingNew": {
+        "description": "Help me pick shuffle: answer and chip for titles not watched yet"
+    },
+    "shufflePickSomethingNewHint": "No l'he vista",
+    "@shufflePickSomethingNewHint": {
+        "description": "Help me pick shuffle: hint under Something new"
+    },
+    "shufflePickRewatch": "Una per tornar a veure",
+    "@shufflePickRewatch": {
+        "description": "Help me pick shuffle: answer and chip for titles already watched"
+    },
+    "shufflePickRewatchHint": "Una preferida de sempre",
+    "@shufflePickRewatchHint": {
+        "description": "Help me pick shuffle: hint under A rewatch"
+    },
+    "shufflePickSeenOrNot": "Vist o no",
+    "@shufflePickSeenOrNot": {
+        "description": "Help me pick shuffle: answer chip when watched doesn't matter"
+    },
+    "shufflePickProgressTitle": "Alguna cosa nova o continuar veient?",
+    "@shufflePickProgressTitle": {
+        "description": "Help me pick shuffle: question for shows about whether they were started"
+    },
+    "shufflePickProgressSub": "Comença una sèrie nova o reprèn-ne una.",
+    "@shufflePickProgressSub": {
+        "description": "Help me pick shuffle: hint under the show progress question"
+    },
+    "shufflePickStartNew": "Comença alguna cosa nova",
+    "@shufflePickStartNew": {
+        "description": "Help me pick shuffle: answer for shows not started yet"
+    },
+    "shufflePickStartNewHint": "Sèries que no has començat",
+    "@shufflePickStartNewHint": {
+        "description": "Help me pick shuffle: hint under Start something new"
+    },
+    "shufflePickKeepWatching": "Continua veient",
+    "@shufflePickKeepWatching": {
+        "description": "Help me pick shuffle: answer and chip for shows already started"
+    },
+    "shufflePickKeepWatchingHint": "Reprèn on ho vas deixar",
+    "@shufflePickKeepWatchingHint": {
+        "description": "Help me pick shuffle: hint under Keep watching"
+    },
+    "shufflePickNewOrStarted": "Nou o començat",
+    "@shufflePickNewOrStarted": {
+        "description": "Help me pick shuffle: answer chip when show progress doesn't matter"
+    },
+    "shufflePickSurprise": "Sorprèn-me",
+    "@shufflePickSurprise": {
+        "description": "Help me pick shuffle: the nav entry that opens it, in the top bar, sidebar and phone hub"
+    },
+    "shufflePickPicked": "TRIAT PER A TU",
+    "@shufflePickPicked": {
+        "description": "Help me pick shuffle: caption above the pick"
+    },
+    "shufflePickClosest": "COINCIDÈNCIA MÉS PROPERA",
+    "@shufflePickClosest": {
+        "description": "Help me pick shuffle: caption above a pick that ignores some answers"
+    },
+    "shufflePickRelaxed": "{count, plural, =1{Res no coincidia amb totes les respostes, així que aquesta proposta no té en compte la teva resposta de {answers}.} other{Res no coincidia amb totes les respostes, així que aquesta proposta no té en compte les teves respostes de {answers}.}}",
+    "@shufflePickRelaxed": {
+        "description": "Help me pick shuffle: note when answers were dropped to find a pick. answers is a list like 'time and genre'",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "answers": {
+                "type": "String"
+            }
+        }
+    },
+    "shufflePickRelaxSeen": "ja l'he vista",
+    "@shufflePickRelaxSeen": {
+        "description": "Help me pick shuffle: names the watched answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxProgress": "nou o començat",
+    "@shufflePickRelaxProgress": {
+        "description": "Help me pick shuffle: names the show progress answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxTime": "temps",
+    "@shufflePickRelaxTime": {
+        "description": "Help me pick shuffle: names the runtime answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxGenre": "gènere",
+    "@shufflePickRelaxGenre": {
+        "description": "Help me pick shuffle: names the genre answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxLibrary": "biblioteca",
+    "@shufflePickRelaxLibrary": {
+        "description": "Help me pick shuffle: names the library answer inside the note about ignored answers"
+    },
+    "shufflePickAnd": "{first} i {second}",
+    "@shufflePickAnd": {
+        "description": "Help me pick shuffle: joins two ignored answers in the note",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "shufflePickMoreInfo": "Més informació",
+    "@shufflePickMoreInfo": {
+        "description": "Help me pick shuffle: opens the pick's details page"
+    },
+    "shufflePickNotThisOne": "Aquest no",
+    "@shufflePickNotThisOne": {
+        "description": "Help me pick shuffle: shows the next pick"
+    },
+    "shufflePickShuffleAgain": "Torna a barrejar",
+    "@shufflePickShuffleAgain": {
+        "description": "Help me pick shuffle: picks again when only one title matched"
+    },
+    "shufflePickStartOver": "Torna a començar",
+    "@shufflePickStartOver": {
+        "description": "Help me pick shuffle: clears the answers and asks again"
+    },
+    "shufflePickCount": "{total, plural, =1{Proposta {current} d'1 coincidència} other{Proposta {current} de {total} coincidències}}",
+    "@shufflePickCount": {
+        "description": "Help me pick shuffle: which pick is showing out of every match",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickAlsoFits": "TAMBÉ ENCAIXA",
+    "@shufflePickAlsoFits": {
+        "description": "Help me pick shuffle: heading over other titles that match"
+    },
+    "shufflePickInProgress": "En curs",
+    "@shufflePickInProgress": {
+        "description": "Help me pick shuffle: badge on a pick the user started"
+    },
+    "shufflePickNothing": "No hi ha res per triar",
+    "@shufflePickNothing": {
+        "description": "Help me pick shuffle: shown when no title matches even after ignoring answers"
+    },
+    "shufflePickLoadFailed": "No s'ha pogut carregar des del servidor.",
+    "@shufflePickLoadFailed": {
+        "description": "Help me pick shuffle: shown when a request fails, above a retry button"
     }
 }
