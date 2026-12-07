@@ -20837,5 +20837,9 @@
     "issueReportFailed": "Das Problem konnte nicht gemeldet werden. Versuche es erneut.",
     "@issueReportFailed": {
         "description": "Generic error when an issue report fails"
+    },
+    "seriesStatusUnreleased": "Noch nicht ausgestrahlt",
+    "@seriesStatusUnreleased": {
+        "description": "Series status badge for a series that hasn't started airing"
     }
 }
