@@ -18819,5 +18819,17 @@
     "seriesStatusUnreleased": "Non sorti",
     "@seriesStatusUnreleased": {
         "description": "Series status badge for a series that hasn't started airing"
+    },
+    "absApiKey": "Clé d'API",
+    "@absApiKey": {
+        "description": "Audiobookshelf sign-in: the button and field for signing in with an API key instead of a password"
+    },
+    "absApiKeyHint": "Créez-en une dans Audiobookshelf, sous « Paramètres » > « Clés API », puis collez-la ici.",
+    "@absApiKeyHint": {
+        "description": "Audiobookshelf sign-in: where the API key comes from. Settings and API Keys are the names of pages in Audiobookshelf's web app"
+    },
+    "absOpenId": "OpenID",
+    "@absOpenId": {
+        "description": "Audiobookshelf sign-in: the OpenID button, when the server gives it no label of its own. OpenID is a product name"
     }
 }
