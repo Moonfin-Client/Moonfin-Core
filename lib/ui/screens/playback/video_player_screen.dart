@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -376,6 +376,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   late ZoomMode _zoomMode;
   bool _subtitleActive = false;
   int? _subtitleIndexBeforeQuickOff;
+  // The queue entry the remembered track belongs to; a mode change re-notifies
+  // the queue without changing it.
+  dynamic _subtitleQuickOffItem;
   Timer? _ccLongPressTimer;
   bool _subtitleReapplyRetryScheduled = false;
   bool _isStopping = false;
@@ -460,6 +463,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   bool _skipSegmentAutoHidePending = false;
   Timer? _skipSegmentAutoHideTimer;
   bool _showNextUp = false;
+  // Bumped whenever the queue changes, so a preview that was on screen before
+  // a shuffle or repeat change cannot act, and a new one restarts its timer.
+  int _nextUpGeneration = 0;
   AggregatedItem? _nextUpItem;
 
   /// When the series' next episode airs, for the end card of an episode the
@@ -1076,6 +1082,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       }
     }
     _queueSub = _queue.queueChangedStream.listen((_) {
+      _nextUpGeneration++;
       // A quick seek's target belongs to the item it started on.
       _directSeekSettle?.cancel();
       _directSeekTarget = null;
@@ -1083,7 +1090,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (!_queueButtonEligible) _closeQueuePanel();
       _loadSegmentsForCurrentItem();
       unawaited(_loadNextAirDate());
-      _manager.suppressAutoNext = false;
+      _manager.releaseAutoNextSuppression();
       _consecutiveEpisodes++;
       unawaited(_pushMedia3UiMetadata());
       _syncMedia3VolumeBoostLevel();
@@ -1098,7 +1105,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _skipSegment = null;
         // Stream indexes belong to the file they came from, so the next item
         // must not have a track from the last one put back on it.
-        _subtitleIndexBeforeQuickOff = null;
+        if (!identical(_subtitleQuickOffItem, _queue.currentItem)) {
+          _subtitleIndexBeforeQuickOff = null;
+          _subtitleQuickOffItem = null;
+        }
         _rewindSubtitles.reset();
         if (isPreroll) {
           _controlsVisible = false;
@@ -2706,7 +2716,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
   }
 
+  // Repeat one has no next episode to preview, whatever the queue holds.
   bool _shouldShowNextAirDate() =>
+      _queue.repeatMode != RepeatMode.repeatOne &&
       _nextAirDate != null &&
       !_areSeekPromptsSuppressed() &&
       _prefs.get(UserPreferences.nextUpBehavior) != NextUpBehavior.disabled &&
@@ -2731,7 +2743,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   bool _shouldShowNextUpOverlay() {
     final nextUpBehavior = _prefs.get(UserPreferences.nextUpBehavior);
-    if (_areSeekPromptsSuppressed() ||
+    if (_queue.repeatMode == RepeatMode.repeatOne ||
+        _areSeekPromptsSuppressed() ||
         nextUpBehavior == NextUpBehavior.disabled ||
         _nextUpDismissed ||
         _showNextUp) {
@@ -2812,8 +2825,31 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _focusNextUpPlay();
   }
 
+  // A timer can fire before the rebuild that retires its preview. Bind each
+  // action to the preview that was on screen when it was built.
+  bool Function() _nextUpRequestGuard() {
+    final generation = _nextUpGeneration;
+    final mode = _queue.repeatMode;
+    final shuffled = _queue.isShuffled;
+    // The queue's own change event arrives a moment after a mode change.
+    return () =>
+        mounted &&
+        generation == _nextUpGeneration &&
+        mode == _queue.repeatMode &&
+        shuffled == _queue.isShuffled &&
+        mode != RepeatMode.repeatOne;
+  }
+
+  VoidCallback _nextUpAction(VoidCallback action) {
+    final isCurrent = _nextUpRequestGuard();
+    return () {
+      if (_showNextUp && isCurrent()) action();
+    };
+  }
+
   Future<void> _handleNextUpPlay() async {
-    if (_isNextUpAdvancing) return;
+    final isCurrent = _nextUpRequestGuard();
+    if (_isNextUpAdvancing || !isCurrent()) return;
     if (!_hasDistinctQueueNextItem()) {
       _handleNextUpCancel();
       return;
@@ -2822,7 +2858,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _isNextUpAdvancing = true;
     setState(() => _showNextUp = false);
     try {
-      if (!await _checkStillWatching()) return;
+      if (!await _checkStillWatching() || !isCurrent()) return;
       // The next item, not the next chapter, even when the card came up
       // during one.
       await _manager.nextInQueueAsFinished();
@@ -4653,6 +4689,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                         ),
                       if (_showNextUp && _nextUpItem != null)
                         NextUpOverlay(
+                          key: ValueKey(_nextUpGeneration),
                           nextItem: _nextUpItem!,
                           isMinimal:
                               _prefs.get(UserPreferences.nextUpBehavior) ==
@@ -4670,20 +4707,21 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                                 )
                               : null,
                           timeoutMs: _prefs.get(UserPreferences.nextUpTimeout),
-                          onPlayNext: _handleNextUpPlay,
+                          onPlayNext: _nextUpAction(_handleNextUpPlay),
                           // TV dismisses with Back, so its X exits the player.
                           onDismiss: PlatformDetection.isTV
-                              ? _handleNextUpCancel
-                              : _handleNextUpDismiss,
+                              ? _nextUpAction(_handleNextUpCancel)
+                              : _nextUpAction(_handleNextUpDismiss),
                           onTimeout:
                               _prefs.get(UserPreferences.autoplayNextEpisode)
-                              ? _handleNextUpPlay
-                              : _handleNextUpCancel,
+                              ? _nextUpAction(_handleNextUpPlay)
+                              : _nextUpAction(_handleNextUpCancel),
                           focusNode: _tvNextUpPlayFocus,
                           dismissFocusNode: _tvNextUpDismissFocus,
                         )
                       else if (_showNextUp && _nextAirDate != null)
                         NextUpOverlay.airDate(
+                          key: ValueKey(_nextUpGeneration),
                           airDate: _nextAirDate!,
                           airDateTitle: _nextAirDateTitle,
                           reminder: _nextAirDateReminder,
@@ -4693,8 +4731,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                           timeoutMs: _prefs.get(UserPreferences.nextUpTimeout),
                           // The episode has ended, so there's nothing to go
                           // back to.
-                          onDismiss: _handleNextUpCancel,
-                          onTimeout: _handleNextUpCancel,
+                          onDismiss: _nextUpAction(_handleNextUpCancel),
+                          onTimeout: _nextUpAction(_handleNextUpCancel),
                           focusNode: _tvNextUpPlayFocus,
                           dismissFocusNode: _tvNextUpDismissFocus,
                         ),
@@ -7915,6 +7953,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final activeIndex = _manager.subtitleStreamIndex ?? -1;
     if (activeIndex >= 0) {
       _subtitleIndexBeforeQuickOff = activeIndex;
+      _subtitleQuickOffItem = _queue.currentItem;
       if (await _runSinglePlayerMutation(
         'subtitles_off',
         _manager.disableSubtitles,
@@ -8372,6 +8411,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             return VideoQueuePanel(
               queue: _queue,
               canNavigate: _canNavigateQueue,
+              onShuffle: _manager.tryToggleQueueShuffle,
+              onRepeat: _manager.tryToggleQueueRepeat,
               navigationChanges: Listenable.merge([
                 _syncPlayManager,
                 _watchParty,

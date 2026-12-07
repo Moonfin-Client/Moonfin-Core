@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -401,6 +401,133 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  AggregatedItem nextUpEpisode(String id) => AggregatedItem(
+    id: id,
+    serverId: 'server',
+    rawData: {
+      'Id': id,
+      'Type': 'Episode',
+      'SeriesId': 'series',
+      'PlaylistItemId': 'entry-$id',
+    },
+  );
+
+  Future<void> reachEnd(WidgetTester tester) async {
+    manager.state.setDuration(const Duration(seconds: 10));
+    manager.state.setPosition(const Duration(milliseconds: 9500));
+    await tester.pump();
+    await tester.pump();
+  }
+
+  for (final repeatOne in [false, true]) {
+    testWidgets('Next Up respects repeat mode, repeat one=$repeatOne', (
+      tester,
+    ) async {
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.nextUpBehavior, NextUpBehavior.extended);
+      await prefs.set(UserPreferences.nextUpTimeout, 2000);
+      manager.queueService.setQueue([nextUpEpisode('ep1'), nextUpEpisode('ep2')]);
+      manager.toggleRepeat();
+      if (repeatOne) manager.toggleRepeat();
+      await mountPlayer(tester);
+      await reachEnd(tester);
+      final visible = find.byType(NextUpOverlay).evaluate().isNotEmpty;
+      final held = manager.suppressAutoNext;
+      await tester.pumpWidget(const SizedBox());
+      expect(visible, !repeatOne);
+      expect(held, !repeatOne);
+    });
+  }
+
+  for (final changeAfterCallback in [false, true]) {
+    testWidgets('a Next Up countdown cannot act after repeat one is chosen '
+        'change after callback=$changeAfterCallback', (tester) async {
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.nextUpBehavior, NextUpBehavior.extended);
+      await prefs.set(UserPreferences.nextUpTimeout, 2000);
+      await prefs.set(UserPreferences.autoplayNextEpisode, true);
+      manager.queueService.setQueue([nextUpEpisode('ep1'), nextUpEpisode('ep2')]);
+      manager.toggleRepeat();
+      await mountPlayer(tester);
+      await reachEnd(tester);
+      final old = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+      if (!changeAfterCallback) manager.toggleRepeat();
+      old.onTimeout!();
+      if (changeAfterCallback) manager.toggleRepeat();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+      final calls = manager.finishedNextInQueueCalls;
+      await tester.pumpWidget(const SizedBox());
+      expect(calls, 0);
+      expect(manager.queueService.currentIndex, 0);
+    });
+  }
+
+  testWidgets('a queue mode change closes the preview and a fresh one follows '
+      'the new order', (tester) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.nextUpBehavior, NextUpBehavior.extended);
+    await prefs.set(UserPreferences.nextUpTimeout, 2000);
+    manager.queueService.setQueue([
+      nextUpEpisode('ep1'),
+      nextUpEpisode('ep2'),
+      nextUpEpisode('ep3'),
+    ]);
+    await mountPlayer(tester);
+    await reachEnd(tester);
+    final before = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+    manager.toggleShuffle();
+    await tester.pump();
+    expect(find.byType(NextUpOverlay), findsNothing);
+    manager.state.setPosition(const Duration(milliseconds: 9600));
+    await tester.pump();
+    final after = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+    expect(after.key, isNot(before.key));
+    before.onPlayNext!();
+    await tester.pump();
+    final calls = manager.finishedNextInQueueCalls;
+    await tester.pumpWidget(const SizedBox());
+    expect(calls, 0);
+  });
+
+  testWidgets('the queue panel changes shuffle and repeat through the manager',
+      (tester) async {
+    manager.queueService.setQueue([
+      playlistEntry('a'),
+      playlistEntry('b'),
+      playlistEntry('c'),
+    ]);
+    await mountPlayer(tester);
+    await tester.tap(find.byIcon(Icons.playlist_play_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('queue-shuffle')));
+    await tester.pumpAndSettle();
+    expect(manager.queueService.isShuffled, isTrue);
+    expect(manager.state.isShuffled, isTrue);
+    await tester.tap(find.byKey(const ValueKey('queue-repeat')));
+    await tester.pumpAndSettle();
+    expect(manager.queueService.repeatMode, RepeatMode.repeatAll);
+    await tester.tap(find.byKey(const ValueKey('queue-shuffle')));
+    await tester.pumpAndSettle();
+    expect(manager.queueService.isShuffled, isFalse);
+    expect(manager.queueService.currentIndex, 0);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the queue panel cannot change modes while playback is starting',
+      (tester) async {
+    manager.queueService.setQueue([playlistEntry('a'), playlistEntry('b')]);
+    await mountPlayer(tester);
+    await tester.tap(find.byIcon(Icons.playlist_play_rounded));
+    await tester.pumpAndSettle();
+    manager.bringup = const PlaybackBringupState(
+      phase: PlaybackBringupPhase.opening,
+    );
+    await tester.tap(find.byKey(const ValueKey('queue-repeat')));
+    await tester.pumpAndSettle();
+    expect(manager.queueService.repeatMode, RepeatMode.none);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets('the queue button shows for a playlist and follows its switch', (
     tester,
   ) async {
@@ -2347,6 +2474,33 @@ void main() {
       await press(tester, LogicalKeyboardKey.arrowUp);
       expect(manager.subtitleChanges, [4, -1, -1, 3]);
       expect(find.byType(Slider), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a shuffle or repeat change keeps the track Up turned off', (
+      tester,
+    ) async {
+      PlatformDetection.setTvMode(true);
+      addTearDown(() => PlatformDetection.setTvMode(false));
+      await GetIt.instance<UserPreferences>().set(
+        UserPreferences.quickSubtitleToggle,
+        true,
+      );
+      manager.queueService.setQueue([playlistEntry('a'), playlistEntry('b')]);
+      manager.subtitleIndex = 3;
+      await playWithSubtitles(tester);
+
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(manager.subtitleChanges, [-1]);
+      manager.toggleShuffle();
+      manager.toggleRepeat();
+      await tester.pump();
+      await tester.pump();
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      // The English track comes back, not the French default.
+      expect(manager.subtitleChanges, [-1, 3]);
 
       await tester.pumpWidget(const SizedBox());
     });

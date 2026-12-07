@@ -2952,6 +2952,18 @@
   "@playerNextQueueItem": {
     "description": "Go to the next queued item, not a chapter"
   },
+  "queueRepeatOff": "Repeat: off",
+  "@queueRepeatOff": {
+    "description": "Playback queue repeat control tooltip when repeat is off; pressing it repeats the whole queue"
+  },
+  "queueRepeatAll": "Repeat: all",
+  "@queueRepeatAll": {
+    "description": "Playback queue repeat control tooltip when the whole queue repeats; pressing it repeats the current item"
+  },
+  "queueRepeatOne": "Repeat: one",
+  "@queueRepeatOne": {
+    "description": "Playback queue repeat control tooltip when the current item repeats; pressing it turns repeat off"
+  },
   "queueIsEmpty": "Queue is empty",
   "@queueIsEmpty": {
     "description": "Empty state text for playback queue"

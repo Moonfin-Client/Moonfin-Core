@@ -247,6 +247,36 @@ class PlaybackManager implements AudioOwnable {
   bool _isAutoNexting = false;
   bool _isManualNexting = false;
   bool suppressAutoNext = false;
+
+  // End-of-file reached while suppressAutoNext held the player (a Next Up
+  // preview). Kept so releasing the hold can still advance a session that
+  // already ended; bound to the session that produced it.
+  ({
+    int session,
+    int intent,
+    Object? occurrence,
+    PlayerBackend? backend,
+    DateTime at,
+  })?
+  _heldAutoNextCompletion;
+
+  /// Releases a [suppressAutoNext] hold. If the same playback session already
+  /// reached its end while held, that completion is handled now, once.
+  void releaseAutoNextSuppression() {
+    suppressAutoNext = false;
+    final held = _heldAutoNextCompletion;
+    _heldAutoNextCompletion = null;
+    if (held == null ||
+        held.session != _playbackSessionToken ||
+        held.intent != _viewerIntentGeneration ||
+        held.occurrence == null ||
+        !identical(held.occurrence, queueService.currentOccurrenceIdentity) ||
+        !identical(held.backend, _backend)) {
+      return;
+    }
+    _onTrackCompleted(true, completedAt: held.at);
+  }
+
   bool autoAdvanceEnabled = true;
   bool _isOfflinePlayback = false;
   bool _forceTranscodeForQueue = false;
@@ -1664,8 +1694,11 @@ class PlaybackManager implements AudioOwnable {
     return Duration.zero;
   }
 
-  void _onTrackCompleted(bool completed) {
-    if (!completed) return;
+  void _onTrackCompleted(bool completed, {DateTime? completedAt}) {
+    if (!completed) {
+      _heldAutoNextCompletion = null;
+      return;
+    }
 
     // A live stream has no end, so the player reaching one means the source
     // starved. Every branch below is written for an item that finished and
@@ -1687,9 +1720,22 @@ class PlaybackManager implements AudioOwnable {
         _isAutoNexting ||
         _isManualNexting ||
         suppressAutoNext) {
+      if (suppressAutoNext &&
+          !_waitingForMedia &&
+          !_isAutoNexting &&
+          !_isManualNexting) {
+        _heldAutoNextCompletion = (
+          session: _playbackSessionToken,
+          intent: _viewerIntentGeneration,
+          occurrence: queueService.currentOccurrenceIdentity,
+          backend: _backend,
+          at: completedAt ?? clock(),
+        );
+      }
       _logCompletion('suppressed');
       return;
     }
+    _heldAutoNextCompletion = null;
     if (!autoAdvanceEnabled && !_isPreroll(queueService.currentItem)) {
       _logCompletion('stop');
       _isAutoNexting = true;
@@ -1701,7 +1747,8 @@ class PlaybackManager implements AudioOwnable {
       return;
     }
     if (_playbackStartTime != null &&
-        clock().difference(_playbackStartTime!).inSeconds < 5) {
+        (completedAt ?? clock()).difference(_playbackStartTime!).inSeconds <
+            5) {
       _logCompletion('too-soon');
       return;
     }
@@ -4631,6 +4678,7 @@ class PlaybackManager implements AudioOwnable {
 
   Future<void> seekTo(Duration position) async {
     if (await _maybeIntercept(TransportAction.seek, position: position)) return;
+    _heldAutoNextCompletion = null;
     _lastKnownPosition = position;
     // While one is being served the stream is being replaced, so a new seek
     // only moves its target.
@@ -4702,6 +4750,7 @@ class PlaybackManager implements AudioOwnable {
   /// only the interceptor sees it: whoever is coordinating playback, if
   /// anyone, gets the same notice a [seekTo] would have given.
   Future<void> notifyExternalSeek(Duration playerPosition) async {
+    _heldAutoNextCompletion = null;
     final position = _mediaPosition(playerPosition);
     _lastKnownPosition = position;
     await _maybeIntercept(TransportAction.seek, position: position);
@@ -4802,6 +4851,27 @@ class PlaybackManager implements AudioOwnable {
     _resetBackendSelectionLock();
     queueService.jumpTo(index);
     await _playCurrentItem();
+  }
+
+  /// Whether the video queue's shuffle and repeat may change now: not while a
+  /// start or a stop owns the queue cursor. The legacy [toggleShuffle] and
+  /// [toggleRepeat] (audio, CarPlay, MPRIS) keep their existing contracts.
+  bool get canChangeQueueModes =>
+      queueService.length > 0 &&
+      !bringupState.phase.isInProgress &&
+      _stopInFlight == null;
+
+  /// Returns whether the change was made.
+  bool tryToggleQueueShuffle() {
+    if (!canChangeQueueModes || queueService.length < 2) return false;
+    toggleShuffle();
+    return true;
+  }
+
+  bool tryToggleQueueRepeat() {
+    if (!canChangeQueueModes) return false;
+    toggleRepeat();
+    return true;
   }
 
   void toggleRepeat() {

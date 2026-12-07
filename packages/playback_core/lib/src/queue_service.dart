@@ -3,9 +3,17 @@ import 'dart:math';
 
 enum RepeatMode { none, repeatOne, repeatAll }
 
+// A queue entry is not its payload: the same media object may be queued more
+// than once, so shuffle and unshuffle track entries, not equal items. Private;
+// the public API still deals in items.
+class _QueueOccurrence {
+  _QueueOccurrence(this.item);
+  final dynamic item;
+}
+
 class QueueService {
-  final List<dynamic> _items = [];
-  final List<dynamic> _originalOrder = [];
+  final List<_QueueOccurrence> _items = [];
+  final List<_QueueOccurrence> _originalOrder = [];
   int _currentIndex = -1;
   RepeatMode _repeatMode = RepeatMode.none;
   bool _shuffled = false;
@@ -14,12 +22,20 @@ class QueueService {
 
   Stream<void> get queueChangedStream => _queueChangedController.stream;
 
-  List<dynamic> get items => List.unmodifiable(_items);
+  List<dynamic> get items =>
+      List<dynamic>.unmodifiable(_items.map((entry) => entry.item));
 
-  dynamic get currentItem =>
+  _QueueOccurrence? get _currentOccurrence =>
       (_currentIndex >= 0 && _currentIndex < _items.length)
           ? _items[_currentIndex]
           : null;
+
+  dynamic get currentItem => _currentOccurrence?.item;
+
+  /// Opaque, in-memory identity of the selected entry (not its item or index).
+  /// It survives shuffle, repeat and appends, and differs between two entries
+  /// holding the same item. Never serialize it.
+  Object? get currentOccurrenceIdentity => _currentOccurrence;
 
   int get currentIndex => _currentIndex;
   int get length => _items.length;
@@ -37,39 +53,46 @@ class QueueService {
   }
 
   dynamic get peekNext {
-    if (_currentIndex < _items.length - 1) return _items[_currentIndex + 1];
-    if (_repeatMode == RepeatMode.repeatAll && _items.isNotEmpty) return _items[0];
+    if (_currentIndex < _items.length - 1) {
+      return _items[_currentIndex + 1].item;
+    }
+    if (_repeatMode == RepeatMode.repeatAll && _items.isNotEmpty) {
+      return _items[0].item;
+    }
     return null;
   }
 
   void setQueue(List<dynamic> items, {int startIndex = 0}) {
     _items
       ..clear()
-      ..addAll(items);
+      ..addAll(items.map(_QueueOccurrence.new));
     _originalOrder
       ..clear()
-      ..addAll(items);
+      ..addAll(_items);
     _shuffled = false;
     _currentIndex = items.isEmpty ? -1 : startIndex.clamp(0, _items.length - 1);
     _queueChangedController.add(null);
   }
 
   void addItems(List<dynamic> items) {
-    _items.addAll(items);
-    _originalOrder.addAll(items);
+    final entries = items.map(_QueueOccurrence.new).toList();
+    _items.addAll(entries);
+    _originalOrder.addAll(entries);
     _queueChangedController.add(null);
   }
 
   void insertNext(dynamic item) {
     final insertAt = _currentIndex + 1;
-    _items.insert(insertAt.clamp(0, _items.length), item);
-    _originalOrder.add(item);
+    final entry = _QueueOccurrence(item);
+    _items.insert(insertAt.clamp(0, _items.length), entry);
+    _originalOrder.add(entry);
     _queueChangedController.add(null);
   }
 
   void addToQueue(dynamic item) {
-    _items.add(item);
-    _originalOrder.add(item);
+    final entry = _QueueOccurrence(item);
+    _items.add(entry);
+    _originalOrder.add(entry);
     _queueChangedController.add(null);
   }
 
@@ -120,7 +143,7 @@ class QueueService {
     if (to > from) to -= 1;
     if (from == to) return;
 
-    final current = currentItem;
+    final current = _currentOccurrence;
     final moved = _items.removeAt(from);
     _items.insert(to.clamp(0, _items.length), moved);
 
@@ -168,8 +191,9 @@ class QueueService {
 
   void _shuffle() {
     if (_items.length <= 1) return;
-    final current = currentItem;
-    final rest = List.from(_items)..remove(current);
+    final current = _currentOccurrence;
+    if (current == null) return;
+    final rest = List<_QueueOccurrence>.from(_items)..removeAt(_currentIndex);
     rest.shuffle(Random());
     _items
       ..clear()
@@ -180,11 +204,11 @@ class QueueService {
   }
 
   void _unshuffle() {
-    final current = currentItem;
+    final current = _currentOccurrence;
     _items
       ..clear()
       ..addAll(_originalOrder);
-    final idx = _items.indexOf(current);
+    final idx = current == null ? -1 : _items.indexOf(current);
     _currentIndex = idx >= 0 ? idx : 0;
     _shuffled = false;
   }

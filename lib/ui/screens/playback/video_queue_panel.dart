@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
 
@@ -39,8 +39,8 @@ String queueItemLine(AppLocalizations l10n, AggregatedItem item) {
   ].join(' · ');
 }
 
-/// The playing queue, to see what's coming and jump to any item. It never
-/// changes the queue itself.
+/// The playing queue, to see what's coming, jump to any item and change its
+/// shuffle and repeat. It never edits the entries themselves.
 class VideoQueuePanel extends StatefulWidget {
   const VideoQueuePanel({
     super.key,
@@ -48,6 +48,8 @@ class VideoQueuePanel extends StatefulWidget {
     required this.onSelect,
     this.canNavigate,
     this.navigationChanges,
+    this.onShuffle,
+    this.onRepeat,
   });
 
   final QueueService queue;
@@ -57,6 +59,11 @@ class VideoQueuePanel extends StatefulWidget {
   /// looked at. Rechecked on every press.
   final bool Function()? canNavigate;
   final Listenable? navigationChanges;
+
+  /// Toggle shuffle or step repeat (off, all, one). Each returns whether the
+  /// change was made; without one its button isn't shown.
+  final bool Function()? onShuffle;
+  final bool Function()? onRepeat;
 
   @override
   State<VideoQueuePanel> createState() => _VideoQueuePanelState();
@@ -165,6 +172,27 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
         onPressed: onPressed,
       );
 
+  Widget _modeButton({
+    required Key key,
+    required IconData icon,
+    required String tooltip,
+    required bool selected,
+    required VoidCallback? onPressed,
+  }) => IconButton(
+    key: key,
+    style: IconButton.styleFrom(
+      backgroundColor: selected ? Colors.white30 : Colors.white10,
+      foregroundColor: Colors.white,
+      disabledForegroundColor: Colors.white38,
+      minimumSize: const Size(48, 48),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    tooltip: tooltip,
+    isSelected: selected,
+    icon: Icon(icon),
+    onPressed: onPressed,
+  );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([widget.navigationChanges]),
@@ -188,6 +216,12 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
                 64 +
                     math.max(1, items.length) * playerMediaRowExtent +
                     (_failedIndex != null ? 24 : 0) +
+                    // The mode buttons wrap under the counter on a phone.
+                    (constraints.maxWidth < 360 &&
+                            (widget.onShuffle != null ||
+                                widget.onRepeat != null)
+                        ? 56
+                        : 0) +
                     (_busy ? 2 : 0),
               ),
               child: Material(
@@ -213,21 +247,64 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const Spacer(),
-                          _stepButton(
-                            Icons.skip_previous,
-                            l10n.playerPreviousQueueItem,
-                            canNavigate && queue.hasPrevious
-                                ? () => _step(-1)
-                                : null,
-                          ),
-                          const SizedBox(width: 8),
-                          _stepButton(
-                            Icons.skip_next,
-                            l10n.playerNextQueueItem,
-                            canNavigate && queue.hasNext
-                                ? () => _step(1)
-                                : null,
+                          // Wraps to a second line on a narrow phone.
+                          Expanded(
+                            child: Wrap(
+                              alignment: WrapAlignment.end,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                if (widget.onShuffle case final onShuffle?)
+                                  _modeButton(
+                                    key: const ValueKey('queue-shuffle'),
+                                    icon: Icons.shuffle,
+                                    tooltip: l10n.shuffle,
+                                    selected: queue.isShuffled,
+                                    onPressed: canNavigate && items.length > 1
+                                        ? () {
+                                            if (_canNavigate) onShuffle();
+                                          }
+                                        : null,
+                                  ),
+                                if (widget.onRepeat case final onRepeat?)
+                                  _modeButton(
+                                    key: const ValueKey('queue-repeat'),
+                                    icon:
+                                        queue.repeatMode == RepeatMode.repeatOne
+                                        ? Icons.repeat_one
+                                        : Icons.repeat,
+                                    tooltip: switch (queue.repeatMode) {
+                                      RepeatMode.none => l10n.queueRepeatOff,
+                                      RepeatMode.repeatAll =>
+                                        l10n.queueRepeatAll,
+                                      RepeatMode.repeatOne =>
+                                        l10n.queueRepeatOne,
+                                    },
+                                    selected:
+                                        queue.repeatMode != RepeatMode.none,
+                                    onPressed: canNavigate && items.isNotEmpty
+                                        ? () {
+                                            if (_canNavigate) onRepeat();
+                                          }
+                                        : null,
+                                  ),
+                                _stepButton(
+                                  Icons.skip_previous,
+                                  l10n.playerPreviousQueueItem,
+                                  canNavigate && queue.hasPrevious
+                                      ? () => _step(-1)
+                                      : null,
+                                ),
+                                _stepButton(
+                                  Icons.skip_next,
+                                  l10n.playerNextQueueItem,
+                                  canNavigate && queue.hasNext
+                                      ? () => _step(1)
+                                      : null,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),

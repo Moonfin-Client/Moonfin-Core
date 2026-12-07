@@ -24,6 +24,8 @@ Widget host(
   Future<void> Function(int)? select,
   bool Function()? canNavigate,
   Listenable? navigationChanges,
+  bool Function()? onShuffle,
+  bool Function()? onRepeat,
 }) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -35,6 +37,8 @@ Widget host(
         queue: queue,
         canNavigate: canNavigate,
         navigationChanges: navigationChanges,
+        onShuffle: onShuffle,
+        onRepeat: onRepeat,
         onSelect: (index) async => select?.call(index),
       ),
     ),
@@ -95,6 +99,113 @@ void main() {
     await tester.tap(find.byTooltip('Previous queue item'));
     await tester.pumpAndSettle();
     expect(picked, [1, 0]);
+  });
+
+  testWidgets('shuffle and repeat buttons only appear when handed a handler', (
+    tester,
+  ) async {
+    queue.setQueue([movie('a', 'A'), movie('b', 'B')]);
+    await tester.pumpWidget(host(queue));
+    expect(find.byKey(const ValueKey('queue-shuffle')), findsNothing);
+    expect(find.byKey(const ValueKey('queue-repeat')), findsNothing);
+  });
+
+  testWidgets('shuffle toggles the queue and shows when it is on', (
+    tester,
+  ) async {
+    queue.setQueue([movie('a', 'A'), movie('b', 'B'), movie('c', 'C')]);
+    var presses = 0;
+    await tester.pumpWidget(
+      host(
+        queue,
+        onShuffle: () {
+          presses++;
+          queue.toggleShuffle();
+          return true;
+        },
+      ),
+    );
+    IconButton button() =>
+        tester.widget<IconButton>(find.byKey(const ValueKey('queue-shuffle')));
+    expect(button().isSelected, isFalse);
+    await tester.tap(find.byKey(const ValueKey('queue-shuffle')));
+    await tester.pumpAndSettle();
+    expect(presses, 1);
+    expect(queue.isShuffled, isTrue);
+    expect(button().isSelected, isTrue);
+    await tester.tap(find.byKey(const ValueKey('queue-shuffle')));
+    await tester.pumpAndSettle();
+    expect(queue.isShuffled, isFalse);
+    expect(button().isSelected, isFalse);
+  });
+
+  testWidgets('shuffle needs more than one item', (tester) async {
+    queue.setQueue([movie('a', 'A')]);
+    await tester.pumpWidget(host(queue, onShuffle: () => true));
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(const ValueKey('queue-shuffle')))
+          .onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('repeat steps through off, all and one with a tooltip each', (
+    tester,
+  ) async {
+    queue.setQueue([movie('a', 'A'), movie('b', 'B')]);
+    await tester.pumpWidget(
+      host(
+        queue,
+        onRepeat: () {
+          queue.toggleRepeat();
+          return true;
+        },
+      ),
+    );
+    expect(find.byTooltip('Repeat: off'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('queue-repeat')));
+    await tester.pumpAndSettle();
+    expect(queue.repeatMode, RepeatMode.repeatAll);
+    expect(find.byTooltip('Repeat: all'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('queue-repeat')));
+    await tester.pumpAndSettle();
+    expect(queue.repeatMode, RepeatMode.repeatOne);
+    expect(find.byTooltip('Repeat: one'), findsOneWidget);
+    expect(find.byIcon(Icons.repeat_one), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('queue-repeat')));
+    await tester.pumpAndSettle();
+    expect(queue.repeatMode, RepeatMode.none);
+    expect(find.byTooltip('Repeat: off'), findsOneWidget);
+  });
+
+  testWidgets('mode buttons are off while the queue cannot be changed', (
+    tester,
+  ) async {
+    queue.setQueue([movie('a', 'A'), movie('b', 'B')]);
+    var allowed = true;
+    var calls = 0;
+    await tester.pumpWidget(
+      host(
+        queue,
+        canNavigate: () => allowed,
+        onShuffle: () => ++calls > 0,
+        onRepeat: () => ++calls > 0,
+      ),
+    );
+    allowed = false;
+    await tester.tap(find.byKey(const ValueKey('queue-shuffle')));
+    await tester.tap(find.byKey(const ValueKey('queue-repeat')));
+    await tester.pumpAndSettle();
+    expect(calls, 0);
+    queue.toggleRepeat(); // rebuild with canNavigate now false
+    await tester.pumpAndSettle();
+    for (final key in ['queue-shuffle', 'queue-repeat']) {
+      expect(
+        tester.widget<IconButton>(find.byKey(ValueKey(key))).onPressed,
+        isNull,
+      );
+    }
   });
 
   testWidgets('with repeat all, next wraps to the first item', (tester) async {
