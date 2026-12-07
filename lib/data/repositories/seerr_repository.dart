@@ -69,6 +69,10 @@ class SeerrRepository {
   bool get isAvailable => _isAvailable;
   bool get isMoonfinMode => _isMoonfinMode;
 
+  /// Silo with requests off but issues on: only the Issues tab works.
+  bool get siloIssuesOnly => _siloIssuesOnly;
+  bool _siloIssuesOnly = false;
+
   /// The shortest query the search screen sends, as the server's own app
   /// has it.
   int get minSearchQueryLength => _httpClient?.minSearchQueryLength ?? 1;
@@ -111,6 +115,7 @@ class SeerrRepository {
       _httpClient?.close();
       _httpClient = null;
       _isAvailable = false;
+      _siloIssuesOnly = false;
       _invalidateSessionCache();
     }
 
@@ -119,6 +124,7 @@ class SeerrRepository {
       _httpClient?.close();
       _httpClient = null;
       _isAvailable = false;
+      _siloIssuesOnly = false;
       _invalidateSessionCache();
     }
 
@@ -164,18 +170,25 @@ class SeerrRepository {
     // Silo has requests of its own, and its session is the requests session.
     final silo = siloClientOf(_client);
     if (silo != null) {
+      final client = SiloSeerrHttpClient(silo);
       _httpClient?.close();
-      _httpClient = SiloSeerrHttpClient(silo);
+      _httpClient = client;
       _cachedPublicSettings = null;
       _discoverSliders = null;
       _isMoonfinMode = true;
+      _siloIssuesOnly = false;
       try {
-        final status = await _httpClient!.getMoonfinStatus();
+        final status = await client.getMoonfinStatus();
         _isAvailable = status.authenticated;
         _serverReportsEnabled = status.enabled;
       } catch (_) {
         _isAvailable = false;
         _serverReportsEnabled = false;
+      }
+      if (!_isAvailable) {
+        try {
+          _siloIssuesOnly = await client.issuesUsable();
+        } catch (_) {}
       }
       return;
     }
@@ -838,7 +851,10 @@ class SeerrRepository {
           count += (await getRequestCount()).pending;
         } catch (_) {}
       }
-      if (user.canManageIssues) {
+      // Silo gives its admin only viewIssues (see SiloSeerrHttpClient
+      // .getCurrentUser), and each issue there carries its own actions.
+      if (user.canManageIssues ||
+          (_httpClient is SiloSeerrHttpClient && user.canViewAllIssues)) {
         try {
           count += (await getIssueCount()).open;
         } catch (_) {}

@@ -102,6 +102,15 @@ class PluginSyncService extends ChangeNotifier {
   /// Silo's own requests, which the request screens use there in place of
   /// Seerr. Set by [configureSeerr], and not tied to the plugin.
   bool _siloRequestsAvailable = false;
+
+  /// Silo with requests off but issues on, where the Seerr entry opens the
+  /// Issues tab alone.
+  bool get seerrIssuesOnly =>
+      _siloIssuesOnly && _prefs.get(UserPreferences.seerrEnabled);
+  bool _siloIssuesOnly = false;
+
+  /// Whether the nav shows the Seerr entry: requests, or Silo's issues alone.
+  bool get seerrEntryAvailable => seerrAvailable || seerrIssuesOnly;
   bool _seerrInfoAvailable = false;
   bool get seerrInfoAvailable => _seerrInfoAvailable;
 
@@ -354,6 +363,7 @@ class PluginSyncService extends ChangeNotifier {
     _activeThemeCacheServerId = null;
     if (notify) {
       _siloRequestsAvailable = false;
+      _siloIssuesOnly = false;
       _setLocalSeerrEnabled(false);
     }
     if (notify) {
@@ -944,7 +954,8 @@ class PluginSyncService extends ChangeNotifier {
       final wasAvailable = _siloRequestsAvailable;
       await seerrRepo.ensureInitialized(force: true);
       _siloRequestsAvailable = seerrRepo.isAvailable;
-      if (_siloRequestsAvailable) {
+      _siloIssuesOnly = seerrRepo.siloIssuesOnly;
+      if (_siloRequestsAvailable || _siloIssuesOnly) {
         // These are Silo's own requests, so the screens call them that
         // rather than Seerr.
         await _seerrPrefs.setMoonfinDisplayName(
@@ -956,6 +967,7 @@ class PluginSyncService extends ChangeNotifier {
       return _siloRequestsAvailable && !wasAvailable;
     }
     _siloRequestsAvailable = false;
+    _siloIssuesOnly = false;
 
     // A session the plugin kept from an earlier sign in is already live, and
     // the home loads its rows with it. Signing in again would swap the Seerr

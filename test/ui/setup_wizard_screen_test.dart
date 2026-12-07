@@ -54,6 +54,11 @@ class _FakeSync extends Fake implements PluginSyncService {
   @override
   bool get seerrAvailable => false;
 
+
+  @override
+
+  bool get seerrEntryAvailable => false;
+
   @override
   bool get calendarAvailable => false;
 

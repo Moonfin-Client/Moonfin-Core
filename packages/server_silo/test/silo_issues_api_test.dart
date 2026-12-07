@@ -85,6 +85,24 @@ void main() {
         'other',
       ]);
       expect(status.sharedWithTracker, isTrue);
+      expect(status.sharesWithTracker('audio'), isTrue);
+    });
+
+    test('the tracker notice follows tracker_categories', () {
+      final status = SiloIssueStatus.fromJson({
+        ..._status(shared: true),
+        'tracker_categories': ['video', 'subtitles'],
+      });
+
+      expect(status.sharesWithTracker('video'), isTrue);
+      expect(status.sharesWithTracker('audio'), isFalse);
+      expect(
+        SiloIssueStatus.fromJson({
+          ..._status(),
+          'tracker_categories': ['video'],
+        }).sharesWithTracker('video'),
+        isFalse,
+      );
     });
 
     test('reporting is off when disabled or not allowed', () {

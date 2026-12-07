@@ -1207,6 +1207,15 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
   /// Read again with each first page, so issues turned off or on show on the
   /// next visit. A failed read throws, so the list shows its error and not
   /// an empty list.
+  /// Whether this viewer can see issues: their own reports, or an admin's
+  /// queue. Silo keeps issues apart from requests, so they may be on while
+  /// requests are off.
+  Future<bool> issuesUsable() async {
+    final status = await _issuesStatus(refresh: true);
+    return status.state == 'available' &&
+        (status.allowed || await _isAdmin());
+  }
+
   Future<SiloIssueStatus> _issuesStatus({bool refresh = false}) async {
     final known = _issueStatus;
     if (known != null && !refresh) return known;
@@ -1451,18 +1460,14 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
           ? _issue(data, queue: false, thread: true)
           : getIssue(issueId);
     }
-    try {
-      await _guarded(
-        issueId,
-        (options) => _dio.patch<dynamic>(
-          '$_api$path',
-          data: {'status': status == 'open' ? 'open' : 'resolved'},
-          options: options,
-        ),
-      );
-    } on DioException catch (e) {
-      if (e.response?.statusCode != 412) rethrow;
-    }
+    await _guarded(
+      issueId,
+      (options) => _dio.patch<dynamic>(
+        '$_api$path',
+        data: {'status': status == 'open' ? 'open' : 'resolved'},
+        options: options,
+      ),
+    );
     // The answer leaves out the reports and timeline the thread shows.
     return getIssue(issueId);
   }
@@ -1488,14 +1493,21 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
     _issueEtags.remove(issueId);
   }
 
-  /// Sends an admin change with the issue's last-read validator, so a change
-  /// someone else made since isn't overwritten (Silo answers 412).
+  /// Sends an admin change with the issue's last-read validator (Silo answers
+  /// 412 when it moved). Every comment or report moves it, so on a 412 the
+  /// issue is read again and the change sent once more.
   Future<void> _guarded(
     int issueId,
     Future<Response<dynamic>> Function(Options options) send,
   ) async {
     if (!_issueEtags.containsKey(issueId)) await getIssue(issueId);
-    await send(Options(headers: {'If-Match': ?_issueEtags[issueId]}));
+    try {
+      await send(Options(headers: {'If-Match': ?_issueEtags[issueId]}));
+    } on DioException catch (e) {
+      if (e.response?.statusCode != 412) rethrow;
+      await getIssue(issueId);
+      await send(Options(headers: {'If-Match': ?_issueEtags[issueId]}));
+    }
   }
 
   // Watchlist.

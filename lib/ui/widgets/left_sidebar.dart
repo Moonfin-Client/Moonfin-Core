@@ -897,7 +897,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
         ),
       if (!kidsMode &&
           _prefs.get(UserPreferences.showSeerrButton) &&
-          sync.seerrAvailable)
+          sync.seerrEntryAvailable)
         NavEntry(
           id: 'seerr',
           kind: NavEntryKind.seerr,
@@ -1630,7 +1630,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
                   ),
                 if (!kidsMode &&
                     _prefs.get(UserPreferences.showSeerrButton) &&
-                    GetIt.instance<PluginSyncService>().seerrAvailable)
+                    GetIt.instance<PluginSyncService>().seerrEntryAvailable)
                   _SidebarItem(
                     key: const ValueKey('sidebar-seerr'),
                     baseColor: nextMainSidebarColor(),

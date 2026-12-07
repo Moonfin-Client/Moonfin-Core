@@ -13,9 +13,12 @@ import 'package:server_silo/server_silo.dart';
 /// Answers Silo routes from [routes] ("METHOD /path" to status and body) and
 /// records each request.
 class _Silo implements HttpClientAdapter {
-  _Silo(this.routes);
+  _Silo(this.routes, {this.onFetch});
 
   final Map<String, (int, Object?)> routes;
+
+  /// Runs before each request is answered, so a test can change a route.
+  final void Function(String key)? onFetch;
   final List<String> calls = [];
   final Map<String, Object?> bodies = {};
   final Map<String, Map<String, dynamic>> headers = {};
@@ -29,6 +32,7 @@ class _Silo implements HttpClientAdapter {
     final key = '${options.method} ${options.uri.path}';
     calls.add('$key${options.uri.hasQuery ? '?${options.uri.query}' : ''}');
     headers[key] = options.headers;
+    onFetch?.call(key);
     if (requestStream != null) {
       final bytes = await requestStream.expand((b) => b).toList();
       if (bytes.isNotEmpty) bodies[key] = jsonDecode(utf8.decode(bytes));
@@ -938,6 +942,38 @@ void main() {
       'GET /api/v2/issues/status': (200, status),
     };
 
+    test('issues stay usable with requests off', () async {
+      final requestsOff = <String, (int, Object?)>{
+        'GET /api/v2/requests/status': (
+          200,
+          {'state': 'disabled', 'allowed': true, 'requests_enabled': false},
+        ),
+      };
+      final user = _client(_Silo({...routes(), ...requestsOff}));
+      expect((await user.getMoonfinStatus()).authenticated, isFalse);
+      expect(await user.issuesUsable(), isTrue);
+
+      final notAllowed = {...statusOn, 'allowed': false};
+      expect(
+        await _client(
+          _Silo({...routes(status: notAllowed), ...requestsOff}),
+        ).issuesUsable(),
+        isFalse,
+      );
+      expect(
+        await _client(
+          _Silo({...routes(admin: true, status: notAllowed), ...requestsOff}),
+        ).issuesUsable(),
+        isTrue,
+      );
+      expect(
+        await _client(
+          _Silo({...routes(status: {...statusOn, 'state': 'disabled'})}),
+        ).issuesUsable(),
+        isFalse,
+      );
+    });
+
     test('a user lists their own reports, with Silo\'s categories and states',
         () async {
       final silo = _Silo({
@@ -1202,21 +1238,65 @@ void main() {
         expect(silo.headers['DELETE /api/v2/admin/issues/10']?['If-Match'], '"v1"');
       });
 
-      test('a stale change answers the issue as it is now', () async {
+      test('a stale change reads the issue again and is sent once more', () async {
+        var version = 1;
+        late _Silo silo;
+        // Answers a change only when it names the issue's current version.
+        silo = _Silo(
+          {
+            ...routes(admin: true),
+            'GET /api/v2/admin/issues/10': (200, adminIssue('open')),
+          },
+          onFetch: (key) {
+            if (key.startsWith('GET')) return;
+            silo.routes[key] = silo.headers[key]?['If-Match'] == '"v$version"'
+                ? (200, adminIssue('resolved'))
+                : _problem(412, 'precondition_failed');
+          },
+        );
+        void commentArrives() {
+          version++;
+          silo.routes['GET /api/v2/admin/issues/10'] = (
+            200,
+            {...adminIssue('open'), 'etag': '"v$version"'},
+          );
+        }
+
+        final client = _client(silo);
+        await client.getIssue(10);
+        commentArrives();
+
+        await client.setIssueStatus(10, 'resolved');
+        expect(
+          silo.calls.where((c) => c == 'PATCH /api/v2/admin/issues/10'),
+          hasLength(2),
+        );
+        expect(silo.headers['PATCH /api/v2/admin/issues/10']?['If-Match'], '"v2"');
+
+        commentArrives();
+        await client.deleteIssue(10);
+        expect(
+          silo.calls.where((c) => c == 'DELETE /api/v2/admin/issues/10'),
+          hasLength(2),
+        );
+        expect(silo.headers['DELETE /api/v2/admin/issues/10']?['If-Match'], '"v3"');
+      });
+
+      test('a change still stale after one more read fails', () async {
         final silo = _Silo({
           ...routes(admin: true),
           'GET /api/v2/admin/issues/10': (200, adminIssue('open')),
           'PATCH /api/v2/admin/issues/10': _problem(412, 'precondition_failed'),
         });
         final client = _client(silo);
-        await client.getIssue(10);
-        final reads = silo.calls.where((c) => c == 'GET /api/v2/admin/issues/10').length;
 
-        final now = SeerrIssue.fromJson(await client.setIssueStatus(10, 'resolved'));
-        expect(now.isOpen, isTrue);
+        await expectLater(
+          client.setIssueStatus(10, 'resolved'),
+          throwsA(isA<DioException>()),
+        );
         expect(
-          silo.calls.where((c) => c == 'GET /api/v2/admin/issues/10').length,
-          reads + 1,
+          silo.calls.where((c) => c == 'PATCH /api/v2/admin/issues/10'),
+          hasLength(2),
         );
       });
     });

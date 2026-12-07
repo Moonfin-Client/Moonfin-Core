@@ -248,17 +248,18 @@ class SeerrIssuesViewModel extends ChangeNotifier {
   bool canComment(SeerrIssue issue) =>
       canResolve(issue) && !issue.commentsClosed;
 
-  Future<void> resolveIssue(int issueId) => _runAction(
+  /// False when the change failed.
+  Future<bool> resolveIssue(int issueId) => _runAction(
     issueId,
     () => _repo.setIssueStatus(issueId, 'resolved'),
   );
 
-  Future<void> reopenIssue(int issueId) => _runAction(
+  Future<bool> reopenIssue(int issueId) => _runAction(
     issueId,
     () => _repo.setIssueStatus(issueId, 'open'),
   );
 
-  Future<void> deleteIssue(int issueId) async {
+  Future<bool> deleteIssue(int issueId) async {
     _state = _state.copyWith(actioningIssueId: issueId);
     notifyListeners();
 
@@ -272,9 +273,11 @@ class SeerrIssuesViewModel extends ChangeNotifier {
       notifyListeners();
       final user = _state.currentUser;
       if (user != null) await _loadCounts(user);
+      return true;
     } catch (_) {
       _state = _state.copyWith(actioningIssueId: null);
       notifyListeners();
+      return false;
     }
   }
 
@@ -300,7 +303,7 @@ class SeerrIssuesViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> _runAction(int issueId, Future<SeerrIssue> Function() action) async {
+  Future<bool> _runAction(int issueId, Future<SeerrIssue> Function() action) async {
     _state = _state.copyWith(actioningIssueId: issueId);
     notifyListeners();
 
@@ -310,9 +313,11 @@ class SeerrIssuesViewModel extends ChangeNotifier {
       _repo.invalidateBadgeCount();
       final user = _state.currentUser;
       if (user != null) await _loadCounts(user);
+      return true;
     } catch (_) {
       _state = _state.copyWith(actioningIssueId: null);
       notifyListeners();
+      return false;
     }
   }
 

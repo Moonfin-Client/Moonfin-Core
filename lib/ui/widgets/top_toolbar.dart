@@ -1449,7 +1449,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     final showSeerr =
         !kidsMode &&
         _prefs.get(UserPreferences.showSeerrButton) &&
-        GetIt.instance<PluginSyncService>().seerrAvailable;
+        GetIt.instance<PluginSyncService>().seerrEntryAvailable;
     final showCalendar =
         !kidsMode &&
         _prefs.get(UserPreferences.showCalendarButton) &&

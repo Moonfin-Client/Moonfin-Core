@@ -106,6 +106,9 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
   bool _initializing = true;
   int _tab = 0;
   bool _issuesLoaded = false;
+
+  /// Silo with requests off but issues on: the Issues tab alone.
+  bool _issuesOnly = false;
   final _requestsScroll = ScrollController();
   final _issuesScroll = ScrollController();
   // Never attached. As the initial focus target it keeps RequestInitialFocus
@@ -132,6 +135,7 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
 
   Future<void> _init() async {
     final repo = await GetIt.instance.getAsync<SeerrRepository>();
+    await repo.ensureInitialized();
     final prefs = GetIt.instance<SeerrPreferences>();
     final requestsVm = SeerrRequestsViewModel(repo, prefs);
     final issuesVm = SeerrIssuesViewModel(repo);
@@ -148,9 +152,14 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
       _requestsVm = requestsVm;
       _issuesVm = issuesVm;
       _initializing = false;
+      _issuesOnly = repo.siloIssuesOnly;
+      if (_issuesOnly) {
+        _tab = 1;
+        _issuesLoaded = true;
+      }
     });
 
-    requestsVm.load();
+    if (!_issuesOnly) requestsVm.load();
     if (_issuesLoaded) {
       issuesVm.load();
     } else {
@@ -232,6 +241,8 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
     return Scaffold(
       backgroundColor: AppColorScheme.background,
       body: NavigationLayout(
+        // Reached from the Seerr entry, which then stays lit.
+        activeRoute: _issuesOnly ? Destinations.seerrDiscover : null,
         showBackButton: true,
         child: _buildBody(),
       ),
@@ -281,13 +292,15 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
           ),
           child: Row(
             children: [
-              _HubTab(
-                label: l10n.seerrRequestsTitle,
-                count: _tab == 0 ? null : _requestsVm!.state.counts?.pending,
-                selected: _tab == 0,
-                onTap: () => _selectTab(0),
-              ),
-              const SizedBox(width: 20),
+              if (!_issuesOnly) ...[
+                _HubTab(
+                  label: l10n.seerrRequestsTitle,
+                  count: _tab == 0 ? null : _requestsVm!.state.counts?.pending,
+                  selected: _tab == 0,
+                  onTap: () => _selectTab(0),
+                ),
+                const SizedBox(width: 20),
+              ],
               _HubTab(
                 label: l10n.seerrIssuesTitle,
                 count: openIssues != null && openIssues > 0 ? openIssues : null,
@@ -733,9 +746,12 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen>
                 canResolve: vm.canResolve(issue),
                 isActioning: s.actioningIssueId == issue.id,
                 onTap: () => _showIssueDialog(issue),
-                onResolve: () => issue.isOpen
-                    ? vm.resolveIssue(issue.id)
-                    : vm.reopenIssue(issue.id),
+                onResolve: () => _reportIssueAction(
+                  context,
+                  issue.isOpen
+                      ? vm.resolveIssue(issue.id)
+                      : vm.reopenIssue(issue.id),
+                ),
               ),
             );
           },
@@ -2486,8 +2502,9 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
+              final deleted = widget.vm.deleteIssue(widget.issueId);
+              _reportIssueAction(context, deleted);
               Navigator.pop(context);
-              widget.vm.deleteIssue(widget.issueId);
             },
             style: TextButton.styleFrom(
               foregroundColor: AppColorScheme.statusError,
@@ -2618,9 +2635,12 @@ class _IssueThreadDialogState extends State<_IssueThreadDialog> {
                     label: issue.isOpen ? l10n.resolveAction : l10n.reopenAction,
                     onPressed: isActioning
                         ? null
-                        : () => issue.isOpen
-                              ? vm.resolveIssue(issue.id)
-                              : vm.reopenIssue(issue.id),
+                        : () => _reportIssueAction(
+                            context,
+                            issue.isOpen
+                                ? vm.resolveIssue(issue.id)
+                                : vm.reopenIssue(issue.id),
+                          ),
                   ),
                 ),
               if (vm.canDelete(issue)) ...[
@@ -2706,4 +2726,13 @@ class _CommentBubbleState extends State<_CommentBubble> with FocusStateMixin {
       ),
     );
   }
+}
+
+/// Says so when resolving, reopening or deleting an issue failed. The
+/// messenger is taken now, since the dialog may close before the answer.
+Future<void> _reportIssueAction(BuildContext context, Future<bool> action) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final message = AppLocalizations.of(context).issueActionFailed;
+  if (await action) return;
+  messenger?.showSnackBar(SnackBar(content: Text(message)));
 }

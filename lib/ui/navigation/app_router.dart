@@ -9,6 +9,7 @@ import '../../auth/repositories/session_repository.dart';
 import '../../auth/repositories/user_repository.dart';
 import '../../data/models/aggregated_item.dart';
 import '../../data/services/connectivity_service.dart';
+import '../../data/services/plugin_sync_service.dart';
 import '../../data/services/remote_search_session.dart';
 import '../../data/services/retro_artwork/retro_artwork_activity_gate.dart';
 import '../../di/injection.dart';
@@ -766,6 +767,11 @@ final appRouter = GoRouter(
     // Seerr
     GoRoute(
       path: Destinations.seerrDiscover,
+      // Silo with requests off has nothing to discover, only its issues.
+      redirect: (context, state) =>
+          GetIt.instance<PluginSyncService>().seerrIssuesOnly
+          ? '${Destinations.seerrRequests}?tab=issues'
+          : null,
       builder: (context, state) => const SeerrDiscoverScreen(),
     ),
     GoRoute(
