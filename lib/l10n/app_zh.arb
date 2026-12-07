@@ -18780,5 +18780,9 @@
     "shufflePickAllLibraries": "所有媒体库",
     "@shufflePickAllLibraries": {
         "description": "Help me pick shuffle: answer that searches every library"
+    },
+    "seriesStatusUnreleased": "未发布",
+    "@seriesStatusUnreleased": {
+        "description": "Series status badge for a series that hasn't started airing"
     }
 }
