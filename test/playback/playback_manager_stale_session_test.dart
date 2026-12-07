@@ -1920,7 +1920,7 @@ void main() {
       backend.emitCompleted();
       await Future<void>.delayed(Duration.zero);
       expect(backend.playedUrls, hasLength(1));
-      // A mode change while held: the same entry, in a different order.
+      // A mode change while held leaves the entry itself unchanged.
       manager.toggleRepeat();
       manager.releaseAutoNextSuppression();
       manager.releaseAutoNextSuppression();
@@ -1948,6 +1948,7 @@ void main() {
     });
 
     for (final invalidation in [
+      'none', // positive control: nothing invalidated, so it must replay
       'cursor',
       'replacement',
       'seek',
@@ -1968,7 +1969,10 @@ void main() {
         manager.state.setPosition(const Duration(minutes: 30));
         manager.suppressAutoNext = true;
         backend.emitCompleted();
+        final newBackend = _TestBackend();
         switch (invalidation) {
+          case 'none':
+            break;
           case 'cursor':
             manager.queueService.jumpTo(1);
           case 'replacement':
@@ -1981,13 +1985,18 @@ void main() {
           case 'reset':
             backend.emitCompleted(false);
           case 'backend':
-            manager.setBackend(_TestBackend());
+            manager.setBackend(newBackend);
         }
-        final opens = backend.playedUrls.length;
+        int opens() =>
+            backend.playedUrls.length + newBackend.playedUrls.length;
+        final before = opens();
         manager.releaseAutoNextSuppression();
         manager.releaseAutoNextSuppression();
-        await Future<void>.delayed(Duration.zero);
-        expect(backend.playedUrls, hasLength(opens));
+        // Let any follow-up work run to completion before judging.
+        for (var i = 0; i < 5; i++) {
+          await Future<void>.delayed(Duration.zero);
+        }
+        expect(opens(), invalidation == 'none' ? before + 1 : before);
       });
     }
 
@@ -2020,7 +2029,8 @@ void main() {
       expect(manager.queueService.currentOccurrenceIdentity, same(occurrence));
       expect(manager.queueService.repeatMode, RepeatMode.repeatOne);
     });
-  });}
+  });
+}
 
 extension<T> on Iterable<T> {
   Iterable<T> takeLast(int count) => skip(length - count);

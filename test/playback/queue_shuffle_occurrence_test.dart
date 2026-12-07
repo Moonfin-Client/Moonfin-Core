@@ -48,6 +48,8 @@ void main() {
     queue.removeAt(shuffledAtLast);
     queue.toggleShuffle();
     expect(queue.items.length, 2);
+    expect(queue.items.where((i) => identical(i, a)).length, 1);
+    expect(queue.items.where((i) => identical(i, b)).length, 1);
     expect(queue.currentItem, same(b));
   });
 
