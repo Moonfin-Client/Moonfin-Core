@@ -1631,7 +1631,14 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
                     key: const ValueKey('toolbar_seerr'),
                     selected: _isActive(Destinations.seerrDiscover),
                     atlasKey: 'seerr',
-                    atlasSpec: atlas ? atlasSeerrSpec(l10n, seerrNavLabel) : null,
+                    atlasSpec: atlas
+                        ? atlasSeerrSpec(
+                            l10n,
+                            seerrNavLabel,
+                            issuesOnly: GetIt.instance<PluginSyncService>()
+                                .seerrIssuesOnly,
+                          )
+                        : null,
                     forceExpanded: alwaysExpanded,
                     baseColor: nextNavColor(),
                     iconBuilder: (size, color) => seerrPrefs.isSeerrVariant

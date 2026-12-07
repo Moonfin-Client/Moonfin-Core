@@ -158,17 +158,31 @@ AtlasPanelSpec atlasLiveTvSpec(AppLocalizations l10n) => AtlasPanelSpec(
   ],
 );
 
-AtlasPanelSpec atlasSeerrSpec(AppLocalizations l10n, String label) =>
-    AtlasPanelSpec(
-      key: 'seerr',
+AtlasPanelSpec atlasSeerrSpec(
+  AppLocalizations l10n,
+  String label, {
+  bool issuesOnly = false,
+}) {
+  // Silo with requests off has no Discover or trending titles, only the
+  // Issues tab the entry opens.
+  if (issuesOnly) {
+    return AtlasPanelSpec(
+      key: 'seerr-issues',
       title: label,
-      links: [
-        AtlasLink(l10n.discover, Destinations.seerrDiscover),
-        AtlasLink(l10n.seerrRequestsTitle, Destinations.seerrRequests),
-      ],
-      cardsTitle: l10n.trending,
-      load: _loadSeerr,
+      links: [AtlasLink(l10n.seerrIssuesTitle, Destinations.seerrRequests)],
     );
+  }
+  return AtlasPanelSpec(
+    key: 'seerr',
+    title: label,
+    links: [
+      AtlasLink(l10n.discover, Destinations.seerrDiscover),
+      AtlasLink(l10n.seerrRequestsTitle, Destinations.seerrRequests),
+    ],
+    cardsTitle: l10n.trending,
+    load: _loadSeerr,
+  );
+}
 
 AtlasPanelSpec atlasLibrariesSpec(
   AppLocalizations l10n,
