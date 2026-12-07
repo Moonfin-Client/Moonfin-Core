@@ -311,11 +311,14 @@ bool get emulatorJsAvailable =>
     PlatformDetection.isWindows ||
     PlatformDetection.isMacOS;
 
-/// Whether a RomM game can stream here: the player is a native WebRTC
-/// session, so the platforms are the ones `flutter_webrtc` ships for. Not the
-/// web build, where the room would sit in a cross-origin frame, nor tvOS,
-/// which the plugin doesn't build.
+/// Whether a RomM game can stream here. `flutter_webrtc` has no WebView in the
+/// path: it carries its own libwebrtc on the native platforms and, on web,
+/// swaps to a Dart implementation that drives the browser's own WebRTC
+/// (`src/web/*` behind a `dart.library.js_interop` conditional import). Only
+/// tvOS is left out: the plugin declares no tvOS target and Google's prebuilt
+/// WebRTC framework has no tvOS slice.
 bool get gameStreamingAvailable =>
+    PlatformDetection.isWeb ||
     PlatformDetection.isIOS ||
     PlatformDetection.isAndroid ||
     PlatformDetection.isWindows ||
