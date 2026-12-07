@@ -71,6 +71,12 @@ void main() {
     when(() => client.serverType).thenReturn(ServerType.plex);
     when(() => client.baseUrl).thenReturn('http://plex-server.invalid:32400');
     when(() => client.accessToken).thenReturn('pms-token');
+    when(() => client.deviceInfo).thenReturn(const DeviceInfo(
+      id: 'device',
+      name: 'Device',
+      appName: 'Moonfin',
+      appVersion: '1.0.0',
+    ));
     final factory = _Factory();
     when(() => factory.serverIdOf(client)).thenReturn('plex-1');
     GetIt.instance.registerSingleton<MediaServerClientFactory>(factory);

@@ -44,10 +44,9 @@ Future<MoonbaseEndpoint?> moonbaseEndpoint(
   MediaServerClient client,
   Dio dio,
 ) async {
-  return withMoonbaseUserAgent(
-    await _signedEndpoint(client, dio),
-    client.deviceInfo,
-  );
+  final endpoint = await _signedEndpoint(client, dio);
+  if (endpoint == null) return null;
+  return withMoonbaseUserAgent(endpoint, client.deviceInfo);
 }
 
 /// [endpoint] with the `User-Agent` that names [device] and its platform

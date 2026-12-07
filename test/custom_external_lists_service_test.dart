@@ -81,6 +81,13 @@ class _OnServer extends Fake implements MediaServerClient {
   String get baseUrl => 'http://plexhost:32400';
   @override
   String? get accessToken => 'plex-token';
+  @override
+  DeviceInfo get deviceInfo => const DeviceInfo(
+        id: 'device',
+        name: 'Device',
+        appName: 'Moonfin',
+        appVersion: '1.0.0',
+      );
 }
 
 void main() {
