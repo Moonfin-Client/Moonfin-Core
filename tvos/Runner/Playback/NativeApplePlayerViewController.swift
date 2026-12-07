@@ -3097,11 +3097,7 @@ final class NativeApplePlayerViewController: UIViewController {
     // The frozen timeline lets go once the player reads close to the target,
     // or after two seconds so a seek that never lands can't hold it forever.
     private func checkScrubConverged(commitId: Int, targetMs: Int) {
-        guard commitId == scrubCommitId else {
-            scrubConvergeTimer?.invalidate()
-            scrubConvergeTimer = nil
-            return
-        }
+        guard commitId == scrubCommitId else { return }
         let landed = abs(Int(player.currentTime * 1000) - targetMs) <= 800
         let timedOut = ProcessInfo.processInfo.systemUptime >= scrubConvergeDeadline
         guard landed || timedOut else { return }
