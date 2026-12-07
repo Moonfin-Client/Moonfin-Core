@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/data/models/upcoming_episode_info.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/offline_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
@@ -22,6 +23,7 @@ import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/row_data_source.dart';
 import 'package:moonfin/data/services/theme_music_service.dart';
+import 'package:moonfin/data/services/upcoming_episode_service.dart';
 import 'package:moonfin/data/services/user_data_sync.dart';
 import 'package:moonfin/ui/navigation/focus_route_observer.dart';
 import 'package:moonfin/ui/navigation/route_lifecycle_observer.dart';
@@ -225,6 +227,15 @@ class _BackgroundService extends Fake implements BackgroundService {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _Upcoming extends Fake implements UpcomingEpisodeService {
+  @override
+  UpcomingEpisodeInfo? getCached(String seriesId) => UpcomingEpisodeInfo(
+    seasonNumber: 3,
+    episodeNumber: 1,
+    airDate: DateTime.now().add(const Duration(days: 30)),
+  );
 }
 
 class _ThemeMusic extends Fake implements ThemeMusicService {
@@ -2535,6 +2546,30 @@ void main() {
     expect(find.text('3 Seasons · Drama'), findsOneWidget);
     final title = tester.getRect(find.text('2 Seasons'));
     final rect = tester.getRect(pill);
+    expect(rect.left, greaterThan(title.right));
+    expect(rect.center.dy, moreOrLessEquals(title.center.dy, epsilon: 4));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('the next episode pill sits after the last season\'s title '
+      'only', (tester) async {
+    GetIt.instance.registerSingleton<UpcomingEpisodeService>(_Upcoming());
+    addTearDown(GetIt.instance.unregister<UpcomingEpisodeService>);
+    await openShow(tester);
+    final next = find.textContaining('(S3:E1)');
+    expect(next, findsOneWidget);
+
+    await tester.tap(find.text('Season 1').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(next, findsNothing);
+
+    await tester.tap(find.text('Season 2').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(next, findsOneWidget);
+    final title = tester.getRect(find.text('Season 2 · 2 episodes'));
+    final rect = tester.getRect(next);
     expect(rect.left, greaterThan(title.right));
     expect(rect.center.dy, moreOrLessEquals(title.center.dy, epsilon: 4));
 

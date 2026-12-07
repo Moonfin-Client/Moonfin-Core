@@ -25,6 +25,7 @@ import '../../../../util/item_watch_state.dart';
 import '../../../navigation/destinations.dart';
 import '../../../navigation/playback_launcher.dart';
 import '../../../navigation/route_lifecycle_observer.dart';
+import '../../../widgets/status_pill.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
@@ -43,6 +44,7 @@ import '../detail_episode_images.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
 import '../item_detail_screen.dart';
+import '../upcoming_episode_badge.dart';
 import '../minimalist/widgets/minimalist_episodes_section.dart';
 import 'marquee_bulbs.dart';
 import 'marquee_collection.dart';
@@ -943,6 +945,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         l10n,
         m,
         waiting: cardFirst && shown != null,
+        last: season.id == seasons.lastOrNull?.id,
       );
     } else if (isSeries && _tab == MarqueeTab.main) {
       content = _seriesContent(
@@ -1277,16 +1280,19 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     MarqueeMetrics m,
     AppLocalizations l10n,
   ) {
-    final state = _vm.seerr?.state;
+    // With its Metadata Row entry off, the title says nothing of Seerr.
+    final state =
+        detailMetadataLayout
+            .hidden(widget.prefs)
+            .contains(DetailMetadataItem.seerrAvailability.id)
+        ? null
+        : _vm.seerr?.state;
     // The words give way only to a Seerr pill that will really show: request
-    // status on, its Metadata Row entry on, and a title Seerr knows.
+    // status on and a title Seerr knows.
     final seerrPill =
         state != null &&
         state.tmdbId != 0 &&
-        GetIt.instance<SeerrPreferences>().showRequestStatus &&
-        !detailMetadataLayout
-            .hidden(widget.prefs)
-            .contains(DetailMetadataItem.seerrAvailability.id);
+        GetIt.instance<SeerrPreferences>().showRequestStatus;
     return Wrap(
       alignment: m.isPhone ? WrapAlignment.center : WrapAlignment.start,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -1845,6 +1851,22 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     setState(() {});
   }
 
+  /// "Next: Dec 25 (S2:E1)" when the show has one and its Metadata Row entry
+  /// is on.
+  Widget? _nextPill(MarqueeMetrics m) {
+    final upcoming = _vm.upcomingEpisode;
+    if (upcoming == null ||
+        detailMetadataLayout
+            .hidden(widget.prefs)
+            .contains(DetailMetadataItem.upcomingEpisodeDate.id)) {
+      return null;
+    }
+    return UpcomingEpisodeBadge(
+      text: upcoming.format(context),
+      fontSize: StatusPill.size * m.scale,
+    );
+  }
+
   /// The phone keeps the page's parts in the content width, centered; TV and
   /// desktop run them to the page margin.
   Widget _contentBox(MarqueeMetrics m, Widget child) => Padding(
@@ -1865,6 +1887,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     AppLocalizations l10n,
     MarqueeMetrics m, {
     bool waiting = false,
+    bool last = false,
   }) {
     if (episodes.isEmpty && _episodesFailed) {
       final node = pageNode('episodes-retry');
@@ -1914,6 +1937,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       ];
     }
     final title = '${season.name} · ${l10n.episodeCount(episodes.length)}';
+    // The show's next episode pill, after the last season's title. The
+    // phone's hero already shows it.
+    final next = last && !m.isPhone ? _nextPill(m) : null;
     if (m.isPhone) {
       // The phone lists them: the still plays, the row opens the sheet. The
       // list is a stop for a keyboard too, handing focus to its first row.
@@ -1966,6 +1992,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         node: node,
         child: MarqueeCardRow(
           title: title,
+          titleAfter: next,
           cards: [
             for (final (i, e) in episodes.indexed)
               _episodeCard(e, i, m, l10n, selected: e.id == picked?.id),
