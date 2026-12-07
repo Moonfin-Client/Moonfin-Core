@@ -14152,5 +14152,13 @@
     "marqueeArtist": "Artysta",
     "@marqueeArtist": {
         "description": "Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist"
+    },
+    "homeRowOptions": "Opcje",
+    "@homeRowOptions": {
+        "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "seriesStatusUnreleased": "Przed premierą",
+    "@seriesStatusUnreleased": {
+        "description": "Series status badge for a series that hasn't started airing"
     }
 }
