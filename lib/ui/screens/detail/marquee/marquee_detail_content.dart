@@ -147,7 +147,6 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   String? _stripFor;
   bool _openTaken = false;
   bool _redirecting = false;
-  bool _redirectWaits = false;
 
   /// The tab node focus goes back to, for the tab on screen.
   FocusNode? _currentTabNode;
@@ -210,8 +209,6 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     final stop = _coveredFrom;
     _coveredFrom = null;
     if (stop != null && !stop.hasFocus) _focus(stop);
-    // A redirect held while the page was covered goes now.
-    if (_redirectWaits) setState(() => _redirectWaits = false);
   }
 
   /// What the page last drew of each model on screen.
@@ -747,14 +744,10 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         seasonId.isEmpty) {
       return false;
     }
-    // Not while covered. The page builds afresh when the full item replaces
-    // the card's copy, which can be after the show's page replaced it: no
-    // second show page, which would find no season to open. Covered by
-    // another, it goes once back on top.
-    if (ModalRoute.of(context)?.isCurrent == false) {
-      _redirectWaits = true;
-      return true;
-    }
+    // Only from the page on top. A page already replaced by its show's page
+    // still rebuilds when the full item lands, and mustn't open a second one.
+    // A covered page rebuilds once it's back on top, and redirects then.
+    if (ModalRoute.isCurrentOf(context) == false) return true;
     _redirecting = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -843,8 +836,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         ? pickedBook
         : (episodes.where((e) => e.id == _pickedId).firstOrNull ??
               marqueeDefaultPick(episodes));
+    _onSeriesTab = season == null && isSeries && _tab == MarqueeTab.main;
     // The Series tab: a picked season poster takes the hero.
-    final poster = season == null && isSeries && _tab == MarqueeTab.main
+    final poster = _onSeriesTab
         ? seasons.where((s) => s.id == _posterId).firstOrNull
         : null;
     final target = picked ?? poster;
@@ -973,14 +967,10 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       );
     }
     _stops = [for (final s in content) ?s.node];
-    _onSeriesTab = season == null && isSeries && _tab == MarqueeTab.main;
     // The seasons lead a show's page, so the sections wait for them instead
     // of sliding down when they land.
-    final sectionsHeld = content.isNotEmpty &&
-        season == null &&
-        isSeries &&
-        _tab == MarqueeTab.main &&
-        !_vm.seasonsLoaded;
+    final sectionsHeld =
+        content.isNotEmpty && _onSeriesTab && !_vm.seasonsLoaded;
 
     // The strip is the shown pick's, the show's until one is in. Focus on
     // Play stays on Play when it changes.
@@ -1123,12 +1113,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           : overviewText(shownSeason ?? heroItem),
       steady: (isSeries || bookPage) && !m.isPhone,
       // The Series tab's Seasons title carries the show's pills.
-      pillsElsewhere:
-          !m.isPhone &&
-          season == null &&
-          isSeries &&
-          _tab == MarqueeTab.main &&
-          seasons.isNotEmpty,
+      pillsElsewhere: !m.isPhone && _onSeriesTab && seasons.isNotEmpty,
       synopsisNode: _synopsisNode,
       onSynopsisUp: _toTabs,
       onSynopsisDown: _toStrip,
@@ -1773,7 +1758,8 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     return [
       ?_row(
         'seasons',
-        // "4 Seasons", then the show's pills.
+        // "4 Seasons", then the show's pills. The phone keeps them in the
+        // info line.
         l10n.seasonCount(seasons.length),
         [
           for (final (i, season) in seasons.indexed)
@@ -1799,8 +1785,6 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
             ),
         ],
         m,
-        // The show's pills sit after "Seasons · 4" rather than in the hero's
-        // info line. The phone keeps them in the info line.
         count: false,
         titleAfter: m.isPhone
             ? null
@@ -1811,9 +1795,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
                 parts: MarqueeInfoParts.pills,
               ),
         // TV keeps the season posters smaller than other posters, so the
-        // row fits under the hero and Down doesn't scroll the page. 90, not
-        // 74, since the Series tab has no season name line (about 28 px
-        // freed, less the room a focused poster grows into).
+        // row fits under the hero and Down doesn't scroll the page.
         cardWidth: m.isTv ? 90 : null,
         onFocusIndex: m.isPhone
             ? null
