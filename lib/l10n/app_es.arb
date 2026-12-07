@@ -1748,7 +1748,7 @@
     "@unknown": {
         "description": "Fallback label for unknown items"
     },
-    "playbackInformation": "Información de reproducción",
+    "playbackInformation": "Información de Reproducción",
     "@playbackInformation": {
         "description": "Title for stream info sheet"
     },
@@ -6179,7 +6179,7 @@
     },
     "nextEpisode": "Siguiente episodio",
     "moreFromThisSeason": "Más de esta temporada",
-    "playerTooltipPlaybackSpeed": "Velocidad de reproducción",
+    "playerTooltipPlaybackSpeed": "Velocidad de Reproducción",
     "@playerTooltipPlaybackSpeed": {
         "description": "Tooltip label for playback speed control in player"
     },
@@ -6187,7 +6187,7 @@
     "@playerTooltipCastControls": {
         "description": "Tooltip label for active cast controls button in player"
     },
-    "playerTooltipPlaybackQuality": "tasa de bits",
+    "playerTooltipPlaybackQuality": "Tasa de bits",
     "@playerTooltipPlaybackQuality": {
         "description": "Tooltip label for playback quality/bitrate control in player"
     },
@@ -9526,7 +9526,7 @@
     "@hideMpvStats": {
         "description": "Button in the stream info sheet that hides mpv's own statistics overlay; Shift+I is the keyboard shortcut"
     },
-    "keyboardShortcutsTitle": "Atajos de teclado",
+    "keyboardShortcutsTitle": "Atajos de Teclado",
     "@keyboardShortcutsTitle": {
         "description": "Title of the screen and dialog that list every keyboard shortcut"
     },
