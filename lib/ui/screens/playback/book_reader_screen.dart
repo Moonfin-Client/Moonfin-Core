@@ -2942,10 +2942,21 @@ class _BookReaderScreenState extends State<BookReaderScreen>
                 ),
               ),
               const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: _openNextIssue,
-                icon: const Icon(Icons.menu_book),
-                label: Text(l10n.readerReadNextIssue),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  FilledButton.icon(
+                    onPressed: _openNextIssue,
+                    icon: const Icon(Icons.menu_book),
+                    label: Text(l10n.readerReadNextIssue),
+                  ),
+                  const SizedBox(width: 20),
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close),
+                    label: Text(l10n.exit),
+                  ),
+                ],
               ),
             ],
           ),
