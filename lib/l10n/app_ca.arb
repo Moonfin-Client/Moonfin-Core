@@ -20845,5 +20845,62 @@
     "shufflePickLoadFailed": "No s'ha pogut carregar des del servidor.",
     "@shufflePickLoadFailed": {
         "description": "Help me pick shuffle: shown when a request fails, above a retry button"
+    },
+    "issueTypeMetadata": "Detalls o il·lustracions",
+    "@issueTypeMetadata": {
+        "description": "Issue type option on Silo: wrong title details or artwork"
+    },
+    "issueTypeVersion": "Versió o edició incorrecta",
+    "@issueTypeVersion": {
+        "description": "Issue type option on Silo"
+    },
+    "issueDetailsOptional": "Detalls (opcional)",
+    "@issueDetailsOptional": {
+        "description": "Label of the text box in Silo's Report Issue dialog when a description isn't required"
+    },
+    "issueDetailsRequiredHint": "Descriu la incidència per informar-ne a «Altres».",
+    "@issueDetailsRequiredHint": {
+        "description": "Hint in Silo's Report Issue dialog when Other is picked and the text box is empty"
+    },
+    "issueDetailsTooLong": "Fes servir {max} caràcters com a màxim.",
+    "@issueDetailsTooLong": {
+        "description": "Hint in Silo's Report Issue dialog when the description is too long",
+        "placeholders": {
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "issueReportPrivate": "Només tu i els administradors podeu veure el teu informe.",
+    "@issueReportPrivate": {
+        "description": "Note in Silo's Report Issue dialog"
+    },
+    "issueReportSharedWithTracker": "Només tu i els administradors podeu veure el teu informe a Silo. També s'envia, amb el teu nom, al sistema de seguiment d'incidències que fan servir els administradors.",
+    "@issueReportSharedWithTracker": {
+        "description": "Note in Silo's Report Issue dialog when the server forwards reports to an issue tracker such as Seerr"
+    },
+    "issueReported": "S'ha informat de la incidència",
+    "@issueReported": {
+        "description": "Message after a Silo issue report was sent"
+    },
+    "issueReportDisabled": "Les incidències estan desactivades en aquest servidor.",
+    "@issueReportDisabled": {
+        "description": "Error when reporting an issue on a Silo server where issues were turned off"
+    },
+    "issueReportUnavailable": "Aquest títol ja no està disponible per a tu.",
+    "@issueReportUnavailable": {
+        "description": "Error when reporting an issue for a title the profile can no longer open"
+    },
+    "issueReportQuota": "Tens massa incidències obertes. Podràs informar-ne de més quan se n'hagin resolt algunes.",
+    "@issueReportQuota": {
+        "description": "Error when the account has too many open issue reports"
+    },
+    "issueReportLater": "Ara mateix no pots informar de més incidències. Torna-ho a provar més tard.",
+    "@issueReportLater": {
+        "description": "Error when the account reached the daily issue report limit"
+    },
+    "issueReportFailed": "No s'ha pogut informar d'aquesta incidència. Torna-ho a provar.",
+    "@issueReportFailed": {
+        "description": "Generic error when an issue report fails"
     }
 }
