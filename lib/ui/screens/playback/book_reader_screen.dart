@@ -2943,19 +2943,22 @@ class _BookReaderScreenState extends State<BookReaderScreen>
               ),
               const SizedBox(height: 20),
               Wrap(
-                spacing: 20.0,
-                runSpacing: 20.0,
+                alignment: WrapAlignment.center,
+                spacing: 20,
+                runSpacing: 20,
                 children: [
                   FilledButton.icon(
                     onPressed: _openNextIssue,
                     icon: const Icon(Icons.menu_book),
                     label: Text(l10n.readerReadNextIssue),
                   ),
-                  FilledButton.icon(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close),
-                    label: Text(l10n.exit),
-                  ),
+                  // The remote can't reach it, and Back already leaves on TV.
+                  if (!PlatformDetection.isTV)
+                    FilledButton.icon(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close),
+                      label: Text(l10n.exit),
+                    ),
                 ],
               ),
             ],
@@ -4144,8 +4147,11 @@ class _BookReaderScreenState extends State<BookReaderScreen>
                 itemCount: _comicPageCount + (_nextIssue != null ? 1 : 0),
                 itemBuilder: (context, index) {
                   if (index >= _comicPageCount) {
-                    return SizedBox(
-                      height: constraints.maxHeight * 0.6,
+                    // Taller when its buttons wrap on a narrow window.
+                    return ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight * 0.6,
+                      ),
                       child: _buildNextIssueCard(),
                     );
                   }
