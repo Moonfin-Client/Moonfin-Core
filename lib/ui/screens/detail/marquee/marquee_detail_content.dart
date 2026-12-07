@@ -1937,8 +1937,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       ];
     }
     final title = '${season.name} · ${l10n.episodeCount(episodes.length)}';
-    // The show's next episode pill, after the last season's title.
-    final next = last ? _nextPill(m) : null;
+    // The show's next episode pill, after the last season's title. The
+    // phone's hero already shows it.
+    final next = last && !m.isPhone ? _nextPill(m) : null;
     if (m.isPhone) {
       // The phone lists them: the still plays, the row opens the sheet. The
       // list is a stop for a keyboard too, handing focus to its first row.
@@ -1959,7 +1960,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  MarqueeRowTitle(title: title, metrics: m, after: next),
+                  MarqueeRowTitle(title: title, metrics: m),
                   const SizedBox(height: 14),
                   MarqueeEpisodeList(
                     episodes: episodes,
