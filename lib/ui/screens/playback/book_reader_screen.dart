@@ -2942,15 +2942,15 @@ class _BookReaderScreenState extends State<BookReaderScreen>
                 ),
               ),
               const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                spacing: 20.0,
+                runSpacing: 20.0,
                 children: [
                   FilledButton.icon(
                     onPressed: _openNextIssue,
                     icon: const Icon(Icons.menu_book),
                     label: Text(l10n.readerReadNextIssue),
                   ),
-                  const SizedBox(width: 20),
                   FilledButton.icon(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close),
