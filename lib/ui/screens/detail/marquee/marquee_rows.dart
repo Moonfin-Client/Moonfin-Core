@@ -89,6 +89,7 @@ class MarqueeCard {
     double? aspectRatio,
     VoidCallback? onTap,
     VoidCallback? onHover,
+    VoidCallback? onLongPress,
     bool selected = false,
     ({IconData icon, String tooltip, VoidCallback onTap})? action,
   }) {
@@ -109,6 +110,7 @@ class MarqueeCard {
       aspectRatio: aspectRatio ?? MediaCard.aspectRatioForType(item.type),
       onTap: onTap ?? () => openMarqueeItem(context, item),
       onHover: onHover,
+      onLongPress: onLongPress,
       selected: selected,
       action: action,
       isPlayed: !seerr && item.isPlayed,
@@ -172,6 +174,9 @@ class MarqueeRowTitle extends StatelessWidget {
   /// A control at the end of the line, before the arrows (a sort button).
   final Widget? trailing;
 
+  /// Right after the title, on its line (a show's pills after "Seasons").
+  final Widget? after;
+
   const MarqueeRowTitle({
     super.key,
     required this.title,
@@ -179,6 +184,7 @@ class MarqueeRowTitle extends StatelessWidget {
     this.count,
     this.controller,
     this.trailing,
+    this.after,
   });
 
   @override
@@ -196,11 +202,24 @@ class MarqueeRowTitle extends StatelessWidget {
     final controller = this.controller;
     final arrows = controller != null && metrics.layout == MarqueeLayout.desktop;
     final trailing = this.trailing;
-    if (!arrows && trailing == null) return text;
+    final after = this.after;
+    if (!arrows && trailing == null && after == null) return text;
     return Row(
       spacing: 12 * metrics.scale,
       children: [
-        Expanded(child: text),
+        if (after == null)
+          Expanded(child: text)
+        else ...[
+          // The title stays whole; the rest of the line goes to [after],
+          // which wraps there rather than running past the edge.
+          text,
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: after,
+            ),
+          ),
+        ],
         ?trailing,
         if (arrows) _RowArrows(controller: controller, metrics: metrics),
       ],
@@ -254,6 +273,9 @@ class MarqueeCardRow extends StatefulWidget {
   /// A control at the end of the title line.
   final Widget? trailing;
 
+  /// Right after the title, on its line.
+  final Widget? titleAfter;
+
   /// The cards' width, when not the layout's own for their shape.
   final double? cardWidth;
 
@@ -272,6 +294,7 @@ class MarqueeCardRow extends StatefulWidget {
     this.onFocusIndex,
     this.startIndex,
     this.trailing,
+    this.titleAfter,
     this.cardWidth,
   }) : super(key: key ?? ValueKey(hubKey));
 
@@ -394,6 +417,7 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
             metrics: m,
             controller: _scroll,
             trailing: widget.trailing,
+            after: widget.titleAfter,
           ),
         ),
         SizedBox(height: (m.isTv ? 10 : 12) * m.scale),
@@ -433,7 +457,13 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                   ? () => NavigationLayout.focusNavbarNotifier.value?.call()
                   : null,
               // MediaCard takes the width its parent hands it.
-              itemBuilder: (context, card, index, focused) => Align(
+              itemBuilder: (context, card, index, focused) {
+                // The pick, while focus is elsewhere: a faint ring and no
+                // zoom, so it reads as "in the hero" rather than as focus.
+                // While the row has focus, focus alone is lit: the pick lags
+                // focus by a moment, and two boxes would show as it moves.
+                final picked = card.selected && !_rowFocused && !focused;
+                return Align(
                 alignment: AlignmentDirectional.topStart,
                 child: MouseRegion(
                   cursor: SystemMouseCursors.click,
@@ -457,14 +487,12 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                       title: card.title,
                       subtitle: card.subtitle,
                       imageUrl: card.imageUrl,
-                      externalIsFocused:
-                          // While the row has focus, focus alone is lit: the
-                          // pick lags focus by a moment, and two boxes would
-                          // show as focus moves on.
-                          (focused || (card.selected && !_rowFocused)) &&
-                          m.drawsFocus,
-                      focusColor: focusColor,
-                      cardFocusExpansion: expansion,
+                      externalIsFocused: (focused || picked) && m.drawsFocus,
+                      focusColor: picked
+                          ? focusColor.withValues(alpha: 0.45)
+                          : focusColor,
+                      cardFocusExpansion: expansion && !picked,
+                      suppressFocusGlow: picked,
                       isPlayed: card.isPlayed,
                       playedPercentage: card.playedPercentage,
                       unplayedCount: card.unplayedCount,
@@ -501,7 +529,8 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                     ),
                   ),
                 ),
-              ),
+              );
+              },
             ),
           ),
         ),

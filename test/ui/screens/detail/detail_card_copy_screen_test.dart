@@ -326,8 +326,9 @@ void main() {
 
   /// Where each piece of text on screen sits, leaving out text held at
   /// opacity 0, which nobody can see move, and the buttons, which can still
-  /// change once late lookups land after the action wait.
-  Map<String, Offset> visibleText(WidgetTester tester) {
+  /// change once late lookups land after the action wait. A text can show
+  /// twice, like "2 Seasons" in the info line and as the seasons row's title.
+  Map<String, List<Offset>> visibleText(WidgetTester tester) {
     final hiddenBy = find.byWidgetPredicate(
       (w) =>
           (w is Opacity && w.opacity == 0) ||
@@ -336,12 +337,14 @@ void main() {
     );
     final hidden = find.descendant(of: hiddenBy, matching: find.byType(Text));
     final hiddenElements = hidden.evaluate().toSet();
-    return {
-      for (final e in find.byType(Text).evaluate())
-        if (!hiddenElements.contains(e) && e.renderObject is RenderBox)
-          (e.widget as Text).data ?? '${e.widget.hashCode}':
-              (e.renderObject! as RenderBox).localToGlobal(Offset.zero),
-    };
+    final found = <String, List<Offset>>{};
+    for (final e in find.byType(Text).evaluate()) {
+      if (hiddenElements.contains(e) || e.renderObject is! RenderBox) continue;
+      (found[(e.widget as Text).data ?? '${e.widget.hashCode}'] ??= []).add(
+        (e.renderObject! as RenderBox).localToGlobal(Offset.zero),
+      );
+    }
+    return found;
   }
 
   for (final style in [
@@ -412,7 +415,7 @@ void main() {
       final after = visibleText(tester);
       for (final MapEntry(key: text, value: at) in before.entries) {
         if (after[text] case final moved?) {
-          expect(moved, at, reason: '"$text" moved');
+          expect(moved, containsAll(at), reason: '"$text" moved');
         }
       }
       expect(before.keys, contains('The show'));

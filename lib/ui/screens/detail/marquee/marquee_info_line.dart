@@ -40,6 +40,9 @@ marqueeInfoGroups(Iterable<DetailMetadataItem> ordered) => (
   ],
 );
 
+/// Which of the info line's entries a [MarqueeInfoLine] draws.
+enum MarqueeInfoParts { all, text, pills }
+
 /// The info line under the title: the text entries joined by "·", then the
 /// pills side by side. On the phone the pills go on a second line.
 class MarqueeInfoLine extends StatelessWidget {
@@ -50,12 +53,21 @@ class MarqueeInfoLine extends StatelessWidget {
   final String? selectedMediaSourceId;
   final MarqueeMetrics metrics;
 
+  /// A show's Series tab draws its pills after the Seasons title, and a
+  /// title not in the library beside the strip.
+  final MarqueeInfoParts parts;
+
+  /// Room after the pills, only when there are some (pills only).
+  final double endGap;
+
   const MarqueeInfoLine({
     super.key,
     required this.item,
     required this.vm,
     this.selectedMediaSourceId,
     required this.metrics,
+    this.parts = MarqueeInfoParts.all,
+    this.endGap = 0,
   });
 
   @override
@@ -73,13 +85,29 @@ class MarqueeInfoLine extends StatelessWidget {
     ];
     final groups = marqueeInfoGroups(ordered);
 
+    final textEntries = parts == MarqueeInfoParts.pills
+        ? const <DetailMetadataItem>[]
+        : groups.text;
     final texts = [
-      for (final e in groups.text) ..._textOf(e, context, l10n, prefs),
+      for (final e in textEntries) ..._textOf(e, context, l10n, prefs),
     ];
-    final pills = [for (final e in groups.pills) ?_pillOf(e, context, l10n)];
+    final pills = parts == MarqueeInfoParts.text
+        ? const <Widget>[]
+        : [for (final e in groups.pills) ?_pillOf(e, context, l10n)];
     if (texts.isEmpty && pills.isEmpty) return const SizedBox.shrink();
-
     final m = metrics;
+    if (parts == MarqueeInfoParts.pills) {
+      return Padding(
+        padding: EdgeInsetsDirectional.only(end: endGap),
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8 * m.scale,
+          runSpacing: 4,
+          children: pills,
+        ),
+      );
+    }
+
     final style = TextStyle(
       fontSize: m.infoFont,
       fontWeight: FontWeight.w600,
