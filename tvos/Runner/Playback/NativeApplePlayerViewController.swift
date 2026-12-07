@@ -3193,7 +3193,15 @@ final class NativeApplePlayerViewController: UIViewController {
     }
 
     func seekFromHost(toSeconds seconds: TimeInterval) {
+        let hostTargetMs = max(0, Int((seconds * 1000).rounded()))
+        let keepPending =
+            isGroupCoordinated && scrubTargetMs == nil
+            && scrubFrozenMs.map { abs($0 - hostTargetMs) <= 800 } == true
         abandonScrubSession()
+        if keepPending {
+            beginPendingSeekConvergence(targetMs: hostTargetMs)
+            renderProgress()
+        }
         player.seek(to: seconds)
     }
 
