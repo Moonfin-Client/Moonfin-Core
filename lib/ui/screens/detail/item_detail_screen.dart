@@ -25,6 +25,7 @@ import 'package:server_core/server_core.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
 import '../../../data/repositories/mdblist_repository.dart';
+import '../../../data/repositories/multi_server_repository.dart';
 import '../../../data/repositories/tmdb_repository.dart';
 import '../../../data/services/background_service.dart';
 import '../../../data/services/auto_download_service.dart';
@@ -6403,6 +6404,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     _checkOffline();
     _loadRecordingOwners();
     _maybeStartIntrosLookup();
+    _maybeFindCopies();
     _maybeScheduleIndexPrefetch();
     _maybeTriggerAutoPlay();
   }
@@ -7293,6 +7295,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     // Auto play can be asked for again once the first has been used up.
     if (widget.autoPlay && !oldWidget.autoPlay) _autoPlayTriggered = false;
     _maybeStartIntrosLookup();
+    _maybeFindCopies();
     _maybeScheduleIndexPrefetch();
     _maybeTriggerAutoPlay();
   }
@@ -11916,6 +11919,29 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       );
     }
     return choices;
+  }
+
+  String? _copiesSought;
+
+  /// Asks the other servers for this title when it wasn't opened from a
+  /// merged card, so its page can still switch to another server's copy.
+  /// Waits for the full item when the card had no provider ids to match on.
+  void _maybeFindCopies() {
+    final item = viewModel.item;
+    if (item == null ||
+        !MultiServerRepository.mergesLibraries ||
+        viewModel.isSeerrOnly ||
+        _copiesSought == _itemKey(item) ||
+        openedCopiesOf(item.serverId, item.id).isNotEmpty ||
+        titleMatchKeys(item).isEmpty) {
+      return;
+    }
+    _copiesSought = _itemKey(item);
+    GetIt.instance<MultiServerRepository>().findCopiesOf(item).then((copies) {
+      if (copies.map((copy) => copy.serverId).toSet().length < 2) return;
+      rememberOpenedCopies(copies);
+      if (mounted) setState(() {});
+    });
   }
 
   /// Lists the servers holding [copies] of [item]'s title, and opens the

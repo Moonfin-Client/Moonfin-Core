@@ -264,7 +264,7 @@ void main() {
   });
 
   group('a server that fails to list its libraries', () {
-    // Which servers answer, by client; null means it fails.
+    // Which servers answer, by client. Null means it fails.
     late Map<_Client, String?> answering;
 
     setUp(() {

@@ -229,12 +229,10 @@ Future<Map<String, Map<String, dynamic>>> _seriesDetails(
       for (final item in response['Items'] as List? ?? const [])
         if (item is Map && item['Id'] != null)
           item['Id'].toString(): {
-            if (item['UserData'] is Map)
-              'UserData': Map<String, dynamic>.from(item['UserData'] as Map),
-            if (item['ProviderIds'] is Map && (item['ProviderIds'] as Map).isNotEmpty)
-              'ProviderIds': Map<String, dynamic>.from(
-                item['ProviderIds'] as Map,
-              ),
+            if (item['UserData'] case final Map data)
+              'UserData': Map<String, dynamic>.from(data),
+            if (item['ProviderIds'] case final Map ids when ids.isNotEmpty)
+              'ProviderIds': Map<String, dynamic>.from(ids),
           },
     }..removeWhere((_, found) => found.isEmpty);
   } catch (_) {

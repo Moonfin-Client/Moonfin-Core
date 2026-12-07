@@ -10,6 +10,7 @@ import 'package:moonfin/auth/models/user.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
 import 'package:moonfin/auth/store/authentication_store.dart';
 import 'package:moonfin/auth/store/credential_store.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/models/home_row.dart';
 import 'package:moonfin/data/repositories/multi_server_repository.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
@@ -58,8 +59,6 @@ Future<Map<String, dynamic>> _playedLookup(_Items items, {int? start}) =>
       enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
     );
 
-/// Any items query at all, so a check that none was sent can't miss one that
-/// asked for the wrong thing.
 Map<String, dynamic> _show(String id, String tvdb, {bool played = false}) => {
   'Id': id,
   'Name': 'Show $id',
@@ -68,6 +67,8 @@ Map<String, dynamic> _show(String id, String tvdb, {bool played = false}) => {
   'UserData': {'Played': played},
 };
 
+/// Any items query at all, so a check that none was sent can't miss one that
+/// asked for the wrong thing.
 Future<Map<String, dynamic>> _anyItemsQuery(_Items items) => items.getItems(
   recursive: any(named: 'recursive'),
   includeItemTypes: any(named: 'includeItemTypes'),
@@ -211,6 +212,35 @@ void main() {
     },
   );
 
+  test('another server’s copy is found by its provider ids', () async {
+    Future<Map<String, dynamic>> search(_Items items) => items.getItems(
+      searchTerm: 'Movie f1',
+      includeItemTypes: any(named: 'includeItemTypes', that: equals(['Movie'])),
+      limit: any(named: 'limit'),
+      recursive: true,
+      fields: any(named: 'fields'),
+      enableTotalRecordCount: false,
+    );
+    when(() => search(barItems)).thenAnswer(
+      (_) async => {
+        'Items': [_movie('b1', '300'), _movie('b2', '200')],
+      },
+    );
+    final mine = AggregatedItem(
+      id: 'f1',
+      serverId: 'foo',
+      rawData: _movie('f1', '300'),
+    );
+
+    final copies = await repository.findCopiesOf(mine);
+
+    expect([for (final copy in copies) '${copy.serverId}/${copy.id}'], [
+      'foo/f1',
+      'bar/b1',
+    ]);
+    verifyNever(() => search(fooItems));
+  });
+
   test('it leaves the merged row too', () async {
     await prefs.set(UserPreferences.mergeRecentRowsByType, true);
 
@@ -336,7 +366,7 @@ void main() {
   });
 
   test('a server sending shorter pages is read to its total', () async {
-    // Fewer titles than asked for each time; b1 comes on the second page.
+    // Fewer titles than asked for each time, so b1 comes on the second page.
     when(() => _playedLookup(fooItems, start: 0)).thenAnswer(
       (_) async => {
         'Items': [_movie('f9', '900', played: true)],
@@ -378,7 +408,7 @@ void main() {
     'watched copies do not crowd older movies out of the merged row',
     () async {
       await prefs.set(UserPreferences.mergeRecentRowsByType, true);
-      // Bar's newest hundred were all watched on foo; f1 is older than them.
+      // Bar's newest hundred were all watched on foo, and f1 is older.
       when(() => _playedLookup(fooItems)).thenAnswer(
         (_) async => {
           'Items': [

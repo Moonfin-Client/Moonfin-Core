@@ -282,9 +282,7 @@ class MultiServerRepository {
     // while it's unreachable doesn't take them off the navbar.
     final results = await _gatherPerServer(
       sessions,
-      (session) async {
-        return _librariesOf(session, withServerName: hasMultiple);
-      },
+      (session) => _librariesOf(session, withServerName: hasMultiple),
       label: 'libraries',
       fallback: (session) => last[session.server.id],
       onAnswer: (session, libraries) => last[session.server.id] = libraries,
@@ -1366,16 +1364,15 @@ class MultiServerRepository {
   /// Shows aren't read: a show played there only covers the episodes it
   /// holds, and nothing tells whether another server's copy has the same.
   ///
-  /// Each page's keys go into [partial] as they come.
+  /// Each page's keys go into [keys] as they come.
   Future<Set<String>?> _readPlayedOnHome(
     List<ServerUserSession> sessions,
     int generation,
-    Set<String> partial,
+    Set<String> keys,
   ) async {
     final homeId = _sessionRepo.activeServerId;
     final home = sessions.where((s) => s.server.id == homeId).firstOrNull;
     if (home == null || sessions.length < 2) return null;
-    final keys = partial;
     var start = 0;
     try {
       while (start < _playedTitlesRead) {
@@ -1525,7 +1522,6 @@ class MultiServerRepository {
       );
     }
     final homeId = _sessionRepo.activeServerId;
-    const fields = _latestFields;
     final groupedItems = <String, List<List<AggregatedItem>>>{};
     // The rows are finished once every server has answered, so none of them
     // waits on the watch history while the others are still loading.
@@ -1580,7 +1576,7 @@ class MultiServerRepository {
               () => session.client.itemsApi.getLatestItems(
                 parentId: id,
                 limit: fetchLimit,
-                fields: fields,
+                fields: _latestFields,
                 enableImageTypes: _imageTypes,
                 imageTypeLimit: _imageTypeLimit,
               ),
@@ -1605,7 +1601,7 @@ class MultiServerRepository {
                   () => session.client.itemsApi.getLatestItems(
                     parentId: id,
                     limit: fetchLimit,
-                    fields: fields,
+                    fields: _latestFields,
                     enableImageTypes: _imageTypes,
                     imageTypeLimit: _imageTypeLimit,
                   ),
@@ -1787,14 +1783,18 @@ class MultiServerRepository {
 
   /// Runs [search] against every signed-in server through that server's own
   /// client, and tags each result with the server it came from so its artwork
-  /// and details load from there.
+  /// and details load from there. [exceptServerId] is left out.
   Future<List<List<AggregatedItem>>> searchEachServer(
     Future<List<AggregatedItem>> Function(SearchRepository repository) search, {
     required String label,
+    String? exceptServerId,
   }) async {
     final sessions = await getLoggedInServers();
     return _gatherPerServer(
-      sessions,
+      [
+        for (final session in sessions)
+          if (session.server.id != exceptServerId) session,
+      ],
       (session) async => [
         for (final item in await search(SearchRepository(session.client)))
           AggregatedItem(
@@ -1805,6 +1805,32 @@ class MultiServerRepository {
       ],
       label: label,
     );
+  }
+
+  /// [item] and the other servers' copies of it, found by its name and
+  /// matched on its provider ids, for a detail page that wasn't opened from a
+  /// merged card. Only [item] when no other server answered with one.
+  Future<List<AggregatedItem>> findCopiesOf(AggregatedItem item) async {
+    final keys = titleMatchKeys(item);
+    final type = item.type;
+    if (keys.isEmpty || (type != 'Movie' && type != 'Series')) return [item];
+    final generation = _sessionRepo.accountSelectionGeneration;
+    try {
+      final found = await searchEachServer(
+        (repository) =>
+            repository.search(item.name, includeItemTypes: [type!], limit: 20),
+        label: 'copies of ${item.name}',
+        exceptServerId: item.serverId,
+      );
+      if (_sessionRepo.accountSelectionGeneration != generation) return [item];
+      return [
+        item,
+        for (final copy in found.expand((items) => items))
+          if (titleMatchKeys(copy).any(keys.contains)) copy,
+      ];
+    } catch (_) {
+      return [item];
+    }
   }
 
   Future<List<AggregatedItem>> _buildBrowsableGenresForSession(

@@ -9,6 +9,7 @@ import 'package:moonfin/auth/models/user.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/auth/store/authentication_store.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/data/repositories/multi_server_repository.dart';
 import 'package:moonfin/data/repositories/offline_repository.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
@@ -40,6 +41,8 @@ class _Queue extends Mock implements QueueService {}
 class _AuthStore extends Mock implements AuthenticationStore {}
 
 class _Factory extends Mock implements MediaServerClientFactory {}
+
+class _MultiServer extends Mock implements MultiServerRepository {}
 
 Server _server(String id) => Server(
   id: id,
@@ -220,6 +223,33 @@ void main() {
     await pumpButtons(tester, _movie('m2', 'b'));
 
     expect(find.byIcon(Icons.dns_rounded), findsNothing);
+  });
+
+  testWidgets('finds the other servers’ copies of a title opened elsewhere', (
+    tester,
+  ) async {
+    await mergeLibraries();
+    AggregatedItem withIds(AggregatedItem movie) => AggregatedItem(
+      id: movie.id,
+      serverId: movie.serverId,
+      rawData: {
+        ...movie.rawData,
+        'ProviderIds': {'Tmdb': '42'},
+      },
+    );
+    final mine = withIds(_movie('m2', 'b'));
+    final multiServer = _MultiServer();
+    registerFallbackValue(mine);
+    when(() => multiServer.findCopiesOf(any())).thenAnswer(
+      (_) async => [mine, withIds(_movie('m1', 'a'))],
+    );
+    GetIt.instance.registerSingleton<MultiServerRepository>(multiServer);
+
+    await pumpButtons(tester, mine);
+    await tester.pump();
+
+    expect(find.text('Server b'), findsOneWidget);
+    verify(() => multiServer.findCopiesOf(any())).called(1);
   });
 
   testWidgets('is left out when every copy is on the same server', (
