@@ -262,4 +262,76 @@ void main() {
     expect(sessions.map((session) => session.userId), ['john-foo', 'john-abs']);
     verify(() => abs.accessToken = 'token-john-abs').called(1);
   });
+
+  group('a server that fails to list its libraries', () {
+    // Which servers answer, by client. Null means it fails.
+    late Map<_Client, String?> answering;
+
+    setUp(() {
+      when(() => store.getUsers('bar'))
+          .thenReturn([user('bar', 'john-bar', 'John')]);
+      answering = {foo: 'foo-library', bar: 'bar-library'};
+      for (final client in [foo, bar]) {
+        final views = _Views();
+        final users = _Users();
+        when(() => client.userViewsApi).thenReturn(views);
+        when(() => client.usersApi).thenReturn(users);
+        when(users.getUserConfiguration)
+            .thenAnswer((_) async => const UserConfiguration());
+        when(() => views.getUserViews(includeHidden: true)).thenAnswer((_) async {
+          final library = answering[client];
+          if (library == null) throw StateError('connection refused');
+          return {
+            'Items': [
+              {'Id': library, 'Name': 'Quiet Harbor'},
+            ],
+          };
+        });
+      }
+    });
+
+    Future<List<String>> listedIds() async => [
+      for (final library in await repository.getAggregatedLibraries())
+        library.id,
+    ];
+
+    test('leaves the other servers’ libraries listed', () async {
+      answering[bar] = null;
+
+      expect(await listedIds(), ['foo-library']);
+    });
+
+    test('keeps the libraries it listed before', () async {
+      expect(await listedIds(), ['foo-library', 'bar-library']);
+
+      answering[bar] = null;
+
+      expect(await listedIds(), ['foo-library', 'bar-library']);
+    });
+
+    test('forgets them for another account', () async {
+      expect(await listedIds(), ['foo-library', 'bar-library']);
+
+      answering[bar] = null;
+      when(() => session.accountSelectionGeneration).thenReturn(1);
+
+      expect(await listedIds(), ['foo-library']);
+    });
+
+    test('fails the whole list when no server answers', () async {
+      answering[foo] = null;
+      answering[bar] = null;
+
+      await expectLater(repository.getAggregatedLibraries(), throwsStateError);
+    });
+
+    test('fails it even with libraries kept from before', () async {
+      expect(await listedIds(), ['foo-library', 'bar-library']);
+
+      answering[foo] = null;
+      answering[bar] = null;
+
+      await expectLater(repository.getAggregatedLibraries(), throwsStateError);
+    });
+  });
 }

@@ -345,7 +345,7 @@ class RowDataSource {
         return (
           response: retryResponse,
           raw: retryRaw,
-          items: await withSeriesUserData(
+          items: await withSeriesDetails(
             normalize(retryRaw, wanted > _maxItems ? _maxItems : wanted),
             (_) => _client.itemsApi,
           ),
@@ -356,7 +356,7 @@ class RowDataSource {
     return (
       response: response,
       raw: raw,
-      items: await withSeriesUserData(items, (_) => _client.itemsApi),
+      items: await withSeriesDetails(items, (_) => _client.itemsApi),
       fetchLimit: fetchLimit,
     );
   }

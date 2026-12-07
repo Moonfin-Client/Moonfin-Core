@@ -24,11 +24,14 @@ import 'package:server_core/server_core.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
 import '../../../data/repositories/mdblist_repository.dart';
+import '../../../data/repositories/multi_server_repository.dart';
 import '../../../data/repositories/tmdb_repository.dart';
 import '../../../data/services/background_service.dart';
 import '../../../data/services/auto_download_service.dart';
 import '../../../data/services/download_service.dart';
 import '../../../data/utils/video_range_label.dart';
+import '../../../data/utils/merged_copies.dart';
+import '../../widgets/merged_copy_picker.dart';
 import '../../../data/models/download_quality.dart';
 import '../../../data/database/offline_database.dart';
 import '../../../data/models/lyrics.dart';
@@ -6375,6 +6378,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     _checkOffline();
     _loadRecordingOwners();
     _maybeStartIntrosLookup();
+    _maybeFindCopies();
     _maybeScheduleIndexPrefetch();
     _maybeTriggerAutoPlay();
   }
@@ -7276,6 +7280,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     // Auto play can be asked for again once the first has been used up.
     if (widget.autoPlay && !oldWidget.autoPlay) _autoPlayTriggered = false;
     _maybeStartIntrosLookup();
+    _maybeFindCopies();
     _maybeScheduleIndexPrefetch();
     _maybeTriggerAutoPlay();
   }
@@ -7735,6 +7740,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final onWatchlist = seerr?.state.onUserWatchlist ?? false;
     final seerrTrailer = seerr?.state.bestTrailer;
     final seriesName = item.seriesName?.trim() ?? '';
+    final copies = openedCopiesOf(item.serverId, item.id);
 
     final byButton = <DetailButton, Widget>{
       if (_supportsShuffle(item) && shows(DetailButton.shuffle))
@@ -7789,6 +7795,16 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           onPressed: () => _showVersionSelector(context, item.mediaSources),
           isActive: widget.selectedMediaSourceId != null,
           activeColor: AppColorScheme.accent,
+        ),
+      // Copies on one server alone, such as two libraries' editions, have
+      // no other server to switch to.
+      if (copies.map((copy) => copy.serverId).toSet().length > 1 &&
+          !viewModel.isSeerrOnly &&
+          shows(DetailButton.server))
+        DetailButton.server: _DetailActionButton(
+          label: mergedServerName(item.serverId),
+          icon: Icons.dns_rounded,
+          onPressed: () => _switchServer(context, item, copies),
         ),
       if (!isBook && !PlatformDetection.isTV && shows(DetailButton.cast))
         DetailButton.cast: _DetailActionButton(
@@ -11895,6 +11911,64 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       );
     }
     return choices;
+  }
+
+  String? _copiesSought;
+
+  /// Asks the other servers for this title, so its page can switch to another
+  /// server's copy. A merged card only carries the copies its row fetched, so
+  /// the servers it didn't bring are still asked.
+  /// Waits for the full item when the card had no provider ids to match on.
+  void _maybeFindCopies() {
+    final item = viewModel.item;
+    if (item == null ||
+        !MultiServerRepository.mergesLibraries ||
+        viewModel.isSeerrOnly ||
+        _copiesSought == _itemKey(item) ||
+        titleMatchKeys(item).isEmpty) {
+      return;
+    }
+    _copiesSought = _itemKey(item);
+    final knownServers = {
+      for (final copy in openedCopiesOf(item.serverId, item.id)) copy.serverId,
+    };
+    final repository = GetIt.instance<MultiServerRepository>();
+    repository.findCopiesOf(item, exceptServerIds: knownServers).then((found) {
+      if (!mounted) return;
+      final known = openedCopiesOf(item.serverId, item.id);
+      final seen = <String>{};
+      final copies = [
+        for (final copy in [...known, ...found])
+          if (seen.add(_itemKey(copy))) copy,
+      ];
+      if (copies.length == known.length ||
+          copies.map((copy) => copy.serverId).toSet().length < 2) {
+        return;
+      }
+      rememberOpenedCopies(copies);
+      setState(() {});
+    });
+  }
+
+  /// Lists the servers holding [copies] of [item]'s title, and opens the
+  /// picked one's copy in place of this page.
+  Future<void> _switchServer(
+    BuildContext context,
+    AggregatedItem item,
+    List<AggregatedItem> copies,
+  ) async {
+    final picked = await pickCopy(context, copies, current: item);
+    if (picked == null || !context.mounted) return;
+    if (picked.serverId == item.serverId && picked.id == item.id) return;
+    // Quick Look's full page stays the full page. The season and library the
+    // page was reached through belong to the old server, so they are dropped.
+    var full = false;
+    try {
+      full = GoRouterState.of(context).uri.queryParameters['full'] == 'true';
+    } catch (_) {}
+    context.pushReplacement(
+      Destinations.item(picked.id, serverId: picked.serverId, full: full),
+    );
   }
 
   /// Opens the picker a [trackChoices] entry stands for.
