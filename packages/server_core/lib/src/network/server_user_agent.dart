@@ -15,6 +15,14 @@ String _version = _fallbackVersion;
 /// The `User-Agent` value for all media-server traffic.
 String get serverUserAgent => 'Mozilla/5.0 (compatible; Moonfin/$_version)';
 
+/// The `User-Agent` for Moonbase requests, which also names the device and
+/// its platform. Silo's plugin proxy forwards the agent but drops
+/// `Authorization` and the `X-Silo-*` headers, so on Silo this is all Moonbase
+/// learns about the client calling it, for example on an uploaded log.
+String moonbaseUserAgent({required String device, required String platform}) =>
+    'Mozilla/5.0 (compatible; Moonfin/$_version; '
+    '${_commentPart(device, 80)}; ${_commentPart(platform, 40)})';
+
 /// For `Image.network` and `NetworkImage`, which fetch through a shared client
 /// of Flutter's own that nothing can configure, so each call site passes the
 /// agent as a header instead.
@@ -33,3 +41,15 @@ void setServerUserAgentVersion(String version) {
 /// to the first character that doesn't belong in a header. Truncating beats
 /// stripping here, which would splice trailing junk onto the number.
 final _versionToken = RegExp(r'^[A-Za-z0-9.\-+_]{1,32}');
+
+/// [value] made safe for one `;`-separated part of the agent's comment:
+/// printable ASCII only, without the characters that end a part or the
+/// comment, and at most [max] characters.
+String _commentPart(String value, int max) {
+  var part = value
+      .replaceAll(RegExp(r'[^\x20-\x7E]|[();\\]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  if (part.length > max) part = part.substring(0, max).trimRight();
+  return part.isEmpty ? 'Unknown' : part;
+}

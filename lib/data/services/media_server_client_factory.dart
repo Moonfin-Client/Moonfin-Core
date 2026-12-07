@@ -184,7 +184,7 @@ class MediaServerClientFactory {
         return SiloMediaServerClient(
           baseUrl: baseUrl,
           deviceInfo: deviceInfo,
-          platform: _siloDevicePlatform(),
+          platform: siloDevicePlatform(),
         );
       case ServerType.audiobookshelf:
         return AbsMediaServerClient(
@@ -230,7 +230,7 @@ PlexUserConfigurationStore _plexConfigStore(String serverId) {
 
 /// The platform Silo records for this device (`X-Silo-Device-Platform`),
 /// named the same way as the client name in `lib/di/injection.dart`.
-String _siloDevicePlatform() {
+String siloDevicePlatform() {
   if (PlatformDetection.isAppleTV) return 'tvOS';
   if (PlatformDetection.isWeb) return 'Web';
   if (PlatformDetection.isAndroid) {

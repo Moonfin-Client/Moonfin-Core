@@ -5,6 +5,7 @@ import 'package:server_core/server_core.dart';
 
 import '../../auth/services/silo_token_storage.dart';
 import '../../preference/user_preferences.dart';
+import '../../util/platform_detection.dart';
 import 'media_server_client_factory.dart';
 
 /// Where a server's Moonbase routes start, and the headers that sign a
@@ -35,7 +36,29 @@ const _missingRetry = Duration(minutes: 5);
 /// token and the profile with its PIN proof. Plex uses the companion at the
 /// address set for that server, or else next to the Plex server, once its ping
 /// answers, and takes the PMS token, never the plex.tv account token.
+///
+/// Off the web the headers also carry a `User-Agent` naming the device and
+/// platform, since Silo's plugin proxy passes that on and drops the rest.
+/// Browsers send their own agent, and setting one there could fail CORS.
 Future<MoonbaseEndpoint?> moonbaseEndpoint(
+  MediaServerClient client,
+  Dio dio,
+) async {
+  final endpoint = await _signedEndpoint(client, dio);
+  if (endpoint == null || PlatformDetection.isWeb) return endpoint;
+  return (
+    base: endpoint.base,
+    headers: {
+      ...endpoint.headers,
+      'User-Agent': moonbaseUserAgent(
+        device: client.deviceInfo.name,
+        platform: siloDevicePlatform(),
+      ),
+    },
+  );
+}
+
+Future<MoonbaseEndpoint?> _signedEndpoint(
   MediaServerClient client,
   Dio dio,
 ) async {

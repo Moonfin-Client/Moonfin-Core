@@ -14,6 +14,10 @@ import 'package:server_plex/server_plex.dart';
 import 'package:server_silo/server_silo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// What Moonbase calls send as `User-Agent`, as Silo's proxy passes only that.
+final _userAgent =
+    'Mozilla/5.0 (compatible; Moonfin/Flutter; Device; ${siloDevicePlatform()})';
+
 const _device = DeviceInfo(
   id: 'device',
   name: 'Device',
@@ -115,6 +119,7 @@ void main() {
 
     expect(ep!.base, 'https://jf.example');
     expect(ep.headers['Authorization'], startsWith('MediaBrowser '));
+    expect(ep.headers['User-Agent'], _userAgent);
     expect(server.calls, 0);
   });
 
@@ -134,6 +139,7 @@ void main() {
     expect(ep.headers['Authorization'], 'Bearer access');
     expect(ep.headers['X-Profile-Id'], '7');
     expect(ep.headers['X-Profile-Token'], 'pin-proof');
+    expect(ep.headers['User-Agent'], _userAgent);
     expect(server.last!.headers['Authorization'], 'Bearer access');
 
     // The id is kept, until a 404 says to look again.
@@ -168,7 +174,10 @@ void main() {
       final ep = await moonbaseEndpoint(client, _dio(server));
 
       expect(ep!.base, 'http://192.168.50.45:32500');
-      expect(ep.headers, {'X-Plex-Token': 'pms-token'});
+      expect(ep.headers, {
+        'X-Plex-Token': 'pms-token',
+        'User-Agent': _userAgent,
+      });
       final ping = server.requests.single;
       expect(ping.uri.toString(), 'http://192.168.50.45:32500/Moonfin/Ping');
       expect(ping.headers['X-Plex-Token'], 'pms-token');
