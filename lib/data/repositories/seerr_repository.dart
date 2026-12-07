@@ -133,7 +133,9 @@ class SeerrRepository {
     }
 
     final now = DateTime.now().millisecondsSinceEpoch;
-    if (_initialized && !_isAvailable) {
+    // Silo's issues alone keep the client: rebuilding it would drop the
+    // issue validators and thread state the Issues tab relies on.
+    if (_initialized && !_isAvailable && !_siloIssuesOnly) {
       if (now - _lastInitAttemptMs > 30000) {
         _initialized = false;
         _httpClient?.close();
@@ -184,7 +186,10 @@ class SeerrRepository {
       } catch (_) {
         _isAvailable = false;
         _serverReportsEnabled = false;
+        return;
       }
+      // Only when Silo answered that requests are off for this viewer, not
+      // when the read failed.
       if (!_isAvailable) {
         try {
           _siloIssuesOnly = await client.issuesUsable();

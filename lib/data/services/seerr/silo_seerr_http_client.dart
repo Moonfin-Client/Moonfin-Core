@@ -1204,9 +1204,6 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
   /// was shown when the open thread showed it.
   final Set<int> _trackerShared = {};
 
-  /// Read again with each first page, so issues turned off or on show on the
-  /// next visit. A failed read throws, so the list shows its error and not
-  /// an empty list.
   /// Whether this viewer can see issues: their own reports, or an admin's
   /// queue. Silo keeps issues apart from requests, so they may be on while
   /// requests are off.
@@ -1216,6 +1213,9 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
         (status.allowed || await _isAdmin());
   }
 
+  /// Read again with each first page, so issues turned off or on show on the
+  /// next visit. A failed read throws, so the list shows its error and not
+  /// an empty list.
   Future<SiloIssueStatus> _issuesStatus({bool refresh = false}) async {
     final known = _issueStatus;
     if (known != null && !refresh) return known;
@@ -1446,9 +1446,8 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
 
   /// [status] is Seerr's `resolved` or `open`. A user's resolve is Silo's
   /// "fixed for me", which only leaves the admins a note when others
-  /// reported the same problem. An admin's change Silo refuses as stale
-  /// answers the issue as it is now, so the thread shows what changed
-  /// before the admin tries again.
+  /// reported the same problem. An admin's change Silo refuses as stale is
+  /// sent once more after a fresh read (see [_guarded]).
   @override
   Future<Map<String, dynamic>> setIssueStatus(int issueId, String status) async {
     final path = await _issuePath(issueId);
