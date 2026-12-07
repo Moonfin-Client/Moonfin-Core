@@ -20787,5 +20787,9 @@
     "shufflePickLoadFailed": "Det gick inte att läsa in från servern.",
     "@shufflePickLoadFailed": {
         "description": "Help me pick shuffle: shown when a request fails, above a retry button"
+    },
+    "seriesStatusUnreleased": "Ej släppt",
+    "@seriesStatusUnreleased": {
+        "description": "Series status badge for a series that hasn't started airing"
     }
 }
