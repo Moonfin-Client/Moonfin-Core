@@ -83,6 +83,7 @@ import '../../widgets/mediabar/banner_media_bar.dart';
 import '../../widgets/mediabar/makd_classic.dart';
 import '../../widgets/image_source.dart';
 import '../../widgets/media_card.dart';
+import '../../widgets/reclaimerr_badge.dart';
 import '../../widgets/merged_copy_picker.dart';
 import '../../widgets/carousel_panel.dart';
 import '../detail/item_detail_screen.dart' show technicalDetailsFor;
@@ -6512,8 +6513,18 @@ class _ContentRowsState extends State<_ContentRows>
             cardTitle = item.name;
             final showUserRatings = item.rawData['ShowUserRatings'] == true;
             final userRating = item.rawData['UserRating'] as String? ?? '';
+            final reclaimerrHint = row.id == 'leaving_soon'
+                ? ReclaimerrItemInfo.fromRaw(item.rawData)?.subtitleHint()
+                : null;
             if (showUserRatings && userRating.isNotEmpty) {
               cardSubtitle = userRating;
+            } else if (reclaimerrHint != null) {
+              final metaLine = (canUseExpandedV2Card && effectiveV2Focused)
+                  ? homeRowModernMetadataLine(item)
+                  : null;
+              cardSubtitle = (metaLine != null && metaLine.isNotEmpty)
+                  ? '$reclaimerrHint • $metaLine'
+                  : reclaimerrHint;
             } else {
               cardSubtitle = (canUseExpandedV2Card &&
                       effectiveV2Focused &&
@@ -6531,6 +6542,9 @@ class _ContentRowsState extends State<_ContentRows>
                   final isSeerrGenreCard =
                       isSeerrFilterRow(row) && item.type == 'Genre';
                   final isWatchingNow = row.id == 'mdblist_watching_now';
+                  final reclaimerrInfo = isWatchingNow || isSeerrGenreCard
+                      ? null
+                      : ReclaimerrItemInfo.fromRaw(item.rawData);
                   final card = MediaCard(
                     animeMarkerItemId: (isSeerrGenreCard || isWatchingNow) ? null : item.id,
                     posterBadgeItemId:
@@ -6550,7 +6564,15 @@ class _ContentRowsState extends State<_ContentRows>
                         ? _buildWatchingNowOverlays(item, l10n)
                         : (isSeerrGenreCard
                             ? [Positioned.fill(child: SeerrGenreLabel(name: item.name))]
-                            : mergedServerCountOverlays(context, item)),
+                            : [
+                                ...mergedServerCountOverlays(context, item),
+                                if (reclaimerrInfo != null)
+                                  ReclaimerrBadge.overlay(
+                                    info: reclaimerrInfo,
+                                    hasProgressBar: !hideWatchProgress &&
+                                        (item.playedPercentage ?? 0) > 0,
+                                  ),
+                              ]),
                     imageUnderlays: [
                       if (glide != null &&
                           canUseExpandedV2Card &&

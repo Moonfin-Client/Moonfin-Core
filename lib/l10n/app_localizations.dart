@@ -34120,6 +34120,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load from the server.'**
   String get shufflePickLoadFailed;
+
+  /// Title of the Reclaimerr Leaving Soon home row
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving Soon'**
+  String get leavingSoonRow;
+
+  /// Poster badge on a Reclaimerr item scheduled for deletion today or imminently
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving today'**
+  String get reclaimerrLeavingToday;
+
+  /// Poster badge on a Reclaimerr item scheduled for deletion in a number of days
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves in {days}d'**
+  String reclaimerrLeavesInDays(int days);
+
+  /// Poster badge on a Reclaimerr cleanup candidate without a fixed deletion date
+  ///
+  /// In en, this message translates to:
+  /// **'Candidate'**
+  String get reclaimerrCandidate;
 }
 
 class _AppLocalizationsDelegate

@@ -19932,5 +19932,26 @@
   "subtitleSyncStillRunning": "The server is still syncing. The new timing shows the next time the subtitles load.",
   "@subtitleSyncStillRunning": {
     "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+  },
+  "leavingSoonRow": "Leaving Soon",
+  "@leavingSoonRow": {
+    "description": "Title of the Reclaimerr Leaving Soon home row"
+  },
+  "reclaimerrLeavingToday": "Leaving today",
+  "@reclaimerrLeavingToday": {
+    "description": "Poster badge on a Reclaimerr item scheduled for deletion today or imminently"
+  },
+  "reclaimerrLeavesInDays": "Leaves in {days}d",
+  "@reclaimerrLeavesInDays": {
+    "description": "Poster badge on a Reclaimerr item scheduled for deletion in a number of days",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reclaimerrCandidate": "Candidate",
+  "@reclaimerrCandidate": {
+    "description": "Poster badge on a Reclaimerr cleanup candidate without a fixed deletion date"
   }
 }

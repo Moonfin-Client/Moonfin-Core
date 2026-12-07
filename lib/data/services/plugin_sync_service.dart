@@ -152,6 +152,11 @@ class PluginSyncService extends ChangeNotifier {
   bool _calendarAvailable = false;
   bool get calendarAvailable => _pluginAvailable && _calendarAvailable;
 
+  /// Whether Reclaimerr Leaving Soon is configured on the server and available
+  /// to this user.
+  bool _reclaimerrAvailable = false;
+  bool get reclaimerrAvailable => _pluginAvailable && _reclaimerrAvailable;
+
   /// Whether the server can fill the external row [type] (IMDb, TMDB, MDBList
   /// Watching Now, seasonal and the calendars), which decides both whether the
   /// row picker offers it and whether Home draws it. Null for every other row.
@@ -185,6 +190,7 @@ class PluginSyncService extends ChangeNotifier {
                 _prefs.get(UserPreferences.mdblistApiKey).trim().isNotEmpty),
       prefs.HomeSectionType.seasonal =>
         _pluginAvailable || (serverBuildsSeasonal?.call() ?? false),
+      prefs.HomeSectionType.leavingSoon => reclaimerrAvailable,
       prefs.HomeSectionType.radarrCalendar ||
       prefs.HomeSectionType.sonarrCalendar => calendarAvailable,
       _ => null,
@@ -352,6 +358,7 @@ class PluginSyncService extends ChangeNotifier {
     _recommendationsSupported = false;
     _smartSearchEnabled = false;
     _calendarAvailable = false;
+    _reclaimerrAvailable = false;
     _calendarDaysBack = 14;
     _calendarDaysAhead = 90;
     _calendarReminders = false;
@@ -479,6 +486,8 @@ class PluginSyncService extends ChangeNotifier {
       _calendarDaysAhead = _readCount(pingResult, 'calendarDaysAhead') ?? 90;
       _calendarReminders = _readBool(pingResult, 'calendarReminders') ?? false;
       _arrQueueAvailable = _readBool(pingResult, 'arrQueueAvailable') ?? false;
+      _reclaimerrAvailable =
+          _readBool(pingResult, 'reclaimerrAvailable') ?? false;
       // Older plugins leave this out, which reads as false and hides the button.
       _messages?.setSupported(
         _readBool(pingResult, 'messagesSupported') ?? false,
@@ -1619,6 +1628,51 @@ class PluginSyncService extends ChangeNotifier {
       debugPrint('[PluginSyncService] fetchSeasonalRow failed: $e');
     }
     return null;
+  }
+
+  /// Fetches the Reclaimerr Leaving Soon Home row from Moonbase. Returns null
+  /// when the server has no plugin or the request fails.
+  Future<Map<String, dynamic>?> fetchLeavingSoonRow(
+    MediaServerClient client,
+  ) async {
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) return null;
+    final headers = ep.headers;
+
+    try {
+      final response = await _dio.get(
+        '${ep.base}/Moonfin/Reclaimerr/LeavingSoon',
+        options: Options(headers: headers),
+      );
+      final data = response.data;
+      if (data is Map<String, dynamic>) {
+        if (client.serverType != ServerType.plex) return data;
+        // Moonbase for Plex answers with Plex metadata merged with Reclaimerr* fields.
+        return {
+          ...data,
+          'items': [
+            for (final raw
+                in (data['items'] as List? ?? const []).whereType<Map>())
+              _convertPlexLeavingSoonItem(raw.cast<String, dynamic>()),
+          ],
+        };
+      }
+    } catch (e) {
+      debugPrint('[PluginSyncService] fetchLeavingSoonRow failed: $e');
+    }
+    return null;
+  }
+
+  static Map<String, dynamic> _convertPlexLeavingSoonItem(
+    Map<String, dynamic> raw,
+  ) {
+    final converted = plexItemToJellyfin(raw);
+    for (final entry in raw.entries) {
+      if (entry.key.startsWith('Reclaimerr')) {
+        converted[entry.key] = entry.value;
+      }
+    }
+    return converted;
   }
 
   Future<dynamic> _fetchThemesPayload(MediaServerClient client) async {

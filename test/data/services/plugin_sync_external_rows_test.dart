@@ -72,6 +72,7 @@ void main() {
     expect(service.externalRowAvailable(HomeSectionType.tmdbPopularMovies), isFalse);
     expect(service.externalRowAvailable(HomeSectionType.mdblistWatchingNow), isFalse);
     expect(service.externalRowAvailable(HomeSectionType.radarrCalendar), isFalse);
+    expect(service.externalRowAvailable(HomeSectionType.leavingSoon), isFalse);
   });
 
   test("a TMDB or MDBList key, the admin's or the viewer's own, offers its rows", () async {
@@ -108,6 +109,12 @@ void main() {
     final service = await pinged({...plugin, 'calendarAvailable': true});
     expect(service.externalRowAvailable(HomeSectionType.radarrCalendar), isTrue);
     expect(service.externalRowAvailable(HomeSectionType.sonarrCalendar), isTrue);
+  });
+
+  test('Leaving Soon follows the plugin reclaimerrAvailable flag', () async {
+    final service = await pinged({...plugin, 'reclaimerrAvailable': true});
+    expect(service.reclaimerrAvailable, isTrue);
+    expect(service.externalRowAvailable(HomeSectionType.leavingSoon), isTrue);
   });
 
   test("every other row isn't an external one, so it answers null", () async {

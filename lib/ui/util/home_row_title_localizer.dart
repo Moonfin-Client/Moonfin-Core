@@ -118,6 +118,8 @@ String localizeHomeRowTitle({
       return 'Rewatch';
     case 'mdblist_watching_now':
       return l10n.mdblistWatchingNow;
+    case 'leaving_soon':
+      return l10n.leavingSoonRow;
   }
 
   if (row.id.startsWith('resume_')) return l10n.continueWatching;
