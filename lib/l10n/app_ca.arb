@@ -20902,5 +20902,25 @@
     "issueReportFailed": "No s'ha pogut informar d'aquesta incidència. Torna-ho a provar.",
     "@issueReportFailed": {
         "description": "Generic error when an issue report fails"
+    },
+    "seriesStatusUnreleased": "No publicat",
+    "@seriesStatusUnreleased": {
+        "description": "Series status badge for a series that hasn't started airing"
+    },
+    "reportedByNameAndOthers": "Informat per {name} i {count} més",
+    "@reportedByNameAndOthers": {
+        "description": "On an issue card in a Silo admin's Issues tab when several people reported the same issue",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "issueCommentSharedWithTracker": "Els comentaris també s'envien al gestor d'incidències que fan servir els administradors del teu servidor.",
+    "@issueCommentSharedWithTracker": {
+        "description": "Under the comment box of a Silo issue whose comments are also sent to an issue tracker such as Seerr"
     }
 }
