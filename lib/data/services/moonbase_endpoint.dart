@@ -44,14 +44,25 @@ Future<MoonbaseEndpoint?> moonbaseEndpoint(
   MediaServerClient client,
   Dio dio,
 ) async {
-  final endpoint = await _signedEndpoint(client, dio);
+  return withMoonbaseUserAgent(
+    await _signedEndpoint(client, dio),
+    client.deviceInfo,
+  );
+}
+
+/// [endpoint] with the `User-Agent` that names [device] and its platform
+/// added to its headers, off the web (see [moonbaseEndpoint]).
+MoonbaseEndpoint? withMoonbaseUserAgent(
+  MoonbaseEndpoint? endpoint,
+  DeviceInfo device,
+) {
   if (endpoint == null || PlatformDetection.isWeb) return endpoint;
   return (
     base: endpoint.base,
     headers: {
       ...endpoint.headers,
       'User-Agent': moonbaseUserAgent(
-        device: client.deviceInfo.name,
+        device: device.name,
         platform: siloDevicePlatform(),
       ),
     },

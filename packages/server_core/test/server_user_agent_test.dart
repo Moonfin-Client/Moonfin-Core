@@ -26,6 +26,13 @@ void main() {
       );
     });
 
+    test("keeps the typographic apostrophe of Apple's device names", () {
+      expect(
+        moonbaseUserAgent(device: 'Sam’s Mac mini', platform: 'macOS'),
+        "Mozilla/5.0 (compatible; Moonfin/Flutter; Sam's Mac mini; macOS)",
+      );
+    });
+
     test('shortens a long device name and stands in for a blank one', () {
       final agent = moonbaseUserAgent(device: 'x' * 200, platform: '  ');
 

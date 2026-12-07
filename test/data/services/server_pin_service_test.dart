@@ -95,6 +95,7 @@ void main() {
       final request = adapter.requests.single;
       expect(request.uri.toString(), 'https://media.test/Moonfin/Pin');
       expect(request.headers['Authorization'], contains('Token="token-1"'));
+      expect(request.headers['User-Agent'], contains('; TV; '));
     });
 
     test('is unavailable without the plugin, a token or a server', () async {
@@ -241,6 +242,7 @@ void main() {
       expect(request.uri.toString(), 'http://192.168.50.71:32500/Moonfin/Pin');
       expect(request.headers['X-Plex-Token'], 'pms-token');
       expect(request.headers.containsKey('Authorization'), isFalse);
+      expect(request.headers['User-Agent'], contains('; TV; '));
     });
 
     test('every PIN route goes to the companion', () async {

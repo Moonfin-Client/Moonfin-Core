@@ -96,14 +96,17 @@ class ServerPinService {
   Future<MoonbaseEndpoint?> _endpoint(ServerPinAccount account) async {
     final plexServerId = account.plexServerId;
     if (plexServerId != null) {
-      return plexAccountMoonbaseEndpoint(
-        serverId: plexServerId,
-        serverUrl: account.baseUrl,
-        token: account.accessToken,
-        dio: _dio,
+      return withMoonbaseUserAgent(
+        await plexAccountMoonbaseEndpoint(
+          serverId: plexServerId,
+          serverUrl: account.baseUrl,
+          token: account.accessToken,
+          dio: _dio,
+        ),
+        deviceInfo,
       );
     }
-    return (
+    return withMoonbaseUserAgent((
       base: account.baseUrl,
       headers: {
         'Authorization': buildServerAuthorizationHeader(
@@ -112,7 +115,7 @@ class ServerPinService {
           accessToken: account.accessToken,
         ),
       },
-    );
+    ), deviceInfo);
   }
 
   /// Whether the server keeps a PIN for the account.

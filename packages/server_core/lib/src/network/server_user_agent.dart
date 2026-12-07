@@ -47,9 +47,16 @@ final _versionToken = RegExp(r'^[A-Za-z0-9.\-+_]{1,32}');
 /// comment, and at most [max] characters.
 String _commentPart(String value, int max) {
   var part = value
-      .replaceAll(RegExp(r'[^\x20-\x7E]|[();\\]'), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ')
+      .replaceAll(_curlyApostrophe, "'")
+      .replaceAll(_notCommentText, ' ')
+      .replaceAll(_spaces, ' ')
       .trim();
   if (part.length > max) part = part.substring(0, max).trimRight();
   return part.isEmpty ? 'Unknown' : part;
 }
+
+/// Apple's default device names ("Sam’s Mac mini") use a typographic
+/// apostrophe, which would otherwise turn into a space.
+final _curlyApostrophe = RegExp('[\u2018\u2019]');
+final _notCommentText = RegExp(r'[^\x20-\x7E]|[();\\]');
+final _spaces = RegExp(r'\s+');
