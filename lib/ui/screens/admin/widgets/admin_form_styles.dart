@@ -43,8 +43,6 @@ Widget adminScreenHeader(
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 2,
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.3,
