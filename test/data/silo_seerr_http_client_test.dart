@@ -962,12 +962,6 @@ void main() {
       );
       expect(
         await _client(
-          _Silo({...routes(admin: true, status: notAllowed), ...requestsOff}),
-        ).issuesUsable(),
-        isTrue,
-      );
-      expect(
-        await _client(
           _Silo({...routes(status: {...statusOn, 'state': 'disabled'})}),
         ).issuesUsable(),
         isFalse,
@@ -1297,6 +1291,24 @@ void main() {
         expect(
           silo.calls.where((c) => c == 'PATCH /api/v2/admin/issues/10'),
           hasLength(2),
+        );
+      });
+
+      test('a change the issue already has reads as done', () async {
+        final silo = _Silo({
+          ...routes(admin: true),
+          'GET /api/v2/admin/issues/10': (200, adminIssue('resolved')),
+          'PATCH /api/v2/admin/issues/10': _problem(409, 'conflict'),
+        });
+        final client = _client(silo);
+
+        final now = SeerrIssue.fromJson(await client.setIssueStatus(10, 'resolved'));
+        expect(now.isOpen, isFalse);
+
+        // Refused for another reason, it still fails.
+        await expectLater(
+          client.setIssueStatus(10, 'open'),
+          throwsA(isA<DioException>()),
         );
       });
     });

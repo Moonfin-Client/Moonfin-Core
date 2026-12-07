@@ -770,7 +770,7 @@ final appRouter = GoRouter(
       // Silo with requests off has nothing to discover, only its issues.
       redirect: (context, state) =>
           GetIt.instance<PluginSyncService>().seerrIssuesOnly
-          ? '${Destinations.seerrRequests}?tab=issues'
+          ? Destinations.seerrRequests
           : null,
       builder: (context, state) => const SeerrDiscoverScreen(),
     ),

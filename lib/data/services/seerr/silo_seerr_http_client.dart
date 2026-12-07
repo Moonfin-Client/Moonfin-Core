@@ -1209,8 +1209,7 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
   /// requests are off.
   Future<bool> issuesUsable() async {
     final status = await _issuesStatus(refresh: true);
-    return status.state == 'available' &&
-        (status.allowed || await _isAdmin());
+    return status.state == 'available' && status.allowed;
   }
 
   /// Read again with each first page, so issues turned off or on show on the
@@ -1459,14 +1458,26 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
           ? _issue(data, queue: false, thread: true)
           : getIssue(issueId);
     }
-    await _guarded(
-      issueId,
-      (options) => _dio.patch<dynamic>(
-        '$_api$path',
-        data: {'status': status == 'open' ? 'open' : 'resolved'},
-        options: options,
-      ),
-    );
+    try {
+      await _guarded(
+        issueId,
+        (options) => _dio.patch<dynamic>(
+          '$_api$path',
+          data: {'status': status == 'open' ? 'open' : 'resolved'},
+          options: options,
+        ),
+      );
+    } on DioException catch (e) {
+      // Silo refuses a change the issue already has, like one another admin
+      // made after this admin's list loaded. That's done, not a failure.
+      if (e.response?.statusCode != 409) rethrow;
+      final now = await getIssue(issueId);
+      final wanted = status == 'open'
+          ? SeerrIssue.statusOpen
+          : SeerrIssue.statusResolved;
+      if (now['status'] != wanted) rethrow;
+      return now;
+    }
     // The answer leaves out the reports and timeline the thread shows.
     return getIssue(issueId);
   }
