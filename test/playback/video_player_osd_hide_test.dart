@@ -171,6 +171,13 @@ class _Users extends Fake implements UserRepository {
 
 class _Manager extends PlaybackManager {
   final selectedQueueIndices = <int>[];
+  int releases = 0;
+
+  @override
+  void releaseAutoNextSuppression() {
+    releases++;
+    super.releaseAutoNextSuppression();
+  }
 
   @override
   Future<void> playFromQueue(int index) async {
@@ -489,6 +496,49 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     expect(calls, 0);
   });
+
+  // A mode change while a Next Up preview holds auto-advance releases the hold
+  // (which hands a completion that already arrived back to the manager, see the
+  // held-completion tests there), retires the preview and lets a fresh one
+  // follow the new order or, under Repeat One, none at all.
+  for (final control in ['queue-shuffle', 'queue-repeat']) {
+    testWidgets('changing a queue mode during a held Next Up preview '
+        'releases it, control=$control', (tester) async {
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.nextUpBehavior, NextUpBehavior.extended);
+      await prefs.set(UserPreferences.nextUpTimeout, 2000);
+      manager.queueService.setQueue([
+        nextUpEpisode('ep1'),
+        nextUpEpisode('ep2'),
+        nextUpEpisode('ep3'),
+      ]);
+      await mountPlayer(tester);
+      await reachEnd(tester);
+      expect(find.byType(NextUpOverlay), findsOneWidget);
+      expect(manager.suppressAutoNext, isTrue);
+      final preview = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+      final before = manager.releases;
+      if (control == 'queue-shuffle') {
+        manager.tryToggleQueueShuffle();
+      } else {
+        manager.tryToggleQueueRepeat();
+        manager.tryToggleQueueRepeat();
+      }
+      await tester.pump();
+      expect(manager.releases, greaterThan(before));
+      expect(manager.suppressAutoNext, isFalse);
+      expect(manager.finishedNextInQueueCalls, 0);
+      // The next position updates start a fresh preview, except in Repeat One.
+      manager.state.setPosition(const Duration(milliseconds: 9550));
+      await tester.pump();
+      manager.state.setPosition(const Duration(milliseconds: 9600));
+      await tester.pump();
+      final repeatOne =
+          manager.queueService.repeatMode == RepeatMode.repeatOne;
+      expect(find.byType(NextUpOverlay), repeatOne ? findsNothing : findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('the queue panel changes shuffle and repeat through the manager',
       (tester) async {

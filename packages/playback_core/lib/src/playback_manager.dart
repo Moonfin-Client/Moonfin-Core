@@ -249,8 +249,13 @@ class PlaybackManager implements AudioOwnable {
   bool suppressAutoNext = false;
 
   // End-of-file reached while suppressAutoNext held the player (a Next Up
-  // preview). Kept so releasing the hold can still advance a session that
-  // already ended; bound to the session that produced it.
+  // preview). The completion event fires once, so without this a hold released
+  // afterwards (for example by a shuffle or repeat change) would leave an
+  // already-finished item parked on its last frame. It is only replayed for the
+  // exact playback it came from: the same session, viewer intent, queue entry
+  // and backend. Anything that moves or replaces playback (a seek, a jump, a
+  // new start, a backend swap) makes it unusable, and it is cleared when used.
+
   ({
     int session,
     int intent,
@@ -261,7 +266,8 @@ class PlaybackManager implements AudioOwnable {
   _heldAutoNextCompletion;
 
   /// Releases a [suppressAutoNext] hold. If the same playback session already
-  /// reached its end while held, that completion is handled now, once.
+  /// reached its end while held, that completion is handled now, once, with its
+  /// original time so the too-soon check is not reset by the delay.
   void releaseAutoNextSuppression() {
     suppressAutoNext = false;
     final held = _heldAutoNextCompletion;
@@ -269,6 +275,8 @@ class PlaybackManager implements AudioOwnable {
     if (held == null ||
         held.session != _playbackSessionToken ||
         held.intent != _viewerIntentGeneration ||
+        // Entry identity, not item or index: shuffle moves the index, and the
+        // same item may be queued twice.
         held.occurrence == null ||
         !identical(held.occurrence, queueService.currentOccurrenceIdentity) ||
         !identical(held.backend, _backend)) {

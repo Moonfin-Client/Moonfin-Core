@@ -1090,6 +1090,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (!_queueButtonEligible) _closeQueuePanel();
       _loadSegmentsForCurrentItem();
       unawaited(_loadNextAirDate());
+      // Any queue change retires a Next Up hold. If playback already reached the
+      // end under it, the manager handles that end now, exactly once.
       _manager.releaseAutoNextSuppression();
       _consecutiveEpisodes++;
       unawaited(_pushMedia3UiMetadata());
