@@ -30,6 +30,7 @@ Widget adminScreenHeader(
             children: [
               Text(
                 title,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
@@ -41,6 +42,7 @@ Widget adminScreenHeader(
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.3,
