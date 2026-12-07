@@ -20926,5 +20926,9 @@
     "shufflePickLoadFailed": "Tiedostoa ei voitu ladata palvelimelta.",
     "@shufflePickLoadFailed": {
         "description": "Help me pick shuffle: shown when a request fails, above a retry button"
+    },
+    "seriesStatusUnreleased": "Julkaisematon",
+    "@seriesStatusUnreleased": {
+        "description": "Series status badge for a series that hasn't started airing"
     }
 }
