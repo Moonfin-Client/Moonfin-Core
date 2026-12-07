@@ -687,7 +687,7 @@
     "@bookmarksAndProgress": {
         "description": "Panel header for bookmarks section"
     },
-    "titlesArrangedForBrowsing": "Pavadinimų: {count}. Išdėstyta patogiam skaitymui.",
+    "titlesArrangedForBrowsing": "{count} pavadinimų išdėstyta naršymui, orientuotam į skaitymą.",
     "@titlesArrangedForBrowsing": {
         "description": "Panel subtitle showing total titles",
         "placeholders": {
@@ -11543,5 +11543,9 @@
     "homeRowOptions": "Parinktys",
     "@homeRowOptions": {
         "description": "Heading on one row's settings page above its Details and Image Type settings"
-    }
+    },
+    "adminGeneralBannerTextHelp": "Rodoma kiekvienam naudotojui jo pagrindiniame ekrane",
+    "adminGeneralMaintenanceModeHelp": "Naudotojai mato tik techninės priežiūros pranešimą.",
+    "adminGeneralMaintenanceMessageHelp": "Palikite tuščią, kad būtų rodomas bendras pranešimas kiekvieno naudotojo kalba.",
+    "adminGeneralAutoRestartHelp": "Serveris paleidžiamas iš naujo tik tada, kai nėra aktyvių naudotojų."
 }
