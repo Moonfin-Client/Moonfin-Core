@@ -114,7 +114,10 @@ class MarqueeCard {
       selected: selected,
       action: action,
       isPlayed: !seerr && item.isPlayed,
-      playedPercentage: seerr ? null : item.playedPercentage,
+      // No progress bar on seasons.
+      playedPercentage: seerr || item.type == 'Season'
+          ? null
+          : item.playedPercentage,
       unplayedCount: seerr ? null : item.unplayedItemCount,
       isFavorite: !seerr && item.isFavorite,
       itemType: item.type,

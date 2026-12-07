@@ -251,9 +251,12 @@ class MarqueeInfoLine extends StatelessWidget {
           status: status,
           fontSize: StatusPill.size * metrics.scale,
         );
-      // Only the show's own page says how much of it the server has.
+      // Only the show's own page says how much of it the server has, and a
+      // show in the library leaves that to its next episode pill.
       case DetailMetadataItem.seerrAvailability
-          when item.type == 'Episode' || item.type == 'Season':
+          when item.type == 'Episode' ||
+              item.type == 'Season' ||
+              (item.type == 'Series' && !vm.isSeerrOnly):
         return null;
       case DetailMetadataItem.seerrAvailability:
         // A title not in the library says "Not requested" too.
