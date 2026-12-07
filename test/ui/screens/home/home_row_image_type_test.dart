@@ -155,6 +155,7 @@ void main() {
       _row('sonarr_calendar'): HomeSectionType.sonarrCalendar,
       _row('merged_calendar'): HomeSectionType.radarrCalendar,
       _row('seasonal'): HomeSectionType.seasonal,
+      _row('leaving_soon'): HomeSectionType.leavingSoon,
       _row('sinceYouWatched1', HomeRowType.latestMedia):
           HomeSectionType.sinceYouWatched1,
       _row('sinceYouWatched2', HomeRowType.latestMedia):
@@ -228,6 +229,7 @@ void main() {
       final prefs = await createPreferences();
       final rows = <HomeSectionType, HomeRow>{
         HomeSectionType.seasonal: _row('seasonal'),
+        HomeSectionType.leavingSoon: _row('leaving_soon'),
         HomeSectionType.seerrTrending: _row('seerr_trending'),
         HomeSectionType.imdbTop250Movies: _row('imdb_top_250_movies'),
         HomeSectionType.tmdbPopularMovies: _row('tmdb_popular_movies'),

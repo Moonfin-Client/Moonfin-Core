@@ -406,6 +406,11 @@ class HomeSectionConfig {
       enabled: false,
       order: 48,
     ),
+    HomeSectionConfig(
+      type: HomeSectionType.leavingSoon,
+      enabled: false,
+      order: 49,
+    ),
   ];
 
   static bool isSupportedJson(Map<String, dynamic> json) {

@@ -19734,4 +19734,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+
+  @override
+  String get leavingSoonRow => 'Leaving Soon';
+
+  @override
+  String get reclaimerrLeavingToday => 'Leaving today';
+
+  @override
+  String reclaimerrLeavesInDays(int days) {
+    return 'Leaves in ${days}d';
+  }
+
+  @override
+  String get reclaimerrCandidate => 'Candidate';
 }

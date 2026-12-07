@@ -99,7 +99,10 @@ void main() {
           externalCharts.containsKey(type) ||
           type == HomeSectionType.mdblistWatchingNow;
       if (chart) return chartsAvailable;
-      return type == HomeSectionType.seasonal ? false : null;
+      return type == HomeSectionType.seasonal ||
+              type == HomeSectionType.leavingSoon
+          ? false
+          : null;
     });
     GetIt.instance.registerSingleton<PluginSyncService>(sync);
   });

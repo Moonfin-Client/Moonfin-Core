@@ -138,6 +138,10 @@ class HomeViewModel extends ChangeNotifier {
   Map<String, dynamic>? _seasonalMemo;
   String? _seasonalMemoKey;
 
+  /// The last Reclaimerr Leaving Soon answer for this session, cleared on
+  /// explicit refresh or day rollover.
+  Map<String, dynamic>? _leavingSoonMemo;
+
   String get _serverId => _client.baseUrl;
   MediaBarViewModel get mediaBarViewModel => _mediaBarViewModel;
 
@@ -274,7 +278,8 @@ class HomeViewModel extends ChangeNotifier {
       HomeSectionType.audioPlaylists ||
       HomeSectionType.radarrCalendar ||
       HomeSectionType.sonarrCalendar ||
-      HomeSectionType.seasonal =>
+      HomeSectionType.seasonal ||
+      HomeSectionType.leavingSoon =>
         false,
       final t
           when _isSeerrSectionType(t) ||
@@ -1027,6 +1032,8 @@ class HomeViewModel extends ChangeNotifier {
         return row.id == 'sonarr_calendar';
       case HomeSectionType.seasonal:
         return row.id == 'seasonal';
+      case HomeSectionType.leavingSoon:
+        return row.id == 'leaving_soon';
       case HomeSectionType.mediaBar:
       case HomeSectionType.recentlyReleased:
         return row.rowType == HomeRowType.recentlyReleased;
@@ -1551,6 +1558,8 @@ class HomeViewModel extends ChangeNotifier {
         return const {'sonarrCalendar'};
       case HomeSectionType.seasonal:
         return const {'seasonal'};
+      case HomeSectionType.leavingSoon:
+        return const {'leavingSoon'};
       case HomeSectionType.sinceYouWatched1:
         return const {'sinceYouWatched1'};
       case HomeSectionType.sinceYouWatched2:
@@ -1989,6 +1998,8 @@ class HomeViewModel extends ChangeNotifier {
         return _loadRecentlyReleasedRow();
       case HomeSectionType.seasonal:
         return _loadSeasonalRow(l10n, forceRefresh: forceRefresh);
+      case HomeSectionType.leavingSoon:
+        return _loadLeavingSoonRow(l10n, forceRefresh: forceRefresh);
       case HomeSectionType.sinceYouWatched1:
       case HomeSectionType.sinceYouWatched2:
       case HomeSectionType.sinceYouWatched3:
@@ -2556,6 +2567,13 @@ class HomeViewModel extends ChangeNotifier {
         return HomeRow(
           id: 'seasonal',
           title: l10n.seasonalRow,
+          rowType: HomeRowType.pluginDynamic,
+          isLoading: true,
+        );
+      case HomeSectionType.leavingSoon:
+        return HomeRow(
+          id: 'leaving_soon',
+          title: l10n.leavingSoonRow,
           rowType: HomeRowType.pluginDynamic,
           isLoading: true,
         );
@@ -3806,6 +3824,57 @@ class HomeViewModel extends ChangeNotifier {
     }
   }
 
+  Future<List<HomeRow>> _loadLeavingSoonRow(
+    AppLocalizations l10n, {
+    bool forceRefresh = false,
+  }) async {
+    try {
+      final sync = GetIt.instance<PluginSyncService>();
+      if (!sync.reclaimerrAvailable) return const [];
+      if (forceRefresh) _leavingSoonMemo = null;
+      var body = _leavingSoonMemo;
+      if (body == null) {
+        body = await sync.fetchLeavingSoonRow(_client);
+        if (body == null) return const [];
+        _leavingSoonMemo = body;
+      }
+
+      final items = withoutBlockedItems(
+        mapLeavingSoonResponse(body, serverId: _serverId),
+      );
+      if (items.isEmpty) return const [];
+
+      return [
+        HomeRow(
+          id: 'leaving_soon',
+          title: l10n.leavingSoonRow,
+          rowType: HomeRowType.pluginDynamic,
+          items: items,
+        ),
+      ];
+    } catch (e) {
+      debugPrint('[LeavingSoonRow] Failed to load the Leaving Soon row: $e');
+      return const [];
+    }
+  }
+
+  /// Maps a Moonbase `/Moonfin/Reclaimerr/LeavingSoon` response into Home items.
+  @visibleForTesting
+  static List<AggregatedItem> mapLeavingSoonResponse(
+    Map<String, dynamic> body, {
+    required String serverId,
+  }) {
+    final items = <AggregatedItem>[];
+    for (final raw in (body['items'] as List? ?? const [])) {
+      if (raw is! Map) continue;
+      final data = Map<String, dynamic>.from(raw);
+      final id = data['Id']?.toString();
+      if (id == null || id.isEmpty) continue;
+      items.add(AggregatedItem(id: id, serverId: serverId, rawData: data));
+    }
+    return items;
+  }
+
   /// A server that curates its own seasonal row (Silo's Seasonal Picks)
   /// picks the holiday and titles itself, so Moonbase isn't asked.
   Future<List<HomeRow>> _loadServerSeasonalRow(ServerHomeSectionsApi api) async {
@@ -4620,6 +4689,7 @@ class HomeViewModel extends ChangeNotifier {
 
     await _prefs.set(UserPreferences.lastExternalRowsRefreshTime, now.millisecondsSinceEpoch);
     _seasonalMemo = null;
+    _leavingSoonMemo = null;
 
     unawaited(() async {
       try {
