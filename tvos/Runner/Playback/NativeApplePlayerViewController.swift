@@ -2977,8 +2977,14 @@ final class NativeApplePlayerViewController: UIViewController {
         tooltipView.isHidden = false
     }
 
+    /// True when playback transport (play/pause, seek, speed) is coordinated by
+    /// a Watch Party or Jellyfin SyncPlay group rather than the local player.
+    private var isGroupCoordinated: Bool {
+        party != nil || syncPlayEnabled
+    }
+
     private func togglePlayPause() {
-        if party != nil {
+        if isGroupCoordinated {
             if scrubTargetMs != nil {
                 commitScrub()
                 return
@@ -3019,7 +3025,7 @@ final class NativeApplePlayerViewController: UIViewController {
     }
 
     private var pauseDuringScrub: Bool {
-        hasTrickplayPreview && trickplayPauseWhileScrubbing && party == nil
+        hasTrickplayPreview && trickplayPauseWhileScrubbing && !isGroupCoordinated
     }
 
     // Pauses once per session so the preview has a still frame to sit on,
@@ -3065,8 +3071,8 @@ final class NativeApplePlayerViewController: UIViewController {
         scrubCommitId += 1
         let commitId = scrubCommitId
         let fromMs = Int(player.currentTime * 1000)
-        // A party moves the room, and the room moves this player.
-        if party == nil { player.seek(to: Double(target) / 1000.0) }
+        // A watch party or SyncPlay group moves the room, and the room moves this player.
+        if !isGroupCoordinated { player.seek(to: Double(target) / 1000.0) }
         onUserSeek?(target, fromMs)
         renderProgress()
         updateTrickplay()
@@ -3151,7 +3157,7 @@ final class NativeApplePlayerViewController: UIViewController {
         let durationMs = Int(player.duration * 1000)
         let clamped = durationMs > 0 ? min(durationMs, max(0, ms)) : max(0, ms)
         let fromMs = Int(player.currentTime * 1000)
-        if party == nil { player.seek(to: Double(clamped) / 1000.0) }
+        if !isGroupCoordinated { player.seek(to: Double(clamped) / 1000.0) }
         onUserSeek?(clamped, fromMs)
     }
 
@@ -4532,7 +4538,8 @@ extension NativeApplePlayerViewController {
     /// for a hold. Live can't run ahead of the broadcast.
     private var canHoldForSpeed: Bool {
         presentedViewController == nil && !nextUpVisible && !cinemaSkipActive && !isLive
-            && !isOsdOnScreen && scrubTargetMs == nil && player.state == .playing && party == nil
+            && !isOsdOnScreen && scrubTargetMs == nil && player.state == .playing
+            && !isGroupCoordinated
     }
 
     @objc private func handleSpeedHold(_ recognizer: UILongPressGestureRecognizer) {
