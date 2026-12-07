@@ -37,6 +37,27 @@ class _FakeItemsApi extends Fake implements ItemsApi {
   };
 }
 
+/// The comic sits in a folder with the next issue after it.
+class _FolderItemsApi extends _FakeItemsApi {
+  @override
+  Future<Map<String, dynamic>> getItem(
+    String itemId, {
+    String? mediaSourceId,
+    String? fields,
+  }) async => {...await super.getItem(itemId), 'ParentId': 'folder'};
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      invocation.memberName == #getItems
+      ? Future<Map<String, dynamic>>.value({
+          'Items': [
+            {'Id': 'comic-1', 'Name': 'Comic', 'Path': '/books/c.cbz'},
+            {'Id': 'comic-2', 'Name': 'Comic 2', 'Path': '/books/d.cbz'},
+          ],
+        })
+      : super.noSuchMethod(invocation);
+}
+
 class _FakeUserLibraryApi extends Fake implements UserLibraryApi {
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
@@ -101,18 +122,26 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
-  /// Opens the comic and waits for its pages, which load from disk.
-  Future<void> openComic(WidgetTester tester) async {
+  /// Opens the comic and waits for its pages, which load from disk. With
+  /// [overHome] it opens over another page, so it has somewhere to go back to.
+  Future<void> openComic(WidgetTester tester, {bool overHome = false}) async {
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
+    const reader = BookReaderScreen(itemId: 'comic-1');
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: BookReaderScreen(itemId: 'comic-1'),
+        home: overHome ? const Text('home') : reader,
       ),
     );
+    if (overHome) {
+      Navigator.of(
+        tester.element(find.text('home')),
+      ).push(MaterialPageRoute<void>(builder: (_) => reader));
+      await tester.pump();
+    }
     for (var i = 0; i < 50 && find.text('1/3').evaluate().isEmpty; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
@@ -367,6 +396,41 @@ void main() {
 
       await press(tester, LogicalKeyboardKey.arrowDown);
       expect(focusIsIn<Slider>(), isTrue);
+    });
+  });
+
+  group('next issue card', () {
+    setUp(() {
+      when(
+        () => GetIt.instance<MediaServerClient>().itemsApi,
+      ).thenReturn(_FolderItemsApi());
+    });
+
+    Future<void> showCard(WidgetTester tester) async {
+      await tester.pump();
+      tester.widget<PageView>(find.byType(PageView)).controller!.jumpToPage(3);
+      await tester.pump();
+      expect(find.text('Comic 2'), findsOneWidget);
+    }
+
+    testWidgets('Exit leaves the reader', (tester) async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+      await openComic(tester, overHome: true);
+      await showCard(tester);
+
+      await tester.tap(find.text('Exit'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BookReaderScreen), findsNothing);
+      expect(find.text('home'), findsOneWidget);
+    });
+
+    testWidgets('TV has no Exit, since Back leaves', (tester) async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+      await openComic(tester);
+      await showCard(tester);
+
+      expect(find.text('Read next issue'), findsOneWidget);
+      expect(find.text('Exit'), findsNothing);
     });
   });
 }
