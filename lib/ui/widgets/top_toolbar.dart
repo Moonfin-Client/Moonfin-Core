@@ -1449,7 +1449,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     final showSeerr =
         !kidsMode &&
         _prefs.get(UserPreferences.showSeerrButton) &&
-        GetIt.instance<PluginSyncService>().seerrAvailable;
+        GetIt.instance<PluginSyncService>().seerrEntryAvailable;
     final showCalendar =
         !kidsMode &&
         _prefs.get(UserPreferences.showCalendarButton) &&
@@ -1631,7 +1631,14 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
                     key: const ValueKey('toolbar_seerr'),
                     selected: _isActive(Destinations.seerrDiscover),
                     atlasKey: 'seerr',
-                    atlasSpec: atlas ? atlasSeerrSpec(l10n, seerrNavLabel) : null,
+                    atlasSpec: atlas
+                        ? atlasSeerrSpec(
+                            l10n,
+                            seerrNavLabel,
+                            issuesOnly: GetIt.instance<PluginSyncService>()
+                                .seerrIssuesOnly,
+                          )
+                        : null,
                     forceExpanded: alwaysExpanded,
                     baseColor: nextNavColor(),
                     iconBuilder: (size, color) => seerrPrefs.isSeerrVariant

@@ -670,9 +670,10 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// The categories this server's reports take, in its order.
   List<String> get siloIssueCategories => _siloIssues?.categories ?? const [];
 
-  /// Whether new reports also go to the admins' issue tracker.
-  bool get siloIssuesSharedWithTracker =>
-      _siloIssues?.sharedWithTracker ?? false;
+  /// Whether a new report in [category] also goes to the admins' issue
+  /// tracker.
+  bool siloIssueGoesToTracker(String category) =>
+      _siloIssues?.sharesWithTracker(category) ?? false;
 
   Future<void> _loadSiloIssueStatus() async {
     final silo = siloClientOf(_client);

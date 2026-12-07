@@ -276,6 +276,7 @@ void main() {
     when(() => factory.clientForServerOrActive(any())).thenReturn(client);
     final plugin = _PluginSync();
     when(() => plugin.seerrAvailable).thenReturn(false);
+    when(() => plugin.seerrEntryAvailable).thenReturn(false);
     when(() => plugin.pluginAvailable).thenReturn(false);
     when(() => plugin.calendarAvailable).thenReturn(false);
     final tmdb = TmdbRepository(client);

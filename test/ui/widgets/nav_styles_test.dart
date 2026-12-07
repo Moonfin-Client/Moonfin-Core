@@ -182,4 +182,25 @@ void main() {
       expect(find.text('Loaded Card'), findsOneWidget);
     });
   });
+
+  group('atlasSeerrSpec', () {
+    final l10n = AppLocalizationsEn();
+
+    test('lists Discover and Requests with trending cards', () {
+      final spec = atlasSeerrSpec(l10n, 'Seerr');
+      expect(spec.links.map((l) => l.route), [
+        Destinations.seerrDiscover,
+        Destinations.seerrRequests,
+      ]);
+      expect(spec.load, isNotNull);
+    });
+
+    test('Silo issues alone lists only Issues and loads no cards', () {
+      final spec = atlasSeerrSpec(l10n, 'Requests', issuesOnly: true);
+      expect(spec.links.map((l) => l.label), [l10n.seerrIssuesTitle]);
+      expect(spec.links.single.route, Destinations.seerrRequests);
+      expect(spec.load, isNull);
+      expect(spec.cardsTitle, isNull);
+    });
+  });
 }

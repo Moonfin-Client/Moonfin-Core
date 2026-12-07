@@ -171,7 +171,7 @@ class _SiloReportIssueDialogState extends State<SiloReportIssueDialog> {
           ),
           const SizedBox(height: 12),
           Text(
-            widget.vm.siloIssuesSharedWithTracker
+            widget.vm.siloIssueGoesToTracker(_category)
                 ? l10n.issueReportSharedWithTracker
                 : l10n.issueReportPrivate,
             style: const TextStyle(color: Colors.white54, fontSize: 12),

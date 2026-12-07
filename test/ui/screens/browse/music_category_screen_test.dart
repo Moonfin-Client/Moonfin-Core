@@ -60,6 +60,9 @@ class _FakePluginSyncService extends ChangeNotifier
   bool get seerrAvailable => false;
 
   @override
+  bool get seerrEntryAvailable => false;
+
+  @override
   bool get calendarAvailable => false;
 
   @override

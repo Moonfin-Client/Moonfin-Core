@@ -8870,6 +8870,10 @@
   "@issueReportFailed": {
     "description": "Generic error when an issue report fails"
   },
+  "issueActionFailed": "Couldn't update this issue. Try again.",
+  "@issueActionFailed": {
+    "description": "Snackbar when resolving, reopening or deleting an issue fails"
+  },
   "whatsWrong": "What's wrong?",
   "@whatsWrong": {
     "description": "Label for the issue description field"

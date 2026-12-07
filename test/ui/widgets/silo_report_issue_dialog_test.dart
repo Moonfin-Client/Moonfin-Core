@@ -17,7 +17,7 @@ void main() {
     vm = _MockViewModel();
     ids = [];
     when(() => vm.siloIssueCategories).thenReturn(['video', 'other']);
-    when(() => vm.siloIssuesSharedWithTracker).thenReturn(false);
+    when(() => vm.siloIssueGoesToTracker(any())).thenReturn(false);
     when(
       () => vm.submitSiloIssue(
         submissionId: any(named: 'submissionId'),
@@ -58,5 +58,23 @@ void main() {
     await tester.enterText(field, 'Out of sync by a second');
     await tester.pump();
     expect(find.text(l10n.issueReportQuota), findsNothing);
+  });
+
+  testWidgets('the tracker notice follows the picked category', (
+    tester,
+  ) async {
+    when(() => vm.siloIssueGoesToTracker('video')).thenReturn(true);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: SiloReportIssueDialog(vm: vm)),
+      ),
+    );
+    expect(find.text(l10n.issueReportSharedWithTracker), findsOneWidget);
+
+    await tester.tap(find.text(l10n.other));
+    await tester.pump();
+    expect(find.text(l10n.issueReportPrivate), findsOneWidget);
   });
 }

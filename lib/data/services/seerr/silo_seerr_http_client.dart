@@ -1204,6 +1204,14 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
   /// was shown when the open thread showed it.
   final Set<int> _trackerShared = {};
 
+  /// Whether this viewer can see issues: their own reports, or an admin's
+  /// queue. Silo keeps issues apart from requests, so they may be on while
+  /// requests are off.
+  Future<bool> issuesUsable() async {
+    final status = await _issuesStatus(refresh: true);
+    return status.state == 'available' && status.allowed;
+  }
+
   /// Read again with each first page, so issues turned off or on show on the
   /// next visit. A failed read throws, so the list shows its error and not
   /// an empty list.
@@ -1437,9 +1445,8 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
 
   /// [status] is Seerr's `resolved` or `open`. A user's resolve is Silo's
   /// "fixed for me", which only leaves the admins a note when others
-  /// reported the same problem. An admin's change Silo refuses as stale
-  /// answers the issue as it is now, so the thread shows what changed
-  /// before the admin tries again.
+  /// reported the same problem. An admin's change Silo refuses as stale is
+  /// sent once more after a fresh read (see [_guarded]).
   @override
   Future<Map<String, dynamic>> setIssueStatus(int issueId, String status) async {
     final path = await _issuePath(issueId);
@@ -1461,7 +1468,15 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
         ),
       );
     } on DioException catch (e) {
-      if (e.response?.statusCode != 412) rethrow;
+      // Silo refuses a change the issue already has, like one another admin
+      // made after this admin's list loaded. That's done, not a failure.
+      if (e.response?.statusCode != 409) rethrow;
+      final now = await getIssue(issueId);
+      final wanted = status == 'open'
+          ? SeerrIssue.statusOpen
+          : SeerrIssue.statusResolved;
+      if (now['status'] != wanted) rethrow;
+      return now;
     }
     // The answer leaves out the reports and timeline the thread shows.
     return getIssue(issueId);
@@ -1488,14 +1503,21 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
     _issueEtags.remove(issueId);
   }
 
-  /// Sends an admin change with the issue's last-read validator, so a change
-  /// someone else made since isn't overwritten (Silo answers 412).
+  /// Sends an admin change with the issue's last-read validator (Silo answers
+  /// 412 when it moved). Every comment or report moves it, so on a 412 the
+  /// issue is read again and the change sent once more.
   Future<void> _guarded(
     int issueId,
     Future<Response<dynamic>> Function(Options options) send,
   ) async {
     if (!_issueEtags.containsKey(issueId)) await getIssue(issueId);
-    await send(Options(headers: {'If-Match': ?_issueEtags[issueId]}));
+    try {
+      await send(Options(headers: {'If-Match': ?_issueEtags[issueId]}));
+    } on DioException catch (e) {
+      if (e.response?.statusCode != 412) rethrow;
+      await getIssue(issueId);
+      await send(Options(headers: {'If-Match': ?_issueEtags[issueId]}));
+    }
   }
 
   // Watchlist.
