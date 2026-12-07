@@ -25,7 +25,7 @@
     "@password": {
         "description": "Password field label and toggle button"
     },
-    "username": "Vartotojo vardas",
+    "username": "Naudotojo vardas",
     "@username": {
         "description": "Username field label"
     },
@@ -168,7 +168,7 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "Pritaikykite visiškai individualizuotą apipavidalinimą ir perjunkite Apple arba Material stiliumi įkvėptą vartotojo sąsają.",
+    "settingsAppearanceThemeSubtitle": "Pritaikykite visiškai individualią temą ir perjunkite Apple arba Material įkvėptą naudotojo sąsają.",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
@@ -192,7 +192,7 @@
     "@embyConnectSignInSubtitle": {
         "description": "Subtitle on the Emby Connect sign-in screen"
     },
-    "emailOrUsername": "Paštas arba vartotojo vardas",
+    "emailOrUsername": "El. paštas arba naudotojo vardas",
     "@emailOrUsername": {
         "description": "Label for the Emby Connect username/email field"
     },
@@ -1505,7 +1505,7 @@
     "@stereo": {
         "description": "Audio channel layout label for stereo"
     },
-    "remoteSubtitlePermissionError": "Nuotolinių subtitrų veiksmui „{action}“ šiam naudotojui reikia Jellyfin subtitrų valdymo teisės.",
+    "remoteSubtitlePermissionError": "Nuotolinių subtitrų veiksmui „{action}“ šiam naudotojui reikalingas Jellyfin subtitrų valdymo leidimas.",
     "@remoteSubtitlePermissionError": {
         "description": "Error message when user lacks subtitle management permission",
         "placeholders": {
@@ -2608,7 +2608,7 @@
     "@administration": {
         "description": "Administration section title"
     },
-    "serverSettingsUsersLibraries": "Serverio nustatymai, vartotojai, bibliotekos",
+    "serverSettingsUsersLibraries": "Serverio nustatymai, naudotojai, bibliotekos",
     "@serverSettingsUsersLibraries": {
         "description": "Administration section description"
     },
@@ -2827,7 +2827,7 @@
     "@trickPlay": {
         "description": "Setting for trick play thumbnails"
     },
-    "showPreviewThumbnailsWhenSeeking": "Ieškant rodyti peržiūros miniatiūras",
+    "showPreviewThumbnailsWhenSeeking": "Prasukant rodyti peržiūros miniatiūras",
     "@showPreviewThumbnailsWhenSeeking": {
         "description": "Description for trick play"
     },
@@ -3048,7 +3048,7 @@
     "@resumeRewind": {
         "description": "Setting for resume rewind"
     },
-    "unpauseRewind": "Atšaukti atsukimo pristabdymą",
+    "unpauseRewind": "Atsukimas po pauzės",
     "@unpauseRewind": {
         "description": "Setting for rewinding a little when resuming from pause"
     },
@@ -3371,7 +3371,7 @@
     "@leftSidebar": {
         "description": "Navigation style: left sidebar"
     },
-    "showShuffleButton": "Rodyti maišymo mygtuką",
+    "showShuffleButton": "Rodyti mygtuką „Nustebink mane“",
     "@showShuffleButton": {
         "description": "Setting for showing shuffle button"
     },
@@ -3688,7 +3688,7 @@
     "@autoLogin": {
         "description": "Setting for auto login"
     },
-    "lastUser": "Paskutinis vartotojas",
+    "lastUser": "Paskutinis naudotojas",
     "@lastUser": {
         "description": "Option: last user"
     },
@@ -3846,7 +3846,7 @@
     "@metacritic": {
         "description": "Rating source: Metacritic"
     },
-    "metacriticUser": "Metacritic (vartotojas)",
+    "metacriticUser": "Metacritic (naudotojai)",
     "@metacriticUser": {
         "description": "Rating source: Metacritic User"
     },
@@ -4530,7 +4530,7 @@
     "adminDrawerAnalytics": "Analizė",
     "adminDrawerSettings": "Nustatymai",
     "adminDrawerBranding": "Prekės ženklas",
-    "adminDrawerUsers": "Vartotojai",
+    "adminDrawerUsers": "Naudotojai",
     "adminDrawerLibraries": "Bibliotekos",
     "adminDrawerTranscoding": "Perkodavimas",
     "adminDrawerResume": "Tęsti",
@@ -4782,8 +4782,8 @@
     "adminNoPathsAdded": "Kelių nepridėta (galima pridėti vėliau)",
     "adminCreateLibrary": "Sukurti biblioteką",
     "paths": "Keliai:",
-    "adminDisableUser": "Išjungti vartotoją",
-    "adminEnableUser": "Įjungti vartotoją",
+    "adminDisableUser": "Išjungti naudotoją",
+    "adminEnableUser": "Įjungti naudotoją",
     "adminDisableUserConfirm": "Išjungti {name}? Jie negalės prisijungti.",
     "@adminDisableUserConfirm": {
         "placeholders": {
@@ -4808,7 +4808,7 @@
             }
         }
     },
-    "adminUserEnabled": "Vartotojas „{name}“ įjungtas",
+    "adminUserEnabled": "Naudotojas {name} įjungtas",
     "@adminUserEnabled": {
         "placeholders": {
             "name": {
@@ -4825,10 +4825,10 @@
         }
     },
     "adminUsersLoadFailed": "Nepavyko įkelti naudotojų",
-    "adminSearchUsers": "Ieškoti vartotojų",
-    "adminEditUser": "Redaguoti vartotoją",
+    "adminSearchUsers": "Ieškoti naudotojų",
+    "adminEditUser": "Redaguoti naudotoją",
     "adminAddUser": "Pridėti naudotoją",
-    "adminUserCreateFailed": "Nepavyko sukurti vartotojo: {error}",
+    "adminUserCreateFailed": "Nepavyko sukurti naudotojo: {error}",
     "@adminUserCreateFailed": {
         "placeholders": {
             "error": {
@@ -4836,9 +4836,9 @@
             }
         }
     },
-    "adminCreateUser": "Sukurti vartotoją",
+    "adminCreateUser": "Sukurti naudotoją",
     "adminPasswordOptional": "Slaptažodis (neprivaloma)",
-    "adminUsernameRequired": "Vartotojo vardo laukas negali būti tuščias",
+    "adminUsernameRequired": "Naudotojo vardas negali būti tuščias",
     "adminNoProfileChanges": "Nėra profilio pakeitimų, kuriuos būtų galima išsaugoti",
     "adminProfileSaved": "Profilis išsaugotas",
     "adminSaveFailed": "Nepavyko išsaugoti: {error}",
@@ -4859,23 +4859,23 @@
             }
         }
     },
-    "adminUserLoadFailed": "Nepavyko įkelti vartotojo",
+    "adminUserLoadFailed": "Nepavyko įkelti naudotojo",
     "adminBackToUsers": "Grįžti į Vartotojus",
     "adminSaveProfile": "Išsaugoti profilį",
-    "adminDeleteUser": "Ištrinti vartotoją",
+    "adminDeleteUser": "Ištrinti naudotoją",
     "admin": "Administratorius",
     "adminFullAccessWarning": "Administratoriai turi visišką prieigą prie serverio. Suteikite ją atsargiai.",
     "administrator": "Administratorius",
-    "adminHiddenUser": "Paslėptas vartotojas",
+    "adminHiddenUser": "Paslėptas naudotojas",
     "adminAllowMediaPlayback": "Leisti medijos atkūrimą",
     "adminAllowAudioTranscoding": "Leisti garso perkodavimą",
     "adminAllowVideoTranscoding": "Leisti vaizdo įrašo perkodavimą",
-    "adminAllowRemuxing": "Leiskite maišyti",
+    "adminAllowRemuxing": "Leisti perpakavimą",
     "adminForceRemoteTranscoding": "Priverstinis nuotolinio šaltinio perkodavimas",
     "adminAllowContentDeletion": "Leisti ištrinti turinį",
     "adminAllowContentDownloading": "Leisti atsisiųsti turinį",
     "adminAllowPublicSharing": "Leisti viešai bendrinti",
-    "adminAllowRemoteControl": "Leisti nuotoliniu būdu valdyti kitus vartotojus",
+    "adminAllowRemoteControl": "Leisti nuotoliniu būdu valdyti kitus naudotojus",
     "adminAllowSharedDeviceControl": "Leisti bendrinamą įrenginio valdymą",
     "adminAllowRemoteAccess": "Leisti nuotolinę prieigą",
     "adminRemoteBitrateLimit": "Nuotolinio kliento pralaidumo riba (bps)",
@@ -4896,12 +4896,12 @@
     "adminResetPassword": "Iš naujo nustatyti slaptažodį",
     "adminPasswordReset": "Slaptažodžio nustatymas iš naujo",
     "adminPasswordUpdated": "Slaptažodis atnaujintas",
-    "adminUserSettings": "Vartotojo nustatymai",
+    "adminUserSettings": "Naudotojo nustatymai",
     "adminLibraryAccess": "Prieiga prie bibliotekos",
     "adminDeviceAndChannelAccess": "Prieiga prie įrenginio ir kanalo",
     "adminEnableAllDevices": "Įjungti prieigą prie visų įrenginių",
     "adminEnableAllChannels": "Įjungti prieigą prie visų kanalų",
-    "adminResetPasswordWarning": "Tai pašalins slaptažodį. Vartotojas galės prisijungti be slaptažodžio.",
+    "adminResetPasswordWarning": "Tai pašalins slaptažodį. Naudotojas galės prisijungti be slaptažodžio.",
     "adminServerReturnedHttp": "Serveris grąžino HTTP {status}",
     "@adminServerReturnedHttp": {
         "placeholders": {
@@ -4926,7 +4926,7 @@
             }
         }
     },
-    "adminUserDeleteFailed": "Nepavyko ištrinti vartotojo: {error}",
+    "adminUserDeleteFailed": "Nepavyko ištrinti naudotojo: {error}",
     "@adminUserDeleteFailed": {
         "placeholders": {
             "error": {
@@ -5130,7 +5130,7 @@
             }
         }
     },
-    "adminUninstallPlugin": "Pašalinkite papildinį",
+    "adminUninstallPlugin": "Pašalinti papildinį",
     "adminUninstallPluginConfirm": "Ar tikrai norite pašalinti „{name}“?",
     "@adminUninstallPluginConfirm": {
         "placeholders": {
@@ -5328,7 +5328,7 @@
     "adminTrickplaySaved": "Trickplay nustatymai išsaugoti",
     "adminTrickplayLoadFailed": "Nepavyko įkelti Trickplay nustatymų",
     "adminEnableHardwareAcceleration": "Įjungti aparatinės spartinimą",
-    "adminEnableKeyFrameExtraction": "Įgalinti tik rakto rėmelio ištraukimą",
+    "adminEnableKeyFrameExtraction": "Įjungti tik raktinių kadrų išskyrimą",
     "adminKeyFrameSubtitle": "Greitesnis, bet mažesnis tikslumas",
     "adminScanBehavior": "Nuskaitymo elgsena",
     "adminProcessPriority": "Proceso prioritetas",
@@ -5612,7 +5612,7 @@
     "adminSettingsSaved": "Nustatymai išsaugoti",
     "adminBackupsNotAvailable": "Šioje serverio versijoje atsarginės kopijos nepasiekiamos.",
     "adminRestoreWarning1": "Atkūrus VISUS esamus serverio duomenis pakeis atsarginės kopijos duomenys.",
-    "adminRestoreWarning2": "Esami serverio nustatymai, vartotojai ir bibliotekos duomenys bus perrašyti.",
+    "adminRestoreWarning2": "Dabartiniai serverio nustatymai, naudotojai ir bibliotekos duomenys bus perrašyti.",
     "adminRestoreWarning3": "Po atkūrimo serveris bus paleistas iš naujo.",
     "adminRestoreConfirmMessage": "Atkurti atsarginę kopiją {name} dabar?",
     "@adminRestoreConfirmMessage": {
@@ -5920,7 +5920,7 @@
     "adminStreamingBitrateLimitHint": "Palikite tuščią arba 0 neribotam",
     "adminTrickplayHwAccel": "Įjungti aparatinės spartinimą",
     "adminTrickplayHwEncoding": "Įjungti aparatinį kodavimą",
-    "adminTrickplayKeyFrameOnly": "Įgalinti tik rakto rėmelio ištraukimą",
+    "adminTrickplayKeyFrameOnly": "Įjungti tik raktinių kadrų išskyrimą",
     "adminTrickplayKeyFrameOnlySubtitle": "Greitesnis, bet mažesnis tikslumas",
     "adminTrickplayNonBlocking": "Neblokuojantis",
     "adminTrickplayBlocking": "Blokavimas",
@@ -6062,7 +6062,7 @@
             }
         }
     },
-    "adminTrickplayDescription": "Konfigūruokite „Trickplay“ vaizdo generavimą, kad galėtumėte peržiūrėti peržiūros miniatiūras.",
+    "adminTrickplayDescription": "Sukonfigūruoti „trickplay“ vaizdų generavimą prasukimo peržiūros miniatiūroms.",
     "adminNetworkingPublicHttpsPort": "Viešas HTTPS prievadas",
     "adminNetworkingBaseUrl": "Bazinis URL",
     "adminNetworkingBaseUrlHint": "pvz. /jellyfin",
@@ -6221,7 +6221,7 @@
     },
     "seeAll": "Žiūrėti viską",
     "noItems": "Nėra elementų",
-    "switchUser": "Perjungti vartotoją",
+    "switchUser": "Pakeisti naudotoją",
     "remoteControl": "Nuotolinio valdymo pultas",
     "mediaBarLoading": "Įkeliama medijos juosta...",
     "mediaBarError": "Medijos juostos nepavyko įkelti",
@@ -6442,11 +6442,11 @@
     "@playerTooltipPrevious": {
         "description": "Tooltip label for previous item control in player"
     },
-    "playerTooltipSeekBack": "Ieškok atgal",
+    "playerTooltipSeekBack": "Prasukti atgal",
     "@playerTooltipSeekBack": {
         "description": "Tooltip label for seek back control in player"
     },
-    "playerTooltipSeekForward": "Siekite pirmyn",
+    "playerTooltipSeekForward": "Prasukti pirmyn",
     "@playerTooltipSeekForward": {
         "description": "Tooltip label for seek forward control in player"
     },
@@ -6494,7 +6494,7 @@
     "settingsLibrariesSubtitle": "Bibliotekos matomumas, aplankų rodinys ir kelių serverių veikimas",
     "settingsTwentyFourHourClock": "24 valandų formatas",
     "settingsTwentyFourHourClockSubtitle": "Naudoti 24 valandų laiko formatą visur, kur rodomas laikrodis",
-    "settingsShowShuffleButtonInNavigation": "Rodyti maišymo mygtuką naršymo juostoje",
+    "settingsShowShuffleButtonInNavigation": "Rodyti mygtuką „Nustebink mane“ naršymo juostoje",
     "settingsShowGenresButtonInNavigation": "Rodyti žanrų mygtuką naršymo juostoje",
     "settingsShowFavoritesButtonInNavigation": "Rodyti parankinių mygtuką naršymo juostoje",
     "settingsShowLibrariesButtonInNavigation": "Rodyti bibliotekų mygtuką naršymo juostoje",
@@ -6547,7 +6547,7 @@
     "settingsSyncplaySubtitle": "Žiūrėkite su draugais šiame serveryje, visi vienu metu",
     "settingsAdvancedOptionsSubtitle": "Specializuotos grotuvo savybės. Naudokite atsargiai, nes kai kurios parinktys gali sukelti atkūrimo problemų",
     "settingsSkipIntrosAndOutros": "Praleisti įžangas ir pabaigas?",
-    "settingsPromptUser": "Raginti vartotoją",
+    "settingsPromptUser": "Klausti naudotojo",
     "settingsSkip": "Praleisti",
     "settingsDoNothing": "Nieko nedaryti",
     "settingsMaxBitrateDescription": "Apribokite srautinio perdavimo pralaidumą. Turinys, viršijantis šį slenkstį, bus perkoduotas, kad tilptų.",
@@ -6645,7 +6645,7 @@
             }
         }
     },
-    "desktopUiScale": "Darbalaukio vartotojo sąsajos skalė",
+    "desktopUiScale": "Sąsajos mastelis",
     "@desktopUiScale": {
         "description": "Setting for desktop UI scale"
     },
@@ -6957,7 +6957,7 @@
     "@subtitlesUseEmbeddedFontSizesSubtitle": {
         "description": "Setting subtitle for embedded font sizes toggle"
     },
-    "useDetailedSubHeadings": "Naudokite išsamias antraštes",
+    "useDetailedSubHeadings": "Naudoti išsamias paantraštes",
     "@useDetailedSubHeadings": {
         "description": "Label for setting to toggle detailed or minimal subrow on library pages"
     },
@@ -7103,7 +7103,7 @@
     "note": "Pastaba",
     "webDiagnosticsNonWebNote": "Šis diagnostikos maršrutas skirtas žiniatinklio kūrimui. Jei tai matote kitoje platformoje, šie patikrinimai gali būti netaikomi.",
     "backToServerSelect": "Atgal į serverio pasirinkimą",
-    "signOutAllUsers": "Atsijungti nuo visų vartotojų",
+    "signOutAllUsers": "Atjungti visus naudotojus",
     "voiceSearchPermissionPermanentlyDenied": "Mikrofono leidimas visam laikui atmestas. Įjunkite jį sistemos nustatymuose.",
     "voiceSearchPermissionRequired": "Norint atlikti paiešką balsu, reikalingas mikrofono leidimas.",
     "voiceSearchNoMatch": "Nepagavo to. Bandykite dar kartą.",
@@ -7138,7 +7138,7 @@
     "internal": "Vidinis",
     "idle": "Tuščia eiga",
     "os": "OS",
-    "adminNoUsersFound": "Nerasta jokių vartotojų",
+    "adminNoUsersFound": "Naudotojų nerasta",
     "adminNoUsersMatchSearch": "Jūsų paiešką atitinkančių naudotojų nėra",
     "adminNoDevicesFound": "Nerasta jokių įrenginių",
     "adminNoDevicesMatchCurrentFilters": "Nė vienas įrenginys neatitinka dabartinių filtrų",
@@ -7180,7 +7180,7 @@
             }
         }
     },
-    "userActivity": "Vartotojo veikla",
+    "userActivity": "Naudotojo veikla",
     "systemEvents": "Sistemos įvykiai",
     "needsAttention": "Reikia dėmesio",
     "adminDrawerSectionServer": "Serveris",
@@ -7631,7 +7631,7 @@
     "@scrollWheelActionOff": {
         "description": "Scroll wheel action option: do nothing"
     },
-    "scrollWheelActionSeek": "Peršokti (pirmyn / atgal)",
+    "scrollWheelActionSeek": "Prasukti (pirmyn / atgal)",
     "@scrollWheelActionSeek": {
         "description": "Scroll wheel action option: seek forward and back"
     },
@@ -9362,7 +9362,7 @@
     "@achievementsTitles": {
         "description": "Tab of the titles that can replace a rank name"
     },
-    "achievementsStatUsers": "Vartotojai",
+    "achievementsStatUsers": "Naudotojai",
     "@achievementsStatUsers": {
         "description": "Counter label for how many people use the server"
     },
@@ -11386,5 +11386,158 @@
     "shufflePickAllLibraries": "Visos bibliotekos",
     "@shufflePickAllLibraries": {
         "description": "Help me pick shuffle: answer that searches every library"
+    },
+    "shortcutSeekBack": "Prasukti atgal (laikykite paspaudę, kad peršoktumėte toliau)",
+    "@shortcutSeekBack": {
+        "description": "Player shortcut action. The step is the skip back length from settings"
+    },
+    "shortcutSeekForward": "Prasukti pirmyn (laikykite paspaudę, kad peršoktumėte toliau)",
+    "@shortcutSeekForward": {
+        "description": "Player shortcut action. The step is the skip forward length from settings"
+    },
+    "trickplayVerticalOffset": "Atstumas nuo prasukimo juostos",
+    "@trickplayVerticalOffset": {
+        "description": "Setting for the vertical position of the trickplay seek preview relative to the seekbar"
+    },
+    "trickplayFollowScrubPositionSubtitle": "Peržiūros miniatiūra juda kartu su žymekliu išilgai prasukimo juostos, o ne lieka viduryje",
+    "@trickplayFollowScrubPositionSubtitle": {
+        "description": "Description for the trickplay follow-scrub-position setting"
+    },
+    "showChapterMarkersDescription": "Pažymėti, kur prasideda kiekvienas skyrius prasukimo juostoje",
+    "@showChapterMarkersDescription": {
+        "description": "Description for the chapter marks setting"
+    },
+    "playerSwipeSeek": "Perbraukite, kad prasuktumėte",
+    "@playerSwipeSeek": {
+        "description": "Setting that lets a sideways swipe on the video move playback back or ahead"
+    },
+    "playerSwipeSeekDescription": "Braukite kairėn ar dešinėn per grotuvą, kad prasuktumėte atgal ar pirmyn, kai valdikliai paslėpti",
+    "@playerSwipeSeekDescription": {
+        "description": "Description for the swipe to seek setting"
+    },
+    "adminTranscodingAudioSeek": "Garso prasukimo būdas",
+    "adminTranscodingAudioSeekHelp": "Kaip serveris tvarko garsą, kai prasukate HLS srautą.",
+    "adminPageDescTrickplay": "Prasukimo peržiūros miniatiūros",
+    "playerSettingsSubtitle": "Valdikliai, prasukimas, grotuvo mygtukai ir „trickplay“",
+    "@playerSettingsSubtitle": {
+        "description": "Subtitle for the Player entry on the Playback settings screen"
+    },
+    "playerTransportPositionDescription": "Rodyti paleidimo, praleidimo ir prasukimo mygtukus vaizdo viduryje arba apatinėje juostoje",
+    "@playerTransportPositionDescription": {
+        "description": "Settings description for where the video player's play buttons sit"
+    },
+    "clickpadSeeking": "Leisti prasukimą spaudžiant jutiklinį skydelį",
+    "@clickpadSeeking": {
+        "description": "Apple TV video playback setting label for when clicks and swipes on the Siri Remote clickpad may jump through the video"
+    },
+    "clickpadSeekingDescription": "Kada kairysis ir dešinysis jutiklinio skydelio braukimai prasuka vaizdą. Kitu atveju pirmasis paspaudimas atveria valdiklius.",
+    "@clickpadSeekingDescription": {
+        "description": "Subtitle of the Apple TV clickpad seeking setting. Explains that when seeking isn't allowed, a click or swipe only shows the player controls"
+    },
+    "clickpadSeekingControlsVisible": "Kai valdikliai rodomi",
+    "@clickpadSeekingControlsVisible": {
+        "description": "Option of the Apple TV clickpad seeking setting: the remote seeks only while the player controls are on screen"
+    },
+    "clickpadSeekingPausedOnly": "Tik kai pristabdyta",
+    "@clickpadSeekingPausedOnly": {
+        "description": "Option of the Apple TV clickpad seeking setting: the remote seeks only while playback is paused and the controls are on screen"
+    },
+    "afterHoursPixelPurgePitch": "Dėl blogo kodavimo vaizdas pilnas kvadratinių artefaktų, kurie kiekvieną sekundę šiek tiek nusileidžia žemyn. Atmuškite paleidimo mygtuką nuo prasukimo juostos, kad juos pašalintumėte, kol jie nepasiekė juostos.",
+    "@afterHoursPixelPurgePitch": {
+        "description": "Two sentence description of the Pixel Purge arcade game. The ball is a play button and the paddle is the seek bar"
+    },
+    "bookSurpriseMe": "Nustebink mane",
+    "@bookSurpriseMe": {
+        "description": "Button on a book genre that opens a random unread title from it"
+    },
+    "shufflePickSurprise": "Nustebink mane",
+    "@shufflePickSurprise": {
+        "description": "Help me pick shuffle: the nav entry that opens it, in the top bar, sidebar and phone hub"
+    },
+    "adminPageDescTranscoding": "Aparatinis spartinimas, koduotuvai, tonų atvaizdavimas",
+    "continueAsUser": "Tęsti kaip {name}",
+    "@continueAsUser": {
+        "description": "Phone button that signs in as the selected user on the Who's watching screen",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "switchToUser": "Perjungti į {name}",
+    "@switchToUser": {
+        "description": "Phone button in the Switch User sheet that switches to the selected account",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "signedInAsOnServer": "Prisijungta kaip {user} {server} serveryje",
+    "@signedInAsOnServer": {
+        "description": "Line at the top of the Switch User screen naming the current account and its server",
+        "placeholders": {
+            "user": {
+                "type": "String"
+            },
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "watchingNowLiveSummary": "{users} dabar žiūri · {movies} filmai · {shows} serialai",
+    "@watchingNowLiveSummary": {
+        "description": "Subtitle for Watching on MDBList home row showing live site statistics",
+        "placeholders": {
+            "users": {
+                "type": "String"
+            },
+            "movies": {
+                "type": "String"
+            },
+            "shows": {
+                "type": "String"
+            }
+        }
+    },
+    "watchingNowLiveSummaryToday": "{users} šiandien žiūrėjo · {movies} filmai · {shows} serialai",
+    "@watchingNowLiveSummaryToday": {
+        "description": "Subtitle for Watching on MDBList home row showing 24-hour fallback site statistics",
+        "placeholders": {
+            "users": {
+                "type": "String"
+            },
+            "movies": {
+                "type": "String"
+            },
+            "shows": {
+                "type": "String"
+            }
+        }
+    },
+    "friendsBlocked": "Užblokuoti naudotojai",
+    "@friendsBlocked": {
+        "description": "Section header listing blocked users"
+    },
+    "rommLinkedAs": "Susieta su {username}",
+    "@rommLinkedAs": {
+        "description": "Shown when the user's RomM account is linked",
+        "placeholders": {
+            "username": {
+                "type": "String"
+            }
+        }
+    },
+    "achievementsActivityUnlocked": "{user} atrakino {badge}",
+    "@achievementsActivityUnlocked": {
+        "description": "One line of the activity feed",
+        "placeholders": {
+            "user": {
+                "type": "String"
+            },
+            "badge": {
+                "type": "String"
+            }
+        }
     }
 }
