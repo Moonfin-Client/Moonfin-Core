@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -65,6 +67,15 @@ AggregatedItem _movie(String id, String serverId) => AggregatedItem(
       'IsFavorite': false,
       'PlaybackPositionTicks': 0,
     },
+  },
+);
+
+AggregatedItem _withIds(AggregatedItem movie) => AggregatedItem(
+  id: movie.id,
+  serverId: movie.serverId,
+  rawData: {
+    ...movie.rawData,
+    'ProviderIds': {'Tmdb': '42'},
   },
 );
 
@@ -141,6 +152,20 @@ void main() {
   Future<void> mergeLibraries() async {
     await prefs.set(UserPreferences.enableMultiServerLibraries, true);
     await prefs.set(UserPreferences.mergeLibrariesByType, true);
+  }
+
+  _MultiServer stubCopySearch(Future<List<AggregatedItem>> Function() found) {
+    final multiServer = _MultiServer();
+    registerFallbackValue(_movie('fallback', 'a'));
+    registerFallbackValue(<String>{});
+    when(
+      () => multiServer.findCopiesOf(
+        any(),
+        exceptServerIds: any(named: 'exceptServerIds'),
+      ),
+    ).thenAnswer((_) => found());
+    GetIt.instance.registerSingleton<MultiServerRepository>(multiServer);
+    return multiServer;
   }
 
   Future<void> pumpButtons(WidgetTester tester, AggregatedItem item) async {
@@ -229,27 +254,64 @@ void main() {
     tester,
   ) async {
     await mergeLibraries();
-    AggregatedItem withIds(AggregatedItem movie) => AggregatedItem(
-      id: movie.id,
-      serverId: movie.serverId,
-      rawData: {
-        ...movie.rawData,
-        'ProviderIds': {'Tmdb': '42'},
-      },
+    final mine = _withIds(_movie('m2', 'b'));
+    final multiServer = stubCopySearch(
+      () async => [mine, _withIds(_movie('m1', 'a'))],
     );
-    final mine = withIds(_movie('m2', 'b'));
-    final multiServer = _MultiServer();
-    registerFallbackValue(mine);
-    when(() => multiServer.findCopiesOf(any())).thenAnswer(
-      (_) async => [mine, withIds(_movie('m1', 'a'))],
-    );
-    GetIt.instance.registerSingleton<MultiServerRepository>(multiServer);
 
     await pumpButtons(tester, mine);
     await tester.pump();
 
     expect(find.text('Server b'), findsOneWidget);
-    verify(() => multiServer.findCopiesOf(any())).called(1);
+    verify(() => multiServer.findCopiesOf(mine)).called(1);
+  });
+
+  // A recent row only fetches each server's newest titles, so a card can miss
+  // a server that added the title long ago.
+  testWidgets('adds the copies a merged card didn’t carry', (tester) async {
+    await mergeLibraries();
+    final mine = _withIds(_movie('m2', 'b'));
+    rememberOpenedCopies([_withIds(_movie('m1', 'a')), mine]);
+    final multiServer = stubCopySearch(
+      () async => [mine, _withIds(_movie('m3', 'c'))],
+    );
+
+    await pumpButtons(tester, mine);
+    await tester.pump();
+
+    verify(
+      () => multiServer.findCopiesOf(mine, exceptServerIds: {'a', 'b'}),
+    ).called(1);
+    expect(openedCopiesOf('b', 'm2').map((copy) => copy.serverId), [
+      'a',
+      'b',
+      'c',
+    ]);
+  });
+
+  testWidgets('a page left behind doesn’t drop copies opened since', (
+    tester,
+  ) async {
+    await mergeLibraries();
+    final mine = _withIds(_movie('m2', 'b'));
+    final search = Completer<List<AggregatedItem>>();
+    stubCopySearch(() => search.future);
+
+    await pumpButtons(tester, mine);
+    await tester.pumpWidget(const SizedBox());
+    rememberOpenedCopies([
+      _withIds(_movie('m1', 'a')),
+      mine,
+      _withIds(_movie('m3', 'c')),
+    ]);
+    search.complete([mine, _withIds(_movie('m1', 'a'))]);
+    await tester.pump();
+
+    expect(openedCopiesOf('b', 'm2').map((copy) => copy.serverId), [
+      'a',
+      'b',
+      'c',
+    ]);
   });
 
   testWidgets('is left out when every copy is on the same server', (

@@ -11923,8 +11923,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
   String? _copiesSought;
 
-  /// Asks the other servers for this title when it wasn't opened from a
-  /// merged card, so its page can still switch to another server's copy.
+  /// Asks the other servers for this title, so its page can switch to another
+  /// server's copy. A merged card only carries the copies its row fetched, so
+  /// the servers it didn't bring are still asked.
   /// Waits for the full item when the card had no provider ids to match on.
   void _maybeFindCopies() {
     final item = viewModel.item;
@@ -11932,15 +11933,28 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         !MultiServerRepository.mergesLibraries ||
         viewModel.isSeerrOnly ||
         _copiesSought == _itemKey(item) ||
-        openedCopiesOf(item.serverId, item.id).isNotEmpty ||
         titleMatchKeys(item).isEmpty) {
       return;
     }
     _copiesSought = _itemKey(item);
-    GetIt.instance<MultiServerRepository>().findCopiesOf(item).then((copies) {
-      if (copies.map((copy) => copy.serverId).toSet().length < 2) return;
+    final knownServers = {
+      for (final copy in openedCopiesOf(item.serverId, item.id)) copy.serverId,
+    };
+    final repository = GetIt.instance<MultiServerRepository>();
+    repository.findCopiesOf(item, exceptServerIds: knownServers).then((found) {
+      if (!mounted) return;
+      final known = openedCopiesOf(item.serverId, item.id);
+      final seen = <String>{};
+      final copies = [
+        for (final copy in [...known, ...found])
+          if (seen.add(_itemKey(copy))) copy,
+      ];
+      if (copies.length == known.length ||
+          copies.map((copy) => copy.serverId).toSet().length < 2) {
+        return;
+      }
       rememberOpenedCopies(copies);
-      if (mounted) setState(() {});
+      setState(() {});
     });
   }
 

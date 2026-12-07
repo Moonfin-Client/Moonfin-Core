@@ -1783,17 +1783,17 @@ class MultiServerRepository {
 
   /// Runs [search] against every signed-in server through that server's own
   /// client, and tags each result with the server it came from so its artwork
-  /// and details load from there. [exceptServerId] is left out.
+  /// and details load from there. Servers in [exceptServerIds] are left out.
   Future<List<List<AggregatedItem>>> searchEachServer(
     Future<List<AggregatedItem>> Function(SearchRepository repository) search, {
     required String label,
-    String? exceptServerId,
+    Set<String> exceptServerIds = const {},
   }) async {
     final sessions = await getLoggedInServers();
     return _gatherPerServer(
       [
         for (final session in sessions)
-          if (session.server.id != exceptServerId) session,
+          if (!exceptServerIds.contains(session.server.id)) session,
       ],
       (session) async => [
         for (final item in await search(SearchRepository(session.client)))
@@ -1808,9 +1808,12 @@ class MultiServerRepository {
   }
 
   /// [item] and the other servers' copies of it, found by its name and
-  /// matched on its provider ids, for a detail page that wasn't opened from a
-  /// merged card. Only [item] when no other server answered with one.
-  Future<List<AggregatedItem>> findCopiesOf(AggregatedItem item) async {
+  /// matched on its provider ids. Servers in [exceptServerIds] aren't asked.
+  /// Only [item] when no other server answered with one.
+  Future<List<AggregatedItem>> findCopiesOf(
+    AggregatedItem item, {
+    Set<String> exceptServerIds = const {},
+  }) async {
     final keys = titleMatchKeys(item);
     final type = item.type;
     if (keys.isEmpty || (type != 'Movie' && type != 'Series')) return [item];
@@ -1820,7 +1823,7 @@ class MultiServerRepository {
         (repository) =>
             repository.search(item.name, includeItemTypes: [type!], limit: 20),
         label: 'copies of ${item.name}',
-        exceptServerId: item.serverId,
+        exceptServerIds: {item.serverId, ...exceptServerIds},
       );
       if (_sessionRepo.accountSelectionGeneration != generation) return [item];
       return [
