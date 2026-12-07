@@ -155,6 +155,19 @@ void main() {
     final vm = LiveTvGuideViewModel(client);
     await vm.load();
 
+    // The guide fetches programs itself, so the channel list asks the server to
+    // skip the current program of every channel.
+    verify(
+      () => liveTv.getChannels(
+        sortBy: any(named: 'sortBy'),
+        sortOrder: any(named: 'sortOrder'),
+        fields: any(named: 'fields'),
+        enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+        userId: any(named: 'userId'),
+        addCurrentProgram: false,
+      ),
+    ).called(1);
+
     // Initial load requested exactly one batch of 50 channels, not all 120.
     final captured = verify(
       () => liveTv.getGuide(
