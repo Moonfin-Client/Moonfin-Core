@@ -18815,5 +18815,9 @@
     "shufflePickAllLibraries": "Toutes les bibliothèques",
     "@shufflePickAllLibraries": {
         "description": "Help me pick shuffle: answer that searches every library"
+    },
+    "seriesStatusUnreleased": "Non sorti",
+    "@seriesStatusUnreleased": {
+        "description": "Series status badge for a series that hasn't started airing"
     }
 }
