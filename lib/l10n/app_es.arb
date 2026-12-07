@@ -6589,7 +6589,7 @@
     "settingsAutomationAndQueue": "Automatización y cola",
     "settingsAutomationAndQueueSubtitle": "Reproducción y secuenciación automatizadas",
     "settingsOfflineDownloadsSubtitle": "Calidad de descarga, límites de almacenamiento y tamaño de la cola",
-    "settingsSyncplaySubtitle": "Lógica de sincronización para sesiones grupales",
+    "settingsSyncplaySubtitle": "Mira con tus amigos en este servidor, todos a la vez",
     "settingsAdvancedOptionsSubtitle": "Funciones de reproductor especializadas. Úselo con precaución, ya que algunas opciones pueden causar problemas de reproducción",
     "settingsSkipIntrosAndOutros": "¿Saltar introducciones y finales?",
     "settingsPromptUser": "Preguntar al usuario",
@@ -6642,7 +6642,7 @@
     "settingsOpenGroups": "Fiestas de visionado abiertas",
     "settingsOpenGroupsSubtitle": "Inicia uno o únete a uno que ya esté en marcha",
     "settingsSyncplayEnabled": "SyncPlay Habilitado",
-    "settingsSyncplayEnabledSubtitle": "Habilitar funciones de observación grupal",
+    "settingsSyncplayEnabledSubtitle": "Mira con tus amigos en este servidor, todos a la vez",
     "settingsSyncplayButton": "Botón SyncPlay",
     "settingsSyncplayButtonSubtitle": "Mostrar el botón de Fiestas de visualización en la barra de navegación",
     "settingsSyncplayAdvancedCorrection": "Corrección avanzada",
@@ -13917,5 +13917,305 @@
     "marqueeArtist": "Artista",
     "@marqueeArtist": {
         "description": "Tab label on the Marquee details page: on an artist's page the artist's own tab, on an album's page the tab with the other albums of its artist"
+    },
+    "bookInProgressCount": "{count} en progreso",
+    "@bookInProgressCount": {
+        "description": "How many books or audiobooks are started but not finished",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "libraryOrderDescription": "Tus bibliotecas aparecen en este orden en Mi Contenido Multimedia, en las filas de archivos añadidos recientemente y en la barra de navegación. El orden se guarda en tu cuenta de servidor, por lo que otras aplicaciones con las que inicies sesión también lo usarán.",
+    "@libraryOrderDescription": {
+        "description": "Explanation shown at the top of the Library Order settings screen"
+    },
+    "homeRowsPaddingClassic": "Relleno de Fila Clásica",
+    "@homeRowsPaddingClassic": {
+        "description": "Title for a second padding slider, shown when All rows is Modern or Carousel and some rows are set to Classic. It sets the padding under those Classic rows"
+    },
+    "homeRowsPaddingModern": "Relleno de Fila Moderno",
+    "@homeRowsPaddingModern": {
+        "description": "Title for a second padding slider, shown when All rows is Classic and some rows are set to Modern or Carousel. It sets the padding under those rows"
+    },
+    "syncPlayParticipantYou": "Tu",
+    "@syncPlayParticipantYou": {
+        "description": "Small label on the signed-in user's own chip in the SyncPlay participant list"
+    },
+    "itemBlockedByParentalControls": "Esto no está disponible",
+    "@itemBlockedByParentalControls": {
+        "description": "Shown instead of a title whose rating the viewer has blocked. Deliberately says nothing about what the title is."
+    },
+    "themeLayoutUse": "Use su diseño",
+    "@themeLayoutUse": {
+        "description": "Button that applies a picked theme's layout settings on this device"
+    },
+    "watchPartyTooManyTries": "Demasiados intentos. Espera un minuto.",
+    "@watchPartyTooManyTries": {
+        "description": "Join error: too many wrong PINs"
+    },
+    "watchPartyToastPaused": "{name} pausado",
+    "@watchPartyToastPaused": {
+        "description": "Toast in a watch party",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "watchPartyToastResumed": "{name} reanudado",
+    "@watchPartyToastResumed": {
+        "description": "Toast in a watch party",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "watchPartyToastSkipped": "{name} salto a {time}",
+    "@watchPartyToastSkipped": {
+        "description": "Toast in a watch party, the time like 1:14:02",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "watchPartyToastJoined": "{name} se unió",
+    "@watchPartyToastJoined": {
+        "description": "Toast and chat line in a watch party",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "watchPartyStartedBy": "{name} inició una fiesta para ver el partido",
+    "@watchPartyStartedBy": {
+        "description": "Party alert title",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "achievementsQuestCount": "{count} completados",
+    "@achievementsQuestCount": {
+        "description": "How many quests are completed",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsLibraryCount": "{count} bibliotecas",
+    "@achievementsLibraryCount": {
+        "description": "How many libraries have a completion percentage",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsStatCountries": "Países observados",
+    "@achievementsStatCountries": {
+        "description": "Counter label"
+    },
+    "achievementsDaysWatched": "{count} días vistos",
+    "@achievementsDaysWatched": {
+        "description": "How many days the user watched something",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsBadgesEarned": "{count} insignias obtenidas",
+    "@achievementsBadgesEarned": {
+        "description": "How many badges were earned in the recap period",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "friendsPrivacySubtitle": "Lo que tus amigos pueden ver",
+    "@friendsPrivacySubtitle": {
+        "description": "Subtitle of the friends Privacy entry"
+    },
+    "friendsWatching": "Viendo {title}",
+    "@friendsWatching": {
+        "description": "Status line of a friend who is playing something",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "friendsIncoming": "Esperando por ti",
+    "@friendsIncoming": {
+        "description": "Section header for friend requests others sent"
+    },
+    "chatYou": "Tu",
+    "@chatYou": {
+        "description": "Stands for the signed-in user in chats and member lists"
+    },
+    "chatYouSaid": "Tu: {text}",
+    "@chatYouSaid": {
+        "description": "Preview of the last chat message when the user sent it",
+        "placeholders": {
+            "text": {
+                "type": "String"
+            }
+        }
+    },
+    "chatHint": "Escribe un mensaje",
+    "@chatHint": {
+        "description": "Hint of the chat message field"
+    },
+    "chatEdited": "editado",
+    "@chatEdited": {
+        "description": "Marks a chat message that was changed after sending"
+    },
+    "navYou": "Tu",
+    "@navYou": {
+        "description": "Bottom bar tab that opens the user's own menu with their profile, extra destinations and settings"
+    },
+    "librarySortTrackNumber": "Número de Pista",
+    "@librarySortTrackNumber": {
+        "description": "Sort option for music: by track number"
+    },
+    "libraryZToA": "Z a A",
+    "@libraryZToA": {
+        "description": "Sort order from Z to A"
+    },
+    "musicMixMostPlayedSubtitle": "Tus 100 mejores",
+    "@musicMixMostPlayedSubtitle": {
+        "description": "Line under the Most Played mix card"
+    },
+    "bookSortZToA": "Z a A",
+    "@bookSortZToA": {
+        "description": "Authors screen order, from Z back to A"
+    },
+    "settingsPreviewCollectionsOffInHomeRowsSwitchOff": "Para ver la fila Colecciones en Inicio, primero active {setting}. Luego vaya a Filas, abra {group} en {disabled} y actívelo.",
+    "@settingsPreviewCollectionsOffInHomeRowsSwitchOff": {
+        "description": "Notice over the dimmed Settings live preview while a Collections Row Options setting has focus, Display Collections Rows is off, and the Collections section is turned off in Settings > Appearance > Home Screen > Rows. The Rows screen only lists the Collections row once the switch is on, so it gives the steps in that order",
+        "placeholders": {
+            "setting": {
+                "type": "String",
+                "example": "Display Collections Rows"
+            },
+            "group": {
+                "type": "String",
+                "example": "Collections"
+            },
+            "disabled": {
+                "type": "String",
+                "example": "Disabled"
+            }
+        }
+    },
+    "settingsPreviewNeedsSwitchAndRow": "Activa {setting} y luego activa una fila en Filas",
+    "@settingsPreviewNeedsSwitchAndRow": {
+        "description": "Status line under the Settings live preview, in place of 'Shows on the Home preview', for a Row Options setting whose rows are all turned off in Settings > Appearance > Home Screen > Rows while the setting's Display switch is off. The Rows screen only lists those rows once the switch is on",
+        "placeholders": {
+            "setting": {
+                "type": "String",
+                "example": "Display Audio Rows"
+            }
+        }
+    },
+    "calendarDayAtTime": "{day} a las {time}",
+    "@calendarDayAtTime": {
+        "description": "When an episode airs, like Today at 9:00 PM",
+        "placeholders": {
+            "day": {
+                "type": "String",
+                "example": "Today"
+            },
+            "time": {
+                "type": "String",
+                "example": "9:00 PM"
+            }
+        }
+    },
+    "calendarSettingsWeekStart": "La semana comienza el",
+    "@calendarSettingsWeekStart": {
+        "description": "Calendar setting for the first day of the week in the month grid"
+    },
+    "calendarSettingsSelectActionDescription": "Qué sucede al pulsar Aceptar o al hacer clic en algo que ya está en tu biblioteca",
+    "@calendarSettingsSelectActionDescription": {
+        "description": "Description of the Selecting an item calendar setting"
+    },
+    "showNextAirDateSubtitle": "Cuando el siguiente episodio aún no está en tu biblioteca, la tarjeta al final del episodio indica cuándo se emitirá",
+    "@showNextAirDateSubtitle": {
+        "description": "Subtitle of the Next air date at the end setting"
+    },
+    "siloSectionSeasonalValentinesFavorites": "Favoritos de San Valentín",
+    "@siloSectionSeasonalValentinesFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionTopRated": "Mejor Valorados",
+    "@siloSectionTopRated": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTrendingOnServer": "Tendencias en el Servidor",
+    "@siloSectionTrendingOnServer": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTrendingThisWeek": "Tendencias de esta semana",
+    "@siloSectionTrendingThisWeek": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "watchPartyToastLeft": "{name} se fue",
+    "@watchPartyToastLeft": {
+        "description": "Toast and chat line in a watch party",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "watchPartyToastSwitched": "{name} cambió a {title}",
+    "@watchPartyToastSwitched": {
+        "description": "Toast and chat line when the host picks another item",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "watchPartyToastNewHost": "{name} es el anfitrión ahora",
+    "@watchPartyToastNewHost": {
+        "description": "Toast in a watch party",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionSeasonalValentinesRomcoms": "Comedias Románticas de San Valentín",
+    "@siloSectionSeasonalValentinesRomcoms": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionTopGenre": "Mejor {genre}",
+    "@siloSectionTopGenre": {
+        "description": "Title of a row a Silo server offers for Home. {genre}: a genre name as the server sends it, not translated",
+        "placeholders": {
+            "genre": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionTopPicksToday": "Las mejores selecciones de hoy",
+    "@siloSectionTopPicksToday": {
+        "description": "Title of a row a Silo server offers for Home"
     }
 }
