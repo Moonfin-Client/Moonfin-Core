@@ -455,6 +455,7 @@ class _AppleTvLiveTvPlayerHostScreenState
             miniPlayerMode: true,
             currentChannel: _currentChannel,
             initialFilter: _activeLineup.filter,
+            initialGroupChannelIds: _activeLineup.channels.map((channel) => channel.id),
             appleTvTextureId: _guideTexture,
             onChannelSelected: (_, selection) => lineup = selection,
           ),

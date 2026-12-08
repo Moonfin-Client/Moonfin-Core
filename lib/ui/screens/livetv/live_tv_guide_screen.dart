@@ -115,6 +115,9 @@ class LiveTvGuideScreen extends StatefulWidget {
   /// of [Navigator] pops.
   final bool embedded;
 
+  /// The player already knows these stations belong to the starting group.
+  final Iterable<String> initialGroupChannelIds;
+
   /// Called with the current surfing lineup and filter when the viewer tunes.
   final void Function(String, GuidePlaybackLineup)? onChannelSelected;
 
@@ -137,6 +140,7 @@ class LiveTvGuideScreen extends StatefulWidget {
     this.miniPlayerMode = false,
     this.currentChannel,
     this.initialFilter = (GuideFilter.all, null),
+    this.initialGroupChannelIds = const [],
     this.appleTvTextureId,
     this.embedded = false,
     this.onChannelSelected,
@@ -318,7 +322,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       _client,
       now: widget.now,
       initialSortBy: _prefs.get(UserPreferences.liveTvChannelSortBy),
-      initialFilter: widget.initialFilter,
+      initialFilter: _categoryDisplay == LiveTvCategoryDisplay.programmes &&
+              widget.initialFilter.$2 != null
+          ? (GuideFilter.all, null)
+          : widget.initialFilter,
+      initialGroupChannelIds: widget.initialGroupChannelIds,
     );
     _prefs.addListener(_onCategoryDisplayChanged);
     _vm.addListener(_onChanged);
@@ -2892,7 +2900,8 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   Widget _buildBody({bool showNowNext = false, bool compactSearch = false}) {
     final channels = _vm.filteredChannels;
     final placeholder = switch (_vm.state) {
-      GuideState.loading => const Center(child: CircularProgressIndicator()),
+      GuideState.loading when !_vm.showInitialMoonbaseLineup || channels.isEmpty =>
+        const Center(child: CircularProgressIndicator()),
       GuideState.error
           when _vm.listingsAccessDenied &&
               channels.isEmpty &&

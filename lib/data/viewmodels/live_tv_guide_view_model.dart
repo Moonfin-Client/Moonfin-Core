@@ -12,6 +12,7 @@ import '../../preference/user_preferences.dart';
 import '../../util/settings_save_retry.dart';
 import '../../util/trace.dart';
 import '../repositories/item_mutation_repository.dart';
+import '../services/guide_group_cache.dart';
 import '../services/recording_owners_service.dart';
 import '../services/user_data_sync.dart';
 import '../models/live_tv_recording_state.dart';
@@ -431,6 +432,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     Completer<bool> settled,
   })? _pendingWindow;
   Completer<bool>? _openingLineup;
+  bool _initialMoonbaseLineup = false;
   int _categoryRequest = 0;
   bool _categoryFetchInFlight = false;
 
@@ -446,6 +448,13 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   bool _atLivePosition = true;
 
   bool get atLivePosition => _atLivePosition;
+
+  bool get showInitialMoonbaseLineup =>
+      _initialMoonbaseLineup &&
+      _lineupRequest == 1 &&
+      _listingsStatePage == _pageGeneration &&
+      !_filter.isProgrammeCategory;
+
 
   /// True while more channels remain to lazily load in scroll order.
   bool get hasMorePrograms => _filter.isProgrammeCategory
@@ -480,8 +489,11 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     this._client, {
     ChannelSortBy? initialSortBy,
     GuideFilterChoice initialFilter = (GuideFilter.all, null),
+    this._initialGroupChannelIds = const [],
+    GuideGroupCache? groupCache,
     DateTime Function()? now,
-  }) : _sortBy = initialSortBy ?? _savedSortBy(),
+  }) : _groupCache = groupCache ?? GuideGroupCache.shared,
+       _sortBy = initialSortBy ?? _savedSortBy(),
        _filter = initialFilter.$1,
        _selectedGroup = initialFilter.$2,
        _now = now ?? DateTime.now,
@@ -632,7 +644,9 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   String _channelQuery = '';
   List<GuideChannel> _pageChannels = const [];
   int _lineupRequest = 0;
-  (String, String?)? _groupAccount;
+  final GuideGroupCache _groupCache;
+  final Iterable<String> _initialGroupChannelIds;
+  GuideGroupAccount? _groupAccount;
 
   List<String> groupsForChannel(String channelId) {
     final groups = _channelGroups[channelId] ?? const <String>{};
@@ -1288,6 +1302,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       final initial = loadInitialPrograms(channelIds: initialChannelIds);
       listingsPage = _pageGeneration;
       _listingsStatePage = listingsPage;
+      if (showInitialMoonbaseLineup) _notifyListeners();
       try {
         await initial;
       } finally {
@@ -1313,6 +1328,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       _error = e;
       _state = GuideState.error;
     } finally {
+      if (lineupRequest == 1) _initialMoonbaseLineup = false;
       if (opening != null && identical(_openingLineup, opening)) {
         _openingLineup = null;
         if (current() && session != userDataSync.session) _discardChannelLineup();
@@ -1884,6 +1900,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     final account = api is ChannelGroupApi
         ? (_client.baseUrl, _client.userId)
         : null;
+    final initialGroup = _groupAccount == null ? _selectedGroup : null;
     if (account != _groupAccount) {
       // Keep the launching guide's group on the first load. A later account
       // change must discard it along with that account's group membership.
@@ -1904,50 +1921,86 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       return true;
     }
 
+    final cacheAccount = api is DirectChannelGroupApi ? null : account;
+    // Keep the disk read bounded when a fallback or partial reply needs labels.
+    final cached = cacheAccount == null
+        ? null
+        : _groupCache.read(cacheAccount).timeout(
+            const Duration(milliseconds: 500),
+            onTimeout: () => const {},
+          );
     ChannelGroupLineup? lineup;
-    if (api is ChannelGroupApi) {
+    if (api is DirectChannelGroupApi) {
+      // Emby already reads the authoritative channel list, even without tags.
       try {
-        lineup = await (api as ChannelGroupApi).getChannelGroups(
+        lineup = await (api as DirectChannelGroupApi).getChannelGroups(
           userId: _client.userId,
         );
-      } catch (error) {
-        if (api is DirectChannelGroupApi) {
-          // Emby's group request already fetched the channel lineup.
-          // Retrying through getChannels would repeat a failed request.
-          if (error is DioException && _accessDenied(error) && current()) {
-            _discardChannelLineup(error);
-          }
-          rethrow;
-        }
-        debugPrint('Live TV channel groups unavailable (${error.runtimeType})');
-        if (_accessDenied(error)) {
-          lineup = ChannelGroupLineup.unavailable;
-        }
+      } on DioException catch (error) {
+        if (_accessDenied(error) && current()) _discardChannelLineup(error);
+        rethrow;
       }
-      if (!current()) return false;
-      if (lineup?.endpointAvailable == false) _clearGroupMetadata();
+    } else if (api is ChannelGroupApi) {
+      // Moonbase supplies the full channel lineup with its groups.
+      lineup = await _optionalGroups(api as ChannelGroupApi);
     }
+    if (!current()) return false;
+    if (lineupRequest == 1) {
+      _initialMoonbaseLineup = cacheAccount != null && lineup?.channels != null;
+    }
+    final saved = lineup == null || lineup.partial ? cached : null;
     var items = lineup?.channels;
     if (items == null) {
       final response = await _readChannels(lineupRequest);
       if (!current() || response == null) return false;
       items = (response['Items'] as List?)?.cast<Map<String, dynamic>>() ?? [];
     }
+    if (saved != null) {
+      final groups = await saved;
+      if (!current()) return false;
+      if (groups.isNotEmpty) {
+        _channelGroups = {...groups, ..._channelGroups};
+      }
+    }
     _publishChannels(items, revision);
+    if (saved != null &&
+        initialGroup != null &&
+        initialGroup == _selectedGroup &&
+        _initialGroupChannelIds.isNotEmpty) {
+      // Restore the player's known group for stations the viewer can see
+      // when Moonbase could not supply all of their memberships.
+      _channelGroups = {
+        ..._channelGroups,
+        for (final id in _initialGroupChannelIds) id: {...?_channelGroups[id], initialGroup},
+      };
+    }
     if (lineup != null) {
-      // Null means the category check was unavailable, not unchanged.
-      _programmeCategories = lineup.programmeCategories;
-      _applyChannelGroupLineup(lineup);
+      _updateGroups(lineup, cacheAccount, revision);
     } else if (account != null) {
-      // The fallback lists visible stations but has no group or category metadata.
+      // Never leave a cold guide filtered to a group with no known members.
       _programmeCategories = null;
-      final visible = _channels.map((channel) => channel.id).toSet();
-      _channelGroups.removeWhere((id, _) => !visible.contains(id));
-      _rebuildGroupChoices(complete: visible.isEmpty);
+      _applyChannelGroupLineup(ChannelGroupLineup(_channelGroups));
     } else {
       _updatePageRows();
     }
     return true;
+  }
+
+  Future<ChannelGroupLineup?> _optionalGroups(ChannelGroupApi api) async {
+    try {
+      return await api.getChannelGroups(userId: _client.userId);
+    } catch (error) {
+      debugPrint('Live TV channel groups unavailable (${error.runtimeType})');
+      return _accessDenied(error) ? ChannelGroupLineup.unavailable : null;
+    }
+  }
+
+  void _updateGroups(ChannelGroupLineup lineup, GuideGroupAccount? account, int revision) {
+    _programmeCategories = lineup.programmeCategories;
+    _applyChannelGroupLineup(lineup);
+    if (account != null) {
+      unawaited(_groupCache.write(account, _channelGroups, revision: revision));
+    }
   }
 
   Future<Map<String, dynamic>?> _readChannels(int request) async {

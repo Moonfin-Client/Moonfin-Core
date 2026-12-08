@@ -26,6 +26,7 @@ import 'package:moonfin/ui/widgets/local_search_field.dart';
 import 'package:moonfin/ui/widgets/overlay_sheet.dart' show DialogBackSuppressor;
 import 'package:moonfin/util/clock_format.dart';
 import 'package:moonfin/util/platform_detection.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -40,6 +41,21 @@ class _DialogBackObserver extends WidgetsBindingObserver {
     suppressed++;
     return true;
   }
+}
+
+class _NoCacheDirectory extends PathProviderPlatform {
+  _NoCacheDirectory(this.fallback);
+
+  final PathProviderPlatform fallback;
+
+  @override
+  Future<String?> getApplicationCachePath() async => null;
+
+  @override
+  Future<String?> getTemporaryPath() => fallback.getTemporaryPath();
+
+  @override
+  Future<String?> getApplicationSupportPath() => fallback.getApplicationSupportPath();
 }
 
 class _MockMediaServerClient extends Mock implements MediaServerClient {}
@@ -200,6 +216,7 @@ void main() {
 
   late _MockMediaServerClient client;
   late _MockLiveTvApi liveTvApi;
+  var fixtureServerId = 0;
 
   /// Overridable per test so a lineup can outgrow a single program batch.
   late int channelCount;
@@ -213,6 +230,9 @@ void main() {
   setUp(() async {
     await GetIt.instance.reset();
     userDataSync.reset();
+    final paths = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _NoCacheDirectory(paths);
+    addTearDown(() => PathProviderPlatform.instance = paths);
     SharedPreferences.setMockInitialValues(const {});
     final store = PreferenceStore();
     await store.init();
@@ -239,7 +259,7 @@ void main() {
     liveTvApi = _MockLiveTvApi();
     when(() => client.liveTvApi).thenReturn(liveTvApi);
     when(() => client.serverType).thenReturn(ServerType.jellyfin);
-    when(() => client.baseUrl).thenReturn('fixture');
+    when(() => client.baseUrl).thenReturn('fixture-${++fixtureServerId}');
     when(() => liveTvApi.getChannelGroups(userId: 'user'))
         .thenAnswer((_) async => const ChannelGroupLineup({}));
     when(() => client.userId).thenReturn('user');
@@ -341,6 +361,12 @@ void main() {
   void stubGroups(ChannelGroupLineup lineup) =>
       when(() => liveTvApi.getChannelGroups(userId: 'user')).thenAnswer((_) async => lineup);
 
+  ChannelGroupLineup moonbaseLineup(Map<String, Set<String>> groups) =>
+      ChannelGroupLineup(
+        groups,
+        channels: [for (var i = 0; i < channelCount; i++) _channelRaw(i)],
+      );
+
   void stubFavoriteChannel(int index) {
     final favorite = _channelRaw(index)
       ..['UserData'] = <String, dynamic>{'IsFavorite': true};
@@ -410,6 +436,65 @@ void main() {
     await _sendKeyAndPump(tester, key);
     expect(_focusedLabel(), label);
   }
+
+  testWidgets('a slow Moonbase lineup opens the TV guide with its groups', (tester) async {
+    useTvLayout();
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.liveTvCategoryDisplay,
+      LiveTvCategoryDisplay.both,
+    );
+    final reply = Completer<ChannelGroupLineup>();
+    when(() => liveTvApi.getChannelGroups(userId: 'user')).thenAnswer((_) => reply.future);
+    await pumpGuide(tester);
+    await tester.pump(const Duration(milliseconds: 600));
+    verifyNever(() => _channelsRequest(liveTvApi));
+    expect(guideModel(tester).state, GuideState.loading);
+
+    reply.complete(moonbaseLineup({'ch1': {'Local'}}));
+    await _pumpFrames(tester);
+    expect(guideModel(tester).state, GuideState.ready);
+    expect(find.byTooltip('Filters'), findsOneWidget);
+    expect(guideModel(tester).selectedGroup, isNull);
+    verifyNever(() => _channelsRequest(liveTvApi));
+    await focusGuideNode(tester, 'GuideChannel:3');
+    expect(_focusedLabel(), 'GuideChannel:3');
+  });
+
+  testWidgets('the first Moonbase lineup is visible while programmes load', (tester) async {
+    useTvLayout();
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.liveTvCategoryDisplay,
+      LiveTvCategoryDisplay.both,
+    );
+    deferredChannelId = 'ch0';
+    stubGroups(moonbaseLineup({'ch0': {'Local'}}));
+    await pumpGuide(tester);
+
+    final guide = guideModel(tester);
+    expect(guide.state, GuideState.loading);
+    expect(guide.availableGroups, ['Local']);
+    expect(find.byTooltip('Filters'), findsOneWidget);
+    expect(find.byType(EpgChannelCell), findsWidgets);
+    expect(find.byWidgetPredicate((w) => w is EpgProgramCell && w.loading), findsWidgets);
+    expect(releaseDeferredGuide, hasLength(1));
+
+    deferredChannelId = null;
+    releaseDeferredGuide.removeAt(0)();
+    await _pumpFrames(tester);
+    expect(guide.state, GuideState.ready);
+    expect(guide.hasProgramsFor('ch0'), isTrue);
+
+    deferredChannelId = 'ch0';
+    final reloading = guide.load();
+    await _pumpFrames(tester);
+    expect(guide.state, GuideState.loading);
+    expect(find.byType(EpgChannelCell), findsNothing);
+    expect(releaseDeferredGuide, hasLength(1));
+    deferredChannelId = null;
+    releaseDeferredGuide.removeAt(0)();
+    await reloading;
+    verifyNever(() => _channelsRequest(liveTvApi));
+  });
 
   testWidgets('opening the Guide restores the saved station after the first lineup is reordered', (tester) async {
     useTvLayout();
