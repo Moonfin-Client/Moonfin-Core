@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/util/desktop_gamepad_ports.dart';
-import 'package:moonfin/util/native_controller_player_assignments.dart';
 
 void main() {
   group('DesktopGamepadPorts', () {
@@ -49,43 +48,6 @@ void main() {
         ..disconnect('pad:b');
       expect(ports.join('pad:b'), 1);
       expect(ports.join('pad:a'), 0);
-    });
-
-    test('a connected pinned pad takes its player without joining', () {
-      final ports = DesktopGamepadPorts()
-        ..setAssignments(const NativeControllerPlayerAssignments({1: 'pad:b'}))
-        ..sync(['pad:a', 'pad:b']);
-      expect(ports.portOf('pad:b'), 0);
-      expect(ports.isPinned('pad:b'), isTrue);
-      expect(ports.join('pad:a'), 1);
-      expect(ports.isPinned('pad:a'), isFalse);
-    });
-
-    test('an assignment change reallocates: pins first, then join order', () {
-      final ports = DesktopGamepadPorts()
-        ..sync(['pad:a', 'pad:b', 'pad:c'])
-        ..join('pad:a')
-        ..join('pad:b')
-        ..join('pad:c');
-      ports.setAssignments(
-        const NativeControllerPlayerAssignments({1: 'pad:c'}),
-      );
-      expect(ports.portOf('pad:c'), 0);
-      expect(ports.portOf('pad:a'), 1);
-      expect(ports.portOf('pad:b'), 2);
-    });
-
-    test('a pinned pad whose player is taken plays elsewhere, unpinned', () {
-      // Nobody is moved mid-game to make room; the next reallocation (an
-      // assignment change or a new session) puts it back.
-      final ports = DesktopGamepadPorts()
-        ..setAssignments(const NativeControllerPlayerAssignments({1: 'pad:b'}))
-        ..join('pad:a');
-      ports.sync(['pad:a', 'pad:b']);
-      expect(ports.portOf('pad:a'), 0);
-      expect(ports.portOf('pad:b'), isNull);
-      expect(ports.join('pad:b'), 1);
-      expect(ports.isPinned('pad:b'), isFalse);
     });
 
     test('sync drops missing pads and reports the ports they held', () {

@@ -699,16 +699,16 @@ void main() {
       }, pads: pads);
     });
 
-    testWidgets('a saved player assignment beats discovery order', (
-      tester,
-    ) async {
+    testWidgets('a saved player pin does not apply on desktop', (tester) async {
+      // Desktop pad ids are not stable (the joystick node on Linux), so a pin
+      // would follow whichever pad got that id. Join order decides instead.
       gamesApi.saves['moonfin-native-controller-players'] = utf8.encode(
         '{"players":{"1":"pad:1"}}',
       );
       await withWindowsPlayer(tester, () async {
-        await button(tester, '1', 'a', pressed: true);
-        expect(player.inputs.last, [0, 1 << 0]);
         await button(tester, '0', 'a', pressed: true);
+        expect(player.inputs.last, [0, 1 << 0]);
+        await button(tester, '1', 'a', pressed: true);
         expect(player.inputs.last, [1, 1 << 0]);
       }, pads: ['0', '1']);
     });

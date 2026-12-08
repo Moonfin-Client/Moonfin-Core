@@ -2085,7 +2085,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
             connectionId: id,
             // Null until the pad joins with its first deliberate input.
             port: port,
-            pinned: _padPorts.isPinned(id),
           );
         })
         .toList(growable: false);
@@ -2137,15 +2136,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   Future<void> _syncControllerAssignments([
     NativeControllerPlayerAssignments? assignments,
   ]) async {
-    if (_readsGamepadsInDart) {
-      // Desktop allocates ports here rather than in the runner: pins first,
-      // then the other pads in the order the platform lists them. Pads may
-      // move, so nothing they held carries over.
-      await _syncDesktopPads();
-      _releaseAllPorts();
-      _padPorts.setAssignments(assignments ?? _controllerAssignments);
-      return;
-    }
     if (!PlatformDetection.isAndroid) return;
     await AndroidGamepadChannel.setControllerAssignments(
       (assignments ?? _controllerAssignments).toJson(),
@@ -3244,7 +3234,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         assignments: _controllerAssignments,
         inputDescriptors: _inputDescriptors,
         gameId: widget.gameId,
-        onAssignmentChanged: PlatformDetection.isAndroid || _readsGamepadsInDart
+        onAssignmentChanged: PlatformDetection.isAndroid
             ? _onControllerAssignmentsChanged
             : null,
         onClose: () => unawaited(_requestControllerMappingClose()),
