@@ -19,6 +19,7 @@ class _FakeItemsApi implements ItemsApi {
   final List<bool?> requestedRecursive = <bool?>[];
   final List<List<String>?> requestedIncludes = <List<String>?>[];
   final List<List<String>?> requestedExcludes = <List<String>?>[];
+  final List<bool?> requestedCollapse = <bool?>[];
 
   @override
   Future<Map<String, dynamic>> getItems({
@@ -72,6 +73,7 @@ class _FakeItemsApi implements ItemsApi {
     requestedRecursive.add(recursive);
     requestedIncludes.add(includeItemTypes);
     requestedExcludes.add(excludeItemTypes);
+    requestedCollapse.add(collapseBoxSetItems);
     if (includeItemTypes?.contains('Folder') ?? false) {
       return <String, dynamic>{
         'Items': [
@@ -118,6 +120,9 @@ class _FakeClient implements MediaServerClient {
 
   @override
   String? get userId => 'user';
+
+  @override
+  ServerType get serverType => ServerType.jellyfin;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -209,6 +214,27 @@ void main() {
 
     expect(vm.sortBy, LibrarySortBy.premiereDate);
     expect(api.requestedSorts.first, 'PremiereDate,SortName');
+  });
+
+  test('a mixed library groups movies into collections in both views', () async {
+    final api = _FakeItemsApi();
+    final prefs = await _prefs();
+    await prefs.set(UserPreferences.groupItemsIntoCollections, true);
+    final vm = await _viewModel(api, prefs: prefs);
+
+    await vm.load();
+    expect(api.requestedCollapse.first, isTrue);
+
+    await vm.setFolderView(false);
+    expect(api.requestedCollapse.last, isTrue);
+  });
+
+  test('a mixed library keeps movies apart while grouping is off', () async {
+    final api = _FakeItemsApi();
+    final vm = await _viewModel(api);
+
+    await vm.load();
+    expect(api.requestedCollapse.first, isFalse);
   });
 
   group('Folder View', () {
