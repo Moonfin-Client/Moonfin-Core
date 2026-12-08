@@ -763,7 +763,11 @@ class Media3VideoView(
         private var bufferAheadDirCleared = false
         // See scheduleVolumeRestoreNudge.
         private const val RESUME_VOLUME_NUDGE_DELAY_MS = 250L
-        private const val RESUME_VOLUME_RESTORE_DELAY_MS = 80L
+        // AudioFlinger only forwards a volume change when its offload loop
+        // happens to sample the track, so a brief step can be missed entirely
+        // and the fade survives the resume (#2689). The step has to stand long
+        // enough for the loop to settle and see it, and 1% is inaudible anyway.
+        private const val RESUME_VOLUME_RESTORE_DELAY_MS = 5_000L
         private const val RESUME_VOLUME_NUDGE_STEP = 0.01f
         // How long a television gets to blank, renegotiate the link and come
         // back before a failure stops counting as part of the mode switch.
@@ -1194,6 +1198,10 @@ class Media3VideoView(
     private val fadesPassthroughOnPause =
         Build.MANUFACTURER == "TCL" && Build.DEVICE == "G10"
     private var resumeNudgeGeneration = 0
+    // The step a nudge left behind while its restore is still pending.
+    private data class StandingVolumeNudge(val base: Float, val stepped: Float)
+    private var standingNudge: StandingVolumeNudge? = null
+    private var resumeVolumeRestore: Runnable? = null
     // Whether the open AudioTrack carries a bitstream rather than decoded PCM.
     private var audioTrackIsPassthrough = false
     private var sessionTunnelingDisabled = Media3Bridge.sessionTunnelingDisabledEnabled()
@@ -2557,8 +2565,9 @@ class Media3VideoView(
      * a plain resume plays silence even though the stream keeps advancing.
      * Changing the volume while the stream is running makes AudioFlinger push a
      * new volume to the output with the fade cleared, which restores the gain. That avoids rebuilding the stream, which is the other
-     * way to fix it but costs a visible loading flash. The step is 1% and lasts
-     * [RESUME_VOLUME_RESTORE_DELAY_MS], so it is inaudible.
+     * way to fix it but costs a visible loading flash. The step is 1%, so it
+     * is inaudible, and it is held for [RESUME_VOLUME_RESTORE_DELAY_MS] so the
+     * offload loop cannot miss it.
      */
     private fun scheduleVolumeRestoreNudge() {
         if (!fadesPassthroughOnPause || !audioTrackIsPassthrough) return
@@ -2576,6 +2585,17 @@ class Media3VideoView(
             ) {
                 return@postDelayed
             }
+            // A rebuffer or a second quick resume can land while the previous
+            // step is still standing. Put that step back before taking a new
+            // one, or the next step starts from the stepped volume: the held
+            // restore no longer matches and the gain drifts 1% down every time.
+            resumeVolumeRestore?.let(mainHandler::removeCallbacks)
+            resumeVolumeRestore = null
+            val standing = standingNudge
+            if (standing != null && player.volume == standing.stepped) {
+                player.volume = standing.base
+            }
+            standingNudge = null
             val volume = player.volume
             if (volume <= 0f) return@postDelayed
             val nudged = if (volume > 0.5f) {
@@ -2584,9 +2604,10 @@ class Media3VideoView(
                 volume + RESUME_VOLUME_NUDGE_STEP
             }
             player.volume = nudged
+            standingNudge = StandingVolumeNudge(volume, nudged)
             // A newer nudge must not skip this restore or the step sticks, and
             // a volume the viewer set in between (a mute) must not be undone.
-            mainHandler.postDelayed({
+            val restore = Runnable {
                 if (player === target &&
                     !isDisposed &&
                     !isPlayerReleased &&
@@ -2594,7 +2615,13 @@ class Media3VideoView(
                 ) {
                     player.volume = volume
                 }
-            }, RESUME_VOLUME_RESTORE_DELAY_MS)
+                if (standingNudge?.stepped == nudged) {
+                    standingNudge = null
+                    resumeVolumeRestore = null
+                }
+            }
+            resumeVolumeRestore = restore
+            mainHandler.postDelayed(restore, RESUME_VOLUME_RESTORE_DELAY_MS)
         }, RESUME_VOLUME_NUDGE_DELAY_MS)
     }
 
