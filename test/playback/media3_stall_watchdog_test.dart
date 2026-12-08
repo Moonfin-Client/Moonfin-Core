@@ -257,6 +257,80 @@ void main() {
     });
   });
 
+  group('a live stream that stops advancing', () {
+    late Media3PlayerBackend backend;
+    late int nowMs;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      final store = PreferenceStore();
+      await store.init();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_control, (_) async => null);
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_events, (_) async => null);
+      backend = Media3PlayerBackend(UserPreferences(store));
+      nowMs = 1000000;
+      backend.watchdogClock = () => nowMs;
+    });
+
+    tearDown(() {
+      backend.dispose();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_control, null);
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_events, null);
+    });
+
+    Future<void> state({
+      required int positionMs,
+      required bool playing,
+      bool buffering = false,
+    }) => _send(<String, dynamic>{
+      'event': 'state',
+      'positionMs': positionMs,
+      'durationMs': 0,
+      'bufferedMs': positionMs + 300,
+      'isPlaying': playing,
+      'isBuffering': buffering,
+      'playWhenReady': true,
+    });
+
+    Future<List<Map<String, dynamic>>> playFrozen({required bool isLive}) async {
+      final errors = <Map<String, dynamic>>[];
+      backend.errorStream.listen(errors.add);
+      await backend.play(<String, dynamic>{
+        'url': 'https://server.test/LiveTv/LiveStreamFiles/abc/stream.ts',
+        'isLive': isLive,
+      });
+      await _send(<String, dynamic>{'event': 'firstFrameRendered'});
+      await state(positionMs: 2310000, playing: true);
+      // Ready and buffering in turns while the position stands still, as
+      // Media3 does once its byte budget is full with no audio queued.
+      for (var i = 0; i < 10; i++) {
+        nowMs += 2000;
+        await state(positionMs: 2310000, playing: i.isEven, buffering: i.isOdd);
+        backend.runWatchdogsForTest();
+      }
+      await pumpEventQueue();
+      return errors;
+    }
+
+    test('fails the stream once so the channel is retuned', () async {
+      final errors = await playFrozen(isLive: true);
+
+      expect(errors, hasLength(1));
+      expect(errors.single['event'], 'error');
+      expect(errors.single['kind'], 'live_playback_frozen');
+    });
+
+    test('leaves a recorded item to the buffering watchdog', () async {
+      final errors = await playFrozen(isLive: false);
+
+      expect(errors, isEmpty);
+    });
+  });
+
   group('the stall payload through the manager', () {
     test('a wedged remote session fails instead of spinning', () async {
       final backend = _ErrorBackend();

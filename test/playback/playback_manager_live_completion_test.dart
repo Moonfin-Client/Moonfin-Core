@@ -118,6 +118,8 @@ class _TestBackend extends Fake implements PlayerBackend {
 
   /// A generic mid-stream source failure, e.g. the HTTP 502 a live direct
   /// play gets when the upstream hiccups.
+  void emitError(Map<String, dynamic> event) => _errors.add(event);
+
   void emitSourceError() => _errors.add(<String, dynamic>{
     'event': 'error',
     'errorCode': 2004,
@@ -627,6 +629,32 @@ void main() {
 
         // A cheap resume, not the terminal step a spent budget would give.
         expect(backend.resumeLiveEdgeCalls, resumesBeforeRetry + 1);
+      } finally {
+        manager.dispose();
+      }
+    });
+
+    test('a channel that played and then froze is retuned', () async {
+      final backend = _TestBackend();
+      final resolver = _TestResolver();
+      final service = _TestService();
+      final clock = _Clock();
+      final manager = _manager(backend, resolver, service, clock);
+      try {
+        await manager.playItems(<dynamic>[_liveChannel]);
+        backend.emitPlaying();
+        await _settle();
+
+        // What the Media3 watchdog sends when the position stops moving.
+        backend.emitError(<String, dynamic>{
+          'event': 'error',
+          'kind': 'live_playback_frozen',
+          'message': 'Live playback stopped advancing',
+        });
+        await _settle();
+
+        expect(backend.resumeLiveEdgeCalls, 1);
+        expect(manager.bringupState.phase, isNot(PlaybackBringupPhase.failed));
       } finally {
         manager.dispose();
       }

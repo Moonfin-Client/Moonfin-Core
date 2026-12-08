@@ -15,6 +15,7 @@ import '../util/trace.dart';
 import 'buffer_ahead.dart';
 import 'device_profile_builder.dart';
 import 'known_defects.dart';
+import 'live_progress_watch.dart';
 import 'media3_letterbox_crop.dart';
 import 'media3_playback_status.dart';
 import 'playback_network_stats.dart';
@@ -241,6 +242,14 @@ class Media3PlayerBackend extends PlayerBackend
   int _bufferingWarnedAtMs = 0;
   int _bufferingNudgedAtMs = 0;
   bool _bufferingFailed = false;
+  final _liveProgress = LiveProgressWatch();
+
+  /// The watchdogs' clock, swapped in tests.
+  @visibleForTesting
+  int Function() watchdogClock = () => DateTime.now().millisecondsSinceEpoch;
+
+  @visibleForTesting
+  void runWatchdogsForTest() => _checkPlaybackWatchdogs();
   bool _sourceIsLive = false;
   bool? _playWhenReady;
   String? _lastFrameRateLine;
@@ -997,6 +1006,7 @@ class Media3PlayerBackend extends PlayerBackend
     _bufferingSinceMs = 0;
     _bufferingNudgedAtMs = 0;
     _bufferingFailed = false;
+    _liveProgress.reset();
     _watchdogTimer ??= Timer.periodic(
       const Duration(seconds: 2),
       (_) => _checkPlaybackWatchdogs(),
@@ -1005,7 +1015,7 @@ class Media3PlayerBackend extends PlayerBackend
 
   void _checkPlaybackWatchdogs() {
     if (_disposed) return;
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final nowMs = watchdogClock();
 
     // Mark when playback actually started so first-frame timing is measured
     // from "playing", not from the load call.
@@ -1073,6 +1083,31 @@ class Media3PlayerBackend extends PlayerBackend
       // a false positive when playback legitimately stops advancing.
       _lastObservedPositionMs = _position.inMilliseconds;
       _lastPositionAdvanceAtMs = nowMs;
+    }
+
+    // Media3 can flip between ready and buffering while nothing plays (seen
+    // with its byte budget full and the audio queue empty), which keeps
+    // resetting every buffering timer. Live is judged by the position alone
+    // and handed to the manager's retune ladder as a stream error.
+    if (_sourceIsLive &&
+        _liveProgress.observe(
+          nowMs: nowMs,
+          positionMs: _position.inMilliseconds,
+          playWhenReady: _playWhenReady,
+          sawFirstFrame: _sawFirstFrame,
+        )) {
+      _diag(
+        'Media3 watchdog: live "$_watchdogItemLabel" stuck at '
+        '${_position.inMilliseconds}ms for ${_liveProgress.windowMs ~/ 1000}s '
+        '(playing=$_isPlaying buffering=$_isBuffering '
+        'ahead=${_bufferedAheadMs}ms), failing the stream',
+        level: LogLevel.warning,
+      );
+      _errorStream.add(<String, dynamic>{
+        'event': 'error',
+        'kind': 'live_playback_frozen',
+        'message': 'Live playback stopped advancing',
+      });
     }
 
     // The watchdogs above all miss a freeze that leaves the player buffering
