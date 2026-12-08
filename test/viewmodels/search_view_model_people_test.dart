@@ -125,12 +125,14 @@ void main() {
     return seerr;
   }
 
+  Future<void> kidsMode(bool on) => GetIt.instance<UserPreferences>().set(
+    UserPreferences.kidsModeEnabled,
+    on,
+  );
+
   test('Kids Mode never searches requests', () {
     fakeAsync((async) {
-      GetIt.instance<UserPreferences>().set(
-        UserPreferences.kidsModeEnabled,
-        true,
-      );
+      kidsMode(true);
       final seerr = seerrAnswering(Future.value(const SeerrDiscoverPage()));
       itemsFor('alien', [('m1', 'Movie')]);
       peopleFor('alien').complete(person('p1'));
@@ -144,6 +146,67 @@ void main() {
       async.flushMicrotasks();
 
       verifyNever(() => seerr.search(any(), limit: any(named: 'limit')));
+      vm.dispose();
+    });
+  });
+
+  test('Seerr from before Kids Mode went on stays hidden', () {
+    fakeAsync((async) {
+      itemsFor('alien', [('m1', 'Movie')]);
+      peopleFor('alien').complete(person('p1'));
+      final page = Completer<SeerrDiscoverPage>();
+      final vm = SearchViewModel(
+        SearchRepository(client),
+        client,
+        seerrRepository: seerrAnswering(page.future),
+      );
+
+      vm.searchImmediate('alien');
+      async.elapse(const Duration(seconds: 1));
+      expect(vm.seerrPending, isTrue);
+
+      var notified = false;
+      vm.addListener(() => notified = true);
+      kidsMode(true);
+      async.flushMicrotasks();
+      expect(notified, isTrue);
+      expect(vm.seerrPending, isFalse);
+
+      page.complete(
+        const SeerrDiscoverPage(results: [SeerrDiscoverItem(id: 7)]),
+      );
+      async.flushMicrotasks();
+
+      expect(vm.seerrResults, isEmpty);
+      vm.dispose();
+    });
+  });
+
+  test('turning Kids Mode off brings Seerr back', () {
+    fakeAsync((async) {
+      kidsMode(true);
+      final seerr = seerrAnswering(
+        Future.value(
+          const SeerrDiscoverPage(results: [SeerrDiscoverItem(id: 7)]),
+        ),
+      );
+      itemsFor('alien', [('m1', 'Movie')]);
+      peopleFor('alien').complete(person('p1'));
+      final vm = SearchViewModel(
+        SearchRepository(client),
+        client,
+        seerrRepository: seerr,
+      );
+
+      vm.searchImmediate('alien');
+      async.flushMicrotasks();
+      expect(vm.seerrResults, isEmpty);
+
+      kidsMode(false);
+      async.flushMicrotasks();
+
+      expect(vm.seerrResults.single.id, 7);
+      expect(groupTypes(vm), ['Movie', 'Person']);
       vm.dispose();
     });
   });
@@ -171,6 +234,7 @@ void main() {
       );
       async.flushMicrotasks();
 
+      expect(vm.seerrPending, isFalse);
       expect(vm.seerrResults.single.id, 7);
       vm.dispose();
     });
@@ -223,6 +287,7 @@ void main() {
       async.flushMicrotasks();
 
       expect(vm.state, SearchState.ready);
+      expect(vm.seerrPending, isFalse);
       expect(vm.seerrResults.single.id, 7);
       vm.dispose();
     });
@@ -254,6 +319,7 @@ void main() {
       );
       async.flushMicrotasks();
 
+      expect(vm.seerrPending, isFalse);
       expect(vm.seerrResults, isEmpty);
       vm.dispose();
     });

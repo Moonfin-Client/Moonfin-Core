@@ -6,7 +6,9 @@ import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/repositories/search_repository.dart';
+import 'package:moonfin/data/repositories/seerr_repository.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
+import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
 import 'package:moonfin/data/viewmodels/search_view_model.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:server_core/server_core.dart';
@@ -17,6 +19,8 @@ class _MockClient extends Mock implements MediaServerClient {}
 class _MockItemsApi extends Mock implements ItemsApi {}
 
 class _MockPluginSync extends Mock implements PluginSyncService {}
+
+class _MockSeerr extends Mock implements SeerrRepository {}
 
 Map<String, dynamic> _answer(List<String> itemIds) => {
   'Ready': true,
@@ -227,6 +231,72 @@ void main() {
 
         expect(vm.smartResults.items.single.id, 's2');
         vm.dispose();
+      });
+    });
+
+    group('Kids Mode', () {
+      Map<String, dynamic> answerWithSeerr() => {
+        ..._answer(['s1']),
+        'Seerr': [
+          {'id': 8844, 'mediaType': 'movie', 'title': 'Jumanji'},
+        ],
+      };
+
+      SearchViewModel withSeerr() {
+        final seerr = _MockSeerr();
+        when(() => seerr.ensureInitialized()).thenAnswer((_) async {});
+        when(() => seerr.isAvailable).thenReturn(true);
+        when(() => seerr.minSearchQueryLength).thenReturn(1);
+        when(
+          () => seerr.search(any(), limit: any(named: 'limit')),
+        ).thenAnswer((_) async => const SeerrDiscoverPage());
+        return SearchViewModel(
+          SearchRepository(client),
+          client,
+          pluginSync: pluginSync,
+          seerrRepository: seerr,
+        );
+      }
+
+      Future<void> kidsMode(bool on) => GetIt.instance<UserPreferences>().set(
+        UserPreferences.kidsModeEnabled,
+        on,
+      );
+
+      test('hides Seerr titles that came back before it went on', () {
+        fakeAsync((async) {
+          smartFor('jim carey mask').complete(answerWithSeerr());
+          final vm = withSeerr();
+
+          vm.searchImmediate('jim carey mask');
+          async.elapse(const Duration(seconds: 2));
+          expect(vm.smartResults.seerr.single.id, 8844);
+
+          kidsMode(true);
+          async.flushMicrotasks();
+
+          expect(vm.smartResults.seerr, isEmpty);
+          expect(vm.smartResults.items.single.id, 's1');
+          vm.dispose();
+        });
+      });
+
+      test('brings Seerr titles back when it goes off', () {
+        fakeAsync((async) {
+          kidsMode(true);
+          smartFor('jim carey mask').complete(answerWithSeerr());
+          final vm = withSeerr();
+
+          vm.searchImmediate('jim carey mask');
+          async.elapse(const Duration(seconds: 2));
+          expect(vm.smartResults.seerr, isEmpty);
+
+          kidsMode(false);
+          async.elapse(const Duration(seconds: 2));
+
+          expect(vm.smartResults.seerr.single.id, 8844);
+          vm.dispose();
+        });
       });
     });
 
