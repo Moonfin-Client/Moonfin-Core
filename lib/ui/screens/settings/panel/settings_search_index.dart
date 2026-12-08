@@ -636,6 +636,11 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         'leanback',
         'force',
       ]),
+    if (AppIconService.isAvailable)
+      style.leaf('app_icon', l10n.appIcon, keywords: [
+        'home screen',
+        'logo',
+      ]),
     themes.screen(keywords: ['theme', 'color scheme', 'glass', 'neon']),
     if (AppColorScheme.isGlass ||
         AppColorScheme.navSurface == ThemeNavSurface.glass)

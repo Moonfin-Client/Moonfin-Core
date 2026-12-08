@@ -112,6 +112,7 @@ class _AppearanceScreenState extends State<_AppearanceScreen> {
                       InterfaceStyle.material => l10n.interfaceStyleMaterial,
                     },
                   ),
+                  if (AppIconService.isAvailable) const _AppIconPickerTile(),
                   _TvSettingsListTile(
                     leading: const Icon(Icons.palette_outlined),
                     title: Text(l10n.settingsAppearanceTheme),

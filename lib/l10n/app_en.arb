@@ -695,6 +695,58 @@
   "@interfaceStyleSubtitle": {
     "description": "Explanation under the interface style setting"
   },
+  "appIcon": "App Icon",
+  "@appIcon": {
+    "description": "Setting on iPhone, iPad and Apple TV that picks which icon Moonfin shows on the home screen"
+  },
+  "appIconClassic": "Classic",
+  "@appIconClassic": {
+    "description": "Name of the default app icon, the logo on black"
+  },
+  "appIconDeepSea": "Deep Sea",
+  "@appIconDeepSea": {
+    "description": "Name of an app icon with the logo on dark navy blue, like the deep ocean"
+  },
+  "appIconPearl": "Pearl",
+  "@appIconPearl": {
+    "description": "Name of an app icon with the logo on white, named after the gem"
+  },
+  "appIconAurora": "Aurora",
+  "@appIconAurora": {
+    "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
+  },
+  "appIconDusk": "Dusk",
+  "@appIconDusk": {
+    "description": "Name of an app icon with a white logo on deep purple, like the sky after sunset"
+  },
+  "appIconEmber": "Ember",
+  "@appIconEmber": {
+    "description": "Name of an app icon with a gold to pink logo on warm black, like glowing coals"
+  },
+  "appIconLagoon": "Lagoon",
+  "@appIconLagoon": {
+    "description": "Name of an app icon with a white logo on teal and cyan, like shallow tropical water"
+  },
+  "appIconGilded": "Gilded",
+  "@appIconGilded": {
+    "description": "Name of an app icon with a gold logo on dark ink, meaning covered in gold"
+  },
+  "appIconNeon": "Neon",
+  "@appIconNeon": {
+    "description": "Name of an app icon drawing the logo as glowing pink and cyan neon tubes on black"
+  },
+  "appIconGraphite": "Graphite",
+  "@appIconGraphite": {
+    "description": "Name of an app icon with a silver logo on dark gray, named after the gray mineral"
+  },
+  "appIconBlossom": "Blossom",
+  "@appIconBlossom": {
+    "description": "Name of an app icon with a white logo on peach and pink, like flower petals"
+  },
+  "appIconStarlight": "Starlight",
+  "@appIconStarlight": {
+    "description": "Name of an app icon with a white logo under a navy night sky with stars"
+  },
   "interfaceStyleAutomatic": "Automatic",
   "@interfaceStyleAutomatic": {
     "description": "Interface style option: follow the platform"
