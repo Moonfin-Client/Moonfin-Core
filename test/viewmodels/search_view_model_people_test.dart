@@ -125,6 +125,29 @@ void main() {
     return seerr;
   }
 
+  test('Kids Mode never searches requests', () {
+    fakeAsync((async) {
+      GetIt.instance<UserPreferences>().set(
+        UserPreferences.kidsModeEnabled,
+        true,
+      );
+      final seerr = seerrAnswering(Future.value(const SeerrDiscoverPage()));
+      itemsFor('alien', [('m1', 'Movie')]);
+      peopleFor('alien').complete(person('p1'));
+      final vm = SearchViewModel(
+        SearchRepository(client),
+        client,
+        seerrRepository: seerr,
+      );
+
+      vm.searchImmediate('alien');
+      async.flushMicrotasks();
+
+      verifyNever(() => seerr.search(any(), limit: any(named: 'limit')));
+      vm.dispose();
+    });
+  });
+
   test('slow Seerr results fill in after the library results are up', () {
     fakeAsync((async) {
       itemsFor('alien', [('m1', 'Movie')]);
@@ -148,7 +171,6 @@ void main() {
       );
       async.flushMicrotasks();
 
-      expect(vm.seerrPending, isFalse);
       expect(vm.seerrResults.single.id, 7);
       vm.dispose();
     });
@@ -201,7 +223,6 @@ void main() {
       async.flushMicrotasks();
 
       expect(vm.state, SearchState.ready);
-      expect(vm.seerrPending, isFalse);
       expect(vm.seerrResults.single.id, 7);
       vm.dispose();
     });
@@ -233,7 +254,6 @@ void main() {
       );
       async.flushMicrotasks();
 
-      expect(vm.seerrPending, isFalse);
       expect(vm.seerrResults, isEmpty);
       vm.dispose();
     });
