@@ -626,7 +626,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         subtitle: l10n.gamepadNavigationDescription,
         keywords: ['gamepad', 'controller', 'input'],
       ),
-    if (liveTvOnAnyServer)
+    if (activeServerSupports((features) => features.supportsLiveTv))
       style.leaf(
         'live_tv_category_display',
         l10n.liveTvCategoryDisplay,

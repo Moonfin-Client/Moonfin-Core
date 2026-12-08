@@ -96,7 +96,7 @@ class _AppearanceScreenState extends State<_AppearanceScreen> {
                       const _DetailsScreenSettingsScreen(),
                     ),
                   ),
-                  if (liveTvOnAnySignedInServer())
+                  if (activeServerSupports((features) => features.supportsLiveTv))
                     EnumPreferenceTile<LiveTvCategoryDisplay>(
                       preference: UserPreferences.liveTvCategoryDisplay,
                       title: l10n.liveTvCategoryDisplay,

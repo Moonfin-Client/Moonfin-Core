@@ -20,6 +20,7 @@ class GuideFilterPicker extends StatefulWidget {
   const GuideFilterPicker({
     super.key,
     required this.vm,
+    required this.includeGroups,
     required this.includeCategories,
     required this.filterLabel,
     required this.sidePanel,
@@ -27,7 +28,8 @@ class GuideFilterPicker extends StatefulWidget {
   });
 
   final LiveTvGuideViewModel vm;
-  final bool includeCategories;
+  final bool includeGroups;
+  final bool Function() includeCategories;
   final String Function(GuideFilter) filterLabel;
   final bool sidePanel;
   final VoidCallback? onDirectionalClose;
@@ -59,6 +61,18 @@ class _GuideFilterPickerState extends State<GuideFilterPicker> {
       if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
       _focusRow(widget.vm.filterChoice);
     });
+  }
+
+  @override
+  void didUpdateWidget(GuideFilterPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final focused = _focusedRow.value;
+    if (focused == null) return;
+    final (filter, group) = focused;
+    if ((group != null && !widget.includeGroups) ||
+        (filter.isProgrammeCategory && !widget.includeCategories())) {
+      _searchFocus.requestFocus();
+    }
   }
 
   void _focusRow(_RowId id) {
@@ -123,11 +137,13 @@ class _GuideFilterPickerState extends State<GuideFilterPicker> {
       if (rows.length == start + 1) rows.removeLast();
     }
 
-    addSection(
-      l10n.liveTvChannelGroups,
-      widget.vm.availableGroups.map((g) => (GuideFilter.all, g)),
-    );
-    if (widget.includeCategories) {
+    if (widget.includeGroups) {
+      addSection(
+        l10n.liveTvChannelGroups,
+        widget.vm.availableGroups.map((g) => (GuideFilter.all, g)),
+      );
+    }
+    if (widget.includeCategories()) {
       addSection(
         l10n.liveTvProgrammeCategories,
         widget.vm.availableProgrammeCategories.map((f) => (f, null)),
@@ -182,22 +198,27 @@ class _GuideFilterPickerState extends State<GuideFilterPicker> {
             MediaQuery.paddingOf(context).vertical - topPadding)
         .clamp(0.0, double.infinity);
     final headerOnly = compact && availableHeight < kMinInteractiveDimension;
-    final search = LocalSearchField(
-      key: _searchFieldKey,
-      controller: _search,
-      focusNode: _searchFocus,
-      compact: compact,
-      hint: widget.includeCategories
-          ? l10n.guideSearchGroupsAndCategories
-          : l10n.guideSearchGroups,
-      onChanged: (value) {
-        setState(() => _query = value.trim().toLowerCase());
-        if (_scroll?.hasClients == true) {
-          _scroll!.jumpTo(0);
-        } else {
-          _resetScrollOnAttach = true;
-        }
-      },
+    final search = ListenableBuilder(
+      listenable: widget.vm,
+      builder: (context, _) => LocalSearchField(
+        key: _searchFieldKey,
+        controller: _search,
+        focusNode: _searchFocus,
+        compact: compact,
+        hint: !widget.includeGroups || widget.vm.availableGroups.isEmpty
+            ? l10n.search
+            : widget.includeCategories()
+                ? l10n.guideSearchGroupsAndCategories
+                : l10n.guideSearchGroups,
+        onChanged: (value) {
+          setState(() => _query = value.trim().toLowerCase());
+          if (_scroll?.hasClients == true) {
+            _scroll!.jumpTo(0);
+          } else {
+            _resetScrollOnAttach = true;
+          }
+        },
+      ),
     );
     final header = Row(
       children: [
