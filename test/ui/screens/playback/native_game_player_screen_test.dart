@@ -180,6 +180,8 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
   int analogPortQueries = 0;
   final padStates = <List<int>>[];
   final inputMasks = <int>[];
+  final inputs = <List<int>>[];
+  final pulses = <List<int>>[];
 
   @override
   Stream<Map<String, dynamic>> get events => _eventsController.stream;
@@ -299,10 +301,18 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
   @override
   Future<void> setFastForward(int factor) async {}
   @override
-  Future<void> pulseButton(int index, {int durationMs = 150}) async {}
+  Future<void> pulseButton(
+    int index, {
+    int durationMs = 150,
+    int port = 0,
+  }) async {
+    pulses.add([port, index]);
+  }
+
   @override
   Future<void> setInput(int port, int mask) async {
     inputMasks.add(mask);
+    inputs.add([port, mask]);
   }
   @override
   Future<List<GameCoreOption>> getOptions() async => options;
@@ -422,6 +432,7 @@ void main() {
       Future<void> Function() check, {
       TargetPlatform target = TargetPlatform.windows,
       GamepadPlatform gamepads = GamepadPlatform.windows,
+      List<String> pads = const [],
     }) async {
       debugDefaultTargetPlatformOverride = target;
       final previousNormalizer = Gamepads.normalizer;
@@ -429,7 +440,11 @@ void main() {
       const channel = MethodChannel('xyz.luan/gamepads');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (call) async {
-            if (call.method == 'listGamepads') return <Object?>[];
+            if (call.method == 'listGamepads') {
+              return [
+                for (final pad in pads) {'id': pad, 'name': 'Pad $pad'},
+              ];
+            }
             return null;
           });
       try {
@@ -481,6 +496,34 @@ void main() {
       }
     }
 
+    Future<void> button(
+      WidgetTester tester,
+      String pad,
+      String key, {
+      required bool pressed,
+    }) async {
+      GamepadsPlatformInterface.instance.emitGamepadEvent(
+        GamepadEvent(
+          gamepadId: pad,
+          timestamp: 0,
+          type: KeyType.button,
+          key: key,
+          value: pressed ? 1 : 0,
+        ),
+      );
+      await tester.pump();
+    }
+
+    /// A pad gets a player with its first deliberate input; a tap is one.
+    Future<void> join(
+      WidgetTester tester,
+      String pad, {
+      String key = 'a',
+    }) async {
+      await button(tester, pad, key, pressed: true);
+      await button(tester, pad, key, pressed: false);
+    }
+
     Future<void> axis(
       WidgetTester tester,
       String pad,
@@ -505,7 +548,8 @@ void main() {
       player.analogPorts = 1;
       await withWindowsPlayer(tester, () async {
         expect(player.analogPortQueries, 1);
-        // The first pad can become active with a small analog movement.
+        // Once the pad has joined, small analog movements count.
+        await join(tester, '0');
         await axis(tester, '0', 'leftThumbstickX', .1);
         expect(player.padStates.last, [0, 2675, 0, 0, 0]);
         await axis(tester, '0', 'leftThumbstickX', 0);
@@ -531,6 +575,7 @@ void main() {
         tester,
         () async {
           // Linux reports up as negative on raw axis 1.
+          await join(tester, '0', key: '0');
           await axis(tester, '0', '1', -32768);
           expect(player.padStates.last, [0, 0, -32767, 0, 0]);
           expect(player.inputMasks.last, 0);
@@ -540,21 +585,34 @@ void main() {
       );
     });
 
-    testWidgets('a centered idle pad does not claim the sticks', (
+    testWidgets('a pad plays once it joins, and resting axes never join', (
       tester,
     ) async {
-      player.analogPorts = 1;
+      player.analogPorts = 3;
       await withWindowsPlayer(
         tester,
         () async {
-          // A pad plugged in mid-game reports its resting axes, and Linux
-          // turns a raw 0 into a tiny non-zero value.
+          final before = player.padStates.length;
+          // joydev also lists devices that are not gamepads, like Sunshine's
+          // absolute mouse. A first report is only a baseline, wherever it
+          // rests, so listing it or reading it never makes it Player 1.
+          await axis(tester, '9', '0', 32767);
+          // Linux turns a raw 0 into a tiny non-zero value, and sticks drift;
+          // neither is half travel.
           await axis(tester, '0', '0', 0);
+          await axis(tester, '0', '0', 6553);
+          expect(player.padStates.length, before);
+
+          await join(tester, '1', key: '0');
           await axis(tester, '1', '0', 6553);
           expect(player.padStates.last, [0, 6018, 0, 0, 0]);
+          // A deliberate push joins as well, and takes the next player.
+          await axis(tester, '0', '0', 32767);
+          expect(player.padStates.last, [1, 32767, 0, 0, 0]);
         },
         target: TargetPlatform.linux,
         gamepads: GamepadPlatform.linux,
+        pads: ['9', '0', '1'],
       );
     });
 
@@ -563,6 +621,7 @@ void main() {
     ) async {
       await withWindowsPlayer(tester, () async {
         expect(player.analogPortQueries, 1);
+        await join(tester, '0');
         await axis(tester, '0', 'leftThumbstickY', 1);
         expect(player.padStates.last, [0, 0, 0, 0, 0]);
         expect(player.inputMasks.last, 1 << 4);
@@ -576,48 +635,83 @@ void main() {
       });
     });
 
-    for (final analog in [true, false]) {
-      testWidgets('idle pads preserve active input (analog: $analog)', (
-        tester,
-      ) async {
-        player.analogPorts = analog ? 1 : 0;
-        await withWindowsPlayer(tester, () async {
-          await axis(tester, '0', 'leftThumbstickX', 1);
-          await axis(tester, '0', 'rightThumbstickY', 1);
-          final held = [0, analog ? 32767 : 0, 0, 0, -32767];
-          expect(player.padStates.last, held);
-          expect(player.inputMasks.last, analog ? 0 : 1 << 7);
-          final count = player.padStates.length;
-          for (final key in [
-            'leftThumbstickX',
-            'leftThumbstickY',
-            'rightThumbstickX',
-            'rightThumbstickY',
-          ]) {
-            for (final drift in [.004, .03, .1, -.1, .49, 0.0]) {
-              await axis(tester, '1', key, drift);
-              expect(player.padStates.length, count);
-              expect(player.padStates.last, held);
-              expect(player.inputMasks.last, analog ? 0 : 1 << 7);
-            }
-          }
+    testWidgets('each pad plays as its own player', (tester) async {
+      player.analogPorts = 3;
+      await withWindowsPlayer(tester, () async {
+        await button(tester, '0', 'a', pressed: true);
+        expect(player.inputs.last, [0, 1 << 0]);
+        await button(tester, '1', 'b', pressed: true);
+        expect(player.inputs.last, [1, 1 << 8]);
+        await button(tester, '0', 'a', pressed: false);
+        expect(player.inputs.last, [0, 0]);
 
-          // The active pad must still be able to release its own stick.
-          await axis(tester, '0', 'leftThumbstickX', 0);
-          expect(player.padStates.last, [0, 0, 0, 0, -32767]);
-          expect(player.inputMasks.last, 0);
+        // Sticks too: the second pad's stick reaches Player 2 only, and each
+        // pad releases its own.
+        await axis(tester, '1', 'leftThumbstickX', 1);
+        expect(player.padStates.last, [1, 32767, 0, 0, 0]);
+        await axis(tester, '0', 'rightThumbstickY', 1);
+        expect(player.padStates.last, [0, 0, 0, 0, -32767]);
+        await axis(tester, '1', 'leftThumbstickX', 0);
+        expect(player.padStates.last, [1, 0, 0, 0, 0]);
+        expect(player.padStates.where((s) => s[0] == 0 && s[1] != 0), isEmpty);
+      }, pads: ['0', '1']);
+    });
 
-          // Exactly 50% movement can take port 0 without mixing pad axes.
-          await axis(tester, '1', 'leftThumbstickY', -.5);
-          final switched = [0, 0, analog ? 16049 : 0, 0, 0];
-          expect(player.padStates.last, switched);
-          expect(player.inputMasks.last, analog ? 0 : 1 << 5);
-          await axis(tester, '0', 'rightThumbstickY', 0);
-          expect(player.padStates.last, switched);
-          expect(player.inputMasks.last, analog ? 0 : 1 << 5);
-        });
-      });
-    }
+    testWidgets('a quick Start reaches the player who pressed it', (
+      tester,
+    ) async {
+      await withWindowsPlayer(tester, () async {
+        await join(tester, '0');
+        await button(tester, '1', 'menu', pressed: true);
+        await button(tester, '1', 'menu', pressed: false);
+        expect(player.pulses.last, [1, 3]);
+        await button(tester, '0', 'menu', pressed: true);
+        await button(tester, '0', 'menu', pressed: false);
+        expect(player.pulses.last, [0, 3]);
+      }, pads: ['0', '1']);
+    });
+
+    testWidgets('a pad that disconnects lets go of its player', (tester) async {
+      player.analogPorts = 3;
+      final pads = ['0', '1'];
+      await withWindowsPlayer(tester, () async {
+        await join(tester, '0');
+        await button(tester, '1', 'b', pressed: true);
+        await axis(tester, '1', 'leftThumbstickX', 1);
+        pads.remove('1');
+        GamepadsPlatformInterface.instance.emitGamepadConnectionEvent(
+          GamepadConnectionEvent(
+            gamepadId: '1',
+            name: 'Pad 1',
+            type: GamepadConnectionEventType.disconnected,
+          ),
+        );
+        await tester.pump();
+        expect(player.padStates.last, [1, 0, 0, 0, 0]);
+        expect(player.inputs.last, [1, 0]);
+
+        // The next pad takes the free player; Player 1 never moved.
+        pads.add('2');
+        await button(tester, '2', 'a', pressed: true);
+        expect(player.inputs.last, [1, 1 << 0]);
+        await button(tester, '0', 'a', pressed: true);
+        expect(player.inputs.last, [0, 1 << 0]);
+      }, pads: pads);
+    });
+
+    testWidgets('a saved player assignment beats discovery order', (
+      tester,
+    ) async {
+      gamesApi.saves['moonfin-native-controller-players'] = utf8.encode(
+        '{"players":{"1":"pad:1"}}',
+      );
+      await withWindowsPlayer(tester, () async {
+        await button(tester, '1', 'a', pressed: true);
+        expect(player.inputs.last, [0, 1 << 0]);
+        await button(tester, '0', 'a', pressed: true);
+        expect(player.inputs.last, [1, 1 << 0]);
+      }, pads: ['0', '1']);
+    });
   });
 
   // The warning exists to point at a BETTER option going unused, not at an
