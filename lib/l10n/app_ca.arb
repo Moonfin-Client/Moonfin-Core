@@ -19393,44 +19393,6 @@
             }
         }
     },
-    "absApiKey": "Clau de l'API",
-    "@absApiKey": {
-        "description": "Audiobookshelf sign-in: the button and field for signing in with an API key instead of a password"
-    },
-    "absApiKeyHint": "Crea'n una a Audiobookshelf a Settings > API Keys i enganxa-la aquí.",
-    "@absApiKeyHint": {
-        "description": "Audiobookshelf sign-in: where the API key comes from. Settings and API Keys are the names of pages in Audiobookshelf's web app"
-    },
-    "absOpenId": "OpenID",
-    "@absOpenId": {
-        "description": "Audiobookshelf sign-in: the OpenID button, when the server gives it no label of its own. OpenID is a product name"
-    },
-    "absOpenIdIntro": "Inicia la sessió a la pàgina d'inici de sessió del teu servidor, al navegador. Moonfin acaba d'iniciar la sessió quan la pàgina et torna a l'app.",
-    "@absOpenIdIntro": {
-        "description": "Audiobookshelf sign-in: what happens when signing in with OpenID"
-    },
-    "absOpenIdWaiting": "Acaba d'iniciar la sessió a la pàgina que s'ha obert al navegador.",
-    "@absOpenIdWaiting": {
-        "description": "Audiobookshelf sign-in: shown while Moonfin waits for the browser to come back from the OpenID sign-in page"
-    },
-    "absOpenIdOpen": "Obre la pàgina d'inici de sessió",
-    "@absOpenIdOpen": {
-        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page in the browser"
-    },
-    "absOpenIdOpenAgain": "Torna-la a obrir",
-    "@absOpenIdOpenAgain": {
-        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page again, after it was opened once"
-    },
-    "absOpenIdRedirectRefused": "Audiobookshelf no ha acceptat l'adreça d'inici de sessió de Moonfin. Un administrador ha d'afegir {address} a Allowed Mobile Redirect URIs, a la configuració d'autenticació d'Audiobookshelf.",
-    "@absOpenIdRedirectRefused": {
-        "description": "Audiobookshelf sign-in: the server refused the address OpenID sign-in returns to. Allowed Mobile Redirect URIs is the name of a setting in Audiobookshelf",
-        "placeholders": {
-            "address": {
-                "type": "String",
-                "example": "moonfin://oauth"
-            }
-        }
-    },
     "playerSwipeSeek": "Llisca per avançar o retrocedir",
     "@playerSwipeSeek": {
         "description": "Setting that lets a sideways swipe on the video move playback back or ahead"

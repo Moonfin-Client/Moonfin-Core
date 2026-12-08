@@ -152,8 +152,7 @@ class MultiServerRepository {
             activeServerId != null &&
             server.id != activeServerId &&
             (server.serverType == ServerType.jellyfin ||
-                server.serverType == ServerType.emby ||
-                server.serverType == ServerType.audiobookshelf);
+                server.serverType == ServerType.emby);
         if (server.id == activeServerId &&
             activeUser != null &&
             activeUser.accessToken.isNotEmpty) {

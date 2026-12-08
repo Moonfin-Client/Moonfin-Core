@@ -43,7 +43,6 @@ List the key changes included in this PR.
 - [ ] Emby
 - [ ] Plex
 - [ ] Silo
-- [ ] Audiobookshelf
 - [ ] Not server-specific
 
 ## Testing

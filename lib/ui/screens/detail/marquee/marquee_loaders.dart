@@ -182,8 +182,7 @@ Future<List<AggregatedItem>> _seriesBooks(
   MediaServerClient client,
   AggregatedItem book,
 ) async {
-  // A server that names the series by id (Audiobookshelf) lists its books
-  // in order under it.
+  // A server that names the series by id lists its books in order under it.
   if (book.seriesId case final seriesId?) {
     try {
       final data = await client.itemsApi.getItems(parentId: seriesId);

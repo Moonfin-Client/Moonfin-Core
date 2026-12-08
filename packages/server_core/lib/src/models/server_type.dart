@@ -2,8 +2,7 @@ enum ServerType {
   jellyfin,
   emby,
   plex,
-  silo,
-  audiobookshelf;
+  silo;
 
   /// The query parameter that carries the access token on media URLs.
   ///
@@ -17,7 +16,6 @@ enum ServerType {
     ServerType.emby => 'api_key',
     ServerType.plex => 'X-Plex-Token',
     ServerType.silo => 'token',
-    ServerType.audiobookshelf => 'token',
   };
 
   /// Emby has no Drop subtitle method and rejects a stream request naming it.
@@ -33,7 +31,6 @@ enum ServerType {
     ServerType.emby => 'Emby',
     ServerType.plex => 'Plex',
     ServerType.silo => 'Silo',
-    ServerType.audiobookshelf => 'Audiobookshelf',
   };
 
   /// Classifies a server from its product name, then its version.
@@ -46,7 +43,6 @@ enum ServerType {
     if (productName != null) {
       final lower = productName.toLowerCase();
       if (lower.contains('silo')) return ServerType.silo;
-      if (lower.contains('audiobookshelf')) return ServerType.audiobookshelf;
       if (lower.contains('jellyfin')) return ServerType.jellyfin;
       if (lower.contains('emby')) return ServerType.emby;
     }

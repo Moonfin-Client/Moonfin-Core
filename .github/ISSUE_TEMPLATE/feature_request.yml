@@ -52,7 +52,6 @@ body:
         - Emby
         - Plex
         - Silo
-        - Audiobookshelf
         - All / Not server-specific
     validations:
       required: true

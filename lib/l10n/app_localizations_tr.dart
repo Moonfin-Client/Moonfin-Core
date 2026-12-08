@@ -69,35 +69,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get absApiKey => 'API Anahtarı';
-
-  @override
-  String get absApiKeyHint =>
-      'Audiobookshelf\'te Ayarlar > API Anahtarları bölümünden bir anahtar oluşturun, ardından buraya yapıştırın.';
-
-  @override
-  String get absOpenId => 'OpenID';
-
-  @override
-  String get absOpenIdIntro =>
-      'Tarayıcıda sunucunuzun oturum açma sayfasından oturum açın. Sayfa sizi geri yönlendirdiğinde Moonfin oturum açma işlemini tamamlar.';
-
-  @override
-  String get absOpenIdWaiting =>
-      'Tarayıcınızda açılan sayfada oturum açma işlemini tamamlayın.';
-
-  @override
-  String get absOpenIdOpen => 'Oturum Açma Sayfasını Aç';
-
-  @override
-  String get absOpenIdOpenAgain => 'Tekrar Aç';
-
-  @override
-  String absOpenIdRedirectRefused(String address) {
-    return 'Audiobookshelf, Moonfin\'in oturum açma adresini kabul etmedi. Bir yöneticinin $address adresini Audiobookshelf\'in Kimlik Doğrulama ayarlarındaki İzin Verilen Mobil Yönlendirme URI\'leri (Allowed Mobile Redirect URIs) alanına eklemesi gerekiyor.';
-  }
-
-  @override
   String get quickConnect => 'Hızlı Bağlantı';
 
   @override

@@ -10454,18 +10454,6 @@
             }
         }
     },
-    "absApiKey": "API raktas",
-    "@absApiKey": {
-        "description": "Audiobookshelf sign-in: the button and field for signing in with an API key instead of a password"
-    },
-    "absOpenIdOpenAgain": "Atidaryti dar kartą",
-    "@absOpenIdOpenAgain": {
-        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page again, after it was opened once"
-    },
-    "absOpenIdOpen": "Atidaryti prisijungimo puslapį",
-    "@absOpenIdOpen": {
-        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page in the browser"
-    },
     "gameSavingBeforeExit": "Išsaugoma…",
     "@gameSavingBeforeExit": {
         "description": "Shown over the paused game while it saves on the way out"

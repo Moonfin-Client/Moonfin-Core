@@ -19377,44 +19377,6 @@
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
     },
-    "absApiKey": "API Anahtarı",
-    "@absApiKey": {
-        "description": "Audiobookshelf sign-in: the button and field for signing in with an API key instead of a password"
-    },
-    "absApiKeyHint": "Audiobookshelf'te Ayarlar > API Anahtarları bölümünden bir anahtar oluşturun, ardından buraya yapıştırın.",
-    "@absApiKeyHint": {
-        "description": "Audiobookshelf sign-in: where the API key comes from. Settings and API Keys are the names of pages in Audiobookshelf's web app"
-    },
-    "absOpenId": "OpenID",
-    "@absOpenId": {
-        "description": "Audiobookshelf sign-in: the OpenID button, when the server gives it no label of its own. OpenID is a product name"
-    },
-    "absOpenIdIntro": "Tarayıcıda sunucunuzun oturum açma sayfasından oturum açın. Sayfa sizi geri yönlendirdiğinde Moonfin oturum açma işlemini tamamlar.",
-    "@absOpenIdIntro": {
-        "description": "Audiobookshelf sign-in: what happens when signing in with OpenID"
-    },
-    "absOpenIdWaiting": "Tarayıcınızda açılan sayfada oturum açma işlemini tamamlayın.",
-    "@absOpenIdWaiting": {
-        "description": "Audiobookshelf sign-in: shown while Moonfin waits for the browser to come back from the OpenID sign-in page"
-    },
-    "absOpenIdOpen": "Oturum Açma Sayfasını Aç",
-    "@absOpenIdOpen": {
-        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page in the browser"
-    },
-    "absOpenIdOpenAgain": "Tekrar Aç",
-    "@absOpenIdOpenAgain": {
-        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page again, after it was opened once"
-    },
-    "absOpenIdRedirectRefused": "Audiobookshelf, Moonfin'in oturum açma adresini kabul etmedi. Bir yöneticinin {address} adresini Audiobookshelf'in Kimlik Doğrulama ayarlarındaki İzin Verilen Mobil Yönlendirme URI'leri (Allowed Mobile Redirect URIs) alanına eklemesi gerekiyor.",
-    "@absOpenIdRedirectRefused": {
-        "description": "Audiobookshelf sign-in: the server refused the address OpenID sign-in returns to. Allowed Mobile Redirect URIs is the name of a setting in Audiobookshelf",
-        "placeholders": {
-            "address": {
-                "type": "String",
-                "example": "moonfin://oauth"
-            }
-        }
-    },
     "liveTvWatchFromStart": "Baştan izle",
     "@liveTvWatchFromStart": {
         "description": "Button label, shown when tuning to a channel whose current program is being recorded, that plays the recording from its beginning instead of the live channel"

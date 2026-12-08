@@ -69,35 +69,6 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get absApiKey => 'Clau de l\'API';
-
-  @override
-  String get absApiKeyHint =>
-      'Crea\'n una a Audiobookshelf a Settings > API Keys i enganxa-la aquí.';
-
-  @override
-  String get absOpenId => 'OpenID';
-
-  @override
-  String get absOpenIdIntro =>
-      'Inicia la sessió a la pàgina d\'inici de sessió del teu servidor, al navegador. Moonfin acaba d\'iniciar la sessió quan la pàgina et torna a l\'app.';
-
-  @override
-  String get absOpenIdWaiting =>
-      'Acaba d\'iniciar la sessió a la pàgina que s\'ha obert al navegador.';
-
-  @override
-  String get absOpenIdOpen => 'Obre la pàgina d\'inici de sessió';
-
-  @override
-  String get absOpenIdOpenAgain => 'Torna-la a obrir';
-
-  @override
-  String absOpenIdRedirectRefused(String address) {
-    return 'Audiobookshelf no ha acceptat l\'adreça d\'inici de sessió de Moonfin. Un administrador ha d\'afegir $address a Allowed Mobile Redirect URIs, a la configuració d\'autenticació d\'Audiobookshelf.';
-  }
-
-  @override
   String get quickConnect => 'Quick Connect';
 
   @override

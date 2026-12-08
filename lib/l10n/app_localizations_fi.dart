@@ -69,35 +69,6 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get absApiKey => 'API Avain';
-
-  @override
-  String get absApiKeyHint =>
-      'Luo avain Audiobookshelf-palvelun Asetukset > API-avaimet -kohdassa ja liitä se sitten tähän.';
-
-  @override
-  String get absOpenId => 'OpenID';
-
-  @override
-  String get absOpenIdIntro =>
-      'Kirjaudu sisään selaimessa palvelimesi kirjautumissivulla. Moonfin viimeistelee kirjautumisen, kun sivu ohjaa sinut takaisin.';
-
-  @override
-  String get absOpenIdWaiting =>
-      'Viimeistele kirjautuminen selaimessasi avautuneella sivulla.';
-
-  @override
-  String get absOpenIdOpen => 'Avaa kirjautumissivu';
-
-  @override
-  String get absOpenIdOpenAgain => 'Avaa se uudelleen';
-
-  @override
-  String absOpenIdRedirectRefused(String address) {
-    return 'Audiobookshelf ei hyväksynyt Moonfinin kirjautumisosoitetta. Järjestelmänvalvojan on lisättävä $address Audiobookshelf-palvelun todennusasetusten ”Sallitut mobiili-uudelleenohjaus-URI:t” -kohtaan.';
-  }
-
-  @override
   String get quickConnect => 'Pikayhdistys';
 
   @override

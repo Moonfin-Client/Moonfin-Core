@@ -89,8 +89,7 @@ jobs:
               ['Jellyfin', /\bJellyfin\b/i],
               ['Emby', /\bEmby\b/i],
               ['Plex', /\bPlex\b/i],
-              ['Silo', /\bSilo\b/i],
-              ['Audiobookshelf', /\bAudiobookshelf\b/i]
+              ['Silo', /\bSilo\b/i]
             ];
 
             const TYPES = [

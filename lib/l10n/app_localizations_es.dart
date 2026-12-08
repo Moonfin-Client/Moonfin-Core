@@ -69,35 +69,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get absApiKey => 'API Key';
-
-  @override
-  String get absApiKeyHint =>
-      'Make one in Audiobookshelf under Settings > API Keys, then paste it here.';
-
-  @override
-  String get absOpenId => 'OpenID';
-
-  @override
-  String get absOpenIdIntro =>
-      'Sign in on your server\'s sign-in page in the browser. Moonfin finishes signing in once the page sends you back.';
-
-  @override
-  String get absOpenIdWaiting =>
-      'Finish signing in on the page that opened in your browser.';
-
-  @override
-  String get absOpenIdOpen => 'Open Sign-in Page';
-
-  @override
-  String get absOpenIdOpenAgain => 'Open It Again';
-
-  @override
-  String absOpenIdRedirectRefused(String address) {
-    return 'Audiobookshelf didn\'t accept Moonfin\'s sign-in address. An admin has to add $address to Allowed Mobile Redirect URIs in Audiobookshelf\'s authentication settings.';
-  }
-
-  @override
   String get quickConnect => 'Quick Connect';
 
   @override
@@ -28013,35 +27984,6 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   @override
   String connectingToServer(String serverName) {
     return 'Conectando a $serverName';
-  }
-
-  @override
-  String get absApiKey => 'Clave de API';
-
-  @override
-  String get absApiKeyHint =>
-      'Creá una en Audiobookshelf en Configuración > Claves de API y pegala acá.';
-
-  @override
-  String get absOpenId => 'OpenID';
-
-  @override
-  String get absOpenIdIntro =>
-      'Iniciá sesión en la página de acceso de tu servidor en el navegador. Moonfin termina de iniciar sesión cuando la página te redirige de vuelta.';
-
-  @override
-  String get absOpenIdWaiting =>
-      'Terminá de iniciar sesión en la página que se abrió en tu navegador.';
-
-  @override
-  String get absOpenIdOpen => 'Abrir página de inicio de sesión';
-
-  @override
-  String get absOpenIdOpenAgain => 'Abrirla de nuevo';
-
-  @override
-  String absOpenIdRedirectRefused(String address) {
-    return 'Audiobookshelf no aceptó la dirección de inicio de sesión de Moonfin. Un administrador tiene que agregar $address a Allowed Mobile Redirect URIs en la configuración de autenticación de Audiobookshelf.';
   }
 
   @override

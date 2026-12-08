@@ -69,35 +69,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get absApiKey => 'API Schlüssel';
-
-  @override
-  String get absApiKeyHint =>
-      'Erstelle einen in Audiobookshelf unter Einstellungen > API-Schlüssel und füge ihn dann hier ein.';
-
-  @override
-  String get absOpenId => 'OpenID';
-
-  @override
-  String get absOpenIdIntro =>
-      'Melde dich im Browser auf der Anmeldeseite deines Servers an. Moonfin schließt die Anmeldung ab, sobald die Seite dich zurückleitet.';
-
-  @override
-  String get absOpenIdWaiting =>
-      'Schließe die Anmeldung auf der Seite ab, die sich in deinem Browser geöffnet hat.';
-
-  @override
-  String get absOpenIdOpen => 'Anmeldeseite öffnen';
-
-  @override
-  String get absOpenIdOpenAgain => 'Erneut öffnen';
-
-  @override
-  String absOpenIdRedirectRefused(String address) {
-    return 'Audiobookshelf hat die Anmeldeadresse von Moonfin nicht akzeptiert. Ein Admin muss $address in den Authentifizierungseinstellungen von Audiobookshelf unter Zulässige mobile Weiterleitungs-URIs hinzufügen.';
-  }
-
-  @override
   String get quickConnect => 'Quick Connect';
 
   @override

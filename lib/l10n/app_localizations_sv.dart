@@ -69,35 +69,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get absApiKey => 'API-nyckel';
-
-  @override
-  String get absApiKeyHint =>
-      'Skapa en i Audiobookshelf under Inställningar > API-nycklar och klistra sedan in den här.';
-
-  @override
-  String get absOpenId => 'OpenID';
-
-  @override
-  String get absOpenIdIntro =>
-      'Logga in på serverns inloggningssida i webbläsaren. Moonfin slutför inloggningen så snart sidan skickar tillbaka dig.';
-
-  @override
-  String get absOpenIdWaiting =>
-      'Slutför inloggningen på den sida som öppnades i din webbläsare.';
-
-  @override
-  String get absOpenIdOpen => 'Öppna inloggningssidan';
-
-  @override
-  String get absOpenIdOpenAgain => 'Öppna den igen';
-
-  @override
-  String absOpenIdRedirectRefused(String address) {
-    return 'Audiobookshelf godkände inte Moonfins inloggningsadress. En administratör måste lägga till $address under ”Tillåtna mobila omdirigerings-URI:er” i Audiobookshelfs autentiseringsinställningar.';
-  }
-
-  @override
   String get quickConnect => 'Quick Connect';
 
   @override

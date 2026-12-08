@@ -9696,44 +9696,6 @@
     "@animeMarkerRecap": {
         "description": "Badge on an anime episode that recaps earlier episodes"
     },
-    "absApiKey": "API-ключ",
-    "@absApiKey": {
-        "description": "Audiobookshelf sign-in: the button and field for signing in with an API key instead of a password"
-    },
-    "absApiKeyHint": "Создайте ключ в Audiobookshelf в разделе Settings > API Keys и вставьте его сюда.",
-    "@absApiKeyHint": {
-        "description": "Audiobookshelf sign-in: where the API key comes from. Settings and API Keys are the names of pages in Audiobookshelf's web app"
-    },
-    "absOpenId": "OpenID",
-    "@absOpenId": {
-        "description": "Audiobookshelf sign-in: the OpenID button, when the server gives it no label of its own. OpenID is a product name"
-    },
-    "absOpenIdIntro": "Войдите на странице авторизации сервера в браузере. Moonfin завершит вход, как только страница вернёт вас обратно.",
-    "@absOpenIdIntro": {
-        "description": "Audiobookshelf sign-in: what happens when signing in with OpenID"
-    },
-    "absOpenIdWaiting": "Завершите вход на странице, открывшейся в браузере.",
-    "@absOpenIdWaiting": {
-        "description": "Audiobookshelf sign-in: shown while Moonfin waits for the browser to come back from the OpenID sign-in page"
-    },
-    "absOpenIdOpen": "Открыть страницу входа",
-    "@absOpenIdOpen": {
-        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page in the browser"
-    },
-    "absOpenIdOpenAgain": "Открыть ещё раз",
-    "@absOpenIdOpenAgain": {
-        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page again, after it was opened once"
-    },
-    "absOpenIdRedirectRefused": "Audiobookshelf отклонил адрес возврата Moonfin. Администратор должен добавить {address} в список Allowed Mobile Redirect URIs в настройках аутентификации Audiobookshelf.",
-    "@absOpenIdRedirectRefused": {
-        "description": "Audiobookshelf sign-in: the server refused the address OpenID sign-in returns to. Allowed Mobile Redirect URIs is the name of a setting in Audiobookshelf",
-        "placeholders": {
-            "address": {
-                "type": "String",
-                "example": "moonfin://oauth"
-            }
-        }
-    },
     "quickConnectScanHint": "Или отсканируйте код телефоном, на котором уже выполнен вход на сервер",
     "@quickConnectScanHint": {
         "description": "Caption under the Quick Connect QR code that opens the server's web page with the code filled in"

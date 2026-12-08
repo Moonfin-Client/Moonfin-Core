@@ -69,35 +69,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get absApiKey => 'API-ключ';
-
-  @override
-  String get absApiKeyHint =>
-      'Создайте ключ в Audiobookshelf в разделе Settings > API Keys и вставьте его сюда.';
-
-  @override
-  String get absOpenId => 'OpenID';
-
-  @override
-  String get absOpenIdIntro =>
-      'Войдите на странице авторизации сервера в браузере. Moonfin завершит вход, как только страница вернёт вас обратно.';
-
-  @override
-  String get absOpenIdWaiting =>
-      'Завершите вход на странице, открывшейся в браузере.';
-
-  @override
-  String get absOpenIdOpen => 'Открыть страницу входа';
-
-  @override
-  String get absOpenIdOpenAgain => 'Открыть ещё раз';
-
-  @override
-  String absOpenIdRedirectRefused(String address) {
-    return 'Audiobookshelf отклонил адрес возврата Moonfin. Администратор должен добавить $address в список Allowed Mobile Redirect URIs в настройках аутентификации Audiobookshelf.';
-  }
-
-  @override
   String get quickConnect => 'Quick Connect';
 
   @override

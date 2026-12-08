@@ -56,7 +56,6 @@ body:
         - Emby
         - Plex
         - Silo
-        - Audiobookshelf
     validations:
       required: true
 

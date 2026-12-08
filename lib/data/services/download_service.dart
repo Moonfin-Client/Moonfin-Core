@@ -37,7 +37,6 @@ import 'auto_download_downloader.dart';
 import '../repositories/offline_repository.dart';
 import '../utils/next_up_enrichment.dart';
 import 'background_download_coordinator.dart';
-import 'book_parts.dart';
 import 'book_reader_service.dart';
 import 'download_notification_service.dart';
 import 'legacy_download_engine.dart';
@@ -867,8 +866,6 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     String savePath,
     Directory offlineRoot,
   ) async {
-    // Before the file itself, since the parts only go with their playlist.
-    await _deleteBookParts(p.withoutExtension(savePath));
     final file = File(savePath);
     if (await file.exists()) {
       await file.delete();
@@ -877,17 +874,6 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     final parent = file.parent;
     await _deleteSubtitleFiles(parent, _fileNameBaseFromPath(savePath));
     await _deleteEmptyDirectoriesUpTo(parent, offlineRoot);
-  }
-
-  /// A book downloaded in several files keeps them in a `.parts` folder next
-  /// to the playlist that plays them. The folder only goes with its playlist,
-  /// so nothing else that shares the name is touched.
-  Future<void> _deleteBookParts(String base) async {
-    final playlist = File('$base$bookPartsPlaylistExtension');
-    if (!await playlist.exists()) return;
-    await playlist.delete();
-    final parts = Directory('$base.parts');
-    if (await parts.exists()) await parts.delete(recursive: true);
   }
 
   Future<void> _deleteCandidateFileArtifacts(
@@ -910,7 +896,6 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
 
     for (final fileNameBase in fileNameBases) {
       await _deleteSubtitleFiles(dir, fileNameBase);
-      await _deleteBookParts('${dir.path}/$fileNameBase');
     }
 
     await _deleteEmptyDirectoriesUpTo(dir, offlineRoot);
@@ -1790,9 +1775,6 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
       return const {};
     }
     if (_client.serverType == ServerType.plex) return {'X-Plex-Token': token};
-    if (_client.serverType == ServerType.audiobookshelf) {
-      return {'Authorization': 'Bearer $token'};
-    }
 
     return {
       'X-Emby-Token': token,
@@ -2013,10 +1995,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     required String primaryUrl,
   }) {
     // The other routes are all Jellyfin's.
-    if (_client.serverType == ServerType.plex ||
-        _client.serverType == ServerType.audiobookshelf) {
-      return const [];
-    }
+    if (_client.serverType == ServerType.plex) return const [];
     final candidates = <String>[
       if (item.type == 'Book')
         ...BookReaderService.buildDownloadUris(
@@ -2262,9 +2241,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
   }
 
   String _buildDirectItemDownloadUrl(AggregatedItem item) {
-    // Plex and Audiobookshelf name the original file's route on the source.
-    if (_client.serverType == ServerType.plex ||
-        _client.serverType == ServerType.audiobookshelf) {
+    if (_client.serverType == ServerType.plex) {
       final part = item.mediaSources.firstOrNull?['DirectStreamUrl'];
       final query = _encodeQuery({
         'download': '1',
@@ -2795,18 +2772,12 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
         });
       }
 
-      // A book in several files shows as one download across all of them.
-      var partsDone = 0;
-      var partsTotal = 0;
-
       void onReceiveProgress(
-        int partReceived,
-        int partTotal, {
+        int received,
+        int total, {
         int? bytesPerSecond,
         int? etaSeconds,
       }) {
-        final received = partsDone + partReceived;
-        final total = partsTotal > 0 ? partsTotal : partTotal;
         var rawProgress = _calculateProgress(
           received: received,
           total: total,
@@ -2935,68 +2906,28 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
       }
 
       Response? downloadResponse;
-      final parts = bookPartsOf(fullItem.rawData);
-      if (parts != null) {
-        // The background engine's restart recovery would finish one part as
-        // the whole book, so the parts download in process.
-        usePluginEngine = false;
-        partsTotal = parts.fold(0, (sum, part) => sum + part.size);
-        final base = p.withoutExtension(savePath);
-        final playlist = '$base$bookPartsPlaylistExtension';
-        final partsDir = Directory('$base.parts');
-        await partsDir.create(recursive: true);
-        final saved = <BookPartFile>[];
-        try {
-          for (final part in parts) {
-            final partPath = '${partsDir.path}/${part.fileName}';
-            savePath = partPath;
-            final response = await engineDownload(
-              '${_client.baseUrl}${part.url}',
-            );
-            final size = await File(partPath).length();
-            await _validateDownloadedFile(
-              File(partPath),
-              quality,
-              bytesReceived: size,
-              response: response,
-            );
-            partsDone += size;
-            saved.add((path: partPath, length: part.length));
-          }
-        } catch (_) {
-          // The handlers below clean up one file, so the parts go here.
-          savePath = playlist;
-          try {
-            await partsDir.delete(recursive: true);
-          } catch (_) {}
+      try {
+        downloadResponse = await engineDownload(url);
+      } on DioException catch (e) {
+        // The fallbacks are Jellyfin's own URLs. A server-prepared file has
+        // no other address.
+        if (serverTicket != null ||
+            !_shouldRetryWithFallback(fullItem, quality, e)) {
           rethrow;
         }
-        savePath = playlist;
-        await File(playlist).writeAsString(bookPartsPlaylist(saved));
-      } else {
-        try {
-          downloadResponse = await engineDownload(url);
-        } on DioException catch (e) {
-          // The fallbacks are Jellyfin's own URLs. A server-prepared file has
-          // no other address.
-          if (serverTicket != null ||
-              !_shouldRetryWithFallback(fullItem, quality, e)) {
-            rethrow;
-          }
 
-          final fallbackResponse = await tryFallbackDownload();
-          if (fallbackResponse == null) {
-            rethrow;
-          }
-          downloadResponse = fallbackResponse;
-        } on TimeoutException {
-          if (serverTicket != null) rethrow;
-          final fallbackResponse = await tryFallbackDownload();
-          if (fallbackResponse == null) {
-            rethrow;
-          }
-          downloadResponse = fallbackResponse;
+        final fallbackResponse = await tryFallbackDownload();
+        if (fallbackResponse == null) {
+          rethrow;
         }
+        downloadResponse = fallbackResponse;
+      } on TimeoutException {
+        if (serverTicket != null) rethrow;
+        final fallbackResponse = await tryFallbackDownload();
+        if (fallbackResponse == null) {
+          rethrow;
+        }
+        downloadResponse = fallbackResponse;
       }
 
       final savedFile = File(savePath);
@@ -3013,16 +2944,13 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
       );
       await _offlineRepo.updateDownloadStatus(item.id, 1, progress: 1.0);
       notifyListeners();
-      // Each part was checked as it landed, and the playlist is plain text.
-      if (parts == null) {
-        await _validateDownloadedFile(
-          savedFile,
-          quality,
-          bytesReceived: bytesReceived,
-          response: downloadResponse,
-          runtime: fullItem.runtime,
-        );
-      }
+      await _validateDownloadedFile(
+        savedFile,
+        quality,
+        bytesReceived: bytesReceived,
+        response: downloadResponse,
+        runtime: fullItem.runtime,
+      );
 
       if (fullItem.type == 'Book') {
         final corrected = await _correctBookExtension(
@@ -3034,9 +2962,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
         }
       }
 
-      final finalSize = parts == null
-          ? await File(savePath).length()
-          : partsDone;
+      final finalSize = await File(savePath).length();
       await _offlineRepo.setLocalFilePath(
         item.id,
         savePath,
