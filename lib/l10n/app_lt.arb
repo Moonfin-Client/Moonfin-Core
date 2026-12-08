@@ -1090,11 +1090,11 @@
     "@finished": {
         "description": "Status label for a finished book"
     },
-    "favorited": "Į adresyną",
+    "favorited": "Mėgstama",
     "@favorited": {
         "description": "Status label for a favorited item"
     },
-    "favorite": "Mėgstamiausias",
+    "favorite": "Mėgstamas",
     "@favorite": {
         "description": "Action button label to favorite an item"
     },
@@ -6337,7 +6337,7 @@
     "trackActionDeleteFromPlaylist": "Ištrinti iš grojaraščio",
     "trackActionMoveUp": "Judėti aukštyn",
     "trackActionMoveDown": "Judėti žemyn",
-    "trackActionRemoveFromFavorites": "Pašalinti iš parankinių",
+    "trackActionRemoveFromFavorites": "Pašalinti iš mėgstamiausių",
     "trackActionAddToFavorites": "Pridėti prie mėgstamiausių",
     "trackActionGoToAlbum": "Eiti į albumą",
     "trackActionGoToArtist": "Eikite į atlikėją",
@@ -6462,7 +6462,7 @@
     "@contextMenuAddToFavorites": {
         "description": "Context menu action to add an item to favorites"
     },
-    "contextMenuRemoveFromFavorites": "Pašalinti iš parankinių",
+    "contextMenuRemoveFromFavorites": "Pašalinti iš mėgstamiausių",
     "@contextMenuRemoveFromFavorites": {
         "description": "Context menu action to remove an item from favorites"
     },
@@ -6496,7 +6496,7 @@
     "settingsTwentyFourHourClockSubtitle": "Naudoti 24 valandų laiko formatą visur, kur rodomas laikrodis",
     "settingsShowShuffleButtonInNavigation": "Rodyti mygtuką „Nustebink mane“ naršymo juostoje",
     "settingsShowGenresButtonInNavigation": "Rodyti žanrų mygtuką naršymo juostoje",
-    "settingsShowFavoritesButtonInNavigation": "Rodyti parankinių mygtuką naršymo juostoje",
+    "settingsShowFavoritesButtonInNavigation": "Rodyti mėgstamiausių mygtuką naršymo juostoje",
     "settingsShowLibrariesButtonInNavigation": "Rodyti bibliotekų mygtuką naršymo juostoje",
     "settingsLibraryVisibilitySubtitle": "Perjungti pagrindinio puslapio matomumą pagal biblioteką. Iš naujo paleiskite „Moonfin“, kad pakeitimai įsigaliotų.",
     "settingsMediaBarAndLocalPreviews": "Medijos juosta ir vietinės peržiūros",
@@ -7097,7 +7097,7 @@
     "webDiagnosticsCorsChecklist": "CORS kontrolinis sąrašas",
     "webDiagnosticsCorsChecklistItem1": "• Leisti naršyklės kilmę Access-Control-Allow-Origin.",
     "webDiagnosticsCorsChecklistItem2": "• Įtraukite Authorization, X-Emby-Authorization ir X-Emby-Token į Access-Control-Allow-Headers.",
-    "webDiagnosticsCorsChecklistItem3": "• Atskleisti turinio diapazoną ir priimti diapazoną, kad galėtumėte perduoti srautą ir ieškoti elgsenos.",
+    "webDiagnosticsCorsChecklistItem3": "• Atskleisti Content-Range ir Accept-Ranges antraštes srautiniam perdavimui ir prasukimui.",
     "webDiagnosticsCorsChecklistItem4": "• Grąžinkite 204 į OPTIONS išankstinio patikrinimo užklausas.",
     "webDiagnosticsHeaderSnippetTitle": "Antraštės fragmento pavyzdys (nginx stiliaus)",
     "note": "Pastaba",
@@ -11535,5 +11535,94 @@
     "adminGeneralBannerTextHelp": "Rodoma kiekvienam naudotojui jo pagrindiniame ekrane",
     "adminGeneralMaintenanceModeHelp": "Naudotojai mato tik techninės priežiūros pranešimą.",
     "adminGeneralMaintenanceMessageHelp": "Palikite tuščią, kad būtų rodomas bendras pranešimas kiekvieno naudotojo kalba.",
-    "adminGeneralAutoRestartHelp": "Serveris paleidžiamas iš naujo tik tada, kai nėra aktyvių naudotojų."
+    "adminGeneralAutoRestartHelp": "Serveris paleidžiamas iš naujo tik tada, kai nėra aktyvių naudotojų.",
+    "adminEmbyRestoreConfirm": "Atkurti {name}? Tai pakeis šio serverio bibliotekas, nustatymus, naudotojus ir slaptažodžius, o baigus serveris bus išjungtas. Gali tekti jį paleisti patiems.",
+    "@adminEmbyRestoreConfirm": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "adminSimultaneousStreamLimitHelp": "Apriboja, kiek vaizdo įrašų šis naudotojas gali leisti vienu metu.",
+    "adminAllowSharingPersonalItems": "Leisti dalintis grojaraščiais su kitais naudotojais",
+    "adminEmbyConnectUser": "Emby Connect naudotojo vardas arba el. paštas",
+    "adminEmbyConnectHelp": "Leidžia šiam naudotojui prisijungti iš bet kurios Emby programos, nežinant serverio adreso.",
+    "adminEmbyConnectNotFound": "Nėra Emby Connect paskyros su tokiu naudotojo vardu ar el. paštu.",
+    "adminDlnaDefaultUser": "Numatytasis naudotojas",
+    "adminDlnaDefaultUserHelp": "Kieno bibliotekas mato prijungti įrenginiai. Įrenginio profilis gali tai pakeisti.",
+    "adminLibEnableLibraryHelp": "Išjungus biblioteką, ji paslepiama visų naudotojų rodiniuose.",
+    "adminLiveTvSdSelectLineup": "Pasirinkite programų paketą. Jei nė vieno nėra sąraše, patikrinkite naudotojo vardą, slaptažodį ir pašto kodą.",
+    "adminUserLastActivity": "Paskutinė veikla: {time}",
+    "@adminUserLastActivity": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "adminUserDisabledBanner": "Šis naudotojas išjungtas. Norėdami leisti jam vėl prisijungti, išjunkite parinktį „Išjungta“ skiltyje „Leidimai“.",
+    "adminPageDescDisplay": "Kaip bibliotekos rodomos naudotojams",
+    "kidsModePinToSwitchUser": "Įveskite vaikų režimo PIN kodą, kad perjungtumėte į {name}",
+    "@kidsModePinToSwitchUser": {
+        "description": "Shown in the PIN dialog when a link asks to switch to another user while Kids Mode is on. {name} is the user being switched to",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "achievementsLeaderboardSubtitle": "Kaip jums sekasi, palyginti su kitais šio serverio naudotojais",
+    "@achievementsLeaderboardSubtitle": {
+        "description": "Leaderboard section subtitle"
+    },
+    "transcodeDolbyVisionFallbackPreferenceTranscode": "Pagal naudotojo nustatymus, Dolby Vision atsarginiam variantui teikiama pirmenybė perkodavimui.",
+    "sharedSeriesChange": "Šį serialą įrašo ir kiti naudotojai. Pakeitimai taikomi visiems.",
+    "@sharedSeriesChange": {
+        "description": "Warning before changing a series recording other users share"
+    },
+    "favoriteChannels": "Mėgstamiausi kanalai",
+    "@favoriteChannels": {
+        "description": "Home row: favourited live TV channels"
+    },
+    "siloSectionSeasonalNewYearFavorites": "Naujųjų metų filmai",
+    "@siloSectionSeasonalNewYearFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (newYear)"
+    },
+    "siloSectionSeasonalChristmasFavorites": "Kalėdų mėgstamiausi",
+    "@siloSectionSeasonalChristmasFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalFamilyMovieNightFavorites": "Šeimos mėgstamiausi",
+    "@siloSectionSeasonalFamilyMovieNightFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
+    },
+    "siloSectionSeasonalHalloweenFavorites": "Helovyno mėgstamiausi",
+    "@siloSectionSeasonalHalloweenFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalSaturdayMorningModern": "Šeštadienio rytą mėgstamiausi",
+    "@siloSectionSeasonalSaturdayMorningModern": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalThanksgivingFavorites": "Padėkos dienos filmai",
+    "@siloSectionSeasonalThanksgivingFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
+    },
+    "siloSectionSeasonalThanksgivingFeelGood": "Geros nuotaikos mėgstamiausi",
+    "@siloSectionSeasonalThanksgivingFeelGood": {
+        "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
+    },
+    "siloSectionSeasonalValentinesFavorites": "Šv. Valentino dienos mėgstamiausi",
+    "@siloSectionSeasonalValentinesFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "favoritesSwitchViewSection": "Perjungti rodinį",
+    "@favoritesSwitchViewSection": {
+        "description": "Section header in the Favorites display options for choosing between Home and Library view"
+    },
+    "musicMixRediscoverSubtitle": "Mėgstamiausi, kurių pastaruoju metu nežiūrėjote",
+    "@musicMixRediscoverSubtitle": {
+        "description": "Line under the Rediscover mix card"
+    }
 }
