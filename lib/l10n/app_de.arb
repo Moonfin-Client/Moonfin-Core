@@ -20803,5 +20803,135 @@
     "seriesStatusUnreleased": "Noch nicht ausgestrahlt",
     "@seriesStatusUnreleased": {
         "description": "Series status badge for a series that hasn't started airing"
+    },
+    "mediaBarNewEpisode": "Neue Episode",
+    "@mediaBarNewEpisode": {
+        "description": "Media bar label on a series with a single episode that aired recently"
+    },
+    "issueStatusDismissed": "Verworfen",
+    "@issueStatusDismissed": {
+        "description": "Status of a Silo issue the admins closed without a fix"
+    },
+    "issueReportCount": "{count, plural, =1{1 Meldung} other{{count} Meldungen}}",
+    "@issueReportCount": {
+        "description": "On an issue card in a Silo admin's Issues tab: how many people reported it",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "reportedByNameAndOthers": "Gemeldet von {name} und {count} weiteren",
+    "@reportedByNameAndOthers": {
+        "description": "On an issue card in a Silo admin's Issues tab when several people reported the same issue",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "issueCommentSharedWithTracker": "Kommentare gehen auch an den Issue-Tracker der Admins deines Servers.",
+    "@issueCommentSharedWithTracker": {
+        "description": "Under the comment box of a Silo issue whose comments are also sent to an issue tracker such as Seerr"
+    },
+    "withdrawIssueAction": "Meldung zurückziehen",
+    "@withdrawIssueAction": {
+        "description": "Button that removes the viewer's own issue report from a Silo server"
+    },
+    "withdrawIssueConfirm": "Diese Meldung zurückziehen? Deine Meldung und deine Kommentare werden gelöscht.",
+    "@withdrawIssueConfirm": {
+        "description": "Confirmation before withdrawing the viewer's own issue report on Silo"
+    },
+    "deleteSiloIssueConfirm": "Dieses Problem löschen? Die Meldungen und der Verlauf werden gelöscht. Eine Kopie im Issue-Tracker bleibt erhalten.",
+    "@deleteSiloIssueConfirm": {
+        "description": "Confirmation before a Silo admin deletes an issue with everyone's reports"
+    },
+    "issueActionFailed": "Das Problem konnte nicht aktualisiert werden. Versuche es erneut.",
+    "@issueActionFailed": {
+        "description": "Snackbar when resolving, reopening or deleting an issue fails"
+    },
+    "subtitleSyncTitle": "Mit Audio synchronisieren",
+    "@subtitleSyncTitle": {
+        "description": "Silo subtitle sync: track picker row and panel title"
+    },
+    "subtitleSyncAction": "Synchronisieren",
+    "@subtitleSyncAction": {
+        "description": "Silo subtitle sync: button that starts lining the subtitle up with the audio"
+    },
+    "subtitleSyncReset": "Timing zurücksetzen",
+    "@subtitleSyncReset": {
+        "description": "Silo subtitle sync: button that puts back the subtitle's original timing"
+    },
+    "subtitleSyncOriginalTiming": "Ursprüngliches Timing",
+    "@subtitleSyncOriginalTiming": {
+        "description": "Silo subtitle sync: the subtitle's timing was never moved"
+    },
+    "subtitleSyncHint": "Der Server analysiert das Audio und verschiebt die Untertitel passend dazu. Bei einem langen Video kann das einige Minuten dauern.",
+    "@subtitleSyncHint": {
+        "description": "Silo subtitle sync: explanation under the panel title"
+    },
+    "subtitleSyncQueued": "Warten auf den Server",
+    "@subtitleSyncQueued": {
+        "description": "Silo subtitle sync: job is queued"
+    },
+    "subtitleSyncAnalyzing": "Audio wird analysiert",
+    "@subtitleSyncAnalyzing": {
+        "description": "Silo subtitle sync: job is reading the audio"
+    },
+    "subtitleSyncMatching": "Untertitel werden abgeglichen",
+    "@subtitleSyncMatching": {
+        "description": "Silo subtitle sync: job is aligning the cues"
+    },
+    "subtitleSyncAlreadySynced": "Die Untertitel passen bereits zum Audio.",
+    "@subtitleSyncAlreadySynced": {
+        "description": "Silo subtitle sync: job found nothing to change"
+    },
+    "subtitleSyncNoMatch": "Diese Untertitel passen nicht zum Audio. Sie sind wahrscheinlich für ein anderes Release.",
+    "@subtitleSyncNoMatch": {
+        "description": "Silo subtitle sync: job found no alignment"
+    },
+    "subtitleSyncNoAudio": "Der Server kann das Audio dieses Videos nicht lesen.",
+    "@subtitleSyncNoAudio": {
+        "description": "Silo subtitle sync: job failed, no readable audio"
+    },
+    "subtitleSyncUnavailable": "Der Server kann Untertitel gerade nicht synchronisieren. Versuche es später erneut.",
+    "@subtitleSyncUnavailable": {
+        "description": "Silo subtitle sync: job failed, no worker could analyze the audio"
+    },
+    "subtitleSyncChanged": "Die Untertitel wurden während der Synchronisierung geändert. Versuche es erneut.",
+    "@subtitleSyncChanged": {
+        "description": "Silo subtitle sync: job failed because the subtitle changed"
+    },
+    "subtitleSyncFailed": "Die Untertitel konnten nicht synchronisiert werden.",
+    "@subtitleSyncFailed": {
+        "description": "Silo subtitle sync: job failed for another reason"
+    },
+    "subtitleSyncResetDone": "Ursprüngliches Timing wiederhergestellt.",
+    "@subtitleSyncResetDone": {
+        "description": "Silo subtitle sync: after Reset timing"
+    },
+    "subtitleSyncError": "Die Untertitel-Synchronisierung des Servers ist nicht erreichbar.",
+    "@subtitleSyncError": {
+        "description": "Silo subtitle sync: a request failed"
+    },
+    "subtitleSyncForbidden": "Dieses Konto kann keine Untertitel synchronisieren.",
+    "@subtitleSyncForbidden": {
+        "description": "Silo subtitle sync: the server refused (demo account)"
+    },
+    "subtitleSyncSynced": "Synchronisiert ({offset})",
+    "@subtitleSyncSynced": {
+        "description": "Silo subtitle sync: job moved the subtitles; offset like +1200 ms",
+        "placeholders": {
+            "offset": {
+                "type": "String"
+            }
+        }
+    },
+    "subtitleSyncStillRunning": "Der Server synchronisiert noch. Das neue Timing ist beim nächsten Laden der Untertitel zu sehen.",
+    "@subtitleSyncStillRunning": {
+        "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
     }
 }
