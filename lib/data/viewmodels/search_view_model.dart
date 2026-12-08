@@ -120,7 +120,10 @@ class SearchViewModel extends ChangeNotifier {
        _scopedParentId =
            (scopedParentId != null && scopedParentId.isNotEmpty)
                ? scopedParentId
-               : null;
+               : null {
+    _wasKidsMode = _kidsMode;
+    _prefs?.addListener(_onPreferencesChanged);
+  }
 
   void setSeerrRepository(SeerrRepository repo) {
     _seerrRepository = repo;
@@ -144,8 +147,30 @@ class SearchViewModel extends ChangeNotifier {
   List<SearchResultGroup> _results = const [];
   List<SearchResultGroup> get results => _results;
 
+  final UserPreferences? _prefs = GetIt.instance.isRegistered<UserPreferences>()
+      ? GetIt.instance<UserPreferences>()
+      : null;
+  bool _wasKidsMode = false;
+
+  // Kids Mode hides Seerr, even results that came back before it was turned on.
+  bool get _kidsMode => _prefs?.get(UserPreferences.kidsModeEnabled) ?? false;
+
+  // Searches skip Seerr while Kids Mode is on, so turning it off runs the
+  // current search again to bring Seerr back.
+  void _onPreferencesChanged() {
+    final kidsMode = _kidsMode;
+    if (kidsMode == _wasKidsMode) return;
+    _wasKidsMode = kidsMode;
+    if (!kidsMode && _query.isNotEmpty) {
+      unawaited(_executeSearch(_query));
+    } else {
+      notifyListeners();
+    }
+  }
+
   List<SeerrDiscoverItem> _seerrResults = const [];
-  List<SeerrDiscoverItem> get seerrResults => _seerrResults;
+  List<SeerrDiscoverItem> get seerrResults =>
+      _kidsMode ? const [] : _seerrResults;
 
   List<GameSearchResult> _gameResults = const [];
   List<GameSearchResult> get gameResults => _gameResults;
@@ -153,12 +178,14 @@ class SearchViewModel extends ChangeNotifier {
   // Seerr and Games come from the Moonbase plugin. When it answers slowly the
   // results show without them, and these say they're still on the way.
   bool _seerrPending = false;
-  bool get seerrPending => _seerrPending;
+  bool get seerrPending => _seerrPending && !_kidsMode;
   bool _gamesPending = false;
   bool get gamesPending => _gamesPending;
 
   SmartSearchResults _smartResults = SmartSearchResults.empty;
-  SmartSearchResults get smartResults => _smartResults;
+  SmartSearchResults get smartResults => _kidsMode
+      ? SmartSearchResults(items: _smartResults.items)
+      : _smartResults;
   // The query [_smartResults] answered, so searching it again (on submit after
   // the debounce already ran) keeps the rows up until the new answer lands.
   String _smartQuery = '';
@@ -514,6 +541,7 @@ class SearchViewModel extends ChangeNotifier {
   Future<List<SeerrDiscoverItem>> _fetchSeerrResults(String query) async {
     if (_scopedParentId != null) return const [];
     if (query.trim().toLowerCase().startsWith('studio:')) return const [];
+    if (_kidsMode) return const [];
     final repo = _seerrRepository;
     if (repo == null) return const [];
     try {
@@ -546,7 +574,7 @@ class SearchViewModel extends ChangeNotifier {
         data,
         serverId: _client.baseUrl,
         plex: _client.serverType == ServerType.plex,
-        includeSeerr: _seerrRepository?.isAvailable ?? false,
+        includeSeerr: !_kidsMode && (_seerrRepository?.isAvailable ?? false),
       );
     } catch (_) {
       return SmartSearchResults.empty;
@@ -592,6 +620,7 @@ class SearchViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _prefs?.removeListener(_onPreferencesChanged);
     _debounceTimer?.cancel();
     // Keeps searches that answer after the screen closed from landing on it.
     _searchRun++;

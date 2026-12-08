@@ -370,19 +370,9 @@ class _SearchScreenState extends State<SearchScreen>
 
   // Seerr and Games are leading special tabs (when they have results), then the
   // All tab, then the group tabs.
-  // Gated here rather than at the render, because _leadingTabCount and every
-  // tab index predicate are derived from this.
-  bool get _hasSeerr =>
-      _vm.seerrResults.isNotEmpty &&
-      !GetIt.instance<UserPreferences>().get(UserPreferences.kidsModeEnabled);
+  bool get _hasSeerr => _vm.seerrResults.isNotEmpty;
   bool get _hasGames => _vm.gameResults.isNotEmpty;
-
-  List<SeerrDiscoverItem> get _smartSeerr =>
-      GetIt.instance<UserPreferences>().get(UserPreferences.kidsModeEnabled)
-      ? const []
-      : _vm.smartResults.seerr;
-  bool get _hasSmart =>
-      _vm.smartResults.items.isNotEmpty || _smartSeerr.isNotEmpty;
+  bool get _hasSmart => !_vm.smartResults.isEmpty;
 
   int get _tabCount {
     final hasContent =
@@ -1162,11 +1152,8 @@ class _SearchScreenState extends State<SearchScreen>
   // The result sections the plugin hasn't answered for yet, by their names.
   List<String> get _pendingSources {
     final l10n = AppLocalizations.of(context);
-    final kidsMode = GetIt.instance<UserPreferences>().get(
-      UserPreferences.kidsModeEnabled,
-    );
     return [
-      if (_vm.seerrPending && !kidsMode)
+      if (_vm.seerrPending)
         GetIt.instance<SeerrPreferences>().labelOrDefault(l10n.seerr),
       if (_vm.gamesPending) l10n.games,
     ];
@@ -1222,7 +1209,7 @@ class _SearchScreenState extends State<SearchScreen>
         _vm.seerrResults.length +
         _vm.gameResults.length +
         _vm.smartResults.items.length +
-        _smartSeerr.length;
+        _vm.smartResults.seerr.length;
     final labels = <String>[
       if (_hasSeerr) '$seerrLabel: ${_vm.seerrResults.length}',
       if (_hasGames) '${l10n.games}: ${_vm.gameResults.length}',
@@ -1433,7 +1420,7 @@ class _SearchScreenState extends State<SearchScreen>
     final hasSeerr = _vm.seerrResults.isNotEmpty;
     final hasGames = _vm.gameResults.isNotEmpty;
     final smartItems = _vm.smartResults.items;
-    final smartSeerr = _smartSeerr;
+    final smartSeerr = _vm.smartResults.seerr;
     _allRowIds = [
       if (smartItems.isNotEmpty) 'smart',
       if (smartSeerr.isNotEmpty) 'smart_seerr',
