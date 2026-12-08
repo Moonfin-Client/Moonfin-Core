@@ -144,9 +144,14 @@ Future<void> _changeEveryCopy(
     final mutations = ItemMutationRepository(
       factory.clientForServerOrActive(only.serverId),
     );
-    return played != null
-        ? mutations.setPlayed(only.id, isPlayed: played)
-        : mutations.setFavorite(only.id, isFavorite: favorite!);
+    if (played != null) {
+      return mutations.setPlayed(only.id, isPlayed: played);
+    }
+    await mutations.setFavorite(only.id, isFavorite: favorite!);
+    if (only.id != item.id) {
+      userDataSync.publish(item.id, {'IsFavorite': favorite});
+    }
+    return;
   }
   // The shared user data is keyed by item id alone, and another server can
   // use a copy's id for a different title. So every server is asked directly

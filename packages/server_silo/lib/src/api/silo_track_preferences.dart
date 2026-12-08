@@ -166,23 +166,27 @@ class SiloTrackPreferences {
       return;
     }
     final language = jsonText(stream['Language']) ?? '';
-    await _dio.put<dynamic>(
-      _audioPath(seriesId),
-      data: {
-        'audio_language': language,
-        'audio_track_index': track.ordinal,
-        'track_signature': {
-          if (language.isNotEmpty) 'language': language,
-          'codec': ?jsonText(stream['Codec']),
-          if (stream['Channels'] case final int channels) 'channels': channels,
-          'layout': ?jsonText(stream['ChannelLayout']),
-          'title': ?jsonText(stream['DisplayTitle']),
-          'embedded_title': ?jsonText(stream['Title']),
-          'default': stream['IsDefault'] == true,
+    try {
+      await _dio.put<dynamic>(
+        _audioPath(seriesId),
+        data: {
+          'audio_language': language,
+          'audio_track_index': track.ordinal,
+          'track_signature': {
+            if (language.isNotEmpty) 'language': language,
+            'codec': ?jsonText(stream['Codec']),
+            if (stream['Channels'] case final int channels)
+              'channels': channels,
+            'layout': ?jsonText(stream['ChannelLayout']),
+            'title': ?jsonText(stream['DisplayTitle']),
+            'embedded_title': ?jsonText(stream['Title']),
+            'default': stream['IsDefault'] == true,
+          },
         },
-      },
-    );
-    _audioChoices.forget(seriesId);
+      );
+    } finally {
+      _audioChoices.forget(seriesId);
+    }
   }
 
   Future<void> setSubtitle(
@@ -191,19 +195,22 @@ class SiloTrackPreferences {
     required int streamIndex,
   }) async {
     if (streamIndex < 0) {
-      await (
-        _dio.put<dynamic>(
-          _subtitlePath(seriesId),
-          data: {
-            'subtitle_track_index': -1,
-            'subtitle_language': '',
-            'subtitle_mode': 'off',
-          },
-        ),
-        _putSetting(seriesId, subtitleLanguageKey, null),
-        _putSetting(seriesId, subtitleModeKey, 'off'),
-      ).wait;
-      _subtitleChoices.forget(seriesId);
+      try {
+        await (
+          _dio.put<dynamic>(
+            _subtitlePath(seriesId),
+            data: {
+              'subtitle_track_index': -1,
+              'subtitle_language': '',
+              'subtitle_mode': 'off',
+            },
+          ),
+          _putSetting(seriesId, subtitleLanguageKey, null),
+          _putSetting(seriesId, subtitleModeKey, 'off'),
+        ).wait;
+      } finally {
+        _subtitleChoices.forget(seriesId);
+      }
       return;
     }
     final source = _playingSource(itemId);
@@ -212,33 +219,36 @@ class SiloTrackPreferences {
     final stream = _stream(source, streamIndex);
     if (combined == null || stream == null) return;
     final language = jsonText(stream['Language']) ?? '';
-    await (
-      _dio.put<dynamic>(
-        _subtitlePath(seriesId),
-        data: {
-          'subtitle_track_index': combined,
-          'subtitle_language': language,
-          'subtitle_mode': 'always',
-          'track_signature': {
-            'source': stream['IsExternal'] == true ? 'external' : 'embedded',
-            if (language.isNotEmpty) 'language': language,
-            'codec': ?jsonText(stream['Codec']),
-            'label':
-                ?(jsonText(stream['DisplayTitle']) ??
-                jsonText(stream['Title'])),
-            'forced': stream['IsForced'] == true,
-            'hearing_impaired': stream['IsHearingImpaired'] == true,
+    try {
+      await (
+        _dio.put<dynamic>(
+          _subtitlePath(seriesId),
+          data: {
+            'subtitle_track_index': combined,
+            'subtitle_language': language,
+            'subtitle_mode': 'always',
+            'track_signature': {
+              'source': stream['IsExternal'] == true ? 'external' : 'embedded',
+              if (language.isNotEmpty) 'language': language,
+              'codec': ?jsonText(stream['Codec']),
+              'label':
+                  ?(jsonText(stream['DisplayTitle']) ??
+                  jsonText(stream['Title'])),
+              'forced': stream['IsForced'] == true,
+              'hearing_impaired': stream['IsHearingImpaired'] == true,
+            },
           },
-        },
-      ),
-      _putSetting(
-        seriesId,
-        subtitleLanguageKey,
-        language.isEmpty ? null : language,
-      ),
-      _putSetting(seriesId, subtitleModeKey, 'always'),
-    ).wait;
-    _subtitleChoices.forget(seriesId);
+        ),
+        _putSetting(
+          seriesId,
+          subtitleLanguageKey,
+          language.isEmpty ? null : language,
+        ),
+        _putSetting(seriesId, subtitleModeKey, 'always'),
+      ).wait;
+    } finally {
+      _subtitleChoices.forget(seriesId);
+    }
   }
 
   Future<void> _putSetting(String seriesId, String key, Object? value) =>

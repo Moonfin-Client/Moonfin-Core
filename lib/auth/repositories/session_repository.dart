@@ -495,7 +495,8 @@ class SessionRepository {
       server.id,
     );
     if (best == null || best == server.address) return server.address;
-    await _serverRepository.saveServer(server.copyWith(address: best));
+    final latest = _serverRepository.getServer(server.id) ?? server;
+    await _serverRepository.saveServer(latest.copyWith(address: best));
     return best;
   }
 

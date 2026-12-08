@@ -1017,7 +1017,7 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
             linkStyle,
             textStyle,
             focusNode: _seriesFocusNode,
-            onNavigateDown: () => _getFirstFilterFocusNode().requestFocus(),
+            onNavigateDown: _handleNavigateDownFromTopBar,
             onNavigateRight: () {
               if (hasSeason) {
                 _seasonFocusNode.requestFocus();
@@ -1039,7 +1039,7 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
             linkStyle,
             textStyle,
             focusNode: _seasonFocusNode,
-            onNavigateDown: () => _getFirstFilterFocusNode().requestFocus(),
+            onNavigateDown: _handleNavigateDownFromTopBar,
             onNavigateLeft: () {
               if (hasSeries) {
                 _seriesFocusNode.requestFocus();
@@ -1070,7 +1070,7 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
             linkStyle,
             textStyle,
             focusNode: _seriesFocusNode,
-            onNavigateDown: () => _getFirstFilterFocusNode().requestFocus(),
+            onNavigateDown: _handleNavigateDownFromTopBar,
             onNavigateRight: () => _historyBackFocusNode.requestFocus(),
             onNavigateUp: () => _historyBackFocusNode.requestFocus(),
             onNavigateLeft: () {},
@@ -1137,6 +1137,11 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
   bool get _supportsArtworkDelete =>
       GetIt.instance<MediaServerClient>().features.supportsArtworkDelete;
 
+  bool get _hasFilterControls =>
+      _availableSources.isNotEmpty ||
+      !_isLibraryFolder ||
+      _supportsArtworkDelete;
+
   FocusNode _getFirstFilterFocusNode() {
     final sources = _availableSources;
     if (sources.isNotEmpty) {
@@ -1149,6 +1154,14 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
       return _clearAllFocusNode;
     }
     return _closeFocusNode;
+  }
+
+  void _handleNavigateDownFromTopBar() {
+    if (_hasFilterControls) {
+      _getFirstFilterFocusNode().requestFocus();
+    } else {
+      _handleNavigateDownFromFilters();
+    }
   }
 
   void _handleNavigateUpFromFilters() {
@@ -1337,8 +1350,7 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
                       borderRadius: 8,
                       suppressFocusGlow: true,
                       onSelect: _historyIndex > 0 ? _goBack : null,
-                      onNavigateDown: () =>
-                          _getFirstFilterFocusNode().requestFocus(),
+                      onNavigateDown: _handleNavigateDownFromTopBar,
                       onNavigateLeft: () {
                         final seriesName =
                             _item.rawData['SeriesName'] as String?;
@@ -1377,8 +1389,7 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
                       onSelect: _historyIndex < _history.length - 1
                           ? _goForward
                           : null,
-                      onNavigateDown: () =>
-                          _getFirstFilterFocusNode().requestFocus(),
+                      onNavigateDown: _handleNavigateDownFromTopBar,
                       onNavigateLeft: () =>
                           _historyBackFocusNode.requestFocus(),
                       onNavigateRight: () => _closeFocusNode.requestFocus(),
@@ -1399,8 +1410,7 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
                       borderRadius: 8,
                       suppressFocusGlow: true,
                       onSelect: () => Navigator.pop(context),
-                      onNavigateDown: () =>
-                          _getFirstFilterFocusNode().requestFocus(),
+                      onNavigateDown: _handleNavigateDownFromTopBar,
                       onNavigateLeft: () =>
                           _historyForwardFocusNode.requestFocus(),
                       onNavigateRight:
