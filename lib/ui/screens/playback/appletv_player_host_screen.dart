@@ -1941,9 +1941,9 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
           _prompts?.onUserSeeked();
         }
       case 'userSeeked':
-        // The native player has already seeked itself; the manager is told
-        // so that whatever coordinates playback (SyncPlay's group seek) hears
-        // about it without the player being moved a second time.
+        // Outside a group the native player has already seeked itself. In
+        // SyncPlay or a Watch Party it waits for the group's seek. Either way
+        // the manager only passes the seek on to whatever coordinates playback.
         final seekedToMs = (action['positionMs'] as num?)?.toInt();
         if (seekedToMs != null) {
           final to = Duration(milliseconds: seekedToMs);

@@ -3160,12 +3160,11 @@ final class NativeApplePlayerViewController: UIViewController {
         if isGroupCoordinated {
             abandonScrubSession()
             beginPendingSeekConvergence(targetMs: targetMs)
-            onUserSeek?(targetMs, fromMs)
-            renderProgress()
         } else {
             player.seek(to: target)
-            onUserSeek?(targetMs, fromMs)
         }
+        onUserSeek?(targetMs, fromMs)
+        renderProgress()
     }
 
     private func seekRelative(byMs deltaMs: Int) {
@@ -3180,12 +3179,11 @@ final class NativeApplePlayerViewController: UIViewController {
         let fromMs = Int(player.currentTime * 1000)
         if isGroupCoordinated {
             beginPendingSeekConvergence(targetMs: clamped)
-            onUserSeek?(clamped, fromMs)
-            renderProgress()
         } else {
             player.seek(to: Double(clamped) / 1000.0)
-            onUserSeek?(clamped, fromMs)
         }
+        onUserSeek?(clamped, fromMs)
+        renderProgress()
     }
 
     func seekFromHost(toSeconds seconds: TimeInterval) {
