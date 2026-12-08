@@ -18,6 +18,7 @@ class GuideGroupCache {
   GuideGroupAccount? _account;
   int _revision = 0;
   GuideGroupMemberships _recent = const {};
+  final _pending = <GuideGroupAccount, ({GuideGroupMemberships groups, Object token})>{};
   Future<void> _lastWrite = Future.value();
 
   Future<File> _file(GuideGroupAccount account) async {
@@ -28,6 +29,8 @@ class GuideGroupCache {
   }
 
   Future<GuideGroupMemberships> read(GuideGroupAccount account) async {
+    final pending = _pending[account];
+    if (pending != null) return pending.groups;
     if (account == _account) return _recent;
     if (account.$1.isEmpty || (account.$2 ?? '').isEmpty) return const {};
     try {
@@ -51,6 +54,8 @@ class GuideGroupCache {
     _revision = revision;
     _account = account;
     _recent = groups;
+    final pending = (groups: groups, token: Object());
+    _pending[account] = pending;
     // Serialize writes so an older, larger lineup cannot overwrite a newer one.
     return _lastWrite = _lastWrite.then((_) async {
       try {
@@ -64,6 +69,9 @@ class GuideGroupCache {
         await temp.rename(file.path);
       } catch (_) {
         // The in-memory copy still works when storage is unavailable.
+      } finally {
+        // An older write must not drop a newer queued snapshot.
+        if (_pending[account]?.token == pending.token) _pending.remove(account);
       }
     });
   }

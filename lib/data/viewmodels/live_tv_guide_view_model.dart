@@ -1620,7 +1620,9 @@ class LiveTvGuideViewModel extends ChangeNotifier {
           }
         } catch (error) {
           if (!current()) return false;
-          if (!_temporaryListingsFailure(error)) {
+          if (_temporaryListingsFailure(error)) {
+            transportFailed = true;
+          } else {
             final cause = _listingsDecodeError(error);
             final hasListings =
                 keepSearchListings || fetched.programs.isNotEmpty || programsHighWater > 0;
@@ -1643,7 +1645,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         if (applied != null && programs != null) hasListings = true;
       }
       _advanceCategoryCursor();
-      // Two transport failures on the same batch are enough for this walk.
+      // A transport failure on retry ends this walk; failed rows remain retryable.
       if (transportFailed) break;
       if (!hasListings && _categoryPrograms.length == previousCount) continue;
       _notifyListeners();

@@ -2141,6 +2141,32 @@ void main() {
       expect(vm.hasFailedCategoryListings, isTrue);
     });
 
+    test('a partial category retry timeout stops the walk', () async {
+      stubNumberedChannels(450);
+      final requested = <List<String>>[];
+      when(() => _guide(liveTv, category: GuideFilter.sports)).thenAnswer((call) async {
+        final ids = _requestedIds(call);
+        requested.add(ids);
+        if (requested.length == 1) {
+          return {'Items': [_program('first', 'c0', isSports: true)], 'FailedChannelIds': ['c1']};
+        }
+        if (requested.length == 2) throw TimeoutException('retry timed out');
+        return {'Items': [for (final id in ids) _program('show-$id', id, isSports: true)]};
+      });
+      final vm = LiveTvGuideViewModel(client, initialFilter: (GuideFilter.sports, null));
+      addTearDown(vm.dispose);
+      await vm.load();
+      expect(vm.state, GuideState.ready);
+      expect(vm.filteredChannels.single.id, 'c0');
+      expect(requested, [[for (var i = 0; i < 200; i++) 'c$i'], ['c1']]);
+      expect(vm.hasFailedCategoryListings, isTrue);
+      expect(vm.hasMorePrograms, isTrue);
+
+      await vm.retryFailedCategoryListings();
+      expect(vm.programsForChannel('c1').single.id, 'show-c1');
+      expect(vm.hasFailedCategoryListings, isFalse);
+    });
+
     test('a sparse category keeps walking until it finds rows', () async {
       stubNumberedChannels(1000);
       when(() => _guide(liveTv, category: GuideFilter.sports))

@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/services/guide_group_cache.dart';
 
 void main() {
-  test('reads saved groups while a different account write is pending', () async {
+  test('reads saved and pending groups without waiting for other writes', () async {
     final dir = await Directory.systemTemp.createTemp('guide-groups');
     addTearDown(() => dir.delete(recursive: true));
     const storedAccount = ('https://server', 'stored');
@@ -23,16 +23,21 @@ void main() {
     final pending = cache.write(('https://server', 'other'), groups, revision: 2);
     await writeStarted.future;
     final read = cache.read(storedAccount);
+    const latest = {'one': {'New'}};
+    final update = cache.write(storedAccount, latest, revision: 3);
+    final switched = cache.write(('https://server', 'other'), groups, revision: 4);
     try {
       expect(
         await read.timeout(const Duration(seconds: 1)),
         groups,
       );
+      expect(await cache.read(storedAccount).timeout(const Duration(seconds: 1)), latest);
     } finally {
       blockedWrite.complete(dir);
-      await pending;
+      await Future.wait([pending, update, switched]);
       await read;
     }
+    expect(await cache.read(storedAccount), latest);
   });
 
   test('group cache survives restart, isolates accounts and tolerates eviction or corruption', () async {

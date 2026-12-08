@@ -283,6 +283,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   /// a fling doesn't resubmit on every frame.
   Timer? _artworkPrefetchScrollDebounce;
   bool _didInitializeMiniPlayerMode = false;
+  int? _earlyMiniPlayerNavigation;
   bool _didFocusEmptyPlayerGuide = false;
   bool _didRestoreInitialChannelFocus = false;
   bool _usedChannelSearch = false;
@@ -492,6 +493,13 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       _browseFocus.requestFocus();
     }
     final channels = _vm.filteredChannels;
+    if (widget.miniPlayerMode &&
+        !_didInitializeMiniPlayerMode &&
+        _vm.state == GuideState.loading &&
+        _vm.showInitialMoonbaseLineup &&
+        channels.isNotEmpty) {
+      _earlyMiniPlayerNavigation ??= _navigationRevision;
+    }
     final channelIds = [for (final channel in channels) channel.id];
     _precacheGuideLogos(channels);
     // The whole lineup is submitted on ordinary lineups; only large ones
@@ -818,6 +826,13 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         _didInitializeMiniPlayerMode ||
         !_mayTakeFocus ||
         _vm.state != GuideState.ready) {
+      return;
+    }
+
+    // The early lineup is already interactive; do not undo the viewer's move.
+    final earlyNavigation = _earlyMiniPlayerNavigation;
+    if (earlyNavigation != null && earlyNavigation != _navigationRevision) {
+      _didInitializeMiniPlayerMode = true;
       return;
     }
 

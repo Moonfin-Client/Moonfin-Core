@@ -496,6 +496,32 @@ void main() {
     verifyNever(() => _channelsRequest(liveTvApi));
   });
 
+  for (final navigate in [false, true]) {
+    testWidgets('early player lineup preserves focus (navigation: $navigate)', (tester) async {
+      useTvLayout();
+      deferredChannelId = 'ch0';
+      stubGroups(moonbaseLineup({'ch0': {'Local'}}));
+      await pumpGuide(
+        tester,
+        miniPlayerMode: true,
+        currentChannel: GuideChannel.fromRawItem(_channelRaw(2)),
+      );
+      final guide = guideModel(tester);
+      expect(guide.state, GuideState.loading);
+      expect(guide.showInitialMoonbaseLineup, isTrue);
+      if (navigate) {
+        await focusGuideNode(tester, 'GuideChannel:0');
+        await expectFocusAfter(tester, LogicalKeyboardKey.arrowDown, 'GuideChannel:1');
+      }
+
+      deferredChannelId = null;
+      releaseDeferredGuide.removeAt(0)();
+      await _pumpFrames(tester);
+      expect(guide.state, GuideState.ready);
+      expect(_focusedLabel(), navigate ? 'GuideChannel:1' : 'GuideChannel:2');
+    });
+  }
+
   testWidgets('the player Browse picker uses groups from the Moonbase lineup', (tester) async {
     useTvLayout();
     await GetIt.instance<UserPreferences>().set(
