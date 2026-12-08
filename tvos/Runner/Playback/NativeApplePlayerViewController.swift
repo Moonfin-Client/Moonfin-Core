@@ -260,6 +260,7 @@ final class NativeApplePlayerViewController: UIViewController {
     private var scrubHoldStart: TimeInterval = 0
     private var panScrubEngaged = false
     private var panScrubLastTranslationX: CGFloat = 0
+    private var panScrubFollowsFinger = false
     // A touch pan borrows the scrubber zone while it runs. The zone the user
     // was in is restored when the pan ends so the control bar stays reachable.
     private var zoneBeforePanScrub: Zone?
@@ -2221,6 +2222,16 @@ final class NativeApplePlayerViewController: UIViewController {
                 panScrubLastTranslationX = t.x
                 return
             }
+            if panScrubFollowsFinger {
+                let x = recognizer.location(in: scrubber).x / max(1, scrubber.bounds.width)
+                let fraction = Double(min(1, max(0, x)))
+                let range = isLive ? (rewindRange ?? 0...0) : 0...player.duration
+                let targetMs = Int(
+                    (range.lowerBound + fraction * (range.upperBound - range.lowerBound)) * 1000)
+                let fromMs = scrubTargetMs ?? scrubFrozenMs ?? Int(player.currentTime * 1000)
+                if targetMs != fromMs { adjustScrub(byMs: targetMs - fromMs) }
+                return
+            }
             let dx = t.x - panScrubLastTranslationX
             panScrubLastTranslationX = t.x
             let width = max(1, view.bounds.width)
@@ -2550,7 +2561,13 @@ final class NativeApplePlayerViewController: UIViewController {
     private func handleSelect() {
         switch focusedZone {
         case .scrubber:
-            togglePlayPause()
+            // Select lands a pending scrub without forcing play, so a seek
+            // made while paused stays paused.
+            if scrubTargetMs != nil && clickpadSeekingAllowed {
+                commitScrub()
+            } else {
+                togglePlayPause()
+            }
         case .buttons, .dock:
             guard let id = focusedControl else { return }
             activate(id)
@@ -4263,8 +4280,9 @@ final class NativeApplePlayerViewController: UIViewController {
         updateLoadingOverlay()
 
         // A pause with a description puts the controls away at once so it shows.
+        // The pause a scrub makes for its preview doesn't count.
         let describing = isPaused() && pauseOverview != nil
-        if describing && !pausedWithDescription {
+        if describing && !pausedWithDescription && scrubTargetMs == nil && scrubFrozenMs == nil {
             osdDismissed = true
         }
         pausedWithDescription = describing
@@ -4446,7 +4464,8 @@ extension NativeApplePlayerViewController {
         ])
     }
 
-    /// A drag sideways scrubs the way the remote's touch surface does. With
+    /// A drag sideways scrubs the way the remote's touch surface does, and one
+    /// that starts on the timeline keeps the knob under the finger. With
     /// Swipe to Seek off it only scrubs while the controls show, since a drag
     /// is the only way to scrub here. Up or down changes brightness on the
     /// left half and volume on the right, the same as the Flutter player,
@@ -4458,6 +4477,10 @@ extension NativeApplePlayerViewController {
             verticalSwipe = nil
             panStartInWindow = recognizer.location(in: nil)
             touchPanSeeks = swipeSeekEnabled || isOsdOnScreen
+            panScrubFollowsFinger =
+                isOsdOnScreen
+                && timelineGlass.bounds.insetBy(dx: 0, dy: -24)
+                    .contains(recognizer.location(in: timelineGlass))
         case .changed:
             if !panDirectionDecided {
                 let t = recognizer.translation(in: nil)
