@@ -285,7 +285,7 @@
     "@schedule": {
         "description": "Live TV schedule button label"
     },
-    "series": "Sorozatok",
+    "series": "Sorozat",
     "@series": {
         "description": "Section header for TV series"
     },
