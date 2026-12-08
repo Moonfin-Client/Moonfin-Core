@@ -160,9 +160,10 @@ class SiloWatchPartyManager extends ChangeNotifier {
   int? _startLeadMs;
   ({int calledAtMs, int fromMs})? _startTiming;
   bool _interceptorInstalled = false;
-  // While the room is being moved to the next episode, so a second press or
-  // the end of the episode doesn't move it twice.
-  bool _movingOn = false;
+  // The host's move to the next episode while it looks the episode up, so a
+  // second press or the end of the episode doesn't move the room twice. A
+  // stop, a pick or leaving the room drops it, so it can't undo them.
+  Object? _nextMove;
   Timer? _reportTimer;
   Duration? _reportEvery;
   StreamSubscription<bool>? _bufferingSub;
@@ -336,6 +337,7 @@ class SiloWatchPartyManager extends ChangeNotifier {
   /// room. Anything else is the host's pick, so voting is switched off for
   /// it. Opens a room first when there is none.
   Future<bool> pick(AggregatedItem item) async {
+    _nextMove = null;
     final room = _room;
     if (room != null && room.isVoting) {
       if (item.type == 'Movie') {
@@ -364,10 +366,14 @@ class SiloWatchPartyManager extends ChangeNotifier {
   /// host only has to start it.
   Future<void> _stageNextEpisode(String? contentId) async {
     final next = await _nextEpisodeAfter(contentId);
-    if (next == null) return;
     final room = _room;
-    // Only while the lobby still holds the finished episode.
-    if (room == null || room.isPlaying || room.selectedContentId != contentId) {
+    // Only while the lobby still holds the finished episode, and the host's
+    // Next isn't already moving the room on.
+    if (next == null ||
+        _nextMove != null ||
+        room == null ||
+        room.isPlaying ||
+        room.selectedContentId != contentId) {
       return;
     }
     await stage(next);
@@ -377,14 +383,18 @@ class SiloWatchPartyManager extends ChangeNotifier {
   /// on to the series' next episode. A room the server just ended starts
   /// again on it, so nobody is left in the lobby.
   Future<void> _playNextEpisode(String? contentId) async {
-    if (_movingOn) return;
-    _movingOn = true;
+    if (_nextMove != null) return;
+    final move = _nextMove = Object();
     try {
       final next = await _nextEpisodeAfter(contentId);
-      if (next == null || _room?.selectedContentId != contentId) return;
+      if (next == null ||
+          _nextMove != move ||
+          _room?.selectedContentId != contentId) {
+        return;
+      }
       await _playNow(next);
     } finally {
-      _movingOn = false;
+      if (_nextMove == move) _nextMove = null;
     }
   }
 
@@ -615,6 +625,7 @@ class SiloWatchPartyManager extends ChangeNotifier {
 
   Future<bool> stopPlayback() async {
     _pendingResume = null;
+    _nextMove = null;
     // A stop of the host's own doesn't move on to the next episode.
     _hostStopping = true;
     final done = await _hostAction((api, id, token) => api.stop(id, token));
@@ -1567,6 +1578,7 @@ class SiloWatchPartyManager extends ChangeNotifier {
 
   void _leaveRoom(String? reason) {
     if (_room == null && _channel == null) return;
+    _nextMove = null;
     _socketGeneration++;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
