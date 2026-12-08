@@ -1958,6 +1958,16 @@ void main() {
     verifyNever(() => liveTvApi.getProgram(any(), userId: any(named: 'userId')));
   });
 
+  testWidgets('UP from row zero reaches the mini player in miniPlayerMode', (
+    tester,
+  ) async {
+    useTvLayout();
+    await pumpGuide(tester, miniPlayerMode: true);
+    await focusGuideNode(tester, 'GuideProgramRow0:0');
+    expect(_focusedLabel(), 'GuideProgramRow0:0');
+    await expectFocusAfter(tester, LogicalKeyboardKey.arrowUp, 'GuideMiniPlayer');
+  });
+
   Future<void> back(WidgetTester tester) async {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -2018,6 +2028,39 @@ void main() {
       expect(find.byType(LiveTvGuideScreen), findsNothing);
     });
   }
+
+  testWidgets(
+    'a lineup change while covered by another route does not steal focus',
+    (tester) async {
+      useTvLayout();
+      stubFavoriteChannel(5);
+      await openGuideRoute(tester);
+      await establishAnchor(tester);
+      final vm = guideModel(tester);
+      final rail = tester.widget<EpgFilterRail>(find.byType(EpgFilterRail));
+      final playerFocus = FocusNode(debugLabel: 'FakePlayer');
+      addTearDown(playerFocus.dispose);
+
+      final context = tester.element(find.byType(LiveTvGuideScreen));
+      unawaited(Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => Focus(
+            focusNode: playerFocus,
+            autofocus: true,
+            child: const SizedBox(),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(_focusedLabel(), 'FakePlayer');
+
+      // Remove the selected row while the player covers the guide.
+      rail.onSelect(rail.labels.indexOf('Favorites'));
+      await tester.pumpAndSettle();
+      expect(vm.filteredChannels.single.id, 'ch5');
+      expect(_focusedLabel(), 'FakePlayer');
+    },
+  );
 
   testWidgets(
     'returning from the player focuses the preference channel, not the '

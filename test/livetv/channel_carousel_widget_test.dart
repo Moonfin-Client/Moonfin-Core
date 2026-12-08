@@ -191,6 +191,56 @@ void main() {
     expect(overlay.inactivityDuration, const Duration(minutes: 2));
   });
 
+  testWidgets(
+    'live progress tracks render at a program boundary for focused and unfocused cards',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.buildTheme(ThemeRegistry.active),
+          home: const Scaffold(
+            body: Row(
+              children: [
+                ChannelCarouselCard(
+                  key: ValueKey('focused-boundary-card'),
+                  channelNumber: '1',
+                  channelName: 'Focused',
+                  isFavorite: false,
+                  programTitle: 'New program',
+                  timeLabel: '9:08 PM - 10:00 PM',
+                  genre: null,
+                  isLive: true,
+                  progress: 0,
+                  hasTimer: false,
+                  centered: true,
+                ),
+                ChannelCarouselCard(
+                  key: ValueKey('unfocused-boundary-card'),
+                  channelNumber: '2',
+                  channelName: 'Unfocused',
+                  isFavorite: false,
+                  programTitle: 'New program',
+                  timeLabel: '9:08 PM - 10:00 PM',
+                  genre: null,
+                  isLive: true,
+                  progress: 0,
+                  hasTimer: false,
+                  centered: false,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
+      for (final indicator in tester.widgetList<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
+      )) {
+        expect(indicator.value, 0);
+      }
+    },
+  );
+
   final selectedCard = find.byWidgetPredicate((widget) => widget is ChannelCarouselCard && widget.centered);
   String? selectedName(WidgetTester tester) => tester.widget<ChannelCarouselCard>(selectedCard).channelName;
   void expectCentered(WidgetTester tester, int channel) {
@@ -243,6 +293,22 @@ void main() {
     await tester.pump();
     return vm;
   }
+
+  testWidgets('open carousel cards follow favorite changes', (tester) async {
+    userDataSync.reset();
+    addTearDown(userDataSync.reset);
+    await pumpOverlay(tester);
+    final card = find.byWidgetPredicate(
+      (widget) => widget is ChannelCarouselCard && widget.channelName == 'Channel 10',
+    );
+    expect(tester.widget<ChannelCarouselCard>(card).isFavorite, isFalse);
+    userDataSync.publish('ch10', {'IsFavorite': true});
+    await tester.pump();
+    expect(tester.widget<ChannelCarouselCard>(card).isFavorite, isTrue);
+    userDataSync.publish('ch10', {'IsFavorite': false});
+    await tester.pump();
+    expect(tester.widget<ChannelCarouselCard>(card).isFavorite, isFalse);
+  });
 
   testWidgets('the Up strip follows the Favorites First lineup', (tester) async {
     userDataSync.reset();
@@ -383,6 +449,33 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     expect(vm.disposed, isTrue);
     expect(vm.listening, isFalse);
+  });
+
+  testWidgets('prewarm loads the nine nearby channels and arms its boundary', (
+    tester,
+  ) async {
+    final client = _CarouselClient();
+    final channels = _guideChannels(12, numbered: true);
+    final vm = _CarouselGuide(client, channels);
+    final now = DateTime(2026, 9, 13, 18);
+    final prewarm = ChannelCarouselPrewarm(
+      client,
+      viewModelFactory: (_) => vm,
+      hourlyRefreshInterval: const Duration(seconds: 2),
+      now: () => now,
+    );
+    try {
+      prewarm.tuned(channels, 'ch6');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      await tester.pump();
+
+      expect(vm.requests, hasLength(1));
+      expect(vm.requests.single, [for (var i = 2; i <= 10; i++) 'ch$i']);
+      expect(vm.schedules, greaterThanOrEqualTo(1));
+      expect(prewarm.hourlyDueAt, now.add(const Duration(seconds: 2)));
+    } finally {
+      prewarm.dispose();
+    }
   });
 
   testWidgets('retuning loads new neighbors while a failed station waits for its retry', (tester) async {
@@ -860,6 +953,20 @@ void main() {
     expect(centered, [19]);
     expectCentered(tester, 19);
   });
+
+  for (final channelCount in [1, 2, 3, 4, 5]) {
+    testWidgets('$channelCount fitting channels pin a non-middle initial '
+        'selection and wrap to the viewport center', (tester) async {
+      await pumpCarousel(tester, channelCount, initialIndex: channelCount - 1);
+      expect(find.byType(ChannelCarouselCard), findsNWidgets(channelCount));
+      expectCentered(tester, channelCount - 1);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(find.byType(ChannelCarouselCard), findsNWidgets(channelCount));
+      expectCentered(tester, 0);
+    });
+  }
 
   testWidgets(
     'a lineup past the visible run scrolls while a hold advances by one',
