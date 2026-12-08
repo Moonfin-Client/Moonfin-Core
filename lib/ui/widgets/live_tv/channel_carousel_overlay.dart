@@ -73,7 +73,6 @@ class ChannelCarouselPrewarm {
   DateTime? _hourlyDueAt;
   Future<void>? _inFlight;
   String _tunedChannelId = '';
-  String _lastSuccessfulChannelId = '';
   bool _hasNewTune = false;
   bool _warmPending = false;
   bool _hourlyPending = false;
@@ -112,10 +111,7 @@ class ChannelCarouselPrewarm {
   /// After the viewer stops changing channels, load nearby guide listings.
   void tuned(List<GuideChannel> channels, String channelId, {bool tuneSucceeded = true}) {
     if (_disposed) return;
-    if (tuneSucceeded && _lastSuccessfulChannelId != channelId) {
-      _lastSuccessfulChannelId = channelId;
-      _hasNewTune = true;
-    }
+    if (tuneSucceeded) _hasNewTune = true;
     _tunedChannelId = channelId;
     viewModel.usePlaybackLineup(channels);
     _scheduleFailedVisibleRetry();
@@ -156,7 +152,7 @@ class ChannelCarouselPrewarm {
   Future<void> _warmPrograms(List<String> ids) async {
     final newTune = _hasNewTune;
     _hasNewTune = false;
-    // Browsing and repeated warmups share a denial. A different tune can recheck.
+    // Browsing and lineup changes share a denial. A successful tune can recheck.
     final denied = viewModel.listingsAccessDenied;
     if (denied && !newTune) return;
     if (isWarm) {
@@ -171,25 +167,25 @@ class ChannelCarouselPrewarm {
     );
   }
 
-  Future<void> _runExclusive(Future<void> Function() work) async {
+  Future<void> _runExclusive(Future<void> Function() work, {bool reportErrors = false}) async {
     final inFlight = _inFlight;
     if (inFlight != null) {
       await inFlight;
       return;
     }
+    final result = Future<void>.sync(work);
     late Future<void> tracked;
-    tracked = Future<void>.sync(work).whenComplete(() {
+    tracked = result.catchError((Object _) {
+      // A failed warm/refresh leaves the last good cache in place.
+    }).whenComplete(() {
       if (identical(_inFlight, tracked)) {
         _inFlight = null;
         _drainPending();
       }
     });
     _inFlight = tracked;
-    try {
-      await tracked;
-    } catch (_) {
-      // A failed warm/refresh leaves the last good cache in place.
-    }
+    await tracked;
+    if (reportErrors) await result;
   }
 
   void _drainPending() {
@@ -282,16 +278,23 @@ class ChannelCarouselPrewarm {
     if (viewModel.listingsAccessDenied) return;
     final visible = _visibleChannelIds;
     await ensureReady();
-    if (_disposed || !isWarm || !identical(visible, _visibleChannelIds)) return;
-    try {
-      final ids = _missingProgramIds(channelIds);
-      if (ids.isNotEmpty) {
-        await viewModel.ensureProgramsForChannels(ids);
-        if (!_disposed) viewModel.scheduleBoundaryRefresh();
+    while (!_disposed && isWarm && identical(visible, _visibleChannelIds)) {
+      final inFlight = _inFlight;
+      if (inFlight != null) {
+        await inFlight;
+        continue;
       }
-    } finally {
-      // Include any channels that failed during the top-up, even if it threw.
-      _scheduleFailedVisibleRetry();
+      final ids = _missingProgramIds(channelIds);
+      if (ids.isEmpty) return;
+      await _runExclusive(() async {
+        try {
+          await viewModel.ensureProgramsForChannels(ids);
+          if (!_disposed) viewModel.scheduleBoundaryRefresh();
+        } finally {
+          _scheduleFailedVisibleRetry();
+        }
+      }, reportErrors: true);
+      return;
     }
   }
 
@@ -317,15 +320,16 @@ class ChannelCarouselPrewarm {
   Future<void> _retryFailedVisibleListings() async {
     _failedListingsRetry = null;
     if (_disposed || !isWarm || viewModel.listingsAccessDenied) return;
-    final failed = _failedVisibleIds;
-    if (failed.isEmpty) return;
-
     _retryingFailedListings = true;
-    _failedListingsRetryNotBefore = _now().add(_failedListingsRetryCooldown);
     try {
-      await viewModel.ensureProgramsForChannels(failed);
-    } catch (_) {
-      // Keep the cached cards and retry any remaining failures after cooldown.
+      await _waitForExclusiveWork();
+      if (_disposed || !isWarm || viewModel.listingsAccessDenied) return;
+      final failed = _failedVisibleIds;
+      if (failed.isEmpty) return;
+      await _runExclusive(() {
+        _failedListingsRetryNotBefore = _now().add(_failedListingsRetryCooldown);
+        return viewModel.ensureProgramsForChannels(failed);
+      });
     } finally {
       _retryingFailedListings = false;
       if (!_disposed) {

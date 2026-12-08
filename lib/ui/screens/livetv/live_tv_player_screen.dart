@@ -936,7 +936,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     }
     _applySubtitleStyle(force: true);
     unawaited(_fetchCurrentProgram());
-    _warmChannelCarousel();
+    _warmChannelCarousel(tuneSucceeded: true);
     return true;
   }
 
@@ -1383,13 +1383,13 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     }
   }
 
-  void _warmChannelCarousel() {
+  void _warmChannelCarousel({bool tuneSucceeded = false}) {
     if (!PlatformDetection.isTV ||
         (_syncedChannels.length < 2 && _carouselPrewarm == null)) {
       return;
     }
     final prewarm = _carouselPrewarm ??= ChannelCarouselPrewarm(_client);
-    prewarm.tuned(_syncedChannels, _currentChannel.id);
+    prewarm.tuned(_syncedChannels, _currentChannel.id, tuneSucceeded: tuneSucceeded);
   }
 
   void _showChannelCarousel() {

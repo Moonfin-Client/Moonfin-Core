@@ -341,7 +341,7 @@ class _AppleTvLiveTvPlayerHostScreenState
       return;
     }
     _pushMetadata();
-    _warmSchedule();
+    _warmSchedule(tuneSucceeded: true);
   }
 
   /// The Flutter player's failure card, as an alert over the native player
@@ -548,7 +548,7 @@ class _AppleTvLiveTvPlayerHostScreenState
           ? _syncedChannels
           : [_currentChannel, ..._syncedChannels];
 
-  void _warmSchedule() {
+  void _warmSchedule({bool tuneSucceeded = false}) {
     var prewarm = _carouselPrewarm;
     if (prewarm == null) {
       prewarm = ChannelCarouselPrewarm(_client);
@@ -556,7 +556,7 @@ class _AppleTvLiveTvPlayerHostScreenState
       _carouselPrewarm = prewarm;
       _scheduleVisibleListings();
     }
-    prewarm.tuned(_carouselLineup, _currentChannel.id, tuneSucceeded: _channelIsUp);
+    prewarm.tuned(_carouselLineup, _currentChannel.id, tuneSucceeded: tuneSucceeded);
   }
 
   void _scheduleVisibleListings() {

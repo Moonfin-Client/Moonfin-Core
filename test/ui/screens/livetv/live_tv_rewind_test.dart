@@ -142,19 +142,20 @@ class _Manager extends PlaybackManager {
     final id = item.id;
     playedServerId = item.serverId;
     playedChannelIds.add(id);
+    final sessionToken = playedChannelIds.length;
     if (id == failedChannel) await failedTune?.future;
     _bringup
       ..add(
         PlaybackBringupState(
           phase: PlaybackBringupPhase.opening,
-          sessionToken: 1,
+          sessionToken: sessionToken,
           itemId: id,
         ),
       )
       ..add(
         PlaybackBringupState(
           phase: id == failedChannel ? PlaybackBringupPhase.failed : PlaybackBringupPhase.ready,
-          sessionToken: 1,
+          sessionToken: sessionToken,
           itemId: id,
         ),
       );
@@ -462,15 +463,18 @@ void main() {
       ],
     ));
     final request = RequestOptions();
-    var reads = 0;
-    prepareNativePlayer(tester, beforeListings: (_) async {
-      if (++reads == 1) {
+    final listingRequests = <List<String>>[];
+    final messages = <Map>[];
+    prepareNativePlayer(tester, onMessage: messages.add, beforeListings: (ids) async {
+      listingRequests.add(ids);
+      if (listingRequests.length == 1) {
         throw DioException(requestOptions: request, response: Response(requestOptions: request, statusCode: 403));
       }
     });
     await pumpNativeHost(tester, [ard]);
+    await sendNativeAction(tester, {'event': 'presented'});
     await tester.pump(const Duration(seconds: 1));
-    expect(reads, 1);
+    expect(listingRequests, hasLength(1));
 
     await sendNativeAction(tester, {'event': 'openGuide'});
     await tester.pumpAndSettle();
@@ -478,21 +482,22 @@ void main() {
     final vm = (tester.state(guide) as dynamic).debugGuideViewModel as LiveTvGuideViewModel;
     vm.setGroup('Local');
     await tester.pumpAndSettle();
-    final readsBeforeSelection = reads;
+    final readsBeforeSelection = listingRequests.length;
     manager.failedChannel = zdf.id;
     await tester.tap(find.byWidgetPredicate((w) => w is EpgChannelCell && w.name == zdf.name));
     await tester.pumpAndSettle();
     expect(guide, findsNothing);
     expect(manager.playedChannelIds, [ard.id, zdf.id]);
-    expect(reads, readsBeforeSelection);
+    expect(listingRequests, hasLength(readsBeforeSelection));
     await tester.pump(const Duration(seconds: 1));
-    expect(reads, readsBeforeSelection);
+    expect(listingRequests, hasLength(readsBeforeSelection));
+    expect(messages.single['actionLabel'], 'Retry');
 
     manager.failedChannel = null;
-    await sendNativeAction(tester, {'event': 'selectChannel', 'channelId': zdf.id});
+    await sendNativeAction(tester, {'event': 'messageAction'});
     await tester.pump(const Duration(seconds: 1));
     expect(manager.playedChannelIds, [ard.id, zdf.id, zdf.id]);
-    expect(reads, greaterThan(readsBeforeSelection));
+    expect(listingRequests.skip(readsBeforeSelection).expand((ids) => ids), contains(zdf.id));
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -547,9 +552,11 @@ void main() {
       expect(requestedIds, contains('ch10'));
       if (metadata != null) {
         await sendNativeAction(tester, {'event': 'requestChannelList'});
-        final first = (metadata['channelList'] as List).first as Map;
+        final cards = (metadata['channelList'] as List).cast<Map>();
+        final first = cards.first;
         expect(first['id'], 'ch10');
         expect(first['programName'], 'Now on ch10');
+        expect(cards.where((card) => card['selected'] == true).map((card) => card['id']), ['ch1']);
       }
       await tester.pumpWidget(const SizedBox());
     });

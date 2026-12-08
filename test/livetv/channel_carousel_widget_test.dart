@@ -8,7 +8,6 @@ import 'package:moonfin/data/models/live_tv_recording_state.dart';
 import 'package:moonfin/data/services/user_data_sync.dart';
 import 'package:moonfin/data/viewmodels/live_tv_guide_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
-import 'package:moonfin/preference/preference_constants.dart' show ChannelSortBy;
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/live_tv/channel_carousel.dart';
 import 'package:moonfin/ui/widgets/live_tv/channel_carousel_card.dart';
@@ -31,6 +30,7 @@ class _CarouselGuide extends LiveTvGuideViewModel {
   int programLookups = 0;
   bool ready = false;
   bool failTopUp = false;
+  bool throwOnTopUp = false;
   bool recoverOnTopUp = false;
   bool showOnlyLoadedPrograms = false;
   Completer<void>? nextTopUpGate;
@@ -85,14 +85,14 @@ class _CarouselGuide extends LiveTvGuideViewModel {
     if (initialLoadGate != null) await initialLoadGate!.future;
     ready = true;
     requests.add(initialChannelIds!);
-    loadedChannels.addAll(initialChannelIds);
+    loadedChannels.addAll(initialChannelIds.where((id) => !failedChannels.contains(id)));
     notifyListeners();
   }
 
   @override
   GuideChannelLoadState loadStateFor(String channelId) {
-    if (failedChannels.contains(channelId)) return GuideChannelLoadState.failed;
-    return loadedChannels.contains(channelId) ? GuideChannelLoadState.loaded : GuideChannelLoadState.loading;
+    if (loadedChannels.contains(channelId)) return GuideChannelLoadState.loaded;
+    return failedChannels.contains(channelId) ? GuideChannelLoadState.failed : GuideChannelLoadState.loading;
   }
 
   @override
@@ -101,10 +101,8 @@ class _CarouselGuide extends LiveTvGuideViewModel {
     final gate = nextTopUpGate;
     nextTopUpGate = null;
     if (gate != null) await gate.future;
-    if (failTopUp) {
-      failedChannels.addAll(channelIds);
-      throw StateError('Optional top-up failed');
-    }
+    if (throwOnTopUp) throw StateError('Optional top-up failed');
+    if (failTopUp) failedChannels.addAll(channelIds);
     if (recoverOnTopUp) failedChannels.removeAll(channelIds);
     final previousCount = loadedChannels.length;
     loadedChannels.addAll(channelIds.where((id) => !failedChannels.contains(id)));
@@ -255,8 +253,7 @@ void main() {
       GuideChannel(id: 'ch10', name: 'Ten', number: '10', rawData: {}),
       GuideChannel(id: 'ch12', name: 'Twelve', number: '12', rawData: {}),
     ];
-    final guide = _CarouselGuide(_CarouselClient(), lineup)
-      ..setSortBy(ChannelSortBy.favoritesFirst);
+    final guide = _CarouselGuide(_CarouselClient(), lineup);
     await pumpOverlay(tester, coldGuide: guide, lineup: lineup);
     List<ChannelCarouselEntry> entries() =>
         tester.widget<ChannelCarousel>(find.byType(ChannelCarousel)).channels;
@@ -411,7 +408,7 @@ void main() {
     }
   });
 
-  testWidgets('carousel retries only failed visible cards, including after a top-up error', (tester) async {
+  testWidgets('carousel retries only failed visible cards after a top-up', (tester) async {
     final client = _CarouselClient();
     final channels = _guideChannels(20);
     final vm = _CarouselGuide(client, channels)..failedChannels.add('ch10');
@@ -434,7 +431,7 @@ void main() {
       await advance(beforeBrowsingAway);
       vm.requests.clear();
       vm.failTopUp = true;
-      await expectLater(prewarm.ensureVisibleChannels(['ch15']), throwsStateError);
+      await prewarm.ensureVisibleChannels(['ch0', 'ch15']);
       vm.failTopUp = false;
       await advance(ChannelCarouselPrewarm.failedListingsRetryDelay - beforeBrowsingAway);
       expect(retries('ch15'), 2); // The original top-up and its scheduled retry.
@@ -442,6 +439,7 @@ void main() {
       expect(retries('ch15'), 2);
       await advance(const Duration(seconds: 1));
       expect(retries('ch15'), 3);
+      expect(vm.requests.expand((ids) => ids), isNot(contains('ch0')));
       expect(vm.requests.expand((ids) => ids), isNot(contains('ch10')));
     } finally {
       prewarm.dispose();
@@ -468,6 +466,73 @@ void main() {
     expect(vm.refreshCalls, 0);
     expect(vm.recordingCatchUps, 1);
     prewarm.dispose();
+  });
+
+  testWidgets('recording refreshes wait for visible carousel listings to finish', (tester) async {
+    final client = _CarouselClient();
+    final channels = _guideChannels(20);
+    final vm = _CarouselGuide(client, channels);
+    final prewarm = ChannelCarouselPrewarm(client, viewModelFactory: (_) => vm);
+    try {
+      prewarm.tuned(channels, 'ch0');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      await tester.pump();
+
+      final gate = Completer<void>();
+      vm.nextTopUpGate = gate;
+      final visible = prewarm.ensureVisibleChannels(['ch10']);
+      await tester.pump();
+      expect(vm.requests.last, ['ch10']);
+      expect(vm.loadStateFor('ch10'), GuideChannelLoadState.loading);
+      notifyLiveTvRecordingsChanged();
+      notifyLiveTvRecordingsChanged();
+      await tester.pump();
+      expect(vm.refreshCalls, 0);
+
+      gate.complete();
+      await visible;
+      await tester.pump();
+      expect(vm.loadStateFor('ch10'), GuideChannelLoadState.loaded);
+      expect(vm.refreshCalls, 1);
+    } finally {
+      prewarm.dispose();
+    }
+  });
+
+  testWidgets('a queued warmup failure lets the carousel finish opening', (tester) async {
+    final client = _CarouselClient();
+    final channels = _guideChannels(20);
+    final initialLoad = Completer<void>();
+    final topUp = Completer<void>();
+    final vm = _CarouselGuide(client, channels)
+      ..initialLoadGate = initialLoad
+      ..nextTopUpGate = topUp
+      ..throwOnTopUp = true;
+    final prewarm = ChannelCarouselPrewarm(client, viewModelFactory: (_) => vm);
+    try {
+      prewarm.tuned(channels, 'ch0');
+      var didOpen = false;
+      final opening = prewarm.ensureReady().then<void>((_) {
+        didOpen = true;
+      });
+      final opened = expectLater(opening, completes);
+
+      prewarm.tuned(channels, 'ch10');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      expect(didOpen, isFalse);
+      initialLoad.complete();
+      await tester.pump();
+      expect(vm.requests, hasLength(2));
+      expect(didOpen, isFalse);
+      topUp.complete();
+      await tester.pump();
+
+      expect(didOpen, isTrue);
+      await opened;
+      expect(prewarm.isWarm, isTrue);
+    } finally {
+      prewarm.dispose();
+    }
   });
 
   testWidgets('prewarm refreshes hourly and catches a missed resume', (

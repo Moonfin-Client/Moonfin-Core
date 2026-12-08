@@ -10,6 +10,7 @@ import 'package:moonfin/data/services/guide_group_cache.dart';
 import 'package:moonfin/data/services/user_data_sync.dart';
 import 'package:moonfin/data/viewmodels/live_tv_guide_view_model.dart';
 import 'package:moonfin/preference/preference_constants.dart';
+import 'package:moonfin/ui/widgets/live_tv/channel_carousel_overlay.dart';
 
 import 'package:server_core/server_core.dart';
 import 'package:server_emby/server_emby.dart';
@@ -917,6 +918,24 @@ void main() {
       },
     );
 
+    test('carousel boundary refresh stays bounded after hours of playback', () async {
+      vm.usePlaybackLineup([GuideChannel.fromRawItem(_channel('c0'))]);
+      seedLapsingSchedule();
+      await vm.load(windowStart: at(-30));
+      clock = at(600);
+      items = [_span('evening', 'c0', at(590), at(630))];
+      await vm.refreshCarouselPrograms();
+
+      clock = at(631);
+      items = [_span('next', 'c0', at(630), at(700))];
+      await vm.handleBoundaryElapsed();
+
+      expect(requestedFrom.last, clock.subtract(LiveTvGuideViewModel.rollingRefreshLookback));
+      expect(requestedTo.last, clock.add(LiveTvGuideViewModel.rollingRefreshHorizon));
+      expect(vm.nowNextForChannel('c0').now?.id, 'next');
+      expect(vm.windowStart, at(-30));
+    });
+
     test('overlapping rolling refresh calls share one request', () async {
       seedLapsingSchedule();
       await vm.load();
@@ -982,6 +1001,27 @@ void main() {
 
       expect(vm.programsForChannel('c0').map((p) => p.id), ['ended', 'airing']);
       expect(vm.boundaryDueAt, clock.add(LiveTvGuideViewModel.failureBackoff));
+    });
+
+    test('a malformed rolling refresh retries inside the rolling range', () async {
+      seedLapsingSchedule();
+      await vm.load();
+      final from = clock.subtract(LiveTvGuideViewModel.rollingRefreshLookback);
+      final to = clock.add(LiveTvGuideViewModel.rollingRefreshHorizon);
+      when(() => _guide(liveTv, start: from, end: to)).thenAnswer((_) async => {
+        'Items': 'malformed listings',
+      });
+
+      await vm.refreshCarouselPrograms();
+      expect(vm.nowNextForChannel('c0').now?.id, 'airing');
+      expect(vm.boundaryDueAt, clock.add(LiveTvGuideViewModel.failureBackoff));
+      clock = vm.boundaryDueAt!;
+      items = [_span('updated', 'c0', at(-60), at(90))];
+      await vm.handleBoundaryElapsed();
+
+      expect(requestedFrom.last, clock.subtract(LiveTvGuideViewModel.rollingRefreshLookback));
+      expect(requestedTo.last, clock.add(LiveTvGuideViewModel.rollingRefreshHorizon));
+      expect(vm.nowNextForChannel('c0').now?.id, 'updated');
     });
 
     test('a failed refresh backs off and keeps the data', () async {
@@ -1258,6 +1298,61 @@ void main() {
     expect(vm.programsForChannel('c110').single.id, 'favorite-listing');
   });
 
+  testWidgets('recording refresh waits for the automatic carousel retry', (tester) async {
+    final now = DateTime(2026, 9, 11, 10);
+    final lineup = List.generate(20, (i) => GuideChannel.fromRawItem(_channel('c$i')));
+    final vm = LiveTvGuideViewModel(client, now: () => now);
+    final prewarm = ChannelCarouselPrewarm(client, now: () => now, viewModelFactory: (_) => vm);
+    final retry = Completer<Map<String, dynamic>>();
+    final recording = Completer<Map<String, dynamic>>();
+    var stationReads = 0;
+    var recordingReads = 0;
+    List<String>? recordingTargets;
+    var recordingChanged = false;
+    when(() => _guide(liveTv)).thenAnswer((invocation) async {
+      final ids = _requestedIds(invocation);
+      if (recordingChanged && ids.contains('c0')) {
+        recordingTargets = ids;
+        recordingReads++;
+        return recording.future;
+      }
+      if (ids.contains('c10')) {
+        if (++stationReads == 1) return {'Items': [], 'FailedChannelIds': ['c10']};
+        return retry.future;
+      }
+      return {'Items': [_program('warm', 'c0', start: now)]};
+    });
+
+    try {
+      prewarm.tuned(lineup, 'c0');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      await tester.pump();
+      await prewarm.ensureVisibleChannels(['c10']);
+      expect(vm.loadStateFor('c10'), GuideChannelLoadState.failed);
+
+      await tester.pump(ChannelCarouselPrewarm.failedListingsRetryDelay);
+      await tester.pump();
+      expect(stationReads, 2);
+      recordingChanged = true;
+      notifyLiveTvRecordingsChanged();
+      await tester.pump();
+      expect(recordingReads, 0);
+
+      final recovered = _program('recovered', 'c10', start: now);
+      retry.complete({'Items': [recovered]});
+      await tester.pump();
+      expect(vm.programsForChannel('c10').single.id, 'recovered');
+      expect(recordingReads, 1);
+      expect(recordingTargets, contains('c10'));
+
+      recording.complete({'Items': [{...recovered, 'TimerId': 'recording'}]});
+      await tester.pump();
+      expect(stationReads, 2);
+      expect(vm.programsForChannel('c10').single.hasTimer, isTrue);
+    } finally {
+      prewarm.dispose();
+    }
+  });
   test('overlapping program requests fetch a channel once', () async {
     stubNumberedChannels(120);
     final vm = LiveTvGuideViewModel(client);
@@ -1351,6 +1446,129 @@ void main() {
     expect(vm.listingsAccessDenied, isTrue);
     expect(vm.state, GuideState.error);
     verifyNever(() => _guide(liveTv));
+  });
+
+  test('a stale carousel retry cannot deny listings on a newer page', () async {
+    final vm = LiveTvGuideViewModel(
+      client,
+      initialSortBy: ChannelSortBy.favoritesFirst,
+    );
+    addTearDown(vm.dispose);
+    vm.usePlaybackLineup([
+      for (final id in ['c0', 'c1'])
+        GuideChannel.fromRawItem(withServerChannelKey(client, _channel(id))),
+    ]);
+    await vm.load(initialChannelIds: ['c0']);
+    expect(vm.state, GuideState.ready);
+
+    final firstAttempt = Completer<void>();
+    final request = RequestOptions(path: '/LiveTv/Programs');
+    var requests = 0;
+    when(() => _guide(liveTv)).thenAnswer((_) async {
+      requests++;
+      if (requests == 1) {
+        firstAttempt.complete();
+        throw DioException(
+          requestOptions: request,
+          type: DioExceptionType.connectionTimeout,
+        );
+      }
+      if (requests == 2) {
+        throw DioException.badResponse(
+          requestOptions: request,
+          statusCode: 403,
+          response: Response(requestOptions: request, statusCode: 403),
+        );
+      }
+      return {'Items': [_program('current-listing', 'c1')]};
+    });
+
+    final staleRead = expectLater(
+      vm.ensureProgramsForChannels(['c1']),
+      throwsA(isA<DioException>()),
+    );
+    await firstAttempt.future;
+    userDataSync.publish(serverChannelKey(client.baseUrl, 'c0'), {'IsFavorite': true});
+    vm.syncChannelUserData();
+    expect(vm.channelForId('c0')?.isFavorite, isTrue);
+    await staleRead;
+
+    expect(requests, 2);
+    expect(vm.listingsAccessDenied, isFalse);
+    expect(vm.state, GuideState.ready);
+    await vm.ensureProgramsForChannels(['c1']);
+    expect(vm.programsForChannel('c1').single.id, 'current-listing');
+  });
+
+  testWidgets('the same station tune retries an initial listings denial', (tester) async {
+    final now = DateTime(2026, 9, 11, 10);
+    final station = _channel('c0');
+    final channels = [GuideChannel.fromRawItem(station)];
+    final vm = LiveTvGuideViewModel(client, now: () => now);
+    final prewarm = ChannelCarouselPrewarm(client, now: () => now, viewModelFactory: (_) => vm);
+    final request = RequestOptions();
+    var denied = true;
+    var reads = 0;
+    when(() => _guide(liveTv)).thenAnswer((_) async {
+      reads++;
+      if (denied) {
+        throw DioException.badResponse(
+          requestOptions: request,
+          statusCode: 403,
+          response: Response(requestOptions: request, statusCode: 403),
+        );
+      }
+      return {'Items': [_program('listing', 'c0', start: now)]};
+    });
+    try {
+      prewarm.tuned(channels, 'c0');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      await tester.pump();
+      expect(reads, 1);
+      expect(vm.state, GuideState.error);
+      denied = false;
+      prewarm.tuned(channels, 'c0', tuneSucceeded: false);
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      await tester.pump();
+      expect(reads, 1);
+      prewarm.tuned(channels, 'c0');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      await tester.pump();
+      expect(reads, 2);
+      expect(vm.programsForChannel('c0').single.id, 'listing');
+    } finally {
+      prewarm.dispose();
+    }
+  });
+
+
+  test('an hourly carousel refresh waits for a new tune after listings are denied', () async {
+    final vm = LiveTvGuideViewModel(client);
+    addTearDown(vm.dispose);
+    vm.usePlaybackLineup([
+      for (final id in ['c0', 'c1']) GuideChannel.fromRawItem(_channel(id)),
+    ]);
+    await vm.load(initialChannelIds: ['c0']);
+
+    final request = RequestOptions(path: '/LiveTv/Programs');
+    when(() => _guide(liveTv)).thenThrow(DioException.badResponse(
+      requestOptions: request,
+      statusCode: 403,
+      response: Response(requestOptions: request, statusCode: 403),
+    ));
+    await expectLater(vm.ensureProgramsForChannels(['c1']), throwsA(isA<DioException>()));
+    expect(vm.listingsAccessDenied, isTrue);
+    expect(vm.hasProgramsFor('c0'), isTrue);
+
+    clearInteractions(liveTv);
+    await vm.refreshCarouselPrograms();
+    verifyNever(() => _guide(liveTv));
+    expect(vm.hasProgramsFor('c0'), isTrue);
+
+    when(() => _guide(liveTv)).thenAnswer((_) async => {'Items': [_program('new-tune', 'c1')]});
+    await vm.load(initialChannelIds: ['c1']);
+    expect(vm.listingsAccessDenied, isFalse);
+    expect(vm.programsForChannel('c1').single.id, 'new-tune');
   });
 
   test('a later ordinary guide page with a malformed title can be retried', () async {

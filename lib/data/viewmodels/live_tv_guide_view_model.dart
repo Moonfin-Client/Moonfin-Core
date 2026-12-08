@@ -2735,7 +2735,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   /// The bounded range is independent of the guide viewport. Concurrent calls
   /// coalesce, and a failed or stale response preserves the existing cache.
   Future<void> refreshCarouselPrograms() {
-    if (_disposed) return Future<void>.value();
+    if (_disposed || listingsAccessDenied) return Future<void>.value();
     _boundarySchedulingEnabled = true;
     final inFlight = _carouselRefreshInFlight;
     if (inFlight != null) return inFlight;
@@ -2888,8 +2888,8 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     }
   }
 
-  /// Guide refreshes span the viewport. Failed carousel replacements retry
-  /// around the current time even when the player has been open for hours.
+  /// Guide refreshes span the viewport. Carousel refreshes stay close to now
+  /// even when the player has been open for hours.
   Future<bool> _refreshLoadedChannels(
     DateTime now, {
     bool includeAll = false,
@@ -2905,7 +2905,8 @@ class LiveTvGuideViewModel extends ChangeNotifier {
                 (_programsByChannel[id]?.every((p) => !p.endDate.isAfter(now)) ?? true)))
           id,
     }.toList();
-    if (_retryRollingRange && !includeAll && _failedReplacementIds.isNotEmpty) {
+    if (_usesPlaybackLineup ||
+        (_retryRollingRange && !includeAll && _failedReplacementIds.isNotEmpty)) {
       return replacePrograms(
         channelIds: ids,
         from: now.subtract(rollingRefreshLookback),
@@ -2999,7 +3000,10 @@ class LiveTvGuideViewModel extends ChangeNotifier {
           }
           continue;
         }
-        if (gridPage == null || _accessDenied(error)) rethrow;
+        if (_accessDenied(error) ||
+            (gridPage == null && _listingsDecodeError(error) == null)) {
+          rethrow;
+        }
         failed.addAll(chunk);
         consecutiveTransportFailures = 0;
       }
