@@ -31,6 +31,10 @@ class SiloWatchPartyBackend implements WatchPartyBackend {
       _api.start(roomId);
 
   @override
+  Future<SiloRoom> playNow(String roomId, String token, String contentId) =>
+      _api.select(roomId, contentId);
+
+  @override
   Future<SiloRoom> stop(String roomId, String token) => _api.stop(roomId);
 
   @override
