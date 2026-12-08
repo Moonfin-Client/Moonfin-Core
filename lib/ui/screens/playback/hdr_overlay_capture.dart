@@ -327,8 +327,37 @@ class _HdrVideoGeometryState extends State<HdrVideoGeometry> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _report();
         });
-        return const SizedBox.expand();
+        return const SizedBox.expand(
+          child: CustomPaint(painter: _NonEmptyFramePainter()),
+        );
       },
     );
   }
+}
+
+/// Keeps a frame from ever being empty while the video shows through.
+///
+/// Flutter's Linux embedder keeps showing the previous frame when a frame
+/// draws nothing: the engine hands it no layers and it leaves its framebuffer
+/// as it was (flutter/flutter#191870, fixed in Flutter 3.50). Over the native
+/// video that is every frame once the controls hide, so they would stay on
+/// screen, frozen. Windows showed the same stuck controls (#2282) and this
+/// guard fixes them there too, so it applies everywhere. A clear counts as
+/// drawing, yet leaves the pixel transparent. Drop it once Flutter is on 3.50
+/// and the Windows case is confirmed fixed without it.
+class _NonEmptyFramePainter extends CustomPainter {
+  const _NonEmptyFramePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 1, 1),
+      Paint()
+        ..color = const Color(0xFF000000)
+        ..blendMode = BlendMode.clear,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_NonEmptyFramePainter oldDelegate) => false;
 }
