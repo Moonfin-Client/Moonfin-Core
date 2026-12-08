@@ -828,12 +828,16 @@ class SiloItemsApi
   }) async {
     final library = _libraryIdOf(itemId);
     if (library != null) {
-      // Library and person ids are both numbers: a library the profile can
-      // see, else a person.
+      // Libraries, people, and the seasons and episodes of an unmatched
+      // series all have plain number ids, so they're tried in that order.
       try {
         return await _library(library);
       } on StateError {
-        return getPerson(library);
+        try {
+          return await getPerson(library);
+        } on DioException catch (e) {
+          if (e.response?.statusCode != 404) rethrow;
+        }
       }
     }
     if (siloTypeOfId(itemId) == 'season') return _season(itemId);
@@ -857,6 +861,9 @@ class SiloItemsApi
       throw StateError('Silo item $itemId has a type Moonfin cannot show');
     }
     _rememberSeries(item);
+    if (item['Type'] == 'Episode' && item['SeasonId'] == null) {
+      await _addSeasonOf(item);
+    }
     return _withKnownLibrary(item);
   }
 
@@ -1165,6 +1172,28 @@ class SiloItemsApi
     throw StateError('Silo has no season $seasonId');
   }
 
+  /// Fills in [episode]'s season from its series' season list. A series Silo
+  /// hasn't matched has seasons with plain number ids, which can't be built
+  /// from the series id the way `season-…` ids are.
+  Future<void> _addSeasonOf(Map<String, dynamic> episode) async {
+    final seriesId = episode['SeriesId'] as String?;
+    final number = episode['ParentIndexNumber'];
+    if (seriesId == null || number == null) return;
+    final List seasons;
+    try {
+      seasons = (await getSeasons(seriesId))['Items'] as List;
+    } on DioException {
+      // The episode still opens, only without a link to its season.
+      return;
+    }
+    for (final season in seasons.cast<Map>()) {
+      if (season['IndexNumber'] == number) {
+        episode['SeasonId'] = episode['ParentId'] = season['Id'];
+        return;
+      }
+    }
+  }
+
   /// A season's episodes, or every episode of the series.
   ///
   /// With a `seasonId`: `GET /catalog/items/{season_id}/episodes`, the call
@@ -1274,7 +1303,9 @@ class SiloItemsApi
               series: series,
             )
             case final mapped?)
-          mapped,
+          mapped
+            ..putIfAbsent('SeasonId', () => seasonId)
+            ..putIfAbsent('ParentId', () => seasonId),
     ];
   }
 

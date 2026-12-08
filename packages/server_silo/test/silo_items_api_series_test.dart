@@ -144,4 +144,54 @@ void main() {
       expect(episodes[1]['IndexNumber'], 1);
     });
   });
+
+  group('a series Silo hasn\'t matched', () {
+    const series = 'local-5c537c165649efd375ddf5123226';
+    const season = '148682296394827267';
+    const episode = '148682296394892803';
+    FixtureServer server() => FixtureServer({
+      '/api/v2/user/libraries': FixtureServer.file('silo/user_libraries.json'),
+      '/api/v2/settings/values/effective': siloEffectiveSettings({}),
+      '/api/v2/catalog/series/$series/seasons': siloJson({
+        'items': [
+          {'content_id': season, 'season_number': 1},
+        ],
+      }),
+      '/api/v2/catalog/items/$season/episodes': siloJson({
+        'items': [
+          {
+            'content_id': episode,
+            'season_number': 1,
+            'episode_number': 1,
+            'title': 'Episode 1',
+          },
+        ],
+      }),
+      '/api/v2/catalog/items/$episode': siloJson({
+        'content_id': episode,
+        'type': 'episode',
+        'title': 'Episode 1',
+        'series_id': series,
+        'season_number': 1,
+        'episode_number': 1,
+        'versions': <Object>[],
+      }),
+    });
+
+    test('lists its episodes under their numbered season', () async {
+      final episodes = _items(
+        await siloTestClient(
+          server(),
+        ).itemsApi.getEpisodes(series, seasonId: season),
+      );
+      expect(episodes.single['SeasonId'], season);
+      expect(episodes.single['ParentId'], season);
+    });
+
+    test('an episode finds its numbered season', () async {
+      final item = await siloTestClient(server()).itemsApi.getItem(episode);
+      expect(item['SeasonId'], season);
+      expect(item['ParentId'], season);
+    });
+  });
 }

@@ -49,6 +49,25 @@ void main() {
     expect(library['Type'], 'CollectionFolder');
   });
 
+  test('a season with a number id isn\'t taken for a person', () async {
+    const season = '148682296394827267';
+    final server = _server()
+      ..routes['/api/v2/catalog/items/$season'] = siloJson({
+        'content_id': season,
+        'type': 'season',
+        'title': 'Season 1',
+        'series_id': 'local-5c537c165649efd375ddf5123226',
+        'series_title': 'Veggie Tales',
+        'season_number': 1,
+        'versions': <Object>[],
+      });
+    final item = await siloTestClient(server).itemsApi.getItem(season);
+
+    expect(item['Type'], 'Season');
+    expect(item['SeriesId'], 'local-5c537c165649efd375ddf5123226');
+    expect(item['IndexNumber'], 1);
+  });
+
   test('filmography: source=person, newest first', () async {
     final server = _server();
     final page = await siloTestClient(server).itemsApi.getItems(
