@@ -179,6 +179,15 @@ List<AggregatedItem> mergeMissingByReleaseOrder(
   return merged;
 }
 
+/// Whether a TMDB collection describes a box set with [overlap] of its parts
+/// among [movieCount] movies. At least half the movies have to be parts, so a
+/// big hand-made list that holds two films of a franchise doesn't adopt it.
+@visibleForTesting
+bool seerrCollectionFits({required int overlap, required int movieCount}) =>
+    overlap > 0 &&
+    (movieCount < 2 || overlap >= 2) &&
+    overlap * 2 >= movieCount;
+
 /// The parts of a TMDB collection the library lacks, as Seerr-backed items.
 /// Ids are bare TMDB numbers carrying a `SeerrMediaType`, the shape every
 /// other Seerr item in the app has, so the Seerr detail route resolves them.
@@ -2199,10 +2208,9 @@ class ItemDetailViewModel extends ChangeNotifier {
     final overlap = collection.parts
         .where((part) => memberTmdbIds.contains(part.id.toString()))
         .length;
-    // One match is enough for a single-film set, two otherwise. Nothing
-    // matching means this collection describes something else entirely.
-    if (overlap == 0) return const [];
-    if (movieCount > 1 && overlap < 2) return const [];
+    if (!seerrCollectionFits(overlap: overlap, movieCount: movieCount)) {
+      return const [];
+    }
     return seerrMissingCollectionItems(
       parts: collection.parts,
       libraryTmdbIds: memberTmdbIds,
