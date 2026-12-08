@@ -514,7 +514,7 @@ void main() {
       await tester.pump();
     }
 
-    /// A pad gets a player with its first deliberate input; a tap is one.
+    /// A pad gets a player with its first button press.
     Future<void> join(
       WidgetTester tester,
       String pad, {
@@ -585,34 +585,33 @@ void main() {
       );
     });
 
-    testWidgets('a pad plays once it joins, and resting axes never join', (
-      tester,
-    ) async {
+    testWidgets('only a button press gives a pad a player', (tester) async {
       player.analogPorts = 3;
       await withWindowsPlayer(
         tester,
         () async {
-          final before = player.padStates.length;
-          // joydev also lists devices that are not gamepads, like Sunshine's
-          // absolute mouse. A first report is only a baseline, wherever it
-          // rests, so listing it or reading it never makes it Player 1.
-          await axis(tester, '9', '0', 32767);
-          // Linux turns a raw 0 into a tiny non-zero value, and sticks drift;
-          // neither is half travel.
-          await axis(tester, '0', '0', 0);
-          await axis(tester, '0', '0', 6553);
-          expect(player.padStates.length, before);
+          final padStates = player.padStates.length;
+          final inputs = player.inputs.length;
+          // A full stick push doesn't join, and neither does an axis resting
+          // at half travel: a pad whose layout the gamepads package gets
+          // wrong reads its centred right stick as half-pressed triggers.
+          await axis(tester, '0', '0', 32767);
+          await axis(tester, '0', '2', 0);
+          await axis(tester, '0', '2', 300);
+          expect(player.padStates.length, padStates);
+          expect(player.inputs.length, inputs);
 
           await join(tester, '1', key: '0');
           await axis(tester, '1', '0', 6553);
           expect(player.padStates.last, [0, 6018, 0, 0, 0]);
-          // A deliberate push joins as well, and takes the next player.
+          // A button press later still joins, as the next player.
+          await join(tester, '0', key: '0');
           await axis(tester, '0', '0', 32767);
           expect(player.padStates.last, [1, 32767, 0, 0, 0]);
         },
         target: TargetPlatform.linux,
         gamepads: GamepadPlatform.linux,
-        pads: ['9', '0', '1'],
+        pads: ['0', '1'],
       );
     });
 

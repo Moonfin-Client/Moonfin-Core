@@ -642,22 +642,15 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     return _joins(event) ? _padPorts.join(id) : _padPorts.portOf(id);
   }
 
-  /// Whether [event] gives its pad a player: a button press, or a stick or
-  /// trigger moved at least halfway. A pad's first report of an axis is only
-  /// a baseline, because Linux reports every axis's resting position when a
-  /// device appears, and a non-gamepad that joydev exposes as a joystick
-  /// (Sunshine's virtual absolute mouse) can rest anywhere.
-  bool _joins(NormalizedGamepadEvent event) {
-    if (event.button != null) return event.value != 0;
-    final axis = event.axis;
-    if (axis == null) return false;
-    final first = _axesSeen.add((event.gamepadId, axis));
-    return !first &&
-        event.value.isFinite &&
-        event.value.abs() >= _gamepadDeadzone;
-  }
-
-  final Set<(String, GamepadAxis)> _axesSeen = <(String, GamepadAxis)>{};
+  /// Whether [event] gives its pad a player: a button press, the d-pad
+  /// included. Sticks and triggers never do, because an axis can sit at half
+  /// travel without anyone touching it. The gamepads package picks a
+  /// controller's layout by vendor and product alone, so a pad whose kernel
+  /// driver numbers its axes differently from that layout (a newer
+  /// DualShock 4 under hid-playstation) reads its centred right stick as
+  /// half-pressed triggers, and that stick's jitter would join it on its own.
+  bool _joins(NormalizedGamepadEvent event) =>
+      event.button != null && event.value != 0;
 
   void _onGamepadConnection(GamepadConnectionEvent event) {
     final id = desktopControllerDeviceId(event.gamepadId);
@@ -666,7 +659,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         _padPorts.connect(id);
       case GamepadConnectionEventType.disconnected:
         _triggerBits.removeWhere((key, _) => key.$1 == event.gamepadId);
-        _axesSeen.removeWhere((key) => key.$1 == event.gamepadId);
         final port = _padPorts.disconnect(id);
         if (port != null) _releasePort(port);
     }

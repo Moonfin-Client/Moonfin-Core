@@ -2,14 +2,13 @@ import 'native_controller_player_assignments.dart';
 
 /// Player ports for the controllers Windows and Linux read in Dart.
 ///
-/// A pad joins with its first deliberate input and takes the lowest free
-/// port. A disconnect never moves anyone who is still playing, and a pad that
-/// comes back gets its old port if nobody took it meanwhile. Nothing joins
-/// merely by being listed, because Linux lists whatever joydev exposes as a
-/// joystick, including devices that are not gamepads at all (Sunshine's
-/// virtual absolute mouse); handing out ports in discovery order let such a
-/// device take Player 1. A pad beyond the fourth gets no port; it can still
-/// drive the menus.
+/// A pad joins with its first button press and takes the lowest free port. A
+/// disconnect never moves anyone who is still playing, and a pad that comes
+/// back gets its old port if nobody took it meanwhile. Nothing joins merely by
+/// being listed: Linux lists whatever joydev exposes as a joystick, and handing
+/// out ports in discovery order let a device that is not a gamepad (Sunshine's
+/// virtual absolute mouse) take Player 1. A pad beyond the fourth gets no
+/// port; it can still drive the menus.
 ///
 /// Saved player assignments are deliberately not applied here. A desktop
 /// pad's id is not a stable identity: it is the joystick node on Linux, which
@@ -37,7 +36,7 @@ class DesktopGamepadPorts {
   /// The platform reports [id]. It plays once it [join]s.
   void connect(String id) => _connected.add(id);
 
-  /// [id] gave its first deliberate input. It takes the port it held earlier
+  /// [id] pressed its first button. It takes the port it held earlier
   /// this session if that is free, else the lowest free one; nobody else
   /// moves. Returns its port, or null when all four are taken.
   int? join(String id) {
