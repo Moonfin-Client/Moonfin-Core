@@ -1774,6 +1774,12 @@ abstract class AppLocalizations {
   /// **'Ended'**
   String get ended;
 
+  /// Series status badge for a series that hasn't started airing
+  ///
+  /// In en, this message translates to:
+  /// **'Unreleased'**
+  String get seriesStatusUnreleased;
+
   /// Dialog title for sort and filter options
   ///
   /// In en, this message translates to:
@@ -9364,7 +9370,13 @@ abstract class AppLocalizations {
   /// **'New Season'**
   String get mediaBarNewSeason;
 
-  /// Media bar label on a series with one or more episodes that aired recently
+  /// Media bar label on a series with a single episode that aired recently
+  ///
+  /// In en, this message translates to:
+  /// **'New Episode'**
+  String get mediaBarNewEpisode;
+
+  /// Media bar label on a series with multiple episodes that aired recently
   ///
   /// In en, this message translates to:
   /// **'New Episodes'**
@@ -11703,6 +11715,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t report this issue. Try again.'**
   String get issueReportFailed;
+
+  /// Snackbar when resolving, reopening or deleting an issue fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update this issue. Try again.'**
+  String get issueActionFailed;
 
   /// Label for the issue description field
   ///
@@ -34072,6 +34090,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load from the server.'**
   String get shufflePickLoadFailed;
+
+  /// Silo subtitle sync: track picker row and panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Sync to audio'**
+  String get subtitleSyncTitle;
+
+  /// Silo subtitle sync: button that starts lining the subtitle up with the audio
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get subtitleSyncAction;
+
+  /// Silo subtitle sync: button that puts back the subtitle's original timing
+  ///
+  /// In en, this message translates to:
+  /// **'Reset timing'**
+  String get subtitleSyncReset;
+
+  /// Silo subtitle sync: the subtitle's timing was never moved
+  ///
+  /// In en, this message translates to:
+  /// **'Original timing'**
+  String get subtitleSyncOriginalTiming;
+
+  /// Silo subtitle sync: explanation under the panel title
+  ///
+  /// In en, this message translates to:
+  /// **'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.'**
+  String get subtitleSyncHint;
+
+  /// Silo subtitle sync: job is queued
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the server'**
+  String get subtitleSyncQueued;
+
+  /// Silo subtitle sync: job is reading the audio
+  ///
+  /// In en, this message translates to:
+  /// **'Listening to the audio'**
+  String get subtitleSyncAnalyzing;
+
+  /// Silo subtitle sync: job is aligning the cues
+  ///
+  /// In en, this message translates to:
+  /// **'Matching the subtitles'**
+  String get subtitleSyncMatching;
+
+  /// Silo subtitle sync: job found nothing to change
+  ///
+  /// In en, this message translates to:
+  /// **'The subtitles already match the audio.'**
+  String get subtitleSyncAlreadySynced;
+
+  /// Silo subtitle sync: job found no alignment
+  ///
+  /// In en, this message translates to:
+  /// **'These subtitles don\'t match the audio. They\'re probably for another release.'**
+  String get subtitleSyncNoMatch;
+
+  /// Silo subtitle sync: job failed, no readable audio
+  ///
+  /// In en, this message translates to:
+  /// **'The server can\'t read this video\'s audio.'**
+  String get subtitleSyncNoAudio;
+
+  /// Silo subtitle sync: job failed, no worker could analyze the audio
+  ///
+  /// In en, this message translates to:
+  /// **'The server can\'t sync subtitles right now. Try again later.'**
+  String get subtitleSyncUnavailable;
+
+  /// Silo subtitle sync: job failed because the subtitle changed
+  ///
+  /// In en, this message translates to:
+  /// **'The subtitles changed while they were being synced. Try again.'**
+  String get subtitleSyncChanged;
+
+  /// Silo subtitle sync: job failed for another reason
+  ///
+  /// In en, this message translates to:
+  /// **'The subtitles couldn\'t be synced.'**
+  String get subtitleSyncFailed;
+
+  /// Silo subtitle sync: after Reset timing
+  ///
+  /// In en, this message translates to:
+  /// **'Original timing restored.'**
+  String get subtitleSyncResetDone;
+
+  /// Silo subtitle sync: a request failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server\'s subtitle sync.'**
+  String get subtitleSyncError;
+
+  /// Silo subtitle sync: the server refused (demo account)
+  ///
+  /// In en, this message translates to:
+  /// **'This account can\'t sync subtitles.'**
+  String get subtitleSyncForbidden;
+
+  /// Silo subtitle sync: job moved the subtitles; offset like +1200 ms
+  ///
+  /// In en, this message translates to:
+  /// **'Synced ({offset})'**
+  String subtitleSyncSynced(String offset);
+
+  /// Silo subtitle sync: Moonfin stopped following a job that was still running
+  ///
+  /// In en, this message translates to:
+  /// **'The server is still syncing. The new timing shows the next time the subtitles load.'**
+  String get subtitleSyncStillRunning;
 }
 
 class _AppLocalizationsDelegate

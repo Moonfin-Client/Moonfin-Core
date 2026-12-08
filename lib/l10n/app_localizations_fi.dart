@@ -996,6 +996,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get ended => 'Päättynyt';
 
   @override
+  String get seriesStatusUnreleased => 'Julkaisematon';
+
+  @override
   String get sortAndFilter => 'Lajittele & Suodata';
 
   @override
@@ -2159,13 +2162,13 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => 'Toistojono';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => 'Edellinen jonokohde';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => 'Seuraava jonokohde';
 
   @override
   String get queueIsEmpty => 'Jono on tyhjä';
@@ -4346,18 +4349,18 @@ class AppLocalizationsFi extends AppLocalizations {
       'Miten pakattu surround-ääni välittyy televisioon tai vahvistimeen.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => 'Äänen viive (dekoodattu)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'Tätä sovelletaan jokaiseen videoon, kun tämä laite purkaa äänen. Negatiivinen arvo toistaa äänen aikaisemmin.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough => 'Äänen viive (Passthrough)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      'Tämä asetus koskee kaikkia videoita, joiden ääni välitetään televisioon tai vahvistimeen. Negatiivinen arvo aikaistaa äänen toistoa.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
@@ -4944,7 +4947,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get leftSidebar => 'Vasen sivupalkki';
 
   @override
-  String get showShuffleButton => 'Näytä satunnaistoistopainike';
+  String get showShuffleButton => 'Näytä Yllätä minut painike';
 
   @override
   String get showGenresButton => 'Näytä Genret Painike';
@@ -5352,6 +5355,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get mediaBarNewSeason => 'Uusi kausi';
 
   @override
+  String get mediaBarNewEpisode => 'Uusi jakso';
+
+  @override
   String get mediaBarNewEpisodes => 'Uudet jaksot';
 
   @override
@@ -5573,10 +5579,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Mukauta etusivu rivien täytön välistä etäisyyttä';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'Klassinen rivin täyttö';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'Moderni Rivi täyttö';
 
   @override
   String get homeRowsGenresAndStudios => 'Genret & Studiot';
@@ -6635,36 +6641,36 @@ class AppLocalizationsFi extends AppLocalizations {
   String get issueTypeAudio => 'Ääni';
 
   @override
-  String get issueTypeMetadata => 'Details or artwork';
+  String get issueTypeMetadata => 'Tiedot tai kuvamateriaali';
 
   @override
-  String get issueTypeVersion => 'Wrong version or edition';
+  String get issueTypeVersion => 'Väärä versio tai painos';
 
   @override
-  String get issueDetailsOptional => 'Details (optional)';
+  String get issueDetailsOptional => 'Tiedot (valinnainen)';
 
   @override
   String get issueDetailsRequiredHint =>
-      'Describe the issue to report it under Other.';
+      'Kuvaile ongelma ja ilmoita siitä kohdassa Muu.';
 
   @override
   String issueDetailsTooLong(int max) {
-    return 'Use $max characters or fewer.';
+    return 'Käyttö $max merkkiä tai vähemmän.';
   }
 
   @override
   String get issueReportPrivate =>
-      'Only you and the admins can see your report.';
+      'Vain sinä ja järjestelmänvalvojat voivat nähdä raporttisi.';
 
   @override
   String get issueReportSharedWithTracker =>
-      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+      'Vain sinä ja järjestelmänvalvojat voivat nähdä ilmoituksesi Silossa. Se lähetetään myös nimesi kera järjestelmänvalvojien käyttämään vikaseurantajärjestelmään.';
 
   @override
-  String get issueReported => 'Issue reported';
+  String get issueReported => 'Ongelma ilmoitettu';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => 'Hylätty';
 
   @override
   String issueReportCount(int count) {
@@ -6679,41 +6685,47 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return 'Raportoinut$name ja $count muuta';
   }
 
   @override
   String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+      'Kommentit lähetetään myös ongelmanseurantajärjestelmään, jota palvelimesi järjestelmänvalvojat käyttävät.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => 'Peruuta tapaus';
 
   @override
   String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+      'Poistetaanko tämä asia? Ilmoituksesi ja kommenttisi poistetaan.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'Poistetaanko tämä ongelma? Sen raportit ja aikajana poistetaan. Kaikki ongelmanseurantajärjestelmässä olevat kopiot säilyvät.';
 
   @override
-  String get issueReportDisabled => 'Issues are turned off on this server.';
+  String get issueReportDisabled =>
+      'Tällä palvelimella ongelmat on poistettu käytöstä.';
 
   @override
   String get issueReportUnavailable =>
-      'This title isn\'t available to you anymore.';
+      'Tätä teosta ei ole enää saatavilla sinulle.';
 
   @override
   String get issueReportQuota =>
-      'You have too many open issues. You can report more once some are resolved.';
+      'Sinulla on liian monta avointa ongelmaa. Voit ilmoittaa lisää, kun osa niistä on ratkaistu.';
 
   @override
   String get issueReportLater =>
-      'You can\'t report more issues right now. Try again later.';
+      'Et voi ilmoittaa lisää ongelmia juuri nyt. Yritä myöhemmin uudelleen.';
 
   @override
-  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+  String get issueReportFailed =>
+      'Tätä ongelmaa ei voitu ilmoittaa. Yritä uudelleen.';
+
+  @override
+  String get issueActionFailed =>
+      'Tätä ongelmaa ei voitu päivittää. Yritä uudelleen.';
 
   @override
   String get whatsWrong => 'Mikä on vialla?';
@@ -13073,81 +13085,81 @@ class AppLocalizationsFi extends AppLocalizations {
       'Näytä muokattavia julisteita, jotka syventävät aihepiiriä. Poista tämä asetus käytöstä, jos haluat, että pikkukuvat näytetään aina vaakasuunnassa.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'Kaikki rivit';
 
   @override
   String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+      'Käytetään riveillä, joille olet valinnut vaihtoehdon Käytä tätä asetusta kaikille riveille';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      'Kuva korteista riveittäin, kun olet valinnut Käytä tätä asetusta kaikkiin riveihin';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription => 'Tietopaneeli rivien alla';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription => 'Lyhyt seloste kortin alla';
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+      'Valitse kuvatyyppi. Tiedot näkyvät aloitussivun yläosassa';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+      'Kortit säilyttävät muotonsa, ei yksityiskohtia';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => 'Seuraa kaikkia rivejä';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return '$type juuri nyt';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return 'Seuraa kaikkia rivejä ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => 'Lisätietoja';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => 'Tiedot pois';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      'Näytä valitun kohteen tiedot rivin alla olevassa paneelissa';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      'Näytä valitun kohteen arviot ja yleiskatsaus sen kortin alla';
 
   @override
   String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+      'Näytä valitun kohteen tiedot Etusivun yläosassa';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription => 'Tämän rivin korttikuva';
 
   @override
-  String get homeRowOptions => 'Options';
+  String get homeRowOptions => 'Vaihtoehdot';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'Näytä etusivulla';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Musiikkikokoelmien kansikuvat ovat aina neliönmuotoisia, eikä niissä näy yksityiskohtia. Siksi et voi valita tässä karusellia, kuvatyyppiä tai yksityiskohtia.';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Laitteissani kirjastoruudut näkyvät ilman yksityiskohtia. Siksi et voi valita tässä karusellia, kuvatyyppiä tai yksityiskohtia.';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      'Rivi on yhdistetty Jatka katsomista kohtaan ja sillä on sama ulkoasu.';
 
   @override
   String get sortOrder => 'Lajittelujärjestys';
@@ -16523,16 +16535,16 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'Otsikon yläpuolella olevat valaistut välilehdet, elokuvalippu toiston käynnistämiseksi sekä oma välilehti sivun jokaiselle osalle.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => 'Nyt esityksessä';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => 'Ohjaajat ja käsikirjoittajat';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => 'Osa';
 
   @override
   String marqueeSeasonEpisode(int season, int episode) {
@@ -16545,25 +16557,25 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => 'Suora toisto tällä laitteella';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'Jakson tiedot';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'Kauden avaus';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => 'Lukee parhaillaan';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, kirja $number';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return 'Luku $number of $count';
   }
 
   @override
@@ -16581,14 +16593,14 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => 'Tulossa pian';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'Ei kirjastossasi';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return 'Pyydetty $date';
   }
 
   @override
@@ -16618,16 +16630,16 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position / $count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return '$count kirjastossasi';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'Tämän laitteen transkoodaus';
 
   @override
   String get setupNavbarStyleQuestion =>
@@ -17273,11 +17285,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get homeRows => 'Rivit';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => 'Järjestä rivit';
 
   @override
   String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+      'Voit kytkeä rivit päälle ja pois päältä sekä siirtää niitä vasen- ja oikea-näppäimillä';
 
   @override
   String get homeRowsSubtitle =>
@@ -19716,49 +19728,50 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tuo salasana ei avaa tätä PDF tiedostoa';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => 'AUTA MINUA VALITSEMAAN';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return 'Kysymys $current / $total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current / $total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'VASTAUKSESI';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => 'Muuta';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return 'KYSYMYS $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => 'Elokuva vai sarja?';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub =>
+      'Valitse yksi, tai anna sen olla kumpi tahansa.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => 'Elokuva';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'Sarja';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'Kumpi tahansa';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'Kaikki käy';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => 'Elokuva tai sarja';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -19806,113 +19819,118 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'Mikä kirjasto?';
 
   @override
   String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+      'Luettelossa on vain kirjastot joissa on elokuvia.';
 
   @override
   String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+      'Luettelossa on vain kirjastot joissa on sarjoja.';
 
   @override
   String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+      'Luettelossa on vain kirjastot, joissa on elokuvia tai sarjoja.';
 
   @override
   String get shufflePickAllLibraries => 'Kaikki kirjastot';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle =>
+      'Onko sinulla jotain tiettyä genreä mielessä?';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub =>
+      'Valitse yksi vaihtoehto tai jätä valinta avoimeksi.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'Mikä tahansa genre';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'Kuinka paljon aikaa sinulla on?';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub =>
+      'Valitsemme vain elokuvia, joita ehdit katsoa.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => 'Alle 90 minuuttia';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => 'Jotain lyhyempää';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => 'Noin 2 tuntia';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => 'Tavallinen elokuvailta';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => 'Eeppistä';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'Pitkätkin ovat tervetulleita';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => 'Ei sillä ole väliä';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => 'Mikä tahansa pituus';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => 'Oletko nähnyt tämän aiemmin?';
 
   @override
   String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+      'Pysy uusissa vai palaa vanhaan suosikkiisi.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => 'Jotain uutta';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'Jota en ole nähnyt';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => 'Uudelleenkatselu';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => 'Vanha suosikki';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => 'Nähty vai ei';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle =>
+      'Jotain uutta vai jatketaanko katsomista?';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub =>
+      'Aloita uusi sarja tai jatka jo aloittamaasi.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => 'Aloita jotain uutta';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'Sarjat, joita et ole vielä aloittanut';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => 'Jatka katsomista';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => 'Jatka siitä, mihin jäit';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => 'Uusi tai aloitettu';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'Yllätä minut';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'SINULLE VALITTU';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => 'LÄHIN OSUMA';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
@@ -19920,44 +19938,44 @@ class AppLocalizationsFi extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
+          'Mikään vaihtoehto ei vastannut kaikkia vastauksia, joten tässä valinnassa ei oteta huomioon $answers answers.',
       one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+          'Mikään vaihtoehto ei vastannut kaikkia vastauksia, joten tässä valinnassa ei oteta huomioon $answers answer.',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => 'nähnyt sen';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => 'uusi tai aloitettu';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => 'aika';
 
   @override
   String get shufflePickRelaxGenre => 'genre';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => 'kirjasto';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first ja $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => 'Lisätietoja';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => 'Ei tämä';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'Sekoita uudelleen';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => 'Aloita alusta';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -19975,14 +19993,82 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'SOPII MYÖS';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => 'Käynnissä';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => 'Ei mitään, mistä valita';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed => 'Tiedostoa ei voitu ladata palvelimelta.';
+
+  @override
+  String get subtitleSyncTitle => 'Synkronoi äänen kanssa';
+
+  @override
+  String get subtitleSyncAction => 'Synkronointi';
+
+  @override
+  String get subtitleSyncReset => 'Nollaa ajastus';
+
+  @override
+  String get subtitleSyncOriginalTiming => 'Alkuperäinen ajoitus';
+
+  @override
+  String get subtitleSyncHint =>
+      'Palvelin kuuntelee ääntä ja synkronoi tekstityksen sen mukaan. Pitkän videon kohdalla tämä voi kestää muutaman minuutin.';
+
+  @override
+  String get subtitleSyncQueued => 'Odotetaan palvelinta';
+
+  @override
+  String get subtitleSyncAnalyzing => 'Äänen kuuntelu';
+
+  @override
+  String get subtitleSyncMatching => 'Tekstitysten sovittaminen';
+
+  @override
+  String get subtitleSyncAlreadySynced =>
+      'Tekstitykset ovat jo synkronoituna äänen kanssa.';
+
+  @override
+  String get subtitleSyncNoMatch =>
+      'Nämä tekstitykset eivät täsmää äänen kanssa. Ne ovat luultavasti tarkoitettu toiselle julkaisulle.';
+
+  @override
+  String get subtitleSyncNoAudio =>
+      'Palvelin ei pysty toistamaan tämän videon ääntä.';
+
+  @override
+  String get subtitleSyncUnavailable =>
+      'Palvelin ei voi tällä hetkellä synkronoida tekstityksiä. Yritä myöhemmin uudelleen.';
+
+  @override
+  String get subtitleSyncChanged =>
+      'Tekstitykset muuttuivat synkronoinnin aikana. Yritä uudelleen.';
+
+  @override
+  String get subtitleSyncFailed => 'Tekstityksiä ei saatu synkronoitua.';
+
+  @override
+  String get subtitleSyncResetDone => 'Alkuperäinen ajoitus on palautettu.';
+
+  @override
+  String get subtitleSyncError =>
+      'Palvelimen tekstityksen synkronointia ei voitu toimittaa.';
+
+  @override
+  String get subtitleSyncForbidden =>
+      'Tämä tili ei voi synkronoida tekstityksiä.';
+
+  @override
+  String subtitleSyncSynced(String offset) {
+    return 'Synkronoitu ($offset)';
+  }
+
+  @override
+  String get subtitleSyncStillRunning =>
+      'Palvelin synkronoi edelleen. Uusi ajoitus osoittaa, milloin tekstitykset ladataan seuraavan kerran.';
 }
