@@ -66,7 +66,10 @@ const _device = DeviceInfo(
   appVersion: '1.0.0',
 );
 
-SiloSeerrHttpClient _client(_Silo silo) {
+SiloSeerrHttpClient _client(
+  _Silo silo, {
+  bool Function()? isAdministrator,
+}) {
   final now = DateTime.now().toUtc();
   final client =
       SiloMediaServerClient(
@@ -83,7 +86,7 @@ SiloSeerrHttpClient _client(_Silo silo) {
           ),
         )
         ..profileId = 'p1';
-  return SiloSeerrHttpClient(client);
+  return SiloSeerrHttpClient(client, isAdministrator: isAdministrator);
 }
 
 (int, Object?) _problem(int status, String code) => (
@@ -1311,6 +1314,68 @@ void main() {
           throwsA(isA<DioException>()),
         );
       });
+    });
+
+    test('maps cancelled requests to statusCancelled, distinct from declined', () async {
+      final silo = _Silo({
+        ..._base(admin: false),
+        'GET /api/v2/requests/mine': (
+          200,
+          {
+            'items': [
+              {
+                'id': '101',
+                'media_type': 'movie',
+                'tmdb_id': 949,
+                'title': 'Heat',
+                'state': 'cancelled',
+                'created_at': '2026-12-08T10:00:00Z',
+                'updated_at': '2026-12-08T10:05:00Z',
+              },
+              {
+                'id': '102',
+                'media_type': 'movie',
+                'tmdb_id': 950,
+                'title': 'Other',
+                'state': 'declined',
+                'created_at': '2026-12-08T10:00:00Z',
+                'updated_at': '2026-12-08T10:05:00Z',
+              },
+            ],
+            'next_cursor': null,
+          },
+        ),
+      });
+      final client = _client(silo, isAdministrator: () => false);
+      final page = await client.getRequests();
+      final results = (page['results'] as List).cast<Map<String, dynamic>>();
+      expect(results[0]['status'], SeerrRequest.statusCancelled);
+      expect(results[1]['status'], SeerrRequest.statusDeclined);
+    });
+
+    test('skips /admin/requests/capabilities probe when user is not an admin', () async {
+      var admin = false;
+      final silo = _Silo({
+        ..._base(admin: true),
+        'GET /api/v2/requests/mine': (200, {'items': [], 'next_cursor': null}),
+      });
+      final client = _client(silo, isAdministrator: () => admin);
+
+      await client.getCurrentUser();
+      await client.getRequests();
+      expect(
+        silo.calls.where((c) => c == 'GET /api/v2/admin/requests/capabilities'),
+        isEmpty,
+      );
+
+      // Mid-session promotion probes once.
+      admin = true;
+      await client.getCurrentUser();
+      await client.getCurrentUser();
+      expect(
+        silo.calls.where((c) => c == 'GET /api/v2/admin/requests/capabilities'),
+        hasLength(1),
+      );
     });
   });
 }

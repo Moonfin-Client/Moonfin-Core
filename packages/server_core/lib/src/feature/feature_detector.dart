@@ -118,6 +118,31 @@ class FeatureDetector {
   /// person favorites.
   bool get supportsPersonFavorites => !_isPlex && !_isSilo;
 
+  /// Whether personal ratings work on an item of [itemType]. Silo rates only
+  /// catalog titles (movies and shows), rejecting seasons, episodes, and
+  /// collections.
+  bool supportsPersonalRatingFor(String? itemType) {
+    if (!supportsPersonalRatings) return false;
+    if (_isSilo) return itemType == 'Movie' || itemType == 'Series';
+    return true;
+  }
+
+  /// Whether favoriting works on an item of [itemType]. Silo keeps favorites
+  /// on movies, shows, and episodes, not on seasons, people, or collections.
+  bool supportsFavoriteFor(String? itemType) {
+    if (itemType == 'Person') return supportsPersonFavorites;
+    if (_isSilo) return itemType != 'Season' && itemType != 'BoxSet';
+    return true;
+  }
+
+  /// Uploading a local image file as item artwork. Silo has no upload
+  /// endpoint.
+  bool get supportsArtworkUpload => !_isSilo;
+
+  /// Deleting or clearing item artwork. Only Jellyfin and Emby expose an
+  /// image delete endpoint; Plex and Silo do not.
+  bool get supportsArtworkDelete => _isJellyfin || _isEmby;
+
   /// Trailer links on items. Plex keeps none, so a trailer is searched for on
   /// YouTube instead.
   bool get supportsRemoteTrailers => !_isPlex;

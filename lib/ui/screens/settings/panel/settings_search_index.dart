@@ -1443,13 +1443,18 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       'reading room',
       'bookstore',
     ]),
-    libraries.leaf('pref_music_library_style', l10n.musicLibraryStyle, keywords: [
-      'music',
-      'albums',
-      'classic',
-      'quick access',
-      'immersive',
-    ]),
+    if (musicOnAnyServer)
+      libraries.leaf(
+        'pref_music_library_style',
+        l10n.musicLibraryStyle,
+        keywords: [
+          'music',
+          'albums',
+          'classic',
+          'quick access',
+          'immersive',
+        ],
+      ),
     libraries.leaf(
       'pref_group_items_into_collections',
       l10n.groupItemsIntoCollections,
@@ -1765,12 +1770,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       l10n.playbackTimeBelowBarRight,
       subtitle: l10n.playbackTimeSlotDescription,
     ),
-    playbackTime.leaf(
-      'music_playback_time_display',
-      l10n.playbackTimeMusicSection,
-      subtitle: l10n.settingsMusicPlaybackTimeDescription,
-      keywords: ['music', 'song', 'track'],
-    ),
+    if (musicOnAnyServer)
+      playbackTime.leaf(
+        'music_playback_time_display',
+        l10n.playbackTimeMusicSection,
+        subtitle: l10n.settingsMusicPlaybackTimeDescription,
+        keywords: ['music', 'song', 'track'],
+      ),
     video.leaf(
       'trickplay_mode',
       l10n.trickPlay,
@@ -2486,12 +2492,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         subtitle: l10n.useExternalPlayerSubtitle,
         keywords: ['vlc', 'just player'],
       ),
-      advanced.leaf(
-        'external_player_live_tv_only',
-        l10n.externalPlayerLiveTvOnly,
-        subtitle: l10n.externalPlayerLiveTvOnlySubtitle,
-        keywords: ['vlc', 'channel'],
-      ),
+      if (liveTvOnAnyServer)
+        advanced.leaf(
+          'external_player_live_tv_only',
+          l10n.externalPlayerLiveTvOnly,
+          subtitle: l10n.externalPlayerLiveTvOnlySubtitle,
+          keywords: ['vlc', 'channel'],
+        ),
     ],
     if (!PlatformDetection.isTV &&
         !PlatformDetection.isIOS &&

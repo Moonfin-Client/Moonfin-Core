@@ -221,11 +221,61 @@ void main() {
         (f) => f.supportsBookProgressReports,
         [true, false, false, false],
       ),
+      'supportsArtworkUpload': (
+        (f) => f.supportsArtworkUpload,
+        [true, true, true, false],
+      ),
+      'supportsArtworkDelete': (
+        (f) => f.supportsArtworkDelete,
+        [true, true, false, false],
+      ),
     };
     for (final MapEntry(key: name, value: (flag, expected)) in cases.entries) {
       test(name, () {
         expect([for (final type in types) flag(_for(type))], expected);
       });
     }
+  });
+
+  group('per-item-type rating and favorite support', () {
+    test('Silo rates only movies and shows', () {
+      final silo = _for(ServerType.silo);
+      expect(silo.supportsPersonalRatingFor('Movie'), isTrue);
+      expect(silo.supportsPersonalRatingFor('Series'), isTrue);
+      expect(silo.supportsPersonalRatingFor('Season'), isFalse);
+      expect(silo.supportsPersonalRatingFor('Episode'), isFalse);
+      expect(silo.supportsPersonalRatingFor('BoxSet'), isFalse);
+      expect(silo.supportsPersonalRatingFor(null), isFalse);
+    });
+
+    test('Silo favorites movies, shows, and episodes, not seasons, people, or collections', () {
+      final silo = _for(ServerType.silo);
+      expect(silo.supportsFavoriteFor('Movie'), isTrue);
+      expect(silo.supportsFavoriteFor('Series'), isTrue);
+      expect(silo.supportsFavoriteFor('Episode'), isTrue);
+      expect(silo.supportsFavoriteFor('Season'), isFalse);
+      expect(silo.supportsFavoriteFor('Person'), isFalse);
+      expect(silo.supportsFavoriteFor('BoxSet'), isFalse);
+    });
+
+    test('Jellyfin and Emby rate and favorite all media types including seasons and collections', () {
+      for (final type in [ServerType.jellyfin, ServerType.emby]) {
+        final f = _for(type);
+        for (final kind in ['Movie', 'Series', 'Season', 'Episode', 'BoxSet']) {
+          expect(f.supportsPersonalRatingFor(kind), isTrue, reason: '$type $kind');
+          expect(f.supportsFavoriteFor(kind), isTrue, reason: '$type $kind');
+        }
+        expect(f.supportsFavoriteFor('Person'), isTrue, reason: '$type Person');
+      }
+    });
+
+    test('Plex never supports personal ratings and skips person favorites', () {
+      final plex = _for(ServerType.plex);
+      expect(plex.supportsPersonalRatingFor('Movie'), isFalse);
+      expect(plex.supportsPersonalRatingFor('Series'), isFalse);
+      expect(plex.supportsFavoriteFor('Movie'), isTrue);
+      expect(plex.supportsFavoriteFor('Season'), isTrue);
+      expect(plex.supportsFavoriteFor('Person'), isFalse);
+    });
   });
 }

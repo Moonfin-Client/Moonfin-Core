@@ -181,6 +181,7 @@ class SeerrQualityStatus {
     final seasons = <int>{};
     for (final r in requests) {
       if (r.status == SeerrRequest.statusDeclined ||
+          r.status == SeerrRequest.statusCancelled ||
           r.status == SeerrRequest.statusFailed ||
           r.status == SeerrRequest.statusCompleted) {
         continue;
@@ -225,6 +226,7 @@ class SeerrQualityStatus {
     // Anything the server didn't cover falls back to the request it came from.
     for (final r in requests) {
       if (r.status == SeerrRequest.statusDeclined ||
+          r.status == SeerrRequest.statusCancelled ||
           r.status == SeerrRequest.statusFailed) {
         continue;
       }

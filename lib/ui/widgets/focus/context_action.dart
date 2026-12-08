@@ -128,19 +128,31 @@ Future<void> _changeEveryCopy(
 }) async {
   final copies = copiesOf(item);
   final factory = GetIt.instance<MediaServerClientFactory>();
-  if (copies.length == 1) {
+  final eligibleCopies = favorite != null
+      ? copies
+            .where(
+              (copy) => factory
+                  .clientForServerOrActive(copy.serverId)
+                  .features
+                  .supportsFavoriteFor(copy.type ?? item.type),
+            )
+            .toList()
+      : copies;
+  if (eligibleCopies.isEmpty) return;
+  if (eligibleCopies.length == 1) {
+    final only = eligibleCopies.single;
     final mutations = ItemMutationRepository(
-      factory.clientForServerOrActive(item.serverId),
+      factory.clientForServerOrActive(only.serverId),
     );
     return played != null
-        ? mutations.setPlayed(item.id, isPlayed: played)
-        : mutations.setFavorite(item.id, isFavorite: favorite!);
+        ? mutations.setPlayed(only.id, isPlayed: played)
+        : mutations.setFavorite(only.id, isFavorite: favorite!);
   }
   // The shared user data is keyed by item id alone, and another server can
   // use a copy's id for a different title. So every server is asked directly
   // and only the card's own entry changes.
   final refused = <String>[];
-  for (final copy in copies) {
+  for (final copy in eligibleCopies) {
     final api = factory.clientForServerOrActive(copy.serverId).userLibraryApi;
     try {
       await switch ((played, favorite)) {
@@ -153,7 +165,7 @@ Future<void> _changeEveryCopy(
       refused.add(mergedServerName(copy.serverId));
     }
   }
-  if (refused.length < copies.length) {
+  if (refused.length < eligibleCopies.length) {
     userDataSync.publish(
       item.id,
       played != null
@@ -344,16 +356,24 @@ List<ItemContextAction> contextActionsFor(
       ));
     }
 
-    actions.add(ItemContextAction(
-      icon: item.isFavorite ? Icons.favorite : Icons.favorite_border,
-      label: item.isFavorite
-          ? l10n.contextMenuRemoveFromFavorites
-          : l10n.contextMenuAddToFavorites,
-      onSelect: () async {
-        await _changeEveryCopy(context, item, favorite: !item.isFavorite);
-        onChanged?.call();
-      },
-    ));
+    final canFavorite = copiesOf(item).any(
+      (copy) => itemServerSupports(
+        copy.serverId,
+        (f) => f.supportsFavoriteFor(copy.type ?? type),
+      ),
+    );
+    if (canFavorite) {
+      actions.add(ItemContextAction(
+        icon: item.isFavorite ? Icons.favorite : Icons.favorite_border,
+        label: item.isFavorite
+            ? l10n.contextMenuRemoveFromFavorites
+            : l10n.contextMenuAddToFavorites,
+        onSelect: () async {
+          await _changeEveryCopy(context, item, favorite: !item.isFavorite);
+          onChanged?.call();
+        },
+      ));
+    }
 
     if (canManageCollections) {
       actions.add(ItemContextAction(

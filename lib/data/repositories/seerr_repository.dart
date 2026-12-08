@@ -172,7 +172,13 @@ class SeerrRepository {
     // Silo has requests of its own, and its session is the requests session.
     final silo = siloClientOf(_client);
     if (silo != null) {
-      final client = SiloSeerrHttpClient(silo);
+      final client = SiloSeerrHttpClient(
+        silo,
+        isAdministrator: () =>
+            GetIt.instance.isRegistered<UserRepository>() &&
+            (GetIt.instance<UserRepository>().currentUser?.isAdministrator ??
+                false),
+      );
       _httpClient?.close();
       _httpClient = client;
       _cachedPublicSettings = null;

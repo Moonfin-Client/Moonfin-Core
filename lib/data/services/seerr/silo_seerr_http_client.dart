@@ -25,7 +25,7 @@ import 'seerr_models.dart';
 /// cast have names but no ids. So ids handed to the screens are looked up in tables
 /// that map them back to what Silo sent.
 class SiloSeerrHttpClient extends SeerrHttpClient {
-  SiloSeerrHttpClient(this._silo)
+  SiloSeerrHttpClient(this._silo, {this.isAdministrator})
     : super(
         proxyConfig: MoonfinProxyConfig(
           jellyfinBaseUrl: _silo.baseUrl,
@@ -34,6 +34,7 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
       );
 
   final SiloMediaServerClient _silo;
+  final bool Function()? isAdministrator;
 
   Dio get _dio => _silo.dio;
 
@@ -71,6 +72,7 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
   static const _requestDeclined = 3;
   static const _requestFailed = 4;
   static const _requestCompleted = 5;
+  static const _requestCancelled = 6;
 
   int _intId(String id) {
     final n = int.tryParse(id);
@@ -128,8 +130,14 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
   }
 
   /// Whether the viewer can manage Silo's requests, which only Silo's acting
-  /// admin can. Asked once per client.
+  /// admin can. Skips the probe when the signed-in user is known not to be an
+  /// admin, and asks once per client otherwise.
   Future<bool> _isAdmin() async {
+    final checkAdmin = isAdministrator;
+    if (checkAdmin != null && !checkAdmin()) {
+      _admin = null;
+      return false;
+    }
     final known = _admin;
     if (known != null) return known;
     try {
@@ -327,7 +335,8 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
 
   static int _requestStatusOfState(String? state) => switch (state) {
     'pending' => _requestPending,
-    'declined' || 'cancelled' => _requestDeclined,
+    'declined' => _requestDeclined,
+    'cancelled' => _requestCancelled,
     'failed' => _requestFailed,
     'available' => _requestCompleted,
     _ => _requestApproved,

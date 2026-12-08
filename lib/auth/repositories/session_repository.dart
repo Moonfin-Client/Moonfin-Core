@@ -523,6 +523,7 @@ class SessionRepository {
       return;
     }
     unawaited(_syncSiloHousehold(client, user, serverId));
+    unawaited(_refreshServerInfo(client, serverId));
 
     // The settings entry and the friends button stay hidden until this
     // answers. It doesn't wait for the settings sync, which on a first
@@ -557,6 +558,33 @@ class SessionRepository {
     );
     if (seerrCameUp) {
       homeRefreshBus.requestNowOrAfterNavigation(newSectionsOnly: true);
+    }
+  }
+
+  /// Refreshes the stored server's version and name from its public info so
+  /// upgrades show up on the saved-server list without re-adding the server.
+  Future<void> _refreshServerInfo(
+    MediaServerClient client,
+    String serverId,
+  ) async {
+    try {
+      final info = await client.systemApi.getPublicSystemInfo();
+      final current = _serverRepository.getServer(serverId);
+      if (current == null) return;
+      final rawVersion = info['Version'] as String?;
+      final version = (rawVersion != null && rawVersion.trim().isNotEmpty)
+          ? rawVersion.trim()
+          : current.version;
+      final rawName = info['ServerName'] as String?;
+      final name = (rawName != null && rawName.trim().isNotEmpty)
+          ? rawName.trim()
+          : current.name;
+      if (version == current.version && name == current.name) return;
+      await _serverRepository.updateServer(
+        current.copyWith(version: version, name: name),
+      );
+    } catch (e) {
+      _logger.d('Server info refresh skipped for $serverId: $e');
     }
   }
 

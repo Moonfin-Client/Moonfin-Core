@@ -8538,6 +8538,10 @@
   "@declinedStatus": {
     "description": "Request status label"
   },
+  "cancelledStatus": "Cancelled",
+  "@cancelledStatus": {
+    "description": "Request status label when a request was cancelled by the requester"
+  },
   "partiallyAvailable": "Partially Available",
   "@partiallyAvailable": {
     "description": "Request status label"

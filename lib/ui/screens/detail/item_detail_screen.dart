@@ -7851,7 +7851,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           isActive: item.isPlayed,
           activeColor: AppColorScheme.accent,
         ),
-      if (shows(DetailButton.favorite))
+      if (shows(DetailButton.favorite) &&
+          viewModel.supportsFavoriteFor(item.type))
         DetailButton.favorite: _DetailActionButton(
           label: item.isFavorite ? l10n.favorited : l10n.favorite,
           icon: Icons.favorite,
@@ -7860,7 +7861,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           activeColor: const Color(0xFFFF4757),
         ),
       if (_ratableItemTypes.contains(item.type) &&
-          viewModel.supportsPersonalRating &&
+          viewModel.supportsPersonalRatingFor(item.type) &&
           shows(DetailButton.personalRating))
         DetailButton.personalRating: _DetailActionButton(
           label: _personalRatingActionLabel(l10n, item),

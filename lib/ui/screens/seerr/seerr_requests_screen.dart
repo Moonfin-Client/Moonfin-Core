@@ -2138,10 +2138,13 @@ class _StatusChip extends StatelessWidget {
       _StatusChip(request: request)._statusInfo(l10n);
 
   /// Mirrors the seerr web UI: the request's own status wins only for
-  /// declined and failed, everything else reflects the media status.
+  /// declined, cancelled and failed, everything else reflects the media status.
   (String, Color) _statusInfo(AppLocalizations l10n) {
     if (request.status == SeerrRequest.statusDeclined) {
       return (l10n.declinedStatus, AppColorScheme.statusError);
+    }
+    if (request.status == SeerrRequest.statusCancelled) {
+      return (l10n.cancelledStatus, Colors.grey);
     }
     if (request.status == SeerrRequest.statusFailed) {
       return (l10n.failedStatus, AppColorScheme.statusError);

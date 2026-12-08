@@ -794,6 +794,13 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_isLoading) return;
     final username = _usernameController.text.trim();
     if (username.isEmpty || _client == null || _server == null) return;
+    if (_isSilo && _passwordController.text.isEmpty) {
+      setState(() {
+        _errorMessage = AppLocalizations.of(context).passwordRequired;
+      });
+      _passwordFocus.requestFocus();
+      return;
+    }
 
     setState(() {
       _isLoading = true;

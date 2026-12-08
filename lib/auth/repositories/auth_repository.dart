@@ -482,6 +482,25 @@ class AuthRepository {
       _stateController.add(state);
       return state;
     }
+    if (statusCode == 422) {
+      final problem = SiloProblem.of(e);
+      final fieldDetail = problem?.errors
+          .map((err) => err.detail?.trim())
+          .whereType<String>()
+          .firstWhere((s) => s.isNotEmpty, orElse: () => '');
+      final message = (fieldDetail != null && fieldDetail.isNotEmpty)
+          ? fieldDetail
+          : problem?.message;
+      if (message != null && message.isNotEmpty) {
+        final state = ApiClientError(
+          error: message,
+          errorType: e.type.name,
+          statusCode: statusCode,
+        );
+        _stateController.add(state);
+        return state;
+      }
+    }
     if (statusCode == 500) {
       final state = ApiClientError(
         error: 'Server error (500) - authentication failed',

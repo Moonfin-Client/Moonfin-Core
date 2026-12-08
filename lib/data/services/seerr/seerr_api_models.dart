@@ -36,6 +36,7 @@ class SeerrRequest {
   static const statusDeclined = 3;
   static const statusFailed = 4;
   static const statusCompleted = 5;
+  static const statusCancelled = 6;
 
   final int id;
   final int status;

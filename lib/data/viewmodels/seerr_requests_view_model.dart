@@ -502,8 +502,8 @@ class SeerrRequestsViewModel extends ChangeNotifier {
     return loaded < info.results;
   }
 
-  /// Declined requests older than 3 days only clutter the unfiltered list.
-  /// Failed ones stay visible so managers can retry them.
+  /// Declined and cancelled requests older than 3 days only clutter the
+  /// unfiltered list. Failed ones stay visible so managers can retry them.
   List<SeerrRequest> _visibleRequests(
     List<SeerrRequest> requests,
     SeerrRequestFilter filter,
@@ -511,7 +511,8 @@ class SeerrRequestsViewModel extends ChangeNotifier {
     if (filter != SeerrRequestFilter.all) return requests;
     final now = DateTime.now();
     return requests.where((r) {
-      if (r.status == SeerrRequest.statusDeclined) {
+      if (r.status == SeerrRequest.statusDeclined ||
+          r.status == SeerrRequest.statusCancelled) {
         final updated = r.updatedAt != null
             ? DateTime.tryParse(r.updatedAt!)
             : null;

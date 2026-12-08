@@ -1131,6 +1131,12 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
     );
   }
 
+  bool get _supportsArtworkUpload =>
+      GetIt.instance<MediaServerClient>().features.supportsArtworkUpload;
+
+  bool get _supportsArtworkDelete =>
+      GetIt.instance<MediaServerClient>().features.supportsArtworkDelete;
+
   FocusNode _getFirstFilterFocusNode() {
     final sources = _availableSources;
     if (sources.isNotEmpty) {
@@ -1139,7 +1145,10 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
     if (!_isLibraryFolder) {
       return _languageFocusNode;
     }
-    return _clearAllFocusNode;
+    if (_supportsArtworkDelete) {
+      return _clearAllFocusNode;
+    }
+    return _closeFocusNode;
   }
 
   void _handleNavigateUpFromFilters() {
@@ -1438,7 +1447,7 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
       onNavigateRight: () {
         if (!_isLibraryFolder) {
           _languageFocusNode.requestFocus();
-        } else {
+        } else if (_supportsArtworkDelete) {
           _clearAllFocusNode.requestFocus();
         }
       },
@@ -1483,7 +1492,9 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
           _sourcesFocusNode.requestFocus();
         }
       },
-      onNavigateRight: () => _clearAllFocusNode.requestFocus(),
+      onNavigateRight: _supportsArtworkDelete
+          ? () => _clearAllFocusNode.requestFocus()
+          : () {},
       onNavigateUp: _handleNavigateUpFromFilters,
       onNavigateDown: _handleNavigateDownFromFilters,
       child: Padding(
@@ -1571,7 +1582,8 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
             _buildLanguageFilterCheckbox(l10n, sources),
             const SizedBox(height: 8),
           ],
-          _buildClearAllArtworkButton(l10n, sources),
+          if (_supportsArtworkDelete)
+            _buildClearAllArtworkButton(l10n, sources),
         ],
       );
     }
@@ -1583,7 +1595,7 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
       children: [
         if (sources.isNotEmpty) _buildSourcesFilterButton(sources),
         if (!_isLibraryFolder) _buildLanguageFilterCheckbox(l10n, sources),
-        _buildClearAllArtworkButton(l10n, sources),
+        if (_supportsArtworkDelete) _buildClearAllArtworkButton(l10n, sources),
       ],
     );
   }
@@ -1664,7 +1676,7 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const Spacer(),
-            if (!PlatformDetection.isTV) ...[
+            if (!PlatformDetection.isTV && _supportsArtworkUpload) ...[
               FocusableWrapper(
                 onSelect: () => _uploadLocalImage(category),
                 borderRadius: 8,
@@ -1936,7 +1948,7 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (!PlatformDetection.isTV) ...[
+                  if (!PlatformDetection.isTV && _supportsArtworkUpload) ...[
                     FocusableWrapper(
                       onSelect: () => _uploadLocalImage(category),
                       autoScroll: PlatformDetection.isTV,
@@ -2182,7 +2194,7 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
         tag,
         imageIndex: imageIndex,
       );
-      selectCallback = isActionLoading
+      selectCallback = (isActionLoading || !_supportsArtworkDelete)
           ? null
           : () => _deleteImage(category, imageIndex: imageIndex);
       childWidget = ClipRRect(
@@ -2224,26 +2236,27 @@ class _ChangeArtworkDialogState extends State<ChangeArtworkDialog> {
                 child: const Icon(Icons.check, color: Colors.white, size: 14),
               ),
             ),
-            Positioned(
-              top: 4,
-              left: 4,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: selectCallback,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.6),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.delete_outline,
-                    color: Colors.redAccent,
-                    size: 14,
+            if (_supportsArtworkDelete)
+              Positioned(
+                top: 4,
+                left: 4,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: selectCallback,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.6),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.redAccent,
+                      size: 14,
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       );

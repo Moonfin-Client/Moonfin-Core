@@ -81,23 +81,25 @@ class _PlaybackTimeLayoutScreen extends StatelessWidget {
               ),
             ],
           ),
-          _SectionHeader(l10n.playbackTimeMusicSection),
-          adaptiveListSection(
-            children: [
-              EnumPreferenceTile<PlaybackTimeDisplay>(
-                preference: UserPreferences.musicPlaybackTimeDisplay,
-                title: l10n.playbackTimeDisplay,
-                description: l10n.settingsMusicPlaybackTimeDescription,
-                icon: Icons.music_note,
-                labelOf: (v) => switch (v) {
-                  PlaybackTimeDisplay.totalDuration => l10n.playbackTimeTotal,
-                  PlaybackTimeDisplay.timeRemaining =>
-                    l10n.playbackTimeRemaining,
-                  PlaybackTimeDisplay.endsAt => l10n.playbackTimeEndsAt,
-                },
-              ),
-            ],
-          ),
+          if (musicOnAnySignedInServer()) ...[
+            _SectionHeader(l10n.playbackTimeMusicSection),
+            adaptiveListSection(
+              children: [
+                EnumPreferenceTile<PlaybackTimeDisplay>(
+                  preference: UserPreferences.musicPlaybackTimeDisplay,
+                  title: l10n.playbackTimeDisplay,
+                  description: l10n.settingsMusicPlaybackTimeDescription,
+                  icon: Icons.music_note,
+                  labelOf: (v) => switch (v) {
+                    PlaybackTimeDisplay.totalDuration => l10n.playbackTimeTotal,
+                    PlaybackTimeDisplay.timeRemaining =>
+                      l10n.playbackTimeRemaining,
+                    PlaybackTimeDisplay.endsAt => l10n.playbackTimeEndsAt,
+                  },
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

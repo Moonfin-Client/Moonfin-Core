@@ -121,6 +121,7 @@ class SeerrDownloadSummary {
     ArrQueue? arrQueue,
   }) {
     if (request.status == SeerrRequest.statusDeclined ||
+        request.status == SeerrRequest.statusCancelled ||
         request.status == SeerrRequest.statusFailed) {
       return null;
     }

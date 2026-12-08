@@ -257,4 +257,59 @@ void main() {
       expect(server.requests, isEmpty);
     });
   });
+
+  group('track preference caching', () {
+    test('deduplicates concurrent and repeated 404 reads', () async {
+      final server = FixtureServer({});
+      final api = _api(server);
+
+      final results = await Future.wait([
+        for (var i = 0; i < 5; i++) api.getSeriesAudioChoice(_series),
+      ]);
+      expect(results, everyElement(isNull));
+      expect(await api.getSeriesAudioChoice(_series), isNull);
+      expect(
+        server.requests.where((r) => r.path == _audio),
+        hasLength(1),
+      );
+
+      final subResults = await Future.wait([
+        for (var i = 0; i < 5; i++) api.getSeriesSubtitleChoice(_series),
+      ]);
+      expect(subResults, everyElement(isNull));
+      expect(
+        server.requests.where((r) => r.path == _subtitle),
+        hasLength(1),
+      );
+      expect(
+        server.requests.where((r) => r.path == _effective),
+        hasLength(1),
+      );
+    });
+
+    test('invalidates cache on write, profile change, and playback start', () async {
+      final server = FixtureServer({
+        _audio: _noContent,
+        _subtitle: _noContent,
+        _languageSetting: siloJson({}),
+        _modeSetting: siloJson({}),
+      });
+      final api = _api(server);
+
+      await api.getSeriesAudioChoice(_series);
+      expect(server.requests.where((r) => r.method == 'GET' && r.path == _audio), hasLength(1));
+
+      await api.setSeriesAudioChoice(_series, itemId: _item, streamIndex: 1);
+      await api.getSeriesAudioChoice(_series);
+      expect(server.requests.where((r) => r.method == 'GET' && r.path == _audio), hasLength(2));
+
+      (api as SiloItemsApi).noteProfileChanged();
+      await api.getSeriesAudioChoice(_series);
+      expect(server.requests.where((r) => r.method == 'GET' && r.path == _audio), hasLength(3));
+
+      api.notePlayingFile(_item, 'file-1', source: _source());
+      await api.getSeriesAudioChoice(_series);
+      expect(server.requests.where((r) => r.method == 'GET' && r.path == _audio), hasLength(4));
+    });
+  });
 }

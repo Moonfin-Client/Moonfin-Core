@@ -2045,6 +2045,7 @@ class SiloItemsApi
   void noteProfileChanged() {
     noteCatalogChanged();
     _hideWatched.forget();
+    trackPreferences.forget();
     _changedItems.clear();
     _changedSeries.clear();
   }
@@ -2726,6 +2727,7 @@ class SiloItemsApi
   }) {
     markers.notePlayingFile(itemId, fileId, runTimeSeconds: runTimeSeconds);
     if (source != null) _playingSources[itemId] = source;
+    trackPreferences.forget();
   }
 
   @override

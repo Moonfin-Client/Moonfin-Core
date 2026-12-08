@@ -162,9 +162,9 @@ class SiloUserLibraryApi implements UserLibraryApi, OfflineProgressSyncApi {
     _items.noteUserDataChanged(itemId);
   }
 
-  /// [itemId] as the path segment of a per-title action. Silo keeps
-  /// favorites (and played state and ratings) on catalog titles: films,
-  /// shows, seasons and episodes, whose Moonfin ids are Silo's content ids.
+  /// [itemId] as the path segment of a per-title action. Silo keeps played
+  /// state on films, shows, seasons and episodes, favorites on films, shows
+  /// and episodes (not seasons), and ratings only on films and shows.
   /// The ids Moonfin makes up for what isn't a title (a genre, a studio, a
   /// collection, a library, a person) have nothing to act on, so they fail
   /// here with a readable error rather than as a 404 from Silo.

@@ -66,6 +66,7 @@ const _passwordChangeRoutes = {
 class _Silo implements HttpClientAdapter {
   bool wrongPassword = false;
   bool rateLimited = false;
+  bool validationFailed = false;
   bool mainHasPin = false;
   bool profilesFail = false;
 
@@ -136,6 +137,28 @@ class _Silo implements HttpClientAdapter {
             401,
             'invalid_token',
             'Invalid username or password.',
+          );
+        }
+        if (validationFailed) {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'type':
+                  'https://siloserver.org/docs/api/v2/problems/validation_failed',
+              'title': 'Validation failed',
+              'status': 422,
+              'detail': 'Request validation failed.',
+              'errors': [
+                {
+                  'location': 'body.password',
+                  'code': 'min_length',
+                  'detail': 'Password is required.',
+                },
+              ],
+            }),
+            422,
+            headers: {
+              Headers.contentTypeHeader: ['application/problem+json'],
+            },
           );
         }
         return _json(200, {
@@ -697,6 +720,22 @@ void main() {
 
       expect(state, isA<SiloChooseProfile>());
       expect(store.getUsers('s1'), hasLength(2));
+    });
+
+    test('surfaces Silo 422 validation error instead of raw HTTP 422', () async {
+      silo.validationFailed = true;
+
+      final state = await repo.authenticate(
+        client: client,
+        serverId: 's1',
+        username: 'brady',
+        password: '',
+      );
+
+      expect(state, isA<ApiClientError>());
+      final error = state as ApiClientError;
+      expect(error.statusCode, 422);
+      expect(error.error, 'Password is required.');
     });
   });
 }
