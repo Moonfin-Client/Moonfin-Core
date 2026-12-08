@@ -105,6 +105,8 @@ void main() {
     );
     when(() => vm.isSeerrOnly).thenReturn(false);
     when(() => vm.supportsPersonalRating).thenReturn(false);
+    when(() => vm.supportsPersonalRatingFor(any())).thenReturn(false);
+    when(() => vm.supportsFavoriteFor(any())).thenReturn(true);
     when(() => vm.actionsSettled).thenReturn(actionsSettled);
     when(() => vm.searchesYouTubeForTrailer).thenReturn(false);
     when(() => vm.features).thenReturn(const []);

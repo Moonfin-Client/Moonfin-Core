@@ -142,6 +142,7 @@ void main() {
     when(() => client.adminItemsApi).thenReturn(admin);
     when(() => client.imageApi).thenReturn(_FakeImageApi());
     when(() => client.baseUrl).thenReturn('http://server');
+    when(() => client.serverType).thenReturn(ServerType.jellyfin);
     GetIt.instance.registerSingleton<MediaServerClient>(client);
     l10n = await AppLocalizations.delegate.load(const Locale('en'));
 

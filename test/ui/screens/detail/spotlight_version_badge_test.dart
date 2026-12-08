@@ -185,6 +185,8 @@ void main() {
     when(() => vm.ratings).thenReturn({});
     when(() => vm.supportsNumericUserRatings).thenReturn(false);
     when(() => vm.supportsPersonalRating).thenReturn(true);
+    when(() => vm.supportsPersonalRatingFor(any())).thenReturn(true);
+    when(() => vm.supportsFavoriteFor(any())).thenReturn(true);
     when(() => vm.actionsSettled).thenReturn(true);
     when(() => vm.searchesYouTubeForTrailer).thenReturn(false);
     when(() => vm.isRatingMutationInProgress).thenReturn(false);
