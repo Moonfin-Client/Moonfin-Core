@@ -2283,9 +2283,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get playbackStatsBufferMemory => 'Buffer Memory';
 
   @override
-  String get playbackStatsDiskBuffer => 'Disk Buffer';
-
-  @override
   String get playbackStatsRebuffers => 'Rebuffers';
 
   @override

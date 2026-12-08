@@ -2329,9 +2329,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get playbackStatsBufferMemory => 'Память буфера';
 
   @override
-  String get playbackStatsDiskBuffer => 'Disk Buffer';
-
-  @override
   String get playbackStatsRebuffers => 'Дозагрузки буфера';
 
   @override

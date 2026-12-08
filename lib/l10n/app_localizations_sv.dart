@@ -2287,9 +2287,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playbackStatsBufferMemory => 'Buffertminne';
 
   @override
-  String get playbackStatsDiskBuffer => 'Disk Buffer';
-
-  @override
   String get playbackStatsRebuffers => 'Återföringsenheter';
 
   @override

@@ -2301,9 +2301,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get playbackStatsBufferMemory => 'Buferio atmintis';
 
   @override
-  String get playbackStatsDiskBuffer => 'Disk Buffer';
-
-  @override
   String get playbackStatsRebuffers => 'Pertrūkiai dėl buferio';
 
   @override

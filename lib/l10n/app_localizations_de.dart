@@ -2363,9 +2363,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get playbackStatsBufferMemory => 'Pufferspeicher';
 
   @override
-  String get playbackStatsDiskBuffer => 'Disk Buffer';
-
-  @override
   String get playbackStatsRebuffers => 'Neupufferungen';
 
   @override

@@ -2285,9 +2285,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playbackStatsBufferMemory => 'Arabellek Belleği';
 
   @override
-  String get playbackStatsDiskBuffer => 'Disk Buffer';
-
-  @override
   String get playbackStatsRebuffers => 'Yeniden Arabellekleme';
 
   @override
