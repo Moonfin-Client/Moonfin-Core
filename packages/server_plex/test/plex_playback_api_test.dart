@@ -60,6 +60,7 @@ const _item = {
         'MediaContainer': {
           'generalDecisionText':
               'Neither direct play nor conversion is available.',
+          'transcodeDecisionText': 'Video transcoding is disabled.',
           'directPlayDecisionText':
               options.uri.queryParameters.containsKey('session')
               ? 'Direct play is disabled.'
@@ -461,7 +462,8 @@ void main() {
         isA<StateError>().having(
           (e) => e.message,
           'message',
-          'Neither direct play nor conversion is available.',
+          'Neither direct play nor conversion is available. '
+              'Video transcoding is disabled.',
         ),
       ),
     );

@@ -3486,6 +3486,16 @@ class PlaybackManager implements AudioOwnable {
               error: e is StateError ? e.message : 'Playback failed.',
             ),
           );
+          // A subtitle burned into a transcode needs the video re-encoded, and
+          // a server that won't do that turns the whole stream down. With its
+          // reason on screen, the video starts without subtitles.
+          if (e is StateError &&
+              enableDirectStream &&
+              (_subtitleStreamIndex ?? -1) >= 0) {
+            _subtitleStreamIndex = -1;
+            _subtitleSelectionExplicit = true;
+            return resolve(cap, originalFile: originalFile);
+          }
         }
         rethrow;
       }
@@ -5358,7 +5368,7 @@ class PlaybackManager implements AudioOwnable {
       if (isBitmap && !(_backend?.canRenderBitmapSubtitles ?? false)) {
         await _backend?.disableSubtitleTrack();
         if (!_isOfflinePlayback) {
-          await _reResolveAtCurrentPosition(forceTranscode: true);
+          await _reResolveToBurnSubtitle(previousSubtitleStreamIndex);
         }
         return;
       }
@@ -5389,7 +5399,7 @@ class PlaybackManager implements AudioOwnable {
         return;
       }
       if (isBitmap) {
-        await _reResolveAtCurrentPosition(forceTranscode: true);
+        await _reResolveToBurnSubtitle(previousSubtitleStreamIndex);
         return;
       }
 
@@ -5411,9 +5421,32 @@ class PlaybackManager implements AudioOwnable {
 
       // Not selectable in the current stream (e.g. embedded sub the server
       // didn't re-deliver externally): restart with the sub burned in.
-      await _reResolveAtCurrentPosition(forceTranscode: true);
+      await _reResolveToBurnSubtitle(previousSubtitleStreamIndex);
     } else {
       await _reResolveAtCurrentPosition();
+    }
+  }
+
+  // A server that won't re-encode the video turns a burned-in subtitle down.
+  // Once the player shows why, the previous subtitle comes back and the video
+  // carries on from the same spot.
+  Future<void> _reResolveToBurnSubtitle(int? previousIndex) async {
+    final item = queueService.currentItem;
+    final wasPlaying = _backend?.isPlaying ?? state.isPlaying;
+    try {
+      await _reResolveAtCurrentPosition(forceTranscode: true);
+    } catch (_) {
+      if (item == null ||
+          !identical(item, queueService.currentItem) ||
+          _bringupState.phase != PlaybackBringupPhase.failed) {
+        rethrow;
+      }
+      _subtitleStreamIndex = previousIndex;
+      onSubtitleTrackChanged?.call(
+        MediaStreamResolver.extractItemId(item),
+        previousIndex != null && previousIndex >= 0 ? previousIndex : null,
+      );
+      await _reResolveAtCurrentPosition(autoPlay: wasPlaying);
     }
   }
 

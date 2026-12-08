@@ -367,9 +367,15 @@ class PlexPlaybackApi implements PlaybackApi {
         _first(_first(decision['Metadata'])?['Media'])?['Part'],
       )?['decision'];
       if (decided != 'directplay' && decided != 'transcode') {
+        // The general text only says it can't play. The transcode one says
+        // why the conversion was turned down.
+        final why = decision['transcodeDecisionText'] as String?;
         throw StateError(
-          decision['generalDecisionText'] as String? ??
-              "Plex can't play item $itemId",
+          [
+            decision['generalDecisionText'] as String? ??
+                "Plex can't play item $itemId",
+            ?why,
+          ].join(' '),
         );
       }
       return (
