@@ -24,6 +24,31 @@ import 'native_stream_input.dart';
 import 'native_stream_pointer.dart';
 import 'selkies_signaling.dart';
 
+/// Whether a browser page refuses the socket [roomUrl] implies, before anything
+/// is spent trying to open it.
+///
+/// A page loaded over https cannot dial the plain socket an `http` room URL
+/// means: the `WebSocket` constructor itself throws `SecurityError`, and
+/// Chromium's console calls it mixed content. Loopback is the browser's own
+/// exception - an https page did reach `ws://localhost` and `ws://127.0.0.1`
+/// sockets, which is how a local test server is addressed.
+///
+/// The room URL's scheme is not the page's: the server resolves the station
+/// RomM reports against the RomM address in its own settings, so an https
+/// server pointed at an `http://` RomM hands out a room URL a browser will not
+/// let this client dial while a native client streams it fine. Naming that
+/// beats a socket that never opens. Only the web has the rule, so the caller
+/// gates this on [PlatformDetection.isWeb]; [pageScheme] is the page's scheme,
+/// read from its own URL unless a caller supplies one.
+bool browserCannotOpenRoomUrl(String roomUrl, {String? pageScheme}) {
+  if ((pageScheme ?? Uri.base.scheme) != 'https') return false;
+  final room = Uri.tryParse(roomUrl);
+  if (room == null) return false;
+  if (!(room.isScheme('http') || room.isScheme('ws'))) return false;
+  const loopback = {'localhost', '127.0.0.1', '::1', '[::1]'};
+  return !loopback.contains(room.host);
+}
+
 class NativeStreamSession {
   NativeStreamSession(
     this.roomUrl, {

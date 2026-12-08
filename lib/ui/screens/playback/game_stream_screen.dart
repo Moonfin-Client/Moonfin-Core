@@ -214,6 +214,14 @@ class _GameStreamScreenState extends State<GameStreamScreen>
             _fail(_l10n.streamNoRoom);
             return;
           }
+          // A browser page over https refuses the socket an http room address
+          // implies, so this deployment's RomM setting, not the game, is what
+          // is wrong. Say so instead of waiting on a socket that never opens.
+          if (PlatformDetection.isWeb && browserCannotOpenRoomUrl(roomUrl)) {
+            _ended = true;
+            _fail(_l10n.streamInsecureRoomUrl);
+            return;
+          }
           setState(() => _phase = _Phase.playing);
           _beginStream(roomUrl);
           _startHeartbeat();

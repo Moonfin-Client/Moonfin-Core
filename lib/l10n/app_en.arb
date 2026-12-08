@@ -1099,6 +1099,10 @@
   "@streamNoRoom": {
     "description": "Shown when RomM says a stream is ready but carries no room URL"
   },
+  "streamInsecureRoomUrl": "This server's RomM address must use https to stream in a browser.",
+  "@streamInsecureRoomUrl": {
+    "description": "Shown when the room address the server hands out is plain http while the browser page is https, so the browser refuses the stream socket; the fix is on the server side"
+  },
   "streamCouldNotStart": "RomM could not start this game.",
   "@streamCouldNotStart": {
     "description": "Shown when RomM ends a streaming session before it is ready"
