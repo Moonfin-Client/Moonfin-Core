@@ -281,7 +281,90 @@ void main() {
     expect(find.text('Error'), findsNothing);
   });
 
-  testWidgets('the error clears when the queue changes', (tester) async {
+  testWidgets('the error follows the failed duplicate through mode changes', (
+    tester,
+  ) async {
+    final duplicate = movie('a', 'A');
+    queue.setQueue([duplicate, movie('b', 'B'), duplicate]);
+    final picked = <int>[];
+    await tester.pumpWidget(
+      host(
+        queue,
+        select: (index) async {
+          picked.add(index);
+          queue.jumpTo(index);
+          if (picked.length == 1) throw StateError('fixture');
+        },
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('queue-item-2')));
+    await tester.pumpAndSettle();
+    queue.toggleRepeat();
+    await tester.pumpAndSettle();
+    expect(find.text('Error'), findsOneWidget);
+    queue.toggleShuffle();
+    await tester.pumpAndSettle();
+    expect(queue.currentIndex, 0);
+    expect(find.text('Error'), findsOneWidget);
+    expect(find.text(' · 1 / 3'), findsOneWidget);
+    queue.toggleShuffle();
+    await tester.pumpAndSettle();
+    expect(queue.currentIndex, 2);
+    expect(find.text('Error'), findsOneWidget);
+    expect(find.text(' · 3 / 3'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('queue-item-2')));
+    await tester.pumpAndSettle();
+    expect(picked, [2, 2]);
+    expect(find.text('Error'), findsNothing);
+  });
+
+  for (final replace in [false, true]) {
+    testWidgets(
+      'the failed occurrence clears on removal or replacement ($replace)',
+      (tester) async {
+        final duplicate = movie('b', 'B');
+        queue.setQueue([duplicate, duplicate]);
+        await tester.pumpWidget(
+          host(queue, select: (_) async => throw StateError('fixture')),
+        );
+        await tester.tap(find.byKey(const ValueKey('queue-item-1')));
+        await tester.pumpAndSettle();
+        expect(find.text('Error'), findsOneWidget);
+        if (replace) {
+          queue.setQueue([duplicate, duplicate]);
+        } else {
+          queue.removeAt(1);
+        }
+        await tester.pumpAndSettle();
+        expect(find.text('Error'), findsNothing);
+      },
+    );
+  }
+
+  testWidgets('a mode button is disabled without a selected entry', (
+    tester,
+  ) async {
+    queue.addItems([movie('a', 'A'), movie('b', 'B')]);
+    var changes = 0;
+    await tester.pumpWidget(
+      host(
+        queue,
+        onShuffle: () {
+          changes++;
+          return true;
+        },
+        onRepeat: () {
+          changes++;
+          return true;
+        },
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('queue-shuffle')));
+    await tester.tap(find.byKey(const ValueKey('queue-repeat')));
+    expect(changes, 0);
+  });
+
+  testWidgets('the error remains when entries are appended', (tester) async {
     queue.setQueue([movie('a', 'A'), movie('b', 'B')]);
     await tester.pumpWidget(
       host(queue, select: (_) async => throw StateError('fixture')),
@@ -291,7 +374,7 @@ void main() {
     expect(find.text('Error'), findsOneWidget);
     queue.addItems([movie('c', 'C')]);
     await tester.pumpAndSettle();
-    expect(find.text('Error'), findsNothing);
+    expect(find.text('Error'), findsOneWidget);
   });
 
   testWidgets('a queue it can only look at still scrolls with the D-pad', (

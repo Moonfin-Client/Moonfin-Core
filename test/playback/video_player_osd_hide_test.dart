@@ -32,6 +32,8 @@ import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/ui/widgets/marquee_text.dart';
 import 'package:moonfin/ui/widgets/playback/next_up_overlay.dart';
 import 'package:moonfin/ui/widgets/playback/skip_segment_overlay.dart';
+import 'package:moonfin/ui/widgets/playback/still_watching_dialog.dart';
+import 'package:moonfin/ui/widgets/video_mini_player.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/watch_party/silo_watch_party_manager.dart';
 
@@ -192,6 +194,7 @@ class _Manager extends PlaybackManager {
   int finishedStopCalls = 0;
   int nextInQueueCalls = 0;
   int finishedNextInQueueCalls = 0;
+  Object? finishedNextSuccessor;
   bool blockNextAdvance = false;
   PlaybackBringupState bringup = const PlaybackBringupState.idle();
   StreamResolutionResult? resolution;
@@ -199,6 +202,25 @@ class _Manager extends PlaybackManager {
 
   /// Each subtitle change, with -1 for off.
   final subtitleChanges = <int>[];
+  bool _briefSubtitle = false;
+  int briefSubtitleEnds = 0;
+
+  @override
+  bool canShowSubtitleWithoutRestart(int streamIndex) => true;
+
+  @override
+  bool get briefSubtitleShowing => _briefSubtitle;
+
+  @override
+  Future<void> showSubtitleBriefly(int streamIndex) async {
+    _briefSubtitle = true;
+  }
+
+  @override
+  Future<void> endBriefSubtitle() async {
+    _briefSubtitle = false;
+    briefSubtitleEnds++;
+  }
 
   @override
   int? get subtitleStreamIndex => subtitleIndex;
@@ -267,8 +289,9 @@ class _Manager extends PlaybackManager {
   }
 
   @override
-  Future<void> nextInQueueAsFinished() async {
+  Future<void> nextInQueueAsFinished({Object? expectedSuccessor}) async {
     finishedNextInQueueCalls++;
+    finishedNextSuccessor = expectedSuccessor;
     if (blockNextAdvance) return;
     notifyFinishedItemStop(queueService.currentItem);
     queueService.next();
@@ -468,6 +491,294 @@ void main() {
       expect(calls, 0);
       expect(manager.queueService.currentIndex, 0);
     });
+  }
+
+  testWidgets('a stale Next Up callback cannot act before the cursor event', (
+    tester,
+  ) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.nextUpBehavior, NextUpBehavior.extended);
+    await prefs.set(UserPreferences.nextUpTimeout, 2000);
+    final duplicate = nextUpEpisode('ep1');
+    manager.queueService.setQueue([
+      duplicate,
+      nextUpEpisode('ep2'),
+      duplicate,
+      nextUpEpisode('ep3'),
+    ]);
+    await mountPlayer(tester);
+    await reachEnd(tester);
+    final preview = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+    manager.queueService.jumpTo(2);
+    preview.onPlayNext!();
+    // A queue notification by itself can later retire the preview. The
+    // callback must refuse synchronously, before that event reaches the UI.
+    preview.onDismiss();
+    final stillHeld = manager.suppressAutoNext;
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    expect(stillHeld, isTrue);
+    expect(manager.finishedNextInQueueCalls, 0);
+    expect(manager.queueService.currentIndex, 2);
+  });
+
+  for (final edit in ['insert', 'reorder', 'remove', 'remove only successor']) {
+    testWidgets(
+      'Next Up rejects a stale successor before notification ($edit)',
+      (tester) async {
+        final prefs = GetIt.instance<UserPreferences>();
+        await prefs.set(
+          UserPreferences.nextUpBehavior,
+          NextUpBehavior.extended,
+        );
+        await prefs.set(UserPreferences.nextUpTimeout, 2000);
+        await prefs.set(
+          UserPreferences.stillWatchingBehavior,
+          StillWatchingBehavior.short_,
+        );
+        final queue = manager.queueService;
+        queue.setQueue([
+          nextUpEpisode('ep0'),
+          nextUpEpisode('ep1'),
+          nextUpEpisode('ep2'),
+          nextUpEpisode('ep3'),
+          if (edit != 'remove only successor') nextUpEpisode('ep4'),
+        ]);
+        await mountPlayer(tester);
+        for (final index in [1, 2]) {
+          queue.jumpTo(index);
+          await tester.pump();
+        }
+        await reachEnd(tester);
+        final card = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+        final current = queue.currentOccurrenceIdentity;
+        final pauses = manager.transport
+            .where((event) => event == 'pause')
+            .length;
+        final releases = manager.releases;
+        switch (edit) {
+          case 'insert':
+            queue.insertNext(nextUpEpisode('inserted'));
+          case 'reorder':
+            queue.reorder(4, 3);
+          default:
+            queue.removeAt(3);
+        }
+        card.onPlayNext!();
+        card.onDismiss();
+        expect(
+          manager.transport.where((event) => event == 'pause'),
+          hasLength(pauses),
+        );
+        expect(manager.releases, releases);
+        expect(manager.suppressAutoNext, isTrue);
+        expect(manager.finishedStopCalls, 0);
+        // Draw synchronously: pumping would first deliver the queue event,
+        // which may legitimately retire the card independently of its callback.
+        tester.binding.drawFrame();
+        expect(find.byType(NextUpOverlay), findsOneWidget);
+        await tester.pumpAndSettle();
+        expect(find.byType(StillWatchingDialog), findsNothing);
+        expect(manager.finishedStopCalls, 0);
+        expect(client.userLibrary.markedPlayed, isEmpty);
+        expect(manager.finishedNextInQueueCalls, 0);
+        expect(queue.currentOccurrenceIdentity, same(current));
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
+  for (final continueWatching in [true, false]) {
+    testWidgets(
+      'Next Up ignores stale Still Watching result ($continueWatching)',
+      (tester) async {
+        final prefs = GetIt.instance<UserPreferences>();
+        await prefs.set(
+          UserPreferences.nextUpBehavior,
+          NextUpBehavior.extended,
+        );
+        await prefs.set(UserPreferences.nextUpTimeout, 2000);
+        await prefs.set(
+          UserPreferences.stillWatchingBehavior,
+          StillWatchingBehavior.short_,
+        );
+        final queue = manager.queueService;
+        queue.setQueue([for (var i = 0; i < 5; i++) nextUpEpisode('ep$i')]);
+        await mountPlayer(tester);
+        for (final index in [1, 2]) {
+          queue.jumpTo(index);
+          await tester.pump();
+        }
+        await reachEnd(tester);
+        tester.widget<NextUpOverlay>(find.byType(NextUpOverlay)).onPlayNext!();
+        await tester.pumpAndSettle();
+        final dialog = find.byType(StillWatchingDialog);
+        expect(dialog, findsOneWidget);
+        final current = queue.currentOccurrenceIdentity;
+        queue.insertNext(nextUpEpisode('inserted'));
+        Navigator.of(tester.element(dialog)).pop(continueWatching);
+        await tester.pumpAndSettle();
+        expect(manager.finishedNextInQueueCalls, 0);
+        expect(manager.finishedStopCalls, 0);
+        expect(manager.stopCalls, 0);
+        expect(client.userLibrary.markedPlayed, isEmpty);
+        expect(queue.currentOccurrenceIdentity, same(current));
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
+  testWidgets('dismissing Next Up releases its completion hold immediately', (
+    tester,
+  ) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.nextUpBehavior, NextUpBehavior.extended);
+    await prefs.set(UserPreferences.nextUpTimeout, 2000);
+    manager.queueService.setQueue([nextUpEpisode('ep1'), nextUpEpisode('ep2')]);
+    await mountPlayer(tester);
+    await reachEnd(tester);
+    final preview = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+    final releases = manager.releases;
+    expect(manager.suppressAutoNext, isTrue);
+    preview.onDismiss();
+    expect(manager.releases, releases + 1);
+    expect(manager.suppressAutoNext, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('minimizing releases the Next Up completion hold', (
+    tester,
+  ) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.nextUpBehavior, NextUpBehavior.extended);
+    await prefs.set(UserPreferences.nextUpTimeout, 2000);
+    manager.queueService.setQueue([nextUpEpisode('ep1'), nextUpEpisode('ep2')]);
+    manager.bringup = const PlaybackBringupState(
+      phase: PlaybackBringupPhase.ready,
+    );
+    await mountRoutedPlayer(tester);
+    final minimize = tester.widget<IconButton>(
+      find.byWidgetPredicate(
+        (widget) => widget is IconButton && widget.tooltip == 'Minimize player',
+      ),
+    );
+    await reachEnd(tester);
+    expect(manager.suppressAutoNext, isTrue);
+    final releases = manager.releases;
+    minimize.onPressed!();
+    await tester.pumpAndSettle();
+    expect(manager.releases, releases + 1);
+    expect(manager.suppressAutoNext, isFalse);
+    VideoMiniPlayerController.instance.clear();
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  for (final resetWhileNotificationPending in [false, true]) {
+    testWidgets(
+      'Still Watching counts occurrences (mode reset=$resetWhileNotificationPending)',
+      (tester) async {
+        final prefs = GetIt.instance<UserPreferences>();
+        await prefs.set(
+          UserPreferences.nextUpBehavior,
+          NextUpBehavior.extended,
+        );
+        await prefs.set(UserPreferences.nextUpTimeout, 2000);
+        await prefs.set(
+          UserPreferences.stillWatchingBehavior,
+          StillWatchingBehavior.short_,
+        );
+        manager.queueService.setQueue([
+          nextUpEpisode('ep1'),
+          nextUpEpisode('ep2'),
+          nextUpEpisode('ep3'),
+          nextUpEpisode('ep4'),
+        ]);
+        await mountPlayer(tester);
+        if (resetWhileNotificationPending) {
+          await tester.tap(find.byIcon(Icons.playlist_play_rounded));
+          await tester.pumpAndSettle();
+          final panel = tester.widget<VideoQueuePanel>(
+            find.byType(VideoQueuePanel),
+          );
+          manager.queueService.jumpTo(1);
+          expect(panel.onRepeat!(), isTrue);
+          await tester.pump();
+          Navigator.of(tester.element(find.byType(VideoQueuePanel))).pop();
+          await tester.pumpAndSettle();
+          expect(find.byType(VideoQueuePanel), findsNothing);
+          manager.queueService.jumpTo(0);
+          await tester.pump();
+          // One real transition since the mode press is still below the threshold.
+        } else {
+          manager.toggleShuffle();
+          await tester.pump();
+          manager.toggleShuffle();
+          await tester.pump();
+        }
+        await reachEnd(tester);
+        final successor = manager.queueService.occurrenceIdentityAt(1);
+        tester.widget<NextUpOverlay>(find.byType(NextUpOverlay)).onPlayNext!();
+        await tester.pumpAndSettle();
+        expect(manager.finishedNextSuccessor, same(successor));
+        expect(find.byType(StillWatchingDialog), findsNothing);
+        expect(manager.queueService.currentIndex, 1);
+        if (resetWhileNotificationPending) {
+          await tester.pumpWidget(const SizedBox());
+          return;
+        }
+
+        manager.queueService.jumpTo(2);
+        manager.state.setPosition(const Duration(seconds: 1));
+        await tester.pump();
+        await reachEnd(tester);
+        tester.widget<NextUpOverlay>(find.byType(NextUpOverlay)).onPlayNext!();
+        await tester.pumpAndSettle();
+        expect(find.byType(StillWatchingDialog), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
+  for (final advance in [false, true]) {
+    testWidgets(
+      'brief rewind subtitles retire at the right position (advance=$advance)',
+      (tester) async {
+        final prefs = GetIt.instance<UserPreferences>();
+        await prefs.set(UserPreferences.rewindSubtitles, true);
+        manager.queueService.setQueue([
+          nextUpEpisode('ep1'),
+          nextUpEpisode('ep2'),
+        ]);
+        manager.resolution = StreamResolutionResult(
+          streamUrl: 'https://server.test/stream',
+          mediaSourceId: 'source',
+          playMethod: StreamPlayMethod.directPlay,
+          mediaStreams: const [
+            {'Type': 'Subtitle', 'Index': 3, 'Language': 'eng'},
+          ],
+        );
+        await mountPlayer(tester);
+        manager.state.setDuration(const Duration(minutes: 30));
+        manager.state.setPosition(const Duration(seconds: 60));
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.pump();
+        expect(manager.briefSubtitleShowing, isTrue);
+        manager.state.setPosition(const Duration(seconds: 50));
+        await tester.pump();
+        if (advance) {
+          manager.queueService.jumpTo(1);
+        } else {
+          manager.toggleRepeat();
+          manager.toggleShuffle();
+        }
+        await tester.pump();
+        manager.state.setPosition(const Duration(seconds: 60));
+        await tester.pump();
+        expect(manager.briefSubtitleEnds, advance ? 0 : 1);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
   }
 
   testWidgets('a queue mode change closes the preview and a fresh one follows '

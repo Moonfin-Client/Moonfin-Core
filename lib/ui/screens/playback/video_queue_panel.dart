@@ -76,7 +76,7 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
   late final ScrollController _scroll;
   StreamSubscription<void>? _queueChanges;
   bool _busy = false;
-  int? _failedIndex;
+  Object? _failedOccurrence;
 
   @override
   void initState() {
@@ -85,9 +85,13 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
     _scroll = ScrollController(
       initialScrollOffset: math.max(0, _initialIndex) * playerMediaRowExtent,
     );
-    // Whatever failed belonged to the queue as it was.
     _queueChanges = widget.queue.queueChangedStream.listen((_) {
-      if (mounted && _failedIndex != null) setState(() => _failedIndex = null);
+      final failed = _failedOccurrence;
+      if (mounted &&
+          failed != null &&
+          widget.queue.indexOfOccurrence(failed) < 0) {
+        setState(() => _failedOccurrence = null);
+      }
     });
   }
 
@@ -103,21 +107,19 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
 
   bool get _canNavigate => widget.canNavigate?.call() ?? true;
 
-  /// [expected] is the item the press was for, so a queue that changed under
-  /// it doesn't start a different one.
-  Future<void> _select(int index, dynamic expected) async {
-    final items = widget.queue.items;
+  /// [expected] is the row's occurrence, not the media item (which may repeat).
+  Future<void> _select(int index, Object? expected) async {
     if (_busy ||
         !_canNavigate ||
-        index < 0 ||
-        index >= items.length ||
-        !identical(items[index], expected) ||
-        (index == widget.queue.currentIndex && _failedIndex != index)) {
+        expected == null ||
+        !identical(widget.queue.occurrenceIdentityAt(index), expected) ||
+        (index == widget.queue.currentIndex &&
+            !identical(_failedOccurrence, expected))) {
       return;
     }
     setState(() {
       _busy = true;
-      _failedIndex = null;
+      _failedOccurrence = null;
     });
     try {
       await widget.onSelect(index);
@@ -131,7 +133,9 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
           level: LogLevel.error,
         );
       }
-      if (mounted) setState(() => _failedIndex = index);
+      if (mounted && widget.queue.indexOfOccurrence(expected) >= 0) {
+        setState(() => _failedOccurrence = expected);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -141,7 +145,7 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
     final items = widget.queue.items;
     if (items.isEmpty) return;
     final index = (widget.queue.currentIndex + delta) % items.length;
-    unawaited(_select(index, items[index]));
+    unawaited(_select(index, widget.queue.occurrenceIdentityAt(index)));
     // A phone may only fit one row, so the item now starting is scrolled to.
     if (_busy && _scroll.hasClients) {
       unawaited(
@@ -240,6 +244,12 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
         final queue = widget.queue;
         final items = queue.items;
         final canNavigate = _canNavigate && !_busy;
+        final canChangeMode =
+            canNavigate && queue.currentOccurrenceIdentity != null;
+        final failure = _failedOccurrence;
+        final failedIndex = failure == null
+            ? -1
+            : queue.indexOfOccurrence(failure);
         return LayoutBuilder(
           // Aligned so a short queue keeps its own height in a tall dialog.
           builder: (context, constraints) => Align(
@@ -251,7 +261,7 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
                 constraints.maxHeight,
                 64 +
                     math.max(1, items.length) * playerMediaRowExtent +
-                    (_failedIndex != null ? 24 : 0) +
+                    (failedIndex >= 0 ? 24 : 0) +
                     // The mode buttons wrap under the counter on a phone.
                     (constraints.maxWidth < 360 &&
                             (widget.onShuffle != null ||
@@ -266,8 +276,17 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
                     .copyWith(color: Colors.white),
                 child: Column(
                   children: [
-                    if (_failedIndex != null)
-                      Semantics(liveRegion: true, child: Text(l10n.error)),
+                    if (failedIndex >= 0)
+                      Semantics(
+                        liveRegion: true,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(l10n.error),
+                            Text(' · ${failedIndex + 1} / ${items.length}'),
+                          ],
+                        ),
+                      ),
                     if (_busy) const LinearProgressIndicator(minHeight: 2),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
@@ -299,9 +318,13 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
                                         ? l10n.shuffle
                                         : '${l10n.shuffle}: ${l10n.off}',
                                     selected: queue.isShuffled,
-                                    onPressed: canNavigate && items.length > 1
+                                    onPressed: canChangeMode && items.length > 1
                                         ? () {
-                                            if (_canNavigate) onShuffle();
+                                            if (_canNavigate &&
+                                                queue.currentOccurrenceIdentity !=
+                                                    null) {
+                                              onShuffle();
+                                            }
                                           }
                                         : null,
                                   ),
@@ -321,9 +344,13 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
                                     },
                                     selected:
                                         queue.repeatMode != RepeatMode.none,
-                                    onPressed: canNavigate && items.isNotEmpty
+                                    onPressed: canChangeMode
                                         ? () {
-                                            if (_canNavigate) onRepeat();
+                                            if (_canNavigate &&
+                                                queue.currentOccurrenceIdentity !=
+                                                    null) {
+                                              onRepeat();
+                                            }
                                           }
                                         : null,
                                   ),
@@ -359,6 +386,9 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
                               itemCount: items.length,
                               itemBuilder: (context, index) {
                                 final raw = items[index];
+                                final occurrence = queue.occurrenceIdentityAt(
+                                  index,
+                                );
                                 final item = queueItem(raw);
                                 return PlayerMediaRow(
                                   key: ValueKey('queue-item-$index'),
@@ -378,7 +408,9 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
                                   ),
                                   autofocus: index == _initialIndex,
                                   onSelect: canNavigate
-                                      ? () => unawaited(_select(index, raw))
+                                      ? () => unawaited(
+                                          _select(index, occurrence),
+                                        )
                                       : null,
                                 );
                               },

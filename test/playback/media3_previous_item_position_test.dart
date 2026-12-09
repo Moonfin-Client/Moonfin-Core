@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/playback/media3_player_backend.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:playback_core/playback_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _control = MethodChannel('moonfin/media3_video_control');
@@ -61,6 +62,40 @@ void main() {
     await backend.play('https://server.test/next.mp4');
     expect(backend.position, Duration.zero);
   });
+
+  test(
+    'video opens and mode changes keep native repeat off, unlike audio',
+    () async {
+      final nativeModes = <Object?>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_control, (call) async {
+            if (call.method == 'setRepeatMode') {
+              nativeModes.add(call.arguments['mode']);
+            }
+            return null;
+          });
+      await backend.play({
+        'url': 'https://server.test/song',
+        'mediaType': 'audio',
+      });
+      await backend.setRepeatMode(RepeatMode.repeatOne);
+      expect(nativeModes.last, 'one');
+
+      nativeModes.clear();
+      await backend.play('https://server.test/episode1');
+      await backend.setRepeatMode(RepeatMode.repeatAll);
+      await backend.play('https://server.test/episode2');
+      await backend.setRepeatMode(RepeatMode.repeatOne);
+      expect(nativeModes, ['off', 'off', 'off', 'off']);
+
+      await backend.play({
+        'url': 'https://server.test/song',
+        'mediaType': 'audio',
+      });
+      await backend.setRepeatMode(RepeatMode.repeatAll);
+      expect(nativeModes.skip(4), ['one', 'all']);
+    },
+  );
 
   test('ignores ticks still carrying the previous item position', () async {
     await tick(_endMs);

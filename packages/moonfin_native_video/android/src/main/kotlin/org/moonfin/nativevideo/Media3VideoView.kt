@@ -3839,6 +3839,9 @@ class Media3VideoView(
             decoderPreferenceDirty = false
         }
 
+        // Video repeat belongs to the Dart queue, including on a reused player.
+        if (!isAudio) player.repeatMode = Player.REPEAT_MODE_OFF
+
         // Previews must not surface a MediaSession or start the session
         // service, and audio stays sessionless because audio_service owns the
         // music session. The session attaches after the rebuild so it binds
@@ -4679,7 +4682,7 @@ class Media3VideoView(
     }
 
     private fun updateRepeatMode(arguments: Any?) {
-        val nextMode = when (arguments) {
+        val nextMode = if (currentMediaType != "audio") Player.REPEAT_MODE_OFF else when (arguments) {
             is Number -> {
                 when (arguments.toInt()) {
                     Player.REPEAT_MODE_ONE -> Player.REPEAT_MODE_ONE

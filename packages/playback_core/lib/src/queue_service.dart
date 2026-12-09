@@ -37,6 +37,14 @@ class QueueService {
   /// holding the same item. Never serialize it.
   Object? get currentOccurrenceIdentity => _currentOccurrence;
 
+  /// Opaque identity of the entry at [index], or null if it no longer exists.
+  Object? occurrenceIdentityAt(int index) =>
+      index >= 0 && index < _items.length ? _items[index] : null;
+
+  /// Current position of an occurrence, or -1 after removal or replacement.
+  int indexOfOccurrence(Object identity) =>
+      identity is _QueueOccurrence ? _items.indexOf(identity) : -1;
+
   int get currentIndex => _currentIndex;
   int get length => _items.length;
   RepeatMode get repeatMode => _repeatMode;
@@ -83,9 +91,13 @@ class QueueService {
 
   void insertNext(dynamic item) {
     final insertAt = _currentIndex + 1;
+    final current = _currentOccurrence;
+    final originalInsertAt = current == null
+        ? 0
+        : _originalOrder.indexOf(current) + 1;
     final entry = _QueueOccurrence(item);
     _items.insert(insertAt.clamp(0, _items.length), entry);
-    _originalOrder.add(entry);
+    _originalOrder.insert(originalInsertAt, entry);
     _queueChangedController.add(null);
   }
 

@@ -1903,45 +1903,101 @@ void main() {
       expect(manager.tryToggleQueueShuffle(), isFalse);
     });
 
-    test('a completion held for a preview is handled once when released', () async {
+    test('a populated queue without a selection cannot toggle modes', () {
+      final manager = _manager(_TestBackend(), _TestResolver(), _TestService());
+      addTearDown(manager.dispose);
+      manager.queueService.addItems(['a', 'b']);
+      expect(manager.queueService.currentOccurrenceIdentity, isNull);
+      expect(manager.tryToggleQueueShuffle(), isFalse);
+      expect(manager.tryToggleQueueRepeat(), isFalse);
+      expect(manager.queueService.isShuffled, isFalse);
+    });
+
+    test(
+      'mode changes are refused while next-season lookup is pending',
+      () async {
+        final backend = _TestBackend();
+        final manager = _manager(backend, _TestResolver(), _TestService());
+        addTearDown(manager.dispose);
+        var now = DateTime.utc(2026, 12, 3);
+        manager.clock = () => now;
+        await manager.playItems([
+          {'Id': 'e1', 'Type': 'Episode'},
+          {'Id': 'e2', 'Type': 'Episode'},
+        ], startIndex: 1);
+        final next = {'Id': 'next-season', 'Type': 'Episode'};
+        final entered = Completer<void>();
+        final result = Completer<List<dynamic>>();
+        manager.setNextSeasonItemsProvider((_, _, _) {
+          entered.complete();
+          return result.future;
+        });
+        now = now.add(const Duration(seconds: 10));
+        backend.currentPosition = const Duration(minutes: 30);
+        manager.state.setPosition(const Duration(minutes: 30));
+        backend.emitCompleted();
+        await entered.future.timeout(const Duration(seconds: 3));
+        final shuffleChanged = manager.tryToggleQueueShuffle();
+        final repeatChanged = manager.tryToggleQueueRepeat();
+        result.complete([next]);
+        await pumpEventQueue();
+        expect(shuffleChanged, isFalse);
+        expect(repeatChanged, isFalse);
+        expect(manager.queueService.currentItem, same(next));
+        expect(backend.playedUrls, hasLength(2));
+      },
+    );
+
+    test(
+      'a completion held for a preview is handled once when released',
+      () async {
+        final backend = _TestBackend();
+        final manager = _manager(backend, _TestResolver(), _TestService());
+        addTearDown(manager.dispose);
+        var now = DateTime.utc(2026, 12, 3);
+        manager.clock = () => now;
+        await manager.playItems([
+          {'Id': 'a', 'Type': 'Episode'},
+          {'Id': 'b', 'Type': 'Episode'},
+        ]);
+        now = now.add(const Duration(seconds: 10));
+        backend.currentPosition = const Duration(minutes: 30);
+        manager.state.setPosition(const Duration(minutes: 30));
+        manager.suppressAutoNext = true;
+        backend.emitCompleted();
+        await Future<void>.delayed(Duration.zero);
+        expect(backend.playedUrls, hasLength(1));
+        // A mode change while held leaves the entry itself unchanged.
+        expect(manager.tryToggleQueueRepeat(), isTrue);
+        manager.releaseAutoNextSuppression();
+        manager.releaseAutoNextSuppression();
+        await Future<void>.delayed(Duration.zero);
+        expect(backend.playedUrls, hasLength(2));
+        expect(manager.queueService.currentIndex, 1);
+        manager.toggleShuffle();
+        manager.releaseAutoNextSuppression();
+        await pumpEventQueue();
+        expect(backend.playedUrls, hasLength(2));
+      },
+    );
+
+    test('a held completion keeps its too-soon classification after a late duplicate', () async {
       final backend = _TestBackend();
       final manager = _manager(backend, _TestResolver(), _TestService());
       addTearDown(manager.dispose);
       var now = DateTime.utc(2026, 12, 3);
       manager.clock = () => now;
       await manager.playItems([
-        {'Id': 'a', 'Type': 'Episode'},
-        {'Id': 'b', 'Type': 'Episode'},
+        {'Id': 'a'},
+        {'Id': 'b'},
       ]);
-      now = now.add(const Duration(seconds: 10));
-      backend.currentPosition = const Duration(minutes: 30);
-      manager.state.setPosition(const Duration(minutes: 30));
-      manager.suppressAutoNext = true;
-      backend.emitCompleted();
-      await Future<void>.delayed(Duration.zero);
-      expect(backend.playedUrls, hasLength(1));
-      // A mode change while held leaves the entry itself unchanged.
-      manager.toggleRepeat();
-      manager.releaseAutoNextSuppression();
-      manager.releaseAutoNextSuppression();
-      await Future<void>.delayed(Duration.zero);
-      expect(backend.playedUrls, hasLength(2));
-      expect(manager.queueService.currentIndex, 1);
-    });
-
-    test('a held completion keeps its too-soon classification when released later', () async {
-      final backend = _TestBackend();
-      final manager = _manager(backend, _TestResolver(), _TestService());
-      addTearDown(manager.dispose);
-      var now = DateTime.utc(2026, 12, 3);
-      manager.clock = () => now;
-      await manager.playItems([{'Id': 'a'}, {'Id': 'b'}]);
       now = now.add(const Duration(seconds: 1));
       manager.state.setPosition(const Duration(minutes: 30));
       backend.currentPosition = const Duration(minutes: 30);
       manager.suppressAutoNext = true;
       backend.emitCompleted();
       now = now.add(const Duration(seconds: 10));
+      backend.emitCompleted();
       manager.releaseAutoNextSuppression();
       await Future<void>.delayed(Duration.zero);
       expect(backend.playedUrls, hasLength(1));
@@ -1970,6 +2026,8 @@ void main() {
         manager.suppressAutoNext = true;
         backend.emitCompleted();
         final newBackend = _TestBackend();
+        int opens() => backend.playedUrls.length + newBackend.playedUrls.length;
+        final before = opens();
         switch (invalidation) {
           case 'none':
             break;
@@ -1987,11 +2045,16 @@ void main() {
           case 'backend':
             manager.setBackend(newBackend);
         }
-        int opens() =>
-            backend.playedUrls.length + newBackend.playedUrls.length;
-        final before = opens();
+        expect(opens(), before, reason: 'invalidation itself must not reopen');
         manager.releaseAutoNextSuppression();
         manager.releaseAutoNextSuppression();
+        if (invalidation != 'none') {
+          expect(
+            opens(),
+            before,
+            reason: 'releasing an invalid hold must not reopen',
+          );
+        }
         // Let any follow-up work run to completion before judging.
         for (var i = 0; i < 5; i++) {
           await Future<void>.delayed(Duration.zero);
@@ -1999,6 +2062,141 @@ void main() {
         expect(opens(), invalidation == 'none' ? before + 1 : before);
       });
     }
+
+    for (final edit in [
+      'insert',
+      'reorder',
+      'remove',
+      'replace',
+      'duplicate',
+      'supersede',
+    ]) {
+      test(
+        'queue selection keeps occurrence ownership during stop ($edit)',
+        () async {
+          final backend = _TestBackend();
+          final manager = _manager(backend, _TestResolver(), _TestService());
+          addTearDown(manager.dispose);
+          final a = {'Id': 'a', 'Type': 'Episode'};
+          final b = {'Id': 'b', 'Type': 'Episode'};
+          final c = {'Id': 'c', 'Type': 'Episode'};
+          final x = {'Id': 'x', 'Type': 'Episode'};
+          await manager.playItems([a, b, if (edit == 'duplicate') b else c]);
+          final queue = manager.queueService;
+          final expected = queue.occurrenceIdentityAt(
+            edit == 'duplicate' ? 2 : 1,
+          );
+          final gate = Completer<void>();
+          backend
+            ..stopGate = gate
+            ..stopEntered = Completer<void>();
+          final old = manager.playFromQueue(edit == 'duplicate' ? 2 : 1);
+          await backend.stopEntered!.future;
+          Future<void>? newer;
+          switch (edit) {
+            case 'insert':
+              queue.insertNext(x);
+            case 'reorder':
+              queue.reorder(2, 1);
+            case 'remove':
+              queue.removeAt(1);
+            case 'replace':
+              queue.setQueue([a, b, c]);
+            case 'duplicate':
+              queue.reorder(2, 1);
+            case 'supersede':
+              newer = manager.playFromQueue(2);
+          }
+          gate.complete();
+          await old;
+          if (newer != null) await newer;
+          final abandoned = edit == 'remove' || edit == 'replace';
+          expect(backend.playedUrls, hasLength(abandoned ? 1 : 2));
+          if (edit == 'supersede') {
+            expect(queue.currentItem, same(c));
+          } else if (abandoned) {
+            expect(queue.currentItem, same(a));
+          } else {
+            expect(queue.currentOccurrenceIdentity, same(expected));
+          }
+        },
+      );
+    }
+
+    for (final edit in ['none', 'insert', 'reorder', 'remove']) {
+      test(
+        'finished advance validates its preview after stop ($edit)',
+        () async {
+          final backend = _TestBackend();
+          final manager = _manager(backend, _TestResolver(), _TestService());
+          addTearDown(manager.dispose);
+          final a = {'Id': 'a', 'Type': 'Episode'};
+          final b = {'Id': 'b', 'Type': 'Episode'};
+          final c = {'Id': 'c', 'Type': 'Episode'};
+          await manager.playItems([a, b, c]);
+          final queue = manager.queueService;
+          final gate = Completer<void>();
+          backend
+            ..stopGate = gate
+            ..stopEntered = Completer<void>();
+          final advance = manager.nextInQueueAsFinished(
+            expectedSuccessor: queue.occurrenceIdentityAt(1),
+          );
+          await backend.stopEntered!.future;
+          switch (edit) {
+            case 'insert':
+              queue.insertNext({'Id': 'x', 'Type': 'Episode'});
+            case 'reorder':
+              queue.reorder(2, 1);
+            case 'remove':
+              queue.removeAt(1);
+          }
+          gate.complete();
+          await advance;
+          expect(queue.currentItem, same(edit == 'none' ? b : a));
+          expect(backend.playedUrls, hasLength(edit == 'none' ? 2 : 1));
+        },
+      );
+    }
+
+    test(
+      'an invalid queue selection does not stop or reopen playback',
+      () async {
+        final backend = _TestBackend();
+        final manager = _manager(backend, _TestResolver(), _TestService());
+        addTearDown(manager.dispose);
+        await manager.playItems([
+          {'Id': 'a', 'Type': 'Episode'},
+        ]);
+        final stops = backend.stopCalls;
+        await manager.playFromQueue(-1);
+        await manager.playFromQueue(1);
+        expect(backend.stopCalls, stops);
+        expect(backend.playedUrls, hasLength(1));
+      },
+    );
+
+    test('repeat all advances and wraps a two-episode queue', () async {
+      final backend = _TestBackend();
+      final manager = _manager(backend, _TestResolver(), _TestService());
+      addTearDown(manager.dispose);
+      var now = DateTime.utc(2026, 12, 3);
+      manager.clock = () => now;
+      final first = {'Id': 'e1', 'Type': 'Episode'};
+      final second = {'Id': 'e2', 'Type': 'Episode'};
+      await manager.playItems([first, second]);
+      manager.toggleRepeat();
+      for (final expected in [second, first]) {
+        now = now.add(const Duration(seconds: 10));
+        backend.currentPosition = const Duration(minutes: 30);
+        manager.state.setPosition(const Duration(minutes: 30));
+        backend.emitCompleted();
+        await pumpEventQueue();
+        expect(manager.queueService.currentItem, same(expected));
+        expect(backend.startPositions.last, Duration.zero);
+      }
+      expect(backend.playedUrls, hasLength(3));
+    });
 
     test('repeat one restarts the same entry once for a completion', () async {
       final backend = _TestBackend();

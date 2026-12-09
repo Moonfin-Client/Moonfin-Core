@@ -19,6 +19,25 @@ void main() {
     });
   }
 
+  test('Play Next remains next after unshuffling a duplicate occurrence', () {
+    final duplicate = Object();
+    final other = Object();
+    final inserted = Object();
+    final queue = QueueService()
+      ..setQueue([duplicate, duplicate, other], startIndex: 1);
+    addTearDown(queue.dispose);
+    final selected = queue.currentOccurrenceIdentity;
+
+    queue.toggleShuffle();
+    queue.insertNext(inserted);
+    expect(queue.peekNext, same(inserted));
+    queue.toggleShuffle();
+
+    expect(queue.currentOccurrenceIdentity, same(selected));
+    expect(queue.items, [duplicate, duplicate, inserted, other]);
+    expect(queue.peekNext, same(inserted));
+  });
+
   test('mutations keep the playing occurrence and the original order', () {
     final a = {'Id': 'a'};
     final b = {'Id': 'b'};
