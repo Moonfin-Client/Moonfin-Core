@@ -15,6 +15,7 @@ import "package:flutter/services.dart";
 final Map<PhysicalKeyboardKey, int> aospKeyCodeByKey = <PhysicalKeyboardKey, int>{
   PhysicalKeyboardKey.numpadEnter: 0x00a0, // 160
   PhysicalKeyboardKey.numpadComma: 0x009f, // 159
+  PhysicalKeyboardKey.numpadDecimal: 0x009e, // 158
   PhysicalKeyboardKey.numpadAdd: 0x009d, // 157
   PhysicalKeyboardKey.numpadSubtract: 0x009c, // 156
   PhysicalKeyboardKey.numpadMultiply: 0x009b, // 155
@@ -63,7 +64,7 @@ final Map<PhysicalKeyboardKey, int> aospKeyCodeByKey = <PhysicalKeyboardKey, int
   PhysicalKeyboardKey.minus: 0x0045, // 69
   PhysicalKeyboardKey.backquote: 0x0044, // 68
   PhysicalKeyboardKey.backspace: 0x0043, // 67
-  PhysicalKeyboardKey.delete: 0x0043, // 67
+  PhysicalKeyboardKey.delete: 0x0070, // 112, forward delete
   PhysicalKeyboardKey.enter: 0x0042, // 66
   PhysicalKeyboardKey.space: 0x003e, // 62
   PhysicalKeyboardKey.tab: 0x003d, // 61

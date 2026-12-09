@@ -1308,10 +1308,14 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     );
   }
 
-  bool _onPlayerRoute() {
+  bool _onPlayerRoute() => Destinations.isPlayerRoute(_lastMatchedLocation());
+
+  bool _onGameStreamRoute() =>
+      Destinations.isGameStreamRoute(_lastMatchedLocation());
+
+  String _lastMatchedLocation() {
     final matches = appRouter.routerDelegate.currentConfiguration.matches;
-    final path = matches.isEmpty ? '' : matches.last.matchedLocation;
-    return Destinations.isPlayerRoute(path);
+    return matches.isEmpty ? '' : matches.last.matchedLocation;
   }
 
   /// Party alerts: a TV banner that never takes focus and stays 8 seconds,
@@ -1386,7 +1390,10 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
   /// decides between one banner for the lot and one each, shown in turn so
   /// they don't stack. Tapping one opens the achievements.
   void _handleUnlocks(AchievementUnlocks unlocks) {
-    if (unlocks.muteDuringPlayback && _onPlayerRoute()) return;
+    if (unlocks.muteDuringPlayback &&
+        (_onPlayerRoute() || _onGameStreamRoute())) {
+      return;
+    }
     final navContext = _navigatorContext();
     if (navContext == null) return;
     final l10n = AppLocalizations.of(navContext);

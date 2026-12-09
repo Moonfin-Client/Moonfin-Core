@@ -402,7 +402,15 @@ class MoonbaseGamesApi implements GamesApi {
   Future<GameStreamSession> startStream(String libraryId, String gameId) =>
       _streamCall(
         () => _dio.post(_streamPath(libraryId, gameId)),
-        GameStreamSession.fromJson,
+        (json) {
+          final session = GameStreamSession.fromJson(json);
+          // Without an id the session can't be polled or ended: refuse it
+          // rather than hold a container nothing can release.
+          if (session.sessionId.isEmpty) {
+            throw const GameStreamException('unavailable');
+          }
+          return session;
+        },
       );
 
   @override

@@ -78,6 +78,29 @@ void main() {
     );
   });
 
+  test('a start without a session id reads as unavailable', () async {
+    final api = _api(
+      (options, handler) => handler.resolve(
+        Response(
+          requestOptions: options,
+          statusCode: 200,
+          data: {'label': 'Station 1'},
+        ),
+      ),
+    );
+
+    await expectLater(
+      api.startStream('lib', 'romm-42'),
+      throwsA(
+        isA<GameStreamException>().having(
+          (e) => e.error,
+          'error',
+          'unavailable',
+        ),
+      ),
+    );
+  });
+
   test('a plugin without streaming reads as unavailable', () async {
     final api = _api(
       (options, handler) => handler.reject(

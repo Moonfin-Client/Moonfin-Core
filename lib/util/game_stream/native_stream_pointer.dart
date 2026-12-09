@@ -55,9 +55,23 @@ class NativeStreamPointer {
     }
   }
 
+  bool _paused = false;
+
+  /// While the host's own menu is open the mouse belongs to the menu: nothing
+  /// reaches the game, and buttons held when it opens are released.
+  set paused(bool paused) {
+    if (_paused == paused) return;
+    _paused = paused;
+    if (paused && _buttonMask != 0) {
+      _buttonMask = 0;
+      _emit(0, 0);
+    }
+  }
+
   void _onPointer(PointerEvent event) {
-    if (event.kind != PointerDeviceKind.mouse) return;
-    if (event is PointerHoverEvent) {
+    if (event.kind != PointerDeviceKind.mouse || _paused) return;
+    // A drag reports as a move, a free motion as a hover; both move the cursor.
+    if (event is PointerHoverEvent || event is PointerMoveEvent) {
       _emit(event.delta.dx.round(), event.delta.dy.round());
     } else if (event is PointerDownEvent || event is PointerUpEvent) {
       _buttonMask = _wireMask(event.buttons);

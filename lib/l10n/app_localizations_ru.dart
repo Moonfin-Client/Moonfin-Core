@@ -877,6 +877,91 @@ class AppLocalizationsRu extends AppLocalizations {
       'Запуск игр пока не поддерживается на этом устройстве.';
 
   @override
+  String streamStartingNamed(String label) {
+    return 'Starting $label…';
+  }
+
+  @override
+  String get streamStarting => 'Starting the stream…';
+
+  @override
+  String get streamUnpacking => 'Unpacking the game…';
+
+  @override
+  String get streamQuitTitle => 'Save and quit?';
+
+  @override
+  String get streamQuitSubtitle => 'RomM saves your game when the stream ends.';
+
+  @override
+  String get streamSaveAndQuit => 'Save and quit';
+
+  @override
+  String get streamNoGames => 'This server does not support games.';
+
+  @override
+  String get streamNoRoom => 'RomM reported the stream ready without a room.';
+
+  @override
+  String get streamCouldNotStart => 'RomM could not start this game.';
+
+  @override
+  String get streamTooSlow => 'RomM took too long to start this game.';
+
+  @override
+  String streamStartFailed(String detail) {
+    return 'Could not start the stream. ($detail)';
+  }
+
+  @override
+  String streamPlayerFailed(String detail) {
+    return 'The stream could not be started. ($detail)';
+  }
+
+  @override
+  String get streamEnded => 'The stream ended. RomM saved your game.';
+
+  @override
+  String get streamEndedInBackground =>
+      'The stream ended while Moonfin was in the background. RomM saved your game.';
+
+  @override
+  String get streamBusy =>
+      'All of RomM\'s streaming stations are busy. Try again shortly.';
+
+  @override
+  String streamBusyWithGame(String name) {
+    return 'All of RomM\'s streaming stations are busy ($name is playing). Try again shortly.';
+  }
+
+  @override
+  String get streamAlreadyPlaying =>
+      'You are already streaming a game for this system. End it first, or wait three minutes after closing it elsewhere.';
+
+  @override
+  String streamAlreadyPlayingWithGame(String name) {
+    return 'You are already streaming a game for this system ($name). End it first, or wait three minutes after closing it elsewhere.';
+  }
+
+  @override
+  String get streamNeedsRelink =>
+      'Link your RomM account again in Settings to stream games.';
+
+  @override
+  String get streamNotLinked =>
+      'Link your RomM account in Settings to stream games.';
+
+  @override
+  String get streamNeedsCardImport =>
+      'Start this game once from RomM\'s own player to set up its memory card.';
+
+  @override
+  String get streamUnreachable => 'Could not reach RomM. Try again shortly.';
+
+  @override
+  String get streamUnavailable => 'This game can\'t stream right now.';
+
+  @override
   String get noHomeRowsLoaded => 'Не удалось загрузить ни одну главную строку.';
 
   @override

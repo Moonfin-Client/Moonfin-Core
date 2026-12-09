@@ -1576,6 +1576,144 @@ abstract class AppLocalizations {
   /// **'Game playback is not supported on this device yet.'**
   String get gamePlaybackUnsupported;
 
+  /// Shown while RomM starts a streaming container; label is the emulator's name, like DuckStation
+  ///
+  /// In en, this message translates to:
+  /// **'Starting {label}…'**
+  String streamStartingNamed(String label);
+
+  /// Shown while RomM starts a streaming container when the emulator has no name
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the stream…'**
+  String get streamStarting;
+
+  /// RomM's progress phase while a large game is unpacked before streaming
+  ///
+  /// In en, this message translates to:
+  /// **'Unpacking the game…'**
+  String get streamUnpacking;
+
+  /// Title of the menu that ends a RomM stream
+  ///
+  /// In en, this message translates to:
+  /// **'Save and quit?'**
+  String get streamQuitTitle;
+
+  /// Reassurance under the stream's save-and-quit menu
+  ///
+  /// In en, this message translates to:
+  /// **'RomM saves your game when the stream ends.'**
+  String get streamQuitSubtitle;
+
+  /// Tooltip of the button that opens the stream's save-and-quit menu
+  ///
+  /// In en, this message translates to:
+  /// **'Save and quit'**
+  String get streamSaveAndQuit;
+
+  /// Shown when the signed-in server has no games API
+  ///
+  /// In en, this message translates to:
+  /// **'This server does not support games.'**
+  String get streamNoGames;
+
+  /// Shown when RomM says a stream is ready but carries no room URL
+  ///
+  /// In en, this message translates to:
+  /// **'RomM reported the stream ready without a room.'**
+  String get streamNoRoom;
+
+  /// Shown when RomM ends a streaming session before it is ready
+  ///
+  /// In en, this message translates to:
+  /// **'RomM could not start this game.'**
+  String get streamCouldNotStart;
+
+  /// Shown when the streaming container is not ready in time
+  ///
+  /// In en, this message translates to:
+  /// **'RomM took too long to start this game.'**
+  String get streamTooSlow;
+
+  /// Shown when the stream request itself failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the stream. ({detail})'**
+  String streamStartFailed(String detail);
+
+  /// Shown when the WebRTC session failed to come up
+  ///
+  /// In en, this message translates to:
+  /// **'The stream could not be started. ({detail})'**
+  String streamPlayerFailed(String detail);
+
+  /// Shown when RomM ends the session while the app is open
+  ///
+  /// In en, this message translates to:
+  /// **'The stream ended. RomM saved your game.'**
+  String get streamEnded;
+
+  /// Shown when a backgrounded stream is ended to free the container
+  ///
+  /// In en, this message translates to:
+  /// **'The stream ended while Moonfin was in the background. RomM saved your game.'**
+  String get streamEndedInBackground;
+
+  /// Shown when every streaming container is in use
+  ///
+  /// In en, this message translates to:
+  /// **'All of RomM\'s streaming stations are busy. Try again shortly.'**
+  String get streamBusy;
+
+  /// Shown when every streaming container is in use; name is the running game
+  ///
+  /// In en, this message translates to:
+  /// **'All of RomM\'s streaming stations are busy ({name} is playing). Try again shortly.'**
+  String streamBusyWithGame(String name);
+
+  /// Shown when the user already holds a stream for this system
+  ///
+  /// In en, this message translates to:
+  /// **'You are already streaming a game for this system. End it first, or wait three minutes after closing it elsewhere.'**
+  String get streamAlreadyPlaying;
+
+  /// As streamAlreadyPlaying, naming the running game
+  ///
+  /// In en, this message translates to:
+  /// **'You are already streaming a game for this system ({name}). End it first, or wait three minutes after closing it elsewhere.'**
+  String streamAlreadyPlayingWithGame(String name);
+
+  /// Shown when the user's RomM link predates streaming
+  ///
+  /// In en, this message translates to:
+  /// **'Link your RomM account again in Settings to stream games.'**
+  String get streamNeedsRelink;
+
+  /// Shown when the user has not linked RomM
+  ///
+  /// In en, this message translates to:
+  /// **'Link your RomM account in Settings to stream games.'**
+  String get streamNotLinked;
+
+  /// Shown when RomM needs a memory card created before streaming
+  ///
+  /// In en, this message translates to:
+  /// **'Start this game once from RomM\'s own player to set up its memory card.'**
+  String get streamNeedsCardImport;
+
+  /// Shown when the RomM server cannot be reached
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach RomM. Try again shortly.'**
+  String get streamUnreachable;
+
+  /// Fallback explanation for a stream RomM refused
+  ///
+  /// In en, this message translates to:
+  /// **'This game can\'t stream right now.'**
+  String get streamUnavailable;
+
   /// Heading when home screen has no rows to display
   ///
   /// In en, this message translates to:
