@@ -403,6 +403,32 @@ void main() {
       expect(dto['IndexNumberEnd'], 4);
     });
 
+    test('a folded row is named after every episode it holds', () {
+      final dto = episode({
+        'title': 'Boxed In',
+        'episode_number_end': 4,
+        'spanned_episodes': [
+          {
+            'content_id': 'episode-x-1-4',
+            'episode_number': 4,
+            'title': 'Beekeepers',
+          },
+        ],
+      });
+      expect(dto['Name'], 'Boxed In / Beekeepers');
+    });
+
+    test('a folded part with no title leaves the name alone', () {
+      final dto = episode({
+        'title': 'Boxed In',
+        'episode_number_end': 4,
+        'spanned_episodes': [
+          {'content_id': 'episode-x-1-4', 'episode_number': 4},
+        ],
+      });
+      expect(dto['Name'], 'Boxed In');
+    });
+
     test("an episode's detail reads the range off its files", () {
       final dto = episode({
         'versions': [

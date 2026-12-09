@@ -268,6 +268,20 @@ int? _criticRating(Object? ratings) {
   return null;
 }
 
+/// A folded season-list row's name with the titles of the episodes folded
+/// into it, "Boxed In / Beekeepers", as Jellyfin names a multi-episode file.
+/// Null when nothing is folded into the row.
+String? _spannedName(Map<String, dynamic> item) {
+  final parts = item['spanned_episodes'];
+  final first = jsonText(item['title']);
+  if (parts is! List || parts.isEmpty || first == null) return null;
+  final titles = [
+    first,
+    for (final part in parts) ?jsonText(asJsonMap(part)?['title']),
+  ];
+  return titles.length > 1 ? titles.join(' / ') : null;
+}
+
 /// The last episode every file of episode [number] covers, when each one is
 /// a multi-episode file starting at it, which is when Silo's season list
 /// folds the later episodes into this one. Null when any file holds this
@@ -469,6 +483,7 @@ Map<String, dynamic> _seriesFields(
         if (number != null) 'IndexNumber': number,
         if (number != null && numberEnd != null && numberEnd > number)
           'IndexNumberEnd': numberEnd,
+        if (_spannedName(item) case final name?) 'Name': name,
         if (season != null) ...{
           'ParentIndexNumber': season,
           'SeasonName': season == 0 ? 'Specials' : 'Season $season',
