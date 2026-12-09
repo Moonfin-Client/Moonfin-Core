@@ -77,14 +77,20 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
     private var streamInputActive = false
 
     /**
-     * Only a real pad's events feed the plugin's stream during a session. The
+     * Where a key goes first during a session: a real pad's events feed the
+     * plugin's stream, a hardware keyboard's go straight to Flutter, and the
      * TV remote keeps the app's own key and label path, which its menu
-     * navigation relies on.
+     * navigation relies on. See [StreamKeyRoute].
      */
+    private fun streamKeyRoute(device: InputDevice?): StreamKeyRoute =
+        if (!streamInputActive) {
+            StreamKeyRoute.APP // Skips the classifier on every key outside a session.
+        } else {
+            StreamKeyRoute.of(true, device?.let(NativeInputDeviceClassifier::classifyCached))
+        }
+
     private fun isStreamPad(device: InputDevice?): Boolean =
-        device != null &&
-            NativeInputDeviceClassifier.classifyCached(device) ==
-            NativeInputDeviceClass.GAMEPAD
+        streamKeyRoute(device) == StreamKeyRoute.PAD
 
     override fun registerInputDeviceListener(listener: InputManager.InputDeviceListener, handler: Handler?) {
         val inputManager = getSystemService(Context.INPUT_SERVICE) as InputManager
@@ -961,10 +967,13 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
     // Gamepad API -- goes through GameInputRouter, captured here at the top
     // of the dispatch chain before any view sees it.
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (streamInputActive && isStreamPad(event.device) &&
-            keyHandler?.invoke(event) == true
-        ) {
-            return true
+        when (streamKeyRoute(event.device)) {
+            StreamKeyRoute.PAD -> if (keyHandler?.invoke(event) == true) return true
+            // The game's keys: the router would turn arrows and Enter into
+            // remote labels that only the stream's menu reads.
+            StreamKeyRoute.KEYBOARD ->
+                return super.dispatchKeyEvent(ModifierScanCodePolicy.forFlutter(event))
+            StreamKeyRoute.APP -> {}
         }
         val pad = nativePad
         if (pad != null && pad.active && pad.onKey(event)) return true
@@ -989,7 +998,7 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
-        if (streamInputActive && isStreamPad(event.device) &&
+        if (isStreamPad(event.device) &&
             motionHandler?.invoke(event) == true
         ) {
             return true
