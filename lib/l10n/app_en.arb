@@ -697,7 +697,7 @@
   },
   "appIcon": "App Icon",
   "@appIcon": {
-    "description": "Setting on iPhone, iPad and Apple TV that picks which icon Moonfin shows on the home screen"
+    "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
   },
   "appIconClassic": "Classic",
   "@appIconClassic": {
@@ -746,6 +746,10 @@
   "appIconStarlight": "Starlight",
   "@appIconStarlight": {
     "description": "Name of an app icon with a white logo under a navy night sky with stars"
+  },
+  "appIconAndroidCloses": "Moonfin will close to change its icon. Open it again from the new icon.",
+  "@appIconAndroidCloses": {
+    "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
   },
   "interfaceStyleAutomatic": "Automatic",
   "@interfaceStyleAutomatic": {

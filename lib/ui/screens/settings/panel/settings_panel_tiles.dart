@@ -572,6 +572,29 @@ class _AppIconPickerTileState extends State<_AppIconPickerTile> {
         ),
       );
       if (result == null || result == _current) return;
+      // Android closes the app when the launcher entry it was opened from is
+      // disabled, so say so first.
+      if (PlatformDetection.isAndroid) {
+        if (!mounted) return;
+        final confirmed = await showFocusRestoringDialog<bool>(
+          context: this.context,
+          builder: (dialogContext) => AlertDialog.adaptive(
+            title: Text(l10n.appIcon),
+            content: Text(l10n.appIconAndroidCloses),
+            actions: [
+              adaptiveDialogAction(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.cancel),
+              ),
+              adaptiveDialogAction(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.ok),
+              ),
+            ],
+          ),
+        );
+        if (confirmed != true) return;
+      }
       await AppIconService.set(result);
       if (mounted) setState(() => _current = result);
     } on PlatformException catch (e) {
