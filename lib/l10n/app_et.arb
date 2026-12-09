@@ -9741,5 +9741,33 @@
     "appIconClassic": "Klassikaline",
     "@appIconClassic": {
         "description": "Name of the default app icon, the logo on black"
+    },
+    "notificationsTitle": "Teavitused",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "Meediakogu",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsRecordings": "Salvestised",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "muud",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "notificationChannelGeneral": "Üldine",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "Probleemid",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "Salvestised",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
     }
 }
