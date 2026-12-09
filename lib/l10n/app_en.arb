@@ -7983,6 +7983,154 @@
   "@seerrPushDeviceNotRegistered": {
     "description": "Status indicating this device is not registered for push"
   },
+  "notificationsTitle": "Notifications",
+  "@notificationsTitle": {
+    "description": "Title of the notification settings screen and of the entries that open it"
+  },
+  "notificationsSettingsSubtitle": "Alerts from your server, quiet hours, and history",
+  "@notificationsSettingsSubtitle": {
+    "description": "Subtitle for the Notifications settings category"
+  },
+  "notificationsSeerrLink": "Choose which request, issue, and library alerts you get",
+  "@notificationsSeerrLink": {
+    "description": "Subtitle of the tile in the Seerr settings that opens the notification settings"
+  },
+  "notificationsLibrarySection": "Library",
+  "@notificationsLibrarySection": {
+    "description": "Section header for new media and recording notifications"
+  },
+  "notificationsNewEpisodes": "New Episodes",
+  "@notificationsNewEpisodes": {
+    "description": "Title of the choice between notifying about every show or only shows the user watches"
+  },
+  "notificationsNewEpisodesDescription": "Movies always notify. Shows you watch are ones you favorited or have started.",
+  "@notificationsNewEpisodesDescription": {
+    "description": "Description of the new episodes choice"
+  },
+  "notificationsNewEpisodesAll": "All shows",
+  "@notificationsNewEpisodesAll": {
+    "description": "Option that notifies about new episodes of every show"
+  },
+  "notificationsNewEpisodesWatching": "Only shows I watch",
+  "@notificationsNewEpisodesWatching": {
+    "description": "Option that notifies only about new episodes of shows the user favorited or started"
+  },
+  "notificationsRecordings": "Recordings",
+  "@notificationsRecordings": {
+    "description": "Title of the toggle for Live TV recording notifications"
+  },
+  "notificationsRecordingsSubtitle": "When a recording you scheduled finishes or fails",
+  "@notificationsRecordingsSubtitle": {
+    "description": "Subtitle of the Live TV recording notifications toggle"
+  },
+  "notificationsOtherSection": "Other",
+  "@notificationsOtherSection": {
+    "description": "Section header for watch party alerts and other notifications"
+  },
+  "quietHours": "Quiet Hours",
+  "@quietHours": {
+    "description": "Title of the quiet hours setting for notifications"
+  },
+  "quietHoursSubtitle": "Hold phone notifications and send one summary when they end",
+  "@quietHoursSubtitle": {
+    "description": "Subtitle of the quiet hours switch"
+  },
+  "quietHoursStart": "Starts",
+  "@quietHoursStart": {
+    "description": "Label for the quiet hours start time"
+  },
+  "quietHoursEnd": "Ends",
+  "@quietHoursEnd": {
+    "description": "Label for the quiet hours end time"
+  },
+  "notificationHistory": "Notification History",
+  "@notificationHistory": {
+    "description": "Title of the screen listing past notifications"
+  },
+  "notificationHistoryUnread": "{count, plural, =0{Nothing unread} =1{1 unread} other{{count} unread}}",
+  "@notificationHistoryUnread": {
+    "description": "Unread count shown on the notification history entry",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "notificationHistoryEmpty": "No notifications yet",
+  "@notificationHistoryEmpty": {
+    "description": "Shown when the notification history is empty"
+  },
+  "testNotificationSent": "Sent to {count, plural, =1{1 device} other{{count} devices}}.",
+  "@testNotificationSent": {
+    "description": "Test notification result when the push reached devices",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "testNotificationRemoved": "{count, plural, =1{1 device is no longer registered and was removed.} other{{count} devices are no longer registered and were removed.}}",
+  "@testNotificationRemoved": {
+    "description": "Test notification result for devices whose push registration had expired",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "testNotificationUnreachable": "{count, plural, =1{1 device couldn't be reached.} other{{count} devices couldn't be reached.}}",
+  "@testNotificationUnreachable": {
+    "description": "Test notification result for devices the push failed to reach",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "testNotificationNoDevices": "In-app notification sent. No devices are registered for push.",
+  "@testNotificationNoDevices": {
+    "description": "Test notification result when no device is registered for push"
+  },
+  "notificationChannelGeneral": "General",
+  "@notificationChannelGeneral": {
+    "description": "Android notification channel for test and other server notifications"
+  },
+  "notificationChannelRequests": "New requests",
+  "@notificationChannelRequests": {
+    "description": "Android notification channel for new media requests"
+  },
+  "notificationChannelRequestUpdates": "Request updates",
+  "@notificationChannelRequestUpdates": {
+    "description": "Android notification channel for approved, declined and available requests"
+  },
+  "notificationChannelIssues": "Issues",
+  "@notificationChannelIssues": {
+    "description": "Android notification channel for media issue reports"
+  },
+  "notificationChannelNewMedia": "New media",
+  "@notificationChannelNewMedia": {
+    "description": "Android notification channel for media added to the library"
+  },
+  "notificationChannelReminders": "Reminders",
+  "@notificationChannelReminders": {
+    "description": "Android notification channel for calendar reminders"
+  },
+  "notificationChannelMessages": "Server messages",
+  "@notificationChannelMessages": {
+    "description": "Android notification channel for messages from the server admin"
+  },
+  "notificationChannelWatchParty": "Watch parties",
+  "@notificationChannelWatchParty": {
+    "description": "Android notification channel for watch party alerts"
+  },
+  "notificationChannelRecordings": "Recordings",
+  "@notificationChannelRecordings": {
+    "description": "Android notification channel for Live TV recordings"
+  },
   "loggedInAs": "Logged in as: {username}",
   "@loggedInAs": {
     "description": "Label showing logged in username",

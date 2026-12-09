@@ -115,6 +115,7 @@ import 'downloaded_games_screen.dart';
 import 'library_order_screen.dart';
 import 'library_settings_screen.dart';
 import 'media_bar_settings_screen.dart';
+import 'notification_settings_screen.dart';
 import 'screensaver_settings_screen.dart';
 import 'parental_settings_screen.dart';
 import 'pin_code_settings_screen.dart';
@@ -638,6 +639,14 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
           l10n.integrations,
           seerrBrand(l10n.settingsServicesSubtitle),
           () => const _ServicesScreen(),
+          preview: false,
+        ),
+      // New media alerts work without Seerr, so they get their own place.
+      if (GetIt.instance<PluginSyncService>().notificationsOffered)
+        _SettingsCategory(
+          l10n.notificationsTitle,
+          l10n.notificationsSettingsSubtitle,
+          () => const NotificationSettingsScreen(),
           preview: false,
         ),
       _SettingsCategory(

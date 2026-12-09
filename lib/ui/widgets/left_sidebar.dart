@@ -955,12 +955,12 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
           onSelect: () => openOver(() => FriendsNavSlot.open(context)),
         ),
       if (_prefs.get(UserPreferences.showServerMessagesButton) &&
-          (messages?.messages.isNotEmpty ?? false))
+          (messages?.hasAnything ?? false))
         NavEntry(
           id: 'messages',
           label: l10n.serverMessages,
           icon: Icons.info_outline_rounded,
-          badge: messages!.unreadCount,
+          badge: messages!.badgeCount,
           onSelect: () => openOver(() => showServerMessagesDialog(context)),
         ),
       NavEntry(

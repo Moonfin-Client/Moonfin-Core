@@ -274,6 +274,7 @@ class PushMessagingService extends ChangeNotifier {
 
     if (!getIt.isRegistered<SeerrNotificationService>()) return;
     final requestId = message.data['requestId'];
+    final category = message.data['category'];
     unawaited(
       getIt<SeerrNotificationService>().showPush(
         message.notification?.title ?? '',
@@ -281,6 +282,7 @@ class PushMessagingService extends ChangeNotifier {
         route,
         requestId: requestId is String ? requestId : null,
         isRequest: message.data['kind'] == 'request',
+        category: category is String ? category : null,
       ),
     );
   }
