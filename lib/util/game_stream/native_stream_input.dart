@@ -350,7 +350,12 @@ class NativeStreamInput {
 
   void _padChange(_PadLane lane, int control, double value,
       {required bool axis}) {
-    if (lane.slot == null) return; // Waiting for a slot: drives nothing.
+    if (lane.slot == null) {
+      // Waiting for a slot: drives nothing yet, but its state is kept so the
+      // slot it gets starts from what the player is holding.
+      lane.mark(control, value, axis: axis);
+      return;
+    }
     final sent = lane.take(control, value, axis: axis);
     if (sent == value) return;
     lane.mark(control, value, axis: axis);
@@ -444,7 +449,13 @@ class NativeStreamInput {
       taken.add(lane.slot!);
       diag('pad ${lane.deviceId} -> slot ${lane.slot}');
       _send(gamepadConnect(lane.slot!, lane.deviceId, 4, 17));
-      final (buttons, axes) = held[lane] ?? (const <int, double>{}, const <int, double>{});
+      // A moved pad replays what it held on its old slot; a pad that waited
+      // replays what it holds now.
+      final (buttons, axes) = held[lane] ??
+          (
+            {for (final e in lane._buttons.entries) if (e.value != 0) e.key: e.value},
+            {for (final e in lane._axes.entries) if (e.value != 0) e.key: e.value},
+          );
       for (final MapEntry(:key, :value) in buttons.entries) {
         _send(gamepadButton(lane.slot!, key, value));
         lane.mark(key, value, axis: false);
@@ -454,6 +465,7 @@ class NativeStreamInput {
         lane.mark(key, value, axis: true);
       }
     }
+    _padHeartbeatArm();
   }
 
   /// Sends every control the lane holds down as released, on [slot].
