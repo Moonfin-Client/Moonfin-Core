@@ -249,7 +249,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
           // implies, so this deployment's RomM setting, not the game, is what
           // is wrong. Say so instead of waiting on a socket that never opens.
           if (PlatformDetection.isWeb && browserCannotOpenRoomUrl(roomUrl)) {
-            _ended = true;
+            // The session is allocated all the same: _fail releases it.
             _fail(_l10n.streamInsecureRoomUrl);
             return;
           }
