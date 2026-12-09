@@ -1400,6 +1400,11 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     final badges = unlocks.badges;
 
     void show(String title, String body, IconData icon) {
+      // Banners after the first wait their turn: playback may have started.
+      if (unlocks.muteDuringPlayback &&
+          (_onPlayerRoute() || _onGameStreamRoute())) {
+        return;
+      }
       final context = _navigatorContext();
       if (context == null) return;
       FloatingNotification.show(
