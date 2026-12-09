@@ -644,6 +644,7 @@ class PluginSyncService extends ChangeNotifier {
     final userKey = _userSyncKey(client, serverId: serverId);
     _signInSettingsRead.remove(userKey);
     var retrying = false;
+    Future<void>? messagesRefresh;
     try {
       _activeThemeCacheServerId = serverId;
       await _hydrateCachedThemes(client, serverId: serverId);
@@ -655,7 +656,10 @@ class PluginSyncService extends ChangeNotifier {
       await _notePluginMissing(client, serverId, availability);
 
       // Reads the cache first, so messages are there even with no connection.
-      await _messages?.refresh(client, serverId: serverId);
+      // The themes and settings don't need them, so they load alongside.
+      messagesRefresh = _messages
+          ?.refresh(client, serverId: serverId)
+          .catchError((Object _) {});
 
       final syncInitializedPref =
           UserPreferences.pluginSyncInitializedForServer(
@@ -664,10 +668,13 @@ class PluginSyncService extends ChangeNotifier {
       if (_prefs.get(syncInitializedPref)) {
         if (_prefs.get(UserPreferences.pluginSyncEnabled) &&
             availability == _PluginAvailabilityStatus.available) {
-          await _refreshCustomThemes(client, serverId: serverId);
-
           final profile = syncProfile;
-          final resolved = await _fetchResolvedProfile(client, profile);
+          // Both finish before the settings apply, so a custom theme they
+          // pick is registered by then.
+          final (_, resolved) = await (
+            _refreshCustomThemes(client, serverId: serverId),
+            _fetchResolvedProfile(client, profile),
+          ).wait;
           if (resolved != null) {
             await _applyServerSettings(client, profile, resolved);
           }
@@ -696,10 +703,11 @@ class PluginSyncService extends ChangeNotifier {
         return;
       }
 
-      await _refreshCustomThemes(client, serverId: serverId);
-
       final profile = syncProfile;
-      final resolved = await _fetchResolvedProfile(client, profile);
+      final (_, resolved) = await (
+        _refreshCustomThemes(client, serverId: serverId),
+        _fetchResolvedProfile(client, profile),
+      ).wait;
       if (resolved == null) {
         return;
       }
@@ -715,6 +723,7 @@ class PluginSyncService extends ChangeNotifier {
       _readingProfileOnSignIn = false;
       // A retry reads them later, so the wait isn't over yet.
       if (!retrying) _signInSettingsRead.add(userKey);
+      await messagesRefresh;
     }
   }
 
@@ -1686,7 +1695,7 @@ class PluginSyncService extends ChangeNotifier {
     }
   }
 
-  Future<List<ThemeSpec>> _loadCachedCustomThemes(
+  static Future<List<ThemeSpec>> _loadCachedCustomThemes(
     Directory cacheDirectory,
   ) async {
     final specs = <ThemeSpec>[];
@@ -1780,6 +1789,23 @@ class PluginSyncService extends ChangeNotifier {
     }());
   }
 
+  /// Registers the cached custom themes of [serverId] before the first frame,
+  /// so a server custom theme draws from launch instead of the built-in theme
+  /// until the sign-in sync reads the same cache. The sync replaces them with
+  /// the server's current list as before.
+  static Future<void> hydrateCachedThemesForStartup(String serverId) async {
+    final id = serverId.trim();
+    if (id.isEmpty) return;
+    try {
+      final baseDirectory = await GetIt.instance<StoragePathService>()
+          .getThemeCacheDir();
+      final specs = await _loadCachedCustomThemes(
+        Directory('${baseDirectory.path}/$id'),
+      );
+      if (specs.isNotEmpty) ThemeRegistry.replaceCustomThemes(specs);
+    } catch (_) {}
+  }
+
   Future<Directory?> _hydrateCachedThemes(
     MediaServerClient client, {
     String? serverId,
@@ -1802,7 +1828,9 @@ class PluginSyncService extends ChangeNotifier {
     MediaServerClient client, {
     String? serverId,
   }) async {
-    final cacheDirectory = await _hydrateCachedThemes(
+    // The cache was read at sign-in already; a failed fetch keeps what that
+    // put in the registry.
+    final cacheDirectory = await _getThemeCacheDirectory(
       client,
       serverId: serverId,
     );

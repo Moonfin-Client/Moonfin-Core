@@ -31,6 +31,8 @@ import 'data/services/seerr_notification_service.dart';
 import 'data/services/media_server_client_factory.dart';
 import 'data/services/crash_report_service.dart';
 import 'data/services/log_service.dart';
+import 'auth/store/authentication_preferences.dart';
+import 'data/services/plugin_sync_service.dart';
 import 'data/services/storage_path_service.dart';
 import 'util/macos_touch_input.dart';
 import 'util/scroll_sensitivity_binding.dart';
@@ -1026,6 +1028,18 @@ void main() async {
   final themeStore = ThemeStoreService(GetIt.instance<StoragePathService>());
   await themeStore.loadAndRegister();
   unawaited(themeStore.refreshSavedThemesOnce());
+
+  // Register the cached custom themes of the server restoreSession brings
+  // back, so a server theme draws from the first frame instead of after
+  // sign-in.
+  final authPrefs = GetIt.instance<AuthenticationPreferences>();
+  await PluginSyncService.hydrateCachedThemesForStartup(
+    switch (authPrefs.loginBehavior) {
+      UserSelectBehavior.lastUser => authPrefs.savedLastServerId,
+      UserSelectBehavior.currentUser => authPrefs.savedAutoLoginServerId,
+      UserSelectBehavior.disabled => '',
+    },
+  );
 
   if (PlatformDetection.isDesktop) {
     await _restoreWindowGeometry();
