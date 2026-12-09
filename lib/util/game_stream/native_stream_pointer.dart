@@ -74,13 +74,18 @@ class NativeStreamPointer {
     if (event.kind != PointerDeviceKind.mouse || _paused) return;
     // A drag reports as a move, a free motion as a hover; both move the cursor.
     if (event is PointerHoverEvent || event is PointerMoveEvent) {
+      // A second button pressed or released mid-drag arrives as a move on
+      // some embedders, so the mask is read from every motion event.
+      final mask = _wireMask(event.buttons);
+      final chord = mask != _buttonMask;
+      _buttonMask = mask;
       // Deltas are fractional logical pixels: carry the unspent part so slow
       // motion on a scaled display still moves the remote cursor.
       _carryX += event.delta.dx;
       _carryY += event.delta.dy;
       final dx = _carryX.truncate();
       final dy = _carryY.truncate();
-      if (dx == 0 && dy == 0 && event.delta != Offset.zero) return;
+      if (dx == 0 && dy == 0 && event.delta != Offset.zero && !chord) return;
       _carryX -= dx;
       _carryY -= dy;
       _emit(dx, dy);

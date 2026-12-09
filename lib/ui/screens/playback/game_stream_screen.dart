@@ -318,7 +318,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
       // One missed beat is fine; RomM waits three minutes. After that the
       // session is gone, and the screen says so instead of playing on.
       if (++_missedBeats >= _maxMissedBeats && mounted && !_exiting) {
-        _ended = true;
+        // Unanswered isn't proof RomM ended it: _fail still tries to release.
         _fail(_l10n.streamEnded);
       }
     }

@@ -144,10 +144,20 @@ class NativeStreamSession {
     diag('start: $_signalingUrl');
     _say('Signaling at $_signalingUrl');
     await renderer.initialize();
-    renderer.onFirstFrameRendered = () {
+    // Native renderers call onFirstFrameRendered; the web renderer never
+    // does, but reports the picture's size once it has one. Either counts.
+    var firstFrameSeen = false;
+    void firstFrame() {
+      if (firstFrameSeen || _disposed) return;
+      firstFrameSeen = true;
       diag('video: first frame rendered');
-      if (!_disposed) onFirstFrame?.call();
-    };
+      onFirstFrame?.call();
+    }
+
+    renderer.onFirstFrameRendered = firstFrame;
+    renderer.addListener(() {
+      if (renderer.videoWidth > 0 && renderer.videoHeight > 0) firstFrame();
+    });
     diag('renderer ready');
     _resumeKey = newResumeKey();
     await _connect();
@@ -201,7 +211,14 @@ class NativeStreamSession {
         if (data is! String) return;
         _signaling = _signaling
             .then((_) => _onLine(socket, data))
-            .catchError((Object e) => diag('signaling line failed: $e'));
+            .catchError((Object e) {
+          diag('signaling line failed: $e');
+          // A failed setup (peer creation, say) on the live socket leaves
+          // nothing to play: end it rather than spin under a heartbeat.
+          if (!_disposed && _socket == socket) {
+            _giveUp('Setting up the stream failed: $e');
+          }
+        });
       },
       onDone: () async {
         _sessionRetryTimer?.cancel();
@@ -403,6 +420,9 @@ class NativeStreamSession {
       diag('dc in ("$label"): ${msg.text}');
       _onChannelText(msg.text);
     };
+    // A channel can already be open when it is announced, in which case no
+    // Open event follows: each lane starts once, from whichever comes first.
+    var started = false;
     if (label == 'pointer') {
       _pointerChannel = channel;
       channel.onDataChannelState = (state) {
@@ -410,9 +430,10 @@ class NativeStreamSession {
         if (state != RTCDataChannelState.RTCDataChannelOpen || _disposed) {
           return;
         }
-        if (_pointerChannel != channel) {
+        if (_pointerChannel != channel || started) {
           return;
         }
+        started = true;
         final pointer = NativeStreamPointer((line) {
           if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
             diag('dc out ("$label"): $line');
@@ -424,6 +445,9 @@ class NativeStreamSession {
         pointer.start();
         _say('Pointer lane open');
       };
+      if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
+        channel.onDataChannelState?.call(RTCDataChannelState.RTCDataChannelOpen);
+      }
       return;
     }
     _inputChannel = channel;
@@ -432,9 +456,10 @@ class NativeStreamSession {
       if (state != RTCDataChannelState.RTCDataChannelOpen || _disposed) {
         return;
       }
-      if (_inputChannel != channel) {
+      if (_inputChannel != channel || started) {
         return;
       }
+      started = true;
       final input = NativeStreamInput((line) {
         if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
           diag('dc out ("$label"): $line');
@@ -447,6 +472,9 @@ class NativeStreamSession {
       input.start();
       _say('Input lane open');
     };
+    if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
+      channel.onDataChannelState?.call(RTCDataChannelState.RTCDataChannelOpen);
+    }
   }
 
   Future<void> _onSdp(RemoteSdp offer) async {
