@@ -347,7 +347,10 @@ class PluginSyncService extends ChangeNotifier {
   }) {
     // Only a reset that tells listeners ends the session (sign out, account
     // switch, a failed sync); a ping resets quietly in the middle of a sync.
-    if (notify) _syncSession++;
+    if (notify) {
+      _syncSession++;
+      _readingProfileOnSignIn = false;
+    }
     _syncRetryTimer?.cancel();
     _signInSettingsRead.clear();
     if (stopStream) {
@@ -666,7 +669,7 @@ class PluginSyncService extends ChangeNotifier {
     _readingProfileOnSignIn = true;
     // An account switch during the reads below resets the state, and this
     // sync then leaves the next account alone.
-    final session = _syncSession;
+    var session = _syncSession;
     final userKey = _userSyncKey(client, serverId: serverId);
     _signInSettingsRead.remove(userKey);
     var retrying = false;
@@ -675,6 +678,7 @@ class PluginSyncService extends ChangeNotifier {
       await _hydrateCachedThemes(client, serverId: serverId);
 
       final availability = await _refreshAvailabilityStatus(client);
+      if (session != _syncSession) return;
       if (availability == _PluginAvailabilityStatus.available) {
         _syncRetryCount = 0;
       }
@@ -708,6 +712,7 @@ class PluginSyncService extends ChangeNotifier {
           if (resolved != null) {
             await _applyServerSettings(client, profile, resolved);
           }
+          if (session != _syncSession) return;
           await _messages?.refresh(client, serverId: serverId);
 
           unawaited(_startSettingsStream(client));
@@ -749,15 +754,23 @@ class PluginSyncService extends ChangeNotifier {
       await _prefs.set(UserPreferences.pluginSyncEnabled, true);
 
       await _applyServerSettings(client, profile, resolved);
+      if (session != _syncSession) return;
       await _prefs.set(syncInitializedPref, true);
       await _messages?.refresh(client, serverId: serverId);
       unawaited(_startSettingsStream(client));
     } catch (_) {
-      resetState();
+      // A sync left behind by an account switch leaves the next one alone.
+      if (session == _syncSession) {
+        resetState();
+        // Its own reset, so the wait below still ends as before.
+        session = _syncSession;
+      }
     } finally {
-      _readingProfileOnSignIn = false;
-      // A retry reads them later, so the wait isn't over yet.
-      if (!retrying) _signInSettingsRead.add(userKey);
+      if (session == _syncSession) {
+        _readingProfileOnSignIn = false;
+        // A retry reads them later, so the wait isn't over yet.
+        if (!retrying) _signInSettingsRead.add(userKey);
+      }
     }
   }
 
