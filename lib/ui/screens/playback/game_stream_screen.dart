@@ -101,6 +101,11 @@ class _GameStreamScreenState extends State<GameStreamScreen>
 
   bool _menuOpen = false;
 
+  /// Keys pressed since the menu opened. Only their releases act in it: the
+  /// Escape of the chord that opened it is still held, and its release must
+  /// not close it again.
+  final Set<PhysicalKeyboardKey> _menuPressed = {};
+
   /// Holds focus for the stream, so the route below (the game page, whose
   /// Play button had focus) can't act on keys meant for the game: the focus
   /// tree sees every key whatever the keyboard handlers return.
@@ -404,6 +409,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     _session?.pauseLocalInput(true);
     // The close button leaves with the menu up, without an exit event.
     _session?.pointerOverChrome(false);
+    _menuPressed.clear();
     setState(() {
       _menuOpen = true;
       _menuSelected = 0;
@@ -497,6 +503,9 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// unpause the stream inside the same dispatch and hand it the press.
   bool _menuKey(KeyEvent event) {
     final key = event.logicalKey;
+    if (event is KeyDownEvent) _menuPressed.add(event.physicalKey);
+    final released =
+        event is KeyUpEvent && _menuPressed.remove(event.physicalKey);
     if (key == LogicalKeyboardKey.arrowUp ||
         key == LogicalKeyboardKey.arrowLeft) {
       if (event is! KeyUpEvent) setState(() => _menuSelected = 0);
@@ -510,13 +519,13 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter ||
         key == LogicalKeyboardKey.space) {
-      if (event is KeyUpEvent) _menuChoose(_menuSelected);
+      if (released) _menuChoose(_menuSelected);
       return true;
     }
     // Escape closes the menu, with or without the chord, also on release, so
     // the press doesn't land in the game once keys unpause.
     if (key == LogicalKeyboardKey.escape) {
-      if (event is KeyUpEvent) _closeMenu();
+      if (released) _closeMenu();
       return true;
     }
     return false;
