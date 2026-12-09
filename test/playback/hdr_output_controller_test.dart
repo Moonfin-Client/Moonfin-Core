@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:media_kit_video/media_kit_video.dart';
 import 'package:moonfin/playback/hdr_output_controller.dart';
 import 'package:moonfin/playback/hdr_overlay_channel.dart';
 import 'package:moonfin/playback/hdr_video_window.dart';
@@ -26,6 +27,9 @@ class _FakeWindow implements HdrVideoWindow {
 
   @override
   final ValueNotifier<Object?> claimedBy = ValueNotifier<Object?>(null);
+
+  @override
+  Future<bool> carriesHdr() async => true;
 
   @override
   Future<int?> create() async {
@@ -56,6 +60,24 @@ class _FakeWindow implements HdrVideoWindow {
   @override
   void transferOwnership({required Object from, required Object to}) =>
       log.add('transfer');
+
+  @override
+  final ValueNotifier<bool?> outputHdr = ValueNotifier<bool?>(null);
+
+  @override
+  void bindSurface(VideoController controller) => log.add('bind');
+
+  @override
+  Future<bool> attach() async {
+    log.add('attach');
+    return true;
+  }
+
+  @override
+  Future<void> detach() async => log.add('detach');
+
+  @override
+  Future<void> retarget() async => log.add('retarget');
 }
 
 void main() {

@@ -280,9 +280,9 @@ dependency_overrides:
   # when moving the ref, and drop this once the fixes reach a published version.
   media_kit_video:
     git:
-      url: https://github.com/RadicalMuffinMan/media-kit.git
+      url: https://github.com/iannisimo/media-kit.git
       path: media_kit_video
-      ref: cbef4b5fb4bf745450c62ba3fc0db2357eacacad
+      ref: 59816f1c8a9ccb55707f7f7a1e87e423fb7129ac
   synchronized: 3.3.1
   wakelock_plus: 1.5.2
   screen_brightness_android: 2.1.3

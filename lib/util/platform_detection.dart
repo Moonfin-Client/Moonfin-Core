@@ -52,7 +52,7 @@ class PlatformDetection {
 
   static String? get cpuArch => isWindows || isLinux ? cpuArchitecture() : null;
 
-  static String get linuxSessionType => '';
+  static String get linuxSessionType => isLinux ? linuxSessionTypeRaw() : '';
 
   static String get pathSeparator => isWindows ? '\\' : '/';
 
@@ -445,11 +445,14 @@ class PlatformDetection {
   /// user-overridable on desktop through [canOverrideInterfaceLayout], so any
   /// Windows user picking the TV layout would activate this by accident.
   ///
+  /// On Linux the "window" is a Wayland subsurface media_kit_video draws into,
+  /// which X11 has no counterpart for.
+  ///
   /// This only says the platform is capable. Whether the window is actually
   /// used is decided per session - see `HdrOutputController`.
   /// [UserPreferences.videoRenderer] is the off switch. There is deliberately
   /// no compile-time one.
-  static bool get supportsNativeHdrWindow => isWindows;
+  static bool get supportsNativeHdrWindow => isWindows || isLinuxWayland;
 
   /// Apple platforms use the shared AVPlayer-based preview/theme channels
   /// (`moonfin/appletv_preview`, `moonfin/appletv_theme_music`) instead of a

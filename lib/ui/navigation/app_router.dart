@@ -150,11 +150,13 @@ CustomTransitionPage<T> _opaqueFullScreenPage<T>({
     // go_router only auto-names builder-based routes, not pageBuilder ones.
     name: state.name ?? state.uri.path,
     opaque: true,
-    // No barrier on Windows. The route is opaque with a zero-length
-    // transition, so the barrier is never visible - but it paints an opaque
-    // black ModalBarrier under the page, which would paint out the video
-    // behind the transparent player screen native HDR output relies on.
-    barrierColor: PlatformDetection.isWindows ? null : Colors.black,
+    // No barrier where native HDR output exists. The route is opaque with a
+    // zero-length transition, so the barrier is never visible - but it paints
+    // an opaque black ModalBarrier under the page, which would paint out the
+    // video behind the transparent player screen native HDR output relies on.
+    barrierColor: PlatformDetection.supportsNativeHdrWindow
+        ? null
+        : Colors.black,
     transitionDuration: Duration.zero,
     reverseTransitionDuration: Duration.zero,
     transitionsBuilder: (context, animation, secondaryAnimation, child) =>

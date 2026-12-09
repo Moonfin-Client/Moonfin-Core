@@ -294,7 +294,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final backend = _hdrBackend;
     if (backend == null || !backend.isPlayingHdrContent) return null;
     return switch (backend.hdrOutput.status.value) {
-      HdrOutputStatus.disabledByPreference || HdrOutputStatus.failed => 'SDR',
+      HdrOutputStatus.disabledByPreference ||
+      HdrOutputStatus.noHdrOutput ||
+      HdrOutputStatus.failed => 'SDR',
       HdrOutputStatus.active when hdrTonemapped => 'SDR',
       _ => null,
     };

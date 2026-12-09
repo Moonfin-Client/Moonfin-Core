@@ -2935,11 +2935,14 @@ class UserPreferences extends ChangeNotifier {
     values: AutoHdrSwitchingBehavior.values,
   );
 
-  /// Windows only. A native window that fails to start falls back to the
-  /// texture by itself.
+  /// Windows and Linux on Wayland. A native window that fails to start falls
+  /// back to the texture by itself. Linux keeps SDR on the texture by default:
+  /// the surface output is newer there, and SDR gains nothing from it.
   static final videoRenderer = EnumPreference(
     key: 'video_renderer',
-    defaultValue: VideoRenderer.nativeWindow,
+    defaultValue: PlatformDetection.isLinux
+        ? VideoRenderer.nativeHdrOnly
+        : VideoRenderer.nativeWindow,
     values: VideoRenderer.values,
   );
 
