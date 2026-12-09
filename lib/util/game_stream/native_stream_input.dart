@@ -90,9 +90,18 @@ class NativeStreamInput {
       HardwareKeyboard.instance.lockModesEnabled.contains(KeyboardLockMode.numLock);
 
   /// The connected pads' ids from the `gamepads` package's roster, which the
-  /// event stream reports against.
-  static Future<Iterable<String>> _padIdsFromPlugin() async =>
-      [for (final pad in await Gamepads.list()) pad.id];
+  /// event stream reports against. Each listed controller subscribes to its
+  /// pad's events, so every one is disposed once its id is read.
+  static Future<Iterable<String>> _padIdsFromPlugin() async {
+    final pads = await Gamepads.list();
+    try {
+      return [for (final pad in pads) pad.id];
+    } finally {
+      for (final pad in pads) {
+        unawaited(pad.dispose());
+      }
+    }
+  }
 
   /// One wire line for the input data channel.
   final void Function(String line) _send;
