@@ -418,6 +418,23 @@ void main() {
       expect(dto['Name'], 'Boxed In / Beekeepers');
     });
 
+    test('a folded row joins the overviews like Jellyfin', () {
+      final dto = episode({
+        'title': 'Boxed In',
+        'overview': 'Trapped in a box.',
+        'episode_number_end': 4,
+        'spanned_episodes': [
+          {
+            'content_id': 'episode-x-1-4',
+            'episode_number': 4,
+            'title': 'Beekeepers',
+            'overview': 'Honey from a wasps nest.',
+          },
+        ],
+      });
+      expect(dto['Overview'], 'Trapped in a box. / Honey from a wasps nest.');
+    });
+
     test('a folded part with no title leaves the name alone', () {
       final dto = episode({
         'title': 'Boxed In',

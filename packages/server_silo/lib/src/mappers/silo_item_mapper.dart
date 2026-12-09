@@ -271,15 +271,25 @@ int? _criticRating(Object? ratings) {
 /// A folded season-list row's name with the titles of the episodes folded
 /// into it, "Boxed In / Beekeepers", as Jellyfin names a multi-episode file.
 /// Null when nothing is folded into the row.
-String? _spannedName(Map<String, dynamic> item) {
+String? _spannedName(Map<String, dynamic> item) => _spannedJoin(item, 'title');
+
+/// A folded row's overview followed by those of the episodes folded into it,
+/// joined like the name, as Jellyfin joins a multi-episode file's overviews.
+String? _spannedOverview(Map<String, dynamic> item) =>
+    _spannedJoin(item, 'overview');
+
+/// [field] of a folded row and of each episode folded into it, joined with
+/// " / ", leaving out parts without one. Null when nothing is folded into the
+/// row, the row has none of its own, or no part adds one.
+String? _spannedJoin(Map<String, dynamic> item, String field) {
   final parts = item['spanned_episodes'];
-  final first = jsonText(item['title']);
+  final first = jsonText(item[field]);
   if (parts is! List || parts.isEmpty || first == null) return null;
-  final titles = [
+  final values = [
     first,
-    for (final part in parts) ?jsonText(asJsonMap(part)?['title']),
+    for (final part in parts) ?jsonText(asJsonMap(part)?[field]),
   ];
-  return titles.length > 1 ? titles.join(' / ') : null;
+  return values.length > 1 ? values.join(' / ') : null;
 }
 
 /// The last episode every file of episode [number] covers, when each one is
@@ -484,6 +494,7 @@ Map<String, dynamic> _seriesFields(
         if (number != null && numberEnd != null && numberEnd > number)
           'IndexNumberEnd': numberEnd,
         if (_spannedName(item) case final name?) 'Name': name,
+        if (_spannedOverview(item) case final overview?) 'Overview': overview,
         if (season != null) ...{
           'ParentIndexNumber': season,
           'SeasonName': season == 0 ? 'Specials' : 'Season $season',

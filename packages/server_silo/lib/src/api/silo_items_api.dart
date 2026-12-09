@@ -870,11 +870,11 @@ class SiloItemsApi
     return _withKnownLibrary(item);
   }
 
-  /// Takes a multi-episode file's range and name from its row in the season
-  /// list. An episode's own detail only has the range of its files, while
+  /// Takes a multi-episode file's range, name and overview from its row in
+  /// the season list. An episode's own detail only has the range of its files, while
   /// the list folds the later episodes into this row only when none of them
   /// has a file of its own, and names the row after each episode it holds
-  /// ("Boxed In / Beekeepers"). Keeps what the detail said when the list
+  /// ("Boxed In / Beekeepers"), overviews joined the same way. Keeps what the detail said when the list
   /// can't be read.
   Future<void> _matchSeasonRow(Map<String, dynamic> episode) async {
     final seasonId = episode['SeasonId'];
@@ -896,6 +896,10 @@ class SiloItemsApi
         }
         if (row['Name'] case final String name when name.isNotEmpty) {
           episode['Name'] = name;
+        }
+        if (row['Overview'] case final String overview
+            when overview.isNotEmpty) {
+          episode['Overview'] = overview;
         }
         return;
       }

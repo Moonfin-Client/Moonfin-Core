@@ -37,11 +37,13 @@ void main() {
             'episode_number': 3,
             'episode_number_end': 4,
             'title': 'Boxed In',
+            'overview': 'Trapped in a box.',
             'spanned_episodes': [
               {
                 'content_id': 'episode-imdb-tt20859904-1-4',
                 'episode_number': 4,
                 'title': 'Beekeepers',
+                'overview': 'Honey from a wasps nest.',
               },
             ],
           },
@@ -49,6 +51,7 @@ void main() {
       ).itemsApi.getItem(_episode, fields: 'Overview');
 
       expect(item['Name'], 'Boxed In / Beekeepers');
+      expect(item['Overview'], 'Trapped in a box. / Honey from a wasps nest.');
       expect(item['IndexNumberEnd'], 4);
     },
   );
