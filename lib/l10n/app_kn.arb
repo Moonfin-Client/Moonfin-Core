@@ -9500,5 +9500,33 @@
     "appIconClassic": "ಕ್ಲಾಸಿಕ್",
     "@appIconClassic": {
         "description": "Name of the default app icon, the logo on black"
+    },
+    "notificationsTitle": "ಅಧಿಸೂಚನೆಗಳು",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "ಲೈಬ್ರರಿ",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsRecordings": "ರೆಕಾರ್ಡಿಂಗ್‌ಗಳು",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "ಇತರೆ",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "notificationChannelGeneral": "ಸಾಮಾನ್ಯ",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "ಸಮಸ್ಯೆಗಳು",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "ರೆಕಾರ್ಡಿಂಗ್‌ಗಳು",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
     }
 }
