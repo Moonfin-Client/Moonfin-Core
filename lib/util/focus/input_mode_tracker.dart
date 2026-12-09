@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -51,6 +52,9 @@ class _InputModeTrackerState extends State<InputModeTracker> {
   late InputMode _mode;
   bool _pointerLive = false;
 
+  /// The last event of each mouse seen, to take it off the mouse tracker.
+  final Map<int, PointerEvent> _mice = {};
+
   @override
   void initState() {
     super.initState();
@@ -73,11 +77,32 @@ class _InputModeTrackerState extends State<InputModeTracker> {
     if (event is KeyDownEvent || event is KeyRepeatEvent) {
       _setPointerLive(false);
       _setMode(InputMode.keyboard);
+      if (PlatformDetection.isTV) _removeMice();
     }
     return false;
   }
 
+  /// The mouse tracker hit tests after every frame, so a parked mouse hovers
+  /// whatever a d-pad move scrolls under it. Removing the mice exits their
+  /// hovers, and the next real move adds them back.
+  void _removeMice() {
+    if (_mice.isEmpty) return;
+    final mice = _mice.values.toList();
+    _mice.clear();
+    for (final mouse in mice) {
+      GestureBinding.instance.handlePointerEvent(
+        PointerRemovedEvent(
+          viewId: mouse.viewId,
+          kind: mouse.kind,
+          device: mouse.device,
+          position: mouse.position,
+        ),
+      );
+    }
+  }
+
   void _onPointer(PointerEvent event) {
+    if (event.kind == PointerDeviceKind.mouse) _mice[event.device] = event;
     _setPointerLive(true);
     _setMode(InputMode.pointer);
   }
