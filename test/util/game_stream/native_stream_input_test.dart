@@ -53,7 +53,11 @@ void main() {
 
     setUp(() {
       sent = <String>[];
-      input = NativeStreamInput(sent.add, numLock: () => true);
+      input = NativeStreamInput(
+        sent.add,
+        numLock: () => true,
+        menuChordHeld: () => false,
+      );
     });
 
     tearDown(() async {
@@ -115,10 +119,22 @@ void main() {
       expect(sent, const ['kd,55', 'ku,55']);
     });
 
-    test('Escape is left to the screen on both edges', () {
-      expect(input.handleKeyEvent(_down(PhysicalKeyboardKey.escape)), isFalse);
-      expect(input.handleKeyEvent(_up(PhysicalKeyboardKey.escape)), isFalse);
+    test('plain Escape goes to the game', () {
+      expect(input.handleKeyEvent(_down(PhysicalKeyboardKey.escape)), isTrue);
+      expect(input.handleKeyEvent(_up(PhysicalKeyboardKey.escape)), isTrue);
+      expect(sent, const ['kd,65307', 'ku,65307']);
+    });
+
+    test('Ctrl+Alt+Escape is left to the screen', () async {
+      final chorded = NativeStreamInput(
+        sent.add,
+        numLock: () => true,
+        menuChordHeld: () => true,
+      );
+      expect(chorded.handleKeyEvent(_down(PhysicalKeyboardKey.escape)), isFalse);
+      expect(chorded.handleKeyEvent(_up(PhysicalKeyboardKey.escape)), isFalse);
       expect(sent, isEmpty);
+      await chorded.dispose();
     });
 
     test('a key sent to the game is marked handled, repeats included', () {
