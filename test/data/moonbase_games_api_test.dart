@@ -393,7 +393,8 @@ void main() {
   });
 
   test('setGameFavorite PUTs the state and returns the server value', () async {
-    final adapter = _JsonAdapter('{"favorite": true}');
+    // The server's answer wins over the request, so it is the opposite here.
+    final adapter = _JsonAdapter('{"favorite": false}');
     final api = MoonbaseGamesApi(
       Dio()..httpClientAdapter = adapter,
       () => 'http://redstar.example:8101',
@@ -403,10 +404,13 @@ void main() {
 
     expect(
       await api.setGameFavorite('Retro Games', 'romm-42', favorite: true),
-      isTrue,
+      isFalse,
     );
     expect(adapter.last?.method, 'PUT');
-    expect(adapter.last?.path, endsWith('/romm-42/Favorite'));
+    expect(
+      adapter.last?.path,
+      '/Moonfin/Games/Retro%20Games/Games/romm-42/Favorite',
+    );
     expect(adapter.last?.data, {'favorite': true});
   });
 
@@ -428,6 +432,33 @@ void main() {
           'needsRelink',
         ),
       ),
+    );
+  });
+
+  test('favorite games from a plugin without the route are empty', () async {
+    Dio failing(int status) => Dio()
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) => handler.reject(
+            DioException(
+              requestOptions: options,
+              response: Response(requestOptions: options, statusCode: status),
+              type: DioExceptionType.badResponse,
+            ),
+          ),
+        ),
+      );
+    MoonbaseGamesApi api(Dio dio) => MoonbaseGamesApi(
+          dio,
+          () => 'http://redstar.example:8101',
+          () => 'test-token',
+          ServerType.jellyfin,
+        );
+
+    expect(await api(failing(404)).getFavoriteGames('lib'), isEmpty);
+    await expectLater(
+      api(failing(500)).getFavoriteGames('lib'),
+      throwsA(isA<DioException>()),
     );
   });
 }
