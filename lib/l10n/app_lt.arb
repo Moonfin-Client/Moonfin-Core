@@ -168,7 +168,7 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "Pritaikykite visiškai individualią temą ir perjunkite Apple arba Material įkvėptą naudotojo sąsają.",
+    "settingsAppearanceThemeSubtitle": "Pritaikykite visiškai pasirinktinę temą ir perjunkite Apple arba Material įkvėptą naudotojo sąsają.",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
@@ -371,7 +371,7 @@
             }
         }
     },
-    "failedToLoadFavorites": "Nepavyko įkelti mėgstamiausių",
+    "failedToLoadFavorites": "Nepavyko įkelti mėgstamų",
     "@failedToLoadFavorites": {
         "description": "Error when favorites cannot be loaded"
     },
@@ -379,11 +379,11 @@
     "@retry": {
         "description": "Button label to retry a failed operation"
     },
-    "noFavoritesYet": "Mėgstamiausių dar nėra",
+    "noFavoritesYet": "Mėgstamų dar nėra",
     "@noFavoritesYet": {
         "description": "Empty state when user has no favorites"
     },
-    "favorites": "Mėgstamiausi",
+    "favorites": "Mėgstami",
     "@favorites": {
         "description": "Favorites section heading and filter label"
     },
@@ -600,7 +600,7 @@
     "@pickUpAgain": {
         "description": "Book rail title for in-progress bookmarked items"
     },
-    "bookHighlightsDescription": "Jūsų knygos su svarbiausiomis akimirkomis, mėgstamiausiomis ar skaitymo eiga.",
+    "bookHighlightsDescription": "Jūsų knygos su paryškinimais, mėgstamais elementais ar skaitymo eiga.",
     "@bookHighlightsDescription": {
         "description": "Subtitle for saved highlights section"
     },
@@ -612,7 +612,7 @@
     "@handPickedFromListeningQueue": {
         "description": "Subtitle for primary book rail from audiobooks"
     },
-    "booksWithHighlights": "Knygos su svarbiausiais momentais, mėgstamiausiais ar skaitymo pažanga.",
+    "booksWithHighlights": "Knygos su paryškinimais, mėgstamais elementais ar skaitymo eiga.",
     "@booksWithHighlights": {
         "description": "Subtitle for bookmarks secondary rail"
     },
@@ -624,7 +624,7 @@
     "@unreadBooksReady": {
         "description": "Subtitle for unread discoveries rail"
     },
-    "quickAccessFavorites": "Greita prieiga prie knygų, prie kurių vis sugrįžtate.",
+    "quickAccessFavorites": "Greita prieiga prie knygų, prie kurių nuolat grįžtate.",
     "@quickAccessFavorites": {
         "description": "Subtitle for favorites book rail"
     },
@@ -2138,11 +2138,11 @@
     "@movie": {
         "description": "Movie category chip label"
     },
-    "removedFromFavoriteChannels": "Pašalinta iš mėgstamiausių kanalų",
+    "removedFromFavoriteChannels": "Pašalinta iš mėgstamų kanalų",
     "@removedFromFavoriteChannels": {
         "description": "Snackbar confirmation after removing a channel from favorites"
     },
-    "addedToFavoriteChannels": "Pridėta prie mėgstamiausių kanalų",
+    "addedToFavoriteChannels": "Pridėta prie mėgstamų kanalų",
     "@addedToFavoriteChannels": {
         "description": "Snackbar confirmation after adding a channel to favorites"
     },
@@ -2154,7 +2154,7 @@
     "@unfavoriteChannel": {
         "description": "Button label to remove a channel from favorites"
     },
-    "favoriteChannel": "Mėgstamiausias kanalas",
+    "favoriteChannel": "Mėgstamas kanalas",
     "@favoriteChannel": {
         "description": "Button label to add a channel to favorites"
     },
@@ -2612,7 +2612,7 @@
     "@serverSettingsUsersLibraries": {
         "description": "Administration section description"
     },
-    "customization": "Individualizavimas",
+    "customization": "Tinkinimas",
     "@customization": {
         "description": "Customization section title"
     },
@@ -2632,7 +2632,7 @@
     "@pluginAndRequests": {
         "description": "Integrations section description"
     },
-    "customizeAccountPlaybackInterface": "Tinkinkite paskyros, atkūrimo ir sąsajos nustatymus",
+    "customizeAccountPlaybackInterface": "Tinkinkite paskyros, atkūrimo ir sąsajos elgseną",
     "@customizeAccountPlaybackInterface": {
         "description": "Settings screen subtitle"
     },
@@ -2967,7 +2967,7 @@
     "@advancedMpv": {
         "description": "Section title for advanced mpv settings"
     },
-    "enableCustomMpvConf": "Įjungti individualų mpv.conf",
+    "enableCustomMpvConf": "Įjungti pasirinktinį mpv.conf",
     "@enableCustomMpvConf": {
         "description": "Setting for custom mpv.conf"
     },
@@ -3076,7 +3076,7 @@
     "@skipForwardLength": {
         "description": "Setting for skip forward length"
     },
-    "customMpvConfPath": "Individualaus mpv.conf keliass",
+    "customMpvConfPath": "Pasirinktinio mpv.conf kelias",
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
@@ -3124,11 +3124,11 @@
     "@textStrokeColor": {
         "description": "Setting for subtitle text stroke color"
     },
-    "subtitleCustomization": "Subtitrų individualizavimas",
+    "subtitleCustomization": "Subtitrų tinkinimas",
     "@subtitleCustomization": {
         "description": "Title of the subtitle customization screen"
     },
-    "subtitleCustomizationDescription": "Keiskite subtitrų išvaizdą",
+    "subtitleCustomizationDescription": "Tinkinkite subtitrų išvaizdą",
     "@subtitleCustomizationDescription": {
         "description": "Subtitle for the subtitle customization tile"
     },
@@ -3379,7 +3379,7 @@
     "@showGenresButton": {
         "description": "Setting for showing genres button"
     },
-    "showFavoritesButton": "Rodyti mėgstamiausių mygtuką",
+    "showFavoritesButton": "Rodyti mėgstamų mygtuką",
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
@@ -4047,11 +4047,11 @@
     "@discoverRows": {
         "description": "Section title for discover rows"
     },
-    "discoverRowsDescriptionPlugin": "Įjunkite eilutes, kurios bus rodomos Seerr pagrindiniame puslapyje. Vilkite, kad pakeistumėte tvarką. Individuali tvarka sinchronizuojama su Moonbase.",
+    "discoverRowsDescriptionPlugin": "Įjunkite eilutes, kurios bus rodomos Seerr pagrindiniame puslapyje. Vilkite, kad pakeistumėte tvarką. Pasirinktinė tvarka sinchronizuojama su Moonbase.",
     "@discoverRowsDescriptionPlugin": {
         "description": "Description for discover rows with plugin"
     },
-    "discoverRowsDescription": "Įjunkite eilutes, kurios bus rodomos Seerr pagrindiniame puslapyje. Vilkite, kad pakeistumėte tvarką. Individuali tvarka sinchronizuojama su Moonbase.",
+    "discoverRowsDescription": "Įjunkite eilutes, kurios bus rodomos Seerr pagrindiniame puslapyje. Vilkite, kad pakeistumėte tvarką. Pasirinktinė tvarka sinchronizuojama su Moonbase.",
     "@discoverRowsDescription": {
         "description": "Description for discover rows without plugin"
     },
@@ -6337,8 +6337,8 @@
     "trackActionDeleteFromPlaylist": "Ištrinti iš grojaraščio",
     "trackActionMoveUp": "Judėti aukštyn",
     "trackActionMoveDown": "Judėti žemyn",
-    "trackActionRemoveFromFavorites": "Pašalinti iš mėgstamiausių",
-    "trackActionAddToFavorites": "Pridėti prie mėgstamiausių",
+    "trackActionRemoveFromFavorites": "Pašalinti iš mėgstamų",
+    "trackActionAddToFavorites": "Pridėti prie mėgstamų",
     "trackActionGoToAlbum": "Eiti į albumą",
     "trackActionGoToArtist": "Eikite į atlikėją",
     "trackActionDownloading": "Atsisiunčiama {name}...",
@@ -6458,11 +6458,11 @@
     "@contextMenuMarkUnwatched": {
         "description": "Context menu action to mark an item as unwatched"
     },
-    "contextMenuAddToFavorites": "Pridėti prie mėgstamiausių",
+    "contextMenuAddToFavorites": "Pridėti prie mėgstamų",
     "@contextMenuAddToFavorites": {
         "description": "Context menu action to add an item to favorites"
     },
-    "contextMenuRemoveFromFavorites": "Pašalinti iš mėgstamiausių",
+    "contextMenuRemoveFromFavorites": "Pašalinti iš mėgstamų",
     "@contextMenuRemoveFromFavorites": {
         "description": "Context menu action to remove an item from favorites"
     },
@@ -6496,7 +6496,7 @@
     "settingsTwentyFourHourClockSubtitle": "Naudoti 24 valandų laiko formatą visur, kur rodomas laikrodis",
     "settingsShowShuffleButtonInNavigation": "Rodyti mygtuką „Nustebink mane“ naršymo juostoje",
     "settingsShowGenresButtonInNavigation": "Rodyti žanrų mygtuką naršymo juostoje",
-    "settingsShowFavoritesButtonInNavigation": "Rodyti mėgstamiausių mygtuką naršymo juostoje",
+    "settingsShowFavoritesButtonInNavigation": "Rodyti mėgstamų mygtuką naršymo juostoje",
     "settingsShowLibrariesButtonInNavigation": "Rodyti bibliotekų mygtuką naršymo juostoje",
     "settingsLibraryVisibilitySubtitle": "Perjungti pagrindinio puslapio matomumą pagal biblioteką. Iš naujo paleiskite „Moonfin“, kad pakeitimai įsigaliotų.",
     "settingsMediaBarAndLocalPreviews": "Medijos juosta ir vietinės peržiūros",
@@ -7016,10 +7016,10 @@
     "homeRowsSection": "Pradžios eilutės",
     "rowsType": "Eilučių tipas",
     "rowsTypeDescription": "Klasikinis išlaiko kiekvienos eilutės vaizdo tipą ir informacijos sluoksnį. Modernus naudoja eilutes, kuriose portretiniai vaizdai keičiami fonu. Karuselė prideda išsamios informacijos skydelį po kiekviena eilute.",
-    "displayFavoritesRows": "Rodyti mėgstamiausių eilutes",
+    "displayFavoritesRows": "Rodyti mėgstamų eilutes",
     "displayFavoritesRowsSubtitle": "Rodyti mėgstamus filmus, serialus ir kitas mėgstamų įrašų eilutes pagrindinio ekrano skiltyse.",
-    "favoritesRowSorting": "Mėgstamiausių eilutės rikiavimas",
-    "favoritesRowSortingDescription": "Rikiuoti mėgstamiausių eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
+    "favoritesRowSorting": "Eilutės „Mėgstami“ rikiavimas",
+    "favoritesRowSortingDescription": "Rikiuoti mėgstamų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
     "displayCollectionsRows": "Rodyti kolekcijų eilutes",
     "displayCollectionsRowsSubtitle": "Rodyti kolekcijų eilutes pagrindinio ekrano skiltyse.",
     "collectionsRowSorting": "Kolekcijų eilučių rikiavimas",
@@ -7384,7 +7384,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "Individualios temos keičia vaizdinius elementus visoje Moonfin programoje. Pasirinkite vieną iš šių parinkčių pagal savo stilių.",
+    "customThemeSubtitle": "Pasirinktinės temos keičia vaizdinius elementus visoje Moonfin programoje. Pasirinkite vieną iš šių parinkčių pagal savo stilių.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -8341,7 +8341,7 @@
     "adminTunerCount": "Vienalaikių ryšių limitas",
     "adminTunerCountHelp": "Didžiausias srautų skaičius, kurį imtuvas leidžia vienu metu. Nustatykite 0, kad būtų neribota.",
     "adminTunerFallbackBitrate": "Atsarginė didžiausia transliavimo bitų sparta",
-    "adminTunerImportFavoritesOnly": "Importuoti tik mėgstamiausius kanalus",
+    "adminTunerImportFavoritesOnly": "Importuoti tik mėgstamus kanalus",
     "adminTunerAllowHwTranscoding": "Leisti aparatinį perkodavimą",
     "adminTunerAllowFmp4": "Leisti fMP4 perkodavimo konteinerį",
     "adminTunerAllowStreamSharing": "Leisti bendrinti srautą",
@@ -11275,21 +11275,21 @@
             }
         }
     },
-    "loadingAnimationDescription": "Individualizuokite įkėlimo animacijas, naudojamas visoje Moonfin programoje",
+    "loadingAnimationDescription": "Tinkinkite įkėlimo animacijas, naudojamas visoje Moonfin programoje",
     "@loadingAnimationDescription": {
         "description": "Description for loading animation customization settings"
     },
-    "actionButtonsOnScreenDescription": "Individualizuokite, kiek veiksmų mygtukų rodoma, kol likusieji sutalpinami į meniu „Daugiau veiksmų“.",
+    "actionButtonsOnScreenDescription": "Tinkinkite, kiek veiksmų mygtukų rodoma, kol likusieji sulankstomi į meniu „Daugiau veiksmų“.",
     "@actionButtonsOnScreenDescription": {
         "description": "Subtitle explaining how action buttons overflow into More Actions"
     },
-    "homeRowsPaddingDescription": "Nustatykite tarpų dydį tarp pagrindinio ekrano eilučių",
+    "homeRowsPaddingDescription": "Tinkinkite tarpus tarp pagrindinio ekrano eilučių",
     "@homeRowsPaddingDescription": {
         "description": "Description for home rows padding setting"
     },
-    "adminNetworkingExternalDomainHelp": "Domenas arba dinaminio DNS pavadinimas nuotoliniam prisijungimui, be protokolo ir prievado. Jo reikia individualiam sertifikatui.",
-    "adminCinemaIntrosCustom": "Individualios įžangos",
-    "adminCinemaIntrosCustomPath": "Individualių įžangų aplankas",
+    "adminNetworkingExternalDomainHelp": "Domenas arba dinaminio DNS pavadinimas nuotoliniams ryšiams, be protokolo ir prievado. Pasirinktiniam sertifikatui jo reikia.",
+    "adminCinemaIntrosCustom": "Pasirinktinės įžangos",
+    "adminCinemaIntrosCustomPath": "Pasirinktinių įžangų aplankas",
     "adminCinemaIntrosCustomPathHelp": "Vaizdo įrašų aplankas. Vienas atsitiktinai pasirenkamas ir paleidžiamas po anonsų.",
     "adminCameraUploadPathHelp": "Palikite tuščią, kad būtų naudojamas numatytasis aplankas. Individualus aplankas taip pat turi būti pridėtas kaip biblioteka.",
     "adminLibUseCustomTagDelimiters": "Naudoti individualų žymų skyriklį",
@@ -11335,7 +11335,7 @@
     "@setupTourBulletThemes": {
         "description": "Bullet on the closing setup screen for custom themes"
     },
-    "moonbaseFeatureRows": "Individualios eilutės iš jūsų mėgstamiausių sąrašų",
+    "moonbaseFeatureRows": "Individualios eilutės iš jūsų mėgstamų sąrašų",
     "@moonbaseFeatureRows": {
         "description": "Moonbase dialog feature, rows built from Letterboxd, IMDb, TMDB and MDBList lists"
     },
@@ -11581,7 +11581,7 @@
     "@sharedSeriesChange": {
         "description": "Warning before changing a series recording other users share"
     },
-    "favoriteChannels": "Mėgstamiausi kanalai",
+    "favoriteChannels": "Mėgstami kanalai",
     "@favoriteChannels": {
         "description": "Home row: favourited live TV channels"
     },
@@ -11589,19 +11589,19 @@
     "@siloSectionSeasonalNewYearFavorites": {
         "description": "Title of a seasonal row on a Silo server's Home (newYear)"
     },
-    "siloSectionSeasonalChristmasFavorites": "Kalėdų mėgstamiausi",
+    "siloSectionSeasonalChristmasFavorites": "Kalėdų mėgstami",
     "@siloSectionSeasonalChristmasFavorites": {
         "description": "Title of a seasonal row on a Silo server's Home (christmas)"
     },
-    "siloSectionSeasonalFamilyMovieNightFavorites": "Šeimos mėgstamiausi",
+    "siloSectionSeasonalFamilyMovieNightFavorites": "Šeimos mėgstami",
     "@siloSectionSeasonalFamilyMovieNightFavorites": {
         "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
     },
-    "siloSectionSeasonalHalloweenFavorites": "Helovyno mėgstamiausi",
+    "siloSectionSeasonalHalloweenFavorites": "Helovyno mėgstami",
     "@siloSectionSeasonalHalloweenFavorites": {
         "description": "Title of a seasonal row on a Silo server's Home (halloween)"
     },
-    "siloSectionSeasonalSaturdayMorningModern": "Šeštadienio rytą mėgstamiausi",
+    "siloSectionSeasonalSaturdayMorningModern": "Šeštadienio rytą mėgstami",
     "@siloSectionSeasonalSaturdayMorningModern": {
         "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
     },
@@ -11609,11 +11609,11 @@
     "@siloSectionSeasonalThanksgivingFavorites": {
         "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
     },
-    "siloSectionSeasonalThanksgivingFeelGood": "Geros nuotaikos mėgstamiausi",
+    "siloSectionSeasonalThanksgivingFeelGood": "Geros nuotaikos mėgstami",
     "@siloSectionSeasonalThanksgivingFeelGood": {
         "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
     },
-    "siloSectionSeasonalValentinesFavorites": "Šv. Valentino dienos mėgstamiausi",
+    "siloSectionSeasonalValentinesFavorites": "Šv. Valentino dienos mėgstami",
     "@siloSectionSeasonalValentinesFavorites": {
         "description": "Title of a seasonal row on a Silo server's Home (valentines)"
     },
@@ -11621,7 +11621,7 @@
     "@favoritesSwitchViewSection": {
         "description": "Section header in the Favorites display options for choosing between Home and Library view"
     },
-    "musicMixRediscoverSubtitle": "Mėgstamiausi, kurių pastaruoju metu nežiūrėjote",
+    "musicMixRediscoverSubtitle": "Mėgstami, kurių pastaruoju metu nežiūrėjote",
     "@musicMixRediscoverSubtitle": {
         "description": "Line under the Rediscover mix card"
     },
@@ -11636,5 +11636,26 @@
     "appIconAurora": "Aurora",
     "@appIconAurora": {
         "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
+    },
+    "mediaBarFollowedFirstDescription": "Pirmiausia rodomi serialai, kuriuos jau pradėjote žiūrėti arba pažymėjote kaip mėgstamus.",
+    "@mediaBarFollowedFirstDescription": {
+        "description": "Description of the followed series first setting"
+    },
+    "favoritesRowSortOrderDescription": "Rikiuokite mėgstamų eilutes didėjimo arba mažėjimo tvarka.",
+    "calendarSettingsScopeDescription": "„Mano serialai“ išsaugo serialus, kuriuos pažymėjote kaip mėgstamus arba pradėjote žiūrėti",
+    "@calendarSettingsScopeDescription": {
+        "description": "Description of the calendar Show setting"
+    },
+    "calendarSettingsScopeMyShows": "Mano serialai",
+    "@calendarSettingsScopeMyShows": {
+        "description": "Calendar Show choice that lists only series the user favorited or started watching"
+    },
+    "shufflePickSeenSub": "Rinkitės naujus arba grįžkite prie seniai mėgstamo.",
+    "@shufflePickSeenSub": {
+        "description": "Help me pick shuffle: hint under the watched question"
+    },
+    "shufflePickRewatchHint": "Seniai mėgstamas",
+    "@shufflePickRewatchHint": {
+        "description": "Help me pick shuffle: hint under A rewatch"
     }
 }
