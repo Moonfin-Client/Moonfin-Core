@@ -11657,5 +11657,37 @@
     "shufflePickRewatchHint": "Seniai mėgstamas",
     "@shufflePickRewatchHint": {
         "description": "Help me pick shuffle: hint under A rewatch"
+    },
+    "notificationsTitle": "Pranešimai",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "Biblioteka",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsNewEpisodes": "Nauji epizodai",
+    "@notificationsNewEpisodes": {
+        "description": "Title of the choice between notifying about every show or only shows the user watches"
+    },
+    "notificationsRecordings": "Įrašai",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "Kita",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "notificationChannelGeneral": "Bendra",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "Problemos",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "Įrašai",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
     }
 }
