@@ -379,6 +379,8 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     // stay held in the game.
     _session?.releasePads();
     _session?.pauseLocalInput(true);
+    // The close button leaves with the menu up, without an exit event.
+    _session?.pointerOverChrome(false);
     setState(() {
       _menuOpen = true;
       _menuSelected = 0;
@@ -517,18 +519,22 @@ class _GameStreamScreenState extends State<GameStreamScreen>
                 top: 8,
                 left: 8,
                 child: SafeArea(
-                  child: IconButton(
-                    tooltip: _phase == _Phase.playing
-                        ? _l10n.streamSaveAndQuit
-                        : _l10n.cancel,
-                    color: Colors.white70,
-                    style: IconButton.styleFrom(
-                      backgroundColor: const Color(0x66000000),
+                  child: MouseRegion(
+                    onEnter: (_) => _session?.pointerOverChrome(true),
+                    onExit: (_) => _session?.pointerOverChrome(false),
+                    child: IconButton(
+                      tooltip: _phase == _Phase.playing
+                          ? _l10n.streamSaveAndQuit
+                          : _l10n.cancel,
+                      color: Colors.white70,
+                      style: IconButton.styleFrom(
+                        backgroundColor: const Color(0x66000000),
+                      ),
+                      icon: const Icon(Icons.close),
+                      onPressed: _phase == _Phase.playing
+                          ? _openMenu
+                          : () => unawaited(_quit()),
                     ),
-                    icon: const Icon(Icons.close),
-                    onPressed: _phase == _Phase.playing
-                        ? _openMenu
-                        : () => unawaited(_quit()),
                   ),
                 ),
               ),

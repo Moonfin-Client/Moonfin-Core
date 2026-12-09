@@ -106,6 +106,15 @@ void main() {
       await flipping.dispose();
     });
 
+    test('a keysym two keys share stays down until both are released', () {
+      input.handleKeyEvent(_down(PhysicalKeyboardKey.digit7));
+      input.handleKeyEvent(_down(PhysicalKeyboardKey.numpad7));
+      input.handleKeyEvent(_up(PhysicalKeyboardKey.digit7));
+      expect(sent, const ['kd,55']);
+      input.handleKeyEvent(_up(PhysicalKeyboardKey.numpad7));
+      expect(sent, const ['kd,55', 'ku,55']);
+    });
+
     test('paused keys release what is held and send nothing more', () {
       input.handleKeyEvent(_down(PhysicalKeyboardKey.keyA));
       input.keysPaused = true;
@@ -334,6 +343,14 @@ void main() {
       sent.clear();
       input.setSlots(const [0, 1]);
       expect(sent, isEmpty, reason: 'a live pad is left undisturbed');
+    });
+
+    test('a grant that grows leaves a pad on its slot alone', () {
+      input.setSlots(const [0]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      sent.clear();
+      input.setSlots(const [0, 1]);
+      expect(sent, isEmpty, reason: 'pad-a keeps slot 0 and its held A');
     });
 
     test('a pad held through a new grant keeps its held controls', () {

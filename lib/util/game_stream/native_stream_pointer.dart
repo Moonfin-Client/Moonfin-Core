@@ -124,7 +124,8 @@ class NativeStreamPointer {
 
   /// The web client's button-mask translation: the platform and wire number
   /// the middle and auxiliary buttons in opposite orders, so those two bits
-  /// swap and the rest pass through.
+  /// swap. Only the three buttons pass: the wire spends the higher bits on
+  /// wheel pulses, where Flutter puts Back and Forward.
   int _wireMask(int buttons) =>
-      (buttons & ~0x6) | ((buttons & 0x2) << 1) | ((buttons & 0x4) >> 1);
+      (buttons & 0x1) | ((buttons & 0x2) << 1) | ((buttons & 0x4) >> 1);
 }
