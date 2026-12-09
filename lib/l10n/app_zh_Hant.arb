@@ -9542,5 +9542,9 @@
     "homeRowOptions": "選項",
     "@homeRowOptions": {
         "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "appIconClassic": "經典",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
     }
 }
