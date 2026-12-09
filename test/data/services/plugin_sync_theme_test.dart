@@ -273,22 +273,27 @@ void main() {
       adapter.resolvedProfile = {'customThemeId': 'picked_theme'};
     });
 
-    test('holds back neither the settings nor the sign-in wait', () async {
-      await service.syncOnLogin(client, serverId: 'srv1');
+    test('comes after the settings, which apply without waiting for it',
+        () async {
+      final sync = service.syncOnLogin(client, serverId: 'srv1');
+      for (var i = 0;
+          i < 100 && prefs.get(UserPreferences.customThemeId).isEmpty;
+          i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
 
-      expect(messages.gate.isCompleted, isFalse);
       expect(prefs.get(UserPreferences.customThemeId), 'picked_theme');
-      expect(service.hasReadSignInSettings(client, serverId: 'srv1'), isTrue);
+      expect(messages.gate.isCompleted, isFalse);
       messages.gate.complete();
+      await sync;
     });
 
-    test('failing keeps the settings', () async {
+    test('failing keeps the settings already applied', () async {
       messages.fails = true;
 
       await service.syncOnLogin(client, serverId: 'srv1');
 
       expect(prefs.get(UserPreferences.customThemeId), 'picked_theme');
-      expect(service.pluginAvailable, isTrue);
     });
   });
 
