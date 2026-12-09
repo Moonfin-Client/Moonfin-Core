@@ -12,6 +12,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../util/focus/gamepad/android_gamepad_channel.dart';
 import '../../../util/focus/gamepad/gamepad_suppressor.dart';
 import '../../../util/game_stream/native_stream_diag.dart';
+import '../../../util/game_stream/native_stream_input.dart';
 import '../../../util/game_stream/native_stream_session.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/system_ui.dart';
@@ -128,10 +129,11 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     }
     GamepadSuppressor.push();
     claimGameAudio();
-    // The global Escape handler stands aside for this route; Escape goes
-    // through the screen's own back, like the remote's Back does. Added
-    // before the stream's own keyboard handler, so an Escape that opens the
-    // menu never reaches the game.
+    // The global Escape handler stands aside for this route. While a game
+    // runs, plain Escape is the game's and Ctrl+Alt+Escape opens the menu
+    // (through the screen's own back, like the remote's Back). Added before
+    // the stream's own keyboard handler, so the menu pauses keys before the
+    // stream reads the chord's Escape.
     HardwareKeyboard.instance.addHandler(_onKey);
     if (PlatformDetection.isAndroid) {
       // Hand pad keys and motion to the `gamepads` plugin for the session:
@@ -167,13 +169,17 @@ class _GameStreamScreenState extends State<GameStreamScreen>
 
   bool _onKey(KeyEvent event) {
     if (_menuOpen && _phase == _Phase.playing && _menuKey(event)) return true;
+    final key = event.logicalKey;
     // Browser Back too: the global Back handler stands aside on this route.
-    if (event is! KeyDownEvent ||
-        (event.logicalKey != LogicalKeyboardKey.escape &&
-            event.logicalKey != LogicalKeyboardKey.browserBack)) {
-      return false;
-    }
-    _back();
+    // Escape opens the menu only as Ctrl+Alt+Escape while a game runs; before
+    // that, and on the failure screen, plain Escape leaves.
+    final backs = key == LogicalKeyboardKey.browserBack ||
+        (key == LogicalKeyboardKey.escape &&
+            (_phase != _Phase.playing || streamMenuChordHeld()));
+    if (!backs) return false;
+    if (event is KeyDownEvent) _back();
+    // Both edges, so Android never treats it as unhandled: Alt+Escape and
+    // Ctrl+Escape have fallbacks there (Home and Menu).
     return true;
   }
 
@@ -486,8 +492,8 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   }
 
   /// A hardware keyboard drives the quit menu like the remote does. The
-  /// stream ignores keys while the menu is up, so they reach this. Enter and
-  /// Space choose on release: choosing Keep playing on the press would
+  /// stream ignores keys while the menu is up, so they reach this. Enter,
+  /// Space and Escape act on release: closing the menu on the press would
   /// unpause the stream inside the same dispatch and hand it the press.
   bool _menuKey(KeyEvent event) {
     final key = event.logicalKey;
@@ -505,6 +511,12 @@ class _GameStreamScreenState extends State<GameStreamScreen>
         key == LogicalKeyboardKey.numpadEnter ||
         key == LogicalKeyboardKey.space) {
       if (event is KeyUpEvent) _menuChoose(_menuSelected);
+      return true;
+    }
+    // Escape closes the menu, with or without the chord, also on release, so
+    // the press doesn't land in the game once keys unpause.
+    if (key == LogicalKeyboardKey.escape) {
+      if (event is KeyUpEvent) _closeMenu();
       return true;
     }
     return false;

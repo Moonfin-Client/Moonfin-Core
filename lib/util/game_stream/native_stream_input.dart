@@ -67,6 +67,12 @@ class _PadLane {
       _axes.values.where((v) => v != 0).length;
 }
 
+/// Ctrl and Alt held: with Escape, the chord that opens a stream's quit
+/// menu. Plain Escape goes to the game, which may well use it.
+bool streamMenuChordHeld() =>
+    HardwareKeyboard.instance.isControlPressed &&
+    HardwareKeyboard.instance.isAltPressed;
+
 /// Drives the Selkies input wire from the stick's physical controls.
 ///
 /// Give it one sink that takes wire lines (the input data channel's writer).
@@ -79,9 +85,11 @@ class NativeStreamInput {
   NativeStreamInput(
     this._send, {
     bool Function()? numLock,
+    bool Function()? menuChordHeld,
     Future<Iterable<String>> Function()? listPadIds,
     // ignore: prefer_initializing_formals
   })  : _numLockOn = numLock ?? _numLockOnDefault,
+        _menuChordHeld = menuChordHeld ?? streamMenuChordHeld,
         _listPadIds = listPadIds ?? _padIdsFromPlugin;
 
   /// The numpad state as [HardwareKeyboard] reports it, the same source the
@@ -107,6 +115,7 @@ class NativeStreamInput {
   final void Function(String line) _send;
 
   final bool Function() _numLockOn;
+  final bool Function() _menuChordHeld;
   final Future<Iterable<String>> Function() _listPadIds;
 
   late final KeyEventCallback _keyHandler = _onKey;
@@ -237,9 +246,11 @@ class NativeStreamInput {
     // The heartbeats carry the hold, but a held key's repeats are still the
     // game's: the focus tree mustn't act on them either.
     if (event is KeyRepeatEvent) return _held.containsKey(event.physicalKey);
-    // Escape belongs to the screen (it opens and closes the quit menu), on
-    // both edges: closing the menu unpauses keys within the same dispatch.
-    if (event.physicalKey == PhysicalKeyboardKey.escape) return false;
+    // Plain Escape is the game's. With Ctrl and Alt held it is the screen's
+    // quit-menu chord, which the game never sees.
+    if (event.physicalKey == PhysicalKeyboardKey.escape && _menuChordHeld()) {
+      return false;
+    }
     if (_keysPaused) return false;
     final physical = event.physicalKey;
     final code = aospKeyCodeByKey[physical];
