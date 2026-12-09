@@ -179,6 +179,22 @@ class NativeStreamInput {
     });
   }
 
+  bool _keysPaused = false;
+
+  /// While the host's own menu is open the keyboard belongs to the menu: keys
+  /// stop reaching the game, and any held when it opens are released.
+  set keysPaused(bool paused) {
+    if (_keysPaused == paused) return;
+    _keysPaused = paused;
+    if (!paused) return;
+    for (final keysym in _held.values.toSet()) {
+      _send(keyUp(keysym));
+    }
+    _held.clear();
+    _keyBeat?.cancel();
+    _keyBeat = null;
+  }
+
   /// Cancels everything and releases what the server believes is held.
   Future<void> dispose() async {
     _armed = false;
@@ -189,7 +205,7 @@ class NativeStreamInput {
     _padSweep = null;
     _padBeat?.cancel();
     _padBeat = null;
-    for (final keysym in _held.values.toList()) {
+    for (final keysym in _held.values.toSet()) {
       _send(keyUp(keysym));
     }
     _held.clear();
@@ -205,6 +221,7 @@ class NativeStreamInput {
 
   bool _onKey(KeyEvent event) {
     if (event is KeyRepeatEvent) return false; // The heartbeats carry the hold.
+    if (_keysPaused) return false;
     final physical = event.physicalKey;
     final code = aospKeyCodeByKey[physical];
     if (code == null) return false;
@@ -214,13 +231,17 @@ class NativeStreamInput {
     diag('key: ${event.runtimeType} $physical -> $keysym');
     if (event is KeyDownEvent) {
       if (_held.containsKey(physical)) return false;
+      // Two physical keys can share a keysym (main-row 7 and numpad 7): the
+      // wire key goes down with the first and up with the last.
+      final already = _held.containsValue(keysym);
       _held[physical] = keysym;
-      _send(keyDown(keysym));
+      if (!already) _send(keyDown(keysym));
       _keyBeat ??= Timer.periodic(_beat, _keyHeartbeat);
     } else if (event is KeyUpEvent) {
-      if (!_held.containsKey(physical)) return false;
-      _held.remove(physical);
-      _send(keyUp(keysym));
+      // Release what was pressed: NumLock may have changed while it was held.
+      final pressed = _held.remove(physical);
+      if (pressed == null) return false;
+      if (!_held.containsValue(pressed)) _send(keyUp(pressed));
       if (_held.isEmpty) {
         _keyBeat?.cancel();
         _keyBeat = null;
@@ -370,10 +391,22 @@ class NativeStreamInput {
   /// takes the slot the dead one held. Pads past the grant wait without
   /// driving anything until a slot frees.
   void _assignSlots({bool remap = false}) {
+    // A pad held through a role update keeps what it holds: its pressed
+    // controls are replayed on the slot it lands on.
+    final held = <_PadLane, (Map<int, double>, Map<int, double>)>{};
     if (remap) {
-      for (final lane in _pads.values) {
+      // Lanes take the granted slots in order; one that lands where it
+      // already is keeps its slot and its held controls untouched.
+      final lanes = _pads.values.toList();
+      for (var i = 0; i < lanes.length; i++) {
+        final lane = lanes[i];
         final old = lane.slot;
         if (old == null) continue;
+        if (i < _slots.length && _slots[i] == old) continue;
+        held[lane] = (
+          {for (final e in lane._buttons.entries) if (e.value != 0) e.key: e.value},
+          {for (final e in lane._axes.entries) if (e.value != 0) e.key: e.value},
+        );
         _releaseState(lane, old);
         _send(gamepadRelease(old));
         lane.slot = null;
@@ -399,6 +432,15 @@ class NativeStreamInput {
       taken.add(lane.slot!);
       diag('pad ${lane.deviceId} -> slot ${lane.slot}');
       _send(gamepadConnect(lane.slot!, lane.deviceId, 4, 17));
+      final (buttons, axes) = held[lane] ?? (const <int, double>{}, const <int, double>{});
+      for (final MapEntry(:key, :value) in buttons.entries) {
+        _send(gamepadButton(lane.slot!, key, value));
+        lane.mark(key, value, axis: false);
+      }
+      for (final MapEntry(:key, :value) in axes.entries) {
+        _send(gamepadAxis(lane.slot!, key, value));
+        lane.mark(key, value, axis: true);
+      }
     }
   }
 

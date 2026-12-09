@@ -94,6 +94,34 @@ void main() {
       expect(sent, const ['kd,97', 'kd,98', 'ku,97']);
     });
 
+    test('a numpad key releases what it pressed when NumLock flips mid-hold',
+        () async {
+      var numLock = true;
+      final flipping = NativeStreamInput(sent.add, numLock: () => numLock);
+      flipping.handleKeyEvent(_down(PhysicalKeyboardKey.numpad1));
+      numLock = false;
+      flipping.handleKeyEvent(_up(PhysicalKeyboardKey.numpad1));
+      expect(sent, hasLength(2));
+      expect(sent[1], sent[0].replaceFirst('kd,', 'ku,'));
+      await flipping.dispose();
+    });
+
+    test('a keysym two keys share stays down until both are released', () {
+      input.handleKeyEvent(_down(PhysicalKeyboardKey.digit7));
+      input.handleKeyEvent(_down(PhysicalKeyboardKey.numpad7));
+      input.handleKeyEvent(_up(PhysicalKeyboardKey.digit7));
+      expect(sent, const ['kd,55']);
+      input.handleKeyEvent(_up(PhysicalKeyboardKey.numpad7));
+      expect(sent, const ['kd,55', 'ku,55']);
+    });
+
+    test('paused keys release what is held and send nothing more', () {
+      input.handleKeyEvent(_down(PhysicalKeyboardKey.keyA));
+      input.keysPaused = true;
+      input.handleKeyEvent(_down(PhysicalKeyboardKey.keyB));
+      expect(sent, const ['kd,97', 'ku,97']);
+    });
+
     test('keys without a wire lane are dropped', () {
       input.handleKeyEvent(_down(PhysicalKeyboardKey.launchMail));
       expect(sent, isEmpty);
@@ -240,14 +268,17 @@ void main() {
       sent.clear();
       input.setSlots(const [1, 0]);
       // Every pad is let go of its old slot first -- held buttons released,
-      // then the pad retired -- before the new mapping is announced.
+      // then the pad retired -- before the new mapping is announced, and the
+      // buttons still held are pressed again on the new slot.
       expect(sent, [
         'js,b,0,0,0',
         'js,d,0',
         'js,b,1,1,0',
         'js,d,1',
         'js,c,1,cGFkLWE=,4,17',
+        'js,b,1,0,1',
         'js,c,0,cGFkLWI=,4,17',
+        'js,b,0,1,1',
       ]);
     });
 
@@ -307,10 +338,31 @@ void main() {
     });
 
     test('the same grant twice changes nothing', () {
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
       input.setSlots(const [0, 1]);
-      expect(sent, isEmpty);
+      sent.clear();
       input.setSlots(const [0, 1]);
-      expect(sent, isEmpty);
+      expect(sent, isEmpty, reason: 'a live pad is left undisturbed');
+    });
+
+    test('a grant that grows leaves a pad on its slot alone', () {
+      input.setSlots(const [0]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      sent.clear();
+      input.setSlots(const [0, 1]);
+      expect(sent, isEmpty, reason: 'pad-a keeps slot 0 and its held A');
+    });
+
+    test('a pad held through a new grant keeps its held controls', () {
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      sent.clear();
+      input.setSlots(const [1]);
+      expect(sent, [
+        'js,b,0,0,0',
+        'js,d,0',
+        'js,c,1,cGFkLWE=,4,17',
+        'js,b,1,0,1',
+      ]);
     });
 
     test('releasePads returns held controls to rest without retiring', () {

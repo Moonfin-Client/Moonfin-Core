@@ -71,6 +71,10 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// Start and Select held together this long opens the quit menu.
   static const Duration _comboHold = Duration(milliseconds: 800);
 
+  /// Heartbeats missed in a row before RomM has surely ended the session:
+  /// three minutes' worth.
+  static const int _maxMissedBeats = 6;
+
   late AppLocalizations _l10n;
 
   final MediaServerClient _client = GetIt.instance<MediaServerClient>();
@@ -87,6 +91,12 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   Timer? _backgroundTimer;
   bool _ended = false;
   bool _exiting = false;
+  bool _inBackground = false;
+  bool _firstFrame = false;
+  int _missedBeats = 0;
+
+  /// Left, given up, or failed: whatever RomM answers now is no longer wanted.
+  bool get _abandoned => !mounted || _exiting || _phase == _Phase.failed;
 
   bool _menuOpen = false;
   int _menuSelected = 0;
@@ -109,6 +119,11 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     }
     GamepadSuppressor.push();
     claimGameAudio();
+    // The global Escape handler stands aside for this route; Escape goes
+    // through the screen's own back, like the remote's Back does. Added
+    // before the stream's own keyboard handler, so an Escape that opens the
+    // menu never reaches the game.
+    HardwareKeyboard.instance.addHandler(_onKey);
     if (PlatformDetection.isAndroid) {
       // Hand pad keys and motion to the `gamepads` plugin for the session:
       // its normalized stream is the one gamepad contract, and the app's own
@@ -141,8 +156,18 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     _l10n = AppLocalizations.of(context);
   }
 
+  bool _onKey(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape) {
+      return false;
+    }
+    _back();
+    return true;
+  }
+
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
     WidgetsBinding.instance.removeObserver(this);
     _heartbeat?.cancel();
     _backgroundTimer?.cancel();
@@ -169,16 +194,19 @@ class _GameStreamScreenState extends State<GameStreamScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (_phase != _Phase.playing || _ended) return;
+    // Tracked while starting too: a game that becomes ready in the background
+    // must not hold its container on heartbeats nobody is watching.
+    if (_ended || _phase == _Phase.failed) return;
     if (state == AppLifecycleState.resumed) {
+      _inBackground = false;
       _backgroundTimer?.cancel();
       _backgroundTimer = null;
-      _startHeartbeat();
+      if (_sessionId != null) _startHeartbeat();
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
+      _inBackground = true;
       _heartbeat?.cancel();
       _backgroundTimer ??= Timer(_backgroundGrace, () {
-        _endSession();
         _fail(_l10n.streamEndedInBackground);
       });
     }
@@ -192,25 +220,28 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     }
     try {
       final session = await games.startStream(widget.libraryId, widget.gameId);
-      if (!mounted || _exiting) {
-        // Left while RomM was still claiming: don't hold its container.
+      if (_abandoned) {
+        // Left (or gave up) while RomM was still claiming: don't hold its
+        // container.
         _ended = true;
         unawaited(_endFor(games, session.sessionId));
         return;
       }
       _sessionId = session.sessionId;
+      // RomM ends a session after three minutes without a heartbeat, and a
+      // large game can unpack for longer than that, so beat from the claim.
+      if (!_inBackground) _startHeartbeat();
       final deadline = DateTime.now().add(_startTimeout);
-      while (mounted && !_exiting) {
+      while (!_abandoned) {
         final state = await games.streamState(
           widget.libraryId,
           widget.gameId,
           session.sessionId,
         );
-        if (!mounted || _exiting) return;
+        if (_abandoned) return;
         if (state.isReady) {
           final roomUrl = state.roomUrl;
           if (roomUrl == null) {
-            _ended = true;
             _fail(_l10n.streamNoRoom);
             return;
           }
@@ -224,7 +255,6 @@ class _GameStreamScreenState extends State<GameStreamScreen>
           }
           setState(() => _phase = _Phase.playing);
           _beginStream(roomUrl);
-          _startHeartbeat();
           return;
         }
         if (state.hasEnded) {
@@ -240,7 +270,6 @@ class _GameStreamScreenState extends State<GameStreamScreen>
         await Future<void>.delayed(_pollEvery);
       }
     } on GameStreamException catch (e) {
-      if (e.error != 'busy' && e.error != 'alreadyPlaying') _ended = true;
       _fail(describeStreamError(e, _l10n));
     } catch (e) {
       _fail(_l10n.streamStartFailed('$e'));
@@ -250,10 +279,14 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// Raises the room's WebRTC session. A ready room is a new session, never a
   /// reused one, so a re-stream can't inherit a disposed peer.
   void _beginStream(String roomUrl) {
+    _firstFrame = false;
     final stream = _session =
         NativeStreamSession(roomUrl,
             onStatus: (message) {
               if (mounted) setState(() => _status = message);
+            },
+            onFirstFrame: () {
+              if (mounted) setState(() => _firstFrame = true);
             },
             onError: _fail);
     unawaited(stream.start().catchError((Object e) {
@@ -283,18 +316,29 @@ class _GameStreamScreenState extends State<GameStreamScreen>
         widget.gameId,
         sessionId,
       );
+      _missedBeats = 0;
       if (state.hasEnded && mounted && !_exiting) {
         _ended = true;
         _heartbeat?.cancel();
         _fail(_l10n.streamEnded);
       }
     } catch (_) {
-      // One missed beat is fine; RomM waits three minutes.
+      // One missed beat is fine; RomM waits three minutes. After that the
+      // session is gone, and the screen says so instead of playing on.
+      if (++_missedBeats >= _maxMissedBeats && mounted && !_exiting) {
+        _ended = true;
+        _fail(_l10n.streamEnded);
+      }
     }
   }
 
   void _fail(String message) {
     _heartbeat?.cancel();
+    _backgroundTimer?.cancel();
+    _backgroundTimer = null;
+    // A stream that can't go on still holds a container: release it (RomM
+    // saves on the way out). A session RomM already reported ended is skipped.
+    _endSession();
     _teardownStream();
     if (!mounted) return;
     setState(() {
@@ -339,12 +383,21 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   }
 
   void _openMenu() {
-    // The menu takes the controllers; nothing may stay held in the game.
+    // The menu takes the controllers, the keyboard and the mouse; nothing may
+    // stay held in the game.
     _session?.releasePads();
+    _session?.pauseLocalInput(true);
+    // The close button leaves with the menu up, without an exit event.
+    _session?.pointerOverChrome(false);
     setState(() {
       _menuOpen = true;
       _menuSelected = 0;
     });
+  }
+
+  void _closeMenu() {
+    _session?.pauseLocalInput(false);
+    setState(() => _menuOpen = false);
   }
 
   /// Every pad control from the `gamepads` package's normalized stream: to
@@ -389,20 +442,35 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// menu consumes them: pads ride the plugin stream, and the game gets
   /// nothing from this path.
   Future<dynamic> _onRemoteLabel(MethodCall call) async {
-    if (call.method != 'onButton' || !_menuOpen) return null;
+    if (call.method != 'onButton') return null;
     final args = (call.arguments as Map).cast<String, dynamic>();
     final label = args['label'] as String?;
     if (label == null || args['pressed'] != true) return null;
+    if (_phase != _Phase.playing) {
+      // The waiting and failure screens: the router still owns the remote, so
+      // its Back leaves, and so does OK on the failure screen's Back button.
+      if (label == 'BACK' ||
+          label == 'BUTTON_1' ||
+          (label == 'BUTTON_2' && _phase == _Phase.failed)) {
+        unawaited(_quit());
+      }
+      return null;
+    }
+    if (!_menuOpen) return null;
     switch (label) {
+      // A direction picks a side rather than toggling, so a held key that
+      // repeats can't flip the choice back and forth.
       case 'DPAD_UP':
       case 'DPAD_LEFT':
+        setState(() => _menuSelected = 0);
       case 'DPAD_DOWN':
       case 'DPAD_RIGHT':
-        setState(() => _menuSelected = 1 - _menuSelected);
+        setState(() => _menuSelected = 1);
       case 'BUTTON_2':
         _menuChoose(_menuSelected);
       case 'BUTTON_1':
-        setState(() => _menuOpen = false);
+      case 'BACK':
+        _closeMenu();
     }
     return null;
   }
@@ -411,13 +479,14 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     switch (button) {
       case GamepadButton.dpadUp:
       case GamepadButton.dpadLeft:
+        setState(() => _menuSelected = 0);
       case GamepadButton.dpadDown:
       case GamepadButton.dpadRight:
-        setState(() => _menuSelected = 1 - _menuSelected);
+        setState(() => _menuSelected = 1);
       case GamepadButton.a:
         _menuChoose(_menuSelected);
       case GamepadButton.b:
-        setState(() => _menuOpen = false);
+        _closeMenu();
       default:
         break;
     }
@@ -425,7 +494,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
 
   void _menuChoose(int index) {
     if (index == 0) {
-      setState(() => _menuOpen = false);
+      _closeMenu();
     } else {
       unawaited(_quit());
     }
@@ -444,9 +513,13 @@ class _GameStreamScreenState extends State<GameStreamScreen>
           children: [
             if (_session != null)
               Positioned.fill(child: _RoomPlayer(session: _session!)),
-            if (_phase != _Phase.playing || _exiting) _message(),
-            // Touch and mouse have no Back on iOS, and the page keeps Escape.
-            if (_phase == _Phase.playing &&
+            // The spinner stays until the first picture: a ready room still
+            // has WebRTC to negotiate.
+            if (_phase != _Phase.playing || _exiting || !_firstFrame)
+              _message(),
+            // Touch and mouse have no Back on iOS. While starting it cancels;
+            // once playing it opens the quit menu.
+            if (_phase != _Phase.failed &&
                 !_menuOpen &&
                 !_exiting &&
                 !PlatformDetection.isTV)
@@ -454,14 +527,22 @@ class _GameStreamScreenState extends State<GameStreamScreen>
                 top: 8,
                 left: 8,
                 child: SafeArea(
-                  child: IconButton(
-                    tooltip: _l10n.streamSaveAndQuit,
-                    color: Colors.white70,
-                    style: IconButton.styleFrom(
-                      backgroundColor: const Color(0x66000000),
+                  child: MouseRegion(
+                    onEnter: (_) => _session?.pointerOverChrome(true),
+                    onExit: (_) => _session?.pointerOverChrome(false),
+                    child: IconButton(
+                      tooltip: _phase == _Phase.playing
+                          ? _l10n.streamSaveAndQuit
+                          : _l10n.cancel,
+                      color: Colors.white70,
+                      style: IconButton.styleFrom(
+                        backgroundColor: const Color(0x66000000),
+                      ),
+                      icon: const Icon(Icons.close),
+                      onPressed: _phase == _Phase.playing
+                          ? _openMenu
+                          : () => unawaited(_quit()),
                     ),
-                    icon: const Icon(Icons.close),
-                    onPressed: _openMenu,
                   ),
                 ),
               ),
@@ -582,7 +663,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     switch (_phase) {
       case _Phase.playing:
         if (_menuOpen) {
-          setState(() => _menuOpen = false);
+          _closeMenu();
         } else {
           _openMenu();
         }

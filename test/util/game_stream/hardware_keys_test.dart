@@ -33,6 +33,20 @@ void main() {
       expect(aospKeyCodeByKey[PhysicalKeyboardKey.end], 0x007B);
     });
 
+    test('delete erases forward and the keypad decimal types a point', () {
+      expect(
+        keysymForKeyCode(aospKeyCodeByKey[PhysicalKeyboardKey.delete]!,
+            numLockOn: true),
+        0xFFFF,
+      );
+      expect(
+        keysymForKeyCode(aospKeyCodeByKey[PhysicalKeyboardKey.backspace]!,
+            numLockOn: true),
+        0xFF08,
+      );
+      expect(aospKeyCodeByKey[PhysicalKeyboardKey.numpadDecimal], 0x009E);
+    });
+
     test('numpad rows stay in the numpad family', () {
       expect(aospKeyCodeByKey[PhysicalKeyboardKey.numpad0], 0x0090);
       expect(aospKeyCodeByKey[PhysicalKeyboardKey.numpad7], 0x0097);
