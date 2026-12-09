@@ -17,6 +17,7 @@ import 'marquee_series.dart';
 import 'marquee_skeleton.dart';
 import 'marquee_theme.dart';
 import 'marquee_ticket.dart';
+import '../../../../util/episode_labels.dart';
 
 /// A season's episodes as a list, for the phone: the still plays the
 /// episode, the rest of the row opens its sheet. A phone has no focus, so
@@ -56,9 +57,9 @@ class MarqueeEpisodeList extends StatelessWidget {
   );
 }
 
-/// "E4 · Name".
+/// "E4 · Name", or "E4-5 · Name" for a multi-episode file.
 String marqueeEpisodeTitle(AggregatedItem episode, AppLocalizations l10n) => [
-  if (episode.indexNumber case final e?) l10n.marqueeEpisodeNumber(e),
+  ?episode.shortEpisodeLabel(l10n),
   episode.name,
 ].join(' · ');
 

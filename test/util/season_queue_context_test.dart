@@ -13,6 +13,7 @@ AggregatedItem _episode(
   String? seasonId = _season1Id,
   int seasonNumber = 1,
   int? indexNumber,
+  int? indexNumberEnd,
   String type = 'Episode',
 }) {
   return AggregatedItem(
@@ -25,6 +26,7 @@ AggregatedItem _episode(
       'SeasonId': ?seasonId,
       'ParentIndexNumber': seasonNumber,
       'IndexNumber': ?indexNumber,
+      'IndexNumberEnd': ?indexNumberEnd,
     },
   );
 }
@@ -258,6 +260,22 @@ void main() {
       expect(
         isSeasonFinale(_episode('early', indexNumber: 1), season),
         isFalse,
+      );
+    });
+
+    test('an absent multi-episode file counts as its last episode', () {
+      final season = [
+        _episode('s1e1', indexNumber: 1),
+        _episode('s1e2', indexNumber: 2),
+        _episode('s1e3', indexNumber: 3),
+      ];
+
+      expect(
+        isSeasonFinale(
+          _episode('s1e2-3', indexNumber: 2, indexNumberEnd: 3),
+          season,
+        ),
+        isTrue,
       );
     });
 

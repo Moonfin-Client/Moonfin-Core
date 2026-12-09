@@ -54,6 +54,29 @@ class AggregatedItem {
   int? get indexNumber => _toInt(rawData['IndexNumber']);
   int? get parentIndexNumber => _toInt(rawData['ParentIndexNumber']);
 
+  /// The last episode a multi-episode file covers (2 for an E01-E02 file);
+  /// null for a single episode.
+  int? get indexNumberEnd {
+    final start = indexNumber;
+    final end = _toInt(rawData['IndexNumberEnd']);
+    return start != null && end != null && end > start ? end : null;
+  }
+
+  /// The episode number as shown: "5", or "5-6" for a multi-episode file.
+  String? get episodeNumberText {
+    final start = indexNumber;
+    if (start == null) return null;
+    final end = indexNumberEnd;
+    return end == null ? '$start' : '$start-$end';
+  }
+
+  /// "S2:E5", or "S2:E5-6" for a multi-episode file; null without both numbers.
+  String? get seasonEpisodeCode {
+    final season = parentIndexNumber;
+    final episode = episodeNumberText;
+    return season != null && episode != null ? 'S$season:E$episode' : null;
+  }
+
   static int? _toInt(dynamic value) {
     if (value is int) return value;
     if (value is num) return value.toInt();
@@ -150,13 +173,8 @@ class AggregatedItem {
       return customSubtitle;
     }
     if (type == 'Episode') {
-      final s = parentIndexNumber;
-      final e = indexNumber;
       final series = seriesName?.trim();
-      final episodeInfo = switch ((s, e)) {
-        (final season?, final episode?) => 'S$season:E$episode',
-        _ => null,
-      };
+      final episodeInfo = seasonEpisodeCode;
 
       if (episodeInfo != null && series != null && series.isNotEmpty) {
         return '$episodeInfo - $series';
@@ -514,10 +532,9 @@ class AggregatedItem {
   String get displayTitle {
     if (type == 'Episode') {
       final series = seriesName ?? '';
-      final s = parentIndexNumber;
-      final e = indexNumber;
-      if (series.isNotEmpty && s != null && e != null) {
-        return '$series - S$s:E$e - $name';
+      final code = seasonEpisodeCode;
+      if (series.isNotEmpty && code != null) {
+        return '$series - $code - $name';
       }
     }
     return name;

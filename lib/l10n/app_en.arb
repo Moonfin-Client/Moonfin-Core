@@ -4196,6 +4196,15 @@
       }
     }
   },
+  "seasonEpisodeRangeLabel": "S{season} E{first}-{last}",
+  "@seasonEpisodeRangeLabel": {
+    "description": "Season and episode label for one file holding several episodes, like S1 E1-2",
+    "placeholders": {
+      "season": {"type": "int"},
+      "first": {"type": "int"},
+      "last": {"type": "int"}
+    }
+  },
   "episodeNumber": "Episode {number}",
   "@episodeNumber": {
     "description": "Episode label with number",
@@ -4203,6 +4212,14 @@
       "number": {
         "type": "int"
       }
+    }
+  },
+  "episodeRangeLabel": "Episode {first}-{last}",
+  "@episodeRangeLabel": {
+    "description": "Episode label for one file holding several episodes, like Episode 1-2",
+    "placeholders": {
+      "first": {"type": "int"},
+      "last": {"type": "int"}
     }
   },
   "seriesNotFound": "Series not found",
@@ -15618,6 +15635,14 @@
     "description": "Short episode number before an episode's name in the Marquee phone episode list, like E4",
     "placeholders": {
       "episode": {"type": "int"}
+    }
+  },
+  "marqueeEpisodeRange": "E{first}-{last}",
+  "@marqueeEpisodeRange": {
+    "description": "Short episode number for one file holding several episodes, before its name in the Marquee phone episode list, like E1-2",
+    "placeholders": {
+      "first": {"type": "int"},
+      "last": {"type": "int"}
     }
   },
   "marqueeDirectPlayYes": "Direct Play on this device",

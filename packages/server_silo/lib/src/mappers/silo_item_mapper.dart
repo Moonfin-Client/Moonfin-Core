@@ -268,6 +268,27 @@ int? _criticRating(Object? ratings) {
   return null;
 }
 
+/// The last episode every file of episode [number] covers, when each one is
+/// a multi-episode file starting at it, which is when Silo's season list
+/// folds the later episodes into this one. Null when any file holds this
+/// episode alone, since that copy plays only it.
+int? _multiEpisodeEnd(Map<String, dynamic> item, int? number) {
+  final versions = item['versions'];
+  if (number == null || versions is! List || versions.isEmpty) return null;
+  int? end;
+  for (final version in versions) {
+    final file = asJsonMap(version);
+    final fileEnd = _int(file?['multi_episode_end']);
+    if (_int(file?['multi_episode_start']) != number ||
+        fileEnd == null ||
+        fileEnd <= number) {
+      return null;
+    }
+    end = end == null || fileEnd < end ? fileEnd : end;
+  }
+  return end;
+}
+
 /// The first file's exact `duration` (seconds) when there is one, else the
 /// item's `runtime` (minutes). Emby reports the file's length too.
 int? _runTimeTicks(Map<String, dynamic> item) {
@@ -436,11 +457,18 @@ Map<String, dynamic> _seriesFields(
       final seriesId = siloIdOf(item['series_id']) ?? series?.id;
       final season = _int(item['season_number']);
       final number = _int(item['episode_number']);
+      // A multi-episode file comes back as one row for its first episode, with
+      // the last one it covers here (E01-E02 → 2). An episode's own detail
+      // carries the range on its files instead.
+      final numberEnd =
+          _int(item['episode_number_end']) ?? _multiEpisodeEnd(item, number);
       final seasonId = seriesId != null && season != null
           ? siloSeasonId(seriesId, season)
           : null;
       return {
         if (number != null) 'IndexNumber': number,
+        if (number != null && numberEnd != null && numberEnd > number)
+          'IndexNumberEnd': numberEnd,
         if (season != null) ...{
           'ParentIndexNumber': season,
           'SeasonName': season == 0 ? 'Specials' : 'Season $season',

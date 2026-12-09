@@ -53,4 +53,11 @@ void main() {
 
     expect(episodeCardTitle(ctx, '', null), '');
   });
+
+  testWidgets('a multi-episode file shows its range', (tester) async {
+    await pump(tester);
+
+    expect(episodeCardTitle(ctx, 'Boxed In', 3, last: 4), 'E3-4: Boxed In');
+    expect(episodeCardTitle(ctx, '', 3, last: 4), 'Episode 3-4');
+  });
 }

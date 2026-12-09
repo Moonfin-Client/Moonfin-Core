@@ -24,6 +24,7 @@ import '../../upcoming_episode_badge.dart';
 import '../../detail_layout_metrics.dart';
 import '../../item_detail_screen.dart';
 import '../../../../../util/original_title.dart';
+import '../../../../../util/episode_labels.dart';
 
 class NouveauHero extends StatefulWidget {
   final AggregatedItem item;
@@ -916,11 +917,8 @@ class NouveauHeroState extends State<NouveauHero> {
           }
 
           if (item.type == 'Episode') {
-            final season = item.parentIndexNumber;
-            final episode = item.indexNumber;
-
-            if (season != null && episode != null) {
-              addText(l10n.seasonEpisodeLabel(season, episode));
+            if (item.seasonEpisodeLabel(l10n) case final label?) {
+              addText(label);
             }
           }
 

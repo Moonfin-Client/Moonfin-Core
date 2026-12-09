@@ -4210,7 +4210,7 @@ class _HeaderSection extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (item.parentIndexNumber != null && item.indexNumber != null)
+                if (item.seasonEpisodeCode != null)
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
@@ -4221,7 +4221,7 @@ class _HeaderSection extends StatelessWidget {
                       borderRadius: AppRadius.circular(12),
                     ),
                     child: Text(
-                      'S${item.parentIndexNumber}E${item.indexNumber}',
+                      item.seasonEpisodeCode!.replaceFirst(':', ''),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: Colors.white.withValues(alpha: 0.9),
                         fontWeight: FontWeight.w600,
@@ -16663,7 +16663,7 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
   Widget build(BuildContext context) {
     final ep = widget.episode;
     final desktopScale = _desktopUiScale();
-    final epNum = ep.indexNumber;
+    final epNum = ep.episodeNumberText;
     final runtime = ep.runtime;
     final runtimeText = runtime != null
         ? (runtime.inHours > 0
@@ -16941,9 +16941,7 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
   Widget build(BuildContext context) {
     final episode = widget.episode;
     final desktopScale = _desktopUiScale();
-    final s = episode.parentIndexNumber;
-    final e = episode.indexNumber;
-    final label = s != null && e != null ? 'S$s:E$e' : null;
+    final label = episode.seasonEpisodeCode;
     final subtitle = [?label, episode.name].join(' - ');
 
     final isMobile = _isCompact(context);
@@ -17123,13 +17121,23 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
 ///
 /// Public for the title tests. Every production caller lives in this file.
 @visibleForTesting
-String episodeCardTitle(BuildContext context, String name, int? number) {
+///
+/// [last] is the final episode of a multi-episode file, numbered "E1-2".
+String episodeCardTitle(
+  BuildContext context,
+  String name,
+  int? number, {
+  int? last,
+}) {
+  final l10n = AppLocalizations.of(context);
   if (name.isEmpty) {
-    return number == null
-        ? ''
-        : AppLocalizations.of(context).episodeLabel(number);
+    if (number == null) return '';
+    return last == null
+        ? l10n.episodeLabel(number)
+        : l10n.episodeRangeLabel(number, last);
   }
-  return number == null ? name : 'E$number: $name';
+  if (number == null) return name;
+  return last == null ? 'E$number: $name' : 'E$number-$last: $name';
 }
 
 class DetailEpisodeCard extends StatefulWidget {
@@ -17359,7 +17367,12 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                episodeCardTitle(context, episode.name, epNum),
+                                episodeCardTitle(
+                                  context,
+                                  episode.name,
+                                  epNum,
+                                  last: episode.indexNumberEnd,
+                                ),
                                 style: Theme.of(context).textTheme.titleSmall
                                     ?.copyWith(
                                       color: AppColorScheme.accentTitles
@@ -18086,12 +18099,7 @@ class FilmographyRow extends StatelessWidget {
           final String title;
           final String? subtitle;
           if (isEpisode) {
-            final s = item.parentIndexNumber;
-            final e = item.indexNumber;
-            final episodeInfo = switch ((s, e)) {
-              (final season?, final episode?) => 'S$season:E$episode',
-              _ => null,
-            };
+            final episodeInfo = item.seasonEpisodeCode;
             title = item.seriesName ?? item.name;
             subtitle = episodeInfo != null
                 ? '$episodeInfo - ${item.name}'
@@ -19092,13 +19100,8 @@ class _TrackTileState extends State<TrackTile> with FocusStateMixin {
 
     final subtitle = isEpisode
         ? () {
-            final s = widget.track.parentIndexNumber;
-            final e = widget.track.indexNumber;
             final epName = widget.track.name;
-            final episodeInfo = switch ((s, e)) {
-              (final season?, final episode?) => 'S$season:E$episode',
-              _ => null,
-            };
+            final episodeInfo = widget.track.seasonEpisodeCode;
             if (episodeInfo != null) {
               return '$episodeInfo - $epName';
             }

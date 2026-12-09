@@ -130,7 +130,9 @@ bool isSeasonFinale(
   // carries no meaning next to this season's episode numbers.
   if (isSpecialEpisode(completedItem)) return false;
 
-  final completedIndex = completedItem.indexNumber;
+  // A multi-episode file counts as its last episode.
+  final completedIndex =
+      completedItem.indexNumberEnd ?? completedItem.indexNumber;
   if (completedIndex == null) return false;
 
   int? maxEpisodeIndex;

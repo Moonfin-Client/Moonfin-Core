@@ -44,6 +44,7 @@ import '../item_detail_screen.dart';
 import '../play_item_on_screen.dart';
 import '../../../../util/original_title.dart';
 import '../detail_hold.dart';
+import '../../../../util/episode_labels.dart';
 
 enum _Tab {
   overview,
@@ -1884,9 +1885,9 @@ class _FrostDetailContentState extends State<FrostDetailContent>
           );
     final runtime = episode.runtime;
     final resume = resumeLine(episode, l10n);
-    final number = episode.indexNumber;
+    final number = episode.episodeLabel(l10n);
     final caps = [
-      if (number != null) l10n.episodeNumber(number).toUpperCase(),
+      if (number != null) number.toUpperCase(),
       if (phone && runtime != null) formatRuntimeShort(runtime).toUpperCase(),
     ].join(' · ');
 
