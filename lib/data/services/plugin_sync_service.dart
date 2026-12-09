@@ -345,7 +345,9 @@ class PluginSyncService extends ChangeNotifier {
     bool stopStream = true,
     bool keepIncompleteRecordings = false,
   }) {
-    _syncSession++;
+    // Only a reset that tells listeners ends the session (sign out, account
+    // switch, a failed sync); a ping resets quietly in the middle of a sync.
+    if (notify) _syncSession++;
     _syncRetryTimer?.cancel();
     _signInSettingsRead.clear();
     if (stopStream) {
