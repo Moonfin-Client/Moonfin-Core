@@ -9496,5 +9496,9 @@
     "homeRowOptions": "விருப்பங்கள்",
     "@homeRowOptions": {
         "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "appIconClassic": "கிளாசிக்",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
     }
 }
