@@ -19,16 +19,14 @@ class AppIconSwitcher(private val context: Context) : MethodChannel.MethodCallHa
     }
 
     private val packageManager = context.packageManager
-    private val aliasPackage = AppIconSwitcher::class.java.name.substringBeforeLast('.')
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "current" -> result.success(iconName(launcherAliases(includeDisabled = false).firstOrNull()))
             "set" -> {
-                val name = (call.arguments as String?)?.replace("-", "") ?: CLASSIC
-                val target = ComponentName(context, "$aliasPackage.$name")
                 val aliases = launcherAliases(includeDisabled = true)
-                if (target !in aliases) {
+                val target = aliases.firstOrNull { iconName(it) == call.arguments }
+                if (target == null) {
                     result.error("unknown_icon", "No launcher alias for ${call.arguments}", null)
                     return
                 }
