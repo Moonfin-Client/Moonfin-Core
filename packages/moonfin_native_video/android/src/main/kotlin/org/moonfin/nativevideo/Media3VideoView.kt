@@ -2573,7 +2573,9 @@ class Media3VideoView(
      * new volume to the output with the fade cleared, which restores the gain. That avoids rebuilding the stream, which is the other
      * way to fix it but costs a visible loading flash. The step is 1% of the
      * current volume, so it is inaudible at any level, and it is held for
-     * [RESUME_VOLUME_RESTORE_DELAY_MS] so the offload loop cannot miss it.
+     * [RESUME_VOLUME_RESTORE_DELAY_MS] so the offload loop cannot miss it. A
+     * nudge that lands while the step is still standing puts the base back and
+     * leaves it, since a second step would be invisible to the loop.
      */
     private fun scheduleVolumeRestoreNudge() {
         if (!fadesPassthroughOnPause || !audioTrackIsPassthrough) return
@@ -2592,9 +2594,11 @@ class Media3VideoView(
                 return@postDelayed
             }
             // A rebuffer or a second quick resume can land while the previous
-            // step is still standing. Put that step back before taking a new
-            // one, or the next step starts from the stepped volume: the held
-            // restore no longer matches and the gain drifts 1% down every time.
+            // step is still standing. Put the base back and leave it there:
+            // that write is the change the offload loop forwards. Stepping
+            // again would land on the value the track already holds, which the
+            // loop cannot tell apart from no change, and it would leave the
+            // fade for the length of another hold.
             // A step left on a replaced player is dropped with it, so its base
             // can't overwrite the volume of the player that took its place.
             resumeVolumeRestore?.let(mainHandler::removeCallbacks)
@@ -2606,6 +2610,7 @@ class Media3VideoView(
                 player.volume == standing.stepped
             ) {
                 player.volume = standing.base
+                return@postDelayed
             }
             val volume = player.volume
             if (volume <= 0f) return@postDelayed
