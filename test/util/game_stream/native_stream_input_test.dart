@@ -115,6 +115,12 @@ void main() {
       expect(sent, const ['kd,55', 'ku,55']);
     });
 
+    test('Escape is left to the screen on both edges', () {
+      input.handleKeyEvent(_down(PhysicalKeyboardKey.escape));
+      input.handleKeyEvent(_up(PhysicalKeyboardKey.escape));
+      expect(sent, isEmpty);
+    });
+
     test('paused keys release what is held and send nothing more', () {
       input.handleKeyEvent(_down(PhysicalKeyboardKey.keyA));
       input.keysPaused = true;

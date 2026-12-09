@@ -243,6 +243,9 @@ class NativeStreamInput {
 
   bool _onKey(KeyEvent event) {
     if (event is KeyRepeatEvent) return false; // The heartbeats carry the hold.
+    // Escape belongs to the screen (it opens and closes the quit menu), on
+    // both edges: closing the menu unpauses keys within the same dispatch.
+    if (event.physicalKey == PhysicalKeyboardKey.escape) return false;
     if (_keysPaused) return false;
     final physical = event.physicalKey;
     final code = aospKeyCodeByKey[physical];

@@ -58,6 +58,18 @@ void main() {
       expect(sent, const ['m2,0,0,0,0,1', 'm2,10,-3,0,0,2']);
     });
 
+    test('a button chorded mid-drag is sent with the motion', () {
+      router.route(mouseDown(Offset.zero, kPrimaryButton));
+      router.route(PointerMoveEvent(
+        position: Offset.zero,
+        timeStamp: _t(),
+        kind: PointerDeviceKind.mouse,
+        buttons: kPrimaryButton | kSecondaryButton,
+      ));
+      // Secondary (platform bit 1) is wire bit 2.
+      expect(sent.last, startsWith('m2,0,0,5,'));
+    });
+
     test('slow motion adds up instead of rounding away', () {
       for (var i = 0; i < 4; i++) {
         router.route(hover(const Offset(1, 1), const Offset(0.3, 0)));
