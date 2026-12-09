@@ -101,8 +101,8 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   bool _menuOpen = false;
   int _menuSelected = 0;
 
-  bool _startHeld = false;
-  bool _selectHeld = false;
+  /// Start and Select held, per pad: the quit gesture is one player's.
+  final Map<String, Set<GamepadButton>> _comboHeld = {};
   Timer? _comboTimer;
 
   GamesApi? get _games => _client.gamesApi;
@@ -157,8 +157,10 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   }
 
   bool _onKey(KeyEvent event) {
+    // Browser Back too: the global Back handler stands aside on this route.
     if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.escape) {
+        (event.logicalKey != LogicalKeyboardKey.escape &&
+            event.logicalKey != LogicalKeyboardKey.browserBack)) {
       return false;
     }
     _back();
@@ -399,8 +401,9 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     final pressed = event.value != 0;
     diag('pad ui: ${button ?? event.axis}=${event.value} '
         'phase=$_phase menu=$_menuOpen');
-    if (button == GamepadButton.start) _trackCombo(start: pressed);
-    if (button == GamepadButton.back) _trackCombo(select: pressed);
+    if (button == GamepadButton.start || button == GamepadButton.back) {
+      _trackCombo(event.gamepadId, button!, pressed);
+    }
 
     if (_phase != _Phase.playing || _menuOpen) {
       if (!pressed) return;
@@ -416,10 +419,10 @@ class _GameStreamScreenState extends State<GameStreamScreen>
 
   /// Start and Select held together open the menu, the one gesture that works
   /// on every pad.
-  void _trackCombo({bool? start, bool? select}) {
-    if (start != null) _startHeld = start;
-    if (select != null) _selectHeld = select;
-    if (_startHeld && _selectHeld) {
+  void _trackCombo(String pad, GamepadButton button, bool pressed) {
+    final held = _comboHeld.putIfAbsent(pad, () => <GamepadButton>{});
+    pressed ? held.add(button) : held.remove(button);
+    if (_comboHeld.values.any((h) => h.length == 2)) {
       _comboTimer ??= Timer(_comboHold, () {
         _comboTimer = null;
         if (mounted && _phase == _Phase.playing && !_menuOpen) _openMenu();
