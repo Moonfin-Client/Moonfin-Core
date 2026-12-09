@@ -282,7 +282,7 @@ dependency_overrides:
     git:
       url: https://github.com/iannisimo/media-kit.git
       path: media_kit_video
-      ref: 59816f1c8a9ccb55707f7f7a1e87e423fb7129ac
+      ref: ad9d5b063c7c2d040c3dfb289f19ea7d1715b1a9
   synchronized: 3.3.1
   wakelock_plus: 1.5.2
   screen_brightness_android: 2.1.3
