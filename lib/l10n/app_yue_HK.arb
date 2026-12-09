@@ -7721,5 +7721,9 @@
     "readerFontMono": "單核白血球增多症",
     "@readerFontMono": {
         "description": "Book reader font choice for a monospaced typeface"
+    },
+    "appIconClassic": "Classic",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
     }
 }
