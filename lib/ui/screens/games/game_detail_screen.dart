@@ -475,6 +475,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     } catch (_) {
       // The sheet below reports its own failure; fall through to it.
     }
+    if (!mounted) return;
 
     _ownDialogDepth++;
     try {
