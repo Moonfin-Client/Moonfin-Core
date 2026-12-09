@@ -116,9 +116,26 @@ void main() {
     });
 
     test('Escape is left to the screen on both edges', () {
-      input.handleKeyEvent(_down(PhysicalKeyboardKey.escape));
-      input.handleKeyEvent(_up(PhysicalKeyboardKey.escape));
+      expect(input.handleKeyEvent(_down(PhysicalKeyboardKey.escape)), isFalse);
+      expect(input.handleKeyEvent(_up(PhysicalKeyboardKey.escape)), isFalse);
       expect(sent, isEmpty);
+    });
+
+    test('a key sent to the game is marked handled, repeats included', () {
+      // Left unhandled, Enter reached the focus tree, where the game page
+      // under the stream still held focus, and pressed its Play again.
+      expect(input.handleKeyEvent(_down(PhysicalKeyboardKey.enter)), isTrue);
+      expect(input.handleKeyEvent(_repeat(PhysicalKeyboardKey.enter)), isTrue);
+      expect(input.handleKeyEvent(_up(PhysicalKeyboardKey.enter)), isTrue);
+      expect(sent, const ['kd,65293', 'ku,65293']);
+    });
+
+    test('keys the game does not take stay unhandled', () {
+      expect(input.handleKeyEvent(_repeat(PhysicalKeyboardKey.enter)), isFalse);
+      expect(input.handleKeyEvent(_up(PhysicalKeyboardKey.enter)), isFalse);
+      expect(input.handleKeyEvent(_down(PhysicalKeyboardKey.launchMail)), isFalse);
+      input.keysPaused = true;
+      expect(input.handleKeyEvent(_down(PhysicalKeyboardKey.enter)), isFalse);
     });
 
     test('paused keys release what is held and send nothing more', () {
