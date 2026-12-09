@@ -15,6 +15,10 @@ class _Station {
   final StreamController<Map<String, Object?>> _received =
       StreamController<Map<String, Object?>>.broadcast();
   WebSocket? socket;
+  final Completer<void> _connected = Completer<void>();
+
+  /// Completes once the client's socket is upgraded and [socket] is set.
+  Future<void> get connected => _connected.future;
 
   static Future<_Station> start() async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -22,6 +26,7 @@ class _Station {
     server.listen((request) async {
       final upgraded = await WebSocketTransformer.upgrade(request);
       station.socket = upgraded;
+      if (!station._connected.isCompleted) station._connected.complete();
       upgraded.listen((message) {
         final frame = jsonDecode(message as String) as Map<String, Object?>;
         station.frames.add(frame);
@@ -96,7 +101,7 @@ void main() {
     addTearDown(room.close);
 
     final opened = room.open();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await station.connected;
     station.state(controllerSlots: [1, 2], viewerSlots: 3);
     final roster = await opened;
 
@@ -114,7 +119,7 @@ void main() {
     addTearDown(room.close);
 
     final held = room.widenTo(2);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await station.connected;
     station.state(controllerSlots: [1, 2]);
     expect(await held, [1, 2]);
     expect(station.frames, isEmpty);
@@ -127,7 +132,7 @@ void main() {
     addTearDown(room.close);
 
     final held = room.widenTo(3);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await station.connected;
     // Slot 3 belongs to a viewer, so the seat takes 2 and 4, not 2 and 3.
     station.state(controllerSlots: 1, viewerSlots: 3);
     await station.waitFor(2);
@@ -147,7 +152,7 @@ void main() {
     addTearDown(room.close);
 
     final opened = room.open();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await station.connected;
     station.state(controllerSlots: 1, viewerSlots: 2);
     await opened;
 
@@ -186,7 +191,7 @@ void main() {
     addTearDown(room.close);
 
     final held = room.widenTo(2);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await station.connected;
     await station.socket!.close();
     expect(await held.timeout(const Duration(seconds: 5)), isNull);
   });

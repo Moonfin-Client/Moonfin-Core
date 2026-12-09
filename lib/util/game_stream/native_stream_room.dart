@@ -300,6 +300,11 @@ class NativeStreamRoom {
   /// Ends every wait still in flight, so a socket that closed answers at once
   /// instead of leaving its caller to its timeout.
   void _end() {
+    // The connection is gone, and its roster with it: the next open() connects
+    // afresh and waits for the station's current state.
+    _channel = null;
+    _sub = null;
+    _roster = null;
     for (final pending in _pending.toList()) {
       if (!pending.isCompleted) pending.complete(null);
     }

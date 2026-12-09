@@ -247,6 +247,7 @@ class NativeStreamSession {
       _controllerSlots = [for (final slot in msg.slots) slot - 1];
       diag('grants: role=${msg.role} slots=$_controllerSlots');
       _input?.setSlots(_controllerSlots);
+      _forgetLostWidening();
       _widenSeat(_input?.padsPresent ?? 0);
       return;
     }
@@ -352,6 +353,12 @@ class NativeStreamSession {
   /// second pad would drive nothing. The room page widens a seat by dragging
   /// icons onto it; this asks for the same `assign_slot` frames, and the
   /// station's `ROLE_UPDATE` then re-maps the lanes.
+  /// A grant smaller than a finished widening means the seat lost slots (a
+  /// reconnect, the host moving them): ask again rather than trust the marker.
+  void _forgetLostWidening() {
+    if (!_widening && _controllerSlots.length < _widenedFor) _widenedFor = 0;
+  }
+
   void _widenSeat(int pads) {
     if (_disposed || !_grantSeen) return;
     final want = pads.clamp(0, roomGamepadSlots);
@@ -415,6 +422,7 @@ class NativeStreamSession {
     _controllerSlots = [for (final slot in verdict.slots) slot - 1];
     diag('grants: role=${verdict.role} slots=$_controllerSlots');
     _input?.setSlots(_controllerSlots);
+    _forgetLostWidening();
     _widenSeat(_input?.padsPresent ?? 0);
   }
 
