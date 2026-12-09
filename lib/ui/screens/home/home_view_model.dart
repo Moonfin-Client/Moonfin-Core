@@ -2144,41 +2144,63 @@ class HomeViewModel extends ChangeNotifier {
   /// A game library's RomM favorites, beside its latest row. Empty for a local
   /// library, a server without the route, or a user without a RomM link, so
   /// the row simply does not appear; the section keeps claiming it as a
-  /// latest-media row.
+  /// latest-media row. Games are the active server's only, as everywhere else
+  /// on Home. This is an extra: no failure here may cost the section its
+  /// latest rows.
   Future<List<HomeRow>> _loadGameFavoriteRows() async {
     final gamesApi = _client.gamesApi;
     if (gamesApi == null || !GetIt.instance.isRegistered<UserViewsRepository>()) {
       return const [];
     }
 
-    final views = await GetIt.instance<UserViewsRepository>()
-        .getAllViewsIncludingHidden();
+    final List<AggregatedLibrary> views;
+    final Set<String> latestExcludes;
+    try {
+      final viewsRepo = GetIt.instance<UserViewsRepository>();
+      final configFuture = viewsRepo
+          .cachedUserConfiguration()
+          .then<Set<String>>((config) => config.latestItemsExcludes.toSet())
+          .catchError((_) => const <String>{});
+      views = await viewsRepo.getAllViewsIncludingHidden();
+      latestExcludes = await configFuture;
+      if (GetIt.instance.isRegistered<GameLibraryRegistry>()) {
+        await GetIt.instance<GameLibraryRegistry>().refresh();
+      }
+    } catch (_) {
+      return const [];
+    }
+
     final l10n = currentAppLocalizations();
-    final rows = <HomeRow>[];
-    for (final lib in views.where(
-      (lib) => isGameLibrary(lib.id, lib.collectionType, lib.name),
-    )) {
+    // The same libraries the latest rows cover: a library excluded from
+    // Latest Media gets no favorites row either.
+    final libraries = views.where(
+      (lib) =>
+          !latestExcludes.contains(lib.id) &&
+          isGameLibrary(lib.id, lib.collectionType, lib.name),
+    );
+    final rows = await Future.wait(libraries.map((lib) async {
+      final id = 'game_favorites_${lib.id}';
       try {
         final games = await gamesApi.getFavoriteGames(lib.id);
-        if (games.isEmpty) continue;
+        if (games.isEmpty) return null;
         final items = [
           for (final game in games) gameHomeItem(game, lib.id, _serverId),
         ];
-        rows.add(
-          HomeRow(
-            id: 'game_favorites_${lib.id}',
-            title: l10n.favoriteGames,
-            items: items,
-            rowType: HomeRowType.latestMedia,
-            totalCount: items.length,
-          ),
+        return HomeRow(
+          id: id,
+          title: l10n.favoriteGames,
+          items: items,
+          rowType: HomeRowType.latestMedia,
+          totalCount: items.length,
         );
-      } catch (_) {
-        // A server without the route, or a library that cannot answer, just
-        // has no favorites row.
+      } catch (e) {
+        // The API already answers an unsupported route with an empty list,
+        // so this is a real failure: keep the row the last load showed.
+        debugPrint('Favorite games for ${lib.id} failed: $e');
+        return _rows.firstWhereOrNull((row) => row.id == id);
       }
-    }
-    return rows;
+    }));
+    return rows.nonNulls.toList();
   }
 
   static DateTime? _parseDate(dynamic value) => parseServerDate(value);

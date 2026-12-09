@@ -391,6 +391,33 @@ void main() {
     expect(adapter.last?.path, endsWith('/Favorites'));
     expect(adapter.last?.queryParameters['limit'], 12);
   });
+
+  test('favorite games from a plugin without the route are empty', () async {
+    Dio failing(int status) => Dio()
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) => handler.reject(
+            DioException(
+              requestOptions: options,
+              response: Response(requestOptions: options, statusCode: status),
+              type: DioExceptionType.badResponse,
+            ),
+          ),
+        ),
+      );
+    MoonbaseGamesApi api(Dio dio) => MoonbaseGamesApi(
+          dio,
+          () => 'http://redstar.example:8101',
+          () => 'test-token',
+          ServerType.jellyfin,
+        );
+
+    expect(await api(failing(404)).getFavoriteGames('lib'), isEmpty);
+    await expectLater(
+      api(failing(500)).getFavoriteGames('lib'),
+      throwsA(isA<DioException>()),
+    );
+  });
 }
 
 class _BlockingArtworkAdapter implements HttpClientAdapter {

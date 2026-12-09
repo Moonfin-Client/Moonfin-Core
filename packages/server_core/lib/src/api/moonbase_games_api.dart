@@ -193,10 +193,17 @@ class MoonbaseGamesApi implements GamesApi {
     String libraryId, {
     int limit = 20,
   }) async {
-    final response = await _dio.get(
-      '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Favorites',
-      queryParameters: {'limit': limit},
-    );
+    final Response<dynamic> response;
+    try {
+      response = await _dio.get(
+        '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Favorites',
+        queryParameters: {'limit': limit},
+      );
+    } on DioException catch (error) {
+      // A plugin without the route has no favorites to offer.
+      if (error.response?.statusCode == 404) return const [];
+      rethrow;
+    }
     return _asList(
       response.data,
     ).map((m) => RecentGame.fromJson(m)).toList(growable: false);
