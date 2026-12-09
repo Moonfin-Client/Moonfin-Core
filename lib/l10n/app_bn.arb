@@ -9496,5 +9496,9 @@
     "homeRowOptions": "অপশন",
     "@homeRowOptions": {
         "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "appIconClassic": "ক্লাসিক",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
     }
 }
