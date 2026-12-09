@@ -33,6 +33,7 @@ Map<String, dynamic> _theme(String id) =>
 class _Adapter implements HttpClientAdapter {
   Map<String, dynamic> resolvedProfile = {};
   Object? serverThemes = const [];
+  Duration themesDelay = Duration.zero;
   final Map<String, Object> catalog = {};
   final List<Uri> requests = [];
   Map<String, dynamic>? pushedProfile;
@@ -63,6 +64,7 @@ class _Adapter implements HttpClientAdapter {
       }
       body = {};
     } else if (path.endsWith('/Moonfin/Themes')) {
+      await Future<void>.delayed(themesDelay);
       body = serverThemes;
     }
 
@@ -232,16 +234,15 @@ void main() {
     addTearDown(() => dir.deleteSync(recursive: true));
     GetIt.instance.registerSingleton<StoragePathService>(_DirStorage(dir));
     adapter.serverThemes = [_theme('picked_theme')];
+    // The theme list answers after the settings, which are read alongside.
+    adapter.themesDelay = const Duration(milliseconds: 50);
     adapter.resolvedProfile = {'customThemeId': 'picked_theme'};
 
     await service.syncOnLogin(client, serverId: 'srv1');
 
     expect(ThemeRegistry.availableThemes, contains('picked_theme'));
     expect(prefs.get(UserPreferences.customThemeId), 'picked_theme');
-    expect(
-      dir.listSync(recursive: true).map((f) => f.path),
-      contains(endsWith('srv1/picked_theme.json')),
-    );
+    expect(File('${dir.path}/srv1/picked_theme.json').existsSync(), isTrue);
   });
 
   group('a missing theme never clears the choice', () {

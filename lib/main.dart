@@ -1030,16 +1030,24 @@ void main() async {
   unawaited(themeStore.refreshSavedThemesOnce());
 
   // Register the cached custom themes of the server restoreSession brings
-  // back, so a server theme draws from the first frame instead of after
-  // sign-in.
+  // back, so a server custom theme draws from the first frame instead of
+  // after sign-in. Same server and user choice as restoreSession.
   final authPrefs = GetIt.instance<AuthenticationPreferences>();
-  await PluginSyncService.hydrateCachedThemesForStartup(
-    switch (authPrefs.loginBehavior) {
-      UserSelectBehavior.lastUser => authPrefs.savedLastServerId,
-      UserSelectBehavior.currentUser => authPrefs.savedAutoLoginServerId,
-      UserSelectBehavior.disabled => '',
-    },
-  );
+  final (startupServerId, startupUserId) = switch (authPrefs.loginBehavior) {
+    UserSelectBehavior.lastUser => (
+      authPrefs.savedLastServerId,
+      authPrefs.savedLastUserId,
+    ),
+    UserSelectBehavior.currentUser => (
+      authPrefs.savedAutoLoginServerId,
+      authPrefs.savedAutoLoginUserId,
+    ),
+    UserSelectBehavior.disabled => ('', ''),
+  };
+  if (startupUserId.isNotEmpty &&
+      prefs.get(UserPreferences.customThemeId).isNotEmpty) {
+    await PluginSyncService.hydrateCachedThemesForStartup(startupServerId);
+  }
 
   if (PlatformDetection.isDesktop) {
     await _restoreWindowGeometry();

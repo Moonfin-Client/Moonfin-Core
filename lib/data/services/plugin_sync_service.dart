@@ -644,7 +644,6 @@ class PluginSyncService extends ChangeNotifier {
     final userKey = _userSyncKey(client, serverId: serverId);
     _signInSettingsRead.remove(userKey);
     var retrying = false;
-    Future<void>? messagesRefresh;
     try {
       _activeThemeCacheServerId = serverId;
       await _hydrateCachedThemes(client, serverId: serverId);
@@ -655,26 +654,30 @@ class PluginSyncService extends ChangeNotifier {
       }
       await _notePluginMissing(client, serverId, availability);
 
-      // Reads the cache first, so messages are there even with no connection.
-      // The themes and settings don't need them, so they load alongside.
-      messagesRefresh = _messages
-          ?.refresh(client, serverId: serverId)
-          .catchError((Object _) {});
-
       final syncInitializedPref =
           UserPreferences.pluginSyncInitializedForServer(
             _serverSyncKey(client, serverId: serverId),
           );
+      final readsSettings =
+          availability == _PluginAvailabilityStatus.available &&
+          (!_prefs.get(syncInitializedPref) ||
+              _prefs.get(UserPreferences.pluginSyncEnabled));
+
+      // Reads the cache first, so messages are there even with no connection.
+      // When the settings are read too, they load alongside them below.
+      if (!readsSettings) {
+        await _messages?.refresh(client, serverId: serverId);
+      }
+
       if (_prefs.get(syncInitializedPref)) {
         if (_prefs.get(UserPreferences.pluginSyncEnabled) &&
             availability == _PluginAvailabilityStatus.available) {
           final profile = syncProfile;
-          // Both finish before the settings apply, so a custom theme they
-          // pick is registered by then.
-          final (_, resolved) = await (
-            _refreshCustomThemes(client, serverId: serverId),
-            _fetchResolvedProfile(client, profile),
-          ).wait;
+          final resolved = await _readThemesSettingsAndMessages(
+            client,
+            profile,
+            serverId: serverId,
+          );
           if (resolved != null) {
             await _applyServerSettings(client, profile, resolved);
           }
@@ -704,10 +707,11 @@ class PluginSyncService extends ChangeNotifier {
       }
 
       final profile = syncProfile;
-      final (_, resolved) = await (
-        _refreshCustomThemes(client, serverId: serverId),
-        _fetchResolvedProfile(client, profile),
-      ).wait;
+      final resolved = await _readThemesSettingsAndMessages(
+        client,
+        profile,
+        serverId: serverId,
+      );
       if (resolved == null) {
         return;
       }
@@ -723,8 +727,23 @@ class PluginSyncService extends ChangeNotifier {
       _readingProfileOnSignIn = false;
       // A retry reads them later, so the wait isn't over yet.
       if (!retrying) _signInSettingsRead.add(userKey);
-      await messagesRefresh;
     }
+  }
+
+  /// The sign-in reads that don't depend on each other, run together. All of
+  /// them finish before this returns, so the settings apply with the server's
+  /// custom themes registered, and nothing later overlaps the messages read.
+  Future<Map<String, dynamic>?> _readThemesSettingsAndMessages(
+    MediaServerClient client,
+    String profile, {
+    String? serverId,
+  }) async {
+    final (_, resolved, _) = await (
+      _refreshCustomThemes(client, serverId: serverId),
+      _fetchResolvedProfile(client, profile),
+      _messages?.refresh(client, serverId: serverId) ?? Future<void>.value(),
+    ).wait;
+    return resolved;
   }
 
   void _stopSettingsStream() {
