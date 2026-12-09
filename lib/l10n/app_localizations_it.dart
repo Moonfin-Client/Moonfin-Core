@@ -12174,7 +12174,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessun dispositivo di riproduzione remota disponibile.\n\nSu iOS, i dispositivi AirPlay potrebbero non essere disponibili nel simulatore.';
 
   @override
-  String get trackActionPlayNext => 'Riproduci Dopo';
+  String get trackActionPlayNext => 'Riproduci Prossimo';
 
   @override
   String get trackActionViewDetails => 'Visualizza Dettagli';
@@ -12284,7 +12284,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get upNext => 'Prossimo';
 
   @override
-  String get playNext => 'Riproduci Dopo';
+  String get playNext => 'Riproduci Prossimo';
 
   @override
   String get stillWatchingContent =>

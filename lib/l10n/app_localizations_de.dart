@@ -5476,7 +5476,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mediaBarNewSeason => 'Neue Staffel';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => 'Neue Episode';
 
   @override
   String get mediaBarNewEpisodes => 'Neue Episoden';
@@ -6958,38 +6958,38 @@ class AppLocalizationsDe extends AppLocalizations {
   String get issueReported => 'Problem gemeldet';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => 'Verworfen';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '$count Meldungen',
+      one: '1 Meldung',
     );
     return '$_temp0';
   }
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return 'Gemeldet von $name und $count weiteren';
   }
 
   @override
   String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+      'Kommentare gehen auch an den Issue-Tracker der Admins deines Servers.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => 'Meldung zurückziehen';
 
   @override
   String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+      'Diese Meldung zurückziehen? Deine Meldung und deine Kommentare werden gelöscht.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'Dieses Problem löschen? Die Meldungen und der Verlauf werden gelöscht. Eine Kopie im Issue-Tracker bleibt erhalten.';
 
   @override
   String get issueReportDisabled =>
@@ -7012,7 +7012,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Problem konnte nicht gemeldet werden. Versuche es erneut.';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed =>
+      'Das Problem konnte nicht aktualisiert werden. Versuche es erneut.';
 
   @override
   String get whatsWrong => 'Was ist das Problem?';
@@ -20353,69 +20354,72 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shufflePickLoadFailed => 'Laden vom Server fehlgeschlagen.';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => 'Mit Audio synchronisieren';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => 'Synchronisieren';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => 'Timing zurücksetzen';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => 'Ursprüngliches Timing';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      'Der Server analysiert das Audio und verschiebt die Untertitel passend dazu. Bei einem langen Video kann das einige Minuten dauern.';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => 'Warten auf den Server';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => 'Audio wird analysiert';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => 'Untertitel werden abgeglichen';
 
   @override
   String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+      'Die Untertitel passen bereits zum Audio.';
 
   @override
   String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+      'Diese Untertitel passen nicht zum Audio. Sie sind wahrscheinlich für ein anderes Release.';
 
   @override
   String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+      'Der Server kann das Audio dieses Videos nicht lesen.';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      'Der Server kann Untertitel gerade nicht synchronisieren. Versuche es später erneut.';
 
   @override
   String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+      'Die Untertitel wurden während der Synchronisierung geändert. Versuche es erneut.';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed =>
+      'Die Untertitel konnten nicht synchronisiert werden.';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone =>
+      'Ursprüngliches Timing wiederhergestellt.';
 
   @override
   String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+      'Die Untertitel-Synchronisierung des Servers ist nicht erreichbar.';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden =>
+      'Dieses Konto kann keine Untertitel synchronisieren.';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return 'Synchronisiert ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      'Der Server synchronisiert noch. Das neue Timing ist beim nächsten Laden der Untertitel zu sehen.';
 }

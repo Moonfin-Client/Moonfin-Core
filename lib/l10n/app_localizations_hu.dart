@@ -949,7 +949,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get schedule => 'Ütemezés';
 
   @override
-  String get series => 'Sorozatok';
+  String get series => 'Sorozat';
 
   @override
   String get noItemsFound => 'Nem találhatók elemek';

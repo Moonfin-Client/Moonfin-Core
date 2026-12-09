@@ -5432,7 +5432,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get mediaBarNewSeason => 'Temporada nova';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => 'Nou episodi';
 
   @override
   String get mediaBarNewEpisodes => 'Episodis nous';
@@ -6916,15 +6916,15 @@ class AppLocalizationsCa extends AppLocalizations {
   String get issueReported => 'S\'ha informat de la incidència';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => 'Descartada';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '$count informes',
+      one: '1 informe',
     );
     return '$_temp0';
   }
@@ -6939,15 +6939,15 @@ class AppLocalizationsCa extends AppLocalizations {
       'Els comentaris també s\'envien al gestor d\'incidències que fan servir els administradors del teu servidor.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => 'Retira la incidència';
 
   @override
   String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+      'Vols retirar aquesta incidència? Se suprimiran el teu informe i els teus comentaris.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'Vols suprimir aquesta incidència? Se suprimiran els seus informes i la cronologia. Qualsevol còpia al gestor d\'incidències es mantindrà.';
 
   @override
   String get issueReportDisabled =>
@@ -6970,7 +6970,8 @@ class AppLocalizationsCa extends AppLocalizations {
       'No s\'ha pogut informar d\'aquesta incidència. Torna-ho a provar.';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed =>
+      'No s\'ha pogut actualitzar aquesta incidència. Torna-ho a provar.';
 
   @override
   String get whatsWrong => 'Què passa?';
@@ -20386,69 +20387,72 @@ class AppLocalizationsCa extends AppLocalizations {
       'No s\'ha pogut carregar des del servidor.';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => 'Sincronitza amb l\'àudio';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => 'Sincronitza';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => 'Restableix la temporització';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => 'Temporització original';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      'El servidor escolta l\'àudio i desplaça els subtítols perquè hi coincideixin. En un vídeo llarg, això pot trigar uns minuts.';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => 'S\'està esperant el servidor';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => 'S\'està escoltant l\'àudio';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => 'S\'estan ajustant els subtítols';
 
   @override
   String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+      'Els subtítols ja coincideixen amb l\'àudio.';
 
   @override
   String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+      'Aquests subtítols no coincideixen amb l\'àudio. Probablement són d\'una altra versió.';
 
   @override
   String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+      'El servidor no pot llegir l\'àudio d\'aquest vídeo.';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      'Ara mateix el servidor no pot sincronitzar els subtítols. Torna-ho a provar més tard.';
 
   @override
   String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+      'Els subtítols han canviat mentre es sincronitzaven. Torna-ho a provar.';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed =>
+      'No s\'han pogut sincronitzar els subtítols.';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone =>
+      'S\'ha restaurat la temporització original.';
 
   @override
   String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+      'No s\'ha pogut connectar amb la sincronització de subtítols del servidor.';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden =>
+      'Aquest compte no pot sincronitzar subtítols.';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return 'Sincronitzats ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      'El servidor encara està sincronitzant. La nova temporització es mostrarà la pròxima vegada que es carreguin els subtítols.';
 }
