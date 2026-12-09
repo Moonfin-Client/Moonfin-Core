@@ -579,6 +579,49 @@ class AppLocalizationsNl extends AppLocalizations {
       'Automatisch past zich aan uw apparaat aan. Kies Apple of Material om een vaste look af te dwingen.';
 
   @override
+  String get appIcon => 'App Icon';
+
+  @override
+  String get appIconClassic => 'Classic';
+
+  @override
+  String get appIconDeepSea => 'Deep Sea';
+
+  @override
+  String get appIconPearl => 'Pearl';
+
+  @override
+  String get appIconAurora => 'Aurora';
+
+  @override
+  String get appIconDusk => 'Dusk';
+
+  @override
+  String get appIconEmber => 'Ember';
+
+  @override
+  String get appIconLagoon => 'Lagoon';
+
+  @override
+  String get appIconGilded => 'Gilded';
+
+  @override
+  String get appIconNeon => 'Neon';
+
+  @override
+  String get appIconGraphite => 'Graphite';
+
+  @override
+  String get appIconBlossom => 'Blossom';
+
+  @override
+  String get appIconStarlight => 'Starlight';
+
+  @override
+  String get appIconAndroidCloses =>
+      'Moonfin will close to change its icon. Open it again from the new icon.';
+
+  @override
   String get interfaceStyleAutomatic => 'Automatisch';
 
   @override

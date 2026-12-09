@@ -1018,6 +1018,90 @@ abstract class AppLocalizations {
   /// **'Automatic matches your device. Choose Apple or Material to force a look.'**
   String get interfaceStyleSubtitle;
 
+  /// Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'App Icon'**
+  String get appIcon;
+
+  /// Name of the default app icon, the logo on black
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get appIconClassic;
+
+  /// Name of an app icon with the logo on dark navy blue, like the deep ocean
+  ///
+  /// In en, this message translates to:
+  /// **'Deep Sea'**
+  String get appIconDeepSea;
+
+  /// Name of an app icon with the logo on white, named after the gem
+  ///
+  /// In en, this message translates to:
+  /// **'Pearl'**
+  String get appIconPearl;
+
+  /// Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights
+  ///
+  /// In en, this message translates to:
+  /// **'Aurora'**
+  String get appIconAurora;
+
+  /// Name of an app icon with a white logo on deep purple, like the sky after sunset
+  ///
+  /// In en, this message translates to:
+  /// **'Dusk'**
+  String get appIconDusk;
+
+  /// Name of an app icon with a gold to pink logo on warm black, like glowing coals
+  ///
+  /// In en, this message translates to:
+  /// **'Ember'**
+  String get appIconEmber;
+
+  /// Name of an app icon with a white logo on teal and cyan, like shallow tropical water
+  ///
+  /// In en, this message translates to:
+  /// **'Lagoon'**
+  String get appIconLagoon;
+
+  /// Name of an app icon with a gold logo on dark ink, meaning covered in gold
+  ///
+  /// In en, this message translates to:
+  /// **'Gilded'**
+  String get appIconGilded;
+
+  /// Name of an app icon drawing the logo as glowing pink and cyan neon tubes on black
+  ///
+  /// In en, this message translates to:
+  /// **'Neon'**
+  String get appIconNeon;
+
+  /// Name of an app icon with a silver logo on dark gray, named after the gray mineral
+  ///
+  /// In en, this message translates to:
+  /// **'Graphite'**
+  String get appIconGraphite;
+
+  /// Name of an app icon with a white logo on peach and pink, like flower petals
+  ///
+  /// In en, this message translates to:
+  /// **'Blossom'**
+  String get appIconBlossom;
+
+  /// Name of an app icon with a white logo under a navy night sky with stars
+  ///
+  /// In en, this message translates to:
+  /// **'Starlight'**
+  String get appIconStarlight;
+
+  /// Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon
+  ///
+  /// In en, this message translates to:
+  /// **'Moonfin will close to change its icon. Open it again from the new icon.'**
+  String get appIconAndroidCloses;
+
   /// Interface style option: follow the platform
   ///
   /// In en, this message translates to:
