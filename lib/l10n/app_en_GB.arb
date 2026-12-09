@@ -12923,5 +12923,13 @@
     "seriesStatusUnreleased": "Unreleased",
     "@seriesStatusUnreleased": {
         "description": "Series status badge for a series that hasn't started airing"
+    },
+    "appIconClassic": "Classic",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
+    },
+    "appIconAurora": "Aurora",
+    "@appIconAurora": {
+        "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
     }
 }
