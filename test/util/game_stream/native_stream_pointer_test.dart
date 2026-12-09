@@ -58,6 +58,27 @@ void main() {
       expect(sent, const ['m2,0,0,0,0,1', 'm2,10,-3,0,0,2']);
     });
 
+    test('a drag moves the cursor while a button is held', () {
+      router.route(mouseDown(Offset.zero, kPrimaryButton));
+      router.route(PointerMoveEvent(
+        position: const Offset(4, 5),
+        delta: const Offset(4, 5),
+        timeStamp: _t(),
+        kind: PointerDeviceKind.mouse,
+        buttons: kPrimaryButton,
+      ));
+      expect(sent.last, startsWith('m2,4,5,1,'));
+    });
+
+    test('a paused pointer sends nothing and lets go of held buttons', () {
+      router.route(mouseDown(Offset.zero, kPrimaryButton));
+      ptr.paused = true;
+      expect(sent.last, startsWith('m2,0,0,0,'));
+      final count = sent.length;
+      router.route(hover(const Offset(3, 3), const Offset(3, 3)));
+      expect(sent, hasLength(count));
+    });
+
     test('touch pointers are never forwarded', () {
       router.route(PointerDownEvent(
         position: Offset.zero,

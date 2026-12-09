@@ -114,6 +114,12 @@ void main() {
           isA<UnparsableLine>());
       expect(parseLine('7 not-json-at-all'), isA<UnparsableLine>());
       expect(parseLine('7 {}'), isA<UnparsableLine>());
+      expect(parseLine('SESSION_OK'), isA<UnparsableLine>());
+      expect(parseLine('RESUMED '), isA<UnparsableLine>());
+      expect(parseLine('7 {"sdp":{"type":1,"sdp":"x"}}'),
+          isA<UnparsableLine>());
+      expect(parseLine('7 {"ice":{"candidate":5,"sdpMid":"0"}}'),
+          isA<UnparsableLine>());
     });
   });
 
