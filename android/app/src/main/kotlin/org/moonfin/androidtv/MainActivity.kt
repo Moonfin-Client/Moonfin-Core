@@ -99,6 +99,7 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
     private var castStatusListener: SessionManagerListener<CastSession>? = null
     // The TV UI has no cast buttons, so a TV never starts the Cast SDK.
     private val castSdkEnabled by lazy { !isTelevision(this) }
+    private val remapsRemoteOk by lazy { isTelevision(this) }
     // The Cast SDK reports to Google once it starts, so it waits until it's needed.
     private var castStarted = false
     private val castPrefs by lazy { getSharedPreferences("moonfin_cast", Context.MODE_PRIVATE) }
@@ -966,7 +967,9 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         // pure dead work. The registration method itself stays: the plugin
         // casts this Activity to GamepadsCompatibleActivity and calls it
         // unconditionally, so the interface member must remain implemented.
-        return super.dispatchKeyEvent(ModifierScanCodePolicy.forFlutter(event))
+        return super.dispatchKeyEvent(
+            RemoteOkKeyPolicy.forFlutter(ModifierScanCodePolicy.forFlutter(event), remapsRemoteOk),
+        )
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
