@@ -14168,5 +14168,9 @@
     "appIconAurora": "Zorza",
     "@appIconAurora": {
         "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
+    },
+    "animeMarkerSubbedShort": "Napisy",
+    "@animeMarkerSubbedShort": {
+        "description": "Short form of the Subbed badge"
     }
 }
