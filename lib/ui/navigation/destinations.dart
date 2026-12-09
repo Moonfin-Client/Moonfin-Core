@@ -75,6 +75,10 @@ class Destinations {
   static const watchParty = '/watch-party';
   static const search = '/search';
 
+  /// Search itself, for when My Shows stands in for it in Kids Mode.
+  static const searchTyping = '/search?typing=1';
+  static const searchVoice = '/search?typing=1&voice=1';
+
   // Browsing
   static const libraryBrowse = '/library/:libraryId';
   static const allGenres = '/genres';
@@ -86,6 +90,11 @@ class Destinations {
 
   /// The notification history. A quiet hours summary push opens it.
   static const notifications = '/notifications';
+  static const kidsAsk = '/kids-ask/:id';
+
+  static const kidsShows = '/kids/shows';
+  static const kidsMovies = '/kids/movies';
+  static const kidsGames = '/kids/games';
 
   static const folderBrowse = '/folder/:folderId';
   static const collectionBrowse = '/collection/:collectionId';

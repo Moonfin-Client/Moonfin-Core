@@ -39,6 +39,7 @@ import '../../../data/services/user_data_sync.dart';
 import '../../../data/services/youtube_stream_resolver.dart';
 import '../../../data/services/connectivity_service.dart';
 import '../../../data/services/log_service.dart';
+import '../../../data/utils/kids_shows.dart';
 import '../../../data/utils/media_type_badges.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../playback/appletv_preview_player.dart';
@@ -237,6 +238,7 @@ class _HomeShellState extends State<_HomeShell>
   bool _lastRadarrCalendarHideDownloaded = true;
   bool _lastSonarrCalendarHideDownloaded = true;
   DateFormatSetting? _lastDateFormat;
+  bool _lastKidsMode = false;
 
   static const _selectionDelay = Duration(milliseconds: 150);
   static const _backdropDelay = Duration(milliseconds: 200);
@@ -287,6 +289,7 @@ class _HomeShellState extends State<_HomeShell>
     _lastRadarrCalendarHideDownloaded = _userPrefs.get(UserPreferences.radarrCalendarHideDownloaded);
     _lastSonarrCalendarHideDownloaded = _userPrefs.get(UserPreferences.sonarrCalendarHideDownloaded);
     _lastDateFormat = _userPrefs.get(UserPreferences.dateFormat);
+    _lastKidsMode = _userPrefs.get(UserPreferences.kidsModeEnabled);
 
     _pluginSyncService.addListener(_onPluginSyncChanged);
     _userPrefs.addListener(_onPrefsChanged);
@@ -468,6 +471,7 @@ class _HomeShellState extends State<_HomeShell>
     final currentRadarrHideDownloaded = _userPrefs.get(UserPreferences.radarrCalendarHideDownloaded);
     final currentSonarrHideDownloaded = _userPrefs.get(UserPreferences.sonarrCalendarHideDownloaded);
     final currentDateFormat = _userPrefs.get(UserPreferences.dateFormat);
+    final currentKidsMode = _userPrefs.get(UserPreferences.kidsModeEnabled);
 
     if (currentJson != _lastSectionsJson ||
         currentMultiServer != _lastMultiServer ||
@@ -485,7 +489,8 @@ class _HomeShellState extends State<_HomeShell>
         currentShowSonarrDate != _lastSonarrCalendarShowDate ||
         currentRadarrHideDownloaded != _lastRadarrCalendarHideDownloaded ||
         currentSonarrHideDownloaded != _lastSonarrCalendarHideDownloaded ||
-        currentDateFormat != _lastDateFormat) {
+        currentDateFormat != _lastDateFormat ||
+        currentKidsMode != _lastKidsMode) {
       _lastSectionsJson = currentJson;
       _lastMultiServer = currentMultiServer;
       _lastMergeLibraries = currentMergeLibraries;
@@ -503,6 +508,7 @@ class _HomeShellState extends State<_HomeShell>
       _lastRadarrCalendarHideDownloaded = currentRadarrHideDownloaded;
       _lastSonarrCalendarHideDownloaded = currentSonarrHideDownloaded;
       _lastDateFormat = currentDateFormat;
+      _lastKidsMode = currentKidsMode;
 
       _viewModel.refresh();
     }
@@ -5970,6 +5976,12 @@ class _ContentRowsState extends State<_ContentRows>
     final squarePosterSide = _squarePosterSide(posterSize);
     final headroom = _focusHeadroom(squarePosterSide, cardExpansion);
     final rowHeight = squarePosterSide + (56 * metadataScale) + headroom;
+    // A Kids Mode tile is a screen rather than a library, so it has no menu.
+    void libraryMenu(AggregatedItem item) {
+      if (kidsTileRoute(item) != null) return;
+      showContextMenu(context, item, onChanged: () => setState(() {}));
+    }
+
     return _buildTitledRow(
       key: _rowContainerKey(rowIndex),
       title: _localizedRowTitle(row, l10n),
@@ -6004,8 +6016,7 @@ class _ContentRowsState extends State<_ContentRows>
           ),
           onLeftEdge: _onRowLeftEdge,
           onTap: (_, item) => _navigateToLibrary(context, item),
-          onLongPress: (_, item) =>
-              showContextMenu(context, item, onChanged: () => setState(() {})),
+          onLongPress: (_, item) => libraryMenu(item),
           itemBuilder: (ctx, item, idx, isFocused) {
             final collectionType =
                 (item.rawData['CollectionType'] as String? ?? '').toLowerCase();
@@ -6025,16 +6036,8 @@ class _ContentRowsState extends State<_ContentRows>
                   cardFocusExpansion: cardExpansion,
                   externalIsFocused: isFocused,
                   onTap: () => _navigateToLibrary(context, item),
-                  onLongPress: () => showContextMenu(
-                    context,
-                    item,
-                    onChanged: () => setState(() {}),
-                  ),
-                  onSecondaryTap: () => showContextMenu(
-                    context,
-                    item,
-                    onChanged: () => setState(() {}),
-                  ),
+                  onLongPress: () => libraryMenu(item),
+                  onSecondaryTap: () => libraryMenu(item),
                 ),
               ),
             );
@@ -7100,6 +7103,7 @@ class _ContentRowsState extends State<_ContentRows>
       'livetv' => Icons.live_tv,
       'playlists' => Icons.playlist_play,
       'boxsets' => Icons.collections_bookmark,
+      'games' => gameLibraryIcon,
       _ => Icons.folder_rounded,
     };
   }
@@ -7279,6 +7283,10 @@ class _ContentRowsState extends State<_ContentRows>
   );
 
   static void _navigateToLibrary(BuildContext context, AggregatedItem item) {
+    if (kidsTileRoute(item) case final route?) {
+      context.push(route);
+      return;
+    }
     // Game libraries route to the EmulatorJS browser, everything else by its
     // collection type. Shared with the sidebar, toolbar and bottom nav.
     context.push(libraryRoute(

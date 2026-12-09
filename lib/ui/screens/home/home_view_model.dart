@@ -17,6 +17,7 @@ import '../../../data/models/aggregated_library.dart';
 import '../../../data/models/home_row.dart';
 import '../../../data/repositories/multi_server_repository.dart';
 import '../../../data/repositories/user_views_repository.dart';
+import '../../../data/utils/kids_shows.dart';
 import '../../../data/utils/latest_media_row_normalizer.dart';
 import '../../../data/services/connectivity_service.dart';
 import '../../../data/services/home_row_cache_store.dart';
@@ -56,6 +57,7 @@ import '../../../util/seasonal_country.dart';
 import '../../../util/seerr_genre_art.dart';
 import '../../util/home_row_title_localizer.dart';
 import '../../navigation/app_router.dart' show PlayerRouteObserver;
+import '../../navigation/destinations.dart';
 
 class HomeViewModel extends ChangeNotifier {
   /// Cards in a merged row, matching what a single library row shows.
@@ -214,11 +216,12 @@ class HomeViewModel extends ChangeNotifier {
     final multiServer = _prefs.get(UserPreferences.enableMultiServerLibraries);
     final merge = _prefs.effectiveMergeContinueWatchingNextUp;
     final blocked = _prefs.get(UserPreferences.blockedParentalRatings);
+    final kids = _prefs.get(UserPreferences.kidsModeEnabled);
     // Offline rows are cached separately so cached online rows never hydrate
     // an offline home (and vice versa).
     final offline = _isOffline;
     final shape = RowDataSource.fieldShapeToken;
-    return '$_serverId|$userId|$sections|$multiServer|$merge|$blocked|offline:$offline|fields:$shape';
+    return '$_serverId|$userId|$sections|$multiServer|$merge|$blocked|kids:$kids|offline:$offline|fields:$shape';
   }
 
   /// Called again when the resume and next up rows refresh on their own, or
@@ -1801,6 +1804,9 @@ class HomeViewModel extends ChangeNotifier {
                 ),
         ];
       case HomeSectionType.libraryButtons:
+        if (_prefs.get(UserPreferences.kidsModeEnabled)) {
+          return [await _loadKidsTiles()];
+        }
         return [
           _multiServerEnabled
               ? await _multiServerRepo.getAggregatedLibraryTiles(
@@ -2052,18 +2058,21 @@ class HomeViewModel extends ChangeNotifier {
       await GetIt.instance<GameLibraryRegistry>().refresh();
     }
 
+    bool isGames(AggregatedLibrary lib) =>
+        isGameLibrary(lib.id, lib.collectionType, lib.name);
+
+    // In Kids Mode games are only reachable through My Games.
+    final kidsMode = _prefs.get(UserPreferences.kidsModeEnabled);
     final filteredViews = views.where((lib) {
       final collectionType = lib.collectionType.toLowerCase();
       if (collectionType == 'playlists' ||
           collectionType == 'boxsets' ||
-          collectionType == 'livetv') {
+          collectionType == 'livetv' ||
+          (kidsMode && isGames(lib))) {
         return false;
       }
       return !latestExcludes.contains(lib.id);
     }).toList();
-
-    bool isGames(AggregatedLibrary lib) =>
-        isGameLibrary(lib.id, lib.collectionType, lib.name);
 
     Future<HomeRow?> rowFor(AggregatedLibrary lib) async {
       try {
@@ -2143,6 +2152,46 @@ class HomeViewModel extends ChangeNotifier {
       ...mergedRows,
       ...(await gameRows).whereType<HomeRow>().where((row) => row.items.isNotEmpty),
     ];
+  }
+
+  static const _kidsTilesRowId = 'kidsTiles';
+
+  /// Kids Mode's way in, in place of My Media: My Shows, My Movies, and My
+  /// Games when the account can open a game library.
+  Future<HomeRow> _loadKidsTiles() async {
+    final l10n = currentAppLocalizations();
+    var games = false;
+    try {
+      games = (await _client.gamesApi?.getLibraries())?.isNotEmpty ?? false;
+    } catch (_) {}
+    final items = [
+      kidsTile(
+        Destinations.kidsShows,
+        l10n.kidsShowsTitle,
+        'tvshows',
+        _serverId,
+      ),
+      kidsTile(
+        Destinations.kidsMovies,
+        l10n.kidsMoviesTitle,
+        'movies',
+        _serverId,
+      ),
+      if (games)
+        kidsTile(
+          Destinations.kidsGames,
+          l10n.kidsGamesTitle,
+          'games',
+          _serverId,
+        ),
+    ];
+    return HomeRow(
+      id: _kidsTilesRowId,
+      title: '',
+      items: items,
+      rowType: HomeRowType.libraryTilesSmall,
+      totalCount: items.length,
+    );
   }
 
   /// A game library's recent row comes from Moonbase, since the server
@@ -2313,9 +2362,10 @@ class HomeViewModel extends ChangeNotifier {
           isLoading: true,
         );
       case HomeSectionType.libraryButtons:
+        final kids = _prefs.get(UserPreferences.kidsModeEnabled);
         return HomeRow(
-          id: 'libraryTilesSmall',
-          title: l10n.myMedia,
+          id: kids ? _kidsTilesRowId : 'libraryTilesSmall',
+          title: kids ? '' : l10n.myMedia,
           rowType: HomeRowType.libraryTilesSmall,
           isLoading: true,
         );

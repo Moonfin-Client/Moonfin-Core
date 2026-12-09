@@ -2043,6 +2043,20 @@ class PluginSyncService extends ChangeNotifier {
       for (final field in syncedFields) {
         _applySyncedField(resolved, field);
       }
+      // An admin clearing a list sends no key at all, and the device never
+      // pushes its own, so a missing key has to clear the copy here.
+      for (final (key, pref) in [
+        ('kidsModeShowIds', UserPreferences.kidsModeShowIds),
+        ('kidsModeMovieIds', UserPreferences.kidsModeMovieIds),
+        ('kidsModeGameIds', UserPreferences.kidsModeGameIds),
+      ]) {
+        if (resolved[key] is! List) _storeSynced(pref, '');
+      }
+      final grownUps = resolved['kidsModeGrownUps'];
+      _storeSynced(
+        UserPreferences.kidsModeGrownUps,
+        grownUps is List && grownUps.isNotEmpty ? jsonEncode(grownUps) : '',
+      );
     }
 
     _applySinceYouWatchedNumRows(resolved);

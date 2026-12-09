@@ -57,12 +57,16 @@ class SearchScreen extends StatefulWidget {
   /// when it has request results.
   final bool preferRequests;
 
+  /// Starts listening as soon as the screen opens, for Kids Mode's Say it.
+  final bool startVoice;
+
   const SearchScreen({
     super.key,
     this.initialQuery,
     this.scopedLibraryId,
     this.remoteSearch,
     this.preferRequests = false,
+    this.startVoice = false,
   });
 
   @override
@@ -151,6 +155,12 @@ class _SearchScreenState extends State<SearchScreen>
     _searchFocus.addListener(_onFocusChanged);
     _searchInputFocus.addListener(_onFocusChanged);
     _voiceController.addListener(_onVoiceControllerChanged);
+
+    if (widget.startVoice) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _toggleVoiceSearch();
+      });
+    }
 
     if (widget.remoteSearch != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1100,7 +1110,11 @@ class _SearchScreenState extends State<SearchScreen>
       ),
     );
 
-    return RequestInitialFocus(targetNode: _fieldNode, child: scaffold);
+    // Listening from the start lands on the mic, so no keyboard comes up.
+    return RequestInitialFocus(
+      targetNode: widget.startVoice ? _voiceFocus : _fieldNode,
+      child: scaffold,
+    );
   }
 
   Widget _buildBody() {

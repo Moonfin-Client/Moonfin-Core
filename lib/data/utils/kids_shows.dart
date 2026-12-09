@@ -1,0 +1,188 @@
+import 'dart:math' show min;
+
+import 'package:server_core/server_core.dart';
+
+import '../../util/game_library.dart';
+import '../models/aggregated_item.dart';
+import 'blocked_ratings.dart';
+
+/// A Kids Mode Home tile that opens [route] instead of a library.
+/// [collectionType] picks its icon the way a library's type does.
+AggregatedItem kidsTile(
+  String route,
+  String name,
+  String collectionType,
+  String serverId,
+) => AggregatedItem(
+  id: route,
+  serverId: serverId,
+  rawData: {
+    'Id': route,
+    'Name': name,
+    'CollectionType': collectionType,
+    'KidsRoute': route,
+  },
+);
+
+/// The screen a Kids Mode Home tile opens, or null for a real library.
+String? kidsTileRoute(AggregatedItem item) =>
+    item.rawData['KidsRoute'] as String?;
+
+const _idsPerRequest = 100;
+
+/// The items of [type] an admin picked for a Kids Mode screen, or every one the
+/// account can see when nobody picked any, with blocked ratings dropped.
+Future<List<AggregatedItem>> _loadPicked(
+  MediaServerClient client,
+  List<String> pickedIds,
+  String type,
+) async {
+  // The ids go in the URL, and a few hundred of them run past the longest
+  // request line a server takes.
+  final batches = pickedIds.isEmpty
+      ? const <List<String>?>[null]
+      : [
+          for (var i = 0; i < pickedIds.length; i += _idsPerRequest)
+            pickedIds.sublist(i, min(i + _idsPerRequest, pickedIds.length)),
+        ];
+  final responses = await Future.wait([
+    for (final ids in batches)
+      client.itemsApi.getItems(
+        ids: ids,
+        includeItemTypes: [type],
+        recursive: true,
+        sortBy: 'SortName',
+        sortOrder: 'Ascending',
+        // With nothing picked, anything past 500 titles is left out.
+        limit: 500,
+        enableImageTypes: 'Primary',
+        imageTypeLimit: 1,
+        enableUserData: true,
+        enableTotalRecordCount: false,
+      ),
+  ]);
+  final items = [
+    for (final response in responses)
+      for (final raw
+          in (response['Items'] as List? ?? const [])
+              .cast<Map<String, dynamic>>())
+        AggregatedItem(
+          id: raw['Id']?.toString() ?? '',
+          serverId: client.baseUrl,
+          rawData: raw,
+        ),
+  ];
+  if (batches.length > 1) {
+    items.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  }
+  return withoutBlockedItems(items);
+}
+
+/// The shows for Kids Mode's My Shows screen, the most watched first.
+Future<List<AggregatedItem>> loadKidsShows(
+  MediaServerClient client,
+  List<String> pickedIds,
+) async {
+  final shows = await _loadPicked(client, pickedIds, 'Series');
+  if (shows.length < 2) return shows;
+
+  // A series has no play count of its own, so its recently played episodes
+  // stand in for how much it gets watched.
+  try {
+    final played = await client.itemsApi.getItems(
+      includeItemTypes: const ['Episode'],
+      recursive: true,
+      filters: const ['IsPlayed'],
+      sortBy: 'DatePlayed',
+      sortOrder: 'Descending',
+      limit: 300,
+      enableUserData: true,
+      enableTotalRecordCount: false,
+    );
+    return mostWatchedFirst(
+      shows,
+      (played['Items'] as List? ?? const []).cast<Map<String, dynamic>>(),
+    );
+  } catch (_) {
+    return shows;
+  }
+}
+
+/// [shows] ordered by how often [playedEpisodes] were played, highest first.
+List<AggregatedItem> mostWatchedFirst(
+  List<AggregatedItem> shows,
+  List<Map<String, dynamic>> playedEpisodes,
+) {
+  final plays = <String, int>{};
+  for (final episode in playedEpisodes) {
+    final seriesId = episode['SeriesId']?.toString();
+    if (seriesId == null || seriesId.isEmpty) continue;
+    final count = (episode['UserData'] as Map?)?['PlayCount'];
+    plays[seriesId] =
+        (plays[seriesId] ?? 0) + (count is int && count > 1 ? count : 1);
+  }
+  return _byPlays(shows, plays);
+}
+
+/// The movies for Kids Mode's My Movies screen, the most played first.
+Future<List<AggregatedItem>> loadKidsMovies(
+  MediaServerClient client,
+  List<String> pickedIds,
+) async => mostPlayedFirst(await _loadPicked(client, pickedIds, 'Movie'));
+
+/// [movies] ordered by their own play counts, highest first.
+List<AggregatedItem> mostPlayedFirst(List<AggregatedItem> movies) => _byPlays(
+  movies,
+  {
+    for (final movie in movies)
+      if ((movie.rawData['UserData'] as Map?)?['PlayCount'] case final int count)
+        movie.id: count,
+  },
+);
+
+/// [items] with the highest [plays] first. Items with no plays keep their
+/// order after the rest.
+List<AggregatedItem> _byPlays(
+  List<AggregatedItem> items,
+  Map<String, int> plays,
+) {
+  final ranked = items.indexed.toList()
+    ..sort((a, b) {
+      final byPlays = (plays[b.$2.id] ?? 0).compareTo(plays[a.$2.id] ?? 0);
+      return byPlays != 0 ? byPlays : a.$1.compareTo(b.$1);
+    });
+  return [for (final entry in ranked) entry.$2];
+}
+
+/// A game on Kids Mode's My Games screen and the library it lives in.
+typedef KidsGame = ({String libraryId, GameSummary game, String title});
+
+/// The games for My Games: the ones an admin picked, or every game in the game
+/// libraries the account can open when nobody picked any, by title.
+Future<List<KidsGame>> loadKidsGames(
+  GamesApi gamesApi,
+  List<String> pickedIds,
+) async {
+  final picked = pickedIds.toSet();
+  final libraries = await gamesApi.getLibraries();
+  final perLibrary = await Future.wait([
+    for (final library in libraries)
+      gamesApi
+          .getGames(library.id)
+          .then(
+            (games) => [
+              for (final game in games)
+                if (picked.isEmpty || picked.contains(game.id))
+                  (
+                    libraryId: library.id,
+                    game: game,
+                    title: gameHeadlineTitle(game.title, game.fileName),
+                  ),
+            ],
+          )
+          .catchError((Object _) => <KidsGame>[]),
+  ]);
+  return [for (final games in perLibrary) ...games]..sort(
+    (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+  );
+}

@@ -20914,6 +20914,150 @@ abstract class AppLocalizations {
   /// **'Enter your PIN to restore the full app'**
   String get kidsModeExitSubtitle;
 
+  /// Shown when Exit Kids Mode is picked but no PIN was ever saved on this device
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.'**
+  String get kidsModeNoPin;
+
+  /// Kids Mode Home tile and the title of its screen, which shows every allowed show as a big round picture. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'My Shows'**
+  String get kidsShowsTitle;
+
+  /// Kids Mode button that starts voice search. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Say it'**
+  String get kidsShowsSayIt;
+
+  /// Kids Mode button that opens search with a keyboard. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Spell it'**
+  String get kidsShowsSpellIt;
+
+  /// Shown on the Kids Mode My Shows screen when there are no shows to show
+  ///
+  /// In en, this message translates to:
+  /// **'No shows here yet'**
+  String get kidsShowsEmpty;
+
+  /// Kids Mode Home tile and the title of its screen, which shows every allowed movie as a big round picture. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'My Movies'**
+  String get kidsMoviesTitle;
+
+  /// Shown on the Kids Mode My Movies screen when there are no movies to show
+  ///
+  /// In en, this message translates to:
+  /// **'No movies here yet'**
+  String get kidsMoviesEmpty;
+
+  /// Kids Mode Home tile and the title of its screen, which shows the retro games the child may play. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'My Games'**
+  String get kidsGamesTitle;
+
+  /// Shown on the Kids Mode My Games screen when there are no games to show
+  ///
+  /// In en, this message translates to:
+  /// **'No games here yet'**
+  String get kidsGamesEmpty;
+
+  /// Kids Mode entry that asks grown-ups to turn Kids Mode off. {names} is a list of titles like Mom or Dad. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Ask {names}'**
+  String kidsModeAsk(String names);
+
+  /// Explanation under the Ask entry in Kids Mode
+  ///
+  /// In en, this message translates to:
+  /// **'Sends them a message to turn off Kids Mode'**
+  String get kidsModeAskSubtitle;
+
+  /// Joins the last grown-up title onto the list in Ask Mom or Dad. {first} is one title or a comma separated list of them, {last} is the final title
+  ///
+  /// In en, this message translates to:
+  /// **'{first} or {last}'**
+  String kidsModeAskOr(String first, String last);
+
+  /// Shown while Kids Mode waits on a grown-up's answer. {names} is a list of titles like Mom or Dad. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {names} to answer'**
+  String kidsModeAskWaiting(String names);
+
+  /// Shown when a grown-up approves leaving Kids Mode. {title} is what the child calls them, like Mom. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'{title} said yes'**
+  String kidsModeAskYes(String title);
+
+  /// Shown when a grown-up denies leaving Kids Mode. {title} is what the child calls them, like Dad. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'{title} said not now'**
+  String kidsModeAskNo(String title);
+
+  /// Shown when an ask to leave Kids Mode ran out without an answer. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody answered. You can ask again later.'**
+  String get kidsModeAskEnded;
+
+  /// Shown when the ask to leave Kids Mode couldn't reach the server. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'The message didn\'t go through. Try again.'**
+  String get kidsModeAskFailed;
+
+  /// Heading on a grown-up's device when a child asks to leave Kids Mode. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to leave Kids Mode'**
+  String kidsAskTitle(String name);
+
+  /// Explanation on a grown-up's device under the ask to leave Kids Mode. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'Approving turns off Kids Mode on the device {name} is using.'**
+  String kidsAskBody(String name);
+
+  /// Shown on a grown-up's device after approving a child's ask. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'Kids Mode is turning off for {name}'**
+  String kidsAskApproved(String name);
+
+  /// Shown on a grown-up's device after denying a child's ask. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'Kids Mode stays on for {name}'**
+  String kidsAskDenied(String name);
+
+  /// Shown when another grown-up answered the ask first. {title} is what the child calls them, like Mom
+  ///
+  /// In en, this message translates to:
+  /// **'{title} already answered'**
+  String kidsAskAlreadyAnswered(String title);
+
+  /// Shown when a child's ask to leave Kids Mode expired or can't be found
+  ///
+  /// In en, this message translates to:
+  /// **'This ask has ended'**
+  String get kidsAskGone;
+
+  /// Shown instead of Approve and Deny when the device that opened a child's ask is itself in Kids Mode
+  ///
+  /// In en, this message translates to:
+  /// **'This device is in Kids Mode, so a grown-up has to answer on their own device.'**
+  String get kidsAskInKidsMode;
+
   /// Shown in the PIN dialog when a link asks to switch to another user while Kids Mode is on. {name} is the user being switched to
   ///
   /// In en, this message translates to:

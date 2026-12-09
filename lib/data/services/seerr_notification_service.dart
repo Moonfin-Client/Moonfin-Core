@@ -9,6 +9,7 @@ import '../../ui/navigation/app_router.dart';
 import '../../ui/navigation/destinations.dart';
 import '../../ui/widgets/floating_notification.dart';
 import '../../util/platform_detection.dart';
+import 'kids_ask.dart';
 import 'local_notification_bootstrap.dart';
 import 'plugin_sync_service.dart';
 import 'push_messaging_service.dart';
@@ -126,6 +127,8 @@ class SeerrNotificationService {
   }) {
     final target = route.trim();
     final asRequest = isRequest && requestId != null && requestId.isNotEmpty;
+    // Android pushes carry no request id, so the route is what marks an ask.
+    if (target.startsWith('/kids-ask/') && deviceInKidsMode()) return;
 
     // Mobile shows the OS notification alongside the in-app banner; other
     // platforms only get the banner.

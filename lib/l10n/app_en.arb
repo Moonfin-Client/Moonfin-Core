@@ -11435,6 +11435,155 @@
   "@kidsModeExitSubtitle": {
     "description": "Explanation under the Exit Kids Mode entry"
   },
+  "kidsModeNoPin": "There's no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app's data turns it off.",
+  "@kidsModeNoPin": {
+    "description": "Shown when Exit Kids Mode is picked but no PIN was ever saved on this device"
+  },
+  "kidsShowsTitle": "My Shows",
+  "@kidsShowsTitle": {
+    "description": "Kids Mode Home tile and the title of its screen, which shows every allowed show as a big round picture. Written for a young child"
+  },
+  "kidsShowsSayIt": "Say it",
+  "@kidsShowsSayIt": {
+    "description": "Kids Mode button that starts voice search. Written for a young child"
+  },
+  "kidsShowsSpellIt": "Spell it",
+  "@kidsShowsSpellIt": {
+    "description": "Kids Mode button that opens search with a keyboard. Written for a young child"
+  },
+  "kidsShowsEmpty": "No shows here yet",
+  "@kidsShowsEmpty": {
+    "description": "Shown on the Kids Mode My Shows screen when there are no shows to show"
+  },
+  "kidsMoviesTitle": "My Movies",
+  "@kidsMoviesTitle": {
+    "description": "Kids Mode Home tile and the title of its screen, which shows every allowed movie as a big round picture. Written for a young child"
+  },
+  "kidsMoviesEmpty": "No movies here yet",
+  "@kidsMoviesEmpty": {
+    "description": "Shown on the Kids Mode My Movies screen when there are no movies to show"
+  },
+  "kidsGamesTitle": "My Games",
+  "@kidsGamesTitle": {
+    "description": "Kids Mode Home tile and the title of its screen, which shows the retro games the child may play. Written for a young child"
+  },
+  "kidsGamesEmpty": "No games here yet",
+  "@kidsGamesEmpty": {
+    "description": "Shown on the Kids Mode My Games screen when there are no games to show"
+  },
+  "kidsModeAsk": "Ask {names}",
+  "@kidsModeAsk": {
+    "description": "Kids Mode entry that asks grown-ups to turn Kids Mode off. {names} is a list of titles like Mom or Dad. Written for a young child",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsModeAskSubtitle": "Sends them a message to turn off Kids Mode",
+  "@kidsModeAskSubtitle": {
+    "description": "Explanation under the Ask entry in Kids Mode"
+  },
+  "kidsModeAskOr": "{first} or {last}",
+  "@kidsModeAskOr": {
+    "description": "Joins the last grown-up title onto the list in Ask Mom or Dad. {first} is one title or a comma separated list of them, {last} is the final title",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsModeAskWaiting": "Waiting for {names} to answer",
+  "@kidsModeAskWaiting": {
+    "description": "Shown while Kids Mode waits on a grown-up's answer. {names} is a list of titles like Mom or Dad. Written for a young child",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsModeAskYes": "{title} said yes",
+  "@kidsModeAskYes": {
+    "description": "Shown when a grown-up approves leaving Kids Mode. {title} is what the child calls them, like Mom. Written for a young child",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsModeAskNo": "{title} said not now",
+  "@kidsModeAskNo": {
+    "description": "Shown when a grown-up denies leaving Kids Mode. {title} is what the child calls them, like Dad. Written for a young child",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsModeAskEnded": "Nobody answered. You can ask again later.",
+  "@kidsModeAskEnded": {
+    "description": "Shown when an ask to leave Kids Mode ran out without an answer. Written for a young child"
+  },
+  "kidsModeAskFailed": "The message didn't go through. Try again.",
+  "@kidsModeAskFailed": {
+    "description": "Shown when the ask to leave Kids Mode couldn't reach the server. Written for a young child"
+  },
+  "kidsAskTitle": "{name} wants to leave Kids Mode",
+  "@kidsAskTitle": {
+    "description": "Heading on a grown-up's device when a child asks to leave Kids Mode. {name} is the child's user name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskBody": "Approving turns off Kids Mode on the device {name} is using.",
+  "@kidsAskBody": {
+    "description": "Explanation on a grown-up's device under the ask to leave Kids Mode. {name} is the child's user name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskApproved": "Kids Mode is turning off for {name}",
+  "@kidsAskApproved": {
+    "description": "Shown on a grown-up's device after approving a child's ask. {name} is the child's user name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskDenied": "Kids Mode stays on for {name}",
+  "@kidsAskDenied": {
+    "description": "Shown on a grown-up's device after denying a child's ask. {name} is the child's user name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskAlreadyAnswered": "{title} already answered",
+  "@kidsAskAlreadyAnswered": {
+    "description": "Shown when another grown-up answered the ask first. {title} is what the child calls them, like Mom",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskGone": "This ask has ended",
+  "@kidsAskGone": {
+    "description": "Shown when a child's ask to leave Kids Mode expired or can't be found"
+  },
+  "kidsAskInKidsMode": "This device is in Kids Mode, so a grown-up has to answer on their own device.",
+  "@kidsAskInKidsMode": {
+    "description": "Shown instead of Approve and Deny when the device that opened a child's ask is itself in Kids Mode"
+  },
   "kidsModePinToSwitchUser": "Enter the Kids Mode PIN to switch to {name}",
   "@kidsModePinToSwitchUser": {
     "description": "Shown in the PIN dialog when a link asks to switch to another user while Kids Mode is on. {name} is the user being switched to",

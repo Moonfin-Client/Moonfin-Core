@@ -19,6 +19,7 @@ import '../../../data/repositories/poster_badge_repository.dart';
 import '../../../data/services/achievements_service.dart';
 import '../../../data/services/auto_download_service.dart';
 import '../../../data/services/moonbase_endpoint.dart';
+import '../../../data/services/kids_ask.dart';
 import '../../../data/services/plugin_sync_service.dart';
 import '../../../data/services/custom_external_lists_service.dart';
 import '../../../data/services/topshelf_service.dart';
@@ -52,6 +53,7 @@ import '../../../util/pin_code_util.dart';
 import '../../../util/personal_rating_intervals.dart';
 import '../../../util/signed_in_server_features.dart';
 import '../../widgets/pin_entry_dialog.dart';
+import '../../widgets/kids_ask_dialog.dart';
 import '../../widgets/app_update_dialog.dart';
 
 import '../../../auth/store/authentication_preferences.dart';
@@ -322,26 +324,68 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
   /// Turns Kids Mode off once the PIN checks out. The PIN is the whole
   /// boundary, so a missing one leaves the mode on rather than opening it up.
   Future<void> _exitKidsMode(BuildContext context) async {
-    final prefs = GetIt.instance<UserPreferences>();
     final userId = GetIt.instance<SessionRepository>().activeUserId ?? '';
     final pin = PinCodeUtil.kidsMode(GetIt.instance<PreferenceStore>(), userId);
 
-    if (pin.isPinEnabled) {
-      final verified = await PinEntryDialog.show(
-        context,
-        mode: PinEntryMode.verify,
-        onVerify: pin.verifyPin,
-        onFailedAttempt: pin.registerFailedAttempt,
-        lockoutRemaining: () => pin.lockoutRemaining,
+    if (!pin.isPinEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).kidsModeNoPin)),
       );
-      if (!verified) return;
+      return;
     }
+    final verified = await PinEntryDialog.show(
+      context,
+      mode: PinEntryMode.verify,
+      onVerify: pin.verifyPin,
+      onFailedAttempt: pin.registerFailedAttempt,
+      lockoutRemaining: () => pin.lockoutRemaining,
+    );
+    if (!verified) return;
+    await _turnOffKidsMode(pin);
+  }
 
-    await prefs.set(UserPreferences.kidsModeEnabled, false);
+  Future<void> _turnOffKidsMode(PinCodeUtil pin) async {
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.kidsModeEnabled,
+      false,
+    );
     // The PIN belonged to this stretch of the mode. Clearing it means the next
     // time Kids Mode goes on, someone picks a code for it rather than a
     // forgotten one still quietly being the way out.
     await pin.removePin();
+  }
+
+  /// The grown-ups a child can ask, on a server that can notify them.
+  List<String> _kidsAskTitles() {
+    final getIt = GetIt.instance;
+    if (!getIt.isRegistered<PluginSyncService>() ||
+        !getIt<PluginSyncService>().notificationCenter) {
+      return const [];
+    }
+    return kidsGrownUpTitles(
+      getIt<UserPreferences>().get(UserPreferences.kidsModeGrownUps),
+    );
+  }
+
+  Future<void> _askGrownUps(BuildContext context, List<String> titles) async {
+    final getIt = GetIt.instance;
+    final approvedBy = await KidsAskDialog.show(
+      context,
+      api: KidsAskApi(getIt<MediaServerClient>()),
+      profile: getIt<PluginSyncService>().syncProfile,
+      titles: titles,
+    );
+    if (approvedBy == null) return;
+    final userId = getIt<SessionRepository>().activeUserId ?? '';
+    await _turnOffKidsMode(
+      PinCodeUtil.kidsMode(getIt<PreferenceStore>(), userId),
+    );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).kidsModeAskYes(approvedBy)),
+      ),
+    );
   }
 
   void _closeSettingsPanel() {
@@ -562,6 +606,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     // Kids Mode leaves one entry standing. Hiding settings outright would
     // leave no way back, and a hidden gesture is worse than an obvious tile.
     if (kidsMode) {
+      final askTitles = _kidsAskTitles();
       return [
         _SettingsCategory(
           l10n.kidsMode,
@@ -569,6 +614,13 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
           () => _SettingsEntryListScreen(
             title: l10n.kidsMode,
             entries: [
+              if (askTitles.isNotEmpty)
+                _PanelEntry(
+                  icon: Icons.front_hand_outlined,
+                  title: l10n.kidsModeAsk(kidsGrownUpNames(askTitles, l10n)),
+                  subtitle: l10n.kidsModeAskSubtitle,
+                  onTap: () => unawaited(_askGrownUps(context, askTitles)),
+                ),
               _PanelEntry(
                 icon: Icons.lock_open,
                 title: l10n.kidsModeExit,

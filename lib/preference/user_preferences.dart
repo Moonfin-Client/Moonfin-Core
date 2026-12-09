@@ -825,6 +825,10 @@ class UserPreferences extends ChangeNotifier {
     'pref_glass_quality',
     'pref_oled_mode',
     'pref_kids_mode',
+    'pref_kids_mode_show_ids',
+    'pref_kids_mode_movie_ids',
+    'pref_kids_mode_game_ids',
+    'pref_kids_mode_grown_ups',
     // The other half of parental controls, kept beside Kids Mode because the
     // two get set together and have the same reason to be scoped.
     'blocked_ratings',
@@ -2219,6 +2223,34 @@ class UserPreferences extends ChangeNotifier {
   static final kidsModeEnabled = Preference(
     key: 'pref_kids_mode',
     defaultValue: false,
+  );
+
+  /// The shows a server admin picked for My Shows in Kids Mode, as comma
+  /// separated item ids. Empty shows every series the account can see.
+  static final kidsModeShowIds = Preference(
+    key: 'pref_kids_mode_show_ids',
+    defaultValue: '',
+  );
+
+  /// The movies a server admin picked for My Movies in Kids Mode, as comma
+  /// separated item ids. Empty shows every movie the account can see.
+  static final kidsModeMovieIds = Preference(
+    key: 'pref_kids_mode_movie_ids',
+    defaultValue: '',
+  );
+
+  /// The games a server admin picked for My Games in Kids Mode, as comma
+  /// separated game ids. Empty shows every game the account can open.
+  static final kidsModeGameIds = Preference(
+    key: 'pref_kids_mode_game_ids',
+    defaultValue: '',
+  );
+
+  /// Who a child in Kids Mode can ask to leave it, as the JSON list of
+  /// `{userId, title}` a server admin set. Empty hides the Ask button.
+  static final kidsModeGrownUps = Preference(
+    key: 'pref_kids_mode_grown_ups',
+    defaultValue: '',
   );
 
   /// Settled quality of the adaptive glass renderer from the last session.
@@ -4429,11 +4461,8 @@ class UserPreferences extends ChangeNotifier {
     );
   }
 
-  /// The only rows Kids Mode leaves standing: the way into the libraries, what
-  /// arrived in them lately, and what is part way through being watched.
-  ///
-  /// My Media rather than its small variant, since artwork is what a child
-  /// picks a library by.
+  /// The only rows Kids Mode leaves standing besides its own tiles: what
+  /// arrived lately and what is part way through being watched.
   ///
   /// An allow list rather than a block list, so a row added later stays hidden
   /// until someone decides a child should see it. Everything else pulls from
@@ -4445,7 +4474,6 @@ class UserPreferences extends ChangeNotifier {
   /// account turns up here too. Blocked ratings are what hold that back, and
   /// they're set apart from this mode.
   static const _kidsModeAllowedSections = <HomeSectionType>{
-    HomeSectionType.libraryTilesSmall,
     HomeSectionType.latestMedia,
     HomeSectionType.resume,
     HomeSectionType.nextUp,
@@ -4465,26 +4493,16 @@ class UserPreferences extends ChangeNotifier {
         )
         .toList();
 
-    // Kids Mode drops the libraries entry from the navbar, so My Media has to
-    // be on the home screen or there's no way into a library at all. It leads
-    // rather than sitting wherever the account had it, since everything else
-    // here is something to carry on with and the way in belongs above those.
-    final libraries = kept
-        .where((c) => c.type == HomeSectionType.libraryTilesSmall)
-        .toList();
-    final rest = kept
-        .where((c) => c.type != HomeSectionType.libraryTilesSmall)
-        .toList();
+    // In this mode the library buttons section carries the My Shows, My
+    // Movies and My Games tiles in place of My Media. The navbar has no
+    // libraries entry here, so the tiles are the way in and they lead.
     return [
-      if (libraries.isEmpty)
-        const HomeSectionConfig(
-          type: HomeSectionType.libraryTilesSmall,
-          enabled: true,
-          order: -1,
-        )
-      else
-        ...libraries,
-      ...rest,
+      const HomeSectionConfig(
+        type: HomeSectionType.libraryButtons,
+        enabled: true,
+        order: -1,
+      ),
+      ...kept,
     ];
   }
 
