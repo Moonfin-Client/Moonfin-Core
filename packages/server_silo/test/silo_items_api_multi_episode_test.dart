@@ -1,0 +1,85 @@
+import 'package:test/test.dart';
+
+import 'fixture_server.dart';
+import 'silo_test_client.dart';
+
+const _episode = 'episode-imdb-tt20859904-1-3';
+const _season = 'season-imdb-tt20859904-1';
+
+/// An episode's own detail: an E03-E04 file, with only the files' range.
+Map<String, dynamic> _detail() => {
+  'type': 'episode',
+  'content_id': _episode,
+  'series_id': 'series-imdb-tt20859904',
+  'season_number': 1,
+  'episode_number': 3,
+  'title': 'Boxed In',
+  'versions': [
+    {'id': 'v1', 'multi_episode_start': 3, 'multi_episode_end': 4},
+  ],
+};
+
+FixtureServer _server(List<Map<String, dynamic>> rows) => FixtureServer({
+  '/api/v2/catalog/items/$_episode': siloJson(_detail()),
+  '/api/v2/catalog/items/$_season/episodes': siloJson({'items': rows}),
+});
+
+void main() {
+  test(
+    'a folded episode takes its name and range from its season row',
+    () async {
+      final item = await siloTestClient(
+        _server([
+          {
+            'type': 'episode',
+            'content_id': _episode,
+            'season_number': 1,
+            'episode_number': 3,
+            'episode_number_end': 4,
+            'title': 'Boxed In',
+            'spanned_episodes': [
+              {
+                'content_id': 'episode-imdb-tt20859904-1-4',
+                'episode_number': 4,
+                'title': 'Beekeepers',
+              },
+            ],
+          },
+        ]),
+      ).itemsApi.getItem(_episode, fields: 'Overview');
+
+      expect(item['Name'], 'Boxed In / Beekeepers');
+      expect(item['IndexNumberEnd'], 4);
+    },
+  );
+
+  test('a row the list keeps unfolded drops the range', () async {
+    // E04 has a file of its own, so the list shows E3 and E4 apart.
+    final item = await siloTestClient(
+      _server([
+        {
+          'type': 'episode',
+          'content_id': _episode,
+          'season_number': 1,
+          'episode_number': 3,
+          'title': 'Boxed In',
+        },
+      ]),
+    ).itemsApi.getItem(_episode, fields: 'Overview');
+
+    expect(item['Name'], 'Boxed In');
+    expect(item, isNot(contains('IndexNumberEnd')));
+  });
+
+  test('an unreadable season list keeps the range of the files', () async {
+    final server = FixtureServer({
+      '/api/v2/catalog/items/$_episode': siloJson(_detail()),
+    });
+    final item = await siloTestClient(
+      server,
+    ).itemsApi.getItem(_episode, fields: 'Overview');
+
+    expect(item['Name'], 'Boxed In');
+    expect(item['IndexNumberEnd'], 4);
+  });
+}

@@ -864,7 +864,44 @@ class SiloItemsApi
     if (item['Type'] == 'Episode' && item['SeasonId'] == null) {
       await _addSeasonOf(item);
     }
+    if (item['Type'] == 'Episode' && item['IndexNumberEnd'] != null) {
+      await _matchSeasonRow(item);
+    }
     return _withKnownLibrary(item);
+  }
+
+  /// Takes a multi-episode file's range and name from its row in the season
+  /// list. An episode's own detail only has the range of its files, while
+  /// the list folds the later episodes into this row only when none of them
+  /// has a file of its own, and names the row after each episode it holds
+  /// ("Boxed In / Beekeepers"). Keeps what the detail said when the list
+  /// can't be read.
+  Future<void> _matchSeasonRow(Map<String, dynamic> episode) async {
+    final seasonId = episode['SeasonId'];
+    if (seasonId is! String) return;
+    try {
+      final rows = await _seasonEpisodesRaw(seasonId);
+      for (final raw in rows) {
+        if (siloIdOf(raw['content_id']) != episode['Id']) continue;
+        final row = siloItemToBaseItemDto(
+          Map<String, dynamic>.from(raw),
+          images: images,
+          type: 'episode',
+        );
+        if (row == null) return;
+        if (row['IndexNumberEnd'] case final end?) {
+          episode['IndexNumberEnd'] = end;
+        } else {
+          episode.remove('IndexNumberEnd');
+        }
+        if (row['Name'] case final String name when name.isNotEmpty) {
+          episode['Name'] = name;
+        }
+        return;
+      }
+    } on DioException {
+      return;
+    }
   }
 
   /// [itemId]'s detail as Silo answers it (`GET /catalog/items/{id}`, its
@@ -1279,21 +1316,26 @@ class SiloItemsApi
     return true;
   }
 
+  /// [seasonId]'s episode list as Silo answers it, a copy of its own.
+  Future<List<Map<String, dynamic>>> _seasonEpisodesRaw(
+    String seasonId,
+  ) async => _copyList(
+    await _episodeLists.get(
+      seasonId,
+      () async => _itemsOf(
+        await _dio.get<dynamic>(
+          '/api/v2/catalog/items/${Uri.encodeComponent(seasonId)}/episodes',
+          queryParameters: {'image_size': siloListImageSize},
+        ),
+      ),
+    ),
+  );
+
   Future<List<Map<String, dynamic>>> _seasonEpisodes(
     String seasonId,
     SiloSeriesRef series,
   ) async {
-    final raw = _copyList(
-      await _episodeLists.get(
-        seasonId,
-        () async => _itemsOf(
-          await _dio.get<dynamic>(
-            '/api/v2/catalog/items/${Uri.encodeComponent(seasonId)}/episodes',
-            queryParameters: {'image_size': siloListImageSize},
-          ),
-        ),
-      ),
-    );
+    final raw = await _seasonEpisodesRaw(seasonId);
     return [
       for (final episode in raw)
         if (siloItemToBaseItemDto(
