@@ -2448,11 +2448,16 @@ bool _usesNativeBackend(GameDetail game) =>
 /// Hidden when there is only one supported per-game player/core outcome. A
 /// backend choice and an arcade-core choice are separate capabilities: normal
 /// console games only write the former, while arcade games may write both.
-/// A lone stream row that needs relinking stays actionable: the picker is
+/// A lone stream row the user hasn't switched to yet stays actionable: the picker is
 /// where the user relinks.
 bool _canSelectCore(GameDetail game) {
   final rows = _buildCoreRows(game);
-  return rows.length > 1 || (rows.length == 1 && rows.single.relink);
+  if (rows.length > 1) return true;
+  if (rows.length != 1) return false;
+  // A lone stream row that isn't in use yet (it needs relinking, or a local
+  // core would be tried first) is how the user picks streaming.
+  final only = rows.single;
+  return only.relink || (only.isStream && !_streams(game));
 }
 
 String _formatBytes(int bytes) {
