@@ -44,6 +44,28 @@ class InputModeTracker extends StatefulWidget {
 
   static _InputModeTrackerState? _instance;
 
+  /// The last event of each mouse, to take it off the mouse tracker.
+  static final Map<int, PointerEvent> _mice = {};
+  static bool _watchingMice = false;
+
+  /// Starts recording mice. Called from main as soon as the binding exists,
+  /// because a mouse resting over the window is added before this widget is
+  /// built and reaches its [Listener] only once it moves.
+  static void watchMice() {
+    if (_watchingMice) return;
+    _watchingMice = true;
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_recordMouse);
+  }
+
+  static void _recordMouse(PointerEvent event) {
+    if (event.kind != PointerDeviceKind.mouse) return;
+    if (event is PointerRemovedEvent) {
+      _mice.remove(event.device);
+    } else {
+      _mice[event.device] = event;
+    }
+  }
+
   @override
   State<InputModeTracker> createState() => _InputModeTrackerState();
 }
@@ -52,14 +74,12 @@ class _InputModeTrackerState extends State<InputModeTracker> {
   late InputMode _mode;
   bool _pointerLive = false;
 
-  /// The last event of each mouse seen, to take it off the mouse tracker.
-  final Map<int, PointerEvent> _mice = {};
-
   @override
   void initState() {
     super.initState();
     _mode = InputModeTracker._fallbackMode();
     InputModeTracker._instance = this;
+    InputModeTracker.watchMice();
     _applyHighlightStrategy(_mode);
     HardwareKeyboard.instance.addHandler(_onHardwareKey);
   }
@@ -86,9 +106,8 @@ class _InputModeTrackerState extends State<InputModeTracker> {
   /// whatever a d-pad move scrolls under it. Removing the mice exits their
   /// hovers, and the next real move adds them back.
   void _removeMice() {
-    if (_mice.isEmpty) return;
-    final mice = _mice.values.toList();
-    _mice.clear();
+    final mice = InputModeTracker._mice.values.toList();
+    InputModeTracker._mice.clear();
     for (final mouse in mice) {
       GestureBinding.instance.handlePointerEvent(
         PointerRemovedEvent(
@@ -102,7 +121,6 @@ class _InputModeTrackerState extends State<InputModeTracker> {
   }
 
   void _onPointer(PointerEvent event) {
-    if (event.kind == PointerDeviceKind.mouse) _mice[event.device] = event;
     _setPointerLive(true);
     _setMode(InputMode.pointer);
   }
