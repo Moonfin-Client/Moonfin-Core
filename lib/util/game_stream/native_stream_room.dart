@@ -156,6 +156,10 @@ class NativeStreamRoom {
     diag('room: $socketUrl');
     final channel = WebSocketChannel.connect(socketUrl);
     _channel = channel;
+    // A failed connect is reported on ready as well as on the stream; the
+    // stream's onError cleans up, so ready's copy is only observed here, or
+    // Dart would report it as unhandled.
+    unawaited(channel.ready.catchError((Object _) {}));
     _sub = channel.stream.listen(
       _onFrame,
       onError: (Object e) {
