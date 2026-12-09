@@ -876,6 +876,11 @@ class SiloItemsApi
   /// has a file of its own, and names the row after each episode it holds
   /// ("Boxed In / Beekeepers"), overviews joined the same way. Keeps what the detail said when the list
   /// can't be read.
+  ///
+  /// A Silo from before folding (silo-server#5516) lists every episode as its
+  /// own row, so the range is dropped only when this list shows folding. The
+  /// name and overview come only from a folded row, so an unfolded one keeps
+  /// the detail's own (possibly translated) text.
   Future<void> _matchSeasonRow(Map<String, dynamic> episode) async {
     final seasonId = episode['SeasonId'];
     if (seasonId is! String) return;
@@ -891,9 +896,11 @@ class SiloItemsApi
         if (row == null) return;
         if (row['IndexNumberEnd'] case final end?) {
           episode['IndexNumberEnd'] = end;
-        } else {
+        } else if (rows.any((r) => r['episode_number_end'] != null)) {
           episode.remove('IndexNumberEnd');
         }
+        final spanned = raw['spanned_episodes'];
+        if (spanned is! List || spanned.isEmpty) return;
         if (row['Name'] case final String name when name.isNotEmpty) {
           episode['Name'] = name;
         }

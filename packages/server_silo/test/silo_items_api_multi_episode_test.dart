@@ -57,7 +57,8 @@ void main() {
   );
 
   test('a row the list keeps unfolded drops the range', () async {
-    // E04 has a file of its own, so the list shows E3 and E4 apart.
+    // E04 has a file of its own, so the list shows E3 and E4 apart. The list
+    // folds E05-E06, so this server folds.
     final item = await siloTestClient(
       _server([
         {
@@ -65,13 +66,54 @@ void main() {
           'content_id': _episode,
           'season_number': 1,
           'episode_number': 3,
-          'title': 'Boxed In',
+          'title': 'Boxed In (list)',
+          'overview': 'Listed.',
+        },
+        {
+          'type': 'episode',
+          'content_id': 'episode-imdb-tt20859904-1-5',
+          'season_number': 1,
+          'episode_number': 5,
+          'episode_number_end': 6,
+          'title': 'Roof',
+          'spanned_episodes': [
+            {'episode_number': 6, 'title': 'Six'},
+          ],
         },
       ]),
     ).itemsApi.getItem(_episode, fields: 'Overview');
 
     expect(item['Name'], 'Boxed In');
+    expect(item, isNot(contains('Overview')));
     expect(item, isNot(contains('IndexNumberEnd')));
+  });
+
+  test('a Silo that does not fold keeps the detail as it is', () async {
+    // Before silo-server#5516 every episode is its own row and no row has a
+    // range.
+    final item = await siloTestClient(
+      _server([
+        {
+          'type': 'episode',
+          'content_id': _episode,
+          'season_number': 1,
+          'episode_number': 3,
+          'title': 'Boxed In (list)',
+          'overview': 'Listed.',
+        },
+        {
+          'type': 'episode',
+          'content_id': 'episode-imdb-tt20859904-1-4',
+          'season_number': 1,
+          'episode_number': 4,
+          'title': 'Beekeepers',
+        },
+      ]),
+    ).itemsApi.getItem(_episode, fields: 'Overview');
+
+    expect(item['Name'], 'Boxed In');
+    expect(item, isNot(contains('Overview')));
+    expect(item['IndexNumberEnd'], 4);
   });
 
   test('an unreadable season list keeps the range of the files', () async {
