@@ -10687,5 +10687,9 @@
     "seriesStatusUnreleased": "Onuitgebracht",
     "@seriesStatusUnreleased": {
         "description": "Series status badge for a series that hasn't started airing"
+    },
+    "appIconClassic": "Klassiek",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
     }
 }
