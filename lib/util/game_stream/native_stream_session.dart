@@ -55,6 +55,7 @@ class NativeStreamSession {
     this.roomUrl, {
     this.onStatus,
     this.onError,
+    this.onFirstFrame,
   });
 
   /// The room URL, as RomM's stream state reports it.
@@ -66,6 +67,31 @@ class NativeStreamSession {
   /// A failure the host should surface to the user.
   final void Function(String message)? onError;
 
+  /// The first decoded picture, so the host can keep its spinner up until
+  /// there is something to see.
+  final void Function()? onFirstFrame;
+
+  bool _localInputPaused = false;
+
+  /// Holds the keyboard and mouse back from the game while the host's own menu
+  /// is open (pads are gated by the host already).
+  void pauseLocalInput(bool paused) {
+    _localInputPaused = paused;
+    _input?.keysPaused = paused;
+    _pointer?.paused = _pointerPaused;
+  }
+
+  bool _pointerOverChrome = false;
+
+  /// The mouse is over the host's own controls above the stream: their
+  /// clicks belong to them, not to the game.
+  void pointerOverChrome(bool over) {
+    _pointerOverChrome = over;
+    _pointer?.paused = _pointerPaused;
+  }
+
+  bool get _pointerPaused => _localInputPaused || _pointerOverChrome;
+
   /// Where the received video paints; hand it to a video view widget.
   final RTCVideoRenderer renderer = RTCVideoRenderer();
 
@@ -75,6 +101,22 @@ class NativeStreamSession {
   String? _peerId;
   String? _resumeKey;
   Timer? _reconnectTimer;
+
+  /// The `peer server not found` retry, bound to the socket that asked; kept
+  /// apart from [_reconnectTimer] so a pending retry never blocks a reconnect.
+  Timer? _sessionRetryTimer;
+
+  /// Signaling lines are handled one at a time, in order: an offer that lands
+  /// while the peer is still being created waits for it instead of being lost.
+  Future<void> _signaling = Future<void>.value();
+
+  /// Candidates that arrived before the remote description was set.
+  final List<RemoteIce> _pendingIce = <RemoteIce>[];
+
+  /// Bumped whenever the peer is discarded, so a creation still in flight
+  /// can tell it was superseded.
+  int _peerGeneration = 0;
+  bool _remoteSet = false;
   bool _disposed = false;
 
   /// The server-opened channels and the bridges that drive them: the
@@ -141,7 +183,10 @@ class NativeStreamSession {
     diag('start: $_signalingUrl');
     _say('Signaling at $_signalingUrl');
     await renderer.initialize();
-    renderer.onFirstFrameRendered = () => diag('video: first frame rendered');
+    renderer.onFirstFrameRendered = () {
+      diag('video: first frame rendered');
+      if (!_disposed) onFirstFrame?.call();
+    };
     diag('renderer ready');
     _resumeKey = newResumeKey();
     await _connect();
@@ -157,6 +202,8 @@ class NativeStreamSession {
     _disposed = true;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
+    _sessionRetryTimer?.cancel();
+    _sessionRetryTimer = null;
     // A seat claim in flight ends here too: it holds the controller's room
     // presence until its socket closes.
     final room = _roomClaim;
@@ -195,9 +242,14 @@ class NativeStreamSession {
     )));
     _socketSub = socket.stream.listen(
       (Object? data) {
-        if (data is String) _onLine(socket, data);
+        if (data is! String) return;
+        _signaling = _signaling
+            .then((_) => _onLine(socket, data))
+            .catchError((Object e) => diag('signaling line failed: $e'));
       },
       onDone: () async {
+        _sessionRetryTimer?.cancel();
+        _sessionRetryTimer = null;
         _socketSub?.cancel();
         _socketSub = null;
         if (_socket == socket) _socket = null;
@@ -210,16 +262,18 @@ class NativeStreamSession {
     );
   }
 
-  void _onLine(WebSocketChannel socket, String line) {
+  Future<void> _onLine(WebSocketChannel socket, String line) async {
+    if (_disposed || _socket != socket) return;
     final msg = parseLine(line);
     if (msg is ServerRegistered) {
-      _fails = 0;
+      // The reconnect budget resets when media connects, not here: a station
+      // that answers HELLO and then drops would otherwise retry forever.
       _send(socket, sessionRequestLine());
       return;
     }
     if (msg is SessionGranted) {
       _peerId = msg.peerId;
-      unawaited(_makePeer());
+      await _makePeer();
       return;
     }
     if (msg is SessionResumed) {
@@ -227,16 +281,15 @@ class NativeStreamSession {
       return;
     }
     if (msg is RemoteSdp) {
-      unawaited(_onSdp(msg));
+      await _onSdp(msg);
       return;
     }
     if (msg is RemoteIce) {
-      unawaited(_pc?.addCandidate(RTCIceCandidate(
-        msg.candidate,
-        msg.sdpMid,
-        msg.sdpMLineIndex,
-        usernameFragment: msg.usernameFragment,
-      )));
+      if (_pc == null || !_remoteSet) {
+        _pendingIce.add(msg);
+        return;
+      }
+      await _addCandidate(msg);
       return;
     }
     if (msg is RoleVerdict) {
@@ -255,9 +308,11 @@ class NativeStreamSession {
       _say('Server: ${msg.text}');
       // The web client's answer to a not-found peer: ask again after a beat.
       if (msg.text == 'peer server not found') {
-        _reconnectTimer ??= Timer(const Duration(seconds: 1), () {
-          _reconnectTimer = null;
-          _send(socket, sessionRequestLine());
+        _sessionRetryTimer ??= Timer(const Duration(seconds: 1), () {
+          _sessionRetryTimer = null;
+          if (_socket == socket && !_disposed) {
+            _send(socket, sessionRequestLine());
+          }
         });
       }
       return;
@@ -265,14 +320,18 @@ class NativeStreamSession {
   }
 
   Future<void> _makePeer() async {
+    final generation = _peerGeneration;
     final pc = await createPeerConnection(const <String, dynamic>{
       'iceServers': <Map<String, dynamic>>[],
     });
-    if (_disposed) {
-      await pc.close();
+    // Disposed, or a reconnect discarded the peer this was creating: close it
+    // rather than overwrite (and leak) whatever is current.
+    if (_disposed || generation != _peerGeneration) {
+      await _closePeer(pc);
       return;
     }
     _pc = pc;
+    _remoteSet = false;
     pc.onIceCandidate = (candidate) {
       final pid = _peerId;
       final text = candidate.candidate;
@@ -301,9 +360,16 @@ class NativeStreamSession {
       _say('Connection: $state');
       diag('connection: $state');
       if (state == RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
+        if (_pc == pc) _fails = 0;
         // The station's audio module starts with the connection; asking here
         // as well covers the track arriving before it does.
         _keepOutputOnDevice();
+      } else if (state == RTCPeerConnectionState.RTCPeerConnectionStateFailed &&
+          _pc == pc &&
+          !_disposed) {
+        // ICE or DTLS gave up: the picture has stopped for good. (A transient
+        // Disconnected can still recover on its own and is left alone.)
+        _giveUp('The stream\'s connection failed.');
       }
     };
     pc.onDataChannel = _onDataChannel;
@@ -434,8 +500,10 @@ class NativeStreamSession {
     final label = channel.label ?? '';
     diag('data channel: "$label"');
     channel.onMessage = (msg) {
+      // A binary message has no text to read.
+      if (msg.isBinary) return;
       diag('dc in ("$label"): ${msg.text}');
-      if (!msg.isBinary) _onChannelText(msg.text);
+      _onChannelText(msg.text);
     };
     if (label == 'pointer') {
       _pointerChannel = channel;
@@ -454,6 +522,7 @@ class NativeStreamSession {
           }
         });
         _pointer = pointer;
+        pointer.paused = _pointerPaused;
         pointer.start();
         _say('Pointer lane open');
       };
@@ -475,6 +544,7 @@ class NativeStreamSession {
         }
       }, onPadsPresent: _widenSeat);
       _input = input;
+      input.keysPaused = _localInputPaused;
       input.setSlots(_controllerSlots);
       input.start();
       _say('Input lane open');
@@ -489,13 +559,23 @@ class NativeStreamSession {
       await pc.setRemoteDescription(
         RTCSessionDescription(offer.sdp, offer.type.name),
       );
+      _remoteSet = true;
+      final early = List<RemoteIce>.of(_pendingIce);
+      _pendingIce.clear();
+      for (final ice in early) {
+        await _addCandidate(ice);
+      }
       final answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       final answerSdp = answer.sdp;
       if (answerSdp == null) throw StateError('no answer sdp');
+      // A reconnect while this was negotiating replaced the peer: the answer
+      // belongs to nobody now.
+      if (_pc != pc || _disposed) return;
       _send(_socket, sdpLine(pid, SdpType.answer, answerSdp));
       _say('Answer sent, exchanging candidates');
     } catch (e) {
+      if (_pc != pc || _disposed) return;
       _giveUp('Setting up the stream failed: $e');
     }
   }
@@ -542,9 +622,41 @@ class NativeStreamSession {
     });
   }
 
+  Future<void> _addCandidate(RemoteIce msg) async {
+    try {
+      await _pc?.addCandidate(RTCIceCandidate(
+        msg.candidate,
+        msg.sdpMid,
+        msg.sdpMLineIndex,
+        usernameFragment: msg.usernameFragment,
+      ));
+    } catch (e) {
+      diag('candidate rejected: $e');
+    }
+  }
+
+  /// Closes and disposes a peer: disposal also releases the data-channel
+  /// wrappers, the event subscription and Android's native observer.
+  Future<void> _closePeer(RTCPeerConnection pc) async {
+    try {
+      await pc.close();
+    } catch (_) {
+      // Already gone.
+    } finally {
+      try {
+        await pc.dispose();
+      } catch (_) {
+        // Already released.
+      }
+    }
+  }
+
   Future<void> _discardPeer() async {
+    _peerGeneration++;
     final pc = _pc;
     _pc = null;
+    _remoteSet = false;
+    _pendingIce.clear();
     _inputChannel = null;
     final input = _input;
     _input = null;
@@ -554,11 +666,7 @@ class NativeStreamSession {
     _pointer = null;
     await pointer?.dispose();
     if (pc == null) return;
-    try {
-      await pc.close();
-    } catch (_) {
-      // Already gone.
-    }
+    await _closePeer(pc);
   }
 
   void _send(WebSocketChannel? socket, String line) {
@@ -570,6 +678,8 @@ class NativeStreamSession {
   void _giveUp(String message) {
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
+    _sessionRetryTimer?.cancel();
+    _sessionRetryTimer = null;
     _say(message);
     onError?.call(message);
   }

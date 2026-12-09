@@ -278,9 +278,16 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
         return;
       }
 
+      // A refresh retains only a scope it didn't already hold; dispose
+      // releases the one that is left.
       final artworkScope = gameArtworkScope(widget.libraryId, game.system);
-      _artworkScope = artworkScope;
-      unawaited(retainGameArtworkCacheScope(artworkScope));
+      if (_artworkScope != artworkScope) {
+        if (_artworkScope case final previous?) {
+          releaseGameArtworkCacheScope(previous);
+        }
+        _artworkScope = artworkScope;
+        unawaited(retainGameArtworkCacheScope(artworkScope));
+      }
       setState(() {
         _game = game;
         _saveReadiness = _SaveReadiness.checking;
@@ -381,13 +388,20 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     final game = _game;
     if (game != null && _streams(game)) {
       // RomM resumes from its newest save itself, so there's no fresh start.
-      context.push(
-        Destinations.gameStreamOf(
-          widget.libraryId,
-          game.id,
-          name: game.title,
-          label: game.stream?.label,
-        ),
+      // The stream may have made that save: refresh the offer once it ends.
+      unawaited(
+        context
+            .push(
+              Destinations.gameStreamOf(
+                widget.libraryId,
+                game.id,
+                name: game.title,
+                label: game.stream?.label,
+              ),
+            )
+            .then((_) {
+          if (mounted) unawaited(_load());
+        }),
       );
       return;
     }
@@ -491,6 +505,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     } catch (_) {
       // The sheet below reports its own failure; fall through to it.
     }
+    if (!mounted) return;
 
     _ownDialogDepth++;
     try {
@@ -2433,7 +2448,12 @@ bool _usesNativeBackend(GameDetail game) =>
 /// Hidden when there is only one supported per-game player/core outcome. A
 /// backend choice and an arcade-core choice are separate capabilities: normal
 /// console games only write the former, while arcade games may write both.
-bool _canSelectCore(GameDetail game) => _buildCoreRows(game).length > 1;
+/// A lone stream row that needs relinking stays actionable: the picker is
+/// where the user relinks.
+bool _canSelectCore(GameDetail game) {
+  final rows = _buildCoreRows(game);
+  return rows.length > 1 || (rows.length == 1 && rows.single.relink);
+}
 
 String _formatBytes(int bytes) {
   if (bytes <= 0) return '';

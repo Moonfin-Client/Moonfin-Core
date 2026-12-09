@@ -55,10 +55,35 @@ class NativeStreamPointer {
     }
   }
 
+  bool _paused = false;
+  double _carryX = 0;
+  double _carryY = 0;
+
+  /// While the host's own menu is open the mouse belongs to the menu: nothing
+  /// reaches the game, and buttons held when it opens are released.
+  set paused(bool paused) {
+    if (_paused == paused) return;
+    _paused = paused;
+    if (paused && _buttonMask != 0) {
+      _buttonMask = 0;
+      _emit(0, 0);
+    }
+  }
+
   void _onPointer(PointerEvent event) {
-    if (event.kind != PointerDeviceKind.mouse) return;
-    if (event is PointerHoverEvent) {
-      _emit(event.delta.dx.round(), event.delta.dy.round());
+    if (event.kind != PointerDeviceKind.mouse || _paused) return;
+    // A drag reports as a move, a free motion as a hover; both move the cursor.
+    if (event is PointerHoverEvent || event is PointerMoveEvent) {
+      // Deltas are fractional logical pixels: carry the unspent part so slow
+      // motion on a scaled display still moves the remote cursor.
+      _carryX += event.delta.dx;
+      _carryY += event.delta.dy;
+      final dx = _carryX.truncate();
+      final dy = _carryY.truncate();
+      if (dx == 0 && dy == 0 && event.delta != Offset.zero) return;
+      _carryX -= dx;
+      _carryY -= dy;
+      _emit(dx, dy);
     } else if (event is PointerDownEvent || event is PointerUpEvent) {
       _buttonMask = _wireMask(event.buttons);
       _emit(0, 0);
@@ -110,7 +135,8 @@ class NativeStreamPointer {
 
   /// The web client's button-mask translation: the platform and wire number
   /// the middle and auxiliary buttons in opposite orders, so those two bits
-  /// swap and the rest pass through.
+  /// swap. Only the three buttons pass: the wire spends the higher bits on
+  /// wheel pulses, where Flutter puts Back and Forward.
   int _wireMask(int buttons) =>
-      (buttons & ~0x6) | ((buttons & 0x2) << 1) | ((buttons & 0x4) >> 1);
+      (buttons & 0x1) | ((buttons & 0x2) << 1) | ((buttons & 0x4) >> 1);
 }

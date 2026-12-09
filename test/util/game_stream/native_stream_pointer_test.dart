@@ -58,6 +58,40 @@ void main() {
       expect(sent, const ['m2,0,0,0,0,1', 'm2,10,-3,0,0,2']);
     });
 
+    test('slow motion adds up instead of rounding away', () {
+      for (var i = 0; i < 4; i++) {
+        router.route(hover(const Offset(1, 1), const Offset(0.3, 0)));
+      }
+      expect(sent, hasLength(1));
+      expect(sent.single, startsWith('m2,1,0,0,'));
+    });
+
+    test('Back and Forward never reach the wheel bits', () {
+      router.route(mouseDown(Offset.zero, kBackMouseButton | kForwardMouseButton));
+      expect(sent, everyElement(contains(',0,0,0,')));
+    });
+
+    test('a drag moves the cursor while a button is held', () {
+      router.route(mouseDown(Offset.zero, kPrimaryButton));
+      router.route(PointerMoveEvent(
+        position: const Offset(4, 5),
+        delta: const Offset(4, 5),
+        timeStamp: _t(),
+        kind: PointerDeviceKind.mouse,
+        buttons: kPrimaryButton,
+      ));
+      expect(sent.last, startsWith('m2,4,5,1,'));
+    });
+
+    test('a paused pointer sends nothing and lets go of held buttons', () {
+      router.route(mouseDown(Offset.zero, kPrimaryButton));
+      ptr.paused = true;
+      expect(sent.last, startsWith('m2,0,0,0,'));
+      final count = sent.length;
+      router.route(hover(const Offset(3, 3), const Offset(3, 3)));
+      expect(sent, hasLength(count));
+    });
+
     test('touch pointers are never forwarded', () {
       router.route(PointerDownEvent(
         position: Offset.zero,

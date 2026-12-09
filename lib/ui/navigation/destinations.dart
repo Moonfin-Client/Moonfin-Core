@@ -466,7 +466,14 @@ class Destinations {
   /// treating the whole group alike leaves Escape doing nothing in a book, a
   /// photo or a trailer.
   static bool routeReadsBackKey(String path) =>
-      path == videoPlayer || path.startsWith('/game-player/');
+      path == videoPlayer ||
+      path.startsWith('/game-player/') ||
+      isGameStreamRoute(path);
+
+  /// A RomM game stream. It is playback for banners and Escape, but not a
+  /// player route: the media bar and the shared player state leave it alone.
+  static bool isGameStreamRoute(String path) =>
+      path.startsWith('/game-stream/');
 
   /// The player routes that play through the shared playback manager, so
   /// opening one replaces whatever it was playing. The trailer, photo, book

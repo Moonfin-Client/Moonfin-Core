@@ -326,11 +326,13 @@ final class UnparsableLine extends SignalingLine {
 
 SignalingLine parseLine(String line) {
   if (line == 'HELLO') return const ServerRegistered();
-  if (line.startsWith('RESUMED ')) {
-    return SessionResumed(line.split(' ')[1]);
-  }
-  if (line.startsWith('SESSION_OK')) {
-    return SessionGranted(line.split(' ')[1]);
+  if (line.startsWith('RESUMED ') || line.startsWith('SESSION_OK')) {
+    // A command without its argument is a broken line, not a crash.
+    final parts = line.split(' ');
+    if (parts.length < 2 || parts[1].isEmpty) return UnparsableLine(line);
+    return line.startsWith('RESUMED ')
+        ? SessionResumed(parts[1])
+        : SessionGranted(parts[1]);
   }
   if (line.startsWith('ERROR')) {
     return SignalError(line.substring(5).trim());
@@ -355,17 +357,18 @@ SignalingLine parseLine(String line) {
 
   final sdp = decoded['sdp'];
   if (sdp is Map<String, Object?>) {
-    final type = SdpType.parse(sdp['type'] as String?);
-    final text = sdp['sdp'] as String?;
-    if (type != null && text != null) {
+    final rawType = sdp['type'];
+    final type = SdpType.parse(rawType is String ? rawType : null);
+    final text = sdp['sdp'];
+    if (type != null && text is String) {
       return RemoteSdp(peerId, type, text);
     }
   }
   final ice = decoded['ice'];
   if (ice is Map<String, Object?>) {
-    final candidate = ice['candidate'] as String?;
-    final mid = ice['sdpMid'] as String?;
-    if (candidate != null && mid != null) {
+    final candidate = ice['candidate'];
+    final mid = ice['sdpMid'];
+    if (candidate is String && mid is String) {
       final index = ice['sdpMLineIndex'];
       final fragment = ice['usernameFragment'];
       return RemoteIce(
