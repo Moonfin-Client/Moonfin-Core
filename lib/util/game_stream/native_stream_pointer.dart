@@ -56,6 +56,8 @@ class NativeStreamPointer {
   }
 
   bool _paused = false;
+  double _carryX = 0;
+  double _carryY = 0;
 
   /// While the host's own menu is open the mouse belongs to the menu: nothing
   /// reaches the game, and buttons held when it opens are released.
@@ -72,7 +74,16 @@ class NativeStreamPointer {
     if (event.kind != PointerDeviceKind.mouse || _paused) return;
     // A drag reports as a move, a free motion as a hover; both move the cursor.
     if (event is PointerHoverEvent || event is PointerMoveEvent) {
-      _emit(event.delta.dx.round(), event.delta.dy.round());
+      // Deltas are fractional logical pixels: carry the unspent part so slow
+      // motion on a scaled display still moves the remote cursor.
+      _carryX += event.delta.dx;
+      _carryY += event.delta.dy;
+      final dx = _carryX.truncate();
+      final dy = _carryY.truncate();
+      if (dx == 0 && dy == 0 && event.delta != Offset.zero) return;
+      _carryX -= dx;
+      _carryY -= dy;
+      _emit(dx, dy);
     } else if (event is PointerDownEvent || event is PointerUpEvent) {
       _buttonMask = _wireMask(event.buttons);
       _emit(0, 0);

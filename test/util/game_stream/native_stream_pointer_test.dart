@@ -58,6 +58,14 @@ void main() {
       expect(sent, const ['m2,0,0,0,0,1', 'm2,10,-3,0,0,2']);
     });
 
+    test('slow motion adds up instead of rounding away', () {
+      for (var i = 0; i < 4; i++) {
+        router.route(hover(const Offset(1, 1), const Offset(0.3, 0)));
+      }
+      expect(sent, hasLength(1));
+      expect(sent.single, startsWith('m2,1,0,0,'));
+    });
+
     test('Back and Forward never reach the wheel bits', () {
       router.route(mouseDown(Offset.zero, kBackMouseButton | kForwardMouseButton));
       expect(sent, everyElement(contains(',0,0,0,')));
