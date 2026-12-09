@@ -154,11 +154,13 @@ class ServerMessagesService extends ChangeNotifier {
 
   /// Loads the cached list, then asks the server for a fresh one.
   Future<void> refresh(MediaServerClient client, {String? serverId}) async {
-    _scopeKey = _scopeKeyFor(client, serverId: serverId);
+    final scope = _scopeKey = _scopeKeyFor(client, serverId: serverId);
     _readIds = _loadReadIds();
 
     if (_messages.isEmpty) {
       final cached = await _readCache();
+      // A sign out or another account's refresh meanwhile owns the list now.
+      if (_scopeKey != scope) return;
       if (cached.isNotEmpty) {
         _messages = cached;
         notifyListeners();
@@ -174,6 +176,7 @@ class ServerMessagesService extends ChangeNotifier {
     }
 
     final fetched = await _fetch(client);
+    if (_scopeKey != scope) return;
     if (fetched == null) {
       // Server unreachable. Keep whatever the cache gave us.
       return;

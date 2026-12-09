@@ -7,7 +7,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:media_kit/media_kit.dart';
-import 'package:moonfin_design/moonfin_design.dart' show LiquidGlassWidgets;
+import 'package:moonfin_design/moonfin_design.dart' show LiquidGlassWidgets, ThemeRegistry;
 import 'package:path_provider/path_provider.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:screen_retriever/screen_retriever.dart';
@@ -1046,7 +1046,10 @@ void main() async {
   };
   if (startupServerId.isNotEmpty &&
       startupUserId.isNotEmpty &&
-      prefs.get(UserPreferences.customThemeId).isNotEmpty) {
+      prefs.get(UserPreferences.customThemeId).isNotEmpty &&
+      !ThemeRegistry.builtInIds.contains(
+        prefs.get(UserPreferences.customThemeId),
+      )) {
     await PluginSyncService.hydrateCachedThemesForStartup(startupServerId);
   }
 

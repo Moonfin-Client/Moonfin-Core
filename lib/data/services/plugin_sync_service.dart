@@ -227,6 +227,8 @@ class PluginSyncService extends ChangeNotifier {
       (_pluginAvailable &&
           activeServerSupports((f) => f.supportsFullMoonfinPlugin));
   String? _activeThemeCacheServerId;
+  // Counts resetState calls, so a sync that outlives its account can tell.
+  int _syncSession = 0;
 
   final _seerrNotifications =
       StreamController<SeerrNotificationEvent>.broadcast();
@@ -343,6 +345,7 @@ class PluginSyncService extends ChangeNotifier {
     bool stopStream = true,
     bool keepIncompleteRecordings = false,
   }) {
+    _syncSession++;
     _syncRetryTimer?.cancel();
     _signInSettingsRead.clear();
     if (stopStream) {
@@ -659,6 +662,9 @@ class PluginSyncService extends ChangeNotifier {
 
   Future<void> syncOnLogin(MediaServerClient client, {String? serverId}) async {
     _readingProfileOnSignIn = true;
+    // An account switch during the reads below resets the state, and this
+    // sync then leaves the next account alone.
+    final session = _syncSession;
     final userKey = _userSyncKey(client, serverId: serverId);
     _signInSettingsRead.remove(userKey);
     var retrying = false;
@@ -696,6 +702,7 @@ class PluginSyncService extends ChangeNotifier {
             profile,
             serverId: serverId,
           );
+          if (session != _syncSession) return;
           if (resolved != null) {
             await _applyServerSettings(client, profile, resolved);
           }
@@ -731,6 +738,7 @@ class PluginSyncService extends ChangeNotifier {
         profile,
         serverId: serverId,
       );
+      if (session != _syncSession) return;
       if (resolved == null) {
         await _messages?.refresh(client, serverId: serverId);
         return;
