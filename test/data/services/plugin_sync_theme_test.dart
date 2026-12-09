@@ -31,9 +31,11 @@ class _SlowMessages extends ServerMessagesService {
   _SlowMessages() : super(PreferenceStore(), dio: Dio());
   final gate = Completer<void>();
   bool fails = false;
+  int calls = 0;
 
   @override
   Future<void> refresh(MediaServerClient client, {String? serverId}) async {
+    calls++;
     if (fails) throw StateError('messages read failed');
     await gate.future;
   }
@@ -286,6 +288,25 @@ void main() {
       expect(messages.gate.isCompleted, isFalse);
       messages.gate.complete();
       await sync;
+    });
+
+    test('and the settings are dropped when the account changes meanwhile',
+        () async {
+      adapter.themesDelay = const Duration(milliseconds: 200);
+      messages.gate.complete();
+      final sync = service.syncOnLogin(client, serverId: 'srv1');
+      for (var i = 0;
+          i < 100 &&
+              !adapter.requests.any((u) => u.path.endsWith('/Moonfin/Themes'));
+          i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+
+      service.resetState();
+      await sync;
+
+      expect(messages.calls, 0);
+      expect(prefs.get(UserPreferences.customThemeId), isEmpty);
     });
 
     test('failing keeps the settings already applied', () async {
