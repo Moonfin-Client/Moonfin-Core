@@ -14217,5 +14217,181 @@
     "siloSectionTopPicksToday": "Las mejores selecciones de hoy",
     "@siloSectionTopPicksToday": {
         "description": "Title of a row a Silo server offers for Home"
+    },
+    "currentTime": "Hora actual",
+    "@currentTime": {
+        "description": "The current time as it appears on a clock"
+    },
+    "kidsModeExit": "Salir del Modo Infantil",
+    "@kidsModeExit": {
+        "description": "Settings entry that turns Kids Mode off, shown while Kids Mode is on"
+    },
+    "achievementsCurrentStreak": "{days} dias de racha",
+    "@achievementsCurrentStreak": {
+        "description": "The current watch streak",
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsStatMovies": "Películas vistas",
+    "@achievementsStatMovies": {
+        "description": "Counter label"
+    },
+    "achievementsStatDays": "Dias vistos",
+    "@achievementsStatDays": {
+        "description": "Counter label"
+    },
+    "achievementsStatDaysSignedIn": "Días registrados en",
+    "@achievementsStatDaysSignedIn": {
+        "description": "Counter label"
+    },
+    "achievementsStatDecades": "Décadas observadas",
+    "@achievementsStatDecades": {
+        "description": "Counter label"
+    },
+    "achievementsBoostBody": "Duplica la puntuación durante una hora. Si lo usas de nuevo, la hora se reinicia.",
+    "@achievementsBoostBody": {
+        "description": "What the XP Boost power-up does"
+    },
+    "achievementsDoubleCredit": "Doble Crédito",
+    "@achievementsDoubleCredit": {
+        "description": "Power-up that makes the next item count twice"
+    },
+    "achievementsStreakFreezeBody": "Cubre un día de ausencia. Solo se puede acumular uno.",
+    "@achievementsStreakFreezeBody": {
+        "description": "What the Streak Freeze power-up does"
+    },
+    "playbackInfoFrameRate": "Velocidad de Fotogramas",
+    "@playbackInfoFrameRate": {
+        "description": "Playback information row label: video frames per second"
+    },
+    "playbackInfoDelivery": "Entrega",
+    "@playbackInfoDelivery": {
+        "description": "Playback information row label: how the subtitles reach the player (embedded, external, burned in)"
+    },
+    "playbackInfoFile": "Archivo",
+    "@playbackInfoFile": {
+        "description": "Playback information section header for the media file"
+    },
+    "playbackInfoTechnical": "Técnica",
+    "@playbackInfoTechnical": {
+        "description": "Playback information section header for details aimed at developers and testers"
+    },
+    "playbackInfoNoteDirectPlay": "Reproduciendo el archivo original tal cual esta.",
+    "@playbackInfoNoteDirectPlay": {
+        "description": "Playback information note under the play method for direct play"
+    },
+    "watchPartyResumeWhere": "Donde {name} lo dejó, el punto más temprano al que ha llegado cualquiera aquí.",
+    "@watchPartyResumeWhere": {
+        "description": "Note under the Watch Party resume button naming the member whose position it resumes from",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "calendarSettingsStyleDescription": "Lo que se abre al pulsar el botón Calendario. El mes completo está a un solo botón de distancia en ambos casos.",
+    "@calendarSettingsStyleDescription": {
+        "description": "Description of the Calendar style setting"
+    },
+    "watchPartyNoAccess": "No tienes acceso a lo que están viendo.",
+    "@watchPartyNoAccess": {
+        "description": "Join error, and a notice in the room, when the user cannot play the room's item"
+    },
+    "siloSectionReturningShows": "Regresando Programas",
+    "@siloSectionReturningShows": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionSeasonalValentinesRomanticDramas": "Dramas Románticos",
+    "@siloSectionSeasonalValentinesRomanticDramas": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "timesUpMessageNamed": "La cuenta de {name} no está disponible en este momento.",
+    "@timesUpMessageNamed": {
+        "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "themePreviewRevert": "Revertir",
+    "@themePreviewRevert": {
+        "description": "Button in the theme preview bar that goes back to the theme shown before the preview"
+    },
+    "themeLayoutRestore": "Restaurar mi diseño anterior",
+    "@themeLayoutRestore": {
+        "description": "Theme screen action that puts back the layout settings a theme's layout replaced"
+    },
+    "subtitleSyncTitle": "Sincronizar con el audio",
+    "@subtitleSyncTitle": {
+        "description": "Silo subtitle sync: track picker row and panel title"
+    },
+    "subtitleSyncAction": "Sincronizar",
+    "@subtitleSyncAction": {
+        "description": "Silo subtitle sync: button that starts lining the subtitle up with the audio"
+    },
+    "subtitleSyncHint": "El servidor escucha el audio y ajusta los subtítulos para que coincidan. En un vídeo largo, esto puede tardar unos minutos.",
+    "@subtitleSyncHint": {
+        "description": "Silo subtitle sync: explanation under the panel title"
+    },
+    "subtitleSyncQueued": "Esperando al servidor",
+    "@subtitleSyncQueued": {
+        "description": "Silo subtitle sync: job is queued"
+    },
+    "subtitleSyncAlreadySynced": "Los subtítulos ya coinciden con el audio.",
+    "@subtitleSyncAlreadySynced": {
+        "description": "Silo subtitle sync: job found nothing to change"
+    },
+    "subtitleSyncNoMatch": "Estos subtítulos no coinciden con el audio. Probablemente sean para otro lanzamiento.",
+    "@subtitleSyncNoMatch": {
+        "description": "Silo subtitle sync: job found no alignment"
+    },
+    "subtitleSyncNoAudio": "El servidor no puede leer el audio de este vídeo.",
+    "@subtitleSyncNoAudio": {
+        "description": "Silo subtitle sync: job failed, no readable audio"
+    },
+    "subtitleSyncUnavailable": "El servidor no puede sincronizar los subtítulos en este momento. Inténtalo de nuevo más tarde.",
+    "@subtitleSyncUnavailable": {
+        "description": "Silo subtitle sync: job failed, no worker could analyze the audio"
+    },
+    "subtitleSyncChanged": "Los subtítulos cambiaron durante la sincronización. Inténtalo de nuevo.",
+    "@subtitleSyncChanged": {
+        "description": "Silo subtitle sync: job failed because the subtitle changed"
+    },
+    "subtitleSyncFailed": "Los subtítulos no se pudieron sincronizar.",
+    "@subtitleSyncFailed": {
+        "description": "Silo subtitle sync: job failed for another reason"
+    },
+    "subtitleSyncError": "No se pudo sincronizar el subtítulo con el servidor.",
+    "@subtitleSyncError": {
+        "description": "Silo subtitle sync: a request failed"
+    },
+    "subtitleSyncForbidden": "Esta cuenta no puede sincronizar los subtítulos.",
+    "@subtitleSyncForbidden": {
+        "description": "Silo subtitle sync: the server refused (demo account)"
+    },
+    "subtitleSyncSynced": "Sincronizado ({offset})",
+    "@subtitleSyncSynced": {
+        "description": "Silo subtitle sync: job moved the subtitles; offset like +1200 ms",
+        "placeholders": {
+            "offset": {
+                "type": "String"
+            }
+        }
+    },
+    "subtitleSyncStillRunning": "El servidor aún se está sincronizando. La nueva hora indica cuándo se cargarán los subtítulos la próxima vez.",
+    "@subtitleSyncStillRunning": {
+        "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+    },
+    "appIconClassic": "Clásico",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
+    },
+    "appIconAurora": "Aurora",
+    "@appIconAurora": {
+        "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
     }
 }
