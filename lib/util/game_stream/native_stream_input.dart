@@ -226,10 +226,17 @@ class NativeStreamInput {
 
   /// The key handler attached to [HardwareKeyboard]; exposed so a test can
   /// drive it without a bound keyboard.
+  ///
+  /// True for a key the game owns, repeats included, so it is reported
+  /// handled. On Android an unhandled key goes back to the platform, which
+  /// then gives it its own meaning. (The focus tree still sees every key;
+  /// the screen keeps it from acting on them.)
   bool handleKeyEvent(KeyEvent event) => _onKey(event);
 
   bool _onKey(KeyEvent event) {
-    if (event is KeyRepeatEvent) return false; // The heartbeats carry the hold.
+    // The heartbeats carry the hold, but a held key's repeats are still the
+    // game's: the focus tree mustn't act on them either.
+    if (event is KeyRepeatEvent) return _held.containsKey(event.physicalKey);
     // Escape belongs to the screen (it opens and closes the quit menu), on
     // both edges: closing the menu unpauses keys within the same dispatch.
     if (event.physicalKey == PhysicalKeyboardKey.escape) return false;
@@ -242,7 +249,7 @@ class NativeStreamInput {
     if (keysym == null) return false;
     diag('key: ${event.runtimeType} $physical -> $keysym');
     if (event is KeyDownEvent) {
-      if (_held.containsKey(physical)) return false;
+      if (_held.containsKey(physical)) return true;
       // Two physical keys can share a keysym (main-row 7 and numpad 7): the
       // wire key goes down with the first and up with the last.
       final already = _held.containsValue(keysym);
@@ -259,7 +266,7 @@ class NativeStreamInput {
         _keyBeat = null;
       }
     }
-    return false;
+    return true;
   }
 
   void _keyHeartbeat(Timer _) {
