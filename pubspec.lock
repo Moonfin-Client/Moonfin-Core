@@ -1154,9 +1154,9 @@ packages:
     dependency: "direct main"
     description:
       path: media_kit_video
-      ref: ad9d5b063c7c2d040c3dfb289f19ea7d1715b1a9
-      resolved-ref: ad9d5b063c7c2d040c3dfb289f19ea7d1715b1a9
-      url: "https://github.com/iannisimo/media-kit.git"
+      ref: "refs/pull/6/head"
+      resolved-ref: "095206cb4c6b1c09c9e8253f64122971e5ef0414"
+      url: "https://github.com/RadicalMuffinMan/media-kit.git"
     source: git
     version: "2.0.1"
   meta:
