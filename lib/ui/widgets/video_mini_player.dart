@@ -577,7 +577,13 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
       name = meta?['Name'] as String?;
       series = meta?['SeriesName'] as String?;
       season = meta?['ParentIndexNumber'] as int?;
-      episode = (meta?['IndexNumber'] as int?)?.toString();
+      episode = meta == null
+          ? null
+          : AggregatedItem(
+              id: '',
+              serverId: '',
+              rawData: Map<String, dynamic>.from(meta),
+            ).episodeNumberText;
       if (name == null && item is String) name = item.split('/').last;
     }
     name ??= '';

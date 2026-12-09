@@ -17119,10 +17119,10 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
 /// titles unreadable on a phone. An episode with no title of its own still
 /// gets the spelled out label, since a bare number says nothing on its own.
 ///
+/// [last] is the final episode of a multi-episode file, numbered "E1-2".
+///
 /// Public for the title tests. Every production caller lives in this file.
 @visibleForTesting
-///
-/// [last] is the final episode of a multi-episode file, numbered "E1-2".
 String episodeCardTitle(
   BuildContext context,
   String name,

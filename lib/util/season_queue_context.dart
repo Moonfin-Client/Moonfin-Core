@@ -137,7 +137,7 @@ bool isSeasonFinale(
 
   int? maxEpisodeIndex;
   for (final episode in seasonEpisodes) {
-    final idx = episode.indexNumber;
+    final idx = episode.indexNumberEnd ?? episode.indexNumber;
     if (idx == null) continue;
     if (maxEpisodeIndex == null || idx > maxEpisodeIndex) {
       maxEpisodeIndex = idx;

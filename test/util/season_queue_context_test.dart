@@ -279,6 +279,15 @@ void main() {
       );
     });
 
+    test('a multi-episode file closing the season counts as its last', () {
+      final season = [
+        _episode('s1e1', indexNumber: 1),
+        _episode('s1e2-3', indexNumber: 2, indexNumberEnd: 3),
+      ];
+
+      expect(isSeasonFinale(_episode('early', indexNumber: 2), season), isFalse);
+    });
+
     test('an empty season finishes nothing', () {
       expect(isSeasonFinale(_episode('s1e1', indexNumber: 1), []), isFalse);
     });
