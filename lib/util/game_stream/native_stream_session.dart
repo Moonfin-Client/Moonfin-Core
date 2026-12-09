@@ -111,6 +111,10 @@ class NativeStreamSession {
 
   /// Candidates that arrived before the remote description was set.
   final List<RemoteIce> _pendingIce = <RemoteIce>[];
+
+  /// Bumped whenever the peer is discarded, so a creation still in flight
+  /// can tell it was superseded.
+  int _peerGeneration = 0;
   bool _remoteSet = false;
   bool _disposed = false;
 
@@ -294,10 +298,13 @@ class NativeStreamSession {
   }
 
   Future<void> _makePeer() async {
+    final generation = _peerGeneration;
     final pc = await createPeerConnection(const <String, dynamic>{
       'iceServers': <Map<String, dynamic>>[],
     });
-    if (_disposed) {
+    // Disposed, or a reconnect discarded the peer this was creating: close it
+    // rather than overwrite (and leak) whatever is current.
+    if (_disposed || generation != _peerGeneration) {
       await _closePeer(pc);
       return;
     }
@@ -568,6 +575,7 @@ class NativeStreamSession {
   }
 
   Future<void> _discardPeer() async {
+    _peerGeneration++;
     final pc = _pc;
     _pc = null;
     _remoteSet = false;
