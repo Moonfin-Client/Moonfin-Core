@@ -342,10 +342,12 @@ void main() {
       sent.clear();
       roster = {'pad-b'};
       await input.sweepPads();
+      // pad-b held B while it waited, so its new slot starts with B down.
       expect(sent, [
         'js,b,0,0,0',
         'js,d,0',
         'js,c,0,cGFkLWI=,4,17',
+        'js,b,0,1,1',
       ]);
     });
 
