@@ -77,8 +77,19 @@ class NativeStreamSession {
   void pauseLocalInput(bool paused) {
     _localInputPaused = paused;
     _input?.keysPaused = paused;
-    _pointer?.paused = paused;
+    _pointer?.paused = _pointerPaused;
   }
+
+  bool _pointerOverChrome = false;
+
+  /// The mouse is over the host's own controls above the stream: their
+  /// clicks belong to them, not to the game.
+  void pointerOverChrome(bool over) {
+    _pointerOverChrome = over;
+    _pointer?.paused = _pointerPaused;
+  }
+
+  bool get _pointerPaused => _localInputPaused || _pointerOverChrome;
 
   /// Where the received video paints; hand it to a video view widget.
   final RTCVideoRenderer renderer = RTCVideoRenderer();
@@ -232,7 +243,8 @@ class NativeStreamSession {
     if (_disposed || _socket != socket) return;
     final msg = parseLine(line);
     if (msg is ServerRegistered) {
-      _fails = 0;
+      // The reconnect budget resets when media connects, not here: a station
+      // that answers HELLO and then drops would otherwise retry forever.
       _send(socket, sessionRequestLine());
       return;
     }
@@ -319,6 +331,7 @@ class NativeStreamSession {
       _say('Connection: $state');
       diag('connection: $state');
       if (state == RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
+        if (_pc == pc) _fails = 0;
         // The station's audio module starts with the connection; asking here
         // as well covers the track arriving before it does.
         _keepOutputOnDevice();
@@ -403,8 +416,10 @@ class NativeStreamSession {
     final label = channel.label ?? '';
     diag('data channel: "$label"');
     channel.onMessage = (msg) {
+      // A binary message has no text to read.
+      if (msg.isBinary) return;
       diag('dc in ("$label"): ${msg.text}');
-      if (!msg.isBinary) _onChannelText(msg.text);
+      _onChannelText(msg.text);
     };
     if (label == 'pointer') {
       _pointerChannel = channel;
@@ -423,7 +438,7 @@ class NativeStreamSession {
           }
         });
         _pointer = pointer;
-        pointer.paused = _localInputPaused;
+        pointer.paused = _pointerPaused;
         pointer.start();
         _say('Pointer lane open');
       };
@@ -470,9 +485,13 @@ class NativeStreamSession {
       await pc.setLocalDescription(answer);
       final answerSdp = answer.sdp;
       if (answerSdp == null) throw StateError('no answer sdp');
+      // A reconnect while this was negotiating replaced the peer: the answer
+      // belongs to nobody now.
+      if (_pc != pc || _disposed) return;
       _send(_socket, sdpLine(pid, SdpType.answer, answerSdp));
       _say('Answer sent, exchanging candidates');
     } catch (e) {
+      if (_pc != pc || _disposed) return;
       _giveUp('Setting up the stream failed: $e');
     }
   }

@@ -58,6 +58,11 @@ void main() {
       expect(sent, const ['m2,0,0,0,0,1', 'm2,10,-3,0,0,2']);
     });
 
+    test('Back and Forward never reach the wheel bits', () {
+      router.route(mouseDown(Offset.zero, kBackMouseButton | kForwardMouseButton));
+      expect(sent, everyElement(contains(',0,0,0,')));
+    });
+
     test('a drag moves the cursor while a button is held', () {
       router.route(mouseDown(Offset.zero, kPrimaryButton));
       router.route(PointerMoveEvent(

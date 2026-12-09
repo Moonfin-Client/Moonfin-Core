@@ -187,7 +187,7 @@ class NativeStreamInput {
     if (_keysPaused == paused) return;
     _keysPaused = paused;
     if (!paused) return;
-    for (final keysym in _held.values.toList()) {
+    for (final keysym in _held.values.toSet()) {
       _send(keyUp(keysym));
     }
     _held.clear();
@@ -205,7 +205,7 @@ class NativeStreamInput {
     _padSweep = null;
     _padBeat?.cancel();
     _padBeat = null;
-    for (final keysym in _held.values.toList()) {
+    for (final keysym in _held.values.toSet()) {
       _send(keyUp(keysym));
     }
     _held.clear();
@@ -231,14 +231,17 @@ class NativeStreamInput {
     diag('key: ${event.runtimeType} $physical -> $keysym');
     if (event is KeyDownEvent) {
       if (_held.containsKey(physical)) return false;
+      // Two physical keys can share a keysym (main-row 7 and numpad 7): the
+      // wire key goes down with the first and up with the last.
+      final already = _held.containsValue(keysym);
       _held[physical] = keysym;
-      _send(keyDown(keysym));
+      if (!already) _send(keyDown(keysym));
       _keyBeat ??= Timer.periodic(_beat, _keyHeartbeat);
     } else if (event is KeyUpEvent) {
       // Release what was pressed: NumLock may have changed while it was held.
       final pressed = _held.remove(physical);
       if (pressed == null) return false;
-      _send(keyUp(pressed));
+      if (!_held.containsValue(pressed)) _send(keyUp(pressed));
       if (_held.isEmpty) {
         _keyBeat?.cancel();
         _keyBeat = null;
@@ -392,9 +395,14 @@ class NativeStreamInput {
     // controls are replayed on the slot it lands on.
     final held = <_PadLane, (Map<int, double>, Map<int, double>)>{};
     if (remap) {
-      for (final lane in _pads.values) {
+      // Lanes take the granted slots in order; one that lands where it
+      // already is keeps its slot and its held controls untouched.
+      final lanes = _pads.values.toList();
+      for (var i = 0; i < lanes.length; i++) {
+        final lane = lanes[i];
         final old = lane.slot;
         if (old == null) continue;
+        if (i < _slots.length && _slots[i] == old) continue;
         held[lane] = (
           {for (final e in lane._buttons.entries) if (e.value != 0) e.key: e.value},
           {for (final e in lane._axes.entries) if (e.value != 0) e.key: e.value},
