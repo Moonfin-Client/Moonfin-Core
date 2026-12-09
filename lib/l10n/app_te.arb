@@ -9520,5 +9520,9 @@
     "homeRowOptions": "ఎంపికలు",
     "@homeRowOptions": {
         "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "appIconClassic": "క్లాసిక్",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
     }
 }
