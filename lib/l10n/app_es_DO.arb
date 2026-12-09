@@ -7705,5 +7705,9 @@
     "readerFontMono": "Mononucleosis infecciosa",
     "@readerFontMono": {
         "description": "Book reader font choice for a monospaced typeface"
+    },
+    "appIconClassic": "Clásico",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
     }
 }
