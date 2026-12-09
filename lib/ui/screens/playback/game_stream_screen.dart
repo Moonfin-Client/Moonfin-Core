@@ -99,6 +99,15 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   bool get _abandoned => !mounted || _exiting || _phase == _Phase.failed;
 
   bool _menuOpen = false;
+
+  /// Holds focus for the stream, so the route below (the game page, whose
+  /// Play button had focus) can't act on keys meant for the game: the focus
+  /// tree sees every key whatever the keyboard handlers return.
+  final FocusNode _keysFocus = FocusNode(debugLabel: 'game stream keys');
+
+  /// The failure screen's Back button, focused once it shows: [_keysFocus]
+  /// already holds focus, so the button's autofocus alone wouldn't take.
+  final FocusNode _failedBackFocus = FocusNode(debugLabel: 'game stream back');
   int _menuSelected = 0;
 
   /// Start and Select held, per pad: the quit gesture is one player's.
@@ -170,6 +179,8 @@ class _GameStreamScreenState extends State<GameStreamScreen>
 
   @override
   void dispose() {
+    _keysFocus.dispose();
+    _failedBackFocus.dispose();
     HardwareKeyboard.instance.removeHandler(_onKey);
     WidgetsBinding.instance.removeObserver(this);
     _heartbeat?.cancel();
@@ -349,6 +360,9 @@ class _GameStreamScreenState extends State<GameStreamScreen>
       _failure = message;
       _menuOpen = false;
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _failedBackFocus.requestFocus();
+    });
   }
 
   /// Ends the session at most once, without waiting.
@@ -485,11 +499,13 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// unpause the stream inside the same dispatch and hand it the press.
   bool _menuKey(KeyEvent event) {
     final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.arrowLeft) {
+    if (key == LogicalKeyboardKey.arrowUp ||
+        key == LogicalKeyboardKey.arrowLeft) {
       if (event is! KeyUpEvent) setState(() => _menuSelected = 0);
       return true;
     }
-    if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.arrowRight) {
+    if (key == LogicalKeyboardKey.arrowDown ||
+        key == LogicalKeyboardKey.arrowRight) {
       if (event is! KeyUpEvent) setState(() => _menuSelected = 1);
       return true;
     }
@@ -529,52 +545,61 @@ class _GameStreamScreenState extends State<GameStreamScreen>
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _back();
-      },
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: Stack(
-          children: [
-            if (_session != null)
-              Positioned.fill(child: _RoomPlayer(session: _session!)),
-            // The spinner stays until the first picture: a ready room still
-            // has WebRTC to negotiate.
-            if (_phase != _Phase.playing || _exiting || !_firstFrame)
-              _message(),
-            // Touch and mouse have no Back on iOS. While starting it cancels;
-            // once playing it opens the quit menu.
-            if (_phase != _Phase.failed &&
-                !_menuOpen &&
-                !_exiting &&
-                !PlatformDetection.isTV)
-              Positioned(
-                top: 8,
-                left: 8,
-                child: SafeArea(
-                  child: MouseRegion(
-                    onEnter: (_) => _session?.pointerOverChrome(true),
-                    onExit: (_) => _session?.pointerOverChrome(false),
-                    child: IconButton(
-                      tooltip: _phase == _Phase.playing
-                          ? _l10n.streamSaveAndQuit
-                          : _l10n.cancel,
-                      color: Colors.white70,
-                      style: IconButton.styleFrom(
-                        backgroundColor: const Color(0x66000000),
+    return Focus(
+      focusNode: _keysFocus,
+      autofocus: true,
+      // Every key stops here, except on the failure screen, where the Back
+      // button takes Enter. The keyboard handlers have already read them.
+      onKeyEvent: (_, _) => _failedBackFocus.hasFocus
+          ? KeyEventResult.ignored
+          : KeyEventResult.handled,
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _back();
+        },
+        child: Scaffold(
+          backgroundColor: Colors.black,
+          body: Stack(
+            children: [
+              if (_session != null)
+                Positioned.fill(child: _RoomPlayer(session: _session!)),
+              // The spinner stays until the first picture: a ready room still
+              // has WebRTC to negotiate.
+              if (_phase != _Phase.playing || _exiting || !_firstFrame)
+                _message(),
+              // Touch and mouse have no Back on iOS. While starting it cancels;
+              // once playing it opens the quit menu.
+              if (_phase != _Phase.failed &&
+                  !_menuOpen &&
+                  !_exiting &&
+                  !PlatformDetection.isTV)
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: SafeArea(
+                    child: MouseRegion(
+                      onEnter: (_) => _session?.pointerOverChrome(true),
+                      onExit: (_) => _session?.pointerOverChrome(false),
+                      child: IconButton(
+                        tooltip: _phase == _Phase.playing
+                            ? _l10n.streamSaveAndQuit
+                            : _l10n.cancel,
+                        color: Colors.white70,
+                        style: IconButton.styleFrom(
+                          backgroundColor: const Color(0x66000000),
+                        ),
+                        icon: const Icon(Icons.close),
+                        onPressed: _phase == _Phase.playing
+                            ? _openMenu
+                            : () => unawaited(_quit()),
                       ),
-                      icon: const Icon(Icons.close),
-                      onPressed: _phase == _Phase.playing
-                          ? _openMenu
-                          : () => unawaited(_quit()),
                     ),
                   ),
                 ),
-              ),
-            if (_menuOpen) _menu(),
-          ],
+              if (_menuOpen) _menu(),
+            ],
+          ),
         ),
       ),
     );
@@ -626,6 +651,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
                     padding: const EdgeInsets.only(top: 24),
                     child: FilledButton(
                       autofocus: true,
+                      focusNode: _failedBackFocus,
                       onPressed: () => unawaited(_quit()),
                       child: Text(_l10n.back),
                     ),
