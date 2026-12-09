@@ -84,6 +84,9 @@ class Destinations {
   static const calendar = '/calendar';
   static const calendarMonth = '/calendar/month';
 
+  /// The notification history. A quiet hours summary push opens it.
+  static const notifications = '/notifications';
+
   static const folderBrowse = '/folder/:folderId';
   static const collectionBrowse = '/collection/:collectionId';
   static const libraryViewRoute = '/library-view/:libraryId';

@@ -10780,6 +10780,192 @@ abstract class AppLocalizations {
   /// **'Not registered'**
   String get seerrPushDeviceNotRegistered;
 
+  /// Title of the notification settings screen and of the entries that open it
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// Subtitle for the Notifications settings category
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts from your server, quiet hours, and history'**
+  String get notificationsSettingsSubtitle;
+
+  /// Subtitle of the tile in the Seerr settings that opens the notification settings
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which request, issue, and library alerts you get'**
+  String get notificationsSeerrLink;
+
+  /// Section header for new media and recording notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get notificationsLibrarySection;
+
+  /// Title of the choice between notifying about every show or only shows the user watches
+  ///
+  /// In en, this message translates to:
+  /// **'New Episodes'**
+  String get notificationsNewEpisodes;
+
+  /// Description of the new episodes choice
+  ///
+  /// In en, this message translates to:
+  /// **'Movies always notify. Shows you watch are ones you favorited or have started.'**
+  String get notificationsNewEpisodesDescription;
+
+  /// Option that notifies about new episodes of every show
+  ///
+  /// In en, this message translates to:
+  /// **'All shows'**
+  String get notificationsNewEpisodesAll;
+
+  /// Option that notifies only about new episodes of shows the user favorited or started
+  ///
+  /// In en, this message translates to:
+  /// **'Only shows I watch'**
+  String get notificationsNewEpisodesWatching;
+
+  /// Title of the toggle for Live TV recording notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings'**
+  String get notificationsRecordings;
+
+  /// Subtitle of the Live TV recording notifications toggle
+  ///
+  /// In en, this message translates to:
+  /// **'When a recording you scheduled finishes or fails'**
+  String get notificationsRecordingsSubtitle;
+
+  /// Section header for watch party alerts and other notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get notificationsOtherSection;
+
+  /// Title of the quiet hours setting for notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet Hours'**
+  String get quietHours;
+
+  /// Subtitle of the quiet hours switch
+  ///
+  /// In en, this message translates to:
+  /// **'Hold phone notifications and send one summary when they end'**
+  String get quietHoursSubtitle;
+
+  /// Label for the quiet hours start time
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get quietHoursStart;
+
+  /// Label for the quiet hours end time
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get quietHoursEnd;
+
+  /// Title of the screen listing past notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Notification History'**
+  String get notificationHistory;
+
+  /// Unread count shown on the notification history entry
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing unread} =1{1 unread} other{{count} unread}}'**
+  String notificationHistoryUnread(num count);
+
+  /// Shown when the notification history is empty
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get notificationHistoryEmpty;
+
+  /// Test notification result when the push reached devices
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {count, plural, =1{1 device} other{{count} devices}}.'**
+  String testNotificationSent(num count);
+
+  /// Test notification result for devices whose push registration had expired
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 device is no longer registered and was removed.} other{{count} devices are no longer registered and were removed.}}'**
+  String testNotificationRemoved(num count);
+
+  /// Test notification result for devices the push failed to reach
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 device couldn\'t be reached.} other{{count} devices couldn\'t be reached.}}'**
+  String testNotificationUnreachable(num count);
+
+  /// Test notification result when no device is registered for push
+  ///
+  /// In en, this message translates to:
+  /// **'In-app notification sent. No devices are registered for push.'**
+  String get testNotificationNoDevices;
+
+  /// Android notification channel for test and other server notifications
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get notificationChannelGeneral;
+
+  /// Android notification channel for new media requests
+  ///
+  /// In en, this message translates to:
+  /// **'New requests'**
+  String get notificationChannelRequests;
+
+  /// Android notification channel for approved, declined and available requests
+  ///
+  /// In en, this message translates to:
+  /// **'Request updates'**
+  String get notificationChannelRequestUpdates;
+
+  /// Android notification channel for media issue reports
+  ///
+  /// In en, this message translates to:
+  /// **'Issues'**
+  String get notificationChannelIssues;
+
+  /// Android notification channel for media added to the library
+  ///
+  /// In en, this message translates to:
+  /// **'New media'**
+  String get notificationChannelNewMedia;
+
+  /// Android notification channel for calendar reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get notificationChannelReminders;
+
+  /// Android notification channel for messages from the server admin
+  ///
+  /// In en, this message translates to:
+  /// **'Server messages'**
+  String get notificationChannelMessages;
+
+  /// Android notification channel for watch party alerts
+  ///
+  /// In en, this message translates to:
+  /// **'Watch parties'**
+  String get notificationChannelWatchParty;
+
+  /// Android notification channel for Live TV recordings
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings'**
+  String get notificationChannelRecordings;
+
   /// Label showing logged in username
   ///
   /// In en, this message translates to:

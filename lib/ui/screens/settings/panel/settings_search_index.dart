@@ -447,6 +447,12 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
     icon: Icons.calendar_month,
     open: () => push(const _CalendarSettingsScreen()),
   );
+  final notifications = _SearchSection(
+    slug: 'notifications',
+    path: [l10n.notificationsTitle],
+    icon: Icons.notifications_outlined,
+    open: () => push(const NotificationSettingsScreen()),
+  );
   final seerr = _SearchSection(
     slug: 'seerr',
     path: [l10n.integrations, seerrBrand(l10n.seerr)],
@@ -2642,10 +2648,56 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         'overseerr',
         'discover',
         'nsfw',
-        'notifications',
         'badges',
         'banner',
       ]),
+
+    if (GetIt.instance<PluginSyncService>().notificationsOffered) ...[
+      notifications.screen(keywords: ['push', 'alerts']),
+      notifications.leaf(
+        'new_media',
+        l10n.seerrNotifyNewMediaTitle,
+        subtitle: l10n.seerrNotifyNewMediaSubtitle,
+        keywords: ['episodes', 'movies', 'library'],
+      ),
+      if (seerrAvailable &&
+          (activeServerSupports((f) => f.supportsFullMoonfinPlugin) ||
+              GetIt.instance<PluginSyncService>().notificationCenter)) ...[
+        notifications.leaf(
+          'requests',
+          l10n.seerrNotifyLibraryAddedTitle,
+          subtitle: l10n.seerrNotifyLibraryAddedSubtitle,
+          keywords: ['seerr', 'approved', 'declined'],
+        ),
+        notifications.leaf(
+          'issues',
+          l10n.seerrNotifyIssuesTitle,
+          subtitle: l10n.seerrNotifyIssuesSubtitle,
+        ),
+      ],
+      if (GetIt.instance<PluginSyncService>().notificationCenter) ...[
+        if (activeServerSupports((f) => f.supportsFullMoonfinPlugin))
+          notifications.leaf(
+            'recordings',
+            l10n.notificationsRecordings,
+            subtitle: l10n.notificationsRecordingsSubtitle,
+            keywords: ['live tv', 'dvr'],
+          ),
+        notifications.leaf(
+          'quiet_hours',
+          l10n.quietHours,
+          subtitle: l10n.quietHoursSubtitle,
+          keywords: ['do not disturb', 'night', 'sleep'],
+        ),
+        notifications.leaf('history', l10n.notificationHistory),
+      ],
+      if (activeServerSupports((f) => f.supportsPushNotifications))
+        notifications.leaf(
+          'test',
+          l10n.seerrTestNotification,
+          subtitle: l10n.seerrTestNotificationDesc,
+        ),
+    ],
 
     about.screen(keywords: ['version', 'update', 'discord', 'license']),
     if (PlatformDetection.useDesktopUi)

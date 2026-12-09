@@ -7,9 +7,9 @@ import '../../preference/user_preferences.dart';
 /// Wraps the messages button for a nav bar.
 ///
 /// Renders nothing when the user turned the button off or the server has no
-/// messages, so the menu never shows a button that does nothing. Hands the
-/// builder the number of unread messages, which the button draws as a red
-/// circle on its icon.
+/// messages or notification history, so the menu never shows a button that
+/// does nothing. Hands the builder the unread count, which the button draws as
+/// a red circle on its icon.
 class ServerMessagesNavSlot extends StatelessWidget {
   final Widget Function(BuildContext context, int unread) builder;
 
@@ -28,11 +28,11 @@ class ServerMessagesNavSlot extends StatelessWidget {
     return ListenableBuilder(
       listenable: service,
       builder: (context, _) {
-        if (service.messages.isEmpty) {
+        if (!service.hasAnything) {
           return const SizedBox.shrink();
         }
 
-        return builder(context, service.unreadCount);
+        return builder(context, service.badgeCount);
       },
     );
   }
