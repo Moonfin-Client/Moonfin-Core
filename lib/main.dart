@@ -1044,7 +1044,8 @@ void main() async {
     ),
     UserSelectBehavior.disabled => ('', ''),
   };
-  if (startupUserId.isNotEmpty &&
+  if (startupServerId.isNotEmpty &&
+      startupUserId.isNotEmpty &&
       prefs.get(UserPreferences.customThemeId).isNotEmpty) {
     await PluginSyncService.hydrateCachedThemesForStartup(startupServerId);
   }

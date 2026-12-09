@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -9,6 +10,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
+import 'package:moonfin/data/services/server_messages_service.dart';
 import 'package:moonfin/data/services/storage_path_service.dart';
 import 'package:moonfin/data/services/synced_fields.dart';
 import 'package:moonfin/data/services/theme_store_service.dart';
@@ -23,6 +25,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _MockClient extends Mock implements MediaServerClient {}
 
 class _MockSessionRepository extends Mock implements SessionRepository {}
+
+/// A messages read that waits for [gate], or throws when [fails].
+class _SlowMessages extends ServerMessagesService {
+  _SlowMessages() : super(PreferenceStore(), dio: Dio());
+  final gate = Completer<void>();
+  bool fails = false;
+
+  @override
+  Future<void> refresh(MediaServerClient client, {String? serverId}) async {
+    if (fails) throw StateError('messages read failed');
+    await gate.future;
+  }
+}
 
 Map<String, dynamic> _theme(String id) =>
     ThemeRegistry.resolveById(ThemeRegistry.moonfinId).toJson()
@@ -243,6 +258,38 @@ void main() {
     expect(ThemeRegistry.availableThemes, contains('picked_theme'));
     expect(prefs.get(UserPreferences.customThemeId), 'picked_theme');
     expect(File('${dir.path}/srv1/picked_theme.json').existsSync(), isTrue);
+  });
+
+  group('the sign-in messages read', () {
+    late _SlowMessages messages;
+
+    setUp(() {
+      final dir = Directory.systemTemp.createTempSync('theme_cache_test');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      GetIt.instance.registerSingleton<StoragePathService>(_DirStorage(dir));
+      messages = _SlowMessages();
+      GetIt.instance.registerSingleton<ServerMessagesService>(messages);
+      adapter.serverThemes = [_theme('picked_theme')];
+      adapter.resolvedProfile = {'customThemeId': 'picked_theme'};
+    });
+
+    test('holds back neither the settings nor the sign-in wait', () async {
+      await service.syncOnLogin(client, serverId: 'srv1');
+
+      expect(messages.gate.isCompleted, isFalse);
+      expect(prefs.get(UserPreferences.customThemeId), 'picked_theme');
+      expect(service.hasReadSignInSettings(client, serverId: 'srv1'), isTrue);
+      messages.gate.complete();
+    });
+
+    test('failing keeps the settings', () async {
+      messages.fails = true;
+
+      await service.syncOnLogin(client, serverId: 'srv1');
+
+      expect(prefs.get(UserPreferences.customThemeId), 'picked_theme');
+      expect(service.pluginAvailable, isTrue);
+    });
   });
 
   group('a missing theme never clears the choice', () {
