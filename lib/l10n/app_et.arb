@@ -9737,5 +9737,9 @@
     "homeRowOptions": "Valikud",
     "@homeRowOptions": {
         "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "appIconClassic": "Klassikaline",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
     }
 }
