@@ -516,7 +516,6 @@ void main() {
       await reachEnd(tester);
       expect(find.byType(NextUpOverlay), findsOneWidget);
       expect(manager.suppressAutoNext, isTrue);
-      final preview = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
       final before = manager.releases;
       if (control == 'queue-shuffle') {
         manager.tryToggleQueueShuffle();

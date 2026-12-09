@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:get_it/get_it.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
 
 import '../../../data/models/aggregated_item.dart';
@@ -172,26 +173,61 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
         onPressed: onPressed,
       );
 
+  /// A shuffle/repeat toggle whose state does not depend on a shade alone: the
+  /// focus highlight tints a whole button, so an active mode also gets the
+  /// accent colour and a bar under the symbol, while off stays a dim outline.
+  /// Repeat one keeps the "1" glyph. Only the plain outline glyphs are used:
+  /// Material's filled "_on" variants drew as solid squares on a Fire TV.
   Widget _modeButton({
     required Key key,
     required IconData icon,
     required String tooltip,
     required bool selected,
     required VoidCallback? onPressed,
-  }) => IconButton(
-    key: key,
-    style: IconButton.styleFrom(
-      backgroundColor: selected ? Colors.white30 : Colors.white10,
-      foregroundColor: Colors.white,
-      disabledForegroundColor: Colors.white38,
-      minimumSize: const Size(48, 48),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    ),
-    tooltip: tooltip,
-    isSelected: selected,
-    icon: Icon(icon),
-    onPressed: onPressed,
-  );
+  }) {
+    final accent = AppColorScheme.accent;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        IconButton(
+          key: key,
+          style: IconButton.styleFrom(
+            backgroundColor: selected ? Colors.white30 : Colors.white10,
+            foregroundColor: Colors.white,
+            disabledForegroundColor: Colors.white38,
+            minimumSize: const Size(48, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          tooltip: tooltip,
+          isSelected: selected,
+          icon: Icon(
+            icon,
+            color: onPressed == null
+                ? null
+                : (selected ? accent : Colors.white60),
+          ),
+          onPressed: onPressed,
+        ),
+        if (selected)
+          Positioned(
+            bottom: 5,
+            child: IgnorePointer(
+              child: Container(
+                key: ValueKey('${(key as ValueKey<String>).value}-active'),
+                width: 18,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: accent,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -259,7 +295,9 @@ class _VideoQueuePanelState extends State<VideoQueuePanel> {
                                   _modeButton(
                                     key: const ValueKey('queue-shuffle'),
                                     icon: Icons.shuffle,
-                                    tooltip: l10n.shuffle,
+                                    tooltip: queue.isShuffled
+                                        ? l10n.shuffle
+                                        : '${l10n.shuffle}: ${l10n.off}',
                                     selected: queue.isShuffled,
                                     onPressed: canNavigate && items.length > 1
                                         ? () {

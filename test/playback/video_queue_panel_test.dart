@@ -398,4 +398,81 @@ void main() {
     await tester.pump();
     expect(node.hasFocus, isTrue);
   });
+
+  group('mode buttons show every state distinctly', () {
+    Icon iconOf(WidgetTester tester, String key) => tester.widget<Icon>(
+      find.descendant(
+        of: find.byKey(ValueKey(key)),
+        matching: find.byType(Icon),
+      ),
+    );
+    bool barShown(String key) =>
+        find.byKey(ValueKey('$key-active')).evaluate().isNotEmpty;
+    // Material's filled "_on" glyphs drew as solid squares on a Fire TV.
+    final filled = {
+      Icons.shuffle_on,
+      Icons.repeat_on,
+      Icons.repeat_one_on,
+    }.map((icon) => icon.codePoint).toSet();
+
+    Future<void> pumpModes(WidgetTester tester) async {
+      queue.setQueue([for (var i = 0; i < 4; i++) movie('m$i', 'Entry $i')]);
+      await tester.pumpWidget(
+        host(
+          queue,
+          onShuffle: () {
+            queue.toggleShuffle();
+            return true;
+          },
+          onRepeat: () {
+            queue.toggleRepeat();
+            return true;
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('repeat off, all and one differ in glyph, colour, bar and label', (
+      tester,
+    ) async {
+      await pumpModes(tester);
+      final expected = [
+        (Icons.repeat, false, 'Repeat: off'),
+        (Icons.repeat, true, 'Repeat: all'),
+        (Icons.repeat_one, true, 'Repeat: one'),
+      ];
+      final looks = <String>{};
+      for (final (glyph, active, label) in expected) {
+        final shown = iconOf(tester, 'queue-repeat');
+        expect(shown.icon, glyph, reason: label);
+        expect(filled.contains(shown.icon!.codePoint), isFalse, reason: label);
+        expect(barShown('queue-repeat'), active, reason: label);
+        expect(find.byTooltip(label), findsOneWidget, reason: label);
+        looks.add('${shown.icon!.codePoint}/${shown.color}/$active');
+        await tester.tap(find.byKey(const ValueKey('queue-repeat')));
+        await tester.pumpAndSettle();
+      }
+      expect(looks.length, 3, reason: 'every repeat state looks different');
+      expect(queue.repeatMode, RepeatMode.none);
+    });
+
+    testWidgets('shuffle off and on differ and are labelled', (tester) async {
+      await pumpModes(tester);
+      final off = iconOf(tester, 'queue-shuffle');
+      expect(off.icon, Icons.shuffle);
+      expect(barShown('queue-shuffle'), isFalse);
+      expect(find.byTooltip('Shuffle: Off'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('queue-shuffle')));
+      await tester.pumpAndSettle();
+
+      final on = iconOf(tester, 'queue-shuffle');
+      expect(on.icon, Icons.shuffle);
+      expect(filled.contains(on.icon!.codePoint), isFalse);
+      expect(on.color, isNot(off.color));
+      expect(barShown('queue-shuffle'), isTrue);
+      expect(find.byTooltip('Shuffle'), findsOneWidget);
+    });
+  });
 }
