@@ -157,6 +157,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   }
 
   bool _onKey(KeyEvent event) {
+    if (_menuOpen && _phase == _Phase.playing && _menuKey(event)) return true;
     // Browser Back too: the global Back handler stands aside on this route.
     if (event is! KeyDownEvent ||
         (event.logicalKey != LogicalKeyboardKey.escape &&
@@ -476,6 +477,29 @@ class _GameStreamScreenState extends State<GameStreamScreen>
         _closeMenu();
     }
     return null;
+  }
+
+  /// A hardware keyboard drives the quit menu like the remote does. The
+  /// stream ignores keys while the menu is up, so they reach this. Enter and
+  /// Space choose on release: choosing Keep playing on the press would
+  /// unpause the stream inside the same dispatch and hand it the press.
+  bool _menuKey(KeyEvent event) {
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.arrowLeft) {
+      if (event is! KeyUpEvent) setState(() => _menuSelected = 0);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.arrowRight) {
+      if (event is! KeyUpEvent) setState(() => _menuSelected = 1);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
+        key == LogicalKeyboardKey.space) {
+      if (event is KeyUpEvent) _menuChoose(_menuSelected);
+      return true;
+    }
+    return false;
   }
 
   void _menuInput(GamepadButton? button) {
