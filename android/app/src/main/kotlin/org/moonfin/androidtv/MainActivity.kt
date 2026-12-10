@@ -86,7 +86,7 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         if (!streamInputActive) {
             StreamKeyRoute.APP // Skips the classifier on every key outside a session.
         } else {
-            StreamKeyRoute.of(true, device?.let(NativeInputDeviceClassifier::classifyCached))
+            StreamKeyRoute.of(device?.let(NativeInputDeviceClassifier::classifyCached))
         }
 
     private fun isStreamPad(device: InputDevice?): Boolean =
