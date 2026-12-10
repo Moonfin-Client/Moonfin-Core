@@ -187,7 +187,7 @@ void main() {
       await input.dispose();
     });
 
-    test('a first press announces the pad on the granted slot', () {
+    test('a first press announces the pad on the next free slot', () {
       input.padNormalized(_padEvent('pad1', GamepadButton.a, 1));
       expect(sent, ['js,c,0,cGFkMQ==,4,17', 'js,b,0,0,1']);
     });
@@ -277,24 +277,115 @@ void main() {
           reason: 'the heartbeat stops once the pad is at rest');
     });
 
-    test('one pad drives the stream, and another is ignored while it is here',
-        () {
+    test('the pad that acts first owns slot 0, the next takes slot 1', () {
+      input.padNormalized(_padEvent('pad-b', GamepadButton.a, 1));
       input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
-      input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
-      expect(sent, ['js,c,0,cGFkLWE=,4,17', 'js,b,0,0,1']);
+      expect(sent, [
+        'js,c,0,cGFkLWI=,4,17',
+        'js,b,0,0,1',
+        'js,c,1,cGFkLWE=,4,17',
+        'js,b,1,0,1',
+      ]);
     });
 
-    test('when the driving pad leaves, the next pad to act takes over',
-        () async {
-      roster = {'pad-a', 'pad-b'};
-      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+    test('four pads ride the four slots, and a fifth is dropped', () {
+      // Selkies has four uinput gamepads (js0-js3); the wire's slots are the
+      // same four, and a token may grant all of them.
+      input.setSlots(const [0, 1, 2, 3]);
+      input.padNormalized(_padEvent('p1', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('p2', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('p3', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('p4', GamepadButton.a, 1));
+      expect(sent, [
+        'js,c,0,cDE=,4,17',
+        'js,b,0,0,1',
+        'js,c,1,cDI=,4,17',
+        'js,b,1,0,1',
+        'js,c,2,cDM=,4,17',
+        'js,b,2,0,1',
+        'js,c,3,cDQ=,4,17',
+        'js,b,3,0,1',
+      ]);
+
+      // A fifth pad has no lane at all: its presses go nowhere.
       sent.clear();
+      input.padNormalized(_padEvent('p5', GamepadButton.a, 1));
+      expect(sent, isEmpty);
+    });
+
+    test('a pad past the granted slots drives nothing', () {
+      // The token holds one slot, so the second pad has none: the web client
+      // sends nothing for it rather than piling it onto player 1.
+      input.setSlots(const [0]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
+      expect(sent, [
+        'js,c,0,cGFkLWE=,4,17',
+        'js,b,0,0,1',
+      ]);
+    });
+
+    test('a grant that moves pads re-announces them', () {
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
+      sent.clear();
+      input.setSlots(const [1, 0]);
+      // Every pad is let go of its old slot first -- held buttons released,
+      // then the pad retired -- before the new mapping is announced, and the
+      // buttons still held are pressed again on the new slot.
+      expect(sent, [
+        'js,b,0,0,0',
+        'js,d,0',
+        'js,b,1,1,0',
+        'js,d,1',
+        'js,c,1,cGFkLWE=,4,17',
+        'js,b,1,0,1',
+        'js,c,0,cGFkLWI=,4,17',
+        'js,b,0,1,1',
+      ]);
+    });
+
+    test('a pad that joins after the game still takes an advertised slot',
+        () {
+      input.setSlots(const [0, 1]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      expect(sent, ['js,c,0,cGFkLWE=,4,17', 'js,b,0,0,1']);
+      sent.clear();
+      // The second pad arrives later and is announced on its slot.
+      input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
+      expect(sent, ['js,c,1,cGFkLWI=,4,17', 'js,b,1,1,1']);
+    });
+
+    test('a replacement pad lands on the dead pad\'s slot', () async {
+      input.setSlots(const [0, 1]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
+      sent.clear();
+      // pad-a dies: the roster only lists pad-b now.
       roster = {'pad-b'};
       await input.sweepPads();
       expect(sent, ['js,b,0,0,0', 'js,d,0']);
       sent.clear();
-      input.padNormalized(_padEvent('pad-b', GamepadButton.x, 1));
-      expect(sent, ['js,c,0,cGFkLWI=,4,17', 'js,b,0,2,1']);
+      // Its replacement takes the freed slot, and pad-b never moves.
+      input.padNormalized(_padEvent('pad-c', GamepadButton.x, 1));
+      expect(sent, ['js,c,0,cGFkLWM=,4,17', 'js,b,0,2,1']);
+    });
+
+    test('a waiting pad takes a slot the moment one frees', () async {
+      input.setSlots(const [0]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-b', GamepadButton.b, 1));
+      expect(sent, ['js,c,0,cGFkLWE=,4,17', 'js,b,0,0,1']);
+      sent.clear();
+      roster = {'pad-b'};
+      await input.sweepPads();
+      // pad-b held B while it waited, so its new slot starts with B down.
+      expect(sent, [
+        'js,b,0,0,0',
+        'js,d,0',
+        'js,c,0,cGFkLWI=,4,17',
+        'js,b,0,1,1',
+      ]);
     });
 
     test('a pad with no granted slot drives nothing until one is granted', () {
@@ -306,7 +397,7 @@ void main() {
       expect(sent, ['js,c,2,cGFkLWE=,4,17', 'js,b,2,1,1']);
     });
 
-    test('a roster that cannot be read keeps the pad in place', () async {
+    test('a roster that cannot be read keeps every pad in place', () async {
       await input.dispose();
       input = NativeStreamInput(
         sent.add,

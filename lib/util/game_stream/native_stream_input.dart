@@ -12,15 +12,18 @@
 ///
 /// Pads come from the `gamepads` package's normalized events on every
 /// platform (flutter-gamepad-ref is the reference): one vocabulary, unique
-/// per-pad ids and the analog axes the wire's standard pad has. One pad drives
-/// the stream: the first that acts, until the roster no longer lists it, when
-/// the next pad to act takes over. It drives the first slot the server grants
-/// this client (its `AUTH_SUCCESS`/`ROLE_UPDATE` verdict, one-based there,
-/// zero-based here); a controller seat holds one.
+/// per-pad ids and the analog axes the wire's standard pad has. The slots
+/// those pads drive are the ones the server grants this client (its
+/// `AUTH_SUCCESS`/`ROLE_UPDATE` verdict, one-based there, zero-based here).
+/// A slot is a resource: a pad takes the lowest free one when it first acts,
+/// keeps it while it is present, and hands it back when it leaves. So a pad
+/// that arrives after the game started still joins if a slot is advertised,
+/// and a replacement pad lands on the slot the dead one held.
 library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:gamepads/gamepads.dart';
 
@@ -28,8 +31,8 @@ import 'keysyms.dart';
 import 'native_stream_diag.dart';
 import 'selkies_wire.dart';
 
-/// The pad on the wire and what it last sent, so the channel sees changes,
-/// not echoes.
+/// One pad on the wire: the slot it holds and what it last sent, so the
+/// channel sees changes, not echoes.
 ///
 /// Buttons and axes keep separate last-sent maps on purpose: the wire's index
 /// spaces overlap (buttons 0-3 are A/B/X/Y, axes 0-3 are the four stick
@@ -40,12 +43,16 @@ class _PadLane {
 
   final String deviceId;
 
+  /// The granted wire slot this pad drives, or null while it waits for one.
+  int? slot;
+
   final Map<int, double> _buttons = {};
   final Map<int, double> _axes = {};
 
   Map<int, double> _of(bool axis) => axis ? _axes : _buttons;
 
-  /// The value last sent (or kept, while no slot is granted) for a control.
+  /// The value last sent (or kept, while the pad waits for a slot) for a
+  /// control.
   double? lastSent(int control, {required bool axis}) => _of(axis)[control];
 
   void mark(int control, double value, {required bool axis}) {
@@ -129,6 +136,9 @@ class NativeStreamInput {
   static const Duration _padSweepEvery = Duration(seconds: 2);
   static const double _stickDeadzone = 0.05;
 
+  /// Selkies' four uinput gamepads (js0-js3), the wire's four slots.
+  static const int _maxPads = 4;
+
   /// The W3C standard pad the wire announces: buttons 0-16 (see
   /// [_buttonStd]) and the four stick axes.
   static const int _wireButtons = 17;
@@ -195,17 +205,17 @@ class NativeStreamInput {
   final Map<PhysicalKeyboardKey, int> _held = {};
   Timer? _keyBeat;
 
-  /// The pad driving the stream, once one has acted.
-  _PadLane? _pad;
+  /// Pads by device id, in the order they first acted.
+  final Map<String, _PadLane> _pads = {};
   Timer? _padSweep;
   Timer? _padBeat;
   bool _sweeping = false;
 
-  /// The wire slot the pad drives, zero-based: the first the server granted.
-  /// Slot 0 until a verdict says otherwise. Null while the grant names none,
-  /// when the pad drives nothing, as the web client's pads don't when their
-  /// token holds no slot for them.
-  int? _slot = 0;
+  /// The wire slots this client may drive, zero-based, in the server's grant
+  /// order. Until a verdict says otherwise every slot is fair game; a pad
+  /// past the grant waits without driving anything, as the web client's pads
+  /// do when their token holds no slot for them.
+  List<int> _slots = const [0, 1, 2, 3];
 
   bool _armed = false;
 
@@ -251,9 +261,10 @@ class NativeStreamInput {
       _send(keyUp(keysym));
     }
     _held.clear();
-    final pad = _pad;
-    _pad = null;
-    if (pad != null) _retire(pad);
+    for (final pad in _pads.values) {
+      _retire(pad);
+    }
+    _pads.clear();
   }
 
   /// The key handler attached to [HardwareKeyboard]; exposed so a test can
@@ -312,15 +323,8 @@ class NativeStreamInput {
   /// A normalized pad event from the `gamepads` package: the one contract
   /// every platform's pads arrive on.
   void padNormalized(NormalizedGamepadEvent event) {
-    var pad = _pad;
-    if (pad == null) {
-      pad = _pad = _PadLane(event.gamepadId);
-      diag('pad ${pad.deviceId} drives the stream');
-      final slot = _slot;
-      if (slot != null) _announce(pad, slot);
-    } else if (pad.deviceId != event.gamepadId) {
-      return; // Another pad: one drives the stream.
-    }
+    final pad = _adopt(event.gamepadId);
+    if (pad == null) return; // Beyond the pad limit.
     final button = event.button;
     diag('pad event: ${event.gamepadId} '
         '${button != null ? 'button:$button' : 'axis:${event.axis}'}=${event.value}');
@@ -347,59 +351,67 @@ class NativeStreamInput {
   }
 
   /// Applies the server's grant: the zero-based wire slots this client may
-  /// drive. The pad takes the first; if that moved, the pad is let go of its
-  /// old slot and announced on the new one, still holding what it held.
+  /// drive, in the order pads take them. Pads take the granted slots in the
+  /// order they first acted, as the web client maps its pads onto the list; a
+  /// pad whose slot moved is let go of the old one and announced on the new
+  /// one, still holding what it held.
   void setSlots(List<int> slots) {
-    final slot = slots.isEmpty ? null : slots.first;
-    if (slot == _slot) return;
-    diag('slot granted: $slot');
-    final old = _slot;
-    _slot = slot;
-    final pad = _pad;
-    if (pad == null) return;
-    final held = pad.held;
-    if (old != null) _retire(pad, slot: old);
-    if (slot != null) _announce(pad, slot, held: held);
+    if (listEquals(slots, _slots)) return;
+    _slots = List<int>.unmodifiable(slots);
+    diag('slots granted: $_slots');
+    final held = <_PadLane, List<(int, double, bool)>>{};
+    final pads = _pads.values.toList();
+    for (var i = 0; i < pads.length; i++) {
+      final pad = pads[i];
+      final old = pad.slot;
+      if (old == null || (i < _slots.length && _slots[i] == old)) continue;
+      held[pad] = pad.held;
+      _retire(pad);
+    }
+    _assignSlots(held);
   }
 
-  /// The roster sweep: a driving pad the plugin no longer lists is gone
-  /// (battery, range, unplug), so its held controls are released and the next
-  /// pad to act takes over. A roster that cannot be read keeps it.
+  /// The roster sweep: a pad the plugin no longer lists is gone (battery,
+  /// range, unplug), so its held controls are released, its slot is handed
+  /// back, and any waiting pad takes it. A roster that cannot be read keeps
+  /// the lanes as they are.
   Future<void> sweepPads() async {
     if (_sweeping || !_armed) return;
     _sweeping = true;
     try {
-      final pad = _pad;
-      if (pad == null) return;
       final present = (await _listPadIds()).toSet();
-      if (present.contains(pad.deviceId) || !identical(_pad, pad)) return;
-      diag('pad gone: ${pad.deviceId}');
-      _retire(pad);
-      _pad = null;
+      for (final pad in _pads.values.toList()) {
+        if (present.contains(pad.deviceId)) continue;
+        diag('pad gone: ${pad.deviceId}');
+        _retire(pad);
+        _pads.remove(pad.deviceId);
+      }
+      _assignSlots();
     } catch (_) {
-      // Unknown presence: keep the pad.
+      // Unknown presence: keep what is holding a slot.
     } finally {
       _sweeping = false;
     }
   }
 
-  /// Returns every control to rest without retiring the pad, so an overlay
+  /// Returns every control to rest without retiring any pad, so an overlay
   /// that takes the controllers cannot leave a button held in a game.
   void releasePads() {
-    final pad = _pad;
-    if (pad == null || _slot == null) return;
-    for (final (control, axis) in pad.sent.toList()) {
-      _padChange(pad, control, 0, axis: axis);
+    for (final pad in _pads.values) {
+      if (pad.slot == null) continue;
+      for (final (control, axis) in pad.sent.toList()) {
+        _padChange(pad, control, 0, axis: axis);
+      }
     }
   }
 
   void _padChange(_PadLane pad, int control, double value,
       {required bool axis}) {
     if (pad.lastSent(control, axis: axis) == value) return;
-    // Kept without a slot too, so a slot granted later starts from what the
+    // Kept while the pad waits too, so the slot it gets starts from what the
     // player is holding.
     pad.mark(control, value, axis: axis);
-    final slot = _slot;
+    final slot = pad.slot;
     if (slot == null) return;
     _send(_padLine(slot, control, value, axis: axis));
     _padHeartbeatArm();
@@ -411,20 +423,53 @@ class NativeStreamInput {
           ? gamepadAxis(slot, control, value)
           : gamepadButton(slot, control, value);
 
-  /// Whether the pad holds a slot and a control away from rest.
-  bool get _beating => _slot != null && (_pad?.offRest ?? false);
+  /// The pads holding a granted slot and a control away from rest.
+  Iterable<_PadLane> get _beating =>
+      _pads.values.where((pad) => pad.slot != null && pad.offRest);
 
   void _padHeartbeatArm() {
-    if (_padBeat != null || !_beating) return;
+    if (_padBeat != null || _beating.isEmpty) return;
     _padBeat = Timer.periodic(_beat, (_) {
-      final slot = _slot;
-      if (!_beating || slot == null) {
+      final beating = _beating.toList();
+      if (beating.isEmpty) {
         _padBeat?.cancel();
         _padBeat = null;
         return;
       }
-      _send(gamepadHeartbeat(slot));
+      for (final pad in beating) {
+        _send(gamepadHeartbeat(pad.slot!));
+      }
     });
+  }
+
+  /// Claims a lane for a pad that first acted. Adoption order is the order
+  /// pads take the granted slots in.
+  _PadLane? _adopt(String id) {
+    final known = _pads[id];
+    if (known != null) return known;
+    if (_pads.length >= _maxPads) return null;
+    final pad = _pads[id] = _PadLane(id);
+    _assignSlots();
+    return pad;
+  }
+
+  /// Hands each waiting pad a free granted slot, first: a pad holding a slot
+  /// the grant no longer names is retired. A pad that waited presses what it
+  /// holds now; one in [moved] presses what it held on its old slot.
+  void _assignSlots([Map<_PadLane, List<(int, double, bool)>> moved = const {}]) {
+    for (final pad in _pads.values) {
+      final slot = pad.slot;
+      if (slot != null && !_slots.contains(slot)) _retire(pad);
+    }
+    final taken = {for (final pad in _pads.values) ?pad.slot};
+    for (final pad in _pads.values) {
+      if (pad.slot != null) continue;
+      final free = _slots.where((slot) => !taken.contains(slot));
+      if (free.isEmpty) break;
+      final slot = pad.slot = free.first;
+      taken.add(slot);
+      _announce(pad, slot, held: moved[pad] ?? pad.held);
+    }
   }
 
   /// Announces [pad] on [slot] and presses what it holds there.
@@ -439,9 +484,10 @@ class NativeStreamInput {
     _padHeartbeatArm();
   }
 
-  /// Releases everything [pad] holds on its slot and retires the slot.
-  void _retire(_PadLane pad, {int? slot}) {
-    slot ??= _slot;
+  /// Releases everything [pad] holds on its slot, retires the slot, and
+  /// leaves the pad waiting for another.
+  void _retire(_PadLane pad) {
+    final slot = pad.slot;
     if (slot != null) {
       for (final (control, axis) in pad.sent) {
         _send(_padLine(slot, control, 0, axis: axis));
@@ -449,5 +495,6 @@ class NativeStreamInput {
       _send(gamepadRelease(slot));
     }
     pad.clear();
+    pad.slot = null;
   }
 }
