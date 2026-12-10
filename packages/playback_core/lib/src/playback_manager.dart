@@ -1782,7 +1782,8 @@ class PlaybackManager implements AudioOwnable {
     }
     if (_playbackStartTime != null &&
         (completedAt ?? clock()).difference(_playbackStartTime!).inSeconds <
-            5) {
+            5 &&
+        !_backendReachedEnd) {
       _logCompletion('too-soon');
       return;
     }
@@ -1832,6 +1833,18 @@ class PlaybackManager implements AudioOwnable {
     _logCompletion('auto-next', effectiveDuration: effectiveDuration);
     _isAutoNexting = true;
     _autoNext().whenComplete(() => _isAutoNexting = false);
+  }
+
+  /// Whether the player's own clock says its media is spent, which tells a
+  /// short item's real end from a stray completion during startup. More has to
+  /// be behind the position than ahead of it, so a clip of a second or two
+  /// can't pass when it has barely begun.
+  bool get _backendReachedEnd {
+    final backend = _backend;
+    if (backend == null || backend.duration <= Duration.zero) return false;
+    final remaining = backend.duration - backend.position;
+    return remaining <= const Duration(seconds: 1) &&
+        backend.position > remaining;
   }
 
   /// Which branch of [_onTrackCompleted] ran, and the state it decided on.
@@ -4854,10 +4867,19 @@ class PlaybackManager implements AudioOwnable {
     bool finished = false,
     bool Function()? stillHasSuccessor,
   }) async {
+    // A finished item under repeat one is followed by itself, even as the last
+    // entry. Replay it here: AetherEngine parks a seek to the end as paused and
+    // never reports the completion that would restart it.
+    final replaysCurrent =
+        finished &&
+        queueService.repeatMode == RepeatMode.repeatOne &&
+        !_isOfflinePlayback;
     // Nothing queued after this, so run it to the end and let the ordinary
     // finish handle watched state and whatever follows, rather than stopping
     // on a dead player.
-    if (!queueService.hasNext && state.duration > Duration.zero) {
+    if (!replaysCurrent &&
+        !queueService.hasNext &&
+        state.duration > Duration.zero) {
       await seekTo(state.duration);
       return;
     }

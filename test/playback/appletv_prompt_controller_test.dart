@@ -6,6 +6,7 @@ import 'package:moonfin/data/services/media_segment_service.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/playback/appletv_playback_prompt_controller.dart';
+import 'package:playback_core/playback_core.dart';
 
 import '../util/media_segment_fakes.dart';
 
@@ -24,6 +25,7 @@ class _FakeCommands implements AppleTvPromptCommands {
   Duration? lastSeekTarget;
   String? lastMarkedPlayedId;
   bool suppressAutoNext = false;
+  void Function()? onAdvance;
 
   int count(String name) => calls.where((c) => c == name).length;
 
@@ -83,7 +85,10 @@ class _FakeCommands implements AppleTvPromptCommands {
   void resume() => calls.add('resume');
 
   @override
-  Future<void> advanceNext() async => calls.add('advanceNext');
+  Future<void> advanceNext() async {
+    calls.add('advanceNext');
+    onAdvance?.call();
+  }
 
   @override
   Future<void> exitPlayback({bool finished = false}) async =>
@@ -113,8 +118,10 @@ AppleTvQueueSnapshot _snapshot({
   bool currentIsPreroll = false,
   String nextTitle = 'Episode 2',
   String nextImageUrl = 'http://image/2',
+  RepeatMode repeatMode = RepeatMode.none,
 }) {
   return AppleTvQueueSnapshot(
+    repeatMode: repeatMode,
     currentIndex: currentIndex,
     length: length,
     hasNext: hasNext,
@@ -134,7 +141,7 @@ class _Harness {
     controller = AppleTvPlaybackPromptController(
       prefs: prefs,
       commands: commands,
-      queueSnapshot: () => snapshot,
+      queueSnapshot: () => liveSnapshot?.call() ?? snapshot,
       segmentService: () => segmentService,
       now: () => now,
     );
@@ -143,6 +150,7 @@ class _Harness {
   final UserPreferences prefs;
   final commands = _FakeCommands();
   AppleTvQueueSnapshot snapshot = _snapshot();
+  AppleTvQueueSnapshot Function()? liveSnapshot;
   MediaSegmentService? segmentService;
   DateTime now = DateTime(2026, 1, 1);
   late final AppleTvPlaybackPromptController controller;
@@ -317,6 +325,116 @@ void main() {
         async.flushMicrotasks();
         expect(h.commands.count('advanceNext'), 0);
         expect(h.commands.count('exitPlayback'), 0);
+      });
+    });
+  });
+
+  group('countdown expiry and repeat', () {
+    Future<_Harness> harness(
+      RepeatMode repeat, {
+      required bool autoplay,
+    }) async {
+      final prefs = await testPrefs();
+      await prefs.set(UserPreferences.autoplayNextEpisode, autoplay);
+      final h = _Harness(prefs);
+      h.snapshot = _snapshot(repeatMode: repeat);
+      return h;
+    }
+
+    void expire(FakeAsync async) {
+      async.elapse(const Duration(milliseconds: 7000));
+      async.flushMicrotasks();
+    }
+
+    for (final (repeat, autoplay, advances) in [
+      (RepeatMode.repeatAll, false, true),
+      (RepeatMode.repeatAll, true, true),
+      (RepeatMode.none, false, false),
+      (RepeatMode.none, true, true),
+    ]) {
+      test('${repeat.name} with autoplay ${autoplay ? 'on' : 'off'} '
+          '${advances ? 'advances' : 'exits as finished'}', () async {
+        final h = await harness(repeat, autoplay: autoplay);
+
+        fakeAsync((async) {
+          h.tick(remainingMs: 900);
+          expect(h.commands.count('showNextUp'), 1);
+          expire(async);
+
+          expect(h.commands.count('advanceNext'), advances ? 1 : 0);
+          expect(h.commands.count('exitPlayback:finished'), advances ? 0 : 1);
+          expect(h.commands.count('exitPlayback'), 0);
+        });
+      });
+    }
+
+    for (final (before, after, advances) in [
+      (RepeatMode.none, RepeatMode.repeatAll, true),
+      (RepeatMode.repeatAll, RepeatMode.none, false),
+    ]) {
+      test('expiry reads the repeat mode then in force: '
+          '${before.name} to ${after.name}', () async {
+        final h = await harness(before, autoplay: false);
+
+        fakeAsync((async) {
+          h.tick(remainingMs: 900);
+          h.snapshot = _snapshot(repeatMode: after);
+          expire(async);
+
+          expect(h.commands.count('advanceNext'), advances ? 1 : 0);
+          expect(h.commands.count('exitPlayback:finished'), advances ? 0 : 1);
+        });
+      });
+    }
+
+    test('repeat all still asks Still Watching before advancing', () async {
+      final h = await harness(RepeatMode.repeatAll, autoplay: false);
+      h.controller.consecutiveEpisodes = 100;
+      await h.prefs.set(
+        UserPreferences.stillWatchingBehavior,
+        StillWatchingBehavior.values.firstWhere(
+          (b) => b != StillWatchingBehavior.disabled,
+        ),
+      );
+
+      fakeAsync((async) {
+        h.tick(remainingMs: 900);
+        expire(async);
+
+        expect(h.commands.count('showStillWatching'), 1);
+        expect(h.commands.count('advanceNext'), 0);
+
+        h.controller.resolveStillWatching(shouldContinue: true);
+        async.flushMicrotasks();
+        expect(h.commands.count('advanceNext'), 1);
+      });
+    });
+
+    test('repeat one never starts a countdown', () async {
+      final h = await harness(RepeatMode.repeatOne, autoplay: false);
+
+      fakeAsync((async) {
+        h.tick(remainingMs: 900);
+        expire(async);
+
+        expect(h.commands.count('showNextUp'), 0);
+        expect(h.commands.count('advanceNext'), 0);
+        expect(h.commands.count('exitPlayback:finished'), 0);
+      });
+    });
+
+    test('a zero timeout takes no action under repeat all', () async {
+      final h = await harness(RepeatMode.repeatAll, autoplay: false);
+      await h.prefs.set(UserPreferences.nextUpTimeout, 0);
+
+      fakeAsync((async) {
+        h.tick(remainingMs: 900);
+        async.elapse(const Duration(minutes: 5));
+        async.flushMicrotasks();
+
+        expect(h.commands.count('showNextUp'), 1);
+        expect(h.commands.count('advanceNext'), 0);
+        expect(h.commands.count('exitPlayback:finished'), 0);
       });
     });
   });
@@ -593,6 +711,166 @@ void main() {
       expect(h.commands.count('showNextUp'), 2);
       expect(h.commands.lastNextUpTitle, 'Episode 3');
     });
+  });
+
+  group('repeat at the end of the credits', () {
+    /// A three item queue behind the controller, advanced the way the playback
+    /// manager advances it.
+    Future<(_Harness, QueueService)> playing(
+      int index,
+      RepeatMode repeat, {
+      required bool automatic,
+      bool replaceWithNextUp = false,
+    }) async {
+      final prefs = await testPrefs();
+      await prefs.set(
+        UserPreferences.mediaSegmentActions,
+        automatic ? 'outro:skip' : 'outro:askToSkip',
+      );
+      await prefs.set(
+        UserPreferences.replaceSkipOutroWithNextUp,
+        replaceWithNextUp,
+      );
+      final queue = QueueService()
+        ..setQueue(['ep1', 'ep2', 'ep3'], startIndex: index);
+      addTearDown(queue.dispose);
+      while (queue.repeatMode != repeat) {
+        queue.toggleRepeat();
+      }
+      final h = _Harness(prefs);
+      addTearDown(h.controller.dispose);
+      h.liveSnapshot = () => _snapshot(
+        currentIndex: queue.currentIndex,
+        length: queue.length,
+        hasNext: queue.hasNext,
+        currentId: queue.currentItem as String?,
+        nextId: queue.peekNext as String?,
+        nextExists: queue.peekNext != null,
+        repeatMode: queue.repeatMode,
+      );
+      h.commands.onAdvance = queue.next;
+      h.segmentService = await segmentServiceWith(prefs, [
+        segmentJson(id: 's1', type: 'Outro', startMs: 2300000, endMs: 2400000),
+      ]);
+      return (h, queue);
+    }
+
+    void skipOutro(_Harness h, {required bool automatic}) {
+      h.controller.onPositionTick(
+        const Duration(milliseconds: 2310000),
+        const Duration(milliseconds: 2400000),
+      );
+      if (!automatic) h.controller.handleSkipSegment();
+    }
+
+    for (final automatic in [true, false]) {
+      final how = automatic ? 'automatic' : 'manual';
+
+      for (final (name, repeat, from, to) in [
+        ('repeat one restarts the final entry', RepeatMode.repeatOne, 2, 2),
+        (
+          'repeat one restarts an entry with another after it',
+          RepeatMode.repeatOne,
+          0,
+          0,
+        ),
+        ('repeat all wraps from the final entry', RepeatMode.repeatAll, 2, 0),
+        (
+          'repeat all moves on from an earlier entry',
+          RepeatMode.repeatAll,
+          0,
+          1,
+        ),
+      ]) {
+        test('$how skip: $name', () async {
+          final (h, queue) = await playing(from, repeat, automatic: automatic);
+          final occurrence = queue.occurrenceIdentityAt(to);
+
+          skipOutro(h, automatic: automatic);
+
+          expect(h.commands.count('advanceNext'), 1);
+          expect(queue.currentIndex, to);
+          expect(queue.currentOccurrenceIdentity, same(occurrence));
+          expect(h.commands.count('seekTo'), 0);
+          expect(h.commands.count('exitPlayback:finished'), 0);
+          expect(h.commands.count('showNextUp'), 0);
+        });
+      }
+
+      test('$how skip: repeat off exits from the final entry', () async {
+        final (h, _) = await playing(2, RepeatMode.none, automatic: automatic);
+
+        skipOutro(h, automatic: automatic);
+
+        expect(h.commands.count('exitPlayback:finished'), 1);
+        expect(h.commands.count('advanceNext'), 0);
+        expect(h.commands.count('seekTo'), 0);
+      });
+
+      test('$how skip: repeat off with a next item still seeks', () async {
+        final (h, _) = await playing(0, RepeatMode.none, automatic: automatic);
+
+        skipOutro(h, automatic: automatic);
+
+        expect(
+          h.commands.lastSeekTarget,
+          const Duration(milliseconds: 2399000),
+        );
+        expect(h.commands.count('advanceNext'), 0);
+        expect(h.commands.count('exitPlayback:finished'), 0);
+      });
+
+      for (final (name, repeat, index) in [
+        ('repeat one on the final entry', RepeatMode.repeatOne, 2),
+        ('repeat one with another entry after', RepeatMode.repeatOne, 0),
+        ('a repeat all wraparound', RepeatMode.repeatAll, 2),
+      ]) {
+        test('$how skip: $name shows no Next Up card', () async {
+          final (h, _) = await playing(
+            index,
+            repeat,
+            automatic: automatic,
+            replaceWithNextUp: true,
+          );
+
+          skipOutro(h, automatic: automatic);
+
+          expect(h.commands.count('showNextUp'), 0);
+          expect(h.commands.count('advanceNext'), 1);
+        });
+      }
+    }
+
+    test(
+      'repeat all still offers Next Up before a distinct next entry',
+      () async {
+        final (h, _) = await playing(
+          0,
+          RepeatMode.repeatAll,
+          automatic: false,
+          replaceWithNextUp: true,
+        );
+
+        skipOutro(h, automatic: true);
+
+        expect(h.commands.count('showNextUp'), 1);
+        expect(h.commands.count('advanceNext'), 0);
+      },
+    );
+
+    for (final (name, repeat, index) in [
+      ('repeat one', RepeatMode.repeatOne, 0),
+      ('a repeat all wraparound', RepeatMode.repeatAll, 2),
+    ]) {
+      test('the end of an item shows no Next Up card under $name', () async {
+        final (h, _) = await playing(index, repeat, automatic: false);
+        h.segmentService = null;
+
+        h.tick(remainingMs: 100);
+
+        expect(h.commands.count('showNextUp'), 0);
+      });
+    }
   });
 
   group('media segments', () {

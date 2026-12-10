@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:playback_core/playback_core.dart' show RepeatMode;
+
 import '../../../data/models/media_segment.dart';
 import '../../../data/services/media_segment_service.dart';
 import '../../../preference/preference_constants.dart';
@@ -12,6 +14,7 @@ class AppleTvQueueSnapshot {
     required this.currentIndex,
     required this.length,
     required this.hasNext,
+    this.repeatMode = RepeatMode.none,
     this.currentId,
     this.nextId,
     this.nextExists = false,
@@ -25,6 +28,7 @@ class AppleTvQueueSnapshot {
   final int currentIndex;
   final int length;
   final bool hasNext;
+  final RepeatMode repeatMode;
   final String? currentId;
   final String? nextId;
   final bool nextExists;
@@ -163,7 +167,8 @@ class AppleTvPlaybackPromptController {
     }
 
     final snapshot = _queueSnapshot();
-    if (snapshot.currentIsPreroll) {
+    if (snapshot.currentIsPreroll ||
+        snapshot.repeatMode == RepeatMode.repeatOne) {
       return false;
     }
 
@@ -226,7 +231,9 @@ class AppleTvPlaybackPromptController {
     if (timeoutMs > 0) {
       _nextUpTimer = Timer(Duration(milliseconds: timeoutMs), () {
         if (_disposed || !_showNextUp) return;
-        if (_prefs.get(UserPreferences.autoplayNextEpisode)) {
+        // Repeat all carries on whatever the autoplay preference says.
+        if (_queueSnapshot().repeatMode == RepeatMode.repeatAll ||
+            _prefs.get(UserPreferences.autoplayNextEpisode)) {
           unawaited(handleNextUpPlay());
         } else {
           handleNextUpCancel();
@@ -360,12 +367,7 @@ class AppleTvPlaybackPromptController {
         _presentNextUp();
         return;
       }
-      if (isOutro &&
-          !_hasDistinctNext(_queueSnapshot()) &&
-          outroRunsToEnd(result.skipTo, duration)) {
-        unawaited(_commands.exitPlayback(finished: true));
-        return;
-      }
+      if (isOutro && _finishTerminalOutro(result.skipTo, duration)) return;
       unawaited(_commands.seekTo(skipTo));
       _clearSkipSegment();
       return;
@@ -412,6 +414,21 @@ class AppleTvPlaybackPromptController {
     }
   }
 
+  // Finishing the credits is not an explicit Stop. With repeat selected,
+  // the manager completes the session and follows the queue's repeat mode.
+  bool _finishTerminalOutro(Duration? target, Duration duration) {
+    if (!outroRunsToEnd(target, duration)) return false;
+    final snapshot = _queueSnapshot();
+    if (snapshot.repeatMode != RepeatMode.none) {
+      _clearSkipSegment();
+      unawaited(_commands.advanceNext());
+      return true;
+    }
+    if (_hasDistinctNext(snapshot)) return false;
+    unawaited(_commands.exitPlayback(finished: true));
+    return true;
+  }
+
   // Skipping the credits counts as finishing, even when they start before the
   // server's own played threshold.
   void _markCurrentPlayed() {
@@ -445,12 +462,7 @@ class AppleTvPlaybackPromptController {
       return;
     }
 
-    if (isOutro &&
-        !_hasDistinctNext(_queueSnapshot()) &&
-        outroRunsToEnd(_skipTo, _duration)) {
-      unawaited(_commands.exitPlayback(finished: true));
-      return;
-    }
+    if (isOutro && _finishTerminalOutro(_skipTo, _duration)) return;
 
     final skipTo = _skipTo;
     if (skipTo != null) {

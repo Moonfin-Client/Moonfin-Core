@@ -182,6 +182,24 @@ class _SeekableTestBackend extends _TestBackend {
   }
 }
 
+/// Media of a chosen length. [finish] ends it the way Media3 does with its
+/// own repeat off: the clock reaches the duration, playback stops, then the
+/// completion arrives.
+class _ClipBackend extends _SeekableTestBackend {
+  _ClipBackend(this.clip);
+
+  final Duration clip;
+
+  @override
+  Duration get duration => clip;
+
+  void finish({Duration? at}) {
+    currentPosition = at ?? clip;
+    playing = false;
+    emitCompleted();
+  }
+}
+
 class _TestResolver extends MediaStreamResolver {
   int calls = 0;
   Completer<void>? resolveGate;
@@ -1837,6 +1855,163 @@ void main() {
     },
   );
 
+  group('completion shortly after playback starts', () {
+    Future<(PlaybackManager, _ClipBackend, List<void>)> start(
+      Duration clip,
+      RepeatMode repeat, {
+      int startIndex = 0,
+      Duration startedAgo = const Duration(seconds: 4),
+    }) async {
+      final backend = _ClipBackend(clip);
+      final manager = _manager(backend, _TestResolver(), _TestService());
+      addTearDown(manager.dispose);
+      var now = DateTime.utc(2026, 12, 9);
+      manager.clock = () => now;
+      await manager.playItems([
+        {'Id': 'a', 'Type': 'Episode'},
+        {'Id': 'b', 'Type': 'Episode'},
+      ], startIndex: startIndex);
+      while (manager.queueService.repeatMode != repeat) {
+        manager.toggleRepeat();
+      }
+      manager.autoAdvanceEnabled = false;
+      final ended = <void>[];
+      final subscription = manager.sessionEndedStream.listen(ended.add);
+      addTearDown(subscription.cancel);
+      manager.state.setDuration(clip);
+      now = now.add(startedAgo);
+      return (manager, backend, ended);
+    }
+
+    const short = Duration(seconds: 4);
+
+    test(
+      'the real end of a short video restarts it under repeat one',
+      () async {
+        final (manager, backend, ended) = await start(
+          short,
+          RepeatMode.repeatOne,
+        );
+        final occurrence = manager.queueService.currentOccurrenceIdentity;
+
+        backend.finish();
+        await pumpEventQueue();
+
+        expect(backend.playedUrls, hasLength(2));
+        expect(backend.startPositions.last, Duration.zero);
+        expect(
+          manager.queueService.currentOccurrenceIdentity,
+          same(occurrence),
+        );
+        expect(ended, isEmpty);
+      },
+    );
+
+    for (final (from, to) in [(0, 1), (1, 0)]) {
+      test(
+        'the real end of a short video moves repeat all $from to $to',
+        () async {
+          final (manager, backend, ended) = await start(
+            short,
+            RepeatMode.repeatAll,
+            startIndex: from,
+          );
+
+          backend.finish();
+          await pumpEventQueue();
+
+          expect(backend.playedUrls, hasLength(2));
+          expect(manager.queueService.currentIndex, to);
+          expect(ended, isEmpty);
+        },
+      );
+    }
+
+    test('the real end of a short video closes it under repeat off', () async {
+      final (manager, backend, ended) = await start(short, RepeatMode.none);
+
+      backend.finish();
+      await pumpEventQueue();
+
+      expect(backend.playedUrls, hasLength(1));
+      expect(manager.queueService.currentIndex, 0);
+      expect(ended, hasLength(1));
+    });
+
+    // Within the startup window a completion counts only with at most one
+    // second left and more played than left. The second rule decides for clips
+    // under two seconds, where one second is most of the clip.
+    for (final (clipMs, atMs, accepted) in [
+      (4000, 3000, true),
+      (4000, 2999, false),
+      (1500, 751, true),
+      (1500, 750, false),
+      (800, 800, true),
+      (800, 0, false),
+    ]) {
+      test('a ${clipMs}ms clip completing at ${atMs}ms is '
+          '${accepted ? 'its end' : 'premature'}', () async {
+        final (_, backend, _) = await start(
+          Duration(milliseconds: clipMs),
+          RepeatMode.repeatOne,
+        );
+
+        backend.finish(at: Duration(milliseconds: atMs));
+        await pumpEventQueue();
+
+        expect(backend.playedUrls, hasLength(accepted ? 2 : 1));
+      });
+    }
+
+    for (final (name, clip, at) in [
+      ('a long video', Duration(minutes: 30), Duration(seconds: 2)),
+      ('a short video at zero', short, Duration.zero),
+      ('a short video part way', short, Duration(seconds: 2)),
+      (
+        'a one second video barely begun',
+        Duration(seconds: 1),
+        Duration(milliseconds: 100),
+      ),
+      ('a video of unknown length', Duration.zero, Duration.zero),
+    ]) {
+      for (final repeat in [RepeatMode.repeatOne, RepeatMode.repeatAll]) {
+        test('a premature completion of $name is ignored ($repeat)', () async {
+          final (manager, backend, ended) = await start(clip, repeat);
+          final stops = backend.stopCalls;
+
+          backend.finish(at: at);
+          await pumpEventQueue();
+
+          expect(backend.playedUrls, hasLength(1));
+          expect(backend.stopCalls, stops);
+          expect(manager.queueService.currentIndex, 0);
+          expect(ended, isEmpty);
+        });
+      }
+    }
+
+    test(
+      'after the startup window the five second margin still applies',
+      () async {
+        const clip = Duration(minutes: 30);
+        final (manager, backend, ended) = await start(
+          clip,
+          RepeatMode.repeatAll,
+          startedAgo: const Duration(seconds: 10),
+        );
+        final position = clip - const Duration(seconds: 3);
+        manager.state.setPosition(position);
+
+        backend.finish(at: position);
+        await pumpEventQueue();
+
+        expect(backend.playedUrls, hasLength(2));
+        expect(manager.queueService.currentIndex, 1);
+        expect(ended, isEmpty);
+      },
+    );
+  });
+
   group('video queue modes and held completion', () {
     test('queue modes keep backend progress and repeated occurrences', () async {
       final backend = _TestBackend();
@@ -1992,8 +2167,11 @@ void main() {
         {'Id': 'b'},
       ]);
       now = now.add(const Duration(seconds: 1));
-      manager.state.setPosition(const Duration(minutes: 30));
-      backend.currentPosition = const Duration(minutes: 30);
+      // Near enough the end to advance once the startup window has passed, but
+      // not at it, so only the first event's time keeps it too soon.
+      const position = Duration(minutes: 29, seconds: 57);
+      manager.state.setPosition(position);
+      backend.currentPosition = position;
       manager.suppressAutoNext = true;
       backend.emitCompleted();
       now = now.add(const Duration(seconds: 10));
@@ -2262,12 +2440,9 @@ void main() {
         manager.state.setPosition(const Duration(minutes: 28));
         now = now.add(const Duration(seconds: 10));
 
-        // The terminal outro asks for a finished advance. With no successor the
-        // manager runs the item to its end and lets completion decide.
+        // The terminal outro asks for a finished advance, which restarts the
+        // entry itself rather than waiting for the player to report an end.
         await manager.nextInQueueAsFinished();
-        expect(backend.currentPosition, duration);
-        manager.state.setPosition(duration);
-        backend.emitCompleted();
         await pumpEventQueue();
 
         expect(ended, 0);

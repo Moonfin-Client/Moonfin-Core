@@ -1232,6 +1232,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       currentIndex: queue.currentIndex,
       length: queue.length,
       hasNext: queue.hasNext,
+      repeatMode: queue.repeatMode,
       currentId: _itemIdForQueueItem(current),
       nextId: _itemIdForQueueItem(next),
       nextExists: next != null,

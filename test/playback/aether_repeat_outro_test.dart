@@ -1,0 +1,315 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:moonfin/data/repositories/offline_repository.dart';
+import 'package:moonfin/playback/aether_backend.dart';
+import 'package:moonfin/playback/local_aware_player_service.dart';
+import 'package:moonfin/playback/local_first_media_stream_resolver.dart';
+import 'package:moonfin/playback/offline_stream_resolver.dart';
+import 'package:moonfin/preference/user_preferences.dart';
+import 'package:playback_core/playback_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _control = MethodChannel('moonfin/ios_aether_control');
+const _events = MethodChannel('moonfin/ios_aether_events');
+const _duration = Duration(minutes: 30);
+
+Future<void> _send(Map<String, dynamic> payload) {
+  return TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .handlePlatformMessage(
+        _events.name,
+        const StandardMethodCodec().encodeSuccessEnvelope(payload),
+        (_) {},
+      );
+}
+
+/// Stands in for the native engine behind the real [AetherBackend]. Like
+/// AetherEngine, it parks a seek into the last half second as paused and never
+/// reports the end.
+class _FakeEngine {
+  final sources = <Map<dynamic, dynamic>>[];
+  final seeks = <int>[];
+  bool playing = false;
+  int positionMs = 0;
+
+  Future<Object?> handle(MethodCall call) async {
+    switch (call.method) {
+      case 'setSource':
+        final source = call.arguments as Map<dynamic, dynamic>;
+        sources.add(source);
+        await report(source['startPositionMs'] as int, playing: true);
+      case 'seek':
+        final target = (call.arguments as Map)['positionMs'] as int;
+        seeks.add(target);
+        await report(target, playing: _duration.inMilliseconds - target > 500);
+      case 'stop':
+        playing = false;
+    }
+    return null;
+  }
+
+  Future<void> report(int position, {required bool playing}) {
+    positionMs = position;
+    this.playing = playing;
+    return _send(<String, dynamic>{
+      'event': 'state',
+      'positionMs': position,
+      'durationMs': _duration.inMilliseconds,
+      'bufferedMs': _duration.inMilliseconds,
+      'isPlaying': playing,
+      'isBuffering': false,
+    });
+  }
+}
+
+class _Resolver extends MediaStreamResolver {
+  int calls = 0;
+
+  @override
+  Future<StreamResolutionResult> resolve(
+    dynamic mediaItem, {
+    Map<String, dynamic>? deviceProfile,
+    int? maxStreamingBitrate,
+    int? audioStreamIndex,
+    int? subtitleStreamIndex,
+    int? startTimeTicks,
+    String? mediaSourceId,
+    bool pinMediaSource = false,
+    bool enableDirectPlay = true,
+    bool enableDirectStream = true,
+    bool enableTranscoding = true,
+  }) async {
+    calls++;
+    return StreamResolutionResult(
+      streamUrl: 'https://example.test/session-$calls',
+      mediaSourceId: 'source-$calls',
+      playSessionId: 'session-$calls',
+      playMethod: StreamPlayMethod.directPlay,
+    );
+  }
+}
+
+class _Service extends Fake implements PlayerService {
+  final stops = <(Object?, Duration)>[];
+
+  @override
+  Future<void> onPlaybackStart(
+    dynamic mediaItem,
+    StreamResolutionResult resolution, {
+    int? positionTicks,
+    int? audioStreamIndex,
+    int? subtitleStreamIndex,
+  }) async {}
+
+  @override
+  Future<void> onPlaybackProgress(
+    dynamic mediaItem,
+    StreamResolutionResult resolution,
+    Duration position, {
+    bool isPaused = false,
+    int? audioStreamIndex,
+    int? subtitleStreamIndex,
+    int? volumeLevel,
+    bool? isMuted,
+  }) async {}
+
+  @override
+  Future<void> onPlaybackStop(
+    dynamic mediaItem,
+    StreamResolutionResult resolution,
+    Duration position, {
+    bool releaseLiveStream = true,
+  }) async {
+    stops.add(((mediaItem as Map)['Id'], position));
+  }
+
+  @override
+  void dispose() {}
+}
+
+/// Every item is downloaded.
+class _Downloads extends Fake implements OfflineStreamResolver {
+  @override
+  Future<OfflineStreamResult?> resolve(String itemId) async =>
+      OfflineStreamResult(
+        url: '/downloads/$itemId.mkv',
+        mediaStreams: const [],
+        mediaSourceId: itemId,
+        isTranscoded: false,
+      );
+}
+
+class _DownloadsDb extends Fake implements OfflineRepository {
+  final positions = <(String, int)>[];
+
+  @override
+  Future<void> updatePlaybackPosition(String itemId, int positionTicks) async {
+    positions.add((itemId, positionTicks));
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late _FakeEngine engine;
+  late _Service service;
+  late PlaybackManager manager;
+  late List<Object?> finished;
+  late int sessionsEnded;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferenceStore();
+    await store.init();
+    engine = _FakeEngine();
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(_control, engine.handle);
+    messenger.setMockMethodCallHandler(_events, (_) async => null);
+    service = _Service();
+    manager = PlaybackManager()
+      ..setBackend(AetherBackend(UserPreferences(store)))
+      ..setResolver(_Resolver())
+      ..setPlayerService(service)
+      ..autoAdvanceEnabled = false;
+    finished = [];
+    sessionsEnded = 0;
+    manager.finishedItemStopStream.listen(
+      (item) => finished.add((item as Map)['Id']),
+    );
+    manager.sessionEndedStream.listen((_) => sessionsEnded++);
+  });
+
+  tearDown(() {
+    manager.dispose();
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(_control, null);
+    messenger.setMockMethodCallHandler(_events, null);
+  });
+
+  /// Plays the final entry of a two item queue, up to where its credits start.
+  Future<void> playFinalEntry(RepeatMode repeat) async {
+    await manager.playItems(<dynamic>[
+      <String, dynamic>{'Id': 'a', 'Type': 'Episode'},
+      <String, dynamic>{'Id': 'b', 'Type': 'Episode'},
+    ], startIndex: 1);
+    while (manager.queueService.repeatMode != repeat) {
+      manager.toggleRepeat();
+    }
+    await engine.report(
+      const Duration(minutes: 28).inMilliseconds,
+      playing: true,
+    );
+    await pumpEventQueue();
+    expect(manager.state.duration, _duration);
+  }
+
+  test('skipping a final outro under repeat one restarts that entry', () async {
+    await playFinalEntry(RepeatMode.repeatOne);
+    final occurrence = manager.queueService.currentOccurrenceIdentity;
+
+    await manager.nextInQueueAsFinished();
+    await pumpEventQueue();
+
+    // No seek to the end, so nothing waits on a completion that never comes.
+    expect(engine.seeks, isEmpty);
+    expect(engine.sources, hasLength(2));
+    expect(engine.sources.last['startPositionMs'], 0);
+    expect(engine.playing, isTrue);
+    expect(manager.state.isPlaying, isTrue);
+    expect(manager.state.position, Duration.zero);
+    expect(finished, ['b']);
+    expect(service.stops, [('b', _duration)]);
+    expect(manager.queueService.currentIndex, 1);
+    expect(manager.queueService.currentOccurrenceIdentity, same(occurrence));
+    expect(manager.queueService.repeatMode, RepeatMode.repeatOne);
+    expect(sessionsEnded, 0);
+  });
+
+  test(
+    'skipping a downloaded final outro under repeat one restarts it offline',
+    () async {
+      final server = _Resolver();
+      final db = _DownloadsDb();
+      final stopped = <(Object?, Duration)>[];
+      // The resolver and player service the app plays downloads through, with
+      // the server out of reach.
+      manager
+        ..setResolver(
+          LocalFirstMediaStreamResolver(inner: server, offline: _Downloads()),
+        )
+        ..setPlayerService(
+          LocalAwarePlayerService(
+            service,
+            db,
+            canReachServer: () => false,
+            onStopped: (item, _, position) =>
+                stopped.add(((item as Map)['Id'], position)),
+          ),
+        );
+      await playFinalEntry(RepeatMode.repeatOne);
+      final occurrence = manager.queueService.currentOccurrenceIdentity;
+
+      await manager.nextInQueueAsFinished();
+      await pumpEventQueue();
+
+      expect(engine.seeks, isEmpty);
+      expect(engine.sources.map((s) => s['url']), [
+        '/downloads/b.mkv',
+        '/downloads/b.mkv',
+      ]);
+      expect(engine.sources.last['startPositionMs'], 0);
+      expect(engine.playing, isTrue);
+      expect(finished, ['b']);
+      // The download is recorded as watched to its end, and whatever reacts to
+      // a finished download hears of it once.
+      expect(db.positions, contains(('b', _duration.inMicroseconds * 10)));
+      expect(stopped, [('b', _duration)]);
+      expect(manager.queueService.currentOccurrenceIdentity, same(occurrence));
+      expect(server.calls, 0);
+      expect(service.stops, isEmpty);
+      expect(sessionsEnded, 0);
+    },
+  );
+
+  test('skipping a final outro under repeat all wraps to the start', () async {
+    await playFinalEntry(RepeatMode.repeatAll);
+
+    await manager.nextInQueueAsFinished();
+    await pumpEventQueue();
+
+    expect(engine.seeks, isEmpty);
+    expect(engine.sources, hasLength(2));
+    expect(engine.playing, isTrue);
+    expect(finished, ['b']);
+    expect(manager.queueService.currentIndex, 0);
+    expect(sessionsEnded, 0);
+  });
+
+  test(
+    'the end of a final entry under repeat off closes the session',
+    () async {
+      await playFinalEntry(RepeatMode.none);
+
+      await engine.report(_duration.inMilliseconds, playing: false);
+      await _send(<String, dynamic>{'event': 'completed', 'completed': true});
+      await pumpEventQueue();
+
+      expect(sessionsEnded, 1);
+      expect(engine.sources, hasLength(1));
+      expect(manager.queueService.currentIndex, 1);
+    },
+  );
+
+  test('plain next on a final entry still seeks to the end', () async {
+    await playFinalEntry(RepeatMode.repeatOne);
+
+    await manager.nextInQueue();
+    await pumpEventQueue();
+
+    expect(engine.seeks, [_duration.inMilliseconds]);
+    expect(engine.sources, hasLength(1));
+    expect(finished, isEmpty);
+  });
+}
