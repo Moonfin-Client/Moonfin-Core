@@ -98,17 +98,24 @@ class WatchNextService {
     List<HomeRow> rows,
     MediaServerClient client,
   ) {
+    // One card per show, the way the merged home row keeps it: Continue
+    // Watching first so the episode with progress wins, except one already
+    // marked watched, which gives way to the show's Next Up episode.
+    List<AggregatedItem> itemsOf(HomeRowType type) => [
+      for (final row in rows.where((r) => r.rowType == type)) ...row.items,
+    ];
+    final resume = itemsOf(HomeRowType.resume);
+    final ordered = [
+      ...resume.where((item) => !item.isPlayed),
+      ...itemsOf(HomeRowType.nextUp),
+      ...resume.where((item) => item.isPlayed),
+    ];
     final seen = <String>{};
     final items = <Map<String, dynamic>>[];
-    for (final row in rows.where(
-      (r) => r.rowType == HomeRowType.resume || r.rowType == HomeRowType.nextUp,
-    )) {
-      for (final item in row.items) {
-        if (item.id.isEmpty || !seen.add(item.id)) continue;
-        final payload = buildProgramPayload(item, client, index: items.length);
-        if (payload != null) items.add(payload);
-        if (items.length >= _maxItems) break;
-      }
+    for (final item in ordered) {
+      if (item.id.isEmpty || !seen.add(item.seriesId ?? item.id)) continue;
+      final payload = buildProgramPayload(item, client, index: items.length);
+      if (payload != null) items.add(payload);
       if (items.length >= _maxItems) break;
     }
     return items;

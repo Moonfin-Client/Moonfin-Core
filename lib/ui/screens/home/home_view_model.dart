@@ -2686,10 +2686,11 @@ class HomeViewModel extends ChangeNotifier {
   static int _byLastPlayedDate(AggregatedItem a, AggregatedItem b) =>
       _lastPlayedOf(b).compareTo(_lastPlayedOf(a));
 
-  /// [existing] with the unseen items of [incoming] appended. The first id
-  /// wins, so Continue Watching keeps an episode Next Up also offers, unless
-  /// that copy has no last played date and a later one does. Emby's Resume
-  /// repeats Next Up episodes without one.
+  /// [existing] with the unseen items of [incoming] appended, one per show:
+  /// episodes count by series, anything else by id. The first wins, so
+  /// Continue Watching keeps an episode Next Up also offers, unless that copy
+  /// has no last played date and a later copy of the same item does. Emby's
+  /// Resume repeats Next Up episodes without one.
   ///
   /// The row is never sorted as a whole. A Next Up episode carries the last
   /// played date of its series, so it would sort in among items the viewer
@@ -2699,19 +2700,37 @@ class HomeViewModel extends ChangeNotifier {
     List<AggregatedItem> existing,
     List<AggregatedItem> incoming,
   ) {
-    final seen = {for (final item in existing) item.id};
+    String keyOf(AggregatedItem item) => item.seriesId ?? item.id;
+    final seen = {for (final item in existing) keyOf(item)};
     final added = <String, AggregatedItem>{};
     for (final item in incoming) {
-      if (seen.contains(item.id)) continue;
-      final kept = added[item.id];
+      final key = keyOf(item);
+      if (seen.contains(key)) continue;
+      final kept = added[key];
       if (kept == null ||
-          (_lastPlayedOf(kept).isEmpty && _lastPlayedOf(item).isNotEmpty)) {
-        added[item.id] = item;
+          (kept.id == item.id &&
+              _lastPlayedOf(kept).isEmpty &&
+              _lastPlayedOf(item).isNotEmpty)) {
+        added[key] = item;
       }
     }
     final arrivals = added.values.toList()..sort(_byLastPlayedDate);
     return [...existing, ...arrivals];
   }
+
+  /// The incoming list for [appendNewArrivals]: Continue Watching, then Next
+  /// Up, except that an episode already marked watched goes after Next Up. The
+  /// server can leave progress on a watched episode, so without this the row
+  /// kept the finished episode and dropped the show's next one.
+  @visibleForTesting
+  static List<AggregatedItem> resumeThenNextUp(
+    List<AggregatedItem> resume,
+    List<AggregatedItem> nextUp,
+  ) => [
+    ...resume.where((item) => !item.isPlayed),
+    ...nextUp,
+    ...resume.where((item) => item.isPlayed),
+  ];
 
   /// Returns null rather than throwing, so a caller merging several sources
   /// can keep the ones that answered. The failure is logged because a merged
@@ -2734,10 +2753,13 @@ class HomeViewModel extends ChangeNotifier {
   void _applyMergedResumeRows(HomeRow? resumeRow, HomeRow? nextUpRow) {
     if (resumeRow == null && nextUpRow == null) return;
     _updateIosWidget(playbackOnly: true);
-    final sorted = appendNewArrivals(const [], [
-      ..._prefs.filterContinueWatching(resumeRow?.items ?? const []),
-      ..._prefs.filterNextUp(nextUpRow?.items ?? const []),
-    ]);
+    final sorted = appendNewArrivals(
+      const [],
+      resumeThenNextUp(
+        _prefs.filterContinueWatching(resumeRow?.items ?? const []),
+        _prefs.filterNextUp(nextUpRow?.items ?? const []),
+      ),
+    );
     final existing = _rows.firstWhereOrNull((r) => r.id == 'resume');
     if (existing != null &&
         keepsPagedRow(
@@ -2802,10 +2824,13 @@ class HomeViewModel extends ChangeNotifier {
     if (resumeRow == null && nextUpRow == null) return;
     _rowOffsets[row.id] = offset + _rowPageSize;
 
-    final appended = appendNewArrivals(row.items, [
-      ..._prefs.filterContinueWatching(resumeRow?.items ?? const []),
-      ..._prefs.filterNextUp(nextUpRow?.items ?? const []),
-    ]);
+    final appended = appendNewArrivals(
+      row.items,
+      resumeThenNextUp(
+        _prefs.filterContinueWatching(resumeRow?.items ?? const []),
+        _prefs.filterNextUp(nextUpRow?.items ?? const []),
+      ),
+    );
     final addedNothing = appended.length == row.items.length;
 
     final items = filterEmptyElements(appended);
