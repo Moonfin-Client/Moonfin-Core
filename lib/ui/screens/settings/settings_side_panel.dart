@@ -185,12 +185,13 @@ bool get _showThemeEditorEntry =>
     PlatformDetection.isWeb && webRuntimeConfig.pluginMode;
 
 /// Whether Integrations has anything to show: Seerr, which a signed-in server
-/// with the Moonfin plugin could offer, or the calendar and achievements,
-/// which the active server's plugin answered for.
+/// with the Moonfin plugin could offer, or the calendar, notifications and
+/// achievements, which the active server's plugin answered for.
 bool get _integrationsOffered =>
     seerrOnAnySignedInServer() ||
     (GetIt.instance.isRegistered<PluginSyncService>() &&
-        GetIt.instance<PluginSyncService>().calendarAvailable) ||
+        (GetIt.instance<PluginSyncService>().calendarAvailable ||
+            GetIt.instance<PluginSyncService>().notificationsOffered)) ||
     (GetIt.instance.isRegistered<AchievementsService>() &&
         GetIt.instance<AchievementsService>().available);
 
@@ -684,21 +685,11 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
           () => const DownloadSettingsScreen(),
           preview: false,
         ),
-      // Seerr and achievements both come from the Moonfin plugin. With
-      // neither on offer (only Silo signed in) the screen would be empty.
       if (_integrationsOffered)
         _SettingsCategory(
           l10n.integrations,
           seerrBrand(l10n.settingsServicesSubtitle),
           () => const _ServicesScreen(),
-          preview: false,
-        ),
-      // New media alerts work without Seerr, so they get their own place.
-      if (GetIt.instance<PluginSyncService>().notificationsOffered)
-        _SettingsCategory(
-          l10n.notificationsTitle,
-          l10n.notificationsSettingsSubtitle,
-          () => const NotificationSettingsScreen(),
           preview: false,
         ),
       _SettingsCategory(

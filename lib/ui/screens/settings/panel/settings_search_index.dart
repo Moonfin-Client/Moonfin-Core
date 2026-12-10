@@ -449,8 +449,8 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
   );
   final notifications = _SearchSection(
     slug: 'notifications',
-    path: [l10n.notificationsTitle],
-    icon: Icons.notifications_outlined,
+    path: [l10n.integrations, l10n.notificationsTitle],
+    icon: Icons.notifications,
     open: () => push(const NotificationSettingsScreen()),
   );
   final seerr = _SearchSection(
@@ -2516,7 +2516,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
 
     if (_integrationsOffered)
       services.screen(
-        keywords: ['seerr', 'calendar', 'achievements', 'services'],
+        keywords: [
+          'seerr',
+          'calendar',
+          'achievements',
+          'notifications',
+          'services',
+        ],
       ),
     if (calendarAvailable) ...[
       calendarSettings.screen(
