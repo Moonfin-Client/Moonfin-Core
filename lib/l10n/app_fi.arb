@@ -21110,5 +21110,121 @@
     "notificationChannelRecordings": "Tallenteet",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "notificationsSettingsSubtitle": "Palvelimelta tulevat ilmoitukset, hiljaiset ajat ja historia",
+    "@notificationsSettingsSubtitle": {
+        "description": "Subtitle for the Notifications settings category"
+    },
+    "notificationsSeerrLink": "Valitse, mitä pyyntö, ongelma ja kirjastohälytyksiä haluat vastaanottaa",
+    "@notificationsSeerrLink": {
+        "description": "Subtitle of the tile in the Seerr settings that opens the notification settings"
+    },
+    "notificationsNewEpisodesDescription": "Elokuvat ilmoitetaan aina. Katsomasi sarjat ovat niitä, jotka olet merkinnyt suosikeiksi tai joiden katsomisen olet aloittanut.",
+    "@notificationsNewEpisodesDescription": {
+        "description": "Description of the new episodes choice"
+    },
+    "notificationsNewEpisodesAll": "Kaikki sarjat",
+    "@notificationsNewEpisodesAll": {
+        "description": "Option that notifies about new episodes of every show"
+    },
+    "notificationsNewEpisodesWatching": "Ainoastaan ohjelmat, joita katson",
+    "@notificationsNewEpisodesWatching": {
+        "description": "Option that notifies only about new episodes of shows the user favorited or started"
+    },
+    "notificationsRecordingsSubtitle": "Kun aikatauluttamasi tallennus päättyy tai epäonnistuu",
+    "@notificationsRecordingsSubtitle": {
+        "description": "Subtitle of the Live TV recording notifications toggle"
+    },
+    "quietHours": "Hiljaiset tunnit",
+    "@quietHours": {
+        "description": "Title of the quiet hours setting for notifications"
+    },
+    "quietHoursSubtitle": "Pidä puhelimen ilmoitukset odottamassa ja lähetä yksi yhteenveto, kun ne päättyvät",
+    "@quietHoursSubtitle": {
+        "description": "Subtitle of the quiet hours switch"
+    },
+    "quietHoursStart": "Alkaa",
+    "@quietHoursStart": {
+        "description": "Label for the quiet hours start time"
+    },
+    "quietHoursEnd": "Päättyy",
+    "@quietHoursEnd": {
+        "description": "Label for the quiet hours end time"
+    },
+    "notificationHistory": "Ilmoitushistoria",
+    "@notificationHistory": {
+        "description": "Title of the screen listing past notifications"
+    },
+    "notificationHistoryUnread": "{count, plural, =0{Ei lukemattomia viestejä} =1{1 lukematon} other{{count} unread}}",
+    "@notificationHistoryUnread": {
+        "description": "Unread count shown on the notification history entry",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "notificationHistoryEmpty": "Ilmoituksia ei ole vielä",
+    "@notificationHistoryEmpty": {
+        "description": "Shown when the notification history is empty"
+    },
+    "testNotificationSent": "Lähetetty osoitteeseen {count, plural, =1{1 laite} other{{count} laitteet}}.",
+    "@testNotificationSent": {
+        "description": "Test notification result when the push reached devices",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationRemoved": "{count, plural, =1{1 laite ei ole enää rekisteröity ja se on poistettu.} other{{count} laitteita ei ole enää rekisteröity, ja ne on poistettu.}}",
+    "@testNotificationRemoved": {
+        "description": "Test notification result for devices whose push registration had expired",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationUnreachable": "{count, plural, =1{Yhteyttä yhteen laitteeseen ei saatu.} other{{count} laitteisiin ei saatu yhteyttä.}}",
+    "@testNotificationUnreachable": {
+        "description": "Test notification result for devices the push failed to reach",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationNoDevices": "Sovelluksen sisäinen ilmoitus lähetetty. Push-ilmoituksia varten ei ole rekisteröityjä laitteita.",
+    "@testNotificationNoDevices": {
+        "description": "Test notification result when no device is registered for push"
+    },
+    "notificationChannelRequests": "Uudet pyynnöt",
+    "@notificationChannelRequests": {
+        "description": "Android notification channel for new media requests"
+    },
+    "notificationChannelRequestUpdates": "Pyydä päivityksiä",
+    "@notificationChannelRequestUpdates": {
+        "description": "Android notification channel for approved, declined and available requests"
+    },
+    "notificationChannelNewMedia": "Uusi media",
+    "@notificationChannelNewMedia": {
+        "description": "Android notification channel for media added to the library"
+    },
+    "notificationChannelReminders": "Muistutukset",
+    "@notificationChannelReminders": {
+        "description": "Android notification channel for calendar reminders"
+    },
+    "notificationChannelMessages": "Palvelimen viestit",
+    "@notificationChannelMessages": {
+        "description": "Android notification channel for messages from the server admin"
+    },
+    "notificationChannelWatchParty": "Watch parties",
+    "@notificationChannelWatchParty": {
+        "description": "Android notification channel for watch party alerts"
     }
 }
