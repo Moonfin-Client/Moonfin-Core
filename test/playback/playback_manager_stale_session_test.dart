@@ -245,6 +245,7 @@ class _TestService implements PlayerService {
   final reportedVolumes = <(int?, bool?)>[];
   final List<StreamResolutionResult> stoppedResolutions =
       <StreamResolutionResult>[];
+  final List<Duration> stoppedPositions = <Duration>[];
   final List<StreamResolutionResult> transcodingStops =
       <StreamResolutionResult>[];
 
@@ -293,6 +294,7 @@ class _TestService implements PlayerService {
   }) async {
     events.add('stop:${resolution.playSessionId}');
     stoppedResolutions.add(resolution);
+    stoppedPositions.add(position);
   }
 
   @override
@@ -1233,6 +1235,36 @@ void main() {
         'https://example.test/session-1',
         'https://example.test/session-3',
       ]);
+    } finally {
+      if (!resolveGate.isCompleted) resolveGate.complete();
+      manager.dispose();
+    }
+  });
+
+  test('a start overtaken while resolving stops at its resume point', () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver();
+    final service = _TestService();
+    final manager = _manager(backend, resolver, service);
+    final resolveGate = Completer<void>();
+    const resumeAt = Duration(minutes: 21, seconds: 30);
+
+    try {
+      resolver.resolveGate = resolveGate;
+      final starting = manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'part-watched', 'Type': 'Episode'},
+      ], startPosition: resumeAt);
+      await pumpEventQueue(times: 4);
+      expect(resolver.calls, 1);
+
+      await manager.stop();
+      resolveGate.complete();
+      await starting;
+      await pumpEventQueue(times: 10);
+
+      expect(backend.playedUrls, isEmpty);
+      expect(service.events, <String>['stop:session-1']);
+      expect(service.stoppedPositions, <Duration>[resumeAt]);
     } finally {
       if (!resolveGate.isCompleted) resolveGate.complete();
       manager.dispose();

@@ -89,10 +89,23 @@ void main() {
     await service(reachable: false).onPlaybackStop(
       item,
       _resolution(local: true),
+      const Duration(minutes: 40),
+    );
+
+    expect(events, [
+      'recorded',
+      'stopped episode-1 from its download at 2400s',
+    ]);
+  });
+
+  test('a downloaded stop at 0:00 keeps the recorded position', () async {
+    await service().onPlaybackStop(
+      item,
+      _resolution(local: true),
       Duration.zero,
     );
 
-    expect(events, ['recorded', 'stopped episode-1 from its download at 0s']);
+    expect(events, ['reported', 'stopped episode-1 from its download at 0s']);
   });
 
   test('a failed streamed report still tells the listener', () async {
