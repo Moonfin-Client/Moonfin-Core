@@ -4,6 +4,10 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/util/game_stream/selkies_signaling.dart';
 
+Matcher isVerdict(String role, List<int> slots) => isA<RoleVerdict>()
+    .having((v) => v.role, 'role', role)
+    .having((v) => v.slots, 'slots', slots);
+
 void main() {
   group('hello line', () {
     test('carries the wire fields in the server\'s names', () {
@@ -33,18 +37,14 @@ void main() {
           jsonDecode(helloLine(const HelloParams(
                 clientType: 'viewer',
                 clientSlot: 2,
-                clientStrictViewer: true,
                 clientToken: 'tok',
                 displayId: 'primary',
                 displayPosition: 'right',
                 clientTabId: 't',
                 resumeKey: 'k',
-                pageSize: [1920, 1080],
               )).substring('HELLO client '.length)) as Map<String, Object?>;
       expect(meta['client_slot'], 2);
-      expect(meta['client_strict_viewer'], true);
       expect(meta['client_token'], 'tok');
-      expect(meta['page_size'], [1920, 1080]);
     });
   });
 
@@ -88,14 +88,16 @@ void main() {
       expect(parseLine('HELLO'), isA<ServerRegistered>());
     });
 
-    test('session grant and resume carry the peer id', () {
-      expect(parseLine('SESSION_OK 42'), const SessionGranted('42'));
-      expect(parseLine('RESUMED 42'), const SessionResumed('42'));
+    test('a session grant carries the peer id', () {
+      expect(parseLine('SESSION_OK 42'),
+          isA<SessionGranted>().having((l) => l.peerId, 'peerId', '42'));
     });
 
     test('errors keep the reason', () {
-      expect(parseLine('ERROR peer server not found'),
-          const SignalError('peer server not found'));
+      expect(
+          parseLine('ERROR peer server not found'),
+          isA<SignalError>()
+              .having((l) => l.text, 'text', 'peer server not found'));
     });
 
     test('offers parse with their type', () {
@@ -115,28 +117,10 @@ void main() {
       expect(parseLine('7 not-json-at-all'), isA<UnparsableLine>());
       expect(parseLine('7 {}'), isA<UnparsableLine>());
       expect(parseLine('SESSION_OK'), isA<UnparsableLine>());
-      expect(parseLine('RESUMED '), isA<UnparsableLine>());
       expect(parseLine('7 {"sdp":{"type":1,"sdp":"x"}}'),
           isA<UnparsableLine>());
       expect(parseLine('7 {"ice":{"candidate":5,"sdpMid":"0"}}'),
           isA<UnparsableLine>());
-    });
-  });
-
-  group('close dispositions', () {
-    test('mirrors the web client\'s recovery table', () {
-      expect(classifyClose(4000, intentional: false, resumable: true),
-          CloseDisposition.verdictAlert);
-      expect(classifyClose(4001, intentional: false, resumable: true),
-          CloseDisposition.superseded);
-      expect(classifyClose(1000, intentional: true, resumable: false),
-          CloseDisposition.clean);
-      expect(classifyClose(1001, intentional: true, resumable: true),
-          CloseDisposition.clean);
-      expect(classifyClose(1006, intentional: false, resumable: true),
-          CloseDisposition.resume);
-      expect(classifyClose(1006, intentional: false, resumable: false),
-          CloseDisposition.reconnect);
     });
   });
 
@@ -158,38 +142,49 @@ void main() {
       // role_update data-channel message instead of a signaling line.
       expect(
         parseVerdictBody('{"role":"controller","slot":[2,1]}'),
-        const RoleVerdict('controller', [2, 1]),
+        isVerdict('controller', [2, 1]),
       );
       expect(parseVerdictBody('{"role":"viewer"}'),
-          const RoleVerdict('viewer', []));
+          isVerdict('viewer', []));
       expect(parseVerdictBody('not json'), isNull);
+    });
+
+    test('a data-channel message yields its verdict', () {
+      const envelope =
+          '{"type": "system", "data": {"action": "role_update,{'
+          '\\"role\\": \\"controller\\", \\"slot\\": [1, 2]}"}}';
+      expect(channelVerdict(envelope), isVerdict('controller', [1, 2]));
+      expect(channelVerdict('auth_success,{"role":"viewer"}'),
+          isVerdict('viewer', []));
+      expect(channelVerdict('{"type":"cursor","data":{}}'), isNull);
+      expect(channelVerdict('ping'), isNull);
     });
 
     test('a single slot is read one-based', () {
       expect(parseLine('AUTH_SUCCESS,{"role":"controller","slot":1}'),
-          const RoleVerdict('controller', [1]));
+          isVerdict('controller', [1]));
     });
 
     test('a slot list keeps its order', () {
       expect(parseLine('ROLE_UPDATE,{"role":"controller","slot":[2,1]}'),
-          const RoleVerdict('controller', [2, 1]));
+          isVerdict('controller', [2, 1]));
     });
 
     test('numeric strings name the same slot', () {
       expect(parseLine('ROLE_UPDATE,{"role":"controller","slot":"3"}'),
-          const RoleVerdict('controller', [3]));
+          isVerdict('controller', [3]));
     });
 
     test('a verdict with no slot names none', () {
       expect(parseLine('AUTH_SUCCESS,{"role":"viewer"}'),
-          const RoleVerdict('viewer', []));
+          isVerdict('viewer', []));
       expect(parseLine('AUTH_SUCCESS,{"role":"viewer","slot":null}'),
-          const RoleVerdict('viewer', []));
+          isVerdict('viewer', []));
     });
 
     test('zero and negative slots are not slots', () {
       expect(parseLine('AUTH_SUCCESS,{"role":"controller","slot":0}'),
-          const RoleVerdict('controller', []));
+          isVerdict('controller', []));
     });
 
     test('a malformed verdict is kept for logging', () {
@@ -199,7 +194,7 @@ void main() {
   });
 
   group('ids', () {
-    test('resume keys are 32 hex digits', () {
+    test('session keys are 32 hex digits', () {
       final key = newResumeKey(Random(1));
       expect(key, matches(RegExp(r'^[0-9a-f]{32}$')));
     });
