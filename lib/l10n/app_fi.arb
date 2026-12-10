@@ -21401,5 +21401,13 @@
     "kidsAskInKidsMode": "Tämä laite on lasten tilassa, joten aikuisen on vastattava omalla laitteellaan.",
     "@kidsAskInKidsMode": {
         "description": "Shown instead of Approve and Deny when the device that opened a child's ask is itself in Kids Mode"
+    },
+    "kidsPlayerWords": "Teksti ruudulla",
+    "@kidsPlayerWords": {
+        "description": "Switch in the Kids Mode player that turns subtitles on and off. Written for a young child"
+    },
+    "kidsPlayerAlmostDone": "Melkein valmis!",
+    "@kidsPlayerAlmostDone": {
+        "description": "Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child"
     }
 }
