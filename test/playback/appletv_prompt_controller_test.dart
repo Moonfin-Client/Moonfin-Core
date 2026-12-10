@@ -119,9 +119,11 @@ AppleTvQueueSnapshot _snapshot({
   String nextTitle = 'Episode 2',
   String nextImageUrl = 'http://image/2',
   RepeatMode repeatMode = RepeatMode.none,
+  Object? currentOccurrence,
 }) {
   return AppleTvQueueSnapshot(
     repeatMode: repeatMode,
+    currentOccurrence: currentOccurrence,
     currentIndex: currentIndex,
     length: length,
     hasNext: hasNext,
@@ -143,6 +145,7 @@ class _Harness {
       commands: commands,
       queueSnapshot: () => liveSnapshot?.call() ?? snapshot,
       segmentService: () => segmentService,
+      playbackIntent: () => intent,
       now: () => now,
     );
   }
@@ -153,7 +156,21 @@ class _Harness {
   AppleTvQueueSnapshot Function()? liveSnapshot;
   MediaSegmentService? segmentService;
   DateTime now = DateTime(2026, 1, 1);
+  PlaybackIntent intent = (source: 0, seek: 0, seekTarget: null);
   late final AppleTvPlaybackPromptController controller;
+
+  /// A viewer's seek, as the manager records it and the host reports it.
+  void seek(Duration to) {
+    intent = (source: intent.source, seek: intent.seek + 1, seekTarget: to);
+    controller.onUserSeeked();
+  }
+
+  /// Playback stopped or started again under the same queue entry.
+  void replacePlayback() => intent = (
+    source: intent.source + 1,
+    seek: intent.seek,
+    seekTarget: intent.seekTarget,
+  );
 
   void tick({required int remainingMs, int durationMs = 60000}) {
     controller.onPositionTick(
@@ -747,6 +764,7 @@ void main() {
         nextId: queue.peekNext as String?,
         nextExists: queue.peekNext != null,
         repeatMode: queue.repeatMode,
+        currentOccurrence: queue.currentOccurrenceIdentity,
       );
       h.commands.onAdvance = queue.next;
       h.segmentService = await segmentServiceWith(prefs, [
@@ -840,6 +858,263 @@ void main() {
         });
       }
     }
+
+    group('Still Watching before an automatic skip', () {
+      Future<void> enable(_Harness h, {required int episodes}) async {
+        await h.prefs.set(
+          UserPreferences.stillWatchingBehavior,
+          StillWatchingBehavior.short_,
+        );
+        h.controller.consecutiveEpisodes = episodes;
+      }
+
+      /// At the threshold, with the outro just skipped and the prompt up.
+      Future<(_Harness, QueueService)> asked(
+        int index,
+        RepeatMode repeat,
+      ) async {
+        final (h, queue) = await playing(index, repeat, automatic: true);
+        await enable(h, episodes: 2);
+        skipOutro(h, automatic: true);
+        await pumpEventQueue();
+        return (h, queue);
+      }
+
+      Future<void> answer(_Harness h, {required bool keepWatching}) async {
+        h.controller.resolveStillWatching(shouldContinue: keepWatching);
+        await pumpEventQueue();
+      }
+
+      test('below the threshold it advances without asking', () async {
+        final (h, queue) = await playing(
+          0,
+          RepeatMode.repeatAll,
+          automatic: true,
+        );
+        await enable(h, episodes: 1);
+
+        skipOutro(h, automatic: true);
+
+        expect(h.commands.count('showStillWatching'), 0);
+        expect(h.commands.count('pause'), 0);
+        expect(queue.currentIndex, 1);
+      });
+
+      test('disabled, it advances without asking', () async {
+        final (h, queue) = await playing(
+          0,
+          RepeatMode.repeatAll,
+          automatic: true,
+        );
+        await h.prefs.set(
+          UserPreferences.stillWatchingBehavior,
+          StillWatchingBehavior.disabled,
+        );
+        h.controller.consecutiveEpisodes = 100;
+
+        skipOutro(h, automatic: true);
+
+        expect(h.commands.count('showStillWatching'), 0);
+        expect(queue.currentIndex, 1);
+      });
+
+      for (final (name, repeat, from, to) in [
+        ('repeat all moves on', RepeatMode.repeatAll, 0, 1),
+        ('repeat all wraps', RepeatMode.repeatAll, 2, 0),
+        ('repeat one replays the final entry', RepeatMode.repeatOne, 2, 2),
+        ('repeat one replays an earlier entry', RepeatMode.repeatOne, 0, 0),
+      ]) {
+        test('$name only after Continue', () async {
+          final (h, queue) = await asked(from, repeat);
+          final target = queue.occurrenceIdentityAt(to);
+
+          expect(h.commands.count('showStillWatching'), 1);
+          expect(h.commands.count('pause'), 1);
+          expect(h.commands.suppressAutoNext, isTrue);
+          expect(h.commands.count('advanceNext'), 0);
+
+          await answer(h, keepWatching: true);
+
+          expect(h.commands.count('advanceNext'), 1);
+          expect(queue.currentOccurrenceIdentity, same(target));
+          // The finished episode is not started again first.
+          expect(h.commands.count('resume'), 0);
+          expect(h.commands.suppressAutoNext, isFalse);
+          expect(h.controller.consecutiveEpisodes, 0);
+        });
+      }
+
+      test('a prompt that cannot present still advances, once', () async {
+        final (h, queue) = await playing(
+          0,
+          RepeatMode.repeatAll,
+          automatic: true,
+        );
+        await enable(h, episodes: 2);
+        h.commands.stillWatchingPresents = false;
+
+        skipOutro(h, automatic: true);
+        await pumpEventQueue();
+
+        expect(h.commands.count('advanceNext'), 1);
+        expect(h.commands.count('resume'), 0);
+        expect(h.commands.suppressAutoNext, isFalse);
+        expect(queue.currentIndex, 1);
+      });
+
+      test('Stop exits as finished without advancing', () async {
+        final (h, _) = await asked(2, RepeatMode.repeatAll);
+
+        await answer(h, keepWatching: false);
+
+        expect(h.commands.count('advanceNext'), 0);
+        expect(h.commands.count('resume'), 0);
+        expect(h.commands.count('exitPlayback:finished'), 1);
+      });
+
+      test('more position updates neither ask again nor advance', () async {
+        final (h, _) = await asked(0, RepeatMode.repeatAll);
+
+        // A rewind re-arms the segment, and the end would raise Next Up.
+        h.controller.onPositionTick(
+          const Duration(milliseconds: 2000000),
+          const Duration(milliseconds: 2400000),
+        );
+        skipOutro(h, automatic: true);
+        h.tick(remainingMs: 100, durationMs: 2400000);
+        await pumpEventQueue();
+
+        expect(h.commands.count('showStillWatching'), 1);
+        expect(h.commands.count('showNextUp'), 0);
+        expect(h.commands.count('advanceNext'), 0);
+
+        await answer(h, keepWatching: true);
+        expect(h.commands.count('advanceNext'), 1);
+      });
+
+      test('a queue edit behind the prompt keeps the end held', () async {
+        final (h, queue) = await asked(0, RepeatMode.repeatAll);
+
+        queue.insertNext('inserted');
+        h.controller.onQueueChanged();
+
+        expect(h.commands.suppressAutoNext, isTrue);
+        await answer(h, keepWatching: true);
+        expect(h.commands.count('advanceNext'), 1);
+        expect(queue.currentItem, 'inserted');
+      });
+
+      for (final keepWatching in [true, false]) {
+        test('a move to another entry cancels the advance '
+            '(continue=$keepWatching)', () async {
+          final (h, queue) = await asked(0, RepeatMode.repeatAll);
+
+          queue.jumpTo(2);
+          h.controller.onQueueChanged();
+          await answer(h, keepWatching: keepWatching);
+
+          expect(h.commands.count('advanceNext'), 0);
+          expect(h.commands.count('resume'), 0);
+          expect(h.commands.suppressAutoNext, isFalse);
+          expect(queue.currentIndex, 2);
+        });
+      }
+
+      for (final (name, to) in [
+        ('a rewind', const Duration(minutes: 37)),
+        ('a rewind to zero', Duration.zero),
+      ]) {
+        test('$name behind the prompt resumes instead of advancing', () async {
+          final (h, queue) = await asked(0, RepeatMode.repeatAll);
+          final entry = queue.currentOccurrenceIdentity;
+
+          h.seek(to);
+          h.controller.onPositionTick(to, const Duration(minutes: 40));
+          await answer(h, keepWatching: true);
+
+          expect(h.commands.count('advanceNext'), 0);
+          expect(h.commands.count('resume'), 1);
+          expect(h.commands.suppressAutoNext, isFalse);
+          expect(queue.currentOccurrenceIdentity, same(entry));
+        });
+      }
+
+      test('a player reporting zero without a seek still advances', () async {
+        final (h, queue) = await asked(0, RepeatMode.repeatAll);
+
+        h.controller.onPositionTick(Duration.zero, const Duration(minutes: 40));
+        await answer(h, keepWatching: true);
+
+        expect(h.commands.count('advanceNext'), 1);
+        expect(h.commands.count('resume'), 0);
+        expect(queue.currentIndex, 1);
+      });
+
+      test('a seek that does not go back still advances', () async {
+        final (h, queue) = await asked(0, RepeatMode.repeatAll);
+
+        h.seek(const Duration(minutes: 40));
+        await answer(h, keepWatching: true);
+
+        expect(h.commands.count('advanceNext'), 1);
+        expect(queue.currentIndex, 1);
+      });
+
+      for (final keepWatching in [true, false]) {
+        test('the answer cannot advance or finish replaced playback '
+            '(continue=$keepWatching)', () async {
+          final (h, queue) = await asked(0, RepeatMode.repeatAll);
+
+          h.replacePlayback();
+          await answer(h, keepWatching: keepWatching);
+
+          expect(h.commands.count('advanceNext'), 0);
+          expect(h.commands.count('resume'), 0);
+          expect(h.commands.count('exitPlayback:finished'), 0);
+          expect(queue.currentIndex, 0);
+          if (keepWatching) expect(h.commands.suppressAutoNext, isFalse);
+        });
+      }
+
+      test('repeat turned off on the final entry exits on Continue', () async {
+        final (h, queue) = await asked(2, RepeatMode.repeatAll);
+
+        while (queue.repeatMode != RepeatMode.none) {
+          queue.toggleRepeat();
+        }
+        h.controller.onQueueChanged();
+        await answer(h, keepWatching: true);
+
+        expect(h.commands.count('advanceNext'), 0);
+        expect(h.commands.count('exitPlayback:finished'), 1);
+      });
+
+      test('disposal drops the pending advance and its hold', () async {
+        final (h, _) = await asked(0, RepeatMode.repeatAll);
+
+        h.controller.dispose();
+        await pumpEventQueue();
+
+        expect(h.commands.suppressAutoNext, isFalse);
+        expect(h.commands.count('advanceNext'), 0);
+        expect(h.commands.count('resume'), 0);
+      });
+
+      test('a manual skip counts as activity and does not ask', () async {
+        final (h, queue) = await playing(
+          0,
+          RepeatMode.repeatAll,
+          automatic: false,
+        );
+        await enable(h, episodes: 2);
+
+        skipOutro(h, automatic: false);
+
+        expect(h.controller.consecutiveEpisodes, 0);
+        expect(h.commands.count('showStillWatching'), 0);
+        expect(queue.currentIndex, 1);
+      });
+    });
 
     test(
       'repeat all still offers Next Up before a distinct next entry',

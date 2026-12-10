@@ -118,6 +118,24 @@ void withholdExternalPgsSubtitles(Map<String, dynamic> profile) {
   );
 }
 
+/// What has been asked of playback, for a decision that waits on the viewer.
+/// [source] changes when playback is stopped or replaced. [seek] counts seeks,
+/// and [seekTarget] is where the latest one was headed. A player merely
+/// reporting another position changes none of them.
+typedef PlaybackIntent = ({int source, int seek, Duration? seekTarget});
+
+/// Whether a seek made since [then] went back from [position].
+bool soughtBackSince(
+  PlaybackIntent then,
+  PlaybackIntent now,
+  Duration position,
+) {
+  final target = now.seekTarget;
+  return now.seek != then.seek &&
+      target != null &&
+      position - target > const Duration(seconds: 1);
+}
+
 class PlaybackManager implements AudioOwnable {
   static const _mediaReadyPollInterval = Duration(milliseconds: 100);
   static const _defaultMediaReadyTimeout = Duration(seconds: 60);
@@ -654,6 +672,20 @@ class PlaybackManager implements AudioOwnable {
   /// job -- recovery's own re-resolve takes a new one -- and reading it as
   /// abandonment made a failed recovery discard its own failure report.
   int _viewerIntentGeneration = 0;
+
+  int _seekCount = 0;
+  Duration? _seekTarget;
+
+  PlaybackIntent get playbackIntent => (
+    source: _viewerIntentGeneration,
+    seek: _seekCount,
+    seekTarget: _seekTarget,
+  );
+
+  void _noteSeek(Duration target) {
+    _seekCount++;
+    _seekTarget = target;
+  }
 
   /// Gives up on recovering the channel the viewer has just left.
   ///
@@ -4730,6 +4762,7 @@ class PlaybackManager implements AudioOwnable {
   }
 
   Future<void> seekTo(Duration position) async {
+    _noteSeek(position);
     if (await _maybeIntercept(TransportAction.seek, position: position)) return;
     _heldAutoNextCompletion = null;
     _lastKnownPosition = position;
@@ -4805,6 +4838,7 @@ class PlaybackManager implements AudioOwnable {
   Future<void> notifyExternalSeek(Duration playerPosition) async {
     _heldAutoNextCompletion = null;
     final position = _mediaPosition(playerPosition);
+    _noteSeek(position);
     _lastKnownPosition = position;
     await _maybeIntercept(TransportAction.seek, position: position);
   }

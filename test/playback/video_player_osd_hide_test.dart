@@ -219,6 +219,19 @@ class _Manager extends PlaybackManager {
   int finishedNextInQueueCalls = 0;
   Object? finishedNextSuccessor;
   bool blockNextAdvance = false;
+
+  /// Playbacks started under an unchanged queue entry.
+  int replacements = 0;
+
+  @override
+  PlaybackIntent get playbackIntent {
+    final intent = super.playbackIntent;
+    return (
+      source: intent.source + replacements,
+      seek: intent.seek,
+      seekTarget: intent.seekTarget,
+    );
+  }
   PlaybackBringupState bringup = const PlaybackBringupState.idle();
   StreamResolutionResult? resolution;
   int? subtitleIndex;
@@ -1635,6 +1648,255 @@ void main() {
       }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
     }
   }
+
+  group('Still Watching before an automatic repeat skip', () {
+    const credits = Duration(milliseconds: 3500);
+
+    /// Plays up to the last of three entries through [transitions] unattended
+    /// episode changes, then reaches its credits.
+    Future<void> reachCredits(
+      WidgetTester tester,
+      RepeatMode repeat, {
+      int transitions = 2,
+      StillWatchingBehavior behavior = StillWatchingBehavior.short_,
+      String action = 'outro:skip',
+    }) async {
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.mediaSegmentActions, action);
+      await prefs.set(UserPreferences.stillWatchingBehavior, behavior);
+      client.items.segments = [
+        segmentJson(id: 'outro', type: 'Outro', startMs: 3000, endMs: 7000),
+      ];
+      final queue = manager.queueService;
+      queue.setQueue([
+        nextUpEpisode('ep1'),
+        nextUpEpisode('ep2'),
+        nextUpEpisode('ep3'),
+      ], startIndex: 2 - transitions);
+      while (queue.repeatMode != repeat) {
+        manager.toggleRepeat();
+      }
+      await mountRoutedPlayer(tester);
+      for (var index = 3 - transitions; index <= 2; index++) {
+        queue.jumpTo(index);
+        await tester.pumpAndSettle();
+      }
+      manager.state.setDuration(const Duration(seconds: 7));
+      manager.state.setPosition(credits);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> answer(WidgetTester tester, bool keepWatching) async {
+      Navigator.of(tester.element(find.byType(StillWatchingDialog)))
+          .pop(keepWatching);
+      await tester.pumpAndSettle();
+    }
+
+    int count(String event) =>
+        manager.transport.where((e) => e == event).length;
+
+    void desktopTest(String name, Future<void> Function(WidgetTester) body) {
+      testWidgets(
+        name,
+        body,
+        variant: TargetPlatformVariant.only(TargetPlatform.windows),
+      );
+    }
+
+    for (final (repeat, to) in [
+      (RepeatMode.repeatAll, 0),
+      (RepeatMode.repeatOne, 2),
+    ]) {
+      desktopTest('$repeat advances only after Continue', (tester) async {
+        await reachCredits(tester, repeat);
+        final queue = manager.queueService;
+        final target = queue.occurrenceIdentityAt(to);
+
+        expect(find.byType(StillWatchingDialog), findsOneWidget);
+        expect(count('pause'), 1);
+        expect(manager.suppressAutoNext, isTrue);
+        expect(manager.finishedNextInQueueCalls, 0);
+
+        await answer(tester, true);
+
+        expect(manager.finishedNextInQueueCalls, 1);
+        expect(queue.currentOccurrenceIdentity, same(target));
+        expect(count('resume'), 0);
+        expect(manager.suppressAutoNext, isFalse);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    desktopTest('below the threshold it advances without asking', (
+      tester,
+    ) async {
+      await reachCredits(tester, RepeatMode.repeatAll, transitions: 1);
+
+      expect(find.byType(StillWatchingDialog), findsNothing);
+      expect(manager.finishedNextInQueueCalls, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    desktopTest('disabled, it advances without asking', (tester) async {
+      await reachCredits(
+        tester,
+        RepeatMode.repeatAll,
+        behavior: StillWatchingBehavior.disabled,
+      );
+
+      expect(find.byType(StillWatchingDialog), findsNothing);
+      expect(manager.finishedNextInQueueCalls, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    desktopTest('a manual skip does not ask', (tester) async {
+      await reachCredits(
+        tester,
+        RepeatMode.repeatAll,
+        action: 'outro:askToSkip',
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StillWatchingDialog), findsNothing);
+      expect(manager.finishedNextInQueueCalls, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    desktopTest('Stop leaves the player without advancing', (tester) async {
+      await reachCredits(tester, RepeatMode.repeatAll);
+
+      await answer(tester, false);
+
+      expect(manager.finishedNextInQueueCalls, 0);
+      expect(manager.finishedStopCalls, 1);
+      expect(count('resume'), 0);
+      expect(find.byType(VideoPlayerScreen), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    desktopTest('more position updates ask only once', (tester) async {
+      await reachCredits(tester, RepeatMode.repeatAll);
+
+      for (final position in [
+        const Duration(milliseconds: 2500),
+        credits,
+        const Duration(milliseconds: 6900),
+      ]) {
+        manager.state.setPosition(position);
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StillWatchingDialog), findsOneWidget);
+      expect(find.byType(NextUpOverlay), findsNothing);
+      expect(manager.finishedNextInQueueCalls, 0);
+      await answer(tester, true);
+      expect(manager.finishedNextInQueueCalls, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    desktopTest('a queue edit behind the prompt keeps the end held', (
+      tester,
+    ) async {
+      await reachCredits(tester, RepeatMode.repeatAll);
+
+      manager.toggleShuffle();
+      await tester.pump();
+
+      expect(manager.suppressAutoNext, isTrue);
+      expect(manager.finishedNextInQueueCalls, 0);
+      await answer(tester, true);
+      expect(manager.finishedNextInQueueCalls, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    for (final keepWatching in [true, false]) {
+      desktopTest(
+        'a move to another entry cancels the advance (continue=$keepWatching)',
+        (tester) async {
+          await reachCredits(tester, RepeatMode.repeatAll);
+
+          manager.queueService.jumpTo(1);
+          await tester.pump();
+          await answer(tester, keepWatching);
+
+          expect(manager.finishedNextInQueueCalls, 0);
+          expect(manager.finishedStopCalls, 0);
+          expect(count('resume'), 0);
+          expect(manager.suppressAutoNext, isFalse);
+          expect(manager.queueService.currentIndex, 1);
+          await tester.pumpWidget(const SizedBox());
+        },
+      );
+    }
+
+    for (final (name, to) in [
+      ('a rewind', const Duration(milliseconds: 500)),
+      ('a rewind to zero', Duration.zero),
+    ]) {
+      desktopTest('$name behind the prompt resumes instead of advancing', (
+        tester,
+      ) async {
+        await reachCredits(tester, RepeatMode.repeatAll);
+        final entry = manager.queueService.currentOccurrenceIdentity;
+
+        await manager.seekTo(to);
+        manager.state.setPosition(to);
+        await tester.pump();
+        await answer(tester, true);
+
+        expect(manager.finishedNextInQueueCalls, 0);
+        expect(count('resume'), 1);
+        expect(manager.suppressAutoNext, isFalse);
+        expect(manager.queueService.currentOccurrenceIdentity, same(entry));
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    desktopTest('a player reporting zero without a seek still advances', (
+      tester,
+    ) async {
+      await reachCredits(tester, RepeatMode.repeatAll);
+
+      manager.state.setPosition(Duration.zero);
+      await tester.pump();
+      await answer(tester, true);
+
+      expect(manager.finishedNextInQueueCalls, 1);
+      expect(count('resume'), 0);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    for (final keepWatching in [true, false]) {
+      desktopTest('the answer cannot advance or finish replaced playback '
+          '(continue=$keepWatching)', (tester) async {
+        await reachCredits(tester, RepeatMode.repeatAll);
+
+        manager.replacements++;
+        await answer(tester, keepWatching);
+
+        expect(manager.finishedNextInQueueCalls, 0);
+        expect(manager.finishedStopCalls, 0);
+        expect(count('resume'), 0);
+        expect(manager.suppressAutoNext, isFalse);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    desktopTest('closing the player drops the pending advance and its hold', (
+      tester,
+    ) async {
+      await reachCredits(tester, RepeatMode.repeatAll);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+
+      expect(manager.suppressAutoNext, isFalse);
+      expect(manager.finishedNextInQueueCalls, 0);
+    });
+  });
 
   testWidgets('an automatic credits skip leaves the last episode finished', (
     tester,

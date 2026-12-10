@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -6,9 +8,13 @@ import 'package:moonfin/playback/aether_backend.dart';
 import 'package:moonfin/playback/local_aware_player_service.dart';
 import 'package:moonfin/playback/local_first_media_stream_resolver.dart';
 import 'package:moonfin/playback/offline_stream_resolver.dart';
+import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/screens/playback/appletv_playback_prompt_controller.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../util/media_segment_fakes.dart';
 
 const _control = MethodChannel('moonfin/ios_aether_control');
 const _events = MethodChannel('moonfin/ios_aether_events');
@@ -42,6 +48,9 @@ class _FakeEngine {
         final target = (call.arguments as Map)['positionMs'] as int;
         seeks.add(target);
         await report(target, playing: _duration.inMilliseconds - target > 500);
+      case 'play':
+        playing = true;
+      case 'pause':
       case 'stop':
         playing = false;
     }
@@ -146,6 +155,38 @@ class _DownloadsDb extends Fake implements OfflineRepository {
   Future<void> updatePlaybackPosition(String itemId, int positionTicks) async {
     positions.add((itemId, positionTicks));
   }
+}
+
+/// The prompt controller's effects on a real manager, as the tvOS host wires
+/// them.
+class _ManagerCommands extends Fake implements AppleTvPromptCommands {
+  _ManagerCommands(this.manager);
+
+  final PlaybackManager manager;
+
+  @override
+  void pause() => unawaited(manager.pause());
+
+  @override
+  void resume() => unawaited(manager.resume());
+
+  @override
+  Future<bool> showStillWatching() async => true;
+
+  @override
+  Future<void> advanceNext() => manager.nextInQueueAsFinished();
+
+  @override
+  void setSuppressAutoNext(bool value) => manager.suppressAutoNext = value;
+
+  @override
+  Future<void> hideNextUp() async {}
+
+  @override
+  Future<void> hideSkipSegment() async {}
+
+  @override
+  void markPlayed(String itemId) {}
 }
 
 void main() {
@@ -272,6 +313,129 @@ void main() {
       expect(sessionsEnded, 0);
     },
   );
+
+  /// Skips the final entry's credits at the threshold, leaving the Apple TV
+  /// prompt controller waiting on Still Watching.
+  Future<AppleTvPlaybackPromptController> askAtTheCredits(
+    RepeatMode repeat,
+  ) async {
+    final prefs = await testPrefs();
+    await prefs.set(UserPreferences.mediaSegmentActions, 'outro:skip');
+    await prefs.set(
+      UserPreferences.stillWatchingBehavior,
+      StillWatchingBehavior.short_,
+    );
+    final segments = await segmentServiceWith(prefs, [
+      segmentJson(
+        id: 's1',
+        type: 'Outro',
+        startMs: _duration.inMilliseconds - 120000,
+        endMs: _duration.inMilliseconds,
+      ),
+    ]);
+    final prompts = AppleTvPlaybackPromptController(
+      prefs: prefs,
+      commands: _ManagerCommands(manager),
+      queueSnapshot: () {
+        final queue = manager.queueService;
+        return AppleTvQueueSnapshot(
+          currentIndex: queue.currentIndex,
+          length: queue.length,
+          hasNext: queue.hasNext,
+          repeatMode: queue.repeatMode,
+          currentId: (queue.currentItem as Map)['Id'] as String,
+          currentOccurrence: queue.currentOccurrenceIdentity,
+        );
+      },
+      segmentService: () => segments,
+      playbackIntent: () => manager.playbackIntent,
+    );
+    addTearDown(prompts.dispose);
+    await playFinalEntry(repeat);
+    prompts.consecutiveEpisodes = 2;
+
+    prompts.onPositionTick(const Duration(minutes: 28, seconds: 1), _duration);
+    await pumpEventQueue();
+    return prompts;
+  }
+
+  for (final repeat in [RepeatMode.repeatOne, RepeatMode.repeatAll]) {
+    test('an end reached behind Still Watching waits for Continue '
+        '(${repeat.name})', () async {
+      final prompts = await askAtTheCredits(repeat);
+      await engine.report(_duration.inMilliseconds, playing: false);
+      await _send(<String, dynamic>{'event': 'completed', 'completed': true});
+      await pumpEventQueue();
+
+      expect(engine.sources, hasLength(1));
+      expect(sessionsEnded, 0);
+
+      prompts.resolveStillWatching(shouldContinue: true);
+      await pumpEventQueue();
+
+      expect(engine.sources, hasLength(2));
+      expect(engine.sources.last['autoPlay'], isTrue);
+      expect(engine.playing, isTrue);
+      expect(finished, ['b']);
+      expect(
+        manager.queueService.currentIndex,
+        repeat == RepeatMode.repeatOne ? 1 : 0,
+      );
+      expect(manager.suppressAutoNext, isFalse);
+      expect(sessionsEnded, 0);
+    });
+  }
+
+  for (final native in [false, true]) {
+    test('a rewind to zero behind Still Watching resumes the same entry '
+        '(native=$native)', () async {
+      final prompts = await askAtTheCredits(RepeatMode.repeatAll);
+      final entry = manager.queueService.currentOccurrenceIdentity;
+
+      if (native) {
+        await manager.notifyExternalSeek(Duration.zero);
+      } else {
+        await manager.seekTo(Duration.zero);
+      }
+      await engine.report(0, playing: false);
+      prompts.resolveStillWatching(shouldContinue: true);
+      await pumpEventQueue();
+
+      expect(engine.sources, hasLength(1));
+      expect(engine.playing, isTrue);
+      expect(manager.queueService.currentOccurrenceIdentity, same(entry));
+      expect(manager.suppressAutoNext, isFalse);
+      expect(finished, isEmpty);
+    });
+  }
+
+  test('an engine reporting zero at the end still follows repeat', () async {
+    final prompts = await askAtTheCredits(RepeatMode.repeatAll);
+
+    await engine.report(0, playing: false);
+    await _send(<String, dynamic>{'event': 'completed', 'completed': true});
+    await pumpEventQueue();
+    prompts.resolveStillWatching(shouldContinue: true);
+    await pumpEventQueue();
+
+    expect(engine.sources, hasLength(2));
+    expect(manager.queueService.currentIndex, 0);
+    expect(finished, ['b']);
+  });
+
+  test('Still Watching cannot advance a replacement session', () async {
+    final prompts = await askAtTheCredits(RepeatMode.repeatAll);
+
+    // The same entry, started again by something other than the prompt.
+    await manager.playFromQueue(1);
+    await pumpEventQueue();
+    prompts.resolveStillWatching(shouldContinue: true);
+    await pumpEventQueue();
+
+    expect(engine.sources, hasLength(2));
+    expect(manager.queueService.currentIndex, 1);
+    expect(manager.suppressAutoNext, isFalse);
+  });
 
   test('skipping a final outro under repeat all wraps to the start', () async {
     await playFinalEntry(RepeatMode.repeatAll);

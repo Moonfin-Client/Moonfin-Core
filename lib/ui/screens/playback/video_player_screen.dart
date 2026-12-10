@@ -479,6 +479,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   bool _nextUpDismissed = false;
   String? _lastOutroMarkedItemId;
   bool _isNextUpAdvancing = false;
+  bool _stillWatchingPending = false;
+  // The entry whose skipped credits are held until Still Watching is answered.
+  Object? _outroHoldEntry;
   int _consecutiveEpisodes = 0;
   Object? _lastCountedOccurrence;
   StreamSubscription? _positionSub;
@@ -1104,8 +1107,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _loadSegmentsForCurrentItem();
       unawaited(_loadNextAirDate());
       // Any queue change retires a Next Up hold. If playback already reached the
-      // end under it, the manager handles that end now, exactly once.
-      _manager.releaseAutoNextSuppression();
+      // end under it, the manager handles that end now, exactly once. Credits
+      // waiting on Still Watching stay held while their entry is current.
+      if (_outroHoldEntry == null || !identical(_outroHoldEntry, occurrence)) {
+        _outroHoldEntry = null;
+        _manager.releaseAutoNextSuppression();
+      }
       unawaited(_pushMedia3UiMetadata());
       _syncMedia3VolumeBoostLevel();
       unawaited(_syncAutoHdrSwitching());
@@ -1216,6 +1223,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   void dispose() {
     if (kIsWeb) unawaited(BrowserContextMenu.enableContextMenu());
     _closeQueuePanel();
+    _releaseOutroHold();
     _cancelPopAfterBackKeyUp?.call();
     _trickplayLoadGeneration++;
     _hdrStatus?.removeListener(_onHdrStatusChanged);
@@ -2599,9 +2607,15 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   // the manager completes the session and follows the queue's repeat mode.
   bool _finishTerminalOutro(Duration? target) {
     if (!outroRunsToEnd(target, _state.duration)) return false;
+    // The pending answer decides what happens next, so nothing else may.
+    if (_stillWatchingPending) return true;
     if (_queue.repeatMode != RepeatMode.none) {
       _clearSkipSegment();
-      unawaited(_manager.nextInQueueAsFinished());
+      if (_needsStillWatching) {
+        unawaited(_advanceAfterStillWatching());
+      } else {
+        unawaited(_manager.nextInQueueAsFinished());
+      }
       return true;
     }
     if (_hasDistinctQueueNextItem()) return false;
@@ -2744,6 +2758,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   // Repeat one has no next episode to preview, whatever the queue holds.
   bool _shouldShowNextAirDate() =>
       _queue.repeatMode != RepeatMode.repeatOne &&
+      !_stillWatchingPending &&
       _nextAirDate != null &&
       !_areSeekPromptsSuppressed() &&
       _prefs.get(UserPreferences.nextUpBehavior) != NextUpBehavior.disabled &&
@@ -2770,6 +2785,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   bool _shouldShowNextUpOverlay() {
     final nextUpBehavior = _prefs.get(UserPreferences.nextUpBehavior);
     if (_queue.repeatMode == RepeatMode.repeatOne ||
+        _stillWatchingPending ||
         _areSeekPromptsSuppressed() ||
         nextUpBehavior == NextUpBehavior.disabled ||
         _nextUpDismissed ||
@@ -2959,15 +2975,74 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     return true;
   }
 
+  bool get _needsStillWatching {
+    final behavior = _prefs.get(UserPreferences.stillWatchingBehavior);
+    return behavior != StillWatchingBehavior.disabled &&
+        _consecutiveEpisodes >= behavior.episodes;
+  }
+
+  void _releaseOutroHold() {
+    if (_outroHoldEntry == null) return;
+    _outroHoldEntry = null;
+    _manager.discardAutoNextSuppression();
+  }
+
+  /// Asks before an automatic skip repeats, holding the item's real end so it
+  /// can't advance underneath the prompt.
+  Future<void> _advanceAfterStillWatching() async {
+    final entry = _queue.currentOccurrenceIdentity;
+    final asked = _manager.playbackIntent;
+    final askedAt = _state.position;
+    bool replaced() => _manager.playbackIntent.source != asked.source;
+    bool isCurrent() =>
+        mounted &&
+        !replaced() &&
+        identical(entry, _queue.currentOccurrenceIdentity);
+    _outroHoldEntry = entry;
+    _isNextUpAdvancing = true;
+    _manager.suppressAutoNext = true;
+    setState(() => _showNextUp = false);
+    try {
+      final proceed = await _checkStillWatching(isCurrent);
+      if (!mounted) return;
+      // Playback was replaced under the prompt, so there is nothing to hold.
+      if (replaced()) {
+        _releaseOutroHold();
+        return;
+      }
+      // On Stop the hold stays until the player is torn down. A null hold
+      // means the queue moved away and back while the prompt was up.
+      if (!proceed || !isCurrent() || _outroHoldEntry == null) return;
+      _releaseOutroHold();
+      // A seek back means there is more to watch.
+      if (soughtBackSince(asked, _manager.playbackIntent, askedAt)) {
+        unawaited(_manager.resume());
+        return;
+      }
+      if (_queue.repeatMode == RepeatMode.none &&
+          !_hasDistinctQueueNextItem()) {
+        await _exitPlayback(finished: true);
+        return;
+      }
+      await _manager.nextInQueueAsFinished();
+    } finally {
+      _isNextUpAdvancing = false;
+    }
+  }
+
   /// Returns false when the caller should drop the queue advance it was about
   /// to make, because the viewer chose to stop or the queue already moved.
   Future<bool> _checkStillWatching(bool Function() isCurrent) async {
-    final behavior = _prefs.get(UserPreferences.stillWatchingBehavior);
-    if (behavior == StillWatchingBehavior.disabled) return true;
-    if (_consecutiveEpisodes < behavior.episodes) return true;
+    if (!_needsStillWatching) return true;
 
     _manager.pause();
-    final shouldContinue = await StillWatchingDialog.show(context);
+    _stillWatchingPending = true;
+    final bool? shouldContinue;
+    try {
+      shouldContinue = await StillWatchingDialog.show(context);
+    } finally {
+      _stillWatchingPending = false;
+    }
     if (!isCurrent()) return false;
     if (shouldContinue != true) {
       _markCurrentItemPlayedForOutroSkip();
