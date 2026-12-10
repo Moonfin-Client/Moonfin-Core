@@ -1,5 +1,6 @@
 #include "native_game.h"
 
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <mutex>
@@ -16,8 +17,10 @@ lh_host* g_host = nullptr;
 FlTextureRegistrar* g_textures = nullptr;
 FlTexture* g_texture = nullptr;
 FlEventChannel* g_events = nullptr;
-std::atomic<uint16_t> g_mask{0};
-std::atomic<uint16_t> g_pulse{0};
+// One Dart mask and one Start/Select pulse per player port, so each
+// controller Dart routes to a port drives that player alone.
+std::array<std::atomic<uint16_t>, LH_MAX_PORTS> g_masks{};
+std::array<std::atomic<uint16_t>, LH_MAX_PORTS> g_pulses{};
 
 // Guards g_host against the race between moonfin_game_texture_copy_pixels
 // (called by Flutter on its render thread) and Teardown() destroying the
@@ -31,13 +34,16 @@ std::atomic<uint16_t> g_pulse{0};
 // Teardown(), so it adds negligible per-frame contention.
 std::mutex g_host_mutex;
 
-// Pushes the combined Dart + pulse mask into the host's input latch. Called
-// on every write to either half, not once per frame: the host OR-latches
-// whatever it's told between polls, so it needs every edge, not a level
-// sampled only when the core happens to poll (see lh_set_input's comment).
-void PushInput() {
+// Pushes [port]'s combined Dart + pulse mask into the host's input latch.
+// Called on every write to either half, not once per frame: the host
+// OR-latches whatever it's told between polls, so it needs every edge, not a
+// level sampled only when the core happens to poll (see lh_set_input's
+// comment).
+void PushInput(int port) {
   if (g_host) {
-    lh_set_input(g_host, 0, static_cast<uint16_t>(g_mask.load() | g_pulse.load()));
+    lh_set_input(g_host, port,
+                 static_cast<uint16_t>(g_masks[port].load() |
+                                       g_pulses[port].load()));
   }
 }
 
@@ -192,8 +198,10 @@ void Teardown() {
     fl_texture_registrar_unregister_texture(g_textures, g_texture);
     g_clear_object(&g_texture);
   }
-  g_mask = 0;
-  g_pulse = 0;
+  for (int port = 0; port < LH_MAX_PORTS; port++) {
+    g_masks[port] = 0;
+    g_pulses[port] = 0;
+  }
 }
 
 FlValue* Load(FlValue* args) {
@@ -325,16 +333,21 @@ void HandleMethod(FlMethodChannel* channel, FlMethodCall* call,
     if (g_host) lh_set_fast_forward(g_host, LookupInt(args, "factor", 1));
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else if (g_strcmp0(method, "setInput") == 0) {
-    g_mask = static_cast<uint16_t>(LookupInt(args, "mask", 0));
-    PushInput();
+    const int port = LookupInt(args, "port", 0);
+    if (port >= 0 && port < LH_MAX_PORTS) {
+      g_masks[port] = static_cast<uint16_t>(LookupInt(args, "mask", 0));
+      PushInput(port);
+    }
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else if (g_strcmp0(method, "setPadState") == 0) {
     // Dart sends the sticks apart from the digital mask, so pass the current
     // mask along to keep held buttons and Start/Select pulses.
-    if (g_host) {
+    const int port = LookupInt(args, "port", 0);
+    if (g_host && port >= 0 && port < LH_MAX_PORTS) {
       auto value = [&](const char* key) { return LookupInt(args, key, 0); };
-      lh_set_pad_state(g_host, 0,
-                       static_cast<uint16_t>(g_mask.load() | g_pulse.load()),
+      lh_set_pad_state(g_host, port,
+                       static_cast<uint16_t>(g_masks[port].load() |
+                                             g_pulses[port].load()),
                        static_cast<int16_t>(value("lx")),
                        static_cast<int16_t>(value("ly")),
                        static_cast<int16_t>(value("rx")),
@@ -348,16 +361,17 @@ void HandleMethod(FlMethodChannel* channel, FlMethodCall* call,
         g_host ? static_cast<int>(lh_analog_stick_ports(g_host)) : 0);
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(ports));
   } else if (g_strcmp0(method, "pulseButton") == 0) {
+    int port = LookupInt(args, "port", 0);
     int index = LookupInt(args, "index", -1);
     int duration = LookupInt(args, "durationMs", 150);
-    if (index >= 0 && index < 16) {
+    if (port >= 0 && port < LH_MAX_PORTS && index >= 0 && index < 16) {
       uint16_t bit = static_cast<uint16_t>(1 << index);
-      g_pulse |= bit;
-      PushInput();
-      std::thread([bit, duration]() {
+      g_pulses[port] |= bit;
+      PushInput(port);
+      std::thread([port, bit, duration]() {
         std::this_thread::sleep_for(std::chrono::milliseconds(duration));
-        g_pulse &= static_cast<uint16_t>(~bit);
-        PushInput();
+        g_pulses[port] &= static_cast<uint16_t>(~bit);
+        PushInput(port);
       }).detach();
     }
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));

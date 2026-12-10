@@ -26,6 +26,7 @@ import '../settings/emulator_core_settings_screen.dart';
 import '../../../util/game_sram_sync.dart';
 import '../../../util/game_storage.dart';
 import '../../../util/core_input_descriptors.dart';
+import '../../../util/desktop_gamepad_ports.dart';
 import '../../../util/native_controller_mapping.dart';
 import '../../../util/windows_native_gamepad.dart';
 import '../../../util/native_controller_player_assignments.dart';
@@ -280,12 +281,22 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   bool get _readsGamepadsInDart =>
       PlatformDetection.isWindows || PlatformDetection.isLinux;
   StreamSubscription<NormalizedGamepadEvent>? _gamepadEvents;
-  int _gamepadMask = 0;
-  int _stickMask = 0;
-  Offset _windowsLeftStick = Offset.zero;
-  Offset _windowsRightStick = Offset.zero;
-  String? _windowsStickDeviceId;
-  int _windowsDpadMask = 0;
+  StreamSubscription<GamepadConnectionEvent>? _gamepadConnections;
+  // Each pad plays as its own player, so the state below is kept per port.
+  // The keyboard and touch pad join port 0 only.
+  final DesktopGamepadPorts _padPorts = DesktopGamepadPorts();
+  static const _portCount = DesktopGamepadPorts.maxPorts;
+  final List<int> _gamepadMasks = List<int>.filled(_portCount, 0);
+  final List<int> _stickMasks = List<int>.filled(_portCount, 0);
+  final List<Offset> _windowsLeftSticks = List<Offset>.filled(
+    _portCount,
+    Offset.zero,
+  );
+  final List<Offset> _windowsRightSticks = List<Offset>.filled(
+    _portCount,
+    Offset.zero,
+  );
+  final List<int> _windowsDpadMasks = List<int>.filled(_portCount, 0);
   static const _gamepadDeadzone = 0.5;
   static const _gamepadButtonToBit = <GamepadButton, int>{
     GamepadButton.a: 1 << 0,
@@ -332,6 +343,9 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     );
     if (_readsGamepadsInDart) {
       _gamepadEvents = Gamepads.normalizedEvents.listen(_onGamepadEvent);
+      _gamepadConnections = Gamepads.connectionEvents.listen(
+        _onGamepadConnection,
+      );
     }
     _prepare();
   }
@@ -386,6 +400,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     releaseGameAudio();
     _events?.cancel();
     _gamepadEvents?.cancel();
+    _gamepadConnections?.cancel();
     _startHoldTimer?.cancel();
     _coreMessageTimer?.cancel();
     _inputNoticeTimer?.cancel();
@@ -544,7 +559,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   // past the threshold opens the overlay, and while the overlay is open a press
   // just closes it. tvOS keeps its native Start injection and menu button, so
   // this tracker never runs there.
-  void _onStartButton(bool pressed) {
+  void _onStartButton(bool pressed, {int? port = 0}) {
     if (pressed) {
       if (_overlayOpen) {
         _startHoldConsumed = true;
@@ -552,6 +567,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         return;
       }
       _startHoldConsumed = false;
+      _startPort = port;
       _startHoldTimer?.cancel();
       _startHoldTimer = Timer(_startHoldDuration, () {
         _startHoldTimer = null;
@@ -568,48 +584,105 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       final consumed = _startHoldConsumed;
       _startHoldConsumed = false;
       if (mounted && _startHeld) setState(() => _startHeld = false);
-      if (!consumed) _player.pulseButton(3);
+      final port = _startPort;
+      if (!consumed && port != null) _player.pulseButton(3, port: port);
     }
   }
 
-  void _sendMask() {
+  /// The port of the controller whose Start press is being held, so a quick
+  /// press reaches that player on release. Null for a pad with no player.
+  int? _startPort = 0;
+
+  void _sendMask([int port = 0]) {
+    final shared = port == 0 ? _keyboardMask | _touchMask : 0;
     _player.setInput(
-      0,
-      _keyboardMask | _touchMask | _gamepadMask | _stickMask | _windowsDpadMask,
+      port,
+      shared |
+          _gamepadMasks[port] |
+          _stickMasks[port] |
+          _windowsDpadMasks[port],
     );
   }
 
-  void _sendWindowsSticks() {
+  void _sendWindowsSticks(int port) {
     final left = windowsNativeStick(
-      _windowsLeftStick.dx,
-      _windowsLeftStick.dy,
-      analog: (_analogPorts & 1) != 0,
+      _windowsLeftSticks[port].dx,
+      _windowsLeftSticks[port].dy,
+      analog: (_analogPorts & (1 << port)) != 0,
     );
     final right = windowsNativeStick(
-      _windowsRightStick.dx,
-      _windowsRightStick.dy,
+      _windowsRightSticks[port].dx,
+      _windowsRightSticks[port].dy,
       analog: true,
     );
-    _windowsDpadMask = left.dpad;
-    unawaited(_player.setPadState(0, left.x, left.y, right.x, right.y));
-    _sendMask();
+    _windowsDpadMasks[port] = left.dpad;
+    unawaited(_player.setPadState(port, left.x, left.y, right.x, right.y));
+    _sendMask(port);
+  }
+
+  /// Releases everything [port]'s controller was holding.
+  void _releasePort(int port) {
+    _gamepadMasks[port] = 0;
+    _stickMasks[port] = 0;
+    _windowsLeftSticks[port] = Offset.zero;
+    _windowsRightSticks[port] = Offset.zero;
+    _sendWindowsSticks(port);
+  }
+
+  void _releaseAllPorts() {
+    _triggerBits.clear();
+    _padPorts.usedPorts.forEach(_releasePort);
+  }
+
+  /// The port [event]'s pad plays on, joining it first when the event is
+  /// deliberate enough (see [_joins]). Null for a pad that has not joined,
+  /// and past the fourth pad.
+  int? _portForGamepad(NormalizedGamepadEvent event) {
+    final id = desktopControllerDeviceId(event.gamepadId);
+    return _joins(event) ? _padPorts.join(id) : _padPorts.portOf(id);
+  }
+
+  /// Whether [event] gives its pad a player: a button press, the d-pad
+  /// included. Sticks and triggers never do, because an axis can sit at half
+  /// travel without anyone touching it. The gamepads package picks a
+  /// controller's layout by vendor and product alone, so a pad whose kernel
+  /// driver numbers its axes differently from that layout (a newer
+  /// DualShock 4 under hid-playstation) reads its centred right stick as
+  /// half-pressed triggers, and that stick's jitter would join it on its own.
+  bool _joins(NormalizedGamepadEvent event) =>
+      event.button != null && event.value != 0;
+
+  void _onGamepadConnection(GamepadConnectionEvent event) {
+    final id = desktopControllerDeviceId(event.gamepadId);
+    switch (event.type) {
+      case GamepadConnectionEventType.connected:
+        _padPorts.connect(id);
+      case GamepadConnectionEventType.disconnected:
+        _triggerBits.removeWhere((key, _) => key.$1 == event.gamepadId);
+        final port = _padPorts.disconnect(id);
+        if (port != null) _releasePort(port);
+    }
+    unawaited(_refreshControllerMappings());
   }
 
   void _onGamepadEvent(NormalizedGamepadEvent event) {
+    final port = _portForGamepad(event);
     final button = event.button;
     if (button != null) {
       final pressed = event.value != 0;
       if (button == GamepadButton.start && !_controllerMappingOpen) {
-        _onStartButton(pressed);
+        _onStartButton(pressed, port: port);
         return;
       }
       if (_overlayOpen) {
         // The game is paused under the overlay, so drop any held buttons and
         // drive the menu instead.
-        if (_gamepadMask != 0 || _stickMask != 0) {
-          _gamepadMask = 0;
-          _stickMask = 0;
-          _sendMask();
+        for (var held = 0; held < _portCount; held++) {
+          if (_gamepadMasks[held] != 0 || _stickMasks[held] != 0) {
+            _gamepadMasks[held] = 0;
+            _stickMasks[held] = 0;
+            _sendMask(held);
+          }
         }
         // The remapping panel is driven by RetroPad indices from the native
         // 'button' event stream, which only Android and the Apple runners
@@ -633,59 +706,51 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         }
         return;
       }
+      // A pad without a player only drives the menus above.
+      if (port == null) return;
       final bit = _bitForGamepadButton(event.gamepadId, button);
       if (bit == null) return;
-      _gamepadMask = pressed ? _gamepadMask | bit : _gamepadMask & ~bit;
-      _sendMask();
+      _gamepadMasks[port] = pressed
+          ? _gamepadMasks[port] | bit
+          : _gamepadMasks[port] & ~bit;
+      _sendMask(port);
       return;
     }
     final axis = event.axis;
-    if (axis == null || _overlayOpen) return;
+    if (axis == null || _overlayOpen || port == null) return;
     if (_readsGamepadsInDart &&
         (axis == GamepadAxis.leftStickX ||
             axis == GamepadAxis.leftStickY ||
             axis == GamepadAxis.rightStickX ||
             axis == GamepadAxis.rightStickY)) {
-      final deviceId = desktopControllerDeviceId(event.gamepadId);
-      if (_windowsStickDeviceId != deviceId) {
-        // Taking over from another pad requires deliberate movement, even
-        // though analog gameplay accepts smaller movements on the active pad.
-        // A resting stick never claims the sticks, so an idle pad can't lock
-        // out the pad that moves first. Linux normalizes a raw 0 to about
-        // 1.5e-5 and real sticks drift, so exact 0 never matches.
-        if (!event.value.isFinite) return;
-        if (_windowsStickDeviceId == null
-            ? event.value.abs() <= nativeStickDeadZone
-            : event.value.abs() < _gamepadDeadzone) {
-          return;
-        }
-        // Desktop currently shares port 0. Never mix one pad's X with another's Y.
-        _windowsLeftStick = Offset.zero;
-        _windowsRightStick = Offset.zero;
-        _windowsStickDeviceId = deviceId;
-      }
+      if (!event.value.isFinite) return;
+      // Each pad owns its port's sticks, so one pad's X never mixes with
+      // another's Y.
+      final left = _windowsLeftSticks[port];
+      final right = _windowsRightSticks[port];
       switch (axis) {
         case GamepadAxis.leftStickX:
-          _windowsLeftStick = Offset(event.value, _windowsLeftStick.dy);
+          _windowsLeftSticks[port] = Offset(event.value, left.dy);
         case GamepadAxis.leftStickY:
-          _windowsLeftStick = Offset(_windowsLeftStick.dx, event.value);
+          _windowsLeftSticks[port] = Offset(left.dx, event.value);
         case GamepadAxis.rightStickX:
-          _windowsRightStick = Offset(event.value, _windowsRightStick.dy);
+          _windowsRightSticks[port] = Offset(event.value, right.dy);
         case GamepadAxis.rightStickY:
-          _windowsRightStick = Offset(_windowsRightStick.dx, event.value);
+          _windowsRightSticks[port] = Offset(right.dx, event.value);
         default:
           break;
       }
-      _sendWindowsSticks();
+      _sendWindowsSticks(port);
       return;
     }
     switch (axis) {
       case GamepadAxis.leftStickX:
-        _setStickBits(1 << 6, 1 << 7, event.value);
+        _setStickBits(port, 1 << 6, 1 << 7, event.value);
       case GamepadAxis.leftStickY:
-        _setStickBits(1 << 5, 1 << 4, event.value);
+        _setStickBits(port, 1 << 5, 1 << 4, event.value);
       case GamepadAxis.leftTrigger:
         _setTriggerBit(
+          port,
           event.gamepadId,
           GamepadButton.leftTrigger,
           1 << 12,
@@ -693,6 +758,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         );
       case GamepadAxis.rightTrigger:
         _setTriggerBit(
+          port,
           event.gamepadId,
           GamepadButton.rightTrigger,
           1 << 13,
@@ -701,7 +767,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       default:
         return;
     }
-    _sendMask();
+    _sendMask(port);
   }
 
   /// The RetroPad bit a physical button should set, honouring any custom
@@ -723,13 +789,14 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
 
   // Negative stick values map to the first bit, positive to the second. The Y
   // axis reports up as positive, so up is the positive bit there.
-  void _setStickBits(int negativeBit, int positiveBit, double value) {
-    _stickMask &= ~(negativeBit | positiveBit);
+  void _setStickBits(int port, int negativeBit, int positiveBit, double value) {
+    var mask = _stickMasks[port] & ~(negativeBit | positiveBit);
     if (value <= -_gamepadDeadzone) {
-      _stickMask |= negativeBit;
+      mask |= negativeBit;
     } else if (value >= _gamepadDeadzone) {
-      _stickMask |= positiveBit;
+      mask |= positiveBit;
     }
+    _stickMasks[port] = mask;
   }
 
   /// Sets whichever RetroPad bit an analog trigger is bound to.
@@ -739,6 +806,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   /// remembered so rebinding a held trigger releases the bit it used to drive
   /// instead of stranding it.
   void _setTriggerBit(
+    int port,
     String gamepadId,
     GamepadButton trigger,
     int fallbackBit,
@@ -751,11 +819,11 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     // bits, and a shared key let one clear the bit the other was holding.
     final key = (gamepadId, trigger);
     final previous = _triggerBits[key];
-    if (previous != null && previous != bit) _stickMask &= ~previous;
+    if (previous != null && previous != bit) _stickMasks[port] &= ~previous;
     _triggerBits[key] = bit;
-    _stickMask = value >= _gamepadDeadzone
-        ? _stickMask | bit
-        : _stickMask & ~bit;
+    _stickMasks[port] = value >= _gamepadDeadzone
+        ? _stickMasks[port] | bit
+        : _stickMasks[port] & ~bit;
   }
 
   /// The bit each pad's analog trigger currently drives; see [_setTriggerBit].
@@ -823,7 +891,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     final ports = await _player.analogStickPorts();
     if (mounted && ports != _analogPorts) {
       setState(() => _analogPorts = ports);
-      if (_readsGamepadsInDart) _sendWindowsSticks();
+      if (_readsGamepadsInDart) _padPorts.usedPorts.forEach(_sendWindowsSticks);
     }
   }
 
@@ -1602,14 +1670,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       _overlayBack();
     } else {
       _player.pause();
-      if (_readsGamepadsInDart) {
-        _windowsLeftStick = Offset.zero;
-        _windowsRightStick = Offset.zero;
-        _gamepadMask = 0;
-        _stickMask = 0;
-        _triggerBits.clear();
-        _sendWindowsSticks();
-      }
+      if (_readsGamepadsInDart) _releaseAllPorts();
       if (usesOnScreenControls) {
         // The pad leaves the tree while the menu is open, so its fingers never
         // get an up event. Release whatever it was holding.
@@ -2005,20 +2066,35 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
           .toList(growable: false);
     }
     if (!_readsGamepadsInDart) return const [];
-    final pads = await Gamepads.list();
+    final pads = await _syncDesktopPads();
     return pads
-        .where((pad) => pad.id.isNotEmpty)
-        .map(
-          (pad) => NativeControllerDevice(
-            id: desktopControllerDeviceId(pad.id),
+        .map((pad) {
+          final id = desktopControllerDeviceId(pad.id);
+          final port = _padPorts.portOf(id);
+          return NativeControllerDevice(
+            id: id,
             name: pad.name.isEmpty ? 'Gamepad ${pad.id}' : pad.name,
-            connectionId: desktopControllerDeviceId(pad.id),
-            // The Windows runner routes desktop input to port 0. Labels must
-            // query that same port rather than treating the pad as unassigned.
-            port: PlatformDetection.isWindows ? 0 : null,
-          ),
-        )
+            connectionId: id,
+            // Null until the pad joins with its first deliberate input.
+            port: port,
+          );
+        })
         .toList(growable: false);
+  }
+
+  /// Brings the desktop port table in line with the pads the platform lists,
+  /// releasing the buttons of any pad that is gone.
+  Future<List<GamepadController>> _syncDesktopPads() async {
+    final pads = (await Gamepads.list())
+        .where((pad) => pad.id.isNotEmpty)
+        .toList(growable: false);
+    final freed = _padPorts.sync(
+      pads.map((pad) => desktopControllerDeviceId(pad.id)),
+    );
+    for (final port in freed) {
+      _releasePort(port);
+    }
+    return pads;
   }
 
   Future<void> _loadControllerMappings(GamesApi games) async {
