@@ -8732,6 +8732,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         } else {
           // Primary row keeps the More/Less button pinned at its end; the extra
           // buttons reveal in a second wrap below, so More/Less never moves.
+          final rowCircles =
+              primaryButtons.length + (primaryAction == null ? 1 : 0);
           rowContent = Align(
             alignment: widget.centerRow || (widget.marqueeStyle && compact)
                 ? Alignment.center
@@ -8741,9 +8743,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Wrap(
-                  spacing: circleSpacing(
-                    primaryButtons.length + (primaryAction == null ? 1 : 0),
-                  ),
+                  spacing: circleSpacing(rowCircles),
                   runSpacing: buttonRunSpacing,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   // On mobile the collapsed row is full (overflow is active), so
@@ -8769,7 +8769,22 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                       alignment: compact
                           ? WrapAlignment.spaceBetween
                           : WrapAlignment.start,
-                      children: normalizedExtraButtons,
+                      children: [
+                        ...normalizedExtraButtons,
+                        // spaceBetween would spread a short last line's few
+                        // tiles to both edges; blank tiles fill it out so its
+                        // columns line up under the full lines above.
+                        if (compact &&
+                            widget.fullWidthPrimary &&
+                            !widget.frosted &&
+                            rowCircles > 0)
+                          for (
+                            var i = extraButtons.length;
+                            i % rowCircles != 0;
+                            i++
+                          )
+                            const SizedBox(width: _kMobileActionTileWidth),
+                      ],
                     ),
                   ),
                 ],
@@ -13951,6 +13966,9 @@ class _FrostedButtonFaceState extends State<_FrostedButtonFace> {
   }
 }
 
+/// Width of a phone action tile: its circle plus the label underneath.
+const double _kMobileActionTileWidth = 66;
+
 class _DetailActionButton extends StatefulWidget {
   final String label;
   final IconData? icon;
@@ -14164,7 +14182,7 @@ class _DetailActionButtonState extends State<_DetailActionButton>
     if (isMobile) {
       // Vertical tile: circular icon with its label always shown underneath.
       return SizedBox(
-        width: 66,
+        width: _kMobileActionTileWidth,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
