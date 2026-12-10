@@ -60,6 +60,7 @@ import '../screens/playback/game_emulator_screen.dart';
 import '../screens/playback/native_game_player_screen.dart';
 import '../screens/detail/item_list_screen.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/home/kids_home_screen.dart';
 import '../screens/seerr/seerr_browse_screen.dart';
 import '../screens/seerr/seerr_collection_screen.dart';
 import '../screens/seerr/seerr_discover_screen.dart';
@@ -343,8 +344,14 @@ final appRouter = GoRouter(
     GoRoute(
       path: Destinations.home,
       builder: (context, state) {
-        final session = GetIt.instance<SessionRepository>();
-        return HomeScreen(key: ValueKey(session.activeUserId ?? ''));
+        final key = ValueKey(
+          GetIt.instance<SessionRepository>().activeUserId ?? '',
+        );
+        return Consumer(
+          builder: (context, ref, _) => ref.watch(kidsModeProvider)
+              ? KidsHomeScreen(key: key)
+              : HomeScreen(key: key),
+        );
       },
     ),
     GoRoute(

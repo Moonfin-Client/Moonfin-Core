@@ -12089,6 +12089,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get kidsGamesEmpty => 'No games here yet';
 
   @override
+  String kidsHomeGreeting(String name) {
+    return 'Hi, $name!';
+  }
+
+  @override
   String kidsModeAsk(String names) {
     return 'Ask $names';
   }

@@ -39,7 +39,6 @@ import '../../../data/services/user_data_sync.dart';
 import '../../../data/services/youtube_stream_resolver.dart';
 import '../../../data/services/connectivity_service.dart';
 import '../../../data/services/log_service.dart';
-import '../../../data/utils/kids_shows.dart';
 import '../../../data/utils/media_type_badges.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../playback/appletv_preview_player.dart';
@@ -5976,12 +5975,6 @@ class _ContentRowsState extends State<_ContentRows>
     final squarePosterSide = _squarePosterSide(posterSize);
     final headroom = _focusHeadroom(squarePosterSide, cardExpansion);
     final rowHeight = squarePosterSide + (56 * metadataScale) + headroom;
-    // A Kids Mode tile is a screen rather than a library, so it has no menu.
-    void libraryMenu(AggregatedItem item) {
-      if (kidsTileRoute(item) != null) return;
-      showContextMenu(context, item, onChanged: () => setState(() {}));
-    }
-
     return _buildTitledRow(
       key: _rowContainerKey(rowIndex),
       title: _localizedRowTitle(row, l10n),
@@ -6016,7 +6009,8 @@ class _ContentRowsState extends State<_ContentRows>
           ),
           onLeftEdge: _onRowLeftEdge,
           onTap: (_, item) => _navigateToLibrary(context, item),
-          onLongPress: (_, item) => libraryMenu(item),
+          onLongPress: (_, item) =>
+              showContextMenu(context, item, onChanged: () => setState(() {})),
           itemBuilder: (ctx, item, idx, isFocused) {
             final collectionType =
                 (item.rawData['CollectionType'] as String? ?? '').toLowerCase();
@@ -6036,8 +6030,16 @@ class _ContentRowsState extends State<_ContentRows>
                   cardFocusExpansion: cardExpansion,
                   externalIsFocused: isFocused,
                   onTap: () => _navigateToLibrary(context, item),
-                  onLongPress: () => libraryMenu(item),
-                  onSecondaryTap: () => libraryMenu(item),
+                  onLongPress: () => showContextMenu(
+                    context,
+                    item,
+                    onChanged: () => setState(() {}),
+                  ),
+                  onSecondaryTap: () => showContextMenu(
+                    context,
+                    item,
+                    onChanged: () => setState(() {}),
+                  ),
                 ),
               ),
             );
@@ -7103,7 +7105,6 @@ class _ContentRowsState extends State<_ContentRows>
       'livetv' => Icons.live_tv,
       'playlists' => Icons.playlist_play,
       'boxsets' => Icons.collections_bookmark,
-      'games' => gameLibraryIcon,
       _ => Icons.folder_rounded,
     };
   }
@@ -7283,10 +7284,6 @@ class _ContentRowsState extends State<_ContentRows>
   );
 
   static void _navigateToLibrary(BuildContext context, AggregatedItem item) {
-    if (kidsTileRoute(item) case final route?) {
-      context.push(route);
-      return;
-    }
     // Game libraries route to the EmulatorJS browser, everything else by its
     // collection type. Shared with the sidebar, toolbar and bottom nav.
     context.push(libraryRoute(

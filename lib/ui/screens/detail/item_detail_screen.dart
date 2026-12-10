@@ -54,6 +54,7 @@ import '../../../preference/detail_metadata_layout.dart';
 import '../../../preference/detail_section_layout.dart';
 import 'upcoming_episode_badge.dart';
 import 'detail_episode_images.dart';
+import 'kids/kids_detail_content.dart';
 import 'minimalist/minimalist_detail_content.dart';
 import 'nouveau/nouveau_detail_content.dart';
 import 'nouveau/hero/nouveau_action_buttons.dart';
@@ -389,6 +390,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
   FocusNode _ensureInitialFocusNode() => _initialContentFocusNode ??= FocusNode(
     debugLabel: 'detailInitialContent',
   );
+
+  /// Shows and movies get their own page in Kids Mode.
+  bool get _isKidsPage =>
+      _prefs.get(UserPreferences.kidsModeEnabled) &&
+      const {'Series', 'Movie'}.contains(_viewModel.item?.type);
 
   @override
   void initState() {
@@ -761,11 +767,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
         _viewModel.state == ItemDetailState.ready &&
         _showNavbar &&
         (!isAlbumOrPlaylist || _isCompact(context));
+    // A Kids Mode page has its own Home pill in place of the back arrow.
+    final kidsPage = _viewModel.state == ItemDetailState.ready && _isKidsPage;
     // Follows the scroll flag rather than the chrome. Albums and playlists
     // switch the chrome off at every scroll position on TV and desktop, so
     // gating on it leaves those pages with no way back at all.
     final showBackButton =
-        _viewModel.state != ItemDetailState.ready || _showNavbar;
+        !kidsPage && (_viewModel.state != ItemDetailState.ready || _showNavbar);
 
     if (widget.quickLook) {
       return RequestInitialFocus(
@@ -1016,21 +1024,34 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
                     setState(() => _actionsExpanded = val),
               ),
 
-        DetailScreenStyle.minimalist => MinimalistDetailContent(
-          viewModel: _viewModel,
-          prefs: _prefs,
-          backdropUrl: _backdropUrl,
-          selectedMediaSourceId: _selectedMediaSourceId,
-          initialFocusNode: _ensureInitialFocusNode(),
-          onSelectedMediaSourceChanged: (id) {
-            setState(() => _selectedMediaSourceId = id);
-            _viewModel.load(mediaSourceId: id);
-          },
-          autoPlay: widget.autoPlay,
-          actionsExpanded: _actionsExpanded,
-          onActionsExpandedChanged: (val) =>
-              setState(() => _actionsExpanded = val),
-        ),
+        DetailScreenStyle.minimalist =>
+          _isKidsPage
+              ? KidsDetailContent(
+                  viewModel: _viewModel,
+                  prefs: _prefs,
+                  selectedMediaSourceId: _selectedMediaSourceId,
+                  initialFocusNode: _ensureInitialFocusNode(),
+                  onSelectedMediaSourceChanged: (id) {
+                    setState(() => _selectedMediaSourceId = id);
+                    _viewModel.load(mediaSourceId: id);
+                  },
+                  autoPlay: widget.autoPlay,
+                )
+              : MinimalistDetailContent(
+                  viewModel: _viewModel,
+                  prefs: _prefs,
+                  backdropUrl: _backdropUrl,
+                  selectedMediaSourceId: _selectedMediaSourceId,
+                  initialFocusNode: _ensureInitialFocusNode(),
+                  onSelectedMediaSourceChanged: (id) {
+                    setState(() => _selectedMediaSourceId = id);
+                    _viewModel.load(mediaSourceId: id);
+                  },
+                  autoPlay: widget.autoPlay,
+                  actionsExpanded: _actionsExpanded,
+                  onActionsExpandedChanged: (val) =>
+                      setState(() => _actionsExpanded = val),
+                ),
 
         DetailScreenStyle.stage =>
           detailPageDraws(_viewModel.item?.type)
@@ -9556,6 +9577,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       resume: resume,
     );
   }
+
+  void shuffleItem(BuildContext context, AggregatedItem item) =>
+      _shuffle(context, item);
 
   void _shuffle(BuildContext context, AggregatedItem item) async {
     if (_playLaunchInFlight) return;

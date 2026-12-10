@@ -17,9 +17,9 @@ import '../../widgets/focus/focusable_wrapper.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/game/game_poster_card.dart';
 import '../../widgets/game/retro_artwork_shape.dart';
+import '../../widgets/kids/kids_pieces.dart';
 import '../../widgets/nav_styles/nav_back_guard.dart';
 import '../../widgets/navigation_layout.dart';
-import '../../widgets/offline_aware_image.dart';
 
 /// My Shows or My Movies in Kids Mode: everything the child may watch as a big
 /// round picture, most watched first, since a young child knows the characters
@@ -42,15 +42,6 @@ class KidsShowsScreen extends StatefulWidget {
 }
 
 class _KidsShowsScreenState extends State<KidsShowsScreen> {
-  static const _rings = [
-    Color(0xFF7DB9FF),
-    Color(0xFFFF8A65),
-    Color(0xFFFFC933),
-    Color(0xFFFF9CC6),
-    Color(0xFFB79CFF),
-    Color(0xFF5FD3A8),
-  ];
-
   final _client = GetIt.instance<MediaServerClient>();
   final _prefs = GetIt.instance<UserPreferences>();
   final _firstShow = FocusNode(debugLabel: 'kids_first_show');
@@ -62,7 +53,7 @@ class _KidsShowsScreenState extends State<KidsShowsScreen> {
       ? loadKidsMovies
       : loadKidsShows)(
     _client,
-    _ids(
+    kidsPickedIds(
       _prefs.get(
         widget.movies
             ? UserPreferences.kidsModeMovieIds
@@ -158,10 +149,11 @@ class _KidsShowsScreenState extends State<KidsShowsScreen> {
         ];
         Widget body = CustomScrollView(slivers: faces);
         if (_spelling) {
-          final pad = _LetterPad(
+          Widget pad({double? fitHeight}) => _LetterPad(
             typed: _typed,
             firstKey: _firstKey,
             tv: tv,
+            fitHeight: fitHeight,
             onChanged: (typed) => setState(() => _typed = typed),
           );
           body = LayoutBuilder(
@@ -174,7 +166,7 @@ class _KidsShowsScreenState extends State<KidsShowsScreen> {
                       width: hPad + (tv ? 456 : 400),
                       child: SingleChildScrollView(
                         padding: EdgeInsets.fromLTRB(hPad, 28, 0, 28),
-                        child: pad,
+                        child: pad(fitHeight: constraints.maxHeight - 56),
                       ),
                     ),
                     Expanded(child: CustomScrollView(slivers: faces)),
@@ -185,7 +177,7 @@ class _KidsShowsScreenState extends State<KidsShowsScreen> {
                 slivers: [
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 0),
-                    sliver: SliverToBoxAdapter(child: pad),
+                    sliver: SliverToBoxAdapter(child: pad()),
                   ),
                   ...faces,
                 ],
@@ -216,11 +208,11 @@ class _KidsShowsScreenState extends State<KidsShowsScreen> {
           crossAxisSpacing: tv ? 24 : 12,
         ),
         itemCount: shows.length,
-        itemBuilder: (context, index) => _ShowFace(
+        itemBuilder: (context, index) => KidsFace(
           show: shows[index],
           imageApi: _client.imageApi,
           size: size,
-          ring: _rings[index % _rings.length],
+          ring: KidsColors.rings[index % KidsColors.rings.length],
           placeholder: widget.movies ? Icons.movie : Icons.tv,
           focusNode: index == 0 ? _firstShow : null,
           fontSize: tv ? 19 : 15,
@@ -246,7 +238,7 @@ class _KidsGamesScreenState extends State<KidsGamesScreen> {
       ? Future.value(const [])
       : loadKidsGames(
           _gamesApi,
-          _ids(_prefs.get(UserPreferences.kidsModeGameIds)),
+          kidsPickedIds(_prefs.get(UserPreferences.kidsModeGameIds)),
         ).catchError((Object _) => <KidsGame>[]);
 
   @override
@@ -325,9 +317,6 @@ class _KidsGamesScreenState extends State<KidsGamesScreen> {
   }
 }
 
-List<String> _ids(String csv) =>
-    csv.split(',').where((id) => id.isNotEmpty).toList();
-
 /// The frame My Shows, My Movies and My Games share: the nav, a big title and
 /// whatever sits under it.
 class _KidsPage extends StatelessWidget {
@@ -350,7 +339,7 @@ class _KidsPage extends StatelessWidget {
       text,
       style: TextStyle(
         fontSize: PlatformDetection.isTV ? 24 : 18,
-        color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+        color: KidsColors.muted,
       ),
     ),
   );
@@ -362,7 +351,7 @@ class _KidsPage extends StatelessWidget {
         GetIt.instance<UserPreferences>().get(UserPreferences.navbarPosition) ==
         NavbarPosition.top;
     return Scaffold(
-      backgroundColor: AppColorScheme.background,
+      backgroundColor: KidsColors.background,
       body: NavigationLayout(
         activeRoute: activeRoute,
         showBackButton: true,
@@ -379,7 +368,7 @@ class _KidsPage extends StatelessWidget {
                   style: TextStyle(
                     fontSize: tv ? 34 : 26,
                     fontWeight: FontWeight.w700,
-                    color: AppColorScheme.onSurface,
+                    color: KidsColors.text,
                   ),
                 ),
               ),
@@ -388,107 +377,6 @@ class _KidsPage extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ShowFace extends StatefulWidget {
-  final AggregatedItem show;
-  final ImageApi imageApi;
-  final double size;
-  final Color ring;
-  final IconData placeholder;
-  final FocusNode? focusNode;
-  final double fontSize;
-
-  const _ShowFace({
-    required this.show,
-    required this.imageApi,
-    required this.size,
-    required this.ring,
-    required this.placeholder,
-    required this.focusNode,
-    required this.fontSize,
-  });
-
-  @override
-  State<_ShowFace> createState() => _ShowFaceState();
-}
-
-class _ShowFaceState extends State<_ShowFace> {
-  bool _focused = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final show = widget.show;
-    final size = widget.size;
-    final tag = show.primaryImageTag;
-    void open() => context.push(Destinations.item(show.id));
-
-    return GestureDetector(
-      onTap: open,
-      child: Column(
-        children: [
-          // The theme's thin focus line gets lost against the colored rings,
-          // so the focused face also turns its ring white and grows.
-          AnimatedScale(
-            scale: _focused ? 1.1 : 1,
-            duration: const Duration(milliseconds: 150),
-            child: FocusableWrapper(
-              focusNode: widget.focusNode,
-              onSelect: open,
-              onFocusChange: (focused) => setState(() => _focused = focused),
-              borderRadius: size / 2,
-              disableScale: true,
-              focusColor: Colors.white,
-              autoScroll: true,
-              semanticLabel: show.name,
-              child: Container(
-                width: size,
-                height: size,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: _focused ? Colors.white : widget.ring,
-                    width: _focused ? 7 : 5,
-                  ),
-                  color: AppColorScheme.surface,
-                ),
-                child: ClipOval(
-                  child: tag == null
-                      ? Icon(
-                          widget.placeholder,
-                          size: size * 0.4,
-                          color: AppColorScheme.onSurface.withValues(
-                            alpha: 0.4,
-                          ),
-                        )
-                      : OfflineAwareImage(
-                          imageUrl: widget.imageApi.getPrimaryImageUrl(
-                            show.id,
-                            maxHeight: (size * 2).round(),
-                            tag: tag,
-                          ),
-                          fit: BoxFit.cover,
-                        ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            show.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: widget.fontSize,
-              fontWeight: FontWeight.w800,
-              color: AppColorScheme.onSurface,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -511,7 +399,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? AppColorScheme.onAccent : AppColorScheme.onSurface;
+    final fg = selected ? KidsColors.onAccent : KidsColors.text;
     return FocusableWrapper(
       onSelect: onTap,
       focusNode: focusNode,
@@ -521,7 +409,7 @@ class _Pill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? AppColorScheme.accent : AppColorScheme.surface,
+          color: selected ? KidsColors.accent : KidsColors.panel,
           borderRadius: BorderRadius.circular(28),
         ),
         child: Row(
@@ -552,11 +440,16 @@ class _LetterPad extends StatelessWidget {
   final bool tv;
   final ValueChanged<String> onChanged;
 
+  /// The height to fit in when the pad sits beside the faces. The keys shrink
+  /// to keep the bottom row on screen under a top toolbar.
+  final double? fitHeight;
+
   const _LetterPad({
     required this.typed,
     required this.firstKey,
     required this.tv,
     required this.onChanged,
+    this.fitHeight,
   });
 
   static const _maxLetters = 14;
@@ -575,43 +468,28 @@ class _LetterPad extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final gap = tv ? 14.0 : 8.0;
-
-    Widget key(
-      String label,
-      VoidCallback onSelect, {
-      int flex = 1,
-      IconData? icon,
-    }) => Expanded(
-      flex: flex,
-      child: _PadKey(
-        label: label,
-        icon: icon,
-        height: tv ? 62 : 48,
-        fontSize: tv ? 30 : 24,
-        focusNode: label == 'A' ? firstKey : null,
-        onSelect: onSelect,
-      ),
-    );
+    final boxHeight = tv ? 76.0 : 56.0;
+    final fullKey = tv ? 62.0 : 48.0;
+    final fit = fitHeight;
+    final keyHeight = fit == null
+        ? fullKey
+        : ((fit - boxHeight - 5 * gap) / 5).clamp(40.0, fullKey);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: gap,
       children: [
         Container(
-          height: tv ? 76 : 56,
+          height: boxHeight,
           padding: EdgeInsets.only(left: tv ? 22 : 16, right: 8),
           decoration: BoxDecoration(
-            color: AppColorScheme.surface,
+            color: KidsColors.panel,
             borderRadius: BorderRadius.circular(tv ? 24 : 18),
           ),
           child: Row(
             spacing: tv ? 14 : 10,
             children: [
-              Icon(
-                Icons.search,
-                size: tv ? 30 : 24,
-                color: AppColorScheme.onSurface.withValues(alpha: 0.7),
-              ),
+              Icon(Icons.search, size: tv ? 30 : 24, color: KidsColors.muted),
               Expanded(
                 child: Semantics(
                   liveRegion: true,
@@ -621,9 +499,7 @@ class _LetterPad extends StatelessWidget {
                           style: TextStyle(
                             fontSize: tv ? 24 : 18,
                             fontWeight: FontWeight.w700,
-                            color: AppColorScheme.onSurface.withValues(
-                              alpha: 0.7,
-                            ),
+                            color: KidsColors.muted,
                           ),
                         )
                       : FittedBox(
@@ -635,7 +511,7 @@ class _LetterPad extends StatelessWidget {
                               fontSize: tv ? 38 : 28,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 4,
-                              color: AppColorScheme.onSurface,
+                              color: KidsColors.text,
                             ),
                           ),
                         ),
@@ -655,32 +531,66 @@ class _LetterPad extends StatelessWidget {
             ],
           ),
         ),
-        for (final row in const ['ABCDEF', 'GHIJKL', 'MNOPQR', 'STUVWX'])
-          Row(
-            spacing: gap,
-            children: [
-              for (final letter in row.split(''))
-                key(letter, () => _add(letter)),
-            ],
-          ),
-        Row(
-          spacing: gap,
-          children: [
-            key('Y', () => _add('Y')),
-            key('Z', () => _add('Z')),
-            key(
-              l10n.keyboardSpace,
-              () => _add(' '),
-              flex: 2,
-              icon: Icons.space_bar,
-            ),
-            key(
-              l10n.delete,
-              _deleteLast,
-              flex: 2,
-              icon: Icons.backspace_outlined,
-            ),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            // Space and Delete each cover two letter cells and the gap
+            // between them, so the last row lines up with the rows above.
+            final cell = (constraints.maxWidth - 5 * gap) / 6;
+            Widget key(
+              String label,
+              VoidCallback onSelect, {
+              int cells = 1,
+              IconData? icon,
+            }) => SizedBox(
+              width: cell * cells + gap * (cells - 1),
+              child: _PadKey(
+                label: label,
+                icon: icon,
+                height: keyHeight,
+                fontSize: tv ? 30 : 24,
+                focusNode: label == 'A' ? firstKey : null,
+                onSelect: onSelect,
+              ),
+            );
+
+            return Column(
+              spacing: gap,
+              children: [
+                for (final row in const [
+                  'ABCDEF',
+                  'GHIJKL',
+                  'MNOPQR',
+                  'STUVWX',
+                ])
+                  Row(
+                    spacing: gap,
+                    children: [
+                      for (final letter in row.split(''))
+                        key(letter, () => _add(letter)),
+                    ],
+                  ),
+                Row(
+                  spacing: gap,
+                  children: [
+                    key('Y', () => _add('Y')),
+                    key('Z', () => _add('Z')),
+                    key(
+                      l10n.keyboardSpace,
+                      () => _add(' '),
+                      cells: 2,
+                      icon: Icons.space_bar,
+                    ),
+                    key(
+                      l10n.delete,
+                      _deleteLast,
+                      cells: 2,
+                      icon: Icons.backspace_outlined,
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -723,15 +633,13 @@ class _PadKey extends StatelessWidget {
           final highlighted = FocusableWrapper.isHighlighted(context);
           final fg = highlighted
               ? FocusTheme.solidFocusForeground
-              : AppColorScheme.onSurface;
+              : KidsColors.text;
           return Container(
             width: round ? height : null,
             height: height,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: highlighted
-                  ? Colors.transparent
-                  : AppColorScheme.surfaceVariant,
+              color: highlighted ? Colors.transparent : KidsColors.key,
               borderRadius: BorderRadius.circular(radius),
             ),
             child: icon == null
@@ -768,7 +676,7 @@ class _NoMatch extends StatelessWidget {
           style: TextStyle(
             fontSize: tv ? 30 : 22,
             fontWeight: FontWeight.w700,
-            color: AppColorScheme.onSurface,
+            color: KidsColors.text,
           ),
         ),
         const SizedBox(height: 6),
@@ -777,7 +685,7 @@ class _NoMatch extends StatelessWidget {
           style: TextStyle(
             fontSize: tv ? 22 : 16,
             fontWeight: FontWeight.w600,
-            color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+            color: KidsColors.muted,
           ),
         ),
       ],

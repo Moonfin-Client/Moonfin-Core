@@ -4466,8 +4466,8 @@ class UserPreferences extends ChangeNotifier {
     );
   }
 
-  /// The only rows Kids Mode leaves standing besides its own tiles: what
-  /// arrived lately and what is part way through being watched.
+  /// The only rows Kids Mode leaves standing: what arrived lately and what is
+  /// part way through being watched.
   ///
   /// An allow list rather than a block list, so a row added later stays hidden
   /// until someone decides a child should see it. Everything else pulls from
@@ -4491,24 +4491,12 @@ class UserPreferences extends ChangeNotifier {
 
     // Plugin rows go too. A plugin renders whatever it was handed, which is
     // not something this mode is in any position to vouch for.
-    final kept = configs
+    return configs
         .where(
           (c) =>
               !c.isPluginDynamic && _kidsModeAllowedSections.contains(c.type),
         )
         .toList();
-
-    // In this mode the library buttons section carries the My Shows, My
-    // Movies and My Games tiles in place of My Media. The navbar has no
-    // libraries entry here, so the tiles are the way in and they lead.
-    return [
-      const HomeSectionConfig(
-        type: HomeSectionType.libraryButtons,
-        enabled: true,
-        order: -1,
-      ),
-      ...kept,
-    ];
   }
 
   static final themeMusicEnabled = Preference(

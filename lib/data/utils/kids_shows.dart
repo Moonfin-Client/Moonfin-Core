@@ -7,37 +7,21 @@ import '../../util/game_library.dart';
 import '../models/aggregated_item.dart';
 import 'blocked_ratings.dart';
 
-/// A Kids Mode Home tile that opens [route] instead of a library.
-/// [collectionType] picks its icon the way a library's type does.
-AggregatedItem kidsTile(
-  String route,
-  String name,
-  String collectionType,
-  String serverId,
-) => AggregatedItem(
-  id: route,
-  serverId: serverId,
-  rawData: {
-    'Id': route,
-    'Name': name,
-    'CollectionType': collectionType,
-    'KidsRoute': route,
-  },
-);
-
-/// The screen a Kids Mode Home tile opens, or null for a real library.
-String? kidsTileRoute(AggregatedItem item) =>
-    item.rawData['KidsRoute'] as String?;
-
 const _idsPerRequest = 100;
 
+/// The item ids in a Kids Mode pick list, as the settings store them.
+List<String> kidsPickedIds(String csv) =>
+    csv.split(',').where((id) => id.isNotEmpty).toList();
+
 /// The items of [type] an admin picked for a Kids Mode screen, or every one the
-/// account can see when nobody picked any, with blocked ratings dropped.
+/// account can see when nobody picked any, with blocked ratings dropped. They
+/// come in name order, or with [newestFirst] just the few added last.
 Future<List<AggregatedItem>> _loadPicked(
   MediaServerClient client,
   List<String> pickedIds,
-  String type,
-) async {
+  String type, {
+  bool newestFirst = false,
+}) async {
   // The ids go in the URL, and a few hundred of them run past the longest
   // request line a server takes.
   final batches = pickedIds.isEmpty
@@ -52,10 +36,11 @@ Future<List<AggregatedItem>> _loadPicked(
         ids: ids,
         includeItemTypes: [type],
         recursive: true,
-        sortBy: 'SortName',
-        sortOrder: 'Ascending',
+        sortBy: newestFirst ? 'DateCreated' : 'SortName',
+        sortOrder: newestFirst ? 'Descending' : 'Ascending',
+        fields: newestFirst ? 'DateCreated' : null,
         // With nothing picked, anything past 500 titles is left out.
-        limit: 500,
+        limit: newestFirst ? 24 : 500,
         enableImageTypes: 'Primary',
         imageTypeLimit: 1,
         enableUserData: true,
@@ -74,7 +59,11 @@ Future<List<AggregatedItem>> _loadPicked(
         ),
   ];
   if (batches.length > 1) {
-    items.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    items.sort(
+      newestFirst
+          ? (a, b) => _added(b).compareTo(_added(a))
+          : (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+    );
   }
   return withoutBlockedItems(items);
 }
@@ -130,6 +119,41 @@ Future<List<AggregatedItem>> loadKidsMovies(
   MediaServerClient client,
   List<String> pickedIds,
 ) async => mostPlayedFirst(await _loadPicked(client, pickedIds, 'Movie'));
+
+/// The newest movies for the New posters on Kids Home, out of the picked ones
+/// when a grown-up picked any.
+Future<List<AggregatedItem>> loadKidsNewMovies(
+  MediaServerClient client,
+  List<String> pickedIds, {
+  required int count,
+}) async => (await _loadPicked(
+  client,
+  pickedIds,
+  'Movie',
+  newestFirst: true,
+)).take(count).toList();
+
+String _added(AggregatedItem item) =>
+    item.rawData['DateCreated'] as String? ?? '';
+
+/// What the Keep watching card on Kids Home plays: of everything part way
+/// through and each show's next episode, the one played last. A next episode
+/// carries the date its show was last played.
+AggregatedItem? kidsKeepWatching(
+  List<AggregatedItem> resume,
+  List<AggregatedItem> nextUp,
+) {
+  final seen = <String>{};
+  final all = withoutBlockedItems([
+    for (final item in [...resume, ...nextUp])
+      if (seen.add(item.id)) item,
+  ]);
+  String played(AggregatedItem item) =>
+      (item.rawData['UserData'] as Map?)?['LastPlayedDate'] as String? ?? '';
+  return all.isEmpty
+      ? null
+      : all.reduce((a, b) => played(b).compareTo(played(a)) > 0 ? b : a);
+}
 
 /// [movies] ordered by their own play counts, highest first.
 List<AggregatedItem> mostPlayedFirst(List<AggregatedItem> movies) => _byPlays(

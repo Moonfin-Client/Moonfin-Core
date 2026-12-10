@@ -50,8 +50,9 @@ const _minimalistTypes = {
 /// episodes. No cast, no chapters, no recommendations. Extras and collections
 /// each sit behind a button, and so do a collection's own titles.
 ///
-/// Kids Mode always shows this one. Outside Kids Mode it's an ordinary style,
-/// for anyone who wants the screen to get out of the way.
+/// Kids Mode shows this one for everything but shows and movies, which get
+/// their own page. Outside Kids Mode it's an ordinary style, for anyone who
+/// wants the screen to get out of the way.
 class MinimalistDetailContent extends StatefulWidget {
   final ItemDetailViewModel viewModel;
   final UserPreferences prefs;
