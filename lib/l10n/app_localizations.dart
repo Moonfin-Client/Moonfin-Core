@@ -20932,7 +20932,7 @@ abstract class AppLocalizations {
   /// **'Say it'**
   String get kidsShowsSayIt;
 
-  /// Kids Mode button that opens search with a keyboard. Written for a young child
+  /// Kids Mode button that opens a big A to Z letter pad for spelling the name of a show or movie. Written for a young child
   ///
   /// In en, this message translates to:
   /// **'Spell it'**
@@ -20943,6 +20943,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No shows here yet'**
   String get kidsShowsEmpty;
+
+  /// Hint in the empty box above the Kids Mode letter pad, before any letter is picked. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a letter'**
+  String get kidsSpellPickLetter;
+
+  /// Shown on the Kids Mode letter pad when no show or movie matches the picked letters. {letters} is what the child spelled, like BXQ. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing called “{letters}”'**
+  String kidsSpellNoMatch(String letters);
+
+  /// Shown under the no-match line on the Kids Mode letter pad, above a few favorite shows. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Try another letter, or pick one of these'**
+  String get kidsSpellTryAnother;
 
   /// Kids Mode Home tile and the title of its screen, which shows every allowed movie as a big round picture. Written for a young child
   ///

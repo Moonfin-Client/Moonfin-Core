@@ -102,6 +102,33 @@ void main() {
       );
       expect(ids(ranked), ['b', 'd', 'a', 'c']);
     });
+
+    test('the letter pad matches the start of any word, in wall order', () {
+      final wall = [
+        for (final name in [
+          'Bluey',
+          'PAW Patrol',
+          "Blue's Clues",
+          'Clifford the Big Red Dog',
+          'Spider-Man',
+          'Pokémon',
+          'SpongeBob SquarePants',
+        ])
+          AggregatedItem(id: name, serverId: 's', rawData: {'Name': name}),
+      ];
+      List<String> spell(String letters) =>
+          ids(kidsSpellMatches(wall, letters));
+
+      expect(spell(''), ids(wall));
+      expect(spell('B'), ['Bluey', "Blue's Clues", 'Clifford the Big Red Dog']);
+      expect(spell('BLUES'), ["Blue's Clues"]);
+      expect(spell('PAW P'), ['PAW Patrol']);
+      expect(spell('PAW '), ['PAW Patrol']);
+      expect(spell('SPIDERMAN'), ['Spider-Man']);
+      expect(spell('POKE'), ['Pokémon']);
+      expect(spell('SQUARE'), ['SpongeBob SquarePants']);
+      expect(spell('XQ'), isEmpty);
+    });
   });
 
   group('My Movies', () {

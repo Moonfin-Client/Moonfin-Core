@@ -12,16 +12,19 @@ import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
 import '../../navigation/destinations.dart';
+import '../../widgets/focus/focus_theme.dart';
 import '../../widgets/focus/focusable_wrapper.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/game/game_poster_card.dart';
 import '../../widgets/game/retro_artwork_shape.dart';
+import '../../widgets/nav_styles/nav_back_guard.dart';
 import '../../widgets/navigation_layout.dart';
 import '../../widgets/offline_aware_image.dart';
 
 /// My Shows or My Movies in Kids Mode: everything the child may watch as a big
 /// round picture, most watched first, since a young child knows the characters
-/// long before they can spell a name. Typing and voice are one tap away.
+/// long before they can spell a name. Spell it opens a big ABC pad right on
+/// the wall that narrows the faces as letters go in, and voice is one tap away.
 class KidsShowsScreen extends StatefulWidget {
   const KidsShowsScreen({
     super.key,
@@ -51,6 +54,10 @@ class _KidsShowsScreenState extends State<KidsShowsScreen> {
   final _client = GetIt.instance<MediaServerClient>();
   final _prefs = GetIt.instance<UserPreferences>();
   final _firstShow = FocusNode(debugLabel: 'kids_first_show');
+  final _firstKey = FocusNode(debugLabel: 'kids_first_key');
+  final _spellPill = FocusNode(debugLabel: 'kids_spell_it');
+  bool _spelling = false;
+  String _typed = '';
   late final Future<List<AggregatedItem>> _shows = (widget.movies
       ? loadKidsMovies
       : loadKidsShows)(
@@ -67,7 +74,24 @@ class _KidsShowsScreenState extends State<KidsShowsScreen> {
   @override
   void dispose() {
     _firstShow.dispose();
+    _firstKey.dispose();
+    _spellPill.dispose();
     super.dispose();
+  }
+
+  void _openSpelling() {
+    setState(() => _spelling = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _firstKey.context != null) _firstKey.requestFocus();
+    });
+  }
+
+  void _closeSpelling() {
+    setState(() {
+      _spelling = false;
+      _typed = '';
+    });
+    _spellPill.requestFocus();
   }
 
   @override
@@ -75,7 +99,7 @@ class _KidsShowsScreenState extends State<KidsShowsScreen> {
     final l10n = AppLocalizations.of(context);
     final tv = PlatformDetection.isTV;
     final hPad = _KidsPage.sidePadding;
-    return _KidsPage(
+    final page = _KidsPage(
       title: widget.movies ? l10n.kidsMoviesTitle : l10n.kidsShowsTitle,
       activeRoute: widget.activeRoute,
       header: Padding(
@@ -91,15 +115,18 @@ class _KidsShowsScreenState extends State<KidsShowsScreen> {
                 onTap: () => context.push(Destinations.searchVoice),
               ),
             _Pill(
-              icon: Icons.keyboard,
+              icon: Icons.abc,
               label: l10n.kidsShowsSpellIt,
-              onTap: () => context.push(Destinations.searchTyping),
+              onTap: _spelling ? _closeSpelling : _openSpelling,
+              focusNode: _spellPill,
+              selected: _spelling,
             ),
           ],
         ),
       ),
       body: _buildShows(l10n, hPad, tv),
     );
+    return NavBackGuard(open: _spelling, onClose: _closeSpelling, child: page);
   }
 
   Widget _buildShows(AppLocalizations l10n, double hPad, bool tv) {
@@ -116,31 +143,89 @@ class _KidsShowsScreenState extends State<KidsShowsScreen> {
           );
         }
         final size = tv ? 150.0 : 104.0;
+        final matches = _spelling ? kidsSpellMatches(shows, _typed) : shows;
+        final faces = [
+          if (matches.isEmpty) ...[
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(hPad, 28, hPad, 0),
+              sliver: SliverToBoxAdapter(
+                child: _NoMatch(letters: _typed.trim().toUpperCase(), tv: tv),
+              ),
+            ),
+            _faceGrid(shows.take(6).toList(), size, hPad, tv),
+          ] else
+            _faceGrid(matches, size, hPad, tv),
+        ];
+        Widget body = CustomScrollView(slivers: faces);
+        if (_spelling) {
+          final pad = _LetterPad(
+            typed: _typed,
+            firstKey: _firstKey,
+            tv: tv,
+            onChanged: (typed) => setState(() => _typed = typed),
+          );
+          body = LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth >= 840) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: hPad + (tv ? 456 : 400),
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.fromLTRB(hPad, 28, 0, 28),
+                        child: pad,
+                      ),
+                    ),
+                    Expanded(child: CustomScrollView(slivers: faces)),
+                  ],
+                );
+              }
+              return CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 0),
+                    sliver: SliverToBoxAdapter(child: pad),
+                  ),
+                  ...faces,
+                ],
+              );
+            },
+          );
+        }
         // Here rather than around the screen, since a big library can take
         // longer to load than the focus request waits for its target.
-        return RequestInitialFocus(
-          targetNode: _firstShow,
-          child: GridView.builder(
-            padding: EdgeInsets.fromLTRB(hPad, 28, hPad, 40),
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: size + (tv ? 40 : 24),
-              mainAxisExtent: size + (tv ? 64 : 48),
-              mainAxisSpacing: tv ? 24 : 16,
-              crossAxisSpacing: tv ? 24 : 12,
-            ),
-            itemCount: shows.length,
-            itemBuilder: (context, index) => _ShowFace(
-              show: shows[index],
-              imageApi: _client.imageApi,
-              size: size,
-              ring: _rings[index % _rings.length],
-              placeholder: widget.movies ? Icons.movie : Icons.tv,
-              focusNode: index == 0 ? _firstShow : null,
-              fontSize: tv ? 19 : 15,
-            ),
-          ),
-        );
+        return RequestInitialFocus(targetNode: _firstShow, child: body);
       },
+    );
+  }
+
+  Widget _faceGrid(
+    List<AggregatedItem> shows,
+    double size,
+    double hPad,
+    bool tv,
+  ) {
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(hPad, 28, hPad, 40),
+      sliver: SliverGrid.builder(
+        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: size + (tv ? 40 : 24),
+          mainAxisExtent: size + (tv ? 64 : 48),
+          mainAxisSpacing: tv ? 24 : 16,
+          crossAxisSpacing: tv ? 24 : 12,
+        ),
+        itemCount: shows.length,
+        itemBuilder: (context, index) => _ShowFace(
+          show: shows[index],
+          imageApi: _client.imageApi,
+          size: size,
+          ring: _rings[index % _rings.length],
+          placeholder: widget.movies ? Icons.movie : Icons.tv,
+          focusNode: index == 0 ? _firstShow : null,
+          fontSize: tv ? 19 : 15,
+        ),
+      ),
     );
   }
 }
@@ -413,38 +498,289 @@ class _Pill extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final FocusNode? focusNode;
+  final bool selected;
 
-  const _Pill({required this.icon, required this.label, required this.onTap});
+  const _Pill({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.focusNode,
+    this.selected = false,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final fg = selected ? AppColorScheme.onAccent : AppColorScheme.onSurface;
     return FocusableWrapper(
       onSelect: onTap,
+      focusNode: focusNode,
       borderRadius: 28,
       disableScale: true,
       highlightOnHover: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         decoration: BoxDecoration(
-          color: AppColorScheme.surface,
+          color: selected ? AppColorScheme.accent : AppColorScheme.surface,
           borderRadius: BorderRadius.circular(28),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: AppColorScheme.onSurface, size: 22),
+            Icon(icon, color: fg, size: 22),
             const SizedBox(width: 8),
             Text(
               label,
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: AppColorScheme.onSurface,
+                color: fg,
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A big A to Z pad in letter order rather than QWERTY, since a child learning
+/// letters knows them in that order, with what's spelled so far above it.
+class _LetterPad extends StatelessWidget {
+  final String typed;
+  final FocusNode firstKey;
+  final bool tv;
+  final ValueChanged<String> onChanged;
+
+  const _LetterPad({
+    required this.typed,
+    required this.firstKey,
+    required this.tv,
+    required this.onChanged,
+  });
+
+  static const _maxLetters = 14;
+
+  void _add(String letter) {
+    if (typed.length >= _maxLetters) return;
+    if (letter == ' ' && (typed.isEmpty || typed.endsWith(' '))) return;
+    onChanged(typed + letter);
+  }
+
+  void _deleteLast() {
+    if (typed.isNotEmpty) onChanged(typed.substring(0, typed.length - 1));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final gap = tv ? 14.0 : 8.0;
+
+    Widget key(
+      String label,
+      VoidCallback onSelect, {
+      int flex = 1,
+      IconData? icon,
+    }) => Expanded(
+      flex: flex,
+      child: _PadKey(
+        label: label,
+        icon: icon,
+        height: tv ? 62 : 48,
+        fontSize: tv ? 30 : 24,
+        focusNode: label == 'A' ? firstKey : null,
+        onSelect: onSelect,
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: gap,
+      children: [
+        Container(
+          height: tv ? 76 : 56,
+          padding: EdgeInsets.only(left: tv ? 22 : 16, right: 8),
+          decoration: BoxDecoration(
+            color: AppColorScheme.surface,
+            borderRadius: BorderRadius.circular(tv ? 24 : 18),
+          ),
+          child: Row(
+            spacing: tv ? 14 : 10,
+            children: [
+              Icon(
+                Icons.search,
+                size: tv ? 30 : 24,
+                color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+              ),
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  child: typed.isEmpty
+                      ? Text(
+                          l10n.kidsSpellPickLetter,
+                          style: TextStyle(
+                            fontSize: tv ? 24 : 18,
+                            fontWeight: FontWeight.w700,
+                            color: AppColorScheme.onSurface.withValues(
+                              alpha: 0.7,
+                            ),
+                          ),
+                        )
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            typed.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: tv ? 38 : 28,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 4,
+                              color: AppColorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+              if (typed.isNotEmpty)
+                _PadKey(
+                  label: l10n.startOver,
+                  icon: Icons.close,
+                  height: tv ? 56 : 44,
+                  round: true,
+                  onSelect: () {
+                    onChanged('');
+                    firstKey.requestFocus();
+                  },
+                ),
+            ],
+          ),
+        ),
+        for (final row in const ['ABCDEF', 'GHIJKL', 'MNOPQR', 'STUVWX'])
+          Row(
+            spacing: gap,
+            children: [
+              for (final letter in row.split(''))
+                key(letter, () => _add(letter)),
+            ],
+          ),
+        Row(
+          spacing: gap,
+          children: [
+            key('Y', () => _add('Y')),
+            key('Z', () => _add('Z')),
+            key(
+              l10n.keyboardSpace,
+              () => _add(' '),
+              flex: 2,
+              icon: Icons.space_bar,
+            ),
+            key(
+              l10n.delete,
+              _deleteLast,
+              flex: 2,
+              icon: Icons.backspace_outlined,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// One key on the letter pad. [label] is drawn when there's no [icon] and is
+/// what a screen reader says when there is one.
+class _PadKey extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final double height;
+  final double fontSize;
+  final bool round;
+  final FocusNode? focusNode;
+  final VoidCallback onSelect;
+
+  const _PadKey({
+    required this.label,
+    required this.height,
+    required this.onSelect,
+    this.icon,
+    this.fontSize = 24,
+    this.round = false,
+    this.focusNode,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = round ? height / 2 : 18.0;
+    return FocusableWrapper(
+      onSelect: onSelect,
+      focusNode: focusNode,
+      borderRadius: radius,
+      disableScale: true,
+      useBackgroundFocus: true,
+      semanticLabel: icon == null ? null : label,
+      child: Builder(
+        builder: (context) {
+          final highlighted = FocusableWrapper.isHighlighted(context);
+          final fg = highlighted
+              ? FocusTheme.solidFocusForeground
+              : AppColorScheme.onSurface;
+          return Container(
+            width: round ? height : null,
+            height: height,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: highlighted
+                  ? Colors.transparent
+                  : AppColorScheme.surfaceVariant,
+              borderRadius: BorderRadius.circular(radius),
+            ),
+            child: icon == null
+                ? Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: fontSize,
+                      fontWeight: FontWeight.w700,
+                      color: fg,
+                    ),
+                  )
+                : Icon(icon, color: fg, size: height * 0.46),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _NoMatch extends StatelessWidget {
+  final String letters;
+  final bool tv;
+
+  const _NoMatch({required this.letters, required this.tv});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.kidsSpellNoMatch(letters),
+          style: TextStyle(
+            fontSize: tv ? 30 : 22,
+            fontWeight: FontWeight.w700,
+            color: AppColorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.kidsSpellTryAnother,
+          style: TextStyle(
+            fontSize: tv ? 22 : 16,
+            fontWeight: FontWeight.w600,
+            color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+          ),
+        ),
+      ],
     );
   }
 }

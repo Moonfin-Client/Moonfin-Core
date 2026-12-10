@@ -2,6 +2,7 @@ import 'dart:math' show min;
 
 import 'package:server_core/server_core.dart';
 
+import '../../util/accent_folding.dart';
 import '../../util/game_library.dart';
 import '../models/aggregated_item.dart';
 import 'blocked_ratings.dart';
@@ -139,6 +140,36 @@ List<AggregatedItem> mostPlayedFirst(List<AggregatedItem> movies) => _byPlays(
         movie.id: count,
   },
 );
+
+/// The [items] a child's [letters] from the Kids Mode letter pad could mean, in
+/// their original order. Any word in a name can match, so B finds Clifford the
+/// Big Red Dog too, and spaces don't count, so SPIDERMAN finds Spider-Man.
+List<AggregatedItem> kidsSpellMatches(
+  List<AggregatedItem> items,
+  String letters,
+) {
+  final query = _spellKey(letters);
+  if (query.isEmpty) return items;
+  final joined = query.replaceAll(' ', '');
+  return [
+    for (final item in items)
+      if (_spellKey(item.name) case final name
+          when name.contains(' $query') ||
+              name.replaceAll(' ', '').startsWith(joined))
+        item,
+  ];
+}
+
+final _apostrophes = RegExp("['’]");
+final _nonWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+
+// Blue's reads as blues and Spider-Man as spider man, so a child never has to
+// find an apostrophe or a dash.
+String _spellKey(String text) =>
+    foldForSearch(text)
+        .replaceAll(_apostrophes, '')
+        .replaceAll(_nonWord, ' ')
+        .trim();
 
 /// [items] with the highest [plays] first. Items with no plays keep their
 /// order after the rest.

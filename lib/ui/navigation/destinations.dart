@@ -75,8 +75,7 @@ class Destinations {
   static const watchParty = '/watch-party';
   static const search = '/search';
 
-  /// Search itself, for when My Shows stands in for it in Kids Mode.
-  static const searchTyping = '/search?typing=1';
+  /// Voice search, for when My Shows stands in for search in Kids Mode.
   static const searchVoice = '/search?typing=1&voice=1';
 
   // Browsing

@@ -12020,6 +12020,17 @@ class AppLocalizationsLv extends AppLocalizations {
   String get kidsShowsEmpty => 'No shows here yet';
 
   @override
+  String get kidsSpellPickLetter => 'Pick a letter';
+
+  @override
+  String kidsSpellNoMatch(String letters) {
+    return 'Nothing called “$letters”';
+  }
+
+  @override
+  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+
+  @override
   String get kidsMoviesTitle => 'My Movies';
 
   @override
