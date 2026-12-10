@@ -7,6 +7,7 @@ on:
 
 jobs:
   update-aur:
+    environment: release
     runs-on: ubuntu-26.04
     steps:
       - name: Resolve release version

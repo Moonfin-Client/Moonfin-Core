@@ -142,10 +142,14 @@ jobs:
           print(out)
           EOF
 
+  # Signing secrets live in the release environment, so tag and manual runs wait for
+  # approval and PR and merge queue builds run without them.
+
   # Android APK + AAB, one package for phones, tablets and TVs
   android:
     needs: plan
     if: needs.plan.outputs.android == 'true'
+    environment: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && 'release' || '' }}
     name: android
     runs-on: ubuntu-26.04
     steps:
@@ -238,6 +242,7 @@ jobs:
   ios:
     needs: plan
     if: needs.plan.outputs.ios == 'true'
+    environment: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && 'release' || '' }}
     runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
@@ -328,6 +333,7 @@ jobs:
   macos:
     needs: plan
     if: needs.plan.outputs.macos == 'true'
+    environment: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && 'release' || '' }}
     runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
@@ -412,6 +418,7 @@ jobs:
   tvos:
     needs: plan
     if: needs.plan.outputs.tvos == 'true'
+    environment: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && 'release' || '' }}
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
@@ -587,6 +594,7 @@ jobs:
   windows:
     needs: plan
     if: needs.plan.outputs.windows == 'true'
+    environment: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && 'release' || '' }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
@@ -688,6 +696,7 @@ jobs:
   windows-arm64:
     needs: plan
     if: needs.plan.outputs.windows_arm64 == 'true'
+    environment: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && 'release' || '' }}
     runs-on: windows-11-arm
     steps:
       - uses: actions/checkout@v5
