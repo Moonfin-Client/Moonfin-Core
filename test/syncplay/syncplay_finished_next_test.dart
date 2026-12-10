@@ -112,6 +112,18 @@ class _TestBackend extends Fake implements PlayerBackend {
   Future<void> resume() async => playing = true;
 
   @override
+  Future<void> seekTo(Duration position) async => currentPosition = position;
+
+  @override
+  Duration get typicalSeekLatency => const Duration(milliseconds: 100);
+
+  @override
+  Duration get maxSeekLatency => const Duration(seconds: 1);
+
+  @override
+  bool get supportsSmoothRateChange => true;
+
+  @override
   Future<void> stop() async => playing = false;
 
   @override
@@ -780,5 +792,100 @@ void main() {
       playbackManager.queueService.currentItem,
       isA<AggregatedItem>().having((item) => item.id, 'id', 'ep3'),
     );
+  });
+
+  SyncPlayCommand command(SyncPlayCommandType type, Duration position,
+      {int delayMs = 0}) {
+    final when =
+        syncPlayManager.timeSyncManager!.getServerTimeNow() + delayMs;
+    return SyncPlayCommand(
+      groupId: 'g1',
+      command: type,
+      positionTicks: position.inMicroseconds * 10,
+      whenUtcMs: when,
+      emittedAtUtcMs: when,
+      playlistItemId: 'pl1',
+    );
+  }
+
+  for (final type in [SyncPlayCommandType.pause, SyncPlayCommandType.seek]) {
+    test('a ${type.name} cancels an Unpause scheduled before it', () async {
+      syncPlayManager.handlePlaybackCommand(
+        command(SyncPlayCommandType.pause, credits),
+      );
+      await pumpEventQueue();
+      expect(backend.playing, isFalse);
+
+      syncPlayManager.handlePlaybackCommand(
+        command(SyncPlayCommandType.unpause, credits, delayMs: 300),
+      );
+      syncPlayManager.handlePlaybackCommand(
+        command(type, credits + const Duration(seconds: 1)),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+
+      expect(backend.playing, isFalse);
+    });
+  }
+
+  test('a queue change cancels an Unpause scheduled before it', () async {
+    syncPlayManager.handlePlaybackCommand(
+      command(SyncPlayCommandType.pause, credits),
+    );
+    await pumpEventQueue();
+    expect(backend.playing, isFalse);
+
+    syncPlayManager.handlePlaybackCommand(
+      command(SyncPlayCommandType.unpause, credits, delayMs: 300),
+    );
+    syncPlayManager.handleGroupUpdate(
+      const SyncPlayGroupUpdate(
+        groupId: 'g1',
+        type: SyncPlayGroupUpdateType.playQueue,
+        payload: SyncPlayPlayQueuePayload(
+          SyncPlayPlayQueueUpdate(
+            reason: SyncPlayQueueUpdateReason.newPlaylist,
+            lastUpdate: '2026-01-01T00:00:08.000Z',
+            playlist: [
+              SyncPlayQueueItem(itemId: 'ep1', playlistItemId: 'pl9'),
+            ],
+            playingItemIndex: 0,
+            startPositionTicks: 0,
+            isPlaying: false,
+            shuffleMode: SyncPlayShuffleMode.sorted,
+            repeatMode: SyncPlayRepeatMode.repeatNone,
+          ),
+        ),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+
+    expect(backend.playing, isFalse);
+  });
+
+  test('a queue update that restarts the current item seeks to 0:00', () async {
+    syncPlayManager.handleGroupUpdate(
+      const SyncPlayGroupUpdate(
+        groupId: 'g1',
+        type: SyncPlayGroupUpdateType.playQueue,
+        payload: SyncPlayPlayQueuePayload(
+          SyncPlayPlayQueueUpdate(
+            reason: SyncPlayQueueUpdateReason.newPlaylist,
+            lastUpdate: '2026-01-01T00:00:07.000Z',
+            playlist: [
+              SyncPlayQueueItem(itemId: 'ep1', playlistItemId: 'pl9'),
+            ],
+            playingItemIndex: 0,
+            startPositionTicks: 0,
+            isPlaying: true,
+            shuffleMode: SyncPlayShuffleMode.sorted,
+            repeatMode: SyncPlayRepeatMode.repeatNone,
+          ),
+        ),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+
+    expect(backend.currentPosition, Duration.zero);
   });
 }
