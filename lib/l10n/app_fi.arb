@@ -21402,7 +21402,7 @@
     "@kidsAskInKidsMode": {
         "description": "Shown instead of Approve and Deny when the device that opened a child's ask is itself in Kids Mode"
     },
-    "kidsPlayerWords": "Teksti ruudulla",
+    "kidsPlayerWords": "Näytöllä näkyvät sanat",
     "@kidsPlayerWords": {
         "description": "Switch in the Kids Mode player that turns subtitles on and off. Written for a young child"
     },
