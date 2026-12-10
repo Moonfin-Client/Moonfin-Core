@@ -11,7 +11,6 @@ library;
 
 import 'dart:convert';
 
-import 'keysyms.dart';
 
 /// A key press: `kd,97` for `a`.
 String keyDown(int keysym) => 'kd,$keysym';
@@ -53,14 +52,6 @@ String encodeDeviceId(String id) {
     bytes.add(rune > 0xFF ? 0x3F : rune);
   }
   return base64.encode(bytes);
-}
-
-/// Translates [keyCode] to its wire keysym for the given numlock state,
-/// applying the numpad rewrite the web client does at send time. Null where
-/// the table has no lane.
-int? wireKeysym(int keyCode, {required bool numLockOn}) {
-  final keysym = keysymForKeyCode(keyCode, numLockOn: numLockOn);
-  return keysym == null ? null : translateNumpad(keysym, numLockOn: numLockOn);
 }
 
 /// Prints [value] as the web client prints it: integral values without a

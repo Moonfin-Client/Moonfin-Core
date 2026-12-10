@@ -26,7 +26,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:gamepads/gamepads.dart';
 
-import 'hardware_keys.dart';
+import 'keysyms.dart';
 import 'native_stream_diag.dart';
 import 'selkies_wire.dart';
 
@@ -268,10 +268,7 @@ class NativeStreamInput {
     }
     if (_keysPaused) return false;
     final physical = event.physicalKey;
-    final code = aospKeyCodeByKey[physical];
-    if (code == null) return false;
-    // wireKeysym applies the numpad rewrite the web client does at send time.
-    final keysym = wireKeysym(code, numLockOn: _numLockOn());
+    final keysym = wireKeysym(physical, numLockOn: _numLockOn());
     if (keysym == null) return false;
     diag('key: ${event.runtimeType} $physical -> $keysym');
     if (event is KeyDownEvent) {

@@ -40,13 +40,4 @@ void main() {
       expect(encodeDeviceId(''), '');
     });
   });
-
-  group('wireKeysym', () {
-    test('routes through the table and the numlock state', () {
-      expect(wireKeysym(0x1D, numLockOn: true), 0x61);
-      expect(wireKeysym(0x0097, numLockOn: true), 0x37); // NUMPAD_7, on -> 7
-      expect(wireKeysym(0x0097, numLockOn: false), 0xFF50); // off -> Home
-      expect(wireKeysym(0x023C, numLockOn: true), isNull);
-    });
-  });
 }
