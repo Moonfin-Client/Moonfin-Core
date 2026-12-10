@@ -30,7 +30,8 @@ enum StreamFailure {
   /// Building the peer or answering the offer failed.
   setup,
 
-  /// ICE or DTLS gave up, or the signaling socket dropped.
+  /// ICE or DTLS gave up, or the signaling socket kept dropping past its
+  /// retries.
   connectionLost,
 
   /// The station closed the session with its own verdict.
@@ -85,9 +86,11 @@ class NativeStreamSession {
   StreamSubscription<Object?>? _socketSub;
   RTCPeerConnection? _pc;
   String? _peerId;
-  final String _resumeKey = newResumeKey();
+  String _resumeKey = newResumeKey();
+  Timer? _reconnectTimer;
 
-  /// The `peer server not found` retry, bound to the socket that asked.
+  /// The `peer server not found` retry, bound to the socket that asked; kept
+  /// apart from [_reconnectTimer] so a pending retry never blocks a reconnect.
   Timer? _sessionRetryTimer;
 
   /// Signaling lines are handled one at a time, in order: an offer that lands
@@ -114,6 +117,12 @@ class NativeStreamSession {
   /// its pads take them. Permissive until the server's verdict arrives (it
   /// lands during the handshake, before the input lane opens).
   List<int> _controllerSlots = const [0, 1, 2, 3];
+
+  /// Failed signaling attempts since media last connected.
+  int _fails = 0;
+
+  /// Consecutive failures after which the session gives up and surfaces.
+  static const int _maxFails = 4;
 
   /// `ws[s]://{host}{route}/api/webrtc/signaling/`, the station's signaling
   /// endpoint for the room's page.
@@ -143,7 +152,7 @@ class NativeStreamSession {
   }
 
   /// Opens the video surface and begins the session. Fails through
-  /// [onError] when the station drops it.
+  /// [onError] when the station cannot be reached persistently.
   Future<void> start() async {
     diag('start: $_signalingUrl');
     await renderer.initialize();
@@ -173,6 +182,8 @@ class NativeStreamSession {
     }
     diag('dispose: begin');
     _disposed = true;
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
     _sessionRetryTimer?.cancel();
     _sessionRetryTimer = null;
     await _discardPeer();
@@ -239,6 +250,8 @@ class NativeStreamSession {
     if (_disposed || _socket != socket) return;
     final msg = parseLine(line);
     if (msg is ServerRegistered) {
+      // The reconnect budget resets when media connects, not here: a station
+      // that answers HELLO and then drops would otherwise retry forever.
       _send(socket, sessionRequestLine());
       return;
     }
@@ -316,6 +329,7 @@ class NativeStreamSession {
     pc.onConnectionState = (state) {
       diag('connection: $state');
       if (state == RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
+        if (_pc == pc) _fails = 0;
         // The station's audio module starts with the connection; asking here
         // as well covers the track arriving before it does.
         _keepOutputOnDevice();
@@ -476,7 +490,9 @@ class NativeStreamSession {
   }
 
   /// The signaling socket closed under a live session. The station's own
-  /// verdicts are told apart; any other close ends the stream.
+  /// verdicts end the stream; any other close is a drop worth reconnecting
+  /// after. The media path outliving the socket is not pursued: every
+  /// recovery starts the session over from a fresh socket.
   void _handleClose(int code, String reason) {
     final detail = reason.isEmpty ? '$code' : reason;
     switch (code) {
@@ -485,8 +501,32 @@ class NativeStreamSession {
       case closeCodeSuperseded:
         _giveUp(StreamFailure.superseded, detail);
       default:
-        _giveUp(StreamFailure.connectionLost, 'socket closed: $detail');
+        _scheduleReconnect(detail);
     }
+  }
+
+  /// Reconnects after a backoff that doubles from 400 ms, under a new session
+  /// key, until [_maxFails] attempts in a row have failed.
+  void _scheduleReconnect(String detail) {
+    if (_disposed) return;
+    if (++_fails > _maxFails) {
+      _giveUp(StreamFailure.connectionLost, 'socket lost, last: $detail');
+      return;
+    }
+    final delay = Duration(milliseconds: 400 << (_fails - 1));
+    diag('socket closed ($detail), reconnecting in ${delay.inMilliseconds} ms');
+    _reconnectTimer ??= Timer(delay, () async {
+      _reconnectTimer = null;
+      if (_disposed) return;
+      await _discardPeer();
+      _peerId = null;
+      _resumeKey = newResumeKey();
+      try {
+        await _connect();
+      } catch (e) {
+        _scheduleReconnect('$e');
+      }
+    });
   }
 
   Future<void> _addCandidate(RemoteIce msg) async {
@@ -541,6 +581,8 @@ class NativeStreamSession {
   }
 
   void _giveUp(StreamFailure failure, String detail) {
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
     _sessionRetryTimer?.cancel();
     _sessionRetryTimer = null;
     diag('giving up: ${failure.name} ($detail)');
