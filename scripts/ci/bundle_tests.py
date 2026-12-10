@@ -19,8 +19,9 @@ and that run's result is the one that counts:
     flutter test "${again[@]}" --reporter json > own.jsonl     # when any
     python3 scripts/ci/bundle_tests.py settle out.jsonl "$rc" "${again[@]}"
 
-write puts the bundles in test/_bundles/ (ignored by git) and prints their
-paths. The files that aren't bundled are listed in test/_bundles/solo.txt,
+write puts the bundles in test/_bundles/ (ignored by git), or in the folder
+under it that --dir names, and prints their paths. The files that aren't
+bundled are listed in solo.txt there,
 for a flutter test of their own. A file isn't bundled when needs_own_process in
 changed_lines_coverage.py says so (it bundles the coverage run the same way),
 which includes a file with a line starting "// Needs its own test process".
@@ -43,9 +44,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from changed_lines_coverage import needs_own_process  # noqa: E402
 
-OUT_DIR = 'test/_bundles'
-MANIFEST = f'{OUT_DIR}/manifest.json'
-SOLO = f'{OUT_DIR}/solo.txt'
+BUNDLES_DIR = 'test/_bundles'
+OUT_DIR = BUNDLES_DIR
 # A file that starts a local server and never sets up the test binding itself
 # (see _withoutTestHttp).
 LOCAL_SERVER = re.compile(r'HttpServer\.bind|shelf_io|\bio\.serve\(')
@@ -54,7 +54,11 @@ COMPLETE = ' (tearDownAll)'
 
 
 def main():
+    global OUT_DIR
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('--dir', default=BUNDLES_DIR,
+                        help=f'where the bundles go, {BUNDLES_DIR} or a folder in it, '
+                             'so runs at the same time keep apart')
     sub = parser.add_subparsers(dest='command', required=True)
     w = sub.add_parser('write', help='write the bundles and print what to run')
     w.add_argument('--bundles', type=int, default=os.cpu_count() or 1,
@@ -67,6 +71,9 @@ def main():
     s.add_argument('exit_code', type=int, help="the bundled run's exit code")
     s.add_argument('files', nargs='*', help='the files that ran again on their own')
     args = parser.parse_args()
+    OUT_DIR = os.path.normpath(args.dir).replace(os.sep, '/')
+    if OUT_DIR != BUNDLES_DIR and not OUT_DIR.startswith(BUNDLES_DIR + '/'):
+        sys.exit(f'--dir must be {BUNDLES_DIR} or a folder in it: {args.dir}')
 
     if args.command == 'write':
         write(args.files, args.bundles)
@@ -83,7 +90,7 @@ def write(files, bundles):
     for f in files:
         if not (f.startswith('test/') and f.endswith('_test.dart')):
             sys.exit(f'Not a test file under test/: {f}')
-        if f.startswith(OUT_DIR + '/'):
+        if f.startswith(BUNDLES_DIR + '/'):
             sys.exit(f'Refusing to bundle a bundle: {f}')
         if not os.path.isfile(f):
             sys.exit(f'No such file: {f}')
@@ -104,9 +111,9 @@ def write(files, bundles):
         with open(path, 'w', encoding='utf-8') as out:
             out.write(render(group, texts))
         manifest[path] = group
-    with open(MANIFEST, 'w', encoding='utf-8') as out:
+    with open(f'{OUT_DIR}/manifest.json', 'w', encoding='utf-8') as out:
         json.dump(manifest, out, indent=1)
-    with open(SOLO, 'w', encoding='utf-8') as out:
+    with open(f'{OUT_DIR}/solo.txt', 'w', encoding='utf-8') as out:
         out.write(''.join(f + '\n' for f in solo))
     if manifest:
         print('\n'.join(manifest))
@@ -138,6 +145,7 @@ def render(group, texts):
             # Declared first so it runs last, after the file's own
             # tearDownAll, which may still use what it set up.
             '    tearDownAll(_afterFile);',
+            '    setUpAll(_beforeFile);',
         ]
         if LOCAL_SERVER.search(texts[f]) and not BINDING.search(texts[f]):
             lines.append('    setUpAll(_withoutTestHttp);')
@@ -152,11 +160,14 @@ PRELUDE = '''
 late final PathProviderPlatform _pathProvider;
 late final SharedPreferencesStorePlatform _prefsStore;
 HttpOverrides? _httpOverrides;
-bool _httpCleared = false;
 
 void _keepDefaults() {
   _pathProvider = PathProviderPlatform.instance;
   _prefsStore = SharedPreferencesStorePlatform.instance;
+}
+
+void _beforeFile() {
+  _httpOverrides = HttpOverrides.current;
 }
 
 /// The first testWidgets sets up the test binding for the whole process, and
@@ -164,8 +175,6 @@ void _keepDefaults() {
 /// starts a local server and never sets up the binding had real HTTP on its
 /// own.
 void _withoutTestHttp() {
-  _httpOverrides = HttpOverrides.current;
-  _httpCleared = true;
   HttpOverrides.global = null;
 }
 
@@ -186,9 +195,10 @@ Future<void> _afterFile() async {
   SharedPreferences.resetStatic();
   SharedPreferencesStorePlatform.instance = _prefsStore;
   PathProviderPlatform.instance = _pathProvider;
-  if (_httpCleared) {
+  // Cleared by _withoutTestHttp or by the file itself. The next file would
+  // otherwise make real requests where the binding answers them.
+  if (HttpOverrides.current == null && _httpOverrides != null) {
     HttpOverrides.global = _httpOverrides;
-    _httpCleared = false;
   }
 }
 '''
@@ -238,7 +248,7 @@ def owners(name, suite, manifest):
 
 
 def failed_files(jsonl):
-    manifest = json.load(open(MANIFEST, encoding='utf-8'))
+    manifest = json.load(open(f'{OUT_DIR}/manifest.json', encoding='utf-8'))
     again, complete = set(), set()
     for name, suite, outcome in read_run(jsonl).values():
         files = owners(name, suite, manifest)
@@ -256,7 +266,7 @@ def failed_files(jsonl):
 
 
 def settle(jsonl, exit_code, rerun):
-    manifest = json.load(open(MANIFEST, encoding='utf-8'))
+    manifest = json.load(open(f'{OUT_DIR}/manifest.json', encoding='utf-8'))
     tests = read_run(jsonl)
     drop = set()
     for tid, (name, suite, _) in tests.items():

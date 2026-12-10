@@ -33,7 +33,12 @@ fi
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
-trap 'rm -rf "$work" "$root/test/_bundles"' EXIT
+# A folder of this run's own, so runs at the same time in one checkout don't
+# remove each other's bundles.
+mkdir -p "$root/test/_bundles"
+bundles=$(mktemp -d "$root/test/_bundles/run.XXXXXX")
+trap 'rm -rf "$work" "$bundles"; rmdir "$root/test/_bundles" 2>/dev/null || true' EXIT
+bundles_rel=test/_bundles/$(basename "$bundles")
 
 # Paths given relative to where the script was run from, made relative to
 # the repo root.
@@ -57,10 +62,10 @@ read_list() {
 }
 
 read_list "$work/files.txt"
-python3 scripts/ci/bundle_tests.py write "${list[@]}" > "$work/paths.txt"
+python3 scripts/ci/bundle_tests.py --dir "$bundles_rel" write "${list[@]}" > "$work/paths.txt"
 read_list "$work/paths.txt"
 paths=(${list[@]+"${list[@]}"})
-read_list test/_bundles/solo.txt
+read_list "$bundles_rel/solo.txt"
 solo=(${list[@]+"${list[@]}"})
 
 if [ -n "$json_dir" ]; then
@@ -93,7 +98,7 @@ fi
 
 again=()
 if [ ${#paths[@]} -gt 0 ]; then
-  python3 scripts/ci/bundle_tests.py failed "$out" > "$work/again.txt"
+  python3 scripts/ci/bundle_tests.py --dir "$bundles_rel" failed "$out" > "$work/again.txt"
   read_list "$work/again.txt"
   again=(${list[@]+"${list[@]}"})
 fi
@@ -109,6 +114,6 @@ if [ ${#again[@]} -gt 0 ]; then
 fi
 
 if [ ${#paths[@]} -gt 0 ]; then
-  python3 scripts/ci/bundle_tests.py settle "$out" "$bundled" ${again[@]+"${again[@]}"} >&2 || status=1
+  python3 scripts/ci/bundle_tests.py --dir "$bundles_rel" settle "$out" "$bundled" ${again[@]+"${again[@]}"} >&2 || status=1
 fi
 exit $status
