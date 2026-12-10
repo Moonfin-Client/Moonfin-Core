@@ -18,10 +18,10 @@ internal enum class StreamKeyRoute {
     APP;
 
     companion object {
-        fun of(streamInputActive: Boolean, deviceClass: NativeInputDeviceClass?): StreamKeyRoute = when {
-            !streamInputActive -> APP
-            deviceClass == NativeInputDeviceClass.GAMEPAD -> PAD
-            deviceClass == NativeInputDeviceClass.KEYBOARD -> KEYBOARD
+        /** The route for a device during a session. Outside one, every key is [APP]. */
+        fun of(deviceClass: NativeInputDeviceClass?): StreamKeyRoute = when (deviceClass) {
+            NativeInputDeviceClass.GAMEPAD -> PAD
+            NativeInputDeviceClass.KEYBOARD -> KEYBOARD
             else -> APP
         }
     }

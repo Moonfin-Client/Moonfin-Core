@@ -1,89 +1,81 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/util/game_stream/keysyms.dart';
 
+int? on(PhysicalKeyboardKey key) => wireKeysym(key, numLockOn: true);
+int? off(PhysicalKeyboardKey key) => wireKeysym(key, numLockOn: false);
+
 void main() {
-  group('keysymForKeyCode', () {
-    test('letters, digits and the main row', () {
-      expect(keysymForKeyCode(0x1D, numLockOn: true), 0x61); // A -> a
-      expect(keysymForKeyCode(0x07, numLockOn: true), 0x30); // 0 -> 0
-      expect(keysymForKeyCode(0x3E, numLockOn: true), 0x20); // SPACE -> space
-      expect(keysymForKeyCode(0x42, numLockOn: true), 0xFF0D); // ENTER
-      expect(keysymForKeyCode(0x3D, numLockOn: true), 0xFF09); // TAB
-      expect(keysymForKeyCode(0x43, numLockOn: true), 0xFF08); // DEL -> BS
-      expect(keysymForKeyCode(0x70, numLockOn: true), 0xFFFF); // FWD_DEL
+  group('wireKeysym', () {
+    test('printable keys land on their ASCII keysyms', () {
+      expect(on(PhysicalKeyboardKey.keyA), 0x61);
+      expect(on(PhysicalKeyboardKey.keyZ), 0x7A);
+      expect(on(PhysicalKeyboardKey.digit0), 0x30);
+      expect(on(PhysicalKeyboardKey.digit9), 0x39);
+      expect(on(PhysicalKeyboardKey.space), 0x20);
+      expect(on(PhysicalKeyboardKey.comma), 0x2C);
+      expect(on(PhysicalKeyboardKey.period), 0x2E);
+      expect(on(PhysicalKeyboardKey.quote), 0x27);
+      expect(on(PhysicalKeyboardKey.backquote), 0x60);
+      expect(on(PhysicalKeyboardKey.bracketLeft), 0x5B);
     });
 
-    test('modifiers keep their sides', () {
-      expect(keysymForKeyCode(0x3B, numLockOn: true), 0xFFE1);
-      expect(keysymForKeyCode(0x3C, numLockOn: true), 0xFFE2);
-      expect(keysymForKeyCode(0x71, numLockOn: true), 0xFFE3);
-      expect(keysymForKeyCode(0x72, numLockOn: true), 0xFFE4);
-      expect(keysymForKeyCode(0x75, numLockOn: true), 0xFFEB);
-      expect(keysymForKeyCode(0x76, numLockOn: true), 0xFFEC);
-      expect(keysymForKeyCode(0x39, numLockOn: true), 0xFFE9);
-      expect(keysymForKeyCode(0x3A, numLockOn: true), 0xFFEA);
+    test('editing and navigation keys use their X11 function keysyms', () {
+      expect(on(PhysicalKeyboardKey.enter), 0xFF0D);
+      expect(on(PhysicalKeyboardKey.tab), 0xFF09);
+      expect(on(PhysicalKeyboardKey.escape), 0xFF1B);
+      expect(on(PhysicalKeyboardKey.backspace), 0xFF08);
+      expect(on(PhysicalKeyboardKey.delete), 0xFFFF);
+      expect(on(PhysicalKeyboardKey.home), 0xFF50);
+      expect(on(PhysicalKeyboardKey.end), 0xFF57);
+      expect(on(PhysicalKeyboardKey.arrowLeft), 0xFF51);
+      expect(on(PhysicalKeyboardKey.arrowUp), 0xFF52);
+      expect(on(PhysicalKeyboardKey.arrowRight), 0xFF53);
+      expect(on(PhysicalKeyboardKey.arrowDown), 0xFF54);
+      expect(on(PhysicalKeyboardKey.f1), 0xFFBE);
+      expect(on(PhysicalKeyboardKey.f12), 0xFFC9);
     });
 
-    test('function row and unlisted keys', () {
-      expect(keysymForKeyCode(0x83, numLockOn: true), 0xFFBE); // F1
-      expect(keysymForKeyCode(0x8E, numLockOn: true), 0xFFC9); // F12
-      expect(keysymForKeyCode(0x023C, numLockOn: true), isNull); // POWER
+    test('each modifier keeps its side', () {
+      expect(on(PhysicalKeyboardKey.shiftLeft), 0xFFE1);
+      expect(on(PhysicalKeyboardKey.shiftRight), 0xFFE2);
+      expect(on(PhysicalKeyboardKey.controlLeft), 0xFFE3);
+      expect(on(PhysicalKeyboardKey.controlRight), 0xFFE4);
+      expect(on(PhysicalKeyboardKey.altLeft), 0xFFE9);
+      expect(on(PhysicalKeyboardKey.altRight), 0xFFEA);
+      expect(on(PhysicalKeyboardKey.metaLeft), 0xFFEB);
+      expect(on(PhysicalKeyboardKey.metaRight), 0xFFEC);
     });
 
-    test('numpad 1-9 change character with the numlock state', () {
-      // Digit mode: the KP digit keysyms (rewritten to digits at send time).
-      expect(keysymForKeyCode(0x0097, numLockOn: true), 0xFFB7);
-      expect(keysymForKeyCode(0x0091, numLockOn: true), 0xFFB1);
-      // Editing mode: the KP cursor-cluster keysyms.
-      expect(keysymForKeyCode(0x0097, numLockOn: false), 0xFF95); // 7 -> Home
-      expect(keysymForKeyCode(0x0098, numLockOn: false), 0xFF97); // 8 -> Up
-      expect(keysymForKeyCode(0x0099, numLockOn: false), 0xFF9A); // 9 -> PgUp
-      expect(keysymForKeyCode(0x0091, numLockOn: false), 0xFF9C); // 1 -> End
-      expect(keysymForKeyCode(0x0093, numLockOn: false), 0xFF9B); // 3 -> PgDn
-      // Operators and KP_0 are numlock-independent.
-      expect(keysymForKeyCode(0x009A, numLockOn: true), 0xFFAF); // /
-      expect(keysymForKeyCode(0x0090, numLockOn: false), 0xFFB0); // 0
-    });
-  });
-
-  group('translateNumpad', () {
-    test('numlock on: the keypad types like the main row', () {
-      expect(translateNumpad(0xFFB7, numLockOn: true), 0x37); // KP_7 -> 7
-      expect(translateNumpad(0xFFAE, numLockOn: true), 0x2E); // KP_Decimal
-      expect(translateNumpad(0xFFAA, numLockOn: true), 0x2A); // KP_Mult -> *
-      expect(translateNumpad(0xFFB0, numLockOn: true), 0x30); // KP_0 -> 0
+    test('with NumLock on the numpad types like the main row', () {
+      expect(on(PhysicalKeyboardKey.numpad0), 0x30);
+      expect(on(PhysicalKeyboardKey.numpad1), 0x31);
+      expect(on(PhysicalKeyboardKey.numpad7), 0x37);
+      expect(on(PhysicalKeyboardKey.numpadDivide), 0x2F);
+      expect(on(PhysicalKeyboardKey.numpadMultiply), 0x2A);
+      expect(on(PhysicalKeyboardKey.numpadDecimal), 0x2E);
     });
 
-    test('numlock off: the keypad is the editing cluster', () {
-      expect(translateNumpad(0xFF95, numLockOn: false), 0xFF50); // Home
-      expect(translateNumpad(0xFF97, numLockOn: false), 0xFF52); // Up
-      expect(translateNumpad(0xFF9A, numLockOn: false), 0xFF55); // PgUp
-      expect(translateNumpad(0xFF96, numLockOn: false), 0xFF51); // Left
-      expect(translateNumpad(0xFF9B, numLockOn: false), 0xFF56); // PgDn
-      expect(translateNumpad(0xFF9F, numLockOn: false), 0xFFFF); // Delete
+    test('with NumLock off the numpad digits are the cursor cluster', () {
+      expect(off(PhysicalKeyboardKey.numpad7), 0xFF50); // Home
+      expect(off(PhysicalKeyboardKey.numpad8), 0xFF52); // Up
+      expect(off(PhysicalKeyboardKey.numpad9), 0xFF55); // Page Up
+      expect(off(PhysicalKeyboardKey.numpad4), 0xFF51); // Left
+      expect(off(PhysicalKeyboardKey.numpad1), 0xFF57); // End
+      expect(off(PhysicalKeyboardKey.numpad3), 0xFF56); // Page Down
+      // The rest keep their keypad keysyms, as the web client sends them.
+      expect(off(PhysicalKeyboardKey.numpad0), 0xFFB0);
+      expect(off(PhysicalKeyboardKey.numpadDivide), 0xFFAF);
     });
 
-    test('numpad enter is Return either way; others pass through', () {
-      expect(translateNumpad(0xFF8D, numLockOn: true), 0xFF0D);
-      expect(translateNumpad(0xFF8D, numLockOn: false), 0xFF0D);
-      expect(translateNumpad(0x61, numLockOn: true), 0x61);
-      expect(translateNumpad(0xFFB7, numLockOn: false), 0xFFB7);
-    });
-  });
-
-  group('table integrity', () {
-    test('every entry lands in a sane keysym range', () {
-      for (final entry in androidKeyCodeToKeysym.entries) {
-        expect(entry.key, greaterThan(0),
-            reason: 'keycode 0x${entry.key.toRadixString(16)}');
-        expect(entry.value, inInclusiveRange(0x20, 0xFFFFFF),
-            reason: 'keysym for keycode 0x${entry.key.toRadixString(16)}');
-      }
+    test('numpad Enter is Return either way', () {
+      expect(on(PhysicalKeyboardKey.numpadEnter), 0xFF0D);
+      expect(off(PhysicalKeyboardKey.numpadEnter), 0xFF0D);
     });
 
-    test('keys are unique', () {
-      final keys = androidKeyCodeToKeysym.keys.toList();
-      expect(keys.toSet().length, keys.length);
+    test('keys without a wire lane have no keysym', () {
+      expect(on(PhysicalKeyboardKey.power), isNull);
+      expect(on(PhysicalKeyboardKey.audioVolumeUp), isNull);
     });
   });
 }

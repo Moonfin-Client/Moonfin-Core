@@ -35,7 +35,7 @@ class _RommAccountScreenState extends State<RommAccountScreen> {
   Timer? _poll;
 
   /// Whether the account was linked when this sheet first answered. A link
-  /// completed afterwards closes the sheet, handing the caller true.
+  /// completed afterwards closes the sheet.
   bool? _linkedOnEntry;
 
   @override
@@ -99,7 +99,7 @@ class _RommAccountScreenState extends State<RommAccountScreen> {
     }
     if (widget.dialog && !entry && account.linked) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.of(context).pop(true);
+        if (mounted) Navigator.of(context).pop();
       });
     }
   }
@@ -152,7 +152,7 @@ class _RommAccountScreenState extends State<RommAccountScreen> {
                         context,
                       ).closeButtonTooltip,
                       icon: const Icon(Icons.close),
-                      onPressed: () => Navigator.of(context).pop(false),
+                      onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
                 ),

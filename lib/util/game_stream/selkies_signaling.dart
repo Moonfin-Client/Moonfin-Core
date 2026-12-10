@@ -7,13 +7,10 @@
 ///   server -> `HELLO`                 registered
 ///   client -> `SESSION server`        request the media peer
 ///   server -> `SESSION_OK <peer_id>`  peer granted
-///   server -> `RESUMED <peer_id>`     a cut socket's session carried on
 ///   peer   -> `<peer_id> {"sdp": ...}` / `<peer_id> {"ice": ...}`
 ///   peer   -> `ERROR ...`             server-side failure
 ///
-/// The server always offers; the client answers. A session is resumable:
-/// the hello's `resume_key` reclaims a session whose socket cut while its
-/// media kept running (the server holds it for a few seconds).
+/// The server always offers; the client answers.
 library;
 
 import 'dart:convert';
@@ -22,9 +19,7 @@ import 'dart:math';
 /// The description types a peer sends.
 enum SdpType {
   offer,
-  answer,
-  pranswer,
-  rollback;
+  answer;
 
   static SdpType? parse(String? value) {
     for (final type in values) {
@@ -36,21 +31,19 @@ enum SdpType {
 
 /// Metadata the hello line registers.
 ///
-/// Field names are the server's wire names. `clientToken` and `pageSize`
-/// are omitted when null (the web client sends `undefined`, which
-/// JSON.stringify drops); `clientSlot` is always present, `null` for "the
-/// server picks".
+/// Field names are the server's wire names. `clientToken` is omitted when
+/// null (the web client sends `undefined`, which JSON.stringify drops);
+/// `clientSlot` is always present, `null` for "the server picks". This client
+/// is never a strict viewer, so `client_strict_viewer` is always false.
 class HelloParams {
   const HelloParams({
     required this.clientType,
     this.clientSlot,
-    this.clientStrictViewer = false,
     this.clientToken,
     required this.displayId,
     required this.displayPosition,
     required this.clientTabId,
     required this.resumeKey,
-    this.pageSize,
   });
 
   /// `'controller'` or `'viewer'`.
@@ -58,9 +51,6 @@ class HelloParams {
 
   /// Slot the server assigns per display; null lets it choose.
   final int? clientSlot;
-
-  /// A viewer that may never gain control.
-  final bool clientStrictViewer;
 
   /// Secure-mode session token; the server matches it for read-write
   /// collaboration grants.
@@ -75,27 +65,20 @@ class HelloParams {
   /// Random id for this client instance, one per app run.
   final String clientTabId;
 
-
-  /// Reclaims the session after a socket cut; one per logical session.
+  /// The session's key, which the server requires; one per logical session.
   final String resumeKey;
-
-
-
-  /// The `[width, height]` the client renders at.
-  final List<int>? pageSize;
 
   Map<String, Object?> toJson() {
     final meta = <String, Object?>{
       'client_type': clientType,
       'client_slot': clientSlot,
-      'client_strict_viewer': clientStrictViewer,
+      'client_strict_viewer': false,
       'display_id': displayId,
       'display_position': displayPosition,
       'client_tab_id': clientTabId,
       'resume_key': resumeKey,
     };
     if (clientToken != null) meta['client_token'] = clientToken;
-    if (pageSize != null) meta['page_size'] = pageSize;
     return meta;
   }
 }
@@ -107,9 +90,31 @@ String helloLine(HelloParams params) =>
 /// Asks the server for the media peer: `SESSION server`.
 String sessionRequestLine() => 'SESSION server';
 
-/// The JSON body of a role verdict, or an [UnparsableLine] when it is not one.
-SignalingLine _verdict(String body, String raw) =>
-    parseVerdictBody(body) ?? UnparsableLine(raw);
+/// How a role verdict line starts: upper case on the signaling socket, lower
+/// case as a data-channel system action.
+const List<String> _verdictPrefixes = [
+  'AUTH_SUCCESS,',
+  'ROLE_UPDATE,',
+  'auth_success,',
+  'role_update,',
+];
+
+/// The JSON body after a verdict line's prefix, or null for any other line.
+String? _verdictBody(String line) {
+  for (final prefix in _verdictPrefixes) {
+    if (line.startsWith(prefix)) return line.substring(prefix.length);
+  }
+  return null;
+}
+
+/// The role verdict a data-channel message carries, or null for any other
+/// message. Over WebRTC it rides as `auth_success,{json}` /
+/// `role_update,{json}` rather than as a signaling line.
+RoleVerdict? channelVerdict(String? text) {
+  final line = channelAction(text);
+  final body = line == null ? null : _verdictBody(line);
+  return body == null ? null : parseVerdictBody(body);
+}
 
 /// The line a data-channel message carries. The WebRTC transport wraps server
 /// lines in a JSON envelope -- `{"type":"system","data":{"action":"..."}}` for
@@ -188,28 +193,6 @@ final class SessionGranted extends SignalingLine {
   const SessionGranted(this.peerId);
 
   final String peerId;
-
-  @override
-  bool operator ==(Object other) =>
-      other is SessionGranted && other.peerId == peerId;
-
-  @override
-  int get hashCode => peerId.hashCode;
-}
-
-/// `RESUMED <peer_id>`: a cut socket's session carries on; the peer
-/// connection is untouched.
-final class SessionResumed extends SignalingLine {
-  const SessionResumed(this.peerId);
-
-  final String peerId;
-
-  @override
-  bool operator ==(Object other) =>
-      other is SessionResumed && other.peerId == peerId;
-
-  @override
-  int get hashCode => peerId.hashCode;
 }
 
 /// A peer SDP: `<peer_id> {"sdp": {"type": ..., "sdp": ...}}`.
@@ -219,16 +202,6 @@ final class RemoteSdp extends SignalingLine {
   final String peerId;
   final SdpType type;
   final String sdp;
-
-  @override
-  bool operator ==(Object other) =>
-      other is RemoteSdp &&
-      other.peerId == peerId &&
-      other.type == type &&
-      other.sdp == sdp;
-
-  @override
-  int get hashCode => Object.hash(peerId, type, sdp);
 }
 
 /// A peer ICE candidate: `<peer_id> {"ice": {...}}`.
@@ -246,19 +219,6 @@ final class RemoteIce extends SignalingLine {
   final String sdpMid;
   final int? sdpMLineIndex;
   final String? usernameFragment;
-
-  @override
-  bool operator ==(Object other) =>
-      other is RemoteIce &&
-      other.peerId == peerId &&
-      other.candidate == candidate &&
-      other.sdpMid == sdpMid &&
-      other.sdpMLineIndex == sdpMLineIndex &&
-      other.usernameFragment == usernameFragment;
-
-  @override
-  int get hashCode => Object.hash(peerId, candidate, sdpMid, sdpMLineIndex,
-      usernameFragment);
 }
 
 /// `ERROR ...`: a server-side failure; the text is the reason.
@@ -266,12 +226,6 @@ final class SignalError extends SignalingLine {
   const SignalError(this.text);
 
   final String text;
-
-  @override
-  bool operator ==(Object other) => other is SignalError && other.text == text;
-
-  @override
-  int get hashCode => text.hashCode;
 }
 
 /// `AUTH_SUCCESS {json}` / `ROLE_UPDATE {json}`: the server's verdict on this
@@ -285,17 +239,6 @@ final class RoleVerdict extends SignalingLine {
 
   /// One-based slot numbers; empty where the verdict names none.
   final List<int> slots;
-
-  @override
-  bool operator ==(Object other) =>
-      other is RoleVerdict &&
-      other.role == role &&
-      other.slots.length == slots.length &&
-      Iterable<int>.generate(slots.length)
-          .every((i) => other.slots[i] == slots[i]);
-
-  @override
-  int get hashCode => Object.hash(role, Object.hashAll(slots));
 }
 
 /// Reads a `slot` as the station writes it: one number, a list of them, or
@@ -316,33 +259,21 @@ final class UnparsableLine extends SignalingLine {
   const UnparsableLine(this.raw);
 
   final String raw;
-
-  @override
-  bool operator ==(Object other) => other is UnparsableLine && other.raw == raw;
-
-  @override
-  int get hashCode => raw.hashCode;
 }
 
 SignalingLine parseLine(String line) {
   if (line == 'HELLO') return const ServerRegistered();
-  if (line.startsWith('RESUMED ') || line.startsWith('SESSION_OK')) {
+  if (line.startsWith('SESSION_OK')) {
     // A command without its argument is a broken line, not a crash.
     final parts = line.split(' ');
     if (parts.length < 2 || parts[1].isEmpty) return UnparsableLine(line);
-    return line.startsWith('RESUMED ')
-        ? SessionResumed(parts[1])
-        : SessionGranted(parts[1]);
+    return SessionGranted(parts[1]);
   }
   if (line.startsWith('ERROR')) {
     return SignalError(line.substring(5).trim());
   }
-  if (line.startsWith('AUTH_SUCCESS,')) {
-    return _verdict(line.substring(13), line);
-  }
-  if (line.startsWith('ROLE_UPDATE,')) {
-    return _verdict(line.substring(12), line);
-  }
+  final verdict = _verdictBody(line);
+  if (verdict != null) return parseVerdictBody(verdict) ?? UnparsableLine(line);
 
   final space = line.indexOf(' ');
   final peerId = space == -1 ? '' : line.substring(0, space);
@@ -384,7 +315,7 @@ SignalingLine parseLine(String line) {
 }
 
 // ---------------------------------------------------------------------------
-// Close codes and recovery
+// Close codes
 // ---------------------------------------------------------------------------
 
 /// The server's verdict on this client (the close reason is surfaced).
@@ -394,43 +325,11 @@ const int closeCodeVerdict = 4000;
 /// make the two evict each other, so this one stays down.
 const int closeCodeSuperseded = 4001;
 
-/// What a signaling close means for recovery.
-enum CloseDisposition {
-  /// 4000: surface the server's reason, stay down.
-  verdictAlert,
-
-  /// 4001: superseded; tell the user, stay down.
-  superseded,
-
-  /// A close this client asked for (1000/1001): nothing to do.
-  clean,
-
-  /// The media path outlived the socket; reopen at once and resume under
-  /// the same resume key.
-  resume,
-
-  /// A server-side drop; reconnect as after a fresh start, under a new
-  /// resume key.
-  reconnect,
-}
-
-CloseDisposition classifyClose(
-  int code, {
-  required bool intentional,
-  required bool resumable,
-}) {
-  if (code == closeCodeVerdict) return CloseDisposition.verdictAlert;
-  if (code == closeCodeSuperseded) return CloseDisposition.superseded;
-  if ((code == 1000 || code == 1001) && intentional) return CloseDisposition.clean;
-  if (resumable) return CloseDisposition.resume;
-  return CloseDisposition.reconnect;
-}
-
 // ---------------------------------------------------------------------------
 // Ids
 // ---------------------------------------------------------------------------
 
-/// A resume key, 32 hex digits (the web client's 16 random bytes).
+/// A session key, 32 hex digits (the web client's 16 random bytes).
 String newResumeKey([Random? rng]) {
   final r = rng ?? Random.secure();
   final sb = StringBuffer();
