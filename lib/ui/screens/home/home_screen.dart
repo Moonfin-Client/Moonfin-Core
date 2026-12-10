@@ -5926,6 +5926,8 @@ class _ContentRowsState extends State<_ContentRows>
               ],
               imageUrl: contentId == null
                   ? null
+                  : card.contentType == 'Episode'
+                  ? client.imageApi.getPrimaryImageUrl(contentId, maxWidth: 480)
                   : client.imageApi.getBackdropImageUrl(
                       contentId,
                       maxWidth: 480,
