@@ -294,6 +294,7 @@ class SessionRepository {
     required bool validateToken,
   }) async {
     if (serverId != _activeServerId || userId != _activeUserId) {
+      await _leaveSyncPlayForSessionChange();
       await _stopPlaybackForSessionChange();
     }
     _setState(SessionState.switching);
@@ -919,6 +920,15 @@ class SessionRepository {
     } catch (_) {}
   }
 
+  Future<void> _leaveSyncPlayForSessionChange({
+    bool notifyServer = true,
+  }) async {
+    if (!GetIt.instance.isRegistered<SyncPlayManager>()) return;
+    await GetIt.instance<SyncPlayManager>().leaveForSessionChange(
+      notifyServer: notifyServer,
+    );
+  }
+
   String? _removingServerId;
 
   /// Removes [serverId] with its saved users, and ends their logins on the
@@ -1050,6 +1060,7 @@ class SessionRepository {
 
   Future<void> _destroyCurrentSession({required bool tokenKnownInvalid}) async {
     _forgetUnrememberedPinOfActive();
+    await _leaveSyncPlayForSessionChange(notifyServer: !tokenKnownInvalid);
     await _stopPlaybackForSessionChange();
     _remoteVolumeGeneration++;
     _remoteNavigationGeneration++;

@@ -15,6 +15,7 @@ import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/socket_handler.dart';
 import 'package:moonfin/preference/preference_constants.dart';
+import 'package:moonfin/syncplay/syncplay_manager.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
@@ -195,10 +196,27 @@ class _TestPluginSyncService extends Fake implements PluginSyncService {
 }
 
 class _RecordingManager extends PlaybackManager {
+  _RecordingManager([this.events]);
+
+  final List<String>? events;
   int stops = 0;
 
   @override
-  Future<void> stop({bool userInitiated = true}) async => stops++;
+  Future<void> stop({bool userInitiated = true}) async {
+    stops++;
+    events?.add('stop');
+  }
+}
+
+class _RecordingSyncPlay extends Fake implements SyncPlayManager {
+  _RecordingSyncPlay(this.events);
+
+  final List<String> events;
+
+  @override
+  Future<void> leaveForSessionChange({bool notifyServer = true}) async {
+    events.add(notifyServer ? 'leave' : 'leave without request');
+  }
 }
 
 void main() {
@@ -396,5 +414,68 @@ void main() {
     await repo.destroyCurrentSession();
 
     expect(manager.stops, 1);
+  });
+
+  group('SyncPlay on a session change', () {
+    late List<String> events;
+
+    setUp(() {
+      events = [];
+      GetIt.instance.registerSingleton<SyncPlayManager>(
+        _RecordingSyncPlay(events),
+      );
+      GetIt.instance.registerSingleton<PlaybackManager>(
+        _RecordingManager(events),
+      );
+    });
+
+    tearDown(() => GetIt.instance.reset());
+
+    SessionRepository repo(_TestClientFactory clientFactory) =>
+        SessionRepository(
+          _TestAuthStore(
+            PrivateUser(
+              id: 'user-1',
+              name: 'kis',
+              serverId: 'server-1',
+              accessToken: 'token',
+              lastUsed: DateTime.utc(2026, 8, 21),
+            ),
+          ),
+          _TestAuthPrefs(),
+          _TestCredentialStore(),
+          clientFactory,
+          _TestSocketHandler(),
+          _TestServerRepository(
+            Server(
+              id: 'server-1',
+              name: 'Test',
+              address: 'https://server.test',
+              version: '10.11.0',
+              serverType: ServerType.jellyfin,
+              dateAdded: DateTime.utc(2026, 8, 21),
+            ),
+          ),
+          _TestUserRepository(),
+          _TestPluginSyncService(),
+        );
+
+    test('signing out leaves the group before stopping playback', () async {
+      await repo(_TestClientFactory()).destroyCurrentSession();
+
+      expect(events, ['leave', 'stop']);
+    });
+
+    test('a rejected token leaves the group without a request', () async {
+      final ok = await repo(_TestClientFactory()).switchCurrentSession(
+        serverId: 'server-1',
+        userId: 'user-1',
+        validateToken: true,
+      );
+
+      expect(ok, isFalse);
+      expect(events.last, 'stop');
+      expect(events[events.length - 2], 'leave without request');
+    });
   });
 }

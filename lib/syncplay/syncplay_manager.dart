@@ -102,6 +102,9 @@ class SyncPlayManager extends ChangeNotifier {
   @visibleForTesting
   DateTime Function() usersClock = DateTime.now;
 
+  @visibleForTesting
+  bool get driftCorrectionScheduled => _driftTimer?.isActive ?? false;
+
   final StreamController<SyncPlayUiEvent> _uiEventsController =
       StreamController<SyncPlayUiEvent>.broadcast();
 
@@ -111,6 +114,7 @@ class SyncPlayManager extends ChangeNotifier {
 
   String? _activeServerId;
   MediaServerClient? _currentClientRef;
+  int? _lastClockOffsetMs;
   String? _lastCommandKey;
   int _lastSyncPositionMs = 0;
   int _lastSyncTimeMs = 0;
@@ -289,6 +293,23 @@ class SyncPlayManager extends ChangeNotifier {
     if (_activeServerId == newId) return;
     _activeServerId = newId;
     _currentClientRef = client;
+    _forgetServer();
+  }
+
+  /// Forgets the outgoing server, then tells it this session left the group.
+  /// [notifyServer] is false when the server has already rejected the token.
+  Future<void> leaveForSessionChange({bool notifyServer = true}) async {
+    final api = _state.enabled && notifyServer ? _api : null;
+    _activeServerId = null;
+    _currentClientRef = null;
+    _forgetServer();
+    if (api == null) return;
+    try {
+      await api.leaveGroup().timeout(const Duration(seconds: 5));
+    } catch (_) {}
+  }
+
+  void _forgetServer() {
     _usersByName.clear();
     _usersLoaded = false;
     _usersLoading = false;
@@ -297,6 +318,7 @@ class SyncPlayManager extends ChangeNotifier {
     if (_state.enabled) {
       _resetState();
     }
+    _lastClockOffsetMs = null;
   }
 
   void _setLoading(bool value) {
@@ -357,8 +379,14 @@ class SyncPlayManager extends ChangeNotifier {
     _setLoading(true);
     _errorMessage = null;
     _createdEmptyGroup = withCurrentQueueSnapshot;
+    final generation = _usersGeneration;
     try {
       await api.createGroup(name);
+      if (generation != _usersGeneration) {
+        _createdEmptyGroup = false;
+        _setLoading(false);
+        return;
+      }
       _state.enabled = true;
       _startTimeSync();
       _startPingLoop();
@@ -386,8 +414,13 @@ class SyncPlayManager extends ChangeNotifier {
     if (api == null) return;
     _setLoading(true);
     _errorMessage = null;
+    final generation = _usersGeneration;
     try {
       await api.joinGroup(groupId);
+      if (generation != _usersGeneration) {
+        _setLoading(false);
+        return;
+      }
       _state.enabled = true;
       _startTimeSync();
       _startPingLoop();
@@ -416,6 +449,7 @@ class SyncPlayManager extends ChangeNotifier {
   void _resetState() {
     _state = SyncPlayState();
     _createdEmptyGroup = false;
+    _ignoreWaitEnabled = false;
     _stopTimeSync();
     _stopPingLoop();
     _stopPlaybackObservers();
@@ -440,13 +474,15 @@ class SyncPlayManager extends ChangeNotifier {
     final api = _api;
     if (api == null) return;
     _stopTimeSync();
-    final tsm = TimeSyncManager(api);
+    final tsm = TimeSyncManager(api, initialOffsetMs: _lastClockOffsetMs ?? 0);
     _timeSync = tsm;
     tsm.startSync();
   }
 
   void _stopTimeSync() {
-    _timeSync?.stopSync();
+    final tsm = _timeSync;
+    if (tsm != null && tsm.hasMeasurement) _lastClockOffsetMs = tsm.timeOffset;
+    tsm?.stopSync();
     _timeSync = null;
   }
 
@@ -479,6 +515,7 @@ class SyncPlayManager extends ChangeNotifier {
     _startTimeSync();
     _startPingLoop();
     _attachPlaybackObservers();
+    _scheduleDriftCorrection();
     // On web the tab is hidden whenever the user looks at another window,
     // including the device that is starting the video. Anything the group
     // did meanwhile that no command reaches us for is picked up here.
@@ -493,6 +530,7 @@ class SyncPlayManager extends ChangeNotifier {
   void handleRealtimeSessionInterrupted(String message) {
     _errorMessage = message;
     _resetState();
+    _lastClockOffsetMs = null;
   }
 
   Future<void> _refreshCurrentGroupStateAfterReconnect() async {
@@ -501,6 +539,7 @@ class SyncPlayManager extends ChangeNotifier {
     if (groupId == null || groupId.isEmpty || api == null) return;
     try {
       final group = await api.getGroup(groupId);
+      if (!_state.enabled || _state.groupId != groupId) return;
       _state.groupId = group.groupId;
       _state.groupName = group.groupName;
       _state.participants = group.participants;
@@ -511,6 +550,7 @@ class SyncPlayManager extends ChangeNotifier {
     } catch (_) {
       try {
         final groups = await api.getGroups();
+        if (!_state.enabled || _state.groupId != groupId) return;
         final match = groups.firstWhere(
           (g) => g.groupId == groupId,
           orElse: () => const SyncPlayGroupInfo(groupId: ''),
@@ -969,7 +1009,7 @@ class SyncPlayManager extends ChangeNotifier {
 
   void _handleSeek(SyncPlayCommand command) {
     _cancelScheduledAction();
-    final serverNow = _timeSync?.getServerTimeNow() ?? 0;
+    final serverNow = _timeSync?.getServerTimeNow() ?? command.whenUtcMs;
     final lateness = serverNow - command.whenUtcMs;
     final raw = SyncPlayUtils.ticksToMs(command.positionTicks);
     int adjusted = raw;
