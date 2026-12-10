@@ -137,6 +137,8 @@ bool isSeasonFinale(
 
   int? maxEpisodeIndex;
   for (final episode in seasonEpisodes) {
+    // An inlined special's numbers belong to the Specials season.
+    if (isSpecialEpisode(episode)) continue;
     final idx = episode.indexNumberEnd ?? episode.indexNumber;
     if (idx == null) continue;
     if (maxEpisodeIndex == null || idx > maxEpisodeIndex) {
