@@ -267,49 +267,73 @@ class _KidsGamesScreenState extends State<KidsGamesScreen> {
             _prefs.get(UserPreferences.focusColor).colorValue,
           );
           final expand = _prefs.get(UserPreferences.cardFocusExpansion);
-          return RequestInitialFocus(
-            targetNode: _firstGame,
-            child: GridView.builder(
-              padding: EdgeInsets.fromLTRB(
-                _KidsPage.sidePadding,
-                28,
-                _KidsPage.sidePadding,
-                40,
+          final gap = tv ? 40.0 : 24.0;
+          final cells = [
+            for (final entry in games)
+              RetroArtworkShape.cellFor(entry.boxartAspect),
+          ];
+          Widget card(int index) {
+            final entry = games[index];
+            return GamePosterCard(
+              imageUrl: _gamesApi!.thumbUrl(
+                libraryId: entry.libraryId,
+                gameId: entry.game.id,
               ),
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: width + (tv ? 40 : 24),
-                // The art, then a gap and two lines of title.
-                mainAxisExtent:
-                    width * RetroArtworkShape.portraitHeightRatio + 52,
-                mainAxisSpacing: tv ? 24 : 16,
-                crossAxisSpacing: tv ? 24 : 12,
+              title: entry.game.title,
+              fileName: entry.game.fileName,
+              seed: entry.game.id,
+              width: width * cells[index].width,
+              imageHeight: width * cells[index].height,
+              artworkSlotHeight: width * RetroArtworkShape.portraitHeightRatio,
+              focusNode: index == 0 ? _firstGame : null,
+              focusColor: focusColor,
+              cardFocusExpansion: expand,
+              suppressFocusGlow: AppColorScheme.edgeGlow,
+              onTap: () => context.push(
+                Destinations.gameDetailOf(entry.libraryId, entry.game.id),
               ),
-              itemCount: games.length,
-              itemBuilder: (context, index) {
-                final entry = games[index];
-                void open() => context.push(
-                  Destinations.gameDetailOf(entry.libraryId, entry.game.id),
-                );
-                return Align(
-                  alignment: Alignment.topCenter,
-                  child: GamePosterCard(
-                    imageUrl: _gamesApi!.thumbUrl(
-                      libraryId: entry.libraryId,
-                      gameId: entry.game.id,
-                    ),
-                    title: entry.game.title,
-                    fileName: entry.game.fileName,
-                    seed: entry.game.id,
-                    width: width,
-                    focusNode: index == 0 ? _firstGame : null,
-                    focusColor: focusColor,
-                    cardFocusExpansion: expand,
-                    suppressFocusGlow: AppColorScheme.edgeGlow,
-                    onTap: open,
+            );
+          }
+
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              // Covers keep their own shape, so each row takes as many as fit.
+              final room = constraints.maxWidth - _KidsPage.sidePadding * 2;
+              final rows = <List<int>>[];
+              var used = double.infinity;
+              for (var i = 0; i < games.length; i++) {
+                final cardWidth = width * cells[i].width;
+                if (used + gap + cardWidth > room) {
+                  rows.add([i]);
+                  used = cardWidth;
+                } else {
+                  rows.last.add(i);
+                  used += gap + cardWidth;
+                }
+              }
+              return RequestInitialFocus(
+                targetNode: _firstGame,
+                child: ListView.separated(
+                  padding: EdgeInsets.fromLTRB(
+                    _KidsPage.sidePadding,
+                    28,
+                    _KidsPage.sidePadding,
+                    40,
                   ),
-                );
-              },
-            ),
+                  itemCount: rows.length,
+                  separatorBuilder: (_, _) => SizedBox(height: tv ? 24 : 16),
+                  itemBuilder: (context, row) => Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final index in rows[row]) ...[
+                        if (index != rows[row].first) SizedBox(width: gap),
+                        card(index),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            },
           );
         },
       ),
@@ -347,9 +371,9 @@ class _KidsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tv = PlatformDetection.isTV;
+    final prefs = GetIt.instance<UserPreferences>();
     final topbar =
-        GetIt.instance<UserPreferences>().get(UserPreferences.navbarPosition) ==
-        NavbarPosition.top;
+        prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
     return Scaffold(
       backgroundColor: KidsColors.background,
       body: NavigationLayout(
@@ -357,6 +381,7 @@ class _KidsPage extends StatelessWidget {
         showBackButton: true,
         pinTopToolbar: true,
         child: SafeArea(
+          minimum: EdgeInsets.only(left: kidsNavRoom(context, prefs).left),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

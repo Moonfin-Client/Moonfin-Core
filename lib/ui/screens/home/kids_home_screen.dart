@@ -12,7 +12,6 @@ import '../../../data/models/home_row.dart';
 import '../../../data/services/row_data_source.dart';
 import '../../../data/utils/kids_shows.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/app_exit.dart';
 import '../../../util/item_watch_state.dart';
@@ -235,20 +234,13 @@ class _KidsHomeScreenState extends State<KidsHomeScreen> with RouteAware {
     BoxConstraints constraints,
   ) {
     final l10n = AppLocalizations.of(context);
-    final topbar =
-        _prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
-    // Room for the toolbar when it's on top.
-    final top = PlatformDetection.useMobileUi
-        ? 16.0
-        : topbar
-        ? 80.0
-        : 30.0;
+    final room = kidsNavRoom(context, _prefs);
     final bottom = bottomContentInset(context);
-    final w = constraints.maxWidth;
+    final w = constraints.maxWidth - room.left;
     final h = constraints.maxHeight;
     final wide = w > h;
     final k = wide
-        ? math.max(0.45, math.min(w / 1280, (h - top - bottom) / 600))
+        ? math.max(0.45, math.min(w / 1280, (h - room.top - bottom) / 600))
         : (w / 480).clamp(0.6, 1.3);
     final side = wide
         ? math.max(56 * k, (w - 1168 * k) / 2)
@@ -373,7 +365,12 @@ class _KidsHomeScreenState extends State<KidsHomeScreen> with RouteAware {
     }
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(side, top, side, 32 * k + bottom),
+      padding: EdgeInsets.fromLTRB(
+        room.left + side,
+        room.top,
+        side,
+        32 * k + bottom,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,

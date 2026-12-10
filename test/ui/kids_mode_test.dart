@@ -233,6 +233,37 @@ void main() {
     test('no game library means no games', () async {
       expect(await loadKidsGames(_FakeGames({}), const []), isEmpty);
     });
+
+    test('each cover keeps its box art shape when the server knows it', () async {
+      final withArt = _FakeGames(
+        {
+          'lib1': [game('g1', 'Tetris'), game('g2', 'Duck Hunt')],
+        },
+        manifests: {
+          'nes': const GameArtworkManifest(
+            generation: '1',
+            entries: [
+              GameArtworkManifestEntry(
+                gameId: 'g1',
+                artwork: {
+                  'boxart': GameArtworkDescriptor(
+                    state: 'thumbnailReady',
+                    width: 400,
+                    height: 300,
+                  ),
+                },
+              ),
+            ],
+          ),
+        },
+      );
+      final list = await loadKidsGames(withArt, const []);
+      expect({for (final g in list) g.game.id: g.boxartAspect}, {
+        'g1': 400 / 300,
+        'g2': null,
+      });
+      expect((await loadKidsGames(games, const [])).first.boxartAspect, isNull);
+    });
   });
 
   group('home sections', () {
@@ -929,9 +960,21 @@ class _FakeClient implements MediaServerClient {
 
 /// Game libraries by id. A null list is a library whose games fail to load.
 class _FakeGames implements GamesApi {
-  _FakeGames(this.libraries);
+  _FakeGames(this.libraries, {this.manifests = const {}});
 
   final Map<String, List<GameSummary>?> libraries;
+
+  /// Artwork manifests by system. Any other system has none, like an older
+  /// server.
+  final Map<String, GameArtworkManifest> manifests;
+
+  @override
+  Future<GameArtworkManifest?> getArtworkManifest(
+    String libraryId, {
+    required String systemId,
+    String? knownGeneration,
+    Object? cancellationOwner,
+  }) async => manifests[systemId] ?? (throw StateError('no manifest'));
 
   @override
   Future<List<GameLibrary>> getLibraries() async => [

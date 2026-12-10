@@ -3,9 +3,33 @@ import 'package:go_router/go_router.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../data/models/aggregated_item.dart';
+import '../../../preference/preference_constants.dart';
+import '../../../preference/user_preferences.dart';
+import '../../../util/platform_detection.dart';
 import '../../navigation/destinations.dart';
 import '../focus/focusable_wrapper.dart';
 import '../offline_aware_image.dart';
+import '../top_toolbar.dart';
+
+/// The room a Kids Mode screen leaves for the nav. A phone's top bar or
+/// sidebar button sits above the content, and a TV or desktop sidebar beside it.
+EdgeInsets kidsNavRoom(BuildContext context, UserPreferences prefs) {
+  final position = prefs.get(UserPreferences.navbarPosition);
+  if (PlatformDetection.useMobileUi) {
+    return EdgeInsets.only(
+      top: switch (position) {
+        NavbarPosition.top => TopToolbar.heightFor(context) + 16,
+        NavbarPosition.left => 64,
+        NavbarPosition.bottom => 16,
+      },
+    );
+  }
+  return switch (position) {
+    NavbarPosition.left => const EdgeInsets.only(top: 30, left: 72),
+    NavbarPosition.top => const EdgeInsets.only(top: 80),
+    NavbarPosition.bottom => const EdgeInsets.only(top: 30),
+  };
+}
 
 /// The night sky colors of the Kids Mode screens, the same in every theme.
 abstract final class KidsColors {

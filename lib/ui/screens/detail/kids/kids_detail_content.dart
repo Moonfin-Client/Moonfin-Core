@@ -11,10 +11,8 @@ import '../../../../data/models/aggregated_item.dart';
 import '../../../../data/utils/kids_shows.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/item_watch_state.dart';
-import '../../../../util/platform_detection.dart';
 import '../../../navigation/destinations.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/focus/focusable_wrapper.dart';
@@ -207,14 +205,7 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
         ? _seasonNode(season).requestFocus()
         : _rail.currentState?.requestFocusFromMemory();
 
-    final topbar =
-        widget.prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
-    // Room for the toolbar when it's on top.
-    final top = PlatformDetection.useMobileUi
-        ? 16.0
-        : topbar
-        ? 80.0
-        : 30.0;
+    final room = kidsNavRoom(context, widget.prefs);
     final bottom = bottomContentInset(context);
 
     return ColoredBox(
@@ -226,13 +217,13 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
             child: SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final w = constraints.maxWidth;
+                  final w = constraints.maxWidth - room.left;
                   final h = constraints.maxHeight;
                   final wide = w > h;
                   final k = math.max(
                     0.45,
                     wide
-                        ? math.min(w / 1280, (h - top - bottom) / 688)
+                        ? math.min(w / 1280, (h - room.top - bottom) / 688)
                         : w / 720,
                   );
                   final side = wide
@@ -288,8 +279,8 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
 
                   return SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(
-                      side,
-                      top,
+                      room.left + side,
+                      room.top,
                       side,
                       32 * k + bottom,
                     ),
