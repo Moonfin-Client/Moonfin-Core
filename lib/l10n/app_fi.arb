@@ -21226,5 +21226,180 @@
     "notificationChannelWatchParty": "Watch parties",
     "@notificationChannelWatchParty": {
         "description": "Android notification channel for watch party alerts"
+    },
+    "kidsModeNoPin": "Tässä laitteessa ei ole Lasten tila PIN-koodia, joten Lasten tila pysyy päällä. Sovelluksen tietojen tyhjentäminen sammuttaa sen.",
+    "@kidsModeNoPin": {
+        "description": "Shown when Exit Kids Mode is picked but no PIN was ever saved on this device"
+    },
+    "kidsShowsTitle": "Omat ohjelmani",
+    "@kidsShowsTitle": {
+        "description": "Kids Mode Home tile and the title of its screen, which shows every allowed show as a big round picture. Written for a young child"
+    },
+    "kidsShowsSayIt": "Sano se",
+    "@kidsShowsSayIt": {
+        "description": "Kids Mode button that starts voice search. Written for a young child"
+    },
+    "kidsShowsSpellIt": "Tavaa se",
+    "@kidsShowsSpellIt": {
+        "description": "Kids Mode button that opens a big A to Z letter pad for spelling the name of a show or movie. Written for a young child"
+    },
+    "kidsShowsEmpty": "Täällä ei ole vielä esityksiä",
+    "@kidsShowsEmpty": {
+        "description": "Shown on the Kids Mode My Shows screen when there are no shows to show"
+    },
+    "kidsSpellPickLetter": "Valitse kirjain",
+    "@kidsSpellPickLetter": {
+        "description": "Hint in the empty box above the Kids Mode letter pad, before any letter is picked. Written for a young child"
+    },
+    "kidsSpellNoMatch": "Ei mitään nimeltä “{letters}”",
+    "@kidsSpellNoMatch": {
+        "description": "Shown on the Kids Mode letter pad when no show or movie matches the picked letters. {letters} is what the child spelled, like BXQ. Written for a young child",
+        "placeholders": {
+            "letters": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsSpellTryAnother": "Kokeile toista kirjainta tai valitse jokin näistä",
+    "@kidsSpellTryAnother": {
+        "description": "Shown under the no-match line on the Kids Mode letter pad, above a few favorite shows. Written for a young child"
+    },
+    "kidsMoviesTitle": "Omat elokuvat",
+    "@kidsMoviesTitle": {
+        "description": "Kids Mode Home tile and the title of its screen, which shows every allowed movie as a big round picture. Written for a young child"
+    },
+    "kidsMoviesEmpty": "Täällä ei ole vielä elokuvia",
+    "@kidsMoviesEmpty": {
+        "description": "Shown on the Kids Mode My Movies screen when there are no movies to show"
+    },
+    "kidsGamesTitle": "Omat pelini",
+    "@kidsGamesTitle": {
+        "description": "Kids Mode Home tile and the title of its screen, which shows the retro games the child may play. Written for a young child"
+    },
+    "kidsGamesEmpty": "Täällä ei ole vielä pelejä",
+    "@kidsGamesEmpty": {
+        "description": "Shown on the Kids Mode My Games screen when there are no games to show"
+    },
+    "kidsHomeGreeting": "Hei, {name}!",
+    "@kidsHomeGreeting": {
+        "description": "Greeting at the top of Kids Mode Home. {name} is the profile's name. Written for a young child",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAsk": "Kysy {names}",
+    "@kidsModeAsk": {
+        "description": "Kids Mode entry that asks grown-ups to turn Kids Mode off. {names} is a list of titles like Mom or Dad. Written for a young child",
+        "placeholders": {
+            "names": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskSubtitle": "Lähettää heille viestin, jossa kehotetaan poistamaan lastentila käytöstä",
+    "@kidsModeAskSubtitle": {
+        "description": "Explanation under the Ask entry in Kids Mode"
+    },
+    "kidsModeAskOr": "{first} tai {last}",
+    "@kidsModeAskOr": {
+        "description": "Joins the last grown-up title onto the list in Ask Mom or Dad. {first} is one title or a comma separated list of them, {last} is the final title",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "last": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskWaiting": "Odotetaan {names}:n vastausta",
+    "@kidsModeAskWaiting": {
+        "description": "Shown while Kids Mode waits on a grown-up's answer. {names} is a list of titles like Mom or Dad. Written for a young child",
+        "placeholders": {
+            "names": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskYes": "{title} sanoi kyllä",
+    "@kidsModeAskYes": {
+        "description": "Shown when a grown-up approves leaving Kids Mode. {title} is what the child calls them, like Mom. Written for a young child",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskNo": "{title} sanoi: Ei nyt",
+    "@kidsModeAskNo": {
+        "description": "Shown when a grown-up denies leaving Kids Mode. {title} is what the child calls them, like Dad. Written for a young child",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskEnded": "Kukaan ei vastannut. Voit kysyä uudelleen myöhemmin.",
+    "@kidsModeAskEnded": {
+        "description": "Shown when an ask to leave Kids Mode ran out without an answer. Written for a young child"
+    },
+    "kidsModeAskFailed": "Viesti ei mennyt perille. Yritä uudelleen.",
+    "@kidsModeAskFailed": {
+        "description": "Shown when the ask to leave Kids Mode couldn't reach the server. Written for a young child"
+    },
+    "kidsAskTitle": "{name} haluaa poistua lastentilasta",
+    "@kidsAskTitle": {
+        "description": "Heading on a grown-up's device when a child asks to leave Kids Mode. {name} is the child's user name",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskBody": "Hyväksyminen poistaa lasten tilan käytöstä laitteessa, jota {name} käyttää.",
+    "@kidsAskBody": {
+        "description": "Explanation on a grown-up's device under the ask to leave Kids Mode. {name} is the child's user name",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskApproved": "Lastentila kytkeytyy pois päältä käyttäjälle {name}",
+    "@kidsAskApproved": {
+        "description": "Shown on a grown-up's device after approving a child's ask. {name} is the child's user name",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskDenied": "Lastentila pysyy päällä {name}:n kohdalla",
+    "@kidsAskDenied": {
+        "description": "Shown on a grown-up's device after denying a child's ask. {name} is the child's user name",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskAlreadyAnswered": "{title} on jo vastattu",
+    "@kidsAskAlreadyAnswered": {
+        "description": "Shown when another grown-up answered the ask first. {title} is what the child calls them, like Mom",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskGone": "Tämä pyyntö on päättynyt",
+    "@kidsAskGone": {
+        "description": "Shown when a child's ask to leave Kids Mode expired or can't be found"
+    },
+    "kidsAskInKidsMode": "Tämä laite on lasten tilassa, joten aikuisen on vastattava omalla laitteellaan.",
+    "@kidsAskInKidsMode": {
+        "description": "Shown instead of Approve and Deny when the device that opened a child's ask is itself in Kids Mode"
     }
 }
