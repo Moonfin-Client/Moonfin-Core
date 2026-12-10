@@ -8,7 +8,11 @@
 #   scripts/test-bundled.sh                      every test file under test/
 #   scripts/test-bundled.sh test/ui/a_test.dart  just these files
 #
-# With --json DIR NAME first, as CI runs it, the JSON reports go to
+# With --alone-since REF, the test files added or changed since REF (git ref,
+# working tree and new files included) run on their own rather than in a bundle, so a new
+# test can't pass only because another file set something up first.
+#
+# With --json DIR NAME, as CI runs it, the JSON reports go to
 # DIR/NAME.jsonl (the bundled run, without the files that ran again),
 # DIR/NAME-solo.jsonl (the files that are never bundled) and
 # DIR/NAME-own.jsonl (the files that ran again), and nothing is printed but
@@ -18,18 +22,30 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: $0 [--json DIR NAME] [test files...]" >&2
+  echo "usage: $0 [--alone-since REF] [--json DIR NAME] [test files...]" >&2
   exit 2
 }
 
 json_dir=""
 name="tests"
-if [ "${1:-}" = "--json" ]; then
-  [ $# -ge 3 ] || usage
-  json_dir=$(cd "$2" && pwd)
-  name=$3
-  shift 3
-fi
+since=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --json)
+      [ $# -ge 3 ] || usage
+      json_dir=$(cd "$2" && pwd)
+      name=$3
+      shift 3
+      ;;
+    --alone-since)
+      [ $# -ge 2 ] || usage
+      since=$2
+      shift 2
+      ;;
+    --*) usage ;;
+    *) break ;;
+  esac
+done
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
@@ -61,8 +77,16 @@ read_list() {
   while IFS= read -r line; do list+=("$line"); done < "$1"
 }
 
+alone=()
+if [ -n "$since" ]; then
+  { git diff --name-only --diff-filter=AMR "$since" -- 'test/*_test.dart'
+    git ls-files --others --exclude-standard -- 'test/*_test.dart'; } > "$work/alone.txt"
+  read_list "$work/alone.txt"
+  for f in ${list[@]+"${list[@]}"}; do alone+=(--alone "$f"); done
+fi
+
 read_list "$work/files.txt"
-python3 scripts/ci/bundle_tests.py --dir "$bundles_rel" write "${list[@]}" > "$work/paths.txt"
+python3 scripts/ci/bundle_tests.py --dir "$bundles_rel" write ${alone[@]+"${alone[@]}"} "${list[@]}" > "$work/paths.txt"
 read_list "$work/paths.txt"
 paths=(${list[@]+"${list[@]}"})
 read_list "$bundles_rel/solo.txt"

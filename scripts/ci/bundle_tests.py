@@ -9,7 +9,9 @@ per file. flutter test still runs the bundles in parallel.
 
 Each file used to have a process to itself. A bundle puts back what files
 commonly leave behind (see PRELUDE), but a file can still depend on a static
-another file set first. So a bundled file that fails runs again on its own,
+another file set first. The test binding can't be put back, so files that set
+it up and files that don't go in separate bundles, and a file that uses the
+binding without setting it up fails as it would on its own. So a bundled file that fails runs again on its own,
 and that run's result is the one that counts:
 
     mapfile -t paths < <(python3 scripts/ci/bundle_tests.py write test/a_test.dart ...)
@@ -24,7 +26,9 @@ under it that --dir names, and prints their paths. The files that aren't
 bundled are listed in solo.txt there,
 for a flutter test of their own. A file isn't bundled when needs_own_process in
 changed_lines_coverage.py says so (it bundles the coverage run the same way),
-which includes a file with a line starting "// Needs its own test process".
+which includes a file with a line starting "// Needs its own test process",
+or when it is given with --alone, as CI does for the files a pull request
+adds or changes, so a new file can't pass only because of another's state.
 
 failed prints the bundled files to run again: a file with a failing test,
 and a file that never got to its own tearDownAll, because its bundle didn't
@@ -63,6 +67,8 @@ def main():
     w = sub.add_parser('write', help='write the bundles and print what to run')
     w.add_argument('--bundles', type=int, default=os.cpu_count() or 1,
                    help='how many bundles to write (default: the CPU count)')
+    w.add_argument('--alone', action='append', default=[], metavar='FILE',
+                   help='a test file to run on its own rather than in a bundle')
     w.add_argument('files', nargs='+', help='test files, relative to the repo root')
     f = sub.add_parser('failed', help='print the bundled files to run again')
     f.add_argument('jsonl', help="the bundled run's flutter test --reporter json output")
@@ -76,7 +82,7 @@ def main():
         sys.exit(f'--dir must be {BUNDLES_DIR} or a folder in it: {args.dir}')
 
     if args.command == 'write':
-        write(args.files, args.bundles)
+        write(args.files, args.bundles, args.alone)
     elif args.command == 'failed':
         again = failed_files(args.jsonl)
         if again:
@@ -85,8 +91,9 @@ def main():
         sys.exit(settle(args.jsonl, args.exit_code, set(args.files)))
 
 
-def write(files, bundles):
+def write(files, bundles, alone=()):
     files = sorted({os.path.normpath(f).replace(os.sep, '/') for f in files})
+    alone = {os.path.normpath(f).replace(os.sep, '/') for f in alone}
     for f in files:
         if not (f.startswith('test/') and f.endswith('_test.dart')):
             sys.exit(f'Not a test file under test/: {f}')
@@ -96,21 +103,29 @@ def write(files, bundles):
             sys.exit(f'No such file: {f}')
 
     texts = {f: open(f, encoding='utf-8').read() for f in files}
-    solo = [f for f in files if needs_own_process(texts[f])]
+    solo = [f for f in files if f in alone or needs_own_process(texts[f])]
     bundled = [f for f in files if f not in solo]
+    binding = [f for f in bundled if BINDING.search(texts[f])]
+    plain = [f for f in bundled if f not in binding]
 
     shutil.rmtree(OUT_DIR, ignore_errors=True)
     os.makedirs(OUT_DIR)
     manifest = {}
+    # The bundles shared by file count, at least one for each kind there is.
     count = max(1, min(bundles, len(bundled)))
-    for n in range(count if bundled else 0):
-        # Every count-th file, so each bundle gets a mix of folders rather
-        # than one bundle getting all of a slow folder.
-        group = bundled[n::count]
-        path = f'{OUT_DIR}/bundle_{n}_test.dart'
-        with open(path, 'w', encoding='utf-8') as out:
-            out.write(render(group, texts))
-        manifest[path] = group
+    plain_count = min(len(plain), max(1, round(count * len(plain) / len(bundled)))) if plain else 0
+    if binding and count > 1:
+        plain_count = min(plain_count, count - 1)
+    for kind, group_files, n_groups in (('plain', plain, plain_count),
+                                        ('widgets', binding, max(1, count - plain_count))):
+        for n in range(n_groups if group_files else 0):
+            # Every n_groups-th file, so each bundle gets a mix of folders
+            # rather than one bundle getting all of a slow folder.
+            group = group_files[n::n_groups]
+            path = f'{OUT_DIR}/{kind}_{n}_test.dart'
+            with open(path, 'w', encoding='utf-8') as out:
+                out.write(render(group, texts))
+            manifest[path] = group
     with open(f'{OUT_DIR}/manifest.json', 'w', encoding='utf-8') as out:
         json.dump(manifest, out, indent=1)
     with open(f'{OUT_DIR}/solo.txt', 'w', encoding='utf-8') as out:

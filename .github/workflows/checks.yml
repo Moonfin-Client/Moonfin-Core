@@ -99,6 +99,8 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
 
       - name: Run analyzer and tests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
           mkdir -p /tmp/test-results
           status=0
@@ -144,7 +146,14 @@ jobs:
               # The shard's files run in a few bundles, each compiled once
               # rather than once per file. A file that fails in a bundle runs
               # again on its own, and that run's result is the one counted.
-              scripts/test-bundled.sh --json /tmp/test-results "$suite" "${files[@]}" || status=1
+              # The test files the pull request adds or changes run on their
+              # own from the start, so a new test can't pass only because
+              # another file in its bundle set something up.
+              alone=()
+              if [ -n "$BASE_SHA" ] && git fetch --quiet --depth=1 origin "$BASE_SHA"; then
+                alone=(--alone-since "$BASE_SHA")
+              fi
+              scripts/test-bundled.sh ${alone[@]+"${alone[@]}"} --json /tmp/test-results "$suite" "${files[@]}" || status=1
               ;;
             kotlin)
               # gradlew is gitignored, and only a Flutter build writes it.
