@@ -287,7 +287,7 @@ void main() {
       expect(prefs.get(UserPreferences.customThemeId), 'picked_theme');
       expect(messages.gate.isCompleted, isFalse);
       messages.gate.complete();
-      await sync;
+      expect(await sync, isTrue);
     });
 
     test('and the settings are dropped when the account changes meanwhile',
@@ -303,8 +303,9 @@ void main() {
       }
 
       service.resetState();
-      await sync;
 
+      // False, so the post-login steps leave the next account alone too.
+      expect(await sync, isFalse);
       expect(messages.calls, 0);
       expect(prefs.get(UserPreferences.customThemeId), isEmpty);
     });

@@ -536,7 +536,10 @@ class SessionRepository {
       );
     }
 
-    await _pluginSyncService.syncOnLogin(client, serverId: serverId);
+    // An account switch during the sync leaves the rest to the next account.
+    if (!await _pluginSyncService.syncOnLogin(client, serverId: serverId)) {
+      return;
+    }
 
     // Register the FCM token now that a session exists. This is where Firebase
     // first starts, and only when the plugin can deliver push.

@@ -665,7 +665,9 @@ class PluginSyncService extends ChangeNotifier {
     return true;
   }
 
-  Future<void> syncOnLogin(MediaServerClient client, {String? serverId}) async {
+  /// False when an account switch left this sync behind, so the caller
+  /// leaves the next account alone too.
+  Future<bool> syncOnLogin(MediaServerClient client, {String? serverId}) async {
     _readingProfileOnSignIn = true;
     // An account switch during the reads below resets the state, and this
     // sync then leaves the next account alone.
@@ -678,7 +680,7 @@ class PluginSyncService extends ChangeNotifier {
       await _hydrateCachedThemes(client, serverId: serverId);
 
       final availability = await _refreshAvailabilityStatus(client);
-      if (session != _syncSession) return;
+      if (session != _syncSession) return false;
       if (availability == _PluginAvailabilityStatus.available) {
         _syncRetryCount = 0;
       }
@@ -708,12 +710,13 @@ class PluginSyncService extends ChangeNotifier {
             profile,
             serverId: serverId,
           );
-          if (session != _syncSession) return;
+          if (session != _syncSession) return false;
           if (resolved != null) {
             await _applyServerSettings(client, profile, resolved);
           }
-          if (session != _syncSession) return;
+          if (session != _syncSession) return false;
           await _messages?.refresh(client, serverId: serverId);
+          if (session != _syncSession) return false;
 
           unawaited(_startSettingsStream(client));
         } else if (!_prefs.get(UserPreferences.pluginSyncEnabled) ||
@@ -724,19 +727,19 @@ class PluginSyncService extends ChangeNotifier {
         if (availability == _PluginAvailabilityStatus.unknown) {
           retrying = _scheduleSyncRetry(client, serverId: serverId);
         }
-        return;
+        return true;
       }
 
       if (availability == _PluginAvailabilityStatus.unknown) {
         retrying = _scheduleSyncRetry(client, serverId: serverId);
-        return;
+        return true;
       }
 
       if (availability != _PluginAvailabilityStatus.available) {
         await _prefs.set(syncInitializedPref, true);
         await _applyFallbackHomeRows();
         await _carryTvDownloadOptIn(client);
-        return;
+        return true;
       }
 
       final profile = syncProfile;
@@ -745,26 +748,30 @@ class PluginSyncService extends ChangeNotifier {
         profile,
         serverId: serverId,
       );
-      if (session != _syncSession) return;
+      if (session != _syncSession) return false;
       if (resolved == null) {
         await _messages?.refresh(client, serverId: serverId);
-        return;
+        return true;
       }
 
       await _prefs.set(UserPreferences.pluginSyncEnabled, true);
 
       await _applyServerSettings(client, profile, resolved);
-      if (session != _syncSession) return;
+      if (session != _syncSession) return false;
       await _prefs.set(syncInitializedPref, true);
       await _messages?.refresh(client, serverId: serverId);
+      if (session != _syncSession) return false;
       unawaited(_startSettingsStream(client));
+      return true;
     } catch (_) {
       // A sync left behind by an account switch leaves the next one alone.
       if (session == _syncSession) {
         resetState();
         // Its own reset, so the wait below still ends as before.
         session = _syncSession;
+        return true;
       }
+      return false;
     } finally {
       if (session == _syncSession) {
         _readingProfileOnSignIn = false;

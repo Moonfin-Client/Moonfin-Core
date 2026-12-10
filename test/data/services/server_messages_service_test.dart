@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -19,6 +20,11 @@ class _MessagesAdapter implements HttpClientAdapter {
   int status = 200;
   int calls = 0;
 
+  /// Set to hold the next request's answer until [held] completes. The
+  /// answer is the one in place when the request came in.
+  bool holdNext = false;
+  final held = <Completer<void>>[];
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -26,6 +32,14 @@ class _MessagesAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     calls++;
+    final status = this.status;
+    final items = this.items;
+    if (holdNext) {
+      holdNext = false;
+      final gate = Completer<void>();
+      held.add(gate);
+      await gate.future;
+    }
     if (status != 200) {
       return ResponseBody.fromString('', status);
     }
@@ -186,6 +200,44 @@ void main() {
     await service.refresh(client);
 
     expect(service.messages, hasLength(1));
+  });
+
+  test('a push refresh that fails during sign-in keeps the sign-in fetch', () async {
+    adapter.items = [_message('a')];
+    adapter.holdNext = true;
+    final signIn = service.refresh(client, serverId: 'srv1');
+    await pumpEventQueue();
+
+    adapter.status = 500;
+    adapter.holdNext = true;
+    final push = service.refresh(client);
+    await pumpEventQueue();
+
+    for (final gate in adapter.held) {
+      gate.complete();
+    }
+    await Future.wait([signIn, push]);
+
+    expect(service.messages.map((m) => m.id), ['a']);
+  });
+
+  test('a refresh from before a switch away and back is dropped', () async {
+    adapter.items = [_message('old')];
+    adapter.holdNext = true;
+    final first = service.refresh(client);
+    await pumpEventQueue();
+
+    await store.setString('pref_last_user_id', 'user2');
+    adapter.items = [_message('other')];
+    await service.refresh(client);
+    await store.setString('pref_last_user_id', 'user1');
+    adapter.items = [_message('new')];
+    await service.refresh(client);
+
+    adapter.held.single.complete();
+    await first;
+
+    expect(service.messages.map((m) => m.id), ['new']);
   });
 
   test('clear forgets everything so the next user starts fresh', () async {
