@@ -611,7 +611,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appIcon => 'App Icon';
 
   @override
-  String get appIconClassic => 'Classic';
+  String get appIconClassic => 'Классический';
 
   @override
   String get appIconDeepSea => 'Deep Sea';
@@ -620,7 +620,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appIconPearl => 'Pearl';
 
   @override
-  String get appIconAurora => 'Aurora';
+  String get appIconAurora => 'Северное сияние';
 
   @override
   String get appIconDusk => 'Dusk';
@@ -6196,7 +6196,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get seerrPushDeviceNotRegistered => 'Не зарегистрировано';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => 'Уведомления';
 
   @override
   String get notificationsSettingsSubtitle =>
@@ -6207,10 +6207,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Choose which request, issue, and library alerts you get';
 
   @override
-  String get notificationsLibrarySection => 'Library';
+  String get notificationsLibrarySection => 'Библиотека';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Новые эпизоды';
 
   @override
   String get notificationsNewEpisodesDescription =>
@@ -6223,14 +6223,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationsNewEpisodesWatching => 'Only shows I watch';
 
   @override
-  String get notificationsRecordings => 'Recordings';
+  String get notificationsRecordings => 'Записи';
 
   @override
   String get notificationsRecordingsSubtitle =>
       'When a recording you scheduled finishes or fails';
 
   @override
-  String get notificationsOtherSection => 'Other';
+  String get notificationsOtherSection => 'Другой';
 
   @override
   String get quietHours => 'Quiet Hours';
@@ -6321,7 +6321,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'In-app notification sent. No devices are registered for push.';
 
   @override
-  String get notificationChannelGeneral => 'General';
+  String get notificationChannelGeneral => 'Общие';
 
   @override
   String get notificationChannelRequests => 'New requests';
@@ -6330,7 +6330,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationChannelRequestUpdates => 'Request updates';
 
   @override
-  String get notificationChannelIssues => 'Issues';
+  String get notificationChannelIssues => 'Проблемы';
 
   @override
   String get notificationChannelNewMedia => 'New media';
@@ -6345,7 +6345,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationChannelWatchParty => 'Watch parties';
 
   @override
-  String get notificationChannelRecordings => 'Recordings';
+  String get notificationChannelRecordings => 'Записи';
 
   @override
   String loggedInAs(String username) {

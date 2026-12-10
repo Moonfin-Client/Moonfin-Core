@@ -574,7 +574,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appIcon => 'App Icon';
 
   @override
-  String get appIconClassic => 'Classic';
+  String get appIconClassic => '经典';
 
   @override
   String get appIconDeepSea => 'Deep Sea';
@@ -583,7 +583,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appIconPearl => 'Pearl';
 
   @override
-  String get appIconAurora => 'Aurora';
+  String get appIconAurora => '极光';
 
   @override
   String get appIconDusk => 'Dusk';
@@ -5911,7 +5911,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get seerrPushDeviceNotRegistered => '未注册';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => '通知';
 
   @override
   String get notificationsSettingsSubtitle =>
@@ -5922,10 +5922,10 @@ class AppLocalizationsZh extends AppLocalizations {
       'Choose which request, issue, and library alerts you get';
 
   @override
-  String get notificationsLibrarySection => 'Library';
+  String get notificationsLibrarySection => '媒体库';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => '新单集';
 
   @override
   String get notificationsNewEpisodesDescription =>
@@ -5938,14 +5938,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationsNewEpisodesWatching => 'Only shows I watch';
 
   @override
-  String get notificationsRecordings => 'Recordings';
+  String get notificationsRecordings => '录制内容';
 
   @override
   String get notificationsRecordingsSubtitle =>
       'When a recording you scheduled finishes or fails';
 
   @override
-  String get notificationsOtherSection => 'Other';
+  String get notificationsOtherSection => '其他';
 
   @override
   String get quietHours => 'Quiet Hours';
@@ -5955,7 +5955,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'Hold phone notifications and send one summary when they end';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => '开始于';
 
   @override
   String get quietHoursEnd => 'Ends';
@@ -6036,7 +6036,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'In-app notification sent. No devices are registered for push.';
 
   @override
-  String get notificationChannelGeneral => 'General';
+  String get notificationChannelGeneral => '常规';
 
   @override
   String get notificationChannelRequests => 'New requests';
@@ -6045,7 +6045,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationChannelRequestUpdates => 'Request updates';
 
   @override
-  String get notificationChannelIssues => 'Issues';
+  String get notificationChannelIssues => '媒体问题反馈';
 
   @override
   String get notificationChannelNewMedia => 'New media';
@@ -6060,7 +6060,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationChannelWatchParty => 'Watch parties';
 
   @override
-  String get notificationChannelRecordings => 'Recordings';
+  String get notificationChannelRecordings => '录制内容';
 
   @override
   String loggedInAs(String username) {
@@ -19583,6 +19583,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '「自動」會依您的裝置調整。選擇「Apple」或「Material」可指定外觀。';
 
   @override
+  String get appIconClassic => '經典';
+
+  @override
   String get interfaceStyleAutomatic => '自動';
 
   @override
@@ -22942,6 +22945,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get seerrNotifyIssuesSubtitle => '新問題、回覆與解決結果';
+
+  @override
+  String get notificationsTitle => '通知';
+
+  @override
+  String get notificationsLibrarySection => '媒體庫';
+
+  @override
+  String get notificationsRecordings => '錄影內容';
+
+  @override
+  String get notificationsOtherSection => '其他';
+
+  @override
+  String get notificationChannelGeneral => '一般';
+
+  @override
+  String get notificationChannelIssues => '問題';
+
+  @override
+  String get notificationChannelRecordings => '錄影內容';
 
   @override
   String loggedInAs(String username) {

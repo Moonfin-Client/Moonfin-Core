@@ -579,47 +579,47 @@ class AppLocalizationsDe extends AppLocalizations {
       '„Automatisch“ passt sich deinem Gerät an. Wähle Apple oder Material, um einen bestimmten Stil zu erzwingen.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'App-Symbol';
 
   @override
-  String get appIconClassic => 'Classic';
+  String get appIconClassic => 'Klassisch';
 
   @override
-  String get appIconDeepSea => 'Deep Sea';
+  String get appIconDeepSea => 'Tiefsee';
 
   @override
-  String get appIconPearl => 'Pearl';
+  String get appIconPearl => 'Perle';
 
   @override
   String get appIconAurora => 'Aurora';
 
   @override
-  String get appIconDusk => 'Dusk';
+  String get appIconDusk => 'Abenddämmerung';
 
   @override
-  String get appIconEmber => 'Ember';
+  String get appIconEmber => 'Glut';
 
   @override
-  String get appIconLagoon => 'Lagoon';
+  String get appIconLagoon => 'Lagune';
 
   @override
-  String get appIconGilded => 'Gilded';
+  String get appIconGilded => 'Vergoldet';
 
   @override
   String get appIconNeon => 'Neon';
 
   @override
-  String get appIconGraphite => 'Graphite';
+  String get appIconGraphite => 'Graphit';
 
   @override
-  String get appIconBlossom => 'Blossom';
+  String get appIconBlossom => 'Blüte';
 
   @override
-  String get appIconStarlight => 'Starlight';
+  String get appIconStarlight => 'Sternenlicht';
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'Moonfin wird geschlossen, um das Symbol zu ändern. Öffne die App danach über das neue Symbol.';
 
   @override
   String get interfaceStyleAutomatic => 'Automatisch';
@@ -6231,7 +6231,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get seerrPushDeviceNotRegistered => 'Nicht registriert';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => 'Benachrichtigungen';
 
   @override
   String get notificationsSettingsSubtitle =>
@@ -6242,10 +6242,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Choose which request, issue, and library alerts you get';
 
   @override
-  String get notificationsLibrarySection => 'Library';
+  String get notificationsLibrarySection => 'Bibliothek';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Neue Episoden';
 
   @override
   String get notificationsNewEpisodesDescription =>
@@ -6258,14 +6258,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notificationsNewEpisodesWatching => 'Only shows I watch';
 
   @override
-  String get notificationsRecordings => 'Recordings';
+  String get notificationsRecordings => 'Aufnahmen';
 
   @override
   String get notificationsRecordingsSubtitle =>
       'When a recording you scheduled finishes or fails';
 
   @override
-  String get notificationsOtherSection => 'Other';
+  String get notificationsOtherSection => 'Sonstige';
 
   @override
   String get quietHours => 'Quiet Hours';
@@ -6275,7 +6275,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hold phone notifications and send one summary when they end';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Beginnt';
 
   @override
   String get quietHoursEnd => 'Ends';
@@ -6356,7 +6356,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'In-app notification sent. No devices are registered for push.';
 
   @override
-  String get notificationChannelGeneral => 'General';
+  String get notificationChannelGeneral => 'Allgemein';
 
   @override
   String get notificationChannelRequests => 'New requests';
@@ -6365,7 +6365,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notificationChannelRequestUpdates => 'Request updates';
 
   @override
-  String get notificationChannelIssues => 'Issues';
+  String get notificationChannelIssues => 'Probleme';
 
   @override
   String get notificationChannelNewMedia => 'New media';
@@ -6380,7 +6380,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notificationChannelWatchParty => 'Watch parties';
 
   @override
-  String get notificationChannelRecordings => 'Recordings';
+  String get notificationChannelRecordings => 'Aufnahmen';
 
   @override
   String loggedInAs(String username) {

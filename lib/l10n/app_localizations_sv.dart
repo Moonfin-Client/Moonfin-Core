@@ -582,7 +582,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get appIcon => 'App Icon';
 
   @override
-  String get appIconClassic => 'Classic';
+  String get appIconClassic => 'Klassisk';
 
   @override
   String get appIconDeepSea => 'Deep Sea';
@@ -6139,7 +6139,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get seerrPushDeviceNotRegistered => 'Inte registrerad';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => 'Aviseringar';
 
   @override
   String get notificationsSettingsSubtitle =>
@@ -6150,10 +6150,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Choose which request, issue, and library alerts you get';
 
   @override
-  String get notificationsLibrarySection => 'Library';
+  String get notificationsLibrarySection => 'Bibliotek';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Nya avsnitt';
 
   @override
   String get notificationsNewEpisodesDescription =>
@@ -6166,14 +6166,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get notificationsNewEpisodesWatching => 'Only shows I watch';
 
   @override
-  String get notificationsRecordings => 'Recordings';
+  String get notificationsRecordings => 'Inspelningar';
 
   @override
   String get notificationsRecordingsSubtitle =>
       'When a recording you scheduled finishes or fails';
 
   @override
-  String get notificationsOtherSection => 'Other';
+  String get notificationsOtherSection => 'Övrigt';
 
   @override
   String get quietHours => 'Quiet Hours';
@@ -6183,7 +6183,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Hold phone notifications and send one summary when they end';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Börjar';
 
   @override
   String get quietHoursEnd => 'Ends';
@@ -6264,7 +6264,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'In-app notification sent. No devices are registered for push.';
 
   @override
-  String get notificationChannelGeneral => 'General';
+  String get notificationChannelGeneral => 'Allmänt';
 
   @override
   String get notificationChannelRequests => 'New requests';
@@ -6273,7 +6273,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get notificationChannelRequestUpdates => 'Request updates';
 
   @override
-  String get notificationChannelIssues => 'Issues';
+  String get notificationChannelIssues => 'Problem';
 
   @override
   String get notificationChannelNewMedia => 'New media';
@@ -6288,7 +6288,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get notificationChannelWatchParty => 'Watch parties';
 
   @override
-  String get notificationChannelRecordings => 'Recordings';
+  String get notificationChannelRecordings => 'Inspelningar';
 
   @override
   String loggedInAs(String username) {

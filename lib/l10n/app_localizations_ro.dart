@@ -596,7 +596,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get appIcon => 'App Icon';
 
   @override
-  String get appIconClassic => 'Classic';
+  String get appIconClassic => 'Clasic';
 
   @override
   String get appIconDeepSea => 'Deep Sea';
@@ -6169,7 +6169,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get seerrPushDeviceNotRegistered => 'Not registered';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => 'Notificări';
 
   @override
   String get notificationsSettingsSubtitle =>
@@ -6180,7 +6180,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Choose which request, issue, and library alerts you get';
 
   @override
-  String get notificationsLibrarySection => 'Library';
+  String get notificationsLibrarySection => 'Bibliotecă';
 
   @override
   String get notificationsNewEpisodes => 'New Episodes';
@@ -6196,14 +6196,14 @@ class AppLocalizationsRo extends AppLocalizations {
   String get notificationsNewEpisodesWatching => 'Only shows I watch';
 
   @override
-  String get notificationsRecordings => 'Recordings';
+  String get notificationsRecordings => 'Înregistrări';
 
   @override
   String get notificationsRecordingsSubtitle =>
       'When a recording you scheduled finishes or fails';
 
   @override
-  String get notificationsOtherSection => 'Other';
+  String get notificationsOtherSection => 'Altele';
 
   @override
   String get quietHours => 'Quiet Hours';
@@ -6303,7 +6303,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get notificationChannelRequestUpdates => 'Request updates';
 
   @override
-  String get notificationChannelIssues => 'Issues';
+  String get notificationChannelIssues => 'Probleme';
 
   @override
   String get notificationChannelNewMedia => 'New media';
@@ -6318,7 +6318,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get notificationChannelWatchParty => 'Watch parties';
 
   @override
-  String get notificationChannelRecordings => 'Recordings';
+  String get notificationChannelRecordings => 'Înregistrări';
 
   @override
   String loggedInAs(String username) {

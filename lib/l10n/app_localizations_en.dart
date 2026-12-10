@@ -20582,6 +20582,12 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
       'Automatic matches your device. Choose Apple or Material to force a look.';
 
   @override
+  String get appIconClassic => 'Classic';
+
+  @override
+  String get appIconAurora => 'Aurora';
+
+  @override
   String get interfaceStyleAutomatic => 'Automatic';
 
   @override
@@ -24939,6 +24945,30 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   @override
   String get seerrNotifyNewMediaSubtitle =>
       'Anything new added to the server library';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsLibrarySection => 'Library';
+
+  @override
+  String get notificationsRecordings => 'Recordings';
+
+  @override
+  String get notificationsOtherSection => 'Other';
+
+  @override
+  String get quietHoursStart => 'Starts';
+
+  @override
+  String get notificationChannelGeneral => 'General';
+
+  @override
+  String get notificationChannelIssues => 'Issues';
+
+  @override
+  String get notificationChannelRecordings => 'Recordings';
 
   @override
   String loggedInAs(String username) {

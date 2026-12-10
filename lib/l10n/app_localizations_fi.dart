@@ -582,10 +582,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Automaattinen toiminto mukautuu laitteeseesi. Valitse Apple tai Material, jos haluat määrittää ulkoasun manuaalisesti.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'Sovelluksen kuvake';
 
   @override
-  String get appIconClassic => 'Classic';
+  String get appIconClassic => 'Klassinen';
 
   @override
   String get appIconDeepSea => 'Deep Sea';
@@ -594,7 +594,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get appIconPearl => 'Pearl';
 
   @override
-  String get appIconAurora => 'Aurora';
+  String get appIconAurora => 'Aamunkoitto';
 
   @override
   String get appIconDusk => 'Dusk';
@@ -622,7 +622,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'Moonfin sulkeutuu, jotta sen kuvake voidaan vaihtaa. Avaa se uudelleen uudesta kuvakkeesta.';
 
   @override
   String get interfaceStyleAutomatic => 'Automaattinen';
@@ -6142,57 +6142,58 @@ class AppLocalizationsFi extends AppLocalizations {
   String get seerrPushDeviceNotRegistered => 'Ei rekisteröity';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => 'Ilmoitukset';
 
   @override
   String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+      'Palvelimelta tulevat ilmoitukset, hiljaiset ajat ja historia';
 
   @override
   String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+      'Valitse, mitä pyyntö, ongelma ja kirjastohälytyksiä haluat vastaanottaa';
 
   @override
-  String get notificationsLibrarySection => 'Library';
+  String get notificationsLibrarySection => 'Kirjasto';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Uudet jaksot';
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      'Elokuvat ilmoitetaan aina. Katsomasi sarjat ovat niitä, jotka olet merkinnyt suosikeiksi tai joiden katsomisen olet aloittanut.';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => 'Kaikki sarjat';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching =>
+      'Ainoastaan ohjelmat, joita katson';
 
   @override
-  String get notificationsRecordings => 'Recordings';
+  String get notificationsRecordings => 'Tallenteet';
 
   @override
   String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+      'Kun aikatauluttamasi tallennus päättyy tai epäonnistuu';
 
   @override
-  String get notificationsOtherSection => 'Other';
+  String get notificationsOtherSection => 'Muut';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => 'Hiljaiset tunnit';
 
   @override
   String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+      'Pidä puhelimen ilmoitukset odottamassa ja lähetä yksi yhteenveto, kun ne päättyvät';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Alkaa';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => 'Päättyy';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => 'Ilmoitushistoria';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6205,14 +6206,14 @@ class AppLocalizationsFi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      one: '1 lukematon',
+      zero: 'Ei lukemattomia viestejä',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => 'Ilmoituksia ei ole vielä';
 
   @override
   String testNotificationSent(num count) {
@@ -6224,10 +6225,10 @@ class AppLocalizationsFi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString laitteet',
+      one: '1 laite',
     );
-    return 'Sent to $_temp0.';
+    return 'Lähetetty osoitteeseen $_temp0.';
   }
 
   @override
@@ -6240,8 +6241,9 @@ class AppLocalizationsFi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other:
+          '$countString laitteita ei ole enää rekisteröity, ja ne on poistettu.',
+      one: '1 laite ei ole enää rekisteröity ja se on poistettu.',
     );
     return '$_temp0';
   }
@@ -6256,42 +6258,42 @@ class AppLocalizationsFi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: '$countString laitteisiin ei saatu yhteyttä.',
+      one: 'Yhteyttä yhteen laitteeseen ei saatu.',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      'Sovelluksen sisäinen ilmoitus lähetetty. Push-ilmoituksia varten ei ole rekisteröityjä laitteita.';
 
   @override
-  String get notificationChannelGeneral => 'General';
+  String get notificationChannelGeneral => 'Yleiset';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => 'Uudet pyynnöt';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates => 'Pyydä päivityksiä';
 
   @override
-  String get notificationChannelIssues => 'Issues';
+  String get notificationChannelIssues => 'Ongelmat';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => 'Uusi media';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => 'Muistutukset';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => 'Palvelimen viestit';
 
   @override
   String get notificationChannelWatchParty => 'Watch parties';
 
   @override
-  String get notificationChannelRecordings => 'Recordings';
+  String get notificationChannelRecordings => 'Tallenteet';
 
   @override
   String loggedInAs(String username) {

@@ -34,7 +34,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get animeMarkerSubbedAndDubbed => 'Napisy / dubbing';
 
   @override
-  String get animeMarkerSubbedShort => 'Sub';
+  String get animeMarkerSubbedShort => 'Napisy';
 
   @override
   String get animeMarkerDubbedShort => 'Dub';
@@ -611,7 +611,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get appIcon => 'App Icon';
 
   @override
-  String get appIconClassic => 'Classic';
+  String get appIconClassic => 'Klasyczny';
 
   @override
   String get appIconDeepSea => 'Deep Sea';
@@ -620,7 +620,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get appIconPearl => 'Pearl';
 
   @override
-  String get appIconAurora => 'Aurora';
+  String get appIconAurora => 'Zorza';
 
   @override
   String get appIconDusk => 'Dusk';
@@ -6287,7 +6287,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get seerrPushDeviceNotRegistered => 'Not registered';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => 'Powiadomienia';
 
   @override
   String get notificationsSettingsSubtitle =>
@@ -6298,7 +6298,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Choose which request, issue, and library alerts you get';
 
   @override
-  String get notificationsLibrarySection => 'Library';
+  String get notificationsLibrarySection => 'Biblioteka';
 
   @override
   String get notificationsNewEpisodes => 'New Episodes';
@@ -6314,14 +6314,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get notificationsNewEpisodesWatching => 'Only shows I watch';
 
   @override
-  String get notificationsRecordings => 'Recordings';
+  String get notificationsRecordings => 'Nagrania';
 
   @override
   String get notificationsRecordingsSubtitle =>
       'When a recording you scheduled finishes or fails';
 
   @override
-  String get notificationsOtherSection => 'Other';
+  String get notificationsOtherSection => 'Inne';
 
   @override
   String get quietHours => 'Quiet Hours';
@@ -6412,7 +6412,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'In-app notification sent. No devices are registered for push.';
 
   @override
-  String get notificationChannelGeneral => 'General';
+  String get notificationChannelGeneral => 'Ogólne';
 
   @override
   String get notificationChannelRequests => 'New requests';
@@ -6421,7 +6421,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get notificationChannelRequestUpdates => 'Request updates';
 
   @override
-  String get notificationChannelIssues => 'Issues';
+  String get notificationChannelIssues => 'Zgłoszenia';
 
   @override
   String get notificationChannelNewMedia => 'New media';
@@ -6436,7 +6436,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get notificationChannelWatchParty => 'Watch parties';
 
   @override
-  String get notificationChannelRecordings => 'Recordings';
+  String get notificationChannelRecordings => 'Nagrania';
 
   @override
   String loggedInAs(String username) {

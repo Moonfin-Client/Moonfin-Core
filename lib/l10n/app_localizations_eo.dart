@@ -581,7 +581,7 @@ class AppLocalizationsEo extends AppLocalizations {
   String get appIcon => 'App Icon';
 
   @override
-  String get appIconClassic => 'Classic';
+  String get appIconClassic => 'Klasika';
 
   @override
   String get appIconDeepSea => 'Deep Sea';
@@ -6106,7 +6106,7 @@ class AppLocalizationsEo extends AppLocalizations {
   String get seerrPushDeviceNotRegistered => 'Not registered';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => 'Sciigoj';
 
   @override
   String get notificationsSettingsSubtitle =>
@@ -6117,7 +6117,7 @@ class AppLocalizationsEo extends AppLocalizations {
       'Choose which request, issue, and library alerts you get';
 
   @override
-  String get notificationsLibrarySection => 'Library';
+  String get notificationsLibrarySection => 'Biblioteko';
 
   @override
   String get notificationsNewEpisodes => 'New Episodes';
@@ -6133,14 +6133,14 @@ class AppLocalizationsEo extends AppLocalizations {
   String get notificationsNewEpisodesWatching => 'Only shows I watch';
 
   @override
-  String get notificationsRecordings => 'Recordings';
+  String get notificationsRecordings => 'Registraĵoj';
 
   @override
   String get notificationsRecordingsSubtitle =>
       'When a recording you scheduled finishes or fails';
 
   @override
-  String get notificationsOtherSection => 'Other';
+  String get notificationsOtherSection => 'Aliaj';
 
   @override
   String get quietHours => 'Quiet Hours';
@@ -6231,7 +6231,7 @@ class AppLocalizationsEo extends AppLocalizations {
       'In-app notification sent. No devices are registered for push.';
 
   @override
-  String get notificationChannelGeneral => 'General';
+  String get notificationChannelGeneral => 'Ĝenerala';
 
   @override
   String get notificationChannelRequests => 'New requests';
@@ -6240,7 +6240,7 @@ class AppLocalizationsEo extends AppLocalizations {
   String get notificationChannelRequestUpdates => 'Request updates';
 
   @override
-  String get notificationChannelIssues => 'Issues';
+  String get notificationChannelIssues => 'Problemoj';
 
   @override
   String get notificationChannelNewMedia => 'New media';
@@ -6255,7 +6255,7 @@ class AppLocalizationsEo extends AppLocalizations {
   String get notificationChannelWatchParty => 'Watch parties';
 
   @override
-  String get notificationChannelRecordings => 'Recordings';
+  String get notificationChannelRecordings => 'Registraĵoj';
 
   @override
   String loggedInAs(String username) {

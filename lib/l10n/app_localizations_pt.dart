@@ -581,7 +581,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appIcon => 'App Icon';
 
   @override
-  String get appIconClassic => 'Classic';
+  String get appIconClassic => 'Clássico';
 
   @override
   String get appIconDeepSea => 'Deep Sea';
@@ -6130,7 +6130,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get seerrPushDeviceNotRegistered => 'Not registered';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => 'Notificações';
 
   @override
   String get notificationsSettingsSubtitle =>
@@ -6141,7 +6141,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Choose which request, issue, and library alerts you get';
 
   @override
-  String get notificationsLibrarySection => 'Library';
+  String get notificationsLibrarySection => 'Biblioteca';
 
   @override
   String get notificationsNewEpisodes => 'New Episodes';
@@ -6157,14 +6157,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get notificationsNewEpisodesWatching => 'Only shows I watch';
 
   @override
-  String get notificationsRecordings => 'Recordings';
+  String get notificationsRecordings => 'Gravações';
 
   @override
   String get notificationsRecordingsSubtitle =>
       'When a recording you scheduled finishes or fails';
 
   @override
-  String get notificationsOtherSection => 'Other';
+  String get notificationsOtherSection => 'Outros';
 
   @override
   String get quietHours => 'Quiet Hours';
@@ -6255,7 +6255,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'In-app notification sent. No devices are registered for push.';
 
   @override
-  String get notificationChannelGeneral => 'General';
+  String get notificationChannelGeneral => 'Geral';
 
   @override
   String get notificationChannelRequests => 'New requests';
@@ -6264,7 +6264,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get notificationChannelRequestUpdates => 'Request updates';
 
   @override
-  String get notificationChannelIssues => 'Issues';
+  String get notificationChannelIssues => 'Problemas';
 
   @override
   String get notificationChannelNewMedia => 'New media';
@@ -6279,7 +6279,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get notificationChannelWatchParty => 'Watch parties';
 
   @override
-  String get notificationChannelRecordings => 'Recordings';
+  String get notificationChannelRecordings => 'Gravações';
 
   @override
   String loggedInAs(String username) {
@@ -20760,6 +20760,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Automático acompanha o seu dispositivo. Escolha Apple ou Material para forçar um visual.';
 
   @override
+  String get appIconClassic => 'Clássico';
+
+  @override
+  String get appIconAurora => 'Aurora';
+
+  @override
   String get interfaceStyleAutomatic => 'Automático';
 
   @override
@@ -25631,6 +25637,30 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get seerrNotifyNewMediaSubtitle =>
       'Receba notificações quando novas mídias solicitadas estiverem disponíveis';
+
+  @override
+  String get notificationsTitle => 'Notificações';
+
+  @override
+  String get notificationsLibrarySection => 'Biblioteca';
+
+  @override
+  String get notificationsRecordings => 'Gravações';
+
+  @override
+  String get notificationsOtherSection => 'Outro';
+
+  @override
+  String get quietHoursStart => 'Começa';
+
+  @override
+  String get notificationChannelGeneral => 'Geral';
+
+  @override
+  String get notificationChannelIssues => 'Problemas';
+
+  @override
+  String get notificationChannelRecordings => 'Gravações';
 
   @override
   String loggedInAs(String username) {
@@ -36129,6 +36159,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Automático adapta o estilo ao dispositivo. Escolhe Apple ou Material para utilizar um estilo específico.';
 
   @override
+  String get appIconClassic => 'Clássico';
+
+  @override
+  String get appIconAurora => 'Aurora';
+
+  @override
   String get interfaceStyleAutomatic => 'Automático';
 
   @override
@@ -40832,6 +40868,27 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get seerrNotifyNewMediaSubtitle =>
       'Qualquer novo conteúdo adicionado à biblioteca do servidor';
+
+  @override
+  String get notificationsTitle => 'Notificações';
+
+  @override
+  String get notificationsLibrarySection => 'Biblioteca';
+
+  @override
+  String get notificationsRecordings => 'Gravações';
+
+  @override
+  String get notificationsOtherSection => 'Outro';
+
+  @override
+  String get notificationChannelGeneral => 'Geral';
+
+  @override
+  String get notificationChannelIssues => 'Problemas';
+
+  @override
+  String get notificationChannelRecordings => 'Gravações';
 
   @override
   String loggedInAs(String username) {

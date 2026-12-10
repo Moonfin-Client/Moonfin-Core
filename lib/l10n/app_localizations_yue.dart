@@ -577,7 +577,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get appIcon => 'App Icon';
 
   @override
-  String get appIconClassic => 'Classic';
+  String get appIconClassic => '經典';
 
   @override
   String get appIconDeepSea => 'Deep Sea';
@@ -5999,7 +5999,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get seerrPushDeviceNotRegistered => 'Not registered';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => '通知';
 
   @override
   String get notificationsSettingsSubtitle =>
@@ -6010,7 +6010,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'Choose which request, issue, and library alerts you get';
 
   @override
-  String get notificationsLibrarySection => 'Library';
+  String get notificationsLibrarySection => '媒體庫';
 
   @override
   String get notificationsNewEpisodes => 'New Episodes';
@@ -6026,14 +6026,14 @@ class AppLocalizationsYue extends AppLocalizations {
   String get notificationsNewEpisodesWatching => 'Only shows I watch';
 
   @override
-  String get notificationsRecordings => 'Recordings';
+  String get notificationsRecordings => '錄影';
 
   @override
   String get notificationsRecordingsSubtitle =>
       'When a recording you scheduled finishes or fails';
 
   @override
-  String get notificationsOtherSection => 'Other';
+  String get notificationsOtherSection => '其他';
 
   @override
   String get quietHours => 'Quiet Hours';
@@ -6124,7 +6124,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'In-app notification sent. No devices are registered for push.';
 
   @override
-  String get notificationChannelGeneral => 'General';
+  String get notificationChannelGeneral => '一般';
 
   @override
   String get notificationChannelRequests => 'New requests';
@@ -6133,7 +6133,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get notificationChannelRequestUpdates => 'Request updates';
 
   @override
-  String get notificationChannelIssues => 'Issues';
+  String get notificationChannelIssues => '問題';
 
   @override
   String get notificationChannelNewMedia => 'New media';
@@ -6148,7 +6148,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get notificationChannelWatchParty => 'Watch parties';
 
   @override
-  String get notificationChannelRecordings => 'Recordings';
+  String get notificationChannelRecordings => '錄影';
 
   @override
   String loggedInAs(String username) {
@@ -20005,6 +20005,9 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get detailScreenStylePremiere => '首映';
 
   @override
+  String get appIconClassic => 'Classic';
+
+  @override
   String get interfaceLayoutTv => '电视';
 
   @override
@@ -22908,6 +22911,21 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get hideAdultContent => '在结果中隐藏成人内容';
+
+  @override
+  String get notificationsLibrarySection => '图书馆';
+
+  @override
+  String get notificationsRecordings => '录音';
+
+  @override
+  String get notificationsOtherSection => '其他';
+
+  @override
+  String get notificationChannelGeneral => '一般的';
+
+  @override
+  String get notificationChannelRecordings => '录音';
 
   @override
   String loggedInAs(String username) {
@@ -27415,6 +27433,9 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get detailScreenStylePremiere => '首播';
 
   @override
+  String get appIconClassic => 'Classic';
+
+  @override
   String get interfaceLayoutTv => '電視';
 
   @override
@@ -30318,6 +30339,21 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get hideAdultContent => '在結果中隱藏成人內容';
+
+  @override
+  String get notificationsLibrarySection => '圖書館';
+
+  @override
+  String get notificationsRecordings => '錄音';
+
+  @override
+  String get notificationsOtherSection => '其他';
+
+  @override
+  String get notificationChannelGeneral => '一般的';
+
+  @override
+  String get notificationChannelRecordings => '錄音';
 
   @override
   String loggedInAs(String username) {

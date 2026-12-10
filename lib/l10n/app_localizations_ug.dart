@@ -581,7 +581,7 @@ class AppLocalizationsUg extends AppLocalizations {
   String get appIcon => 'App Icon';
 
   @override
-  String get appIconClassic => 'Classic';
+  String get appIconClassic => 'كلاسسىك';
 
   @override
   String get appIconDeepSea => 'Deep Sea';
@@ -6112,7 +6112,7 @@ class AppLocalizationsUg extends AppLocalizations {
   String get seerrPushDeviceNotRegistered => 'Not registered';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => 'ئۇقتۇرۇشلار';
 
   @override
   String get notificationsSettingsSubtitle =>
@@ -6123,7 +6123,7 @@ class AppLocalizationsUg extends AppLocalizations {
       'Choose which request, issue, and library alerts you get';
 
   @override
-  String get notificationsLibrarySection => 'Library';
+  String get notificationsLibrarySection => 'مېدىيا ئامبىرى';
 
   @override
   String get notificationsNewEpisodes => 'New Episodes';
@@ -6139,14 +6139,14 @@ class AppLocalizationsUg extends AppLocalizations {
   String get notificationsNewEpisodesWatching => 'Only shows I watch';
 
   @override
-  String get notificationsRecordings => 'Recordings';
+  String get notificationsRecordings => 'خاتىرىلەنگەن پروگراممىلار';
 
   @override
   String get notificationsRecordingsSubtitle =>
       'When a recording you scheduled finishes or fails';
 
   @override
-  String get notificationsOtherSection => 'Other';
+  String get notificationsOtherSection => 'باشقىلىرى';
 
   @override
   String get quietHours => 'Quiet Hours';
@@ -6237,7 +6237,7 @@ class AppLocalizationsUg extends AppLocalizations {
       'In-app notification sent. No devices are registered for push.';
 
   @override
-  String get notificationChannelGeneral => 'General';
+  String get notificationChannelGeneral => 'ئادەتتىكى';
 
   @override
   String get notificationChannelRequests => 'New requests';
@@ -6246,7 +6246,7 @@ class AppLocalizationsUg extends AppLocalizations {
   String get notificationChannelRequestUpdates => 'Request updates';
 
   @override
-  String get notificationChannelIssues => 'Issues';
+  String get notificationChannelIssues => 'مەسىلىلەر';
 
   @override
   String get notificationChannelNewMedia => 'New media';
@@ -6261,7 +6261,7 @@ class AppLocalizationsUg extends AppLocalizations {
   String get notificationChannelWatchParty => 'Watch parties';
 
   @override
-  String get notificationChannelRecordings => 'Recordings';
+  String get notificationChannelRecordings => 'خاتىرىلەنگەن پروگراممىلار';
 
   @override
   String loggedInAs(String username) {
