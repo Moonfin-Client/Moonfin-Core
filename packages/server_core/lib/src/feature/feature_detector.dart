@@ -149,6 +149,10 @@ class FeatureDetector {
   /// those flags, so the filters would always come up empty there.
   bool get supportsGuideCategoryFilters => !_isPlex;
 
+  /// The guide's Last Played sort. Plex channels carry no last played date,
+  /// so the sort would only ever fall back to channel number there.
+  bool get supportsChannelLastPlayedSort => !_isPlex;
+
   /// Whether adding to or removing from a collection needs the user's
   /// collection permission (or admin). Only Jellyfin gates it.
   bool get collectionsNeedPermission => _isJellyfin;

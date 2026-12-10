@@ -21,6 +21,9 @@ class GuideChannel {
   final String? number;
   final String? imageTag;
   final bool isFavorite;
+
+  /// When the viewer last played this channel, or null if never.
+  final DateTime? lastPlayedDate;
   final Map<String, dynamic> rawData;
 
   const GuideChannel({
@@ -29,6 +32,7 @@ class GuideChannel {
     this.number,
     this.imageTag,
     this.isFavorite = false,
+    this.lastPlayedDate,
     required this.rawData,
   });
 
@@ -42,6 +46,7 @@ class GuideChannel {
       number: number,
       imageTag: imageTag,
       isFavorite: synced,
+      lastPlayedDate: lastPlayedDate,
       rawData: {
         ...rawData,
         'UserData': {if (current is Map) ...current, 'IsFavorite': synced},
@@ -66,6 +71,9 @@ class GuideChannel {
     number: raw['ChannelNumber'] as String?,
     imageTag: (raw['ImageTags'] as Map?)?['Primary'] as String?,
     isFavorite: ((raw['UserData'] as Map?)?['IsFavorite'] == true),
+    lastPlayedDate: DateTime.tryParse(
+      (raw['UserData'] as Map?)?['LastPlayedDate']?.toString() ?? '',
+    ),
     rawData: raw,
   );
 }
@@ -289,6 +297,14 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   final Set<String> _categoryQueriedIds = <String>{};
   GuideFilter? _categoryLoadedFor;
   int _categoryRequest = 0;
+
+  /// Bumped when a refetched lineup is re-sorted under the last played sort,
+  /// so a batch walk over the old order does not move the high-water mark.
+  int _channelOrder = 0;
+
+  /// Bumped by every lineup fetch, so when refreshes overlap only the latest
+  /// response is applied and an older one cannot undo a newer order.
+  int _lineupFetch = 0;
   bool _categoryFetchInFlight = false;
 
   // Bumped by every targeted replacement and by every cache reset, so a reply
@@ -331,7 +347,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     this._client, {
     ChannelSortBy? initialSortBy,
     DateTime Function()? now,
-  }) : _sortBy = initialSortBy ?? _savedSortBy(),
+  }) : _sortBy = _offeredSort(_client, initialSortBy ?? _savedSortBy()),
        _now = now ?? DateTime.now,
        _guideDate = (now ?? DateTime.now)(),
        _windowStart = (now ?? DateTime.now)(),
@@ -352,11 +368,38 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   ChannelSortBy _sortBy;
   ChannelSortBy get sortBy => _sortBy;
 
+  /// The sorts the guide offers
+  /// ([FeatureDetector.supportsChannelLastPlayedSort]).
+  List<ChannelSortBy> get sortOptions => [
+    for (final option in ChannelSortBy.values)
+      if (option != ChannelSortBy.lastPlayed ||
+          _client.features.supportsChannelLastPlayedSort)
+        option,
+  ];
+
+  // The saved sort is shared by every server. One that can't sort by last
+  // played shows channel number order and leaves the saved choice alone for
+  // the servers that can.
+  static ChannelSortBy _offeredSort(
+    MediaServerClient client,
+    ChannelSortBy sortBy,
+  ) =>
+      sortBy == ChannelSortBy.lastPlayed &&
+          !client.features.supportsChannelLastPlayedSort
+      ? ChannelSortBy.number
+      : sortBy;
+
   void setSortBy(ChannelSortBy value) {
-    if (_sortBy == value) return;
+    final sortBy = _offeredSort(_client, value);
+    if (_sortBy == sortBy) return;
     _programGeneration++;
-    _sortBy = value;
-    _channels = List<GuideChannel>.from(_channels)..sort(comparatorFor(value));
+    _sortBy = sortBy;
+    _channels = List<GuideChannel>.from(_channels)
+      ..sort(comparatorFor(sortBy));
+    _restartProgramWalk();
+  }
+
+  void _restartProgramWalk() {
     // The lazy-load prefix follows list order, so walk it again from the top.
     // Already-fetched channels are skipped in _loadNextBatch.
     _programsHighWater = 0;
@@ -379,7 +422,24 @@ class LiveTvGuideViewModel extends ChangeNotifier {
           if (a.isFavorite != b.isFavorite) return a.isFavorite ? -1 : 1;
           return _compareByNumber(a, b);
         };
+      case ChannelSortBy.lastPlayed:
+        return _compareByLastPlayed;
     }
+  }
+
+  // Most recently played first. Channels never played follow, by number.
+  static int _compareByLastPlayed(GuideChannel a, GuideChannel b) {
+    final playedA = a.lastPlayedDate;
+    final playedB = b.lastPlayedDate;
+    if (playedA != null && playedB != null) {
+      final byDate = playedB.compareTo(playedA);
+      if (byDate != 0) return byDate;
+    } else if (playedA != null) {
+      return -1;
+    } else if (playedB != null) {
+      return 1;
+    }
+    return _compareByNumber(a, b);
   }
 
   static int _compareByName(GuideChannel a, GuideChannel b) =>
@@ -564,31 +624,37 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     final current = _channels[index];
     final next = !current.isFavorite;
 
-    final optimisticRaw = Map<String, dynamic>.from(current.rawData);
-    final userData = Map<String, dynamic>.from(
-      (optimisticRaw['UserData'] as Map?) ?? const <String, dynamic>{},
-    );
-    userData['IsFavorite'] = next;
-    optimisticRaw['UserData'] = userData;
-
-    final updated = GuideChannel(
-      id: current.id,
-      name: current.name,
-      number: current.number,
-      imageTag: current.imageTag,
-      isFavorite: next,
-      rawData: optimisticRaw,
-    );
-
-    _applyChannelUpdate(updated);
+    _applyChannelUpdate(_withFavorite(current, next));
     try {
       await ItemMutationRepository(
         _client,
       ).setFavorite(channelId, isFavorite: next);
     } catch (_) {
-      _applyChannelUpdate(current);
+      // Undo only the flag. A lineup refresh may have replaced the channel
+      // meanwhile, and its newer play date has to survive the rollback.
+      final latest = channelForId(channelId);
+      if (latest != null) {
+        _applyChannelUpdate(_withFavorite(latest, current.isFavorite));
+      }
       rethrow;
     }
+  }
+
+  static GuideChannel _withFavorite(GuideChannel channel, bool isFavorite) {
+    final raw = Map<String, dynamic>.from(channel.rawData);
+    raw['UserData'] = {
+      ...?(raw['UserData'] as Map?)?.cast<String, dynamic>(),
+      'IsFavorite': isFavorite,
+    };
+    return GuideChannel(
+      id: channel.id,
+      name: channel.name,
+      number: channel.number,
+      imageTag: channel.imageTag,
+      isFavorite: isFavorite,
+      lastPlayedDate: channel.lastPlayedDate,
+      rawData: raw,
+    );
   }
 
   /// Only the favorites-first comparator reads [GuideChannel.isFavorite], so a
@@ -661,9 +727,12 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   Future<void> _refreshRecordingState() async {
     final recordingRevision = liveTvRecordingRevision.value;
     try {
-      if (_isCategory(_filter)) await _refreshCategoryRows();
+      final categoryApplied =
+          !_isCategory(_filter) || await _refreshCategoryRows();
       await _refreshLoadedChannels(_now());
-      _loadedRecordingRevision = recordingRevision;
+      // A category refresh cut short by a re-sort or filter change left its
+      // rows unread, so leave the revision behind for the next re-entry.
+      if (categoryApplied) _loadedRecordingRevision = recordingRevision;
     } catch (_) {
       await _reloadPrograms();
     }
@@ -671,8 +740,9 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
   /// A category view keeps its own program lists. A recording change doesn't
   /// change which programs belong to the category, so the channels already
-  /// shown are fetched again and their lists swapped.
-  Future<void> _refreshCategoryRows() async {
+  /// shown are fetched again and their lists swapped. False when a newer
+  /// category request discarded the responses.
+  Future<bool> _refreshCategoryRows() async {
     final request = _categoryRequest;
     final filter = _filter;
     final channels = _categoryPrograms.keys
@@ -685,13 +755,14 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     for (var i = 0; i < channels.length; i += size) {
       final batch = channels.sublist(i, min(i + size, channels.length));
       final fetched = await _fetchPrograms(batch, category: filter);
-      if (request != _categoryRequest) return;
+      if (request != _categoryRequest) return false;
       for (final channel in batch) {
         final programs = fetched[channel.id];
         if (programs != null) _categoryPrograms[channel.id] = programs;
       }
     }
     _notifyListeners();
+    return true;
   }
 
   /// Records the showings of this program's series that [episodes] picks, or
@@ -976,6 +1047,44 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     // read again. A full reload would tear the grid down and lose the row
     // the viewer is coming back to.
     await reloadIfRecordingsChanged();
+    // Under last played, the channel just watched moves to the top, so read
+    // the lineup's play dates again without reloading the grid.
+    if (_sortBy == ChannelSortBy.lastPlayed) await _refreshChannelOrder();
+  }
+
+  Future<void> _refreshChannelOrder() async {
+    if (_state != GuideState.ready) return;
+    final loadGeneration = _loadGeneration;
+    try {
+      if (!await _fetchChannels(loadGeneration)) return;
+    } catch (_) {
+      // The lineup on screen is still usable; keep it.
+      return;
+    }
+    // Programs are keyed by channel id over the same window, so loaded rows
+    // and in-flight window replacements stay valid; only the walk restarts.
+    _channelOrder++;
+    if (_categoryFetchInFlight) {
+      // A filter switch is loading its rows over the old order. A fresh load
+      // walks the new order and restores the ready state itself.
+      _programsHighWater = 0;
+      unawaited(_loadCategoryPrograms());
+      return;
+    }
+    _restartProgramWalk();
+    // The refetch can bring a favorite added elsewhere, and the user-data sync
+    // that would load its row is held off while the refetch publishes.
+    if (_filter == GuideFilter.favorites) {
+      unawaited(
+        ensureProgramsForChannels([
+          for (final c in _channels)
+            if (c.isFavorite) c.id,
+        ]).catchError((Object _) {
+          // The row stays unloaded, so reselecting the filter or the next
+          // favorite change asks again.
+        }),
+      );
+    }
   }
 
   /// Call when the guide is left after paging the window ahead or to another
@@ -992,6 +1101,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   }
 
   Future<bool> _fetchChannels(int loadGeneration) async {
+    final fetch = ++_lineupFetch;
     final revision = userDataSync.revision;
     final session = userDataSync.session;
     final response = await _client.liveTvApi.getChannels(
@@ -1004,6 +1114,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     // A user switch while this was out would publish the old user's favorites.
     if (_disposed ||
         loadGeneration != _loadGeneration ||
+        fetch != _lineupFetch ||
         session != userDataSync.session) {
       return false;
     }
@@ -1058,6 +1169,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   Future<void> loadMorePrograms() async {
     if (_loadingMore || !hasMorePrograms) return;
     final generation = _programGeneration;
+    final order = _channelOrder;
     _loadingMore = true;
     try {
       if (_isCategory(_filter)) {
@@ -1070,7 +1182,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       // A reload owns the first batch until the guide is ready.
       if (!_disposed &&
           _state == GuideState.ready &&
-          generation != _programGeneration &&
+          (generation != _programGeneration || order != _channelOrder) &&
           hasMorePrograms) {
         unawaited(loadMorePrograms());
       }
@@ -1087,9 +1199,14 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         .sublist(_programsHighWater, end)
         .where((c) => !_programsLoadedIds.contains(c.id))
         .toList();
+    final generation = _programGeneration;
+    final order = _channelOrder;
     // A channel whose earlier request failed stays below the mark, so the
-    // next pass asks for it again.
+    // next pass asks for it again. A sort change, reorder or cache reset
+    // during the batch resets the mark, so this batch must not move it.
     if (await _loadProgramsBatch(batch) &&
+        generation == _programGeneration &&
+        order == _channelOrder &&
         batch.every((c) => _programsLoadedIds.contains(c.id))) {
       _programsHighWater = end;
     }

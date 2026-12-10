@@ -22,11 +22,23 @@ class EmbyLiveTvApi implements LiveTvApi {
       'Limit': ?limit,
       'SortBy': ?sortBy,
       'SortOrder': ?sortOrder,
-      'Fields': ?fields,
+      'Fields': ?_withLastPlayedDate(fields),
       'EnableTotalRecordCount': ?enableTotalRecordCount,
       'UserId': ?userId,
     });
     return response.data as Map<String, dynamic>;
+  }
+
+  // Emby leaves LastPlayedDate out of UserData unless it's asked for by name,
+  // and the guide's last played sort reads it.
+  static String? _withLastPlayedDate(String? fields) {
+    if (fields == null) return null;
+    final names = fields.split(',').map((field) => field.trim()).toList();
+    if (!names.contains('UserData') ||
+        names.contains('UserDataLastPlayedDate')) {
+      return fields;
+    }
+    return '$fields,UserDataLastPlayedDate';
   }
 
   @override
