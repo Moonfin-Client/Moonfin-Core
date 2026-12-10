@@ -152,6 +152,7 @@ class SessionRepository {
   StreamSubscription<ServerWebSocketMessage>? _pluginEventSubscription;
   StreamSubscription<ServerWebSocketMessage>? _accessChangedSubscription;
   StreamSubscription<void>? _socketConnectionSubscription;
+  StreamSubscription<void>? _socketDropSubscription;
   double _lastUnmutedVolume = 100;
   Future<void> _remoteVolumeFlight = Future.value();
   int _remoteVolumeGeneration = 0;
@@ -479,6 +480,7 @@ class SessionRepository {
       password,
       preFetchedServerUser: validatedUser,
     ).catchError((_) {});
+    _trackPluginSync(postLoginSyncFuture);
 
     if (shouldPrioritizeInitialSync) {
       // Give first-login server sync a short head start so Home can build
@@ -549,6 +551,35 @@ class SessionRepository {
       );
     }
 
+    final seerrCameUp = await _syncPlugin(
+      client,
+      serverId,
+      username: username ?? user.name,
+      password: password,
+    );
+    if (seerrCameUp) {
+      homeRefreshBus.requestNowOrAfterNavigation(newSectionsOnly: true);
+    }
+  }
+
+  /// The sign-in or recovery run of the Moonbase steps, if one is going.
+  Future<void>? _pluginSyncInFlight;
+
+  void _trackPluginSync(Future<void> sync) {
+    _pluginSyncInFlight = sync;
+    sync.whenComplete(() {
+      if (identical(_pluginSyncInFlight, sync)) _pluginSyncInFlight = null;
+    });
+  }
+
+  /// Runs the Moonbase steps of sign-in: settings sync, push enrollment and
+  /// Seerr. Returns whether Seerr came up.
+  Future<bool> _syncPlugin(
+    MediaServerClient client,
+    String serverId, {
+    required String username,
+    String? password,
+  }) async {
     await _pluginSyncService.syncOnLogin(client, serverId: serverId);
 
     // Register the FCM token now that a session exists. This is where Firebase
@@ -563,14 +594,36 @@ class SessionRepository {
     }
     await _pluginSyncService.syncNotificationPrefs(client);
 
-    final seerrCameUp = await _pluginSyncService.configureSeerr(
+    return _pluginSyncService.configureSeerr(
       client,
-      username: username ?? user.name,
+      username: username,
       password: password,
     );
-    if (seerrCameUp) {
-      homeRefreshBus.requestNowOrAfterNavigation(newSectionsOnly: true);
+  }
+
+  /// Runs the Moonbase steps again if the sign-in check got no answer.
+  void _retryUnansweredPluginSync() {
+    if (_pluginSyncInFlight != null ||
+        !_pluginSyncService.pluginCheckUnanswered) {
+      return;
     }
+    final serverId = _activeServerId;
+    final user = _userRepository.currentUser;
+    if (serverId == null || user == null) return;
+    final client = _clientFactory.getClientIfExists(serverId);
+    if (client == null) return;
+    _logger.i('Server answers again, checking Moonbase');
+    _trackPluginSync(
+      _syncPlugin(client, serverId, username: user.name)
+          .then((_) {
+            if (_activeServerId != serverId ||
+                !_pluginSyncService.pluginAvailable) {
+              return;
+            }
+            homeRefreshBus.requestNowOrAfterNavigation(newSectionsOnly: true);
+          })
+          .catchError((_) {}),
+    );
   }
 
   /// Reads the signed-in user from the server and keeps the stored user's
@@ -723,9 +776,11 @@ class SessionRepository {
     }
   }
 
-  /// Called when the device regains a network, so a socket part way through
-  /// its backoff reconnects now rather than at the end of the wait.
+  /// Called when the device regains a network or the server answers again, so
+  /// a socket part way through its backoff reconnects now rather than at the
+  /// end of the wait, and a Moonbase check that got no answer runs again.
   void onNetworkRegained() {
+    _retryUnansweredPluginSync();
     if (_socketSuspended) return;
     _socketHandler.retryNow();
   }
@@ -1158,6 +1213,8 @@ class SessionRepository {
     _accessChangedSubscription = null;
     _socketConnectionSubscription?.cancel();
     _socketConnectionSubscription = null;
+    _socketDropSubscription?.cancel();
+    _socketDropSubscription = null;
     userDataSync.reset();
     if (GetIt.instance.isRegistered<RemoteMediaNotificationService>()) {
       GetIt.instance<RemoteMediaNotificationService>().clearSessions();
@@ -1327,6 +1384,12 @@ class SessionRepository {
     _socketConnectionSubscription = _socketHandler.connections.listen(
       (_) => unawaited(_reportRemoteCapabilities(client)),
     );
+    _socketDropSubscription?.cancel();
+    _socketDropSubscription = _socketHandler.drops.listen((_) {
+      final getIt = GetIt.instance;
+      if (!getIt.isRegistered<ConnectivityService>()) return;
+      getIt<ConnectivityService>().reportServerTrouble();
+    });
     if (GetIt.instance.isRegistered<RemoteMediaNotificationService>()) {
       unawaited(GetIt.instance<RemoteMediaNotificationService>().refresh());
     }

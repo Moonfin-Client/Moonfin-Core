@@ -89,6 +89,11 @@ class PluginSyncService extends ChangeNotifier {
   bool _pluginAvailable = false;
   bool get pluginAvailable => _pluginAvailable;
 
+  /// Whether the last plugin check got no answer from the server, so whether
+  /// Moonbase is there is still unknown.
+  bool get pluginCheckUnanswered => _pluginCheckUnanswered;
+  bool _pluginCheckUnanswered = false;
+
   String? _pluginVersion;
   String? get pluginVersion => _pluginVersion;
 
@@ -387,6 +392,7 @@ class PluginSyncService extends ChangeNotifier {
     if (!keepIncompleteRecordings) _recordingOwners?.setSupported(false);
     _activeThemeCacheServerId = null;
     if (notify) {
+      _pluginCheckUnanswered = false;
       _siloRequestsAvailable = false;
       _siloIssuesOnly = false;
       _setLocalSeerrEnabled(false);
@@ -416,6 +422,15 @@ class PluginSyncService extends ChangeNotifier {
   }
 
   Future<_PluginAvailabilityStatus> _refreshAvailabilityStatus(
+    MediaServerClient client,
+  ) async {
+    final status = await _checkAvailability(client);
+    _pluginCheckUnanswered =
+        status == _PluginAvailabilityStatus.unknown && !_lastPingNotFound;
+    return status;
+  }
+
+  Future<_PluginAvailabilityStatus> _checkAvailability(
     MediaServerClient client,
   ) async {
     // A re-ping of the same session keeps the incomplete recordings it has
@@ -659,12 +674,21 @@ class PluginSyncService extends ChangeNotifier {
     _syncRetryCount++;
     _syncRetryTimer?.cancel();
     _syncRetryTimer = Timer(const Duration(seconds: 5), () {
-      syncOnLogin(client, serverId: serverId);
+      _syncOnLogin(client, serverId: serverId);
     });
     return true;
   }
 
-  Future<void> syncOnLogin(MediaServerClient client, {String? serverId}) async {
+  Future<void> syncOnLogin(MediaServerClient client, {String? serverId}) {
+    _syncRetryTimer?.cancel();
+    _syncRetryCount = 0;
+    return _syncOnLogin(client, serverId: serverId);
+  }
+
+  Future<void> _syncOnLogin(
+    MediaServerClient client, {
+    String? serverId,
+  }) async {
     _readingProfileOnSignIn = true;
     final userKey = _userSyncKey(client, serverId: serverId);
     _signInSettingsRead.remove(userKey);

@@ -36,6 +36,9 @@ class _FakeSocket implements ServerWebSocketClient {
   Stream<void> get connections => _connections.stream;
 
   @override
+  Stream<void> get drops => const Stream.empty();
+
+  @override
   Future<void> connect() async {}
 
   @override

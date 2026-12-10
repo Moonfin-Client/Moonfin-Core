@@ -22,6 +22,9 @@ abstract class ServerWebSocketClient {
 
   /// Fires every time the socket opens, the first time and on each reconnect.
   Stream<void> get connections;
+
+  /// Fires when the socket closes or fails to open without being asked to.
+  Stream<void> get drops;
   Future<void> connect();
   Future<void> disconnect();
 
@@ -84,12 +87,16 @@ abstract class _ReconnectingWebSocketClient implements ServerWebSocketClient {
   final _messageController =
       StreamController<ServerWebSocketMessage>.broadcast();
   final _connectionController = StreamController<void>.broadcast();
+  final _dropController = StreamController<void>.broadcast();
 
   @override
   Stream<ServerWebSocketMessage> get messages => _messageController.stream;
 
   @override
   Stream<void> get connections => _connectionController.stream;
+
+  @override
+  Stream<void> get drops => _dropController.stream;
 
   /// The url to open, or null when the client has nothing to connect with.
   Uri? buildUri();
@@ -159,6 +166,7 @@ abstract class _ReconnectingWebSocketClient implements ServerWebSocketClient {
   /// Clearing the channel is what lets an immediate retry through, since a
   /// stale one left in place reads as a live connection.
   void _dropAndReconnect({bool atOnce = false}) {
+    if (!_disposed) _dropController.add(null);
     keepAliveTimer?.cancel();
     keepAliveTimer = null;
     final stale = channel;
@@ -267,6 +275,7 @@ abstract class _ReconnectingWebSocketClient implements ServerWebSocketClient {
     disconnect();
     _messageController.close();
     _connectionController.close();
+    _dropController.close();
   }
 }
 
@@ -455,12 +464,17 @@ class SocketHandler {
   final _eventController =
       StreamController<ServerWebSocketMessage>.broadcast();
   final _connectionController = StreamController<void>.broadcast();
+  final _dropController = StreamController<void>.broadcast();
   StreamSubscription? _forwardSub;
   StreamSubscription? _connectionSub;
+  StreamSubscription? _dropSub;
 
   Stream<ServerWebSocketMessage> get events => _eventController.stream;
 
   Stream<void> get connections => _connectionController.stream;
+
+  /// Fires when the socket closes or fails to open on its own.
+  Stream<void> get drops => _dropController.stream;
 
   /// How many listeners hold each feed, e.g. `Sessions` or `ScheduledTasksInfo`.
   final _feeds = <String, int>{};
@@ -495,6 +509,7 @@ class SocketHandler {
       }
       _connectionController.add(null);
     });
+    _dropSub = _wsClient!.drops.listen(_dropController.add);
     _wsClient!.connect();
   }
 
@@ -505,6 +520,8 @@ class SocketHandler {
     _forwardSub = null;
     _connectionSub?.cancel();
     _connectionSub = null;
+    _dropSub?.cancel();
+    _dropSub = null;
     _wsClient?.dispose();
     _wsClient = null;
   }
@@ -513,5 +530,6 @@ class SocketHandler {
     disconnect();
     _eventController.close();
     _connectionController.close();
+    _dropController.close();
   }
 }

@@ -82,13 +82,19 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  ConnectivityService serviceOnline({required bool online}) {
+  ConnectivityService serviceOnline({
+    required bool online,
+    Duration troubleGap = const Duration(seconds: 15),
+    Duration resumeGap = const Duration(seconds: 30),
+  }) {
     when(() => connectivity.checkConnectivity()).thenAnswer(
       (_) async => [online ? ConnectivityResult.wifi : ConnectivityResult.none],
     );
     return ConnectivityService(
       connectivity: connectivity,
       retryBase: const Duration(milliseconds: 50),
+      troubleGap: troubleGap,
+      resumeGap: resumeGap,
     );
   }
 
@@ -356,5 +362,103 @@ void main() {
     GetIt.instance.registerSingleton<MediaServerClient>(client);
     await service.onServerClientReady('server');
     expect(service.canReachServer, isTrue);
+  });
+
+  group('a server that goes down while the network stays up', () {
+    Future<ConnectivityService> started({
+      Duration troubleGap = const Duration(seconds: 15),
+      Duration resumeGap = const Duration(seconds: 30),
+    }) async {
+      final service = serviceOnline(
+        online: true,
+        troubleGap: troubleGap,
+        resumeGap: resumeGap,
+      )..initialize();
+      addTearDown(service.dispose);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(service.canReachServer, isTrue);
+      probes = 0;
+      return service;
+    }
+
+    test('a dropped socket probes and marks it down', () async {
+      final service = await started();
+      answer = HttpStatus.serviceUnavailable;
+
+      service.reportServerTrouble();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      expect(service.canReachServer, isFalse);
+    });
+
+    test('the retry marks it reachable once it answers again', () async {
+      final service = await started();
+      answer = HttpStatus.serviceUnavailable;
+      service.reportServerTrouble();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(service.canReachServer, isFalse);
+
+      answer = HttpStatus.ok;
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      expect(service.canReachServer, isTrue);
+    });
+
+    test('a dropped socket to a server that answers changes nothing', () async {
+      final service = await started();
+
+      service.reportServerTrouble();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      expect(service.canReachServer, isTrue);
+      expect(probes, 1);
+    });
+
+    test('drops close together probe once', () async {
+      final service = await started();
+
+      service.reportServerTrouble();
+      service.reportServerTrouble();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      service.reportServerTrouble();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      expect(probes, 1);
+    });
+
+    test('drops while it already counts as down leave it to the retry',
+        () async {
+      final service = await started(troubleGap: Duration.zero);
+      answer = HttpStatus.serviceUnavailable;
+      service.reportServerTrouble();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      final afterProbe = probes;
+
+      service.reportServerTrouble();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      expect(probes, afterProbe);
+    });
+
+    test('coming back to the app asks the server again', () async {
+      final service = await started();
+      answer = HttpStatus.serviceUnavailable;
+
+      service.onAppResumed();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      expect(service.canReachServer, isFalse);
+    });
+
+    test('coming back again soon after does not ask again', () async {
+      final service = await started();
+
+      service.onAppResumed();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      service.onAppResumed();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      expect(probes, 1);
+    });
   });
 }
