@@ -4886,7 +4886,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           if (controller == null) {
             return const ColoredBox(color: Colors.black);
           }
-          return Video(
+          final video = Video(
             key: _videoSurfaceKey,
             controller: controller,
             wakelock: false,
@@ -4898,6 +4898,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             pauseUponEnteringBackgroundMode:
                 !PlatformDetection.isIOS && !PlatformDetection.isAndroid,
             subtitleViewConfiguration: _buildSubtitleConfig(),
+          );
+          final window = mediaKitBackend.hdrOutput.window;
+          return HdrTextureGeometry(
+            onGeometry: (rect) => window.textureShown(this, rect),
+            onDetached: () => window.textureGone(this),
+            child: video,
           );
         },
       ),

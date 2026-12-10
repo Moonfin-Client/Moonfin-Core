@@ -62,10 +62,13 @@ class _FakeWindow implements HdrVideoWindow {
       log.add('transfer');
 
   @override
-  final ValueNotifier<bool?> outputHdr = ValueNotifier<bool?>(null);
+  void bindSurface(VideoController controller) => log.add('bind');
 
   @override
-  void bindSurface(VideoController controller) => log.add('bind');
+  void textureShown(Object view, Rect rect) {}
+
+  @override
+  void textureGone(Object view) {}
 
   @override
   Future<bool> attach() async {

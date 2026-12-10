@@ -1606,7 +1606,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     if (!hdrOutput.isEngaged) return null;
     // media_kit tags the surface for the compositor's preferred description
     // and says what it settled on; there is no display state to ask for.
-    if (PlatformDetection.isLinux) return hdrOutput.window.outputHdr.value;
+    if (PlatformDetection.isLinux) return _videoController?.surfaceHdr.value;
     final native = _player.platform;
     if (native is! NativePlayer) return null;
     final (displayHdr, outputtingHdr) = await _readHdrOutputState(native);
@@ -1686,7 +1686,9 @@ class MediaKitPlayerBackend extends PlayerBackend
     int handle, {
     bool fileLoaded = true,
   }) async {
-    if (PlatformDetection.isLinux) return _handOverToLinuxSurface(native);
+    // Linux keeps the render context: no `vo` swap, so the subtitle track and
+    // the options (a custom mpv.conf included) stay as the texture had them.
+    if (PlatformDetection.isLinux) return hdrOutput.window.attach();
     // Swapping the video output tears down mpv's subtitle renderer and drops
     // the active track, so the selection is carried across by hand on every
     // path - re-selecting in the menu would not bring it back.
@@ -2029,21 +2031,6 @@ class MediaKitPlayerBackend extends PlayerBackend
   /// texture.
   static String get _nativeWindowVo =>
       PlatformDetection.isLinux ? 'libmpv' : 'gpu-next';
-
-  /// Moves mpv's output from media_kit's texture to its Wayland surface. The
-  /// render context stays the same, so nothing is torn down: no `vo` swap,
-  /// no subtitle track to carry across, and render quality as the texture
-  /// had it. The answer comes once the surface has shown a frame.
-  Future<bool> _handOverToLinuxSurface(NativePlayer native) async {
-    try {
-      if (!await hdrOutput.window.attach()) return false;
-      await _reapplyCustomMpvConfOverNativeWindow(native);
-      return true;
-    } catch (_) {
-      await _restoreTexturePath(native);
-      return false;
-    }
-  }
 
   /// Re-applies a custom mpv.conf so its values win over the renderer's,
   /// except `target-colorspace-hint=yes` on a display not in HDR mode, where

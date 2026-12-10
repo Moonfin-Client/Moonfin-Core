@@ -44,18 +44,25 @@ class HdrVideoWindow {
   /// Linux only: the controller whose surface output this window stands for.
   VideoController? _surface;
 
-  /// Linux only: whether the surface output carries HDR, as it settled against
-  /// the compositor. Null while the video is on the texture.
-  final ValueNotifier<bool?> outputHdr = ValueNotifier<bool?>(null);
-
   /// Linux only: gives the window the controller it moves the video for.
-  void bindSurface(VideoController controller) {
-    _surface?.surfaceHdr.removeListener(_onSurfaceHdr);
-    _surface = controller;
-    controller.surfaceHdr.addListener(_onSurfaceHdr);
+  void bindSurface(VideoController controller) => _surface = controller;
+
+  /// Linux only: the view showing the video on the texture, and where.
+  Object? _textureView;
+  Rect? _textureRect;
+
+  /// Linux only: [view] shows the video on the texture at [rect].
+  void textureShown(Object view, Rect rect) {
+    _textureView = view;
+    _textureRect = rect;
   }
 
-  void _onSurfaceHdr() => outputHdr.value = _surface?.surfaceHdr.value;
+  /// Linux only: [view] no longer shows the texture.
+  void textureGone(Object view) {
+    if (!identical(_textureView, view)) return;
+    _textureView = null;
+    _textureRect = null;
+  }
 
   /// The HWND, once created. Null until [create] succeeds.
   int? get handle => _handle;
@@ -106,11 +113,21 @@ class HdrVideoWindow {
   Future<bool> attach() async {
     final surface = _surface;
     if (_handle == null || surface == null) return false;
+    // A surface with no size, or hidden, has no frame to wait for: the switch
+    // would answer at once, and nothing would show until the presenter
+    // claims a rect. Claimed first for the view showing the texture, it
+    // answers after a frame, with the backdrop already out of the way.
+    final view = _textureView;
+    final rect = _textureRect;
+    if (view != null && rect != null) await claim(view, rect);
+    var ok = false;
     try {
-      return await surface.setSurfaceOutput(true);
+      ok = await surface.setSurfaceOutput(true);
     } on PlatformException {
-      return false;
+      ok = false;
     }
+    if (!ok && view != null) await release(view);
+    return ok;
   }
 
   /// Linux only: moves the video back onto the texture. Answers once the
