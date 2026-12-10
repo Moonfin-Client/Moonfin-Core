@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/l10n/app_localizations_en.dart';
+import 'package:moonfin/ui/screens/playback/game_stream_screen.dart';
 import 'package:server_core/server_core.dart';
 
 MoonbaseGamesApi _api(
@@ -70,6 +72,10 @@ void main() {
 
     expect(error?.error, 'busy');
     expect(error?.romName, 'Crash Bandicoot');
+    expect(
+      describeStreamError(error!, AppLocalizationsEn()),
+      contains('Crash Bandicoot'),
+    );
   });
 
   test('a start without a session id reads as unavailable', () async {
