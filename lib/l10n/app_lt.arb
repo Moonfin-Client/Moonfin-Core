@@ -11764,5 +11764,131 @@
     "seerrNotAvailableYet": "Dar nepasiekiama",
     "@seerrNotAvailableYet": {
         "description": "Shown where the Seerr download bar would be, when Radarr has an approved movie that hasn't reached its minimum availability yet, so it doesn't search for it"
+    },
+    "adminMetadataDisplayOrderDigital": "Skaitmeninis",
+    "screensaverSourceLibrariesDefault": "Visi (numatytasis)",
+    "@screensaverSourceLibrariesDefault": {
+        "description": "Subtitle when no source libraries are explicitly filtered in screensaver"
+    },
+    "autoDownloadChecking": "Tikrinama...",
+    "@autoDownloadChecking": {
+        "description": "Subtitle while a subscription check is running"
+    },
+    "transcodeAnamorphicVideoNotSupported": "Anamorfinis vaizdo įrašas nepalaikomas.",
+    "achievementsStatsHabits": "Įpročiai",
+    "@achievementsStatsHabits": {
+        "description": "Section of counters for when a user watches"
+    },
+    "friends": "Draugai",
+    "@friends": {
+        "description": "Title of the friends panel from the Achievement Badges plugin"
+    },
+    "detailSectionGroupHeader": "Antraštė",
+    "@detailSectionGroupHeader": {
+        "description": "Group heading for the title area of the Details screen"
+    },
+    "seasonalChristmas": "Kalėdos",
+    "@seasonalChristmas": {
+        "description": "Seasonal effect: snow with falling baubles and stars"
+    },
+    "seasonalFireflies": "Jonvabaliai",
+    "@seasonalFireflies": {
+        "description": "Seasonal effect: glowing fireflies for summer"
+    },
+    "seasonalHalloween": "Helovinas",
+    "@seasonalHalloween": {
+        "description": "Seasonal effect: bats, ghosts, candy and orange and purple leaves"
+    },
+    "holidayHalloween": "Helovinas",
+    "@holidayHalloween": {
+        "description": "Seasonal row title for Halloween"
+    },
+    "settingsContentsSection": "Turinys",
+    "@settingsContentsSection": {
+        "description": "Section header on the Home Screen settings screen for the rows, row options and media bar"
+    },
+    "playbackInfoChannel": "Kanalas",
+    "@playbackInfoChannel": {
+        "description": "Playback information row label: the Live TV channel being watched"
+    },
+    "musicMixEverything": "Viskas",
+    "@musicMixEverything": {
+        "description": "Songs screen mix card that shuffles the whole library"
+    },
+    "detailScreenStyleFrost": "Šaltis",
+    "@detailScreenStyleFrost": {
+        "description": "Detail screen style option: the title in a glass window over a blurred copy of its art, with tabs under the buttons"
+    },
+    "seerrBadgeStyleBadge": "Ženklelis",
+    "@seerrBadgeStyleBadge": {
+        "description": "Seerr badge style that shows a status dot in a poster corner"
+    },
+    "setupStyleFrost": "Šaltis",
+    "@setupStyleFrost": {
+        "description": "Name of the detail layout that floats the title in a glass window, offered in the setup wizard"
+    },
+    "calendarReleaseDigital": "Skaitmeninis",
+    "@calendarReleaseDigital": {
+        "description": "Release format before the date in the Radarr calendar row, e.g. 'Digital · Tomorrow (Nov 4)'"
+    },
+    "calendarUnitDays": "dienos",
+    "@calendarUnitDays": {
+        "description": "Unit under the days number of the calendar countdown"
+    },
+    "calendarUnitHours": "val.",
+    "@calendarUnitHours": {
+        "description": "Unit under the hours number of the calendar countdown"
+    },
+    "calendarBadgeSeasonFinale": "Finalas",
+    "@calendarBadgeSeasonFinale": {
+        "description": "Tag on the last episode of a season"
+    },
+    "calendarSettingsStyleCountdown": "Atgalinis skaičiavimas",
+    "@calendarSettingsStyleCountdown": {
+        "description": "Calendar style that counts down to the next episode or movie"
+    },
+    "calendarSettingsScopeEverything": "Viskas",
+    "@calendarSettingsScopeEverything": {
+        "description": "Calendar Show choice that lists every episode and movie"
+    },
+    "subtitleFont": "Šriftas",
+    "@subtitleFont": {
+        "description": "Setting for which font subtitles are drawn in."
+    },
+    "watchPartyReactionFire": "Ugnis",
+    "@watchPartyReactionFire": {
+        "description": "Name of a watch party reaction"
+    },
+    "siloSectionSeasonalSaturdayMorningNineties": "90-ųjų šeštadienio rytai",
+    "@siloSectionSeasonalSaturdayMorningNineties": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "readerContents": "Turinys",
+    "@readerContents": {
+        "description": "Book reader button and panel listing chapters, bookmarks and highlights"
+    },
+    "homeRowsAllRows": "Visos eilutės",
+    "@homeRowsAllRows": {
+        "description": "Rows settings: heading of the section that sets the type, details and image type for every row that follows it"
+    },
+    "shufflePickMovie": "Filmas",
+    "@shufflePickMovie": {
+        "description": "Help me pick shuffle: answer and answer chip for a movie"
+    },
+    "shufflePickAnyGenre": "Bet koks žanras",
+    "@shufflePickAnyGenre": {
+        "description": "Help me pick shuffle: answer that allows every genre"
+    },
+    "shufflePickTimeNormal": "Apie 2 valandas",
+    "@shufflePickTimeNormal": {
+        "description": "Help me pick shuffle: runtime answer for movies between 90 and 140 minutes"
+    },
+    "shufflePickTimeNormalHint": "Įprasta filmų naktis",
+    "@shufflePickTimeNormalHint": {
+        "description": "Help me pick shuffle: hint under About 2 hours"
+    },
+    "shufflePickRelaxGenre": "Žanras",
+    "@shufflePickRelaxGenre": {
+        "description": "Help me pick shuffle: names the genre answer inside the note about ignored answers"
     }
 }
