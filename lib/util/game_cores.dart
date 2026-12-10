@@ -570,6 +570,24 @@ bool resolveNativeGameBackend({
   return nativeSupported && nativeCoreAvailable;
 }
 
+/// Whether a request to play a game in EmulatorJS (a per-game backend
+/// override, or `backend=emulatorjs` on the player route) can be honoured on
+/// this platform. Overrides are stored per user on the server, so one picked
+/// on a phone or on Windows also reaches Linux and tvOS, which have no WebView.
+/// There the game takes the native route instead, which can play it or show
+/// the usual unsupported/missing-core message.
+bool honorsEmulatorJsRequest(bool requested) => resolveEmulatorJsRequest(
+  requested: requested,
+  emulatorAvailable: emulatorJsAvailable,
+);
+
+/// Pure form of [honorsEmulatorJsRequest], shared with focused tests.
+bool resolveEmulatorJsRequest({
+  required bool requested,
+  required bool emulatorAvailable,
+}) =>
+    requested && emulatorAvailable;
+
 /// Whether the native backend can genuinely load [core] on this device right
 /// now, ignoring the user's current native/EmulatorJS preference. Needed so
 /// the core picker can always offer a forceable native option even when

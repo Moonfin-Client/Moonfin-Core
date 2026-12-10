@@ -2264,7 +2264,7 @@ String _coreLabel(String core) => switch (core) {
 };
 
 bool _usesEmulatorJsOverride(GameDetail game) =>
-    game.userBackendOverride == 'emulatorjs';
+    honorsEmulatorJsRequest(game.userBackendOverride == 'emulatorjs');
 
 bool _usesNativeBackend(GameDetail game) =>
     !_usesEmulatorJsOverride(game) && usesNativeGameBackendFor(game.core);
