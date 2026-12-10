@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:gamepads/gamepads.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:server_core/server_core.dart';
@@ -28,7 +29,7 @@ enum _Phase { starting, playing, failed }
 /// The server only starts, keeps and ends the session. Everything the room
 /// needs after that goes straight to the station: the signaling WebSocket and
 /// the WebRTC connection in [NativeStreamSession] carry the video, the audio
-/// and the keyboard and mouse, so no WebView is in the path -- the old system
+/// and the controller, so no WebView is in the path -- the old system
 /// WebViews mangle WebRTC audio on the boxes this is built for. Saves and play
 /// time are RomM's: its container saves the game when the session ends,
 /// however it ends.
@@ -68,6 +69,9 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// ended rather than held. A quick app switch keeps it.
   static const Duration _backgroundGrace = Duration(seconds: 60);
 
+  /// Start and Select held together this long opens the quit menu.
+  static const Duration _comboHold = Duration(milliseconds: 800);
+
   /// Heartbeats missed in a row before RomM has surely ended the session:
   /// three minutes' worth.
   static const int _maxMissedBeats = 6;
@@ -81,6 +85,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   final MediaServerClient _client = GetIt.instance<MediaServerClient>();
   ScreensaverController? _screensaver;
   NativeStreamSession? _session;
+  StreamSubscription<NormalizedGamepadEvent>? _padsSub;
 
   _Phase _phase = _Phase.starting;
   String? _sessionId;
@@ -100,6 +105,13 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// Left, given up, or failed: whatever RomM answers now is no longer wanted.
   bool get _abandoned => !mounted || _exiting || _phase == _Phase.failed;
 
+  bool _menuOpen = false;
+
+  /// Keys pressed since the menu opened. Only their releases act in it: the
+  /// Escape of the chord that opened it is still held, and its release must
+  /// not close it again.
+  final Set<PhysicalKeyboardKey> _menuPressed = {};
+
   /// Holds focus for the stream, so the route below (the game page, whose
   /// Play button had focus) can't act on keys meant for the game: the focus
   /// tree sees every key whatever the keyboard handlers return.
@@ -108,6 +120,11 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// The failure screen's Back button, focused once it shows: [_keysFocus]
   /// already holds focus, so the button's autofocus alone wouldn't take.
   final FocusNode _failedBackFocus = FocusNode(debugLabel: 'game stream back');
+  int _menuSelected = 0;
+
+  /// Start and Select held, per pad: the quit gesture is one player's.
+  final Map<String, Set<GamepadButton>> _comboHeld = {};
+  Timer? _comboTimer;
 
   GamesApi? get _games => _client.gamesApi;
 
@@ -124,19 +141,30 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     GamepadSuppressor.push();
     claimGameAudio();
     // The global Escape handler stands aside for this route. While a game
-    // runs, plain Escape is the game's and Ctrl+Alt+Escape leaves (through
-    // the screen's own back, like the remote's Back).
+    // runs, plain Escape is the game's and Ctrl+Alt+Escape opens the menu
+    // (through the screen's own back, like the remote's Back). Added before
+    // the stream's own keyboard handler, so the menu pauses keys before the
+    // stream reads the chord's Escape.
     HardwareKeyboard.instance.addHandler(_onKey);
     if (PlatformDetection.isAndroid) {
-      // A hardware keyboard's keys go straight to Flutter for the session,
-      // so the router can't turn the game's arrows and Enter into labels.
-      // Keeping the game active holds the router's labels off the UI; the
-      // screen reads the remote's Back and OK from them.
+      // Hand pad keys and motion to the `gamepads` plugin for the session:
+      // its normalized stream is the one gamepad contract, and the app's own
+      // router must not claim the events first. Keeping the game active holds
+      // whatever the router still sees off the UI.
       AndroidGamepadChannel.ensureInstalled();
       unawaited(AndroidGamepadChannel.setStreamInputActive(true));
       AndroidGamepadChannel.setGameActive(true);
+      // The remote keeps the router's label path (the plugin only takes real
+      // pads), and the menu is index-driven, so it needs those labels.
       AndroidGamepadChannel.setEmulatorInputHandler(_onRemoteLabel);
     }
+    // Every platform's pads arrive on this one stream.
+    _padsSub = Gamepads.normalizedEvents.listen(
+      _onPadEvent,
+      // A plugin-side failure shouldn't take the stream down; the player
+      // keeps the keyboard.
+      onError: (Object _) {},
+    );
     // After the first frame, so localizations are in hand for a failure the
     // request reports immediately.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -151,10 +179,11 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   }
 
   bool _onKey(KeyEvent event) {
+    if (_menuOpen && _phase == _Phase.playing && _menuKey(event)) return true;
     final key = event.logicalKey;
     // Browser Back too: the global Back handler stands aside on this route.
-    // Escape leaves only as Ctrl+Alt+Escape while a game runs; before that,
-    // and on the failure screen, plain Escape leaves.
+    // Escape opens the menu only as Ctrl+Alt+Escape while a game runs; before
+    // that, and on the failure screen, plain Escape leaves.
     final backs = key == LogicalKeyboardKey.browserBack ||
         (key == LogicalKeyboardKey.escape &&
             (_phase != _Phase.playing || streamMenuChordHeld()));
@@ -173,9 +202,12 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     WidgetsBinding.instance.removeObserver(this);
     _heartbeat?.cancel();
     _backgroundTimer?.cancel();
+    _comboTimer?.cancel();
     // Left some other way than Save & quit: RomM still saves on its way out.
     _endSession();
     _teardownStream();
+    _padsSub?.cancel();
+    _padsSub = null;
     _screensaver?.setPlaybackActive(false);
     releaseGameAudio();
     if (PlatformDetection.isAndroid) {
@@ -351,6 +383,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     setState(() {
       _phase = _Phase.failed;
       _failure = message;
+      _menuOpen = false;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _failedBackFocus.requestFocus();
@@ -376,8 +409,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     if (_exiting) return;
     _exiting = true;
     _heartbeat?.cancel();
-    // Puts up the saving message.
-    if (mounted) setState(() {});
+    if (mounted) setState(() => _menuOpen = false);
     final games = _games;
     final sessionId = _sessionId;
     if (!_ended && games != null && sessionId != null) {
@@ -387,19 +419,162 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     if (mounted) context.pop();
   }
 
-  /// The TV remote's keys, in the router's label vocabulary: its Back leaves,
-  /// and so does OK on the failure screen's Back button.
+  void _openMenu() {
+    // The menu takes the controllers, the keyboard and the mouse; nothing may
+    // stay held in the game.
+    _session?.releasePads();
+    _session?.pauseLocalInput(true);
+    // The close button leaves with the menu up, without an exit event.
+    _session?.pointerOverChrome(false);
+    _menuPressed.clear();
+    setState(() {
+      _menuOpen = true;
+      _menuSelected = 0;
+    });
+  }
+
+  void _closeMenu() {
+    _session?.pauseLocalInput(false);
+    setState(() => _menuOpen = false);
+  }
+
+  /// Every pad control from the `gamepads` package's normalized stream: to
+  /// the wire while the game runs, to the menu while it is open.
+  void _onPadEvent(NormalizedGamepadEvent event) {
+    final button = event.button;
+    final pressed = event.value != 0;
+    diag('pad ui: ${button ?? event.axis}=${event.value} '
+        'phase=$_phase menu=$_menuOpen');
+    if (button == GamepadButton.start || button == GamepadButton.back) {
+      _trackCombo(event.gamepadId, button!, pressed);
+    }
+
+    if (_phase != _Phase.playing || _menuOpen) {
+      if (!pressed) return;
+      if (_menuOpen) {
+        _menuInput(button);
+      } else if (button == GamepadButton.b ||
+          (button == GamepadButton.a && _phase == _Phase.failed)) {
+        // While starting only B leaves, as the remote's Back does: an A
+        // pressed out of habit must not cancel a long unpack. On the failure
+        // screen A presses its Back button.
+        unawaited(_quit());
+      }
+      return;
+    }
+    _session?.padNormalized(event);
+  }
+
+  /// Start and Select held together open the menu, the one gesture that works
+  /// on every pad.
+  void _trackCombo(String pad, GamepadButton button, bool pressed) {
+    final held = _comboHeld.putIfAbsent(pad, () => <GamepadButton>{});
+    pressed ? held.add(button) : held.remove(button);
+    if (_comboHeld.values.any((h) => h.length == 2)) {
+      _comboTimer ??= Timer(_comboHold, () {
+        _comboTimer = null;
+        if (mounted && _phase == _Phase.playing && !_menuOpen) _openMenu();
+      });
+    } else {
+      _comboTimer?.cancel();
+      _comboTimer = null;
+    }
+  }
+
+  /// The TV remote's keys, in the router's label vocabulary. Only the open
+  /// menu consumes them: pads ride the plugin stream, and the game gets
+  /// nothing from this path.
   Future<dynamic> _onRemoteLabel(MethodCall call) async {
     if (call.method != 'onButton') return null;
     final args = (call.arguments as Map).cast<String, dynamic>();
     final label = args['label'] as String?;
     if (label == null || args['pressed'] != true) return null;
-    if (label == 'BACK' ||
-        label == 'BUTTON_1' ||
-        (label == 'BUTTON_2' && _phase == _Phase.failed)) {
-      unawaited(_quit());
+    if (_phase != _Phase.playing) {
+      // The waiting and failure screens: the router still owns the remote, so
+      // its Back leaves, and so does OK on the failure screen's Back button.
+      if (label == 'BACK' ||
+          label == 'BUTTON_1' ||
+          (label == 'BUTTON_2' && _phase == _Phase.failed)) {
+        unawaited(_quit());
+      }
+      return null;
+    }
+    if (!_menuOpen) return null;
+    switch (label) {
+      // A direction picks a side rather than toggling, so a held key that
+      // repeats can't flip the choice back and forth.
+      case 'DPAD_UP':
+      case 'DPAD_LEFT':
+        setState(() => _menuSelected = 0);
+      case 'DPAD_DOWN':
+      case 'DPAD_RIGHT':
+        setState(() => _menuSelected = 1);
+      case 'BUTTON_2':
+        _menuChoose(_menuSelected);
+      case 'BUTTON_1':
+      case 'BACK':
+        _closeMenu();
     }
     return null;
+  }
+
+  /// A hardware keyboard drives the quit menu like the remote does. The
+  /// stream ignores keys while the menu is up, so they reach this. Enter,
+  /// Space and Escape act on release: closing the menu on the press would
+  /// unpause the stream inside the same dispatch and hand it the press.
+  bool _menuKey(KeyEvent event) {
+    final key = event.logicalKey;
+    if (event is KeyDownEvent) _menuPressed.add(event.physicalKey);
+    final released =
+        event is KeyUpEvent && _menuPressed.remove(event.physicalKey);
+    if (key == LogicalKeyboardKey.arrowUp ||
+        key == LogicalKeyboardKey.arrowLeft) {
+      if (event is! KeyUpEvent) setState(() => _menuSelected = 0);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.arrowDown ||
+        key == LogicalKeyboardKey.arrowRight) {
+      if (event is! KeyUpEvent) setState(() => _menuSelected = 1);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
+        key == LogicalKeyboardKey.space) {
+      if (released) _menuChoose(_menuSelected);
+      return true;
+    }
+    // Escape closes the menu, with or without the chord, also on release, so
+    // the press doesn't land in the game once keys unpause.
+    if (key == LogicalKeyboardKey.escape) {
+      if (released) _closeMenu();
+      return true;
+    }
+    return false;
+  }
+
+  void _menuInput(GamepadButton? button) {
+    switch (button) {
+      case GamepadButton.dpadUp:
+      case GamepadButton.dpadLeft:
+        setState(() => _menuSelected = 0);
+      case GamepadButton.dpadDown:
+      case GamepadButton.dpadRight:
+        setState(() => _menuSelected = 1);
+      case GamepadButton.a:
+        _menuChoose(_menuSelected);
+      case GamepadButton.b:
+        _closeMenu();
+      default:
+        break;
+    }
+  }
+
+  void _menuChoose(int index) {
+    if (index == 0) {
+      _closeMenu();
+    } else {
+      unawaited(_quit());
+    }
   }
 
   @override
@@ -428,8 +603,9 @@ class _GameStreamScreenState extends State<GameStreamScreen>
               if (_phase != _Phase.playing || _exiting || !_firstFrame)
                 _message(),
               // Touch and mouse have no Back on iOS. While starting it cancels;
-              // once playing it saves and quits.
+              // once playing it opens the quit menu.
               if (_phase != _Phase.failed &&
+                  !_menuOpen &&
                   !_exiting &&
                   !PlatformDetection.isTV)
                 Positioned(
@@ -448,11 +624,14 @@ class _GameStreamScreenState extends State<GameStreamScreen>
                           backgroundColor: const Color(0x66000000),
                         ),
                         icon: const Icon(Icons.close),
-                        onPressed: () => unawaited(_quit()),
+                        onPressed: _phase == _Phase.playing
+                            ? _openMenu
+                            : () => unawaited(_quit()),
                       ),
                     ),
                   ),
                 ),
+              if (_menuOpen) _menu(),
             ],
           ),
         ),
@@ -519,8 +698,67 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     );
   }
 
-  /// Back, Ctrl+Alt+Escape and the remote's Back all save and quit.
-  void _back() => unawaited(_quit());
+  Widget _menu() {
+    Widget option(int index, String label) {
+      final selected = _menuSelected == index;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: selected
+            ? FilledButton(
+                onPressed: () => _menuChoose(index),
+                child: Text(label),
+              )
+            : OutlinedButton(
+                onPressed: () => _menuChoose(index),
+                child: Text(label),
+              ),
+      );
+    }
+
+    return Positioned.fill(
+      child: ColoredBox(
+        color: const Color(0xCC000000),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _l10n.streamQuitTitle,
+                style: const TextStyle(color: Colors.white, fontSize: 20),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _l10n.streamQuitSubtitle,
+                style: const TextStyle(color: Colors.white70),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  option(0, _l10n.gameKeepPlaying),
+                  option(1, _l10n.gameSaveAndExit),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _back() {
+    switch (_phase) {
+      case _Phase.playing:
+        if (_menuOpen) {
+          _closeMenu();
+        } else {
+          _openMenu();
+        }
+      case _Phase.starting:
+      case _Phase.failed:
+        unawaited(_quit());
+    }
+  }
 
   /// The one station phase worth putting on screen while a game starts, such
   /// as unpacking a large one. The session's own progress lines are a trace for

@@ -150,9 +150,10 @@ class AndroidGamepadChannel {
         const [];
   }
 
-  /// Sends a hardware keyboard's keys straight to Flutter while a stream needs
-  /// them: the app's own router would turn the game's arrows and Enter into
-  /// remote labels. False puts the router back in charge on the way out.
+  /// Routes pad keys and motion to the `gamepads` plugin while a stream needs
+  /// them: its normalized stream is the one gamepad contract, and the app's
+  /// own router must not claim the events first. False puts the router back in
+  /// charge on the way out.
   static Future<void> setStreamInputActive(bool active) async {
     if (!PlatformDetection.isAndroid) return;
     await _channel.invokeMethod('setStreamInputActive', {'active': active});

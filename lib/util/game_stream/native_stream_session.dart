@@ -4,9 +4,10 @@
 /// The room URL RomM hands the web player carries everything this needs: the
 /// station host, its route, and the session token (in the URL fragment, as
 /// Selkies' pages carry it, or in the query). Signing in goes over the
-/// station's signaling WebSocket [selkies_signaling.dart] describes, and the
-/// media then flows over a peer connection this class owns, with the audio on
-/// the WebRTC plugin's own audio module. That is the
+/// station's signaling WebSocket [selkies_signaling.dart] describes; the
+/// server's `AUTH_SUCCESS`/`ROLE_UPDATE` verdict names the gamepad slots the
+/// token holds, and the media then flows over a peer connection this class
+/// owns, with the audio on the WebRTC plugin's own audio module. That is the
 /// point on the TV boxes this was built for: their system WebView mangles
 /// WebRTC audio, and this path has no WebView in it.
 library;
@@ -14,6 +15,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:gamepads/gamepads.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../platform_detection.dart';
@@ -55,6 +57,16 @@ class NativeStreamSession {
   /// there is something to see.
   final void Function()? onFirstFrame;
 
+  bool _localInputPaused = false;
+
+  /// Holds the keyboard and mouse back from the game while the host's own menu
+  /// is open (pads are gated by the host already).
+  void pauseLocalInput(bool paused) {
+    _localInputPaused = paused;
+    _input?.keysPaused = paused;
+    _pointer?.paused = _pointerPaused;
+  }
+
   bool _pointerOverChrome = false;
 
   /// The mouse is over the host's own controls above the stream: their
@@ -64,7 +76,7 @@ class NativeStreamSession {
     _pointer?.paused = _pointerPaused;
   }
 
-  bool get _pointerPaused => _pointerOverChrome;
+  bool get _pointerPaused => _localInputPaused || _pointerOverChrome;
 
   /// Where the received video paints; hand it to a video view widget.
   final RTCVideoRenderer renderer = RTCVideoRenderer();
@@ -92,11 +104,16 @@ class NativeStreamSession {
   bool _disposed = false;
 
   /// The server-opened channels and the bridges that drive them: the
-  /// unlabeled one takes keys, the `pointer` one takes the mouse.
+  /// unlabeled one takes keys and pads, the `pointer` one takes the mouse.
   RTCDataChannel? _inputChannel;
   NativeStreamInput? _input;
   RTCDataChannel? _pointerChannel;
   NativeStreamPointer? _pointer;
+
+  /// The zero-based wire slots this client's token was granted, in the order
+  /// its pads take them. Permissive until the server's verdict arrives (it
+  /// lands during the handshake, before the input lane opens).
+  List<int> _controllerSlots = const [0, 1, 2, 3];
 
   /// `ws[s]://{host}{route}/api/webrtc/signaling/`, the station's signaling
   /// endpoint for the room's page.
@@ -345,10 +362,21 @@ class NativeStreamSession {
     );
   }
 
-  /// The server's grant, which names the gamepad slots this client's token
-  /// holds. Nothing here drives a pad yet, so it is only traced.
+  /// A normalized pad event, the route every host feeds.
+  void padNormalized(NormalizedGamepadEvent event) =>
+      _input?.padNormalized(event);
+
+  /// Returns every pad control to rest, for an overlay that takes the
+  /// controller mid-game.
+  void releasePads() => _input?.releasePads();
+
+  /// The server's grant: which gamepad slots this client may drive, as a
+  /// signaling line or (over WebRTC) a data-channel message. The station
+  /// drops input for any slot the grant does not name.
   void _applyVerdict(RoleVerdict verdict) {
-    diag('grants: role=${verdict.role} slots=${verdict.slots}');
+    _controllerSlots = [for (final slot in verdict.slots) slot - 1];
+    diag('grants: role=${verdict.role} slots=$_controllerSlots');
+    _input?.setSlots(_controllerSlots);
   }
 
   /// The server opens the data channels: it labels the input lane `input`
@@ -376,6 +404,8 @@ class NativeStreamSession {
       _inputChannel = channel;
       _startWhenOpen(channel, () => _inputChannel == channel, (send) {
         final input = _input = NativeStreamInput(send);
+        input.keysPaused = _localInputPaused;
+        input.setSlots(_controllerSlots);
         input.start();
       });
     }

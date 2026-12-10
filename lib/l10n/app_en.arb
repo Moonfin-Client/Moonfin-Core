@@ -1079,9 +1079,17 @@
   "@streamUnpacking": {
     "description": "RomM's progress phase while a large game is unpacked before streaming"
   },
+  "streamQuitTitle": "Save and quit?",
+  "@streamQuitTitle": {
+    "description": "Title of the menu that ends a RomM stream"
+  },
+  "streamQuitSubtitle": "RomM saves your game when the stream ends.",
+  "@streamQuitSubtitle": {
+    "description": "Reassurance under the stream's save-and-quit menu"
+  },
   "streamSaveAndQuit": "Save and quit",
   "@streamSaveAndQuit": {
-    "description": "Tooltip of the button that saves and ends a RomM stream"
+    "description": "Tooltip of the button that opens the stream's save-and-quit menu"
   },
   "streamNoGames": "This server does not support games.",
   "@streamNoGames": {
