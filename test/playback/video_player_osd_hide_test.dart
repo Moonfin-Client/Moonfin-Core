@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:moonfin/auth/models/user.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/data/models/upcoming_episode_info.dart';
 import 'package:moonfin/data/services/cast/cast_service.dart';
 import 'package:moonfin/data/services/cast/cast_target.dart';
 import 'package:moonfin/data/services/cast/native_airplay_channel.dart';
@@ -19,6 +20,7 @@ import 'package:moonfin/data/services/cast/native_cast_channel.dart';
 import 'package:moonfin/data/services/cast/native_dlna_channel.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/theme_music_service.dart';
+import 'package:moonfin/data/services/upcoming_episode_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/platform/pip_service.dart';
 import 'package:moonfin/playback/playback_lifecycle_handler.dart';
@@ -68,8 +70,29 @@ class _UserLibrary implements UserLibraryApi {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _Items extends FakeItemsApi {
+  @override
+  Future<Map<String, dynamic>> getItem(
+    String itemId, {
+    String? mediaSourceId,
+    String? fields,
+  }) async => {'Id': itemId, 'Type': 'Series', 'Name': 'Test series'};
+}
+
+class _Upcoming extends Fake implements UpcomingEpisodeService {
+  @override
+  Future<UpcomingEpisodeInfo?> resolveUpcomingEpisode({
+    required String seriesId,
+    required Map<String, String?> providerIds,
+  }) async => UpcomingEpisodeInfo(
+    seasonNumber: 1,
+    episodeNumber: 3,
+    airDate: DateTime.now().add(const Duration(days: 2)),
+  );
+}
+
 class _Client extends Fake implements MediaServerClient {
-  final items = FakeItemsApi();
+  final items = _Items();
   final userLibrary = _UserLibrary();
 
   @override
@@ -438,6 +461,8 @@ void main() {
       'Id': id,
       'Type': 'Episode',
       'SeriesId': 'series',
+      'ParentIndexNumber': 1,
+      'IndexNumber': id == 'ep2' ? 2 : 1,
       'PlaylistItemId': 'entry-$id',
     },
   );
@@ -466,6 +491,87 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       expect(visible, !repeatOne);
       expect(held, !repeatOne);
+    });
+  }
+
+  testWidgets('Next Up timeout advances Repeat All with autoplay disabled', (tester) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.nextUpBehavior, NextUpBehavior.extended);
+    await prefs.set(UserPreferences.nextUpTimeout, 2000);
+    await prefs.set(UserPreferences.autoplayNextEpisode, false);
+    manager.queueService.setQueue([nextUpEpisode('ep1'), nextUpEpisode('ep2')]);
+    manager.toggleRepeat();
+    await mountRoutedPlayer(tester);
+    await reachEnd(tester);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(manager.queueService.currentIndex, 1);
+    expect(manager.finishedNextInQueueCalls, 1);
+    expect(manager.finishedStopCalls, 0);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final repeatAll in [true, false]) {
+    for (final timeout in [true, false]) {
+      testWidgets('air date closes or releases EOF: repeat all=$repeatAll, timeout=$timeout', (tester) async {
+        final prefs = GetIt.instance<UserPreferences>();
+        await prefs.set(UserPreferences.showNextAirDate, true);
+        await prefs.set(UserPreferences.nextUpBehavior, NextUpBehavior.extended);
+        await prefs.set(UserPreferences.nextUpTimeout, 2000);
+        await prefs.set(UserPreferences.autoplayNextEpisode, false);
+        GetIt.instance.registerSingleton<UpcomingEpisodeService>(_Upcoming());
+        final queue = manager.queueService;
+        queue.setQueue([nextUpEpisode('ep1'), nextUpEpisode('ep2')], startIndex: 1);
+        if (repeatAll) manager.toggleRepeat();
+        await mountRoutedPlayer(tester);
+        await reachEnd(tester);
+        final card = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+        expect(card.onPlayNext, isNull);
+        expect(manager.suppressAutoNext, isTrue);
+        final releases = manager.releases;
+        if (timeout) {
+          await tester.pump(const Duration(seconds: 3));
+        } else {
+          card.onDismiss();
+        }
+        await tester.pumpAndSettle();
+        expect(manager.releases, repeatAll ? releases + 1 : releases);
+        expect(manager.finishedStopCalls, repeatAll ? 0 : 1);
+        expect(find.byType(VideoPlayerScreen), repeatAll ? findsOneWidget : findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  }
+
+  for (final seek in ['left', 'right', 'swipe']) {
+    testWidgets('seeking from Next Up discards its completion hold ($seek)', (tester) async {
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.nextUpBehavior, NextUpBehavior.extended);
+      await prefs.set(UserPreferences.nextUpTimeout, 10000);
+      manager.queueService.setQueue([nextUpEpisode('ep1'), nextUpEpisode('ep2')]);
+      await mountPlayer(tester);
+      await reachEnd(tester);
+      final card = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+      expect(manager.suppressAutoNext, isTrue);
+      final releases = manager.releases;
+      switch (seek) {
+        case 'left':
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        case 'right':
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        case 'swipe':
+          await tester.dragFrom(const Offset(500, 300), const Offset(-200, 0));
+      }
+      await tester.pump();
+      expect(manager.releases, releases);
+      expect(manager.suppressAutoNext, isFalse);
+      expect(manager.seeks, hasLength(1));
+      card.onTimeout!();
+      await tester.pump(const Duration(seconds: 2));
+      expect(manager.queueService.currentIndex, 0);
+      expect(manager.finishedNextInQueueCalls, 0);
+      expect(manager.finishedStopCalls, 0);
+      await tester.pumpWidget(const SizedBox());
     });
   }
 
@@ -1495,6 +1601,40 @@ void main() {
     expect(manager.seeks, [const Duration(seconds: 2)]);
     await tester.pumpWidget(const SizedBox());
   });
+
+  for (final repeat in [RepeatMode.repeatOne, RepeatMode.repeatAll]) {
+    for (final automatic in [true, false]) {
+      testWidgets('terminal credits honor $repeat (automatic=$automatic)', (tester) async {
+        final prefs = GetIt.instance<UserPreferences>();
+        if (automatic) await prefs.set(UserPreferences.mediaSegmentActions, 'outro:skip');
+        await prefs.set(UserPreferences.autoplayNextEpisode, false);
+        client.items.segments = [
+          segmentJson(id: 'outro', type: 'Outro', startMs: 3000, endMs: 7000),
+        ];
+        final queue = manager.queueService;
+        queue.setQueue([nextUpEpisode('ep1'), nextUpEpisode('ep2')], startIndex: 1);
+        manager.toggleRepeat();
+        if (repeat == RepeatMode.repeatOne) manager.toggleRepeat();
+        final current = queue.currentOccurrenceIdentity;
+        await mountRoutedPlayer(tester);
+        manager.state.setDuration(const Duration(seconds: 7));
+        manager.state.setPosition(const Duration(milliseconds: 3500));
+        await tester.pump();
+        if (!automatic) {
+          await tester.pump();
+          await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+        }
+        await tester.pumpAndSettle();
+        expect(manager.seeks, isEmpty);
+        expect(manager.finishedStopCalls, 0);
+        expect(manager.finishedNextInQueueCalls, 1);
+        expect(queue.repeatMode, repeat);
+        expect(queue.currentOccurrenceIdentity, same(repeat == RepeatMode.repeatOne ? current : queue.occurrenceIdentityAt(0)));
+        expect(find.byType(VideoPlayerScreen), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+    }
+  }
 
   testWidgets('an automatic credits skip leaves the last episode finished', (
     tester,

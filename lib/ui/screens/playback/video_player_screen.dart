@@ -2583,6 +2583,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _skipTo = null;
       }
       if (hadNextUpPrompt) {
+        _nextUpGeneration++;
         _showNextUp = false;
         _nextUpItem = null;
         _nextUpSuccessor = null;
@@ -2590,8 +2591,22 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     });
 
     if (hadNextUpPrompt) {
-      _manager.releaseAutoNextSuppression();
+      _manager.discardAutoNextSuppression();
     }
+  }
+
+  // Finishing the credits is not an explicit Stop. With repeat selected,
+  // the manager completes the session and follows the queue's repeat mode.
+  bool _finishTerminalOutro(Duration? target) {
+    if (!outroRunsToEnd(target, _state.duration)) return false;
+    if (_queue.repeatMode != RepeatMode.none) {
+      _clearSkipSegment();
+      unawaited(_manager.nextInQueueAsFinished());
+      return true;
+    }
+    if (_hasDistinctQueueNextItem()) return false;
+    unawaited(_exitPlayback(finished: true));
+    return true;
   }
 
   void _checkSegments(Duration position) {
@@ -2617,12 +2632,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _presentNextUpOverlay();
         return;
       }
-      if (isOutro &&
-          !_hasDistinctQueueNextItem() &&
-          outroRunsToEnd(result.skipTo, _state.duration)) {
-        unawaited(_exitPlayback(finished: true));
-        return;
-      }
+      if (isOutro && _finishTerminalOutro(result.skipTo)) return;
       _seekDirect(skipTo);
       _clearSkipSegment();
       return;
@@ -2908,6 +2918,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     unawaited(_exitPlayback(finished: true));
   }
 
+  void _handleNextAirDateEnd() {
+    if (_queue.repeatMode == RepeatMode.repeatAll) {
+      // An air date is informational, not a different queued successor.
+      // Release EOF so the manager can wrap, even with autoplay disabled.
+      _handleNextUpDismiss();
+    } else {
+      _handleNextUpCancel();
+    }
+  }
+
   void _focusNextUpPlay({int attempt = 0}) {
     if (!_showNextUp) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -3012,12 +3032,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _presentNextUpOverlay();
       return;
     }
-    if (isOutro &&
-        !_hasDistinctQueueNextItem() &&
-        outroRunsToEnd(_skipTo, _state.duration)) {
-      unawaited(_exitPlayback(finished: true));
-      return;
-    }
+    if (isOutro && _finishTerminalOutro(_skipTo)) return;
 
     if (_skipTo != null) {
       _seekDirect(_skipTo!);
@@ -4741,7 +4756,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                               ? _nextUpAction(_handleNextUpCancel)
                               : _nextUpAction(_handleNextUpDismiss),
                           onTimeout:
-                              _prefs.get(UserPreferences.autoplayNextEpisode)
+                              _queue.repeatMode == RepeatMode.repeatAll ||
+                                  _prefs.get(UserPreferences.autoplayNextEpisode)
                               ? _nextUpAction(_handleNextUpPlay)
                               : _nextUpAction(_handleNextUpCancel),
                           focusNode: _tvNextUpPlayFocus,
@@ -4757,10 +4773,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                               _prefs.get(UserPreferences.nextUpBehavior) ==
                               NextUpBehavior.minimal,
                           timeoutMs: _prefs.get(UserPreferences.nextUpTimeout),
-                          // The episode has ended, so there's nothing to go
-                          // back to.
-                          onDismiss: _nextUpAction(_handleNextUpCancel),
-                          onTimeout: _nextUpAction(_handleNextUpCancel),
+                          onDismiss: _nextUpAction(_handleNextAirDateEnd),
+                          onTimeout: _nextUpAction(_handleNextAirDateEnd),
                           focusNode: _tvNextUpPlayFocus,
                           dismissFocusNode: _tvNextUpDismissFocus,
                         ),

@@ -265,13 +265,19 @@ class PlaybackManager implements AudioOwnable {
   })?
   _heldAutoNextCompletion;
 
+  /// Retires a Next Up hold without acting on EOF. Use before a seek that
+  /// moves away from the held completion rather than accepting it.
+  void discardAutoNextSuppression() {
+    suppressAutoNext = false;
+    _heldAutoNextCompletion = null;
+  }
+
   /// Releases a [suppressAutoNext] hold. If the same playback session already
   /// reached its end while held, that completion is handled now, once, with its
   /// original time so the too-soon check is not reset by the delay.
   void releaseAutoNextSuppression() {
-    suppressAutoNext = false;
     final held = _heldAutoNextCompletion;
-    _heldAutoNextCompletion = null;
+    discardAutoNextSuppression();
     if (held == null ||
         held.session != _playbackSessionToken ||
         held.intent != _viewerIntentGeneration ||
@@ -1762,7 +1768,9 @@ class PlaybackManager implements AudioOwnable {
       return;
     }
     _heldAutoNextCompletion = null;
-    if (!autoAdvanceEnabled && !_isPreroll(queueService.currentItem)) {
+    if (!autoAdvanceEnabled &&
+        queueService.repeatMode == RepeatMode.none &&
+        !_isPreroll(queueService.currentItem)) {
       _logCompletion('stop');
       _isAutoNexting = true;
       _forgetMediaSource();
@@ -4869,7 +4877,13 @@ class PlaybackManager implements AudioOwnable {
     try {
       await _stopAndReportCurrent(skipQueueChange: true, finished: finished);
       if (stillHasSuccessor != null) {
-        if (!ownsSuccessor()) return;
+        if (intent != _viewerIntentGeneration) return;
+        if (!stillHasSuccessor()) {
+          // This request stopped playback but can no longer play the previewed
+          // item. Close the stopped session unless server teardown owns it.
+          if (!_endingByServer) _notifySessionEnded();
+          return;
+        }
         _replacementRequests++;
       }
       _resetBackendSelectionLock();

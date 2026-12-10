@@ -2123,7 +2123,7 @@ void main() {
       );
     }
 
-    for (final edit in ['none', 'insert', 'reorder', 'remove']) {
+    for (final edit in ['none', 'insert', 'reorder', 'remove', 'supersede']) {
       test(
         'finished advance validates its preview after stop ($edit)',
         () async {
@@ -2134,6 +2134,9 @@ void main() {
           final b = {'Id': 'b', 'Type': 'Episode'};
           final c = {'Id': 'c', 'Type': 'Episode'};
           await manager.playItems([a, b, c]);
+          var ended = 0;
+          final subscription = manager.sessionEndedStream.listen((_) => ended++);
+          addTearDown(subscription.cancel);
           final queue = manager.queueService;
           final gate = Completer<void>();
           backend
@@ -2143,18 +2146,26 @@ void main() {
             expectedSuccessor: queue.occurrenceIdentityAt(1),
           );
           await backend.stopEntered!.future;
+          Future<void>? selection;
           switch (edit) {
             case 'insert':
+              // The incoming remote Play Next handler uses this same mutation.
               queue.insertNext({'Id': 'x', 'Type': 'Episode'});
             case 'reorder':
               queue.reorder(2, 1);
             case 'remove':
               queue.removeAt(1);
+            case 'supersede':
+              selection = manager.playFromQueue(2);
           }
           gate.complete();
           await advance;
-          expect(queue.currentItem, same(edit == 'none' ? b : a));
-          expect(backend.playedUrls, hasLength(edit == 'none' ? 2 : 1));
+          if (selection != null) await selection;
+          await pumpEventQueue();
+          final replaced = edit == 'none' || edit == 'supersede';
+          expect(queue.currentItem, same(edit == 'none' ? b : replaced ? c : a));
+          expect(backend.playedUrls, hasLength(replaced ? 2 : 1));
+          expect(ended, replaced ? 0 : 1);
         },
       );
     }
@@ -2176,7 +2187,7 @@ void main() {
       },
     );
 
-    test('repeat all advances and wraps a two-episode queue', () async {
+    test('repeat all advances and wraps with autoplay disabled', () async {
       final backend = _TestBackend();
       final manager = _manager(backend, _TestResolver(), _TestService());
       addTearDown(manager.dispose);
@@ -2185,6 +2196,7 @@ void main() {
       final first = {'Id': 'e1', 'Type': 'Episode'};
       final second = {'Id': 'e2', 'Type': 'Episode'};
       await manager.playItems([first, second]);
+      manager.autoAdvanceEnabled = false;
       manager.toggleRepeat();
       for (final expected in [second, first]) {
         now = now.add(const Duration(seconds: 10));
@@ -2193,12 +2205,13 @@ void main() {
         backend.emitCompleted();
         await pumpEventQueue();
         expect(manager.queueService.currentItem, same(expected));
+        expect(manager.queueService.repeatMode, RepeatMode.repeatAll);
         expect(backend.startPositions.last, Duration.zero);
       }
       expect(backend.playedUrls, hasLength(3));
     });
 
-    test('repeat one restarts the same entry once for a completion', () async {
+    test('repeat one restarts the same entry with autoplay disabled', () async {
       final backend = _TestBackend();
       final manager = _manager(backend, _TestResolver(), _TestService());
       addTearDown(manager.dispose);
@@ -2210,23 +2223,86 @@ void main() {
       ]);
       manager.toggleRepeat();
       manager.toggleRepeat();
+      manager.autoAdvanceEnabled = false;
       final occurrence = manager.queueService.currentOccurrenceIdentity;
       now = now.add(const Duration(seconds: 10));
       backend.currentPosition = const Duration(minutes: 30);
       manager.state.setPosition(const Duration(minutes: 30));
-      final reopened = Completer<void>();
-      backend.onPlay = (count) {
-        if (count == 2) reopened.complete();
-      };
       backend.emitCompleted();
-      await reopened.future;
-      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue();
       expect(backend.playedUrls, hasLength(2));
       expect(backend.startPositions.last, Duration.zero);
       expect(manager.queueService.currentIndex, 0);
       expect(manager.queueService.currentOccurrenceIdentity, same(occurrence));
       expect(manager.queueService.repeatMode, RepeatMode.repeatOne);
     });
+
+    test(
+      'finished advance on the last entry restarts it under repeat one '
+      'with autoplay disabled',
+      () async {
+        final backend = _SeekableTestBackend();
+        final manager = _manager(backend, _TestResolver(), _TestService());
+        addTearDown(manager.dispose);
+        var now = DateTime.utc(2026, 12, 3);
+        manager.clock = () => now;
+        await manager.playItems([
+          {'Id': 'a', 'Type': 'Episode'},
+          {'Id': 'b', 'Type': 'Episode'},
+        ], startIndex: 1);
+        manager.toggleRepeat();
+        manager.toggleRepeat();
+        manager.autoAdvanceEnabled = false;
+        final occurrence = manager.queueService.currentOccurrenceIdentity;
+        var ended = 0;
+        final subscription = manager.sessionEndedStream.listen((_) => ended++);
+        addTearDown(subscription.cancel);
+        const duration = Duration(minutes: 30);
+        manager.state.setDuration(duration);
+        manager.state.setPosition(const Duration(minutes: 28));
+        now = now.add(const Duration(seconds: 10));
+
+        // The terminal outro asks for a finished advance. With no successor the
+        // manager runs the item to its end and lets completion decide.
+        await manager.nextInQueueAsFinished();
+        expect(backend.currentPosition, duration);
+        manager.state.setPosition(duration);
+        backend.emitCompleted();
+        await pumpEventQueue();
+
+        expect(ended, 0);
+        expect(backend.playedUrls, hasLength(2));
+        expect(backend.startPositions.last, Duration.zero);
+        expect(manager.queueService.currentIndex, 1);
+        expect(manager.queueService.currentOccurrenceIdentity, same(occurrence));
+        expect(manager.queueService.repeatMode, RepeatMode.repeatOne);
+      },
+    );
+
+    for (final repeatAll in [true, false]) {
+      test('one-episode EOF without autoplay, repeat all=$repeatAll', () async {
+        final backend = _TestBackend();
+        final manager = _manager(backend, _TestResolver(), _TestService());
+        addTearDown(manager.dispose);
+        var now = DateTime.utc(2026, 12, 3);
+        manager.clock = () => now;
+        await manager.playItems([{'Id': 'a', 'Type': 'Episode'}]);
+        final occurrence = manager.queueService.currentOccurrenceIdentity;
+        manager.autoAdvanceEnabled = false;
+        if (repeatAll) manager.toggleRepeat();
+        var ended = 0;
+        final sub = manager.sessionEndedStream.listen((_) => ended++);
+        addTearDown(sub.cancel);
+        now = now.add(const Duration(seconds: 10));
+        backend.currentPosition = const Duration(minutes: 30);
+        manager.state.setPosition(backend.currentPosition);
+        backend.emitCompleted();
+        await pumpEventQueue();
+        expect(ended, repeatAll ? 0 : 1);
+        expect(backend.playedUrls, hasLength(repeatAll ? 2 : 1));
+        expect(manager.queueService.currentOccurrenceIdentity, same(occurrence));
+      });
+    }
   });
 }
 
