@@ -136,7 +136,7 @@
     "@remove": {
         "description": "Remove button label in confirmation dialogs"
     },
-    "connectToServer": "Prisijunkite prie serverio",
+    "connectToServer": "Prisijungti prie serverio",
     "@connectToServer": {
         "description": "Dialog title for adding a server by address"
     },
@@ -636,7 +636,7 @@
     "@searchYourLibrary": {
         "description": "Placeholder text in library search bar"
     },
-    "pickUpStory": "Tęskite istoriją ten, kur baigėte",
+    "pickUpStory": "Tęskite istoriją ten, kur sustojote",
     "@pickUpStory": {
         "description": "Hero card subtitle for library and audiobook sections"
     },
@@ -2851,7 +2851,7 @@
     "@audioBehavior": {
         "description": "Setting for audio behavior"
     },
-    "downmixToStereo": "Sumaišykite iki stereo",
+    "downmixToStereo": "Sumaišyti į stereo",
     "@downmixToStereo": {
         "description": "Audio option: downmix to stereo"
     },
@@ -3499,7 +3499,7 @@
     "@excludedGenres": {
         "description": "Setting for excluded genres"
     },
-    "selectAll": "Pasirinkite Viskas",
+    "selectAll": "Pasirinkti viską",
     "@selectAll": {
         "description": "Button to select all items"
     },
@@ -3700,7 +3700,7 @@
     "@requirePasswordWithToken": {
         "description": "Description for always authenticate"
     },
-    "confirmExit": "Patvirtinkite išėjimą",
+    "confirmExit": "Patvirtinti išėjimą",
     "@confirmExit": {
         "description": "Setting for confirm exit"
     },
@@ -3756,7 +3756,7 @@
     "@inAppScreensaver": {
         "description": "Setting for in-app screensaver"
     },
-    "enableBuiltInScreensaver": "Įjunkite įmontuotą ekrano užsklandą",
+    "enableBuiltInScreensaver": "Įjungti įtaisytąją ekrano užsklandą",
     "@enableBuiltInScreensaver": {
         "description": "Description for in-app screensaver"
     },
@@ -4088,7 +4088,7 @@
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
-    "checkForUpdatesNow": "Patikrinkite, ar nėra atnaujinimų dabar",
+    "checkForUpdatesNow": "Patikrinti, ar nėra atnaujinimų dabar",
     "@checkForUpdatesNow": {
         "description": "Button to check for updates"
     },
@@ -4510,7 +4510,7 @@
     "root": "Šaknis",
     "run": "Bėk",
     "search": "Ieškoti",
-    "select": "Pasirinkite",
+    "select": "Pasirinkti",
     "send": "Siųsti",
     "sessions": "Sesijos",
     "set": "Nustatyti",
@@ -4519,7 +4519,7 @@
     "streaming": "Srautinis perdavimas",
     "time": "Laikas",
     "trickplay": "Trickplay",
-    "uninstall": "Pašalinkite",
+    "uninstall": "Pašalinti",
     "up": "Aukštyn",
     "update": "Atnaujinti",
     "upload": "Įkelti",
@@ -4934,7 +4934,7 @@
             }
         }
     },
-    "adminCreateApiKey": "Sukurkite API raktą",
+    "adminCreateApiKey": "Sukurti API raktą",
     "adminAppName": "Programos pavadinimas",
     "adminApiKeyCreated": "API raktas sukurtas",
     "adminApiKeyCreatedNoToken": "Raktas sėkmingai sukurtas. Serveris žetono negrąžino. Patikrinkite serverio API raktus.",
@@ -6141,7 +6141,7 @@
     "syncPlayIgnoreWait": "Ignoruoti laukimą",
     "syncPlayIgnoreWaitSubtitle": "Nelaikykite grupės iškeltos, kol šis įrenginys veikia buferyje",
     "syncPlayContinueLocallyNoWait": "Tęskite vietoje, nelaukdami lėtų narių",
-    "syncPlayRepeat": "Pakartokite",
+    "syncPlayRepeat": "Pakartoti",
     "syncPlayRepeatOne": "Vienas",
     "syncPlayShuffleModeShuffled": "Sumaišytas",
     "syncPlayShuffleModeSorted": "Išrikiuota",
@@ -6208,7 +6208,7 @@
     "dolbyVisionNotSupportedTitle": "„Dolby Vision“ nepalaikoma",
     "dolbyVisionNotSupportedMessage": "Šis įrenginys negali tiesiogiai iššifruoti „Dolby Vision“ turinio. Naudokite atsarginį HDR10 arba paprašykite serverio perkodavimo.",
     "rememberMyChoice": "Prisimink mano pasirinkimą",
-    "playHdr10Fallback": "Leiskite atsarginę HDR10 versiją",
+    "playHdr10Fallback": "Atkurti HDR10 atsarginį variantą",
     "requestTranscode": "Prašyti perkoduoti",
     "integrationRowsDiscoveredCount": "{count, plural, one {rasta # eilutė} few {rastos # eilutės} other {rasta # eilučių}}",
     "@integrationRowsDiscoveredCount": {
@@ -6340,7 +6340,7 @@
     "trackActionRemoveFromFavorites": "Pašalinti iš mėgstamų",
     "trackActionAddToFavorites": "Pridėti prie mėgstamų",
     "trackActionGoToAlbum": "Eiti į albumą",
-    "trackActionGoToArtist": "Eikite į atlikėją",
+    "trackActionGoToArtist": "Eiti į atlikėją",
     "trackActionDownloading": "Atsisiunčiama {name}...",
     "@trackActionDownloading": {
         "placeholders": {
@@ -8980,7 +8980,7 @@
     "@tags": {
         "description": "Heading for the keyword tags a title is filed under"
     },
-    "selectAllStudios": "Pasirinkite Viskas",
+    "selectAllStudios": "Pasirinkti viską",
     "filtersHeader": "Filtrai",
     "interfaceLayoutTv": "televizorius",
     "@interfaceLayoutTv": {
@@ -9129,7 +9129,7 @@
     "@achievementsStatsWatched": {
         "description": "Section of counters for what a user has watched"
     },
-    "guideRepeatBadge": "Pakartokite",
+    "guideRepeatBadge": "Pakartoti",
     "@guideRepeatBadge": {
         "description": "Short badge label shown on a rerun in the guide hero band"
     },
@@ -11211,7 +11211,7 @@
     "@goToAlbum": {
         "description": "Now Playing menu entry that opens the album of the playing track"
     },
-    "goToArtist": "Eikite į atlikėją",
+    "goToArtist": "Eiti į atlikėją",
     "@goToArtist": {
         "description": "Now Playing menu entry that opens the artist of the playing track"
     },
