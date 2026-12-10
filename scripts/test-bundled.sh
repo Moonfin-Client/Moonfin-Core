@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# Runs the app's tests in bundles, which is much faster than flutter test on
+# its own because the app is compiled once per bundle rather than once per
+# test file. A file that fails in a bundle runs again on its own, and that
+# run's result is the one that counts. scripts/ci/bundle_tests.py has the
+# details.
+#
+#   scripts/test-bundled.sh                      every test file under test/
+#   scripts/test-bundled.sh test/ui/a_test.dart  just these files
+#
+# With --json DIR NAME first, as CI runs it, the JSON reports go to
+# DIR/NAME.jsonl (the bundled run, without the files that ran again),
+# DIR/NAME-solo.jsonl (the files that are never bundled) and
+# DIR/NAME-own.jsonl (the files that ran again), and nothing is printed but
+# a warning naming the files that ran again.
+#
+# Exits 0 when every test passed, in a bundle or on its own.
+set -euo pipefail
+
+usage() {
+  echo "usage: $0 [--json DIR NAME] [test files...]" >&2
+  exit 2
+}
+
+json_dir=""
+name="tests"
+if [ "${1:-}" = "--json" ]; then
+  [ $# -ge 3 ] || usage
+  json_dir=$(cd "$2" && pwd)
+  name=$3
+  shift 3
+fi
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work" "$root/test/_bundles"' EXIT
+
+# Paths given relative to where the script was run from, made relative to
+# the repo root.
+: > "$work/files.txt"
+for arg in "$@"; do
+  [ -f "$arg" ] || { echo "No such file: $arg" >&2; exit 2; }
+  abs="$(cd "$(dirname "$arg")" && pwd)/$(basename "$arg")"
+  echo "${abs#"$root"/}" >> "$work/files.txt"
+done
+cd "$root"
+if [ $# -eq 0 ]; then
+  find test -name '*_test.dart' -not -path 'test/_bundles/*' | LC_ALL=C sort > "$work/files.txt"
+fi
+
+# Lists go through files, so a failing step stops the script instead of
+# leaving a list empty (and an empty list makes flutter test run everything).
+read_list() {
+  local line
+  list=()
+  while IFS= read -r line; do list+=("$line"); done < "$1"
+}
+
+read_list "$work/files.txt"
+python3 scripts/ci/bundle_tests.py write "${list[@]}" > "$work/paths.txt"
+read_list "$work/paths.txt"
+paths=(${list[@]+"${list[@]}"})
+read_list test/_bundles/solo.txt
+solo=(${list[@]+"${list[@]}"})
+
+if [ -n "$json_dir" ]; then
+  out="$json_dir/$name.jsonl"
+else
+  out="$work/bundled.jsonl"
+fi
+
+# Runs flutter test, writing JSON to $1 and showing the usual output unless
+# --json was given.
+run_tests() {
+  local report=$1
+  shift
+  if [ -n "$json_dir" ]; then
+    flutter test "$@" --reporter json > "$report"
+  else
+    flutter test "$@" --file-reporter "json:$report"
+  fi
+}
+
+status=0
+bundled=0
+: > "$out"
+if [ ${#paths[@]} -gt 0 ]; then
+  run_tests "$out" "${paths[@]}" || bundled=$?
+fi
+if [ ${#solo[@]} -gt 0 ]; then
+  run_tests "${json_dir:-$work}/$name-solo.jsonl" "${solo[@]}" || status=1
+fi
+
+again=()
+if [ ${#paths[@]} -gt 0 ]; then
+  python3 scripts/ci/bundle_tests.py failed "$out" > "$work/again.txt"
+  read_list "$work/again.txt"
+  again=(${list[@]+"${list[@]}"})
+fi
+
+if [ ${#again[@]} -gt 0 ]; then
+  if [ -n "$json_dir" ]; then
+    echo "::warning title=Ran again on their own::${#again[@]} test file(s) failed in a bundle: ${again[*]}"
+  else
+    echo "${#again[@]} test file(s) failed in a bundle, running them again on their own:" >&2
+    printf '  %s\n' "${again[@]}" >&2
+  fi
+  run_tests "${json_dir:-$work}/$name-own.jsonl" "${again[@]}" || status=1
+fi
+
+if [ ${#paths[@]} -gt 0 ]; then
+  python3 scripts/ci/bundle_tests.py settle "$out" "$bundled" ${again[@]+"${again[@]}"} >&2 || status=1
+fi
+exit $status
