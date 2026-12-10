@@ -685,6 +685,7 @@ class PluginSyncService extends ChangeNotifier {
         _syncRetryCount = 0;
       }
       await _notePluginMissing(client, serverId, availability);
+      if (session != _syncSession) return false;
 
       final syncInitializedPref =
           UserPreferences.pluginSyncInitializedForServer(
@@ -699,6 +700,7 @@ class PluginSyncService extends ChangeNotifier {
       // When the settings are read, the messages come right after them.
       if (!readsSettings) {
         await _messages?.refresh(client, serverId: serverId);
+        if (session != _syncSession) return false;
       }
 
       if (_prefs.get(syncInitializedPref)) {
@@ -722,6 +724,7 @@ class PluginSyncService extends ChangeNotifier {
         } else if (!_prefs.get(UserPreferences.pluginSyncEnabled) ||
             availability == _PluginAvailabilityStatus.unavailable) {
           await _carryTvDownloadOptIn(client);
+          if (session != _syncSession) return false;
         }
 
         if (availability == _PluginAvailabilityStatus.unknown) {

@@ -221,6 +221,20 @@ void main() {
     expect(service.messages.map((m) => m.id), ['a']);
   });
 
+  test('an older fetch that answers last keeps the newer list', () async {
+    adapter.items = [_message('old')];
+    adapter.holdNext = true;
+    final signIn = service.refresh(client, serverId: 'srv1');
+    await pumpEventQueue();
+
+    adapter.items = [_message('old'), _message('new')];
+    await service.refresh(client);
+    adapter.held.single.complete();
+    await signIn;
+
+    expect(service.messages.map((m) => m.id), ['old', 'new']);
+  });
+
   test('a refresh from before a switch away and back is dropped', () async {
     adapter.items = [_message('old')];
     adapter.holdNext = true;

@@ -33,6 +33,10 @@ class ServerMessagesService extends ChangeNotifier {
   // Moves on whenever the account changes, so a refresh started for an
   // earlier session drops its result even after a switch back.
   int _generation = 0;
+  // Refreshes in the order they started, so an older fetch that answers
+  // last doesn't replace a newer list.
+  int _started = 0;
+  int _applied = 0;
   bool _supported = false;
   bool _notificationsSupported = false;
   List<NotificationHistoryItem> _notifications = const [];
@@ -161,15 +165,16 @@ class ServerMessagesService extends ChangeNotifier {
 
   /// Loads the cached list, then asks the server for a fresh one.
   Future<void> refresh(MediaServerClient client, {String? serverId}) async {
-    if ((serverId?.trim().isEmpty ?? true) &&
-        _scopeServerUrl == client.baseUrl) {
+    final serverUrl = _normalizedUrl(client.baseUrl);
+    if ((serverId?.trim().isEmpty ?? true) && _scopeServerUrl == serverUrl) {
       serverId = _scopeServerId;
     }
     final scope = _scopeKeyFor(client, serverId: serverId);
     if (scope != _scopeKey) _generation++;
     final generation = _generation;
     _scopeKey = scope;
-    _scopeServerUrl = client.baseUrl;
+    _scopeServerUrl = serverUrl;
+    final started = ++_started;
     _scopeServerId = serverId;
     _readIds = _loadReadIds();
 
@@ -197,6 +202,8 @@ class ServerMessagesService extends ChangeNotifier {
       // Server unreachable. Keep whatever the cache gave us.
       return;
     }
+    if (started < _applied) return;
+    _applied = started;
 
     _messages = fetched;
     _pruneReadIds();
@@ -283,13 +290,13 @@ class ServerMessagesService extends ChangeNotifier {
   // Read state
   /// One key per server and user, so messages read on one server do not look
   /// read on another.
+  static String _normalizedUrl(String url) =>
+      url.toLowerCase().trim().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+
   String _scopeKeyFor(MediaServerClient client, {String? serverId}) {
     final resolvedServer = (serverId?.trim().isNotEmpty ?? false)
         ? serverId!.trim()
-        : client.baseUrl.toLowerCase().trim().replaceAll(
-            RegExp(r'[^a-z0-9]+'),
-            '_',
-          );
+        : _normalizedUrl(client.baseUrl);
     final userId = (_store.getString('pref_last_user_id') ?? '').trim();
     return userId.isEmpty ? resolvedServer : '${resolvedServer}_$userId';
   }
