@@ -36,7 +36,8 @@ String gamepadRelease(int index) => 'js,d,$index';
 String gamepadButton(int index, int button, double value) =>
     'js,b,$index,$button,${_num(value)}';
 
-/// An axis change: `js,a,<index>,<axis>,<value -1 to 1>`.
+/// An axis change: `js,a,<index>,<axis>,<value -1 to 1>`, the browser's own
+/// numbers for the standard layout, so a stick's Y axes carry -1 up, 1 down.
 String gamepadAxis(int index, int axis, double value) =>
     'js,a,$index,$axis,${_num(value)}';
 

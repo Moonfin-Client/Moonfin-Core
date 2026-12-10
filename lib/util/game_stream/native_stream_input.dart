@@ -162,6 +162,21 @@ class NativeStreamInput {
     GamepadAxis.rightStickY: 3,
   };
 
+  /// The stick axes the two conventions disagree on, so their sign crosses
+  /// here. The wire carries the W3C standard pad the Selkies web client sends
+  /// straight out of `navigator.getGamepads()`: axes 1 and 3 run -1 for up to
+  /// 1 for down. `gamepads` normalizes the other way round (its
+  /// `PlatformMapping` Y-axis convention is up = +1.0, and `gamepads_android`
+  /// already inverts AXIS_Y, AXIS_RZ and AXIS_RY before Dart sees them), so
+  /// an unconverted value reaches the station flipped. X axes, triggers and
+  /// buttons need nothing: their sign means the same thing at both ends,
+  /// which is why this reads as a vertical stick flip in every emulator
+  /// behind the station while the d-pad stays right.
+  static const Set<GamepadAxis> _wireFlippedAxes = {
+    GamepadAxis.leftStickY,
+    GamepadAxis.rightStickY,
+  };
+
   /// The standard layout's triggers are buttons 6 and 7 with analog values;
   /// the axis of the same name carries the travel, the button edge only the
   /// threshold, so the axis is what the wire gets.
@@ -327,6 +342,7 @@ class NativeStreamInput {
     final index = _axisStd[axis];
     if (index == null) return;
     var value = event.value;
+    if (_wireFlippedAxes.contains(axis)) value = -value;
     if (value.abs() < _stickDeadzone) value = 0;
     _padChange(lane, index, value, axis: true);
   }

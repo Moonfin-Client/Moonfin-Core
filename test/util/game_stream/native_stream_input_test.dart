@@ -208,6 +208,30 @@ void main() {
       expect(sent.last, 'js,a,0,0,0.5');
     });
 
+    test('a stick pushed up leaves as -1, what up means on the wire', () {
+      // `gamepads` hands over up = +1.0; the wire is the W3C standard pad the
+      // Selkies web client sends, where axes 1 and 3 run -1 up to 1 down.
+      // Passing the package's number through unconverted flipped the stick's
+      // vertical axis in every emulator behind the station.
+      input.padNormalized(_padEvent('pad1', GamepadAxis.leftStickY, 1.0,
+          type: KeyType.analog));
+      expect(sent.last, 'js,a,0,1,-1');
+      input.padNormalized(_padEvent('pad1', GamepadAxis.leftStickY, -0.5,
+          type: KeyType.analog));
+      expect(sent.last, 'js,a,0,1,0.5');
+      input.padNormalized(_padEvent('pad1', GamepadAxis.rightStickY, 1.0,
+          type: KeyType.analog));
+      expect(sent.last, 'js,a,0,3,-1');
+      // Only the Y axes cross. Horizontal travel keeps its sign, and the
+      // deadzone measures distance, so it reads the same either way.
+      input.padNormalized(_padEvent('pad1', GamepadAxis.leftStickX, 1.0,
+          type: KeyType.analog));
+      expect(sent.last, 'js,a,0,0,1');
+      input.padNormalized(_padEvent('pad1', GamepadAxis.leftStickY, -0.03,
+          type: KeyType.analog));
+      expect(sent.last, 'js,a,0,1,0');
+    });
+
     test('triggers ride buttons 6 and 7 with their analog travel', () {
       input.padNormalized(_padEvent('pad1', GamepadAxis.leftTrigger, 0.75,
           type: KeyType.analog));
@@ -235,7 +259,7 @@ void main() {
 
       input.padNormalized(_padEvent('pad1', GamepadAxis.rightStickY, 1.0,
           type: KeyType.analog));
-      expect(sent.last, 'js,a,0,3,1');
+      expect(sent.last, 'js,a,0,3,-1');
       input.padNormalized(_padEvent('pad1', GamepadButton.y, 1));
       expect(sent.last, 'js,b,0,3,1');
     });
