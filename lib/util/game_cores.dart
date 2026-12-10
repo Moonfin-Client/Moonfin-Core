@@ -317,13 +317,7 @@ bool get emulatorJsAvailable =>
 /// (`src/web/*` behind a `dart.library.js_interop` conditional import). Only
 /// tvOS is left out: the plugin declares no tvOS target and Google's prebuilt
 /// WebRTC framework has no tvOS slice.
-bool get gameStreamingAvailable =>
-    PlatformDetection.isWeb ||
-    PlatformDetection.isIOS ||
-    PlatformDetection.isAndroid ||
-    PlatformDetection.isWindows ||
-    PlatformDetection.isMacOS ||
-    PlatformDetection.isLinux;
+bool get gameStreamingAvailable => !PlatformDetection.isAppleTV;
 
 /// Whether the user can choose between the two backends here, which decides if
 /// the settings toggle is shown.

@@ -34,9 +34,9 @@ import '../../../util/game_core_licenses.dart';
 import '../../../util/game_cores.dart';
 import '../../../util/game_library.dart';
 import '../../../util/platform_detection.dart';
-import 'romm_account_screen.dart';
 import '../../../util/tv_image_cache_stub.dart'
     if (dart.library.io) '../../../util/tv_image_cache_io.dart';
+import 'romm_account_screen.dart';
 
 /// Responsive game detail screen led by the in-game snapshot, with the box art, title,
 /// one primary Play or Continue action, the player that will run it, and the metadata the
@@ -445,6 +445,13 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     await _applyCoreSelection(selection);
   }
 
+  static const _streamSelection = _CoreSelection(
+    core: null,
+    backend: 'stream',
+    setBackend: true,
+    setCore: false,
+  );
+
   /// The RomM link is a step inside choosing the stream player, so it opens in
   /// a dialog over this screen; once it completes the choice the user made is
   /// applied instead of being thrown away with the dialog.
@@ -457,21 +464,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     try {
       final account = await games.getRommAccount();
       if (!mounted) return;
-      if (account.linked) {
-        await _load();
-        if (!mounted) return;
-        if (_game?.stream?.available == true) {
-          await _applyCoreSelection(
-            const _CoreSelection(
-              core: null,
-              backend: 'stream',
-              setBackend: true,
-              setCore: false,
-            ),
-          );
-          return;
-        }
-      }
+      if (account.linked && await _reloadAndChooseStream()) return;
     } catch (_) {
       // The sheet below reports its own failure; fall through to it.
     }
@@ -479,7 +472,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
 
     _ownDialogDepth++;
     try {
-      await showDialog<bool>(
+      await showDialog<void>(
         context: context,
         builder: (context) => const RommAccountScreen(dialog: true),
       );
@@ -489,17 +482,15 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     if (!mounted) return;
     // Refresh even when the sheet was dismissed: the link may have completed
     // on the server while this screen still held the old offer.
+    await _reloadAndChooseStream();
+  }
+
+  /// Reloads the game and applies the stream choice if it streams now.
+  Future<bool> _reloadAndChooseStream() async {
     await _load();
-    if (!mounted) return;
-    if (_game?.stream?.available != true) return;
-    await _applyCoreSelection(
-      const _CoreSelection(
-        core: null,
-        backend: 'stream',
-        setBackend: true,
-        setCore: false,
-      ),
-    );
+    if (!mounted || _game?.stream?.available != true) return false;
+    await _applyCoreSelection(_streamSelection);
+    return true;
   }
 
   Future<void> _applyCoreSelection(_CoreSelection selection) async {
@@ -2250,7 +2241,10 @@ List<_CoreRow> _buildCoreRows(GameDetail game) {
     }
   }
   final stream = game.stream;
-  if (stream != null && gameStreamingAvailable && setBackend) {
+  if (stream != null &&
+      (stream.available || stream.needsRelink) &&
+      gameStreamingAvailable &&
+      setBackend) {
     rows.add(
       _CoreRow(
         label: 'Stream from RomM',
@@ -2260,7 +2254,7 @@ List<_CoreRow> _buildCoreRows(GameDetail game) {
         setBackend: true,
         setCore: false,
         isStream: true,
-        relink: !stream.available,
+        relink: stream.needsRelink,
         subtitle: stream.available
             ? stream.label
             : 'Link RomM to stream this game',

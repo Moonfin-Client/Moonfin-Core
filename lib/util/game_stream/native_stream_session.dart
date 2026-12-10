@@ -45,7 +45,7 @@ bool browserCannotOpenRoomUrl(String roomUrl, {String? pageScheme}) {
   final room = Uri.tryParse(roomUrl);
   if (room == null) return false;
   if (!(room.isScheme('http') || room.isScheme('ws'))) return false;
-  const loopback = {'localhost', '127.0.0.1', '::1', '[::1]'};
+  const loopback = {'localhost', '127.0.0.1', '::1'};
   return !loopback.contains(room.host);
 }
 
