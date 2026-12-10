@@ -1281,7 +1281,7 @@ class _ContentRowsState extends State<_ContentRows>
   }
 
   bool _isMediaBarEnabledByMode() {
-    final mode = widget.prefs.get(UserPreferences.mediaBarMode);
+    final mode = widget.prefs.effectiveMediaBarMode;
     return UserPreferences.isMediaBarModeEnabled(mode);
   }
 
@@ -2740,7 +2740,7 @@ class _ContentRowsState extends State<_ContentRows>
     }
 
     final mediaBarMode = UserPreferences.normalizeMediaBarMode(
-      widget.prefs.get(UserPreferences.mediaBarMode),
+      widget.prefs.effectiveMediaBarMode,
     );
     if (mediaBarMode == UserPreferences.mediaBarModeMakd) {
       return screenHeight;
@@ -2766,7 +2766,7 @@ class _ContentRowsState extends State<_ContentRows>
     _rowPeek = 0;
     _rowPeekCover = 0;
     final prefs = widget.prefs;
-    final mode = prefs.get(UserPreferences.mediaBarMode);
+    final mode = prefs.effectiveMediaBarMode;
     final makd =
         UserPreferences.normalizeMediaBarMode(mode) ==
         UserPreferences.mediaBarModeMakd;
@@ -2890,7 +2890,7 @@ class _ContentRowsState extends State<_ContentRows>
 
   bool _isBookshelfMode() {
     final mode = UserPreferences.normalizeMediaBarMode(
-      widget.prefs.get(UserPreferences.mediaBarMode),
+      widget.prefs.effectiveMediaBarMode,
     );
     return mode == UserPreferences.mediaBarModeBookshelf ||
         mode == UserPreferences.mediaBarModeGallery;
@@ -2898,14 +2898,14 @@ class _ContentRowsState extends State<_ContentRows>
 
   bool _isBannerMode() {
     final mode = UserPreferences.normalizeMediaBarMode(
-      widget.prefs.get(UserPreferences.mediaBarMode),
+      widget.prefs.effectiveMediaBarMode,
     );
     return mode == UserPreferences.mediaBarModeBanner;
   }
 
   bool _isAyaMode() {
     final mode = UserPreferences.normalizeMediaBarMode(
-      widget.prefs.get(UserPreferences.mediaBarMode),
+      widget.prefs.effectiveMediaBarMode,
     );
     return mode == UserPreferences.mediaBarModeAya;
   }
@@ -5088,7 +5088,7 @@ class _ContentRowsState extends State<_ContentRows>
     final bannerMode = _isBannerMode();
     final mediaBarExtent = _mediaBarExtent();
     final mediaBarMode = UserPreferences.normalizeMediaBarMode(
-      prefs.get(UserPreferences.mediaBarMode),
+      prefs.effectiveMediaBarMode,
     );
     // Moonfin and MakD keep their backdrop full height under a peeking row and
     // move their content above it. The other styles shrink to what is left.

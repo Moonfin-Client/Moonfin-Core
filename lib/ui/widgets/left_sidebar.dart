@@ -1035,7 +1035,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
 
   Widget _buildMosaic(List<NavEntry> entries, AppLocalizations l10n) {
     final mediaBarMode = UserPreferences.normalizeMediaBarMode(
-      _prefs.get(UserPreferences.mediaBarMode),
+      _prefs.effectiveMediaBarMode,
     );
     // Only the slideshow publishes a slide, so with the bar off or a banner
     // the one kept from before would be stale.

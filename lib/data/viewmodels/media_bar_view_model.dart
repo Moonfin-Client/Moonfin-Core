@@ -130,7 +130,7 @@ class MediaBarViewModel extends ChangeNotifier {
     MediaBarCacheStore? cache,
   }) : _cache = cache ?? MediaBarCacheStore() {
     _lastMode = UserPreferences.normalizeMediaBarMode(
-      _prefs.get(UserPreferences.mediaBarMode),
+      _prefs.effectiveMediaBarMode,
     );
     _lastContentType = _prefs.get(UserPreferences.mediaBarContentType);
     _lastItemCount = _prefs.get(UserPreferences.mediaBarItemCount);
@@ -178,7 +178,7 @@ class MediaBarViewModel extends ChangeNotifier {
 
   void _onPrefsChanged() {
     final mode = UserPreferences.normalizeMediaBarMode(
-      _prefs.get(UserPreferences.mediaBarMode),
+      _prefs.effectiveMediaBarMode,
     );
     final contentType = _prefs.get(UserPreferences.mediaBarContentType);
     final itemCount = _prefs.get(UserPreferences.mediaBarItemCount);

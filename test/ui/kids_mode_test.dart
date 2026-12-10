@@ -614,6 +614,23 @@ void main() {
     });
   });
 
+  test('the media bar is off in Kids Mode and comes back after', () async {
+    final prefs = await _prefs();
+    await prefs.set(
+      UserPreferences.mediaBarMode,
+      UserPreferences.mediaBarModeMakd,
+    );
+
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
+    expect(prefs.effectiveMediaBarMode, UserPreferences.mediaBarModeOff);
+    expect(
+      prefs.get(UserPreferences.mediaBarMode),
+      UserPreferences.mediaBarModeMakd,
+    );
+
+    await prefs.set(UserPreferences.kidsModeEnabled, false);
+    expect(prefs.effectiveMediaBarMode, UserPreferences.mediaBarModeMakd);
+  });
 
   group('the details screen style', () {
     Future<UserPreferences> withKidsMode(bool on) async {

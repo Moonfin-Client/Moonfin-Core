@@ -59,7 +59,7 @@ class MediaBarRepository {
       return const MediaBarDisabled();
     }
 
-    final mediaBarMode = _prefs.get(UserPreferences.mediaBarMode);
+    final mediaBarMode = _prefs.effectiveMediaBarMode;
     if (!UserPreferences.isMediaBarModeEnabled(mediaBarMode)) {
       return const MediaBarDisabled();
     }
