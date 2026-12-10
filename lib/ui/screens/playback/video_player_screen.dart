@@ -107,6 +107,8 @@ import '../../widgets/keyboard_shortcuts/keyboard_shortcut_reference.dart';
 import '../../../playback/player_key_bindings.dart';
 import '../../../playback/paused_background_exit.dart';
 import '../../../playback/rewind_subtitles.dart';
+import '../../../util/audio_track_logic.dart';
+import '../../../util/language_matching.dart';
 import '../../../util/playback_track_selection.dart';
 import '../../widgets/syncplay/syncplay_player_button.dart';
 import '../../widgets/syncplay/watch_party_player_button.dart';
@@ -121,6 +123,7 @@ import '../../../util/system_ui.dart';
 import 'playback_takeover.dart';
 import 'episode_browser.dart';
 import 'episode_browser_panel.dart';
+import 'kids_player_controls.dart';
 import 'osd_buttons.dart';
 import 'playback_ended_by_server.dart';
 import 'trickplay_housing_inset.dart';
@@ -525,6 +528,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     debugLabel: 'video_player_tv_transport_first',
   );
   final _primaryPlayFocus = FocusNode(debugLabel: 'video_player_primary_play');
+  final _kidsHomeFocus = FocusNode(debugLabel: 'video_player_kids_home');
   final _tvSecondaryFocus = FocusNode(debugLabel: 'video_player_tv_secondary');
   final _tvTransportLastFocus = FocusNode(
     debugLabel: 'video_player_tv_transport_last',
@@ -1300,6 +1304,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _tvNextUpDismissFocus.dispose();
     _tvTransportFirstFocus.dispose();
     _primaryPlayFocus.dispose();
+    _kidsHomeFocus.dispose();
     _tvSecondaryFocus.dispose();
     _tvTransportLastFocus.dispose();
     _tvSecondaryLastFocus.dispose();
@@ -3192,10 +3197,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     });
   }
 
+  bool get _kidsMode => _prefs.get(UserPreferences.kidsModeEnabled);
+
   // The paused description covers the picture where the controls sit, so
   // with one to show the controls still hide while paused and it shows once
   // they do.
   bool get _hasPausedDescriptionCard =>
+      !_kidsMode &&
       _bringupState.phase == PlaybackBringupPhase.ready &&
       _prefs.get(UserPreferences.showDescriptionOnPause) &&
       _currentItemDescription() != null;
@@ -3276,6 +3284,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
     if (_isSkipSegmentButtonVisible || _isCinemaSkipVisible) {
       _focusTvSkipSegment();
+      return;
+    }
+    // The kid controls have no seek bar, so Play takes the focus.
+    if (_kidsMode) {
+      _focusTvPrimaryButton();
       return;
     }
     _focusTvSeekbar();
@@ -4114,7 +4127,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
       if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
         if (primaryFocus == _tvSkipSegmentFocus) {
-          _focusTvSeekbar();
+          if (_kidsMode) {
+            _showControls();
+            _focusTvPrimaryButton();
+          } else {
+            _focusTvSeekbar();
+          }
           return KeyEventResult.handled;
         }
         if (primaryFocus == _tvTransportFirstFocus ||
@@ -4146,7 +4164,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             return KeyEventResult.ignored;
           }
           if (!_controlsVisible) {
-            if (!_clickpadSeekAllowed) {
+            if (_kidsMode) {
+              _showControls(focusSeekbar: true);
+            } else if (!_clickpadSeekAllowed) {
               _clickpadBlockedKey = event.logicalKey;
               _showControls(focusSeekbar: true);
             } else if (_beginHeldSeek(
@@ -4377,11 +4397,15 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   @override
   Widget build(BuildContext context) {
     final hideOsdForPreroll = _isCurrentPreroll;
+    // Kids Mode turns the surface gestures off, since a small child would only
+    // set them off by accident.
+    final kidsMode = _kidsMode;
     // Volume and brightness ride on the vertical swipe, which is easy to brush
     // by accident when a phone changes hands, so it turns off on its own
     // rather than by locking the whole OSD.
     final swipeGestures =
         PlatformDetection.useMobileUi &&
+        !kidsMode &&
         !_isOsdLocked &&
         _prefs.get(UserPreferences.playerSwipeGestures);
     // Only with the controls down, so a slow press on a button isn't taken
@@ -4389,6 +4413,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final holdForSpeed =
         _temporarySpeedActive ||
         (PlatformDetection.useMobileUi &&
+            !kidsMode &&
             !_controlsVisible &&
             _canUseTemporarySpeed());
     // Only with the controls down, since the seek bar is there otherwise. It
@@ -4396,6 +4421,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final swipeSeek =
         _swipeSeekFrom != null ||
         (PlatformDetection.useMobileUi &&
+            !kidsMode &&
             !_controlsVisible &&
             !_isOsdLocked &&
             !hideOsdForPreroll &&
@@ -4553,18 +4579,24 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                                   // WS_EX_TRANSPARENT, so these widgets are still
                                   // what gets hit-tested. Only their pixels are
                                   // re-sent by HdrOverlayCapture.
-                                  _buildTopOverlay(context),
-                                  if (!PlatformDetection.useLeanbackUi &&
-                                      !_transportDocked &&
-                                      !_partyHoldsStart)
-                                    Positioned.fill(
-                                      top:
-                                          DeviceHinge.laptopFoldY(context) ?? 0,
-                                      child: Center(
-                                        child: _buildCenterTransportControls(),
+                                  if (kidsMode)
+                                    Positioned.fill(child: _buildKidsControls())
+                                  else ...[
+                                    _buildTopOverlay(context),
+                                    if (!PlatformDetection.useLeanbackUi &&
+                                        !_transportDocked &&
+                                        !_partyHoldsStart)
+                                      Positioned.fill(
+                                        top:
+                                            DeviceHinge.laptopFoldY(context) ??
+                                            0,
+                                        child: Center(
+                                          child:
+                                              _buildCenterTransportControls(),
+                                        ),
                                       ),
-                                    ),
-                                  _buildBottomOverlay(context),
+                                    _buildBottomOverlay(context),
+                                  ],
                                 ],
                               ),
                             ),
@@ -5117,7 +5149,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   Widget _buildPausedDescriptionOverlay() {
-    if (!_prefs.get(UserPreferences.showDescriptionOnPause)) {
+    if (_kidsMode || !_prefs.get(UserPreferences.showDescriptionOnPause)) {
       return const SizedBox.shrink();
     }
     final description = _currentItemDescription();
@@ -7055,8 +7087,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     } catch (_) {}
   }
 
+  // Kids Mode leaves it off like the other surface gestures, which also lets a
+  // tap bring the controls up at once instead of after the double-tap wait.
   bool get _surfaceDoubleTapSeeks =>
-      PlatformDetection.useMobileUi && !_isOsdLocked && !_isCurrentPreroll;
+      PlatformDetection.useMobileUi &&
+      !_isOsdLocked &&
+      !_isCurrentPreroll &&
+      !_kidsMode;
 
   // onDoubleTap holds back every tap under it, the controls included, until
   // the double-tap timeout runs out. So the desktop double-click is timed here
@@ -7655,6 +7692,149 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         );
       },
     );
+  }
+
+  Widget _buildKidsControls() {
+    _scheduleOverlayMeasurement();
+    final item = _queue.currentItem;
+    final logoUrl = item == null ? null : _logoUrlForQueueItem(item);
+    final episodeName = item is AggregatedItem && item.seriesName != null
+        ? item.name
+        : null;
+    final next = _nextUpCandidate();
+    final audioStreams = _currentPlaybackMediaStreams()
+        .where((s) => s['Type'] == 'Audio')
+        .toList();
+    final spoken =
+        audioStreams.firstWhere(
+              (s) => s['Index'] == _manager.audioStreamIndex,
+              orElse: () => const <String, dynamic>{},
+            )['Language']
+            as String?;
+    final wordsOn = (_manager.subtitleStreamIndex ?? -1) >= 0;
+    final wordsTarget = _kidsWordsIndex(spoken);
+    final languages = kidsAudioLanguageChoices(audioStreams);
+    return StreamBuilder<bool>(
+      stream: _state.playingStream,
+      initialData: _state.isPlaying,
+      builder: (context, _) {
+        final isPlaying = _isPlayingShown;
+        return KidsPlayerControls(
+          showName: _currentItemTitle(),
+          episodeName: episodeName,
+          logo: logoUrl == null
+              ? null
+              : offlineAwareImageProvider(logoUrl, headers: serverImageHeaders),
+          tick: _clockTick,
+          progress: () {
+            final duration = _state.duration.inMilliseconds;
+            if (duration <= 0) return 0;
+            // A skip while paused reports its new spot only once playback
+            // runs again, so the star follows the seek target until then.
+            return _seekBasePosition.inMilliseconds / duration;
+          },
+          isPlaying: isPlaying,
+          playFocusNode: _primaryPlayFocus,
+          homeFocusNode: _kidsHomeFocus,
+          panelKey: _bottomOverlayKey,
+          onHome: () => unawaited(_exitPlayback()),
+          onPlayPause: () => _handleControlButtonPress(
+            () => isPlaying
+                ? _manager.pause()
+                : unawaited(_resumeWithConfiguredRewind()),
+          ),
+          onBack: () =>
+              _seekRelative(-_prefs.get(UserPreferences.skipBackLength)),
+          onForward: () =>
+              _seekRelative(_prefs.get(UserPreferences.skipForwardLength)),
+          wordsOn: wordsOn,
+          onToggleWords: wordsOn || wordsTarget != null
+              ? () => unawaited(_toggleKidsWords(wordsTarget))
+              : null,
+          languageName: languages.isEmpty || spoken == null
+              ? null
+              : languageOwnName(spoken),
+          onNextLanguage: languages.isEmpty
+              ? null
+              : () => unawaited(_nextKidsLanguage(languages, spoken)),
+          upNext: next == null
+              ? null
+              : KidsUpNext(
+                  title: next.name,
+                  number: next.indexNumber,
+                  image: next.primaryImageTag == null
+                      ? null
+                      : offlineAwareImageProvider(
+                          _clientForItem(next).imageApi.getPrimaryImageUrl(
+                            next.id,
+                            maxWidth: 400,
+                            tag: next.primaryImageTag,
+                          ),
+                          headers: serverImageHeaders,
+                        ),
+                  onPlay: () => unawaited(_manager.next()),
+                ),
+        );
+      },
+    );
+  }
+
+  int? _kidsWordsIndex(String? spokenLanguage) {
+    final secondary = _manager.secondarySubtitleStreamIndex;
+    return selectKidsSubtitleIndex(
+      subtitleStreams: _currentPlaybackMediaStreams()
+          .where((s) => s['Type'] == 'Subtitle' && s['Index'] != secondary)
+          .toList(),
+      spokenLanguage: spokenLanguage,
+      appLanguage: Localizations.localeOf(context).languageCode,
+      prefs: _prefs,
+    );
+  }
+
+  Future<void> _toggleKidsWords(int? target) async {
+    _showControls();
+    if ((_manager.subtitleStreamIndex ?? -1) >= 0) {
+      await _runSinglePlayerMutation(
+        'subtitles_off',
+        _manager.disableSubtitles,
+      );
+    } else if (target != null) {
+      await _runSinglePlayerMutation(
+        'subtitles_on_$target',
+        () => _manager.changeSubtitleTrack(target),
+      );
+    }
+    if (!mounted) return;
+    _syncSubtitleActive();
+    setState(() {});
+  }
+
+  Future<void> _nextKidsLanguage(
+    List<({int index, String language})> choices,
+    String? spokenLanguage,
+  ) async {
+    _showControls();
+    final at = choices.indexWhere(
+      (c) => matchLang(c.language, spokenLanguage ?? ''),
+    );
+    final next = choices[(at + 1) % choices.length];
+    await _runSinglePlayerMutation(
+      'audio_${next.index}',
+      () => _manager.changeAudioTrack(next.index),
+    );
+    if (!mounted) return;
+    // Words that are on follow the new voices.
+    final words = _kidsWordsIndex(next.language);
+    final current = _manager.subtitleStreamIndex ?? -1;
+    if (current >= 0 && words != null && words != current) {
+      await _runSinglePlayerMutation(
+        'subtitles_on_$words',
+        () => _manager.changeSubtitleTrack(words),
+      );
+    }
+    if (!mounted) return;
+    _syncSubtitleActive();
+    setState(() {});
   }
 
   Widget _controlButton(

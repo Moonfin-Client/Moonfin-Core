@@ -2,6 +2,7 @@ import '../data/models/series_track_preference.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import 'audio_track_logic.dart';
+import 'language_matching.dart';
 import 'subtitle_track_logic.dart';
 
 /// What the viewer already picked during this playback session, as the
@@ -153,6 +154,77 @@ int? selectRewindSubtitleIndex({
         prefs.get(UserPreferences.defaultSubtitleLanguage) as String? ?? '',
     activeAudioLanguage: null,
   );
+}
+
+/// The words the Kids Mode switch turns on, or null when none are in a
+/// language this home reads. The spoken language comes first when the profile
+/// or the app uses it, then the subtitle language, its fallback and the app's
+/// language. Signs-only tracks never count.
+int? selectKidsSubtitleIndex({
+  required List<Map<String, dynamic>> subtitleStreams,
+  required String? spokenLanguage,
+  required String appLanguage,
+  required UserPreferences prefs,
+}) {
+  final full = subtitleStreams
+      .where((s) => s['Index'] is int && !isForcedSubtitleStream(s))
+      .toList();
+  final subtitle =
+      prefs.get(UserPreferences.defaultSubtitleLanguage) as String? ?? '';
+  final fallback =
+      prefs.get(UserPreferences.fallbackSubtitleLanguage) as String? ?? '';
+  final audio =
+      prefs.get(UserPreferences.defaultAudioLanguage) as String? ?? '';
+  final spoken = spokenLanguage ?? '';
+  final homeSpeaksIt = [
+    subtitle,
+    fallback,
+    audio,
+    appLanguage,
+  ].any((language) => matchLang(spoken, language));
+  for (final language in [
+    if (homeSpeaksIt) spoken,
+    subtitle,
+    fallback,
+    appLanguage,
+  ]) {
+    final matching = full
+        .where((s) => matchLang(s['Language'] as String?, language))
+        .toList();
+    if (matching.isEmpty) continue;
+    final pick = _rankSubtitles(
+      subtitleStreams: matching,
+      prefs: prefs,
+      subtitleMode: SubtitleMode.always,
+      preferredLanguage: language,
+      activeAudioLanguage: null,
+    );
+    if (pick != null && pick >= 0) return pick;
+  }
+  return null;
+}
+
+/// One audio track per language for the Kids Mode language button, in the
+/// order the file lists them, leaving out commentary and described audio.
+/// Empty unless there are at least two languages to choose from.
+List<({int index, String language})> kidsAudioLanguageChoices(
+  List<Map<String, dynamic>> audioStreams,
+) {
+  final seen = <String>{};
+  final choices = <({int index, String language})>[];
+  for (final stream in audioStreams) {
+    final index = stream['Index'];
+    final language = stream['Language'];
+    if (index is! int || language is! String) continue;
+    if (isCommentaryAudioStream(stream) ||
+        isAudioDescriptionAudioStream(stream)) {
+      continue;
+    }
+    final key = toIso3Language(normalizeLanguage(language));
+    if (key.isEmpty || key == 'und' || !seen.add(key)) continue;
+    choices.add((index: index, language: language));
+  }
+  return choices.length < 2 ? const [] : choices;
 }
 
 int? _rankSubtitles({

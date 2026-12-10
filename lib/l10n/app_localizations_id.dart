@@ -12078,6 +12078,12 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get kidsPlayerWords => 'Words on screen';
+
+  @override
+  String get kidsPlayerAlmostDone => 'Almost done!';
+
+  @override
   String get pinIncorrect => 'PIN salah';
 
   @override

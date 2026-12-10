@@ -15,14 +15,18 @@ import '../util/platform_detection.dart';
 /// Center, a HomePod or the native player's own picker, isn't casting though:
 /// the native player plays to it itself. Only an AirPlay session Moonfin started
 /// carries a cast item.
+///
+/// Kids Mode always gets the Flutter player, since only it has the kid
+/// controls.
 @visibleForTesting
 bool decideNativeApplePlayer({
   required bool offersChoice,
   required ApplePlayerUi pref,
   required CastTargetKind? castKind,
   required bool hasCastItem,
+  required bool kidsMode,
 }) {
-  if (!offersChoice || pref != ApplePlayerUi.native) return false;
+  if (!offersChoice || pref != ApplePlayerUi.native || kidsMode) return false;
   if (castKind == null) return true;
   return castKind == CastTargetKind.airPlay && !hasCastItem;
 }
@@ -72,11 +76,13 @@ bool get offersApplePlayerChoice =>
 bool _decideNow() {
   final getIt = GetIt.instance;
   final cast = getIt.isRegistered<CastService>() ? getIt<CastService>() : null;
+  final prefs = getIt<UserPreferences>();
   return decideNativeApplePlayer(
     offersChoice: offersApplePlayerChoice,
-    pref: getIt<UserPreferences>().get(UserPreferences.applePlayerUi),
+    pref: prefs.get(UserPreferences.applePlayerUi),
     castKind: cast?.activeKind,
     hasCastItem: cast?.castItemNotifier.value != null,
+    kidsMode: prefs.get(UserPreferences.kidsModeEnabled),
   );
 }
 

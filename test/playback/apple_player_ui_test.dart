@@ -23,17 +23,23 @@ void main() {
       ApplePlayerUi pref = ApplePlayerUi.native,
       CastTargetKind? castKind,
       bool hasCastItem = false,
+      bool kidsMode = false,
     }) => decideNativeApplePlayer(
       offersChoice: offersChoice,
       pref: pref,
       castKind: castKind,
       hasCastItem: hasCastItem,
+      kidsMode: kidsMode,
     );
 
     test('needs a platform with the choice and the native preference', () {
       expect(decide(), isTrue);
       expect(decide(offersChoice: false), isFalse);
       expect(decide(pref: ApplePlayerUi.flutter), isFalse);
+    });
+
+    test('Kids Mode keeps the Flutter player', () {
+      expect(decide(kidsMode: true), isFalse);
     });
 
     test('an AirPlay route the system picked does not count as casting', () {

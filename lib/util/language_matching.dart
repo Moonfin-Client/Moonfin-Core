@@ -17,6 +17,15 @@ bool languageMatchesPreferred(
   return stream3.isNotEmpty && stream3 == preferredIso3;
 }
 
+/// A language's own name for a track's language code, like Español or 日本語,
+/// without the region the app's language list adds to some of them.
+String languageOwnName(String code) {
+  final iso3 = toIso3Language(normalizeLanguage(code));
+  final name =
+      supportedLanguageOptions[iso3] ?? kIso6392Languages[iso3] ?? code;
+  return name.replaceFirst(RegExp(r'\s*\(.*\)$'), '');
+}
+
 String normalizeLanguage(String? language) {
   if (language == null) {
     return '';

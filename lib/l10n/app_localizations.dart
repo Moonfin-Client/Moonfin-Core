@@ -21088,6 +21088,18 @@ abstract class AppLocalizations {
   /// **'Enter the Kids Mode PIN to switch to {name}'**
   String kidsModePinToSwitchUser(String name);
 
+  /// Switch in the Kids Mode player that turns subtitles on and off. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Words on screen'**
+  String get kidsPlayerWords;
+
+  /// Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Almost done!'**
+  String get kidsPlayerAlmostDone;
+
   /// No description provided for @pinIncorrect.
   ///
   /// In en, this message translates to:

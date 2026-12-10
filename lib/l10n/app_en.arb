@@ -11619,6 +11619,14 @@
       }
     }
   },
+  "kidsPlayerWords": "Words on screen",
+  "@kidsPlayerWords": {
+    "description": "Switch in the Kids Mode player that turns subtitles on and off. Written for a young child"
+  },
+  "kidsPlayerAlmostDone": "Almost done!",
+  "@kidsPlayerAlmostDone": {
+    "description": "Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child"
+  },
   "pinIncorrect": "Incorrect PIN",
   "pinTryAgainIn": "Too many attempts. Try again in {wait}.",
   "@pinTryAgainIn": {

@@ -12077,6 +12077,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get kidsPlayerWords => 'Words on screen';
+
+  @override
+  String get kidsPlayerAlmostDone => 'Almost done!';
+
+  @override
   String get pinIncorrect => 'Mã PIN không chính xác';
 
   @override
