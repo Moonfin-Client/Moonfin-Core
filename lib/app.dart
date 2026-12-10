@@ -1310,7 +1310,9 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
 
   bool _onPlayerRoute() => Destinations.isPlayerRoute(_lastMatchedLocation());
 
-  bool _onGameStreamRoute() =>
+  /// A player or a game stream holds the screen.
+  bool _playing() =>
+      _onPlayerRoute() ||
       Destinations.isGameStreamRoute(_lastMatchedLocation());
 
   String _lastMatchedLocation() {
@@ -1390,10 +1392,8 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
   /// decides between one banner for the lot and one each, shown in turn so
   /// they don't stack. Tapping one opens the achievements.
   void _handleUnlocks(AchievementUnlocks unlocks) {
-    if (unlocks.muteDuringPlayback &&
-        (_onPlayerRoute() || _onGameStreamRoute())) {
-      return;
-    }
+    bool muted() => unlocks.muteDuringPlayback && _playing();
+    if (muted()) return;
     final navContext = _navigatorContext();
     if (navContext == null) return;
     final l10n = AppLocalizations.of(navContext);
@@ -1401,10 +1401,7 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
 
     void show(String title, String body, IconData icon) {
       // Banners after the first wait their turn: playback may have started.
-      if (unlocks.muteDuringPlayback &&
-          (_onPlayerRoute() || _onGameStreamRoute())) {
-        return;
-      }
+      if (muted()) return;
       final context = _navigatorContext();
       if (context == null) return;
       FloatingNotification.show(

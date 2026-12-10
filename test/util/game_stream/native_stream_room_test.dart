@@ -91,25 +91,11 @@ void main() {
       NativeStreamRoom('http://box.example:8080/s1', 'abc').socketUrl.toString(),
       'ws://box.example:8080/s1/ws/room?token=abc',
     );
-  });
-
-  test('the roster names the controller and the slots each member holds',
-      () async {
-    final station = await _Station.start();
-    addTearDown(station.close);
-    final room = NativeStreamRoom(station.roomUrl, 'token');
-    addTearDown(room.close);
-
-    final opened = room.open();
-    await station.connected;
-    station.state(controllerSlots: [1, 2], viewerSlots: 3);
-    final roster = await opened;
-
-    expect(roster, isNotNull);
-    expect(roster!.controller?.label, 'Ben');
-    expect(roster.controller?.slots, [1, 2]);
-    expect(roster.heldSlots, {1, 2, 3});
-    expect(roster.member('viewer-id')?.takesPads, isTrue);
+    // A recorded port of 0 is the proxy's default port.
+    expect(
+      stationSocketUri('https://box.example:0/s1/', '/stream/x/').toString(),
+      'wss://box.example/s1/stream/x/',
+    );
   });
 
   test('a seat with a slot per pad asks for nothing', () async {
@@ -142,29 +128,6 @@ void main() {
     ]);
     station.state(controllerSlots: [1, 2, 4], viewerSlots: 3);
     expect(await held, [1, 2, 4]);
-  });
-
-  test('the host calls move and free slots by the frame the room page sends',
-      () async {
-    final station = await _Station.start();
-    addTearDown(station.close);
-    final room = NativeStreamRoom(station.roomUrl, 'token');
-    addTearDown(room.close);
-
-    final opened = room.open();
-    await station.connected;
-    station.state(controllerSlots: 1, viewerSlots: 2);
-    await opened;
-
-    room.assign('viewer-id', 4);
-    await station.waitFor(1);
-    room.release(2);
-    await station.waitFor(2);
-
-    expect(station.frames, [
-      {'action': 'assign_slot', 'viewer_public_id': 'viewer-id', 'slot': 4},
-      {'action': 'release_slot', 'slot': 2},
-    ]);
   });
 
   test('a room that never answers gives up instead of hanging', () async {

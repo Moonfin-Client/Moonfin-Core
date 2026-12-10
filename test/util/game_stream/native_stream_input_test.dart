@@ -264,17 +264,6 @@ void main() {
       expect(sent.last, 'js,b,0,3,1');
     });
 
-    test('the pad that acts first owns slot 0, the next takes slot 1', () {
-      input.padNormalized(_padEvent('pad-b', GamepadButton.a, 1));
-      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
-      expect(sent, [
-        'js,c,0,cGFkLWI=,4,17',
-        'js,b,0,0,1',
-        'js,c,1,cGFkLWE=,4,17',
-        'js,b,1,0,1',
-      ]);
-    });
-
     test('the held-pad heartbeat beats while a control is off rest',
         () async {
       input.padNormalized(_padEvent('pad1', GamepadButton.a, 1));
@@ -286,6 +275,17 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 250));
       expect(sent.where((l) => l == 'js,h,0').length, lessThanOrEqualTo(beats + 1),
           reason: 'the heartbeat stops once the pad is at rest');
+    });
+
+    test('the pad that acts first owns slot 0, the next takes slot 1', () {
+      input.padNormalized(_padEvent('pad-b', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      expect(sent, [
+        'js,c,0,cGFkLWI=,4,17',
+        'js,b,0,0,1',
+        'js,c,1,cGFkLWE=,4,17',
+        'js,b,1,0,1',
+      ]);
     });
 
     test('four pads ride the four slots, and a fifth is dropped', () {
@@ -408,6 +408,15 @@ void main() {
       ]);
     });
 
+    test('a pad with no granted slot drives nothing until one is granted', () {
+      input.setSlots(const []);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.b, 1));
+      expect(sent, isEmpty);
+      // It held B while it waited, so its slot starts with B down.
+      input.setSlots(const [2]);
+      expect(sent, ['js,c,2,cGFkLWE=,4,17', 'js,b,2,1,1']);
+    });
+
     test('a roster that cannot be read keeps every pad in place', () async {
       await input.dispose();
       input = NativeStreamInput(
@@ -427,7 +436,7 @@ void main() {
       input.setSlots(const [0, 1]);
       sent.clear();
       input.setSlots(const [0, 1]);
-      expect(sent, isEmpty, reason: 'a live pad is left undisturbed');
+      expect(sent, isEmpty, reason: 'the pad is left undisturbed');
     });
 
     test('a grant that grows leaves a pad on its slot alone', () {

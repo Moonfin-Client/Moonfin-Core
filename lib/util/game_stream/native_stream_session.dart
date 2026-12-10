@@ -46,7 +46,7 @@ bool browserCannotOpenRoomUrl(String roomUrl, {String? pageScheme}) {
   final room = Uri.tryParse(roomUrl);
   if (room == null) return false;
   if (!(room.isScheme('http') || room.isScheme('ws'))) return false;
-  const loopback = {'localhost', '127.0.0.1', '::1', '[::1]'};
+  const loopback = {'localhost', '127.0.0.1', '::1'};
   return !loopback.contains(room.host);
 }
 
@@ -56,7 +56,8 @@ enum StreamFailure {
   /// Building the peer or answering the offer failed.
   setup,
 
-  /// ICE or DTLS gave up, or the socket kept dropping past its retries.
+  /// ICE or DTLS gave up, or the signaling socket kept dropping past its
+  /// retries.
   connectionLost,
 
   /// The station closed the session with its own verdict.
@@ -111,7 +112,7 @@ class NativeStreamSession {
   StreamSubscription<Object?>? _socketSub;
   RTCPeerConnection? _pc;
   String? _peerId;
-  String? _resumeKey;
+  String _resumeKey = newResumeKey();
   Timer? _reconnectTimer;
 
   /// The `peer server not found` retry, bound to the socket that asked; kept
@@ -148,15 +149,15 @@ class NativeStreamSession {
   /// more slots would be premature.
   bool _grantSeen = false;
 
-  /// How many pads this seat was last widened to hold slots for, and when a
-  /// claim the room did not answer may be tried again. The pad sweep repeats
-  /// the count, so a failure is retried by the next one.
+  /// The pad count the seat was last widened (or is being widened) for, the
+  /// room connection asking while an ask is in flight, and when a failed ask
+  /// may be made again. The pad sweep repeats the count, so a failure is
+  /// retried by a later sweep rather than a timer of its own.
   int _widenedFor = 0;
-  bool _widening = false;
+  NativeStreamRoom? _widening;
   DateTime? _widenRetryAt;
-  NativeStreamRoom? _roomClaim;
 
-  /// Failed signaling attempts since the socket last came up.
+  /// Failed signaling attempts since media last connected.
   int _fails = 0;
 
   /// Consecutive failures after which the session gives up and surfaces.
@@ -172,13 +173,8 @@ class NativeStreamSession {
   /// path. Until the discovery socket is implemented, the station's default
   /// session sub-path (`stream`) is appended. A recorded port of 0 is the
   /// reverse proxy's default port, not a real one.
-  Uri get _signalingUrl {
-    final uri = Uri.parse(roomUrl);
-    final scheme = uri.scheme == 'https' ? 'wss' : 'ws';
-    final path = uri.path.replaceFirst(RegExp(r'/+$'), '');
-    final host = uri.port == 0 ? uri.host : uri.authority;
-    return Uri.parse('$scheme://$host$path/stream/api/webrtc/signaling/');
-  }
+  Uri get _signalingUrl =>
+      stationSocketUri(roomUrl, '/stream/api/webrtc/signaling/');
 
   /// The session token the room URL carries.
   String? get _token {
@@ -209,7 +205,6 @@ class NativeStreamSession {
       if (renderer.videoWidth > 0 && renderer.videoHeight > 0) firstFrame();
     });
     diag('renderer ready');
-    _resumeKey = newResumeKey();
     await _connect();
   }
 
@@ -227,8 +222,8 @@ class NativeStreamSession {
     _sessionRetryTimer = null;
     // A seat claim in flight ends here too: it holds the controller's room
     // presence until its socket closes.
-    final room = _roomClaim;
-    _roomClaim = null;
+    final room = _widening;
+    _widening = null;
     await room?.close();
     await _discardPeer();
     try {
@@ -259,7 +254,7 @@ class NativeStreamSession {
       displayId: 'primary',
       displayPosition: 'right',
       clientTabId: newTabId(),
-      resumeKey: _resumeKey!,
+      resumeKey: _resumeKey,
     )));
     _socketSub = socket.stream.listen(
       (Object? data) {
@@ -304,10 +299,6 @@ class NativeStreamSession {
       await _makePeer();
       return;
     }
-    if (msg is SessionResumed) {
-      _peerId = msg.peerId;
-      return;
-    }
     if (msg is RemoteSdp) {
       await _onSdp(msg);
       return;
@@ -321,15 +312,7 @@ class NativeStreamSession {
       return;
     }
     if (msg is RoleVerdict) {
-      // The server's grant: which gamepad slots this client may drive. The
-      // web client maps its pads onto these in order and sends nothing for a
-      // pad past the list.
-      _grantSeen = true;
-      _controllerSlots = [for (final slot in msg.slots) slot - 1];
-      diag('grants: role=${msg.role} slots=$_controllerSlots');
-      _input?.setSlots(_controllerSlots);
-      _forgetLostWidening();
-      _widenSeat(_input?.padsPresent ?? 0);
+      _applyVerdict(msg);
       return;
     }
     if (msg is SignalError) {
@@ -352,8 +335,8 @@ class NativeStreamSession {
     final pc = await createPeerConnection(const <String, dynamic>{
       'iceServers': <Map<String, dynamic>>[],
     });
-    // Disposed, or a reconnect discarded the peer this was creating: close it
-    // rather than overwrite (and leak) whatever is current.
+    // Disposed, or the peer this was creating was discarded: close it rather
+    // than overwrite (and leak) whatever is current.
     if (_disposed || generation != _peerGeneration) {
       await _closePeer(pc);
       return;
@@ -432,58 +415,6 @@ class NativeStreamSession {
     );
   }
 
-  /// A fresh connection to the room, for the start+select menu to list the
-  /// players and hand gamepad slots around. The stream's own seat claims use
-  /// the same client; each one is opened for its task and closed again.
-  NativeStreamRoom openRoom() => NativeStreamRoom(roomUrl, _token);
-
-  /// Gives this client's seat a gamepad slot for each pad the player has.
-  ///
-  /// A controller seat starts with one slot, and the station drops input for
-  /// any other (`token_slots`/`slot_denied` in Selkies' gamepad module), so a
-  /// second pad would drive nothing. The room page widens a seat by dragging
-  /// icons onto it; this asks for the same `assign_slot` frames, and the
-  /// station's `ROLE_UPDATE` then re-maps the lanes.
-  /// A grant smaller than a finished widening means the seat lost slots (a
-  /// reconnect, the host moving them): ask again rather than trust the marker.
-  void _forgetLostWidening() {
-    if (!_widening && _controllerSlots.length < _widenedFor) _widenedFor = 0;
-  }
-
-  void _widenSeat(int pads) {
-    if (_disposed || !_grantSeen) return;
-    final want = pads.clamp(0, roomGamepadSlots);
-    if (want <= _controllerSlots.length || want <= _widenedFor) return;
-    if (_widening) return;
-    final retry = _widenRetryAt;
-    if (retry != null && DateTime.now().isBefore(retry)) return;
-    _widening = true;
-    _widenedFor = want;
-    unawaited(_widen(want));
-  }
-
-  Future<void> _widen(int pads) async {
-    final room = _roomClaim = openRoom();
-    try {
-      final held = await room.widenTo(pads);
-      if (held == null) {
-        _widenedFor = 0;
-        _widenRetryAt = DateTime.now().add(const Duration(seconds: 15));
-        diag('room: no answer for a seat holding $pads pads');
-      } else {
-        diag('room: seat holds $held for $pads pads');
-      }
-    } catch (e) {
-      _widenedFor = 0;
-      _widenRetryAt = DateTime.now().add(const Duration(seconds: 15));
-      diag('room: widening the seat failed: $e');
-    } finally {
-      _widening = false;
-      if (identical(_roomClaim, room)) _roomClaim = null;
-      await room.close();
-    }
-  }
-
   /// A normalized pad event, the route every host feeds.
   void padNormalized(NormalizedGamepadEvent event) =>
       _input?.padNormalized(event);
@@ -492,29 +423,61 @@ class NativeStreamSession {
   /// controller mid-game.
   void releasePads() => _input?.releasePads();
 
-  /// The station's text messages on the data channels. Over WebRTC the role
-  /// verdict rides here as `auth_success,{json}` / `role_update,{json}` rather
-  /// than as a signaling line; it names the gamepad slots this client holds,
-  /// and the server drops input for any slot it does not.
-  void _onChannelText(String? text) {
-    final line = channelAction(text);
-    if (line == null) return;
-    final String body;
-    if (line.startsWith('auth_success,')) {
-      body = line.substring(13);
-    } else if (line.startsWith('role_update,')) {
-      body = line.substring(12);
-    } else {
-      return;
-    }
-    final verdict = parseVerdictBody(body);
-    if (verdict == null) return;
+  /// The server's grant: which gamepad slots this client may drive, as a
+  /// signaling line or (over WebRTC) a data-channel message. The station
+  /// drops input for any slot the grant does not name.
+  void _applyVerdict(RoleVerdict verdict) {
     _grantSeen = true;
     _controllerSlots = [for (final slot in verdict.slots) slot - 1];
     diag('grants: role=${verdict.role} slots=$_controllerSlots');
     _input?.setSlots(_controllerSlots);
-    _forgetLostWidening();
+    // A grant smaller than a finished widening means the seat lost slots (a
+    // reconnect, the host moving them): ask again rather than trust it.
+    if (_widening == null && _controllerSlots.length < _widenedFor) {
+      _widenedFor = 0;
+    }
     _widenSeat(_input?.padsPresent ?? 0);
+  }
+
+  /// Gives this client's seat a gamepad slot for each pad the player has.
+  ///
+  /// A controller seat starts with one slot, and the station drops input for
+  /// any other (`token_slots`/`slot_denied` in Selkies' gamepad module), so a
+  /// second pad would drive nothing. The room page widens a seat by dragging
+  /// icons onto it; this sends the same `assign_slot` frames, and the
+  /// station's `ROLE_UPDATE` then re-maps the lanes.
+  void _widenSeat(int pads) {
+    if (_disposed || !_grantSeen || _widening != null) return;
+    final want = pads.clamp(0, roomGamepadSlots);
+    if (want <= _controllerSlots.length || want <= _widenedFor) return;
+    final retry = _widenRetryAt;
+    if (retry != null && DateTime.now().isBefore(retry)) return;
+    _widenedFor = want;
+    unawaited(_widen(want));
+  }
+
+  Future<void> _widen(int pads) async {
+    final room = _widening = NativeStreamRoom(roomUrl, _token);
+    try {
+      final held = await room.widenTo(pads);
+      if (held != null) {
+        diag('room: seat holds $held for $pads pads');
+      } else {
+        _widenFailed('no answer for a seat holding $pads pads');
+      }
+    } catch (e) {
+      _widenFailed('widening the seat failed: $e');
+    } finally {
+      if (identical(_widening, room)) _widening = null;
+      await room.close();
+    }
+  }
+
+  /// Forgets a widening that did not take and holds off the next ask.
+  void _widenFailed(String why) {
+    _widenedFor = 0;
+    _widenRetryAt = DateTime.now().add(const Duration(seconds: 15));
+    diag('room: $why');
   }
 
   /// The server opens the data channels: it labels the input lane `input`
@@ -528,62 +491,60 @@ class NativeStreamSession {
       // A binary message has no text to read.
       if (msg.isBinary) return;
       diag('dc in ("$label"): ${msg.text}');
-      _onChannelText(msg.text);
+      final verdict = channelVerdict(msg.text);
+      if (verdict != null) _applyVerdict(verdict);
     };
-    // A channel can already be open when it is announced, in which case no
-    // Open event follows: each lane starts once, from whichever comes first.
-    var started = false;
     if (label == 'pointer') {
       _pointerChannel = channel;
-      channel.onDataChannelState = (state) {
-        diag('dc ("$label"): $state');
-        if (state != RTCDataChannelState.RTCDataChannelOpen || _disposed) {
-          return;
-        }
-        if (_pointerChannel != channel || started) {
-          return;
-        }
-        started = true;
-        final pointer = NativeStreamPointer((line) {
-          if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
-            diag('dc out ("$label"): $line');
-            unawaited(channel.send(RTCDataChannelMessage(line)));
-          }
-        });
-        _pointer = pointer;
+      _startWhenOpen(channel, () => _pointerChannel == channel, (send) {
+        final pointer = _pointer = NativeStreamPointer(send);
         pointer.paused = _pointerPaused;
         pointer.start();
-        diag('Pointer lane open');
-      };
-      if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
-        channel.onDataChannelState?.call(RTCDataChannelState.RTCDataChannelOpen);
-      }
-      return;
+      });
+    } else {
+      _inputChannel = channel;
+      _startWhenOpen(channel, () => _inputChannel == channel, (send) {
+        final input =
+            _input = NativeStreamInput(send, onPadsPresent: _widenSeat);
+        input.keysPaused = _localInputPaused;
+        input.setSlots(_controllerSlots);
+        input.start();
+      });
     }
-    _inputChannel = channel;
-    channel.onDataChannelState = (state) {
+  }
+
+  /// Starts a lane on [channel] once it is open, handing it the channel's
+  /// writer. A channel can already be open when it is announced, in which case
+  /// no Open event follows: the lane starts once, from whichever comes first,
+  /// and only while [current] says the channel is still this session's.
+  void _startWhenOpen(
+    RTCDataChannel channel,
+    bool Function() current,
+    void Function(void Function(String line) send) start,
+  ) {
+    final label = channel.label ?? '';
+    var started = false;
+    void onState(RTCDataChannelState state) {
       diag('dc ("$label"): $state');
-      if (state != RTCDataChannelState.RTCDataChannelOpen || _disposed) {
-        return;
-      }
-      if (_inputChannel != channel || started) {
+      if (state != RTCDataChannelState.RTCDataChannelOpen ||
+          _disposed ||
+          started ||
+          !current()) {
         return;
       }
       started = true;
-      final input = NativeStreamInput((line) {
+      start((line) {
         if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
           diag('dc out ("$label"): $line');
           unawaited(channel.send(RTCDataChannelMessage(line)));
         }
-      }, onPadsPresent: _widenSeat);
-      _input = input;
-      input.keysPaused = _localInputPaused;
-      input.setSlots(_controllerSlots);
-      input.start();
-      diag('Input lane open');
-    };
+      });
+      diag('lane open: "$label"');
+    }
+
+    channel.onDataChannelState = onState;
     if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
-      channel.onDataChannelState?.call(RTCDataChannelState.RTCDataChannelOpen);
+      onState(RTCDataChannelState.RTCDataChannelOpen);
     }
   }
 
@@ -605,8 +566,8 @@ class NativeStreamSession {
       await pc.setLocalDescription(answer);
       final answerSdp = answer.sdp;
       if (answerSdp == null) throw StateError('no answer sdp');
-      // A reconnect while this was negotiating replaced the peer: the answer
-      // belongs to nobody now.
+      // The peer was replaced while this was negotiating: the answer belongs
+      // to nobody now.
       if (_pc != pc || _disposed) return;
       _send(_socket, sdpLine(pid, SdpType.answer, answerSdp));
       diag('Answer sent, exchanging candidates');
@@ -616,34 +577,32 @@ class NativeStreamSession {
     }
   }
 
+  /// The signaling socket closed under a live session. The station's own
+  /// verdicts end the stream; any other close is a drop worth reconnecting
+  /// after. The media path outliving the socket is not pursued: every
+  /// recovery starts the session over from a fresh socket.
   void _handleClose(int code, String reason) {
-    // The media path outliving the socket is not pursued in this first
-    // version: every recovery starts the session over from a fresh socket.
-    final disposition =
-        classifyClose(code, intentional: false, resumable: _pc != null);
-    switch (disposition) {
-      case CloseDisposition.clean:
-        break;
-      case CloseDisposition.verdictAlert:
-        _giveUp(StreamFailure.stationEnded, reason.isEmpty ? '$code' : reason);
-      case CloseDisposition.superseded:
-        _giveUp(StreamFailure.superseded, 'newer connection');
-      case CloseDisposition.resume:
-      case CloseDisposition.reconnect:
-        _scheduleReconnect(reason);
+    final detail = reason.isEmpty ? '$code' : reason;
+    switch (code) {
+      case closeCodeVerdict:
+        _giveUp(StreamFailure.stationEnded, detail);
+      case closeCodeSuperseded:
+        _giveUp(StreamFailure.superseded, detail);
+      default:
+        _scheduleReconnect(detail);
     }
   }
 
-  void _scheduleReconnect(String reason) {
+  /// Reconnects after a backoff that doubles from 400 ms, under a new session
+  /// key, until [_maxFails] attempts in a row have failed.
+  void _scheduleReconnect(String detail) {
     if (_disposed) return;
     if (++_fails > _maxFails) {
-      _giveUp(StreamFailure.connectionLost,
-          'socket lost, last: ${reason.isEmpty ? _fails : reason}');
+      _giveUp(StreamFailure.connectionLost, 'socket lost, last: $detail');
       return;
     }
     final delay = Duration(milliseconds: 400 << (_fails - 1));
-    diag('Socket closed (${reason.isEmpty ? _fails : reason}), '
-        'reconnecting in ${delay.inMilliseconds} ms');
+    diag('socket closed ($detail), reconnecting in ${delay.inMilliseconds} ms');
     _reconnectTimer ??= Timer(delay, () async {
       _reconnectTimer = null;
       if (_disposed) return;
