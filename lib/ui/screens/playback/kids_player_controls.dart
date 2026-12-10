@@ -383,32 +383,24 @@ class _KidsPlayerControlsState extends State<KidsPlayerControls> {
           widget.onBack,
         ),
         SizedBox(width: 28 * u),
-        Container(
-          padding: EdgeInsets.all(5 * u),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 5 * u),
-          ),
-          child: _KidButton(
-            semanticLabel: widget.isPlaying ? l10n.pause : l10n.play,
-            focusNode: widget.playFocusNode,
-            onUp: widget.homeFocusNode.requestFocus,
-            onLeft: _step(widget.playFocusNode, -1),
-            onRight: _step(widget.playFocusNode, 1),
-            onPressed: widget.onPlayPause,
-            radius: 52 * u,
-            u: u,
-            color: _accent,
-            child: SizedBox(
-              width: 104 * u,
-              height: 104 * u,
-              child: Icon(
-                widget.isPlaying
-                    ? Icons.pause_rounded
-                    : Icons.play_arrow_rounded,
-                color: _ink,
-                size: 56 * u,
-              ),
+        _KidButton(
+          semanticLabel: widget.isPlaying ? l10n.pause : l10n.play,
+          focusNode: widget.playFocusNode,
+          onUp: widget.homeFocusNode.requestFocus,
+          onLeft: _step(widget.playFocusNode, -1),
+          onRight: _step(widget.playFocusNode, 1),
+          onPressed: widget.onPlayPause,
+          radius: 52 * u,
+          u: u,
+          color: _accent,
+          ringed: true,
+          child: SizedBox(
+            width: 104 * u,
+            height: 104 * u,
+            child: Icon(
+              widget.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              color: _ink,
+              size: 56 * u,
             ),
           ),
         ),
@@ -599,6 +591,7 @@ class _KidButton extends StatefulWidget {
     this.onDown,
     this.onLeft,
     this.onRight,
+    this.ringed = false,
   });
 
   final String semanticLabel;
@@ -616,6 +609,9 @@ class _KidButton extends StatefulWidget {
   final VoidCallback? onDown;
   final VoidCallback? onLeft;
   final VoidCallback? onRight;
+
+  /// The play button's round outer ring, faint until it lights up.
+  final bool ringed;
 
   @override
   State<_KidButton> createState() => _KidButtonState();
@@ -669,15 +665,32 @@ class _KidButtonState extends State<_KidButton> {
               duration: const Duration(milliseconds: 150),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                decoration: BoxDecoration(
-                  color: widget.color,
-                  borderRadius: BorderRadius.circular(widget.radius),
-                  border: Border.all(
-                    color: lit ? Colors.white : Colors.transparent,
-                    width: 4 * widget.u,
+                padding: widget.ringed
+                    ? EdgeInsets.all(5 * widget.u)
+                    : EdgeInsets.zero,
+                decoration: widget.ringed
+                    ? BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: lit ? Colors.white : Colors.white30,
+                          width: 5 * widget.u,
+                        ),
+                      )
+                    : null,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  decoration: BoxDecoration(
+                    color: widget.color,
+                    borderRadius: BorderRadius.circular(widget.radius),
+                    border: Border.all(
+                      color: lit && !widget.ringed
+                          ? Colors.white
+                          : Colors.transparent,
+                      width: 4 * widget.u,
+                    ),
                   ),
+                  child: widget.child,
                 ),
-                child: widget.child,
               ),
             ),
           ),
