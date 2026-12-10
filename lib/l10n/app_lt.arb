@@ -4219,7 +4219,7 @@
     "@noResults": {
         "description": "Shown when a search or browse returns no items"
     },
-    "seerrAvailableStatus": "Galima",
+    "seerrAvailableStatus": "Pasiekiama",
     "@seerrAvailableStatus": {
         "description": "Seerr media status when item is available"
     },
@@ -4654,7 +4654,7 @@
     },
     "adminNoActivityEntries": "Nėra veiklos įrašų",
     "adminEditDeviceName": "Redaguoti įrenginio pavadinimą",
-    "adminCustomName": "Individualus vardas",
+    "adminCustomName": "Pasirinktinis pavadinimas",
     "adminDeviceNameUpdated": "Įrenginio pavadinimas atnaujintas",
     "adminDeviceUpdateFailed": "Nepavyko atnaujinti įrenginio: {error}",
     "@adminDeviceUpdateFailed": {
@@ -5302,8 +5302,8 @@
     "adminBrandingLoadFailed": "Nepavyko įkelti prekės ženklo nustatymų",
     "adminLoginDisclaimer": "Prisijungimo atsisakymas",
     "adminLoginDisclaimerHint": "HTML rodomas po prisijungimo forma",
-    "adminCustomCss": "Individualus CSS",
-    "adminCustomCssHint": "Individualus CSS, taikomas žiniatinklio sąsajai",
+    "adminCustomCss": "Pasirinktinis CSS",
+    "adminCustomCssHint": "Pasirinktinis CSS, taikomas žiniatinklio sąsajai",
     "adminEnableSplashScreen": "Įjungti paleisties ekraną",
     "adminStreamingSaved": "Srautinio perdavimo nustatymai išsaugoti",
     "adminStreamingLoadFailed": "Nepavyko įkelti srautinio perdavimo nustatymų",
@@ -5900,8 +5900,8 @@
     "adminBrandingTitle": "Prekės ženklas",
     "adminBrandingLoginDisclaimer": "Prisijungimo atsisakymas",
     "adminBrandingLoginDisclaimerHint": "HTML rodomas po prisijungimo forma",
-    "adminBrandingCustomCss": "Individualus CSS",
-    "adminBrandingCustomCssHint": "Individualus CSS, taikomas žiniatinklio sąsajai",
+    "adminBrandingCustomCss": "Pasirinktinis CSS",
+    "adminBrandingCustomCssHint": "Pasirinktinis CSS, taikomas žiniatinklio sąsajai",
     "adminBrandingEnableSplash": "Įjungti paleisties ekraną",
     "adminPlaybackHwAccel": "Aparatinis spartinimas",
     "adminPlaybackHwAccelLabel": "Aparatinis spartinimas",
@@ -6507,7 +6507,7 @@
     "settingsOfflineDownloads": "Atsisiuntimai neprisijungus",
     "settingsHigh": "Aukštas",
     "settingsLow": "Žemas",
-    "settingsCustomPath": "Individualus kelias",
+    "settingsCustomPath": "Pasirinktinis kelias",
     "settingsEnterDownloadFolderPath": "Įveskite atsisiuntimo aplanko kelią",
     "settingsConcurrentDownloads": "Vienu metu vykstantys atsisiuntimai",
     "settingsConcurrentDownloadsDescription": "Didžiausias vienu metu atsisiunčiamų elementų skaičius.",
@@ -8401,7 +8401,7 @@
     "adminBrandingSplashUploaded": "Paleisties ekranas atnaujintas",
     "adminBrandingSplashUploadFailed": "Nepavyko įkelti paleisties ekrano",
     "adminBrandingSplashDeleted": "Paleisties ekranas pašalintas",
-    "adminBrandingNoSplash": "Nėra individualaus paleisties ekrano",
+    "adminBrandingNoSplash": "Nėra pasirinktinio paleisties ekrano",
     "adminPlaybackQsvDevice": "QSV įrenginys",
     "adminPlaybackEnhancedNvdec": "Įjungti patobulintą NVDEC dekoderį",
     "adminPlaybackPreferNativeDecoder": "Teikti pirmenybę sistemos aparatiniam dekoderiui",
@@ -8694,7 +8694,7 @@
     "audiobookSleepTimer": "Miego laikmatis",
     "audiobookSleepOff": "Išjungta",
     "audiobookSleepEndOfChapter": "Skyriaus pabaigoje",
-    "audiobookSleepCustom": "Individualus",
+    "audiobookSleepCustom": "Pasirinktinis",
     "audiobookSleepRemaining": "Liko {remaining}",
     "@audiobookSleepRemaining": {
         "placeholders": {
@@ -8876,7 +8876,7 @@
     "sortAlphabetical": "Pagal abėcėlę",
     "sortReleaseAscending": "Išleidimo tvarka (didėjančiai)",
     "sortReleaseDescending": "Išleidimo tvarka (mažėjančiai)",
-    "sortCustomDragDrop": "Individualus (vilkti ir paleisti)",
+    "sortCustomDragDrop": "Pasirinktinis (vilkti ir paleisti)",
     "playlistSortOptions": "Grojaraščio rikiavimo parinktys",
     "resetSort": "Atstatyti rikiavimą",
     "rewatchSeasonEpisode": "Žiūrėti iš naujo S{season}:E{episode}",
@@ -9133,7 +9133,7 @@
     "@guideRepeatBadge": {
         "description": "Short badge label shown on a rerun in the guide hero band"
     },
-    "bottomNavbarTabsAvailable": "Galima",
+    "bottomNavbarTabsAvailable": "Pasiekiama",
     "@bottomNavbarTabsAvailable": {
         "description": "Section header for tabs that can be pinned to the bottom bar"
     },
@@ -11291,16 +11291,16 @@
     "adminCinemaIntrosCustom": "Pasirinktinės įžangos",
     "adminCinemaIntrosCustomPath": "Pasirinktinių įžangų aplankas",
     "adminCinemaIntrosCustomPathHelp": "Vaizdo įrašų aplankas. Vienas atsitiktinai pasirenkamas ir paleidžiamas po anonsų.",
-    "adminCameraUploadPathHelp": "Palikite tuščią, kad būtų naudojamas numatytasis aplankas. Individualus aplankas taip pat turi būti pridėtas kaip biblioteka.",
-    "adminLibUseCustomTagDelimiters": "Naudoti individualų žymų skyriklį",
-    "adminLibCustomTagDelimiters": "Individualus žymų skyriklis",
+    "adminCameraUploadPathHelp": "Palikite tuščią, kad būtų naudojamas numatytasis aplankas. Pasirinktinis aplankas taip pat turi būti pridėtas kaip biblioteka.",
+    "adminLibUseCustomTagDelimiters": "Naudoti pasirinktinį žymų skyriklį",
+    "adminLibCustomTagDelimiters": "Pasirinktinis žymų skyriklis",
     "adminLibCustomTagDelimitersHelp": "Simboliai, kurie laikomi žymas skiriančiais skyrikliais.",
-    "adminBrandingSplashSizeHint": "Individualių paveikslėlių kraštinių santykis turėtų būti 16x9, o mažiausias dydis – 1920x1080.",
-    "adminNetworkingCustomCertPath": "Individualaus SSL sertifikato kelias",
-    "adminNetworkingCertPathHelp": "Kelias iki PKCS #12 failo su sertifikatu ir privačiuoju raktu, skirto TLS individualiame domene.",
-    "adminPageDescBranding": "Prisijungimo pranešimas, individualus CSS, pradžios ekranas",
-    "adminMetadataFieldCustomRating": "Individualus įvertinimas",
-    "modernCardsOnMyMediaRowDescription": "Rodyti individualizuojamus plakatus, kurie pasirinkus išsiplečia. Išjunkite, kad visada būtų rodoma horizontali miniatiūra.",
+    "adminBrandingSplashSizeHint": "Pasirinktinių paveikslėlių kraštinių santykis turėtų būti 16x9, o mažiausias dydis – 1920x1080.",
+    "adminNetworkingCustomCertPath": "Pasirinktinio SSL sertifikato kelias",
+    "adminNetworkingCertPathHelp": "Kelias iki PKCS #12 failo su sertifikatu ir privačiuoju raktu, skirto TLS pasirinktiniame domene.",
+    "adminPageDescBranding": "Prisijungimo pranešimas, pasirinktinis CSS, paleisties ekranas",
+    "adminMetadataFieldCustomRating": "Pasirinktinis įvertinimas",
+    "modernCardsOnMyMediaRowDescription": "Rodyti tinkinamus plakatus, kurie pasirinkus išsiplečia. Išjunkite, kad visada būtų rodoma horizontali miniatiūra.",
     "sinceYouWatched": "Pagal tai, ką žiūrėjote",
     "@sinceYouWatched": {
         "description": "Settings section header for the Since You Watched rows"
@@ -11328,22 +11328,22 @@
         }
     },
     "displaySinceYouWatchedRows": "Rodyti eilutes „Pagal tai, ką žiūrėjote“",
-    "displaySinceYouWatchedRowsSubtitle": "Rodyti ir individualizuoti eilutes „Pagal tai, ką žiūrėjote“ pagrindinio ekrano skiltyse.",
+    "displaySinceYouWatchedRowsSubtitle": "Rodyti ir tinkinti eilutes „Pagal tai, ką žiūrėjote“ pagrindinio ekrano skiltyse.",
     "sinceYouWatchedNumRowsDescription": "Pasirinkite, kiek eilučių „Pagal tai, ką žiūrėjote“ rodyti (1-5)",
-    "sinceYouWatchedSourceDescription": "Pasirinkite rekomendacijų šaltinį (Moonfin rekomenduoja – individualus vietinis algoritmas, Serverio rekomendacijos iš jūsų medijos serverio arba TMDb panašumo rodikliai). Pastaba: internetinėms rekomendacijoms reikalinga Seerr integracija.",
-    "setupTourBulletThemes": "Individualios temos",
+    "sinceYouWatchedSourceDescription": "Pasirinkite rekomendacijų šaltinį (Moonfin rekomenduoja – pasirinktinis vietinis algoritmas, Serverio rekomendacijos iš jūsų medijos serverio arba TMDb panašumo rodikliai). Pastaba: internetinėms rekomendacijoms reikalinga Seerr integracija.",
+    "setupTourBulletThemes": "Pasirinktinės temos",
     "@setupTourBulletThemes": {
         "description": "Bullet on the closing setup screen for custom themes"
     },
-    "moonbaseFeatureRows": "Individualios eilutės iš jūsų mėgstamų sąrašų",
+    "moonbaseFeatureRows": "Pasirinktinės eilutės iš jūsų mėgstamų sąrašų",
     "@moonbaseFeatureRows": {
         "description": "Moonbase dialog feature, rows built from Letterboxd, IMDb, TMDB and MDBList lists"
     },
-    "settingsSyncSubtitle": "Moonbase papildinio sinchronizavimas ir individualizavimo profiliai",
+    "settingsSyncSubtitle": "Moonbase papildinio sinchronizavimas ir tinkinimo profiliai",
     "@settingsSyncSubtitle": {
         "description": "Subtitle for the Settings Sync entry"
     },
-    "settingsSavedCustomHomeRowsSection": "Išsaugotos individualios pagrindinio ekrano eilutės",
+    "settingsSavedCustomHomeRowsSection": "Išsaugotos pasirinktinės pagrindinio ekrano eilutės",
     "@settingsSavedCustomHomeRowsSection": {
         "description": "Section header on the Custom Rows settings screen over the rows the user already saved"
     },
@@ -11689,5 +11689,80 @@
     "notificationChannelRecordings": "Įrašai",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "myRecordings": "Mano įrašai",
+    "@myRecordings": {
+        "description": "Title of the list of recordings the signed-in user scheduled"
+    },
+    "addToMyRecordings": "Pridėti prie „Mano įrašai“",
+    "@addToMyRecordings": {
+        "description": "Action: join a recording another user already scheduled"
+    },
+    "addedToMyRecordings": "Pridėta prie „Mano įrašai“",
+    "@addedToMyRecordings": {
+        "description": "Confirmation after the user adds a recording, or one being scheduled, to their own recordings"
+    },
+    "addSeriesToMyRecordings": "Pridėti serialą prie „Mano įrašai“",
+    "@addSeriesToMyRecordings": {
+        "description": "Action: join a series recording another user already scheduled"
+    },
+    "sharedDeleteOne": "Dar {name} taip pat turi tai skiltyje „Mano įrašai“. Ištrynus, įrašas bus pašalinta visiems.",
+    "@sharedDeleteOne": {
+        "description": "Warning before deleting a shared recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedCancelOne": "Dar {name} taip pat turi tai skiltyje „Mano įrašai“. Atšaukus, įrašymas bus sustabdytas visiems.",
+    "@sharedCancelOne": {
+        "description": "Warning before cancelling a shared recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedCancelTwo": "Dar {first} ir {second} taip pat turi tai skiltyje „Mano įrašai“. Atšaukus, įrašymas bus sustabdytas visiems.",
+    "@sharedCancelTwo": {
+        "description": "Warning before cancelling a shared recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedDeleteTwo": "Dar {first} ir {second} taip pat turi tai skiltyje „Mano įrašai“. Ištrynus, įrašas bus pašalintas visiems.",
+    "@sharedDeleteTwo": {
+        "description": "Warning before deleting a shared recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "myRecordingsEmpty": "Čia bus rodomi jūsų suplanuoti įrašai.",
+    "@myRecordingsEmpty": {
+        "description": "Empty state of My Recordings"
+    },
+    "seerrAvailableOn": "Pasiekiama {date}",
+    "@seerrAvailableOn": {
+        "description": "Shown where the Seerr download bar would be, when Radarr will start looking for an approved movie on {date}, its release date. {date} is a short formatted date such as 'Jan 15'",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrNotAvailableYet": "Dar nepasiekiama",
+    "@seerrNotAvailableYet": {
+        "description": "Shown where the Seerr download bar would be, when Radarr has an approved movie that hasn't reached its minimum availability yet, so it doesn't search for it"
     }
 }
