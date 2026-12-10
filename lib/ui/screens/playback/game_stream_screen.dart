@@ -11,6 +11,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../util/focus/gamepad/android_gamepad_channel.dart';
 import '../../../util/focus/gamepad/gamepad_suppressor.dart';
 import '../../../util/game_stream/native_stream_diag.dart';
+import '../../../util/game_stream/native_stream_input.dart';
 import '../../../util/game_stream/native_stream_session.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/system_ui.dart';
@@ -26,8 +27,8 @@ enum _Phase { starting, playing, failed }
 ///
 /// The server only starts, keeps and ends the session. Everything the room
 /// needs after that goes straight to the station: the signaling WebSocket and
-/// the WebRTC connection in [NativeStreamSession] carry the video and the
-/// audio, so no WebView is in the path -- the old system
+/// the WebRTC connection in [NativeStreamSession] carry the video, the audio
+/// and the keyboard and mouse, so no WebView is in the path -- the old system
 /// WebViews mangle WebRTC audio on the boxes this is built for. Saves and play
 /// time are RomM's: its container saves the game when the session ends,
 /// however it ends.
@@ -122,13 +123,17 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     }
     GamepadSuppressor.push();
     claimGameAudio();
-    // The global Escape handler stands aside for this route: Escape leaves
-    // the stream through the screen's own back, like the remote's Back.
+    // The global Escape handler stands aside for this route. While a game
+    // runs, plain Escape is the game's and Ctrl+Alt+Escape leaves (through
+    // the screen's own back, like the remote's Back).
     HardwareKeyboard.instance.addHandler(_onKey);
     if (PlatformDetection.isAndroid) {
+      // A hardware keyboard's keys go straight to Flutter for the session,
+      // so the router can't turn the game's arrows and Enter into labels.
       // Keeping the game active holds the router's labels off the UI; the
       // screen reads the remote's Back and OK from them.
       AndroidGamepadChannel.ensureInstalled();
+      unawaited(AndroidGamepadChannel.setStreamInputActive(true));
       AndroidGamepadChannel.setGameActive(true);
       AndroidGamepadChannel.setEmulatorInputHandler(_onRemoteLabel);
     }
@@ -148,8 +153,11 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   bool _onKey(KeyEvent event) {
     final key = event.logicalKey;
     // Browser Back too: the global Back handler stands aside on this route.
+    // Escape leaves only as Ctrl+Alt+Escape while a game runs; before that,
+    // and on the failure screen, plain Escape leaves.
     final backs = key == LogicalKeyboardKey.browserBack ||
-        key == LogicalKeyboardKey.escape;
+        (key == LogicalKeyboardKey.escape &&
+            (_phase != _Phase.playing || streamMenuChordHeld()));
     if (!backs) return false;
     if (event is KeyDownEvent) _back();
     // Both edges, so Android never treats it as unhandled: Alt+Escape and
@@ -172,6 +180,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     releaseGameAudio();
     if (PlatformDetection.isAndroid) {
       AndroidGamepadChannel.setEmulatorInputHandler(null);
+      unawaited(AndroidGamepadChannel.setStreamInputActive(false));
       AndroidGamepadChannel.setGameActive(false);
     }
     GamepadSuppressor.pop();
@@ -427,16 +436,20 @@ class _GameStreamScreenState extends State<GameStreamScreen>
                   top: 8,
                   left: 8,
                   child: SafeArea(
-                    child: IconButton(
-                      tooltip: _phase == _Phase.playing
-                          ? _l10n.streamSaveAndQuit
-                          : _l10n.cancel,
-                      color: Colors.white70,
-                      style: IconButton.styleFrom(
-                        backgroundColor: const Color(0x66000000),
+                    child: MouseRegion(
+                      onEnter: (_) => _session?.pointerOverChrome(true),
+                      onExit: (_) => _session?.pointerOverChrome(false),
+                      child: IconButton(
+                        tooltip: _phase == _Phase.playing
+                            ? _l10n.streamSaveAndQuit
+                            : _l10n.cancel,
+                        color: Colors.white70,
+                        style: IconButton.styleFrom(
+                          backgroundColor: const Color(0x66000000),
+                        ),
+                        icon: const Icon(Icons.close),
+                        onPressed: () => unawaited(_quit()),
                       ),
-                      icon: const Icon(Icons.close),
-                      onPressed: () => unawaited(_quit()),
                     ),
                   ),
                 ),
@@ -506,7 +519,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     );
   }
 
-  /// Back, Escape and the remote's Back all save and quit.
+  /// Back, Ctrl+Alt+Escape and the remote's Back all save and quit.
   void _back() => unawaited(_quit());
 
   /// The one station phase worth putting on screen while a game starts, such

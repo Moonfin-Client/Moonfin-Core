@@ -150,6 +150,14 @@ class AndroidGamepadChannel {
         const [];
   }
 
+  /// Sends a hardware keyboard's keys straight to Flutter while a stream needs
+  /// them: the app's own router would turn the game's arrows and Enter into
+  /// remote labels. False puts the router back in charge on the way out.
+  static Future<void> setStreamInputActive(bool active) async {
+    if (!PlatformDetection.isAndroid) return;
+    await _channel.invokeMethod('setStreamInputActive', {'active': active});
+  }
+
   /// Native-libretro controller snapshot. Unlike [getEmulatorGamepads], this
   /// route reports runtime connection/port metadata and is never used by the
   /// EmulatorJS backend.

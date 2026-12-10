@@ -18,6 +18,8 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../platform_detection.dart';
 import 'native_stream_diag.dart';
+import 'native_stream_input.dart';
+import 'native_stream_pointer.dart';
 import 'selkies_signaling.dart';
 
 /// Why a session gave up. The host words it for the player; the detail
@@ -53,6 +55,17 @@ class NativeStreamSession {
   /// there is something to see.
   final void Function()? onFirstFrame;
 
+  bool _pointerOverChrome = false;
+
+  /// The mouse is over the host's own controls above the stream: their
+  /// clicks belong to them, not to the game.
+  void pointerOverChrome(bool over) {
+    _pointerOverChrome = over;
+    _pointer?.paused = _pointerPaused;
+  }
+
+  bool get _pointerPaused => _pointerOverChrome;
+
   /// Where the received video paints; hand it to a video view widget.
   final RTCVideoRenderer renderer = RTCVideoRenderer();
 
@@ -77,6 +90,13 @@ class NativeStreamSession {
   int _peerGeneration = 0;
   bool _remoteSet = false;
   bool _disposed = false;
+
+  /// The server-opened channels and the bridges that drive them: the
+  /// unlabeled one takes keys, the `pointer` one takes the mouse.
+  RTCDataChannel? _inputChannel;
+  NativeStreamInput? _input;
+  RTCDataChannel? _pointerChannel;
+  NativeStreamPointer? _pointer;
 
   /// `ws[s]://{host}{route}/api/webrtc/signaling/`, the station's signaling
   /// endpoint for the room's page.
@@ -290,6 +310,7 @@ class NativeStreamSession {
         _giveUp(StreamFailure.connectionLost, 'peer connection failed');
       }
     };
+    pc.onDataChannel = _onDataChannel;
     diag('Peer connection ready, awaiting the offer');
   }
 
@@ -325,9 +346,74 @@ class NativeStreamSession {
   }
 
   /// The server's grant, which names the gamepad slots this client's token
-  /// holds. Nothing here sends input, so it is only traced.
+  /// holds. Nothing here drives a pad yet, so it is only traced.
   void _applyVerdict(RoleVerdict verdict) {
     diag('grants: role=${verdict.role} slots=${verdict.slots}');
+  }
+
+  /// The server opens the data channels: it labels the input lane `input`
+  /// (`webrtc_engine.py` creates it with that label) and the mouse's `pointer`;
+  /// the web client adopts every non-`pointer` channel as the input lane, and
+  /// so do we.
+  void _onDataChannel(RTCDataChannel channel) {
+    final label = channel.label ?? '';
+    diag('data channel: "$label"');
+    channel.onMessage = (msg) {
+      // A binary message has no text to read.
+      if (msg.isBinary) return;
+      diag('dc in ("$label"): ${msg.text}');
+      final verdict = channelVerdict(msg.text);
+      if (verdict != null) _applyVerdict(verdict);
+    };
+    if (label == 'pointer') {
+      _pointerChannel = channel;
+      _startWhenOpen(channel, () => _pointerChannel == channel, (send) {
+        final pointer = _pointer = NativeStreamPointer(send);
+        pointer.paused = _pointerPaused;
+        pointer.start();
+      });
+    } else {
+      _inputChannel = channel;
+      _startWhenOpen(channel, () => _inputChannel == channel, (send) {
+        final input = _input = NativeStreamInput(send);
+        input.start();
+      });
+    }
+  }
+
+  /// Starts a lane on [channel] once it is open, handing it the channel's
+  /// writer. A channel can already be open when it is announced, in which case
+  /// no Open event follows: the lane starts once, from whichever comes first,
+  /// and only while [current] says the channel is still this session's.
+  void _startWhenOpen(
+    RTCDataChannel channel,
+    bool Function() current,
+    void Function(void Function(String line) send) start,
+  ) {
+    final label = channel.label ?? '';
+    var started = false;
+    void onState(RTCDataChannelState state) {
+      diag('dc ("$label"): $state');
+      if (state != RTCDataChannelState.RTCDataChannelOpen ||
+          _disposed ||
+          started ||
+          !current()) {
+        return;
+      }
+      started = true;
+      start((line) {
+        if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
+          diag('dc out ("$label"): $line');
+          unawaited(channel.send(RTCDataChannelMessage(line)));
+        }
+      });
+      diag('lane open: "$label"');
+    }
+
+    channel.onDataChannelState = onState;
+    if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
+      onState(RTCDataChannelState.RTCDataChannelOpen);
+    }
   }
 
   Future<void> _onSdp(RemoteSdp offer) async {
@@ -408,6 +494,14 @@ class NativeStreamSession {
     _pc = null;
     _remoteSet = false;
     _pendingIce.clear();
+    _inputChannel = null;
+    final input = _input;
+    _input = null;
+    await input?.dispose();
+    _pointerChannel = null;
+    final pointer = _pointer;
+    _pointer = null;
+    await pointer?.dispose();
     if (pc == null) return;
     await _closePeer(pc);
   }
