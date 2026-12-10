@@ -76,6 +76,10 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// three minutes' worth.
   static const int _maxMissedBeats = 6;
 
+  /// State polls that may fail in a row while a game starts before the start
+  /// is given up: a network blip mid-unpack shouldn't cost the session.
+  static const int _maxMissedPolls = 5;
+
   late AppLocalizations _l10n;
 
   final MediaServerClient _client = GetIt.instance<MediaServerClient>();
@@ -85,7 +89,9 @@ class _GameStreamScreenState extends State<GameStreamScreen>
 
   _Phase _phase = _Phase.starting;
   String? _sessionId;
-  String? _status;
+
+  /// The station's phase while the game starts, as RomM reports it.
+  String? _serverPhase;
   String? _failure;
 
   Timer? _heartbeat;
@@ -257,12 +263,29 @@ class _GameStreamScreenState extends State<GameStreamScreen>
       // large game can unpack for longer than that, so beat from the claim.
       if (!_inBackground) _startHeartbeat();
       final deadline = DateTime.now().add(_startTimeout);
+      var missedPolls = 0;
       while (!_abandoned) {
-        final state = await games.streamState(
-          widget.libraryId,
-          widget.gameId,
-          session.sessionId,
-        );
+        final GameStreamState state;
+        try {
+          state = await games.streamState(
+            widget.libraryId,
+            widget.gameId,
+            session.sessionId,
+          );
+          missedPolls = 0;
+        } catch (e) {
+          // A refusal stands; only an unanswered poll is worth asking again.
+          final transient =
+              e is! GameStreamException || e.error == 'unreachable';
+          if (!transient ||
+              ++missedPolls >= _maxMissedPolls ||
+              DateTime.now().isAfter(deadline)) {
+            rethrow;
+          }
+          diag('stream state poll failed ($missedPolls): $e');
+          await Future<void>.delayed(_pollEvery);
+          continue;
+        }
         if (_abandoned) return;
         if (state.isReady) {
           final roomUrl = state.roomUrl;
@@ -283,7 +306,9 @@ class _GameStreamScreenState extends State<GameStreamScreen>
           _fail(_l10n.streamTooSlow);
           return;
         }
-        if (state.phase != _status) setState(() => _status = state.phase);
+        if (state.phase != _serverPhase) {
+          setState(() => _serverPhase = state.phase);
+        }
         await Future<void>.delayed(_pollEvery);
       }
     } on GameStreamException catch (e) {
@@ -299,13 +324,10 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     _firstFrame = false;
     final stream = _session =
         NativeStreamSession(roomUrl,
-            onStatus: (message) {
-              if (mounted) setState(() => _status = message);
-            },
             onFirstFrame: () {
               if (mounted) setState(() => _firstFrame = true);
             },
-            onError: _fail);
+            onError: (failure) => _fail(_describeFailure(failure)));
     unawaited(stream.start().catchError((Object e) {
       _fail(_l10n.streamPlayerFailed('$e'));
     }));
@@ -387,12 +409,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     if (_exiting) return;
     _exiting = true;
     _heartbeat?.cancel();
-    if (mounted) {
-      setState(() {
-        _menuOpen = false;
-        _status = _l10n.gameSavingBeforeExit;
-      });
-    }
+    if (mounted) setState(() => _menuOpen = false);
     final games = _games;
     final sessionId = _sessionId;
     if (!_ended && games != null && sessionId != null) {
@@ -436,7 +453,11 @@ class _GameStreamScreenState extends State<GameStreamScreen>
       if (!pressed) return;
       if (_menuOpen) {
         _menuInput(button);
-      } else if (button == GamepadButton.a || button == GamepadButton.b) {
+      } else if (button == GamepadButton.b ||
+          (button == GamepadButton.a && _phase == _Phase.failed)) {
+        // While starting only B leaves, as the remote's Back does: an A
+        // pressed out of habit must not cancel a long unpack. On the failure
+        // screen A presses its Back button.
         unawaited(_quit());
       }
       return;
@@ -624,7 +645,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     final text = failed
         ? _failure ?? ''
         : _exiting
-        ? (_status ?? _l10n.gameSavingBeforeExit)
+        ? _l10n.gameSavingBeforeExit
         : (widget.label == null
                   ? _l10n.streamStarting
                   : _l10n.streamStartingNamed(widget.label!)) +
@@ -743,15 +764,17 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// as unpacking a large one. The session's own progress lines are a trace for
   /// whoever is debugging it, not something to show a player.
   String _startingNote() {
-    final phase = _status;
+    final phase = _serverPhase;
     return phase == 'extracting' || phase == 'unpacking'
-        ? '\n${_describePhase(phase!)}'
+        ? '\n${_l10n.streamUnpacking}'
         : '';
   }
 
-  String _describePhase(String phase) => switch (phase) {
-    'extracting' || 'unpacking' => _l10n.streamUnpacking,
-    _ => phase,
+  String _describeFailure(StreamFailure failure) => switch (failure) {
+    StreamFailure.setup => _l10n.streamSetupFailed,
+    StreamFailure.connectionLost => _l10n.streamConnectionLost,
+    StreamFailure.stationEnded => _l10n.streamEnded,
+    StreamFailure.superseded => _l10n.streamTakenOver,
   };
 }
 

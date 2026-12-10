@@ -24,10 +24,25 @@ import 'native_stream_input.dart';
 import 'native_stream_pointer.dart';
 import 'selkies_signaling.dart';
 
+/// Why a session gave up. The host words it for the player; the detail
+/// behind it goes to the diagnostic trace.
+enum StreamFailure {
+  /// Building the peer or answering the offer failed.
+  setup,
+
+  /// ICE or DTLS gave up, or the socket kept dropping past its retries.
+  connectionLost,
+
+  /// The station closed the session with its own verdict.
+  stationEnded,
+
+  /// A newer connection to the room took the session over.
+  superseded,
+}
+
 class NativeStreamSession {
   NativeStreamSession(
     this.roomUrl, {
-    this.onStatus,
     this.onError,
     this.onFirstFrame,
   });
@@ -35,11 +50,8 @@ class NativeStreamSession {
   /// The room URL, as RomM's stream state reports it.
   final String roomUrl;
 
-  /// Progress lines, for the host screen's log and status UI.
-  final void Function(String message)? onStatus;
-
-  /// A failure the host should surface to the user.
-  final void Function(String message)? onError;
+  /// A failure that ends the session, for the host to put into words.
+  final void Function(StreamFailure failure)? onError;
 
   /// The first decoded picture, so the host can keep its spinner up until
   /// there is something to see.
@@ -142,7 +154,6 @@ class NativeStreamSession {
   /// [onError] when the station cannot be reached persistently.
   Future<void> start() async {
     diag('start: $_signalingUrl');
-    _say('Signaling at $_signalingUrl');
     await renderer.initialize();
     // Native renderers call onFirstFrameRendered; the web renderer never
     // does, but reports the picture's size once it has one. Either counts.
@@ -216,7 +227,7 @@ class NativeStreamSession {
           // A failed setup (peer creation, say) on the live socket leaves
           // nothing to play: end it rather than spin under a heartbeat.
           if (!_disposed && _socket == socket) {
-            _giveUp('Setting up the stream failed: $e');
+            _giveUp(StreamFailure.setup, '$e');
           }
         });
       },
@@ -275,7 +286,7 @@ class NativeStreamSession {
       return;
     }
     if (msg is SignalError) {
-      _say('Server: ${msg.text}');
+      diag('Server: ${msg.text}');
       // The web client's answer to a not-found peer: ask again after a beat.
       if (msg.text == 'peer server not found') {
         _sessionRetryTimer ??= Timer(const Duration(seconds: 1), () {
@@ -319,15 +330,12 @@ class NativeStreamSession {
       diag('track: ${event.track.kind}');
       if (event.track.kind == 'audio') {
         _keepOutputOnDevice();
-        _say('Audio track received');
         return;
       }
       if (event.track.kind != 'video' || event.streams.isEmpty) return;
-      _say('Video track received');
       unawaited(_bindVideo(event.streams.first, event.track));
     };
     pc.onConnectionState = (state) {
-      _say('Connection: $state');
       diag('connection: $state');
       if (state == RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
         if (_pc == pc) _fails = 0;
@@ -339,11 +347,11 @@ class NativeStreamSession {
           !_disposed) {
         // ICE or DTLS gave up: the picture has stopped for good. (A transient
         // Disconnected can still recover on its own and is left alone.)
-        _giveUp('The stream\'s connection failed.');
+        _giveUp(StreamFailure.connectionLost, 'peer connection failed');
       }
     };
     pc.onDataChannel = _onDataChannel;
-    _say('Peer connection ready, awaiting the offer');
+    diag('Peer connection ready, awaiting the offer');
   }
 
   /// Puts the remote video track on the renderer by its own id.
@@ -443,7 +451,7 @@ class NativeStreamSession {
         _pointer = pointer;
         pointer.paused = _pointerPaused;
         pointer.start();
-        _say('Pointer lane open');
+        diag('Pointer lane open');
       };
       if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
         channel.onDataChannelState?.call(RTCDataChannelState.RTCDataChannelOpen);
@@ -470,7 +478,7 @@ class NativeStreamSession {
       input.keysPaused = _localInputPaused;
       input.setSlots(_controllerSlots);
       input.start();
-      _say('Input lane open');
+      diag('Input lane open');
     };
     if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
       channel.onDataChannelState?.call(RTCDataChannelState.RTCDataChannelOpen);
@@ -499,10 +507,10 @@ class NativeStreamSession {
       // belongs to nobody now.
       if (_pc != pc || _disposed) return;
       _send(_socket, sdpLine(pid, SdpType.answer, answerSdp));
-      _say('Answer sent, exchanging candidates');
+      diag('Answer sent, exchanging candidates');
     } catch (e) {
       if (_pc != pc || _disposed) return;
-      _giveUp('Setting up the stream failed: $e');
+      _giveUp(StreamFailure.setup, '$e');
     }
   }
 
@@ -515,9 +523,9 @@ class NativeStreamSession {
       case CloseDisposition.clean:
         break;
       case CloseDisposition.verdictAlert:
-        _giveUp('The station ended the stream (${reason.isEmpty ? code : reason}).');
+        _giveUp(StreamFailure.stationEnded, reason.isEmpty ? '$code' : reason);
       case CloseDisposition.superseded:
-        _giveUp('The stream was taken over by a newer connection.');
+        _giveUp(StreamFailure.superseded, 'newer connection');
       case CloseDisposition.resume:
       case CloseDisposition.reconnect:
         _scheduleReconnect(reason);
@@ -527,12 +535,12 @@ class NativeStreamSession {
   void _scheduleReconnect(String reason) {
     if (_disposed) return;
     if (++_fails > _maxFails) {
-      _giveUp('The stream was lost and could not be recovered '
-          '(last: ${reason.isEmpty ? _fails.toString() : reason}).');
+      _giveUp(StreamFailure.connectionLost,
+          'socket lost, last: ${reason.isEmpty ? _fails : reason}');
       return;
     }
     final delay = Duration(milliseconds: 400 << (_fails - 1));
-    _say('Socket closed (${reason.isEmpty ? _fails : reason}), '
+    diag('Socket closed (${reason.isEmpty ? _fails : reason}), '
         'reconnecting in ${delay.inMilliseconds} ms');
     _reconnectTimer ??= Timer(delay, () async {
       _reconnectTimer = null;
@@ -599,14 +607,12 @@ class NativeStreamSession {
     socket?.sink.add(line);
   }
 
-  void _say(String message) => onStatus?.call(message);
-
-  void _giveUp(String message) {
+  void _giveUp(StreamFailure failure, String detail) {
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
     _sessionRetryTimer?.cancel();
     _sessionRetryTimer = null;
-    _say(message);
-    onError?.call(message);
+    diag('giving up: ${failure.name} ($detail)');
+    onError?.call(failure);
   }
 }

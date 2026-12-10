@@ -1125,6 +1125,18 @@
       }
     }
   },
+  "streamSetupFailed": "The stream could not be set up.",
+  "@streamSetupFailed": {
+    "description": "Shown when the player could not build its connection to the game"
+  },
+  "streamConnectionLost": "The connection to the game was lost.",
+  "@streamConnectionLost": {
+    "description": "Shown when the stream's connection dropped and could not be recovered"
+  },
+  "streamTakenOver": "This game was opened somewhere else.",
+  "@streamTakenOver": {
+    "description": "Shown when a newer connection to the same game took the stream over"
+  },
   "streamEnded": "The stream ended. RomM saved your game.",
   "@streamEnded": {
     "description": "Shown when RomM ends the session while the app is open"
