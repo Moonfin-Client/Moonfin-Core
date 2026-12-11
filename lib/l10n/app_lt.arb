@@ -12043,5 +12043,57 @@
     "settingsRewatchSection": "Žiūrėti iš naujo",
     "@settingsRewatchSection": {
         "description": "Section header on the Home Sections settings screen for the Rewatch row"
+    },
+    "grouping": "Grupavimas",
+    "@grouping": {
+        "description": "Section header in the library display dialog for grouping options"
+    },
+    "seasonalDensity": "Tankis",
+    "@seasonalDensity": {
+        "description": "Setting for how many seasonal effect particles are on screen at once"
+    },
+    "seasonalRowSubtitle": "Sezoninis",
+    "@seasonalRowSubtitle": {
+        "description": "Source label shown under the seasonal row's title"
+    },
+    "settingsServersSection": "Serveriai",
+    "@settingsServersSection": {
+        "description": "Section header on the Account settings screen for server list and certificate options"
+    },
+    "settingsLanguageSection": "Kalba",
+    "@settingsLanguageSection": {
+        "description": "Section header on the General settings screen"
+    },
+    "librarySortLength": "Trukmė",
+    "@librarySortLength": {
+        "description": "Sort option for music: by track or album length"
+    },
+    "calendarReleaseCinema": "Kinas",
+    "@calendarReleaseCinema": {
+        "description": "Release format before the date in the Radarr calendar row, e.g. 'Cinema · Tomorrow (Nov 4)'"
+    },
+    "watchPartyHost": "Šeimininkas",
+    "@watchPartyHost": {
+        "description": "Tag on the host in a watch party's people list"
+    },
+    "watchPartyReactionSad": "Liūdnas",
+    "@watchPartyReactionSad": {
+        "description": "Name of a watch party reaction"
+    },
+    "readerFontSerif": "Serif",
+    "@readerFontSerif": {
+        "description": "Book reader font choice for a serif typeface"
+    },
+    "readerFontSans": "Sans",
+    "@readerFontSans": {
+        "description": "Book reader font choice for a sans serif typeface"
+    },
+    "homeRowShowOnHome": "Rodyti pagrindiniame ekrane",
+    "@homeRowShowOnHome": {
+        "description": "Switch at the top of one row's settings page on TV that turns the row on or off"
+    },
+    "subtitleSyncAction": "Sinchronizuoti",
+    "@subtitleSyncAction": {
+        "description": "Silo subtitle sync: button that starts lining the subtitle up with the audio"
     }
 }
