@@ -429,8 +429,8 @@ void main() {
   });
 
   test(
-    'synthesizes summary video and audio streams when list responses omit '
-    'Part.Stream',
+    'synthesizes summary video streams when list responses omit Part.Stream '
+    'without fabricating audio stream indices',
     () {
       final episode = plexItemToJellyfin({
         'ratingKey': '3953',
@@ -486,13 +486,6 @@ void main() {
           'Width': 1920,
           'Height': 1080,
         },
-        {
-          'Index': 1,
-          'Type': 'Audio',
-          'IsDefault': true,
-          'Codec': 'eac3',
-          'Channels': 6,
-        },
       ]);
       expect(sources[1]['MediaStreams'], [
         {
@@ -502,14 +495,6 @@ void main() {
           'Profile': 'main',
           'Width': 1280,
           'Height': 720,
-        },
-        {
-          'Index': 1,
-          'Type': 'Audio',
-          'IsDefault': true,
-          'Codec': 'aac',
-          'Profile': 'lc',
-          'Channels': 2,
         },
       ]);
     },

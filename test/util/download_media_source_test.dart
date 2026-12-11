@@ -79,13 +79,18 @@ void main() {
       expect(picked.serverId, 's1');
     });
 
-    test('size and the top level streams follow the picked version', () {
-      final picked = withPreferredMediaSource(_jellyfin, 'jf720');
+    test('size, runtime and the top level streams follow the picked version', () {
+      final cut = _movie('cuts', [
+        {..._source('dc', container: 'mkv', size: 9000, subtitleIndex: 2), 'RunTimeTicks': 72000000000},
+        {..._source('th', container: 'mp4', size: 7785066, subtitleIndex: 3), 'RunTimeTicks': 60000000000},
+      ]);
+      final picked = withPreferredMediaSource(cut, 'th');
 
       expect(
         estimateDownloadSizeBytes(picked, DownloadQuality.original),
         7785066,
       );
+      expect(picked.runtime, const Duration(minutes: 100));
       expect(_subtitleIndex(picked), 3);
     });
 
@@ -425,6 +430,49 @@ void main() {
       );
       expect(options.map((o) => o.label), ['Ver #1', 'Ver #2']);
       expect(options[1].apply(items).single.mediaSources.first['Id'], 'e1-b');
+    });
+
+    test('groups colliding technical traits across episodes by slot rather '
+        'than splitting on episode-specific names', () {
+      final items = [
+        episode('e1', 'Ep 1', [
+          videoSource('e1-hi', name: 'Show S01E01 Remux', container: 'mkv', width: 1920, height: 1080, size: 500),
+          videoSource('e1-lo', name: 'Show S01E01 Web', container: 'mkv', width: 1920, height: 1080, size: 200),
+        ]),
+        episode('e2', 'Ep 2', [
+          videoSource('e2-hi', name: 'Show S01E02 Remux', container: 'mkv', width: 1920, height: 1080, size: 510),
+          videoSource('e2-lo', name: 'Show S01E02 Web', container: 'mkv', width: 1920, height: 1080, size: 210),
+        ]),
+      ];
+
+      final options = batchDownloadVersionOptions(items);
+      expect(options.map((o) => o.label), [
+        '1080p • MKV',
+        '1080p • MKV (2)',
+      ]);
+      final applied = options[1].apply(items);
+      expect(applied.map((i) => i.mediaSources.first['Id']), ['e1-lo', 'e2-lo']);
+    });
+
+    test('structured occurrence key does not collide when a shared name '
+        'already ends with #2', () {
+      final items = [
+        episode('e1', 'Ep 1', [
+          videoSource('e1-1', name: 'Cut', size: 300),
+          videoSource('e1-2', name: 'Cut#2', size: 200),
+          videoSource('e1-3', name: 'Cut', size: 100),
+        ]),
+        episode('e2', 'Ep 2', [
+          videoSource('e2-1', name: 'Cut', size: 300),
+          videoSource('e2-2', name: 'Cut#2', size: 200),
+          videoSource('e2-3', name: 'Cut', size: 100),
+        ]),
+      ];
+
+      final options = batchDownloadVersionOptions(items);
+      expect(options, hasLength(3));
+      expect(options[1].apply(items).first.mediaSources.first['Id'], 'e1-2');
+      expect(options[2].apply(items).first.mediaSources.first['Id'], 'e1-3');
     });
   });
 }

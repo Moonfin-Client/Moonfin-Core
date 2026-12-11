@@ -127,6 +127,7 @@ AggregatedItem withPreferredMediaSource(
   );
   if (index < 0) return item;
   final picked = sources[index];
+  final pickedTicks = (picked['RunTimeTicks'] as num?)?.toInt();
   return AggregatedItem(
     id: item.id,
     serverId: item.serverId,
@@ -139,6 +140,7 @@ AggregatedItem withPreferredMediaSource(
       ],
       if (picked['MediaStreams'] is List)
         'MediaStreams': picked['MediaStreams'],
+      if (pickedTicks != null && pickedTicks > 0) 'RunTimeTicks': pickedTicks,
     },
   );
 }
@@ -227,20 +229,12 @@ List<BatchDownloadVersionOption> batchDownloadVersionOptions(
         return tags.length > 1;
       })();
 
-  final labelsByKey = <String, String>{};
-  final matchesByKey = <String, Map<String, String>>{};
+  final labelsByKey = <(String, int), String>{};
+  final matchesByKey = <(String, int), Map<String, String>>{};
 
   for (final item in multiItems) {
     final sources = item.mediaSources;
     final traitsPerSource = [for (final s in sources) _sourceTraitTokens(s)];
-    final traitKeys = [
-      for (final traits in traitsPerSource) traits.join('|').toLowerCase(),
-    ];
-
-    final traitCountsOnItem = <String, int>{};
-    for (final tk in traitKeys) {
-      traitCountsOnItem[tk] = (traitCountsOnItem[tk] ?? 0) + 1;
-    }
 
     final seenKeysOnItem = <String, int>{};
     for (var i = 0; i < sources.length; i++) {
@@ -249,7 +243,6 @@ List<BatchDownloadVersionOption> batchDownloadVersionOptions(
       if (sourceId == null || sourceId.isEmpty) continue;
 
       final traits = traitsPerSource[i];
-      final traitKey = traitKeys[i];
       final tag = _cleanedSourceVersionTag(item, source);
       final tagLower = tag?.toLowerCase();
 
@@ -257,15 +250,15 @@ List<BatchDownloadVersionOption> batchDownloadVersionOptions(
           tagLower != null &&
           ((tagItemCounts[tagLower] ?? 0) >= 2 ||
               singleMultiItemHasDistinctTags);
-      final traitsCollideOnItem = (traitCountsOnItem[traitKey] ?? 0) > 1;
       final tagRedundantWithTraits =
           tagLower != null &&
           traits.any((token) => token.toLowerCase() == tagLower);
 
-      final includeTag =
-          tag != null &&
-          !tagRedundantWithTraits &&
-          (isSharedTag || traitsCollideOnItem);
+      // Item-specific names (such as per-episode filenames) are excluded even
+      // when two sources on an episode share technical traits, so episodes
+      // group into occurrence slots rather than splitting into one option per
+      // episode.
+      final includeTag = tag != null && !tagRedundantWithTraits && isSharedTag;
 
       final parts = <String>[if (includeTag) tag, ...traits];
       String baseKey;
@@ -281,12 +274,12 @@ List<BatchDownloadVersionOption> batchDownloadVersionOptions(
 
       final occurrence = (seenKeysOnItem[baseKey] ?? 0) + 1;
       seenKeysOnItem[baseKey] = occurrence;
-      final key = occurrence == 1 ? baseKey : '$baseKey#$occurrence';
+      final groupKey = (baseKey, occurrence);
       final finalLabel =
           occurrence == 1 || parts.isEmpty ? label : '$label ($occurrence)';
 
-      labelsByKey.putIfAbsent(key, () => finalLabel);
-      matchesByKey.putIfAbsent(key, () => <String, String>{})[item.id] =
+      labelsByKey.putIfAbsent(groupKey, () => finalLabel);
+      matchesByKey.putIfAbsent(groupKey, () => <String, String>{})[item.id] =
           sourceId;
     }
   }
@@ -295,7 +288,9 @@ List<BatchDownloadVersionOption> batchDownloadVersionOptions(
   return [
     for (final entry in labelsByKey.entries)
       BatchDownloadVersionOption(
-        key: entry.key,
+        key: entry.key.$2 == 1
+            ? entry.key.$1
+            : '${entry.key.$1}#${entry.key.$2}',
         label: entry.value,
         sourceIdByItemId: Map.unmodifiable(matchesByKey[entry.key]!),
       ),

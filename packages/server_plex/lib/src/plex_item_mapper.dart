@@ -472,8 +472,9 @@ List<Map<String, dynamic>> _streams(Map media, Map? part) {
   final width = media['width'];
   final height = media['height'];
   final videoCodec = media['videoCodec'];
-  final audioCodec = media['audioCodec'];
-  final audioChannels = media['audioChannels'];
+  // Only video traits are synthesized here: a placeholder Audio entry without
+  // language or real Plex stream ID would mislead audio-track selection into
+  // sending a fabricated audioStreamID on season playback.
   return [
     if (videoCodec != null || (width != null && height != null))
       {
@@ -483,15 +484,6 @@ List<Map<String, dynamic>> _streams(Map media, Map? part) {
         if (media['videoProfile'] != null) 'Profile': media['videoProfile'],
         if (width != null) 'Width': width,
         if (height != null) 'Height': height,
-      },
-    if (audioCodec != null || audioChannels != null)
-      {
-        'Index': 1,
-        'Type': 'Audio',
-        'IsDefault': true,
-        if (audioCodec != null) 'Codec': audioCodec,
-        if (media['audioProfile'] != null) 'Profile': media['audioProfile'],
-        if (audioChannels != null) 'Channels': audioChannels,
       },
   ];
 }
