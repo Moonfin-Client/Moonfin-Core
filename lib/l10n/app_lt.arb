@@ -11996,5 +11996,17 @@
                 "type": "int"
             }
         }
+    },
+    "shufflePickRelaxed": "{count, plural, =1{Nieko neatitiko visų atsakymų, todėl šis pasirinkimas neatsižvelgia į jūsų 1 atsakymą.} one{Nieko neatitiko visų atsakymų, todėl šis pasirinkimas neatsižvelgia į jūsų {answers} atsakymą.} few{Nieko neatitiko visų atsakymų, todėl šis pasirinkimas neatsižvelgia į jūsų {answers} atsakymus.} other{Nieko neatitiko visų atsakymų, todėl šis pasirinkimas neatsižvelgia į jūsų {answers} atsakymų.}}",
+    "@shufflePickRelaxed": {
+        "description": "Help me pick shuffle: note when answers were dropped to find a pick. answers is a list like 'time and genre'",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "answers": {
+                "type": "String"
+            }
+        }
     }
 }
