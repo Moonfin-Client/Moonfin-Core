@@ -407,13 +407,15 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   SeerrCollection? _seerrCollection;
 
-  /// The collection a Seerr-only collection page stands for.
+  /// What a collection page can still ask Seerr for: the whole TMDB
+  /// collection on a Seerr-only page, and on a library box set the parts the
+  /// library lacks.
   SeerrCollection? get seerrCollection => _seerrCollection;
 
   SeerrUser? _seerrUser;
 
-  /// Who is signed in to Seerr, which decides whether a Seerr-only
-  /// collection offers its request.
+  /// Who is signed in to Seerr, which decides whether a collection offers
+  /// its request.
   SeerrUser? get seerrUser => _seerrUser;
 
   int? _selectedAudioIndex;
@@ -1207,9 +1209,13 @@ class ItemDetailViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Fetches a Seerr-only collection again, after a request, so its titles
-  /// show where each one now stands.
+  /// Fetches the collection again, after a request, so its titles show where
+  /// each one now stands.
   Future<void> reloadSeerrCollection() async {
+    if (_item?.type == 'BoxSet' && !_isSeerrOnly) {
+      await _loadBoxSetSeerrItems();
+      return;
+    }
     final ref = TmdbItemRef.tryParse(itemId);
     final id = int.tryParse(ref?.id ?? '');
     if (ref?.kind != TmdbItemKind.collection || id == null) return;
@@ -1265,6 +1271,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     _parentActors = const [];
     _collectionItems = const [];
     _missingCollectionItems = const [];
+    _seerrCollection = null;
     _parentCollectionsRequested = false;
     _parentCollectionsLoad++;
     _parentCollections = const [];
@@ -2269,13 +2276,24 @@ class ItemDetailViewModel extends ChangeNotifier {
         members: members,
       );
       if (collectionId == null) return;
-      final missing = await _fetchMissingCollectionItems(
+      final diff = await _fetchSeerrCollectionDiff(
         repo,
         collectionId,
         members,
       );
+      if (diff == null) return;
+      // The user decides whether Request Collection shows for the parts the
+      // library lacks.
+      final user =
+          _seerrUser ??
+          await repo.getCurrentUser().then<SeerrUser?>(
+            (u) => u,
+            onError: (Object _) => null,
+          );
       if (_isDisposed || _item?.id != item.id) return;
-      _missingCollectionItems = missing;
+      _missingCollectionItems = diff.missing;
+      _seerrCollection = diff.lacking;
+      _seerrUser ??= user;
       notifyListeners();
     } catch (_) {}
   }
@@ -2301,11 +2319,13 @@ class ItemDetailViewModel extends ChangeNotifier {
         );
         if (!_isParentCollectionsLoadCurrent(load)) return;
         if (collectionId == null) continue;
-        final missing = await _fetchMissingCollectionItems(
-          repo,
-          collectionId,
-          collection.items,
-        );
+        final missing =
+            (await _fetchSeerrCollectionDiff(
+              repo,
+              collectionId,
+              collection.items,
+            ))?.missing ??
+            const <AggregatedItem>[];
         if (missing.isEmpty) continue;
         if (!_isParentCollectionsLoadCurrent(load)) return;
         _parentCollections = [
@@ -2359,11 +2379,13 @@ class ItemDetailViewModel extends ChangeNotifier {
     return null;
   }
 
-  /// The collection's parts the library lacks, or nothing when the collection
-  /// doesn't actually describe these members. A hand-made box set of
-  /// unrelated films would otherwise adopt whichever franchise its first
+  /// The collection's parts the library lacks, both as cards to show and as
+  /// the collection narrowed to them for a request, or null when the
+  /// collection doesn't actually describe these members. A hand-made box set
+  /// of unrelated films would otherwise adopt whichever franchise its first
   /// member happens to belong to.
-  Future<List<AggregatedItem>> _fetchMissingCollectionItems(
+  Future<({List<AggregatedItem> missing, SeerrCollection lacking})?>
+  _fetchSeerrCollectionDiff(
     SeerrRepository repo,
     int collectionId,
     List<AggregatedItem> members,
@@ -2378,12 +2400,28 @@ class ItemDetailViewModel extends ChangeNotifier {
         .where((part) => memberTmdbIds.contains(part.id.toString()))
         .length;
     if (!seerrCollectionFits(overlap: overlap, movieCount: movieCount)) {
-      return const [];
+      return null;
     }
-    return seerrMissingCollectionItems(
-      parts: collection.parts,
-      libraryTmdbIds: memberTmdbIds,
-      blockNsfw: GetIt.instance<SeerrPreferences>().blockNsfw,
+    final blockNsfw = GetIt.instance<SeerrPreferences>().blockNsfw;
+    return (
+      missing: seerrMissingCollectionItems(
+        parts: collection.parts,
+        libraryTmdbIds: memberTmdbIds,
+        blockNsfw: blockNsfw,
+      ),
+      lacking: SeerrCollection(
+        id: collection.id,
+        name: collection.name,
+        overview: collection.overview,
+        posterPath: collection.posterPath,
+        backdropPath: collection.backdropPath,
+        parts: [
+          for (final part in collection.parts)
+            if (!memberTmdbIds.contains(part.id.toString()) &&
+                !(blockNsfw && SeerrDiscoverViewModel.isNsfw(part)))
+              part,
+        ],
+      ),
     );
   }
 
