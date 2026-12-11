@@ -24,7 +24,6 @@ import '../../../data/services/log_service.dart';
 import '../../../data/services/media_segment_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
-import '../../../auth/repositories/user_repository.dart';
 import '../../../playback/cinema_skip_controller.dart';
 import '../../../playback/apple_player_ui.dart';
 import '../../../playback/native_apple_player_backend.dart';
@@ -41,6 +40,7 @@ import '../../widgets/watch_party/watch_party_player_overlay.dart';
 import '../watch_party/silo_watch_party_screen.dart';
 import '../../theme/app_theme_controller.dart';
 import '../../widgets/nav_styles/nav_art.dart';
+import '../../widgets/playback/track_picker.dart';
 import '../../screensaver/screensaver_controller.dart';
 import '../../navigation/app_router.dart';
 import '../../navigation/destinations.dart';
@@ -770,29 +770,12 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
 
   bool _canDownloadSubtitles(dynamic item) {
     if (item is! AggregatedItem) return false;
-    final client = _clientForQueueItem(item);
-    if (client == null) return false;
-    bool canManage = false;
+    if (_clientForQueueItem(item) == null) return false;
     try {
-      canManage =
-          GetIt.instance<UserRepository>().currentUser?.canManageSubtitles ??
-          false;
+      return TrackPicker.canDownloadRemoteSubtitles(item);
     } catch (_) {
       return false;
     }
-    final mediaType = item.rawData['MediaType'] as String?;
-    final isAudio =
-        item.type == 'Audio' ||
-        item.type == 'MusicAlbum' ||
-        item.type == 'AudioBook' ||
-        mediaType == 'Audio';
-    return (client.serverType == ServerType.jellyfin ||
-            client.serverType == ServerType.silo) &&
-        canManage &&
-        item.mediaSources.isNotEmpty &&
-        item.type != 'Photo' &&
-        item.type != 'Book' &&
-        !isAudio;
   }
 
   Future<void> _sendSubtitleCues(
