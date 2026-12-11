@@ -483,7 +483,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     if (_phase != _Phase.playing || _menuOpen) {
       if (!pressed) return;
       if (_menuOpen) {
-        _menuInput(button);
+        button != null ? _menuInput(button) : _menuStick(event);
       } else if (button == GamepadButton.b ||
           (button == GamepadButton.a && _phase == _Phase.failed)) {
         // While starting only B leaves, as the remote's Back does: an A
@@ -597,6 +597,23 @@ class _GameStreamScreenState extends State<GameStreamScreen>
         _closeMenu();
       default:
         break;
+    }
+  }
+
+  /// The left stick moves through the menu as the d-pad does, as it moves
+  /// focus in the rest of the app. Up is positive once normalized.
+  void _menuStick(NormalizedGamepadEvent event) {
+    const tilt = 0.5;
+    final value = event.value;
+    final int? choice = switch (event.axis) {
+      GamepadAxis.leftStickY when value > tilt => 0,
+      GamepadAxis.leftStickY when value < -tilt => 1,
+      GamepadAxis.leftStickX when value < -tilt => 0,
+      GamepadAxis.leftStickX when value > tilt => 1,
+      _ => null,
+    };
+    if (choice != null && choice != _menuSelected) {
+      setState(() => _menuSelected = choice);
     }
   }
 
