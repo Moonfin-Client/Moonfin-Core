@@ -515,7 +515,7 @@ class GameStreamState {
 
   const GameStreamState({required this.state, this.phase, this.roomUrl});
 
-  bool get isReady => state == 'ready' && roomUrl != null;
+  bool get isReady => state == 'ready' && (roomUrl?.isNotEmpty ?? false);
   bool get hasEnded => state == 'ended';
 
   factory GameStreamState.fromJson(Map<String, dynamic> json) => GameStreamState(

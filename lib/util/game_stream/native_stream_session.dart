@@ -232,6 +232,9 @@ class NativeStreamSession {
     if (_disposed) return;
     final socket = WebSocketChannel.connect(_signalingUrl);
     _socket = socket;
+    // A failed connect also fails `ready`. The stream's close reports it, so
+    // observe this one; unobserved it reaches the zone as an uncaught error.
+    unawaited(socket.ready.catchError((Object _) {}));
     // The socket is open as soon as it delivers: register.
     _send(socket, helloLine(HelloParams(
       clientType: 'controller',
