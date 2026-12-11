@@ -13148,7 +13148,156 @@ class _DownloadButtonState extends State<_DownloadButton> {
       return;
     }
     if (chosen == null) return;
-    _showQualityPicker(context, item, service, items: chosen);
+    final resolved = await _resolveBatchVersion(context, item, chosen);
+    if (resolved == null || !context.mounted) return;
+    _showQualityPicker(context, item, service, items: resolved);
+  }
+
+  /// Prompts for a file version when [items] contains multi-version titles,
+  /// returning [items] reordered to prefer the chosen version (or null if the
+  /// sheet was dismissed). Single-version batches pass straight through.
+  static Future<List<AggregatedItem>?> _resolveBatchVersion(
+    BuildContext context,
+    AggregatedItem parent,
+    List<AggregatedItem> items,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final options = batchDownloadVersionOptions(
+      items,
+      fallbackVersionLabel: l10n.versionNumber,
+    );
+    if (options.length < 2) return items;
+    final picked = await _pickBatchVersion(
+      context,
+      parent,
+      items: items,
+      options: options,
+    );
+    return picked?.apply(items);
+  }
+
+  static Future<BatchDownloadVersionOption?> _pickBatchVersion(
+    BuildContext context,
+    AggregatedItem parent, {
+    required List<AggregatedItem> items,
+    required List<BatchDownloadVersionOption> options,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final isCollection = parent.type == 'BoxSet';
+    final subtitles = <BatchDownloadVersionOption, String>{
+      for (final option in options)
+        option: (() {
+          final applied = option.apply(items);
+          final sizeLabel = _batchSizeLabel(
+            context,
+            applied,
+            sourceSizeBytes,
+            l10n.downloadSizeTotal,
+          );
+          final partial = option.matchedItemCount < items.length
+              ? (isCollection
+                    ? l10n.itemCountLabel(option.matchedItemCount)
+                    : l10n.episodeCount(option.matchedItemCount))
+              : null;
+          final parts = <String>[
+            sizeLabel ?? l10n.originalFilesNoReencoding,
+            ?partial,
+          ];
+          return parts.join(' • ');
+        })(),
+    };
+
+    if (PlatformDetection.isTV) {
+      return showFocusRestoringModalBottomSheet<BatchDownloadVersionOption>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: const Color(0xFF1E1E1E),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        builder: (sheetContext) => SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.9,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _sheetTitle(sheetContext, l10n.selectVersion),
+                Flexible(
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.only(bottom: 8),
+                    children: options.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final option = entry.value;
+                      return DpadListTile(
+                        autofocus: index == 0,
+                        leading: const AdaptiveIcon(Icons.video_file_outlined),
+                        title: Text(option.label),
+                        subtitle: Text(subtitles[option]!),
+                        onTap: () => Navigator.pop(sheetContext, option),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return showFocusRestoringModalBottomSheet<BatchDownloadVersionOption>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF1E1E1E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.9,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _sheetTitle(sheetContext, l10n.selectVersion),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.only(bottom: 8),
+                  children: options
+                      .map(
+                        (option) => ListTile(
+                          leading: const AdaptiveIcon(
+                            Icons.video_file_outlined,
+                            color: Colors.white70,
+                          ),
+                          title: Text(
+                            option.label,
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                          subtitle: Text(
+                            subtitles[option]!,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.5),
+                            ),
+                          ),
+                          onTap: () => Navigator.pop(sheetContext, option),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   /// Follows or unfollows the series. Following asks for a quality first so

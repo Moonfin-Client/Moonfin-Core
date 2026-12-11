@@ -232,4 +232,199 @@ void main() {
       expect(transcodeAudioStreamIndex(item, null, prefs), 2);
     });
   });
+
+  group('batchDownloadVersionOptions', () {
+    Map<String, dynamic> videoSource(
+      String id, {
+      String? name,
+      String? container,
+      int? width,
+      int? height,
+      String? codec,
+      String? videoRangeType,
+      required int size,
+    }) => {
+      'Id': id,
+      'Name': ?name,
+      'Container': ?container,
+      'Size': size,
+      'MediaStreams': [
+        if (width != null || height != null || codec != null)
+          {
+            'Type': 'Video',
+            'Index': 0,
+            'Width': ?width,
+            'Height': ?height,
+            'Codec': ?codec,
+            'VideoRangeType': ?videoRangeType,
+          },
+      ],
+    };
+
+    AggregatedItem episode(
+      String id,
+      String title,
+      List<Map<String, dynamic>> sources,
+    ) => AggregatedItem(
+      id: id,
+      serverId: 's1',
+      rawData: {
+        'Id': id,
+        'Name': title,
+        'Type': 'Episode',
+        'MediaSources': sources,
+        'MediaStreams': sources.first['MediaStreams'],
+      },
+    );
+
+    test('returns empty when every item has only one version', () {
+      final items = [
+        episode('e1', 'Pilot', [
+          videoSource('e1-0', container: 'mkv', width: 1920, height: 1080, size: 100),
+        ]),
+        episode('e2', 'Second', [
+          videoSource('e2-0', container: 'mkv', width: 1920, height: 1080, size: 100),
+        ]),
+      ];
+
+      expect(batchDownloadVersionOptions(items), isEmpty);
+    });
+
+    test('groups multi-version episodes by resolution, codec and container and '
+        'reorders chosen sources across the batch', () {
+      final items = [
+        episode('3953', 'The Magic Xylophone', [
+          videoSource(
+            '3953-0',
+            name: 'Bluey - S01E01 - 1080p',
+            container: 'mkv',
+            width: 1920,
+            height: 1080,
+            codec: 'hevc',
+            size: 96651501,
+          ),
+          videoSource(
+            '3953-1',
+            name: 'Bluey - S01E01 - iPad',
+            container: 'mp4',
+            width: 1280,
+            height: 720,
+            codec: 'hevc',
+            size: 43402842,
+          ),
+        ]),
+        episode('3954', 'Hospital', [
+          videoSource(
+            '3954-0',
+            name: 'Bluey - S01E02 - 1080p',
+            container: 'mkv',
+            width: 1920,
+            height: 1080,
+            codec: 'hevc',
+            size: 96678912,
+          ),
+          videoSource(
+            '3954-1',
+            name: 'Bluey - S01E02 - iPad',
+            container: 'mp4',
+            width: 1280,
+            height: 720,
+            codec: 'hevc',
+            size: 41523609,
+          ),
+        ]),
+      ];
+
+      final options = batchDownloadVersionOptions(items);
+      expect(options.map((o) => o.label), [
+        '1080p • HEVC • MKV',
+        '720p • HEVC • MP4',
+      ]);
+      expect(options[1].matchedItemCount, 2);
+
+      final applied = options[1].apply(items);
+      expect(applied[0].mediaSources.first['Id'], '3953-1');
+      expect(applied[1].mediaSources.first['Id'], '3954-1');
+      expect(sourceSizeBytes(applied[0]), 43402842);
+      expect(sourceSizeBytes(applied[1]), 41523609);
+    });
+
+    test('distinguishes shared edition tags and mixed single-version items', () {
+      final items = [
+        _movie('m1', [
+          videoSource(
+            'm1-dc',
+            name: 'Version Test - Director\'s Cut',
+            container: 'mkv',
+            width: 1920,
+            height: 1080,
+            codec: 'hevc',
+            size: 5000,
+          ),
+          videoSource(
+            'm1-th',
+            name: 'Version Test - Theatrical',
+            container: 'mkv',
+            width: 1920,
+            height: 1080,
+            codec: 'hevc',
+            size: 4000,
+          ),
+        ]),
+        _movie('m2', [
+          videoSource(
+            'm2-only',
+            container: 'mkv',
+            width: 1920,
+            height: 1080,
+            codec: 'hevc',
+            size: 3000,
+          ),
+        ]),
+      ];
+
+      final options = batchDownloadVersionOptions(items);
+      expect(options.map((o) => o.label), [
+        'Director\'s Cut • 1080p • HEVC • MKV',
+        'Theatrical • 1080p • HEVC • MKV',
+      ]);
+      expect(options[1].matchedItemCount, 1);
+
+      final applied = options[1].apply(items);
+      expect(applied[0].mediaSources.first['Id'], 'm1-th');
+      expect(identical(applied[1], items[1]), isTrue);
+    });
+
+    test('does not repeat a shared tag that duplicates a media trait', () {
+      final items = [
+        episode('e1', 'Ep 1', [
+          videoSource('e1-a', name: '1080p', container: 'mkv', width: 1920, height: 1080, size: 200),
+          videoSource('e1-b', name: '720p', container: 'mp4', width: 1280, height: 720, size: 100),
+        ]),
+        episode('e2', 'Ep 2', [
+          videoSource('e2-a', name: '1080p', container: 'mkv', width: 1920, height: 1080, size: 200),
+          videoSource('e2-b', name: '720p', container: 'mp4', width: 1280, height: 720, size: 100),
+        ]),
+      ];
+
+      final options = batchDownloadVersionOptions(items);
+      expect(options.map((o) => o.label), ['1080p • MKV', '720p • MP4']);
+    });
+
+    test('falls back to numbered labels when sources carry no traits or names', () {
+      final items = [
+        episode('e1', 'Ep 1', [
+          videoSource('e1-a', size: 200),
+          videoSource('e1-b', size: 100),
+        ]),
+      ];
+
+      final options = batchDownloadVersionOptions(
+        items,
+        fallbackVersionLabel: (n) => 'Ver #$n',
+      );
+      expect(options.map((o) => o.label), ['Ver #1', 'Ver #2']);
+      expect(options[1].apply(items).single.mediaSources.first['Id'], 'e1-b');
+    });
+  });
 }

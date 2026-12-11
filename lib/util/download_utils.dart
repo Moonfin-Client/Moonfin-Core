@@ -7,8 +7,10 @@ import 'package:path/path.dart' as p;
 import '../auth/repositories/user_repository.dart';
 import '../data/models/aggregated_item.dart';
 import '../data/models/download_quality.dart';
+import '../data/utils/video_range_label.dart';
 import '../preference/user_preferences.dart';
 import 'audio_track_logic.dart';
+import 'media_source_summary.dart';
 import 'platform_detection.dart';
 
 /// Whether download actions may be offered on this device at all.
@@ -150,6 +152,217 @@ String mediaSourceItemId(AggregatedItem item) {
   if (sources.length < 2) return item.id;
   final source = sources.first;
   return (source['ItemId'] ?? source['Id'])?.toString() ?? item.id;
+}
+
+/// One selectable file-version group across a batch of items (a season,
+/// series or collection) when at least one item has multiple media sources.
+class BatchDownloadVersionOption {
+  const BatchDownloadVersionOption({
+    required this.key,
+    required this.label,
+    required this.sourceIdByItemId,
+  });
+
+  /// Stable grouping key for this version option.
+  final String key;
+
+  /// Human-readable label shown in the picker, e.g. "1080p • HEVC • MKV".
+  final String label;
+
+  /// Matching `MediaSource['Id']` for each multi-version item in the batch
+  /// that offers this version.
+  final Map<String, String> sourceIdByItemId;
+
+  /// Number of multi-version items in the batch that carry this version.
+  int get matchedItemCount => sourceIdByItemId.length;
+
+  /// Returns [items] with each matched item's preferred `MediaSource` moved
+  /// to the front via [withPreferredMediaSource]. Items without a match
+  /// (such as single-version items in a mixed batch) keep their default.
+  List<AggregatedItem> apply(List<AggregatedItem> items) => [
+    for (final item in items)
+      withPreferredMediaSource(item, sourceIdByItemId[item.id]),
+  ];
+}
+
+/// Groups the media sources of [items] into distinct selectable versions for a
+/// batch download (a season, series or collection). Returns an empty list when
+/// no item in [items] carries more than one `MediaSource`, or when fewer than
+/// two version groups exist.
+List<BatchDownloadVersionOption> batchDownloadVersionOptions(
+  List<AggregatedItem> items, {
+  String Function(int number)? fallbackVersionLabel,
+}) {
+  final multiItems = [
+    for (final item in items)
+      if (item.mediaSources.length > 1) item,
+  ];
+  if (multiItems.isEmpty) return const [];
+
+  final versionFallback = fallbackVersionLabel ?? ((n) => 'Version $n');
+
+  // Count how many distinct multi-version items carry each cleaned version tag
+  // so shared edition names (e.g. "Uncut", "Director's Cut") are kept while
+  // per-episode filenames are ignored when media traits already differ.
+  final tagItemCounts = <String, int>{};
+  for (final item in multiItems) {
+    final seenOnItem = <String>{};
+    for (final source in item.mediaSources) {
+      final tag = _cleanedSourceVersionTag(item, source);
+      if (tag != null && seenOnItem.add(tag.toLowerCase())) {
+        final lower = tag.toLowerCase();
+        tagItemCounts[lower] = (tagItemCounts[lower] ?? 0) + 1;
+      }
+    }
+  }
+
+  final singleMultiItemHasDistinctTags =
+      multiItems.length == 1 &&
+      (() {
+        final tags = {
+          for (final s in multiItems.single.mediaSources)
+            if (_cleanedSourceVersionTag(multiItems.single, s) case final t?)
+              t.toLowerCase(),
+        };
+        return tags.length > 1;
+      })();
+
+  final labelsByKey = <String, String>{};
+  final matchesByKey = <String, Map<String, String>>{};
+
+  for (final item in multiItems) {
+    final sources = item.mediaSources;
+    final traitsPerSource = [for (final s in sources) _sourceTraitTokens(s)];
+    final traitKeys = [
+      for (final traits in traitsPerSource) traits.join('|').toLowerCase(),
+    ];
+
+    final traitCountsOnItem = <String, int>{};
+    for (final tk in traitKeys) {
+      traitCountsOnItem[tk] = (traitCountsOnItem[tk] ?? 0) + 1;
+    }
+
+    final seenKeysOnItem = <String, int>{};
+    for (var i = 0; i < sources.length; i++) {
+      final source = sources[i];
+      final sourceId = source['Id']?.toString();
+      if (sourceId == null || sourceId.isEmpty) continue;
+
+      final traits = traitsPerSource[i];
+      final traitKey = traitKeys[i];
+      final tag = _cleanedSourceVersionTag(item, source);
+      final tagLower = tag?.toLowerCase();
+
+      final isSharedTag =
+          tagLower != null &&
+          ((tagItemCounts[tagLower] ?? 0) >= 2 ||
+              singleMultiItemHasDistinctTags);
+      final traitsCollideOnItem = (traitCountsOnItem[traitKey] ?? 0) > 1;
+      final tagRedundantWithTraits =
+          tagLower != null &&
+          traits.any((token) => token.toLowerCase() == tagLower);
+
+      final includeTag =
+          tag != null &&
+          !tagRedundantWithTraits &&
+          (isSharedTag || traitsCollideOnItem);
+
+      final parts = <String>[if (includeTag) tag, ...traits];
+      String baseKey;
+      String label;
+      if (parts.isEmpty) {
+        final slot = i + 1;
+        baseKey = 'slot:$slot';
+        label = versionFallback(slot);
+      } else {
+        baseKey = parts.join('|').toLowerCase();
+        label = parts.join(' • ');
+      }
+
+      final occurrence = (seenKeysOnItem[baseKey] ?? 0) + 1;
+      seenKeysOnItem[baseKey] = occurrence;
+      final key = occurrence == 1 ? baseKey : '$baseKey#$occurrence';
+      final finalLabel =
+          occurrence == 1 || parts.isEmpty ? label : '$label ($occurrence)';
+
+      labelsByKey.putIfAbsent(key, () => finalLabel);
+      matchesByKey.putIfAbsent(key, () => <String, String>{})[item.id] =
+          sourceId;
+    }
+  }
+
+  if (labelsByKey.length < 2) return const [];
+  return [
+    for (final entry in labelsByKey.entries)
+      BatchDownloadVersionOption(
+        key: entry.key,
+        label: entry.value,
+        sourceIdByItemId: Map.unmodifiable(matchesByKey[entry.key]!),
+      ),
+  ];
+}
+
+String? _cleanedSourceVersionTag(
+  AggregatedItem item,
+  Map<String, dynamic> source,
+) {
+  var raw = (source['Name'] as String?)?.trim();
+  if (raw == null || raw.isEmpty) return null;
+  final itemName = item.name.trim();
+  if (itemName.isNotEmpty) {
+    final prefix = '$itemName - ';
+    if (raw.length > prefix.length &&
+        raw.substring(0, prefix.length).toLowerCase() == prefix.toLowerCase()) {
+      raw = raw.substring(prefix.length).trim();
+    }
+    if (raw.toLowerCase() == itemName.toLowerCase()) return null;
+  }
+  return raw.isEmpty ? null : raw;
+}
+
+List<String> _sourceTraitTokens(Map<String, dynamic> source) {
+  Map<String, dynamic>? video;
+  for (final stream in mediaSourceStreams(source)) {
+    if (stream['Type'] == 'Video') {
+      video = stream;
+      break;
+    }
+  }
+  final resolution = video == null ? null : _videoStreamResolutionLabel(video);
+  final range = video == null
+      ? null
+      : switch (videoRangeLabel(video)) {
+          'SDR' => null,
+          final r => r,
+        };
+  final codec = (video?['Codec'] as String?)?.trim().toUpperCase();
+  final container = (source['Container'] as String?)?.trim().toUpperCase();
+  return [
+    ?resolution,
+    ?range,
+    if (codec != null && codec.isNotEmpty) codec,
+    if (container != null && container.isNotEmpty) container,
+  ];
+}
+
+String? _videoStreamResolutionLabel(Map<String, dynamic> video) {
+  int? asInt(Object? v) => switch (v) {
+    final int n => n,
+    final num n => n.toInt(),
+    final String s => int.tryParse(s),
+    _ => null,
+  };
+  final width = asInt(video['Width']);
+  final height = asInt(video['Height']);
+  if (width == null || height == null) return null;
+  final suffix = video['IsInterlaced'] == true ? 'i' : 'p';
+  if (width >= 7600 || height >= 4300) return '8K';
+  if (width >= 3800 || height >= 2000) return '4K';
+  if (width >= 2500 || height >= 1400) return '1440$suffix';
+  if (width >= 1800 || height >= 1000) return '1080$suffix';
+  if (width >= 1200 || height >= 700) return '720$suffix';
+  if (width >= 600 || height >= 400) return '480$suffix';
+  return 'SD';
 }
 
 /// The one audio track a transcoded download of [item] keeps. [picked] wins

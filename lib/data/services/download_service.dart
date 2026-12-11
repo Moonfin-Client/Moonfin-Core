@@ -3204,7 +3204,14 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
       // One failing item must not reject the whole batch; its failure is
       // already recorded as an error entry on the service.
       downloads.add(
-        downloadItem(item, quality: quality, source: source).catchError((_) {}),
+        downloadItem(
+          item,
+          quality: quality,
+          source: source,
+          mediaSourceId: item.mediaSources.length > 1
+              ? item.mediaSources.first['Id']?.toString()
+              : null,
+        ).catchError((_) {}),
       );
     }
     final done = Future.wait(downloads).then((_) {}).whenComplete(() async {
