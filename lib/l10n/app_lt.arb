@@ -11988,7 +11988,7 @@
             }
         }
     },
-    "issueReportCount": "{count, plural, =1{1 ataskaita} one{{count} ataskaita} few{{count} ataskaitos} other{{count} ataskaitų}}",
+    "issueReportCount": "{count, plural, =1{1 pranešimas} one{{count} pranešimas} few{{count} pranešimai} other{{count} pranešimų}}",
     "@issueReportCount": {
         "description": "On an issue card in a Silo admin's Issues tab: how many people reported it",
         "placeholders": {
