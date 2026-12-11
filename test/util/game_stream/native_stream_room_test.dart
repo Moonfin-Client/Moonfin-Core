@@ -130,6 +130,37 @@ void main() {
     expect(await held, [1, 2, 4]);
   });
 
+  test('with every other slot taken the seat answers at once', () async {
+    final station = await _Station.start();
+    addTearDown(station.close);
+    final room = NativeStreamRoom(station.roomUrl, 'token');
+    addTearDown(room.close);
+
+    final held = room.widenTo(2);
+    await station.connected;
+    station.state(controllerSlots: 1, viewerSlots: [2, 3, 4]);
+    // Nothing is free, so nothing is asked and nothing waited on.
+    expect(await held.timeout(const Duration(seconds: 2)), [1]);
+    expect(station.frames, isEmpty);
+  });
+
+  test('a seat gets what is free when that is fewer slots than pads', () async {
+    final station = await _Station.start();
+    addTearDown(station.close);
+    final room = NativeStreamRoom(station.roomUrl, 'token');
+    addTearDown(room.close);
+
+    final held = room.widenTo(3);
+    await station.connected;
+    station.state(controllerSlots: 1, viewerSlots: [2, 3]);
+    await station.waitFor(1);
+    expect(station.frames, [
+      {'action': 'assign_slot', 'viewer_public_id': 'controller-id', 'slot': 4},
+    ]);
+    station.state(controllerSlots: [1, 4], viewerSlots: [2, 3]);
+    expect(await held.timeout(const Duration(seconds: 2)), [1, 4]);
+  });
+
   test('a room that never answers gives up instead of hanging', () async {
     final station = await _Station.start();
     addTearDown(station.close);

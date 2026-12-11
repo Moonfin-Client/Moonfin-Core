@@ -122,18 +122,25 @@ class NativeStreamRoom {
     if (me == null) return null;
     if (me.slots.length >= wanted) return me.slots;
     final held = {for (final member in first!.members) ...member.slots};
-    var short = wanted - me.slots.length;
-    for (var slot = 1; slot <= roomGamepadSlots && short > 0; slot++) {
+    var asked = 0;
+    for (var slot = 1;
+        slot <= roomGamepadSlots && me.slots.length + asked < wanted;
+        slot++) {
       if (held.contains(slot)) continue;
       _send({
         'action': 'assign_slot',
         'viewer_public_id': me.publicId,
         'slot': slot,
       });
-      short--;
+      asked++;
     }
+    // Every other slot is someone else's: there is nothing to wait for, and
+    // the seat keeps what it has. The host can free one from the room page.
+    if (asked == 0) return me.slots;
+    // The seat gets what was free, which may be fewer slots than pads.
+    final target = me.slots.length + asked;
     final after = await _until(
-      (state) => (state.controller?.slots.length ?? 0) >= wanted,
+      (state) => (state.controller?.slots.length ?? 0) >= target,
     );
     return after?.controller?.slots;
   }

@@ -154,6 +154,10 @@ class NativeStreamSession {
   /// may be made again. The pad sweep repeats the count, so a failure is
   /// retried by a later sweep rather than a timer of its own.
   int _widenedFor = 0;
+
+  /// The slots the seat held when the last widening answered, which can be
+  /// fewer than [_widenedFor] when other members hold the rest.
+  int _widenGot = 0;
   NativeStreamRoom? _widening;
   DateTime? _widenRetryAt;
 
@@ -434,10 +438,13 @@ class NativeStreamSession {
     _controllerSlots = [for (final slot in verdict.slots) slot - 1];
     diag('grants: role=${verdict.role} slots=$_controllerSlots');
     _input?.setSlots(_controllerSlots);
-    // A grant smaller than a finished widening means the seat lost slots (a
-    // reconnect, the host moving them): ask again rather than trust it.
-    if (_widening == null && _controllerSlots.length < _widenedFor) {
+    // A grant smaller than what a finished widening got means the seat lost
+    // slots (a reconnect, the host moving them): ask again rather than trust
+    // it. A seat that got fewer than it asked for, because other members
+    // hold the rest, isn't asked again for the same pads.
+    if (_widening == null && _controllerSlots.length < _widenGot) {
       _widenedFor = 0;
+      _widenGot = 0;
     }
     _widenSeat(_input?.padsPresent ?? 0);
   }
@@ -464,6 +471,7 @@ class NativeStreamSession {
     try {
       final held = await room.widenTo(pads);
       if (held != null) {
+        _widenGot = held.length;
         diag('room: seat holds $held for $pads pads');
       } else {
         _widenFailed('no answer for a seat holding $pads pads');
