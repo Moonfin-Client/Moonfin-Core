@@ -146,6 +146,8 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   }
 
   bool _onKey(KeyEvent event) {
+    // A dialog over the stream owns its keys: its Escape closes it, not the game.
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return false;
     final key = event.logicalKey;
     // Browser Back too: the global Back handler stands aside on this route.
     final backs = key == LogicalKeyboardKey.browserBack ||
@@ -179,8 +181,14 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     super.dispose();
   }
 
+  /// Another player took the audio, as when a remote Play pushed the video
+  /// player over this route. Ends the stream where it stands rather than
+  /// popping: the route on top now isn't this one.
   @override
-  Future<void> pauseForAudioClaim() async => _quit();
+  Future<void> pauseForAudioClaim() async {
+    if (_exiting || _phase == _Phase.failed) return;
+    _fail(_l10n.streamEndedForOtherAudio);
+  }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -375,7 +383,19 @@ class _GameStreamScreenState extends State<GameStreamScreen>
       _ended = true;
       await _endFor(games, sessionId);
     }
-    if (mounted) context.pop();
+    if (!mounted) return;
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
+      context.pop();
+      return;
+    }
+    // Something was pushed over the stream while it saved: popping now would
+    // close that instead. Stay, ended, with a Back for when it's on top again.
+    _teardownStream();
+    setState(() {
+      _exiting = false;
+      _phase = _Phase.failed;
+      _failure = _l10n.streamEnded;
+    });
   }
 
   /// The TV remote's keys, in the router's label vocabulary: its Back leaves,
