@@ -569,4 +569,30 @@ void _coreOptionDefaultsTests() {
       expect(optionsToSave(options.entries, const {}), options);
     });
   });
+  group('gameCoreSupported', () {
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('a system with no native or EmulatorJS core is not playable', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      expect(emulatorJsCanPlay('switch'), isFalse);
+      expect(gameCoreSupported('switch'), isFalse);
+      expect(gameCoreSupported('3do'), isFalse);
+    });
+
+    test('EmulatorJS-backed systems stay playable on Android', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      expect(emulatorJsCanPlay('snes'), isTrue);
+      expect(gameCoreSupported('snes'), isTrue);
+      expect(emulatorJsCanPlay('arcade'), isTrue);
+      expect(emulatorJsCanPlay('mame'), isTrue);
+    });
+
+    test('Linux has no EmulatorJS, but mapped native systems still play', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      expect(emulatorJsCanPlay('snes'), isFalse);
+      expect(gameCoreSupported('snes'), isTrue);
+      expect(gameCoreSupported('switch'), isFalse);
+    });
+  });
+
 }
