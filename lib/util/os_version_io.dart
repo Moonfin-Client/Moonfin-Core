@@ -21,6 +21,17 @@ String? linuxFlatpakAppId() {
   return id;
 }
 
+/// `wayland` or `x11`, the backend GDK picks for this process: Wayland when a
+/// compositor is reachable, unless GDK_BACKEND puts X11 first.
+String linuxSessionTypeRaw() {
+  final env = Platform.environment;
+  final backend = env['GDK_BACKEND']?.trim() ?? '';
+  final wayland = env['WAYLAND_DISPLAY']?.isNotEmpty ?? false;
+  if (wayland && !backend.startsWith('x11')) return 'wayland';
+  if (env['DISPLAY']?.isNotEmpty ?? false) return 'x11';
+  return '';
+}
+
 /// Whether this binary is the snap's own. A native build started from a snap's
 /// terminal inherits SNAP but runs from somewhere else.
 bool linuxIsSnap() {
