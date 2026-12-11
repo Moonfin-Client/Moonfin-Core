@@ -94,7 +94,7 @@ internal class GameInputRouter(
             gameActive = gameActive,
             navigationEnabled = navigationEnabled,
             isGamepadButton = KeyEvent.isGamepadButton(event.keyCode),
-            isDpad = event.keyCode in DPAD_KEY_CODES,
+            isDpad = event.keyCode in PAD_NAVIGATION_KEY_CODES,
             fromPad = event.device?.let(::isPadWithStick) == true,
         )
 
@@ -118,7 +118,12 @@ internal class GameInputRouter(
         return fromPad && isDpad
     }
 
-    /** A device that reports analog sticks: a controller, not a TV remote. */
+    /**
+     * A device that reports analog sticks: a controller, not a TV remote. The
+     * shared classifier would also catch stickless pads, but a Bluetooth
+     * remote with A/B/X/Y would pass it too, and gating that remote's d-pad
+     * would leave the UI with nothing to move focus.
+     */
     private fun isPadWithStick(device: InputDevice): Boolean =
         device.sources and InputDevice.SOURCE_JOYSTICK != 0
 
@@ -388,6 +393,13 @@ internal class GameInputRouter(
             KeyEvent.KEYCODE_DPAD_LEFT,
             KeyEvent.KEYCODE_DPAD_RIGHT,
         )
+        /**
+         * A pad's d-pad, centre included: some pads send their confirm button
+         * as DPAD_CENTER, and with navigation off it mustn't select either.
+         * Only ever checked for devices with sticks, so a remote's OK is
+         * untouched.
+         */
+        val PAD_NAVIGATION_KEY_CODES = DPAD_KEY_CODES + KeyEvent.KEYCODE_DPAD_CENTER
         val EMULATOR_JS_KEYS = mapOf(
             KeyEvent.KEYCODE_BACK to BACK,
             KeyEvent.KEYCODE_DPAD_UP to "DPAD_UP",
