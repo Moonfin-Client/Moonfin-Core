@@ -2314,7 +2314,9 @@ class _CorePickerDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveNative = _usesNativeBackend(game);
-    final streaming = _usesStreamOverride(game);
+    // What Play does here, not just the stored choice: a device that can't
+    // stream plays a game set to stream (on another device) locally.
+    final streaming = _streams(game);
     final rows = _buildCoreRows(game);
     return AlertDialog(
       title: const Text('Choose player'),
@@ -2436,8 +2438,12 @@ bool _streams(GameDetail game) {
       !gameCoreSupported(game.core);
 }
 
+/// A game that streams plays on RomM's container, never the native core, so
+/// none of the native player's controls (hardware rendering, its icon) apply.
 bool _usesNativeBackend(GameDetail game) =>
-    !_usesEmulatorJsOverride(game) && usesNativeGameBackendFor(game.core);
+    !_streams(game) &&
+    !_usesEmulatorJsOverride(game) &&
+    usesNativeGameBackendFor(game.core);
 
 /// Hidden when there is only one supported per-game player/core outcome. A
 /// backend choice and an arcade-core choice are separate capabilities: normal
