@@ -27,6 +27,22 @@ class MoonbaseGamesApi implements GamesApi {
     this._serverType,
   );
 
+  /// Whether this client plays RomM streams. The app sets it once at startup.
+  /// The library calls then send `canStream=true`, and the server lists RomM's
+  /// stream-only platforms, whose games have no core and only play as a
+  /// stream. Without it the server leaves them out, so a client that can't
+  /// stream never lists a game it can't start.
+  static bool playsStreams = false;
+
+  /// [query] plus `canStream` when this client plays streams, or null when
+  /// that leaves nothing to send.
+  static Map<String, dynamic>? _withStreamQuery([
+    Map<String, dynamic> query = const {},
+  ]) {
+    final all = {...query, if (playsStreams) 'canStream': 'true'};
+    return all.isEmpty ? null : all;
+  }
+
   String get _base => _baseUrlProvider().replaceAll(RegExp(r'/+$'), '');
 
   String get _apiKeyQuery {
@@ -48,6 +64,7 @@ class MoonbaseGamesApi implements GamesApi {
   Future<List<GameSystem>> getSystems(String libraryId) async {
     final response = await _dio.get(
       '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Systems',
+      queryParameters: _withStreamQuery(),
     );
     return _asList(
       response.data,
@@ -165,8 +182,9 @@ class MoonbaseGamesApi implements GamesApi {
   Future<List<GameSummary>> getGames(String libraryId, {String? system}) async {
     final response = await _dio.get(
       '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Games',
-      queryParameters:
-          (system != null && system.isNotEmpty) ? {'system': system} : null,
+      queryParameters: _withStreamQuery({
+        if (system != null && system.isNotEmpty) 'system': system,
+      }),
     );
     return _asList(
       response.data,
@@ -181,7 +199,10 @@ class MoonbaseGamesApi implements GamesApi {
   }) async {
     final response = await _dio.get(
       '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Recent',
-      queryParameters: {'sort': released ? 'released' : 'added', 'limit': limit},
+      queryParameters: _withStreamQuery({
+        'sort': released ? 'released' : 'added',
+        'limit': limit,
+      }),
     );
     return _asList(
       response.data,
@@ -192,6 +213,7 @@ class MoonbaseGamesApi implements GamesApi {
   Future<GameDetail?> getGame(String libraryId, String gameId) async {
     final response = await _dio.get(
       '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Games/${Uri.encodeComponent(gameId)}',
+      queryParameters: _withStreamQuery(),
     );
     final data = response.data;
     if (data is Map) {
