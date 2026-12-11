@@ -1207,6 +1207,13 @@ internal object NativeMappingTables {
             }
             if (keyCode in 0 until TABLE_SIZE && index in 0..15) bound[keyCode] = index
         }
+        // On a TV the remote's OK now arrives as d-pad center even when the
+        // remote sends keypad Enter (RemoteOkKeyPolicy), so a binding saved
+        // under keypad Enter before that also applies to d-pad center.
+        val keypadEnter = bound[KeyEvent.KEYCODE_NUMPAD_ENTER]
+        if (keypadEnter != null && KeyEvent.KEYCODE_DPAD_CENTER !in bound) {
+            bound[KeyEvent.KEYCODE_DPAD_CENTER] = keypadEnter
+        }
         // Bindings are 1:1. A RetroPad button the user has bound has exactly one
         // source, so the defaults it displaces are unbound rather than left to
         // fire alongside it. RETRO_A is the only index with several defaults

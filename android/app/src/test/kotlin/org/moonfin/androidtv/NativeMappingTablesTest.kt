@@ -42,6 +42,26 @@ class NativeMappingTablesTest {
     }
 
     @Test
+    fun `a keypad Enter binding also applies to d-pad center`() {
+        val table = NativeMappingTables.custom(
+            mapOf(KeyEvent.KEYCODE_NUMPAD_ENTER to NativeMappingTables.RETRO_B),
+        )
+        assertEquals(NativeMappingTables.RETRO_B, table[KeyEvent.KEYCODE_NUMPAD_ENTER])
+        assertEquals(NativeMappingTables.RETRO_B, table[KeyEvent.KEYCODE_DPAD_CENTER])
+    }
+
+    @Test
+    fun `an explicit d-pad center binding wins over the keypad Enter alias`() {
+        val table = NativeMappingTables.custom(
+            mapOf(
+                KeyEvent.KEYCODE_NUMPAD_ENTER to NativeMappingTables.RETRO_B,
+                KeyEvent.KEYCODE_DPAD_CENTER to NativeMappingTables.RETRO_X,
+            ),
+        )
+        assertEquals(NativeMappingTables.RETRO_X, table[KeyEvent.KEYCODE_DPAD_CENTER])
+    }
+
+    @Test
     fun `null overrides return the default table identically`() {
         val table = NativeMappingTables.custom(null)
         assertEquals(NativeMappingTables.DEFAULT.toList(), table.toList())
