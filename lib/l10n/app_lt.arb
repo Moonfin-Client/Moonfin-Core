@@ -11920,5 +11920,42 @@
                 "format": "compact"
             }
         }
+    },
+    "testNotificationUnreachable": "{count, plural, =1{1 įrenginio nepavyko pasiekti.} one{{count} įrenginio nepavyko pasiekti.} few{{count} įrenginių nepavyko pasiekti.} other{{count} įrenginių nepavyko pasiekti.}}",
+    "@testNotificationUnreachable": {
+        "description": "Test notification result for devices the push failed to reach",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "marqueeInTitles": "{count, plural, =1{Viename pavadinime} one{{count} pavadinime} few{{count} pavadinimuose} other{{count} pavadinimų}}",
+    "@marqueeInTitles": {
+        "description": "Kicker over a person's name on the Marquee details page: how many titles of the library they appear in",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeItemCount": "{count, plural, =1{1 elementas} one{{count} elementas} few{{count} elementai} other{{count} elementų}}",
+    "@marqueeItemCount": {
+        "description": "How many items a playlist holds, on the Marquee details page (kicker, info line, Play button stub)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeFilmCount": "{count, plural, =1{1 filmas} one{{count} filmas} few{{count} filmai} other{{count} filmų}}",
+    "@marqueeFilmCount": {
+        "description": "How many films a collection holds, on the Marquee details page (kicker, info line, Play button stub)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
     }
 }
