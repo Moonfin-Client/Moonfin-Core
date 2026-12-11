@@ -11638,12 +11638,6 @@ abstract class AppLocalizations {
   /// **'Crew'**
   String get crewSection;
 
-  /// Person age display
-  ///
-  /// In en, this message translates to:
-  /// **'age {age}'**
-  String ageValue(int age);
-
   /// Shown when request list is empty
   ///
   /// In en, this message translates to:
@@ -11812,12 +11806,6 @@ abstract class AppLocalizations {
   /// **'Request Collection'**
   String get requestCollection;
 
-  /// Collection header summary line
-  ///
-  /// In en, this message translates to:
-  /// **'{total} movies · {available} available'**
-  String collectionMoviesSummary(int total, int available);
-
   /// Submit button on the collection request sheet
   ///
   /// In en, this message translates to:
@@ -11841,12 +11829,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Requested {ok} of {total} movies'**
   String requestedMoviesPartial(int ok, int total);
-
-  /// Shown instead of the request button when nothing is requestable
-  ///
-  /// In en, this message translates to:
-  /// **'All movies are already available or requested'**
-  String get collectionAllRequested;
 
   /// Button on the seerr detail screen to report a media issue
   ///
@@ -23140,6 +23122,36 @@ abstract class AppLocalizations {
   /// **'Restore my previous layout'**
   String get themeLayoutRestore;
 
+  /// Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names
+  ///
+  /// In en, this message translates to:
+  /// **'Details Page Layout'**
+  String get themeLayoutScreens;
+
+  /// Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names
+  ///
+  /// In en, this message translates to:
+  /// **'Media Bar Layout'**
+  String get themeLayoutMediaBar;
+
+  /// Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Theme\'s Layout'**
+  String get themeScreenLayouts;
+
+  /// Subtitle of the switch on the media bar settings that lays the media bar out the way the active theme does
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} lays out the media bar its own way, in place of the mode above'**
+  String themeMediaBarLayoutSubtitle(String themeName);
+
+  /// Subtitle of the switch that lays the details page out the way the active theme does
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} lays out this page its own way, in place of the style above'**
+  String themeScreenLayoutsSubtitle(String themeName);
+
   /// No description provided for @themeEditor.
   ///
   /// In en, this message translates to:
@@ -28812,6 +28824,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replace all thumbnails on Classic details page with series thumbnail'**
   String get detailUseSeriesThumbnailsSubtitle;
+
+  /// Setting title to show each episode's description, runtime and progress on the Minimalist details style
+  ///
+  /// In en, this message translates to:
+  /// **'Minimalist Episode Details'**
+  String get minimalistEpisodeDetails;
+
+  /// Description for the setting that shows episode details on the Minimalist details style's episode cards
+  ///
+  /// In en, this message translates to:
+  /// **'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.'**
+  String get minimalistEpisodeDetailsSubtitle;
 
   /// Setting title to hide media description on home screen
   ///

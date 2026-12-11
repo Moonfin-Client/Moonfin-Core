@@ -22,8 +22,20 @@ class _PluginSyncService extends Mock implements PluginSyncService {}
 
 void main() {
   late _ItemsApi itemsApi;
+  late _Client client;
   late ItemDetailViewModel vm;
   late Completer<Map<String, dynamic>> seasons;
+
+  ItemDetailViewModel showViewModel() {
+    final tmdb = TmdbRepository(client);
+    return ItemDetailViewModel(
+      itemId: 'show',
+      client: client,
+      mutations: ItemMutationRepository(client),
+      mdbListRepository: MdbListRepository(client, tmdb),
+      tmdbRepository: tmdb,
+    );
+  }
 
   setUp(() async {
     await GetIt.instance.reset();
@@ -35,7 +47,7 @@ void main() {
     when(() => pluginSync.seerrAvailable).thenReturn(false);
     GetIt.instance.registerSingleton<PluginSyncService>(pluginSync);
 
-    final client = _Client();
+    client = _Client();
     itemsApi = _ItemsApi();
     when(() => client.itemsApi).thenReturn(itemsApi);
     when(() => client.baseUrl).thenReturn('http://server');
@@ -57,14 +69,7 @@ void main() {
       ],
     );
 
-    final tmdb = TmdbRepository(client);
-    vm = ItemDetailViewModel(
-      itemId: 'show',
-      client: client,
-      mutations: ItemMutationRepository(client),
-      mdbListRepository: MdbListRepository(client, tmdb),
-      tmdbRepository: tmdb,
-    );
+    vm = showViewModel();
     unawaited(vm.load());
   });
 
@@ -110,6 +115,44 @@ void main() {
     await settle();
     expect(ids(vm.extras), ['trailer', 'gag-reel']);
     verify(() => itemsApi.getSpecialFeatures('season-1')).called(1);
+  });
+
+  test("a new pick drops the last season's extras at once", () async {
+    sendSeasons();
+    await settle();
+    vm.pickSeason(1);
+    await settle();
+
+    vm.pickSeason(2);
+    expect(ids(vm.extras), ['trailer']);
+    // One already looked up comes straight back.
+    vm.pickSeason(1);
+    expect(ids(vm.extras), ['trailer', 'gag-reel']);
+  });
+
+  test('a page with no season picker goes by the season up next, else the '
+      'first', () async {
+    sendSeasons();
+    await settle();
+    expect(vm.nextUpSeason, 1);
+
+    when(
+      () => itemsApi.getNextUp(
+        seriesId: 'show',
+        limit: 1,
+        fields: any(named: 'fields'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          {'Id': 'ep', 'Type': 'Episode', 'ParentIndexNumber': 2},
+        ],
+      },
+    );
+    final upNext = showViewModel();
+    await upNext.load();
+    await settle();
+    expect(upNext.nextUpSeason, 2);
   });
 
   test(

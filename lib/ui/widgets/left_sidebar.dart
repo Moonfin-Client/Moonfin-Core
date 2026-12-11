@@ -55,6 +55,7 @@ import 'offline_aware_image.dart';
 import 'adaptive/sf_symbol.dart';
 import 'user_avatar_image.dart';
 import 'media_bar.dart';
+import 'mediabar/media_bar_layout.dart';
 import 'nav_styles/mosaic_nav.dart';
 import 'nav_styles/nav_back_guard.dart';
 import 'nav_styles/nav_button_style.dart';
@@ -1034,9 +1035,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   }
 
   Widget _buildMosaic(List<NavEntry> entries, AppLocalizations l10n) {
-    final mediaBarMode = UserPreferences.normalizeMediaBarMode(
-      _prefs.effectiveMediaBarMode,
-    );
+    final mediaBarMode = drawnMediaBarMode(_prefs, effective: true);
     // Only the slideshow publishes a slide, so with the bar off or a banner
     // the one kept from before would be stale.
     final featured =

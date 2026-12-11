@@ -54,6 +54,7 @@ void main() {
     );
     when(() => vm.nextUp).thenAnswer((_) => nextUp);
     when(() => vm.imageApi).thenReturn(_ImageApi());
+    when(() => vm.isSeerrOnly).thenReturn(false);
   });
 
   tearDown(() async {

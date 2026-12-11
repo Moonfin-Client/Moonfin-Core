@@ -57,6 +57,20 @@ void showSeerrRequestDialog({
   );
 }
 
+/// Opens the request sheet on one season of a show that's only in Seerr, with
+/// the quality switch on it. Season 0 opens it on the whole show.
+void showSeerrSeasonRequestDialog(
+  BuildContext context,
+  SeerrMediaDetailViewModel vm,
+  int season,
+) => showSeerrRequestDialog(
+  context: context,
+  vm: vm,
+  is4k: false,
+  qualityToggle: true,
+  season: season > 0 ? season : null,
+);
+
 /// Picks what to request before submitting it: which seasons for a series, and
 /// the server and profile overrides for the viewers allowed to set them.
 class SeerrRequestDialog extends StatefulWidget {

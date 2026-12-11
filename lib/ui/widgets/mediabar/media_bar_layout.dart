@@ -1,0 +1,175 @@
+import 'package:flutter/material.dart';
+import 'package:moonfin_design/moonfin_design.dart';
+
+import '../../../data/models/media_bar_slide_item.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../preference/user_preferences.dart';
+import '../../layout_tree/layout_scrim.dart';
+import '../../layout_tree/screen_layout.dart';
+import 'makd_classic.dart';
+
+/// The blocks a theme can place in the media bar.
+const mediaBarLayoutBlocks = LayoutBlockCatalog(
+  ids: {
+    'backdrop',
+    'logo',
+    'release',
+    'info',
+    'ratings',
+    'overview',
+    'buttons',
+    'dots',
+    'arrows',
+  },
+  // The bar is one focus stop, and its buttons take the arrow keys inside it.
+  focusable: {},
+  required: {'logo'},
+  // A theme may leave out anything but the logo, and nothing comes back.
+  appendOrder: [],
+  root: LayoutContainerType.overlay,
+  options: {
+    'backdrop': {'scrim': layoutScrims},
+    'dots': {
+      'style': {'dots', 'bars'},
+    },
+    'arrows': {
+      'style': {'edges', 'pair'},
+    },
+  },
+);
+
+final mediaBarScreen = ThemeScreen('mediaBar', mediaBarLayoutBlocks);
+
+/// The tree the media bar is drawn by, or null for the picked Media Bar
+/// Mode. It needs the viewer to have taken the theme's layouts, and the bar
+/// to be on.
+LayoutContainer? activeMediaBarLayout(UserPreferences prefs) =>
+    UserPreferences.isMediaBarModeEnabled(prefs.effectiveMediaBarMode)
+    ? mediaBarScreen.activeFor(prefs)
+    : null;
+
+/// The Media Bar Mode the bar is drawn as. A theme's tree is built on the
+/// Moonfin slideshow, so whatever sizes, times or peeks the bar treats it as
+/// Moonfin. Home asks for the [effective] mode, which Kids Mode turns off.
+String drawnMediaBarMode(UserPreferences prefs, {bool effective = false}) =>
+    activeMediaBarLayout(prefs) != null
+    ? UserPreferences.mediaBarModeMoonfin
+    : UserPreferences.normalizeMediaBarMode(
+        effective
+            ? prefs.effectiveMediaBarMode
+            : prefs.get(UserPreferences.mediaBarMode),
+      );
+
+/// Info, Play and Favorite in the theme's button colors. The remote moves
+/// between them with Left and Right, so [focused] is the one it's on.
+class MediaBarTreeButtons extends StatelessWidget {
+  const MediaBarTreeButtons({
+    super.key,
+    required this.item,
+    required this.isFavorite,
+    required this.focused,
+    required this.onPressed,
+  });
+
+  final MediaBarSlideItem item;
+  final bool isFavorite;
+  final MakdButton? focused;
+  final ValueChanged<MakdButton> onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 12,
+      children: [
+        for (final kind in makdButtonsFor(item))
+          _TreeButton(
+            focused: focused == kind,
+            onTap: () => onPressed(kind),
+            icon: switch (kind) {
+              MakdButton.info => Icons.info_outline,
+              MakdButton.play => Icons.play_arrow,
+              MakdButton.favorite =>
+                isFavorite ? Icons.favorite : Icons.favorite_border,
+            },
+            label: kind == MakdButton.play ? l10n.play : null,
+          ),
+      ],
+    );
+  }
+}
+
+class _TreeButton extends StatefulWidget {
+  const _TreeButton({
+    required this.focused,
+    required this.onTap,
+    required this.icon,
+    this.label,
+  });
+
+  final bool focused;
+  final VoidCallback onTap;
+  final IconData icon;
+  final String? label;
+
+  @override
+  State<_TreeButton> createState() => _TreeButtonState();
+}
+
+class _TreeButtonState extends State<_TreeButton> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final lit = widget.focused || _hover;
+    final fill = lit
+        ? AppColorScheme.buttonFocused
+        : AppColorScheme.buttonNormal;
+    final ink = lit
+        ? AppColorScheme.onButtonFocused
+        : AppColorScheme.onButtonNormal;
+    final label = widget.label;
+    final radius = label == null ? 24.0 : 12.0;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 48,
+          width: label == null ? 48 : null,
+          padding: label == null
+              ? null
+              : const EdgeInsets.symmetric(horizontal: 18),
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: AppRadius.circular(radius),
+            border: widget.focused
+                ? Border.fromBorderSide(
+                    ThemeRegistry.active.borders.focusBorder,
+                  )
+                : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 6,
+            children: [
+              Icon(widget.icon, size: 24, color: ink),
+              if (label != null)
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(color: ink, fontWeight: FontWeight.w700),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

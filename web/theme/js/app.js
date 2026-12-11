@@ -120,7 +120,7 @@ const LAYOUT_KEYS={
   topNavbarStyle:['classic','tabline','atlas'],
   sidebarStyle:['classic','reel','mosaic'],
   bottomNavbarStyle:['dock','split','strip'],
-  detailScreenStyle:['classic','modern','spotlight','nouveau','minimalist','stage','premiere','quickLook','frost'],
+  detailScreenStyle:['classic','modern','spotlight','nouveau','minimalist','stage','premiere','quickLook','frost','marquee'],
   homeRowsStyle:['v1','v2','carousel'],
   libraryStyle:['classic','modern','docked'],
   musicLibraryStyle:['classic','quickAccess','immersive'],
@@ -137,6 +137,60 @@ const LAYOUT_KEYS={
 const LAYOUT_NOTES={
   bottomNavbarStyle:'Only Moonfin on phones draws this. TV apps skip it.',
   bookLibraryStyle:'Roku has one book layout and skips this.',
+};
+// The blocks each screen offers a layout tree, the same as the catalogs in
+// detail_layout.dart and media_bar_layout.dart.
+const DETAILS_FOCUSABLE=['overview','actions','tracks','facts','episodes','collection','cast','extras','chapters','collections','similar','reviews','seerrFacts','seerrTags','streaming','seerrCollection','seerrRows'];
+const PERSON_FOCUSABLE=['overview','actions','filmography','appearances','crew'];
+const TREE_SCRIMS=['flat','bottom','start','none'];
+const SCREEN_BLOCKS={
+  details:{
+    ids:['backdrop','poster','title','info',...DETAILS_FOCUSABLE],
+    focusable:DETAILS_FOCUSABLE,
+    required:['actions'],
+    root:'column',
+    options:{backdrop:{scrim:TREE_SCRIMS}},
+  },
+  person:{
+    ids:['backdrop','poster','title','info',...PERSON_FOCUSABLE],
+    focusable:PERSON_FOCUSABLE,
+    required:[],
+    root:'column',
+    options:{backdrop:{scrim:TREE_SCRIMS}},
+  },
+  mediaBar:{
+    ids:['backdrop','logo','release','info','ratings','overview','buttons','dots','arrows'],
+    focusable:[],
+    required:['logo'],
+    root:'overlay',
+    options:{backdrop:{scrim:TREE_SCRIMS},dots:{style:['dots','bars']},arrows:{style:['edges','pair']}},
+  },
+};
+// The limits on a tree, the same as screen_layout.dart's.
+const TREE_LIMITS={depth:6,children:24,nodes:64};
+const TREE_CONTAINERS=['column','row','grid','rail','overlay'];
+const TREE_GAPS=['none','small','medium','large'];
+const TREE_ALIGNS=['topStart','top','topEnd','start','center','end','bottomStart','bottom','bottomEnd'];
+const TREE_ONLY=[['columns','grid'],['itemWidth','rail'],['height','overlay']];
+const TREE_SURFACES=['none','card'];
+const DETAILS_PRESETS={
+  stacked:{label:'Stacked',tree:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview']}},
+  beside:{label:'Poster beside',tree:{type:'column',gap:'large',children:[
+    {type:'row',gap:'large',children:[
+      {type:'column',flex:1,children:['poster','actions']},
+      {type:'column',flex:3,gap:'small',children:['title','info','overview','tracks','facts','episodes']}]}]}},
+  hero:{label:'Hero banner',tree:{type:'column',gap:'large',children:[
+    {type:'overlay',height:0.55,gap:'large',children:['backdrop',{type:'column',align:'bottomStart',gap:'small',children:['title','info','actions']}]},
+    'overview','tracks']}},
+  right:{label:'Poster on the right',tree:{type:'column',gap:'large',children:[
+    {type:'row',gap:'large',children:[
+      {type:'column',flex:3,gap:'small',children:['title','info','actions','overview','tracks']},
+      {block:'poster',align:'end'}]}]}},
+  grid:{label:'Rows in a grid',tree:{type:'column',gap:'large',children:[
+    {type:'row',gap:'large',children:['poster',{type:'column',flex:3,gap:'small',children:['title','info','actions','overview']}]},
+    {type:'grid',columns:2,children:['cast','similar','extras','collections']}]}},
+  rail:{label:'Rows side by side',tree:{type:'column',gap:'large',children:[
+    'title','info','actions','overview',{type:'rail',itemWidth:0.6,children:['cast','similar','extras']}]}},
 };
 const CONTRAST_PAIRS=[
   ['colors.onBackground','colors.background',4.5],
@@ -582,6 +636,15 @@ function validateTheme(t){
     });
   }
 
+  const screens=optObj(t,'screens','screens');
+  if(screens){
+    // Screens and scopes it doesn't know pass, as they do under layout.
+    Object.entries(SCREEN_BLOCKS).forEach(([screen,blocks])=>{
+      const trees=optObj(screens,screen,`screens.${screen}`);
+      if(trees) LAYOUT_SCOPES.forEach(scope=>{ if(scope in trees) e.push(...treeErrors(trees[scope],blocks,`screens.${screen}.${scope}`)); });
+    });
+  }
+
   const colors=reqObj(t,'colors','colors');
   if(colors){
     REQUIRED_COLOR_KEYS.forEach(k=>color(colors,k,`colors.${k}`));
@@ -629,6 +692,60 @@ function validateTheme(t){
       t.navColorCycle.forEach((c,i)=>colorVal(c,`navColorCycle[${i}]`));
     }
   }
+  return e;
+}
+
+// Gives the same errors as parseScreenLayout() in screen_layout.dart.
+function treeErrors(tree,blocks,where){
+  const e=[], seen=new Set();
+  let nodes=0;
+  const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  const whole=(n,k,min,max,at)=>{ if(k in n&&!(Number.isInteger(n[k])&&n[k]>=min&&n[k]<=max)) e.push(`${at}.${k} must be a whole number from ${min} to ${max}`); };
+  const share=(n,k,min,max,at)=>{ if(k in n&&!(isNum(n[k])&&n[k]>=min&&n[k]<=max)) e.push(`${at}.${k} must be a number from ${min} to ${max}`); };
+  // True, with the error noted, when v isn't in list.
+  const notOneOf=(v,list,what)=>!list.includes(v)&&e.push(`${what} must be one of ${list.join(', ')}`)>0;
+  const hasFocusable=n=>n.block?blocks.focusable.includes(n.block):n.children.some(hasFocusable);
+  const options=blocks.options||{};
+  const optionKeys=[...new Set(Object.values(options).flatMap(Object.keys))];
+  const read=(raw,at,depth,inRail)=>{
+    if(++nodes>TREE_LIMITS.nodes){ if(nodes===TREE_LIMITS.nodes+1) e.push(`${where} has more than ${TREE_LIMITS.nodes} nodes`); return null; }
+    if(depth>TREE_LIMITS.depth){ e.push(`${at} is nested deeper than ${TREE_LIMITS.depth} levels`); return null; }
+    const n=typeof raw==='string'?{block:raw}:raw;
+    if(!isObj(n)){ e.push(`${at} must be a block id or an object`); return null; }
+    whole(n,'flex',1,12,at);
+    if('align' in n) notOneOf(n.align,TREE_ALIGNS,`${at}.align`);
+    if('block' in n){
+      if('type' in n){ e.push(`${at} has both a block and a type`); return null; }
+      if(typeof n.block!=='string'||!blocks.ids.includes(n.block)){ e.push(`${at}.block "${n.block}" is not a block this screen has`); return null; }
+      if(seen.has(n.block)){ e.push(`${at}.block "${n.block}" is placed more than once`); return null; }
+      seen.add(n.block);
+      const own=options[n.block]||{};
+      optionKeys.forEach(k=>{
+        if(!(k in n)) return;
+        if(!own[k]) e.push(`${at}.${k} only applies to ${Object.keys(options).filter(id=>k in options[id]).join(', ')}`);
+        else notOneOf(n[k],own[k],`${at}.${k}`);
+      });
+      return {block:n.block};
+    }
+    if(notOneOf(n.type,TREE_CONTAINERS,`${at}.type`)) return null;
+    if(n.type==='rail'&&inRail){ e.push(`${at} is a rail inside a rail`); return null; }
+    TREE_ONLY.forEach(([k,owner])=>{ if(k in n&&n.type!==owner) e.push(`${at}.${k} only applies to a ${owner}`); });
+    if('gap' in n) notOneOf(n.gap,TREE_GAPS,`${at}.gap`);
+    if(n.type==='grid') whole(n,'columns',2,6,at);
+    if(n.type==='rail') share(n,'itemWidth',0.15,1,at);
+    if(n.type==='overlay') share(n,'height',0.2,1,at);
+    if('surface' in n) notOneOf(n.surface,TREE_SURFACES,`${at}.surface`);
+    if(!Array.isArray(n.children)||!n.children.length){ e.push(`${at}.children must be a list with at least one node`); return null; }
+    if(n.children.length>TREE_LIMITS.children){ e.push(`${at}.children has more than ${TREE_LIMITS.children} nodes`); return null; }
+    const children=n.children.map((c,i)=>read(c,`${at}.children[${i}]`,depth+1,inRail||n.type==='rail')).filter(Boolean);
+    if(n.type==='overlay'&&children.filter(hasFocusable).length>1) e.push(`${at} holds more than one part that takes focus`);
+    return {type:n.type,children};
+  };
+  const root=read(tree,where,1,false);
+  const top=blocks.root||'column';
+  if(root&&root.block) e.push(`${where} must be a ${top}`);
+  else if(root&&root.type!==top) e.push(`${where}.type must be ${top} at the top of a tree`);
+  blocks.required.forEach(id=>{ if(!seen.has(id)) e.push(`${where} has no "${id}" block`); });
   return e;
 }
 
@@ -1082,7 +1199,84 @@ function rebuildLayout(){
   el.innerHTML=Object.entries(LAYOUT_KEYS).map(([k,vals])=>
     mkSrow(humanize(k),`layout.${layoutScope}.${k}`,vals.map(v=>[v,typeof v==='boolean'?(v?'Yes':'No'):v]))
     +(LAYOUT_NOTES[k]?rnote(LAYOUT_NOTES[k]):'')).join('')
-    +layoutExtras(layoutScope).map(rnote).join('');
+    +layoutExtras(layoutScope).map(rnote).join('')
+    +screenPicker(layoutScope);
+  syncScreenPickers();
+}
+
+function detailsTree(scope){
+  const d=ST.screens&&ST.screens.details;
+  return d&&typeof d==='object'?d[scope]:undefined;
+}
+
+// Other screens and scopes in screens stay as they are.
+function setDetailsTree(scope,tree){
+  if(tree!==undefined){
+    if(!ST.screens||typeof ST.screens!=='object'||Array.isArray(ST.screens)) ST.screens={};
+    if(!ST.screens.details||typeof ST.screens.details!=='object'||Array.isArray(ST.screens.details)) ST.screens.details={};
+    ST.screens.details[scope]=tree;
+    return;
+  }
+  if(detailsTree(scope)===undefined) return;
+  delete ST.screens.details[scope];
+  if(!Object.keys(ST.screens.details).length) delete ST.screens.details;
+  if(!Object.keys(ST.screens).length) delete ST.screens;
+}
+
+function detailsPreset(tree){
+  if(tree===undefined) return '';
+  const j=JSON.stringify(tree);
+  return Object.keys(DETAILS_PRESETS).find(k=>JSON.stringify(DETAILS_PRESETS[k].tree)===j)||'custom';
+}
+
+// The details page tree for one scope: a preset, or a tree typed as JSON.
+function screenPicker(scope){
+  return `<div class="screen-picker" data-screen-scope="${scope}">
+    <label class="field"><span class="lbl">Details page layout</span>
+      <select onchange="onDetailsPreset('${scope}',this.value)">
+        <option value="">Leave it to the details style</option>
+        ${Object.entries(DETAILS_PRESETS).map(([k,p])=>`<option value="${k}">${esc(p.label)}</option>`).join('')}
+        <option value="custom">Custom tree</option>
+      </select></label>
+    <textarea class="tree-json" rows="8" spellcheck="false" aria-label="Details page layout tree as JSON" oninput="onDetailsJson('${scope}',this)"></textarea>
+    <span class="muted" data-tree-msg></span>
+    <span class="muted">Blocks: ${SCREEN_BLOCKS.details.ids.join(', ')}. Containers: ${TREE_CONTAINERS.join(', ')}. Content the tree leaves out is added at the end. It applies only when a user picks the theme and says yes.</span>
+  </div>`;
+}
+
+function onDetailsPreset(scope,key){
+  if(key==='custom'){
+    if(detailsTree(scope)===undefined) setDetailsTree(scope,{type:'column',children:['actions']});
+  } else setDetailsTree(scope,key?JSON.parse(JSON.stringify(DETAILS_PRESETS[key].tree)):undefined);
+  refresh(); queuePersist();
+}
+
+function onDetailsJson(scope,el){
+  const text=el.value.trim();
+  if(!text) setDetailsTree(scope,undefined);
+  else {
+    let tree;
+    try{ tree=JSON.parse(text); }catch(err){
+      el.parentElement.querySelector('[data-tree-msg]').textContent='Not valid JSON yet: '+err.message;
+      return;
+    }
+    setDetailsTree(scope,tree);
+  }
+  refresh(); queuePersist();
+}
+
+// Shows each picker's tree in place, so a box being typed in keeps its cursor.
+function syncScreenPickers(){
+  document.querySelectorAll('[data-screen-scope]').forEach(box=>{
+    const scope=box.dataset.screenScope, tree=detailsTree(scope);
+    const sel=box.querySelector('select'), area=box.querySelector('textarea');
+    if(document.activeElement!==sel) sel.value=detailsPreset(tree);
+    if(document.activeElement!==area) area.value=tree===undefined?'':JSON.stringify(tree,null,2);
+    const errs=tree===undefined?[]:treeErrors(tree,SCREEN_BLOCKS.details,`screens.details.${scope}`);
+    box.querySelector('[data-tree-msg]').textContent=errs.length
+      ?errs[0]+(errs.length>1?` (and ${errs.length-1} more)`:'')
+      :tree===undefined?'':'The tree is valid.';
+  });
 }
 
 function onLayoutScope(scope){

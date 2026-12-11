@@ -104,9 +104,17 @@ class MediaCard extends StatefulWidget {
     return height;
   }
 
+  /// How much taller a card grows for a [description].
+  static double descriptionHeight(BuildContext context) =>
+      2 *
+      _lineHeight(MediaQuery.textScalerOf(context), _labelBaseStyle(context));
+
   final String? title;
   final String? subtitle;
   final Widget? subtitleWidget;
+
+  /// Up to two lines under the subtitle, such as an episode's overview.
+  final String? description;
   final String? imageUrl;
   final double width;
   final double aspectRatio;
@@ -192,6 +200,7 @@ class MediaCard extends StatefulWidget {
     this.title,
     this.subtitle,
     this.subtitleWidget,
+    this.description,
     this.imageUrl,
     this.width = 150,
     this.aspectRatio = 2 / 3,
@@ -570,6 +579,16 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                               overflow: TextOverflow.ellipsis,
                               style: subtitleStyle,
                             ),
+                    ),
+                  if (widget.description != null)
+                    SizedBox(
+                      width: cardWidth,
+                      child: Text(
+                        widget.description!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: subtitleStyle,
+                      ),
                     ),
                 ],
               ],

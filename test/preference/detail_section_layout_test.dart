@@ -65,8 +65,14 @@ void main() {
 
     expect(
       minimalist,
-      containsAll(spotlight.difference({DetailSection.playlistOrder})),
+      containsAll(
+        spotlight.difference({
+          DetailSection.playlistOrder,
+          DetailSection.seerrCollection,
+        }),
+      ),
     );
+    expect(minimalist, isNot(contains(DetailSection.seerrCollection)));
     expect(minimalist, contains(DetailSection.logo));
     expect(minimalist, isNot(contains(DetailSection.poster)));
   });

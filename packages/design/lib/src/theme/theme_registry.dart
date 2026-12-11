@@ -1,12 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 
 import 'oled_derivation.dart';
 import 'oled_tuning.dart';
 import 'theme_spec.dart';
-import 'themes/moonfin_theme_spec.dart';
-import 'themes/neon_pulse_theme_spec.dart';
-import 'themes/glass_theme_spec.dart';
-import 'themes/eightbit_hero_theme_spec.dart';
+import 'themes/builtin_themes.g.dart';
 
 class ThemeRegistry {
   const ThemeRegistry._();
@@ -24,12 +23,13 @@ class ThemeRegistry {
     eightbitHeroId,
   };
 
-  static const Map<String, ThemeSpec> _builtIns = {
-    moonfinId: moonfinThemeSpec,
-    neonPulseId: neonPulseThemeSpec,
-    glassId: glassThemeSpec,
-    eightbitHeroId: eightbitHeroThemeSpec,
+  /// Parsed from the bundled JSON, the same format as catalog and server themes.
+  static final Map<String, ThemeSpec> _builtIns = {
+    for (final MapEntry(:key, :value) in builtInThemeJson.entries)
+      key: ThemeSpec.fromJson(jsonDecode(value) as Map<String, dynamic>),
   };
+
+  static ThemeSpec get _moonfin => _builtIns[moonfinId]!;
 
   static final Map<String, ThemeSpec> _custom = {};
 
@@ -52,18 +52,18 @@ class ThemeRegistry {
       };
 
   /// The theme the user picked, before OLED Mode is layered on.
-  static ThemeSpec _base = moonfinThemeSpec;
+  static ThemeSpec _base = _moonfin;
   static OledTuning _oled = OledTuning.off;
 
   /// [_base] with [_oled] applied. Memoized rather than derived per read:
   /// `AppColorScheme` proxies this getter on every colour lookup, so deriving
   /// lazily would allocate `Color`s in the paint path.
-  static ThemeSpec _active = moonfinThemeSpec;
+  static ThemeSpec _active = _moonfin;
 
   static ThemeSpec get active => _active;
 
   static void setActiveById(String id) {
-    _base = availableThemes[id] ?? moonfinThemeSpec;
+    _base = availableThemes[id] ?? _moonfin;
     _recompute();
   }
 
@@ -82,7 +82,7 @@ class ThemeRegistry {
   static void _recompute() => _active = applyOled(_base, _oled);
 
   static ThemeSpec resolveById(String id) {
-    return availableThemes[id] ?? moonfinThemeSpec;
+    return availableThemes[id] ?? _moonfin;
   }
 
   /// Register or replace a plugin-supplied theme. Built-in IDs are reserved

@@ -11,6 +11,7 @@ import '../../../../../preference/detail_section_layout.dart';
 import '../../../../../preference/preference_constants.dart';
 import '../../../../../preference/user_preferences.dart';
 import '../../../../../util/item_watch_state.dart';
+import '../../../../../util/overview_text.dart';
 import '../../../../../util/platform_detection.dart';
 import '../../../../navigation/destinations.dart';
 import '../../../../widgets/focus/context_action.dart';
@@ -22,6 +23,7 @@ import '../../../../widgets/navigation_layout.dart';
 import '../../../../widgets/overlay_sheet.dart';
 import '../../../../widgets/seerr/seerr_image_urls.dart';
 import '../../../../widgets/seerr_icons.dart';
+import '../../detail_layout_metrics.dart';
 import '../../item_detail_screen.dart';
 import '../shared/nouveau_landscape_media_card.dart';
 import '../shared/nouveau_poster_card.dart';
@@ -109,9 +111,7 @@ class NouveauCollectionSectionState
 
   List<AggregatedItem> get _collectionItems {
     final live = _vm.collectionItems;
-    final showMissing = widget.prefs.get(
-      UserPreferences.seerrShowMissingCollectionItems,
-    );
+    final showMissing = _vm.showsMissingCollectionItems(widget.prefs);
     final missing = _vm.missingCollectionItems;
 
     if (live.isNotEmpty || missing.isNotEmpty) {
@@ -162,9 +162,7 @@ class NouveauCollectionSectionState
   }
 
   List<AggregatedItem> _parentCollectionItems(ParentCollection col) {
-    final showMissing = widget.prefs.get(
-      UserPreferences.seerrShowMissingCollectionItems,
-    );
+    final showMissing = _vm.showsMissingCollectionItems(widget.prefs);
     return [
       col.boxSetItem,
       ...(showMissing ? col.itemsWithMissing : col.items),
@@ -1064,6 +1062,11 @@ class NouveauCollectionSectionState
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+
+    final railGap =
+        detailRowRingRoom + detailRowGap(landscape: size.width >= size.height);
+
     if (!_isBoxSet) {
       final parentCollections = _parentCollections;
       if (parentCollections.isEmpty) {
@@ -1083,12 +1086,7 @@ class NouveauCollectionSectionState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (var i = 0; i < parentCollections.length; i++) ...[
-                if (i > 0)
-                  SizedBox(
-                    height: layout.compact
-                        ? NouveauSpacing.mobileSectionGap
-                        : NouveauSpacing.sectionGap,
-                  ),
+                if (i > 0) SizedBox(height: railGap),
                 _buildCollectionRail(
                   context,
                   _parentCollectionItems(parentCollections[i]),
@@ -1143,11 +1141,7 @@ class NouveauCollectionSectionState
             _buildCollectionRail(context, collectionItems, collectionLayout),
 
             if (playlistItems.isNotEmpty) ...[
-              SizedBox(
-                height: collectionLayout.compact
-                    ? NouveauSpacing.mobileSectionGap
-                    : NouveauSpacing.sectionGap,
-              ),
+              SizedBox(height: railGap),
 
               KeyedSubtree(
                 key: _playlistSectionRevealKey,
@@ -1195,11 +1189,7 @@ class NouveauCollectionSectionState
               : textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
 
-        SizedBox(
-          height: layout.compact
-              ? NouveauSpacing.mobileTitleToContent
-              : NouveauSpacing.titleToContent,
-        ),
+        const SizedBox(height: detailRowHeadingGap + detailRowRingRoom),
 
         SizedBox(
           key: revealKey ?? _collectionRailRevealKey,
@@ -1475,11 +1465,7 @@ class NouveauCollectionSectionState
           ],
         ),
 
-        SizedBox(
-          height: layout.compact
-              ? NouveauSpacing.mobileTitleToContent
-              : NouveauSpacing.titleToContent,
-        ),
+        const SizedBox(height: detailRowHeadingGap + detailRowRingRoom),
 
         SizedBox(
           width: double.infinity,
@@ -1530,6 +1516,7 @@ class NouveauCollectionSectionState
                       width: layout.cardWidth,
                       imageHeight: layout.imageHeight,
                       compactLayout: layout.compact,
+                      overview: detailOverview(item, widget.prefs),
                       isFocused: isFocused,
                       isNextUp: item.id == nextUp?.id,
                       suppressArtworkFocus:

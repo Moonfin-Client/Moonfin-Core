@@ -41,16 +41,12 @@ class NouveauRailMetrics {
 }
 
 abstract final class NouveauSpacing {
-  // Section hierarchy
-  static const double titleToContent = 20;
-  static const double sectionGap = 64;
-  static const double detailsSectionGap = 80;
+  // Section hierarchy. The gaps between rows are shared with the other styles
+  // in detail_layout_metrics.dart.
+  static const double heroToSection = 64;
 
   // Compact/mobile hierarchy
   static const double mobileHorizontalInset = 20;
-  static const double mobileTitleToContent = 16;
-  static const double mobileSectionGap = 32;
-  static const double mobileDetailsSectionGap = 56;
   static const double mobileHeroToSection = 8;
 
   // Shared rail spacing
@@ -60,7 +56,6 @@ abstract final class NouveauSpacing {
   static const double compactNarrowRailItemGap = 12;
 
   // Episodes
-  static const double seasonSelectorToEpisodes = 24;
   static const double episodeVisibleItemCount = 4.15;
   static const double tvEpisodeVisibleItemCount = 3.25;
 
@@ -102,6 +97,8 @@ abstract final class NouveauSpacing {
   // People
   static const double peopleAvatarToName = 16;
   static const double peopleNameToRole = 6;
+  static const double phonePortraitPeopleAvatarToName = 10;
+  static const double phonePortraitPeopleNameToRole = 4;
 
   static const NouveauRailMetrics compactPeople = NouveauRailMetrics(
     gap: compactNarrowRailItemGap,

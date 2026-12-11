@@ -10,6 +10,7 @@ import '../../../../../util/platform_detection.dart';
 import '../../../../widgets/navigation_layout.dart';
 import '../../../../widgets/focus/locked_focus_row.dart';
 import '../../detail_episode_images.dart';
+import '../../detail_layout_metrics.dart';
 import '../shared/nouveau_media_rail_card.dart';
 import '../shared/nouveau_spacing.dart';
 
@@ -164,11 +165,7 @@ class NouveauChaptersSectionState extends State<NouveauChaptersSection> {
                   : textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
 
-            SizedBox(
-              height: layout.compact
-                  ? NouveauSpacing.mobileTitleToContent
-                  : NouveauSpacing.titleToContent,
-            ),
+            const SizedBox(height: detailRowHeadingGap + detailRowRingRoom),
 
             SizedBox(
               width: double.infinity,

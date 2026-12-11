@@ -52,6 +52,7 @@ import '../widgets/book/book_navigation.dart';
 import '../widgets/music/music_navigation.dart';
 import '../../data/models/tmdb_item_ref.dart';
 import '../screens/detail/item_detail_screen.dart';
+import '../screens/detail/layout/detail_layout.dart';
 import '../screens/games/game_library_screen.dart';
 import '../screens/games/game_system_screen.dart';
 import '../screens/games/game_detail_screen.dart';
@@ -62,9 +63,7 @@ import '../screens/detail/item_list_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/home/kids_home_screen.dart';
 import '../screens/seerr/seerr_browse_screen.dart';
-import '../screens/seerr/seerr_collection_screen.dart';
 import '../screens/seerr/seerr_discover_screen.dart';
-import '../screens/seerr/seerr_person_screen.dart';
 import '../screens/seerr/seerr_requests_screen.dart';
 import '../screens/livetv/live_tv_channel_player_loader.dart';
 import '../screens/livetv/live_tv_guide_screen.dart';
@@ -176,9 +175,10 @@ Page<void> _detailPage(
   GoRouterState state,
   Widget Function({bool quickLook}) screen,
 ) {
+  final prefs = GetIt.instance<UserPreferences>();
   final quickLook =
-      GetIt.instance<UserPreferences>().effectiveDetailScreenStyle ==
-          DetailScreenStyle.quickLook &&
+      prefs.effectiveDetailScreenStyle == DetailScreenStyle.quickLook &&
+      activeDetailsLayout(prefs) == null &&
       state.uri.queryParameters['full'] != 'true';
   if (!quickLook) {
     return MaterialPage<void>(
@@ -856,26 +856,35 @@ final appRouter = GoRouter(
         );
       }),
     ),
+    // A collection or a person only in Seerr opens on the same details page
+    // as anything else, which the picker draws.
     GoRoute(
       path: Destinations.seerrCollectionDetail,
-      builder: (context, state) {
-        final collectionId = state.pathParameters['collectionId']!;
-        return SeerrCollectionScreen(collectionId: collectionId);
-      },
+      pageBuilder: (_, state) => _detailPage(state, ({quickLook = false}) {
+        final ref = TmdbItemRef(
+          TmdbItemKind.collection,
+          state.pathParameters['collectionId']!,
+        );
+        return ItemDetailScreen(
+          key: ValueKey(ref.itemId),
+          itemId: ref.itemId,
+          quickLook: quickLook,
+        );
+      }),
     ),
     GoRoute(
       path: Destinations.seerrPersonDetail,
-      builder: (context, state) {
-        final personId = state.pathParameters['personId']!;
-        final prefs = GetIt.instance<UserPreferences>();
-        if (prefs.get(UserPreferences.detailScreenStyle) != DetailScreenStyle.classic) {
-          return ItemDetailScreen(
-            key: ValueKey('tmdb:$personId'),
-            itemId: 'tmdb:$personId',
-          );
-        }
-        return SeerrPersonScreen(personId: personId);
-      },
+      pageBuilder: (_, state) => _detailPage(state, ({quickLook = false}) {
+        final ref = TmdbItemRef(
+          TmdbItemKind.person,
+          state.pathParameters['personId']!,
+        );
+        return ItemDetailScreen(
+          key: ValueKey(ref.itemId),
+          itemId: ref.itemId,
+          quickLook: quickLook,
+        );
+      }),
     ),
   ],
 );

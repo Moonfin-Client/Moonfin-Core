@@ -6694,11 +6694,6 @@ class AppLocalizationsCy extends AppLocalizations {
   String get crewSection => 'Criw';
 
   @override
-  String ageValue(int age) {
-    return 'oed $age';
-  }
-
-  @override
   String get noRequests => 'Dim ceisiadau';
 
   @override
@@ -6793,11 +6788,6 @@ class AppLocalizationsCy extends AppLocalizations {
   String get requestCollection => 'Gwneud Cais am y Casgliad';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '$total ffilm · $available ar gael';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return 'Gwneud cais am $count ffilm';
   }
@@ -6816,10 +6806,6 @@ class AppLocalizationsCy extends AppLocalizations {
   String requestedMoviesPartial(int ok, int total) {
     return 'Wedi gwneud cais am $ok o $total ffilm';
   }
-
-  @override
-  String get collectionAllRequested =>
-      'Mae pob ffilm ar gael neu wedi\'i cheisio eisoes';
 
   @override
   String get reportIssue => 'Adrodd Mater';
@@ -13310,6 +13296,25 @@ class AppLocalizationsCy extends AppLocalizations {
   String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
+  String get themeLayoutScreens => 'Details Page Layout';
+
+  @override
+  String get themeLayoutMediaBar => 'Media Bar Layout';
+
+  @override
+  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+
+  @override
+  String themeMediaBarLayoutSubtitle(String themeName) {
+    return '$themeName lays out the media bar its own way, in place of the mode above';
+  }
+
+  @override
+  String themeScreenLayoutsSubtitle(String themeName) {
+    return '$themeName lays out this page its own way, in place of the style above';
+  }
+
+  @override
   String get themeEditor => 'Golygydd Thema';
 
   @override
@@ -16656,6 +16661,13 @@ class AppLocalizationsCy extends AppLocalizations {
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
       'Replace all thumbnails on Classic details page with series thumbnail';
+
+  @override
+  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+
+  @override
+  String get minimalistEpisodeDetailsSubtitle =>
+      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
 
   @override
   String get hideHomeMediaDescription => 'Hide Media Description';

@@ -32,6 +32,23 @@ double detailDesktopScale({UserPreferences? prefs}) =>
     _resolvePrefs(prefs)?.get(UserPreferences.desktopUiScale).scaleFactor ??
     1.0;
 
+/// Cards on a details page never grow on focus, whatever the card focus
+/// expansion setting says. Home, the libraries, search and Seerr still follow
+/// it.
+const bool detailCardFocusExpansion = false;
+
+/// The room a details row leaves above and below its cards. Cards there never
+/// grow, so it only has to fit the focus ring around them.
+const double detailRowRingRoom = 5;
+
+/// The gap between a details row's heading and the ring room over its cards,
+/// the same as Home leaves under a row title with focus expansion off.
+const double detailRowHeadingGap = 8;
+
+/// The gap between one row of a details page and the next row's heading, the
+/// same in every style.
+double detailRowGap({required bool landscape}) => landscape ? 28 : 22;
+
 /// A bottom navbar leaves the hero as much room as a left one does, so the
 /// three way preference collapses to the one question the layouts ask.
 bool _navbarIsTop({UserPreferences? prefs}) =>
@@ -237,6 +254,17 @@ const minimalistEpisodeRailCompact = NouveauRailMetrics(
   peek: 0.30,
 );
 
+/// The compact rail when its cards carry two lines of description, as on
+/// Stage, Premiere and the tree. A phone shows one card and the start of the
+/// next rather than two too narrow to read.
+const describedEpisodeRailCompact = NouveauRailMetrics(
+  gap: 14,
+  preferredWidth: 180,
+  minWidth: 150,
+  maxWidth: 260,
+  peek: 0.30,
+);
+
 /// The narrowest a still is worth drawing at, when a height budget is tight
 /// enough to push the card below the rail's own minimum.
 const double _kFloorCardWidth = 120;
@@ -270,9 +298,14 @@ double minimalistEpisodeCardWidth(
   required bool landscape,
   double? maxStillHeight,
   UserPreferences? prefs,
+  bool descriptions = false,
 }) {
   final metrics = _scaledRail(
-    landscape ? minimalistEpisodeRail : minimalistEpisodeRailCompact,
+    landscape
+        ? minimalistEpisodeRail
+        : descriptions
+        ? describedEpisodeRailCompact
+        : minimalistEpisodeRailCompact,
     detailDesktopScale(prefs: prefs),
   );
   final wanted = metrics.itemWidth(availableWidth);
@@ -287,23 +320,3 @@ double minimalistEpisodeCardWidth(
       .clamp(_kFloorCardWidth, metrics.maxWidth)
       .roundToDouble();
 }
-
-/// Whether a style other than Modern hands this item type to Modern anyway.
-///
-/// Spotlight and Minimalist both draw a playlist as a single card that opens
-/// a modal, and Nouveau has no track list at all, which leaves the screen with
-/// nothing on it but buttons.
-bool detailFallsBackToModern(String? type) => type == 'Playlist';
-
-/// Whether Stage, Premiere, Quick Look and Frost draw this item type.
-/// Everything else, a person, an album or a playlist, goes to Modern, which
-/// already knows how to lay those out.
-bool detailPageDraws(String? type) => const {
-  'Movie',
-  'Series',
-  'Season',
-  'Episode',
-  'Video',
-  'MusicVideo',
-  'BoxSet',
-}.contains(type);

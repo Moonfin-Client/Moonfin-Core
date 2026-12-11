@@ -9,6 +9,7 @@ import '../../../../preference/user_preferences.dart';
 import '../../../../util/focus/dpad_keys.dart';
 import '../../../widgets/media_card.dart';
 import '../../../widgets/skeleton/skeleton_shimmer.dart';
+import '../detail_layout_metrics.dart';
 import 'marquee_layout.dart';
 import 'marquee_rows.dart';
 import 'marquee_theme.dart';
@@ -170,11 +171,7 @@ class MarqueeLoadingRow extends StatelessWidget {
     final m = metrics;
     const aspect = 16 / 9;
     final width = m.cardWidthFor(aspect);
-    final gap = marqueeCardGap(m, width);
-    final headroom = MediaCard.focusHeadroom(
-      width / aspect,
-      expansion: _prefs?.get(UserPreferences.cardFocusExpansion) ?? false,
-    );
+    final gap = marqueeCardGap(m);
     final height =
         MediaCard.layoutHeight(
           context,
@@ -182,8 +179,7 @@ class MarqueeLoadingRow extends StatelessWidget {
           aspectRatio: aspect,
           hasSubtitle: true,
         ) +
-        headroom +
-        4;
+        2 * detailRowRingRoom;
     final title = this.title;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,13 +189,13 @@ class MarqueeLoadingRow extends StatelessWidget {
           MarqueeRowTitle(title: title, metrics: m)
         else
           _line(m.rowTitleFont, 160 * m.scale),
-        SizedBox(height: (m.isTv ? 10 : 12) * m.scale),
+        SizedBox(height: detailRowHeadingGap * m.scale),
         SizedBox(
           height: height,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.only(top: headroom, right: m.side),
+            padding: EdgeInsets.only(top: detailRowRingRoom, right: m.side),
             itemCount: 8,
             separatorBuilder: (_, _) => SizedBox(width: gap),
             itemBuilder: (_, _) => SizedBox(
@@ -306,7 +302,7 @@ class _MarqueeTabErrorState extends State<MarqueeTabError> {
         mainAxisSize: MainAxisSize.min,
         children: [
           MarqueeRowTitle(title: widget.title, metrics: m),
-          SizedBox(height: (m.isTv ? 10 : 12) * s),
+          SizedBox(height: detailRowHeadingGap * s),
           Container(
             width: double.infinity,
             padding: EdgeInsets.all((m.isPhone ? 20 : 40) * s),

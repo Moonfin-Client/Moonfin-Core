@@ -1,5 +1,7 @@
 
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import '../data/models/aggregated_item.dart';
+import '../preference/detail_section_layout.dart';
 import '../preference/user_preferences.dart';
 
 final _htmlTag = RegExp(r'<\/?[a-z0-9]*\b[^>]*>', caseSensitive: false);
@@ -35,6 +37,43 @@ String cleanOverview(String? input) {
     }
     return _namedEntities[entity] ?? match[0]!;
   });
+}
+
+/// The overview a details page shows for [item], with its markup stripped, or
+/// null when it has none or the viewer hid it.
+String? detailOverview(
+  AggregatedItem item,
+  UserPreferences prefs, {
+  bool isSeerr = false,
+}) {
+  if (hidesMediaDescription(
+    itemType: item.type,
+    prefs: prefs,
+    isSeerr: isSeerr,
+  )) {
+    return null;
+  }
+  final overview = cleanOverview(item.overview).trim();
+  return overview.isEmpty ? null : overview;
+}
+
+/// The tagline a details page shows for [item], or null when it has none or
+/// the Tagline section is off.
+String? detailTagline(AggregatedItem item, DetailSectionVisibility sections) {
+  if (!sections.shows(DetailSection.tagline)) return null;
+  final tagline = item.tagline?.trim();
+  return tagline == null || tagline.isEmpty ? null : tagline;
+}
+
+/// The biography a person's page shows, with its markup stripped, or null
+/// when they have none or the Biography section is off.
+String? detailBiography(
+  AggregatedItem item,
+  DetailSectionVisibility sections,
+) {
+  if (!sections.shows(DetailSection.biography)) return null;
+  final biography = cleanOverview(item.overview).trim();
+  return biography.isEmpty ? null : biography;
 }
 
 /// Whether the plot summary is being held back from someone avoiding spoilers

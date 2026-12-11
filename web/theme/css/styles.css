@@ -231,3 +231,5 @@ body[data-view="guided"] .expert,body[data-view="expert"] .guided{display:none}
   .font-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .touch-grid,.color-grid,.two,.layout-grid{grid-template-columns:minmax(0,1fr)}
 }
+.screen-picker{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.tree-json{width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,monospace;background:var(--e-bg);color:inherit;border:1px solid var(--e-bdr);border-radius:8px;padding:8px;resize:vertical}

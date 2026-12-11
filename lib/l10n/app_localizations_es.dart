@@ -6719,11 +6719,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get crewSection => 'Equipo';
 
   @override
-  String ageValue(int age) {
-    return 'edad $age';
-  }
-
-  @override
   String get noRequests => 'Sin solicitudes';
 
   @override
@@ -6818,11 +6813,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get requestCollection => 'Solicitar colección';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '$total películas · $available disponibles';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return 'Solicitar $count películas';
   }
@@ -6841,10 +6831,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String requestedMoviesPartial(int ok, int total) {
     return 'Se han solicitado $ok de $total películas';
   }
-
-  @override
-  String get collectionAllRequested =>
-      'Todas las películas ya están disponibles o solicitadas';
 
   @override
   String get reportIssue => 'Informar de un problema';
@@ -13385,6 +13371,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get themeLayoutRestore => 'Restaurar mi diseño anterior';
 
   @override
+  String get themeLayoutScreens => 'Details Page Layout';
+
+  @override
+  String get themeLayoutMediaBar => 'Media Bar Layout';
+
+  @override
+  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+
+  @override
+  String themeMediaBarLayoutSubtitle(String themeName) {
+    return '$themeName lays out the media bar its own way, in place of the mode above';
+  }
+
+  @override
+  String themeScreenLayoutsSubtitle(String themeName) {
+    return '$themeName lays out this page its own way, in place of the style above';
+  }
+
+  @override
   String get themeEditor => 'Editor de temas';
 
   @override
@@ -16743,6 +16748,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
       'Replace all thumbnails on Classic details page with series thumbnail';
+
+  @override
+  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+
+  @override
+  String get minimalistEpisodeDetailsSubtitle =>
+      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
 
   @override
   String get hideHomeMediaDescription => 'Ocultar descripción multimedia';
@@ -24003,11 +24015,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get crewSection => 'Equipo';
-
-  @override
-  String ageValue(int age) {
-    return 'edad $age';
-  }
 
   @override
   String get noRequests => 'Sin solicitudes';
@@ -34901,11 +34908,6 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   String get crewSection => 'Equipo técnico';
 
   @override
-  String ageValue(int age) {
-    return '$age años';
-  }
-
-  @override
   String get noRequests => 'Sin solicitudes';
 
   @override
@@ -35000,11 +35002,6 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   String get requestCollection => 'Solicitar colección';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '$total películas · $available disponibles';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return 'Solicitar $count películas';
   }
@@ -35023,10 +35020,6 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   String requestedMoviesPartial(int ok, int total) {
     return 'Se solicitaron $ok de $total películas';
   }
-
-  @override
-  String get collectionAllRequested =>
-      'Todas las películas ya están disponibles o solicitadas';
 
   @override
   String get reportIssue => 'Reportar problema';
@@ -51964,11 +51957,6 @@ class AppLocalizationsEsDo extends AppLocalizationsEs {
   String get crewSection => 'Multitud';
 
   @override
-  String ageValue(int age) {
-    return 'edad $age';
-  }
-
-  @override
   String get noRequests => 'Sin solicitudes';
 
   @override
@@ -59743,11 +59731,6 @@ class AppLocalizationsEsMx extends AppLocalizationsEs {
 
   @override
   String get crewSection => 'Multitud';
-
-  @override
-  String ageValue(int age) {
-    return 'edad $age';
-  }
 
   @override
   String get noRequests => 'Sin solicitudes';

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,7 +71,11 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  Future<void> pumpRow(WidgetTester tester, double width) async {
+  Future<void> pumpRow(
+    WidgetTester tester,
+    double width, {
+    double? rowMaxWidth,
+  }) async {
     final vm = _ViewModel();
     when(() => vm.item).thenReturn(
       AggregatedItem(
@@ -98,6 +104,7 @@ void main() {
                 itemId: 'movie-1',
                 onSelectedMediaSourceChanged: (_) {},
                 modernStyle: true,
+                rowMaxWidth: rowMaxWidth,
               ),
             ),
           ),
@@ -145,6 +152,28 @@ void main() {
     // The label it would have grown to show is in a tooltip.
     final tooltip = tester.widget<Tooltip>(find.byType(Tooltip).last);
     expect(find.text(tooltip.message!), findsOneWidget);
+  });
+
+  testWidgets('a hero too narrow for every button folds the rest into More', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    await pumpRow(tester, 200, rowMaxWidth: 200);
+    await tester.pump(const Duration(milliseconds: 300));
+    final buttons = find
+        .descendant(
+          of: find.byType(DetailActionButtons),
+          matching: find.byType(MouseRegion),
+        )
+        .evaluate()
+        .map((e) => tester.getRect(find.byWidget(e.widget)))
+        .toList();
+    expect(buttons.length, greaterThan(2));
+    final tops = buttons.map((r) => r.top);
+    // Play and the circles differ by a pixel, a second line by a whole button.
+    expect(tops.reduce(max) - tops.reduce(min), lessThan(10));
+    expect(buttons.map((r) => r.right).reduce(max), lessThanOrEqualTo(200));
+    expect(find.byIcon(Icons.expand_more), findsOneWidget);
   });
 
   testWidgets('focus grows a button in place, so it still animates', (

@@ -338,12 +338,17 @@ function onGuidedScope(scope){
 function layoutSummary(){
   const parts=[];
   LAYOUT_SCOPES.forEach(scope=>{
+    const add=text=>parts.push(scope==='global'?text:`${text} on ${SCOPE_LABELS[scope]}`);
     Object.entries(layoutPicks(scope)).forEach(([k,v])=>{
       if(!LAYOUT_KEYS[k]) return;
       const noun=KEY_LABELS[k]&&KEY_LABELS[k][1];
-      const text=noun&&typeof v==='string'&&!/^\d+$/.test(v)?`${valueLabel(v,k)} ${noun}`:`${keyLabel(k)} ${String(valueLabel(v,k)).toLowerCase()}`;
-      parts.push(scope==='global'?text:`${text} on ${SCOPE_LABELS[scope]}`);
+      add(noun&&typeof v==='string'&&!/^\d+$/.test(v)?`${valueLabel(v,k)} ${noun}`:`${keyLabel(k)} ${String(valueLabel(v,k)).toLowerCase()}`);
     });
+    const tree=detailsTree(scope);
+    if(tree!==undefined){
+      const p=detailsPreset(tree);
+      add(`${p==='custom'?'Custom':DETAILS_PRESETS[p].label} details page`);
+    }
   });
   return parts.length?shortList(parts):'Leave it all to the viewer';
 }
@@ -473,7 +478,8 @@ function layoutBody(){
           <option value="">Leave it to the viewer</option>
           ${vals.map(v=>`<option value="${esc(JSON.stringify(v))}">${esc(valueLabel(v,k))}</option>`).join('')}
         </select>${LAYOUT_NOTES[k]?`<span class="muted">${esc(LAYOUT_NOTES[k])}</span>`:''}</label>`).join('')}</div>
-    ${layoutExtras(guidedScope).map(t=>`<p class="muted">${t}</p>`).join('')}`;
+    ${layoutExtras(guidedScope).map(t=>`<p class="muted">${t}</p>`).join('')}
+    ${screenPicker(guidedScope)}`;
 }
 
 function reviewBody(){
@@ -552,6 +558,7 @@ function openStep(i,focusColor){
 
 // Updates the values shown in place, so an input that's in use keeps its focus and picker.
 function syncGuided(){
+  syncScreenPickers();
   const ws=themeWarnings(ST), errs=exportIssues();
   const checks=checksHtml(ws,errs);
   const pv=document.getElementById('previewChecks');

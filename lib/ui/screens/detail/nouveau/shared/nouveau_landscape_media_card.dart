@@ -26,8 +26,8 @@ class NouveauLandscapeMediaCard extends StatefulWidget {
   /// Compact touch-first presentation used on phones in both orientations.
   final bool compactLayout;
 
-  /// When true, omits the overview text below the title.
-  final bool hideOverview;
+  /// The text under the title, already cleaned, or null for none.
+  final String? overview;
 
   final VoidCallback? onArtworkSelect;
   final VoidCallback? onContextAction;
@@ -51,7 +51,7 @@ class NouveauLandscapeMediaCard extends StatefulWidget {
     required this.isNextUp,
     required this.suppressArtworkFocus,
     this.compactLayout = false,
-    this.hideOverview = false,
+    this.overview,
     this.onArtworkSelect,
     this.onContextAction,
     this.onDetailsSelect,
@@ -70,7 +70,6 @@ class NouveauLandscapeMediaCard extends StatefulWidget {
 class NouveauLandscapeMediaCardState
     extends State<NouveauLandscapeMediaCard> {
   static const Duration _focusMotionDuration = Duration(milliseconds: 160);
-  static const Duration _secondaryMotionDuration = Duration(milliseconds: 210);
   static const Duration _secondaryEffectDelay = Duration(milliseconds: 120);
   static const Duration _playShowDuration = Duration(milliseconds: 190);
   static const Duration _playHideDuration = Duration(milliseconds: 130);
@@ -327,324 +326,306 @@ class NouveauLandscapeMediaCardState
         onTap: widget.onArtworkSelect,
         onLongPress: widget.onContextAction,
         onSecondaryTap: widget.onContextAction,
-        child: AnimatedScale(
-          scale: compact ? 1.0 : (_artworkActive ? 1.016 : 1.0),
+        child: AnimatedContainer(
           duration: _focusMotionDuration,
           curve: Curves.easeOutCubic,
-          child: AnimatedContainer(
-            duration: _focusMotionDuration,
-            curve: Curves.easeOutCubic,
-            width: widget.width,
-            height: widget.imageHeight,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(artworkRadius),
-              border: Border.all(
-                color: _artworkFocused
-                    ? foreground.withValues(alpha: 0.92)
-                    : foreground.withValues(alpha: compact ? 0.10 : 0.08),
-                width: _artworkFocused ? 2 : 1,
-              ),
-              boxShadow: _artworkActive && !compact
-                  ? [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.27),
-                        blurRadius: 18,
-                        offset: const Offset(0, 6),
-                      ),
-                      if (_artworkFocused)
-                        BoxShadow(
-                          color: foreground.withValues(alpha: 0.055),
-                          blurRadius: 10,
-                          spreadRadius: 0.5,
-                        ),
-                    ]
-                  : null,
+          width: widget.width,
+          height: widget.imageHeight,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(artworkRadius),
+            border: Border.all(
+              color: _artworkFocused
+                  ? foreground.withValues(alpha: 0.92)
+                  : foreground.withValues(alpha: compact ? 0.10 : 0.08),
+              width: _artworkFocused ? 2 : 1,
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(
-                _artworkFocused ? artworkRadius - 2 : artworkRadius - 1,
-              ),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  ClipRect(
-                    child: AnimatedScale(
-                      scale: compact
-                          ? 1.0
-                          : (_secondaryArtworkActive ? 1.018 : 1.0),
-                      duration: _secondaryMotionDuration,
-                      curve: Curves.easeOutCubic,
-                      child: widget.imageUrl != null
-                          ? OfflineAwareImage(
-                              imageUrl: widget.imageUrl!,
-                              fit: BoxFit.cover,
-                              errorWidget: (_, _, _) =>
-                                  _buildArtworkPlaceholder(foreground),
-                            )
-                          : _buildArtworkPlaceholder(foreground),
+            boxShadow: _artworkActive && !compact
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.27),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                    if (_artworkFocused)
+                      BoxShadow(
+                        color: foreground.withValues(alpha: 0.055),
+                        blurRadius: 10,
+                        spreadRadius: 0.5,
+                      ),
+                  ]
+                : null,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(
+              _artworkFocused ? artworkRadius - 2 : artworkRadius - 1,
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                widget.imageUrl != null
+                    ? OfflineAwareImage(
+                        imageUrl: widget.imageUrl!,
+                        fit: BoxFit.cover,
+                        errorWidget: (_, _, _) =>
+                            _buildArtworkPlaceholder(foreground),
+                      )
+                    : _buildArtworkPlaceholder(foreground),
+
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: compact ? 0.50 : 0.62),
+                        ],
+                        stops: const [0.0, 0.62, 1.0],
+                      ),
                     ),
                   ),
+                ),
 
-                  Positioned.fill(
-                    child: DecoratedBox(
+                if (_showEpisodeLabel)
+                  Positioned(
+                    left: compact ? 12 : 14,
+                    bottom: compact ? 12 : 14,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            Colors.transparent,
-                            Colors.black.withValues(
-                              alpha: compact ? 0.50 : 0.62,
-                            ),
-                          ],
-                          stops: const [0.0, 0.62, 1.0],
+                        color: Colors.black.withValues(alpha: 0.30),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: foreground.withValues(alpha: 0.16),
+                        ),
+                      ),
+                      child: Text(
+                        l10n.episodeLabel(item.indexNumber!).toUpperCase(),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: foreground.withValues(alpha: 0.88),
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.7,
                         ),
                       ),
                     ),
                   ),
 
-                  if (_showEpisodeLabel)
-                    Positioned(
-                      left: compact ? 12 : 14,
-                      bottom: compact ? 12 : 14,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.30),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: foreground.withValues(alpha: 0.16),
-                          ),
-                        ),
-                        child: Text(
-                          l10n.episodeLabel(item.indexNumber!).toUpperCase(),
-                          style: textTheme.labelSmall?.copyWith(
-                            color: foreground.withValues(alpha: 0.88),
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.7,
-                          ),
-                        ),
-                      ),
-                    ),
+                Positioned(
+                  top: compact ? 9 : 10,
+                  left: compact ? 9 : 10,
+                  child: AnimatedSwitcher(
+                    duration: _statusShowDuration,
+                    reverseDuration: _statusHideDuration,
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    layoutBuilder: (currentChild, previousChildren) {
+                      return Stack(
+                        alignment: Alignment.topLeft,
+                        clipBehavior: Clip.none,
+                        children: [...previousChildren, ?currentChild],
+                      );
+                    },
+                    transitionBuilder: (child, animation) {
+                      final curvedAnimation = CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOutCubic,
+                      );
 
-                  Positioned(
-                    top: compact ? 9 : 10,
-                    left: compact ? 9 : 10,
-                    child: AnimatedSwitcher(
-                      duration: _statusShowDuration,
-                      reverseDuration: _statusHideDuration,
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      layoutBuilder: (currentChild, previousChildren) {
-                        return Stack(
+                      return FadeTransition(
+                        opacity: curvedAnimation,
+                        child: ScaleTransition(
                           alignment: Alignment.topLeft,
-                          clipBehavior: Clip.none,
-                          children: [...previousChildren, ?currentChild],
-                        );
-                      },
-                      transitionBuilder: (child, animation) {
-                        final curvedAnimation = CurvedAnimation(
-                          parent: animation,
-                          curve: Curves.easeOutCubic,
-                        );
-
-                        return FadeTransition(
-                          opacity: curvedAnimation,
-                          child: ScaleTransition(
-                            alignment: Alignment.topLeft,
-                            scale: Tween<double>(
-                              begin: 0.92,
-                              end: 1.0,
-                            ).animate(curvedAnimation),
-                            child: child,
+                          scale: Tween<double>(
+                            begin: 0.92,
+                            end: 1.0,
+                          ).animate(curvedAnimation),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: _showFavoriteIndicator
+                        ? const _NouveauFavoriteIndicator(
+                            key: ValueKey('favorite'),
+                          )
+                        : const SizedBox(
+                            key: ValueKey('favorite-empty'),
+                            width: 26,
+                            height: 26,
                           ),
-                        );
-                      },
-                      child: _showFavoriteIndicator
-                          ? const _NouveauFavoriteIndicator(
-                              key: ValueKey('favorite'),
-                            )
-                          : const SizedBox(
-                              key: ValueKey('favorite-empty'),
-                              width: 26,
-                              height: 26,
-                            ),
-                    ),
                   ),
+                ),
 
-                  Positioned(
-                    top: compact ? 9 : 10,
-                    right: compact ? 9 : 10,
-                    child: AnimatedSwitcher(
-                      duration: _statusShowDuration,
-                      reverseDuration: _statusHideDuration,
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      layoutBuilder: (currentChild, previousChildren) {
-                        return Stack(
+                Positioned(
+                  top: compact ? 9 : 10,
+                  right: compact ? 9 : 10,
+                  child: AnimatedSwitcher(
+                    duration: _statusShowDuration,
+                    reverseDuration: _statusHideDuration,
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    layoutBuilder: (currentChild, previousChildren) {
+                      return Stack(
+                        alignment: Alignment.topRight,
+                        clipBehavior: Clip.none,
+                        children: [...previousChildren, ?currentChild],
+                      );
+                    },
+                    transitionBuilder: (child, animation) {
+                      final curvedAnimation = CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOutCubic,
+                      );
+
+                      return FadeTransition(
+                        opacity: curvedAnimation,
+                        child: ScaleTransition(
                           alignment: Alignment.topRight,
-                          clipBehavior: Clip.none,
-                          children: [...previousChildren, ?currentChild],
-                        );
-                      },
-                      transitionBuilder: (child, animation) {
-                        final curvedAnimation = CurvedAnimation(
-                          parent: animation,
-                          curve: Curves.easeOutCubic,
-                        );
-
-                        return FadeTransition(
-                          opacity: curvedAnimation,
-                          child: ScaleTransition(
-                            alignment: Alignment.topRight,
-                            scale: Tween<double>(
-                              begin: 0.92,
-                              end: 1.0,
-                            ).animate(curvedAnimation),
-                            child: child,
-                          ),
-                        );
-                      },
-                      child: _showWatchedIndicator
-                          ? Container(
-                              key: const ValueKey('watched'),
-                              width: 26,
-                              height: 26,
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.primary,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.28),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                              ),
-                              alignment: Alignment.center,
-                              child: Icon(
-                                Icons.check_rounded,
-                                color: theme.colorScheme.onPrimary,
-                                size: 17,
-                              ),
-                            )
-                          : _showNextUpIndicator
-                          ? Container(
-                              key: const ValueKey('next-up'),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: background.withValues(alpha: 0.68),
-                                borderRadius: AppRadius.circular(999),
-                                border: Border.fromBorderSide(
-                                  ThemeRegistry.active.borders.chipBorder
-                                      .copyWith(
-                                        color: foreground.withValues(
-                                          alpha: 0.18,
-                                        ),
-                                      ),
+                          scale: Tween<double>(
+                            begin: 0.92,
+                            end: 1.0,
+                          ).animate(curvedAnimation),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: _showWatchedIndicator
+                        ? Container(
+                            key: const ValueKey('watched'),
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primary,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.28),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
                                 ),
-                              ),
-                              child: Text(
-                                l10n.upNext.toUpperCase(),
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: foreground,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            )
-                          : const SizedBox(
-                              key: ValueKey('media-status-empty'),
-                              width: 26,
-                              height: 26,
+                              ],
                             ),
-                    ),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              Icons.check_rounded,
+                              color: theme.colorScheme.onPrimary,
+                              size: 17,
+                            ),
+                          )
+                        : _showNextUpIndicator
+                        ? Container(
+                            key: const ValueKey('next-up'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: background.withValues(alpha: 0.68),
+                              borderRadius: AppRadius.circular(999),
+                              border: Border.fromBorderSide(
+                                ThemeRegistry.active.borders.chipBorder
+                                    .copyWith(
+                                      color: foreground.withValues(alpha: 0.18),
+                                    ),
+                              ),
+                            ),
+                            child: Text(
+                              l10n.upNext.toUpperCase(),
+                              style: textTheme.labelSmall?.copyWith(
+                                color: foreground,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          )
+                        : const SizedBox(
+                            key: ValueKey('media-status-empty'),
+                            width: 26,
+                            height: 26,
+                          ),
                   ),
+                ),
 
-                  // Labels start past the favourite heart, the watched tick
-                  // and the episode number. The play button draws over them.
-                  Positioned(
-                    top: _showFavoriteIndicator ? 40 : 10,
-                    left: 10,
-                    child: IgnorePointer(
-                      child: PosterBadges(itemId: item.id, scale: 0.8),
-                    ),
+                // Labels start past the favorite heart, the watched tick
+                // and the episode number. The play button draws over them.
+                Positioned(
+                  top: _showFavoriteIndicator ? 40 : 10,
+                  left: 10,
+                  child: IgnorePointer(
+                    child: PosterBadges(itemId: item.id, scale: 0.8),
                   ),
-                  Positioned.fill(
-                    child: PosterBadgeCorners(
-                      itemId: item.id,
-                      scale: 0.8,
-                      top: _showWatchedIndicator || _showNextUpIndicator
-                          ? 40
-                          : 10,
-                      bottom: 44,
-                    ),
+                ),
+                Positioned.fill(
+                  child: PosterBadgeCorners(
+                    itemId: item.id,
+                    scale: 0.8,
+                    top: _showWatchedIndicator || _showNextUpIndicator
+                        ? 40
+                        : 10,
+                    bottom: 44,
                   ),
+                ),
 
-                  Positioned(
-                    right: compact ? 10 : 12,
-                    bottom: compact ? 10 : 12,
-                    child: IgnorePointer(
-                      child: AnimatedOpacity(
-                        opacity: showPlayButton ? 1.0 : 0.0,
+                Positioned(
+                  right: compact ? 10 : 12,
+                  bottom: compact ? 10 : 12,
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: showPlayButton ? 1.0 : 0.0,
+                      duration: showPlayButton
+                          ? _playShowDuration
+                          : _playHideDuration,
+                      curve: Curves.easeOutCubic,
+                      child: AnimatedScale(
+                        scale: showPlayButton ? 1.0 : 0.94,
                         duration: showPlayButton
                             ? _playShowDuration
                             : _playHideDuration,
                         curve: Curves.easeOutCubic,
-                        child: AnimatedScale(
-                          scale: showPlayButton ? 1.0 : 0.94,
-                          duration: showPlayButton
-                              ? _playShowDuration
-                              : _playHideDuration,
-                          curve: Curves.easeOutCubic,
-                          child: Container(
-                            width: playButtonSize,
-                            height: playButtonSize,
-                            decoration: BoxDecoration(
-                              color: foreground.withValues(
-                                alpha: compact ? 0.92 : 0.96,
+                        child: Container(
+                          width: playButtonSize,
+                          height: playButtonSize,
+                          decoration: BoxDecoration(
+                            color: foreground.withValues(
+                              alpha: compact ? 0.92 : 0.96,
+                            ),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.24),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
                               ),
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.24),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              Icons.play_arrow_rounded,
-                              color: background,
-                              size: compact ? 27 : 29,
-                            ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.play_arrow_rounded,
+                            color: background,
+                            size: compact ? 27 : 29,
                           ),
                         ),
                       ),
                     ),
                   ),
+                ),
 
-                  if (_hasProgress && !item.isPlayed)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: compact ? 3.5 : 3,
-                        backgroundColor: foreground.withValues(alpha: 0.18),
-                        color: theme.colorScheme.primary,
-                      ),
+                if (_hasProgress && !item.isPlayed)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: compact ? 3.5 : 3,
+                      backgroundColor: foreground.withValues(alpha: 0.18),
+                      color: theme.colorScheme.primary,
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -657,7 +638,7 @@ class NouveauLandscapeMediaCardState
     final textTheme = theme.textTheme;
     final foreground = AppColorScheme.onSurface;
 
-    final overview = widget.hideOverview ? '' : (item.overview ?? '').trim();
+    final overview = widget.overview ?? '';
 
     if (widget.compactLayout) {
       return MouseRegion(
@@ -819,93 +800,86 @@ class NouveauLandscapeMediaCardState
           },
           onNavigateLeft: widget.onDetailsNavigateLeft,
           onNavigateRight: widget.onDetailsNavigateRight,
-          child: AnimatedScale(
-            scale: _detailsActive ? 1.012 : 1.0,
+          child: AnimatedContainer(
             duration: _focusMotionDuration,
             curve: Curves.easeOutCubic,
-            alignment: Alignment.center,
-            child: AnimatedContainer(
-              duration: _focusMotionDuration,
-              curve: Curves.easeOutCubic,
-              width: widget.width,
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-              decoration: BoxDecoration(
-                color: _detailsActive
-                    ? theme.scaffoldBackgroundColor.withValues(alpha: 0.96)
-                    : theme.scaffoldBackgroundColor.withValues(alpha: 0.88),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: _detailsFocused
-                      ? foreground.withValues(alpha: 0.20)
-                      : foreground.withValues(alpha: 0.11),
-                  width: 1,
-                ),
-                boxShadow: _detailsActive
-                    ? [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.26),
-                          blurRadius: 18,
-                          offset: const Offset(0, 6),
-                        ),
-                      ]
-                    : [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.16),
-                          blurRadius: 14,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
+            width: widget.width,
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            decoration: BoxDecoration(
+              color: _detailsActive
+                  ? theme.scaffoldBackgroundColor.withValues(alpha: 0.96)
+                  : theme.scaffoldBackgroundColor.withValues(alpha: 0.88),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: _detailsFocused
+                    ? foreground.withValues(alpha: 0.20)
+                    : foreground.withValues(alpha: 0.11),
+                width: 1,
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+              boxShadow: _detailsActive
+                  ? [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.26),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ]
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.16),
+                        blurRadius: 14,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AnimatedDefaultTextStyle(
+                  duration: _focusMotionDuration,
+                  curve: Curves.easeOutCubic,
+                  style:
+                      textTheme.titleMedium?.copyWith(
+                        color: foreground,
+                        fontWeight: _detailsActive
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                        height: 1.15,
+                      ) ??
+                      const TextStyle(),
+                  child: Text(
+                    item.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+
+                if (overview.isNotEmpty) ...[
+                  const SizedBox(height: 7),
+
                   AnimatedDefaultTextStyle(
                     duration: _focusMotionDuration,
                     curve: Curves.easeOutCubic,
                     style:
-                        textTheme.titleMedium?.copyWith(
-                          color: foreground,
-                          fontWeight: _detailsActive
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                          height: 1.15,
+                        textTheme.bodySmall?.copyWith(
+                          color: foreground.withValues(
+                            alpha: _detailsActive ? 0.76 : 0.62,
+                          ),
+                          height: 1.35,
                         ) ??
                         const TextStyle(),
-                    child: Text(
-                      item.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-
-                  if (overview.isNotEmpty) ...[
-                    const SizedBox(height: 7),
-
-                    AnimatedDefaultTextStyle(
-                      duration: _focusMotionDuration,
-                      curve: Curves.easeOutCubic,
-                      style:
-                          textTheme.bodySmall?.copyWith(
-                            color: foreground.withValues(
-                              alpha: _detailsActive ? 0.76 : 0.62,
-                            ),
-                            height: 1.35,
-                          ) ??
-                          const TextStyle(),
-                      child: SizedBox(
-                        height:
-                            (textTheme.bodySmall?.fontSize ?? 14) * 1.35 * 2,
-                        child: Text(
-                          overview,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                    child: SizedBox(
+                      height: (textTheme.bodySmall?.fontSize ?? 14) * 1.35 * 2,
+                      child: Text(
+                        overview,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ),

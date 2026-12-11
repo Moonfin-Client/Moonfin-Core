@@ -23,6 +23,10 @@ class NouveauFilmographyCard extends StatelessWidget {
   final double captionGap;
   final double captionHeight;
 
+  /// Shown as the caption in place of the title, such as an episode's
+  /// overview.
+  final String? description;
+
   final ValueChanged<AggregatedItem>? onLongPress;
 
   const NouveauFilmographyCard({
@@ -36,6 +40,7 @@ class NouveauFilmographyCard extends StatelessWidget {
     this.showCaption = false,
     this.captionGap = 9,
     this.captionHeight = 42,
+    this.description,
     this.onLongPress,
   });
 
@@ -145,15 +150,22 @@ class NouveauFilmographyCard extends StatelessWidget {
             width: width,
             height: captionHeight,
             child: Text(
-              title,
+              description ?? title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: textTheme.bodyMedium?.copyWith(
-                color: foreground.withValues(alpha: 0.94),
-                fontWeight: FontWeight.w600,
-                height: 1.22,
-              ),
+              textAlign: description == null
+                  ? TextAlign.center
+                  : TextAlign.start,
+              style: description == null
+                  ? textTheme.bodyMedium?.copyWith(
+                      color: foreground.withValues(alpha: 0.94),
+                      fontWeight: FontWeight.w600,
+                      height: 1.22,
+                    )
+                  : textTheme.bodyMedium?.copyWith(
+                      color: foreground.withValues(alpha: 0.7),
+                      height: 1.22,
+                    ),
             ),
           ),
         ],

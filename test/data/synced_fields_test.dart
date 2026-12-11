@@ -228,6 +228,7 @@ void main() {
     'mergeContinueWatchingNextUp',
     'mergeRadarrSonarrCalendars',
     'mergeRecentRowsByType',
+    'minimalistEpisodeDetails',
     'navbarAlwaysExpanded',
     'navbarColor',
     'navbarOpacity',

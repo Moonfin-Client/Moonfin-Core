@@ -6529,11 +6529,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get crewSection => '제작진';
 
   @override
-  String ageValue(int age) {
-    return '$age세';
-  }
-
-  @override
   String get noRequests => '요청 없음';
 
   @override
@@ -6626,11 +6621,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get requestCollection => '컬렉션 요청';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '영화 $total편 · $available편 이용 가능';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return '영화 $count편 요청';
   }
@@ -6649,9 +6639,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String requestedMoviesPartial(int ok, int total) {
     return '영화 $total편 중 $ok편을 요청했습니다';
   }
-
-  @override
-  String get collectionAllRequested => '모든 영화가 이미 이용 가능하거나 요청되었습니다';
 
   @override
   String get reportIssue => '문제 신고';
@@ -12891,6 +12878,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
+  String get themeLayoutScreens => 'Details Page Layout';
+
+  @override
+  String get themeLayoutMediaBar => 'Media Bar Layout';
+
+  @override
+  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+
+  @override
+  String themeMediaBarLayoutSubtitle(String themeName) {
+    return '$themeName lays out the media bar its own way, in place of the mode above';
+  }
+
+  @override
+  String themeScreenLayoutsSubtitle(String themeName) {
+    return '$themeName lays out this page its own way, in place of the style above';
+  }
+
+  @override
   String get themeEditor => '테마 편집기';
 
   @override
@@ -16142,6 +16148,13 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
       '클래식 상세 페이지의 모든 썸네일을 시리즈 썸네일로 대체합니다';
+
+  @override
+  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+
+  @override
+  String get minimalistEpisodeDetailsSubtitle =>
+      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
 
   @override
   String get hideHomeMediaDescription => '홈 화면에서 미디어 설명 숨기기';

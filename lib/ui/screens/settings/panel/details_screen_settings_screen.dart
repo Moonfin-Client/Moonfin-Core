@@ -29,7 +29,8 @@ class _DetailsScreenSettingsScreenState
     final l10n = AppLocalizations.of(context);
     final prefs = GetIt.instance<UserPreferences>();
     // Read inside the builder, so the tiles follow a style picked here.
-    DetailScreenStyle style() => prefs.get(UserPreferences.detailScreenStyle);
+    DetailScreenStyle style() => detailSettingsStyle(prefs);
+    final theme = ThemeRegistry.active;
     return Scaffold(
       appBar: buildSettingsAppBar(context, Text(l10n.detailsPage)),
       body: FocusScope(
@@ -70,6 +71,17 @@ class _DetailsScreenSettingsScreenState
                         l10n.detailScreenStyleMarquee,
                     },
                   ),
+                  if (detailsScreen.active != null ||
+                      personScreen.active != null)
+                    SwitchPreferenceTile(
+                      key: const ValueKey('pref_theme_screen_layouts'),
+                      preference: UserPreferences.themeScreenLayouts,
+                      title: l10n.themeScreenLayouts,
+                      subtitle: l10n.themeScreenLayoutsSubtitle(
+                        theme.displayName,
+                      ),
+                      icon: Icons.dashboard_outlined,
+                    ),
                   EnumPreferenceTile<PersonalRatingStyle>(
                     preference: UserPreferences.personalRatingStyle,
                     title: l10n.personalRatingStyle,
@@ -297,6 +309,14 @@ class _DetailsScreenSettingsScreenState
                       title: l10n.detailUseSeriesThumbnails,
                       subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
                       icon: Icons.image_outlined,
+                      onChanged: _pushPersonalizationSync,
+                    ),
+                  if (style() == DetailScreenStyle.minimalist)
+                    SwitchPreferenceTile(
+                      preference: UserPreferences.minimalistEpisodeDetails,
+                      title: l10n.minimalistEpisodeDetails,
+                      subtitle: l10n.minimalistEpisodeDetailsSubtitle,
+                      icon: Icons.subject,
                       onChanged: _pushPersonalizationSync,
                     ),
                 ],

@@ -84,6 +84,7 @@ Map<String, PreviewOption> previewOptionsFor(String profile) {
         'premiere',
         'quickLook',
         'frost',
+        'marquee',
       ],
       scenes: _details,
     ),
@@ -203,12 +204,14 @@ class PreviewBridge {
   Map<String, Object?> _startSynced = const {};
   TrickplayMode _startTrickplay = TrickplayMode.single;
   PlayerTransportPosition _startTransport = PlayerTransportPosition.onScreen;
+  bool _startScreens = false;
 
   /// The scene on screen and the option values it was last given. Some
   /// screens read a setting once when they open, so a change to one of the
   /// scene's options opens it again.
   String _scene = 'home';
   Map<String, Object?> _applied = const {};
+  bool _appliedScreens = false;
 
   /// A message from the page. Anything not from the editor's own origin and
   /// window is dropped unread, and so is anything that isn't the preview's.
@@ -244,6 +247,9 @@ class PreviewBridge {
     ])..removeWhere((_, value) => value == null);
     _startTrickplay = prefs.get(UserPreferences.trickPlayMode);
     _startTransport = prefs.get(UserPreferences.playerTransportPosition);
+    _startScreens = _appliedScreens = prefs.get(
+      UserPreferences.themeScreenLayouts,
+    );
     _applied = _effective(_startSynced);
     // The editor shows the theme's own focus ring and colors. Both stay in
     // memory with every other preview write.
@@ -378,16 +384,22 @@ class PreviewBridge {
               .asNameMap()[_picked['playerTransportPosition']] ??
           _startTransport,
     );
+    // Using the layout also draws the theme's own screen layouts.
+    final screens = _useLayout || _startScreens;
+    await prefs.set(UserPreferences.themeScreenLayouts, screens);
     final applied = _effective(wire);
     final changed = {
       for (final key in _options.keys)
         if (applied[key] != _applied[key]) key,
     };
     _applied = applied;
-    if (changed.any((key) {
-      final scenes = _options[key]!.scenes;
-      return scenes == null || scenes.contains(_scene);
-    })) {
+    final screensChanged = screens != _appliedScreens;
+    _appliedScreens = screens;
+    if (screensChanged && _details.contains(_scene) ||
+        changed.any((key) {
+          final scenes = _options[key]!.scenes;
+          return scenes == null || scenes.contains(_scene);
+        })) {
       await openScene(_scene);
     }
   }

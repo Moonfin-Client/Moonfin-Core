@@ -1259,6 +1259,29 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
   });
 
+  testWidgets('on TV the picked episode telling the page nothing changed '
+      'leaves it alone', (tester) async {
+    await openShow(tester, layout: InterfaceLayout.tv);
+    await tester.pump(const Duration(seconds: 1));
+    Focus.of(tester.element(find.text('Season 2').first)).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump(const Duration(milliseconds: 600));
+    itemsApi.pending['ep-2-1']!.complete(episode(2, 1));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    final vm = tester.widget<MarqueeHero>(find.byType(MarqueeHero)).vm;
+    expect(vm.itemId, 'ep-2-1');
+    final tabs = tester.widget(find.byType(MarqueeTabs));
+    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+    vm.notifyListeners();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(identical(tester.widget(find.byType(MarqueeTabs)), tabs), isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
+  });
+
   testWidgets('on TV moving along the episodes lights one card at a time',
       (tester) async {
     itemsApi.perSeason = 8;

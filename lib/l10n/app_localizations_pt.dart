@@ -6692,11 +6692,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get crewSection => 'Equipe';
 
   @override
-  String ageValue(int age) {
-    return 'idade $age';
-  }
-
-  @override
   String get noRequests => 'Nenhuma solicitação';
 
   @override
@@ -6790,11 +6785,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get requestCollection => 'Solicitar Coleção';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '$total filmes · $available disponíveis';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return 'Solicitar $count filmes';
   }
@@ -6813,10 +6803,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String requestedMoviesPartial(int ok, int total) {
     return '$ok de $total filmes solicitados';
   }
-
-  @override
-  String get collectionAllRequested =>
-      'Todos os filmes já estão disponíveis ou solicitados';
 
   @override
   String get reportIssue => 'Relatar Problema';
@@ -13329,6 +13315,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
+  String get themeLayoutScreens => 'Details Page Layout';
+
+  @override
+  String get themeLayoutMediaBar => 'Media Bar Layout';
+
+  @override
+  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+
+  @override
+  String themeMediaBarLayoutSubtitle(String themeName) {
+    return '$themeName lays out the media bar its own way, in place of the mode above';
+  }
+
+  @override
+  String themeScreenLayoutsSubtitle(String themeName) {
+    return '$themeName lays out this page its own way, in place of the style above';
+  }
+
+  @override
   String get themeEditor => 'Editor de Tema';
 
   @override
@@ -16680,6 +16685,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
       'Replace all thumbnails on Classic details page with series thumbnail';
+
+  @override
+  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+
+  @override
+  String get minimalistEpisodeDetailsSubtitle =>
+      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
 
   @override
   String get hideHomeMediaDescription => 'Hide Media Description';
@@ -25989,11 +26001,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get crewSection => 'Equipe';
 
   @override
-  String ageValue(int age) {
-    return '$age anos';
-  }
-
-  @override
   String get noRequests => 'Nenhuma solicitação';
 
   @override
@@ -26087,11 +26094,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get requestCollection => 'Solicitar coleção';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '$total filmes · $available disponíveis';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return 'Solicitar $count filmes';
   }
@@ -26110,10 +26112,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String requestedMoviesPartial(int ok, int total) {
     return '$ok de $total filmes solicitados';
   }
-
-  @override
-  String get collectionAllRequested =>
-      'Todos os filmes já estão disponíveis ou solicitados';
 
   @override
   String get reportIssue => 'Relatar problema';
@@ -41218,11 +41216,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get crewSection => 'Equipa';
 
   @override
-  String ageValue(int age) {
-    return 'idade $age';
-  }
-
-  @override
   String get noRequests => 'Nenhum pedido';
 
   @override
@@ -41316,11 +41309,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get requestCollection => 'Pedir coleção';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '$total filmes · $available disponíveis';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return 'Pedir $count filmes';
   }
@@ -41339,10 +41327,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String requestedMoviesPartial(int ok, int total) {
     return '$ok de $total filmes pedidos';
   }
-
-  @override
-  String get collectionAllRequested =>
-      'Todos os filmes já estão disponíveis ou pedidos';
 
   @override
   String get reportIssue => 'Comunicar problema';

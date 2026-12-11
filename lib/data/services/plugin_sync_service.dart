@@ -555,11 +555,7 @@ class PluginSyncService extends ChangeNotifier {
     return status == _PluginAvailabilityStatus.available;
   }
 
-  String get _profileName {
-    if (PlatformDetection.isTV) return 'tv';
-    if (PlatformDetection.useMobileUi) return 'mobile';
-    return 'desktop';
-  }
+  String get _profileName => PlatformDetection.formFactor;
 
   String get currentDeviceProfile => _profileName;
 
@@ -2522,10 +2518,17 @@ class PluginSyncService extends ChangeNotifier {
       _prefs.get(UserPreferences.themeLayoutSnapshot).isNotEmpty;
 
   /// Keeps the values [changes] replace for [restoreThemeLayout], then writes
-  /// [changes] like a manual change, in one batch so they push once.
-  Future<void> applyThemeLayout(Map<String, Object> changes) async {
+  /// [changes] like a manual change, in one batch so they push once. With
+  /// [screens] it also turns on the theme's own screen layouts, which stay
+  /// on this device.
+  Future<void> applyThemeLayout(
+    Map<String, Object> changes, {
+    bool screens = false,
+  }) async {
     final local = _buildProfileFromLocal();
     final before = {
+      if (screens)
+        _screenLayoutsKey: _prefs.get(UserPreferences.themeScreenLayouts),
       for (final key in changes.keys) key: local[key],
       if (changes.containsKey('homeBackdropStyle'))
         'homeBackdropEnabled': local['homeBackdropEnabled'],
@@ -2534,9 +2537,13 @@ class PluginSyncService extends ChangeNotifier {
     };
     await _prefs.batchNotifications(() async {
       await _prefs.set(UserPreferences.themeLayoutSnapshot, jsonEncode(before));
+      if (screens) await _prefs.set(UserPreferences.themeScreenLayouts, true);
       await _writeLayout(changes);
     });
   }
+
+  // Not a synced key, so the snapshot's readers skip it.
+  static const _screenLayoutsKey = 'localThemeScreenLayouts';
 
   /// Writes back what the last theme layout replaced, and forgets it.
   Future<void> restoreThemeLayout() async {
@@ -2546,9 +2553,14 @@ class PluginSyncService extends ChangeNotifier {
     try {
       before = jsonDecode(raw);
     } catch (_) {}
+    final snapshot = before is Map ? before.cast<String, dynamic>() : null;
     await _prefs.batchNotifications(() async {
       await _prefs.set(UserPreferences.themeLayoutSnapshot, '');
-      if (before is Map) await _writeLayout(before.cast<String, dynamic>());
+      if (snapshot == null) return;
+      if (snapshot[_screenLayoutsKey] case final bool screens) {
+        await _prefs.set(UserPreferences.themeScreenLayouts, screens);
+      }
+      await _writeLayout(snapshot);
     });
   }
 

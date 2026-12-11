@@ -104,4 +104,45 @@ void main() {
       tester.getSize(pills.last).height,
     );
   });
+
+  testWidgets('a season says how many episodes it has', (tester) async {
+    await _pump(
+      tester,
+      item: const AggregatedItem(
+        id: 'season',
+        serverId: 's',
+        rawData: {
+          'Id': 'season',
+          'Name': 'Season 1',
+          'Type': 'Season',
+          'ChildCount': 8,
+          'IndexNumber': 1,
+        },
+      ),
+    );
+    expect(find.textContaining('8 episodes'), findsOneWidget);
+  });
+
+  testWidgets('a title only in Seerr has its runtime but no Ends at', (
+    tester,
+  ) async {
+    AggregatedItem movie(String serverId) => AggregatedItem(
+      id: 'movie',
+      serverId: serverId,
+      rawData: const {
+        'Id': 'movie',
+        'Name': 'Movie',
+        'Type': 'Movie',
+        'RunTimeTicks': 90 * 60 * 10000000,
+      },
+    );
+
+    await _pump(tester, item: movie('s'));
+    expect(find.text('1h 30m'), findsOneWidget);
+    expect(find.textContaining('Ends at'), findsOneWidget);
+
+    await _pump(tester, item: movie('seerr'));
+    expect(find.text('1h 30m'), findsOneWidget);
+    expect(find.textContaining('Ends at'), findsNothing);
+  });
 }

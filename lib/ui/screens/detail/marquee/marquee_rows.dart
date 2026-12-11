@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,6 +17,7 @@ import '../../../widgets/media_card.dart';
 import '../../../widgets/seerr/seerr_image_urls.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/seerr_icons.dart';
+import '../detail_layout_metrics.dart';
 import 'marquee_layout.dart';
 import 'marquee_theme.dart';
 
@@ -25,6 +25,9 @@ import 'marquee_theme.dart';
 class MarqueeCard {
   final String title;
   final String? subtitle;
+
+  /// Up to two lines under the card, for a row with no hero to show them.
+  final String? overview;
   final String? imageUrl;
   final double aspectRatio;
   final VoidCallback onTap;
@@ -62,6 +65,7 @@ class MarqueeCard {
     required this.title,
     required this.onTap,
     this.subtitle,
+    this.overview,
     this.imageUrl,
     this.aspectRatio = 16 / 9,
     this.onLongPress,
@@ -86,18 +90,21 @@ class MarqueeCard {
     AggregatedItem item,
     ImageApi imageApi, {
     String? subtitle,
+    String? overview,
     double? aspectRatio,
     VoidCallback? onTap,
     VoidCallback? onHover,
     VoidCallback? onLongPress,
     bool selected = false,
     ({IconData icon, String tooltip, VoidCallback onTap})? action,
+    int? seerrStatus,
   }) {
     final seerr = item.id.startsWith('tmdb:') || item.serverId == 'seerr';
     final poster = item.rawData['PosterPath'] as String?;
     return MarqueeCard(
       title: item.name,
       subtitle: subtitle,
+      overview: overview,
       imageUrl: item.primaryImageTag != null
           ? imageApi.getPrimaryImageUrl(
               item.id,
@@ -122,7 +129,7 @@ class MarqueeCard {
       itemType: item.type,
       badgeItemId: seerr ? null : item.id,
       seerr: seerr,
-      seerrStatus: item.seerrStatus,
+      seerrStatus: seerrStatus ?? item.seerrStatus,
       seerrMediaType: item.seerrMediaType,
     );
   }
@@ -154,14 +161,11 @@ void openMarqueeItem(BuildContext context, AggregatedItem item) {
   );
 }
 
-/// The gap between cards of [width], with room for a focused one to grow.
-double marqueeCardGap(MarqueeMetrics m, double width) => switch (m.layout) {
-  MarqueeLayout.tv => MediaCard.focusGap(width),
-  // Room for two grown cards side by side, a picked one and a hovered one.
-  MarqueeLayout.desktop => math.max(
-    20 * m.scale,
-    width * (MediaCard.focusScale - 1) + 16 * m.scale,
-  ),
+/// The gap between the cards of a row. They never grow on focus, so it
+/// doesn't depend on their size.
+double marqueeCardGap(MarqueeMetrics m) => switch (m.layout) {
+  MarqueeLayout.tv => 12,
+  MarqueeLayout.desktop => 20 * m.scale,
   MarqueeLayout.phone => 12,
 };
 
@@ -387,21 +391,27 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
     }
     final m = widget.metrics;
     final prefs = GetIt.instance<UserPreferences>();
-    final expansion = prefs.get(UserPreferences.cardFocusExpansion);
     final aspect = cards.first.aspectRatio;
     final width = widget.cardWidth ?? m.cardWidthFor(aspect);
-    final gap = marqueeCardGap(m, width);
-    final headroom = MediaCard.focusHeadroom(
-      width / aspect,
-      expansion: expansion,
-    );
+    final gap = marqueeCardGap(m);
     final hasSubtitle = cards.any((c) => c.subtitle?.isNotEmpty ?? false);
-    final cardHeight = MediaCard.layoutHeight(
-      context,
-      width: width,
-      aspectRatio: aspect,
-      hasSubtitle: hasSubtitle,
+    final overviewStyle = TextStyle(
+      fontSize: m.infoFont,
+      height: 1.35,
+      color: MarqueeTheme.muted,
     );
+    final overviewGap = 6 * m.scale;
+    final cardHeight =
+        MediaCard.layoutHeight(
+          context,
+          width: width,
+          aspectRatio: aspect,
+          hasSubtitle: hasSubtitle,
+        ) +
+        (cards.any((c) => c.overview != null)
+            ? overviewGap +
+                  MediaQuery.textScalerOf(context).scale(m.infoFont) * 1.35 * 2
+            : 0);
     final focusColor = MarqueeTheme.focusRing;
     final watched = prefs.get(UserPreferences.watchedIndicatorBehavior);
     final sidebar =
@@ -422,9 +432,9 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
             after: widget.titleAfter,
           ),
         ),
-        SizedBox(height: (m.isTv ? 10 : 12) * m.scale),
+        SizedBox(height: detailRowHeadingGap * m.scale),
         SizedBox(
-          height: cardHeight + headroom + 4,
+          height: cardHeight + 2 * detailRowRingRoom,
           child: Focus(
             focusNode: _clickNode,
             skipTraversal: true,
@@ -435,11 +445,11 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
               controller: _scroll,
               hubKey: hubKey,
               focusNode: node,
-              height: cardHeight + headroom + 4,
+              height: cardHeight + 2 * detailRowRingRoom,
               itemExtent: width,
               itemSpacing: gap,
-              // The last card stops at the page margin, room for it to grow.
-              padding: EdgeInsets.only(top: headroom, right: m.side),
+              // The last card stops at the page margin.
+              padding: EdgeInsets.only(top: detailRowRingRoom, right: m.side),
               clipBehavior: Clip.none,
               onTap: (_, card) => card.onTap(),
               onLongPress: (_, card) => card.onLongPress?.call(),
@@ -460,8 +470,8 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                   : null,
               // MediaCard takes the width its parent hands it.
               itemBuilder: (context, card, index, focused) {
-                // The pick, while focus is elsewhere: a faint ring and no
-                // zoom, so it reads as "in the hero" rather than as focus.
+                // The pick, while focus is elsewhere: a faint ring, so it
+                // reads as "in the hero" rather than as focus.
                 // While the row has focus, focus alone is lit: the pick lags
                 // focus by a moment, and two boxes would show as it moves.
                 final picked = card.selected && !_rowFocused && !focused;
@@ -481,53 +491,70 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                   onExit: (_) => _hover?.cancel(),
                   child: SizedBox(
                     width: width,
-                    child: MediaCard(
-                      width: width,
-                      aspectRatio: aspect,
-                      seerrStatus: card.seerrStatus,
-                      seerrMediaType: card.seerrMediaType,
-                      title: card.title,
-                      subtitle: card.subtitle,
-                      imageUrl: card.imageUrl,
-                      externalIsFocused: (focused || picked) && m.drawsFocus,
-                      focusColor: picked
-                          ? focusColor.withValues(alpha: 0.45)
-                          : focusColor,
-                      cardFocusExpansion: expansion && !picked,
-                      suppressFocusGlow: picked,
-                      isPlayed: card.isPlayed,
-                      playedPercentage: card.playedPercentage,
-                      unplayedCount: card.unplayedCount,
-                      isFavorite: card.isFavorite,
-                      watchedBehavior: card.seerr
-                          ? WatchedIndicatorBehavior.never
-                          : watched,
-                      itemType: card.itemType,
-                      posterBadgeItemId: card.badgeItemId,
-                      imageOverlays: [
-                        if (card.art case final art?)
-                          Positioned.fill(child: art),
-                        if (card.seerr)
-                          const Positioned(
-                            top: 4,
-                            right: 4,
-                            child: SeerrBadge(size: 18),
-                          ),
-                        if (card.action case final action?)
-                          Positioned(
-                            left: 10 * m.scale,
-                            bottom: 12 * m.scale,
-                            child: _CardAction(action: action, metrics: m),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        MediaCard(
+                          width: width,
+                          aspectRatio: aspect,
+                          seerrStatus: card.seerrStatus,
+                          seerrMediaType: card.seerrMediaType,
+                          title: card.title,
+                          subtitle: card.subtitle,
+                          imageUrl: card.imageUrl,
+                          externalIsFocused:
+                              (focused || picked) && m.drawsFocus,
+                          focusColor: picked
+                              ? focusColor.withValues(alpha: 0.45)
+                              : focusColor,
+                          cardFocusExpansion: detailCardFocusExpansion,
+                          suppressFocusGlow: picked,
+                          isPlayed: card.isPlayed,
+                          playedPercentage: card.playedPercentage,
+                          unplayedCount: card.unplayedCount,
+                          isFavorite: card.isFavorite,
+                          watchedBehavior: card.seerr
+                              ? WatchedIndicatorBehavior.never
+                              : watched,
+                          itemType: card.itemType,
+                          posterBadgeItemId: card.badgeItemId,
+                          imageOverlays: [
+                            if (card.art case final art?)
+                              Positioned.fill(child: art),
+                            if (card.seerr)
+                              const Positioned(
+                                top: 4,
+                                right: 4,
+                                child: SeerrBadge(size: 18),
+                              ),
+                            if (card.action case final action?)
+                              Positioned(
+                                left: 10 * m.scale,
+                                bottom: 12 * m.scale,
+                                child: _CardAction(action: action, metrics: m),
+                              ),
+                          ],
+                          // A click takes over from the remote: focus stands on
+                          // the clicked card without sliding the row.
+                          onTap: () {
+                            _clicked = index;
+                            _clickNode.requestFocus();
+                            card.onTap();
+                          },
+                          onLongPress: card.onLongPress,
+                        ),
+                        if (card.overview case final overview?)
+                          Padding(
+                            padding: EdgeInsets.only(top: overviewGap),
+                            child: Text(
+                              overview,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: overviewStyle,
+                            ),
                           ),
                       ],
-                      // A click takes over from the remote: focus stands on
-                      // the clicked card without sliding the row.
-                      onTap: () {
-                        _clicked = index;
-                        _clickNode.requestFocus();
-                        card.onTap();
-                      },
-                      onLongPress: card.onLongPress,
                     ),
                   ),
                 ),

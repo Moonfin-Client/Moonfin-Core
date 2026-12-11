@@ -9,19 +9,16 @@ import '../../../../data/viewmodels/item_detail_view_model.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
+import '../../../../util/overview_text.dart';
+import '../../../layout_tree/layout_tree_view.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
-import '../../../widgets/bounded_network_image.dart';
-import '../../../widgets/fullscreen_backdrop_switcher.dart';
-import '../../../widgets/image_source.dart' show ArtworkDecode;
 import '../../../widgets/live_tv/incomplete_recording.dart';
-import '../../../widgets/logo_view.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/rating_display.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
 import '../item_detail_screen.dart';
-import '../../../../util/original_title.dart';
 import '../detail_hold.dart';
 
 /// The poster-led detail screen. On a TV or desktop the poster stands on the
@@ -43,6 +40,7 @@ class StageDetailContent extends StatefulWidget {
   final ValueChanged<bool> onActionsExpandedChanged;
   final ValueChanged<bool>? onToggleNavbar;
   final VoidCallback? onCollapseBiography;
+  final ValueChanged<Duration>? onPlayFromChapter;
 
   const StageDetailContent({
     super.key,
@@ -57,23 +55,17 @@ class StageDetailContent extends StatefulWidget {
     required this.onActionsExpandedChanged,
     this.onToggleNavbar,
     this.onCollapseBiography,
+    this.onPlayFromChapter,
   });
 
   @override
   State<StageDetailContent> createState() => _StageDetailContentState();
 }
 
-class _StageDetailContentState extends State<StageDetailContent>
-    with DetailPage<StageDetailContent> {
-  // The D-pad stops in page order. The beside column comes first, then the
-  // full width rows under it. Rebuilt with the page, since which sections
-  // exist depends on what loaded.
-  List<FocusNode> _beside = const [];
-  List<FocusNode> _below = const [];
-  bool _landscape = true;
-
-  ItemDetailViewModel get _vm => widget.viewModel;
-
+/// Stage's parts, built from the page's settings. Stage lays them out its
+/// own way, and a theme's tree places them as blocks.
+abstract class StagePageState<T extends StageDetailContent> extends State<T>
+    with DetailPage<T> {
   @override
   ItemDetailViewModel get pageViewModel => widget.viewModel;
 
@@ -83,6 +75,264 @@ class _StageDetailContentState extends State<StageDetailContent>
   @override
   ValueChanged<bool>? get pageNavbarToggle => widget.onToggleNavbar;
 
+  @override
+  ValueChanged<Duration>? get pagePlayFromChapter => widget.onPlayFromChapter;
+
+  /// Whether a stop that's already laid out scrolls into view as soon as
+  /// focus lands on it, rather than a frame later.
+  bool get scrollsAtOnce => false;
+
+  Color get _muted => AppColorScheme.onBackground.withValues(alpha: 0.82);
+
+  /// Focuses [section], or the card its row was left from, and brings it
+  /// into view.
+  void goTo(FocusNode? section) {
+    if (section == null) return;
+    final node = entryFor(section);
+    if (node.context?.mounted != true) return;
+    node.requestFocus();
+    // The episodes bring their whole section into view as focus arrives.
+    if (node == pageNode('episodes')) return;
+    void scroll() {
+      final ctx = node.context;
+      if (!mounted || ctx == null || !ctx.mounted) return;
+      final side = offScreen(ctx);
+      if (side == 0) return;
+      if (node == widget.initialFocusNode &&
+          side < 0 &&
+          pageScroll.offset < MediaQuery.sizeOf(context).height) {
+        pageScroll.animateTo(
+          0,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+        return;
+      }
+      // A card back in the middle of its row brings the row into view, so
+      // the row isn't pulled sideways.
+      Scrollable.ensureVisible(
+        node == section ? ctx : Scrollable.of(ctx).context,
+        alignment: 0.3,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+      );
+    }
+
+    final box = node.context?.findRenderObject();
+    if (scrollsAtOnce && box is RenderBox && box.attached && box.hasSize) {
+      scroll();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => scroll());
+    }
+  }
+
+  /// Play and the other buttons, under the proxy every button sends Up to.
+  /// [downOut] runs when Down has no button below it.
+  Widget stageActions({
+    required bool landscape,
+    required bool fullWidthPrimary,
+    required double? rowMaxWidth,
+    required ValueChanged<bool> onUpProxyFocus,
+    required VoidCallback downOut,
+    VoidCallback? onArrowRightAtEnd,
+    VoidCallback? onArrowLeftAtStart,
+  }) {
+    // On a desktop or TV the row fits as many circles as its width holds at
+    // the current scale, up to the button limit. Phones and narrow windows
+    // are capped at five.
+    final kidsMode = widget.prefs.get(UserPreferences.kidsModeEnabled);
+    final prefLimit = widget.prefs.get(UserPreferences.detailButtonsMaxVisible);
+    final limit = prefLimit > 0 ? prefLimit + 1 : null;
+    final measured = landscape && !detailIsCompact(context);
+    final int? maxVisible = kidsMode
+        ? 4
+        : (measured ? limit : math.min(limit ?? 5, 5));
+    // The row treats Play and the circles as one line, but here the circles
+    // sit under Play, so Down tries the button below before leaving the row.
+    final downProxy = pageNode('actions-down');
+    final vm = widget.viewModel;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Focus(
+          focusNode: actionsUpProxy,
+          onFocusChange: onUpProxyFocus,
+          child: const SizedBox.shrink(),
+        ),
+        DetailActionButtons(
+          key: actionsKey,
+          viewModel: vm,
+          itemId: vm.item?.id,
+          selectedMediaSourceId: widget.selectedMediaSourceId,
+          onSelectedMediaSourceChanged: widget.onSelectedMediaSourceChanged,
+          tvPlayFocusNode: widget.initialFocusNode,
+          upTarget: actionsUpProxy,
+          downTarget: downProxy,
+          onRequestFocus: (target) {
+            if (target != downProxy) {
+              goTo(target);
+              return KeyEventResult.handled;
+            }
+            final from = FocusManager.instance.primaryFocus;
+            final below = from == null
+                ? null
+                : actionNeighbor(from, down: true);
+            if (below != null) {
+              below.requestFocus();
+            } else {
+              downOut();
+            }
+            return KeyEventResult.handled;
+          },
+          onArrowRightAtEnd: onArrowRightAtEnd,
+          onArrowLeftAtStart: onArrowLeftAtStart,
+          autoPlay: widget.autoPlay,
+          modernStyle: true,
+          fullWidthPrimary: fullWidthPrimary,
+          rowMaxWidth: rowMaxWidth,
+          overflowAsMenu: !kidsMode,
+          maxVisibleButtonsOverride: maxVisible,
+          capsAll: true,
+          actionsExpanded: widget.actionsExpanded,
+          onActionsExpandedChanged: widget.onActionsExpandedChanged,
+          omitTrackButtons: true,
+          omitDownloads: true,
+          labelsUnderCircles: landscape,
+        ),
+      ],
+    );
+  }
+
+  /// The metadata line, ratings, tagline and Seerr's download bars, with
+  /// [overview] under the tagline.
+  List<Widget> stageInfo(
+    AggregatedItem item,
+    DetailSectionVisibility sections, {
+    Widget? overview,
+  }) {
+    final vm = widget.viewModel;
+    final ratings = RatingsRow.forDetailScreen(
+      item: item,
+      extraRatings: vm.ratings,
+      prefs: widget.prefs,
+    );
+    final tagline = detailTagline(item, sections);
+    final downloads = seerrItemDownloads(vm);
+    return [
+      DetailMetadataRow(
+        item: item,
+        selectedMediaSource: selectedMediaSourceForItem(
+          item,
+          widget.selectedMediaSourceId,
+        ),
+        episodes: vm.episodes,
+        upcomingEpisode: vm.upcomingEpisode,
+        seerrStatus: seerrItemStatus(vm),
+      ),
+      IncompleteRecordingDetailLine(itemId: item.id),
+      if (ratings != null) ...[const SizedBox(height: 10), ratings],
+      if (tagline != null) ...[
+        const SizedBox(height: 12),
+        Text(
+          tagline,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            color: _muted,
+            fontStyle: FontStyle.italic,
+          ),
+        ),
+      ],
+      if (overview != null) ...[const SizedBox(height: 12), overview],
+      if (downloads != null) ...[
+        const SizedBox(height: 12),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: SeerrItemDownloadBars(state: downloads),
+        ),
+      ],
+    ];
+  }
+
+  /// The overview, which opens up on a TV or desktop once it runs long.
+  Widget stageOverview(
+    String overview, {
+    required bool landscape,
+    VoidCallback? onArrowLeft,
+    VoidCallback? onArrowRight,
+  }) {
+    final node = pageNode('overview');
+    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
+      color: _muted,
+      height: 1.5,
+    );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 860),
+      child: landscape
+          ? ExpandableBiography(
+              text: overview,
+              toggleFocusNode: node,
+              onArrowUp: () => moveUp(node),
+              onArrowDown: () => moveDown(node),
+              onArrowLeft: onArrowLeft,
+              onArrowRight: onArrowRight,
+              onCollapse: widget.onCollapseBiography,
+              style: style,
+            )
+          : Text(overview, style: style),
+    );
+  }
+
+  /// The season tabs over the episode rail, brought into view whole as focus
+  /// arrives. [clipLeft] keeps it from sliding over what sits to its left.
+  DetailPageSection stageEpisodes(
+    AggregatedItem item, {
+    required bool landscape,
+    VoidCallback? onLeftEdge,
+    bool clipLeft = false,
+  }) {
+    final node = pageNode('episodes');
+    final rail = episodesRail(
+      item,
+      node,
+      landscape: landscape,
+      // Held to a share of the screen's height rather than the width a full
+      // screen rail would give the stills.
+      maxHeight: landscape ? MediaQuery.sizeOf(context).height * 0.36 : null,
+      onLeftEdge: onLeftEdge,
+    );
+    return DetailPageSection(
+      node: node,
+      child: Builder(
+        builder: (section) => Focus(
+          canRequestFocus: false,
+          onFocusChange: (has) {
+            if (has) reveal(section);
+          },
+          child: clipLeft
+              ? ClipRect(clipper: _leftEdge, child: rail)
+              : rail,
+        ),
+      ),
+    );
+  }
+}
+
+/// Cuts off what a row beside the poster scrolls past its left edge, so it
+/// never slides over the poster and buttons.
+const _leftEdge = LineCellClipper(leading: true, trailing: false);
+
+class _StageDetailContentState extends StagePageState<StageDetailContent> {
+  // The D-pad stops in page order. The beside column comes first, then the
+  // full width rows under it. Rebuilt with the page, since which sections
+  // exist depends on what loaded.
+  List<FocusNode> _beside = const [];
+  List<FocusNode> _below = const [];
+  bool _landscape = true;
+
+  ItemDetailViewModel get _vm => widget.viewModel;
+
   /// Up from a circle goes to the button above it. Up from Play goes to the
   /// toolbar when it runs along the top, and stays put beside a sidebar,
   /// which Left already opens.
@@ -91,7 +341,7 @@ class _StageDetailContentState extends State<StageDetailContent>
     final play = widget.initialFocusNode;
     final from = lastActionFocus;
     if (from != null && from != play && from.context?.mounted == true) {
-      (_actionNeighbour(from, down: false) ?? play)?.requestFocus();
+      (actionNeighbor(from, down: false) ?? play)?.requestFocus();
       return;
     }
     if (navbarIsTop && NavigationLayout.focusNavbarNotifier.value != null) {
@@ -126,7 +376,11 @@ class _StageDetailContentState extends State<StageDetailContent>
       MediaQuery.sizeOf(context),
       landscape: landscape,
     );
-    final poster = _buildPoster(item, posterWidth);
+    final poster = posterFor(
+      item,
+      posterWidth,
+      key: const ValueKey('stage-poster'),
+    );
     final actions = _buildActions(landscape, posterWidth);
     final header = _buildHeader(item, landscape, sections, overview);
     final top = stageTopInset(context);
@@ -174,7 +428,10 @@ class _StageDetailContentState extends State<StageDetailContent>
                 ),
               ],
             ),
-            for (final s in below) ...[const SizedBox(height: 28), s.child],
+            for (final s in below) ...[
+              SizedBox(height: detailRowGap(landscape: true)),
+              s.child,
+            ],
           ],
         ),
       );
@@ -196,7 +453,7 @@ class _StageDetailContentState extends State<StageDetailContent>
             const SizedBox(height: 20),
             actions,
             for (final s in [...beside, ...below]) ...[
-              const SizedBox(height: 22),
+              SizedBox(height: detailRowGap(landscape: false)),
               s.child,
             ],
           ],
@@ -207,34 +464,10 @@ class _StageDetailContentState extends State<StageDetailContent>
     return Stack(
       fit: StackFit.expand,
       children: [
-        _buildBackdrop(item, landscape),
+        pageBackdrop(item, widget.backdropUrl, landscape: landscape),
         if (landscape) page else DetailHold(child: page),
       ],
     );
-  }
-
-  void _go(FocusNode? section) {
-    if (section == null) return;
-    final node = entryFor(section);
-    if (node.context?.mounted != true) return;
-    node.requestFocus();
-    // The episodes bring their whole section into view as focus arrives.
-    if (node == pageNode('episodes')) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = node.context;
-      if (!mounted || ctx == null || !ctx.mounted || offScreen(ctx) == 0) {
-        return;
-      }
-      // A card back in the middle of its row brings the row into view, so
-      // the row isn't pulled sideways.
-      Scrollable.ensureVisible(
-        node == section ? ctx : Scrollable.of(ctx).context,
-        alignment: 0.3,
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOut,
-        alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
-      );
-    });
   }
 
   void _toActions() {
@@ -246,52 +479,6 @@ class _StageDetailContentState extends State<StageDetailContent>
         curve: Curves.easeOut,
       );
     }
-  }
-
-  /// The button in the nearest row below or above [from]. Going down it's the
-  /// first one in that row, the way a row is read. Going up it's the one most
-  /// nearly over [from].
-  FocusNode? _actionNeighbour(FocusNode from, {required bool down}) {
-    final root = actionsKey.currentContext;
-    if (root == null || from.context?.mounted != true) return null;
-    final nodes = <FocusNode>{};
-    void visit(Element element) {
-      final widget = element.widget;
-      if (widget is Focus) {
-        final node = widget.focusNode;
-        if (node != null &&
-            node.canRequestFocus &&
-            !node.skipTraversal &&
-            node.context?.mounted == true) {
-          nodes.add(node);
-        }
-      }
-      element.visitChildren(visit);
-    }
-
-    (root as Element).visitChildren(visit);
-    final origin = from.rect;
-    final candidates = [
-      for (final node in nodes)
-        if (node != from &&
-            (down
-                ? node.rect.top >= origin.bottom - 1
-                : node.rect.bottom <= origin.top + 1))
-          node,
-    ];
-    if (candidates.isEmpty) return null;
-    double gap(FocusNode n) =>
-        down ? n.rect.top - origin.bottom : origin.top - n.rect.bottom;
-    final nearest = candidates.map(gap).reduce(math.min);
-    final row = candidates.where((n) => gap(n) - nearest < 4).toList();
-    row.sort(
-      (a, b) => down
-          ? a.rect.left.compareTo(b.rect.left)
-          : (a.rect.center.dx - origin.center.dx).abs().compareTo(
-              (b.rect.center.dx - origin.center.dx).abs(),
-            ),
-    );
-    return row.first;
   }
 
   /// The stops beside the poster that can take focus. The overview only has
@@ -320,175 +507,34 @@ class _StageDetailContentState extends State<StageDetailContent>
   void moveUp(FocusNode node) {
     final beside = _besideStops;
     final b = beside.indexOf(node);
-    if (b > 0) return _go(beside[b - 1]);
+    if (b > 0) return goTo(beside[b - 1]);
     if (b == 0) return _landscape && navbarIsTop ? toNavbar() : _toActions();
     final r = _below.indexOf(node);
-    if (r > 0) return _go(_below[r - 1]);
+    if (r > 0) return goTo(_below[r - 1]);
     if (r == 0) {
-      if (beside.isNotEmpty) return _go(beside.last);
+      if (beside.isNotEmpty) return goTo(beside.last);
       _toActions();
     }
   }
 
   @override
-  void moveDown(FocusNode node) => _go(_stopBelow(node));
-
-  Widget _buildBackdrop(AggregatedItem item, bool landscape) {
-    final own = ownBackdropUrl(item);
-    final amount = widget.prefs
-        .get(UserPreferences.detailsBackgroundBlurAmount)
-        .toDouble()
-        .clamp(0.0, 25.0);
-    // The page sits on the picture rather than beside it, so the darkening
-    // keeps a floor even with the slider at the bottom.
-    final alpha = 0.55 + (amount / 25.0) * 0.3;
-    final blur = GlassSettings.blursBackdrop && amount > 0;
-    final showImage = widget.prefs.get(UserPreferences.detailsBackdropEnabled);
-    final alignment = landscape ? Alignment.center : Alignment.topCenter;
-
-    return RepaintBoundary(
-      child: ValueListenableBuilder<String?>(
-        valueListenable: widget.backdropUrl,
-        builder: (context, value, _) {
-          final url = value ?? own;
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              ColoredBox(color: AppColorScheme.background),
-              if (showImage && url != null && url.isNotEmpty)
-                DetailBackdropFit(
-                  prefs: widget.prefs,
-                  child: FullscreenBackdropSwitcher(
-                    imageUrl: url,
-                    duration: const Duration(milliseconds: 350),
-                    alignment: alignment,
-                    imageBuilder: blur
-                        ? (imageUrl) => BoundedNetworkImage(
-                            imageUrl: imageUrl,
-                            alignment: alignment,
-                            sourceAspectRatio: 16 / 9,
-                            maxWidth: ArtworkDecode.maxSourceWidth,
-                            blurSigma: GlassSettings.capSigma(amount),
-                            priority: ImageFetchPriority.high,
-                          )
-                        : null,
-                  ),
-                ),
-              ColoredBox(
-                color: AppColorScheme.scrim.withValues(alpha: alpha),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  /// An episode's still is wide, so it keeps its own shape instead of being
-  /// cropped into a poster.
-  Widget _buildPoster(AggregatedItem item, double width) {
-    // With series thumbnails on, an episode keeps its still out of sight and
-    // shows its show's poster, with the episode's own progress on it.
-    final seriesId = item.seriesId;
-    final seriesTag = item.seriesPrimaryImageTag;
-    final spoilerFree =
-        item.type == 'Episode' &&
-        widget.prefs.effectiveDetailUseSeriesThumbnails &&
-        seriesId != null &&
-        seriesTag != null;
-    final shown = spoilerFree
-        ? AggregatedItem(
-            id: seriesId,
-            serverId: item.serverId,
-            rawData: {
-              'Type': 'Series',
-              'ImageTags': {'Primary': seriesTag},
-              'UserData': item.rawData['UserData'],
-            },
-          )
-        : item;
-    final wide =
-        !spoilerFree && (item.type == 'Episode' || item.type == 'Video');
-    return DetailPosterImage(
-      key: const ValueKey('stage-poster'),
-      item: shown,
-      imageApi: _vm.imageApi,
-      size: Size(width, wide ? width * 9 / 16 : width * 1.5),
-    );
-  }
+  void moveDown(FocusNode node) => goTo(_stopBelow(node));
 
   Widget _buildActions(bool landscape, double columnWidth) {
-    // On a desktop or TV the row beside the poster fits as many circles as
-    // the column holds at the current scale, up to the button limit. Phones
-    // and narrow windows are capped at five.
-    final kidsMode = widget.prefs.get(UserPreferences.kidsModeEnabled);
-    final prefLimit = widget.prefs.get(UserPreferences.detailButtonsMaxVisible);
-    final limit = prefLimit > 0 ? prefLimit + 1 : null;
-    final measured = landscape && !detailIsCompact(context);
-    final int? maxVisible = kidsMode
-        ? 4
-        : (measured ? limit : math.min(limit ?? 5, 5));
-
     // Down from the buttons skips the column beside them on a TV, since that
     // column is reached by going right.
     FocusNode? down() => landscape
         ? (_below.firstOrNull ?? _besideStops.firstOrNull)
         : (_besideStops.firstOrNull ?? _below.firstOrNull);
-    // The row treats Play and the circles as one line, but here the circles
-    // sit under Play, so Down tries the button below before leaving the row.
-    final downProxy = pageNode('actions-down');
-
-    final buttons = DetailActionButtons(
-      key: actionsKey,
-      viewModel: _vm,
-      itemId: _vm.item?.id,
-      selectedMediaSourceId: widget.selectedMediaSourceId,
-      onSelectedMediaSourceChanged: widget.onSelectedMediaSourceChanged,
-      tvPlayFocusNode: widget.initialFocusNode,
-      upTarget: actionsUpProxy,
-      downTarget: downProxy,
-      onRequestFocus: (target) {
-        if (target != downProxy) {
-          _go(target);
-          return KeyEventResult.handled;
-        }
-        final from = FocusManager.instance.primaryFocus;
-        final below = from == null ? null : _actionNeighbour(from, down: true);
-        if (below != null) {
-          below.requestFocus();
-        } else {
-          _go(down());
-        }
-        return KeyEventResult.handled;
-      },
-      onArrowRightAtEnd: landscape && _beside.isNotEmpty
-          ? () => _go(_besideStops.firstOrNull)
-          : null,
-      autoPlay: widget.autoPlay,
-      modernStyle: true,
+    return stageActions(
+      landscape: landscape,
       fullWidthPrimary: true,
       rowMaxWidth: landscape ? columnWidth : null,
-      overflowAsMenu: !kidsMode,
-      maxVisibleButtonsOverride: maxVisible,
-      capsAll: true,
-      actionsExpanded: widget.actionsExpanded,
-      onActionsExpandedChanged: widget.onActionsExpandedChanged,
-      omitTrackButtons: true,
-      omitDownloads: true,
-      labelsUnderCircles: landscape,
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Focus(
-          focusNode: actionsUpProxy,
-          onFocusChange: _onUpProxyFocus,
-          child: const SizedBox.shrink(),
-        ),
-        buttons,
-      ],
+      onUpProxyFocus: _onUpProxyFocus,
+      downOut: () => goTo(down()),
+      onArrowRightAtEnd: landscape && _beside.isNotEmpty
+          ? () => goTo(_besideStops.firstOrNull)
+          : null,
     );
   }
 
@@ -497,170 +543,26 @@ class _StageDetailContentState extends State<StageDetailContent>
     bool landscape,
     DetailSectionVisibility sections,
     String? overview,
-  ) {
-    final textTheme = Theme.of(context).textTheme;
-    final muted = AppColorScheme.onBackground.withValues(alpha: 0.82);
-    final selectedSource = selectedMediaSourceForItem(
-      item,
-      widget.selectedMediaSourceId,
-    );
-    final ratings = RatingsRow.forDetailScreen(
-      item: item,
-      extraRatings: _vm.ratings,
-      prefs: widget.prefs,
-    );
-    final overviewStyle = textTheme.bodyMedium?.copyWith(
-      color: muted,
-      height: 1.5,
-    );
-    final tagline = sections.shows(DetailSection.tagline) ? item.tagline : null;
-    final downloads = seerrItemDownloads(_vm);
-
-    return Column(
-      key: const ValueKey('stage-header'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _buildBranding(item, landscape, sections),
-        const SizedBox(height: 10),
-        DetailMetadataRow(
-          item: item,
-          selectedMediaSource: selectedSource,
-          episodes: _vm.episodes,
-          upcomingEpisode: _vm.upcomingEpisode,
-          seerrStatus: seerrItemStatus(_vm),
-        ),
-        IncompleteRecordingDetailLine(itemId: item.id),
-        if (ratings != null) ...[const SizedBox(height: 10), ratings],
-        if (tagline != null && tagline.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text(
-            tagline,
-            style: textTheme.bodyLarge?.copyWith(
-              color: muted,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
-        ],
-        if (overview != null) ...[
-          const SizedBox(height: 12),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 860),
-            child: landscape
-                ? ExpandableBiography(
-                    text: overview,
-                    toggleFocusNode: pageNode('overview'),
-                    onArrowUp: () => moveUp(pageNode('overview')),
-                    onArrowDown: () => moveDown(pageNode('overview')),
-                    onArrowLeft: _toActions,
-                    onCollapse: widget.onCollapseBiography,
-                    style: overviewStyle,
-                  )
-                : Text(overview, style: overviewStyle),
-          ),
-        ],
-        if (downloads != null) ...[
-          const SizedBox(height: 12),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: SeerrItemDownloadBars(state: downloads),
-          ),
-        ],
-      ],
-    );
-  }
-
-  /// The logo where the title would go, or the name when there's no logo. A
-  /// season or an episode names its show above its own title.
-  Widget _buildBranding(
-    AggregatedItem item,
-    bool landscape,
-    DetailSectionVisibility sections,
-  ) {
-    final partOfShow = item.type == 'Episode' || item.type == 'Season';
-    final logoTag = sections.shows(DetailSection.logo)
-        ? item.logoImageTag ?? (partOfShow ? item.seriesLogoImageTag : null)
-        : null;
-    final logoId = logoTag == null
-        ? null
-        : (item.logoImageTag != null ? item.id : item.seriesId);
-    final size = MediaQuery.sizeOf(context);
-    final titleStyle = TextStyle(
-      color: AppColorScheme.onBackground,
-      fontWeight: FontWeight.w700,
-      fontSize: landscape ? 38 : 28,
-      height: 1.1,
-    );
-
-    final showName = partOfShow ? (item.seriesName ?? item.name) : item.name;
-    final hasLogo = logoTag != null && logoId != null && logoId.isNotEmpty;
-    final origSubtitle = detailOriginalTitleLine(
-      widget.prefs,
-      item,
-      title: showName,
-      hasLogo: hasLogo,
-    );
-    // The logo's box is sized ahead of it, so the text under it stays put
-    // when it loads.
-    final logoHeight = landscape ? math.min(110.0, size.height * 0.16) : 90.0;
-    final Widget mark = hasLogo
-        ? SizedBox(
-            height: logoHeight,
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: LogoView(
-                imageUrl: _vm.imageApi.getLogoImageUrl(
-                  logoId,
-                  maxWidth: 700,
-                  tag: logoTag,
-                ),
-                maxWidth: landscape ? 360 : 240,
-                maxHeight: logoHeight,
+  ) => Column(
+    key: const ValueKey('stage-header'),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      brandingFor(item, landscape: landscape, sections: sections),
+      const SizedBox(height: 10),
+      ...stageInfo(
+        item,
+        sections,
+        overview: overview == null
+            ? null
+            : stageOverview(
+                overview,
+                landscape: landscape,
+                onArrowLeft: _toActions,
               ),
-            ),
-          )
-        : Text(
-            detailHeading(widget.prefs, item, title: showName),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: titleStyle,
-          );
-
-    if (!partOfShow) {
-      if (origSubtitle == null) return mark;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          mark,
-          const SizedBox(height: 4),
-          OriginalTitleSubtitle(
-            text: origSubtitle,
-            fontSize: landscape ? 16 : 14,
-          ),
-        ],
-      );
-    }
-
-    final number = item.type == 'Episode' ? episodeNumber(item) : null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        mark,
-        const SizedBox(height: 8),
-        Text(
-          [?number, item.name].join(' · '),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: titleStyle.copyWith(
-            fontSize: landscape ? 26 : 22,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
 
   /// What sits beside the poster on a TV: the track pickers, the people and
   /// studios behind a film, and the seasons or episodes of a show.
@@ -682,20 +584,27 @@ class _StageDetailContentState extends State<StageDetailContent>
         out.add(
           DetailPageSection(
             node: node,
-            child: ClipRect(clipper: const _LeftEdgeClipper(), child: row),
+            child: ClipRect(clipper: _leftEdge, child: row),
           ),
         );
       }
     } else if (const {'Series', 'Season'}.contains(item.type)) {
-      out.add(_episodesSection(item, besidePoster: true));
+      out.add(
+        stageEpisodes(
+          item,
+          landscape: _landscape,
+          onLeftEdge: _landscape ? _toActions : null,
+          clipLeft: true,
+        ),
+      );
     }
 
     return out;
   }
 
   /// The full width rows under the poster: an episode's run of episodes, a
-  /// collection's own titles, the cast, extras, the collections the title
-  /// belongs to, more like it and Seerr's rows.
+  /// collection's own titles, the cast, extras, chapters, the collections the
+  /// title belongs to, more like it and Seerr's rows.
   List<DetailPageSection> _belowSections(
     AggregatedItem item,
     DetailSectionVisibility sections,
@@ -708,7 +617,7 @@ class _StageDetailContentState extends State<StageDetailContent>
     if (item.type == 'Episode' &&
         !_vm.isSeerrOnly &&
         sections.shows(DetailSection.moreEpisodes)) {
-      out.add(_episodesSection(item, besidePoster: false));
+      out.add(stageEpisodes(item, landscape: _landscape, clipLeft: true));
     }
 
     out.addAll(collectionRows(l10n));
@@ -720,52 +629,4 @@ class _StageDetailContentState extends State<StageDetailContent>
     out.addAll(seerrSections(sections, l10n));
     return out;
   }
-
-  /// The season tabs over the episode rail. Beside the poster, Left off its
-  /// first tab or episode goes back to the buttons.
-  DetailPageSection _episodesSection(
-    AggregatedItem item, {
-    required bool besidePoster,
-  }) {
-    final node = pageNode('episodes');
-    return DetailPageSection(
-      node: node,
-      child: Builder(
-        builder: (section) => Focus(
-          canRequestFocus: false,
-          onFocusChange: (has) {
-            if (has) reveal(section);
-          },
-          child: ClipRect(
-            clipper: const _LeftEdgeClipper(),
-            child: episodesRail(
-              item,
-              node,
-              landscape: _landscape,
-              // Held to a share of the screen's height rather than the
-              // width a full screen rail would give the stills.
-              maxHeight: _landscape
-                  ? MediaQuery.sizeOf(context).height * 0.36
-                  : null,
-              onLeftEdge: _landscape && besidePoster ? _toActions : null,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Cuts off what a row beside the poster scrolls past its left edge, so it
-/// never slides over the poster and buttons. Every other side is left open,
-/// with a little room on the left too, so a focused card can still grow.
-class _LeftEdgeClipper extends CustomClipper<Rect> {
-  const _LeftEdgeClipper();
-
-  @override
-  Rect getClip(Size size) =>
-      Rect.fromLTRB(-16, -size.height, size.width + 2000, size.height * 2);
-
-  @override
-  bool shouldReclip(_LeftEdgeClipper oldClipper) => false;
 }

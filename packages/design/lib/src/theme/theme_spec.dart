@@ -513,6 +513,10 @@ class ThemeSpec {
   /// The theme's `layout` object as written, scopes and keys unchecked.
   final Map<String, dynamic>? layout;
 
+  /// The theme's `screens` object as written: a layout tree per screen and
+  /// form factor. The app checks each tree against its own blocks.
+  final Map<String, dynamic>? screens;
+
   /// The JSON this spec was parsed from, unknown keys included, so a re-save
   /// keeps fields this client doesn't read. `null` for specs built in code.
   final Map<String, dynamic>? sourceJson;
@@ -540,6 +544,7 @@ class ThemeSpec {
     this.cardFocusScale,
     this.cardFocusEffect = ThemeCardFocusEffect.ring,
     this.layout,
+    this.screens,
     this.sourceJson,
   }) : navSurface = navSurface ??
             (transparentNavbarSurface
@@ -583,6 +588,7 @@ class ThemeSpec {
         cardFocusScale: cardFocusScale,
         cardFocusEffect: cardFocusEffect,
         layout: layout,
+        screens: screens,
         sourceJson: sourceJson,
       );
 
@@ -630,6 +636,7 @@ class ThemeSpec {
     final focusScale = card is Map ? card['focusScale'] : null;
     final focusEffect = card is Map ? card['focusEffect'] : null;
     final layout = json['layout'];
+    final screens = json['screens'];
     return ThemeSpec(
       id: id,
       displayName: displayName,
@@ -664,6 +671,7 @@ class ThemeSpec {
           ? ThemeCardFocusEffect.glow
           : ThemeCardFocusEffect.ring,
       layout: layout is Map ? layout.cast<String, dynamic>() : null,
+      screens: screens is Map ? screens.cast<String, dynamic>() : null,
       sourceJson: json,
     );
   }
@@ -695,6 +703,7 @@ class ThemeSpec {
               'focusEffect': cardFocusEffect.name,
           },
         if (layout != null) 'layout': layout,
+        if (screens != null) 'screens': screens,
         'colors': colors.toJson(),
         'borders': borders.toJson(),
         'semantic': semantic.toJson(),

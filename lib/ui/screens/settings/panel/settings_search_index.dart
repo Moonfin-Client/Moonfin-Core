@@ -123,7 +123,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
   required VoidCallback openThemeEditor,
 }) {
   final prefs = GetIt.instance<UserPreferences>();
-  final detailStyle = prefs.get(UserPreferences.detailScreenStyle);
+  final detailStyle = detailSettingsStyle(prefs);
   final seerrAvailable = GetIt.instance<PluginSyncService>().seerrAvailable;
   final tmdbAvailable = GetIt.instance<PluginSyncService>().tmdbAvailable;
   final pluginAvailable = GetIt.instance<PluginSyncService>().pluginAvailable;
@@ -834,6 +834,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         l10n.detailUseSeriesThumbnails,
         subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
         keywords: ['spoiler', 'thumbnails', 'series artwork'],
+      ),
+    if (detailStyle == DetailScreenStyle.minimalist)
+      details.leaf(
+        'pref_minimalist_episode_details',
+        l10n.minimalistEpisodeDetails,
+        subtitle: l10n.minimalistEpisodeDetailsSubtitle,
+        keywords: ['episodes', 'description', 'runtime', 'progress'],
       ),
     details.leaf(
       'pref_recommendation_system_source',

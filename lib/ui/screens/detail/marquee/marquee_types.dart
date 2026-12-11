@@ -24,7 +24,9 @@ List<MarqueeTab> marqueeTabsFor(String? type, {bool seerrOnly = false}) {
     return const [MarqueeTab.main, MarqueeTab.similar, MarqueeTab.details];
   }
   return switch (type) {
-    'Movie' || 'Video' || 'MusicVideo' => const [
+    // A season or an episode opened to play stays its own page rather than
+    // its show's, so it gets a title's tabs.
+    'Movie' || 'Video' || 'MusicVideo' || 'Season' || 'Episode' => const [
       MarqueeTab.main,
       MarqueeTab.extras,
       MarqueeTab.similar,

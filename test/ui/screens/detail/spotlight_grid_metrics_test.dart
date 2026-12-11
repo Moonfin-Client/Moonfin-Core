@@ -2,7 +2,6 @@
 // numbers so a layout tweak in one grid can't silently shift the others.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/ui/screens/detail/spotlight/widgets/spotlight_modal_grids.dart';
-import 'package:moonfin/ui/widgets/media_card.dart';
 
 void main() {
   test('a 1000px poster grid fits six 156px columns', () {
@@ -64,28 +63,5 @@ void main() {
       maxCellWidth: 300,
     );
     expect(metrics.cellWidth, 300);
-  });
-
-  test('focus expansion widens the gaps to the card focus gap', () {
-    final metrics = spotlightGridMetrics(
-      maxWidth: 1000,
-      desiredWidth: 150,
-      minColumns: 2,
-      maxColumns: 7,
-      maxCellWidth: 300,
-      focusExpansion: true,
-    );
-    expect(metrics.columns, 6);
-    // The first pass at the minimum gap gives 156px cells; the gap is then
-    // sized off that width and the cells re-measured against it.
-    expect(metrics.spacing, MediaCard.focusGap(156, minimum: 12));
-    expect(
-      metrics.cellWidth,
-      ((1000 - metrics.spacing * 5) / 6).floorToDouble(),
-    );
-    expect(
-      metrics.runSpacing,
-      MediaCard.focusGap(metrics.cellWidth / (2 / 3), minimum: 16),
-    );
   });
 }

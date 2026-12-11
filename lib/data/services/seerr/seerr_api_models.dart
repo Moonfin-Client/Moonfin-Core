@@ -435,6 +435,7 @@ class SeerrMovieDetails {
   final List<SeerrVideo> relatedVideos;
   final SeerrCollectionRef? collection;
   final List<SeerrWatchRegion> watchProviders;
+  final List<SeerrStudio> productionCompanies;
 
   const SeerrMovieDetails({
     required this.id,
@@ -462,6 +463,7 @@ class SeerrMovieDetails {
     this.relatedVideos = const [],
     this.collection,
     this.watchProviders = const [],
+    this.productionCompanies = const [],
   });
 
   factory SeerrMovieDetails.fromJson(Map<String, dynamic> json) =>

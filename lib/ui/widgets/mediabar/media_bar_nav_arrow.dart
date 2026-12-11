@@ -12,8 +12,7 @@ List<Widget> mediaBarNavArrows(
   double bottomInset = 0,
 }) {
   final isRtl = Directionality.of(context) == TextDirection.rtl;
-  final previous = _NavArrow(icon: Icons.chevron_left, onTap: onPrevious);
-  final next = _NavArrow(icon: Icons.chevron_right, onTap: onNext);
+  final (previous, next) = _arrows(onPrevious, onNext);
   return [
     Positioned(
       left: leftInset,
@@ -29,6 +28,38 @@ List<Widget> mediaBarNavArrows(
     ),
   ];
 }
+
+/// The previous and next arrows, one at each side of the space they get, or
+/// side by side for [pair].
+class MediaBarTreeArrows extends StatelessWidget {
+  const MediaBarTreeArrows({
+    super.key,
+    required this.pair,
+    required this.onPrevious,
+    required this.onNext,
+  });
+
+  final bool pair;
+  final VoidCallback? onPrevious;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final (previous, next) = _arrows(onPrevious, onNext);
+    return Row(
+      mainAxisSize: pair ? MainAxisSize.min : MainAxisSize.max,
+      mainAxisAlignment: pair
+          ? MainAxisAlignment.start
+          : MainAxisAlignment.spaceBetween,
+      children: [previous, next],
+    );
+  }
+}
+
+(Widget, Widget) _arrows(VoidCallback? onPrevious, VoidCallback onNext) => (
+  _NavArrow(icon: Icons.chevron_left, onTap: onPrevious),
+  _NavArrow(icon: Icons.chevron_right, onTap: onNext),
+);
 
 class _NavArrow extends StatelessWidget {
   final IconData icon;

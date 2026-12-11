@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,6 +23,7 @@ import 'package:moonfin/preference/preference_constants.dart'
     show DetailScreenStyle, NavbarPosition;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
+import 'package:moonfin/ui/screens/detail/layout/layout_detail_content.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
@@ -100,6 +103,42 @@ const _movie = {
     'PlaybackPositionTicks': 0,
   },
 };
+
+/// A movie with people, studios and an overview long enough to open up, so
+/// a layout tree has blocks besides the buttons to move between.
+final _fullMovie = {
+  ..._movie,
+  'Overview': List.filled(
+    12,
+    'Somebody goes somewhere and something happens on the way back.',
+  ).join(' '),
+  'Studios': [
+    {'Name': 'A Studio', 'Id': 'studio-1'},
+  ],
+  'People': [
+    {'Name': 'A Director', 'Id': 'p-d', 'Type': 'Director'},
+    {'Name': 'A Writer', 'Id': 'p-w', 'Type': 'Writer'},
+    for (var i = 0; i < 8; i++)
+      {'Name': 'Actor $i', 'Id': 'p-$i', 'Type': 'Actor', 'Role': 'Role $i'},
+  ],
+};
+
+/// The shared fixture's details trees, by scope.
+Map<String, dynamic> _fixtureTrees() =>
+    (jsonDecode(
+          File(
+            'packages/design/test/fixtures/themes/good/fixture_v2_screens.theme.json',
+          ).readAsStringSync(),
+        ) as Map<String, dynamic>)['screens']['details']
+        as Map<String, dynamic>;
+
+/// [themeId] with [tree] as its TV details tree.
+ThemeSpec _withTree(String themeId, Object tree) => ThemeSpec.fromJson({
+  ...ThemeRegistry.resolveById(themeId).toStoredJson(),
+  'screens': {
+    'details': {'tv': tree},
+  },
+});
 
 /// What each style hands to Modern instead of drawing, per
 /// detail_layout_metrics.dart.
@@ -190,11 +229,19 @@ void main() {
     DetailScreenStyle style, {
     Map<String, dynamic> item = _movie,
     Duration wait = const Duration(seconds: 3),
+    ThemeSpec? spec,
+    NavbarPosition navbar = NavbarPosition.top,
   }) async {
     useTvView(tester);
-    ThemeRegistry.setActiveById(themeId);
+    if (spec != null) {
+      ThemeRegistry.setActiveSpec(spec);
+      addTearDown(() => ThemeRegistry.setActiveById(ThemeRegistry.moonfinId));
+    } else {
+      ThemeRegistry.setActiveById(themeId);
+    }
+    await prefs.set(UserPreferences.themeScreenLayouts, spec != null);
     itemsApi.item = item;
-    await prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+    await prefs.set(UserPreferences.navbarPosition, navbar);
     await prefs.set(UserPreferences.detailScreenStyle, style);
     // Quick Look swaps itself for the full page through the router, at the
     // same address with full=true.
@@ -277,6 +324,82 @@ void main() {
       });
     }
   }
+
+  // A theme's tree lays the page out from Stage's parts, and focus moves
+  // between them by the tree.
+  final trees = _fixtureTrees();
+  for (final scope in ['global', 'tv', 'desktop']) {
+    for (final themeId
+        in scope == 'tv'
+            ? ThemeRegistry.builtInIds
+            : [ThemeRegistry.moonfinId]) {
+      testWidgets('the fixture $scope tree under $themeId', (tester) async {
+        await pumpDetails(
+          tester,
+          themeId,
+          DetailScreenStyle.classic,
+          item: _fullMovie,
+          spec: _withTree(themeId, trees[scope] as Object),
+        );
+        expect(find.byType(LayoutDetailContent), findsOneWidget);
+        await crawl(tester);
+      });
+    }
+  }
+
+  testWidgets('a show in the fixture tv tree has its people and studios', (
+    tester,
+  ) async {
+    await pumpDetails(
+      tester,
+      ThemeRegistry.moonfinId,
+      DetailScreenStyle.stage,
+      item: {..._fullMovie, 'Type': 'Series'},
+      spec: _withTree(ThemeRegistry.moonfinId, trees['tv'] as Object),
+    );
+    expect(find.byType(DetailMetadataSection), findsOneWidget);
+    await crawl(tester);
+  });
+
+  testWidgets('the fixture tv tree beside a sidebar', (tester) async {
+    await pumpDetails(
+      tester,
+      ThemeRegistry.moonfinId,
+      DetailScreenStyle.stage,
+      item: _fullMovie,
+      spec: _withTree(ThemeRegistry.moonfinId, trees['tv'] as Object),
+      navbar: NavbarPosition.left,
+    );
+    await crawl(tester);
+  });
+
+  testWidgets('Back leaves a tree page', (tester) async {
+    await pumpDetails(
+      tester,
+      ThemeRegistry.moonfinId,
+      DetailScreenStyle.classic,
+      item: _fullMovie,
+      spec: _withTree(ThemeRegistry.moonfinId, trees['tv'] as Object),
+    );
+    await expectBackPops(
+      tester,
+      find.byType(ItemDetailScreen),
+      from: FocusManager.instance.primaryFocus,
+    );
+  });
+
+  testWidgets('without the switch the picked style draws', (tester) async {
+    await pumpDetails(
+      tester,
+      ThemeRegistry.moonfinId,
+      DetailScreenStyle.classic,
+      item: _fullMovie,
+      spec: _withTree(ThemeRegistry.moonfinId, trees['tv'] as Object),
+    );
+    await prefs.set(UserPreferences.themeScreenLayouts, false);
+    await tester.pump();
+    expect(find.byType(LayoutDetailContent), findsNothing);
+  });
 
   // The page asks for Play's focus until it lands. An arrow pressed the
   // moment it has landed isn't pulled back to Play. Right from Stage's Play

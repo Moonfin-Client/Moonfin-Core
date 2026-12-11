@@ -16,11 +16,12 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/detail_section_layout.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/preference_constants.dart'
-    show DesktopUiScale;
+    show DesktopUiScale, DetailScreenStyle;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
+import 'package:moonfin/ui/screens/detail/detail_screen_picker.dart';
+import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:moonfin/ui/screens/detail/kids/kids_detail_content.dart';
-import 'package:moonfin/ui/screens/detail/minimalist/minimalist_detail_content.dart';
 import 'package:moonfin/ui/screens/detail/modern/modern_detail_content.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/ui/widgets/focus/hub_focus_memory.dart';
@@ -206,14 +207,27 @@ void main() {
                       onSelectedMediaSourceChanged: (_) {},
                       initialFocusNode: keepWatching,
                     )
-                  : MinimalistDetailContent(
-                      viewModel: vm,
-                      prefs: prefs,
-                      backdropUrl: ValueNotifier<String?>(null),
-                      selectedMediaSourceId: null,
-                      onSelectedMediaSourceChanged: (_) {},
-                      actionsExpanded: false,
-                      onActionsExpandedChanged: (_) {},
+                  // Through the picker, which hands what Minimalist doesn't
+                  // draw to Spotlight or Modern.
+                  : buildDetailContent(
+                      pickDetailScreen(
+                        type: vm.item?.type,
+                        style: DetailScreenStyle.minimalist,
+                      ),
+                      DetailContentArgs(
+                        viewModel: vm,
+                        prefs: prefs,
+                        backdropUrl: ValueNotifier<String?>(null),
+                        onSelectedMediaSourceChanged: (_) {},
+                        autoPlay: false,
+                        actionsExpanded: false,
+                        onActionsExpandedChanged: (_) {},
+                        onBackdropItemFocused: (_) {},
+                        onPlayFromChapter: (_) {},
+                        onToggleNavbar: (_) {},
+                        onCollapseBiography: () {},
+                        onOpenFullPage: () {},
+                      ),
                     ),
             ),
           ),

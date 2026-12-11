@@ -130,6 +130,7 @@ import 'subtitle_settings_screen.dart';
 import '../../../preference/detail_metadata_layout.dart';
 import '../../../preference/detail_section_layout.dart';
 import '../detail/detail_buttons.dart';
+import '../detail/layout/detail_layout.dart';
 import '../detail/playlist_sort_filter_bar.dart';
 import '../playback/osd_buttons.dart';
 import '../watch_party/watch_together_route.dart';

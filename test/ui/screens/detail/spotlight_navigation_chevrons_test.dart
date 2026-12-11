@@ -156,6 +156,7 @@ void main() {
         rawData: {'Id': 'feat-1', 'Name': 'Feature 1', 'Type': 'SpecialFeature'},
       ),
     ]);
+    when(() => vm.extras).thenReturn(vm.features);
     when(() => vm.similar).thenReturn([
       AggregatedItem(
         id: 'sim-1',

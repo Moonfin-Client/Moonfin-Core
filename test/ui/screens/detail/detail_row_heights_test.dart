@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/screens/detail/detail_layout_metrics.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:moonfin/ui/widgets/media_card.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -137,7 +138,7 @@ void main() {
       ),
     };
 
-    expect(insets.values.toSet(), {4.0}, reason: '$insets');
+    expect(insets.values.toSet(), {detailRowRingRoom}, reason: '$insets');
   });
 
   AggregatedItem extra(String id, String type, {bool withSubtitle = true}) =>
@@ -226,5 +227,61 @@ void main() {
     ], textScale: 1.3);
     expect(slack, closeTo(4, 0.01));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a guest appearance shows its show, episode and overview', (
+    tester,
+  ) async {
+    final episode = AggregatedItem(
+      id: 'e1',
+      serverId: 's1',
+      rawData: const {
+        'Id': 'e1',
+        'Name': 'Pilot',
+        'Type': 'Episode',
+        'SeriesName': 'The Show',
+        'ParentIndexNumber': 1,
+        'IndexNumber': 2,
+        'Overview': '<p>A long day &amp; night.</p>',
+        'ImageTags': {'Primary': 'tag1'},
+      },
+    );
+    Future<double> rowHeight() async {
+      await pump(
+        tester,
+        KeyedSubtree(
+          key: UniqueKey(),
+          child: FilmographyRow(
+            items: [episode],
+            imageApi: imageApi,
+            prefs: prefs,
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      return tester.getSize(find.byType(FilmographyRow)).height;
+    }
+
+    final withOverview = await rowHeight();
+    expect(find.text('The Show'), findsOneWidget);
+    expect(find.text('S1:E2 - Pilot'), findsOneWidget);
+    expect(find.text('A long day & night.'), findsOneWidget);
+    final lowestText = find
+        .descendant(of: find.byType(FilmographyRow), matching: find.byType(Text))
+        .evaluate()
+        .map((e) {
+          final box = e.renderObject! as RenderBox;
+          return box.localToGlobal(Offset(0, box.size.height)).dy;
+        })
+        .reduce((a, b) => a > b ? a : b);
+    expect(
+      lowestText,
+      lessThanOrEqualTo(tester.getBottomLeft(find.byType(FilmographyRow)).dy),
+    );
+
+    await prefs.set(UserPreferences.hideDetailsMediaDescriptionEpisode, true);
+    final hidden = await rowHeight();
+    expect(find.text('A long day & night.'), findsNothing);
+    expect(hidden, lessThan(withOverview));
   });
 }

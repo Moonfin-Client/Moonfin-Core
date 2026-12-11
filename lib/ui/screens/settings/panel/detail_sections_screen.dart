@@ -34,10 +34,15 @@ class _DetailSectionsScreen extends StatelessWidget {
           body: ListenableBuilder(
             listenable: prefs,
             builder: (context, _) {
-              final style = prefs.get(UserPreferences.detailScreenStyle);
+              final style = detailSettingsStyle(prefs);
               final musicOnAnyServer = musicOnAnySignedInServer();
               final offered = DetailSection.values
-                  .where((s) => s.isOffered && s.isAvailableIn(style))
+                  .where(
+                    (s) =>
+                        s.isOffered &&
+                        (s.isAvailableIn(style) ||
+                            detailSectionInTree(s, prefs)),
+                  )
                   // Lyrics belong to songs: not offered when no signed-in
                   // server has music (all Silo, say).
                   .where((s) => s != DetailSection.lyrics || musicOnAnyServer)

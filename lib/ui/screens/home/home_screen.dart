@@ -81,6 +81,7 @@ import '../../widgets/library_row.dart';
 import '../../widgets/media_bar.dart';
 import '../../widgets/mediabar/banner_media_bar.dart';
 import '../../widgets/mediabar/makd_classic.dart';
+import '../../widgets/mediabar/media_bar_layout.dart';
 import '../../widgets/image_source.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/merged_copy_picker.dart';
@@ -2719,6 +2720,10 @@ class _ContentRowsState extends State<_ContentRows>
     final screenHeight = size.height;
     final screenWidth = size.width;
 
+    if (activeMediaBarLayout(widget.prefs)?.height case final share?) {
+      return screenHeight * share;
+    }
+
     if (_isBannerMode()) {
       if (PlatformDetection.isTV) return 320.0;
       if (!PlatformDetection.useMobileUi) return 240.0;
@@ -2738,9 +2743,7 @@ class _ContentRowsState extends State<_ContentRows>
       return screenHeight;
     }
 
-    final mediaBarMode = UserPreferences.normalizeMediaBarMode(
-      widget.prefs.effectiveMediaBarMode,
-    );
+    final mediaBarMode = drawnMediaBarMode(widget.prefs, effective: true);
     if (mediaBarMode == UserPreferences.mediaBarModeMakd) {
       return screenHeight;
     }
@@ -2750,12 +2753,17 @@ class _ContentRowsState extends State<_ContentRows>
 
   /// The media bar's slot in the list. A peeking first row starts higher up,
   /// over the bottom of the bar.
-  double _mediaBarExtent() => _rowPeek > 0
-      ? MediaQuery.sizeOf(context).height - _rowPeek
-      : _mediaBarHeight();
+  double _mediaBarExtent() =>
+      _rowPeek > 0 ? _peekedBarHeight() - _rowPeek : _mediaBarHeight();
+
+  /// How tall the bar draws under a peeking row: the whole screen, or the
+  /// height a theme's tree gives it.
+  double _peekedBarHeight() =>
+      (activeMediaBarLayout(widget.prefs)?.height ?? 1) *
+      MediaQuery.sizeOf(context).height;
 
   /// Places the middle of the first row's artwork on the bottom edge of the
-  /// screen when Peek Home Rows is on. MakD off TV starts the rows at 65%
+  /// bar when Peek Home Rows is on. MakD off TV starts the rows at 65%
   /// instead, and phones only peek under MakD.
   void _computeRowPeek(
     List<HomeRow> rows,
@@ -2765,10 +2773,8 @@ class _ContentRowsState extends State<_ContentRows>
     _rowPeek = 0;
     _rowPeekCover = 0;
     final prefs = widget.prefs;
-    final mode = prefs.effectiveMediaBarMode;
-    final makd =
-        UserPreferences.normalizeMediaBarMode(mode) ==
-        UserPreferences.mediaBarModeMakd;
+    final mode = drawnMediaBarMode(prefs, effective: true);
+    final makd = mode == UserPreferences.mediaBarModeMakd;
     // Phones have no Peek Home Rows setting, and MakD's first row always peeks
     // there.
     final peeks = PlatformDetection.useMobileUi
@@ -2888,24 +2894,18 @@ class _ContentRowsState extends State<_ContentRows>
   }
 
   bool _isBookshelfMode() {
-    final mode = UserPreferences.normalizeMediaBarMode(
-      widget.prefs.effectiveMediaBarMode,
-    );
+    final mode = drawnMediaBarMode(widget.prefs, effective: true);
     return mode == UserPreferences.mediaBarModeBookshelf ||
         mode == UserPreferences.mediaBarModeGallery;
   }
 
   bool _isBannerMode() {
-    final mode = UserPreferences.normalizeMediaBarMode(
-      widget.prefs.effectiveMediaBarMode,
-    );
+    final mode = drawnMediaBarMode(widget.prefs, effective: true);
     return mode == UserPreferences.mediaBarModeBanner;
   }
 
   bool _isAyaMode() {
-    final mode = UserPreferences.normalizeMediaBarMode(
-      widget.prefs.effectiveMediaBarMode,
-    );
+    final mode = drawnMediaBarMode(widget.prefs, effective: true);
     return mode == UserPreferences.mediaBarModeAya;
   }
 
@@ -5086,9 +5086,7 @@ class _ContentRowsState extends State<_ContentRows>
     final includeMediaBar = _isMediaBarIncluded();
     final bannerMode = _isBannerMode();
     final mediaBarExtent = _mediaBarExtent();
-    final mediaBarMode = UserPreferences.normalizeMediaBarMode(
-      prefs.effectiveMediaBarMode,
-    );
+    final mediaBarMode = drawnMediaBarMode(prefs, effective: true);
     // Moonfin and MakD keep their backdrop full height under a peeking row and
     // move their content above it. The other styles shrink to what is left.
     final mediaBarUnderRows =
@@ -5097,7 +5095,7 @@ class _ContentRowsState extends State<_ContentRows>
     final mediaBarHeight = _rowPeek == 0
         ? _mediaBarHeight()
         : mediaBarUnderRows
-        ? MediaQuery.sizeOf(context).height
+        ? _peekedBarHeight()
         : MediaQuery.sizeOf(context).height - _rowPeekCover;
     final mediaBarRowPeek = mediaBarUnderRows ? _rowPeekCover : 0.0;
     // The peeking row steps aside with the navbar while a trailer fills the

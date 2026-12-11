@@ -8721,15 +8721,6 @@
   "@crewSection": {
     "description": "Section title for crew credits"
   },
-  "ageValue": "age {age}",
-  "@ageValue": {
-    "description": "Person age display",
-    "placeholders": {
-      "age": {
-        "type": "int"
-      }
-    }
-  },
   "noRequests": "No requests",
   "@noRequests": {
     "description": "Shown when request list is empty"
@@ -8868,18 +8859,6 @@
   "@requestCollection": {
     "description": "Button to request movies from a collection"
   },
-  "collectionMoviesSummary": "{total} movies · {available} available",
-  "@collectionMoviesSummary": {
-    "description": "Collection header summary line",
-    "placeholders": {
-      "total": {
-        "type": "int"
-      },
-      "available": {
-        "type": "int"
-      }
-    }
-  },
   "requestMoviesCount": "Request {count} movies",
   "@requestMoviesCount": {
     "description": "Submit button on the collection request sheet",
@@ -8921,10 +8900,6 @@
         "type": "int"
       }
     }
-  },
-  "collectionAllRequested": "All movies are already available or requested",
-  "@collectionAllRequested": {
-    "description": "Shown instead of the request button when nothing is requestable"
   },
   "reportIssue": "Report Issue",
   "@reportIssue": {
@@ -12524,6 +12499,36 @@
   "@themeLayoutRestore": {
     "description": "Theme screen action that puts back the layout settings a theme's layout replaced"
   },
+  "themeLayoutScreens": "Details Page Layout",
+  "@themeLayoutScreens": {
+    "description": "Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names"
+  },
+  "themeLayoutMediaBar": "Media Bar Layout",
+  "@themeLayoutMediaBar": {
+    "description": "Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names"
+  },
+  "themeScreenLayouts": "Use the Theme's Layout",
+  "@themeScreenLayouts": {
+    "description": "Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both"
+  },
+  "themeMediaBarLayoutSubtitle": "{themeName} lays out the media bar its own way, in place of the mode above",
+  "@themeMediaBarLayoutSubtitle": {
+    "description": "Subtitle of the switch on the media bar settings that lays the media bar out the way the active theme does",
+    "placeholders": {
+      "themeName": {
+        "type": "String"
+      }
+    }
+  },
+  "themeScreenLayoutsSubtitle": "{themeName} lays out this page its own way, in place of the style above",
+  "@themeScreenLayoutsSubtitle": {
+    "description": "Subtitle of the switch that lays the details page out the way the active theme does",
+    "placeholders": {
+      "themeName": {
+        "type": "String"
+      }
+    }
+  },
   "themeEditor": "Theme Editor",
   "themeEditorSubtitle": "Open the Moonfin Theme Editor in your browser",
   "homeScreen": "Home Screen",
@@ -15623,6 +15628,14 @@
   "detailUseSeriesThumbnailsSubtitle": "Replace all thumbnails on Classic details page with series thumbnail",
   "@detailUseSeriesThumbnailsSubtitle": {
     "description": "Description for setting to use series thumbnails on Classic details page"
+  },
+  "minimalistEpisodeDetails": "Minimalist Episode Details",
+  "@minimalistEpisodeDetails": {
+    "description": "Setting title to show each episode's description, runtime and progress on the Minimalist details style"
+  },
+  "minimalistEpisodeDetailsSubtitle": "Show each episode's description, runtime and progress on Minimalist's episode cards.",
+  "@minimalistEpisodeDetailsSubtitle": {
+    "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
   },
   "hideHomeMediaDescription": "Hide Media Description",
   "@hideHomeMediaDescription": {

@@ -110,7 +110,7 @@ class NouveauLandscapeLayout extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: NouveauSpacing.sectionGap),
+                        const SizedBox(height: NouveauSpacing.heroToSection),
 
                         Padding(
                           padding: firstSectionPadding,

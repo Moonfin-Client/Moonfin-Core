@@ -59,6 +59,10 @@ import 'mediabar/media_bar_nav_arrow.dart';
 import 'mediabar/media_bar_status_focus.dart';
 import 'mediabar/media_bar_new_release_label.dart';
 import 'mediabar/makd_classic.dart';
+import 'mediabar/media_bar_layout.dart';
+import '../layout_tree/layout_scrim.dart';
+import '../layout_tree/layout_tree_view.dart';
+import '../layout_tree/screen_layout.dart';
 import 'mediabar/mobile_chrome_insets.dart';
 import 'mediabar/media_bar_title.dart';
 import 'rating_display.dart';
@@ -204,6 +208,24 @@ class _MediaBarState extends State<MediaBar>
     _isTrailerPlayingValue = value;
     _publishTrailerImmersive(value);
   }
+
+  /// Turns the slide on a fling, or once a drag's [travel] passes 50 px.
+  void _swipeSlides(DragEndDetails details, int count, {double travel = 0}) {
+    final velocity = details.primaryVelocity ?? 0;
+    if ((velocity < -300 || travel < -50) && _currentIndex < count - 1) {
+      _goToPage(_currentIndex + 1);
+    } else if ((velocity > 300 || travel > 50) && _currentIndex > 0) {
+      _goToPage(_currentIndex - 1);
+    }
+  }
+
+  /// Whether a trailer's video is showing over the art.
+  bool get _trailerVideoShown =>
+      (_activeYouTubeVideoId != null ||
+          _activeWebTrailerUrl != null ||
+          _trailerUsingMedia3 ||
+          _trailerController != null) &&
+      _trailerVideoOpacity > 0;
 
   /// Mirrors the trailer-playing state into the chrome-fade notifier. Writes
   /// defer to post-frame mid-build (cancel runs from deactivate) so the
@@ -632,18 +654,14 @@ class _MediaBarState extends State<MediaBar>
   }
 
   bool _isMakdMode() =>
-      UserPreferences.normalizeMediaBarMode(
-        widget.prefs.get(UserPreferences.mediaBarMode),
-      ) ==
+      drawnMediaBarMode(widget.prefs) ==
       UserPreferences.mediaBarModeMakd;
 
   bool _isMakdMobileMode() => PlatformDetection.useMobileUi && _isMakdMode();
 
   bool _isAyaMobileMode() {
     if (!PlatformDetection.useMobileUi) return false;
-    final mode = UserPreferences.normalizeMediaBarMode(
-      widget.prefs.get(UserPreferences.mediaBarMode),
-    );
+    final mode = drawnMediaBarMode(widget.prefs);
     return mode == UserPreferences.mediaBarModeAya;
   }
 
@@ -940,22 +958,29 @@ class _MediaBarState extends State<MediaBar>
     _keyDownTime = null;
   }
 
+  /// A trailer plays over the whole bar, so a theme's tree that draws the art
+  /// smaller than the bar has none.
+  bool _treeShrinksBackdrop() {
+    final tree = activeMediaBarLayout(widget.prefs);
+    final backdrop = tree?.block('backdrop');
+    return backdrop != null && !tree!.children.contains(backdrop);
+  }
+
   bool _isBookshelfMode() {
-    final mode = UserPreferences.normalizeMediaBarMode(
-      widget.prefs.get(UserPreferences.mediaBarMode),
-    );
+    final mode = drawnMediaBarMode(widget.prefs);
     return mode == UserPreferences.mediaBarModeBookshelf;
   }
 
   bool _isGalleryMode() {
-    final mode = UserPreferences.normalizeMediaBarMode(
-      widget.prefs.get(UserPreferences.mediaBarMode),
-    );
+    final mode = drawnMediaBarMode(widget.prefs);
     return mode == UserPreferences.mediaBarModeGallery;
   }
 
   void _scheduleTrailerPreview(MediaBarSlideItem item) {
-    if (_isMakdMobileMode() || _isBookshelfMode() || _isAyaMobileMode()) {
+    if (_isMakdMobileMode() ||
+        _isBookshelfMode() ||
+        _isAyaMobileMode() ||
+        _treeShrinksBackdrop()) {
       _cancelTrailerPreview();
       return;
     }
@@ -1909,13 +1934,12 @@ class _MediaBarState extends State<MediaBar>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = widget.viewModel.state;
-    final mode = UserPreferences.normalizeMediaBarMode(
-      widget.prefs.get(UserPreferences.mediaBarMode),
-    );
+    final mode = drawnMediaBarMode(widget.prefs);
     final useMakdStyle = mode == UserPreferences.mediaBarModeMakd;
     final useBookshelfStyle = mode == UserPreferences.mediaBarModeBookshelf;
     final useGalleryStyle = mode == UserPreferences.mediaBarModeGallery;
     final useAyaStyle = mode == UserPreferences.mediaBarModeAya;
+    final tree = activeMediaBarLayout(widget.prefs);
     _publishFeaturedSlide(
       state is MediaBarReady ? state.items.elementAtOrNull(_currentIndex) : null,
     );
@@ -1942,6 +1966,8 @@ class _MediaBarState extends State<MediaBar>
       MediaBarReady(items: final items) =>
         items.isEmpty
             ? const SizedBox.shrink()
+            : tree != null
+            ? _buildTreeSlideshow(context, items, tree)
             : (useAyaStyle
                   ? _buildAyaSlideshow(context, items)
                   : (useGalleryStyle
@@ -2070,12 +2096,6 @@ class _MediaBarState extends State<MediaBar>
         widget.prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top &&
         widget.prefs.get(UserPreferences.topNavbarStyle) !=
             TopNavbarStyle.classic;
-    final hasVisibleTrailerVideo =
-        (_activeYouTubeVideoId != null ||
-            _activeWebTrailerUrl != null ||
-            _trailerUsingMedia3 ||
-            _trailerController != null) &&
-        _trailerVideoOpacity > 0;
 
     return MouseRegion(
       onEnter: (_) => _setPaused(true),
@@ -2099,7 +2119,7 @@ class _MediaBarState extends State<MediaBar>
                 fit: StackFit.expand,
                 children: [
                   AnimatedOpacity(
-                    opacity: hasVisibleTrailerVideo ? 0 : 1,
+                    opacity: _trailerVideoShown ? 0 : 1,
                     duration: const Duration(milliseconds: 250),
                     child: _fadeBackdropBottom(
                       _BackdropLayer(items: items, currentIndex: _currentIndex),
@@ -2175,16 +2195,7 @@ class _MediaBarState extends State<MediaBar>
                             ? HitTestBehavior.translucent
                             : HitTestBehavior.deferToChild,
                         onHorizontalDragEnd: PlatformDetection.useMobileUi
-                            ? (details) {
-                                final velocity = details.primaryVelocity ?? 0;
-                                if (velocity < -300 &&
-                                    _currentIndex < items.length - 1) {
-                                  _goToPage(_currentIndex + 1);
-                                } else if (velocity > 300 &&
-                                    _currentIndex > 0) {
-                                  _goToPage(_currentIndex - 1);
-                                }
-                              }
+                            ? (details) => _swipeSlides(details, items.length)
                             : null,
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 300),
@@ -2255,6 +2266,297 @@ class _MediaBarState extends State<MediaBar>
     );
   }
 
+  /// A theme's own media bar: its tree laid over the Moonfin slideshow, which
+  /// keeps the timing, trailers, swipes and keys.
+  Widget _buildTreeSlideshow(
+    BuildContext context,
+    List<MediaBarSlideItem> items,
+    LayoutContainer tree,
+  ) {
+    final theme = Theme.of(context);
+    final item = items.elementAtOrNull(_currentIndex);
+    final overlayColor = _mediaBarOverlayColor();
+    final overlayOpacity = _mediaBarOverlayOpacity();
+    final isMobile = PlatformDetection.useMobileUi;
+    final phone = isMobile && MediaQuery.sizeOf(context).shortestSide < 600;
+    final placed = {for (final block in tree.blocks) block.id: block};
+
+    final buttons = item == null || !placed.containsKey('buttons')
+        ? const <MakdButton>[]
+        : makdButtonsFor(item);
+    final ring = _makdRing(buttons);
+
+    // Arrows a tree leaves out still sit at the edges, since a mouse has no
+    // other way to turn a slide.
+    final showArrows = items.length > 1 && !isMobile;
+    final root = showArrows && !placed.containsKey('arrows')
+        ? tree.withBlocks(const ['arrows'])
+        : tree;
+    final pairArrows = placed['arrows']?.options['style'] == 'pair';
+    final arrowsOnBar =
+        showArrows &&
+        !pairArrows &&
+        root.children.any((c) => c is LayoutBlock && c.id == 'arrows');
+
+    final chrome = mobileChromeInsets(context, widget.prefs, widget.height);
+    final topInset = isMobile
+        ? chrome.top
+        : MediaQuery.paddingOf(context).top +
+              (widget.prefs.get(UserPreferences.navbarPosition) ==
+                      NavbarPosition.top
+                  ? TopToolbar.heightFor(context)
+                  : 0);
+    final bottomInset = widget.rowPeek + chrome.bottom;
+    final arrowRoom = arrowsOnBar ? 64.0 : 0.0;
+
+    double alignX(String id, {double fallback = -1}) =>
+        placed[id]?.align?.start ?? fallback;
+    // A block keeps its own height, so the overlay can still place it up and
+    // down, and sits across its space the way its align says.
+    Widget hug(String id, Widget child, {double fallback = -1}) => Align(
+      alignment: AlignmentDirectional(alignX(id, fallback: fallback), 0),
+      heightFactor: 1,
+      child: child,
+    );
+    TextAlign textAlign(String id) => switch (alignX(id)) {
+      < 0 => TextAlign.start,
+      > 0 => TextAlign.end,
+      _ => TextAlign.center,
+    };
+    // Everything but the art and the arrows steps aside for a trailer.
+    Widget stepAside(Widget child) => IgnorePointer(
+      ignoring: _isTrailerPlaying,
+      child: AnimatedOpacity(
+        opacity: _isTrailerPlaying ? 0 : 1,
+        duration: const Duration(milliseconds: 300),
+        child: child,
+      ),
+    );
+    // A block that changes with the slide crossfades to the next one.
+    Widget perSlide(String id, Widget child) => stepAside(
+      AnimatedSwitcher(
+        duration: const Duration(milliseconds: 300),
+        layoutBuilder: (current, previous) => Stack(
+          alignment: AlignmentDirectional.topStart,
+          children: [...previous, ?current],
+        ),
+        child: KeyedSubtree(
+          key: ValueKey('${id}_${item?.itemId}'),
+          child: hug(id, child),
+        ),
+      ),
+    );
+
+    Widget backdrop({required bool whole}) {
+      final art = Stack(
+        fit: StackFit.expand,
+        children: [
+          AnimatedOpacity(
+            opacity: _trailerVideoShown ? 0 : 1,
+            duration: const Duration(milliseconds: 250),
+            child: whole
+                ? _fadeBackdropBottom(
+                    _BackdropLayer(items: items, currentIndex: _currentIndex),
+                  )
+                : _BackdropLayer(items: items, currentIndex: _currentIndex),
+          ),
+          AnimatedOpacity(
+            opacity: _isTrailerPlaying ? 0 : 1,
+            duration: const Duration(milliseconds: 250),
+            child: scrimLayer(
+              layoutScrimOf(placed['backdrop'], LayoutScrim.none),
+              overlayColor.withValues(alpha: overlayOpacity),
+            ),
+          ),
+          if (whole) ..._buildVideoOverlays(allowPersistentMedia3: true),
+        ],
+      );
+      // Anywhere but across the whole bar it's a picture, like the details
+      // page's backdrop block.
+      return whole ? art : layoutPicture(art);
+    }
+
+    final overview = item == null ? '' : cleanOverview(item.overview);
+    final overviewStyle = (phone
+            ? theme.textTheme.bodySmall
+            : theme.textTheme.bodyMedium)
+        ?.copyWith(
+          color: AppColorScheme.onSurface.withValues(alpha: 0.9),
+          shadows: _textShadows,
+        );
+    final overviewLines = phone ? 2 : 3;
+
+    final blocks = <String, Widget>{
+      if (placed['backdrop'] case final block?)
+        'backdrop': backdrop(whole: root.children.contains(block)),
+      if (item != null) ...{
+        'logo': perSlide(
+          'logo',
+          SizedBox(
+            width: phone ? 180 : MediaBar.logoBoxWidth,
+            height: phone ? 70 : 120,
+            child: _buildLogoWithShadow(
+              item.logoUrl,
+              item.title,
+              alignment: AlignmentDirectional(
+                alignX('logo'),
+                0,
+              ).resolve(Directionality.of(context)),
+            ),
+          ),
+        ),
+        if (item.newRelease case final release?)
+          'release': perSlide(
+            'release',
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: MediaBar.logoBoxWidth * 1.6,
+              ),
+              child: MediaBarNewReleaseLine(
+                release: release,
+                showMessage: !phone,
+              ),
+            ),
+          ),
+        'info': perSlide('info', _MetadataRow(item: item)),
+        if (_slideRatings(item) case final ratings?)
+          'ratings': perSlide('ratings', ratings),
+        if (overview.isNotEmpty)
+          'overview': perSlide(
+            'overview',
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 860),
+              // A set height, so the blocks under it hold still from one
+              // slide to the next.
+              child: SizedBox(
+                height: (overviewStyle?.fontSize ?? 14) * 1.4 * overviewLines,
+                child: Text(
+                  overview,
+                  style: overviewStyle,
+                  textAlign: textAlign('overview'),
+                  maxLines: overviewLines,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ),
+        if (buttons.isNotEmpty)
+          'buttons': stepAside(
+            hug(
+              'buttons',
+              MediaBarTreeButtons(
+                item: item,
+                isFavorite: _isMakdFavorite(item),
+                focused: ring,
+                onPressed: (button) =>
+                    _pressMakdButton(context, items, item, button),
+              ),
+            ),
+          ),
+      },
+      if (items.length > 1)
+        'dots': stepAside(
+          hug(
+            'dots',
+            // A long slideshow in a narrow spot shrinks its marks to fit.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: placed['dots']?.options['style'] == 'bars'
+                  ? MediaBarIndicatorBars(
+                      count: items.length,
+                      current: _currentIndex,
+                    )
+                  : _IndicatorDots(
+                      count: items.length,
+                      current: _currentIndex,
+                      overlayColor: overlayColor,
+                      overlayOpacity: overlayOpacity,
+                    ),
+            ),
+            fallback: 0,
+          ),
+        ),
+      if (showArrows)
+        'arrows': Padding(
+          // Across the whole bar they keep clear of the sidebar and of a
+          // peeking row, as the Moonfin arrows do.
+          padding: arrowsOnBar
+              ? EdgeInsets.only(
+                  left: _sidebarInset,
+                  top: topInset,
+                  bottom: bottomInset,
+                )
+              : EdgeInsets.zero,
+          child: MediaBarTreeArrows(
+            pair: pairArrows,
+            onPrevious: _currentIndex > 0
+                ? () => _goToPage(_currentIndex - 1)
+                : null,
+            onNext: () => _goToPage((_currentIndex + 1) % items.length),
+          ),
+        ),
+    };
+
+    return MouseRegion(
+      onEnter: (_) => _setPaused(true),
+      onHover: (_) => _setPaused(true),
+      onExit: (_) => _setPaused(false),
+      child: Focus(
+        focusNode: widget.focusNode,
+        autofocus: widget.focusNode == null && PlatformDetection.useLeanbackUi,
+        skipTraversal: true,
+        onFocusChange: _onMakdFocusChange,
+        onKeyEvent: (node, event) => buttons.isNotEmpty
+            ? _handleMakdKey(event, items)
+            : _handleKeyEvent(event, items),
+        child: GestureDetector(
+          onTap: () => _navigateToItem(context, items),
+          onLongPress: item == null || item.isExternal
+              ? null
+              : () => _navigateToItemAndPlay(context, items),
+          onHorizontalDragEnd: isMobile
+              ? (details) => _swipeSlides(details, items.length)
+              : null,
+          child: SizedBox(
+            height: widget.height,
+            width: double.infinity,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (!placed.containsKey('backdrop')) backdrop(whole: true),
+                // The bar doesn't grow, so a tree too tall for it is cut off
+                // here rather than drawn over Home's rows.
+                ClipRect(
+                  child: LayoutTreeView(
+                    root: root,
+                    blocks: blocks,
+                    fill: {'backdrop', if (!pairArrows) 'arrows'},
+                    bleed: const {'backdrop', 'arrows'},
+                    rootInsets: EdgeInsets.only(
+                      left: _sidebarInset + arrowRoom,
+                      right: arrowRoom,
+                      top: topInset,
+                      bottom: bottomInset,
+                    ),
+                    card: (child) => stepAside(
+                      layoutCard(
+                        child,
+                        color: overlayColor.withValues(
+                          alpha: ((kIsWeb ? 1.0 : 0.75) * overlayOpacity)
+                              .clamp(0.0, 1.0),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildMakdSlideshow(
     BuildContext context,
     List<MediaBarSlideItem> items,
@@ -2265,20 +2567,8 @@ class _MediaBarState extends State<MediaBar>
       topInset: mobileChromeInsets(context, widget.prefs, widget.height).top,
     );
     final item = items.elementAtOrNull(_currentIndex);
-    final trailerShown =
-        (_activeYouTubeVideoId != null ||
-            _activeWebTrailerUrl != null ||
-            _trailerUsingMedia3 ||
-            _trailerController != null) &&
-        _trailerVideoOpacity > 0;
     final buttons = item == null ? const <MakdButton>[] : makdButtonsFor(item);
-    final ring =
-        _makdFocused &&
-            buttons.isNotEmpty &&
-            FocusManager.instance.highlightMode ==
-                FocusHighlightMode.traditional
-        ? buttons[_makdButton.clamp(0, buttons.length - 1)]
-        : null;
+    final ring = _makdRing(buttons);
     final dots = MakdDots(count: items.length, current: _currentIndex, m: m);
 
     return MouseRegion(
@@ -2295,13 +2585,7 @@ class _MediaBarState extends State<MediaBar>
         focusNode: widget.focusNode,
         autofocus: widget.focusNode == null && PlatformDetection.useLeanbackUi,
         skipTraversal: true,
-        onFocusChange: (focused) {
-          _handleFocusChange(focused);
-          setState(() {
-            _makdFocused = focused;
-            if (focused) _makdButton = 0;
-          });
-        },
+        onFocusChange: _onMakdFocusChange,
         onKeyEvent: (node, event) => _handleKeyEvent(event, items),
         child: GestureDetector(
           onTap: () => _navigateToItem(context, items),
@@ -2317,16 +2601,8 @@ class _MediaBarState extends State<MediaBar>
           // A fling or 50 px of travel turns the slide, as the original's
           // swipe does.
           onHorizontalDragEnd: PlatformDetection.useMobileUi
-              ? (details) {
-                  final velocity = details.primaryVelocity ?? 0;
-                  if ((velocity < -300 || _makdDragDx < -50) &&
-                      _currentIndex < items.length - 1) {
-                    _goToPage(_currentIndex + 1);
-                  } else if ((velocity > 300 || _makdDragDx > 50) &&
-                      _currentIndex > 0) {
-                    _goToPage(_currentIndex - 1);
-                  }
-                }
+              ? (details) =>
+                    _swipeSlides(details, items.length, travel: _makdDragDx)
               : null,
           child: SizedBox(
             height: widget.height,
@@ -2337,7 +2613,7 @@ class _MediaBarState extends State<MediaBar>
                 // A trailer plays full screen, with the art, the wash and the
                 // text all stepped aside.
                 AnimatedOpacity(
-                  opacity: trailerShown ? 0 : 1,
+                  opacity: _trailerVideoShown ? 0 : 1,
                   duration: const Duration(milliseconds: 250),
                   child: _BackdropLayer(
                     items: items,
@@ -2463,6 +2739,46 @@ class _MediaBarState extends State<MediaBar>
     } catch (_) {
       if (mounted) setState(() => _makdFavorites[item.itemId] = !next);
     }
+  }
+
+  /// [item]'s ratings by the media bar's rating settings, or null when it
+  /// has none.
+  RatingsRow? _slideRatings(MediaBarSlideItem item, {bool? showBadges}) {
+    final ratings = widget.viewModel.ratingsFor(item.itemId);
+    if (ratings.isEmpty &&
+        item.communityRating == null &&
+        item.criticRating == null) {
+      return null;
+    }
+    return RatingsRow(
+      ratings: ratings,
+      communityRating: item.communityRating,
+      criticRating: item.criticRating,
+      enableAdditionalRatings: widget.prefs.get(
+        UserPreferences.mediaBarEnableAdditionalRatings,
+      ),
+      enabledRatings: widget.prefs.get(UserPreferences.mediaBarEnabledRatings),
+      showLabels: widget.prefs.get(UserPreferences.mediaBarShowRatingLabels),
+      showBadges:
+          showBadges ??
+          widget.prefs.get(UserPreferences.mediaBarShowRatingBadges),
+    );
+  }
+
+  /// The button the remote is on, ringed only while keys drive focus.
+  MakdButton? _makdRing(List<MakdButton> buttons) =>
+      _makdFocused &&
+          buttons.isNotEmpty &&
+          FocusManager.instance.highlightMode == FocusHighlightMode.traditional
+      ? buttons[_makdButton.clamp(0, buttons.length - 1)]
+      : null;
+
+  void _onMakdFocusChange(bool focused) {
+    _handleFocusChange(focused);
+    setState(() {
+      _makdFocused = focused;
+      if (focused) _makdButton = 0;
+    });
   }
 
   /// Left and Right walk Info, Play and Favorite, and step the slide past
@@ -2629,36 +2945,9 @@ class _MediaBarState extends State<MediaBar>
     }
     unawaited(widget.viewModel.ensureRatings(activeItem.itemId));
 
-    final activeRatingsMap = widget.viewModel.ratingsFor(activeItem.itemId);
-    final hasRatings =
-        activeRatingsMap.isNotEmpty ||
-        activeItem.communityRating != null ||
-        activeItem.criticRating != null;
-    final activeRatings = hasRatings
-        ? RatingsRow(
-            ratings: activeRatingsMap,
-            communityRating: activeItem.communityRating,
-            criticRating: activeItem.criticRating,
-            enableAdditionalRatings: widget.prefs.get(
-              UserPreferences.mediaBarEnableAdditionalRatings,
-            ),
-            enabledRatings: widget.prefs.get(
-              UserPreferences.mediaBarEnabledRatings,
-            ),
-            showLabels: widget.prefs.get(
-              UserPreferences.mediaBarShowRatingLabels,
-            ),
-            showBadges: false,
-          )
-        : null;
+    final activeRatings = _slideRatings(activeItem, showBadges: false);
 
     final trailerOverlays = _buildVideoOverlays();
-    final trailerVisible =
-        (_activeYouTubeVideoId != null ||
-            _activeWebTrailerUrl != null ||
-            _trailerUsingMedia3 ||
-            _trailerController != null) &&
-        _trailerVideoOpacity > 0;
     final activeTrailer = trailerOverlays.isEmpty
         ? null
         : Stack(fit: StackFit.expand, children: trailerOverlays);
@@ -2673,7 +2962,7 @@ class _MediaBarState extends State<MediaBar>
             onPlay: () => _playFromGallery(context, items),
             activeRatings: activeRatings,
             activeTrailer: activeTrailer,
-            trailerActive: trailerVisible,
+            trailerActive: _trailerVideoShown,
             // Narrow web reaches the coverflow through useMobileUi too, so
             // keep the band on native mobile.
             fullWidthTrailer: PlatformDetection.isMobile,
@@ -2687,7 +2976,7 @@ class _MediaBarState extends State<MediaBar>
             detailFor: widget.viewModel.galleryDetailFor,
             activeRatings: activeRatings,
             activeTrailer: activeTrailer,
-            trailerActive: trailerVisible,
+            trailerActive: _trailerVideoShown,
             leftInset: _sidebarInset,
             topInset: chrome.top,
             bottomInset: chrome.bottom,
@@ -2814,15 +3103,7 @@ class _MediaBarState extends State<MediaBar>
           onTap: () => _navigateToItem(context, items),
           onLongPress: () => _navigateToItemAndPlay(context, items),
           onHorizontalDragEnd: PlatformDetection.useMobileUi
-              ? (details) {
-                  final velocity = details.primaryVelocity ?? 0;
-
-                  if (velocity < -300 && _currentIndex < items.length - 1) {
-                    _goToPage(_currentIndex + 1);
-                  } else if (velocity > 300 && _currentIndex > 0) {
-                    _goToPage(_currentIndex - 1);
-                  }
-                }
+              ? (details) => _swipeSlides(details, items.length)
               : null,
           child: AyaMediaBar(
             items: items,
@@ -3138,20 +3419,28 @@ class _MediaBarState extends State<MediaBar>
     }
   }
 
-  Widget _buildLogoFallback(String title) => Align(
-    alignment: Alignment.centerLeft,
+  Widget _buildLogoFallback(
+    String title, {
+    Alignment alignment = Alignment.centerLeft,
+  }) => Align(
+    alignment: alignment,
     child: MediaBarTitle(title: title, shadows: _textShadows),
   );
 
-  Widget _buildLogoWithShadow(String? url, String title) {
-    if (url == null) return _buildLogoFallback(title);
+  Widget _buildLogoWithShadow(
+    String? url,
+    String title, {
+    Alignment alignment = Alignment.centerLeft,
+  }) {
+    if (url == null) return _buildLogoFallback(title, alignment: alignment);
     Widget image() => OfflineAwareImage(
       imageUrl: url,
       fit: BoxFit.contain,
-      alignment: Alignment.centerLeft,
+      alignment: alignment,
       fadeInDuration: Duration.zero,
       priority: ImageFetchPriority.high,
-      errorWidget: (_, _, _) => _buildLogoFallback(title),
+      errorWidget: (_, _, _) =>
+          _buildLogoFallback(title, alignment: alignment),
     );
     return Stack(
       fit: StackFit.expand,
@@ -3507,6 +3796,8 @@ class _IndicatorDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
+      widthFactor: 1,
+      heightFactor: 1,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(

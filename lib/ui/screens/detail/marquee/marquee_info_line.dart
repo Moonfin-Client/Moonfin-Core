@@ -7,11 +7,11 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/detail_metadata_layout.dart';
 import '../../../../preference/seerr_preferences.dart';
 import '../../../../preference/user_preferences.dart';
-import '../../../../util/date_format_util.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
 import '../../../widgets/seerr/seerr_status_pill.dart';
 import '../../../widgets/status_pill.dart';
+import '../detail_metadata_parts.dart';
 import '../item_detail_screen.dart';
 import '../upcoming_episode_badge.dart';
 import 'marquee_layout.dart';
@@ -84,16 +84,23 @@ class MarqueeInfoLine extends StatelessWidget {
         if (!hidden.contains(e.id)) e,
     ];
     final groups = marqueeInfoGroups(ordered);
+    final data = detailMetadataParts(
+      item,
+      prefs: prefs,
+      locale: Localizations.localeOf(context).toString(),
+      mediaSource: selectedMediaSourceForItem(item, selectedMediaSourceId),
+      upcoming: vm.upcomingEpisode,
+    );
 
     final textEntries = parts == MarqueeInfoParts.pills
         ? const <DetailMetadataItem>[]
         : groups.text;
     final texts = [
-      for (final e in textEntries) ..._textOf(e, context, l10n, prefs),
+      for (final e in textEntries) ..._textOf(e, data, context, l10n, prefs),
     ];
     final pills = parts == MarqueeInfoParts.text
         ? const <Widget>[]
-        : [for (final e in groups.pills) ?_pillOf(e, context, l10n)];
+        : [for (final e in groups.pills) ?_pillOf(e, data, context, l10n)];
     if (texts.isEmpty && pills.isEmpty) return const SizedBox.shrink();
     final m = metrics;
     if (parts == MarqueeInfoParts.pills) {
@@ -156,6 +163,7 @@ class MarqueeInfoLine extends StatelessWidget {
 
   List<String> _textOf(
     DetailMetadataItem entry,
+    List<DetailMetadataPart> data,
     BuildContext context,
     AppLocalizations l10n,
     UserPreferences prefs,
@@ -181,18 +189,15 @@ class MarqueeInfoLine extends StatelessWidget {
             formatRuntimeShort(total),
         ];
       case DetailMetadataItem.year:
-        final date = formatDetailReleaseDate(
-          item,
-          showFullDate: prefs.get(UserPreferences.detailShowFullDate),
-          locale: Localizations.localeOf(context).toString(),
-        );
-        return [?date];
+        return [for (final p in data.whereType<ReleaseDatePart>()) p.text];
       case DetailMetadataItem.parentalRating:
-        return [?item.officialRating];
+        return [for (final p in data.whereType<RatingPart>()) p.rating];
       case DetailMetadataItem.runtimeAndSeasons:
         if (item.type == 'Series') {
-          final count = item.childCount;
-          return [if (count != null) l10n.seasonCount(count)];
+          return [
+            for (final p in data.whereType<SeasonCountPart>())
+              l10n.seasonCount(p.count),
+          ];
         }
         // Jellyfin gives every book a one second runtime, read as "0m".
         if (item.type == 'Book') return const [];
@@ -215,13 +220,10 @@ class MarqueeInfoLine extends StatelessWidget {
             ?marqueeTotalLabel(vm.tracks),
           ];
         }
-        final runtime = detailRuntimeForItem(
-          item,
-          selectedMediaSourceForItem(item, selectedMediaSourceId),
-        );
-        if (runtime == null) return const [];
-        // A title not in the library has no file to finish.
-        if (vm.isSeerrOnly) return [formatRuntimeShort(runtime)];
+        final part = data.whereType<RuntimePart>().firstOrNull;
+        if (part == null) return const [];
+        final runtime = part.runtime;
+        if (part.endsAt == null) return [formatRuntimeShort(runtime)];
         final ends = formatPlaybackEndsAt(
           context,
           position: item.playbackPosition ?? Duration.zero,
@@ -230,7 +232,7 @@ class MarqueeInfoLine extends StatelessWidget {
         );
         return [formatRuntimeShort(runtime), if (ends.isNotEmpty) ends];
       case DetailMetadataItem.genres:
-        return [if (item.genres.isNotEmpty) item.genres.take(3).join(', ')];
+        return [for (final p in data.whereType<GenresPart>()) p.genres.join(', ')];
       default:
         return const [];
     }
@@ -238,15 +240,14 @@ class MarqueeInfoLine extends StatelessWidget {
 
   Widget? _pillOf(
     DetailMetadataItem entry,
+    List<DetailMetadataPart> data,
     BuildContext context,
     AppLocalizations l10n,
   ) {
     switch (entry) {
       case DetailMetadataItem.status:
-        final status = item.status;
-        if (item.type != 'Series' || SeriesStatus.of(status) == null) {
-          return null;
-        }
+        final status = data.whereType<SeriesStatusPart>().firstOrNull?.status;
+        if (status == null) return null;
         return SeriesStatusPill(
           status: status,
           fontSize: StatusPill.size * metrics.scale,
@@ -269,10 +270,10 @@ class MarqueeInfoLine extends StatelessWidget {
           fontSize: StatusPill.size * metrics.scale,
         );
       case DetailMetadataItem.upcomingEpisodeDate:
-        final upcoming = vm.upcomingEpisode;
-        if (item.type != 'Series' || upcoming == null) return null;
+        final upcoming = data.whereType<UpcomingEpisodePart>().firstOrNull;
+        if (upcoming == null) return null;
         return UpcomingEpisodeBadge(
-          text: upcoming.format(context),
+          text: upcoming.info.format(context),
           fontSize: StatusPill.size * metrics.scale,
         );
       default:

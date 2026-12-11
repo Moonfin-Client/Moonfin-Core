@@ -90,6 +90,7 @@ class _UpNextCardState extends State<UpNextCard> {
         onNavigateDown: widget.onNavigateDown,
         borderRadius: radius.topLeft.x,
         suppressFocusGlow: true,
+        disableScale: true,
         child: GestureDetector(
           onTap: widget.onTap,
           child: Container(
@@ -164,6 +165,7 @@ class _UpNextCardState extends State<UpNextCard> {
       onNavigateDown: widget.onNavigateDown,
       borderRadius: radius.topLeft.x,
       suppressFocusGlow: true,
+      disableScale: true,
       child: GestureDetector(
         onTap: widget.onTap,
         child: SizedBox(

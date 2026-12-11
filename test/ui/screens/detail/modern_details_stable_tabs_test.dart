@@ -119,6 +119,9 @@ void main() {
     when(() => vm.reviews).thenReturn(const []);
     when(() => vm.collectionItems).thenReturn([]);
     when(() => vm.missingCollectionItems).thenReturn([]);
+    when(() => vm.showsMissingCollectionItems(prefs)).thenAnswer(
+      (_) => prefs.get(UserPreferences.seerrShowMissingCollectionItems),
+    );
     when(() => vm.parentCollections).thenReturn([]);
     when(() => vm.playlistItems).thenReturn([]);
     when(() => vm.playlistIndexBuilding).thenReturn(false);
@@ -126,6 +129,7 @@ void main() {
     when(() => vm.albums).thenReturn([]);
     when(() => vm.filmography).thenReturn([]);
     when(() => vm.features).thenReturn([]);
+    when(() => vm.extras).thenReturn([]);
     when(() => vm.seerr).thenReturn(null);
     when(() => vm.state).thenReturn(ItemDetailState.ready);
     when(() => vm.isCardCopy).thenReturn(false);

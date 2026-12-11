@@ -33,6 +33,8 @@ import '../../../util/live_tv_library.dart'
 import '../../../util/overlay_color_palette.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/tv_ui_scale.dart';
+import '../../layout_tree/layout_tree_view.dart';
+import '../../layout_tree/screen_layout.dart';
 import '../../widgets/bottom_nav/bottom_nav_destinations.dart';
 import '../../widgets/bottom_nav/bottom_nav_metrics.dart';
 import '../../widgets/bottom_nav/bottom_nav_model.dart';
@@ -64,6 +66,7 @@ import '../../widgets/user_avatar_image.dart';
 import '../detail/detail_buttons.dart';
 import '../detail/detail_layout_metrics.dart';
 import '../detail/frost/frost_detail_content.dart' show frostStageSize;
+import '../detail/layout/detail_layout.dart';
 import '../detail/marquee/marquee_bulbs.dart';
 import '../detail/marquee/marquee_theme.dart';
 import '../home/home_backdrop.dart';
@@ -3431,6 +3434,181 @@ Widget detailStylePreview(DetailScreenStyle style) => _liveOrFallback(
   fallback: _fallbackDetail(style),
 );
 
+/// The details page as the settings preview shows it: the theme's tree once
+/// the viewer took it, or else the picked style.
+Widget detailPagePreview(BuildContext context) {
+  final tree =
+      previewValue(context, UserPreferences.themeScreenLayouts) &&
+          !previewValue(context, UserPreferences.kidsModeEnabled)
+      ? detailsScreen.active
+      : null;
+  if (tree == null) {
+    return detailStylePreview(
+      previewValue(context, UserPreferences.detailScreenStyle),
+    );
+  }
+  return _liveOrFallback(
+    live: (context, items) => _treeDetail(context, items.first, tree),
+    fallback: _fallbackDetail(DetailScreenStyle.stage),
+  );
+}
+
+/// A theme's details tree, laid out by the real page's tree view from the
+/// same sample parts Stage's preview draws.
+Widget _treeDetail(
+  BuildContext context,
+  MediaBarSlideItem item,
+  LayoutContainer tree,
+) {
+  final l10n = AppLocalizations.of(context);
+  final landscape = _detailLandscape;
+  final buttons = _detailButtons(context, auto: 3, capped: true);
+  final muted = AppColorScheme.onSurface.withValues(alpha: 0.08);
+  Widget row(String title) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        title,
+        style: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: AppColorScheme.onSurface,
+        ),
+      ),
+      const SizedBox(height: 10),
+      SizedBox(
+        height: 120,
+        child: ClipRect(
+          child: OverflowBox(
+            alignment: AlignmentDirectional.centerStart,
+            maxWidth: double.infinity,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < 8; i++)
+                  Container(
+                    width: 80,
+                    margin: const EdgeInsetsDirectional.only(end: 10),
+                    decoration: BoxDecoration(
+                      color: muted,
+                      borderRadius: AppRadius.circular(8),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+
+  final blocks = <String, Widget>{
+    'backdrop': layoutPicture(_artwork(item.backdropUrl)),
+    'poster': layoutFixedWidth(
+      landscape ? 258.0 : 160.0,
+      (width) => SizedBox(
+        width: width,
+        child: AspectRatio(
+          aspectRatio: 2 / 3,
+          child: ClipRRect(
+            borderRadius: AppRadius.circular(8),
+            child: _artwork(item.posterUrl ?? item.backdropUrl),
+          ),
+        ),
+      ),
+    ),
+    'title': _logoOrTitle(
+      item,
+      width: landscape ? 400 : 300,
+      height: landscape ? 110 : 72,
+      alignment: Alignment.topLeft,
+      fallbackStyle: TextStyle(
+        fontSize: landscape ? 42 : 28,
+        fontWeight: FontWeight.w700,
+        color: AppColorScheme.onSurface,
+      ),
+    ),
+    'info': Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _modernDetailMeta(context, item),
+        ..._techChips(context),
+        const SizedBox(height: 8),
+        _sampleRatings(
+          context,
+          item,
+          UserPreferences.detailsRatings,
+          personal: true,
+        ),
+      ],
+    ),
+    if (item.overview != null)
+      'overview': ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 860),
+        child: Text(
+          item.overview!,
+          maxLines: 4,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.45,
+            color: AppColorScheme.onSurface.withValues(alpha: 0.85),
+          ),
+        ),
+      ),
+    // A narrow cell stacks Play over the circles, as the page does.
+    'actions': LayoutBuilder(
+      builder: (context, constraints) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: _detailActionRow(
+          context,
+          landscape: constraints.maxWidth >= detailsNarrowActions,
+          buttons: buttons,
+          gap: 8,
+        ),
+      ),
+    ),
+    'cast': row(l10n.castAndCrew),
+    'similar': row(l10n.moreLikeThis),
+  };
+
+  return MediaQuery(
+    data: MediaQuery.of(context).copyWith(size: _designSize()),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        if (tree.block('backdrop') == null) ...[
+          _detailBackdrop(context, _artwork(item.backdropUrl)),
+          ColoredBox(
+            color: AppColors.black.withValues(
+              alpha: 0.55 + 0.3 * _detailBackgroundAmount(context),
+            ),
+          ),
+        ],
+        ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topCenter,
+            maxHeight: double.infinity,
+            child: Padding(
+              padding: landscape
+                  ? const EdgeInsets.fromLTRB(53, 100, 53, 0)
+                  : const EdgeInsets.fromLTRB(20, 100, 20, 0),
+              child: LayoutTreeView(
+                root: tree,
+                blocks: blocks,
+                fill: detailsFillBlocks,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 /// Buttons a movie's details row can carry, standing in for whatever the
 /// title on screen would offer.
 const _sampleDetailButtons = [
@@ -3657,13 +3835,17 @@ Widget _detailPlayPill(BuildContext context, {required bool landscape}) {
           color: AppColorScheme.onAccent,
         ),
         const SizedBox(width: 4),
-        Text(
-          l10n.play,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
-            height: 1.1,
-            color: AppColorScheme.onAccent,
+        Flexible(
+          child: Text(
+            l10n.play,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              height: 1.1,
+              color: AppColorScheme.onAccent,
+            ),
           ),
         ),
       ],

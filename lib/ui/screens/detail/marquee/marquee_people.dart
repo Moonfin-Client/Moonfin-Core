@@ -12,6 +12,7 @@ import '../../../widgets/focus/locked_focus_row.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/seerr/seerr_image_urls.dart';
+import '../detail_layout_metrics.dart';
 import 'marquee_layout.dart';
 import 'marquee_rows.dart';
 import 'marquee_theme.dart';
@@ -77,46 +78,42 @@ class _PersonTile extends StatelessWidget {
     final name = person['Name'] as String? ?? '';
     final role = _roleOf(person, AppLocalizations.of(context));
     final initials = name.isEmpty ? '' : name.characters.first.toUpperCase();
-    final photo = AnimatedScale(
-      scale: focused ? 1.05 : 1,
-      duration: const Duration(milliseconds: 150),
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: MarqueeTheme.pixel ? BoxShape.rectangle : BoxShape.circle,
-          color: MarqueeTheme.placeholder,
-        ),
-        // Over the photo, which fills the circle and would hide it.
-        foregroundDecoration: focused
-            ? BoxDecoration(
-                shape: MarqueeTheme.pixel
-                    ? BoxShape.rectangle
-                    : BoxShape.circle,
-                border: Border.all(color: MarqueeTheme.focusRing, width: 3),
-              )
-            : null,
-        clipBehavior: Clip.antiAlias,
-        alignment: Alignment.center,
-        child: url == null
-            ? Text(
-                initials,
-                style: TextStyle(
-                  fontSize: size * 0.35,
-                  fontWeight: FontWeight.w700,
-                  color: MarqueeTheme.muted,
-                ),
-              )
-            : OfflineAwareImage(
-                imageUrl: url,
-                width: size,
-                height: size,
-                fit: BoxFit.cover,
-                // Faces sit in the upper part of a portrait photo.
-                alignment: const Alignment(0, -0.4),
-                errorWidget: (_, _, _) => const SizedBox.shrink(),
-              ),
+    final photo = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: MarqueeTheme.pixel ? BoxShape.rectangle : BoxShape.circle,
+        color: MarqueeTheme.placeholder,
       ),
+      // Over the photo, which fills the circle and would hide it.
+      foregroundDecoration: focused
+          ? BoxDecoration(
+              shape: MarqueeTheme.pixel
+                  ? BoxShape.rectangle
+                  : BoxShape.circle,
+              border: Border.all(color: MarqueeTheme.focusRing, width: 3),
+            )
+          : null,
+      clipBehavior: Clip.antiAlias,
+      alignment: Alignment.center,
+      child: url == null
+          ? Text(
+              initials,
+              style: TextStyle(
+                fontSize: size * 0.35,
+                fontWeight: FontWeight.w700,
+                color: MarqueeTheme.muted,
+              ),
+            )
+          : OfflineAwareImage(
+              imageUrl: url,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              // Faces sit in the upper part of a portrait photo.
+              alignment: const Alignment(0, -0.4),
+              errorWidget: (_, _, _) => const SizedBox.shrink(),
+            ),
     );
     final font = m.isTv ? 11.0 : 13.0 * m.scale;
     return GestureDetector(
@@ -189,7 +186,7 @@ class MarqueePeopleGroup extends StatelessWidget {
     final m = metrics;
     final tileWidth = m.personPhoto + 24 * m.scale;
     final gap = (m.isTv ? 4.0 : 6.0) * m.scale;
-    final height = m.personPhoto * 1.05 + 52 * m.scale;
+    final height = detailRowRingRoom + m.personPhoto + 52 * m.scale;
     final sidebar =
         GetIt.instance<UserPreferences>().get(UserPreferences.navbarPosition) ==
         NavbarPosition.left;
@@ -207,7 +204,7 @@ class MarqueePeopleGroup extends StatelessWidget {
             controller: scroll,
           ),
         ),
-        SizedBox(height: (m.isTv ? 10 : 12) * m.scale),
+        SizedBox(height: detailRowHeadingGap * m.scale),
         SizedBox(
           height: height,
           child: LockedFocusRow<Map<String, dynamic>>(
@@ -219,7 +216,7 @@ class MarqueePeopleGroup extends StatelessWidget {
             itemExtent: tileWidth,
             itemSpacing: gap,
             // Ends at the page margin, like the card rows.
-            padding: EdgeInsets.only(top: 4, right: m.side),
+            padding: EdgeInsets.only(top: detailRowRingRoom, right: m.side),
             clipBehavior: Clip.none,
             onTap: (_, person) => openMarqueePerson(context, person, serverId),
             onVerticalNavigation: onVertical,

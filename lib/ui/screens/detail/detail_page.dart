@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/services/seerr/seerr_api_models.dart';
@@ -12,21 +15,26 @@ import '../../../preference/detail_section_layout.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/seerr_preferences.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/original_title.dart';
 import '../../../util/overview_text.dart';
 import '../../../util/playback_time_label.dart';
 import '../../../util/wheel_scroll_controller.dart';
 import '../../widgets/focus/context_action.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/horizontal_scroll_section.dart';
-import '../../widgets/media_card.dart';
+import '../../widgets/logo_view.dart';
 import '../../widgets/navigation_layout.dart';
 import '../../widgets/seerr/seerr_image_urls.dart';
-import '../../widgets/seerr/seerr_item_chips.dart';
+import '../../widgets/detail_reviews.dart';
+import '../../widgets/focus/focusable_wrapper.dart';
+import '../../widgets/seerr/seerr_collection_banner.dart';
+import '../../widgets/seerr/seerr_facts.dart';
 import '../../widgets/seerr/seerr_item_status.dart';
 import '../../widgets/seerr/seerr_request_dialog.dart';
-import '../../widgets/seerr/seerr_stats_card.dart';
-import '../../widgets/seerr/seerr_streaming_row.dart';
+import '../../layout_tree/layout_scrim.dart';
+import 'detail_backdrop.dart';
 import 'detail_layout_metrics.dart';
+import 'detail_logo.dart';
 import 'item_detail_screen.dart';
 import 'minimalist/widgets/minimalist_episodes_section.dart';
 import 'stage/stage_track_chips.dart';
@@ -42,7 +50,7 @@ List<(String, String, List<AggregatedItem>)> collectionGroups(
 ) {
   if (vm.item?.type != 'BoxSet') return const [];
   final showMissing =
-      prefs.get(UserPreferences.seerrShowMissingCollectionItems) &&
+      vm.showsMissingCollectionItems(prefs) &&
       !prefs.get(UserPreferences.kidsModeEnabled);
   final items = showMissing
       ? mergeMissingByReleaseOrder(vm.collectionItems, vm.missingCollectionItems)
@@ -88,6 +96,9 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
   /// Hides the toolbar once the page scrolls past the top, so it never sits
   /// over the rows the viewer moved down to.
   ValueChanged<bool>? get pageNavbarToggle;
+
+  /// Starts the title at a chapter. A page without it draws no chapters.
+  ValueChanged<Duration>? get pagePlayFromChapter => null;
 
   void moveUp(FocusNode node);
   void moveDown(FocusNode node);
@@ -181,8 +192,228 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
   }
 
   void toNavbar() {
+    final hidden = !_navbarShown;
     if (pageScroll.hasClients) pageScroll.jumpTo(0);
-    NavigationLayout.focusNavbarNotifier.value?.call();
+    _focusNavbar(hidden);
+  }
+
+  /// Hands focus to a side navbar without moving the page.
+  void toSidebar() {
+    final hidden = !_navbarShown;
+    if (hidden) {
+      _navbarShown = true;
+      pageNavbarToggle?.call(true);
+    }
+    _focusNavbar(hidden);
+  }
+
+  // Hidden chrome can't take focus, so it waits for the frame that shows it.
+  void _focusNavbar(bool hidden) {
+    if (!hidden) return NavigationLayout.focusNavbarNotifier.value?.call();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => NavigationLayout.focusNavbarNotifier.value?.call(),
+    );
+  }
+
+  /// The button in the nearest row below or above [from]. Going down it's the
+  /// first one in that row, the way a row is read. Going up it's the one most
+  /// nearly over [from].
+  FocusNode? actionNeighbor(FocusNode from, {required bool down}) {
+    final root = actionsKey.currentContext;
+    if (root == null || from.context?.mounted != true) return null;
+    final nodes = <FocusNode>{};
+    void visit(Element element) {
+      final widget = element.widget;
+      if (widget is Focus) {
+        final node = widget.focusNode;
+        if (node != null &&
+            node.canRequestFocus &&
+            !node.skipTraversal &&
+            node.context?.mounted == true) {
+          nodes.add(node);
+        }
+      }
+      element.visitChildren(visit);
+    }
+
+    (root as Element).visitChildren(visit);
+    final origin = from.rect;
+    final candidates = [
+      for (final node in nodes)
+        if (node != from &&
+            (down
+                ? node.rect.top >= origin.bottom - 1
+                : node.rect.bottom <= origin.top + 1))
+          node,
+    ];
+    if (candidates.isEmpty) return null;
+    double gap(FocusNode n) =>
+        down ? n.rect.top - origin.bottom : origin.top - n.rect.bottom;
+    final nearest = candidates.map(gap).reduce(math.min);
+    final row = candidates.where((n) => gap(n) - nearest < 4).toList();
+    row.sort(
+      (a, b) => down
+          ? a.rect.left.compareTo(b.rect.left)
+          : (a.rect.center.dx - origin.center.dx).abs().compareTo(
+              (b.rect.center.dx - origin.center.dx).abs(),
+            ),
+    );
+    return row.first;
+  }
+
+  /// The title's backdrop behind the whole page, darkened so the page reads
+  /// over it, with [backdropUrl] standing in for it when set.
+  Widget pageBackdrop(
+    AggregatedItem item,
+    ValueListenable<String?> backdropUrl, {
+    required bool landscape,
+    LayoutScrim scrim = LayoutScrim.flat,
+  }) {
+    final own = ownBackdropUrl(item);
+    // The page sits on the picture rather than beside it, so the darkening
+    // keeps a floor even with the slider at the bottom.
+    final alpha = 0.55 + (detailBackdropAmount(pagePrefs) / 25.0) * 0.3;
+
+    return RepaintBoundary(
+      child: ValueListenableBuilder<String?>(
+        valueListenable: backdropUrl,
+        builder: (context, value, _) {
+          final url = value ?? own;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              ColoredBox(color: AppColorScheme.background),
+              DetailBackdropImage(
+                url: url,
+                prefs: pagePrefs,
+                alignment: landscape ? Alignment.center : Alignment.topCenter,
+                blur: true,
+              ),
+              scrimLayer(scrim, AppColorScheme.scrim.withValues(alpha: alpha)),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// An episode's still is wide, so it keeps its own shape instead of being
+  /// cropped into a poster.
+  Widget posterFor(AggregatedItem item, double width, {Key? key}) {
+    // With series thumbnails on, an episode keeps its still out of sight and
+    // shows its show's poster, with the episode's own progress on it.
+    final seriesId = item.seriesId;
+    final seriesTag = item.seriesPrimaryImageTag;
+    final spoilerFree =
+        item.type == 'Episode' &&
+        pagePrefs.effectiveDetailUseSeriesThumbnails &&
+        seriesId != null &&
+        seriesTag != null;
+    final shown = spoilerFree
+        ? AggregatedItem(
+            id: seriesId,
+            serverId: item.serverId,
+            rawData: {
+              'Type': 'Series',
+              'ImageTags': {'Primary': seriesTag},
+              'UserData': item.rawData['UserData'],
+            },
+          )
+        : item;
+    final wide =
+        !spoilerFree && (item.type == 'Episode' || item.type == 'Video');
+    return DetailPosterImage(
+      key: key,
+      item: shown,
+      imageApi: pageViewModel.imageApi,
+      size: Size(width, wide ? width * 9 / 16 : width * 1.5),
+    );
+  }
+
+  /// The logo where the title would go, or the name when there's no logo. A
+  /// season or an episode names its show above its own title.
+  Widget brandingFor(
+    AggregatedItem item, {
+    required bool landscape,
+    required DetailSectionVisibility sections,
+  }) {
+    final partOfShow = item.type == 'Episode' || item.type == 'Season';
+    final logo = detailLogoRef(item, sections);
+    final size = MediaQuery.sizeOf(context);
+    final titleStyle = TextStyle(
+      color: AppColorScheme.onBackground,
+      fontWeight: FontWeight.w700,
+      fontSize: landscape ? 38 : 28,
+      height: 1.1,
+    );
+
+    final showName = partOfShow ? (item.seriesName ?? item.name) : item.name;
+    final origSubtitle = detailOriginalTitleLine(
+      pagePrefs,
+      item,
+      title: showName,
+      hasLogo: logo != null,
+    );
+    // The logo's box is sized ahead of it, so the text under it stays put
+    // when it loads.
+    final logoHeight = landscape ? math.min(110.0, size.height * 0.16) : 90.0;
+    final Widget mark = logo != null
+        ? SizedBox(
+            height: logoHeight,
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: LogoView(
+                imageUrl: pageViewModel.imageApi.getLogoImageUrl(
+                  logo.id,
+                  maxWidth: 700,
+                  tag: logo.tag,
+                ),
+                maxWidth: landscape ? 360 : 240,
+                maxHeight: logoHeight,
+              ),
+            ),
+          )
+        : Text(
+            detailHeading(pagePrefs, item, title: showName),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: titleStyle,
+          );
+
+    if (!partOfShow) {
+      if (origSubtitle == null) return mark;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          mark,
+          const SizedBox(height: 4),
+          OriginalTitleSubtitle(
+            text: origSubtitle,
+            fontSize: landscape ? 16 : 14,
+          ),
+        ],
+      );
+    }
+
+    final number = item.type == 'Episode' ? episodeNumber(item) : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        mark,
+        const SizedBox(height: 8),
+        Text(
+          [?number, item.name].join(' · '),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: titleStyle.copyWith(
+            fontSize: landscape ? 26 : 22,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
   }
 
   /// The audio, subtitle and version pickers. The button row holds their
@@ -304,27 +535,19 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.arrowRight && index == length - 1) {
-      return KeyEventResult.handled;
+      return rowEndRight(node);
     }
     return KeyEventResult.ignored;
   };
 
-  /// The gap between a row's title and its cards, with room for a focused
-  /// card to grow into when focus expansion is on, so it never covers the
-  /// title.
-  double rowSpacing(double imageHeight) =>
-      12 +
-      MediaCard.focusHeadroom(
-        imageHeight,
-        expansion: pagePrefs.get(UserPreferences.cardFocusExpansion),
-      );
+  /// Right off the last card of the row [node] enters. It stays put unless
+  /// the page has somewhere to send it.
+  KeyEventResult rowEndRight(FocusNode node) => KeyEventResult.handled;
 
   /// The card width the season, similar, collection and Seerr rows share.
   double get posterCardWidth => detailIsCompact(context)
       ? 120.0
       : 150.0 * detailDesktopScale(prefs: pagePrefs);
-
-  double get posterRowSpacing => rowSpacing(posterCardWidth * 1.5);
 
   /// The title's own backdrop, its show's for a season or an episode, or the
   /// TMDB one for a title that's only in Seerr.
@@ -350,15 +573,8 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
   }
 
   /// The overview to show, or null when there's none or the viewer hid it.
-  String? overviewText(AggregatedItem item) {
-    final overview = cleanOverview(item.overview?.trim());
-    final hidden = hidesMediaDescription(
-      itemType: item.type,
-      prefs: pagePrefs,
-      isSeerr: pageViewModel.isSeerrOnly,
-    );
-    return overview.isEmpty || hidden ? null : overview;
-  }
+  String? overviewText(AggregatedItem item) =>
+      detailOverview(item, pagePrefs, isSeerr: pageViewModel.isSeerrOnly);
 
   /// How far into the title the viewer is, and the line beside the bar: the
   /// time left, after the episode for a show. Null when there's nowhere to
@@ -408,6 +624,7 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     prefs: pagePrefs,
     landscape: landscape,
     maxHeight: maxHeight,
+    details: true,
     episodesFocusNode: node,
     onVerticalNavigation: (isUp) {
       isUp ? moveUp(node) : moveDown(node);
@@ -425,7 +642,7 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     return HorizontalScrollSection(
       title: sectionTitle(l10n.seasons),
       titleStyle: sectionTitleStyle,
-      contentSpacing: posterRowSpacing,
+      contentSpacing: detailRowHeadingGap,
       builder: (context, controller) => DetailSeasonsRow(
         seasons: seasons,
         imageApi: pageViewModel.imageApi,
@@ -433,13 +650,8 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
         scrollController: controller,
         firstItemFocusNode: node,
         seerrSeasonStatus: seerrItemSeasonStatus(pageViewModel),
-        onSeasonTap: (number) => showSeerrRequestDialog(
-          context: context,
-          vm: seerr,
-          is4k: false,
-          qualityToggle: true,
-          season: number > 0 ? number : null,
-        ),
+        onSeasonTap: (number) =>
+            showSeerrSeasonRequestDialog(context, seerr, number),
         onItemKeyEvent: rowKeys(node, seasons.length),
       ),
     );
@@ -458,6 +670,7 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
       child: HorizontalScrollSection(
         title: sectionTitle(l10n.detailSectionCast),
         titleStyle: sectionTitleStyle,
+        contentSpacing: detailRowHeadingGap,
         builder: (context, controller) => DetailCastRow(
           people: people,
           imageApi: pageViewModel.imageApi,
@@ -502,7 +715,7 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
           child: HorizontalScrollSection(
             title: sectionTitle(title),
             titleStyle: sectionTitleStyle,
-            contentSpacing: posterRowSpacing,
+            contentSpacing: detailRowHeadingGap,
             builder: (context, controller) => DetailSimilarRow(
               items: items,
               imageApi: vm.imageApi,
@@ -527,8 +740,50 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     return out;
   }
 
-  /// Extras, the collections the title belongs to and more like it.
+  /// Extras, chapters, the collections the title belongs to and more like it.
   List<DetailPageSection> libraryRows(
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+  ) => [
+    ...extrasRows(sections, l10n),
+    ?chaptersSection(sections, l10n),
+    ...parentCollectionRows(sections),
+    ...similarRows(sections, l10n),
+  ];
+
+  /// The title's chapters, each starting it from there.
+  DetailPageSection? chaptersSection(
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+  ) {
+    final item = pageViewModel.item;
+    final play = pagePlayFromChapter;
+    if (item == null ||
+        play == null ||
+        item.chapters.isEmpty ||
+        !sections.shows(DetailSection.chapters)) {
+      return null;
+    }
+    final node = pageNode('chapters');
+    return DetailPageSection(
+      node: node,
+      child: HorizontalScrollSection(
+        title: sectionTitle(l10n.chapters),
+        titleStyle: sectionTitleStyle,
+        contentSpacing: detailRowHeadingGap,
+        builder: (context, controller) => DetailChaptersRow(
+          item: item,
+          imageApi: pageViewModel.imageApi,
+          onPlayFromChapter: play,
+          scrollController: controller,
+          firstItemFocusNode: node,
+          onItemKeyEvent: rowKeys(node, item.chapters.length),
+        ),
+      ),
+    );
+  }
+
+  List<DetailPageSection> extrasRows(
     DetailSectionVisibility sections,
     AppLocalizations l10n,
   ) {
@@ -544,12 +799,7 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
           child: HorizontalScrollSection(
             title: sectionTitle(l10n.extras),
             titleStyle: sectionTitleStyle,
-            contentSpacing: rowSpacing(
-              (detailIsCompact(context)
-                      ? 140.0
-                      : 170.0 * detailDesktopScale(prefs: pagePrefs)) /
-                  MediaCard.aspectRatioForType(items.first.type),
-            ),
+            contentSpacing: detailRowHeadingGap,
             builder: (context, controller) => DetailFeaturesRow(
               items: items,
               imageApi: vm.imageApi,
@@ -562,6 +812,14 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
         ),
       );
     }
+    return out;
+  }
+
+  List<DetailPageSection> parentCollectionRows(
+    DetailSectionVisibility sections,
+  ) {
+    final vm = pageViewModel;
+    final out = <DetailPageSection>[];
 
     if (sections.shows(DetailSection.collections)) {
       for (final collection in vm.parentCollections) {
@@ -573,7 +831,7 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
             child: HorizontalScrollSection(
               title: sectionTitle(collection.name),
               titleStyle: sectionTitleStyle,
-              contentSpacing: posterRowSpacing,
+              contentSpacing: detailRowHeadingGap,
               builder: (context, controller) => DetailSimilarRow(
                 items: collection.items,
                 imageApi: vm.imageApi,
@@ -587,6 +845,15 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
         );
       }
     }
+    return out;
+  }
+
+  List<DetailPageSection> similarRows(
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+  ) {
+    final vm = pageViewModel;
+    final out = <DetailPageSection>[];
 
     if (sections.shows(DetailSection.moreLikeThis) && vm.similar.isNotEmpty) {
       final node = pageNode('similar');
@@ -597,7 +864,7 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
           child: HorizontalScrollSection(
             title: sectionTitle(l10n.moreLikeThis),
             titleStyle: sectionTitleStyle,
-            contentSpacing: posterRowSpacing,
+            contentSpacing: detailRowHeadingGap,
             builder: (context, controller) => DetailSimilarRow(
               items: items,
               imageApi: vm.imageApi,
@@ -624,34 +891,9 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     final pieces = SeerrDetailPieces.resolve(state, sections, l10n);
     if (state == null || !pieces.hasAny) return const [];
     final label = GetIt.instance<SeerrPreferences>().labelOrDefault(l10n.seerr);
-
-    DetailPageSection row(
-      String id,
-      String title,
-      List<SeerrDiscoverItem> items,
-    ) {
-      final node = pageNode(id);
-      return DetailPageSection(
-        node: node,
-        child: HorizontalScrollSection(
-          title: sectionTitle('$label · $title'),
-          titleStyle: sectionTitleStyle,
-          contentSpacing: posterRowSpacing,
-          builder: (context, controller) => SeerrAppearancesRow(
-            items: items,
-            prefs: pagePrefs,
-            scrollController: controller,
-            firstFocusNode: node,
-            onItemKeyEvent: rowKeys(node, items.length),
-            customCardWidth: posterCardWidth,
-          ),
-        ),
-      );
-    }
-
     final chipsNode = pageNode('seerr-chips');
     return [
-      if (pieces.chips || pieces.stats || pieces.streaming)
+      if (SeerrFacts.shown(pieces).isNotEmpty)
         DetailPageSection(
           node: pieces.chips ? chipsNode : null,
           child: Column(
@@ -665,26 +907,56 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
                     Theme.of(context).textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w600),
               ),
-              if (pieces.chips) ...[
-                const SizedBox(height: 12),
-                SeerrItemChips(
-                  state: state,
-                  firstFocusNode: chipsNode,
-                  onNavigateUp: () => moveUp(chipsNode),
-                  onNavigateDown: () => moveDown(chipsNode),
-                ),
-              ],
-              if (pieces.stats) ...[
-                const SizedBox(height: 14),
-                SeerrStatsCard(state: state),
-              ],
-              if (pieces.streaming) ...[
-                const SizedBox(height: 14),
-                SeerrStreamingRow(providers: state.streamingProviders),
-              ],
+              SizedBox(height: pieces.chips ? 12 : 14),
+              SeerrFacts(
+                state: state,
+                pieces: pieces,
+                tagsFocusNode: chipsNode,
+                onNavigateUp: () => moveUp(chipsNode),
+                onNavigateDown: () => moveDown(chipsNode),
+              ),
             ],
           ),
         ),
+      ...seerrRowSections(sections, l10n),
+    ];
+  }
+
+  /// Seerr's recommendations and similar titles.
+  List<DetailPageSection> seerrRowSections(
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+  ) {
+    final state = seerrItemTabState(pageViewModel);
+    final pieces = SeerrDetailPieces.resolve(state, sections, l10n);
+    if (state == null) return const [];
+    final label = GetIt.instance<SeerrPreferences>().labelOrDefault(l10n.seerr);
+
+    DetailPageSection row(
+      String id,
+      String title,
+      List<SeerrDiscoverItem> items,
+    ) {
+      final node = pageNode(id);
+      return DetailPageSection(
+        node: node,
+        child: HorizontalScrollSection(
+          title: sectionTitle('$label · $title'),
+          titleStyle: sectionTitleStyle,
+          contentSpacing: detailRowHeadingGap,
+          builder: (context, controller) => SeerrAppearancesRow(
+            items: items,
+            prefs: pagePrefs,
+            scrollController: controller,
+            firstFocusNode: node,
+            onItemKeyEvent: rowKeys(node, items.length),
+            customCardWidth: posterCardWidth,
+          ),
+        ),
+      );
+    }
+
+    return [
       if (pieces.recommendations)
         row(
           'seerr-recommendations',
@@ -693,5 +965,87 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
         ),
       if (pieces.similar) row('seerr-similar', l10n.similar, pieces.similarItems),
     ];
+  }
+
+  /// Seerr's [part] on its own, for a tree's block. The tags take focus on
+  /// their chip. The facts and the streaming services have nothing to press,
+  /// so each is a stop of its own that brings it into view.
+  DetailPageSection? seerrPartSection(
+    SeerrFactsPart part,
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+  ) {
+    final state = seerrItemTabState(pageViewModel);
+    final pieces = SeerrDetailPieces.resolve(state, sections, l10n);
+    if (state == null || SeerrFacts.shown(pieces, {part}).isEmpty) return null;
+    final node = pageNode('seerr-${part.name}');
+    final facts = SeerrFacts(
+      state: state,
+      pieces: pieces,
+      parts: {part},
+      tagsFocusNode: node,
+      onNavigateUp: () => moveUp(node),
+      onNavigateDown: () => moveDown(node),
+    );
+    return DetailPageSection(
+      node: node,
+      child: part == SeerrFactsPart.tags
+          ? facts
+          : FocusableWrapper(
+              focusNode: node,
+              disableScale: true,
+              borderRadius: 10,
+              onNavigateUp: () => moveUp(node),
+              onNavigateDown: () => moveDown(node),
+              child: facts,
+            ),
+    );
+  }
+
+  /// The collection Seerr says the title belongs to, which opens it.
+  DetailPageSection? seerrCollectionSection(
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+  ) {
+    final state = seerrItemTabState(pageViewModel);
+    final collection = state?.movie?.collection;
+    final pieces = SeerrDetailPieces.resolve(state, sections, l10n);
+    if (collection == null || !pieces.collection) return null;
+    final node = pageNode('seerr-collection');
+    return DetailPageSection(
+      node: node,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: SeerrCollectionBanner(
+          collection: collection,
+          focusNode: node,
+          onNavigateUp: () => moveUp(node),
+        ),
+      ),
+    );
+  }
+
+  /// The title's reviews, where the server's plugin serves them.
+  DetailPageSection? reviewsSection(
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+  ) {
+    final reviews = pageViewModel.reviews;
+    if (reviews.isEmpty || !sections.shows(DetailSection.reviews)) return null;
+    final node = pageNode('reviews');
+    return DetailPageSection(
+      node: node,
+      child: HorizontalScrollSection(
+        title: sectionTitle(l10n.reviews),
+        titleStyle: sectionTitleStyle,
+        contentSpacing: detailRowHeadingGap,
+        builder: (context, controller) => DetailReviewsRow(
+          reviews: reviews,
+          scrollController: controller,
+          firstItemFocusNode: node,
+          onItemKeyEvent: rowKeys(node, reviews.length),
+        ),
+      ),
+    );
   }
 }

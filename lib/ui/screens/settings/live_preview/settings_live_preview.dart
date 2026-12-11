@@ -401,11 +401,7 @@ class _SettingsLivePreviewState extends State<SettingsLivePreview> {
         'focus_color' => settingsHomePreview(focusCard: true),
         _ => settingsHomePreview(),
       },
-      SettingsPreviewScene.details => Builder(
-        builder: (context) => detailStylePreview(
-          previewValue(context, UserPreferences.detailScreenStyle),
-        ),
-      ),
+      SettingsPreviewScene.details => Builder(builder: detailPagePreview),
       SettingsPreviewScene.player => SettingsPlayerPreview(focusedKey: key),
       SettingsPreviewScene.search => const SettingsSearchPreview(),
       SettingsPreviewScene.calendar => SettingsCalendarPreview(

@@ -9,9 +9,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../../preference/detail_metadata_layout.dart';
 import '../../../../../preference/detail_section_layout.dart';
 import '../../../../../preference/user_preferences.dart';
-import '../../../../../util/date_format_util.dart';
 import '../../../../../util/overview_text.dart';
-import '../../../../../util/playback_time_label.dart';
 import '../../../../widgets/logo_view.dart';
 import '../../../../widgets/navigation_layout.dart';
 import '../../../../widgets/offline_aware_image.dart';
@@ -22,6 +20,8 @@ import '../../../../widgets/seerr/seerr_status_pill.dart';
 import '../../../../widgets/status_pill.dart';
 import '../../upcoming_episode_badge.dart';
 import '../../detail_layout_metrics.dart';
+import '../../detail_logo.dart';
+import '../../detail_metadata_parts.dart';
 import '../../item_detail_screen.dart';
 import '../../../../../util/original_title.dart';
 
@@ -232,31 +232,20 @@ class NouveauHeroState extends State<NouveauHero> {
 
     final foreground = AppColorScheme.onSurface;
 
-    final isEpisode = item.type == 'Episode';
     final isSeason = item.type == 'Season';
 
-    final shouldUseSeriesLogo = isEpisode || isSeason;
-
-    final logoTag =
-        item.logoImageTag ??
-        (shouldUseSeriesLogo ? item.seriesLogoImageTag : null);
-
-    final logoId = logoTag == null
-        ? null
-        : item.logoImageTag != null
-        ? item.id
-        : item.seriesId;
+    final logo = detailLogoRef(item, widget.visibility);
 
     final series = item.type == 'BookSeries' ? item : null;
     item = viewModel.seriesFeaturedBook ?? item;
 
-    final overview = cleanOverview(item.overview?.trim());
-
-    final hideOverview = hidesMediaDescription(
-      itemType: item.type,
-      prefs: widget.prefs,
+    final overview = detailOverview(
+      item,
+      widget.prefs,
       isSeerr: viewModel.isSeerrOnly,
     );
+
+    final tagline = detailTagline(item, widget.visibility);
 
     final hiddenMetadata = detailMetadataLayout.hidden(widget.prefs);
 
@@ -360,14 +349,11 @@ class NouveauHeroState extends State<NouveauHero> {
       letterSpacing: -0.10,
     );
 
-    final logoUrl =
-        widget.visibility.shows(DetailSection.logo) &&
-            logoTag != null &&
-            logoId != null
+    final logoUrl = logo != null
         ? viewModel.imageApi.getLogoImageUrl(
-            logoId,
+            logo.id,
             maxWidth: logoMaxWidth.round(),
-            tag: logoTag,
+            tag: logo.tag,
           )
         : null;
 
@@ -408,7 +394,9 @@ class NouveauHeroState extends State<NouveauHero> {
       fullWidthPrimary: isPhonePortrait,
       actionsExpanded: widget.actionsExpanded,
       onActionsExpandedChanged: widget.onActionsExpandedChanged,
-      upTarget: _overviewFocusable && !hideOverview ? _overviewFocusNode : null,
+      upTarget: _overviewFocusable && overview != null
+          ? _overviewFocusNode
+          : null,
     );
 
     return Focus(
@@ -470,8 +458,8 @@ class NouveauHeroState extends State<NouveauHero> {
                   genreRowHeight: genreRowHeight,
                   genreBottomSpacing: genreBottomSpacing,
                   reserveGenreRow: reserveGenreRow,
+                  tagline: tagline,
                   overview: overview,
-                  hideOverview: hideOverview,
                   descriptionMaxWidth: descriptionMaxWidth,
                   overviewStyle: overviewStyle,
                   technicalDetails: technicalDetails,
@@ -491,8 +479,8 @@ class NouveauHeroState extends State<NouveauHero> {
                 genreRowHeight: genreRowHeight,
                 genreBottomSpacing: genreBottomSpacing,
                 reserveGenreRow: reserveGenreRow,
+                tagline: tagline,
                 overview: overview,
-                hideOverview: hideOverview,
                 descriptionMaxWidth: descriptionMaxWidth,
                 heroMaxWidth: heroMaxWidth,
                 ratingsMaxWidth: ratingsMaxWidth,
@@ -504,6 +492,16 @@ class NouveauHeroState extends State<NouveauHero> {
       ),
     );
   }
+
+  Widget _tagline(String text, TextStyle overviewStyle) => Text(
+    text,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: overviewStyle.copyWith(
+      color: AppColorScheme.onSurface.withValues(alpha: 0.72),
+      fontStyle: FontStyle.italic,
+    ),
+  );
 
   Widget _incompleteLine() =>
       IncompleteRecordingDetailLine(itemId: widget.viewModel.item?.id ?? '');
@@ -521,8 +519,8 @@ class NouveauHeroState extends State<NouveauHero> {
     required double genreRowHeight,
     required double genreBottomSpacing,
     required bool reserveGenreRow,
-    required String overview,
-    required bool hideOverview,
+    required String? tagline,
+    required String? overview,
     required double descriptionMaxWidth,
     required TextStyle overviewStyle,
     required List<Widget> technicalDetails,
@@ -599,8 +597,16 @@ class NouveauHeroState extends State<NouveauHero> {
           ),
         ],
 
-        if (overview.isNotEmpty && !hideOverview) ...[
+        if (tagline != null) ...[
           const SizedBox(height: 18),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: descriptionMaxWidth),
+            child: _tagline(tagline, overviewStyle),
+          ),
+        ],
+
+        if (overview != null) ...[
+          SizedBox(height: tagline != null ? 8 : 18),
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: descriptionMaxWidth),
             child: _NouveauOverview(
@@ -633,8 +639,8 @@ class NouveauHeroState extends State<NouveauHero> {
     required double genreRowHeight,
     required double genreBottomSpacing,
     required bool reserveGenreRow,
-    required String overview,
-    required bool hideOverview,
+    required String? tagline,
+    required String? overview,
     required double descriptionMaxWidth,
     required double heroMaxWidth,
     required double ratingsMaxWidth,
@@ -714,8 +720,20 @@ class NouveauHeroState extends State<NouveauHero> {
             ),
           ],
 
-          if (overview.isNotEmpty && !hideOverview) ...[
+          if (tagline != null) ...[
             SizedBox(height: (22.0 * scale).clamp(19.0, 24.0)),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: descriptionMaxWidth),
+              child: _tagline(tagline, overviewStyle),
+            ),
+          ],
+
+          if (overview != null) ...[
+            SizedBox(
+              height: tagline != null
+                  ? (10.0 * scale).clamp(8.0, 11.0)
+                  : (22.0 * scale).clamp(19.0, 24.0),
+            ),
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: descriptionMaxWidth),
               child: _NouveauOverview(
@@ -836,111 +854,40 @@ class NouveauHeroState extends State<NouveauHero> {
       height: 1.1,
     );
 
-    final values = <Widget>[];
-
-    void addSeparator() {
-      if (values.isEmpty) {
-        return;
-      }
-
-      values.add(
-        Text(
-          '·',
-          style: style.copyWith(color: foreground.withValues(alpha: 0.40)),
-        ),
-      );
-    }
-
-    void addText(String? value) {
-      if (value == null || value.trim().isEmpty) {
-        return;
-      }
-
-      addSeparator();
-      values.add(Text(value, style: style));
-    }
-
-    final showFullDate = widget.prefs.get(UserPreferences.detailShowFullDate);
-    final locale = Localizations.localeOf(context).toString();
-    final hidden = detailMetadataLayout.hidden(widget.prefs);
-    final selectedSource = selectedMediaSourceForItem(
-      item,
-      widget.selectedMediaSourceId,
-    );
-    final runtime = detailRuntimeForItem(
-      item,
-      selectedSource,
-      episodes: widget.viewModel.episodes,
-    );
-
     // Status, upcoming and Seerr have their own badge row on this hero, so
     // only the items that share this line take part in the ordering.
-    final ordered = detailMetadataLayout.ordered(
-      const [
-        DetailMetadataItem.year,
-        DetailMetadataItem.parentalRating,
-        DetailMetadataItem.runtimeAndSeasons,
-      ],
-      (entry) => entry.id,
-      widget.prefs,
+    final values = detailMetadataWidgets(
+      context,
+      detailMetadataParts(
+        item,
+        prefs: widget.prefs,
+        locale: Localizations.localeOf(context).toString(),
+        mediaSource: selectedMediaSourceForItem(
+          item,
+          widget.selectedMediaSourceId,
+        ),
+        episodes: widget.viewModel.episodes,
+        only: const [
+          DetailMetadataItem.year,
+          DetailMetadataItem.parentalRating,
+          DetailMetadataItem.runtimeAndSeasons,
+        ],
+      ),
+      style: style,
+      episodeLabel: l10n.seasonEpisodeLabel,
     );
 
-    for (final entry in ordered) {
-      if (hidden.contains(entry.id)) continue;
-      switch (entry) {
-        case DetailMetadataItem.year:
-          addText(
-            formatDetailReleaseDate(
-              item,
-              showFullDate: showFullDate,
-              locale: locale,
-            ),
-          );
-        case DetailMetadataItem.parentalRating:
-          if (item.officialRating?.trim().isNotEmpty ?? false) {
-            addText(item.officialRating);
-          }
-        case DetailMetadataItem.runtimeAndSeasons:
-          if (item.type == 'Series' && item.childCount != null) {
-            addText(l10n.seasonCount(item.childCount!));
-          }
+    final separator = Text(
+      '·',
+      style: style.copyWith(color: foreground.withValues(alpha: 0.40)),
+    );
 
-          if (item.type == 'Season') {
-            final episodeCount = widget.viewModel.episodes.isNotEmpty
-                ? widget.viewModel.episodes.length
-                : (item.childCount ?? 0);
-
-            if (episodeCount > 0) {
-              addText(l10n.episodeCount(episodeCount));
-            }
-          }
-
-          if (item.type == 'Episode') {
-            final season = item.parentIndexNumber;
-            final episode = item.indexNumber;
-
-            if (season != null && episode != null) {
-              addText(l10n.seasonEpisodeLabel(season, episode));
-            }
-          }
-
-          if (runtime != null && item.type != 'Series') {
-            addText(formatRuntimeShort(runtime));
-
-            final end = detailEndsAt(
-              item,
-              runtime,
-              use24Hour: widget.prefs.get(UserPreferences.use24HourClock),
-              episodes: widget.viewModel.episodes,
-            );
-            addText(l10n.endsAt(end));
-          }
-        default:
-          break;
-      }
-    }
-
-    return values;
+    return [
+      for (final (index, value) in values.indexed) ...[
+        if (index > 0) separator,
+        value,
+      ],
+    ];
   }
 
   Widget _badgeRow(

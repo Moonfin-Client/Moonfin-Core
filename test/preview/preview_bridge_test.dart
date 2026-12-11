@@ -309,6 +309,29 @@ void main() {
       expect(events('applied').map((e) => e['what']), ['layout', 'options', 'options']);
     });
 
+    test("using the layout draws the theme's screens", () async {
+      expect(
+        previewOptionsFor('tv')['detailScreenStyle']!.values,
+        contains('marquee'),
+      );
+      await ready(scenes: const ['home', 'details-movie']);
+      bridge.receive(_origin, true, _cmd('scene', {'scene': 'details-movie'}));
+      await settle();
+      opened.clear();
+      // Nothing else changes, so only the screens open the page again.
+      final empty = {'global': <String, Object?>{}};
+
+      bridge.receive(_origin, true, _cmd('layout', {'layout': empty, 'use': true}));
+      await settle();
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isTrue);
+      expect(opened, ['details-movie']);
+
+      bridge.receive(_origin, true, _cmd('layout', {'layout': empty, 'use': false}));
+      await settle();
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isFalse);
+      expect(opened, ['details-movie', 'details-movie']);
+    });
+
     // Quick Look is picked when a title's page opens, and the guide reads
     // its view once, so a change has to open the scene again to show.
     test('a change to the scene on screen opens it again', () async {

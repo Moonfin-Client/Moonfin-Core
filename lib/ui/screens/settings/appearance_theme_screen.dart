@@ -88,7 +88,10 @@ class _AppearanceThemeScreenState extends State<AppearanceThemeScreen> {
                     const SizedBox(height: 16),
                   ],
                   for (var i = 0; i < themes.length; i++) ...[
+                    // Keyed so focus stays with its theme when the restore
+                    // tile comes or goes above it.
                     Row(
+                      key: ValueKey(themes[i].id),
                       children: [
                         Expanded(
                           child: _ThemePreviewCard(
@@ -111,9 +114,11 @@ class _AppearanceThemeScreenState extends State<AppearanceThemeScreen> {
                           maintainSize: true,
                           maintainAnimation: true,
                           maintainState: true,
-                          child: FocusableButton(
-                            onPressed: () => _preview(themes[i]),
-                            child: Text(l10n.themePreview),
+                          child: Builder(
+                            builder: (button) => FocusableButton(
+                              onPressed: () => _preview(button, themes[i]),
+                              child: Text(l10n.themePreview),
+                            ),
                           ),
                         ),
                       ],
@@ -129,15 +134,21 @@ class _AppearanceThemeScreenState extends State<AppearanceThemeScreen> {
     );
   }
 
-  void _preview(ThemeSpec spec) {
-    unawaited(previewTheme(context, spec, () => pickTheme(context, spec.id)));
+  void _preview(BuildContext from, ThemeSpec spec) {
+    unawaited(previewTheme(from, spec, () => pickTheme(from, spec.id)));
   }
 
   Widget _restoreLayoutTile(AppLocalizations l10n, PluginSyncService sync) {
     Widget tile() => ListTile(
       leading: const Icon(Icons.restore),
       title: Text(l10n.themeLayoutRestore),
-      onTap: () => unawaited(sync.restoreThemeLayout()),
+      onTap: () {
+        // The tile goes away with the snapshot, so a remote moves on first.
+        if (PlatformDetection.isTV) {
+          FocusManager.instance.primaryFocus?.nextFocus();
+        }
+        unawaited(sync.restoreThemeLayout());
+      },
     );
     return PlatformDetection.isTV
         ? TvFocusHighlight(builder: (context, focused) => tile())

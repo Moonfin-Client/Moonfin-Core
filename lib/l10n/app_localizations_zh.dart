@@ -6456,11 +6456,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get crewSection => '幕后人员';
 
   @override
-  String ageValue(int age) {
-    return '年龄 $age';
-  }
-
-  @override
   String get noRequests => '暂无请求';
 
   @override
@@ -6553,11 +6548,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get requestCollection => '请求整套合集';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '共$total部影片 · 已有$available部';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return '请求$count部影片';
   }
@@ -6576,9 +6566,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String requestedMoviesPartial(int ok, int total) {
     return '成功$ok部，总计$total部';
   }
-
-  @override
-  String get collectionAllRequested => '合集全部影片已拥有或已提交请求';
 
   @override
   String get reportIssue => '反馈媒体问题';
@@ -12729,6 +12716,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
+  String get themeLayoutScreens => 'Details Page Layout';
+
+  @override
+  String get themeLayoutMediaBar => 'Media Bar Layout';
+
+  @override
+  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+
+  @override
+  String themeMediaBarLayoutSubtitle(String themeName) {
+    return '$themeName lays out the media bar its own way, in place of the mode above';
+  }
+
+  @override
+  String themeScreenLayoutsSubtitle(String themeName) {
+    return '$themeName lays out this page its own way, in place of the style above';
+  }
+
+  @override
   String get themeEditor => '主题编辑器';
 
   @override
@@ -15913,6 +15919,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get detailUseSeriesThumbnailsSubtitle => '将经典详情页上的所有缩略图替换为剧集缩略图';
+
+  @override
+  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+
+  @override
+  String get minimalistEpisodeDetailsSubtitle =>
+      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
 
   @override
   String get hideHomeMediaDescription => '在首页隐藏媒体描述';
@@ -23236,11 +23249,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get crewSection => '幕後人員';
 
   @override
-  String ageValue(int age) {
-    return '$age 歲';
-  }
-
-  @override
   String get noRequests => '沒有請求';
 
   @override
@@ -23333,11 +23341,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get requestCollection => '請求整個合輯';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '共 $total 部電影 · $available 部可觀看';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return '請求 $count 部電影';
   }
@@ -23356,9 +23359,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String requestedMoviesPartial(int ok, int total) {
     return '$total 部電影中已請求 $ok 部';
   }
-
-  @override
-  String get collectionAllRequested => '所有電影皆已可觀看或已請求';
 
   @override
   String get reportIssue => '回報問題';

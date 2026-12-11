@@ -4,9 +4,11 @@ import 'package:server_core/server_core.dart';
 import '../../../../../data/models/aggregated_item.dart';
 import '../../../../../preference/preference_constants.dart';
 import '../../../../../preference/user_preferences.dart';
+import '../../../../../util/overview_text.dart';
 import '../../../../../util/platform_detection.dart';
 import '../../../../widgets/navigation_layout.dart';
 import '../../../../widgets/focus/locked_focus_row.dart';
+import '../../detail_layout_metrics.dart';
 import '../shared/nouveau_spacing.dart';
 import 'nouveau_filmography_card.dart';
 
@@ -63,6 +65,9 @@ class NouveauFilmographySectionState
 
   double get _aspectRatio => _isEpisodeRow ? 16 / 9 : 2 / 3;
 
+  String? _description(AggregatedItem item) =>
+      _isEpisodeRow ? detailOverview(item, widget.prefs) ?? '' : null;
+
   bool get _navbarIsLeft =>
       widget.prefs.get(UserPreferences.navbarPosition) == NavbarPosition.left;
 
@@ -106,6 +111,11 @@ class NouveauFilmographySectionState
 
   _FilmographyLayout _layoutFor(BuildContext context, double availableWidth) {
     final compact = _isCompactMobile(context);
+    final hasDescriptions =
+        _isEpisodeRow && widget.items.any((i) => _description(i)!.isNotEmpty);
+    final captionHeight = hasDescriptions
+        ? MediaQuery.textScalerOf(context).scale(_compactCaptionHeight)
+        : _compactCaptionHeight;
 
     if (compact) {
       final metrics = _isEpisodeRow
@@ -115,10 +125,10 @@ class NouveauFilmographySectionState
       final cardWidth = metrics.itemWidth(availableWidth);
       final posterHeight = cardWidth / _aspectRatio;
 
-      final showCaption = !_isEpisodeRow;
+      final showCaption = !_isEpisodeRow || hasDescriptions;
 
       final railHeight = showCaption
-          ? posterHeight + _compactCaptionGap + _compactCaptionHeight
+          ? posterHeight + _compactCaptionGap + captionHeight
           : posterHeight;
 
       return _FilmographyLayout(
@@ -129,6 +139,7 @@ class NouveauFilmographySectionState
         cardSpacing: metrics.gap,
         compact: true,
         showCaption: showCaption,
+        captionHeight: captionHeight,
       );
     }
 
@@ -149,10 +160,13 @@ class NouveauFilmographySectionState
       viewportWidth: availableWidth,
       cardWidth: cardWidth,
       posterHeight: posterHeight,
-      railHeight: posterHeight,
+      railHeight: hasDescriptions
+          ? posterHeight + _compactCaptionGap + captionHeight
+          : posterHeight,
       cardSpacing: cardSpacing,
       compact: false,
-      showCaption: false,
+      showCaption: hasDescriptions,
+      captionHeight: captionHeight,
     );
   }
 
@@ -191,11 +205,7 @@ class NouveauFilmographySectionState
                       ),
               ),
 
-              SizedBox(
-                height: layout.compact
-                    ? NouveauSpacing.mobileTitleToContent
-                    : NouveauSpacing.titleToContent,
-              ),
+              const SizedBox(height: detailRowHeadingGap + detailRowRingRoom),
             ],
 
             _buildRail(context, layout),
@@ -256,7 +266,8 @@ class NouveauFilmographySectionState
                   isFocused: isFocused,
                   showCaption: layout.showCaption,
                   captionGap: _compactCaptionGap,
-                  captionHeight: _compactCaptionHeight,
+                  captionHeight: layout.captionHeight,
+                  description: _description(item),
                   onLongPress: widget.onLongPress,
                 ),
               );
@@ -276,6 +287,7 @@ class _FilmographyLayout {
   final double cardSpacing;
   final bool compact;
   final bool showCaption;
+  final double captionHeight;
 
   const _FilmographyLayout({
     required this.viewportWidth,
@@ -285,6 +297,7 @@ class _FilmographyLayout {
     required this.cardSpacing,
     required this.compact,
     required this.showCaption,
+    required this.captionHeight,
   });
 
   double get itemExtent => cardWidth + cardSpacing;

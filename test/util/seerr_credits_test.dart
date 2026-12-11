@@ -1,19 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/repositories/seerr_repository.dart';
 import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
-import 'package:moonfin/data/viewmodels/seerr_person_view_model.dart';
+import 'package:moonfin/util/seerr_credits.dart';
 
 class _FakeSeerr extends Fake implements SeerrRepository {
   _FakeSeerr(this.cast);
 
   final List<SeerrDiscoverItem> cast;
-
-  @override
-  Future<void> ensureInitialized({bool force = false}) async {}
-
-  @override
-  Future<SeerrPersonDetails> getPersonDetails(int personId) async =>
-      SeerrPersonDetails(id: personId, name: 'Adam Scott');
 
   @override
   Future<SeerrPersonCombinedCredits> getPersonCombinedCredits(
@@ -23,7 +16,7 @@ class _FakeSeerr extends Fake implements SeerrRepository {
 
 void main() {
   test('a library title without a poster stays, a TMDB one does not', () async {
-    final vm = SeerrPersonViewModel(
+    final credits = await loadSeerrPersonCredits(
       _FakeSeerr(const [
         SeerrDiscoverItem(id: 1, title: 'Poster', posterPath: '/a.jpg'),
         SeerrDiscoverItem(id: 2, title: 'TMDB, no poster'),
@@ -39,10 +32,9 @@ void main() {
           mediaInfo: SeerrMediaInfo(status: 6, jellyfinMediaId: 'movie-x'),
         ),
       ]),
+      1,
     );
 
-    await vm.load(1);
-
-    expect(vm.state.castCredits.map((c) => c.id), [3, 1]);
+    expect(credits.cast.map((c) => c.id), [3, 1]);
   });
 }

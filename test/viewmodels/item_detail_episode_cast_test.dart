@@ -120,6 +120,32 @@ void main() {
     expect(actors[1]['Role'], 'Sheriff');
   });
 
+  test('a cast member who also directs or writes stays in the cast', () async {
+    when(() => itemsApi.getItem('movie-1')).thenAnswer(
+      (_) async => {
+        'Id': 'movie-1',
+        'Type': 'Movie',
+        'Name': 'Unforgiven',
+        'People': [
+          {'Id': 'c1', 'Name': 'Clint', 'Type': 'Director'},
+          {'Id': 'c1', 'Name': 'Clint', 'Type': 'Actor', 'Role': 'Munny'},
+          {'Id': 'd1', 'Name': 'David', 'Type': 'Writer'},
+          {'Id': 'g1', 'Name': 'Gene', 'Type': 'Actor', 'Role': 'Little Bill'},
+        ],
+      },
+    );
+    when(() => itemsApi.getSimilarItems(any(), limit: any(named: 'limit')))
+        .thenAnswer((_) async => {'Items': []});
+    when(() => itemsApi.getSpecialFeatures(any())).thenAnswer((_) async => []);
+
+    final vm = createViewModel('movie-1');
+    await vm.load();
+
+    expect(vm.actors.map((p) => p['Name']), ['Clint', 'Gene']);
+    expect(vm.directors.map((p) => p['Name']), ['Clint']);
+    expect(vm.writers.map((p) => p['Name']), ['David']);
+  });
+
   test('season with no actors falls back to series cast', () async {
     when(() => itemsApi.getItem('season-1')).thenAnswer(
       (_) async => {

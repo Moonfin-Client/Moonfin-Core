@@ -568,6 +568,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_plugin_sync_profile',
     // Per account but never synced: what a theme's layout replaced.
     'pref_theme_layout_snapshot',
+    'pref_theme_screen_layouts',
     // Per account but never synced: Mine or Everyone on the Recordings
     // screen, which only means something for that user on that server.
     'pref_livetv_recordings_scope',
@@ -724,6 +725,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_hide_details_media_description_episode',
     'pref_hide_details_media_description_box_set',
     'pref_detail_use_series_thumbnails',
+    'pref_minimalist_episode_details',
     'pref_hide_home_media_description',
     'pref_hide_home_watch_progress',
     'pref_hide_home_unwatched_count',
@@ -2387,6 +2389,13 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: false,
   );
 
+  /// When on, Minimalist's episode cards show each episode's description,
+  /// runtime and progress. Off keeps them to the number and the title.
+  static final minimalistEpisodeDetails = Preference(
+    key: 'pref_minimalist_episode_details',
+    defaultValue: false,
+  );
+
   /// When on, media description paragraph on the Home screen is hidden.
   static final hideHomeMediaDescription = Preference(
     key: 'pref_hide_home_media_description',
@@ -2506,6 +2515,14 @@ class UserPreferences extends ChangeNotifier {
   static final themeLayoutSnapshot = Preference(
     key: 'pref_theme_layout_snapshot',
     defaultValue: '',
+  );
+
+  /// Whether screens a theme lays out with its own layout tree draw that
+  /// tree on this device. Taking a theme's layout turns it on, and it's never
+  /// synced.
+  static final themeScreenLayouts = Preference(
+    key: 'pref_theme_screen_layouts',
+    defaultValue: false,
   );
 
   static final showClock = Preference(

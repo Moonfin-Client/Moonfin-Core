@@ -23,6 +23,7 @@ import 'home_sections_screen.dart';
 import 'ratings_config_screen.dart';
 import 'settings_app_bar.dart';
 import '../../widgets/focus/request_initial_focus.dart';
+import '../../widgets/mediabar/media_bar_layout.dart';
 
 class MediaBarSettingsScreen extends StatefulWidget {
   const MediaBarSettingsScreen({super.key});
@@ -301,9 +302,10 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
     final trailersHeldBack =
         GetIt.instance<UserPreferences>().resolveDevicePerformanceTier() ==
         DevicePerformanceTier.reduced;
-    final mode = UserPreferences.normalizeMediaBarMode(
-      _prefs.get(UserPreferences.mediaBarMode),
-    );
+    // What the rows below offer follows the bar as it's drawn, so a theme's
+    // tree shows the Moonfin options.
+    final mode = drawnMediaBarMode(_prefs);
+    final theme = ThemeRegistry.active;
     return withCleanSettingsTypography(
       context,
       Scaffold(
@@ -334,10 +336,19 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                     setState(() {});
                   },
                 ),
+                if (mediaBarScreen.active != null)
+                  SwitchPreferenceTile(
+                    key: const ValueKey('pref_theme_media_bar_layout'),
+                    preference: UserPreferences.themeScreenLayouts,
+                    title: l10n.themeScreenLayouts,
+                    subtitle: l10n.themeMediaBarLayoutSubtitle(
+                      theme.displayName,
+                    ),
+                    icon: Icons.dashboard_outlined,
+                    onChanged: () => setState(() {}),
+                  ),
                 if (!PlatformDetection.useMobileUi &&
-                    UserPreferences.mediaBarModeAllowsRowPeek(
-                      _prefs.get(UserPreferences.mediaBarMode),
-                    ))
+                    UserPreferences.mediaBarModeAllowsRowPeek(mode))
                   SwitchPreferenceTile(
                     preference: UserPreferences.mediaBarRowPeek,
                     title: l10n.peekHomeRows,

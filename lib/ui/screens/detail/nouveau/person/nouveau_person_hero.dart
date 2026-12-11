@@ -8,6 +8,7 @@ import '../../../../../data/viewmodels/item_detail_view_model.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../preference/detail_section_layout.dart';
 import '../../../../../preference/user_preferences.dart';
+import '../../../../../util/overview_text.dart';
 import '../../../../../util/platform_detection.dart';
 import '../../../../widgets/focus/focusable_wrapper.dart';
 import '../../../../widgets/navigation_layout.dart';
@@ -15,6 +16,7 @@ import '../../../../widgets/offline_aware_image.dart';
 import '../../../../widgets/overlay_sheet.dart';
 import '../../../../widgets/seerr/seerr_image_urls.dart';
 import '../../item_detail_screen.dart';
+import '../../person_dates.dart';
 import '../../person_links_row.dart';
 
 class NouveauPersonHero extends StatefulWidget {
@@ -177,49 +179,6 @@ class NouveauPersonHeroState extends State<NouveauPersonHero> {
     }
 
     return null;
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.day.toString().padLeft(2, '0')}.'
-        '${date.month.toString().padLeft(2, '0')}.'
-        '${date.year}';
-  }
-
-  int _ageAt(DateTime birth, DateTime end) {
-    var age = end.year - birth.year;
-
-    if (end.month < birth.month ||
-        (end.month == birth.month && end.day < birth.day)) {
-      age--;
-    }
-
-    return age;
-  }
-
-  List<String> _dateParts(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    final birth = widget.item.premiereDate;
-
-    final death = widget.item.endDate;
-
-    final parts = <String>[];
-
-    if (birth != null) {
-      parts.add(l10n.born(_formatDate(birth)));
-    }
-
-    if (death != null) {
-      parts.add(l10n.died(_formatDate(death)));
-    } else if (birth != null) {
-      final age = _ageAt(birth, DateTime.now());
-
-      if (age > 0) {
-        parts.add(l10n.age(age));
-      }
-    }
-
-    return parts;
   }
 
   void _showDisplaySettings(BuildContext context) {
@@ -426,11 +385,13 @@ class NouveauPersonHeroState extends State<NouveauPersonHero> {
 
     final visibility = widget.visibility;
 
-    final overview = visibility.shows(DetailSection.biography)
-        ? widget.item.overview?.trim() ?? ''
-        : '';
+    final overview = detailBiography(widget.item, visibility) ?? '';
 
-    final dateParts = _dateParts(context);
+    final dateParts = personDateParts(
+      widget.item,
+      AppLocalizations.of(context),
+      locale: Localizations.localeOf(context).toString(),
+    );
 
     final location =
         visibility.shows(DetailSection.birthplace) &&
