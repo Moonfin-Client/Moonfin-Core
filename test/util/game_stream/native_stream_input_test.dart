@@ -255,6 +255,15 @@ void main() {
       expect(sent.last, 'js,b,0,6,0.75');
     });
 
+    test('a pad with digital triggers presses buttons 6 and 7', () {
+      input.padNormalized(_padEvent('pad1', GamepadButton.leftTrigger, 1));
+      expect(sent.last, 'js,b,0,6,1');
+      input.padNormalized(_padEvent('pad1', GamepadButton.rightTrigger, 1));
+      expect(sent.last, 'js,b,0,7,1');
+      input.padNormalized(_padEvent('pad1', GamepadButton.leftTrigger, 0));
+      expect(sent.last, 'js,b,0,6,0');
+    });
+
     test('a stick deflection does not swallow the button at the same index',
         () {
       // The wire's namespaces overlap: buttons 0-3 are A/B/X/Y and axes 0-3

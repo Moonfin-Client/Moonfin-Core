@@ -440,6 +440,9 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   }
 
   void _openMenu() {
+    // Saving on the way out: the menu has nothing left to offer, and "Keep
+    // playing" would hand the input back to a game that is ending.
+    if (_exiting || _phase != _Phase.playing) return;
     // The menu takes the controllers, the keyboard and the mouse; nothing may
     // stay held in the game.
     _session?.releasePads();

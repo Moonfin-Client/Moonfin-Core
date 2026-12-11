@@ -40,6 +40,11 @@ class _PadLane {
 
   final String deviceId;
 
+  /// Whether this pad has reported an analog trigger axis. Until it has, its
+  /// trigger buttons carry the triggers: some pads (Switch Pro, Joy-Cons,
+  /// many D-input pads) only have digital ones.
+  bool analogTriggers = false;
+
   final Map<int, double> _buttons = {};
   final Map<int, double> _axes = {};
 
@@ -328,7 +333,18 @@ class NativeStreamInput {
     diag('pad event: ${event.gamepadId} '
         '${button != null ? 'button:$button' : 'axis:${event.axis}'}=${event.value}');
     if (button != null) {
-      if (_triggerButtons.contains(button)) return; // The axis carries it.
+      if (_triggerButtons.contains(button)) {
+        // An analog trigger's axis carries its travel; a digital one has
+        // only this edge.
+        if (pad.analogTriggers) return;
+        _padChange(
+          pad,
+          button == GamepadButton.leftTrigger ? 6 : 7,
+          event.value,
+          axis: false,
+        );
+        return;
+      }
       final index = _buttonStd[button];
       if (index == null) return;
       _padChange(pad, index, event.value, axis: false);
@@ -338,6 +354,7 @@ class NativeStreamInput {
     if (axis == null) return;
     final trigger = _triggerAxisStd[axis];
     if (trigger != null) {
+      pad.analogTriggers = true;
       _padChange(pad, trigger, event.value, axis: false);
       return;
     }
