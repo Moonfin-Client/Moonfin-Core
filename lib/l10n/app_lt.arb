@@ -2564,7 +2564,7 @@
     "@contentRatingRestrictions": {
         "description": "Parental controls description"
     },
-    "bitRateResolutionBehavior": "Bitų sparta, skiriamoji geba, elgesys",
+    "bitRateResolutionBehavior": "Bitų sparta, skiriamoji geba, elgsena",
     "@bitRateResolutionBehavior": {
         "description": "Playback settings description"
     },
@@ -6686,7 +6686,7 @@
     "@mediaSources": {
         "description": "Section heading for media source options"
     },
-    "behavior": "Elgesys",
+    "behavior": "Elgsena",
     "@behavior": {
         "description": "Section heading for behavior options"
     },
@@ -7043,7 +7043,7 @@
     "settingsAudioDtsXPassthrough": "DTS:X (DTS UHD) pralaidumas",
     "settingsAudioBitstreamDtsXToExternalDecoder": "Bitų srautas DTS:X (DTS UHD) į išorinį dekoderį.",
     "settingsAudioTrueHdJocPassthrough": "„TrueHD“ su „Atmos“ (JOC) pralaidumu",
-    "mediaPlayerBehavior": "Media Player elgesys",
+    "mediaPlayerBehavior": "Media Player elgsena",
     "playbackEnhancements": "Atkūrimo patobulinimai",
     "alwaysOn": "Visada įjungta.",
     "replaceSkipOutroWithNextUpDisplay": "„Praleisti pabaigos titrus“ pakeisti „Toliau“ rodymu",
@@ -8233,7 +8233,7 @@
     "adminLibGroupMovies": "Grupuoti filmus į rinkinius",
     "adminLibGroupShows": "Grupuoti serialus į rinkinius",
     "adminLibExternalSuggestions": "Rodyti išorinį turinį pasiūlymuose",
-    "adminLibDateAddedSection": "Pridėjimo datos veikimas",
+    "adminLibDateAddedSection": "Pridėjimo datos elgsena",
     "adminLibDateAddedLabel": "Pridėjimo datą imti iš",
     "adminLibDateAddedImport": "Nuskaitymo į biblioteką data",
     "adminLibDateAddedFile": "Failo sukūrimo data",
@@ -12008,5 +12008,40 @@
                 "type": "String"
             }
         }
+    },
+    "shufflePickCount": "{total, plural, =1{Pasirinkimas {current} iš 1 atitikmens} one{Pasirinkimas {current} iš {total} atitikmens} few{Pasirinkimas {current} iš {total} atitikmenų} other{Pasirinkimas {current} iš {total} atitikmenų}}",
+    "@shufflePickCount": {
+        "description": "Help me pick shuffle: which pick is showing out of every match",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "homeRowsGenresAndStudios": "Žanrai ir studijos",
+    "@homeRowsGenresAndStudios": {
+        "description": "Home Rows editor: heading of the group of disabled genre and studio rows"
+    },
+    "adminSessionGoHome": "Eiti į pagrindinį ekraną",
+    "kidsHomeGreeting": "Labas, {name}!",
+    "@kidsHomeGreeting": {
+        "description": "Greeting at the top of Kids Mode Home. {name} is the profile's name. Written for a young child",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsSignInSection": "Prisijungti",
+    "@settingsSignInSection": {
+        "description": "Section header on the Account settings screen"
+    },
+    "settingsRewatchSection": "Žiūrėti iš naujo",
+    "@settingsRewatchSection": {
+        "description": "Section header on the Home Sections settings screen for the Rewatch row"
     }
 }
