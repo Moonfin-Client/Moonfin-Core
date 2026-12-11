@@ -179,6 +179,8 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   }
 
   bool _onKey(KeyEvent event) {
+    // A dialog over the stream owns its keys: its Escape closes it, not the game.
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return false;
     if (_menuOpen && _phase == _Phase.playing && _menuKey(event)) return true;
     final key = event.logicalKey;
     // Browser Back too: the global Back handler stands aside on this route.
@@ -220,8 +222,14 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     super.dispose();
   }
 
+  /// Another player took the audio, as when a remote Play pushed the video
+  /// player over this route. Ends the stream where it stands rather than
+  /// popping: the route on top now isn't this one.
   @override
-  Future<void> pauseForAudioClaim() async => _quit();
+  Future<void> pauseForAudioClaim() async {
+    if (_exiting || _phase == _Phase.failed) return;
+    _fail(_l10n.streamEndedForOtherAudio);
+  }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -424,10 +432,25 @@ class _GameStreamScreenState extends State<GameStreamScreen>
       _ended = true;
       await _endFor(games, sessionId);
     }
-    if (mounted) context.pop();
+    if (!mounted) return;
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
+      context.pop();
+      return;
+    }
+    // Something was pushed over the stream while it saved: popping now would
+    // close that instead. Stay, ended, with a Back for when it's on top again.
+    _teardownStream();
+    setState(() {
+      _exiting = false;
+      _phase = _Phase.failed;
+      _failure = _l10n.streamEnded;
+    });
   }
 
   void _openMenu() {
+    // Saving on the way out: the menu has nothing left to offer, and "Keep
+    // playing" would hand the input back to a game that is ending.
+    if (_exiting || _phase != _Phase.playing) return;
     // The menu takes the controllers, the keyboard and the mouse; nothing may
     // stay held in the game.
     _session?.releasePads();
@@ -460,7 +483,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     if (_phase != _Phase.playing || _menuOpen) {
       if (!pressed) return;
       if (_menuOpen) {
-        _menuInput(button);
+        button != null ? _menuInput(button) : _menuStick(event);
       } else if (button == GamepadButton.b ||
           (button == GamepadButton.a && _phase == _Phase.failed)) {
         // While starting only B leaves, as the remote's Back does: an A
@@ -574,6 +597,23 @@ class _GameStreamScreenState extends State<GameStreamScreen>
         _closeMenu();
       default:
         break;
+    }
+  }
+
+  /// The left stick moves through the menu as the d-pad does, as it moves
+  /// focus in the rest of the app. Up is positive once normalized.
+  void _menuStick(NormalizedGamepadEvent event) {
+    const tilt = 0.5;
+    final value = event.value;
+    final int? choice = switch (event.axis) {
+      GamepadAxis.leftStickY when value > tilt => 0,
+      GamepadAxis.leftStickY when value < -tilt => 1,
+      GamepadAxis.leftStickX when value < -tilt => 0,
+      GamepadAxis.leftStickX when value > tilt => 1,
+      _ => null,
+    };
+    if (choice != null && choice != _menuSelected) {
+      setState(() => _menuSelected = choice);
     }
   }
 

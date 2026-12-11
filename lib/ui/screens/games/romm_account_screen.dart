@@ -97,9 +97,16 @@ class _RommAccountScreenState extends State<RommAccountScreen> {
       _linkedOnEntry = account.linked;
       return;
     }
+    // Unlinking (to link again with more access, say) counts as starting
+    // over: the next link completes what the caller asked for.
+    if (!account.linked) _linkedOnEntry = false;
     if (widget.dialog && !entry && account.linked) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.of(context).pop();
+        // Only while it is still on top: once the user closes it by hand, a
+        // late poll must not pop the page underneath instead.
+        if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+          Navigator.of(context).pop();
+        }
       });
     }
   }

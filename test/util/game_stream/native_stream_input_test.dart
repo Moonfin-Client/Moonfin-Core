@@ -137,6 +137,20 @@ void main() {
       await chorded.dispose();
     });
 
+    test('an Escape the game holds is released to it under the chord', () async {
+      var chord = false;
+      final input = NativeStreamInput(
+        sent.add,
+        numLock: () => true,
+        menuChordHeld: () => chord,
+      );
+      expect(input.handleKeyEvent(_down(PhysicalKeyboardKey.escape)), isTrue);
+      chord = true;
+      expect(input.handleKeyEvent(_up(PhysicalKeyboardKey.escape)), isTrue);
+      expect(sent, const ['kd,65307', 'ku,65307']);
+      await input.dispose();
+    });
+
     test('a key sent to the game is marked handled, repeats included', () {
       // Left unhandled, Enter reached the focus tree, where the game page
       // under the stream still held focus, and pressed its Play again.
@@ -239,6 +253,15 @@ void main() {
       // The digital edge of the same trigger says nothing new.
       input.padNormalized(_padEvent('pad1', GamepadButton.leftTrigger, 1));
       expect(sent.last, 'js,b,0,6,0.75');
+    });
+
+    test('a pad with digital triggers presses buttons 6 and 7', () {
+      input.padNormalized(_padEvent('pad1', GamepadButton.leftTrigger, 1));
+      expect(sent.last, 'js,b,0,6,1');
+      input.padNormalized(_padEvent('pad1', GamepadButton.rightTrigger, 1));
+      expect(sent.last, 'js,b,0,7,1');
+      input.padNormalized(_padEvent('pad1', GamepadButton.leftTrigger, 0));
+      expect(sent.last, 'js,b,0,6,0');
     });
 
     test('a stick deflection does not swallow the button at the same index',
