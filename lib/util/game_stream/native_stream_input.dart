@@ -91,8 +91,11 @@ class NativeStreamInput {
     // game's: the focus tree mustn't act on them either.
     if (event is KeyRepeatEvent) return _held.containsKey(event.physicalKey);
     // Plain Escape is the game's. With Ctrl and Alt held it is the screen's
-    // chord for leaving, which the game never sees.
-    if (event.physicalKey == PhysicalKeyboardKey.escape && _menuChordHeld()) {
+    // chord for leaving, which the game never sees. An Escape the game already
+    // holds is still released to it, whatever is held by then.
+    if (event.physicalKey == PhysicalKeyboardKey.escape &&
+        !_held.containsKey(PhysicalKeyboardKey.escape) &&
+        _menuChordHeld()) {
       return false;
     }
     final physical = event.physicalKey;
