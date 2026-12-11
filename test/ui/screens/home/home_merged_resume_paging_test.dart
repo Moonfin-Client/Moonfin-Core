@@ -11,6 +11,25 @@ AggregatedItem item(String id, {String? lastPlayed}) => AggregatedItem(
   },
 );
 
+AggregatedItem episode(
+  String id,
+  String series, {
+  bool played = false,
+  String? lastPlayed,
+}) => AggregatedItem(
+  id: id,
+  serverId: 's1',
+  rawData: {
+    'Name': id,
+    'Type': 'Episode',
+    'SeriesId': series,
+    'UserData': {
+      'Played': played,
+      'LastPlayedDate': ?lastPlayed,
+    },
+  },
+);
+
 List<String> idsOf(List<AggregatedItem> items) =>
     items.map((i) => i.id).toList();
 
@@ -93,6 +112,60 @@ void main() {
         'dated',
         'undated',
       ]);
+    });
+  });
+  group('one card per show in the merged row', () {
+    test('an episode part way through beats the next one', () {
+      final merged = HomeViewModel.appendNewArrivals(
+        const [],
+        HomeViewModel.resumeThenNextUp(
+          [episode('e3', 'show')],
+          [episode('e4', 'show'), episode('x1', 'other')],
+        ),
+      );
+
+      expect(idsOf(merged), unorderedEquals(['e3', 'x1']));
+    });
+
+    test('a watched episode left with progress gives way to the next one', () {
+      final merged = HomeViewModel.appendNewArrivals(
+        const [],
+        HomeViewModel.resumeThenNextUp(
+          [episode('e3', 'show', played: true)],
+          [episode('e4', 'show')],
+        ),
+      );
+
+      expect(idsOf(merged), ['e4']);
+    });
+
+    test('a watched episode with no Next Up for its show stays', () {
+      final merged = HomeViewModel.appendNewArrivals(
+        const [],
+        HomeViewModel.resumeThenNextUp(
+          [episode('e3', 'show', played: true)],
+          const [],
+        ),
+      );
+
+      expect(idsOf(merged), ['e3']);
+    });
+
+    test('a later page adds nothing for a show already on the row', () {
+      final existing = [episode('e4', 'show')];
+
+      expect(
+        idsOf(
+          HomeViewModel.appendNewArrivals(
+            existing,
+            HomeViewModel.resumeThenNextUp(
+              [episode('e3', 'show', played: true)],
+              [episode('y1', 'new')],
+            ),
+          ),
+        ),
+        ['e4', 'y1'],
+      );
     });
   });
 }
