@@ -310,6 +310,12 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       _loadRelated(games, game);
     } catch (e) {
       if (!mounted) return;
+      // A refresh (after a stream, say) that fails keeps the page it already
+      // shows: an old offer beats a dead end with only a back button.
+      if (_game != null) {
+        setState(() => _loading = false);
+        return;
+      }
       final detail = describeError(e, AppLocalizations.of(context));
       setState(() {
         _loading = false;
