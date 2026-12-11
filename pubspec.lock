@@ -367,6 +367,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.7"
+  dart_webrtc:
+    dependency: transitive
+    description:
+      name: dart_webrtc
+      sha256: bf1e7e199af4668f874b4e49fa3cecc5ef6cbc374966ea41668d1bab62c924a2
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.9.0"
   dbus:
     dependency: "direct main"
     description:
@@ -775,6 +783,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_webrtc:
+    dependency: "direct main"
+    description:
+      name: flutter_webrtc
+      sha256: be21e23bface65e18ed01ee912c6f2d5619f3fcee630755a2d76a2c22509d1af
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.7.0"
   flutter_widget_from_html_core:
     dependency: "direct main"
     description:
@@ -2215,6 +2231,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.2.0"
+  webrtc_interface:
+    dependency: transitive
+    description:
+      name: webrtc_interface
+      sha256: f2ccdcb0a6f6cce9f202836dd5ddef3fc22b5e8506b25f92bb13c0a72bd16cc7
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.0"
   webview_flutter:
     dependency: "direct main"
     description:
