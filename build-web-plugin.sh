@@ -103,7 +103,10 @@ sync_target() {
 FLUTTER="$(resolve_flutter)"
 
 echo "Building Flutter web bundle for Moonfin plugin mode..."
-"$FLUTTER" build web --wasm --release --no-web-resources-cdn --base-href "/Moonfin/Web/"
+# The HTML element view renders a game stream's video natively rather than
+# copying every frame into a Flutter image, as the CI web builds do.
+"$FLUTTER" build web --wasm --release --no-web-resources-cdn --base-href "/Moonfin/Web/" \
+  --dart-define=WEBRTC_USE_HTML_ELEMENT_VIEW=true
 bash "$REPO_ROOT/scripts/fetch-web-fonts.sh" "$REPO_ROOT/build/web"
 
 for target in "${TARGETS[@]}"; do
