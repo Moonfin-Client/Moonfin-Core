@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ import 'package:moonfin/ui/screens/games/game_detail_screen.dart';
 import 'package:moonfin/ui/widgets/focus/focusable_button.dart';
 import 'package:moonfin/ui/widgets/game/retro_artwork_image.dart';
 import 'package:moonfin/util/game_cores.dart';
+import 'package:moonfin/util/game_transfer_pak.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1107,5 +1109,178 @@ void main() {
           'scheduleFrame() must wake the idle binding so the queued '
           'postFrameCallback actually runs and repaints the poster',
     );
+  });
+
+  group('N64 Transfer Pak UI', () {
+    const transferPakCard = ValueKey('gameDetailTransferPak');
+
+    testWidgets(
+      'N64 native games show Transfer Pak card and let the user attach a Game Boy cartridge with their save',
+      (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        tester.view.physicalSize = const Size(1600, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await _registerInstalledCores(['mupen64plus_next']);
+
+        when(() => client.userId).thenReturn('user-ash');
+        when(() => gamesApi.getGame('library', 'stadium')).thenAnswer(
+          (_) async => _gameDetail(
+            id: 'stadium',
+            title: 'Pokemon Stadium (USA)',
+            system: 'Nintendo 64',
+            core: 'n64',
+            fileName: 'Pokemon Stadium (USA).z64',
+            recommendedCore: 'n64',
+            availableCores: const ['n64'],
+          ),
+        );
+        when(
+          () => gamesApi.getSave(any(), kind: any(named: 'kind')),
+        ).thenAnswer((invocation) async {
+          final id = invocation.positionalArguments[0] as String;
+          final kind = invocation.namedArguments[#kind] as String?;
+          if (id == 'pkmn-blue' && kind == 'sram') {
+            return utf8.encode('BLUE-BATTERY-SAVE');
+          }
+          return null;
+        });
+        when(() => gamesApi.getSystems('library')).thenAnswer(
+          (_) async => const [
+            GameSystem(id: 'n64', name: 'Nintendo 64', core: 'n64', gameCount: 1),
+            GameSystem(id: 'gb', name: 'Game Boy', core: 'gb', gameCount: 2),
+          ],
+        );
+        when(() => gamesApi.getGames('library', system: 'gb')).thenAnswer(
+          (_) async => const [
+            GameSummary(
+              id: 'tetris',
+              title: 'Tetris',
+              system: 'Game Boy',
+              core: 'gb',
+              fileName: 'Tetris.gb',
+            ),
+            GameSummary(
+              id: 'pkmn-blue',
+              title: 'Pokemon - Blue Version (USA, Europe)',
+              system: 'Game Boy',
+              core: 'gb',
+              fileName: 'Pokemon - Blue Version (USA, Europe).gb',
+            ),
+          ],
+        );
+        List<int>? savedPairingBytes;
+        when(
+          () => gamesApi.putSave(
+            TransferPakStore.saveIdFor('stadium'),
+            any(),
+            kind: 'settings',
+          ),
+        ).thenAnswer((invocation) async {
+          savedPairingBytes = invocation.positionalArguments[1] as List<int>;
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const GameDetailScreen(
+              libraryId: 'library',
+              gameId: 'stadium',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(transferPakCard), findsOneWidget);
+        expect(find.text('Transfer Pak (Player 1)'), findsOneWidget);
+        expect(find.text('Unplugged'), findsOneWidget);
+
+        await tester.tap(find.byKey(transferPakCard));
+        await tester.pumpAndSettle();
+
+        expect(find.text('N64 Transfer Pak (Player 1)'), findsOneWidget);
+        expect(find.text('None (Unplugged)'), findsOneWidget);
+        expect(find.text('Pokemon - Blue Version'), findsOneWidget);
+        expect(find.text('Your save ready'), findsOneWidget);
+        // Incompatible GB games like Tetris are hidden by default.
+        expect(find.text('Tetris'), findsNothing);
+        expect(
+          find.byKey(const ValueKey('transferPakToggleAll')),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byKey(const ValueKey('transferPakCart_pkmn-blue')));
+        await tester.pumpAndSettle();
+
+        expect(savedPairingBytes, isNotNull);
+        final stored = TransferPakPairing.fromJson(
+          jsonDecode(utf8.decode(savedPairingBytes!)),
+        );
+        expect(stored?.gameId, 'pkmn-blue');
+        expect(stored?.libraryId, 'library');
+        expect(find.text('Pokemon - Blue Version'), findsOneWidget);
+        expect(find.text('Your Game Boy save is ready'), findsOneWidget);
+
+        debugDefaultTargetPlatformOverride = null;
+      },
+    );
+
+    testWidgets(
+      'unsupported N64 games hide the Transfer Pak card and skip pairing lookup',
+      (tester) async {
+        await _registerInstalledCores(['mupen64plus_next']);
+
+        when(() => gamesApi.getGame('library', 'sm64')).thenAnswer(
+          (_) async => _gameDetail(
+            id: 'sm64',
+            title: 'Super Mario 64',
+            system: 'Nintendo 64',
+            core: 'n64',
+            fileName: 'Super Mario 64 (USA).z64',
+            recommendedCore: 'n64',
+            availableCores: const ['n64'],
+          ),
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const GameDetailScreen(
+              libraryId: 'library',
+              gameId: 'sm64',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(transferPakCard), findsNothing);
+        verifyNever(
+          () => gamesApi.getSave(
+            TransferPakStore.saveIdFor('sm64'),
+            kind: 'settings',
+          ),
+        );
+      },
+    );
+
+    testWidgets('non-N64 games do not show the Transfer Pak card', (
+      tester,
+    ) async {
+      when(() => gamesApi.getGame('library', 'game')).thenAnswer(
+        (_) async => _gameDetail(
+          title: 'Super Mario World',
+          system: 'SNES',
+          core: 'snes',
+          fileName: 'smw.sfc',
+        ),
+      );
+
+      await pumpDetailScreen(tester);
+
+      expect(find.byKey(transferPakCard), findsNothing);
+    });
   });
 }

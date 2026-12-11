@@ -42,6 +42,10 @@ typedef enum {
 // (Android, macOS/iOS); the desktop runners only ever touch port 0.
 #define LH_MAX_PORTS 4
 
+// Maximum content slots passed to retro_load_game_special (mupen64plus_next's
+// N64 Transfer Pak subsystem uses 3: GB RAM, GB ROM, N64 Cartridge).
+#define LH_MAX_SUBSYSTEM_ROMS 4
+
 // The 32-bit layout the host writes converted frames in. Pick whichever the
 // platform texture expects: Flutter desktop pixel buffers want RGBA, a macOS
 // CVPixelBuffer wants BGRA.
@@ -253,13 +257,24 @@ void lh_set_pointer(lh_host *host, int port, int pressed, int16_t x, int16_t y);
 // 0 on success, non-zero on failure.
 //
 // Creates the emulation thread and waits while it runs retro_init and
-// retro_load_game, so every call into the core comes from that one thread. The
+// retro_load_game (or retro_load_game_special when lh_set_subsystem was called
+// beforehand), so every call into the core comes from that one thread. The
 // loaded core then idles there until lh_start. Jobs such as lh_serialize_size or
 // lh_set_controller_type still work in between.
 int lh_load(lh_host *host, const char *core_path, const char *rom_path,
             const char *system_dir, const char *save_dir, const char *game_id,
             const char *const *opt_keys, const char *const *opt_vals,
             int opt_count, lh_av_info *out_info);
+
+// Configures a libretro subsystem load (such as mupen64plus_next's N64
+// Transfer Pak, ident "gb") for the next lh_load. When set, load_content
+// matches [ident] against the core's RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO
+// table and invokes retro_load_game_special with [rom_paths] in order.
+// Passing NULL [ident] or [rom_count] <= 0 clears any pending subsystem.
+// Copies all strings; survives lh_restart and is cleared by lh_stop.
+// Returns 0 on success, -1 on invalid arguments or allocation failure.
+int lh_set_subsystem(lh_host *host, const char *ident,
+                     const char *const *rom_paths, int rom_count);
 
 // Runs, pauses, or tears down the emulation. lh_stop flushes SRAM and unloads
 // the core, so the host can then be destroyed or loaded again.

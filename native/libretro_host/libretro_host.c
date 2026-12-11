@@ -161,6 +161,8 @@ typedef void(RETRO_CALLCONV *fn_set_controller_port_device)(unsigned,unsigned);
 typedef void(RETRO_CALLCONV *fn_get_sysinfo)(struct retro_system_info *);
 typedef void(RETRO_CALLCONV *fn_get_avinfo)(struct retro_system_av_info *);
 typedef bool(RETRO_CALLCONV *fn_load_game)(const struct retro_game_info *);
+typedef bool(RETRO_CALLCONV *fn_load_game_special)(
+    unsigned, const struct retro_game_info *, size_t);
 typedef size_t(RETRO_CALLCONV *fn_size)(void);
 typedef bool(RETRO_CALLCONV *fn_serialize)(void *, size_t);
 typedef bool(RETRO_CALLCONV *fn_unserialize)(const void *, size_t);
@@ -183,6 +185,9 @@ typedef struct {
   fn_get_sysinfo get_system_info;
   fn_get_avinfo get_system_av_info;
   fn_load_game load_game;
+  // Optional: only cores that register RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO
+  // (such as mupen64plus_next for Transfer Pak) implement this entry point.
+  fn_load_game_special load_game_special;
   fn_void unload_game;
   fn_void run;
   fn_void reset;
@@ -213,6 +218,15 @@ typedef struct {
   lh_controller_type *types;
   unsigned type_count;
 } lh_controller_port;
+
+// Caller-independent snapshot of one RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO
+// entry published during retro_set_environment.
+typedef struct {
+  char *ident;
+  unsigned id;
+  unsigned num_roms;
+  bool need_fullpath[LH_MAX_SUBSYSTEM_ROMS];
+} lh_subsystem_info;
 
 // lh_input_descriptor (one RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS entry, as
 // a caller-owned snapshot) is declared in libretro_host.h alongside
@@ -316,6 +330,13 @@ struct lh_host {
   char *sram_path;
   char *core_path;
   char *rom_path;
+  // Subsystem descriptors published via RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO.
+  lh_subsystem_info *subsystems;
+  int subsystem_count;
+  // Requested subsystem load configured via lh_set_subsystem before lh_load.
+  char *subsystem_ident;
+  char *subsystem_rom_paths[LH_MAX_SUBSYSTEM_ROMS];
+  int subsystem_rom_count;
   lh_mutex core_log_lock;
   int capture_load_log;
   char last_core_log[256];
@@ -1117,6 +1138,73 @@ static void clear_input_descriptors(struct lh_host *h) {
   free(descriptors);
 }
 
+static void clear_subsystem_info(struct lh_host *h) {
+  for (int i = 0; i < h->subsystem_count; i++) {
+    free(h->subsystems[i].ident);
+  }
+  free(h->subsystems);
+  h->subsystems = NULL;
+  h->subsystem_count = 0;
+}
+
+static void clear_subsystem_request(struct lh_host *h) {
+  free(h->subsystem_ident);
+  h->subsystem_ident = NULL;
+  for (int i = 0; i < h->subsystem_rom_count; i++) {
+    free(h->subsystem_rom_paths[i]);
+    h->subsystem_rom_paths[i] = NULL;
+  }
+  h->subsystem_rom_count = 0;
+}
+
+// Copies the zero-terminated RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO array. The
+// core owns the passed descriptors and strings, so keep host-owned copies.
+static bool copy_subsystem_info(struct lh_host *h,
+                                const struct retro_subsystem_info *info) {
+  int count = 0;
+  while (info[count].desc || info[count].ident) {
+    if (count == 64) {
+      diagnostic_log("Rejected subsystem info with too many entries");
+      return false;
+    }
+    count++;
+  }
+
+  lh_subsystem_info *copy = NULL;
+  if (count > 0) {
+    copy = calloc((size_t)count, sizeof(*copy));
+    if (!copy) {
+      diagnostic_log("Failed to allocate subsystem info snapshot");
+      return false;
+    }
+  }
+
+  for (int i = 0; i < count; i++) {
+    const struct retro_subsystem_info *src = &info[i];
+    copy[i].ident = src->ident ? lh_strdup(src->ident) : lh_strdup("");
+    if (!copy[i].ident) {
+      for (int j = 0; j < i; j++) free(copy[j].ident);
+      free(copy);
+      return false;
+    }
+    copy[i].id = src->id;
+    copy[i].num_roms = src->num_roms;
+    unsigned capped = src->num_roms > LH_MAX_SUBSYSTEM_ROMS
+                          ? LH_MAX_SUBSYSTEM_ROMS
+                          : src->num_roms;
+    for (unsigned r = 0; r < capped; r++) {
+      copy[i].need_fullpath[r] = src->roms ? src->roms[r].need_fullpath : true;
+    }
+    diagnostic_log("SET_SUBSYSTEM_INFO: ident='%s' id=%u num_roms=%u",
+                   copy[i].ident, copy[i].id, copy[i].num_roms);
+  }
+
+  clear_subsystem_info(h);
+  h->subsystems = copy;
+  h->subsystem_count = count;
+  return true;
+}
+
 // Borrowed array, NULL-description terminated. Like SET_CONTROLLER_INFO, cores
 // may free it after this returns, so nothing from it may escape; the snapshot is
 // built whole before publishing so readers never see a half-rebuilt list.
@@ -1421,6 +1509,9 @@ static bool RETRO_CALLCONV environment_cb(unsigned cmd, void *data) {
     case RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS:
       return data && copy_input_descriptors(
                          h, (const struct retro_input_descriptor *)data);
+    case RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO:
+      return data && copy_subsystem_info(
+                         h, (const struct retro_subsystem_info *)data);
     case RETRO_ENVIRONMENT_SET_CONTROLLER_INFO:
       return data && copy_controller_info(
                          h, (const struct retro_controller_info *)data);
@@ -2591,6 +2682,7 @@ static void run_loop(struct lh_host *h) {
   memset(&h->core, 0, sizeof(h->core));
   clear_controller_info(h);
   clear_input_descriptors(h);
+  clear_subsystem_info(h);
 
   // Reported last, once nothing in here touches the core any more.
   if (h->shutdown_requested && h->cb.core_shutdown) {
@@ -2660,6 +2752,8 @@ static int resolve_core(lh_core *core) {
   core->set_controller_port_device =
       (fn_set_controller_port_device)lib_sym(
           core->handle, "retro_set_controller_port_device");
+  core->load_game_special =
+      (fn_load_game_special)lib_sym(core->handle, "retro_load_game_special");
   return ok;
 }
 
@@ -2807,6 +2901,7 @@ static void free_load_paths(struct lh_host *h) {
   free(h->rom_path);
   h->system_dir = h->save_dir = h->sram_path = h->core_path = h->rom_path =
       NULL;
+  clear_subsystem_request(h);
 }
 
 // Unwinds a core that was opened, and possibly loaded, for an attempt that is
@@ -2856,6 +2951,7 @@ static int open_core(struct lh_host *h) {
   h->av.rotation = 0;
   clear_controller_info(h);
   clear_input_descriptors(h);
+  clear_subsystem_info(h);
   // retro_init (below) and, later, retro_load_game are the two points a core
   // can call SET_VARIABLES from; reset the flag here so a failure from a
   // *previous* load/restart attempt (already handled by that attempt's own
@@ -2902,59 +2998,138 @@ int lh_probe_options(lh_host *h, const char *core_path, const char *system_dir) 
   return rc;
 }
 
+static int read_file_bytes(const char *path, void **out_data, size_t *out_size) {
+  FILE *f = fopen(path, "rb");
+  if (!f) return LH_ERR_ROM_READ;
+  fseek(f, 0, SEEK_END);
+  long len = ftell(f);
+  fseek(f, 0, SEEK_SET);
+  if (len <= 0) {
+    fclose(f);
+    return LH_ERR_ROM_READ;
+  }
+  void *buf = malloc((size_t)len);
+  size_t got = buf ? fread(buf, 1, (size_t)len, f) : 0;
+  fclose(f);
+  if (got != (size_t)len) {
+    free(buf);
+    return LH_ERR_ROM_READ;
+  }
+  *out_data = buf;
+  *out_size = (size_t)len;
+  return 0;
+}
+
+static const lh_subsystem_info *find_subsystem(const struct lh_host *h,
+                                               const char *ident) {
+  if (!ident) return NULL;
+  for (int i = 0; i < h->subsystem_count; i++) {
+    if (h->subsystems[i].ident && strcmp(h->subsystems[i].ident, ident) == 0) {
+      return &h->subsystems[i];
+    }
+  }
+  return NULL;
+}
+
 static int load_content(struct lh_host *h) {
   struct retro_system_info info;
   memset(&info, 0, sizeof(info));
   h->core.get_system_info(&info);
 
-  struct retro_game_info game;
-  memset(&game, 0, sizeof(game));
-  game.path = h->rom_path;
-  void *rom_data = NULL;
-  if (!info.need_fullpath) {
-    FILE *f = fopen(h->rom_path, "rb");
-    if (!f) return LH_ERR_ROM_READ;
-    fseek(f, 0, SEEK_END);
-    long len = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    if (len <= 0) {
-      fclose(f);
-      return LH_ERR_ROM_READ;
-    }
-    rom_data = malloc((size_t)len);
-    size_t got = rom_data ? fread(rom_data, 1, (size_t)len, f) : 0;
-    fclose(f);
-    if (got != (size_t)len) {
-      free(rom_data);
-      return LH_ERR_ROM_READ;
-    }
-    game.data = rom_data;
-    game.size = (size_t)len;
-  }
-
+  bool ok = false;
   char load_diagnostic[sizeof(h->last_core_log)] = {0};
-  mutex_lock(&h->core_log_lock);
-  h->last_core_log[0] = '\0';
-  h->last_core_error[0] = '\0';
-  h->capture_load_log = 1;
-  mutex_unlock(&h->core_log_lock);
-  bool ok = h->core.load_game(&game);
-  mutex_lock(&h->core_log_lock);
-  h->capture_load_log = 0;
-  const char *selected_log =
-      h->last_core_error[0] ? h->last_core_error : h->last_core_log;
-  snprintf(load_diagnostic, sizeof(load_diagnostic), "%s", selected_log);
-  mutex_unlock(&h->core_log_lock);
-  free(rom_data);
-  if (!ok) {
-    if (load_diagnostic[0]) {
-      host_log(h, "retro_load_game rejected '%s': %s", h->rom_path,
-               load_diagnostic);
-    } else {
-      host_log(h, "retro_load_game rejected '%s' without a core diagnostic",
-               h->rom_path);
+
+  if (h->subsystem_ident && h->subsystem_rom_count > 0) {
+    const lh_subsystem_info *sub = find_subsystem(h, h->subsystem_ident);
+    if (!sub || !h->core.load_game_special ||
+        sub->num_roms != (unsigned)h->subsystem_rom_count ||
+        sub->num_roms > LH_MAX_SUBSYSTEM_ROMS) {
+      host_log(h, "Core does not support subsystem '%s' with %d files",
+               h->subsystem_ident, h->subsystem_rom_count);
+      return LH_ERR_CONTENT_REJECTED;
     }
-    return LH_ERR_CONTENT_REJECTED;
+
+    // Writable array: mupen64plus_next temporarily writes loaded buffer
+    // pointers into info[2].data/.size inside retro_load_game_special.
+    struct retro_game_info games[LH_MAX_SUBSYSTEM_ROMS];
+    void *rom_buffers[LH_MAX_SUBSYSTEM_ROMS];
+    memset(games, 0, sizeof(games));
+    memset(rom_buffers, 0, sizeof(rom_buffers));
+
+    for (int i = 0; i < h->subsystem_rom_count; i++) {
+      games[i].path = h->subsystem_rom_paths[i];
+      if (!sub->need_fullpath[i]) {
+        int rrc = read_file_bytes(h->subsystem_rom_paths[i], &rom_buffers[i],
+                                  &games[i].size);
+        if (rrc != 0) {
+          for (int j = 0; j < i; j++) free(rom_buffers[j]);
+          return rrc;
+        }
+        games[i].data = rom_buffers[i];
+      }
+    }
+
+    mutex_lock(&h->core_log_lock);
+    h->last_core_log[0] = '\0';
+    h->last_core_error[0] = '\0';
+    h->capture_load_log = 1;
+    mutex_unlock(&h->core_log_lock);
+    ok = h->core.load_game_special(sub->id, games,
+                                   (size_t)h->subsystem_rom_count);
+    mutex_lock(&h->core_log_lock);
+    h->capture_load_log = 0;
+    const char *selected_log =
+        h->last_core_error[0] ? h->last_core_error : h->last_core_log;
+    snprintf(load_diagnostic, sizeof(load_diagnostic), "%s", selected_log);
+    mutex_unlock(&h->core_log_lock);
+
+    for (int i = 0; i < h->subsystem_rom_count; i++) free(rom_buffers[i]);
+    if (!ok) {
+      if (load_diagnostic[0]) {
+        host_log(h, "retro_load_game_special('%s') rejected '%s': %s",
+                 h->subsystem_ident, h->rom_path, load_diagnostic);
+      } else {
+        host_log(
+            h,
+            "retro_load_game_special('%s') rejected '%s' without a core diagnostic",
+            h->subsystem_ident, h->rom_path);
+      }
+      return LH_ERR_CONTENT_REJECTED;
+    }
+  } else {
+    struct retro_game_info game;
+    memset(&game, 0, sizeof(game));
+    game.path = h->rom_path;
+    void *rom_data = NULL;
+    if (!info.need_fullpath) {
+      int rrc = read_file_bytes(h->rom_path, &rom_data, &game.size);
+      if (rrc != 0) return rrc;
+      game.data = rom_data;
+    }
+
+    mutex_lock(&h->core_log_lock);
+    h->last_core_log[0] = '\0';
+    h->last_core_error[0] = '\0';
+    h->capture_load_log = 1;
+    mutex_unlock(&h->core_log_lock);
+    ok = h->core.load_game(&game);
+    mutex_lock(&h->core_log_lock);
+    h->capture_load_log = 0;
+    const char *selected_log =
+        h->last_core_error[0] ? h->last_core_error : h->last_core_log;
+    snprintf(load_diagnostic, sizeof(load_diagnostic), "%s", selected_log);
+    mutex_unlock(&h->core_log_lock);
+    free(rom_data);
+    if (!ok) {
+      if (load_diagnostic[0]) {
+        host_log(h, "retro_load_game rejected '%s': %s", h->rom_path,
+                 load_diagnostic);
+      } else {
+        host_log(h, "retro_load_game rejected '%s' without a core diagnostic",
+                 h->rom_path);
+      }
+      return LH_ERR_CONTENT_REJECTED;
+    }
   }
   // A core that asked to quit during the load has nothing to run. Unload before
   // reporting, so the caller's teardown is not left holding a live game.
@@ -3045,6 +3220,37 @@ static void *emu_thread(void *arg) {
   mutex_unlock(&h->jobs_lock);
   if (rc == 0) run_loop(h);
   return NULL;
+}
+
+int lh_set_subsystem(lh_host *h, const char *ident,
+                     const char *const *rom_paths, int rom_count) {
+  if (!h) return -1;
+  if (!ident || !*ident || rom_count <= 0) {
+    clear_subsystem_request(h);
+    return 0;
+  }
+  if (!rom_paths || rom_count > LH_MAX_SUBSYSTEM_ROMS) return -1;
+  for (int i = 0; i < rom_count; i++) {
+    if (!rom_paths[i] || !*rom_paths[i]) return -1;
+  }
+
+  char *ident_copy = lh_strdup(ident);
+  if (!ident_copy) return -1;
+  char *path_copies[LH_MAX_SUBSYSTEM_ROMS] = {0};
+  for (int i = 0; i < rom_count; i++) {
+    path_copies[i] = lh_strdup(rom_paths[i]);
+    if (!path_copies[i]) {
+      free(ident_copy);
+      for (int j = 0; j < i; j++) free(path_copies[j]);
+      return -1;
+    }
+  }
+
+  clear_subsystem_request(h);
+  h->subsystem_ident = ident_copy;
+  for (int i = 0; i < rom_count; i++) h->subsystem_rom_paths[i] = path_copies[i];
+  h->subsystem_rom_count = rom_count;
+  return 0;
 }
 
 int lh_load(lh_host *h, const char *core_path, const char *rom_path,
@@ -3269,6 +3475,7 @@ void lh_stop(lh_host *h) {
 
   clear_controller_info(h);
   clear_input_descriptors(h);
+  clear_subsystem_info(h);
   reset_controller_devices(h);
   g_session = NULL;
   free_load_paths(h);
@@ -3295,6 +3502,8 @@ void lh_destroy(lh_host *h) {
   free_options(h);
   clear_controller_info(h);
   clear_input_descriptors(h);
+  clear_subsystem_info(h);
+  clear_subsystem_request(h);
   free(h->front.data);
   free(h->back.data);
   free(h->ring);
