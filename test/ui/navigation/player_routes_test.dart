@@ -112,6 +112,13 @@ void main() {
     test('is left to the screens that read it themselves', () {
       expect(Destinations.routeReadsBackKey(Destinations.videoPlayer), isTrue);
       expect(Destinations.routeReadsBackKey('/game-player/lib1/game1'), isTrue);
+      expect(Destinations.routeReadsBackKey('/game-stream/lib1/game1'), isTrue);
+    });
+
+    test('treats a game stream as playback without making it a player route',
+        () {
+      expect(Destinations.isGameStreamRoute('/game-stream/lib1/game1'), isTrue);
+      expect(Destinations.isPlayerRoute('/game-stream/lib1/game1'), isFalse);
     });
 
     test('is still handled for the playback screens that do not', () {

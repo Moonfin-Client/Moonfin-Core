@@ -36,6 +36,7 @@ import '../../../util/game_library.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/tv_image_cache_stub.dart'
     if (dart.library.io) '../../../util/tv_image_cache_io.dart';
+import 'romm_account_screen.dart';
 
 /// Responsive game detail screen led by the in-game snapshot, with the box art, title,
 /// one primary Play or Continue action, the player that will run it, and the metadata the
@@ -277,9 +278,16 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
         return;
       }
 
+      // A refresh retains only a scope it didn't already hold; dispose
+      // releases the one that is left.
       final artworkScope = gameArtworkScope(widget.libraryId, game.system);
-      _artworkScope = artworkScope;
-      unawaited(retainGameArtworkCacheScope(artworkScope));
+      if (_artworkScope != artworkScope) {
+        if (_artworkScope case final previous?) {
+          releaseGameArtworkCacheScope(previous);
+        }
+        _artworkScope = artworkScope;
+        unawaited(retainGameArtworkCacheScope(artworkScope));
+      }
       setState(() {
         _game = game;
         _saveReadiness = _SaveReadiness.checking;
@@ -302,6 +310,12 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       _loadRelated(games, game);
     } catch (e) {
       if (!mounted) return;
+      // A refresh (after a stream, say) that fails keeps the page it already
+      // shows: an old offer beats a dead end with only a back button.
+      if (_game != null) {
+        setState(() => _loading = false);
+        return;
+      }
       final detail = describeError(e, AppLocalizations.of(context));
       setState(() {
         _loading = false;
@@ -314,6 +328,18 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     final generation = ++_saveCheckGeneration;
     if (mounted && _saveReadiness != _SaveReadiness.checking) {
       setState(() => _saveReadiness = _SaveReadiness.checking);
+    }
+    // A stream's progress lives in RomM, so the game's offer already answered
+    // this; the plugin's save store holds only this device's own playthroughs.
+    if (_streams(game)) {
+      if (!mounted || generation != _saveCheckGeneration) return;
+      setState(() {
+        _saveReadiness = game.stream?.hasSave == true
+            ? _SaveReadiness.available
+            : _SaveReadiness.absent;
+      });
+      _focusPrimaryAfterSaveCheck(generation);
+      return;
     }
     try {
       final save = await loadGameStateWithMigration(
@@ -332,6 +358,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       if (!mounted || generation != _saveCheckGeneration) return;
       setState(() => _saveReadiness = _SaveReadiness.failed);
     }
+    _focusPrimaryAfterSaveCheck(generation);
+  }
+
+  void _focusPrimaryAfterSaveCheck(int generation) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || generation != _saveCheckGeneration || _routeIsCovered) {
         return;
@@ -362,6 +392,25 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
 
   void _play({required bool fresh}) {
     final game = _game;
+    if (game != null && _streams(game)) {
+      // RomM resumes from its newest save itself, so there's no fresh start.
+      // The stream may have made that save: refresh the offer once it ends.
+      unawaited(
+        context
+            .push(
+              Destinations.gameStreamOf(
+                widget.libraryId,
+                game.id,
+                name: game.title,
+                label: game.stream?.label,
+              ),
+            )
+            .then((_) {
+          if (mounted) unawaited(_load());
+        }),
+      );
+      return;
+    }
     if (game == null ||
         (_saveReadiness != _SaveReadiness.absent &&
             _saveReadiness != _SaveReadiness.available)) {
@@ -425,7 +474,64 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       _ownDialogDepth--;
     }
     if (selection == null) return;
+    if (selection.relink) {
+      await _linkRommAndStream();
+      return;
+    }
+    await _applyCoreSelection(selection);
+  }
 
+  static const _streamSelection = _CoreSelection(
+    core: null,
+    backend: 'stream',
+    setBackend: true,
+    setCore: false,
+  );
+
+  /// The RomM link is a step inside choosing the stream player, so it opens in
+  /// a dialog over this screen; once it completes the choice the user made is
+  /// applied instead of being thrown away with the dialog.
+  Future<void> _linkRommAndStream() async {
+    final games = _client.gamesApi;
+    if (games == null) return;
+
+    // An already-linked account means the offer on this screen was stale, not
+    // that the user must link: refresh and complete the choice without a sheet.
+    try {
+      final account = await games.getRommAccount();
+      if (!mounted) return;
+      if (account.linked && await _reloadAndChooseStream()) return;
+    } catch (_) {
+      // The sheet below reports its own failure; fall through to it.
+    }
+    if (!mounted) return;
+
+    _ownDialogDepth++;
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => const RommAccountScreen(dialog: true),
+      );
+    } finally {
+      _ownDialogDepth--;
+    }
+    if (!mounted) return;
+    // Refresh even when the sheet was dismissed: the link may have completed
+    // on the server while this screen still held the old offer.
+    await _reloadAndChooseStream();
+  }
+
+  /// Reloads the game and applies the stream choice if it streams now.
+  Future<bool> _reloadAndChooseStream() async {
+    await _load();
+    if (!mounted || _game?.stream?.available != true) return false;
+    await _applyCoreSelection(_streamSelection);
+    return true;
+  }
+
+  Future<void> _applyCoreSelection(_CoreSelection selection) async {
+    final game = _game;
+    if (game == null) return;
     final games = _client.gamesApi;
     if (games == null) return;
     var updated = game;
@@ -1324,6 +1430,9 @@ class _ActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasSave = saveReadiness == _SaveReadiness.available;
+    // A stream has no fresh start: RomM resumes what it holds, so the offer's
+    // save is what Play does either way.
+    final restartable = hasSave && !_streams(game);
     final checking = saveReadiness == _SaveReadiness.checking;
     final failed = saveReadiness == _SaveReadiness.failed;
     final primaryLabel = switch (saveReadiness) {
@@ -1375,7 +1484,7 @@ class _ActionRow extends StatelessWidget {
               ),
             ),
           ),
-          if (hasSave)
+          if (restartable)
             DecoratedBox(
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.12),
@@ -1436,14 +1545,14 @@ class _ActionRow extends StatelessWidget {
       return Row(
         children: [
           Expanded(child: primary),
-          if (hasSave) ...[const SizedBox(width: 10), restart],
+          if (restartable) ...[const SizedBox(width: 10), restart],
         ],
       );
     }
     return Wrap(
       spacing: 12,
       runSpacing: 12,
-      children: [primary, if (hasSave) restart, ?player],
+      children: [primary, if (restartable) restart, ?player],
     );
   }
 }
@@ -1486,7 +1595,11 @@ class _PlayerButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              native ? 'Native core' : 'EmulatorJS',
+              _streams(game)
+                  ? 'Streaming'
+                  : native
+                  ? 'Native core'
+                  : 'EmulatorJS',
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.6),
                 fontSize: 12,
@@ -1570,6 +1683,7 @@ class _PlayerIcon extends StatelessWidget {
 /// The libretro core's own name for the native player, such as "Snes9x", or the
 /// EmulatorJS core otherwise.
 String _playerName(GameDetail game) {
+  if (_streams(game)) return game.stream?.label ?? 'RomM';
   if (!_usesNativeBackend(game)) return _coreLabel(game.core);
   final coreId = libretroCoreId(game.core);
   return (coreId == null ? null : libretroCoreName(coreId)) ??
@@ -1660,7 +1774,9 @@ class _PlayerCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  native
+                  _streams(game)
+                      ? 'Streams from RomM'
+                      : native
                       ? 'Native core · runs on this device'
                       : 'EmulatorJS · runs in a web view',
                   style: TextStyle(
@@ -2016,12 +2132,16 @@ class _CoreSelection {
     required this.backend,
     required this.setBackend,
     required this.setCore,
+    this.relink = false,
   });
 
   final String? core;
   final String? backend;
   final bool setBackend;
   final bool setCore;
+
+  /// Opens the RomM account screen instead: the user's link predates streaming.
+  final bool relink;
 }
 
 /// One reachable (player, core) outcome shown as a row in the picker — pins
@@ -2035,6 +2155,9 @@ class _CoreRow {
     required this.setBackend,
     required this.setCore,
     this.detail,
+    this.isStream = false,
+    this.relink = false,
+    this.subtitle,
   });
 
   final String label;
@@ -2045,11 +2168,23 @@ class _CoreRow {
   final bool setCore;
   final String? detail;
 
+  /// Streams from RomM's emulator containers instead of playing here.
+  final bool isStream;
+  final bool relink;
+
+  /// Replaces the core name under [label], for the stream row.
+  final String? subtitle;
+
   _CoreSelection get selection => _CoreSelection(
-    core: setCore ? core : null,
-    backend: isEmulatorJs ? 'emulatorjs' : null,
+    core: setCore && !isStream ? core : null,
+    backend: isStream
+        ? 'stream'
+        : isEmulatorJs
+        ? 'emulatorjs'
+        : null,
     setBackend: setBackend,
-    setCore: setCore,
+    setCore: setCore && !isStream,
+    relink: relink,
   );
 }
 
@@ -2132,6 +2267,9 @@ List<_CoreRow> _buildCoreRows(GameDetail game) {
   // families force setCore on regardless of backend-override support.
   if (emulatorJsAvailable && (setBackend || setCore)) {
     for (final core in candidates) {
+      // The WebView exists on this platform, but EmulatorJS has no core for
+      // every system: a Switch or 3DO rom would get a row that cannot start.
+      if (!emulatorJsCanPlay(core)) continue;
       rows.add(
         buildRow(
           core: core,
@@ -2140,6 +2278,27 @@ List<_CoreRow> _buildCoreRows(GameDetail game) {
         ),
       );
     }
+  }
+  final stream = game.stream;
+  if (stream != null &&
+      (stream.available || stream.needsRelink) &&
+      gameStreamingAvailable &&
+      setBackend) {
+    rows.add(
+      _CoreRow(
+        label: 'Stream from RomM',
+        core: game.core,
+        isEmulatorJs: false,
+        recommended: false,
+        setBackend: true,
+        setCore: false,
+        isStream: true,
+        relink: stream.needsRelink,
+        subtitle: stream.available
+            ? stream.label
+            : 'Link RomM to stream this game',
+      ),
+    );
   }
   return rows;
 }
@@ -2161,6 +2320,9 @@ class _CorePickerDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveNative = _usesNativeBackend(game);
+    // What Play does here, not just the stored choice: a device that can't
+    // stream plays a game set to stream (on another device) locally.
+    final streaming = _streams(game);
     final rows = _buildCoreRows(game);
     return AlertDialog(
       title: const Text('Choose player'),
@@ -2173,13 +2335,17 @@ class _CorePickerDialog extends StatelessWidget {
               for (final row in rows)
                 _CorePickerOption(
                   label: row.label,
-                  subtitle: row.recommended
-                      ? '${_coreLabel(row.core)} (Recommended)'
-                      : _coreLabel(row.core),
+                  subtitle:
+                      row.subtitle ??
+                      (row.recommended
+                          ? '${_coreLabel(row.core)} (Recommended)'
+                          : _coreLabel(row.core)),
                   detail: row.detail,
-                  selected:
-                      row.isEmulatorJs == !effectiveNative &&
-                      row.core == game.core,
+                  selected: row.isStream
+                      ? streaming
+                      : !streaming &&
+                            row.isEmulatorJs == !effectiveNative &&
+                            row.core == game.core,
                   onTap: () => Navigator.pop(context, row.selection),
                 ),
             ],
@@ -2266,13 +2432,39 @@ String _coreLabel(String core) => switch (core) {
 bool _usesEmulatorJsOverride(GameDetail game) =>
     game.userBackendOverride == 'emulatorjs';
 
+bool _usesStreamOverride(GameDetail game) =>
+    game.userBackendOverride == 'stream' && game.stream?.available == true;
+
+/// Whether Play streams the game from RomM: the user chose it, or it streams
+/// and there's no way to play it on this device.
+bool _streams(GameDetail game) {
+  if (game.stream?.available != true || !gameStreamingAvailable) return false;
+  return _usesStreamOverride(game) ||
+      !PlatformDetection.gamesPlaybackSupported ||
+      !gameCoreSupported(game.core);
+}
+
+/// A game that streams plays on RomM's container, never the native core, so
+/// none of the native player's controls (hardware rendering, its icon) apply.
 bool _usesNativeBackend(GameDetail game) =>
-    !_usesEmulatorJsOverride(game) && usesNativeGameBackendFor(game.core);
+    !_streams(game) &&
+    !_usesEmulatorJsOverride(game) &&
+    usesNativeGameBackendFor(game.core);
 
 /// Hidden when there is only one supported per-game player/core outcome. A
 /// backend choice and an arcade-core choice are separate capabilities: normal
 /// console games only write the former, while arcade games may write both.
-bool _canSelectCore(GameDetail game) => _buildCoreRows(game).length > 1;
+/// A lone stream row the user hasn't switched to yet stays actionable: the picker is
+/// where the user relinks.
+bool _canSelectCore(GameDetail game) {
+  final rows = _buildCoreRows(game);
+  if (rows.length > 1) return true;
+  if (rows.length != 1) return false;
+  // A lone stream row that isn't in use yet (it needs relinking, or a local
+  // core would be tried first) is how the user picks streaming.
+  final only = rows.single;
+  return only.relink || (only.isStream && !_streams(game));
+}
 
 String _formatBytes(int bytes) {
   if (bytes <= 0) return '';

@@ -11,6 +11,7 @@ import 'package:moonfin_design/moonfin_design.dart' show LiquidGlassWidgets;
 import 'package:path_provider/path_provider.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:screen_retriever/screen_retriever.dart';
+import 'package:server_core/server_core.dart' show MoonbaseGamesApi;
 import 'package:window_manager/window_manager.dart';
 
 import 'app.dart';
@@ -60,6 +61,7 @@ import 'util/window_geometry.dart';
 import 'util/http_overrides_stub.dart'
     if (dart.library.io) 'util/http_overrides_io.dart';
 import 'util/game_core_licenses.dart';
+import 'util/game_cores.dart' show gameStreamingAvailable;
 import 'util/device_performance.dart';
 import 'ui/navigation/app_router.dart';
 import 'ui/screensaver/screensaver_controller.dart';
@@ -883,6 +885,7 @@ void main() async {
   await LiquidGlassWidgets.initialize();
 
   registerGameCoreLicenses();
+  MoonbaseGamesApi.playsStreams = gameStreamingAvailable;
   registerEpubJsLicenses();
 
   if (!PlatformDetection.isWeb && PlatformDetection.isWindows) {
