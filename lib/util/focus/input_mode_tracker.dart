@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -43,6 +44,28 @@ class InputModeTracker extends StatefulWidget {
 
   static _InputModeTrackerState? _instance;
 
+  /// The last event of each mouse, to take it off the mouse tracker.
+  static final Map<int, PointerEvent> _mice = {};
+  static bool _watchingMice = false;
+
+  /// Starts recording mice. Called from main as soon as the binding exists,
+  /// because a mouse resting over the window is added before this widget is
+  /// built and reaches its [Listener] only once it moves.
+  static void watchMice() {
+    if (_watchingMice) return;
+    _watchingMice = true;
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_recordMouse);
+  }
+
+  static void _recordMouse(PointerEvent event) {
+    if (event.kind != PointerDeviceKind.mouse) return;
+    if (event is PointerRemovedEvent) {
+      _mice.remove(event.device);
+    } else {
+      _mice[event.device] = event;
+    }
+  }
+
   @override
   State<InputModeTracker> createState() => _InputModeTrackerState();
 }
@@ -56,6 +79,7 @@ class _InputModeTrackerState extends State<InputModeTracker> {
     super.initState();
     _mode = InputModeTracker._fallbackMode();
     InputModeTracker._instance = this;
+    InputModeTracker.watchMice();
     _applyHighlightStrategy(_mode);
     HardwareKeyboard.instance.addHandler(_onHardwareKey);
   }
@@ -73,8 +97,27 @@ class _InputModeTrackerState extends State<InputModeTracker> {
     if (event is KeyDownEvent || event is KeyRepeatEvent) {
       _setPointerLive(false);
       _setMode(InputMode.keyboard);
+      if (PlatformDetection.isTV) _removeMice();
     }
     return false;
+  }
+
+  /// The mouse tracker hit tests after every frame, so a parked mouse hovers
+  /// whatever a d-pad move scrolls under it. Removing the mice exits their
+  /// hovers, and the next real move adds them back.
+  void _removeMice() {
+    final mice = InputModeTracker._mice.values.toList();
+    InputModeTracker._mice.clear();
+    for (final mouse in mice) {
+      GestureBinding.instance.handlePointerEvent(
+        PointerRemovedEvent(
+          viewId: mouse.viewId,
+          kind: mouse.kind,
+          device: mouse.device,
+          position: mouse.position,
+        ),
+      );
+    }
   }
 
   void _onPointer(PointerEvent event) {
