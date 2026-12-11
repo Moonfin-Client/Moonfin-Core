@@ -401,6 +401,7 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
                 override fun onControllerDiagnosticsButton(payload: Map<String, Any?>) =
                     sendControllerDiagnosticsButton(payload)
             },
+            remapsKeypadEnter = { remapsRemoteOk() },
         )
 
         MethodChannel(
