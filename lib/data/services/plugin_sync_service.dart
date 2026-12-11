@@ -717,7 +717,8 @@ class PluginSyncService extends ChangeNotifier {
             await _applyServerSettings(client, profile, resolved);
           }
           if (session != _syncSession) return false;
-          _markSignInSettingsRead(userKey);
+          // A failed read keeps pending pushes held until the sync ends.
+          if (resolved != null) _markSignInSettingsRead(userKey);
           await _messages?.refresh(client, serverId: serverId);
           if (session != _syncSession) return false;
 

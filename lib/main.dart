@@ -1045,16 +1045,24 @@ void main() async {
     UserSelectBehavior.disabled => ('', ''),
   };
   // Read for the account that signs in, which with auto-login can be
-  // another one than the last-used account.
+  // another one than the last-used account. The first frames still draw with
+  // the last-used account's theme, so a custom one of its own on the same
+  // server counts too.
+  bool isServerTheme(String id) =>
+      id.isNotEmpty && !ThemeRegistry.builtInIds.contains(id);
   final startupThemeId = prefs.getForAccount(
     UserPreferences.customThemeId,
     startupServerId,
     startupUserId,
   );
+  final lastUsedThemeOnServer =
+      startupServerId == authPrefs.savedLastServerId
+      ? prefs.get(UserPreferences.customThemeId)
+      : '';
   if (startupServerId.isNotEmpty &&
       startupUserId.isNotEmpty &&
-      startupThemeId.isNotEmpty &&
-      !ThemeRegistry.builtInIds.contains(startupThemeId)) {
+      (isServerTheme(startupThemeId) ||
+          isServerTheme(lastUsedThemeOnServer))) {
     await PluginSyncService.hydrateCachedThemesForStartup(startupServerId);
   }
 

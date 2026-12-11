@@ -541,13 +541,17 @@ class UserPreferences extends ChangeNotifier {
   String? activeProfileScopeSuffix() => _activeProfileScopeSuffix();
 
   String? _activeProfileScopeSuffix() {
-    final serverId = (_store.getString(_lastServerIdPreferenceKey) ?? '')
-        .trim();
-    final userId = (_store.getString(_lastUserIdPreferenceKey) ?? '').trim();
-    if (serverId.isEmpty || userId.isEmpty) {
-      return null;
-    }
-    return '${serverId}_$userId';
+    return _profileScopeSuffix(
+      _store.getString(_lastServerIdPreferenceKey) ?? '',
+      _store.getString(_lastUserIdPreferenceKey) ?? '',
+    );
+  }
+
+  static String? _profileScopeSuffix(String serverId, String userId) {
+    final server = serverId.trim();
+    final user = userId.trim();
+    if (server.isEmpty || user.isEmpty) return null;
+    return '${server}_$user';
   }
 
   static final Set<String> _scopedPreferenceKeys = {
@@ -1036,12 +1040,9 @@ class UserPreferences extends ChangeNotifier {
   /// [get] for an account that may not be the last-used one, with the same
   /// fallback to the unscoped value.
   T getForAccount<T>(Preference<T> pref, String serverId, String userId) {
-    if (_isScopedPreference(pref) &&
-        serverId.trim().isNotEmpty &&
-        userId.trim().isNotEmpty) {
-      final scoped = pref.withKey(
-        '${pref.key}_${serverId.trim()}_${userId.trim()}',
-      );
+    final suffix = _profileScopeSuffix(serverId, userId);
+    if (_isScopedPreference(pref) && suffix != null) {
+      final scoped = pref.withKey('${pref.key}_$suffix');
       if (_store.containsKey(scoped.key)) return _store.get(scoped);
     }
     return _store.get(pref);
