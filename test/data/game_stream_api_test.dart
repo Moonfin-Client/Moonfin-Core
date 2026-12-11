@@ -14,6 +14,43 @@ MoonbaseGamesApi _api(
 );
 
 void main() {
+  group('library calls say whether this client plays streams', () {
+    tearDown(() => MoonbaseGamesApi.playsStreams = false);
+
+    Future<List<Map<String, dynamic>>> queries() async {
+      final seen = <Map<String, dynamic>>[];
+      final api = _api((options, handler) {
+        seen.add(Map.of(options.queryParameters));
+        handler.resolve(
+          Response(
+            requestOptions: options,
+            statusCode: 200,
+            data: options.path.endsWith('romm-42') ? {'id': 'romm-42'} : [],
+          ),
+        );
+      });
+      await api.getSystems('lib');
+      await api.getGames('lib', system: 'PS3');
+      await api.getRecentGames('lib');
+      await api.getGame('lib', 'romm-42');
+      return seen;
+    }
+
+    test('a client that plays streams asks for stream-only games', () async {
+      MoonbaseGamesApi.playsStreams = true;
+      final seen = await queries();
+      expect(seen.map((q) => q['canStream']), everyElement('true'));
+      expect(seen[1]['system'], 'PS3');
+      expect(seen[2]['limit'], 16);
+    });
+
+    test('other clients leave the flag off', () async {
+      final seen = await queries();
+      expect(seen.where((q) => q.containsKey('canStream')), isEmpty);
+      expect(seen[1], {'system': 'PS3'});
+    });
+  });
+
   test('a RomM game detail reads its stream offer', () {
     final streams = GameDetail.fromJson({
       'id': 'romm-42',
