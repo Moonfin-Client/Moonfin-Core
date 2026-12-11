@@ -918,7 +918,31 @@ class ItemDetailViewModel extends ChangeNotifier {
         );
       }
     }
+    _loadMovieSeerrCollection();
     notifyListeners();
+  }
+
+  SeerrCollection? _movieSeerrCollection;
+  int? _movieSeerrCollectionId;
+
+  /// The TMDB collection a movie belongs to, with every part and where each
+  /// stands in Seerr, for a style that lists them on the movie's own page.
+  SeerrCollection? get movieSeerrCollection => _movieSeerrCollection;
+
+  /// Fetches the collection Seerr names for this movie, once per collection.
+  void _loadMovieSeerrCollection() {
+    final ref = _seerr?.state.movie?.collection;
+    if (ref == null || ref.id == _movieSeerrCollectionId) return;
+    _movieSeerrCollectionId = ref.id;
+    unawaited(() async {
+      try {
+        final repo = await GetIt.instance.getAsync<SeerrRepository>();
+        final collection = await repo.getCollectionDetails(ref.id);
+        if (_isDisposed || _movieSeerrCollectionId != ref.id) return;
+        _movieSeerrCollection = collection;
+        notifyListeners();
+      } catch (_) {}
+    }());
   }
 
   // Seerr hands back the media server's own id for a title it knows is there.
@@ -1272,6 +1296,8 @@ class ItemDetailViewModel extends ChangeNotifier {
     _collectionItems = const [];
     _missingCollectionItems = const [];
     _seerrCollection = null;
+    _movieSeerrCollection = null;
+    _movieSeerrCollectionId = null;
     _parentCollectionsRequested = false;
     _parentCollectionsLoad++;
     _parentCollections = const [];
