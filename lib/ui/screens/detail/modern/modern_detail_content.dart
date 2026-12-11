@@ -4866,11 +4866,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             }
           }
           if (item.type == 'Episode') {
-            final s = item.parentIndexNumber;
-            final e = item.indexNumber;
-            if (s != null && e != null) {
-              addText('S$s:E$e');
-            }
+            if (item.seasonEpisodeCode case final code?) addText(code);
           }
           final runtime = detailRuntimeForItem(
             item,
@@ -5073,9 +5069,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
 
     if (episode == null) return null;
 
-    final s = episode.parentIndexNumber;
-    final e = episode.indexNumber;
-    final code = (s != null && e != null) ? 'S$s:E$e' : null;
+    final code = episode.seasonEpisodeCode;
     final title = code != null ? '$code - ${episode.name}' : episode.name;
     final combinedLabel = customLabel != null
         ? '$customLabel - ${episode.name}'

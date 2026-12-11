@@ -815,16 +815,19 @@ class SiloItemsApi
     itemId,
     mediaSourceId: mediaSourceId,
     withStored: fields == null || fields.contains('Media'),
+    withSeasonRow: true,
   );
 
   /// [getItem] without the subtitles Silo keeps beside its files, for artwork
-  /// and lists, which don't show them.
+  /// and lists, which don't show them. A multi-episode file keeps the range
+  /// of its files here and skips the season list lookup for its name.
   Future<Map<String, dynamic>> getItemSummary(String itemId) => _item(itemId);
 
   Future<Map<String, dynamic>> _item(
     String itemId, {
     String? mediaSourceId,
     bool withStored = false,
+    bool withSeasonRow = false,
   }) async {
     final library = _libraryIdOf(itemId);
     if (library != null) {
@@ -864,7 +867,57 @@ class SiloItemsApi
     if (item['Type'] == 'Episode' && item['SeasonId'] == null) {
       await _addSeasonOf(item);
     }
+    if (withSeasonRow &&
+        item['Type'] == 'Episode' &&
+        item['IndexNumberEnd'] != null) {
+      await _matchSeasonRow(item);
+    }
     return _withKnownLibrary(item);
+  }
+
+  /// Takes a multi-episode file's range, name and overview from its row in
+  /// the season list. An episode's own detail only has the range of its files, while
+  /// the list folds the later episodes into this row only when none of them
+  /// has a file of its own, and names the row after each episode it holds
+  /// ("Boxed In / Beekeepers"), overviews joined the same way. Keeps what the detail said when the list
+  /// can't be read.
+  ///
+  /// A Silo from before folding (silo-server#5516) lists every episode as its
+  /// own row, so the range is dropped only when this list shows folding. The
+  /// name and overview come only from a folded row, so an unfolded one keeps
+  /// the detail's own (possibly translated) text.
+  Future<void> _matchSeasonRow(Map<String, dynamic> episode) async {
+    final seasonId = episode['SeasonId'];
+    if (seasonId is! String) return;
+    try {
+      final rows = await _seasonEpisodesRaw(seasonId);
+      for (final raw in rows) {
+        if (siloIdOf(raw['content_id']) != episode['Id']) continue;
+        final row = siloItemToBaseItemDto(
+          Map<String, dynamic>.from(raw),
+          images: images,
+          type: 'episode',
+        );
+        if (row == null) return;
+        if (row['IndexNumberEnd'] case final end?) {
+          episode['IndexNumberEnd'] = end;
+        } else if (rows.any((r) => r['episode_number_end'] != null)) {
+          episode.remove('IndexNumberEnd');
+        }
+        final spanned = raw['spanned_episodes'];
+        if (spanned is! List || spanned.isEmpty) return;
+        if (row['Name'] case final String name when name.isNotEmpty) {
+          episode['Name'] = name;
+        }
+        if (row['Overview'] case final String overview
+            when overview.isNotEmpty) {
+          episode['Overview'] = overview;
+        }
+        return;
+      }
+    } on DioException {
+      return;
+    }
   }
 
   /// [itemId]'s detail as Silo answers it (`GET /catalog/items/{id}`, its
@@ -1279,21 +1332,26 @@ class SiloItemsApi
     return true;
   }
 
+  /// [seasonId]'s episode list as Silo answers it, a copy of its own.
+  Future<List<Map<String, dynamic>>> _seasonEpisodesRaw(
+    String seasonId,
+  ) async => _copyList(
+    await _episodeLists.get(
+      seasonId,
+      () async => _itemsOf(
+        await _dio.get<dynamic>(
+          '/api/v2/catalog/items/${Uri.encodeComponent(seasonId)}/episodes',
+          queryParameters: {'image_size': siloListImageSize},
+        ),
+      ),
+    ),
+  );
+
   Future<List<Map<String, dynamic>>> _seasonEpisodes(
     String seasonId,
     SiloSeriesRef series,
   ) async {
-    final raw = _copyList(
-      await _episodeLists.get(
-        seasonId,
-        () async => _itemsOf(
-          await _dio.get<dynamic>(
-            '/api/v2/catalog/items/${Uri.encodeComponent(seasonId)}/episodes',
-            queryParameters: {'image_size': siloListImageSize},
-          ),
-        ),
-      ),
-    );
+    final raw = await _seasonEpisodesRaw(seasonId);
     return [
       for (final episode in raw)
         if (siloItemToBaseItemDto(

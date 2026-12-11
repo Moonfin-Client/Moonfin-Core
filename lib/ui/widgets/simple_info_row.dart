@@ -84,9 +84,7 @@ class SimpleInfoRow extends StatelessWidget {
 
   /// "S2:E5 - Episode Name", or whichever half the item has.
   static String episodeLead(AggregatedItem item) {
-    final s = item.parentIndexNumber;
-    final e = item.indexNumber;
-    final number = (s != null && e != null) ? 'S$s:E$e' : null;
+    final number = item.seasonEpisodeCode;
     final name = item.name.trim();
     return [?number, if (name.isNotEmpty) name].join(' - ');
   }

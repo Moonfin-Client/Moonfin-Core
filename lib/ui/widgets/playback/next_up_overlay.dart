@@ -170,7 +170,7 @@ class _NextUpOverlayState extends State<NextUpOverlay>
     final epInfo = airDate != null
         ? 'S${airDate.seasonNumber}:E${airDate.episodeNumber}'
         : item!.indexNumber != null
-        ? 'S${item.parentIndexNumber ?? '?'}:E${item.indexNumber}'
+        ? 'S${item.parentIndexNumber ?? '?'}:E${item.episodeNumberText}'
         : null;
 
     final mediaSegmentCountdown =

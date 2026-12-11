@@ -11,6 +11,7 @@ import '../../../../widgets/focus/focusable_wrapper.dart';
 import '../../../../widgets/media_badge.dart';
 import '../../../../widgets/offline_aware_image.dart';
 import '../../../../widgets/poster_badges.dart';
+import '../../../../../util/episode_labels.dart';
 
 class NouveauLandscapeMediaCard extends StatefulWidget {
   final AggregatedItem item;
@@ -421,7 +422,7 @@ class NouveauLandscapeMediaCardState
                           ),
                         ),
                         child: Text(
-                          l10n.episodeLabel(item.indexNumber!).toUpperCase(),
+                          item.episodeLabel(l10n)!.toUpperCase(),
                           style: textTheme.labelSmall?.copyWith(
                             color: foreground.withValues(alpha: 0.88),
                             fontWeight: FontWeight.w600,

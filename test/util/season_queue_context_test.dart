@@ -13,6 +13,7 @@ AggregatedItem _episode(
   String? seasonId = _season1Id,
   int seasonNumber = 1,
   int? indexNumber,
+  int? indexNumberEnd,
   String type = 'Episode',
 }) {
   return AggregatedItem(
@@ -25,17 +26,23 @@ AggregatedItem _episode(
       'SeasonId': ?seasonId,
       'ParentIndexNumber': seasonNumber,
       'IndexNumber': ?indexNumber,
+      'IndexNumberEnd': ?indexNumberEnd,
     },
   );
 }
 
 /// A special as the server hands it over: filed under Specials, displayed
 /// inside a regular season.
-AggregatedItem _special(String id, {int indexNumber = 1}) => _episode(
+AggregatedItem _special(
+  String id, {
+  int indexNumber = 1,
+  int? indexNumberEnd,
+}) => _episode(
   id,
   seasonId: _specialsId,
   seasonNumber: 0,
   indexNumber: indexNumber,
+  indexNumberEnd: indexNumberEnd,
 );
 
 AggregatedItem _preroll(String id) => AggregatedItem(
@@ -259,6 +266,41 @@ void main() {
         isSeasonFinale(_episode('early', indexNumber: 1), season),
         isFalse,
       );
+    });
+
+    test('an absent multi-episode file counts as its last episode', () {
+      final season = [
+        _episode('s1e1', indexNumber: 1),
+        _episode('s1e2', indexNumber: 2),
+        _episode('s1e3', indexNumber: 3),
+      ];
+
+      expect(
+        isSeasonFinale(
+          _episode('s1e2-3', indexNumber: 2, indexNumberEnd: 3),
+          season,
+        ),
+        isTrue,
+      );
+    });
+
+    test('a multi-episode file closing the season counts as its last', () {
+      final season = [
+        _episode('s1e1', indexNumber: 1),
+        _episode('s1e2-3', indexNumber: 2, indexNumberEnd: 3),
+      ];
+
+      expect(isSeasonFinale(_episode('early', indexNumber: 2), season), isFalse);
+    });
+
+    test('an inlined special range does not raise the season maximum', () {
+      final season = [
+        _episode('s1e1', indexNumber: 1),
+        _episode('s1e2', indexNumber: 2),
+        _special('s0e1-3', indexNumber: 1, indexNumberEnd: 3),
+      ];
+
+      expect(isSeasonFinale(_episode('later', indexNumber: 2), season), isTrue);
     });
 
     test('an empty season finishes nothing', () {

@@ -388,12 +388,7 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     );
   }
 
-  String? episodeNumber(AggregatedItem item) {
-    final season = item.parentIndexNumber;
-    final episode = item.indexNumber;
-    if (season == null || episode == null) return null;
-    return 'S$season:E$episode';
-  }
+  String? episodeNumber(AggregatedItem item) => item.seasonEpisodeCode;
 
   /// The season tabs over the episode rail.
   Widget episodesRail(
