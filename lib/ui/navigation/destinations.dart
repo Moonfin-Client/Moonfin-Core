@@ -113,6 +113,7 @@ class Destinations {
   static const gameSystem = '/games/:libraryId/system/:systemId';
   static const gameDetail = '/game/:libraryId/:gameId';
   static const gamePlayer = '/game-player/:libraryId/:gameId';
+  static const gameStream = '/game-stream/:libraryId/:gameId';
   static const rommAccount = '/romm-account';
 
   // Live TV
@@ -290,6 +291,23 @@ class Destinations {
     return '$base?${params.join('&')}';
   }
 
+  static String gameStreamOf(
+    String libraryId,
+    String gameId, {
+    String? name,
+    String? label,
+  }) {
+    final base =
+        '/game-stream/${Uri.encodeComponent(libraryId)}/${Uri.encodeComponent(gameId)}';
+    final params = <String>[
+      if (name != null && name.isNotEmpty)
+        'name=${Uri.encodeQueryComponent(name)}',
+      if (label != null && label.isNotEmpty)
+        'label=${Uri.encodeQueryComponent(label)}',
+    ];
+    return params.isEmpty ? base : '$base?${params.join('&')}';
+  }
+
   static String genre(
     String genreName, {
     required String genreId,
@@ -459,7 +477,14 @@ class Destinations {
   /// treating the whole group alike leaves Escape doing nothing in a book, a
   /// photo or a trailer.
   static bool routeReadsBackKey(String path) =>
-      path == videoPlayer || path.startsWith('/game-player/');
+      path == videoPlayer ||
+      path.startsWith('/game-player/') ||
+      isGameStreamRoute(path);
+
+  /// A RomM game stream. It is playback for banners and Escape, but not a
+  /// player route: the media bar and the shared player state leave it alone.
+  static bool isGameStreamRoute(String path) =>
+      path.startsWith('/game-stream/');
 
   /// The player routes that play through the shared playback manager, so
   /// opening one replaces whatever it was playing. The trailer, photo, book
