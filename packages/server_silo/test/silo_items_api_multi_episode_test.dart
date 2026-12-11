@@ -127,4 +127,16 @@ void main() {
     expect(item['Name'], 'Boxed In');
     expect(item['IndexNumberEnd'], 4);
   });
+
+  test('a summary read keeps the files range without the season list', () async {
+    final server = _server(const []);
+    final item = await siloTestClient(server).itemsApi.getItemSummary(_episode);
+
+    expect(item['Name'], 'Boxed In');
+    expect(item['IndexNumberEnd'], 4);
+    expect(
+      server.requests.where((r) => r.path.endsWith('/episodes')),
+      isEmpty,
+    );
+  });
 }

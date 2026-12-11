@@ -493,8 +493,10 @@ Map<String, dynamic> _seriesFields(
         if (number != null) 'IndexNumber': number,
         if (number != null && numberEnd != null && numberEnd > number)
           'IndexNumberEnd': numberEnd,
-        if (_spannedName(item) case final name?) 'Name': name,
-        if (_spannedOverview(item) case final overview?) 'Overview': overview,
+        // Replaces the base map's Name and Overview on a folded row
+        // ("Boxed In / Beekeepers"); relies on this spread coming after them.
+        'Name': ?_spannedName(item),
+        'Overview': ?_spannedOverview(item),
         if (season != null) ...{
           'ParentIndexNumber': season,
           'SeasonName': season == 0 ? 'Specials' : 'Season $season',

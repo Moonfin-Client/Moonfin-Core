@@ -815,16 +815,19 @@ class SiloItemsApi
     itemId,
     mediaSourceId: mediaSourceId,
     withStored: fields == null || fields.contains('Media'),
+    withSeasonRow: true,
   );
 
   /// [getItem] without the subtitles Silo keeps beside its files, for artwork
-  /// and lists, which don't show them.
+  /// and lists, which don't show them. A multi-episode file keeps the range
+  /// of its files here and skips the season list lookup for its name.
   Future<Map<String, dynamic>> getItemSummary(String itemId) => _item(itemId);
 
   Future<Map<String, dynamic>> _item(
     String itemId, {
     String? mediaSourceId,
     bool withStored = false,
+    bool withSeasonRow = false,
   }) async {
     final library = _libraryIdOf(itemId);
     if (library != null) {
@@ -864,7 +867,9 @@ class SiloItemsApi
     if (item['Type'] == 'Episode' && item['SeasonId'] == null) {
       await _addSeasonOf(item);
     }
-    if (item['Type'] == 'Episode' && item['IndexNumberEnd'] != null) {
+    if (withSeasonRow &&
+        item['Type'] == 'Episode' &&
+        item['IndexNumberEnd'] != null) {
       await _matchSeasonRow(item);
     }
     return _withKnownLibrary(item);
