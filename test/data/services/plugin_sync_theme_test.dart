@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -9,6 +10,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
+import 'package:moonfin/data/services/server_messages_service.dart';
 import 'package:moonfin/data/services/storage_path_service.dart';
 import 'package:moonfin/data/services/synced_fields.dart';
 import 'package:moonfin/data/services/theme_store_service.dart';
@@ -24,6 +26,21 @@ class _MockClient extends Mock implements MediaServerClient {}
 
 class _MockSessionRepository extends Mock implements SessionRepository {}
 
+/// A messages read that waits for [gate], or throws when [fails].
+class _SlowMessages extends ServerMessagesService {
+  _SlowMessages() : super(PreferenceStore(), dio: Dio());
+  final gate = Completer<void>();
+  bool fails = false;
+  int calls = 0;
+
+  @override
+  Future<void> refresh(MediaServerClient client, {String? serverId}) async {
+    calls++;
+    if (fails) throw StateError('messages read failed');
+    await gate.future;
+  }
+}
+
 Map<String, dynamic> _theme(String id) =>
     ThemeRegistry.resolveById(ThemeRegistry.moonfinId).toJson()
       ..['id'] = id
@@ -33,6 +50,7 @@ Map<String, dynamic> _theme(String id) =>
 class _Adapter implements HttpClientAdapter {
   Map<String, dynamic> resolvedProfile = {};
   Object? serverThemes = const [];
+  Duration themesDelay = Duration.zero;
   final Map<String, Object> catalog = {};
   final List<Uri> requests = [];
   Map<String, dynamic>? pushedProfile;
@@ -63,6 +81,7 @@ class _Adapter implements HttpClientAdapter {
       }
       body = {};
     } else if (path.endsWith('/Moonfin/Themes')) {
+      await Future<void>.delayed(themesDelay);
       body = serverThemes;
     }
 
@@ -212,6 +231,94 @@ void main() {
         .whereType<File>()
         .singleWhere((f) => f.path.endsWith('server_raw.json'));
     expect(jsonDecode(cached.readAsStringSync())['someFutureField'], 'kept');
+  });
+
+  test("the last server's cached themes register before sign-in", () async {
+    final dir = Directory.systemTemp.createTempSync('theme_cache_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    GetIt.instance.registerSingleton<StoragePathService>(_DirStorage(dir));
+    Directory('${dir.path}/srv1').createSync();
+    File('${dir.path}/srv1/cached_theme.json')
+        .writeAsStringSync(jsonEncode(_theme('cached_theme')));
+
+    await PluginSyncService.hydrateCachedThemesForStartup('srv1');
+
+    expect(ThemeRegistry.availableThemes, contains('cached_theme'));
+  });
+
+  test('a sign-in sync applies a server theme its settings pick', () async {
+    final dir = Directory.systemTemp.createTempSync('theme_cache_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    GetIt.instance.registerSingleton<StoragePathService>(_DirStorage(dir));
+    adapter.serverThemes = [_theme('picked_theme')];
+    // The theme list answers after the settings, which are read alongside.
+    adapter.themesDelay = const Duration(milliseconds: 50);
+    adapter.resolvedProfile = {'customThemeId': 'picked_theme'};
+
+    await service.syncOnLogin(client, serverId: 'srv1');
+
+    expect(ThemeRegistry.availableThemes, contains('picked_theme'));
+    expect(prefs.get(UserPreferences.customThemeId), 'picked_theme');
+    expect(File('${dir.path}/srv1/picked_theme.json').existsSync(), isTrue);
+  });
+
+  group('the sign-in messages read', () {
+    late _SlowMessages messages;
+
+    setUp(() {
+      final dir = Directory.systemTemp.createTempSync('theme_cache_test');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      GetIt.instance.registerSingleton<StoragePathService>(_DirStorage(dir));
+      messages = _SlowMessages();
+      GetIt.instance.registerSingleton<ServerMessagesService>(messages);
+      adapter.serverThemes = [_theme('picked_theme')];
+      adapter.resolvedProfile = {'customThemeId': 'picked_theme'};
+    });
+
+    test('comes after the settings, which apply without waiting for it',
+        () async {
+      final sync = service.syncOnLogin(client, serverId: 'srv1');
+      for (var i = 0;
+          i < 100 && !service.hasReadSignInSettings(client, serverId: 'srv1');
+          i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+
+      expect(prefs.get(UserPreferences.customThemeId), 'picked_theme');
+      // Whoever waits on the settings goes on before the messages finish.
+      expect(service.hasReadSignInSettings(client, serverId: 'srv1'), isTrue);
+      expect(messages.gate.isCompleted, isFalse);
+      messages.gate.complete();
+      expect(await sync, isTrue);
+    });
+
+    test('and the settings are dropped when the account changes meanwhile',
+        () async {
+      adapter.themesDelay = const Duration(milliseconds: 200);
+      messages.gate.complete();
+      final sync = service.syncOnLogin(client, serverId: 'srv1');
+      for (var i = 0;
+          i < 100 &&
+              !adapter.requests.any((u) => u.path.endsWith('/Moonfin/Themes'));
+          i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+
+      service.resetState();
+
+      // False, so the post-login steps leave the next account alone too.
+      expect(await sync, isFalse);
+      expect(messages.calls, 0);
+      expect(prefs.get(UserPreferences.customThemeId), isEmpty);
+    });
+
+    test('failing keeps the settings already applied', () async {
+      messages.fails = true;
+
+      await service.syncOnLogin(client, serverId: 'srv1');
+
+      expect(prefs.get(UserPreferences.customThemeId), 'picked_theme');
+    });
   });
 
   group('a missing theme never clears the choice', () {

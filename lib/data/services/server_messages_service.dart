@@ -26,6 +26,17 @@ class ServerMessagesService extends ChangeNotifier {
   List<ServerMessage> _messages = const [];
   Set<String> _readIds = <String>{};
   String? _scopeKey;
+  // The server ID the scope was made with, which a refresh without one (a
+  // push or a stream event) reuses for the same server.
+  String? _scopeServerUrl;
+  String? _scopeServerId;
+  // Moves on whenever the account changes, so a refresh started for an
+  // earlier session drops its result even after a switch back.
+  int _generation = 0;
+  // Refreshes in the order they started, so an older fetch that answers
+  // last doesn't replace a newer list.
+  int _started = 0;
+  int _applied = 0;
   bool _supported = false;
   bool _notificationsSupported = false;
   List<NotificationHistoryItem> _notifications = const [];
@@ -154,12 +165,25 @@ class ServerMessagesService extends ChangeNotifier {
 
   /// Loads the cached list, then asks the server for a fresh one.
   Future<void> refresh(MediaServerClient client, {String? serverId}) async {
-    _scopeKey = _scopeKeyFor(client, serverId: serverId);
+    final serverUrl = _normalizedUrl(client.baseUrl);
+    if ((serverId?.trim().isEmpty ?? true) && _scopeServerUrl == serverUrl) {
+      serverId = _scopeServerId;
+    }
+    final scope = _scopeKeyFor(client, serverId: serverId);
+    if (scope != _scopeKey) _generation++;
+    final generation = _generation;
+    _scopeKey = scope;
+    _scopeServerUrl = serverUrl;
+    final started = ++_started;
+    _scopeServerId = serverId;
     _readIds = _loadReadIds();
 
     if (_messages.isEmpty) {
-      final cached = await _readCache();
-      if (cached.isNotEmpty) {
+      final cached = await _readCache(scope);
+      // A sign out or another account's refresh meanwhile owns the list now.
+      if (_generation != generation) return;
+      // A newer refresh's fetched list stays over this older cache read.
+      if (cached.isNotEmpty && _applied < started) {
         _messages = cached;
         notifyListeners();
       }
@@ -174,14 +198,17 @@ class ServerMessagesService extends ChangeNotifier {
     }
 
     final fetched = await _fetch(client);
+    if (_generation != generation) return;
     if (fetched == null) {
       // Server unreachable. Keep whatever the cache gave us.
       return;
     }
+    if (started < _applied) return;
+    _applied = started;
 
     _messages = fetched;
     _pruneReadIds();
-    await _writeCache(fetched);
+    await _writeCache(scope, fetched);
     notifyListeners();
   }
 
@@ -216,6 +243,9 @@ class ServerMessagesService extends ChangeNotifier {
     _messages = const [];
     _readIds = <String>{};
     _scopeKey = null;
+    _scopeServerUrl = null;
+    _scopeServerId = null;
+    _generation++;
     _supported = false;
     _notificationsSupported = false;
     _notifications = const [];
@@ -261,13 +291,13 @@ class ServerMessagesService extends ChangeNotifier {
   // Read state
   /// One key per server and user, so messages read on one server do not look
   /// read on another.
+  static String _normalizedUrl(String url) =>
+      url.toLowerCase().trim().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+
   String _scopeKeyFor(MediaServerClient client, {String? serverId}) {
     final resolvedServer = (serverId?.trim().isNotEmpty ?? false)
         ? serverId!.trim()
-        : client.baseUrl.toLowerCase().trim().replaceAll(
-            RegExp(r'[^a-z0-9]+'),
-            '_',
-          );
+        : _normalizedUrl(client.baseUrl);
     final userId = (_store.getString('pref_last_user_id') ?? '').trim();
     return userId.isEmpty ? resolvedServer : '${resolvedServer}_$userId';
   }
@@ -295,20 +325,19 @@ class ServerMessagesService extends ChangeNotifier {
   }
 
   // Disk cache
-  Future<File?> _cacheFile() async {
-    if (_scopeKey == null) return null;
+  Future<File?> _cacheFile(String scope) async {
     try {
       final dir = await GetIt.instance<StoragePathService>()
           .getMessageCacheDir();
-      return File('${dir.path}/$_scopeKey.json');
+      return File('${dir.path}/$scope.json');
     } catch (_) {
       return null;
     }
   }
 
-  Future<List<ServerMessage>> _readCache() async {
+  Future<List<ServerMessage>> _readCache(String scope) async {
     try {
-      final file = await _cacheFile();
+      final file = await _cacheFile(scope);
       if (file == null || !await file.exists()) return const [];
       return _parse(jsonDecode(await file.readAsString()));
     } catch (_) {
@@ -316,9 +345,9 @@ class ServerMessagesService extends ChangeNotifier {
     }
   }
 
-  Future<void> _writeCache(List<ServerMessage> messages) async {
+  Future<void> _writeCache(String scope, List<ServerMessage> messages) async {
     try {
-      final file = await _cacheFile();
+      final file = await _cacheFile(scope);
       if (file == null) return;
       await file.writeAsString(
         jsonEncode(messages.map((message) => message.toJson()).toList()),

@@ -7,7 +7,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:media_kit/media_kit.dart';
-import 'package:moonfin_design/moonfin_design.dart' show LiquidGlassWidgets;
+import 'package:moonfin_design/moonfin_design.dart' show LiquidGlassWidgets, ThemeRegistry;
 import 'package:path_provider/path_provider.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:screen_retriever/screen_retriever.dart';
@@ -31,6 +31,8 @@ import 'data/services/seerr_notification_service.dart';
 import 'data/services/media_server_client_factory.dart';
 import 'data/services/crash_report_service.dart';
 import 'data/services/log_service.dart';
+import 'auth/store/authentication_preferences.dart';
+import 'data/services/plugin_sync_service.dart';
 import 'data/services/storage_path_service.dart';
 import 'util/macos_touch_input.dart';
 import 'util/scroll_sensitivity_binding.dart';
@@ -1026,6 +1028,43 @@ void main() async {
   final themeStore = ThemeStoreService(GetIt.instance<StoragePathService>());
   await themeStore.loadAndRegister();
   unawaited(themeStore.refreshSavedThemesOnce());
+
+  // Register the cached custom themes of the server restoreSession brings
+  // back, so a server custom theme draws from the first frame instead of
+  // after sign-in. Same server and user choice as restoreSession.
+  final authPrefs = GetIt.instance<AuthenticationPreferences>();
+  final (startupServerId, startupUserId) = switch (authPrefs.loginBehavior) {
+    UserSelectBehavior.lastUser => (
+      authPrefs.savedLastServerId,
+      authPrefs.savedLastUserId,
+    ),
+    UserSelectBehavior.currentUser => (
+      authPrefs.savedAutoLoginServerId,
+      authPrefs.savedAutoLoginUserId,
+    ),
+    UserSelectBehavior.disabled => ('', ''),
+  };
+  // Read for the account that signs in, which with auto-login can be
+  // another one than the last-used account. The first frames still draw with
+  // the last-used account's theme, so a custom one of its own on the same
+  // server counts too.
+  bool isServerTheme(String id) =>
+      id.isNotEmpty && !ThemeRegistry.builtInIds.contains(id);
+  final startupThemeId = prefs.getForAccount(
+    UserPreferences.customThemeId,
+    startupServerId,
+    startupUserId,
+  );
+  final lastUsedThemeOnServer =
+      startupServerId == authPrefs.savedLastServerId
+      ? prefs.get(UserPreferences.customThemeId)
+      : '';
+  if (startupServerId.isNotEmpty &&
+      startupUserId.isNotEmpty &&
+      (isServerTheme(startupThemeId) ||
+          isServerTheme(lastUsedThemeOnServer))) {
+    await PluginSyncService.hydrateCachedThemesForStartup(startupServerId);
+  }
 
   if (PlatformDetection.isDesktop) {
     await _restoreWindowGeometry();

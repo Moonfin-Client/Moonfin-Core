@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -8,6 +10,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/models/server_message.dart';
 import 'package:moonfin/data/services/server_messages_service.dart';
+import 'package:moonfin/data/services/storage_path_service.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,6 +22,11 @@ class _MessagesAdapter implements HttpClientAdapter {
   int status = 200;
   int calls = 0;
 
+  /// Set to hold the next request's answer until [held] completes. The
+  /// answer is the one in place when the request came in.
+  bool holdNext = false;
+  final held = <Completer<void>>[];
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -26,6 +34,14 @@ class _MessagesAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     calls++;
+    final status = this.status;
+    final items = this.items;
+    if (holdNext) {
+      holdNext = false;
+      final gate = Completer<void>();
+      held.add(gate);
+      await gate.future;
+    }
     if (status != 200) {
       return ResponseBody.fromString('', status);
     }
@@ -188,6 +204,88 @@ void main() {
     expect(service.messages, hasLength(1));
   });
 
+  test('a push refresh that fails during sign-in keeps the sign-in fetch', () async {
+    adapter.items = [_message('a')];
+    adapter.holdNext = true;
+    final signIn = service.refresh(client, serverId: 'srv1');
+    await pumpEventQueue();
+
+    adapter.status = 500;
+    adapter.holdNext = true;
+    final push = service.refresh(client);
+    await pumpEventQueue();
+
+    for (final gate in adapter.held) {
+      gate.complete();
+    }
+    await Future.wait([signIn, push]);
+
+    expect(service.messages.map((m) => m.id), ['a']);
+  });
+
+  test('an older fetch that answers last keeps the newer list', () async {
+    adapter.items = [_message('old')];
+    adapter.holdNext = true;
+    final signIn = service.refresh(client, serverId: 'srv1');
+    await pumpEventQueue();
+
+    adapter.items = [_message('old'), _message('new')];
+    await service.refresh(client);
+    adapter.held.single.complete();
+    await signIn;
+
+    expect(service.messages.map((m) => m.id), ['old', 'new']);
+  });
+
+  test('a cache read that finishes late keeps the newer fetched list', () async {
+    final dir = Directory.systemTemp.createTempSync('messages_cache');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final storage = _GatedMessageStorage(dir);
+    GetIt.instance.registerSingleton<StoragePathService>(storage);
+    adapter.items = [_message('cached')];
+    await service.refresh(client, serverId: 'srv1');
+
+    final dio = Dio()..httpClientAdapter = adapter;
+    final reloaded = ServerMessagesService(store, dio: dio)..setSupported(true);
+    final gate = storage.gate = Completer<void>();
+    final first = reloaded.refresh(client, serverId: 'srv1');
+    await pumpEventQueue();
+    // The held read still finds the old cache once the newer refresh has
+    // written its own.
+    final later = Directory.systemTemp.createTempSync('messages_cache');
+    addTearDown(() => later.deleteSync(recursive: true));
+    for (final file in dir.listSync().whereType<File>()) {
+      file.copySync('${later.path}/${file.uri.pathSegments.last}');
+    }
+    storage.dir = later;
+
+    adapter.items = [_message('fresh')];
+    await reloaded.refresh(client, serverId: 'srv1');
+    gate.complete();
+    await first;
+
+    expect(reloaded.messages.map((m) => m.id), ['fresh']);
+  });
+
+  test('a refresh from before a switch away and back is dropped', () async {
+    adapter.items = [_message('old')];
+    adapter.holdNext = true;
+    final first = service.refresh(client);
+    await pumpEventQueue();
+
+    await store.setString('pref_last_user_id', 'user2');
+    adapter.items = [_message('other')];
+    await service.refresh(client);
+    await store.setString('pref_last_user_id', 'user1');
+    adapter.items = [_message('new')];
+    await service.refresh(client);
+
+    adapter.held.single.complete();
+    await first;
+
+    expect(service.messages.map((m) => m.id), ['new']);
+  });
+
   test('clear forgets everything so the next user starts fresh', () async {
     adapter.items = [_message('a')];
     await service.refresh(client);
@@ -292,4 +390,24 @@ void main() {
       expect(ServerMessage.webLink(null), isNull);
     });
   });
+}
+
+/// Holds the first cache lookup after [gate] is set until it completes, and
+/// answers it with the directory set at the time of the lookup.
+class _GatedMessageStorage extends StoragePathService {
+  _GatedMessageStorage(this.dir);
+  Directory dir;
+  Completer<void>? gate;
+
+  @override
+  Future<Directory> getMessageCacheDir() async {
+    final held = gate;
+    if (held != null && !held.isCompleted) {
+      gate = null;
+      final heldDir = dir;
+      await held.future;
+      return heldDir;
+    }
+    return dir;
+  }
 }

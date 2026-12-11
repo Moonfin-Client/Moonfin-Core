@@ -507,6 +507,10 @@ class SessionRepository {
     String? password, {
     ServerUser? preFetchedServerUser,
   }) async {
+    final signedInServer = _activeServerId;
+    final signedInUser = _activeUserId;
+    bool switched() =>
+        _activeServerId != signedInServer || _activeUserId != signedInUser;
     await _reportRemoteCapabilities(client);
 
     // A server is signed in now, so crash reports from earlier runs can go.
@@ -536,7 +540,10 @@ class SessionRepository {
       );
     }
 
-    await _pluginSyncService.syncOnLogin(client, serverId: serverId);
+    // An account switch during the sync leaves the rest to the next account.
+    if (!await _pluginSyncService.syncOnLogin(client, serverId: serverId)) {
+      return;
+    }
 
     // Register the FCM token now that a session exists. This is where Firebase
     // first starts, and only when the plugin can deliver push.
@@ -548,7 +555,10 @@ class SessionRepository {
         }
       } catch (_) {}
     }
+    // An account switch during the push registration leaves the rest too.
+    if (switched()) return;
     await _pluginSyncService.syncNotificationPrefs(client);
+    if (switched()) return;
 
     final seerrCameUp = await _pluginSyncService.configureSeerr(
       client,
