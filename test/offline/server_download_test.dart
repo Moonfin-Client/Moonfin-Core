@@ -14,6 +14,7 @@ import 'package:moonfin/data/services/download_notification_service.dart';
 import 'package:moonfin/data/services/download_service.dart';
 import 'package:moonfin/data/services/storage_path_service.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/util/download_utils.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -646,5 +647,39 @@ void main() {
       'episode-imdb-tt1641384-1-1',
       'episode-imdb-tt1641384-1-2',
     ]);
+  });
+
+  test('batch downloadItems preserves the picked version across full-item '
+      'refetch', () async {
+    movie['MediaSources'] = [
+      {
+        'Id': '1080p-source',
+        'Container': 'mkv',
+        'Size': 9000,
+        'RunTimeTicks': 6000000000,
+        'MediaStreams': [
+          {'Type': 'Video', 'Index': 0, 'Codec': 'hevc', 'Width': 1920, 'Height': 1080},
+        ],
+      },
+      {
+        'Id': '720p-source',
+        'Container': 'mkv',
+        'Size': 2048,
+        'RunTimeTicks': 6000000000,
+        'MediaStreams': [
+          {'Type': 'Video', 'Index': 0, 'Codec': 'hevc', 'Width': 1280, 'Height': 720},
+        ],
+      },
+    ];
+
+    final options = batchDownloadVersionOptions([item()]);
+    expect(options, hasLength(2));
+    final pickedBatch = options[1].apply([item()]);
+
+    await service.downloadItems(pickedBatch, ownerId: 'season-1');
+    await _waitFor(() => repo.statuses[item().id] == 2);
+
+    expect(registry.requests.single.mediaSourceId, '720p-source');
+    await _afterCompletionTasks();
   });
 }
