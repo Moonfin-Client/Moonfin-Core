@@ -1145,6 +1145,10 @@
   "@streamEnded": {
     "description": "Shown when RomM ends the session while the app is open"
   },
+  "streamEndedForOtherAudio": "Something else started playing, so the stream ended. RomM saved your game.",
+  "@streamEndedForOtherAudio": {
+    "description": "Shown when other playback took the sound while a RomM game was streaming"
+  },
   "streamEndedInBackground": "The stream ended while Moonfin was in the background. RomM saved your game.",
   "@streamEndedInBackground": {
     "description": "Shown when a backgrounded stream is ended to free the container"

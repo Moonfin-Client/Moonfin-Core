@@ -179,4 +179,73 @@ void main() {
     );
   });
 
+  Future<GameStreamException> refusal(
+    Future<Object?> Function(MoonbaseGamesApi) call,
+    int? status, {
+    DioExceptionType type = DioExceptionType.badResponse,
+    Object? body,
+  }) async {
+    final api = _api(
+      (options, handler) => handler.reject(
+        DioException(
+          requestOptions: options,
+          response: status == null
+              ? null
+              : Response(
+                  requestOptions: options,
+                  statusCode: status,
+                  data: body,
+                ),
+          type: type,
+        ),
+      ),
+    );
+    try {
+      await call(api);
+    } on GameStreamException catch (e) {
+      return e;
+    }
+    fail('expected a GameStreamException');
+  }
+
+  test('a failure the server may get over reads as unreachable', () async {
+    for (final status in [null, 429, 500, 502, 503]) {
+      final error = await refusal(
+        (api) => api.heartbeatStream('lib', 'romm-42', 'abc'),
+        status,
+        type: status == null
+            ? DioExceptionType.connectionError
+            : DioExceptionType.badResponse,
+      );
+      expect(error.error, 'unreachable', reason: 'status $status');
+    }
+  });
+
+  test('any other refusal without a reason reads as unavailable', () async {
+    final error = await refusal(
+      (api) => api.startStream('lib', 'romm-42'),
+      401,
+      body: '<html>Unauthorized</html>',
+    );
+    expect(error.error, 'unavailable');
+  });
+
+  test('a cancelled request is passed on, not reported', () async {
+    final api = _api(
+      (options, handler) => handler.reject(
+        DioException(requestOptions: options, type: DioExceptionType.cancel),
+      ),
+    );
+    await expectLater(
+      api.streamState('lib', 'romm-42', 'abc'),
+      throwsA(isA<DioException>()),
+    );
+  });
+
+  test('a ready answer without a room is not ready', () {
+    expect(
+      GameStreamState.fromJson({'state': 'ready', 'roomUrl': ''}).isReady,
+      isFalse,
+    );
+  });
 }

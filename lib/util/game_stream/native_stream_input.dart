@@ -46,6 +46,11 @@ class _PadLane {
   /// The granted wire slot this pad drives, or null while it waits for one.
   int? slot;
 
+  /// Whether this pad has reported an analog trigger axis. Until it has, its
+  /// trigger buttons carry the triggers: some pads (Switch Pro, Joy-Cons,
+  /// many D-input pads) only have digital ones.
+  bool analogTriggers = false;
+
   final Map<int, double> _buttons = {};
   final Map<int, double> _axes = {};
 
@@ -295,8 +300,11 @@ class NativeStreamInput {
     // game's: the focus tree mustn't act on them either.
     if (event is KeyRepeatEvent) return _held.containsKey(event.physicalKey);
     // Plain Escape is the game's. With Ctrl and Alt held it is the screen's
-    // quit-menu chord, which the game never sees.
-    if (event.physicalKey == PhysicalKeyboardKey.escape && _menuChordHeld()) {
+    // quit-menu chord, which the game never sees. An Escape the game already
+    // holds is still released to it, whatever is held by then.
+    if (event.physicalKey == PhysicalKeyboardKey.escape &&
+        !_held.containsKey(PhysicalKeyboardKey.escape) &&
+        _menuChordHeld()) {
       return false;
     }
     if (_keysPaused) return false;
@@ -343,7 +351,18 @@ class NativeStreamInput {
     diag('pad event: ${event.gamepadId} '
         '${button != null ? 'button:$button' : 'axis:${event.axis}'}=${event.value}');
     if (button != null) {
-      if (_triggerButtons.contains(button)) return; // The axis carries it.
+      if (_triggerButtons.contains(button)) {
+        // An analog trigger's axis carries its travel; a digital one has
+        // only this edge.
+        if (pad.analogTriggers) return;
+        _padChange(
+          pad,
+          button == GamepadButton.leftTrigger ? 6 : 7,
+          event.value,
+          axis: false,
+        );
+        return;
+      }
       final index = _buttonStd[button];
       if (index == null) return;
       _padChange(pad, index, event.value, axis: false);
@@ -353,6 +372,7 @@ class NativeStreamInput {
     if (axis == null) return;
     final trigger = _triggerAxisStd[axis];
     if (trigger != null) {
+      pad.analogTriggers = true;
       _padChange(pad, trigger, event.value, axis: false);
       return;
     }
