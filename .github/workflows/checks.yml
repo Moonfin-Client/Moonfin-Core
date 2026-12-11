@@ -149,9 +149,22 @@ jobs:
               # The test files the pull request adds or changes run on their
               # own from the start, so a new test can't pass only because
               # another file in its bundle set something up.
+              # Without the base commit the changed files can't be told apart,
+              # so a fetch that keeps failing fails the shard rather than
+              # letting them pass in a bundle.
               alone=()
-              if [ -n "$BASE_SHA" ] && git fetch --quiet --depth=1 origin "$BASE_SHA"; then
-                alone=(--alone-since "$BASE_SHA")
+              if [ -n "$BASE_SHA" ]; then
+                for try in 1 2 3; do
+                  if git fetch --quiet --depth=1 origin "$BASE_SHA"; then
+                    alone=(--alone-since "$BASE_SHA")
+                    break
+                  fi
+                  sleep 5
+                done
+                if [ ${#alone[@]} -eq 0 ]; then
+                  echo "::error::Couldn't fetch the base commit $BASE_SHA, so the pull request's test files can't run on their own."
+                  status=1
+                fi
               fi
               scripts/test-bundled.sh ${alone[@]+"${alone[@]}"} --json /tmp/test-results "$suite" "${files[@]}" || status=1
               ;;

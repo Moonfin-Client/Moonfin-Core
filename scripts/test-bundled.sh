@@ -77,11 +77,19 @@ read_list() {
   while IFS= read -r line; do list+=("$line"); done < "$1"
 }
 
+# The same for a NUL-separated list (git -z), so file names come through
+# unquoted.
+read_list0() {
+  local line
+  list=()
+  while IFS= read -r -d '' line; do list+=("$line"); done < "$1"
+}
+
 alone=()
 if [ -n "$since" ]; then
-  { git diff --name-only --diff-filter=AMR "$since" -- 'test/*_test.dart'
-    git ls-files --others --exclude-standard -- 'test/*_test.dart'; } > "$work/alone.txt"
-  read_list "$work/alone.txt"
+  { git diff -z --name-only --diff-filter=AMR "$since" -- 'test/*_test.dart'
+    git ls-files -z --others --exclude-standard -- 'test/*_test.dart'; } > "$work/alone.txt"
+  read_list0 "$work/alone.txt"
   for f in ${list[@]+"${list[@]}"}; do alone+=(--alone "$f"); done
 fi
 
