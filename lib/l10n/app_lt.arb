@@ -11890,5 +11890,35 @@
     "shufflePickRelaxGenre": "Žanras",
     "@shufflePickRelaxGenre": {
         "description": "Help me pick shuffle: names the genre answer inside the note about ignored answers"
+    },
+    "notificationHistoryUnread": "{count, plural, =0{Nėra neskaitytų} =1{1 neskaitytas} one{{count} neskaitytas} few{{count} neskaityti} other{{count} neskaitytų}}",
+    "@notificationHistoryUnread": {
+        "description": "Unread count shown on the notification history entry",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationSent": "Išsiųsta į {count, plural, =1{1 įrenginį} one{{count} įrenginį} few{{count} įrenginius} other{{count} įrenginių}}.",
+    "@testNotificationSent": {
+        "description": "Test notification result when the push reached devices",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationRemoved": "{count, plural, =1{1 įrenginys nebėra užregistruotas ir buvo pašalintas.} one{{count} įrenginys nebėra užregistruotas ir buvo pašalintas.} few{{count} įrenginiai nebėra užregistruoti ir buvo pašalinti.} other{{count} įrenginių nebėra užregistruota ir jie buvo pašalinti.}}",
+    "@testNotificationRemoved": {
+        "description": "Test notification result for devices whose push registration had expired",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
     }
 }
