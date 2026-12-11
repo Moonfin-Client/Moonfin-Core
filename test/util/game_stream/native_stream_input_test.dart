@@ -137,6 +137,20 @@ void main() {
       await chorded.dispose();
     });
 
+    test('an Escape the game holds is released to it under the chord', () async {
+      var chord = false;
+      final input = NativeStreamInput(
+        sent.add,
+        numLock: () => true,
+        menuChordHeld: () => chord,
+      );
+      expect(input.handleKeyEvent(_down(PhysicalKeyboardKey.escape)), isTrue);
+      chord = true;
+      expect(input.handleKeyEvent(_up(PhysicalKeyboardKey.escape)), isTrue);
+      expect(sent, const ['kd,65307', 'ku,65307']);
+      await input.dispose();
+    });
+
     test('a key sent to the game is marked handled, repeats included', () {
       // Left unhandled, Enter reached the focus tree, where the game page
       // under the stream still held focus, and pressed its Play again.

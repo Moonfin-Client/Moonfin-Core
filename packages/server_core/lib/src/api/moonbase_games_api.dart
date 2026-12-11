@@ -461,13 +461,15 @@ class MoonbaseGamesApi implements GamesApi {
           romName: body['romName'] as String?,
         );
       }
-      if (error.response?.statusCode == 404) {
-        throw const GameStreamException('unavailable');
-      }
-      if (error.response == null) {
+      // A request the caller cancelled isn't a failure to report.
+      if (error.type == DioExceptionType.cancel) rethrow;
+      final status = error.response?.statusCode;
+      // No answer, or one the server or a proxy couldn't give right now:
+      // worth asking again. Anything else is a refusal that stands.
+      if (status == null || status == 429 || status >= 500) {
         throw const GameStreamException('unreachable');
       }
-      rethrow;
+      throw const GameStreamException('unavailable');
     }
   }
 

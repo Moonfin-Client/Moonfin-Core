@@ -801,6 +801,13 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
       return false;
     }
 
+    // A game stream sends the keyboard to the game, so no app shortcut may act
+    // on a key the game also gets (F1, ?, F11, Alt+Enter, Ctrl+Q...). The
+    // stream screen handles its own Back and menu chord.
+    if (Destinations.isGameStreamRoute(_currentRoutePath())) {
+      return false;
+    }
+
     final key = event.logicalKey;
     if ((key == LogicalKeyboardKey.guide || key.isRecordingsKey) &&
         _canTakeLiveTvShortcut()) {
