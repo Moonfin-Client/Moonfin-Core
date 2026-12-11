@@ -182,7 +182,8 @@ class ServerMessagesService extends ChangeNotifier {
       final cached = await _readCache(scope);
       // A sign out or another account's refresh meanwhile owns the list now.
       if (_generation != generation) return;
-      if (cached.isNotEmpty) {
+      // A newer refresh's fetched list stays over this older cache read.
+      if (cached.isNotEmpty && _applied < started) {
         _messages = cached;
         notifyListeners();
       }

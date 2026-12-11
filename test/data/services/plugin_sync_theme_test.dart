@@ -279,12 +279,14 @@ void main() {
         () async {
       final sync = service.syncOnLogin(client, serverId: 'srv1');
       for (var i = 0;
-          i < 100 && prefs.get(UserPreferences.customThemeId).isEmpty;
+          i < 100 && !service.hasReadSignInSettings(client, serverId: 'srv1');
           i++) {
         await Future<void>.delayed(const Duration(milliseconds: 10));
       }
 
       expect(prefs.get(UserPreferences.customThemeId), 'picked_theme');
+      // Whoever waits on the settings goes on before the messages finish.
+      expect(service.hasReadSignInSettings(client, serverId: 'srv1'), isTrue);
       expect(messages.gate.isCompleted, isFalse);
       messages.gate.complete();
       expect(await sync, isTrue);

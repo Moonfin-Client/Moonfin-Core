@@ -1044,17 +1044,17 @@ void main() async {
     ),
     UserSelectBehavior.disabled => ('', ''),
   };
-  // The theme preference read here belongs to the last-used account. An
-  // auto-login account can be another one, whose choice isn't known yet.
-  final startupThemeId = prefs.get(UserPreferences.customThemeId);
-  final startupIsLastUsed =
-      startupServerId == authPrefs.savedLastServerId &&
-      startupUserId == authPrefs.savedLastUserId;
+  // Read for the account that signs in, which with auto-login can be
+  // another one than the last-used account.
+  final startupThemeId = prefs.getForAccount(
+    UserPreferences.customThemeId,
+    startupServerId,
+    startupUserId,
+  );
   if (startupServerId.isNotEmpty &&
       startupUserId.isNotEmpty &&
-      (!startupIsLastUsed ||
-          (startupThemeId.isNotEmpty &&
-              !ThemeRegistry.builtInIds.contains(startupThemeId)))) {
+      startupThemeId.isNotEmpty &&
+      !ThemeRegistry.builtInIds.contains(startupThemeId)) {
     await PluginSyncService.hydrateCachedThemesForStartup(startupServerId);
   }
 

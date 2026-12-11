@@ -1033,6 +1033,20 @@ class UserPreferences extends ChangeNotifier {
     return pref.withKey('${pref.key}_$scopeSuffix');
   }
 
+  /// [get] for an account that may not be the last-used one, with the same
+  /// fallback to the unscoped value.
+  T getForAccount<T>(Preference<T> pref, String serverId, String userId) {
+    if (_isScopedPreference(pref) &&
+        serverId.trim().isNotEmpty &&
+        userId.trim().isNotEmpty) {
+      final scoped = pref.withKey(
+        '${pref.key}_${serverId.trim()}_${userId.trim()}',
+      );
+      if (_store.containsKey(scoped.key)) return _store.get(scoped);
+    }
+    return _store.get(pref);
+  }
+
   T get<T>(Preference<T> pref) {
     if (_isScopedPreference(pref)) {
       final scoped = _scopedPreference(pref);

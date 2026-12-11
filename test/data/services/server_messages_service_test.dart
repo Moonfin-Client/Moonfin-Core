@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -9,6 +10,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/models/server_message.dart';
 import 'package:moonfin/data/services/server_messages_service.dart';
+import 'package:moonfin/data/services/storage_path_service.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -235,6 +237,36 @@ void main() {
     expect(service.messages.map((m) => m.id), ['old', 'new']);
   });
 
+  test('a cache read that finishes late keeps the newer fetched list', () async {
+    final dir = Directory.systemTemp.createTempSync('messages_cache');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final storage = _GatedMessageStorage(dir);
+    GetIt.instance.registerSingleton<StoragePathService>(storage);
+    adapter.items = [_message('cached')];
+    await service.refresh(client, serverId: 'srv1');
+
+    final dio = Dio()..httpClientAdapter = adapter;
+    final reloaded = ServerMessagesService(store, dio: dio)..setSupported(true);
+    final gate = storage.gate = Completer<void>();
+    final first = reloaded.refresh(client, serverId: 'srv1');
+    await pumpEventQueue();
+    // The held read still finds the old cache once the newer refresh has
+    // written its own.
+    final later = Directory.systemTemp.createTempSync('messages_cache');
+    addTearDown(() => later.deleteSync(recursive: true));
+    for (final file in dir.listSync().whereType<File>()) {
+      file.copySync('${later.path}/${file.uri.pathSegments.last}');
+    }
+    storage.dir = later;
+
+    adapter.items = [_message('fresh')];
+    await reloaded.refresh(client, serverId: 'srv1');
+    gate.complete();
+    await first;
+
+    expect(reloaded.messages.map((m) => m.id), ['fresh']);
+  });
+
   test('a refresh from before a switch away and back is dropped', () async {
     adapter.items = [_message('old')];
     adapter.holdNext = true;
@@ -358,4 +390,24 @@ void main() {
       expect(ServerMessage.webLink(null), isNull);
     });
   });
+}
+
+/// Holds the first cache lookup after [gate] is set until it completes, and
+/// answers it with the directory set at the time of the lookup.
+class _GatedMessageStorage extends StoragePathService {
+  _GatedMessageStorage(this.dir);
+  Directory dir;
+  Completer<void>? gate;
+
+  @override
+  Future<Directory> getMessageCacheDir() async {
+    final held = gate;
+    if (held != null && !held.isCompleted) {
+      gate = null;
+      final heldDir = dir;
+      await held.future;
+      return heldDir;
+    }
+    return dir;
+  }
 }

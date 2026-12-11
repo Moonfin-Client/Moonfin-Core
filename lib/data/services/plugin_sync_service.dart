@@ -717,6 +717,7 @@ class PluginSyncService extends ChangeNotifier {
             await _applyServerSettings(client, profile, resolved);
           }
           if (session != _syncSession) return false;
+          _markSignInSettingsRead(userKey);
           await _messages?.refresh(client, serverId: serverId);
           if (session != _syncSession) return false;
 
@@ -762,6 +763,8 @@ class PluginSyncService extends ChangeNotifier {
       await _applyServerSettings(client, profile, resolved);
       if (session != _syncSession) return false;
       await _prefs.set(syncInitializedPref, true);
+      if (session != _syncSession) return false;
+      _markSignInSettingsRead(userKey);
       await _messages?.refresh(client, serverId: serverId);
       if (session != _syncSession) return false;
       unawaited(_startSettingsStream(client));
@@ -782,6 +785,13 @@ class PluginSyncService extends ChangeNotifier {
         if (!retrying) _signInSettingsRead.add(userKey);
       }
     }
+  }
+
+  /// The settings are in, so the setup wizard and pending pushes stop
+  /// waiting while the messages load.
+  void _markSignInSettingsRead(String userKey) {
+    _readingProfileOnSignIn = false;
+    _signInSettingsRead.add(userKey);
   }
 
   /// Reads the server's custom themes and the resolved settings together.
