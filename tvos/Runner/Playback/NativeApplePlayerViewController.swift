@@ -1702,6 +1702,9 @@ final class NativeApplePlayerViewController: UIViewController {
             syncPlayGroupName = (sync["groupName"] as? String) ?? "SyncPlay"
             syncPlayParticipants = (sync["participants"] as? [String]) ?? []
             syncPlayIgnoreWait = (sync["ignoreWait"] as? Bool) ?? false
+            #if os(iOS)
+            cancelSpeedHoldIfActive()
+            #endif
         } else {
             syncPlayEnabled = false
         }
@@ -2687,7 +2690,7 @@ final class NativeApplePlayerViewController: UIViewController {
             if isLive {
                 seekLive(byMs: -skipBackMs)
             } else {
-                seekDirect(toMs: Int(player.currentTime * 1000) - skipBackMs)
+                seekRelative(byMs: -skipBackMs)
             }
         case .playPause:
             togglePlayPause()
@@ -2695,7 +2698,7 @@ final class NativeApplePlayerViewController: UIViewController {
             if isLive {
                 seekLive(byMs: skipForwardMs)
             } else {
-                seekDirect(toMs: Int(player.currentTime * 1000) + skipForwardMs)
+                seekRelative(byMs: skipForwardMs)
             }
         case .next:
             onNext?()
@@ -2797,6 +2800,9 @@ final class NativeApplePlayerViewController: UIViewController {
         let wasActive = party != nil
         let wasHolding = partyHolding
         party = args.map(WatchPartyState.init)
+        #if os(iOS)
+        if party != nil { cancelSpeedHoldIfActive() }
+        #endif
         partyOverlay.accent = themeAccent
         partyOverlay.apply(party)
         // Dismissed like Back does, so a paused player doesn't keep them up.
@@ -2994,8 +3000,22 @@ final class NativeApplePlayerViewController: UIViewController {
         tooltipView.isHidden = false
     }
 
+    /// True when playback transport (play/pause, seek, speed) is coordinated by
+    /// a Watch Party or Jellyfin SyncPlay group rather than the local player.
+    private var isGroupCoordinated: Bool {
+        party != nil || syncPlayEnabled
+    }
+
     private func togglePlayPause() {
-        if party != nil {
+        // During a paused scrub session play means go to the scrubbed spot
+        // and carry on from there, not resume where the video was paused.
+        if scrubTargetMs != nil && !clickpadSeekingAllowed {
+            // Let the play/pause press act on the current player state,
+            // without the abandoned preview resuming playback first.
+            wasPlayingBeforeScrub = false
+            abandonScrubSession()
+        }
+        if isGroupCoordinated {
             if scrubTargetMs != nil {
                 commitScrub()
                 return
@@ -3005,14 +3025,6 @@ final class NativeApplePlayerViewController: UIViewController {
             default: onPartyAction?(["event": "play"])
             }
             return
-        }
-        // During a paused scrub session play means go to the scrubbed spot
-        // and carry on from there, not resume where the video was paused.
-        if scrubTargetMs != nil && !clickpadSeekingAllowed {
-            // Let the play/pause press act on the current player state,
-            // without the abandoned preview resuming playback first.
-            wasPlayingBeforeScrub = false
-            abandonScrubSession()
         }
         if scrubTargetMs != nil {
             wasPlayingBeforeScrub = true
@@ -3036,7 +3048,7 @@ final class NativeApplePlayerViewController: UIViewController {
     }
 
     private var pauseDuringScrub: Bool {
-        hasTrickplayPreview && trickplayPauseWhileScrubbing && party == nil
+        hasTrickplayPreview && trickplayPauseWhileScrubbing && !isGroupCoordinated
     }
 
     // Pauses once per session so the preview has a still frame to sit on,
@@ -3075,34 +3087,34 @@ final class NativeApplePlayerViewController: UIViewController {
         updateTrickplay()
     }
 
-    private func commitScrub() {
-        guard let target = scrubTargetMs else { return }
-        scrubTargetMs = nil
-        scrubFrozenMs = target
+    private func beginPendingSeekConvergence(targetMs: Int) {
+        scrubFrozenMs = targetMs
         scrubCommitId += 1
         let commitId = scrubCommitId
-        let fromMs = Int(player.currentTime * 1000)
-        // A party moves the room, and the room moves this player.
-        if party == nil { player.seek(to: Double(target) / 1000.0) }
-        onUserSeek?(target, fromMs)
-        renderProgress()
-        updateTrickplay()
         scrubConvergeDeadline = ProcessInfo.processInfo.systemUptime + 2.0
         scrubConvergeTimer?.invalidate()
         scrubConvergeTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) {
             [weak self] _ in
-            Task { @MainActor in self?.checkScrubConverged(commitId: commitId, targetMs: target) }
+            Task { @MainActor in self?.checkScrubConverged(commitId: commitId, targetMs: targetMs) }
         }
+    }
+
+    private func commitScrub() {
+        guard let target = scrubTargetMs else { return }
+        scrubTargetMs = nil
+        let fromMs = Int(player.currentTime * 1000)
+        beginPendingSeekConvergence(targetMs: target)
+        // A watch party or SyncPlay group moves the room, and the room moves this player.
+        if !isGroupCoordinated { player.seek(to: Double(target) / 1000.0) }
+        onUserSeek?(target, fromMs)
+        renderProgress()
+        updateTrickplay()
     }
 
     // The frozen timeline lets go once the player reads close to the target,
     // or after two seconds so a seek that never lands can't hold it forever.
     private func checkScrubConverged(commitId: Int, targetMs: Int) {
-        guard commitId == scrubCommitId else {
-            scrubConvergeTimer?.invalidate()
-            scrubConvergeTimer = nil
-            return
-        }
+        guard commitId == scrubCommitId else { return }
         let landed = abs(Int(player.currentTime * 1000) - targetMs) <= 800
         let timedOut = ProcessInfo.processInfo.systemUptime >= scrubConvergeDeadline
         guard landed || timedOut else { return }
@@ -3111,7 +3123,7 @@ final class NativeApplePlayerViewController: UIViewController {
         scrubFrozenMs = nil
         if wasPlayingBeforeScrub {
             wasPlayingBeforeScrub = false
-            player.resume()
+            if !isGroupCoordinated { player.resume() }
         }
         renderProgress()
         updateTrickplay()
@@ -3134,7 +3146,7 @@ final class NativeApplePlayerViewController: UIViewController {
         hideTrickplay()
         if wasPlayingBeforeScrub {
             wasPlayingBeforeScrub = false
-            player.resume()
+            if !isGroupCoordinated { player.resume() }
         }
         renderProgress()
     }
@@ -3155,12 +3167,26 @@ final class NativeApplePlayerViewController: UIViewController {
 
     private func seekLive(byMs deltaMs: Int) {
         guard let range = rewindRange else { return }
+        let baseSec =
+            (scrubTargetMs ?? scrubFrozenMs).map { Double($0) / 1000.0 } ?? player.currentTime
         let target = min(
             range.upperBound,
-            max(range.lowerBound, player.currentTime + Double(deltaMs) / 1000.0))
+            max(range.lowerBound, baseSec + Double(deltaMs) / 1000.0))
+        let targetMs = Int((target * 1000).rounded())
         let fromMs = Int(player.currentTime * 1000)
-        player.seek(to: target)
-        onUserSeek?(Int((target * 1000).rounded()), fromMs)
+        if isGroupCoordinated {
+            abandonScrubSession()
+            beginPendingSeekConvergence(targetMs: targetMs)
+        } else {
+            player.seek(to: target)
+        }
+        onUserSeek?(targetMs, fromMs)
+        renderProgress()
+    }
+
+    private func seekRelative(byMs deltaMs: Int) {
+        let baseMs = scrubTargetMs ?? scrubFrozenMs ?? Int(player.currentTime * 1000)
+        seekDirect(toMs: baseMs + deltaMs)
     }
 
     private func seekDirect(toMs ms: Int) {
@@ -3168,12 +3194,25 @@ final class NativeApplePlayerViewController: UIViewController {
         let durationMs = Int(player.duration * 1000)
         let clamped = durationMs > 0 ? min(durationMs, max(0, ms)) : max(0, ms)
         let fromMs = Int(player.currentTime * 1000)
-        if party == nil { player.seek(to: Double(clamped) / 1000.0) }
+        if isGroupCoordinated {
+            beginPendingSeekConvergence(targetMs: clamped)
+        } else {
+            player.seek(to: Double(clamped) / 1000.0)
+        }
         onUserSeek?(clamped, fromMs)
+        renderProgress()
     }
 
     func seekFromHost(toSeconds seconds: TimeInterval) {
+        let hostTargetMs = max(0, Int((seconds * 1000).rounded()))
+        let keepPending =
+            isGroupCoordinated && scrubTargetMs == nil
+            && scrubFrozenMs.map { abs($0 - hostTargetMs) <= 800 } == true
         abandonScrubSession()
+        if keepPending {
+            beginPendingSeekConvergence(targetMs: hostTargetMs)
+            renderProgress()
+        }
         player.seek(to: seconds)
     }
 
@@ -4555,20 +4594,26 @@ extension NativeApplePlayerViewController {
     /// for a hold. Live can't run ahead of the broadcast.
     private var canHoldForSpeed: Bool {
         presentedViewController == nil && !nextUpVisible && !cinemaSkipActive && !isLive
-            && !isOsdOnScreen && scrubTargetMs == nil && player.state == .playing && party == nil
+            && !isOsdOnScreen && scrubTargetMs == nil && player.state == .playing
+            && !isGroupCoordinated
+    }
+
+    fileprivate func cancelSpeedHoldIfActive() {
+        guard let speed = speedBeforeHold else { return }
+        speedBeforeHold = nil
+        onSetSpeed?(speed)
+        UIView.animate(withDuration: 0.2) { self.speedHoldIndicator.alpha = 0 }
     }
 
     @objc private func handleSpeedHold(_ recognizer: UILongPressGestureRecognizer) {
         switch recognizer.state {
         case .began:
+            guard !isGroupCoordinated else { return }
             speedBeforeHold = Double(player.rate)
             onSetSpeed?(2)
             UIView.animate(withDuration: 0.2) { self.speedHoldIndicator.alpha = 1 }
         case .ended, .cancelled:
-            guard let speed = speedBeforeHold else { return }
-            speedBeforeHold = nil
-            onSetSpeed?(speed)
-            UIView.animate(withDuration: 0.2) { self.speedHoldIndicator.alpha = 0 }
+            cancelSpeedHoldIfActive()
         default:
             break
         }
