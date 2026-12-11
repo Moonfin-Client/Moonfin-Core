@@ -26,6 +26,9 @@ internal class NativePadInput(
     private val handler: Handler,
     context: Context,
     private val callbacks: Callbacks,
+    // Whether this device passes keypad Enter on as d-pad center
+    // (RemoteOkKeyPolicy); saved keypad Enter bindings follow it.
+    private val remapsKeypadEnter: () -> Boolean,
 ) {
     internal interface Callbacks {
         fun onControllerMappingKey(keyCode: Int, device: Map<String, Any?>)
@@ -945,7 +948,8 @@ internal class NativePadInput(
         handler.postDelayed(timer, START_PULSE_MS)
     }
 
-    private fun tableFor(profileId: String): IntArray = NativeMappingTables.custom(customMappings[profileId])
+    private fun tableFor(profileId: String): IntArray =
+        NativeMappingTables.custom(customMappings[profileId], foldKeypadEnter = remapsKeypadEnter())
 
     private fun indexFor(table: IntArray, keyCode: Int): Int = NativeMappingTables.indexFor(table, keyCode)
 
@@ -1192,8 +1196,14 @@ internal object NativeMappingTables {
         table[KeyEvent.KEYCODE_BUTTON_THUMBR] = RETRO_R3
     }
 
-    /** A profile's table: the default layout with the user's overrides applied. */
-    fun custom(overrides: Map<Int, Int>?): IntArray {
+    /**
+     * A profile's table: the default layout with the user's overrides applied.
+     *
+     * [foldKeypadEnter] is set where keypad Enter arrives as d-pad center
+     * (RemoteOkKeyPolicy, TVs only), so a keypad Enter binding saved before that
+     * can no longer fire.
+     */
+    fun custom(overrides: Map<Int, Int>?, foldKeypadEnter: Boolean = false): IntArray {
         if (overrides == null) return DEFAULT
         val table = DEFAULT.copyOf()
         val bound = HashMap<Int, Int>()
@@ -1206,6 +1216,15 @@ internal object NativeMappingTables {
                 else -> rawKeyCode
             }
             if (keyCode in 0 until TABLE_SIZE && index in 0..15) bound[keyCode] = index
+        }
+        // A keypad Enter binding moves to d-pad center when that has none, and
+        // is dropped when it has one, so it doesn't claim its button for a key
+        // that never arrives.
+        if (foldKeypadEnter) {
+            val keypadEnter = bound.remove(KeyEvent.KEYCODE_NUMPAD_ENTER)
+            if (keypadEnter != null && KeyEvent.KEYCODE_DPAD_CENTER !in bound) {
+                bound[KeyEvent.KEYCODE_DPAD_CENTER] = keypadEnter
+            }
         }
         // Bindings are 1:1. A RetroPad button the user has bound has exactly one
         // source, so the defaults it displaces are unbound rather than left to
