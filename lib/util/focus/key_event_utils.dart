@@ -108,6 +108,93 @@ KeyEventResult consumeIfEdge(
   return KeyEventResult.ignored;
 }
 
+const _remoteHoldDuration = Duration(milliseconds: 500);
+
+/// A guide gesture can move focus or remove its own row before key-up. Capture
+/// repeats and release for this physical key until the original press ends.
+class FocusedKeyHold {
+  PhysicalKeyboardKey? _key;
+  FocusNode? _origin;
+  Timer? _timer;
+  VoidCallback? _tap;
+
+  /// [onPress] runs immediately. [onTap] runs on release unless the hold
+  /// triggers [onHold] instead. [stillFocused] guards callbacks.
+  KeyEventResult start(
+    KeyEvent event, {
+    required FocusNode origin,
+    required bool Function() stillFocused,
+    VoidCallback? onPress,
+    VoidCallback? onTap,
+    required VoidCallback onHold,
+  }) {
+    assert((onPress == null) != (onTap == null));
+    if (event.synthesized) return KeyEventResult.handled;
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    _clear();
+    _key = event.physicalKey;
+    _origin = origin..addListener(_onFocusChange);
+    if (onTap != null) {
+      _tap = () {
+        if (stillFocused()) onTap();
+      };
+    }
+    _timer = Timer(_remoteHoldDuration, () {
+      _tap = null;
+      if (stillFocused()) onHold();
+    });
+    FocusManager.instance.addEarlyKeyEventHandler(_finish);
+    onPress?.call();
+    return KeyEventResult.handled;
+  }
+
+  void _onFocusChange() {
+    if (_origin?.hasPrimaryFocus != true) cancelAction();
+  }
+
+  /// Drop the action but keep consuming events until the held key is released.
+  void cancelAction() {
+    _timer?.cancel();
+    _tap = null;
+  }
+
+  KeyEventResult _finish(KeyEvent event) {
+    if (event.physicalKey != _key) return KeyEventResult.ignored;
+    if (event is KeyRepeatEvent) return KeyEventResult.handled;
+    final tap = _tap;
+    _clear();
+    if (event is! KeyUpEvent) return KeyEventResult.ignored;
+    if (!event.synthesized) tap?.call();
+    return KeyEventResult.handled;
+  }
+
+  void dispose() {
+    final key = _key;
+    _clear();
+    if (key == null || !HardwareKeyboard.instance.physicalKeysPressed.contains(key)) return;
+
+    // The previous screen can take focus before the viewer releases this key.
+    // Retain only its identity, without any callbacks into the disposed route.
+    final manager = FocusManager.instance;
+    KeyEventResult finishRelease(KeyEvent event) {
+      if (event.physicalKey != key) return KeyEventResult.ignored;
+      if (event is KeyRepeatEvent) return KeyEventResult.handled;
+      manager.removeEarlyKeyEventHandler(finishRelease);
+      return event is KeyUpEvent ? KeyEventResult.handled : KeyEventResult.ignored;
+    }
+
+    manager.addEarlyKeyEventHandler(finishRelease);
+  }
+
+  void _clear() {
+    _origin?.removeListener(_onFocusChange);
+    _origin = null;
+    if (_key != null) FocusManager.instance.removeEarlyKeyEventHandler(_finish);
+    _key = null;
+    cancelAction();
+  }
+}
+
 class LongPressSelectKeyHandler {
   bool _selectDownSeen = false;
   bool _longPressFired = false;
@@ -129,7 +216,7 @@ class LongPressSelectKeyHandler {
         _selectDownSeen = true;
         _longPressFired = false;
         _longPressTimer?.cancel();
-        _longPressTimer = Timer(const Duration(milliseconds: 500), () {
+        _longPressTimer = Timer(_remoteHoldDuration, () {
           _longPressFired = true;
           onLongPress();
         });

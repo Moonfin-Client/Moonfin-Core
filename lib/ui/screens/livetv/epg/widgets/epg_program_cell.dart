@@ -40,9 +40,12 @@ class EpgProgramCell extends StatelessWidget {
   final String? placeholderLabel;
   final bool loading;
   final bool failed;
+  final IconData failureIcon;
   final double textLeftPadding;
+  final double textRightPadding;
+  final TextDirection timelineDirection;
 
-  /// Program started before the visible window's left edge. Shows a compact
+  /// Program started before the beginning of the visible window. Shows a compact
   /// double-chevron continuation marker that survives even when the title has
   /// no room at all.
   final bool startsBeforeWindow;
@@ -62,7 +65,10 @@ class EpgProgramCell extends StatelessWidget {
     this.placeholderLabel,
     this.loading = false,
     this.failed = false,
+    this.failureIcon = Icons.refresh,
     this.textLeftPadding = 0,
+    this.textRightPadding = 0,
+    this.timelineDirection = TextDirection.ltr,
     this.startsBeforeWindow = false,
   });
 
@@ -118,7 +124,7 @@ class EpgProgramCell extends StatelessWidget {
               focusBorder ??
               Border.all(color: errorColor.withValues(alpha: 0.4)),
         ),
-        child: Center(child: Icon(Icons.refresh, size: 16, color: errorColor)),
+        child: Center(child: Icon(failureIcon, size: 16, color: errorColor)),
       );
     }
 
@@ -185,11 +191,11 @@ class EpgProgramCell extends StatelessWidget {
               // A marker cell this narrow gives up its inset so the continuation
               // glyph still fits.
               final padding = showMarker && cell.maxWidth < 48
-                  ? EdgeInsets.fromLTRB(2 + textLeftPadding, 4, 2, 4)
+                  ? EdgeInsets.fromLTRB(2 + textLeftPadding, 4, 2 + textRightPadding, 4)
                   : EdgeInsets.fromLTRB(
                       (apple ? 10 : 12) + textLeftPadding,
                       4,
-                      8,
+                      8 + textRightPadding,
                       4,
                     );
 
@@ -376,7 +382,9 @@ class EpgProgramCell extends StatelessWidget {
             SizedBox(
               width: marker,
               child: Icon(
-                Icons.keyboard_double_arrow_left_rounded,
+                timelineDirection == TextDirection.rtl
+                    ? Icons.keyboard_double_arrow_right_rounded
+                    : Icons.keyboard_double_arrow_left_rounded,
                 size: marker,
                 color: markerStyle.color,
               ),

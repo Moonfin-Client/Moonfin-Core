@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,24 +7,36 @@ import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/models/live_tv_recording_state.dart';
 import 'package:moonfin/data/services/user_data_sync.dart';
 import 'package:moonfin/data/viewmodels/live_tv_guide_view_model.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/live_tv/channel_carousel.dart';
 import 'package:moonfin/ui/widgets/live_tv/channel_carousel_card.dart';
 import 'package:moonfin/ui/widgets/live_tv/channel_carousel_overlay.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/util/tv_ui_scale.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
-class _CarouselClient extends Mock implements MediaServerClient {}
+class _CarouselClient extends Mock implements MediaServerClient {
+  @override
+  ServerType get serverType => ServerType.jellyfin;
+}
 
 class _CarouselGuide extends LiveTvGuideViewModel {
-  final List<GuideChannel> lineup;
   final List<List<String>> requests = [];
   bool disposed = false;
   int schedules = 0;
   int refreshCalls = 0;
   int programLookups = 0;
   bool ready = false;
+  bool failTopUp = false;
+  bool throwOnTopUp = false;
+  bool recoverOnTopUp = false;
+  bool showOnlyLoadedPrograms = false;
+  Completer<void>? nextTopUpGate;
+  Completer<void>? refreshGate;
+  final Set<String> failedChannels = {};
+  final Set<String> loadedChannels = {};
   bool get listening => hasListeners;
   String titleSuffix = '';
 
@@ -31,21 +45,20 @@ class _CarouselGuide extends LiveTvGuideViewModel {
     notifyListeners();
   }
 
-  _CarouselGuide(super.client, this.lineup);
-
-  @override
-  List<GuideChannel> get filteredChannels => lineup;
+  _CarouselGuide(super.client, List<GuideChannel> lineup) {
+    usePlaybackLineup(lineup);
+  }
 
   @override
   GuideState get state => ready ? GuideState.ready : GuideState.loading;
 
   @override
-  GuideChannel? channelForId(String channelId) =>
-      lineup.where((channel) => channel.id == channelId).firstOrNull;
-
-  @override
   List<GuideProgram> unfilteredProgramsForChannel(String channelId) {
     programLookups++;
+    if (failedChannels.contains(channelId) ||
+        (showOnlyLoadedPrograms && !loadedChannels.contains(channelId))) {
+      return [];
+    }
     final now = DateTime.now();
     return [
       GuideProgram(
@@ -69,24 +82,43 @@ class _CarouselGuide extends LiveTvGuideViewModel {
   }) async {
     _loadedRevision = liveTvRecordingRevision.value;
     duringLoad?.call();
+    if (initialLoadGate != null) await initialLoadGate!.future;
     ready = true;
     requests.add(initialChannelIds!);
+    loadedChannels.addAll(initialChannelIds.where((id) => !failedChannels.contains(id)));
     notifyListeners();
+  }
+
+  @override
+  GuideChannelLoadState loadStateFor(String channelId) {
+    if (loadedChannels.contains(channelId)) return GuideChannelLoadState.loaded;
+    return failedChannels.contains(channelId) ? GuideChannelLoadState.failed : GuideChannelLoadState.loading;
   }
 
   @override
   Future<void> ensureProgramsForChannels(List<String> channelIds) async {
     requests.add(channelIds);
+    final gate = nextTopUpGate;
+    nextTopUpGate = null;
+    if (gate != null) await gate.future;
+    if (throwOnTopUp) throw StateError('Optional top-up failed');
+    if (failTopUp) failedChannels.addAll(channelIds);
+    if (recoverOnTopUp) failedChannels.removeAll(channelIds);
+    final previousCount = loadedChannels.length;
+    loadedChannels.addAll(channelIds.where((id) => !failedChannels.contains(id)));
+    if (recoverOnTopUp || loadedChannels.length != previousCount) notifyListeners();
   }
 
   @override
   Future<void> refreshCarouselPrograms() async {
     refreshCalls++;
+    if (refreshGate != null) await refreshGate!.future;
     notifyListeners();
   }
 
   /// Runs inside [load] before the guide turns ready.
   void Function()? duringLoad;
+  Completer<void>? initialLoadGate;
   int recordingCatchUps = 0;
   int _loadedRevision = 0;
 
@@ -116,6 +148,16 @@ class _CarouselGuide extends LiveTvGuideViewModel {
 const double _stripWidth = ChannelCarouselCard.cardPitch * 5;
 const double _surfaceWidth = _stripWidth + 100;
 const double _stripCentre = _surfaceWidth / 2;
+
+List<GuideChannel> _guideChannels(int count, {bool numbered = false}) => [
+  for (var i = 0; i < count; i++)
+    GuideChannel(
+      id: 'ch$i',
+      name: 'Channel $i',
+      number: numbered ? '${i + 1}' : null,
+      rawData: const {},
+    ),
+];
 
 List<ChannelCarouselEntry> _lineup(int count) => List.generate(
   count,
@@ -199,6 +241,13 @@ void main() {
     },
   );
 
+  final selectedCard = find.byWidgetPredicate((widget) => widget is ChannelCarouselCard && widget.centered);
+  String? selectedName(WidgetTester tester) => tester.widget<ChannelCarouselCard>(selectedCard).channelName;
+  void expectCentered(WidgetTester tester, int channel) {
+    expect(selectedName(tester), 'Channel $channel');
+    expect(tester.getCenter(selectedCard).dx, closeTo(_stripCentre, 0.01));
+  }
+
   tearDown(() => HardwareKeyboard.instance.clearState());
 
   Future<_CarouselGuide> pumpOverlay(
@@ -206,22 +255,24 @@ void main() {
     VoidCallback? onDismiss,
     VoidCallback? onShowControls,
     Duration inactivity = const Duration(seconds: 5),
+    ChannelCarouselPrewarm? prewarm,
+    _CarouselGuide? coldGuide,
+    double surfaceWidth = 1000,
+    List<GuideChannel>? lineup,
   }) async {
-    await tester.binding.setSurfaceSize(const Size(1000, 600));
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    await tester.binding.setSurfaceSize(Size(surfaceWidth, 600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final client = _CarouselClient();
-    final channels = List.generate(
-      20,
-      (i) => GuideChannel(
-        id: 'ch$i',
-        name: 'Channel $i',
-        number: '${i + 1}',
-        rawData: const {},
-      ),
-    );
-    final vm = _CarouselGuide(client, channels);
+    final channels = lineup ?? _guideChannels(20, numbered: true);
+    final vm = prewarm?.viewModel as _CarouselGuide? ?? coldGuide ?? _CarouselGuide(client, channels);
+    prewarm?.tuned(channels, 'ch10');
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         theme: AppTheme.buildTheme(ThemeRegistry.active),
         home: Scaffold(
           body: ChannelCarouselOverlay(
@@ -232,6 +283,7 @@ void main() {
             onDismiss: onDismiss ?? () {},
             onShowControls: onShowControls ?? () {},
             inactivityDuration: inactivity,
+            prewarm: prewarm,
             viewModelFactory: (_) => vm,
           ),
         ),
@@ -256,6 +308,36 @@ void main() {
     userDataSync.publish('ch10', {'IsFavorite': false});
     await tester.pump();
     expect(tester.widget<ChannelCarouselCard>(card).isFavorite, isFalse);
+  });
+
+  testWidgets('the Up strip follows the Favorites First lineup', (tester) async {
+    userDataSync.reset();
+    addTearDown(userDataSync.reset);
+    const lineup = [
+      GuideChannel(id: 'ch11', name: 'Eleven', number: '11', isFavorite: true, rawData: {}),
+      GuideChannel(id: 'ch9', name: 'Nine', number: '9', rawData: {}),
+      GuideChannel(id: 'ch10', name: 'Ten', number: '10', rawData: {}),
+      GuideChannel(id: 'ch12', name: 'Twelve', number: '12', rawData: {}),
+    ];
+    final guide = _CarouselGuide(_CarouselClient(), lineup);
+    await pumpOverlay(tester, coldGuide: guide, lineup: lineup);
+    List<ChannelCarouselEntry> entries() =>
+        tester.widget<ChannelCarousel>(find.byType(ChannelCarousel)).channels;
+    expect(entries().map((station) => station.channelId), ['ch11', 'ch9', 'ch10', 'ch12']);
+    expect(selectedName(tester), 'Ten');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(selectedName(tester), 'Twelve');
+
+    userDataSync.publish('ch12', {'IsFavorite': true});
+    await pumpOverlay(tester, coldGuide: guide, lineup: [lineup[0], lineup[3], lineup[1], lineup[2]]);
+    expect(entries().map((station) => station.channelId), ['ch11', 'ch12', 'ch9', 'ch10']);
+    expect(entries()[1].isFavorite, isTrue);
+    expect(selectedName(tester), 'Twelve');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(selectedName(tester), 'Nine');
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   test('the television canvas shows three whole cards and two half ones', () {
@@ -369,19 +451,11 @@ void main() {
     expect(vm.listening, isFalse);
   });
 
-  testWidgets('prewarm loads every carousel channel and arms its boundary', (
+  testWidgets('prewarm loads the nine nearby channels and arms its boundary', (
     tester,
   ) async {
     final client = _CarouselClient();
-    final channels = List.generate(
-      12,
-      (i) => GuideChannel(
-        id: 'ch$i',
-        name: 'Channel $i',
-        number: '${i + 1}',
-        rawData: const {},
-      ),
-    );
+    final channels = _guideChannels(12, numbered: true);
     final vm = _CarouselGuide(client, channels);
     final now = DateTime(2026, 9, 13, 18);
     final prewarm = ChannelCarouselPrewarm(
@@ -390,30 +464,86 @@ void main() {
       hourlyRefreshInterval: const Duration(seconds: 2),
       now: () => now,
     );
-    prewarm.tuned(channels, 'ch6');
-    await tester.pump(ChannelCarouselPrewarm.settleDelay);
-    await tester.pump();
+    try {
+      prewarm.tuned(channels, 'ch6');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      await tester.pump();
 
-    expect(vm.requests, hasLength(1));
-    expect(vm.requests.single, channels.map((channel) => channel.id));
-    expect(vm.schedules, greaterThanOrEqualTo(1));
-    expect(prewarm.hourlyDueAt, now.add(const Duration(seconds: 2)));
-    prewarm.dispose();
+      expect(vm.requests, hasLength(1));
+      expect(vm.requests.single, [for (var i = 2; i <= 10; i++) 'ch$i']);
+      expect(vm.schedules, greaterThanOrEqualTo(1));
+      expect(prewarm.hourlyDueAt, now.add(const Duration(seconds: 2)));
+    } finally {
+      prewarm.dispose();
+    }
+  });
+
+  testWidgets('retuning loads new neighbors while a failed station waits for its retry', (tester) async {
+    final client = _CarouselClient();
+    final channels = _guideChannels(20);
+    final vm = _CarouselGuide(client, channels)..failedChannels.add('ch0');
+    final prewarm = ChannelCarouselPrewarm(client, viewModelFactory: (_) => vm, now: tester.binding.clock.now);
+    try {
+      prewarm.tuned(channels, 'ch0');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      await tester.pump(ChannelCarouselPrewarm.failedListingsRetryDelay);
+      expect(vm.requests.last, ['ch0']);
+      vm.requests.clear();
+
+      prewarm.tuned(channels, 'ch1');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      expect(vm.requests.single, contains('ch5'));
+      expect(vm.requests.single, isNot(contains('ch0')));
+      await tester.pump(const Duration(seconds: 29));
+      expect(vm.requests.last, ['ch0']);
+    } finally {
+      prewarm.dispose();
+    }
+  });
+
+  testWidgets('carousel retries only failed visible cards after a top-up', (tester) async {
+    final client = _CarouselClient();
+    final channels = _guideChannels(20);
+    final vm = _CarouselGuide(client, channels)..failedChannels.add('ch10');
+    final prewarm = ChannelCarouselPrewarm(
+      client,
+      viewModelFactory: (_) => vm,
+      now: tester.binding.clock.now,
+    );
+    int retries(String id) => vm.requests.where((ids) => ids.length == 1 && ids.single == id).length;
+    Future<void> advance(Duration delay) async {
+      await tester.pump(delay);
+      await tester.pump();
+    }
+
+    try {
+      prewarm.tuned(channels, 'ch0');
+      await advance(ChannelCarouselPrewarm.settleDelay);
+      await prewarm.ensureVisibleChannels(['ch10']);
+      const beforeBrowsingAway = Duration(seconds: 2);
+      await advance(beforeBrowsingAway);
+      vm.requests.clear();
+      vm.failTopUp = true;
+      await prewarm.ensureVisibleChannels(['ch0', 'ch15']);
+      vm.failTopUp = false;
+      await advance(ChannelCarouselPrewarm.failedListingsRetryDelay - beforeBrowsingAway);
+      expect(retries('ch15'), 2); // The original top-up and its scheduled retry.
+      await advance(const Duration(seconds: 29));
+      expect(retries('ch15'), 2);
+      await advance(const Duration(seconds: 1));
+      expect(retries('ch15'), 3);
+      expect(vm.requests.expand((ids) => ids), isNot(contains('ch0')));
+      expect(vm.requests.expand((ids) => ids), isNot(contains('ch10')));
+    } finally {
+      prewarm.dispose();
+    }
   });
 
   testWidgets('prewarm catches up on a recording changed during its first load', (
     tester,
   ) async {
     final client = _CarouselClient();
-    final channels = List.generate(
-      4,
-      (i) => GuideChannel(
-        id: 'ch$i',
-        name: 'Channel $i',
-        number: '${i + 1}',
-        rawData: const {},
-      ),
-    );
+    final channels = _guideChannels(4, numbered: true);
     final vm = _CarouselGuide(client, channels)
       ..duringLoad = notifyLiveTvRecordingsChanged;
     final prewarm = ChannelCarouselPrewarm(
@@ -431,19 +561,78 @@ void main() {
     prewarm.dispose();
   });
 
+  testWidgets('recording refreshes wait for visible carousel listings to finish', (tester) async {
+    final client = _CarouselClient();
+    final channels = _guideChannels(20);
+    final vm = _CarouselGuide(client, channels);
+    final prewarm = ChannelCarouselPrewarm(client, viewModelFactory: (_) => vm);
+    try {
+      prewarm.tuned(channels, 'ch0');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      await tester.pump();
+
+      final gate = Completer<void>();
+      vm.nextTopUpGate = gate;
+      final visible = prewarm.ensureVisibleChannels(['ch10']);
+      await tester.pump();
+      expect(vm.requests.last, ['ch10']);
+      expect(vm.loadStateFor('ch10'), GuideChannelLoadState.loading);
+      notifyLiveTvRecordingsChanged();
+      notifyLiveTvRecordingsChanged();
+      await tester.pump();
+      expect(vm.refreshCalls, 0);
+
+      gate.complete();
+      await visible;
+      await tester.pump();
+      expect(vm.loadStateFor('ch10'), GuideChannelLoadState.loaded);
+      expect(vm.refreshCalls, 1);
+    } finally {
+      prewarm.dispose();
+    }
+  });
+
+  testWidgets('a queued warmup failure lets the carousel finish opening', (tester) async {
+    final client = _CarouselClient();
+    final channels = _guideChannels(20);
+    final initialLoad = Completer<void>();
+    final topUp = Completer<void>();
+    final vm = _CarouselGuide(client, channels)
+      ..initialLoadGate = initialLoad
+      ..nextTopUpGate = topUp
+      ..throwOnTopUp = true;
+    final prewarm = ChannelCarouselPrewarm(client, viewModelFactory: (_) => vm);
+    try {
+      prewarm.tuned(channels, 'ch0');
+      var didOpen = false;
+      final opening = prewarm.ensureReady().then<void>((_) {
+        didOpen = true;
+      });
+      final opened = expectLater(opening, completes);
+
+      prewarm.tuned(channels, 'ch10');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      expect(didOpen, isFalse);
+      initialLoad.complete();
+      await tester.pump();
+      expect(vm.requests, hasLength(2));
+      expect(didOpen, isFalse);
+      topUp.complete();
+      await tester.pump();
+
+      expect(didOpen, isTrue);
+      await opened;
+      expect(prewarm.isWarm, isTrue);
+    } finally {
+      prewarm.dispose();
+    }
+  });
+
   testWidgets('prewarm refreshes hourly and catches a missed resume', (
     tester,
   ) async {
     final client = _CarouselClient();
-    final channels = List.generate(
-      4,
-      (i) => GuideChannel(
-        id: 'ch$i',
-        name: 'Channel $i',
-        number: '${i + 1}',
-        rawData: const {},
-      ),
-    );
+    final channels = _guideChannels(4, numbered: true);
     final vm = _CarouselGuide(client, channels);
     var now = DateTime(2026, 9, 13, 18);
     final prewarm = ChannelCarouselPrewarm(
@@ -468,15 +657,7 @@ void main() {
     'normal tune only ensures missing programs when coverage is current',
     (tester) async {
       final client = _CarouselClient();
-      final channels = List.generate(
-        4,
-        (i) => GuideChannel(
-          id: 'ch$i',
-          name: 'Channel $i',
-          number: '${i + 1}',
-          rawData: const {},
-        ),
-      );
+      final channels = _guideChannels(4, numbered: true);
       final vm = _CarouselGuide(client, channels);
       final prewarm = ChannelCarouselPrewarm(
         client,
@@ -487,12 +668,17 @@ void main() {
       prewarm.tuned(channels, 'ch1');
       await tester.pump(ChannelCarouselPrewarm.settleDelay);
       await tester.pump();
+      vm.loadedChannels.addAll(vm.requests.single);
       prewarm.tuned(channels, 'ch2');
       await tester.pump(ChannelCarouselPrewarm.settleDelay);
       await tester.pump();
 
+      expect(vm.requests, hasLength(1));
+      vm.loadedChannels.remove('ch3');
+      prewarm.tuned(channels, 'ch3');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
       expect(vm.requests, hasLength(2));
-      expect(vm.requests.last, channels.map((channel) => channel.id));
+      expect(vm.requests.last, ['ch3']);
       expect(vm.refreshCalls, 0);
       prewarm.dispose();
     },
@@ -518,111 +704,41 @@ void main() {
     },
   );
 
-  testWidgets('overlay does not poll presentation on a 20-second timer', (
-    tester,
-  ) async {
-    final vm = await pumpOverlay(
-      tester,
-      inactivity: const Duration(minutes: 10),
-    );
+  testWidgets('the idle overlay updates on a program change and restores remote browsing', (tester) async {
+    final vm = await pumpOverlay(tester, inactivity: const Duration(minutes: 10));
     await tester.pump(const Duration(milliseconds: 200));
-    final lookupsBeforeElapsedTime = vm.programLookups;
-
+    expect(find.text('Show ch10 (S6:E19)'), findsOneWidget);
+    final reads = vm.programLookups;
     await tester.pump(const Duration(seconds: 21));
+    expect(vm.programLookups, reads);
 
-    expect(vm.programLookups, lookupsBeforeElapsedTime);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets(
-    'program boundary notification updates the focused card and header',
-    (tester) async {
-      final vm = await pumpOverlay(
-        tester,
-        inactivity: const Duration(minutes: 10),
-      );
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Show ch10 (S6:E19)'), findsOneWidget);
-
-      vm.changeProgram();
-      await tester.pump();
-
-      final header = find.byKey(const ValueKey('carousel-program-header'));
-      expect(
-        find.descendant(
-          of: header,
-          matching: find.text('Show ch10 updated (S6:E19)'),
-        ),
-        findsOneWidget,
-      );
-      final selected = find.byWidgetPredicate(
-        (widget) => widget is ChannelCarouselCard && widget.centered,
-      );
-      expect(
-        tester.widget<ChannelCarouselCard>(selected).programTitle,
-        'Show ch10 updated',
-      );
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<ChannelCarouselCard>(selected).channelName,
-        'Channel 11',
-      );
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<ChannelCarouselCard>(selected).channelName,
-        'Channel 10',
-      );
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
-
-  testWidgets('overlay restores carousel focus after program refresh', (
-    tester,
-  ) async {
-    final vm = await pumpOverlay(tester);
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pump();
     vm.changeProgram();
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pump();
-
+    final header = find.byKey(const ValueKey('carousel-program-header'));
+    expect(find.descendant(of: header, matching: find.text('Show ch10 updated (S6:E19)')), findsOneWidget);
+    expect(tester.widget<ChannelCarouselCard>(selectedCard).programTitle, 'Show ch10 updated');
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'ChannelCarousel');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
-    final selected = find.byWidgetPredicate(
-      (widget) => widget is ChannelCarouselCard && widget.centered,
-    );
-    expect(
-      tester.widget<ChannelCarouselCard>(selected).channelName,
-      'Channel 11',
-    );
+    expect(selectedName(tester), 'Channel 11');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
-    expect(
-      tester.widget<ChannelCarouselCard>(selected).channelName,
-      'Channel 10',
-    );
+    expect(selectedName(tester), 'Channel 10');
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('overlay follows a restored current channel after tune failure', (
     tester,
   ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    addTearDown(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic));
     await tester.binding.setSurfaceSize(const Size(1000, 600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final client = _CarouselClient();
-    final channels = List.generate(
-      20,
-      (i) => GuideChannel(
-        id: 'ch$i',
-        name: 'Channel $i',
-        number: '${i + 1}',
-        rawData: const {},
-      ),
-    );
+    final channels = _guideChannels(20, numbered: true);
     final vm = _CarouselGuide(client, channels);
     late StateSetter setHostState;
     const currentChannelId = 'ch10';
@@ -656,6 +772,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('Show ch10 (S6:E19)'), findsOneWidget);
+    // Move back onto the restored station while Left is still held.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowLeft);
+    setHostState(() => selectionRevision++);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
     final selected = find.byWidgetPredicate(
       (widget) => widget is ChannelCarouselCard && widget.centered,
     );
@@ -710,20 +834,14 @@ void main() {
   testWidgets('UP keeps focus on the strip instead of traversing away', (
     tester,
   ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    addTearDown(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic));
     await tester.binding.setSurfaceSize(const Size(1000, 600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final above = FocusNode(debugLabel: 'above');
     addTearDown(above.dispose);
     final client = _CarouselClient();
-    final channels = List.generate(
-      20,
-      (i) => GuideChannel(
-        id: 'ch$i',
-        name: 'Channel $i',
-        number: '${i + 1}',
-        rawData: const {},
-      ),
-    );
+    final channels = _guideChannels(20, numbered: true);
     final vm = _CarouselGuide(client, channels);
     var dismissals = 0;
     var controls = 0;
@@ -776,11 +894,15 @@ void main() {
   Future<List<int>> pumpCarousel(
     WidgetTester tester,
     int channelCount, {
+    List<ChannelCarouselEntry>? channels,
     int initialIndex = 0,
     double width = _stripWidth,
+    ValueChanged<ChannelCarouselEntry>? onSelected,
   }) async {
     await tester.binding.setSurfaceSize(const Size(_surfaceWidth, 600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    addTearDown(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic));
     final centred = <int>[];
     await tester.pumpWidget(
       MaterialApp(
@@ -790,9 +912,10 @@ void main() {
             child: SizedBox(
               width: width,
               child: ChannelCarousel(
-                channels: _lineup(channelCount),
+                channels: channels ?? _lineup(channelCount),
                 initialIndex: initialIndex,
                 onChannelCentered: centred.add,
+                onChannelSelected: onSelected,
               ),
             ),
           ),
@@ -803,37 +926,11 @@ void main() {
     return centred;
   }
 
-  testWidgets('changed initial index restores the centered channel', (
-    tester,
-  ) async {
+  testWidgets('changing the tuned station recentres the strip', (tester) async {
     await pumpCarousel(tester, 20, initialIndex: 7);
-    Finder selected() => find.byWidgetPredicate(
-      (widget) => widget is ChannelCarouselCard && widget.centered,
-    );
-    expect(
-      tester.widget<ChannelCarouselCard>(selected()).channelName,
-      'Channel 7',
-    );
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.buildTheme(ThemeRegistry.active),
-        home: Scaffold(
-          body: Center(
-            child: SizedBox(
-              width: _stripWidth,
-              child: ChannelCarousel(channels: _lineup(20), initialIndex: 3),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-
-    expect(
-      tester.widget<ChannelCarouselCard>(selected()).channelName,
-      'Channel 3',
-    );
+    expectCentered(tester, 7);
+    await pumpCarousel(tester, 20, initialIndex: 3);
+    expectCentered(tester, 3);
   });
 
   testWidgets('scrolling carousel has a finite range and wraps left at zero', (
@@ -854,37 +951,20 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
     expect(centered, [19]);
-    final selected = find.byWidgetPredicate(
-      (widget) => widget is ChannelCarouselCard && widget.centered,
-    );
-    expect(
-      tester.widget<ChannelCarouselCard>(selected).channelName,
-      'Channel 19',
-    );
-    expect(tester.getCenter(selected).dx, closeTo(_stripCentre, 0.01));
+    expectCentered(tester, 19);
   });
 
   for (final channelCount in [1, 2, 3, 4, 5]) {
     testWidgets('$channelCount fitting channels pin a non-middle initial '
         'selection and wrap to the viewport center', (tester) async {
       await pumpCarousel(tester, channelCount, initialIndex: channelCount - 1);
-      Finder selected() => find.byWidgetPredicate(
-        (widget) => widget is ChannelCarouselCard && widget.centered,
-      );
       expect(find.byType(ChannelCarouselCard), findsNWidgets(channelCount));
-      expect(
-        tester.widget<ChannelCarouselCard>(selected()).channelName,
-        'Channel ${channelCount - 1}',
-      );
-      expect(tester.getCenter(selected()).dx, closeTo(_stripCentre, 0.01));
+      expectCentered(tester, channelCount - 1);
+
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pumpAndSettle();
       expect(find.byType(ChannelCarouselCard), findsNWidgets(channelCount));
-      expect(
-        tester.widget<ChannelCarouselCard>(selected()).channelName,
-        'Channel 0',
-      );
-      expect(tester.getCenter(selected()).dx, closeTo(_stripCentre, 0.01));
+      expectCentered(tester, 0);
     });
   }
 
@@ -909,83 +989,37 @@ void main() {
     },
   );
 
-  testWidgets('a held key whose repeats keep arriving scrolls past 1000 ms', (
-    tester,
-  ) async {
-    final centred = await pumpCarousel(tester, 20);
-
-    // Key-down moves one card, then the 350 ms timer starts the hold cadence.
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pump();
-
-    // Physical repeats every 100 ms out to 1200 ms, refreshing the watchdog.
-    for (var elapsed = 100; elapsed <= 900; elapsed += 100) {
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
-    }
-    // Key-down at 0 ms plus a move every 110 ms from 350 ms: a hold reads as
-    // fast continuous motion, not one jump every half second.
-    final movesBy900ms = centred.length;
-    expect(movesBy900ms, greaterThanOrEqualTo(6));
-
-    for (var elapsed = 1000; elapsed <= 1200; elapsed += 100) {
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
-    }
-
-    // A watchdog measured from key-down would have cancelled the hold at
-    // 900 ms. Incoming repeats keep it alive.
-    expect(centred.length, greaterThan(movesBy900ms));
-
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pumpAndSettle();
-  });
-
-  testWidgets('scrolling halts within ~900 ms of the last repeat when no '
-      'key-up arrives', (tester) async {
-    final centred = await pumpCarousel(tester, 20);
-
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pump();
-
-    // Repeats stop at 400 ms. No key-up ever arrives.
-    for (var elapsed = 100; elapsed <= 400; elapsed += 100) {
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
-    }
-    final movesAtLastRepeat = centred.length;
-
-    // 400 ms + the 900 ms watchdog: the hold keeps running to 1300 ms and
-    // then stops, because only a real repeat can postpone the watchdog.
-    await tester.pump(const Duration(milliseconds: 900));
-    final movesAtWatchdog = centred.length;
-    expect(movesAtWatchdog, greaterThan(movesAtLastRepeat));
-
-    await tester.pump(const Duration(seconds: 2));
-    expect(centred.length, movesAtWatchdog);
-  });
-
-  testWidgets('timer-generated moves do not keep the watchdog alive', (
-    tester,
-  ) async {
-    final centred = await pumpCarousel(tester, 20);
-
-    // Key-down only: the hold's own timers are the sole source of movement.
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(centred.length, 2, reason: 'key-down move plus the 350 ms move');
-
-    // Timer-driven moves can't postpone the watchdog, so it fires 900 ms
-    // after the key-down and every move after that is cancelled.
-    await tester.pump(const Duration(milliseconds: 490));
-    final movesAtWatchdog = centred.length;
-    await tester.pump(const Duration(seconds: 2));
-    expect(centred.length, movesAtWatchdog);
-
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pumpAndSettle();
-  });
+  for (final repeats in [false, true]) {
+    testWidgets('holding Right stops after the last physical input (repeats: $repeats)', (tester) async {
+      final moves = await pumpCarousel(tester, 20);
+      const key = LogicalKeyboardKey.arrowRight;
+      await tester.sendKeyDownEvent(key);
+      await tester.pump();
+      if (repeats) {
+        var movesAt900ms = 0;
+        for (var elapsed = 100; elapsed <= 1200; elapsed += 100) {
+          await tester.pump(const Duration(milliseconds: 100));
+          await tester.sendKeyRepeatEvent(key);
+          if (elapsed == 900) movesAt900ms = moves.length;
+        }
+        expect(movesAt900ms, greaterThanOrEqualTo(6));
+        expect(moves.length, greaterThan(movesAt900ms));
+        await tester.pump(const Duration(milliseconds: 600));
+      } else {
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(moves, [1, 2]);
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      final beforeWatchdog = moves.length;
+      await tester.pump(const Duration(milliseconds: 290));
+      expect(moves.length, greaterThan(beforeWatchdog));
+      final atWatchdog = moves.length;
+      await tester.pump(const Duration(seconds: 2));
+      expect(moves.length, atWatchdog);
+      await tester.sendKeyUpEvent(key);
+      await tester.pumpAndSettle();
+    });
+  }
 
   testWidgets('a short lineup walks one channel at a time and wraps', (
     tester,

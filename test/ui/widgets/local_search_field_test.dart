@@ -86,4 +86,37 @@ void main() {
 
     expect(reported, ['alto', 'alto']);
   });
+
+  for (final width in [111.0, 144.0, 152.0]) {
+    testWidgets('a compact phone field of width $width leaves room for the query and Clear', (tester) async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+      controller.text = 'Channel 4';
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: width,
+              child: LocalSearchField(
+                controller: controller,
+                focusNode: focusNode,
+                compact: true,
+              ),
+            ),
+          ),
+        ),
+      ));
+
+      expect(tester.getSize(find.byType(EditableText)).width, greaterThanOrEqualTo(48));
+      expect(find.byIcon(Icons.search), width == 152 ? findsOneWidget : findsNothing);
+      final clear = find.byTooltip('Clear');
+      expect(tester.getSize(clear).shortestSide, greaterThanOrEqualTo(kMinInteractiveDimension));
+      await tester.tap(clear);
+      await tester.pump();
+      expect(controller.text, isEmpty);
+      expect(tester.getSize(find.byType(EditableText)).width, greaterThanOrEqualTo(48));
+      expect(tester.getSize(find.byType(TextField)).height, greaterThanOrEqualTo(kMinInteractiveDimension));
+    });
+  }
 }
