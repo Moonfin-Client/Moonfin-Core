@@ -11967,5 +11967,34 @@
                 "format": "decimalPattern"
             }
         }
+    },
+    "shufflePickShowCount": "{count, plural, =1{1 serialas} one{{count} serialas} few{{count} serialai} other{{count} serialų}}",
+    "@shufflePickShowCount": {
+        "description": "Help me pick shuffle: how many shows a choice holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickTitleCount": "{count, plural, =1{1 pavadinimas} one{{count} pavadinimas} few{{count} pavadinimai} other{{count} pavadinimų}}",
+    "@shufflePickTitleCount": {
+        "description": "Help me pick shuffle: how many movies and shows a library holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "issueReportCount": "{count, plural, =1{1 ataskaita} one{{count} ataskaita} few{{count} ataskaitos} other{{count} ataskaitų}}",
+    "@issueReportCount": {
+        "description": "On an issue card in a Silo admin's Issues tab: how many people reported it",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
     }
 }
