@@ -11957,5 +11957,15 @@
                 "type": "int"
             }
         }
+    },
+    "shufflePickMovieCount": "{count, plural, =1{1 filmas} one{{count} filmas} few{{count} filmai} other{{count} filmų}}",
+    "@shufflePickMovieCount": {
+        "description": "Help me pick shuffle: how many movies a choice holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
     }
 }
