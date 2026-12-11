@@ -94,9 +94,12 @@ internal class GameInputRouter(
             gameActive = gameActive,
             navigationEnabled = navigationEnabled,
             isGamepadButton = KeyEvent.isGamepadButton(event.keyCode),
-            isDpad = event.keyCode in PAD_NAVIGATION_KEY_CODES,
+            isDpad = isPadNavigationKey(event.keyCode),
             fromPad = event.device?.let(::isPadWithStick) == true,
         )
+
+    /** A pad key that moves or selects in the UI: its d-pad, centre included. */
+    internal fun isPadNavigationKey(keyCode: Int): Boolean = keyCode in PAD_NAVIGATION_KEY_CODES
 
     /**
      * Whether a key is dropped before the UI sees it. The gate covers a pad's

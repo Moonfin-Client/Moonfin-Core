@@ -1,5 +1,6 @@
 package org.moonfin.androidtv
 
+import android.view.KeyEvent
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -41,5 +42,21 @@ class GameInputNavigationGateTest {
     fun `navigation on and an active game both let keys through`() {
         assertFalse(blocked(key = 2, fromPad = true, navigationEnabled = true))
         assertFalse(blocked(key = 2, fromPad = true, gameActive = true))
+    }
+
+    @Test
+    fun `a pad's d-pad centre is gated with the rest of its d-pad`() {
+        // Some pads send their confirm as DPAD_CENTER; with navigation off it
+        // mustn't select either.
+        for (key in listOf(
+            KeyEvent.KEYCODE_DPAD_UP,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_LEFT,
+            KeyEvent.KEYCODE_DPAD_RIGHT,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+        )) {
+            assertTrue("key $key", router.isPadNavigationKey(key))
+        }
+        assertFalse(router.isPadNavigationKey(KeyEvent.KEYCODE_BACK))
     }
 }
