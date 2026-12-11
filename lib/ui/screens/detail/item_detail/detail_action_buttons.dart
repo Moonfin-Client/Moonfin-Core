@@ -1635,13 +1635,15 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     );
   }
 
-  /// Request Collection, for a collection that's only in Seerr with movies
-  /// left to ask for.
+  /// Request Collection, for a collection with movies left to ask Seerr for.
+  /// It leads the row on a collection that's only in Seerr, and sits in the
+  /// request slot on a library box set, whose lead stays Play.
   Widget? _seerrCollectionRequestButton(
     BuildContext context,
     AppLocalizations l10n,
-    bool autofocus,
-  ) {
+    bool autofocus, {
+    bool isPrimary = true,
+  }) {
     final collection = viewModel.seerrCollection;
     final user = viewModel.seerrUser;
     if (collection == null ||
@@ -1651,10 +1653,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
     return _DetailActionButton(
       label: l10n.requestCollection,
-      icon: Icons.add,
-      isPrimary: true,
-      focusNode: _tvPlayFocusNode,
-      autofocus: autofocus,
+      // Off the lead, it's an icon in the row, so it needs one that reads as
+      // the whole collection rather than the title's own request.
+      icon: isPrimary ? Icons.add : Icons.library_add_outlined,
+      isPrimary: isPrimary,
+      focusNode: isPrimary ? _tvPlayFocusNode : null,
+      autofocus: isPrimary && autofocus,
       onPressed: () => showSeerrCollectionRequestSheet(
         context,
         collection: collection,
@@ -2194,12 +2198,14 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           },
         ),
       if (shows(DetailButton.seerrRequest))
-        DetailButton.seerrRequest: ?_seerrRequestButton(
-          context,
-          seerr,
-          l10n,
-          is4k: false,
-        ),
+        DetailButton.seerrRequest: ?(isBoxSet && !viewModel.isSeerrOnly
+            ? _seerrCollectionRequestButton(
+                context,
+                l10n,
+                false,
+                isPrimary: false,
+              )
+            : _seerrRequestButton(context, seerr, l10n, is4k: false)),
       if (shows(DetailButton.seerrRequest4k))
         DetailButton.seerrRequest4k: ?_seerrRequestButton(
           context,

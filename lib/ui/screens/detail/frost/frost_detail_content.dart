@@ -12,6 +12,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import '../../../../data/models/aggregated_item.dart';
 import '../../../../data/services/seerr/seerr_api_models.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
+import '../../../../data/viewmodels/seerr_discover_view_model.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/seerr_preferences.dart';
@@ -48,6 +49,10 @@ import '../detail_hold.dart';
 enum _Tab {
   overview,
   items,
+
+  /// The TMDB collection a movie belongs to, which Frost has no other way to
+  /// reach from the movie's page.
+  collection,
   episodes,
   seasons,
   cast,
@@ -375,6 +380,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     return [
       _Tab.overview,
       if (collectionGroups(_vm, widget.prefs, l10n).isNotEmpty) _Tab.items,
+      if (_movieCollectionPosters(l10n).isNotEmpty) _Tab.collection,
       if (!seerrOnly &&
           isShow &&
           (item.type != 'Episode' ||
@@ -407,6 +413,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
           collectionGroups(_vm, widget.prefs, l10n),
           l10n,
         ),
+        _Tab.collection => l10n.collection,
         _Tab.episodes => l10n.episodes,
         _Tab.seasons => l10n.seasons,
         _Tab.cast => short ? l10n.cast : l10n.castAndCrew,
@@ -421,6 +428,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final icon = switch (tab) {
       _Tab.overview => Icons.smart_display_outlined,
       _Tab.items => Icons.collections_bookmark_outlined,
+      _Tab.collection => Icons.collections_outlined,
       _Tab.episodes => Icons.format_list_bulleted,
       _Tab.seasons => Icons.layers_outlined,
       _Tab.cast => Icons.people_outline,
@@ -583,6 +591,32 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     ))
       for (final item in items) _itemPoster(item),
   ];
+
+  /// The collection a movie belongs to: the collection itself first, which
+  /// opens its page and the request for whatever it still lacks, then each
+  /// of its titles with where it stands.
+  List<_Poster> _movieCollectionPosters(AppLocalizations l10n) {
+    final collection = _vm.movieSeerrCollection;
+    if (collection == null || collection.parts.isEmpty) return const [];
+    final blockNsfw = GetIt.instance<SeerrPreferences>().blockNsfw;
+    final poster = collection.posterPath;
+    return [
+      (
+        title: l10n.viewCollection,
+        imageUrl: poster == null ? null : '$seerrPosterBase$poster',
+        seerrStatus: null,
+        open: () => context.push(
+          Destinations.seerrCollection(collection.id.toString()),
+        ),
+      ),
+      ..._seerrPosters([
+        for (final part in collection.parts)
+          if (part.mediaInfo?.status != SeerrMediaStatus.blocklisted &&
+              !(blockNsfw && SeerrDiscoverViewModel.isNsfw(part)))
+            part,
+      ]),
+    ];
+  }
 
   List<SeerrDiscoverItem> _seerrItems(_Seg seg, SeerrDetailPieces pieces) =>
       seg == _Seg.similar
@@ -1233,6 +1267,17 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       _Tab.extras => area(_scroll(_extrasGrid(columns: 3, phone: false))),
       _Tab.chapters => area(
         Align(alignment: Alignment.topLeft, child: _chaptersRow(item)),
+      ),
+      _Tab.collection => area(
+        _scroll(
+          _posterGrid(
+            _movieCollectionPosters(l10n),
+            columns: 7,
+            gap: 6,
+            phone: false,
+            upFromTop: upFromTop,
+          ),
+        ),
       ),
       _Tab.items => area(
         _scroll(
@@ -2862,6 +2907,13 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       case _Tab.items:
         return _posterGrid(
           _collectionPosters(),
+          columns: 3,
+          gap: 10,
+          phone: true,
+        );
+      case _Tab.collection:
+        return _posterGrid(
+          _movieCollectionPosters(l10n),
           columns: 3,
           gap: 10,
           phone: true,

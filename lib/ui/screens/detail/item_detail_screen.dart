@@ -466,6 +466,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     super.didPopNext();
 
     unawaited(_viewModel.syncUserDataIfStale());
+    // A collection, or one of its titles, may have been requested on the page
+    // just closed.
+    unawaited(_viewModel.refreshSeerrCollections());
 
     // Every style needs this cleared, not just Nouveau. The card focused on the
     // way out never got its backdrop applied, and _onBackdropItemFocused turns
