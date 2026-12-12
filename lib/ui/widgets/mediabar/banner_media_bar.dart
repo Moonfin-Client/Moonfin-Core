@@ -417,8 +417,7 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
     }
     return BoundedNetworkImage(
       imageUrl: url,
-      minWidth: 640,
-      maxWidth: 1280,
+      memCacheWidth: MediaBar.backdropDecodeWidth(context),
       errorBuilder: (_, _, _) => ColoredBox(color: AppColorScheme.surface),
     );
   }

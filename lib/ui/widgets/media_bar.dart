@@ -4,7 +4,8 @@ import 'dart:ui';
 import 'package:moonfin/ui/widgets/top_toolbar.dart';
 
 import 'offline_aware_image.dart';
-import 'package:flutter/foundation.dart' show kIsWeb, listEquals;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, listEquals, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -34,6 +35,7 @@ import '../../preference/user_preferences.dart';
 import '../navigation/app_router.dart';
 import '../navigation/destinations.dart';
 import '../screensaver/screensaver_controller.dart';
+import '../../util/artwork_request_size.dart';
 import '../../util/language_matching.dart';
 import '../../util/overlay_color_palette.dart';
 import '../../util/overview_text.dart';
@@ -86,8 +88,21 @@ class MediaBar extends StatefulWidget {
         MediaQuery.sizeOf(context).width,
         MediaQuery.devicePixelRatioOf(context),
         minWidth: 640,
-        maxWidth: 1280,
+        maxWidth: isBackdropDesktop ? screenBackdropMaxWidth : 1280,
       );
+
+  static const _slidesAhead = 11;
+
+  /// How many slides past the current one the background precache reaches. A
+  /// desktop's backdrops can be 2560 wide, about 15 MB each once decoded, so
+  /// there it only reaches as far as half of [cacheBytes] holds.
+  @visibleForTesting
+  static int backdropSlidesAhead(int backdropWidth, int cacheBytes) {
+    if (!isBackdropDesktop) return _slidesAhead;
+    final slideBytes = backdropWidth * backdropWidth * 9 ~/ 16 * 4;
+    // The window starts two slides behind the current one.
+    return (cacheBytes ~/ 2 ~/ slideBytes - 2).clamp(4, _slidesAhead);
+  }
 
   /// The widest logo box any layout paints. A precache at this width is the
   /// desktop layout's exact key and, for the narrower mobile boxes, still
@@ -654,7 +669,7 @@ class _MediaBarState extends State<MediaBar>
     final activeBookHeight = contentHeight * 0.84;
     final activeBookWidth = activeBookHeight * 0.72;
     final posterCacheW = (activeBookWidth * 0.88 * dpr).round().clamp(150, 400);
-    final backdropCacheW = MediaBar.backdropDecodeWidth(context);
+    final backdropCacheW = _backdropCacheWidth();
     final logoCacheW = MediaBar.logoDecodeWidth(context);
 
     final warmIndices = <int>{
@@ -669,8 +684,14 @@ class _MediaBarState extends State<MediaBar>
     final isBookshelf = _isBookshelfMode();
     final image = mediaBarArtImage(widget.prefs);
 
+    final ahead = isBookshelf
+        ? MediaBar._slidesAhead
+        : MediaBar.backdropSlidesAhead(
+            backdropCacheW,
+            PaintingBinding.instance.imageCache.maximumSizeBytes,
+          );
     final windowStart = (centerIndex - 2).clamp(0, items.length);
-    final windowEnd = (centerIndex + 11).clamp(0, items.length);
+    final windowEnd = (centerIndex + ahead).clamp(0, items.length);
 
     Future<void>(() async {
       // Allow active and adjacent images to load first without network contention
@@ -871,7 +892,7 @@ class _MediaBarState extends State<MediaBar>
     final activeBookHeight = contentHeight * 0.84;
     final activeBookWidth = activeBookHeight * 0.72;
     final posterCacheW = (activeBookWidth * 0.88 * dpr).round().clamp(150, 400);
-    final backdropCacheW = MediaBar.backdropDecodeWidth(context);
+    final backdropCacheW = _backdropCacheWidth();
     final logoCacheW = MediaBar.logoDecodeWidth(context);
 
     final isBookshelf = _isBookshelfMode();
@@ -938,6 +959,10 @@ class _MediaBarState extends State<MediaBar>
 
   bool _isGalleryMode() =>
       drawnMediaBarStyle(widget.prefs) == MediaBarStyle.gallery;
+
+  int _backdropCacheWidth() => _isGalleryMode()
+      ? GalleryLayout.kBackdropDecodeWidth
+      : MediaBar.backdropDecodeWidth(context);
 
   void _scheduleTrailerPreview(MediaBarSlideItem item) {
     if (!mediaBarPlaysTrailers(widget.prefs)) {

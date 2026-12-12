@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../../data/models/media_bar_slide_item.dart';
+import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import '../../mixins/focus_state_mixin.dart';
 import '../focus/glass_focus_halo.dart';
@@ -704,6 +705,7 @@ int _ayaBackdropDecodeWidth(BuildContext context) => ArtworkDecode.widthFor(
   MediaQuery.sizeOf(context).width,
   MediaQuery.devicePixelRatioOf(context),
   minWidth: 640,
+  maxWidth: screenBackdropMaxWidth,
 );
 
 class _AyaBackdrop extends StatelessWidget {

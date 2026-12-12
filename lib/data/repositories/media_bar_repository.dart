@@ -1352,10 +1352,15 @@ class MediaBarRepository {
     }
   }
 
-  // Only Aya gets a screen-wide backdrop. The other layouts preload about a
-  // dozen slides, which at this size would outgrow a TV's image cache.
+  // Aya follows the screen everywhere, the other layouts only on a desktop.
+  // They keep several slides warm, and at this size those would outgrow a TV's
+  // image cache. Gallery paints its backdrops at 1280 either way.
   int get _backdropWidth {
-    if (drawnMediaBarStyle(_prefs) != MediaBarStyle.aya ||
+    final style = drawnMediaBarStyle(_prefs);
+    final followsWindow =
+        style == MediaBarStyle.aya ||
+        (isBackdropDesktop && style != MediaBarStyle.gallery);
+    if (!followsWindow ||
         _prefs.resolveDevicePerformanceTier() ==
             DevicePerformanceTier.reduced) {
       return 1280;

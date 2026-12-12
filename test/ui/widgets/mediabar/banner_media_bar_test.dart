@@ -123,6 +123,26 @@ void main() {
     expect(find.text('The Film'), findsOneWidget);
   });
 
+  testWidgets('the backdrop decodes at the width the bar precaches it at', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+    await pumpBar(
+      tester,
+      const MediaBarSlideItem(
+        itemId: 'film',
+        serverId: 'server',
+        title: 'The Film',
+        backdropUrl: 'http://server/backdrop',
+      ),
+    );
+
+    final backdrop = tester.widget<BoundedNetworkImage>(
+      find.byType(BoundedNetworkImage),
+    );
+    expect(backdrop.memCacheWidth, 1920);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('a phone keeps the backdrop even when there is a banner', (
     tester,
   ) async {
