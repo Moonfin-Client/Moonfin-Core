@@ -2103,6 +2103,17 @@ class _MediaBarState extends State<MediaBar>
         ? tree.withBlocks(const ['arrows'])
         : tree;
     final pairArrows = placed['arrows']?.options['style'] == 'pair';
+    // A look keeps its own slide marks unless the tree asks for the other
+    // kind.
+    final dotsStyle = placed['dots']?.options['style'];
+    Widget slideBars() =>
+        MediaBarIndicatorBars(count: items.length, current: _currentIndex);
+    Widget slideDots() => _IndicatorDots(
+      count: items.length,
+      current: _currentIndex,
+      overlayColor: overlayColor,
+      overlayOpacity: overlayOpacity,
+    );
     final arrowsOnBar =
         showArrows &&
         !pairArrows &&
@@ -2280,17 +2291,7 @@ class _MediaBarState extends State<MediaBar>
             // A long slideshow in a narrow spot shrinks its marks to fit.
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: placed['dots']?.options['style'] == 'bars'
-                  ? MediaBarIndicatorBars(
-                      count: items.length,
-                      current: _currentIndex,
-                    )
-                  : _IndicatorDots(
-                      count: items.length,
-                      current: _currentIndex,
-                      overlayColor: overlayColor,
-                      overlayOpacity: overlayOpacity,
-                    ),
+              child: dotsStyle == 'bars' ? slideBars() : slideDots(),
             ),
             fallback: 0,
           ),
@@ -2472,7 +2473,9 @@ class _MediaBarState extends State<MediaBar>
       }
       if (items.length > 1) {
         blocks['dots'] = stepAside(
-          MakdDots(count: items.length, current: _currentIndex, m: m),
+          dotsStyle == 'bars'
+              ? slideBars()
+              : MakdDots(count: items.length, current: _currentIndex, m: m),
         );
       }
       if (showArrows && !pairArrows) {
@@ -2537,10 +2540,7 @@ class _MediaBarState extends State<MediaBar>
         blocks['dots'] = stepAside(
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: MediaBarIndicatorBars(
-              count: items.length,
-              current: _currentIndex,
-            ),
+            child: dotsStyle == 'dots' ? slideDots() : slideBars(),
           ),
         );
       }
@@ -2600,7 +2600,9 @@ class _MediaBarState extends State<MediaBar>
         );
       }
       if (items.length > 1) {
-        blocks['dots'] = BannerDots(count: items.length, active: _currentIndex);
+        blocks['dots'] = dotsStyle == 'bars'
+            ? slideBars()
+            : BannerDots(count: items.length, active: _currentIndex);
       }
       if (!arrows) {
         blocks.remove('arrows');

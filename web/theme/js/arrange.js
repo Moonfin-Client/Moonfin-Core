@@ -1100,9 +1100,10 @@ function arSelectedHtml(tree){
       const o=isObj(node)?node:{};
       const own=(cat.options||{})[sel.id]||{};
       Object.keys(own).forEach(name=>{
-        const ui=AR_OPTION_UI[name==='style'?'style_'+sel.id:name];
+        const id=name==='style'?'style_'+sel.id:name, ui=AR_OPTION_UI[id];
         if(!ui) return;
-        const def=AR_BLOCK_DEFAULTS[screen][name==='style'?'style_'+sel.id:name];
+        // Aya's own slide marks are bars.
+        const def=id==='style_dots'&&screen==='mediaBar'&&arIsBox(tree)&&tree.look==='aya'?'bars':AR_BLOCK_DEFAULTS[screen][id];
         const cur=o[name]!==undefined?o[name]:def;
         const pick=v=>`arSetOpt('${key}','${name}',${v===def?'undefined':arArg(v)})`;
         opts+=ui.grid?arAlignGrid(ui.label,`o-${name}-${key}`,cur,`o-${name}`,pick):arChips(ui.label,cur,ui.values,pick,`o-${name}`);

@@ -19,7 +19,9 @@ import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/ui/widgets/media_bar.dart';
+import 'package:moonfin/ui/widgets/mediabar/aya_media_bar.dart';
 import 'package:moonfin/ui/widgets/mediabar/banner_media_bar.dart';
+import 'package:moonfin/ui/widgets/mediabar/makd_classic.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
@@ -236,6 +238,7 @@ void main() {
     _Case c, {
     Map<String, dynamic>? trees,
     bool focused = false,
+    void Function()? inspect,
   }) async {
     tester.view.physicalSize = c.size;
     tester.view.devicePixelRatio = 1;
@@ -297,6 +300,7 @@ void main() {
     });
     await tester.pump(const Duration(seconds: 15));
     await tester.pump(const Duration(seconds: 1));
+    inspect?.call();
     final pixels = await tester.runAsync(() async {
       final boundary =
           key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -374,4 +378,45 @@ void main() {
       }
     });
   }
+
+  Finder marks(String kind) => switch (kind) {
+    'bars' => find.byType(MediaBarIndicatorBars),
+    'dots' => find.byWidgetPredicate(
+      (w) => w.runtimeType.toString() == '_IndicatorDots',
+    ),
+    'makd' => find.byType(MakdDots),
+    _ => find.byType(BannerDots),
+  };
+
+  group('a look draws the slide marks its tree asks for', () {
+    for (final (look, style, own) in const [
+      ('makd', 'bars', 'makd'),
+      ('aya', 'dots', 'bars'),
+      ('banner', 'bars', 'banner'),
+    ]) {
+      testWidgets('$look with $style', (tester) async {
+        final trees = _lookTrees(look);
+        final global = trees['global'] as Map<String, dynamic>;
+        trees['global'] = {
+          ...global,
+          'children': [
+            for (final child in global['children'] as List)
+              child is Map && child['block'] == 'dots'
+                  ? {...child, 'style': style}
+                  : child,
+          ],
+        };
+        await shot(
+          tester,
+          look,
+          _cases.first,
+          trees: trees,
+          inspect: () {
+            expect(marks(style), findsOneWidget);
+            expect(marks(own), findsNothing);
+          },
+        );
+      });
+    }
+  });
 }
