@@ -7207,6 +7207,35 @@
   "@recentlyReleased": {
     "description": "Home section: recently released"
   },
+  "favoriteGames": "Favorite Games",
+  "@favoriteGames": {
+    "description": "Home row: the user's favorite games"
+  },
+  "gameFavoriteAdd": "Add to favorites",
+  "@gameFavoriteAdd": {
+    "description": "Game detail: tooltip of the heart that adds the game to the user's RomM favorites"
+  },
+  "gameFavoriteRemove": "Remove from favorites",
+  "@gameFavoriteRemove": {
+    "description": "Game detail: tooltip of the heart that removes the game from the user's RomM favorites"
+  },
+  "gameFavoriteRelinkTitle": "RomM link needs updating",
+  "@gameFavoriteRelinkTitle": {
+    "description": "Game detail: title of the dialog shown when a favorite change needs the RomM account linked again"
+  },
+  "gameFavoriteRelinkBody": "Link your RomM account again to change your favorites.",
+  "@gameFavoriteRelinkBody": {
+    "description": "Game detail: body of the dialog shown when a favorite change needs the RomM account linked again"
+  },
+  "gameFavoriteFailed": "Could not update favorites ({error})",
+  "@gameFavoriteFailed": {
+    "description": "Game detail: snackbar when a favorite change fails; error is the server's reason code",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "recentlyReleasedSeriesType": "Recently Released Series Sort By",
   "@recentlyReleasedSeriesType": {
     "description": "Setting for sorting series in recently released series row"
