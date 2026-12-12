@@ -5362,11 +5362,23 @@ abstract class AppLocalizations {
   /// **'S{season} E{episode}'**
   String seasonEpisodeLabel(int season, int episode);
 
+  /// Season and episode label for one file holding several episodes, like S1 E1-2
+  ///
+  /// In en, this message translates to:
+  /// **'S{season} E{first}-{last}'**
+  String seasonEpisodeRangeLabel(int season, int first, int last);
+
   /// Episode label with number
   ///
   /// In en, this message translates to:
   /// **'Episode {number}'**
   String episodeNumber(int number);
+
+  /// Episode label for one file holding several episodes, like Episode 1-2
+  ///
+  /// In en, this message translates to:
+  /// **'Episode {first}-{last}'**
+  String episodeRangeLabel(int first, int last);
 
   /// Shown when a series cannot be found
   ///
@@ -29110,11 +29122,23 @@ abstract class AppLocalizations {
   /// **'S{season} · E{episode}'**
   String marqueeSeasonEpisode(int season, int episode);
 
+  /// Short season and episode number for one file holding several episodes, on the Marquee details page, like S2 · E3-4
+  ///
+  /// In en, this message translates to:
+  /// **'S{season} · E{first}-{last}'**
+  String marqueeSeasonEpisodeRange(int season, int first, int last);
+
   /// Short episode number before an episode's name in the Marquee phone episode list, like E4
   ///
   /// In en, this message translates to:
   /// **'E{episode}'**
   String marqueeEpisodeNumber(int episode);
+
+  /// Short episode number for one file holding several episodes, before its name in the Marquee phone episode list, like E1-2
+  ///
+  /// In en, this message translates to:
+  /// **'E{first}-{last}'**
+  String marqueeEpisodeRange(int first, int last);
 
   /// Chip in the Details tab of the Marquee details page when this device plays the file as it is
   ///

@@ -3113,8 +3113,18 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String seasonEpisodeRangeLabel(int season, int first, int last) {
+    return 'S$season E$first-$last';
+  }
+
+  @override
   String episodeNumber(int number) {
     return 'Episodi $number';
+  }
+
+  @override
+  String episodeRangeLabel(int first, int last) {
+    return 'Episode $first-$last';
   }
 
   @override
@@ -17056,8 +17066,18 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String marqueeSeasonEpisodeRange(int season, int first, int last) {
+    return 'S$season · E$first-$last';
+  }
+
+  @override
   String marqueeEpisodeNumber(int episode) {
     return 'E$episode';
+  }
+
+  @override
+  String marqueeEpisodeRange(int first, int last) {
+    return 'E$first-$last';
   }
 
   @override
