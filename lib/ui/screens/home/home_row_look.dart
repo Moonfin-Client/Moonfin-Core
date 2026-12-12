@@ -99,7 +99,7 @@ class HomeRowLook {
     UserPreferences prefs, {
     HomeRowsSettings? settings,
   }) {
-    final rows = settings ?? prefs.homeRowsSettings;
+    final rows = homeRowsSettingsFor(row, settings ?? prefs.homeRowsSettings);
     final section = homeRowSection(row, prefs);
     final kind = rows.kindFor(section);
     final details = rows.detailsFor(section);
@@ -134,6 +134,11 @@ class HomeRowLook {
     return modern(details: details || row.isAudio || myMedia);
   }
 }
+
+/// [settings] as [row] reads them, without any row's own choices when it
+/// follows All rows.
+HomeRowsSettings homeRowsSettingsFor(HomeRow row, HomeRowsSettings settings) =>
+    row.followsAllRows ? settings.allRowsOnly : settings;
 
 /// The Home section [row] comes from, which its type and details are kept
 /// under.

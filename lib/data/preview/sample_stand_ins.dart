@@ -99,7 +99,10 @@ class SampleSeerrRepository extends SeerrRepository {
       const SeerrDiscoverPage();
 
   @override
-  Future<List<SeerrMedia>> getRecentlyAdded({int limit = 20}) async =>
+  Future<List<SeerrMedia>> getRecentlyAdded({
+    int limit = 20,
+    int offset = 0,
+  }) async =>
       const [];
 
   @override

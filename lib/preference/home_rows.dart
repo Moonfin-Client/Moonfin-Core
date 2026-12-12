@@ -120,6 +120,15 @@ class HomeRowsSettings {
 
   static const allKey = 'all';
 
+  /// All rows alone, for rows that always follow them.
+  HomeRowsSettings get allRowsOnly => rows.isEmpty
+      ? this
+      : HomeRowsSettings(
+          allType: allType,
+          allDetails: allDetails,
+          allImageType: allImageType,
+        );
+
   HomeRowEntry entryFor(HomeSectionConfig? section) =>
       rows[section?.stableId] ?? const HomeRowEntry();
 

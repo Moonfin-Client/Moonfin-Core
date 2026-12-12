@@ -110,6 +110,26 @@ void main() {
     expect(homeRowSection(calendar, prefs)?.type, HomeSectionType.sonarrCalendar);
   });
 
+  test('a row that follows All rows ignores its own saved look', () {
+    final rows =
+        const HomeRowsSettings(
+          allType: HomeRowKind.modern,
+          allDetails: true,
+        ).withRow(
+          _row(HomeSectionType.resumeAudio),
+          const HomeRowEntry(type: HomeRowKind.classic),
+        );
+
+    expect(lookOf(continueListening, rows).cards, HomeRowCards.classic);
+    expect(
+      lookOf(
+        continueListening.copyWith(followsAllRows: true),
+        rows,
+      ).cards,
+      HomeRowCards.modern,
+    );
+  });
+
   test('only Modern cards with Details off keep just their labels', () {
     expect(HomeRowLook.modern(details: false).labelsOnly, isTrue);
     expect(HomeRowLook.carousel(details: false).labelsOnly, isTrue);

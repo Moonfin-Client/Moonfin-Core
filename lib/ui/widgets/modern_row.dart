@@ -82,9 +82,19 @@ class ModernCardExpansion {
     String key, {
     required bool isFocused,
     required bool isTouch,
+    bool pointerLive = false,
   }) {
     if (isTouch) return pressedKey.value == key;
+    if (hoverElsewhere(key, pointerLive: pointerLive)) return false;
     return hoveredKey.value == key || isFocused;
+  }
+
+  /// Whether a pointer in use is on some other card. That card takes the
+  /// growth from a focused one, or both would show their details over each
+  /// other.
+  bool hoverElsewhere(String key, {required bool pointerLive}) {
+    final hovered = hoveredKey.value;
+    return pointerLive && hovered != null && hovered != key;
   }
 
   /// A tap on a touch screen grows the card, and a second tap opens it.
@@ -125,8 +135,10 @@ double _smoothstep(double from, double to, double x) {
 }
 
 /// Rebuilds a Modern card as the row's glide or a mouse hover grows it, and
-/// hands [builder] how far it has grown. A hover only counts while the mouse
-/// is in use, so cards that glide under a parked pointer don't grow.
+/// hands [builder] how far it has grown and whether it shows as focused. A
+/// hover only counts while the mouse is in use, so cards that glide under a
+/// parked pointer don't grow. While it is in use, the hovered card is the only
+/// one grown.
 class ModernGlideBuilder extends StatelessWidget {
   const ModernGlideBuilder({
     super.key,
@@ -134,6 +146,7 @@ class ModernGlideBuilder extends StatelessWidget {
     required this.expansion,
     required this.cardKey,
     required this.index,
+    required this.isFocused,
     required this.prefs,
     required this.builder,
   });
@@ -142,28 +155,42 @@ class ModernGlideBuilder extends StatelessWidget {
   final ModernCardExpansion expansion;
   final String cardKey;
   final int index;
+  final bool isFocused;
   final UserPreferences prefs;
-  final Widget Function(BuildContext context, double open, bool hovered)
+  final Widget Function(BuildContext context, double open, bool highlighted)
       builder;
 
   @override
   Widget build(BuildContext context) {
     final pointerLive = InputModeTracker.pointerIsLive(context);
-    return SelectorBuilder<bool>(
+    final duration =
+        prefs.get(UserPreferences.modernCardTransitionSpeed).duration;
+    return SelectorBuilder<(bool, bool)>(
       listenable: expansion.hoveredKey,
-      select: () => expansion.hoveredKey.value == cardKey,
-      builder: (context, hovered) {
+      select: () => (
+        expansion.hoveredKey.value == cardKey,
+        expansion.hoverElsewhere(cardKey, pointerLive: pointerLive),
+      ),
+      builder: (context, state) {
+        final (hovered, elsewhere) = state;
         final hoverOpen = hovered && pointerLive;
         return TweenAnimationBuilder<double>(
           tween: Tween(end: hoverOpen ? 1.0 : 0.0),
-          duration:
-              prefs.get(UserPreferences.modernCardTransitionSpeed).duration,
+          duration: duration,
           curve: Curves.easeInOutCubic,
-          builder: (context, hover, _) => SelectorBuilder<double>(
-            listenable: glide,
-            select: () => glide.openness(index),
-            builder: (context, open) =>
-                builder(context, math.max(open, hover), hoverOpen),
+          builder: (context, hover, _) => TweenAnimationBuilder<double>(
+            tween: Tween(end: elsewhere ? 0.0 : 1.0),
+            duration: duration,
+            curve: Curves.easeInOutCubic,
+            builder: (context, keep, _) => SelectorBuilder<double>(
+              listenable: glide,
+              select: () => glide.openness(index),
+              builder: (context, open) => builder(
+                context,
+                math.max(open * keep, hover),
+                hoverOpen || (isFocused && !elsewhere),
+              ),
+            ),
           ),
         );
       },

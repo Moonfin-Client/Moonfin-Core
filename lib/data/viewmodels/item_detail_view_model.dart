@@ -32,7 +32,6 @@ import '../../util/trace.dart';
 import '../services/plugin_sync_service.dart';
 import '../services/user_data_sync.dart';
 import '../services/seerr/seerr_api_models.dart';
-import 'seerr_discover_view_model.dart';
 import 'seerr_media_detail_view_model.dart';
 import 'book_browse_view_model.dart';
 import '../models/upcoming_episode_info.dart';
@@ -203,7 +202,7 @@ List<AggregatedItem> seerrMissingCollectionItems({
   for (final part in parts) {
     final tmdbId = part.id.toString();
     if (libraryTmdbIds.contains(tmdbId)) continue;
-    if (blockNsfw && SeerrDiscoverViewModel.isNsfw(part)) continue;
+    if (blockNsfw && part.isNsfw) continue;
     final releaseDate = part.releaseDate;
     missing.add(
       AggregatedItem(

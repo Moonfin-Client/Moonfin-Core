@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/preference/preference_constants.dart';
-import 'package:moonfin/ui/screens/home/home_view_model.dart';
+import 'package:moonfin/ui/screens/home/external_row_sort.dart';
 
 AggregatedItem item(String name, {int? year, double? rating}) => AggregatedItem(
   id: name,
@@ -21,7 +21,7 @@ void main() {
   ];
 
   List<String> sorted(ExternalRowSortBy by, SortDirection order) =>
-      namesOf(HomeViewModel.applyExternalRowSort(items, by, order));
+      namesOf(applyExternalRowSort(items, by, order));
 
   test('the default keeps the list order', () {
     expect(sorted(ExternalRowSortBy.none, SortDirection.ascending), [

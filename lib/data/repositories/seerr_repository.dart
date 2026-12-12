@@ -816,9 +816,9 @@ class SeerrRepository {
   Future<void> deleteRequest(int requestId) =>
       _withClient((c) => c.deleteRequest(requestId));
 
-  Future<List<SeerrMedia>> getRecentlyAdded({int limit = 20}) =>
+  Future<List<SeerrMedia>> getRecentlyAdded({int limit = 20, int offset = 0}) =>
       _withClient((c) async {
-        final data = await c.getRecentlyAdded(take: limit);
+        final data = await c.getRecentlyAdded(take: limit, skip: offset);
         final results =
             (data['results'] as List?)?.cast<Map<String, dynamic>>() ?? [];
         return results.map(SeerrMedia.fromJson).toList();

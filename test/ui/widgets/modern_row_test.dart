@@ -1,7 +1,14 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/widgets/focus/row_glide.dart';
 import 'package:moonfin/ui/widgets/modern_row.dart';
+import 'package:moonfin/util/focus/input_mode_tracker.dart';
 import 'package:moonfin/util/platform_detection.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('ModernCardExpansion', () {
@@ -27,6 +34,22 @@ void main() {
         expansion.isExpanded('a', isFocused: false, isTouch: false),
         isTrue,
       );
+      expansion.dispose();
+    });
+
+    test('a pointer in use on another card takes the growth from the focused one', () {
+      final expansion = ModernCardExpansion();
+      expansion.hoveredKey.value = 'b';
+      bool grown(String key, {required bool pointerLive}) => expansion.isExpanded(
+            key,
+            isFocused: key == 'a',
+            isTouch: false,
+            pointerLive: pointerLive,
+          );
+
+      expect(grown('a', pointerLive: true), isFalse);
+      expect(grown('b', pointerLive: true), isTrue);
+      expect(grown('a', pointerLive: false), isTrue);
       expansion.dispose();
     });
 
@@ -104,6 +127,58 @@ void main() {
       PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
       addTearDown(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic));
       expect(width(await row(tester), 0), 800);
+    });
+  });
+
+  group('ModernGlideBuilder', () {
+    testWidgets('only the hovered card stays grown while the mouse is in use', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final store = PreferenceStore();
+      await store.init();
+      final prefs = UserPreferences(store);
+      final glide = RowGlide(prefs)
+        ..active = true
+        ..jumpTo(0);
+      while (glide.tick(0.016)) {}
+      final expansion = ModernCardExpansion();
+      addTearDown(glide.dispose);
+      addTearDown(expansion.dispose);
+      final cards = <String, (double, bool)>{};
+
+      Widget card(String key, int index) => ModernGlideBuilder(
+            glide: glide,
+            expansion: expansion,
+            cardKey: key,
+            index: index,
+            isFocused: index == 0,
+            prefs: prefs,
+            builder: (context, open, highlighted) {
+              cards[key] = (open, highlighted);
+              return const SizedBox(width: 10, height: 10);
+            },
+          );
+
+      await tester.pumpWidget(
+        InputModeTracker(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Column(children: [card('a', 0), card('b', 1)]),
+          ),
+        ),
+      );
+      expect(cards, {'a': (1.0, true), 'b': (0.0, false)});
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: const Offset(5, 5));
+      await mouse.moveTo(const Offset(5, 15));
+      expansion.hoveredKey.value = 'b';
+      await tester.pumpAndSettle();
+      expect(cards, {'a': (0.0, false), 'b': (1.0, true)});
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(cards, {'a': (1.0, true), 'b': (0.0, false)});
     });
   });
 

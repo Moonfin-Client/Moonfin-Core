@@ -1092,7 +1092,12 @@ class _HomeFrame {
     return tallest == 0 ? posterSize.portraitHeight * platformScale : tallest;
   }();
 
-  double headroom(HomeRow row) => cardExpansion && !phone
+  /// The room Home keeps under [row]'s cards for a focused one to grow into.
+  double headroom(HomeRow row) =>
+      cardExpansion &&
+          !phone &&
+          !isSquareRow(row) &&
+          !rowLook(row).modernSpacing
       ? maxImageHeight(row) * (MediaCard.focusScale - 1)
       : 0.0;
 
@@ -1374,7 +1379,6 @@ class _Row extends StatelessWidget {
     final modern = frame.isModern(row);
     final carousel = frame.isCarousel(row) && row.items.isNotEmpty;
     final rowPadding = _rowPadding(frame);
-    final topPadding = rowPadding + frame.headroom(row);
     final spacing = frame.spacing(row);
     final cards = <Widget>[];
     final leading = _leading(frame, row);
@@ -1449,9 +1453,9 @@ class _Row extends StatelessWidget {
             child: Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
                 leading,
-                topPadding,
-                0,
                 rowPadding,
+                0,
+                rowPadding + frame.headroom(row),
               ),
               child: OverflowBox(
                 alignment: AlignmentDirectional.topStart,
@@ -1502,6 +1506,7 @@ class _Row extends StatelessWidget {
       aspectRatio: image.aspectRatio,
       isBanner: image.aspectRatio == kBannerAspectRatio,
       classicHomeLabel: !modern,
+      focusGrowsDown: true,
       showLabel: !carousel && !_namedOnCard(row),
       isFavorite: item.isFavorite,
       isPlayed: item.isPlayed,
@@ -1524,7 +1529,8 @@ class _Row extends StatelessWidget {
       focusColor: Color(
         previewValue(context, UserPreferences.focusColor).colorValue,
       ),
-      cardFocusExpansion: modern ? false : frame.cardExpansion,
+      cardFocusExpansion:
+          frame.cardExpansion && !frame.rowLook(row).modernSpacing,
       externalIsFocused: isFocused,
       suppressFocusGlow: ThemeRegistry.active.borders.focusGlow.isNotEmpty,
     );

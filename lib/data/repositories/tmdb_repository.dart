@@ -82,6 +82,7 @@ class TmdbRepository {
   static const _maxSeasonCacheEntries = 64;
   static const _maxCompaniesCacheEntries = 128;
   static const _maxReviewsCacheEntries = 64;
+  static const _maxTitleDetailsEntries = 64;
 
   final MediaServerClient _client;
 
@@ -95,6 +96,7 @@ class TmdbRepository {
   final _pendingSeasons = <String, Completer<Map<int, double>?>>{};
   final _pendingCompanies = <String, Completer<List<StudioCompany>?>>{};
   Future<Map<String, String>>? _studioLogoUrls;
+  final _titleDetails = <String, Future<Map<String, dynamic>?>>{};
 
   TmdbRepository(this._client);
 
@@ -217,23 +219,45 @@ class TmdbRepository {
   /// What Moonbase finds on TMDB for a movie or show the server doesn't have:
   /// overview, rating, genres, runTimeTicks, backdropPath, logoPath and
   /// trailerUrl, with image paths relative to TMDB's image host. Null when
-  /// TMDB doesn't know the title or the call fails.
+  /// TMDB doesn't know the title or the call fails. A card's preview and the
+  /// panel describing it share one fetch.
   Future<Map<String, dynamic>?> titleDetails({
     required String type,
     String? tmdbId,
     String? imdbId,
-  }) async {
+  }) {
     final hasTmdb = tmdbId != null && tmdbId.isNotEmpty;
-    if (!hasTmdb && (imdbId == null || imdbId.isEmpty)) return null;
+    if (!hasTmdb && (imdbId == null || imdbId.isEmpty)) {
+      return Future.value(null);
+    }
+    final key = '$type:${hasTmdb ? tmdbId : imdbId}';
+    final cached = _titleDetails.remove(key);
+    if (cached != null) return _titleDetails[key] = cached;
+    if (_titleDetails.length >= _maxTitleDetailsEntries) {
+      _titleDetails.remove(_titleDetails.keys.first);
+    }
+    return _titleDetails[key] = _fetchTitleDetails(
+      type,
+      hasTmdb ? 'tmdbId' : 'imdbId',
+      hasTmdb ? tmdbId : imdbId!,
+    ).then((details) {
+      // A failed call is tried again next time.
+      if (details == null) _titleDetails.remove(key);
+      return details;
+    });
+  }
+
+  Future<Map<String, dynamic>?> _fetchTitleDetails(
+    String type,
+    String idKey,
+    String id,
+  ) async {
     try {
       final ep = await moonbaseEndpoint(_client, _dio);
       if (ep == null) return null;
       final response = await _dio.get(
         '${ep.base}/Moonfin/Tmdb/Details',
-        queryParameters: {
-          'type': type,
-          if (hasTmdb) 'tmdbId': tmdbId else 'imdbId': imdbId,
-        },
+        queryParameters: {'type': type, idKey: id},
         options: Options(headers: ep.headers),
       );
       final data = response.data;
