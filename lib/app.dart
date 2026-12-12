@@ -851,6 +851,13 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
       return false;
     }
 
+    // A game stream sends the keyboard to the game, so no app shortcut may act
+    // on a key the game also gets (F1, ?, F11, Alt+Enter, Ctrl+Q...). The
+    // stream screen handles its own Back and menu chord.
+    if (Destinations.isGameStreamRoute(_currentRoutePath())) {
+      return false;
+    }
+
     final key = event.logicalKey;
     if ((key == LogicalKeyboardKey.guide || key.isRecordingsKey) &&
         _canTakeLiveTvShortcut()) {
@@ -1371,10 +1378,16 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     );
   }
 
-  bool _onPlayerRoute() {
+  bool _onPlayerRoute() => Destinations.isPlayerRoute(_lastMatchedLocation());
+
+  /// A player or a game stream holds the screen.
+  bool _playing() =>
+      _onPlayerRoute() ||
+      Destinations.isGameStreamRoute(_lastMatchedLocation());
+
+  String _lastMatchedLocation() {
     final matches = appRouter.routerDelegate.currentConfiguration.matches;
-    final path = matches.isEmpty ? '' : matches.last.matchedLocation;
-    return Destinations.isPlayerRoute(path);
+    return matches.isEmpty ? '' : matches.last.matchedLocation;
   }
 
   /// Party alerts: a TV banner that never takes focus and stays 8 seconds,
@@ -1449,13 +1462,16 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
   /// decides between one banner for the lot and one each, shown in turn so
   /// they don't stack. Tapping one opens the achievements.
   void _handleUnlocks(AchievementUnlocks unlocks) {
-    if (unlocks.muteDuringPlayback && _onPlayerRoute()) return;
+    bool muted() => unlocks.muteDuringPlayback && _playing();
+    if (muted()) return;
     final navContext = _navigatorContext();
     if (navContext == null) return;
     final l10n = AppLocalizations.of(navContext);
     final badges = unlocks.badges;
 
     void show(String title, String body, IconData icon) {
+      // Banners after the first wait their turn: playback may have started.
+      if (muted()) return;
       final context = _navigatorContext();
       if (context == null) return;
       FloatingNotification.show(
