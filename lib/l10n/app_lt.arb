@@ -12095,5 +12095,13 @@
     "subtitleSyncAction": "Sinchronizuoti",
     "@subtitleSyncAction": {
         "description": "Silo subtitle sync: button that starts lining the subtitle up with the audio"
+    },
+    "mediaBarOverlayColor": "Sluoksnio spalva",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "mediaBarOverlayOpacity": "Sluoksnio skaidrumas",
+    "@mediaBarOverlayOpacity": {
+        "description": "Media bar setting for how strong the overlay color is"
     }
 }
