@@ -1011,8 +1011,12 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
 
+      # flutter_webrtc's default web renderer copies every video frame into a
+      # Flutter image; the define makes it composite the page's own video
+      # element instead, which is what a 60 fps RomM stream needs.
       - name: Build web
         run: flutter build web --wasm --release --no-web-resources-cdn
+          --dart-define=WEBRTC_USE_HTML_ELEMENT_VIEW=true
 
       - uses: actions/upload-artifact@v6
         with:

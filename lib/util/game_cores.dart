@@ -311,6 +311,14 @@ bool get emulatorJsAvailable =>
     PlatformDetection.isWindows ||
     PlatformDetection.isMacOS;
 
+/// Whether a RomM game can stream here. `flutter_webrtc` has no WebView in the
+/// path: it carries its own libwebrtc on the native platforms and, on web,
+/// swaps to a Dart implementation that drives the browser's own WebRTC
+/// (`src/web/*` behind a `dart.library.js_interop` conditional import). Only
+/// tvOS is left out: the plugin declares no tvOS target and Google's prebuilt
+/// WebRTC framework has no tvOS slice.
+bool get gameStreamingAvailable => !PlatformDetection.isAppleTV;
+
 /// Whether the user can choose between the two backends here, which decides if
 /// the settings toggle is shown.
 bool get canToggleGameBackend =>
@@ -603,11 +611,22 @@ bool _nativeCoreIsAvailable(String core) {
   return true;
 }
 
-/// Whether the game can be played at all here: natively, or through EmulatorJS
-/// where that backend exists. tvOS and Linux have no WebView, so only their
-/// bundled or mapped native cores are playable.
+/// Whether EmulatorJS has a core for this system. The WebView exists on every
+/// platform that carries it, but EmulatorJS only bundles some systems: a Switch
+/// or 3DO rom has no EmulatorJS core even though the WebView is there.
+bool emulatorJsCanPlay(String core) {
+  if (!emulatorJsAvailable) return false;
+  // EmulatorJS runs arcade roms through MAME, which is a server core and has
+  // no catalog entry of its own.
+  if (isArcadeFamilyCore(core)) return true;
+  return gameCoreCatalog.any((c) => c.emulatorJsSystemCores.contains(core));
+}
+
+/// Whether the game can be played at all here: natively, or through an
+/// EmulatorJS core for its system. tvOS and Linux have no WebView, so only
+/// their bundled or mapped native cores are playable.
 bool gameCoreSupported(String core) =>
-    nativeCanPlay(core) || emulatorJsAvailable;
+    nativeCanPlay(core) || emulatorJsCanPlay(core);
 
 /// The downloaded-core file name for a libretro core id on this platform.
 String coreFileName(String coreId) {
