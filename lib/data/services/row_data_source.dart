@@ -2701,8 +2701,7 @@ class RowDataSource {
     try {
       library = switch (_client.serverType) {
         ServerType.emby => await _matchOnEmby(wanted),
-        ServerType.jellyfin => await _matchOnJellyfin(wanted),
-        // Plex lists its items without their Guids, so it has no provider ids to match on.
+        ServerType.jellyfin || ServerType.plex => await _matchThroughIndex(wanted),
         _ => const {},
       };
     } catch (e) {
@@ -2780,9 +2779,9 @@ class RowDataSource {
         ),
       );
 
-  /// Jellyfin ignores a provider id filter and answers with the whole
-  /// library, so the titles are found in an index of it and fetched by id.
-  Future<Map<String, Map<String, dynamic>>> _matchOnJellyfin(Set<String> keys) async {
+  /// Jellyfin ignores a provider id filter and Plex has none, so the titles
+  /// are found in an index of the library and fetched by id.
+  Future<Map<String, Map<String, dynamic>>> _matchThroughIndex(Set<String> keys) async {
     final index = await _libraryIndexFor();
     final ids = {for (final key in keys) ?index[key]};
     return _libraryItemsByKey(
