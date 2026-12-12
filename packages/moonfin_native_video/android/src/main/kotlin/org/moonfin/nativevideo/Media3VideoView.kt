@@ -763,7 +763,13 @@ class Media3VideoView(
         private var bufferAheadDirCleared = false
         // See scheduleVolumeRestoreNudge.
         private const val RESUME_VOLUME_NUDGE_DELAY_MS = 250L
-        private const val RESUME_VOLUME_RESTORE_DELAY_MS = 80L
+        // AudioFlinger only forwards a volume change when its offload loop
+        // happens to sample the track, so a brief step can be missed entirely
+        // and the fade survives the resume (#2689). The step has to stand long
+        // enough for the loop to settle and see it, and 1% is inaudible anyway.
+        private const val RESUME_VOLUME_RESTORE_DELAY_MS = 5_000L
+        // A fraction of the current volume, so the step stays inaudible at any
+        // level instead of doubling the output when playback resumes quietly.
         private const val RESUME_VOLUME_NUDGE_STEP = 0.01f
         // How long a television gets to blank, renegotiate the link and come
         // back before a failure stops counting as part of the mode switch.
@@ -1194,6 +1200,14 @@ class Media3VideoView(
     private val fadesPassthroughOnPause =
         Build.MANUFACTURER == "TCL" && Build.DEVICE == "G10"
     private var resumeNudgeGeneration = 0
+    // The step a nudge left behind while its restore is still pending.
+    private data class StandingVolumeNudge(
+        val player: ExoPlayer,
+        val base: Float,
+        val stepped: Float,
+    )
+    private var standingNudge: StandingVolumeNudge? = null
+    private var resumeVolumeRestore: Runnable? = null
     // Whether the open AudioTrack carries a bitstream rather than decoded PCM.
     private var audioTrackIsPassthrough = false
     private var sessionTunnelingDisabled = Media3Bridge.sessionTunnelingDisabledEnabled()
@@ -2557,8 +2571,11 @@ class Media3VideoView(
      * a plain resume plays silence even though the stream keeps advancing.
      * Changing the volume while the stream is running makes AudioFlinger push a
      * new volume to the output with the fade cleared, which restores the gain. That avoids rebuilding the stream, which is the other
-     * way to fix it but costs a visible loading flash. The step is 1% and lasts
-     * [RESUME_VOLUME_RESTORE_DELAY_MS], so it is inaudible.
+     * way to fix it but costs a visible loading flash. The step is 1% of the
+     * current volume, so it is inaudible at any level, and it is held for
+     * [RESUME_VOLUME_RESTORE_DELAY_MS] so the offload loop cannot miss it. A
+     * nudge that lands while the step is still standing puts the base back and
+     * leaves it, since a second step would be invisible to the loop.
      */
     private fun scheduleVolumeRestoreNudge() {
         if (!fadesPassthroughOnPause || !audioTrackIsPassthrough) return
@@ -2576,17 +2593,39 @@ class Media3VideoView(
             ) {
                 return@postDelayed
             }
+            // A rebuffer or a second quick resume can land while the previous
+            // step is still standing. Put the base back and leave it there:
+            // that write is the change the offload loop forwards. Stepping
+            // again would land on the value the track already holds, which the
+            // loop cannot tell apart from no change, and it would leave the
+            // fade for the length of another hold.
+            // A step left on a replaced player is dropped with it, so its base
+            // can't overwrite the volume of the player that took its place.
+            resumeVolumeRestore?.let(mainHandler::removeCallbacks)
+            resumeVolumeRestore = null
+            val standing = standingNudge
+            standingNudge = null
+            if (standing != null &&
+                standing.player === target &&
+                player.volume == standing.stepped
+            ) {
+                player.volume = standing.base
+                return@postDelayed
+            }
             val volume = player.volume
             if (volume <= 0f) return@postDelayed
+            val step = volume * RESUME_VOLUME_NUDGE_STEP
             val nudged = if (volume > 0.5f) {
-                volume - RESUME_VOLUME_NUDGE_STEP
+                volume - step
             } else {
-                volume + RESUME_VOLUME_NUDGE_STEP
+                volume + step
             }
             player.volume = nudged
+            val record = StandingVolumeNudge(target, volume, nudged)
+            standingNudge = record
             // A newer nudge must not skip this restore or the step sticks, and
             // a volume the viewer set in between (a mute) must not be undone.
-            mainHandler.postDelayed({
+            val restore = Runnable {
                 if (player === target &&
                     !isDisposed &&
                     !isPlayerReleased &&
@@ -2594,8 +2633,28 @@ class Media3VideoView(
                 ) {
                     player.volume = volume
                 }
-            }, RESUME_VOLUME_RESTORE_DELAY_MS)
+                // Only the step this restore owns may clear the state, so a
+                // restore left over from a replaced player can't drop a newer
+                // step or its pending restore.
+                if (standingNudge === record) {
+                    standingNudge = null
+                    resumeVolumeRestore = null
+                }
+            }
+            resumeVolumeRestore = restore
+            mainHandler.postDelayed(restore, RESUME_VOLUME_RESTORE_DELAY_MS)
         }, RESUME_VOLUME_NUDGE_DELAY_MS)
+    }
+
+    /**
+     * Drops a standing volume step because the viewer or caller set the volume
+     * themselves. Without this a caller asking for exactly the stepped volume
+     * inside the hold would be undone by the pending restore.
+     */
+    private fun surrenderVolumeNudge() {
+        resumeVolumeRestore?.let(mainHandler::removeCallbacks)
+        resumeVolumeRestore = null
+        standingNudge = null
     }
 
     private fun completeRateStartup(
@@ -3403,6 +3462,7 @@ class Media3VideoView(
                         is Map<*, *> -> (args["volume"] as? Number)?.toFloat() ?: 100f
                         else -> 100f
                     }
+                    surrenderVolumeNudge()
                     player.volume = (volumePercent / 100f).coerceIn(0f, 1f)
                     result.success(null)
                 }
@@ -3617,6 +3677,7 @@ class Media3VideoView(
                         is Map<*, *> -> (args["volume"] as? Number)?.toFloat() ?: 100f
                         else -> 100f
                     }
+                    surrenderVolumeNudge()
                     player.volume = (volumePercent / 100f).coerceIn(0f, 1f)
                 }
 
