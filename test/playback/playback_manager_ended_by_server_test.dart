@@ -401,6 +401,30 @@ void main() {
       expect(backend.playing, isFalse);
     });
 
+    for (final remove in [false, true]) {
+      testWidgets(
+        'server-ended stop only yields to a surviving selection ($remove)',
+        (tester) async {
+          final gate = await endWithStopHeld(tester, [episodeA, episodeB]);
+          final queue = manager.queueService;
+          final pick = manager.playFromQueue(1);
+          if (remove) queue.removeAt(1);
+          await release(tester, gate);
+          await pick;
+          if (remove) {
+            expect(events, ['ended: Ended on the server.', 'closed']);
+            expect(queue.currentItem, isNull);
+            expect(backend.playing, isFalse);
+          } else {
+            expect(events, isEmpty);
+            expect(queue.currentItem, same(episodeB));
+            expect(backend.playing, isTrue);
+            await manager.stop();
+          }
+        },
+      );
+    }
+
     testWidgets('picking the ended item in the queue closes instead', (
       tester,
     ) async {

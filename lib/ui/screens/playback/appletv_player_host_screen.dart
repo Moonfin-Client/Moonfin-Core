@@ -278,6 +278,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         commands: _HostPromptCommands(this),
         queueSnapshot: _queueSnapshot,
         segmentService: () => _segmentService,
+        playbackIntent: () =>
+            _manager?.playbackIntent ?? (source: 0, seek: 0, seekTarget: null),
       );
       if (manager != null) {
         _rewindSubtitles = RewindSubtitles(
@@ -1232,7 +1234,9 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       currentIndex: queue.currentIndex,
       length: queue.length,
       hasNext: queue.hasNext,
+      repeatMode: queue.repeatMode,
       currentId: _itemIdForQueueItem(current),
+      currentOccurrence: queue.currentOccurrenceIdentity,
       nextId: _itemIdForQueueItem(next),
       nextExists: next != null,
       nextEligible: nextEligible,

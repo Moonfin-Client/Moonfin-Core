@@ -118,6 +118,24 @@ void withholdExternalPgsSubtitles(Map<String, dynamic> profile) {
   );
 }
 
+/// What has been asked of playback, for a decision that waits on the viewer.
+/// [source] changes when playback is stopped or replaced. [seek] counts seeks,
+/// and [seekTarget] is where the latest one was headed. A player merely
+/// reporting another position changes none of them.
+typedef PlaybackIntent = ({int source, int seek, Duration? seekTarget});
+
+/// Whether a seek made since [then] went back from [position].
+bool soughtBackSince(
+  PlaybackIntent then,
+  PlaybackIntent now,
+  Duration position,
+) {
+  final target = now.seekTarget;
+  return now.seek != then.seek &&
+      target != null &&
+      position - target > const Duration(seconds: 1);
+}
+
 class PlaybackManager implements AudioOwnable {
   static const _mediaReadyPollInterval = Duration(milliseconds: 100);
   static const _defaultMediaReadyTimeout = Duration(seconds: 60);
@@ -247,6 +265,50 @@ class PlaybackManager implements AudioOwnable {
   bool _isAutoNexting = false;
   bool _isManualNexting = false;
   bool suppressAutoNext = false;
+
+  // End-of-file reached while suppressAutoNext held the player (a Next Up
+  // preview). The completion event fires once, so without this a hold released
+  // afterwards (for example by a shuffle or repeat change) would leave an
+  // already-finished item parked on its last frame. It is only replayed for the
+  // exact playback it came from: the same session, viewer intent, queue entry
+  // and backend. Anything that moves or replaces playback (a seek, a jump, a
+  // new start, a backend swap) makes it unusable, and it is cleared when used.
+
+  ({
+    int session,
+    int intent,
+    Object? occurrence,
+    PlayerBackend? backend,
+    DateTime at,
+  })?
+  _heldAutoNextCompletion;
+
+  /// Retires a Next Up hold without acting on EOF. Use before a seek that
+  /// moves away from the held completion rather than accepting it.
+  void discardAutoNextSuppression() {
+    suppressAutoNext = false;
+    _heldAutoNextCompletion = null;
+  }
+
+  /// Releases a [suppressAutoNext] hold. If the same playback session already
+  /// reached its end while held, that completion is handled now, once, with its
+  /// original time so the too-soon check is not reset by the delay.
+  void releaseAutoNextSuppression() {
+    final held = _heldAutoNextCompletion;
+    discardAutoNextSuppression();
+    if (held == null ||
+        held.session != _playbackSessionToken ||
+        held.intent != _viewerIntentGeneration ||
+        // Entry identity, not item or index: shuffle moves the index, and the
+        // same item may be queued twice.
+        held.occurrence == null ||
+        !identical(held.occurrence, queueService.currentOccurrenceIdentity) ||
+        !identical(held.backend, _backend)) {
+      return;
+    }
+    _onTrackCompleted(true, completedAt: held.at);
+  }
+
   bool autoAdvanceEnabled = true;
   bool _isOfflinePlayback = false;
   bool _forceTranscodeForQueue = false;
@@ -611,6 +673,20 @@ class PlaybackManager implements AudioOwnable {
   /// abandonment made a failed recovery discard its own failure report.
   int _viewerIntentGeneration = 0;
 
+  int _seekCount = 0;
+  Duration? _seekTarget;
+
+  PlaybackIntent get playbackIntent => (
+    source: _viewerIntentGeneration,
+    seek: _seekCount,
+    seekTarget: _seekTarget,
+  );
+
+  void _noteSeek(Duration target) {
+    _seekCount++;
+    _seekTarget = target;
+  }
+
   /// Gives up on recovering the channel the viewer has just left.
   ///
   /// Bumping the generation is what stops an attempt already under way from
@@ -672,6 +748,16 @@ class PlaybackManager implements AudioOwnable {
   /// reads it to tell whether to close. Bumped through
   /// [_requestReplacement].
   int _replacementRequests = 0;
+
+  // A queued target can disappear during a shared stop. Server-ended cleanup
+  // must distinguish a still-valid replacement from an abandoned selection.
+  bool Function()? _pendingQueueReplacement;
+
+  void _clearPendingQueueReplacement(bool Function() request) {
+    if (identical(_pendingQueueReplacement, request)) {
+      _pendingQueueReplacement = null;
+    }
+  }
 
   /// Counts a request to play [target] instead of the current item. The
   /// current item again (repeat one, repeat all on a one-item queue, a tap
@@ -1664,8 +1750,11 @@ class PlaybackManager implements AudioOwnable {
     return Duration.zero;
   }
 
-  void _onTrackCompleted(bool completed) {
-    if (!completed) return;
+  void _onTrackCompleted(bool completed, {DateTime? completedAt}) {
+    if (!completed) {
+      _heldAutoNextCompletion = null;
+      return;
+    }
 
     // A live stream has no end, so the player reaching one means the source
     // starved. Every branch below is written for an item that finished and
@@ -1687,10 +1776,33 @@ class PlaybackManager implements AudioOwnable {
         _isAutoNexting ||
         _isManualNexting ||
         suppressAutoNext) {
+      if (suppressAutoNext &&
+          !_waitingForMedia &&
+          !_isAutoNexting &&
+          !_isManualNexting) {
+        final held = _heldAutoNextCompletion;
+        final occurrence = queueService.currentOccurrenceIdentity;
+        if (held == null ||
+            held.session != _playbackSessionToken ||
+            held.intent != _viewerIntentGeneration ||
+            !identical(held.occurrence, occurrence) ||
+            !identical(held.backend, _backend)) {
+          _heldAutoNextCompletion = (
+            session: _playbackSessionToken,
+            intent: _viewerIntentGeneration,
+            occurrence: occurrence,
+            backend: _backend,
+            at: completedAt ?? clock(),
+          );
+        }
+      }
       _logCompletion('suppressed');
       return;
     }
-    if (!autoAdvanceEnabled && !_isPreroll(queueService.currentItem)) {
+    _heldAutoNextCompletion = null;
+    if (!autoAdvanceEnabled &&
+        queueService.repeatMode == RepeatMode.none &&
+        !_isPreroll(queueService.currentItem)) {
       _logCompletion('stop');
       _isAutoNexting = true;
       _forgetMediaSource();
@@ -1701,7 +1813,9 @@ class PlaybackManager implements AudioOwnable {
       return;
     }
     if (_playbackStartTime != null &&
-        clock().difference(_playbackStartTime!).inSeconds < 5) {
+        (completedAt ?? clock()).difference(_playbackStartTime!).inSeconds <
+            5 &&
+        !_backendReachedEnd) {
       _logCompletion('too-soon');
       return;
     }
@@ -1751,6 +1865,18 @@ class PlaybackManager implements AudioOwnable {
     _logCompletion('auto-next', effectiveDuration: effectiveDuration);
     _isAutoNexting = true;
     _autoNext().whenComplete(() => _isAutoNexting = false);
+  }
+
+  /// Whether the player's own clock says its media is spent, which tells a
+  /// short item's real end from a stray completion during startup. More has to
+  /// be behind the position than ahead of it, so a clip of a second or two
+  /// can't pass when it has barely begun.
+  bool get _backendReachedEnd {
+    final backend = _backend;
+    if (backend == null || backend.duration <= Duration.zero) return false;
+    final remaining = backend.duration - backend.position;
+    return remaining <= const Duration(seconds: 1) &&
+        backend.position > remaining;
   }
 
   /// Which branch of [_onTrackCompleted] ran, and the state it decided on.
@@ -4399,7 +4525,10 @@ class PlaybackManager implements AudioOwnable {
 
   Future<void> _finishEndedByServer(String message) async {
     _diagnosticLogger?.call('The server ended the session: $message');
-    _abandonLiveRecovery('the server ended the session');
+    // A valid pending replacement has already abandoned recovery.
+    if (!(_pendingQueueReplacement?.call() ?? false)) {
+      _abandonLiveRecovery('the server ended the session');
+    }
     _viewerPaused = false;
     final replacements = _replacementRequests;
     // The queue stays until the stop is over: a Next, a Previous or another
@@ -4409,7 +4538,10 @@ class PlaybackManager implements AudioOwnable {
     } catch (e) {
       _diagnosticLogger?.call('Stopping a session the server ended: $e');
     }
-    if (replacements != _replacementRequests) return;
+    if (replacements != _replacementRequests ||
+        (_pendingQueueReplacement?.call() ?? false)) {
+      return;
+    }
     // Nothing else is coming, whether the viewer did nothing, pressed Stop
     // or pressed Next at the end of the queue or onto the same item. No
     // await from here on, so a Next can't slip in between the check and
@@ -4630,7 +4762,9 @@ class PlaybackManager implements AudioOwnable {
   }
 
   Future<void> seekTo(Duration position) async {
+    _noteSeek(position);
     if (await _maybeIntercept(TransportAction.seek, position: position)) return;
+    _heldAutoNextCompletion = null;
     _lastKnownPosition = position;
     // While one is being served the stream is being replaced, so a new seek
     // only moves its target.
@@ -4702,7 +4836,9 @@ class PlaybackManager implements AudioOwnable {
   /// only the interceptor sees it: whoever is coordinating playback, if
   /// anyone, gets the same notice a [seekTo] would have given.
   Future<void> notifyExternalSeek(Duration playerPosition) async {
+    _heldAutoNextCompletion = null;
     final position = _mediaPosition(playerPosition);
+    _noteSeek(position);
     _lastKnownPosition = position;
     await _maybeIntercept(TransportAction.seek, position: position);
   }
@@ -4734,32 +4870,86 @@ class PlaybackManager implements AudioOwnable {
   /// end so leaving its credits marks it watched instead of keeping a resume
   /// point. Dispatches [TransportAction.nextAsFinished] so coordinators that
   /// replace the queue via [playItems] know to pass `stopCurrentAsFinished`.
-  Future<void> nextInQueueAsFinished() async {
+  ///
+  /// A Next Up card may supply [expectedSuccessor] to constrain the local
+  /// advance to the exact, non-wrapping occurrence it displayed.
+  Future<void> nextInQueueAsFinished({Object? expectedSuccessor}) async {
+    final origin = queueService.currentOccurrenceIdentity;
+    final intent = _viewerIntentGeneration;
+    bool matchesPreview() =>
+        origin != null &&
+        identical(origin, queueService.currentOccurrenceIdentity) &&
+        queueService.repeatMode != RepeatMode.repeatOne &&
+        identical(
+          expectedSuccessor,
+          queueService.occurrenceIdentityAt(queueService.currentIndex + 1),
+        );
+
+    if (expectedSuccessor != null && !matchesPreview()) return;
     if (await _maybeIntercept(TransportAction.nextAsFinished)) return;
-    await _advanceQueue(finished: true);
+    if (expectedSuccessor != null &&
+        (intent != _viewerIntentGeneration || !matchesPreview())) {
+      return;
+    }
+    await _advanceQueue(
+      finished: true,
+      stillHasSuccessor: expectedSuccessor == null ? null : matchesPreview,
+    );
   }
 
-  Future<void> _advanceQueue({bool finished = false}) async {
+  Future<void> _advanceQueue({
+    bool finished = false,
+    bool Function()? stillHasSuccessor,
+  }) async {
+    // A finished item under repeat one is followed by itself, even as the last
+    // entry. Replay it here: AetherEngine parks a seek to the end as paused and
+    // never reports the completion that would restart it.
+    final replaysCurrent =
+        finished &&
+        queueService.repeatMode == RepeatMode.repeatOne &&
+        !_isOfflinePlayback;
     // Nothing queued after this, so run it to the end and let the ordinary
     // finish handle watched state and whatever follows, rather than stopping
     // on a dead player.
-    if (!queueService.hasNext && state.duration > Duration.zero) {
+    if (!replaysCurrent &&
+        !queueService.hasNext &&
+        state.duration > Duration.zero) {
       await seekTo(state.duration);
       return;
     }
     if (_isManualNexting || _isAutoNexting) return;
     _beginNewPlaybackSource('the viewer advanced the queue');
-    _requestReplacement(_queuedNextItem);
+    final intent = _viewerIntentGeneration;
+    bool ownsSuccessor() =>
+        intent == _viewerIntentGeneration &&
+        (stillHasSuccessor?.call() ?? false);
+    if (stillHasSuccessor == null) {
+      _requestReplacement(_queuedNextItem);
+    } else {
+      _pendingQueueReplacement = ownsSuccessor;
+    }
     _isManualNexting = true;
     _forgetMediaSource();
     try {
       await _stopAndReportCurrent(skipQueueChange: true, finished: finished);
+      if (stillHasSuccessor != null) {
+        if (intent != _viewerIntentGeneration) return;
+        if (!stillHasSuccessor()) {
+          // This request stopped playback but can no longer play the previewed
+          // item. Close the stopped session unless server teardown owns it.
+          if (!_endingByServer) _notifySessionEnded();
+          return;
+        }
+        _replacementRequests++;
+      }
       _resetBackendSelectionLock();
       final hadNext = queueService.next();
+      _clearPendingQueueReplacement(ownsSuccessor);
       if (hadNext) {
         await _playCurrentItem();
       }
     } finally {
+      _clearPendingQueueReplacement(ownsSuccessor);
       _isManualNexting = false;
     }
   }
@@ -4792,16 +4982,53 @@ class PlaybackManager implements AudioOwnable {
   }
 
   Future<void> playFromQueue(int index) async {
+    final occurrence = queueService.occurrenceIdentityAt(index);
+    if (occurrence == null) return;
     _beginNewPlaybackSource('the viewer selected another queued item');
-    final queued = queueService.items;
-    _requestReplacement(
-      index >= 0 && index < queued.length ? queued[index] : null,
-    );
+    final intent = _viewerIntentGeneration;
+    bool isReplacement() =>
+        intent == _viewerIntentGeneration &&
+        !identical(occurrence, queueService.currentOccurrenceIdentity) &&
+        queueService.indexOfOccurrence(occurrence) >= 0;
     _forgetMediaSource();
-    await _stopAndReportCurrent(skipQueueChange: true);
-    _resetBackendSelectionLock();
-    queueService.jumpTo(index);
+    _pendingQueueReplacement = isReplacement;
+    try {
+      await _stopAndReportCurrent(skipQueueChange: true);
+      if (intent != _viewerIntentGeneration) return;
+      final selectedIndex = queueService.indexOfOccurrence(occurrence);
+      if (selectedIndex < 0) return;
+      if (!identical(occurrence, queueService.currentOccurrenceIdentity)) {
+        _replacementRequests++;
+      }
+      _resetBackendSelectionLock();
+      queueService.jumpTo(selectedIndex);
+    } finally {
+      _clearPendingQueueReplacement(isReplacement);
+    }
     await _playCurrentItem();
+  }
+
+  /// Whether the video queue's shuffle and repeat may change now: not while a
+  /// start, stop or advance owns the queue cursor. The legacy [toggleShuffle] and
+  /// [toggleRepeat] (audio, CarPlay, MPRIS) keep their existing contracts.
+  bool get canChangeQueueModes =>
+      queueService.currentOccurrenceIdentity != null &&
+      !bringupState.phase.isInProgress &&
+      _stopInFlight == null &&
+      !_isAutoNexting &&
+      !_isManualNexting;
+
+  /// Returns whether the change was made.
+  bool tryToggleQueueShuffle() {
+    if (!canChangeQueueModes || queueService.length < 2) return false;
+    toggleShuffle();
+    return true;
+  }
+
+  bool tryToggleQueueRepeat() {
+    if (!canChangeQueueModes) return false;
+    toggleRepeat();
+    return true;
   }
 
   void toggleRepeat() {
