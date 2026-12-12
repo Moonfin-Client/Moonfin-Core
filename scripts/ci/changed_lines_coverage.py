@@ -299,7 +299,7 @@ def suite_stage(root, runner, skip, lib_files, packages):
         os.path.relpath(p, root).replace(os.sep, '/')
         for p in glob.glob(os.path.join(root, 'test', '**', '*_test.dart'), recursive=True)
         if not os.path.basename(p).startswith(GENERATED_PREFIX)
-        # scripts/test-bundled.sh's bundles, if a run left them behind.
+        # scripts/ci/bundle_tests.py's bundles, if a run left them behind.
         and not os.path.relpath(p, root).replace(os.sep, '/').startswith('test/_bundles/'))
     app_tests = [t for t in app_tests if t not in skip]
     solo = [t for t in app_tests if needs_own_process(read(root, t))]

@@ -18,7 +18,7 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
-    # Written by scripts/test-bundled.sh while it runs.
+    # Written by scripts/ci/bundle_tests.py while it runs.
     - test/_bundles/**
 
 linter:

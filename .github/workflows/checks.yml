@@ -166,7 +166,7 @@ jobs:
                   status=1
                 fi
               fi
-              scripts/test-bundled.sh ${alone[@]+"${alone[@]}"} --json /tmp/test-results "$suite" "${files[@]}" || status=1
+              scripts/ci/bundle_tests.py ${alone[@]+"${alone[@]}"} --json /tmp/test-results "$suite" "${files[@]}" || status=1
               ;;
             kotlin)
               # gradlew is gitignored, and only a Flutter build writes it.

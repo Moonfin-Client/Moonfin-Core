@@ -92,6 +92,7 @@ int _litRows(WidgetTester tester) => tester
     )
     .length;
 
+// Needs its own test process, see the TV group.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 

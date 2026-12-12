@@ -7,49 +7,49 @@ A bundle imports several test files and runs each one's main() in a group
 named after the file, so the app is compiled once per bundle rather than once
 per file. flutter test still runs the bundles in parallel.
 
-Each file used to have a process to itself. A bundle puts back what files
-commonly leave behind (see PRELUDE), but a file can still depend on a static
-another file set first. The test binding can't be put back, so files that set
+A bundle's files share one process. The bundle puts back what files commonly
+leave behind (see PRELUDE), but a file can still depend on a static another
+file set first. The test binding can't be put back, so files that set
 it up and files that don't go in separate bundles, and a file that uses the
-binding without setting it up fails as it would on its own. So a bundled file that fails runs again on its own,
-and that run's result is the one that counts:
+binding without setting it up fails as it would on its own. So a bundled file
+that fails, or never gets to its own tearDownAll because its bundle didn't
+load or stopped part way, runs again on its own, and that run's result is the
+one that counts.
 
-    mapfile -t paths < <(python3 scripts/ci/bundle_tests.py write test/a_test.dart ...)
-    flutter test "${paths[@]}" --reporter json > out.jsonl; rc=$?
-    flutter test $(cat test/_bundles/solo.txt)                  # when any
-    mapfile -t again < <(python3 scripts/ci/bundle_tests.py failed out.jsonl)
-    flutter test "${again[@]}" --reporter json > own.jsonl     # when any
-    python3 scripts/ci/bundle_tests.py settle out.jsonl "$rc" "${again[@]}"
+A file isn't bundled when needs_own_process in changed_lines_coverage.py says
+so (it bundles the coverage run the same way), which includes a file with a
+line starting "// Needs its own test process", or when it was added or changed
+since the --alone-since ref, as CI does for a pull request's test files, so a
+new file can't pass only because of another's state.
 
-write puts the bundles in test/_bundles/ (ignored by git), or in the folder
-under it that --dir names, and prints their paths. The files that aren't
-bundled are listed in solo.txt there,
-for a flutter test of their own. A file isn't bundled when needs_own_process in
-changed_lines_coverage.py says so (it bundles the coverage run the same way),
-which includes a file with a line starting "// Needs its own test process",
-or when it is given with --alone, as CI does for the files a pull request
-adds or changes, so a new file can't pass only because of another's state.
+    scripts/ci/bundle_tests.py                      every test file under test/
+    scripts/ci/bundle_tests.py test/ui/a_test.dart  just these files
 
-failed prints the bundled files to run again: a file with a failing test,
-and a file that never got to its own tearDownAll, because its bundle didn't
-load or stopped before or during it.
+With --json DIR NAME, as CI runs it, flutter test's reports go to
+DIR/NAME.jsonl (the bundled run, without the files that ran again),
+DIR/NAME-solo.jsonl (the files that are never bundled) and DIR/NAME-own.jsonl
+(the files that ran again) instead of the console, and the files that ran
+again are named in a CI warning.
 
-settle drops those files' results from the bundled run's JSON, so a summary
-of the run counts their own run instead, and exits 1 when a failure is left.
+Exits 0 when every test passed, in a bundle or on its own.
 """
 
 import argparse
+import glob
 import json
 import os
 import re
 import shutil
+import signal
+import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from changed_lines_coverage import needs_own_process  # noqa: E402
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUNDLES_DIR = 'test/_bundles'
-OUT_DIR = BUNDLES_DIR
 # A file that starts a local server and never sets up the test binding itself
 # (see _withoutTestHttp).
 LOCAL_SERVER = re.compile(r'HttpServer\.bind|shelf_io|\bio\.serve\(')
@@ -58,49 +58,86 @@ COMPLETE = ' (tearDownAll)'
 
 
 def main():
-    global OUT_DIR
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    parser.add_argument('--dir', default=BUNDLES_DIR,
-                        help=f'where the bundles go, {BUNDLES_DIR} or a folder in it, '
-                             'so runs at the same time keep apart')
-    sub = parser.add_subparsers(dest='command', required=True)
-    w = sub.add_parser('write', help='write the bundles and print what to run')
-    w.add_argument('--bundles', type=int, default=os.cpu_count() or 1,
-                   help='how many bundles to write (default: the CPU count)')
-    w.add_argument('--alone', action='append', default=[], metavar='FILE',
-                   help='a test file to run on its own rather than in a bundle')
-    w.add_argument('files', nargs='+', help='test files, relative to the repo root')
-    f = sub.add_parser('failed', help='print the bundled files to run again')
-    f.add_argument('jsonl', help="the bundled run's flutter test --reporter json output")
-    s = sub.add_parser('settle', help="drop the rerun files' results and gate the rest")
-    s.add_argument('jsonl')
-    s.add_argument('exit_code', type=int, help="the bundled run's exit code")
-    s.add_argument('files', nargs='*', help='the files that ran again on their own')
+    parser.add_argument('--alone-since', metavar='REF',
+                        help='run the test files added or changed since REF, committed or not, '
+                             'on their own')
+    parser.add_argument('--json', nargs=2, metavar=('DIR', 'NAME'),
+                        help='write the JSON reports to DIR/NAME*.jsonl, as CI does')
+    parser.add_argument('files', nargs='*', help='test files (default: every one under test/)')
     args = parser.parse_args()
-    OUT_DIR = os.path.normpath(args.dir).replace(os.sep, '/')
-    if OUT_DIR != BUNDLES_DIR and not OUT_DIR.startswith(BUNDLES_DIR + '/'):
-        sys.exit(f'--dir must be {BUNDLES_DIR} or a folder in it: {args.dir}')
+    for f in args.files:
+        if not os.path.isfile(f):
+            parser.error(f'No such file: {f}')
+    files = [os.path.relpath(os.path.abspath(f), ROOT).replace(os.sep, '/') for f in args.files]
+    reports = os.path.abspath(args.json[0]) if args.json else None
+    os.chdir(ROOT)
+    if not files:
+        found = (p.replace(os.sep, '/') for p in glob.glob('test/**/*_test.dart', recursive=True))
+        files = [f for f in found if not f.startswith(BUNDLES_DIR + '/')]
+    alone = set()
+    if args.alone_since:
+        for cmd in (['git', 'diff', '-z', '--name-only', '--diff-filter=AMR', args.alone_since],
+                    ['git', 'ls-files', '-z', '--others', '--exclude-standard']):
+            out = subprocess.check_output(cmd + ['--', 'test/*_test.dart'])
+            alone.update(os.fsdecode(f) for f in out.split(b'\0') if f)
 
-    if args.command == 'write':
-        write(args.files, args.bundles, args.alone)
-    elif args.command == 'failed':
-        again = failed_files(args.jsonl)
-        if again:
-            print('\n'.join(sorted(again)))
-    else:
-        sys.exit(settle(args.jsonl, args.exit_code, set(args.files)))
+    # A folder of this run's own, so runs at the same time in one checkout
+    # don't remove each other's bundles.
+    os.makedirs(BUNDLES_DIR, exist_ok=True)
+    work = tempfile.mkdtemp(prefix='run.', dir=BUNDLES_DIR).replace(os.sep, '/')
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    try:
+        sys.exit(run(files, alone, work, reports, args.json[1] if args.json else 'tests'))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
-def write(files, bundles, alone=()):
-    files = sorted({os.path.normpath(f).replace(os.sep, '/') for f in files})
-    alone = {os.path.normpath(f).replace(os.sep, '/') for f in alone}
+def run(files, alone, work, reports, name):
+    bundles, solo = write(files, alone, work)
+    quiet = reports is not None
+    reports = reports or work
+    report = f'{reports}/{name}.jsonl'
+    status = 0
+    code = flutter(list(bundles), report, quiet) if bundles else 0
+    if solo and flutter(solo, f'{reports}/{name}-solo.jsonl', quiet):
+        status = 1
+    if not bundles:
+        return status
+    tests = read_run(report)
+    again = failed_files(tests, bundles)
+    if again:
+        listed = sorted(again)
+        if quiet:
+            print(f'::warning title=Ran again on their own::{len(listed)} test file(s) failed '
+                  f'in a bundle: {" ".join(listed)}', flush=True)
+        else:
+            print(f'{len(listed)} test file(s) failed in a bundle, running them again on their own:',
+                  *(f'  {f}' for f in listed), sep='\n', file=sys.stderr)
+        if flutter(listed, f'{reports}/{name}-own.jsonl', quiet):
+            status = 1
+    return settle(report, tests, code, again, bundles) or status
+
+
+def flutter(files, report, quiet):
+    """Returns flutter test's exit code. The report is created first, so a run
+    that dies before reporting still leaves one."""
+    cmd = ['flutter', 'test', *files]
+    with open(report, 'w', encoding='utf-8') as out:
+        if quiet:
+            return subprocess.run(cmd + ['--reporter', 'json'], stdout=out).returncode
+    return subprocess.run(cmd + ['--file-reporter', f'json:{report}']).returncode
+
+
+def write(files, alone, work):
+    """Writes the bundles into work. Returns {bundle: its test files} and the
+    files that run on their own."""
+    files = sorted(set(files))
     for f in files:
         if not (f.startswith('test/') and f.endswith('_test.dart')):
             sys.exit(f'Not a test file under test/: {f}')
         if f.startswith(BUNDLES_DIR + '/'):
             sys.exit(f'Refusing to bundle a bundle: {f}')
-        if not os.path.isfile(f):
-            sys.exit(f'No such file: {f}')
 
     texts = {f: open(f, encoding='utf-8').read() for f in files}
     solo = [f for f in files if f in alone or needs_own_process(texts[f])]
@@ -108,11 +145,10 @@ def write(files, bundles, alone=()):
     binding = [f for f in bundled if BINDING.search(texts[f])]
     plain = [f for f in bundled if f not in binding]
 
-    shutil.rmtree(OUT_DIR, ignore_errors=True)
-    os.makedirs(OUT_DIR)
-    manifest = {}
-    # The bundles shared by file count, at least one for each kind there is.
-    count = max(1, min(bundles, len(bundled)))
+    bundles = {}
+    # Splits the bundles between plain and widget files by file count, with at
+    # least one for each kind there is.
+    count = max(1, min(os.cpu_count() or 1, len(bundled)))
     plain_count = min(len(plain), max(1, round(count * len(plain) / len(bundled)))) if plain else 0
     if binding and count > 1:
         plain_count = min(plain_count, count - 1)
@@ -122,23 +158,16 @@ def write(files, bundles, alone=()):
             # Every n_groups-th file, so each bundle gets a mix of folders
             # rather than one bundle getting all of a slow folder.
             group = group_files[n::n_groups]
-            path = f'{OUT_DIR}/{kind}_{n}_test.dart'
+            path = f'{work}/{kind}_{n}_test.dart'
             with open(path, 'w', encoding='utf-8') as out:
-                out.write(render(group, texts))
-            manifest[path] = group
-    with open(f'{OUT_DIR}/manifest.json', 'w', encoding='utf-8') as out:
-        json.dump(manifest, out, indent=1)
-    with open(f'{OUT_DIR}/solo.txt', 'w', encoding='utf-8') as out:
-        out.write(''.join(f + '\n' for f in solo))
-    if manifest:
-        print('\n'.join(manifest))
+                out.write(render(group, texts, work))
+            bundles[path] = group
+    return bundles, solo
 
 
-def render(group, texts):
+def render(group, texts, work):
     lines = [
         '// Written by scripts/ci/bundle_tests.py. Not committed.',
-        '// ignore_for_file: directives_ordering, library_prefixes, '
-        'invalid_use_of_visible_for_testing_member',
         "import 'dart:io';",
         '',
         "import 'package:flutter/foundation.dart';",
@@ -152,7 +181,7 @@ def render(group, texts):
         '',
     ]
     for i, f in enumerate(group):
-        lines.append(f"import '{os.path.relpath(f, OUT_DIR)}' as t{i};")
+        lines.append(f"import '{os.path.relpath(f, work)}' as t{i};")
     lines += [PRELUDE, 'void main() {', '  _keepDefaults();']
     for i, f in enumerate(group):
         lines += [
@@ -220,7 +249,7 @@ Future<void> _afterFile() async {
 
 
 def read_run(jsonl):
-    """Each test of the run: id -> [name, suite path, outcome], the outcome
+    """Each test of the run by id, as [name, suite path, outcome], the outcome
     being 'success', 'failure' or 'unfinished'."""
     suites, tests = {}, {}
     for line in open(jsonl, encoding='utf-8', errors='replace'):
@@ -248,69 +277,61 @@ def read_run(jsonl):
     return tests
 
 
-def bundle_of(suite, manifest):
-    return next((b for b in manifest if suite.endswith('/' + b) or suite == b), None)
-
-
-def owners(name, suite, manifest):
+def owners(name, suite, bundles):
     """The test files a test belongs to: its own file in a bundle, all of the
     bundle's files for the bundle's loading test, or None outside bundles."""
-    bundle = bundle_of(suite, manifest)
+    bundle = next((b for b in bundles if suite.endswith('/' + b) or suite == b), None)
     if bundle is None:
         return None
     first = name.split(' ', 1)[0]
-    return {first} if first in manifest[bundle] else set(manifest[bundle])
+    return {first} if first in bundles[bundle] else set(bundles[bundle])
 
 
-def failed_files(jsonl):
-    manifest = json.load(open(f'{OUT_DIR}/manifest.json', encoding='utf-8'))
+def failed_files(tests, bundles):
+    """The bundled files to run again: a file with a failing test, and a file
+    that never got to its own tearDownAll, because its bundle didn't load or
+    stopped before or during it."""
     again, complete = set(), set()
-    for name, suite, outcome in read_run(jsonl).values():
-        files = owners(name, suite, manifest)
+    for name, suite, outcome in tests.values():
+        files = owners(name, suite, bundles)
         if files is None:
             continue
         if outcome != 'success':
             again.update(files)
         elif name.endswith(COMPLETE) and name[:-len(COMPLETE)] in files:
             complete.add(name[:-len(COMPLETE)])
-    # A file that never finished its tearDownAll didn't run all its tests,
-    # whether its bundle failed to load, crashed or timed out.
-    for files in manifest.values():
+    for files in bundles.values():
         again.update(f for f in files if f not in complete)
     return again
 
 
-def settle(jsonl, exit_code, rerun):
-    manifest = json.load(open(f'{OUT_DIR}/manifest.json', encoding='utf-8'))
-    tests = read_run(jsonl)
-    drop = set()
-    for tid, (name, suite, _) in tests.items():
-        files = owners(name, suite, manifest)
-        if files is not None and files <= rerun:
-            drop.add(tid)
+def settle(report, tests, exit_code, again, bundles):
+    """Drops the results of the files that ran again from the bundled run's
+    report, so a summary of the run counts their own run instead. Returns 1
+    when a failure is left."""
+    drop = {tid for tid, (name, suite, _) in tests.items()
+            if (files := owners(name, suite, bundles)) is not None and files <= again}
     kept = []
-    for line in open(jsonl, encoding='utf-8', errors='replace'):
+    for line in open(report, encoding='utf-8', errors='replace'):
         if line.startswith('{'):
             try:
                 event = json.loads(line)
             except ValueError:
                 event = {}
-            tid = event.get('testID', (event.get('test') or {}).get('id'))
-            if tid in drop:
+            if event.get('testID', (event.get('test') or {}).get('id')) in drop:
                 continue
         kept.append(line)
-    with open(jsonl, 'w', encoding='utf-8') as out:
+    with open(report, 'w', encoding='utf-8') as out:
         out.writelines(kept)
 
     left = [name for tid, (name, _, outcome) in tests.items()
             if tid not in drop and outcome != 'success']
     for name in left:
-        print(f'Still failing: {name}')
-    # Every failing test or unfinished file in a bundle is run again, so a
+        print(f'Still failing: {name}', file=sys.stderr)
+    # Every failing test or unfinished file in a bundle runs again, so a
     # failing exit code is explained when something ran again. Otherwise (a
     # crash before any event, say) it still fails.
-    explained = bool(rerun)
-    return 1 if left or (exit_code and not explained) else 0
+    return 1 if left or (exit_code and not again) else 0
 
 
 if __name__ == '__main__':
