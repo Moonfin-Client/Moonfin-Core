@@ -1506,28 +1506,24 @@ class _FrostDetailContentState extends State<FrostDetailContent>
             },
             onUp: _toNavbar,
             onDown: _toActions,
-            builder: (context, focused) => AnimatedScale(
-              scale: focused ? 1.02 : 1,
+            builder: (context, focused) => AnimatedContainer(
               duration: _duration,
-              child: AnimatedContainer(
-                duration: _duration,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: focused ? _platter : Colors.transparent,
-                  borderRadius: AppRadius.circular(20),
-                ),
-                child: Text(
-                  overview,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: _ink(0.9),
-                    fontSize: 18,
-                    height: 1.44,
-                  ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
+              decoration: BoxDecoration(
+                color: focused ? _platter : Colors.transparent,
+                borderRadius: AppRadius.circular(20),
+              ),
+              child: Text(
+                overview,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: _ink(0.9),
+                  fontSize: 18,
+                  height: 1.44,
                 ),
               ),
             ),
