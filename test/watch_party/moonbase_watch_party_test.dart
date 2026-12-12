@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/watch_party/silo_watch_party_screen.dart';
@@ -216,6 +217,7 @@ class _Moonbase implements HttpClientAdapter {
                 },
           ],
         });
+      case ('POST', '/Rooms/r1/Stage'):
       case ('POST', '/Rooms/r1/Start'):
         return _json({'room': _room(phase: 'playing')});
       case ('POST', '/Rooms/r1/Leave'):
@@ -1088,6 +1090,29 @@ void main() {
         expect(player.calls, isNot(contains('rate')));
       },
     );
+
+    test('a pick while the room plays starts it for everyone', () async {
+      expect(await manager.create(), isTrue);
+      await _settle();
+      server.push([
+        {'type': 'snapshot', 'room': _room(phase: 'playing')},
+      ]);
+      await _settle();
+      final episode = AggregatedItem(
+        id: 'e2',
+        serverId: 's1',
+        rawData: const {'Id': 'e2', 'Type': 'Episode'},
+      );
+      expect(await manager.pick(episode), isTrue);
+      expect(
+        [
+          for (final r in server.requests)
+            if (r.uri.path.endsWith('/Stage') || r.uri.path.endsWith('/Start'))
+              r.uri.path.split('/').last,
+        ],
+        ['Stage', 'Start'],
+      );
+    });
 
     test('leaving tells the room, so the next member takes over', () async {
       expect(await manager.create(), isTrue);

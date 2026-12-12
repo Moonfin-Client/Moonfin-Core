@@ -17,6 +17,7 @@ import '../data/models/aggregated_item.dart';
 import '../data/services/media_server_client_factory.dart';
 import '../data/services/moonbase_endpoint.dart';
 import '../data/services/plugin_sync_service.dart' show pluginRequestOptions;
+import '../preference/user_preferences.dart';
 import '../ui/navigation/app_router.dart';
 import '../ui/navigation/destinations.dart';
 import '../ui/widgets/video_mini_player.dart';
@@ -159,6 +160,10 @@ class SiloWatchPartyManager extends ChangeNotifier {
   int? _startLeadMs;
   ({int calledAtMs, int fromMs})? _startTiming;
   bool _interceptorInstalled = false;
+  // The host's move to the next episode while it looks the episode up, so a
+  // second press or the end of the episode doesn't move the room twice. A
+  // stop, a pick or leaving the room drops it, so it can't undo them.
+  Object? _nextMove;
   Timer? _reportTimer;
   Duration? _reportEvery;
   StreamSubscription<bool>? _bufferingSub;
@@ -223,6 +228,14 @@ class SiloWatchPartyManager extends ChangeNotifier {
   SiloMediaServerClient? get activeSiloClient {
     final client = _activeClient;
     return client == null ? null : siloClientOf(client);
+  }
+
+  /// The host's Autoplay Next Episode setting. Read here, because the player
+  /// resets its own copy when it closes.
+  bool get _autoplayNextEpisode {
+    final getIt = GetIt.instance;
+    return !getIt.isRegistered<UserPreferences>() ||
+        getIt<UserPreferences>().get(UserPreferences.autoplayNextEpisode);
   }
 
   /// The signed-in user's server. Not the factory's newest client, which
@@ -324,6 +337,7 @@ class SiloWatchPartyManager extends ChangeNotifier {
   /// room. Anything else is the host's pick, so voting is switched off for
   /// it. Opens a room first when there is none.
   Future<bool> pick(AggregatedItem item) async {
+    _nextMove = null;
     final room = _room;
     if (room != null && room.isVoting) {
       if (item.type == 'Movie') {
@@ -332,6 +346,8 @@ class SiloWatchPartyManager extends ChangeNotifier {
       if (!await setVoting(false)) return false;
       return _stageOrVoteAgain(item.id);
     }
+    // While the room plays, the pick plays for everyone straight away.
+    if (room != null && room.isPlaying) return _playNow(item.id);
     return stage(item.id);
   }
 
@@ -349,12 +365,48 @@ class SiloWatchPartyManager extends ChangeNotifier {
   /// Host: when an episode finishes, stages the series' next one, so the
   /// host only has to start it.
   Future<void> _stageNextEpisode(String? contentId) async {
+    final next = await _nextEpisodeAfter(contentId);
+    final room = _room;
+    // Only while the lobby still holds the finished episode, and the host's
+    // Next isn't already moving the room on.
+    if (next == null ||
+        _nextMove != null ||
+        room == null ||
+        room.isPlaying ||
+        room.selectedContentId != contentId) {
+      return;
+    }
+    await stage(next);
+  }
+
+  /// Host, from the player's Next or the end of an episode: moves everyone
+  /// on to the series' next episode. A room the server just ended starts
+  /// again on it, so nobody is left in the lobby.
+  Future<void> _playNextEpisode(String? contentId) async {
+    if (_nextMove != null) return;
+    final move = _nextMove = Object();
+    try {
+      final next = await _nextEpisodeAfter(contentId);
+      if (next == null ||
+          _nextMove != move ||
+          _room?.selectedContentId != contentId) {
+        return;
+      }
+      await _playNow(next);
+    } finally {
+      if (_nextMove == move) _nextMove = null;
+    }
+  }
+
+  /// The id of the series' episode after [contentId], when the room plays an
+  /// episode that has one.
+  Future<String?> _nextEpisodeAfter(String? contentId) async {
     final client = _client;
-    if (contentId == null || client == null) return;
+    if (contentId == null || client == null) return null;
     try {
       final item = await selectedItem();
       final seriesId = item?['SeriesId'];
-      if (item?['Type'] != 'Episode' || seriesId is! String) return;
+      if (item?['Type'] != 'Episode' || seriesId is! String) return null;
       final episodes = [
         for (final e
             in (await client.itemsApi.getEpisodes(seriesId))['Items']
@@ -362,19 +414,18 @@ class SiloWatchPartyManager extends ChangeNotifier {
                 const [])
           if (e is Map<String, dynamic> && e['Id'] is String) e,
       ];
-      final next = nextEpisodeId(episodes, contentId);
-      if (next == null) return;
-      final room = _room;
-      // Only while the lobby still holds the finished episode.
-      if (room == null ||
-          room.isPlaying ||
-          room.selectedContentId != contentId) {
-        return;
-      }
-      await stage(next);
+      return nextEpisodeId(episodes, contentId);
     } catch (e) {
-      _logger.w('Watch Party: staging the next episode failed', error: e);
+      _logger.w('Watch Party: finding the next episode failed', error: e);
+      return null;
     }
+  }
+
+  /// Host: plays [contentId] for everyone from its start, in place of what
+  /// the room is playing.
+  Future<bool> _playNow(String contentId) {
+    _pendingResume = null;
+    return _hostAction((api, id, token) => api.playNow(id, token, contentId));
   }
 
   /// The episode after [currentId] in season and episode order, specials
@@ -574,6 +625,7 @@ class SiloWatchPartyManager extends ChangeNotifier {
 
   Future<bool> stopPlayback() async {
     _pendingResume = null;
+    _nextMove = null;
     // A stop of the host's own doesn't move on to the next episode.
     _hostStopping = true;
     final done = await _hostAction((api, id, token) => api.stop(id, token));
@@ -1418,7 +1470,12 @@ class SiloWatchPartyManager extends ChangeNotifier {
           next.isHost &&
           !next.isVoting &&
           next.selectedContentId == previous.selectedContentId) {
-        unawaited(_stageNextEpisode(previous.selectedContentId));
+        // With autoplay on, the room goes on as the host's player would.
+        unawaited(
+          _autoplayNextEpisode
+              ? _playNextEpisode(previous.selectedContentId)
+              : _stageNextEpisode(previous.selectedContentId),
+        );
       }
       _openedRevision = null;
       _stopFollowing();
@@ -1521,6 +1578,7 @@ class SiloWatchPartyManager extends ChangeNotifier {
 
   void _leaveRoom(String? reason) {
     if (_room == null && _channel == null) return;
+    _nextMove = null;
     _socketGeneration++;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
@@ -1717,6 +1775,12 @@ class SiloWatchPartyManager extends ChangeNotifier {
         return true;
       case TransportAction.next:
       case TransportAction.nextAsFinished:
+        // The host's Next moves everyone on. A guest's player stays with the
+        // room.
+        if (room.isHost) {
+          unawaited(_playNextEpisode(room.selectedContentId));
+        }
+        return true;
       case TransportAction.previous:
         // The room plays one item, and the host picks the next.
         return true;
