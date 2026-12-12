@@ -162,6 +162,7 @@ const SCREEN_BLOCKS={
     required:['logo'],
     root:'overlay',
     options:{backdrop:{scrim:TREE_SCRIMS,image:['backdrop','thumb','banner'],position:TREE_ALIGNS},dots:{style:['dots','bars']},arrows:{style:['edges','pair']}},
+    looks:['moonfin','makd','aya','banner'],
   },
 };
 // The limits on a tree, the same as screen_layout.dart's.
@@ -770,6 +771,10 @@ function treeErrors(tree,blocks,where){
     if(!isObj(n)){ e.push(`${at} must be a block id or an object`); return null; }
     whole(n,'flex',1,12,at);
     if('align' in n) notOneOf(n.align,TREE_ALIGNS,`${at}.align`);
+    if('look' in n){
+      if(depth!==1||!blocks.looks) e.push(`${at}.look only applies to the top box of a media bar tree`);
+      else notOneOf(n.look,blocks.looks,`${at}.look`);
+    }
     if('block' in n){
       if('type' in n){ e.push(`${at} has both a block and a type`); return null; }
       if(typeof n.block!=='string'||!blocks.ids.includes(n.block)){ e.push(`${at}.block "${n.block}" is not a block this screen has`); return null; }

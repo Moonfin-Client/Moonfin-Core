@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:moonfin/ui/widgets/top_toolbar.dart';
@@ -53,6 +54,7 @@ import 'home_row_spacing.dart';
 import 'navigation_layout.dart';
 import 'mediabar/bookshelf_layout.dart';
 import 'mediabar/aya_media_bar.dart';
+import 'mediabar/banner_media_bar.dart';
 import 'mediabar/gallery_coverflow.dart';
 import 'mediabar/gallery_layout.dart';
 import 'mediabar/media_bar_nav_arrow.dart';
@@ -654,7 +656,9 @@ class _MediaBarState extends State<MediaBar>
     return DateTime.now().difference(failedAt) < _trailerFailureRetryDelay;
   }
 
-  bool _isMakdMode() => drawnMediaBarStyle(widget.prefs) == MediaBarStyle.makd;
+  bool _isMakdMode() =>
+      activeMediaBarLayout(widget.prefs) == null &&
+      drawnMediaBarStyle(widget.prefs) == MediaBarStyle.makd;
 
   void _prefetchAllInBackground(
     List<MediaBarSlideItem> items,
@@ -1901,28 +1905,16 @@ class _MediaBarState extends State<MediaBar>
     final isMobile = PlatformDetection.useMobileUi;
     final isTablet =
         isMobile && MediaQuery.of(context).size.shortestSide >= 600;
-    final hasLeftSidebar =
-        !isMobile &&
-        widget.prefs.get(UserPreferences.navbarPosition) == NavbarPosition.left;
-    final logoLeftInset = 40.0 + (hasLeftSidebar ? 88.0 : 0.0);
-    // A peeking row lifts the info card level with the arrows, so it keeps
-    // clear of them the way it does beside the sidebar.
-    final infoHorizontalInset = hasLeftSidebar || widget.rowPeek > 0
-        ? 72.0
-        : (PlatformDetection.isTV ? 25.0 : 24.0);
-    final navbarAtTop =
-        isMobile &&
-        (widget.prefs.get(UserPreferences.navbarPosition) ==
-            NavbarPosition.top);
-    final chrome = mobileChromeInsets(context, widget.prefs, widget.height);
-    final toolbarInset = navbarAtTop ? chrome.top : 0.0;
-    // Tabline's tabs start at the left edge and Atlas is a solid bar, so the
-    // logo moves below them instead of sharing the bar's row.
-    final logoBelowBar =
-        !isMobile &&
-        widget.prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top &&
-        widget.prefs.get(UserPreferences.topNavbarStyle) !=
-            TopNavbarStyle.classic;
+    final g = _MoonfinGeometry(
+      context,
+      widget.prefs,
+      widget.height,
+      widget.rowPeek,
+    );
+    final logoLeftInset = g.logoLeftInset;
+    final infoHorizontalInset = g.infoHorizontalInset;
+    final chrome = g.chrome;
+    final toolbarInset = g.toolbarInset;
 
     return MouseRegion(
       onEnter: (_) => _setPaused(true),
@@ -1973,9 +1965,7 @@ class _MediaBarState extends State<MediaBar>
                     ),
                   if (currentItem != null && (!isMobile || isTablet))
                     Positioned(
-                      top:
-                          MediaQuery.of(context).padding.top +
-                          (logoBelowBar ? TopToolbar.heightFor(context) + 6 : 56),
+                      top: g.logoTop,
                       left: logoLeftInset,
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 300),
@@ -2099,6 +2089,7 @@ class _MediaBarState extends State<MediaBar>
     final isMobile = PlatformDetection.useMobileUi;
     final phone = isMobile && MediaQuery.sizeOf(context).shortestSide < 600;
     final placed = {for (final block in tree.blocks) block.id: block};
+    final makd = tree.look == 'makd' ? _makdMetrics(context) : null;
 
     final buttons = item == null || !placed.containsKey('buttons')
         ? const <MakdButton>[]
@@ -2133,7 +2124,12 @@ class _MediaBarState extends State<MediaBar>
     // A block keeps its own height, so the overlay can still place it up and
     // down, and sits across its space the way its align says.
     Widget hug(String id, Widget child, {double fallback = -1}) => Align(
-      alignment: AlignmentDirectional(alignX(id, fallback: fallback), 0),
+      alignment: AlignmentDirectional(
+        makd == null
+            ? alignX(id, fallback: fallback)
+            : (makd.touchPortrait ? 0 : -1),
+        0,
+      ),
       heightFactor: 1,
       child: child,
     );
@@ -2154,7 +2150,7 @@ class _MediaBarState extends State<MediaBar>
     // A block that changes with the slide crossfades to the next one.
     Widget perSlide(String id, Widget child) => stepAside(
       AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
+        duration: Duration(milliseconds: makd == null ? 300 : 500),
         layoutBuilder: (current, previous) => Stack(
           alignment: AlignmentDirectional.topStart,
           children: [...previous, ?current],
@@ -2320,10 +2316,349 @@ class _MediaBarState extends State<MediaBar>
         ),
     };
 
+    Widget Function(Widget) card = (child) => stepAside(
+      layoutCard(
+        child,
+        color: overlayColor.withValues(
+          alpha: ((kIsWeb ? 1.0 : 0.75) * overlayOpacity).clamp(0.0, 1.0),
+        ),
+      ),
+    );
+    double Function(LayoutNode, LayoutNode)? spacing;
+    Widget Function(LayoutNode, Widget)? place;
+    Widget? wholeArt;
+    Map<String, Widget> Function(MediaBarSlideItem slide)? ayaPieces;
+    final banner = tree.look == 'banner';
+    final wholeBackdrop = root.children.contains(placed['backdrop']);
+    var lookTop = 0.0;
+    if (tree.look == 'moonfin') {
+      final g = _MoonfinGeometry(
+        context,
+        widget.prefs,
+        widget.height,
+        widget.rowPeek,
+      );
+      lookTop = g.toolbarInset;
+      if (item != null) {
+        if (blocks['logo'] case final logo? when phone) {
+          blocks['logo'] = Padding(
+            padding: const EdgeInsets.only(left: 16),
+            child: logo,
+          );
+        }
+        // On a phone the label opens the info card, with no room to spare.
+        if (item.newRelease case final release? when phone) {
+          blocks['release'] = perSlide(
+            'release',
+            MediaBarNewReleaseLine(release: release, showMessage: false),
+          );
+        }
+        blocks['overview'] = perSlide('overview', _SlideOverview(item: item));
+      }
+      if (blocks['dots'] case final dots?) {
+        blocks['dots'] = Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: dots,
+        );
+      }
+      if (showArrows && !pairArrows) {
+        blocks['arrows'] = Stack(
+          children: _buildNavArrows(
+            context,
+            items.length,
+            leftInset: _sidebarInset,
+          ),
+        );
+      }
+      spacing = (before, after) => switch ((
+        before is LayoutBlock ? before.id : null,
+        after is LayoutBlock ? after.id : null,
+      )) {
+        (_, 'ratings') || ('release', 'info') => 6,
+        _ => 8,
+      };
+      place = (child, built) {
+        final align = child.align ?? AlignmentDirectional.topStart;
+        return Positioned.fill(
+          child: Padding(
+            padding: align.y > 0
+                ? EdgeInsets.only(bottom: bottomInset)
+                : EdgeInsetsDirectional.only(
+                    start: g.logoLeftInset,
+                    end: g.logoLeftInset,
+                    top: align.y < 0 ? g.logoTop : 0,
+                  ),
+            child: Align(alignment: align, child: built),
+          ),
+        );
+      };
+      card = (child) => stepAside(
+        _SlideInfoCard(
+          compact: false,
+          overlayColor: overlayColor,
+          overlayOpacity: overlayOpacity,
+          leftInset: g.infoHorizontalInset,
+          rightInset: g.infoHorizontalInset,
+          child: child,
+        ),
+      );
+    } else if (makd case final m?) {
+      wholeArt = Stack(
+        fit: StackFit.expand,
+        children: _makdArt(
+          items,
+          m,
+          image: placed['backdrop']?.options['image'],
+          alignment: layoutPositionOf(
+            placed['backdrop'],
+          )?.resolve(Directionality.of(context)),
+        ),
+      );
+      if (wholeBackdrop) blocks['backdrop'] = wholeArt;
+      void put(String id, Widget? piece) {
+        if (piece == null) {
+          blocks.remove(id);
+        } else {
+          blocks[id] = perSlide(id, piece);
+        }
+      }
+
+      if (item != null) {
+        final pieces = MakdPieces(
+          item: item,
+          m: m,
+          ratings: widget.viewModel.ratingsFor(item.itemId),
+          enableAdditionalRatings: widget.prefs.get(
+            UserPreferences.mediaBarEnableAdditionalRatings,
+          ),
+          enabledRatings: widget.prefs.get(
+            UserPreferences.mediaBarEnabledRatings,
+          ),
+          use24Hour: widget.prefs.get(UserPreferences.use24HourClock),
+        );
+        put('logo', pieces.logo());
+        put('release', pieces.release());
+        final facts = pieces.facts(
+          context,
+          scores: !placed.containsKey('ratings'),
+        );
+        final genres = pieces.genres();
+        put(
+          'info',
+          facts == null && genres == null
+              ? null
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: m.gap,
+                  children: [?facts, ?genres],
+                ),
+        );
+        put('ratings', pieces.facts(context, rest: false));
+        put('overview', pieces.plot());
+        if (buttons.isNotEmpty) {
+          blocks['buttons'] = stepAside(
+            hug(
+              'buttons',
+              pieces.buttons(
+                isFavorite: _isMakdFavorite(item),
+                focused: ring,
+                onPressed: (button) =>
+                    _pressMakdButton(context, items, item, button),
+              ),
+            ),
+          );
+        }
+      }
+      if (items.length > 1) {
+        blocks['dots'] = stepAside(
+          MakdDots(count: items.length, current: _currentIndex, m: m),
+        );
+      }
+      if (showArrows && !pairArrows) {
+        blocks['arrows'] = stepAside(Stack(children: _makdArrows(items, m)));
+      }
+      spacing = (_, _) => m.gap;
+      // The text column and the dots sit where MakD's do, both centered on a
+      // phone held upright.
+      place = (child, built) {
+        final dots = child is LayoutBlock && child.id == 'dots';
+        final align = child.align ?? AlignmentDirectional.topStart;
+        final x = m.touchPortrait ? 0.0 : align.start;
+        return Positioned.fill(
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: m.touchPortrait || dots && align.start > 0
+                  ? 0
+                  : m.gutter + _sidebarInset,
+              end: m.touchPortrait ? 0 : (dots ? 0.03 * m.w : m.gutter),
+              top: align.y < 0 ? m.topInset + 0.05 * m.h : 0,
+              bottom: align.y > 0
+                  ? widget.height - (dots ? m.dotsBottom : m.contentBottom)
+                  : 0,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional(x, align.y),
+              child: dots
+                  ? built
+                  : SizedBox(
+                      width: m.contentWidth,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: m.maxContentHeight,
+                        ),
+                        child: built,
+                      ),
+                    ),
+            ),
+          ),
+        );
+      };
+    } else if (tree.look == 'aya') {
+      // Aya's frame draws the art, and each slide's logo and label crossfade
+      // with it.
+      if (wholeBackdrop) blocks.remove('backdrop');
+      blocks
+        ..remove('logo')
+        ..remove('release');
+      ayaPieces = (slide) => {
+        'logo': hug('logo', AyaMediaBar.logo(theme, slide)),
+        if (slide.newRelease case final release?)
+          'release': hug('release', AyaMediaBar.release(release)),
+      };
+      if (!PlatformDetection.useDesktopUi) {
+        blocks.remove('arrows');
+      } else if (showArrows && !pairArrows) {
+        blocks['arrows'] = Stack(
+          children: _buildNavArrows(context, items.length),
+        );
+      }
+      if (items.length > 1) {
+        blocks['dots'] = stepAside(
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: MediaBarIndicatorBars(
+              count: items.length,
+              current: _currentIndex,
+            ),
+          ),
+        );
+      }
+      spacing = (_, _) => AyaMediaBar.gap;
+      place = (child, built) => Positioned.fill(
+        child: Padding(
+          padding: child is LayoutBlock && child.id == 'dots'
+              ? AyaMediaBar.indicatorInsets
+              : AyaMediaBar.contentInsets,
+          child: LayoutBuilder(
+            builder: (context, box) => OverflowBox(
+              alignment: child.align ?? AlignmentDirectional.topStart,
+              minWidth: 0,
+              minHeight: 0,
+              maxWidth: math.max(box.maxWidth, AyaMediaBar.contentWidth),
+              child: built,
+            ),
+          ),
+        ),
+      );
+    } else if (banner) {
+      // Banner's art swaps with no crossfade, and its frame holds the tree.
+      final arrows = items.length > 1 && PlatformDetection.useDesktopUi;
+      wholeArt = Stack(
+        fit: StackFit.expand,
+        children: [if (item != null) ...BannerMediaBar.art(context, item)],
+      );
+      if (wholeBackdrop) blocks['backdrop'] = wholeArt;
+      void put(String id, Widget? piece) {
+        if (piece == null) {
+          blocks.remove(id);
+        } else {
+          blocks[id] = hug(id, piece);
+        }
+      }
+
+      if (item != null) {
+        // The banner carries the title already.
+        put(
+          'logo',
+          BannerMediaBar.bannerOf(item) == null
+              ? BannerMediaBar.logo(item)
+              : null,
+        );
+        put('release', switch (item.newRelease) {
+          final release? => BannerMediaBar.release(release),
+          null => null,
+        });
+        put('info', BannerMediaBar.meta(context, item));
+        put(
+          'ratings',
+          BannerMediaBar.ratings(
+            item,
+            widget.viewModel.ratingsFor(item.itemId),
+            widget.prefs,
+          ),
+        );
+      }
+      if (items.length > 1) {
+        blocks['dots'] = BannerDots(count: items.length, active: _currentIndex);
+      }
+      if (!arrows) {
+        blocks.remove('arrows');
+      } else if (!pairArrows) {
+        blocks['arrows'] = Stack(
+          children: mediaBarNavArrows(
+            context,
+            onPrevious: _currentIndex > 0
+                ? () => _goToPage(_currentIndex - 1)
+                : null,
+            onNext: () => _goToPage((_currentIndex + 1) % items.length),
+          ),
+        );
+      }
+      spacing = (_, after) => after is LayoutBlock && after.id == 'info'
+          ? BannerMediaBar.metaGap
+          : BannerMediaBar.gap;
+      place = (child, built) => Positioned.fill(
+        child: Padding(
+          padding: child is LayoutBlock && child.id == 'dots'
+              ? BannerMediaBar.dotsInsets
+              : BannerMediaBar.contentInsets(arrows: arrows),
+          child: Align(
+            alignment: child.align ?? AlignmentDirectional.topStart,
+            child: built,
+          ),
+        ),
+      );
+    }
+
+    LayoutTreeView view(Map<String, Widget> blocks) => LayoutTreeView(
+      root: root,
+      blocks: blocks,
+      fill: {'backdrop', if (!pairArrows) 'arrows'},
+      bleed: const {'backdrop', 'arrows'},
+      reportBounds: true,
+      rootInsets: EdgeInsets.only(
+        left: _sidebarInset + arrowRoom,
+        right: arrowRoom,
+        top: topInset,
+        bottom: bottomInset,
+      ),
+      card: card,
+      spacing: spacing,
+      place: place,
+    );
+    late final trailer = _buildVideoOverlays();
+
     return MouseRegion(
-      onEnter: (_) => _setPaused(true),
+      onEnter: (_) {
+        _setPaused(true);
+        if (makd != null) setState(() => _makdHovered = true);
+      },
       onHover: (_) => _setPaused(true),
-      onExit: (_) => _setPaused(false),
+      onExit: (_) {
+        _setPaused(false);
+        if (makd != null) setState(() => _makdHovered = false);
+      },
       child: Focus(
         focusNode: widget.focusNode,
         autofocus: widget.focusNode == null && PlatformDetection.useLeanbackUi,
@@ -2340,42 +2675,78 @@ class _MediaBarState extends State<MediaBar>
           onHorizontalDragEnd: isMobile
               ? (details) => _swipeSlides(details, items.length)
               : null,
-          child: SizedBox(
-            height: widget.height,
-            width: double.infinity,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (!placed.containsKey('backdrop')) backdrop(whole: true),
-                // The bar doesn't grow, so a tree too tall for it is cut off
-                // here rather than drawn over Home's rows.
-                ClipRect(
-                  child: LayoutTreeView(
-                    root: root,
-                    blocks: blocks,
-                    fill: {'backdrop', if (!pairArrows) 'arrows'},
-                    bleed: const {'backdrop', 'arrows'},
-                    reportBounds: true,
-                    rootInsets: EdgeInsets.only(
-                      left: _sidebarInset + arrowRoom,
-                      right: arrowRoom,
-                      top: topInset,
-                      bottom: bottomInset,
-                    ),
-                    card: (child) => stepAside(
-                      layoutCard(
-                        child,
-                        color: overlayColor.withValues(
-                          alpha: ((kIsWeb ? 1.0 : 0.75) * overlayOpacity)
-                              .clamp(0.0, 1.0),
-                        ),
-                      ),
-                    ),
-                  ),
+          child: switch (ayaPieces) {
+            final pieces? => AyaMediaBar(
+              items: items,
+              activeIndex: _currentIndex.clamp(0, items.length - 1),
+              height: widget.height,
+              padding: _ayaMediaBarInsets(),
+              focusExpansionEnabled: widget.prefs.get(
+                UserPreferences.cardFocusExpansion,
+              ),
+              trailerOverlay: trailer.isEmpty
+                  ? null
+                  : Stack(fit: StackFit.expand, children: trailer),
+              indicators: false,
+              image: placed['backdrop']?.options['image'],
+              content: (slide) => view({
+                for (final id in const {
+                  'backdrop',
+                  'info',
+                  'ratings',
+                  'overview',
+                  'buttons',
+                })
+                  id: ?blocks[id],
+                ...pieces(slide),
+              }),
+              // The dots and arrows hold still over the slides, as Aya's own
+              // do, and show over a poster too.
+              navArrows: [
+                Positioned.fill(
+                  child: view({
+                    for (final id in const {'dots', 'arrows'})
+                      id: ?blocks[id],
+                  }),
                 ),
               ],
             ),
-          ),
+            null when banner => Padding(
+              padding: BannerMediaBar.insets(
+                context,
+                widget.prefs,
+                widget.height,
+              ),
+              child: BannerFrame(
+                focused: _makdFocused,
+                height: widget.height,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (!placed.containsKey('backdrop')) wholeArt!,
+                    view(blocks),
+                  ],
+                ),
+              ),
+            ),
+            null => Padding(
+              padding: EdgeInsets.only(top: lookTop),
+              child: SizedBox(
+                height: widget.height - lookTop,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (!placed.containsKey('backdrop'))
+                      wholeArt ?? backdrop(whole: true),
+                    // The bar doesn't grow, so a tree too tall for it is cut
+                    // off here rather than drawn over Home's rows.
+                    ClipRect(child: view(blocks)),
+                  ],
+                ),
+              ),
+            ),
+          },
         ),
       ),
     );
@@ -2385,11 +2756,7 @@ class _MediaBarState extends State<MediaBar>
     BuildContext context,
     List<MediaBarSlideItem> items,
   ) {
-    final m = MakdMetrics(
-      Size(MediaQuery.sizeOf(context).width, widget.height),
-      rowPeek: widget.rowPeek,
-      topInset: mobileChromeInsets(context, widget.prefs, widget.height).top,
-    );
+    final m = _makdMetrics(context);
     final item = items.elementAtOrNull(_currentIndex);
     final buttons = item == null ? const <MakdButton>[] : makdButtonsFor(item);
     final ring = _makdRing(buttons);
@@ -2434,30 +2801,7 @@ class _MediaBarState extends State<MediaBar>
             child: Stack(
               fit: StackFit.expand,
               children: [
-                // A trailer plays full screen, with the art, the wash and the
-                // text all stepped aside.
-                AnimatedOpacity(
-                  opacity: _trailerVideoShown ? 0 : 1,
-                  duration: const Duration(milliseconds: 250),
-                  child: _BackdropLayer(
-                    items: items,
-                    currentIndex: _currentIndex,
-                    alignment: const Alignment(0, -0.6),
-                    crossfade: const Duration(milliseconds: 500),
-                    zoomDuration: const Duration(seconds: 12),
-                    decorate: (image) => MakdSlideIn(blur: !m.tv, child: image),
-                  ),
-                ),
-                ..._buildVideoOverlays(),
-                AnimatedOpacity(
-                  opacity: _isTrailerPlaying ? 0 : 1,
-                  duration: const Duration(milliseconds: 250),
-                  child: MakdWash(
-                    flat: m.touchPortrait,
-                    color: _mediaBarOverlayColor(),
-                    opacity: _mediaBarOverlayOpacity(),
-                  ),
-                ),
+                ..._makdArt(items, m),
                 if (item != null)
                   Positioned(
                     left: m.touchPortrait
@@ -2515,16 +2859,7 @@ class _MediaBarState extends State<MediaBar>
                           child: dots,
                         ),
                 if (items.length > 1 && !_isTrailerPlaying)
-                  ...makdArrows(
-                    m,
-                    visible:
-                        !m.touchPortrait &&
-                        (PlatformDetection.isTV ? _makdFocused : _makdHovered),
-                    onPrevious: () => _goToPage(
-                      (_currentIndex - 1 + items.length) % items.length,
-                    ),
-                    onNext: () => _goToPage((_currentIndex + 1) % items.length),
-                  ),
+                  ..._makdArrows(items, m),
               ],
             ),
           ),
@@ -2532,6 +2867,56 @@ class _MediaBarState extends State<MediaBar>
       ),
     );
   }
+
+  MakdMetrics _makdMetrics(BuildContext context) => MakdMetrics(
+    Size(MediaQuery.sizeOf(context).width, widget.height),
+    rowPeek: widget.rowPeek,
+    topInset: mobileChromeInsets(context, widget.prefs, widget.height).top,
+  );
+
+  /// MakD's art and wash. A trailer plays full screen, with the art, the wash
+  /// and the text all stepped aside.
+  List<Widget> _makdArt(
+    List<MediaBarSlideItem> items,
+    MakdMetrics m, {
+    String? image,
+    Alignment? alignment,
+  }) => [
+    AnimatedOpacity(
+      opacity: _trailerVideoShown ? 0 : 1,
+      duration: const Duration(milliseconds: 250),
+      child: _BackdropLayer(
+        items: items,
+        currentIndex: _currentIndex,
+        image: image,
+        alignment: alignment ?? const Alignment(0, -0.6),
+        crossfade: const Duration(milliseconds: 500),
+        zoomDuration: const Duration(seconds: 12),
+        decorate: (image) => MakdSlideIn(blur: !m.tv, child: image),
+      ),
+    ),
+    ..._buildVideoOverlays(),
+    AnimatedOpacity(
+      opacity: _isTrailerPlaying ? 0 : 1,
+      duration: const Duration(milliseconds: 250),
+      child: MakdWash(
+        flat: m.touchPortrait,
+        color: _mediaBarOverlayColor(),
+        opacity: _mediaBarOverlayOpacity(),
+      ),
+    ),
+  ];
+
+  List<Widget> _makdArrows(List<MediaBarSlideItem> items, MakdMetrics m) =>
+      makdArrows(
+        m,
+        visible:
+            !m.touchPortrait &&
+            (PlatformDetection.isTV ? _makdFocused : _makdHovered),
+        onPrevious: () =>
+            _goToPage((_currentIndex - 1 + items.length) % items.length),
+        onNext: () => _goToPage((_currentIndex + 1) % items.length),
+      );
 
   bool _isMakdFavorite(MediaBarSlideItem item) =>
       _makdFavorites[item.itemId] ?? item.isFavorite;
@@ -3317,6 +3702,54 @@ class _KenBurnsImageState extends State<_KenBurnsImage>
   }
 }
 
+/// Where the Moonfin bar puts its pieces. The bar and its look both read it.
+class _MoonfinGeometry {
+  factory _MoonfinGeometry(
+    BuildContext context,
+    UserPreferences prefs,
+    double height,
+    double rowPeek,
+  ) {
+    final isMobile = PlatformDetection.useMobileUi;
+    final navbar = prefs.get(UserPreferences.navbarPosition);
+    final hasLeftSidebar = !isMobile && navbar == NavbarPosition.left;
+    final chrome = mobileChromeInsets(context, prefs, height);
+    // Tabline's tabs start at the left edge and Atlas is a solid bar, so the
+    // logo moves below them instead of sharing the bar's row.
+    final logoBelowBar =
+        !isMobile &&
+        navbar == NavbarPosition.top &&
+        prefs.get(UserPreferences.topNavbarStyle) != TopNavbarStyle.classic;
+    return _MoonfinGeometry._(
+      chrome: chrome,
+      toolbarInset: isMobile && navbar == NavbarPosition.top ? chrome.top : 0,
+      logoLeftInset: 40.0 + (hasLeftSidebar ? 88.0 : 0.0),
+      logoTop:
+          MediaQuery.of(context).padding.top +
+          (logoBelowBar ? TopToolbar.heightFor(context) + 6 : 56),
+      // A peeking row lifts the info card level with the arrows, so it keeps
+      // clear of them the way it does beside the sidebar.
+      infoHorizontalInset: hasLeftSidebar || rowPeek > 0
+          ? 72.0
+          : (PlatformDetection.isTV ? 25.0 : 24.0),
+    );
+  }
+
+  const _MoonfinGeometry._({
+    required this.chrome,
+    required this.toolbarInset,
+    required this.logoLeftInset,
+    required this.logoTop,
+    required this.infoHorizontalInset,
+  });
+
+  final EdgeInsets chrome;
+  final double toolbarInset;
+  final double logoLeftInset;
+  final double logoTop;
+  final double infoHorizontalInset;
+}
+
 class _SlideInfo extends StatelessWidget {
   final MediaBarSlideItem item;
   final RatingsRow? ratings;
@@ -3341,8 +3774,84 @@ class _SlideInfo extends StatelessWidget {
   });
 
   @override
+  Widget build(BuildContext context) => _SlideInfoCard(
+    compact: compact,
+    overlayColor: overlayColor,
+    overlayOpacity: overlayOpacity,
+    leftInset: leftInset,
+    rightInset: rightInset,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showRelease && !compact)
+          if (item.newRelease case final release?) ...[
+            MediaBarNewReleaseLine(release: release, showMessage: false),
+            const SizedBox(height: 6),
+          ],
+        _MetadataRow(item: item),
+        if (!compact && ratings != null) ...[
+          const SizedBox(height: 6),
+          ratings!,
+        ],
+        if (!compact) ...[
+          const SizedBox(height: 8),
+          _SlideOverview(item: item),
+        ],
+      ],
+    ),
+  );
+}
+
+/// Moonfin's plot, a set height so the card holds still between slides.
+class _SlideOverview extends StatelessWidget {
+  const _SlideOverview({required this.item});
+
+  final MediaBarSlideItem item;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isMobile = PlatformDetection.useMobileUi;
+    final style = isMobile
+        ? theme.textTheme.bodySmall
+        : theme.textTheme.bodyMedium;
+    final lines = isMobile ? 2 : 3;
+    return SizedBox(
+      height: (style?.fontSize ?? 14) * 1.4 * lines,
+      child: Text(
+        cleanOverview(item.overview),
+        style: style?.copyWith(
+          color: AppColorScheme.onSurface.withValues(alpha: 0.9),
+          shadows: _textShadows,
+        ),
+        maxLines: lines,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+}
+
+/// Moonfin's info card around [child].
+class _SlideInfoCard extends StatelessWidget {
+  const _SlideInfoCard({
+    required this.child,
+    required this.compact,
+    required this.overlayColor,
+    required this.overlayOpacity,
+    required this.leftInset,
+    required this.rightInset,
+  });
+
+  final Widget child;
+  final bool compact;
+  final Color overlayColor;
+  final double overlayOpacity;
+  final double leftInset;
+  final double rightInset;
+
+  @override
+  Widget build(BuildContext context) {
     final isMobile = PlatformDetection.useMobileUi;
     final cardAlpha = (kIsWeb ? 1.0 : 0.75) * overlayOpacity;
     final glass = AppColorScheme.isGlass;
@@ -3359,49 +3868,7 @@ class _SlideInfo extends StatelessWidget {
                 ThemeRegistry.active.borders.cardBorder,
               ),
             ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (showRelease && !compact)
-            if (item.newRelease case final release?) ...[
-              MediaBarNewReleaseLine(release: release, showMessage: false),
-              const SizedBox(height: 6),
-            ],
-          _MetadataRow(item: item),
-          if (!compact && ratings != null) ...[
-            const SizedBox(height: 6),
-            ratings!,
-          ],
-          if (!compact) ...[
-            const SizedBox(height: 8),
-            SizedBox(
-              height:
-                  ((isMobile
-                          ? theme.textTheme.bodySmall?.fontSize
-                          : theme.textTheme.bodyMedium?.fontSize) ??
-                      14) *
-                  1.4 *
-                  (isMobile ? 2 : 3),
-              child: Text(
-                cleanOverview(item.overview),
-                style:
-                    (isMobile
-                            ? theme.textTheme.bodySmall
-                            : theme.textTheme.bodyMedium)
-                        ?.copyWith(
-                          color: AppColorScheme.onSurface.withValues(
-                            alpha: 0.9,
-                          ),
-                          shadows: _textShadows,
-                        ),
-                maxLines: isMobile ? 2 : 3,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ],
-      ),
+      child: child,
     );
 
     return Padding(

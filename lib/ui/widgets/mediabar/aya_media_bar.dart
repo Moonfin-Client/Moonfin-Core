@@ -53,6 +53,16 @@ class AyaMediaBar extends StatefulWidget {
   final List<Widget> navArrows;
   final ValueChanged<String?>? onAmbientArtworkChanged;
 
+  /// Draws each slide's content in place of the logo and label, for a
+  /// theme's tree with the Aya look.
+  final Widget Function(MediaBarSlideItem item)? content;
+
+  /// Whether the frame draws its own slide bars.
+  final bool indicators;
+
+  /// The art each slide shows in place of its backdrop, as `artUrl` names it.
+  final String? image;
+
   const AyaMediaBar({
     super.key,
     required this.items,
@@ -63,7 +73,87 @@ class AyaMediaBar extends StatefulWidget {
     this.trailerOverlay,
     this.navArrows = const <Widget>[],
     this.onAmbientArtworkChanged,
+    this.content,
+    this.indicators = true,
+    this.image,
   });
+
+  /// The slide's logo, or its title when it has none.
+  static Widget logo(ThemeData theme, MediaBarSlideItem item) {
+    final logoUrl = item.logoUrl;
+
+    if (logoUrl == null || logoUrl.isEmpty) {
+      return _title(theme, item.title);
+    }
+
+    return SizedBox(
+      width: _logoWidth,
+      height: _logoHeight,
+      child: OfflineAwareImage(
+        imageUrl: logoUrl,
+        fit: BoxFit.contain,
+        alignment: Alignment.topLeft,
+        fadeInDuration: Duration.zero,
+        errorWidget: (_, _, _) => _title(theme, item.title),
+      ),
+    );
+  }
+
+  static Widget _title(ThemeData theme, String title) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _titleMaxWidth),
+      child: Text(
+        title,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.headlineLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.5,
+          height: 1.0,
+          color: AppColorScheme.onSurface,
+          shadows: [
+            Shadow(
+              color: AppColorScheme.scrim.withValues(
+                alpha: _titleShadowOpacity,
+              ),
+              blurRadius: _titleShadowBlurRadius,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static Widget release(MediaBarNewReleaseInfo release) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: _titleMaxWidth),
+    child: MediaBarNewReleaseLine(
+      release: release,
+      showMessage: !PlatformDetection.useMobileUi,
+    ),
+  );
+
+  /// The space between the logo and the label under it.
+  static const gap = 8.0;
+
+  /// The widest the logo or title gets. On a narrow frame they run past its
+  /// edge and are cut off there.
+  static const contentWidth = _titleMaxWidth;
+
+  /// Where the logo sits in the frame.
+  static const contentInsets = EdgeInsets.fromLTRB(
+    _contentLeftPadding,
+    _contentTopPadding,
+    _contentLeftPadding,
+    _contentTopPadding,
+  );
+
+  /// The slide bars, [_indicatorTopInset] down and in from the right edge.
+  static const indicatorInsets = EdgeInsets.fromLTRB(
+    _indicatorRightInset,
+    _indicatorTopInset,
+    _indicatorRightInset,
+    _indicatorTopInset,
+  );
 
   @override
   State<AyaMediaBar> createState() => _AyaMediaBarState();
@@ -191,7 +281,9 @@ class _AyaMediaBarState extends State<AyaMediaBar> {
       return item.posterUrl;
     }
 
-    return item.backdropUrl;
+    return widget.image == null
+        ? item.backdropUrl
+        : item.artUrl(image: widget.image);
   }
 
   @override
@@ -274,7 +366,8 @@ class _AyaMediaBarState extends State<AyaMediaBar> {
                     children: [
                       _buildAnimatedSlide(context, theme, item),
                       if (widget.trailerOverlay != null) widget.trailerOverlay!,
-                      if (widget.items.length > 1) _buildIndicators(),
+                      if (widget.indicators && widget.items.length > 1)
+                        _buildIndicators(),
                       ...widget.navArrows,
                     ],
                   ),
@@ -324,7 +417,8 @@ class _AyaMediaBarState extends State<AyaMediaBar> {
       transitionDuration: AyaMediaBar._slideTransitionDuration,
       slideScaleBegin: AyaMediaBar._slideScaleBegin,
       contentBuilder: (slideItem) {
-        return _buildContent(theme, slideItem);
+        return widget.content?.call(slideItem) ??
+            _buildContent(theme, slideItem);
       },
     );
   }
@@ -340,68 +434,15 @@ class _AyaMediaBarState extends State<AyaMediaBar> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildLogoOrTitle(theme, item),
+              AyaMediaBar.logo(theme, item),
               if (item.newRelease case final release?) ...[
-                const SizedBox(height: 8),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: AyaMediaBar._titleMaxWidth,
-                  ),
-                  child: MediaBarNewReleaseLine(
-                    release: release,
-                    showMessage: !PlatformDetection.useMobileUi,
-                  ),
-                ),
+                const SizedBox(height: AyaMediaBar.gap),
+                AyaMediaBar.release(release),
               ],
             ],
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildLogoOrTitle(ThemeData theme, MediaBarSlideItem item) {
-    final logoUrl = item.logoUrl;
-
-    if (logoUrl == null || logoUrl.isEmpty) {
-      return _buildTitle(theme, item.title);
-    }
-
-    return SizedBox(
-      width: AyaMediaBar._logoWidth,
-      height: AyaMediaBar._logoHeight,
-      child: OfflineAwareImage(
-        imageUrl: logoUrl,
-        fit: BoxFit.contain,
-        alignment: Alignment.topLeft,
-        fadeInDuration: Duration.zero,
-        errorWidget: (_, _, _) => _buildTitle(theme, item.title),
-      ),
-    );
-  }
-
-  Widget _buildTitle(ThemeData theme, String title) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: AyaMediaBar._titleMaxWidth),
-      child: Text(
-        title,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: theme.textTheme.headlineLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.5,
-          height: 1.0,
-          color: AppColorScheme.onSurface,
-          shadows: [
-            Shadow(
-              color: AppColorScheme.scrim.withValues(
-                alpha: AyaMediaBar._titleShadowOpacity,
-              ),
-              blurRadius: AyaMediaBar._titleShadowBlurRadius,
-            ),
-          ],
-        ),
-      ),
     );
   }
 

@@ -5472,7 +5472,9 @@ class HomeRowListState extends State<HomeRowList>
                                               _screensaverVisible.value;
 
                                           final bar = RepaintBoundary(
-                                            child: bannerMode
+                                            child: bannerMode &&
+                                                    activeMediaBarLayout(prefs) ==
+                                                        null
                                               ? BannerMediaBar(
                                                   viewModel: widget.mediaBarViewModel!,
                                                   prefs: prefs,

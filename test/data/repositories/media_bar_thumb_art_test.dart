@@ -23,7 +23,7 @@ void main() {
     return GetIt.instance.reset();
   });
 
-  Future<List<String>> slideIds({required bool themed}) async {
+  Future<List<String>> slideIds({required bool themed, String? look}) async {
     SharedPreferences.setMockInitialValues({});
     final store = PreferenceStore();
     await store.init();
@@ -41,6 +41,7 @@ void main() {
           'mediaBar': {
             'global': {
               'type': 'overlay',
+              'look': ?look,
               'children': ['backdrop', 'logo'],
             },
           },
@@ -119,5 +120,9 @@ void main() {
 
   test('the picked style keeps needing a backdrop', () async {
     expect(await slideIds(themed: false), ['backdrop']);
+  });
+
+  test('a look bar takes the same titles as its built-in bar', () async {
+    expect(await slideIds(themed: true, look: 'makd'), ['backdrop']);
   });
 }

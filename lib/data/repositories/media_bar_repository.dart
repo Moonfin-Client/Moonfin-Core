@@ -443,7 +443,9 @@ class MediaBarRepository {
   /// rating, an unrated title stays off the bar too, as an outside one does.
   bool Function(Map<String, dynamic>) _usableFor(Set<String> excludedGenres) {
     final filter = activeParentalFilter;
-    final thumbs = activeMediaBarLayout(_prefs) != null;
+    final tree = activeMediaBarLayout(_prefs);
+    // A look draws its bar's art, so it takes the same titles that bar does.
+    final thumbs = tree != null && tree.look == null;
     return (item) =>
         _hasArt(item, thumbs: thumbs) &&
         !_isBoxSet(item) &&

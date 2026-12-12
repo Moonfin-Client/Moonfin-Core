@@ -50,8 +50,212 @@ class BannerMediaBar extends StatefulWidget {
     this.onNavigateLeft,
   });
 
+  /// The space between the slide's logo, label and scores.
+  static const gap = 8.0;
+
+  /// The space above the year and runtime line.
+  static const metaGap = 6.0;
+
+  /// Where the dots sit, 12 down and 16 in from the right edge.
+  static const dotsInsets = EdgeInsets.fromLTRB(16, 12, 16, 12);
+
+  /// Where the slide's text sits, clear of the previous arrow when there is
+  /// one.
+  static EdgeInsets contentInsets({required bool arrows}) =>
+      EdgeInsets.fromLTRB(arrows ? 72 : 20, 16, 20, 16);
+
+  static double _sideInset() => PlatformDetection.useMobileUi ? 16 : 24;
+
+  /// Room around the frame for the toolbar, the sidebar and the screen edges.
+  static EdgeInsets insets(
+    BuildContext context,
+    UserPreferences prefs,
+    double height,
+  ) {
+    final isMobile = PlatformDetection.useMobileUi;
+    // The left sidebar is drawn over the banner, so the banner starts past it.
+    final sidebarInset =
+        !isMobile &&
+            prefs.get(UserPreferences.navbarPosition) == NavbarPosition.left
+        ? 56.0
+        : 0.0;
+    return EdgeInsets.fromLTRB(
+      _sideInset() + sidebarInset,
+      mobileChromeInsets(context, prefs, height).top,
+      _sideInset(),
+      8,
+    );
+  }
+
+  /// The slide's banner, which carries its title. A phone's bar is about
+  /// 2:1, where a banner would be a thin strip, so it has none.
+  static String? bannerOf(MediaBarSlideItem item) =>
+      PlatformDetection.useMobileUi ? null : item.bannerUrl;
+
+  /// The slide's banner or backdrop, and the shade on the left under the
+  /// text.
+  static List<Widget> art(BuildContext context, MediaBarSlideItem item) => [
+    if (bannerOf(item) case final url?)
+      _banner(context, url, item)
+    else
+      _backdrop(context, item),
+    const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Color(0xE6000000), Color(0x00000000)],
+        ),
+      ),
+    ),
+  ];
+
+  static Widget _backdrop(BuildContext context, MediaBarSlideItem item) {
+    final url = item.backdropUrl;
+    if (url == null) {
+      return ColoredBox(color: AppColorScheme.surface);
+    }
+    return BoundedNetworkImage(
+      imageUrl: url,
+      memCacheWidth: MediaBar.backdropDecodeWidth(context),
+      errorBuilder: (_, _, _) => ColoredBox(color: AppColorScheme.surface),
+    );
+  }
+
+  /// The banner whole, since cropping it would cut the title painted into
+  /// it, over a blurred copy that fills whatever space its shape leaves.
+  static Widget _banner(
+    BuildContext context,
+    String url,
+    MediaBarSlideItem item,
+  ) => Stack(
+    fit: StackFit.expand,
+    children: [
+      BoundedNetworkImage(
+        imageUrl: url,
+        scale: 0.3,
+        minWidth: 320,
+        maxWidth: 640,
+        blurSigma: 24,
+      ),
+      BoundedNetworkImage(
+        imageUrl: url,
+        fit: BoxFit.contain,
+        minWidth: 640,
+        maxWidth: 1280,
+        errorBuilder: (_, _, _) => _backdrop(context, item),
+      ),
+    ],
+  );
+
+  static List<Shadow> get _shadows => [
+    Shadow(blurRadius: 10, color: AppColorScheme.scrim.withValues(alpha: 0.8)),
+  ];
+
+  static Widget logo(MediaBarSlideItem item) => item.logoUrl != null
+      ? Align(
+          alignment: Alignment.centerLeft,
+          child: SizedBox(
+            width: 240,
+            height: 56,
+            child: OfflineAwareImage(
+              imageUrl: item.logoUrl!,
+              fit: BoxFit.contain,
+              alignment: Alignment.centerLeft,
+              fadeInDuration: Duration.zero,
+              errorWidget: (_, _, _) =>
+                  MediaBarTitle(title: item.title, shadows: _shadows),
+            ),
+          ),
+        )
+      : MediaBarTitle(title: item.title, shadows: _shadows);
+
+  static Widget release(MediaBarNewReleaseInfo release) =>
+      MediaBarNewReleaseLine(
+        release: release,
+        showMessage: !PlatformDetection.useMobileUi,
+      );
+
+  /// The year, runtime and age rating, or null when the slide has none.
+  static Widget? meta(BuildContext context, MediaBarSlideItem item) {
+    final meta = <String>[
+      if (item.year != null) '${item.year}',
+      if (item.itemType != 'Series' && item.runtime != null)
+        _formatRuntime(item.runtime!),
+      if (item.officialRating != null) item.officialRating!,
+    ].join('  ·  ');
+    if (meta.isEmpty) return null;
+    return Text(
+      meta,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+        color: AppColorScheme.onSurface.withValues(alpha: 0.75),
+        fontWeight: FontWeight.w600,
+        shadows: _shadows,
+      ),
+    );
+  }
+
+  static RatingsRow? ratings(
+    MediaBarSlideItem item,
+    Map<String, double> ratings,
+    UserPreferences prefs,
+  ) => RatingsRow.forMediaBar(
+    item: item,
+    ratings: ratings,
+    prefs: prefs,
+    showLabels: false,
+    showBadges: false,
+  );
+
+  static String _formatRuntime(Duration d) {
+    final h = d.inHours;
+    final m = d.inMinutes.remainder(60);
+    return h > 0 ? '${h}h ${m}m' : '${m}m';
+  }
+
   @override
   State<BannerMediaBar> createState() => _BannerMediaBarState();
+}
+
+/// The Banner bar's rounded frame, ringed in the accent color while it has
+/// focus.
+class BannerFrame extends StatelessWidget {
+  final bool focused;
+  final double height;
+  final Widget child;
+
+  const BannerFrame({
+    super.key,
+    required this.focused,
+    required this.height,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: const Duration(milliseconds: 180),
+    decoration: BoxDecoration(
+      borderRadius: AppRadius.circular(16),
+      border: Border.all(
+        color: focused ? AppColorScheme.accent : Colors.transparent,
+        width: 2.5,
+      ),
+      boxShadow: focused
+          ? [
+              BoxShadow(
+                color: AppColorScheme.accent.withValues(alpha: 0.4),
+                blurRadius: 18,
+              ),
+            ]
+          : null,
+    ),
+    child: ClipRRect(
+      borderRadius: AppRadius.circular(14),
+      child: SizedBox(height: height, child: child),
+    ),
+  );
 }
 
 class _BannerMediaBarState extends State<BannerMediaBar> {
@@ -289,27 +493,12 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
     final index = _index.clamp(0, items.length - 1);
     final item = items[index];
 
-    final isMobile = PlatformDetection.useMobileUi;
-    // A phone's bar is about 2:1, where a banner would be a thin strip.
-    final bannerUrl = isMobile ? null : item.bannerUrl;
-    final navbarPosition = widget.prefs.get(UserPreferences.navbarPosition);
-    final topInset = mobileChromeInsets(
-      context,
-      widget.prefs,
-      widget.height,
-    ).top;
-    // The left sidebar is drawn over the banner, so the banner starts past it.
-    final sidebarInset =
-        !isMobile && navbarPosition == NavbarPosition.left ? 56.0 : 0.0;
+    final bannerUrl = BannerMediaBar.bannerOf(item);
     final showArrows = items.length > 1 && PlatformDetection.useDesktopUi;
+    final content = BannerMediaBar.contentInsets(arrows: showArrows);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        _sideInset + sidebarInset,
-        topInset,
-        _sideInset,
-        8,
-      ),
+      padding: BannerMediaBar.insets(context, widget.prefs, widget.height),
       child: Focus(
         focusNode: widget.focusNode,
         autofocus: widget.focusNode == null && PlatformDetection.useLeanbackUi,
@@ -321,86 +510,49 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
           if (PlatformDetection.isTV) _startAutoAdvance();
         },
         onKeyEvent: (node, event) => _handleKey(event, item),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.circular(16),
-            border: Border.all(
-              color: _focused
-                  ? AppColorScheme.accent
-                  : Colors.transparent,
-              width: 2.5,
-            ),
-            boxShadow: _focused
-                ? [
-                    BoxShadow(
-                      color: AppColorScheme.accent.withValues(alpha: 0.4),
-                      blurRadius: 18,
-                    ),
-                  ]
+        child: BannerFrame(
+          focused: _focused,
+          height: widget.height,
+          child: GestureDetector(
+            onTap: () => widget.onOpen(item),
+            onHorizontalDragEnd: items.length > 1
+                ? (details) {
+                    final v = details.primaryVelocity ?? 0;
+                    if (v < -300) {
+                      _setIndex(_index + 1);
+                    } else if (v > 300) {
+                      _setIndex(_index == 0 ? items.length - 1 : _index - 1);
+                    }
+                  }
                 : null,
-          ),
-          child: ClipRRect(
-            borderRadius: AppRadius.circular(14),
-            child: SizedBox(
-              height: widget.height,
-              child: GestureDetector(
-                onTap: () => widget.onOpen(item),
-                onHorizontalDragEnd: items.length > 1
-                    ? (details) {
-                        final v = details.primaryVelocity ?? 0;
-                        if (v < -300) {
-                          _setIndex(_index + 1);
-                        } else if (v > 300) {
-                          _setIndex(_index == 0 ? items.length - 1 : _index - 1);
-                        }
-                      }
-                    : null,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (bannerUrl != null)
-                      _banner(bannerUrl, item)
-                    else
-                      _backdrop(item),
-                    const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          colors: [Color(0xE6000000), Color(0x00000000)],
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      // Leaves room for the previous arrow.
-                      left: showArrows ? 72 : 20,
-                      right: 20,
-                      bottom: 16,
-                      child: _content(
-                        context,
-                        item,
-                        // The banner carries the title already.
-                        showTitle: bannerUrl == null,
-                      ),
-                    ),
-                    if (items.length > 1)
-                      Positioned(
-                        top: 12,
-                        right: 16,
-                        child: _Dots(count: items.length, active: index),
-                      ),
-                    if (showArrows)
-                      ...mediaBarNavArrows(
-                        context,
-                        onPrevious: index > 0
-                            ? () => _setIndex(index - 1)
-                            : null,
-                        onNext: () => _setIndex(index + 1),
-                      ),
-                  ],
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ...BannerMediaBar.art(context, item),
+                Positioned(
+                  left: content.left,
+                  right: content.right,
+                  bottom: content.bottom,
+                  child: _content(
+                    context,
+                    item,
+                    // The banner carries the title already.
+                    showTitle: bannerUrl == null,
+                  ),
                 ),
-              ),
+                if (items.length > 1)
+                  Positioned(
+                    top: BannerMediaBar.dotsInsets.top,
+                    right: BannerMediaBar.dotsInsets.right,
+                    child: BannerDots(count: items.length, active: index),
+                  ),
+                if (showArrows)
+                  ...mediaBarNavArrows(
+                    context,
+                    onPrevious: index > 0 ? () => _setIndex(index - 1) : null,
+                    onNext: () => _setIndex(index + 1),
+                  ),
+              ],
             ),
           ),
         ),
@@ -408,130 +560,49 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
     );
   }
 
-  double get _sideInset => PlatformDetection.useMobileUi ? 16 : 24;
-
-  Widget _backdrop(MediaBarSlideItem item) {
-    final url = item.backdropUrl;
-    if (url == null) {
-      return ColoredBox(color: AppColorScheme.surface);
-    }
-    return BoundedNetworkImage(
-      imageUrl: url,
-      memCacheWidth: MediaBar.backdropDecodeWidth(context),
-      errorBuilder: (_, _, _) => ColoredBox(color: AppColorScheme.surface),
-    );
-  }
-
-  /// The banner whole, since cropping it would cut the title painted into
-  /// it, over a blurred copy that fills whatever space its shape leaves.
-  Widget _banner(String url, MediaBarSlideItem item) => Stack(
-    fit: StackFit.expand,
-    children: [
-      BoundedNetworkImage(
-        imageUrl: url,
-        scale: 0.3,
-        minWidth: 320,
-        maxWidth: 640,
-        blurSigma: 24,
-      ),
-      BoundedNetworkImage(
-        imageUrl: url,
-        fit: BoxFit.contain,
-        minWidth: 640,
-        maxWidth: 1280,
-        errorBuilder: (_, _, _) => _backdrop(item),
-      ),
-    ],
-  );
+  double get _sideInset => BannerMediaBar._sideInset();
 
   Widget _content(
     BuildContext context,
     MediaBarSlideItem item, {
     bool showTitle = true,
   }) {
-    final theme = Theme.of(context);
-    final shadows = <Shadow>[
-      Shadow(blurRadius: 10, color: AppColorScheme.scrim.withValues(alpha: 0.8)),
-    ];
-    final meta = <String>[
-      if (item.year != null) '${item.year}',
-      if (item.itemType != 'Series' && item.runtime != null)
-        _formatRuntime(item.runtime!),
-      if (item.officialRating != null) item.officialRating!,
-    ].join('  ·  ');
-
-    final ratings = RatingsRow.forMediaBar(
-      item: item,
-      ratings: widget.viewModel.ratingsFor(item.itemId),
-      prefs: widget.prefs,
-      showLabels: false,
-      showBadges: false,
+    final meta = BannerMediaBar.meta(context, item);
+    final ratings = BannerMediaBar.ratings(
+      item,
+      widget.viewModel.ratingsFor(item.itemId),
+      widget.prefs,
     );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (showTitle)
-          if (item.logoUrl != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                width: 240,
-                height: 56,
-                child: OfflineAwareImage(
-                  imageUrl: item.logoUrl!,
-                  fit: BoxFit.contain,
-                  alignment: Alignment.centerLeft,
-                  fadeInDuration: Duration.zero,
-                  errorWidget: (_, _, _) =>
-                      MediaBarTitle(title: item.title, shadows: shadows),
-                ),
-              ),
-            )
-          else
-            MediaBarTitle(title: item.title, shadows: shadows),
+        if (showTitle) BannerMediaBar.logo(item),
         if (item.newRelease case final release?) ...[
-          if (showTitle) const SizedBox(height: 8),
-          MediaBarNewReleaseLine(
-            release: release,
-            showMessage: !PlatformDetection.useMobileUi,
-          ),
+          if (showTitle) const SizedBox(height: BannerMediaBar.gap),
+          BannerMediaBar.release(release),
         ],
-        if (meta.isNotEmpty) ...[
-          if (showTitle || item.newRelease != null) const SizedBox(height: 6),
-          Text(
-            meta,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: AppColorScheme.onSurface.withValues(alpha: 0.75),
-              fontWeight: FontWeight.w600,
-              shadows: shadows,
-            ),
-          ),
+        if (meta != null) ...[
+          if (showTitle || item.newRelease != null)
+            const SizedBox(height: BannerMediaBar.metaGap),
+          meta,
         ],
         if (ratings != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: BannerMediaBar.gap),
           ratings,
         ],
       ],
     );
   }
-
-
-  String _formatRuntime(Duration d) {
-    final h = d.inHours;
-    final m = d.inMinutes.remainder(60);
-    return h > 0 ? '${h}h ${m}m' : '${m}m';
-  }
 }
 
-class _Dots extends StatelessWidget {
+/// Up to seven short dots, the current one long.
+class BannerDots extends StatelessWidget {
   final int count;
   final int active;
 
-  const _Dots({required this.count, required this.active});
+  const BannerDots({super.key, required this.count, required this.active});
 
   @override
   Widget build(BuildContext context) {
