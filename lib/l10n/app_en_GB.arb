@@ -12963,5 +12963,9 @@
     "notificationChannelRecordings": "Recordings",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "mediaBarOverlayColor": "Overlay Colour",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
     }
 }
