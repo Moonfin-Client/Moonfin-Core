@@ -218,11 +218,13 @@ class Destinations {
   /// DisplaySpecialsWithinSeasons is listed under a regular season while still
   /// living in Specials. Carrying it keeps the episode list and the play queue
   /// on the season that was on screen. [full] opens the full page where Quick
-  /// Look would open its drawer.
+  /// Look would open its drawer. [fromStart] has [autoPlay] skip the resume
+  /// point.
   static String item(
     String itemId, {
     String? serverId,
     bool autoPlay = false,
+    bool fromStart = false,
     String? seasonContext,
     bool full = false,
     String? libraryId,
@@ -233,6 +235,7 @@ class Destinations {
     final params = <String>[
       if (serverId != null) 'serverId=$serverId',
       if (autoPlay) 'autoPlay=true',
+      if (autoPlay && fromStart) 'fromStart=true',
       if (seasonContext != null && seasonContext.isNotEmpty)
         'seasonContext=${Uri.encodeQueryComponent(seasonContext)}',
       if (full) 'full=true',

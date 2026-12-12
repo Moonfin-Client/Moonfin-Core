@@ -1526,6 +1526,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     _autoPlayTriggered = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final fromStart =
+          GoRouterState.of(context).uri.queryParameters['fromStart'] == 'true';
 
       // Consume autoPlay from the current detail route so back navigation
       // doesn't re-trigger playback. The browsed season has to survive the
@@ -1540,7 +1542,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
       final isPhoto = item.type == 'Photo';
       final ws = watchStateOf(item);
-      _play(context, item, resume: !isPhoto && ws.hasProgress);
+      _play(context, item, resume: !fromStart && !isPhoto && ws.hasProgress);
     });
   }
 

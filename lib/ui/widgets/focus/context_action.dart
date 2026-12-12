@@ -83,6 +83,29 @@ bool canPlayFromServer(AggregatedItem item) =>
     GetIt.instance<OfflineCatalog>().byId(item.id) != null &&
     !shouldUseOfflineCatalog();
 
+/// Plays [item] from its details page, which keeps the next episode lookup for
+/// a series and the external player preference working the way the Play
+/// button does.
+Future<void> _playOnDetails(
+  BuildContext context,
+  AggregatedItem item, {
+  bool fromStart = false,
+}) async {
+  if (!context.mounted) return;
+  await openPickedCopy(
+    context,
+    item,
+    (copy) => context.push(
+      Destinations.item(
+        copy.id,
+        serverId: copy.serverId,
+        autoPlay: true,
+        fromStart: fromStart,
+      ),
+    ),
+  );
+}
+
 /// Takes [item] off the server's resume list and keeps its progress where the
 /// server can do that (Emby), or clears the progress that keeps it there where
 /// it can't. Audio always resets, because an audiobook library's Continue row
@@ -245,22 +268,20 @@ List<ItemContextAction> contextActionsFor(
         },
       ));
     } else {
-      // First so a remote lands on it with no extra presses. The detail screen
-      // does the playing, which keeps the next episode lookup for a series and
-      // the external player preference working the way the Play button does.
+      // First so a remote lands on it with no extra presses.
       actions.add(ItemContextAction(
         icon: Icons.play_arrow,
         label: watchStateOf(item).hasProgress ? l10n.resume : l10n.play,
-        onSelect: () async {
-          if (!context.mounted) return;
-          await openPickedCopy(
-            context,
-            item,
-            (copy) => context.push(
-              Destinations.item(copy.id, serverId: copy.serverId, autoPlay: true),
-            ),
-          );
-        },
+        onSelect: () => _playOnDetails(context, item),
+      ));
+    }
+
+    final hasProgress = (item.playbackPositionTicks ?? 0) > 0;
+    if (hasProgress) {
+      actions.add(ItemContextAction(
+        icon: Icons.restart_alt,
+        label: l10n.restart,
+        onSelect: () => _playOnDetails(context, item, fromStart: true),
       ));
     }
 
@@ -278,23 +299,23 @@ List<ItemContextAction> contextActionsFor(
       ));
     }
 
-    actions.add(ItemContextAction(
-      icon: item.isPlayed
-          ? Icons.visibility_off_outlined
-          : Icons.visibility_outlined,
-      label: item.isPlayed
-          ? l10n.contextMenuMarkUnwatched
-          : l10n.contextMenuMarkWatched,
+    ItemContextAction markPlayed(bool played) => ItemContextAction(
+      icon: played ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+      label: played
+          ? l10n.contextMenuMarkWatched
+          : l10n.contextMenuMarkUnwatched,
       onSelect: () async {
-        await _changeEveryCopy(context, item, played: !item.isPlayed);
+        await _changeEveryCopy(context, item, played: played);
         onChanged?.call();
       },
-    ));
+    );
+    // A rewatch stopped part way gets both, so it can be finished without
+    // losing its watched state.
+    if (!item.isPlayed || hasProgress) actions.add(markPlayed(true));
+    if (item.isPlayed) actions.add(markPlayed(false));
 
     // A watched item with a resume point (a rewatch stopped part way) sits in
     // Continue Watching too, so it gets the hide as well.
-    final hasProgress = item.playbackPositionTicks != null &&
-        item.playbackPositionTicks! > 0;
     if (hasProgress) {
       actions.add(ItemContextAction(
         icon: Icons.visibility_off_outlined,
