@@ -466,6 +466,18 @@ class RowDataSource {
     );
   }
 
+  LibraryScopeService? _ownLibraryScope;
+
+  /// The app's library scope, or one for this client in a background isolate,
+  /// which never registers it.
+  LibraryScopeService get _libraryScope =>
+      GetIt.instance.isRegistered<LibraryScopeService>()
+          ? GetIt.instance<LibraryScopeService>()
+          : _ownLibraryScope ??= LibraryScopeService(
+              _client,
+              UserViewsRepository(_client),
+            );
+
   /// Latest items of [includeItemTypes] for launcher rows and widgets.
   Future<List<AggregatedItem>> loadLatestByType(
     String serverId,
@@ -493,9 +505,7 @@ class RowDataSource {
           imageTypeLimit: _imageTypeLimit,
         );
     final parentIds = respectLibraryVisibility
-        ? await GetIt.instance<LibraryScopeService>().latestLibraryIds(
-            includeItemTypes,
-          )
+        ? await _libraryScope.latestLibraryIds(includeItemTypes)
         : null;
     final responses = parentIds == null
         ? [await fetch(null)]
