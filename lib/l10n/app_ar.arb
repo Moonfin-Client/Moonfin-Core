@@ -9795,5 +9795,37 @@
     "appIconClassic": "كلاسيكي",
     "@appIconClassic": {
         "description": "Name of the default app icon, the logo on black"
+    },
+    "notificationsTitle": "الإشعارات",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "المكتبة",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsRecordings": "التسجيلات",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "آخر",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "quietHoursStart": "يبدأ",
+    "@quietHoursStart": {
+        "description": "Label for the quiet hours start time"
+    },
+    "notificationChannelGeneral": "عام",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "المشكلات",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "التسجيلات",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
     }
 }

@@ -3,13 +3,10 @@ import 'package:server_core/server_core.dart';
 
 import '../../../../data/models/aggregated_item.dart';
 import '../../../../data/utils/blocked_ratings.dart';
-import '../../../../data/repositories/seerr_repository.dart';
-import '../../../../data/services/plugin_sync_service.dart';
 import '../../../../data/services/media_server_client_factory.dart';
 import '../../../../data/services/row_data_source.dart';
 import '../../../../data/viewmodels/book_browse_view_model.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
-import '../../../../util/seerr_credits.dart';
 import 'marquee_music.dart';
 
 /// Loads Marquee needs that the details view model doesn't make: an
@@ -258,23 +255,5 @@ loadMarqueeArtistAlbums(MediaServerClient client, AggregatedItem album) async {
     );
   } catch (_) {
     return none;
-  }
-}
-
-/// A person's credits from Seerr, the titles the library may lack. Null when
-/// Seerr isn't set up, the person has no TMDB id, or the lookup fails.
-Future<SeerrPersonCredits?> loadMarqueePersonCredits(
-  AggregatedItem person,
-) async {
-  final id = int.tryParse(person.tmdbId ?? '');
-  if (id == null || !GetIt.instance<PluginSyncService>().seerrAvailable) {
-    return null;
-  }
-  try {
-    final repo = await GetIt.instance.getAsync<SeerrRepository>();
-    await repo.ensureInitialized();
-    return await loadSeerrPersonCredits(repo, id);
-  } catch (_) {
-    return null;
   }
 }

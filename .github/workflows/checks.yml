@@ -99,6 +99,8 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
 
       - name: Run analyzer and tests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
           mkdir -p /tmp/test-results
           status=0
@@ -140,8 +142,31 @@ jobs:
               # each file instead, so every shard would still compile every
               # file, and that is most of the time.
               suite="${{ matrix.suite }}"
-              mapfile -t files < <(find test -name '*_test.dart' | LC_ALL=C sort | awk -v shard="${suite#app-}" '(NR - 1) % 3 == shard')
-              flutter test "${files[@]}" --reporter json > "/tmp/test-results/$suite.jsonl" || status=1
+              mapfile -t files < <(find test -name '*_test.dart' -not -path 'test/_bundles/*' | LC_ALL=C sort | awk -v shard="${suite#app-}" '(NR - 1) % 3 == shard')
+              # The shard's files run in a few bundles, each compiled once
+              # rather than once per file. A file that fails in a bundle runs
+              # again on its own, and that run's result is the one counted.
+              # The test files the pull request adds or changes run on their
+              # own from the start, so a new test can't pass only because
+              # another file in its bundle set something up.
+              # Without the base commit the changed files can't be told apart,
+              # so a fetch that keeps failing fails the shard rather than
+              # letting them pass in a bundle.
+              alone=()
+              if [ -n "$BASE_SHA" ]; then
+                for try in 1 2 3; do
+                  if git fetch --quiet --depth=1 origin "$BASE_SHA"; then
+                    alone=(--alone-since "$BASE_SHA")
+                    break
+                  fi
+                  sleep 5
+                done
+                if [ ${#alone[@]} -eq 0 ]; then
+                  echo "::error::Couldn't fetch the base commit $BASE_SHA, so the pull request's test files can't run on their own."
+                  status=1
+                fi
+              fi
+              scripts/ci/bundle_tests.py ${alone[@]+"${alone[@]}"} --json /tmp/test-results "$suite" "${files[@]}" || status=1
               ;;
             kotlin)
               # gradlew is gitignored, and only a Flutter build writes it.

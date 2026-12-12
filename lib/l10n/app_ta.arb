@@ -9500,5 +9500,33 @@
     "appIconClassic": "கிளாசிக்",
     "@appIconClassic": {
         "description": "Name of the default app icon, the logo on black"
+    },
+    "notificationsTitle": "அறிவிப்புகள்",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "நூலகம்",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsRecordings": "பதிவுகள்",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "மற்றவை",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "notificationChannelGeneral": "பொது",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "சிக்கல்கள்",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "பதிவுகள்",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
     }
 }

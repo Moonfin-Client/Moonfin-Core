@@ -148,13 +148,15 @@ Future<List<String>> crawlFocus(
     await settleFocus(tester);
   }
 
-  /// Puts focus back on [node]. A node swapped out since it was reached, a
-  /// rail closing for one, is walked back to along [path] from the start.
+  /// Puts focus back on [node]. A node that was swapped out since it was
+  /// reached, as when a rail closes, or that can't take focus from here, as
+  /// with chrome a scrolled page hides, is walked back to along [path] from
+  /// the start.
   Future<FocusNode?> goTo(FocusNode node, List<LogicalKeyboardKey> path) async {
     if (FocusManager.instance.primaryFocus == node) return node;
     if (_mounted(node)) {
       await jumpTo(node);
-      return FocusManager.instance.primaryFocus == node ? node : null;
+      if (FocusManager.instance.primaryFocus == node) return node;
     }
     if (!_mounted(start)) return null;
     await jumpTo(start);

@@ -11365,5 +11365,33 @@
     "appIconClassic": "Klasszikus",
     "@appIconClassic": {
         "description": "Name of the default app icon, the logo on black"
+    },
+    "notificationsTitle": "Értesítések",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "Könyvtár",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsRecordings": "Felvételek",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "Egyéb",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "notificationChannelGeneral": "Általános",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "Problémák",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "Felvételek",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
     }
 }

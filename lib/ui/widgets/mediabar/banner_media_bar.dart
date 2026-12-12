@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../offline_aware_image.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -15,7 +16,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
+import '../../navigation/app_router.dart';
 import '../bounded_network_image.dart';
+import '../media_bar.dart';
 import '../rating_display.dart';
 import '../../util/error_message.dart';
 import 'media_bar_status_focus.dart';
@@ -55,16 +58,44 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
   static const _keyLongPressThreshold = Duration(milliseconds: 500);
   Timer? _autoAdvance;
   int _index = 0;
+  List<String> _slideIds = const [];
   bool _focused = false;
   DateTime? _keyDownTime;
+  bool _routeCurrent = true;
+  late bool _homeShowing;
 
   @override
   void initState() {
     super.initState();
+    _homeShowing = _isHomeShowing();
+    _slideIds = MediaBar.idsOf(widget.viewModel.items);
+    appRouter.routerDelegate.addListener(_syncHomeShowing);
     widget.viewModel.addListener(_onChanged);
     widget.prefs.addListener(_onChanged);
     _startAutoAdvance();
     _ensureRatingsForCurrent();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _routeCurrent = ModalRoute.isCurrentOf(context) ?? true;
+    _syncHomeShowing();
+  }
+
+  // A route pushed over Home, or another tab, covers the bar, so it stops
+  // turning until Home is back.
+  bool _isHomeShowing() =>
+      _routeCurrent &&
+      MediaBar.isHomePath(
+        appRouter.routerDelegate.currentConfiguration.uri.path,
+      );
+
+  void _syncHomeShowing() {
+    final showing = _isHomeShowing();
+    if (showing == _homeShowing) return;
+    _homeShowing = showing;
+    _startAutoAdvance();
   }
 
   @override
@@ -78,13 +109,22 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
   @override
   void dispose() {
     _autoAdvance?.cancel();
+    appRouter.routerDelegate.removeListener(_syncHomeShowing);
     widget.viewModel.removeListener(_onChanged);
     widget.prefs.removeListener(_onChanged);
     super.dispose();
   }
 
   void _onChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final ids = MediaBar.idsOf(widget.viewModel.items);
+    if (!listEquals(ids, _slideIds)) {
+      _slideIds = ids;
+      _index = 0;
+      _startAutoAdvance();
+      _ensureRatingsForCurrent();
+    }
+    setState(() {});
   }
 
   void _ensureRatingsForCurrent() {
@@ -96,7 +136,8 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
 
   void _startAutoAdvance() {
     _autoAdvance?.cancel();
-    if (widget.externallyPaused) return;
+    if (widget.externallyPaused || !_homeShowing) return;
+    if (MediaBar.waitsForFocus(widget.focusNode)) return;
     if (!widget.prefs.get(UserPreferences.mediaBarAutoAdvance)) return;
     final intervalMs = widget.prefs.get(UserPreferences.mediaBarIntervalMs);
     _autoAdvance = Timer.periodic(Duration(milliseconds: intervalMs), (_) {
@@ -170,6 +211,7 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
   Widget _wrapStatusFocus(Widget child, {VoidCallback? onSelect}) {
     return MediaBarStatusFocus(
       focusNode: widget.focusNode,
+      skipTraversal: true,
       onNavigateUp: widget.onNavigateUp,
       onNavigateDown: widget.onNavigateDown,
       onNavigateLeft: widget.onNavigateLeft,
@@ -271,9 +313,12 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
       child: Focus(
         focusNode: widget.focusNode,
         autofocus: widget.focusNode == null && PlatformDetection.useLeanbackUi,
+        skipTraversal: true,
         onFocusChange: (f) {
           _keyDownTime = null;
           if (mounted) setState(() => _focused = f);
+          // On TV the slides only turn while the bar has focus.
+          if (PlatformDetection.isTV) _startAutoAdvance();
         },
         onKeyEvent: (node, event) => _handleKey(event, item),
         child: AnimatedContainer(
@@ -416,11 +461,13 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
       if (item.officialRating != null) item.officialRating!,
     ].join('  ·  ');
 
-    final ratingsMap = widget.viewModel.ratingsFor(item.itemId);
-    final hasRatings =
-        ratingsMap.isNotEmpty ||
-        item.communityRating != null ||
-        item.criticRating != null;
+    final ratings = RatingsRow.forMediaBar(
+      item: item,
+      ratings: widget.viewModel.ratingsFor(item.itemId),
+      prefs: widget.prefs,
+      showLabels: false,
+      showBadges: false,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -465,21 +512,9 @@ class _BannerMediaBarState extends State<BannerMediaBar> {
             ),
           ),
         ],
-        if (hasRatings) ...[
+        if (ratings != null) ...[
           const SizedBox(height: 8),
-          RatingsRow(
-            ratings: ratingsMap,
-            communityRating: item.communityRating,
-            criticRating: item.criticRating,
-            enableAdditionalRatings: widget.prefs.get(
-              UserPreferences.mediaBarEnableAdditionalRatings,
-            ),
-            enabledRatings: widget.prefs.get(
-              UserPreferences.mediaBarEnabledRatings,
-            ),
-            showLabels: false,
-            showBadges: false,
-          ),
+          ratings,
         ],
       ],
     );

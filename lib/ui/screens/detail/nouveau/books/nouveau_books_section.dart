@@ -12,6 +12,7 @@ import '../../../../widgets/navigation_layout.dart';
 import '../../../../navigation/destinations.dart';
 import '../../../../widgets/focus/hub_focus_memory.dart';
 import '../../../../widgets/focus/locked_focus_row.dart';
+import '../../detail_layout_metrics.dart';
 import '../shared/nouveau_poster_card.dart';
 import '../shared/nouveau_spacing.dart';
 
@@ -190,11 +191,7 @@ class NouveauBooksSectionState extends State<NouveauBooksSection> {
                     ),
             ),
 
-            SizedBox(
-              height: layout.compact
-                  ? NouveauSpacing.mobileTitleToContent
-                  : NouveauSpacing.titleToContent,
-            ),
+            const SizedBox(height: detailRowHeadingGap + detailRowRingRoom),
 
             SizedBox(
               width: double.infinity,

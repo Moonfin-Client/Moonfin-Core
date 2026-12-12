@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-view="guided">
+<body data-mode="colors">
 
 <header class="topbar">
   <div class="topbar-logo">
@@ -16,6 +16,16 @@
   </div>
   <label for="topName" class="sr">Theme name</label>
   <input id="topName" class="name-in" data-meta="displayName" maxlength="60" oninput="onMeta(this)">
+  <div class="hist" role="group" aria-label="History">
+    <button type="button" class="btn btn-s" id="undoBtn" onclick="undo()" disabled title="Undo (Ctrl+Z)">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+      Undo
+    </button>
+    <button type="button" class="btn btn-s" id="redoBtn" onclick="redo()" disabled title="Redo (Ctrl+Shift+Z)">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
+      Redo
+    </button>
+  </div>
   <div class="notice" id="notice" role="status" hidden>
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>
     <span id="noticeText"></span>
@@ -23,11 +33,9 @@
   </div>
   <div class="grow"></div>
   <span class="status-pill" id="statusPill" role="status">Ready</span>
-  <label class="switch">
-    <input type="checkbox" role="switch" id="expertToggle" onchange="setView(this.checked?'expert':'guided')">
-    Edit every token
-  </label>
-  <button type="button" class="btn btn-s" onclick="clearDraft()">Clear</button>
+  <span class="muted" id="draftStamp">No draft saved</span>
+  <span class="sr" id="dirtyFlag">Clean</span>
+  <button type="button" class="btn btn-s" onclick="clearDraft()">Start over</button>
   <input type="file" id="impFile" accept=".json,application/json" hidden onchange="doImport(event)">
   <button type="button" class="btn btn-s" onclick="document.getElementById('impFile').click()">
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
@@ -35,31 +43,38 @@
   </button>
   <button type="button" class="btn btn-p" id="exportBtn" onclick="doExport()">
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>
-    Export JSON
+    Export
   </button>
 </header>
 
 <div class="layout">
+  <nav class="rail" id="modeRail" aria-label="Editor sections"></nav>
+
   <section class="editor" aria-label="Theme">
     <ul class="issue-list" id="issueList"></ul>
-    <div class="guided">
-      <ol class="steps" id="steps" aria-label="Steps"></ol>
+    <div class="panel" data-panel="colors">
+      <div id="gd-colors" class="panel-body"></div>
+      <div class="tokens"><h3 class="sub-h">Every color</h3><div id="tok-colors"></div></div>
     </div>
-    <div class="expert">
-      <div class="escroll" id="escroll"></div>
-      <div class="editor-footer">
-        <div class="editor-meta"><span id="draftStamp">No draft saved</span><span id="dirtyFlag">Clean</span></div>
-        <ul class="warn-list" id="warnList"></ul>
-      </div>
+    <div class="panel" data-panel="looks">
+      <div id="gd-looks" class="panel-body"></div>
+      <div class="tokens"><h3 class="sub-h">Borders, glows and more</h3><div id="tok-looks"></div></div>
+    </div>
+    <div class="panel" data-panel="styles"><div id="gd-styles" class="panel-body"></div></div>
+    <div class="panel" data-panel="arrange" id="arPanel" aria-label="Pieces"></div>
+    <div class="panel" data-panel="review"><div id="gd-review" class="panel-body"></div></div>
+    <div class="editor-footer">
+      <ul class="warn-list" id="warnList"></ul>
     </div>
   </section>
 
   <div class="editor-resizer" id="editorResizer" aria-label="Resize editor panel" role="separator"></div>
 
-  <section class="preview" aria-label="Live preview">
+  <section class="preview" aria-label="Preview">
+    <div class="board-bar" id="boardBar"></div>
     <div class="scene-tabs" id="sceneTabs" role="tablist" aria-label="Scene" hidden></div>
     <div class="pv-bar">
-      <div class="pv-group" role="group" aria-labelledby="pvProfile">
+      <div class="pv-group" id="profileGroup" role="group" aria-labelledby="pvProfile">
         <span id="pvProfile" class="muted">Profile</span>
         <div class="seg" id="profileSeg"></div>
       </div>
@@ -72,9 +87,17 @@
     <div class="stage" id="stage" data-state="idle">
       <div class="stage-box" id="stageBox">
         <iframe id="previewFrame" title="Moonfin Web preview"></iframe>
+        <div class="pv-outlines" id="pvOutlines" hidden></div>
       </div>
       <div class="stage-msg" id="stageMsg" role="status" hidden></div>
       <div class="stage-err" id="stageErr" role="alert" hidden></div>
+      <div class="wire" id="wire" hidden>
+        <div class="wf-frame" id="wireFrameBox">
+          <div class="wf-inner" id="wireFrame" tabindex="-1" aria-label="Wireframe of the screen"></div>
+          <div class="wf-slot" id="wireSlot" hidden></div>
+        </div>
+      </div>
+      <div class="ar-toast" id="arToast" role="status" hidden></div>
     </div>
     <section class="try" id="tryPanel" aria-labelledby="tryTitle" hidden>
       <div class="try-head">
@@ -84,12 +107,22 @@
           Use this theme's layout
         </label>
         <span class="grow"></span>
-        <span class="muted">These only change the preview. Step 4 saves styles in the theme.</span>
+        <span class="muted">These only change the preview. Styles saves picks in the theme.</span>
       </div>
       <div class="try-controls" id="tryControls"></div>
     </section>
     <ul class="checks" id="previewChecks" aria-label="Checks"></ul>
   </section>
+
+  <aside class="inspector" aria-label="Selected piece">
+    <section class="ar-sec" id="arJson" aria-labelledby="arJsonH" hidden>
+      <h2 id="arJsonH">Layout as JSON</h2>
+      <textarea id="arJsonText" class="tree-json" rows="10" spellcheck="false" aria-labelledby="arJsonH" aria-describedby="arJsonMsg" oninput="arOnJson(this)"></textarea>
+      <span class="muted" id="arJsonMsg"></span>
+    </section>
+    <div id="arInspector"></div>
+    <section class="ar-sec" id="arQuick"></section>
+  </aside>
 </div>
 
 <footer class="foot">
@@ -99,6 +132,7 @@
 
   <script src="js/app.js"></script>
   <script src="js/guided.js"></script>
+  <script src="js/arrange.js"></script>
   <script src="js/preview.js"></script>
 </body>
 </html>

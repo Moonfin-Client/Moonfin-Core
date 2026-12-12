@@ -137,6 +137,7 @@ class SettingsPreviewController extends ChangeNotifier {
     'pref_classic_home_rows_padding': SettingsPreviewScene.home,
     'pref_modern_home_rows_padding': SettingsPreviewScene.home,
     'pref_home_row_info_overlay': SettingsPreviewScene.home,
+    'pref_theme_screen_layouts': SettingsPreviewScene.details,
     'pref_detail_screen_style': SettingsPreviewScene.details,
     'pref_personal_rating_style': SettingsPreviewScene.details,
     'pref_personal_rating_intervals': SettingsPreviewScene.details,

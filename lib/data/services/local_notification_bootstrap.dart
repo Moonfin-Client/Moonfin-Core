@@ -5,6 +5,7 @@ import 'dart:ui' show IsolateNameServer;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:server_core/server_core.dart' show MediaServerClient;
 
 import '../../di/injection.dart';
 import '../../l10n/current_app_localizations.dart';
@@ -12,6 +13,7 @@ import '../../playback/headless_session_bootstrap.dart';
 import '../../ui/navigation/app_router.dart';
 import '../../ui/navigation/deep_link_navigator.dart';
 import '../repositories/seerr_repository.dart';
+import 'kids_ask.dart';
 import 'seerr/seerr_http_client.dart';
 import 'seerr/seerr_models.dart';
 
@@ -26,7 +28,10 @@ const String seerrNotificationChannelId = 'seerr_notifications';
 /// The Android channel for a notification [category], the same one the
 /// server names on the push, so each kind can be muted on its own.
 String notificationChannelFor(String? category) => switch (category) {
-  'request' || 'requestFailed' || 'requestAutoApproved' => 'moonfin_requests',
+  'request' ||
+  'requestFailed' ||
+  'requestAutoApproved' ||
+  'kidsAsk' => 'moonfin_requests',
   'requestApproved' ||
   'requestDeclined' ||
   'requestAvailable' ||
@@ -127,6 +132,13 @@ Future<void> _runRequestAction({
   required String requestId,
   required int? notificationId,
 }) async {
+  if (isKidsAskId(requestId)) {
+    return _runKidsAskAction(
+      approve: approve,
+      requestId: requestId,
+      notificationId: notificationId,
+    );
+  }
   final parsedId = int.tryParse(requestId);
   if (parsedId == null) return;
 
@@ -188,6 +200,39 @@ Future<void> _runRequestAction({
     );
   } finally {
     seerr?.close();
+  }
+}
+
+/// Answers a child's ask to leave Kids Mode, with the running app's session
+/// or one restored from storage.
+Future<void> _runKidsAskAction({
+  required bool approve,
+  required String requestId,
+  required int? notificationId,
+}) async {
+  try {
+    WidgetsFlutterBinding.ensureInitialized();
+    final MediaServerClient client;
+    if (getIt.isRegistered<MediaServerClient>()) {
+      client = getIt<MediaServerClient>();
+    } else {
+      await configureBackgroundDependencies();
+      client = await HeadlessSessionBootstrap()
+          .restoreClientOrThrow(ignoreDisabledLoginBehavior: true);
+    }
+    if (deviceInKidsMode()) return;
+    await KidsAskApi(client).answer(requestId, approve: approve);
+    if (notificationId != null) {
+      await LocalNotificationBootstrap.instance.plugin.cancel(
+        id: notificationId,
+      );
+    }
+  } catch (e) {
+    await showSeerrActionFailure(
+      approve: approve,
+      requestId: requestId,
+      reason: e,
+    );
   }
 }
 

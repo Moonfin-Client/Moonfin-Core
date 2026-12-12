@@ -68,6 +68,12 @@ bool showsWatchedIndicator({
   };
 }
 
+/// Whether to draw a progress bar for the server's played [percent]. A
+/// finished series or season comes back at 100, and a full bar there reads as
+/// still in progress.
+bool showsProgressBar(double? percent) =>
+    percent != null && percent > 0 && percent < 100;
+
 /// Whether [item] was left part way through, watched before or not. A rewatch
 /// keeps the watched flag and has a position again. A position at or past the
 /// runtime leaves nothing to resume.

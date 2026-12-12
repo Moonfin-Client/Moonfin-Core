@@ -87,8 +87,8 @@ SpotlightCardActions _actions({
   openStudio: (_) {},
   playFromChapter: (_) {},
   playExtra: (_) {},
-  playTrack: (_) {},
-  playPlaylistTrack: (_) {},
+  playTrack: (_, {fromStart = false}) {},
+  playPlaylistTrack: (_, {fromStart = false}) {},
   trackFocusNode: trackFocusNode ?? (_) => FocusNode(),
   collectionSortFocusNode: collectionSortFocusNode,
 );
@@ -154,6 +154,7 @@ void main() {
     when(() => vm.directors).thenReturn(const []);
     when(() => vm.writers).thenReturn(const []);
     when(() => vm.features).thenReturn(const []);
+    when(() => vm.extras).thenReturn(const []);
     when(() => vm.similar).thenReturn(const []);
     when(() => vm.reviews).thenReturn(const []);
     when(() => vm.similarSource).thenReturn(SimilarSource.jellyfin);
@@ -171,6 +172,11 @@ void main() {
     when(() => vm.collectionItems).thenReturn(const []);
     when(() => vm.collectionPlaylistItems).thenReturn(const []);
     when(() => vm.missingCollectionItems).thenReturn(const []);
+    when(() => vm.showsMissingCollectionItems(prefs)).thenAnswer(
+      (_) =>
+          vm.isSeerrOnly ||
+          prefs.get(UserPreferences.seerrShowMissingCollectionItems),
+    );
     when(() => vm.playlistItems).thenReturn(const []);
     when(() => vm.parentCollections).thenReturn(const []);
     when(() => vm.canManagePlaylistTracks).thenReturn(false);
@@ -251,6 +257,7 @@ void main() {
       {'Id': 'p3', 'Name': 'Director'},
     ]);
     when(() => vm.features).thenReturn([_child('e1', 'Video')]);
+    when(() => vm.extras).thenReturn([_child('e1', 'Video')]);
     when(() => vm.similar).thenReturn([
       _child('s1', 'Movie'),
       _child('s2', 'Movie'),
@@ -905,6 +912,19 @@ void main() {
     expect(cards.map((c) => c.id), ['people', 'similar']);
   });
 
+  test('a seerr-only collection lists its titles', () {
+    when(() => vm.isSeerrOnly).thenReturn(true);
+    when(() => vm.missingCollectionItems).thenReturn([
+      _seerrMissing('1', 'First'),
+      _seerrMissing('2', 'Second'),
+    ]);
+
+    final cards = cardsFor(_item('BoxSet'));
+
+    expect(cards.first.id, 'boxset_items');
+    expect(cards.first.sections.single.title, _l10n.movies);
+  });
+
   test('a seerr-only title leads with a details card of its seerr facts', () {
     when(() => vm.isSeerrOnly).thenReturn(true);
     final seerrVm = _SeerrVm();
@@ -996,6 +1016,7 @@ void main() {
       {'Id': 'p2', 'Name': 'Director'},
     ]);
     when(() => vm.features).thenReturn([_child('e1', 'Video')]);
+    when(() => vm.extras).thenReturn([_child('e1', 'Video')]);
     when(() => vm.similar).thenReturn([_child('s1', 'Movie')]);
     when(() => vm.parentCollections).thenReturn([
       ParentCollection(
@@ -1041,6 +1062,7 @@ void main() {
       {'Id': 'p3', 'Name': 'Director'},
     ]);
     when(() => vm.features).thenReturn([_child('e1', 'Video')]);
+    when(() => vm.extras).thenReturn([_child('e1', 'Video')]);
     when(() => vm.similar).thenReturn([
       _child('s1', 'Movie'),
       _child('s2', 'Movie'),

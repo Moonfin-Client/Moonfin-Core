@@ -404,36 +404,59 @@ class _AyaMediaBarState extends State<AyaMediaBar> {
     );
   }
 
-  Widget _buildIndicators() {
-    return Positioned(
-      top: AyaMediaBar._indicatorTopInset,
-      right: AyaMediaBar._indicatorRightInset,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(widget.items.length, (index) {
-          final isActive = index == widget.activeIndex;
-
-          return AnimatedContainer(
-            duration: AyaMediaBar._indicatorAnimationDuration,
-            curve: Curves.easeOutCubic,
-            margin: const EdgeInsets.only(left: AyaMediaBar._indicatorSpacing),
-            width: isActive
-                ? AyaMediaBar._indicatorActiveWidth
-                : AyaMediaBar._indicatorInactiveWidth,
-            height: AyaMediaBar._indicatorHeight,
-            decoration: BoxDecoration(
-              color: isActive
-                  ? AppColorScheme.onSurface
-                  : AppColorScheme.onSurface.withValues(
-                      alpha: AyaMediaBar._indicatorInactiveOpacity,
-                    ),
-              borderRadius: AppRadius.circular(AyaMediaBar._indicatorHeight),
-            ),
-          );
-        }),
+  Widget _buildIndicators() => Positioned(
+    top: AyaMediaBar._indicatorTopInset,
+    left: AyaMediaBar._indicatorRightInset,
+    right: AyaMediaBar._indicatorRightInset,
+    child: Align(
+      alignment: Alignment.centerRight,
+      // A long slideshow on a phone shrinks its bars to fit.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: MediaBarIndicatorBars(
+          count: widget.items.length,
+          current: widget.activeIndex,
+        ),
       ),
-    );
-  }
+    ),
+  );
+}
+
+/// Aya's slim bars, one per slide, the current one longer.
+class MediaBarIndicatorBars extends StatelessWidget {
+  const MediaBarIndicatorBars({
+    super.key,
+    required this.count,
+    required this.current,
+  });
+
+  final int count;
+  final int current;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: AyaMediaBar._indicatorSpacing,
+    children: [
+      for (var i = 0; i < count; i++)
+        AnimatedContainer(
+          duration: AyaMediaBar._indicatorAnimationDuration,
+          curve: Curves.easeOutCubic,
+          width: i == current
+              ? AyaMediaBar._indicatorActiveWidth
+              : AyaMediaBar._indicatorInactiveWidth,
+          height: AyaMediaBar._indicatorHeight,
+          decoration: BoxDecoration(
+            color: i == current
+                ? AppColorScheme.onSurface
+                : AppColorScheme.onSurface.withValues(
+                    alpha: AyaMediaBar._indicatorInactiveOpacity,
+                  ),
+            borderRadius: AppRadius.circular(AyaMediaBar._indicatorHeight),
+          ),
+        ),
+    ],
+  );
 }
 
 class _AyaSlideVisual {

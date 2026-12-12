@@ -16,10 +16,12 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/detail_section_layout.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/preference_constants.dart'
-    show DesktopUiScale;
+    show DesktopUiScale, DetailScreenStyle;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
-import 'package:moonfin/ui/screens/detail/minimalist/minimalist_detail_content.dart';
+import 'package:moonfin/ui/screens/detail/detail_screen_picker.dart';
+import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
+import 'package:moonfin/ui/screens/detail/kids/kids_detail_content.dart';
 import 'package:moonfin/ui/screens/detail/modern/modern_detail_content.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/ui/widgets/focus/hub_focus_memory.dart';
@@ -172,6 +174,7 @@ void main() {
     WidgetTester tester,
     ItemDetailViewModel vm, {
     Size size = const Size(1200, 2200),
+    bool kids = false,
   }) async {
     // The surface as well as the MediaQuery. A faked MediaQuery alone steers
     // which layout the screen picks but leaves it laying out against the
@@ -181,6 +184,8 @@ void main() {
     tester.view.physicalSize = size;
     addTearDown(tester.view.reset);
 
+    final keepWatching = FocusNode();
+    addTearDown(keepWatching.dispose);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     await vm.load();
@@ -195,15 +200,35 @@ void main() {
             // The detail screen rebuilds this whenever either one changes.
             body: ListenableBuilder(
               listenable: Listenable.merge([vm, prefs]),
-              builder: (context, _) => MinimalistDetailContent(
-                viewModel: vm,
-                prefs: prefs,
-                backdropUrl: ValueNotifier<String?>(null),
-                selectedMediaSourceId: null,
-                onSelectedMediaSourceChanged: (_) {},
-                actionsExpanded: false,
-                onActionsExpandedChanged: (_) {},
-              ),
+              builder: (context, _) => kids
+                  ? KidsDetailContent(
+                      viewModel: vm,
+                      prefs: prefs,
+                      onSelectedMediaSourceChanged: (_) {},
+                      initialFocusNode: keepWatching,
+                    )
+                  // Through the picker, which hands what Minimalist doesn't
+                  // draw to Spotlight or Modern.
+                  : buildDetailContent(
+                      pickDetailScreen(
+                        type: vm.item?.type,
+                        style: DetailScreenStyle.minimalist,
+                      ),
+                      DetailContentArgs(
+                        viewModel: vm,
+                        prefs: prefs,
+                        backdropUrl: ValueNotifier<String?>(null),
+                        onSelectedMediaSourceChanged: (_) {},
+                        autoPlay: false,
+                        actionsExpanded: false,
+                        onActionsExpandedChanged: (_) {},
+                        onBackdropItemFocused: (_) {},
+                        onPlayFromChapter: (_) {},
+                        onToggleNavbar: (_) {},
+                        onCollapseBiography: () {},
+                        onOpenFullPage: () {},
+                      ),
+                    ),
             ),
           ),
         ),
@@ -730,6 +755,99 @@ void main() {
       reason: 'Down from the tabs should put focus in the rail',
     );
     expect(railState.focusedIndex, 9);
+  });
+
+  testWidgets('Kids Mode opens a show on its first episode not watched yet', (
+    tester,
+  ) async {
+    HubFocusMemory.clearAll();
+    addTearDown(HubFocusMemory.clearAll);
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
+    final vm = viewModel('Series');
+    when(
+      () => itemsApi.getEpisodes(
+        any(),
+        seasonId: any(named: 'seasonId'),
+        fields: any(named: 'fields'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          for (var s = 1; s <= 2; s++)
+            for (var e = 1; e <= 6; e++)
+              {
+                'Id': 's${s}e$e',
+                'Name': 'Episode $e',
+                'Type': 'Episode',
+                'IndexNumber': e,
+                'ParentIndexNumber': s,
+                'SeriesId': 'item-1',
+                'UserData': {'Played': s == 1 || e < 4},
+              },
+        ],
+      },
+    );
+
+    await pumpContent(tester, vm, kids: true, size: const Size(1280, 720));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final rail = find.byType(LockedFocusRow<AggregatedItem>);
+    final items = tester.widget<LockedFocusRow<AggregatedItem>>(rail).items;
+    expect(items.first.id, 's2e1');
+    expect(
+      tester.state<LockedFocusRowState<AggregatedItem>>(rail).focusedIndex,
+      3,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Kids Mode gives a movie Play, Favorite and its other movies', (
+    tester,
+  ) async {
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
+    when(
+      () => itemsApi.getItems(
+        ids: any(named: 'ids'),
+        includeItemTypes: any(named: 'includeItemTypes'),
+        recursive: any(named: 'recursive'),
+        sortBy: any(named: 'sortBy'),
+        sortOrder: any(named: 'sortOrder'),
+        fields: any(named: 'fields'),
+        limit: any(named: 'limit'),
+        enableImageTypes: any(named: 'enableImageTypes'),
+        imageTypeLimit: any(named: 'imageTypeLimit'),
+        enableUserData: any(named: 'enableUserData'),
+        enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          for (final id in ['item-1', 'other-1', 'other-2'])
+            {'Id': id, 'Name': id, 'Type': 'Movie'},
+        ],
+      },
+    );
+
+    await pumpContent(
+      tester,
+      viewModel('Movie'),
+      kids: true,
+      size: const Size(1280, 720),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(KidsDetailContent)),
+    );
+    expect(find.text(l10n.play), findsOneWidget);
+    expect(find.text(l10n.favorite), findsOneWidget);
+    expect(find.text(l10n.shufflePickSurprise), findsNothing);
+    final rail = find.byType(LockedFocusRow<AggregatedItem>);
+    expect(
+      tester.widget<LockedFocusRow<AggregatedItem>>(rail).items.map((m) => m.id),
+      ['other-1', 'other-2'],
+    );
+    expect(tester.takeException(), isNull);
   });
 
   const landscape = Size(1600, 900);

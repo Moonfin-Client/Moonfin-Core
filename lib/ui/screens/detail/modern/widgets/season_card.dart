@@ -87,6 +87,7 @@ class SeasonCard extends StatelessWidget {
       focusNode: focusNode,
       onSelect: onTap,
       borderRadius: radius.topLeft.x,
+      disableScale: true,
       autoScroll: autoScroll,
       scrollAlignment: 0.5,
       onNavigateUp: onNavigateUp,

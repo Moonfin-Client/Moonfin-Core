@@ -389,10 +389,15 @@ class SeerrHttpClient {
     _requireSuccess(response, opName);
   }
 
-  Future<Map<String, dynamic>> getRecentlyAdded({int take = 20}) async {
+  Future<Map<String, dynamic>> getRecentlyAdded({int take = 20, int skip = 0}) async {
     final response = await _dio.get(
       _apiUrl('media'),
-      queryParameters: {'filter': 'allavailable', 'sort': 'mediaAdded', 'take': take},
+      queryParameters: {
+        'filter': 'allavailable',
+        'sort': 'mediaAdded',
+        'take': take,
+        'skip': skip,
+      },
       options: _authOptions(),
     );
     _requireSuccess(response, 'getRecentlyAdded');

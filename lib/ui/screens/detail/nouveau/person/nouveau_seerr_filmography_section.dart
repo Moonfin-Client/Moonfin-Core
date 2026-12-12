@@ -7,6 +7,7 @@ import '../../../../../preference/user_preferences.dart';
 import '../../../../../util/platform_detection.dart';
 import '../../../../widgets/navigation_layout.dart';
 import '../../../../widgets/focus/locked_focus_row.dart';
+import '../../detail_layout_metrics.dart';
 import '../shared/nouveau_spacing.dart';
 import 'nouveau_seerr_filmography_card.dart';
 
@@ -173,11 +174,7 @@ class NouveauSeerrFilmographySectionState
                       ),
               ),
 
-              SizedBox(
-                height: layout.compact
-                    ? NouveauSpacing.mobileTitleToContent
-                    : NouveauSpacing.titleToContent,
-              ),
+              const SizedBox(height: detailRowHeadingGap + detailRowRingRoom),
             ],
 
             _buildRail(context, layout),

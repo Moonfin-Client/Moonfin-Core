@@ -18,6 +18,7 @@ import '../util/platform_detection.dart';
 import '../preview/preview_mode.dart';
 import 'home_rows.dart';
 import 'home_section_config.dart';
+import 'media_bar_style.dart';
 import 'preference_constants.dart';
 import 'seerr_row_config.dart';
 
@@ -34,14 +35,8 @@ class UserPreferences extends ChangeNotifier {
   static const mediaBarModeBanner = 'banner';
   static const mediaBarModeAya = 'aya';
   static const mediaBarModeOff = 'off';
-  static const mediaBarModeValues = <String>{
-    mediaBarModeMoonfin,
-    mediaBarModeMakd,
-    mediaBarModeBookshelf,
-    mediaBarModeGallery,
-    mediaBarModeBanner,
-    mediaBarModeAya,
-    mediaBarModeOff,
+  static final mediaBarModeValues = {
+    for (final style in MediaBarStyle.values) style.name,
   };
 
   static const seasonalNone = 'none';
@@ -568,6 +563,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_plugin_sync_profile',
     // Per account but never synced: what a theme's layout replaced.
     'pref_theme_layout_snapshot',
+    'pref_theme_screen_layouts',
     // Per account but never synced: Mine or Everyone on the Recordings
     // screen, which only means something for that user on that server.
     'pref_livetv_recordings_scope',
@@ -724,6 +720,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_hide_details_media_description_episode',
     'pref_hide_details_media_description_box_set',
     'pref_detail_use_series_thumbnails',
+    'pref_minimalist_episode_details',
     'pref_hide_home_media_description',
     'pref_hide_home_watch_progress',
     'pref_hide_home_unwatched_count',
@@ -825,6 +822,10 @@ class UserPreferences extends ChangeNotifier {
     'pref_glass_quality',
     'pref_oled_mode',
     'pref_kids_mode',
+    'pref_kids_mode_show_ids',
+    'pref_kids_mode_movie_ids',
+    'pref_kids_mode_game_ids',
+    'pref_kids_mode_grown_ups',
     // The other half of parental controls, kept beside Kids Mode because the
     // two get set together and have the same reason to be scoped.
     'blocked_ratings',
@@ -1607,12 +1608,8 @@ class UserPreferences extends ChangeNotifier {
     return normalizeMediaBarMode(mode) != mediaBarModeOff;
   }
 
-  /// Banner already leaves the first row on screen, so only the other styles
-  /// let it peek over the bar.
-  static bool mediaBarModeAllowsRowPeek(String? mode) {
-    final normalized = normalizeMediaBarMode(mode);
-    return normalized != mediaBarModeOff && normalized != mediaBarModeBanner;
-  }
+  static bool mediaBarModeAllowsRowPeek(String? mode) =>
+      MediaBarStyle.of(mode).allowsRowPeek;
 
   /// Item types the media bar can show.
   ///
@@ -2221,6 +2218,34 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: false,
   );
 
+  /// The shows a server admin picked for My Shows in Kids Mode, as comma
+  /// separated item ids. Empty shows every series the account can see.
+  static final kidsModeShowIds = Preference(
+    key: 'pref_kids_mode_show_ids',
+    defaultValue: '',
+  );
+
+  /// The movies a server admin picked for My Movies in Kids Mode, as comma
+  /// separated item ids. Empty shows every movie the account can see.
+  static final kidsModeMovieIds = Preference(
+    key: 'pref_kids_mode_movie_ids',
+    defaultValue: '',
+  );
+
+  /// The games a server admin picked for My Games in Kids Mode, as comma
+  /// separated game ids. Empty shows every game the account can open.
+  static final kidsModeGameIds = Preference(
+    key: 'pref_kids_mode_game_ids',
+    defaultValue: '',
+  );
+
+  /// Who a child in Kids Mode can ask to leave it, as the JSON list of
+  /// `{userId, title}` a server admin set. Empty hides the Ask button.
+  static final kidsModeGrownUps = Preference(
+    key: 'pref_kids_mode_grown_ups',
+    defaultValue: '',
+  );
+
   /// Settled quality of the adaptive glass renderer from the last session.
   /// Seeds GlassAdaptiveScope's initialQuality so repeat launches skip the
   /// warm-up benchmark. [GlassSettledQuality.unset] means benchmark again.
@@ -2355,6 +2380,13 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: false,
   );
 
+  /// When on, Minimalist's episode cards show each episode's description,
+  /// runtime and progress. Off keeps them to the number and the title.
+  static final minimalistEpisodeDetails = Preference(
+    key: 'pref_minimalist_episode_details',
+    defaultValue: false,
+  );
+
   /// When on, media description paragraph on the Home screen is hidden.
   static final hideHomeMediaDescription = Preference(
     key: 'pref_hide_home_media_description',
@@ -2426,6 +2458,11 @@ class UserPreferences extends ChangeNotifier {
   /// to a child and the row carries outside branding.
   bool get effectiveShowDetailRatings => !get(kidsModeEnabled);
 
+  /// Kids Mode has no media bar, so Home leads with the tiles. Settings and
+  /// the profile push keep reading the stored mode.
+  String get effectiveMediaBarMode =>
+      get(kidsModeEnabled) ? mediaBarModeOff : get(mediaBarMode);
+
   /// Kids Mode shows the two as one row whatever the account chose for itself.
   /// Apart they read as two separate places to carry on from, which is a
   /// distinction that means nothing to a child.
@@ -2469,6 +2506,14 @@ class UserPreferences extends ChangeNotifier {
   static final themeLayoutSnapshot = Preference(
     key: 'pref_theme_layout_snapshot',
     defaultValue: '',
+  );
+
+  /// Whether screens a theme lays out with its own layout tree draw that
+  /// tree on this device. Taking a theme's layout turns it on, and it's never
+  /// synced.
+  static final themeScreenLayouts = Preference(
+    key: 'pref_theme_screen_layouts',
+    defaultValue: false,
   );
 
   static final showClock = Preference(
@@ -4067,14 +4112,6 @@ class UserPreferences extends ChangeNotifier {
     badges: mediaBarShowRatingBadges,
   );
 
-  static bool mediaBarModeDrawsRatings(String? mode) =>
-      const {
-        mediaBarModeMoonfin,
-        mediaBarModeMakd,
-        mediaBarModeGallery,
-        mediaBarModeBanner,
-      }.contains(normalizeMediaBarMode(mode));
-
   /// Content ratings the viewer has blocked, as an upper cased CSV. Blocked
   /// means hidden from every list and refused on open and on play, not just
   /// filtered out of the home rows. Scoped but deliberately not synced: a
@@ -4429,11 +4466,8 @@ class UserPreferences extends ChangeNotifier {
     );
   }
 
-  /// The only rows Kids Mode leaves standing: the way into the libraries, what
-  /// arrived in them lately, and what is part way through being watched.
-  ///
-  /// My Media rather than its small variant, since artwork is what a child
-  /// picks a library by.
+  /// The only rows Kids Mode leaves standing: what arrived lately and what is
+  /// part way through being watched.
   ///
   /// An allow list rather than a block list, so a row added later stays hidden
   /// until someone decides a child should see it. Everything else pulls from
@@ -4445,7 +4479,6 @@ class UserPreferences extends ChangeNotifier {
   /// account turns up here too. Blocked ratings are what hold that back, and
   /// they're set apart from this mode.
   static const _kidsModeAllowedSections = <HomeSectionType>{
-    HomeSectionType.libraryTilesSmall,
     HomeSectionType.latestMedia,
     HomeSectionType.resume,
     HomeSectionType.nextUp,
@@ -4458,34 +4491,12 @@ class UserPreferences extends ChangeNotifier {
 
     // Plugin rows go too. A plugin renders whatever it was handed, which is
     // not something this mode is in any position to vouch for.
-    final kept = configs
+    return configs
         .where(
           (c) =>
               !c.isPluginDynamic && _kidsModeAllowedSections.contains(c.type),
         )
         .toList();
-
-    // Kids Mode drops the libraries entry from the navbar, so My Media has to
-    // be on the home screen or there's no way into a library at all. It leads
-    // rather than sitting wherever the account had it, since everything else
-    // here is something to carry on with and the way in belongs above those.
-    final libraries = kept
-        .where((c) => c.type == HomeSectionType.libraryTilesSmall)
-        .toList();
-    final rest = kept
-        .where((c) => c.type != HomeSectionType.libraryTilesSmall)
-        .toList();
-    return [
-      if (libraries.isEmpty)
-        const HomeSectionConfig(
-          type: HomeSectionType.libraryTilesSmall,
-          enabled: true,
-          order: -1,
-        )
-      else
-        ...libraries,
-      ...rest,
-    ];
   }
 
   static final themeMusicEnabled = Preference(

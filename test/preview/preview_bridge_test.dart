@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -11,7 +11,12 @@ import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/preview/preview_block_bounds.dart';
 import 'package:moonfin/preview/preview_bridge.dart';
+import 'package:moonfin/preview/preview_mode.dart';
+import 'package:moonfin/ui/layout_tree/layout_tree_view.dart';
+import 'package:moonfin/ui/layout_tree/screen_layout.dart';
+import 'package:moonfin/ui/screens/detail/layout/detail_layout.dart';
 import 'package:moonfin/ui/theme/app_theme_controller.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -309,6 +314,41 @@ void main() {
       expect(events('applied').map((e) => e['what']), ['layout', 'options', 'options']);
     });
 
+    test("using the layout draws the theme's screens", () async {
+      expect(
+        previewOptionsFor('tv')['detailScreenStyle']!.values,
+        contains('marquee'),
+      );
+      await ready(scenes: const ['home', 'details-movie']);
+      bridge.receive(_origin, true, _cmd('scene', {'scene': 'details-movie'}));
+      await settle();
+      opened.clear();
+      // Nothing else changes, so only the screens open the page again.
+      final empty = {'global': <String, Object?>{}};
+
+      bridge.receive(_origin, true, _cmd('layout', {'layout': empty, 'use': true}));
+      await settle();
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isTrue);
+      expect(opened, ['details-movie']);
+
+      bridge.receive(_origin, true, _cmd('layout', {'layout': empty, 'use': false}));
+      await settle();
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isFalse);
+      expect(opened, ['details-movie', 'details-movie']);
+    });
+
+    test("a person's page opens again when the screens are taken", () async {
+      await ready(scenes: const ['home', 'person']);
+      bridge.receive(_origin, true, _cmd('scene', {'scene': 'person'}));
+      await settle();
+      opened.clear();
+      final empty = {'global': <String, Object?>{}};
+
+      bridge.receive(_origin, true, _cmd('layout', {'layout': empty, 'use': true}));
+      await settle();
+      expect(opened, ['person']);
+    });
+
     // Quick Look is picked when a title's page opens, and the guide reads
     // its view once, so a change has to open the scene again to show.
     test('a change to the scene on screen opens it again', () async {
@@ -337,6 +377,122 @@ void main() {
       await settle();
       expect(opened, ['details-movie', 'details-movie']);
       expect(events('applied').length, 4);
+    });
+  });
+
+  group('blocks', () {
+    testWidgets('a tree marks its blocks only when asked to in preview mode', (
+      tester,
+    ) async {
+      Widget tree({required bool report}) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: LayoutTreeView(
+          root: parseScreenLayout({
+            'type': 'column',
+            'children': ['title', 'actions'],
+          }, detailsLayoutBlocks).root!,
+          blocks: const {
+            'title': SizedBox(height: 10),
+            'actions': SizedBox(height: 10),
+          },
+          reportBounds: report,
+        ),
+      );
+
+      await tester.pumpWidget(tree(report: true));
+      expect(find.byType(PreviewBlockBounds), findsNothing);
+      PreviewMode.activate({'themePreview': '1'});
+      addTearDown(PreviewMode.reset);
+      await tester.pumpWidget(tree(report: false));
+      expect(find.byType(PreviewBlockBounds), findsNothing);
+      await tester.pumpWidget(tree(report: true));
+      expect(find.byType(PreviewBlockBounds), findsNWidgets(2));
+    });
+
+    testWidgets('says where the blocks in the current route sit', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final navigator = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: navigator,
+          home: const Align(
+            alignment: Alignment.topLeft,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(10, 20, 0, 0),
+              child: PreviewBlockBounds(
+                id: 'logo',
+                child: SizedBox(width: 100.4, height: 50),
+              ),
+            ),
+          ),
+        ),
+      );
+      // The bridge reads the blocks on a real timer, so a tick is real time.
+      Future<void> tick() => tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      Future<void> open(Widget page) async {
+        navigator.currentState!.push(
+          MaterialPageRoute<void>(builder: (_) => page),
+        );
+        await tester.pumpAndSettle();
+        await tick();
+      }
+
+      await tester.runAsync(ready);
+      await tick();
+      expect(events('blocks').single, {
+        'type': 'moonfin-preview',
+        'v': 1,
+        'event': 'blocks',
+        'scene': 'home',
+        'size': [800, 600],
+        'blocks': [
+          {
+            'id': 'logo',
+            'rect': [10, 20, 100, 50],
+          },
+        ],
+      });
+      await tick();
+      expect(events('blocks'), hasLength(1), reason: 'nothing moved');
+
+      // A page over Home covers Home's blocks, which stay mounted under it.
+      await open(
+        const Center(
+          child: PreviewBlockBounds(
+            id: 'title',
+            child: SizedBox(width: 200, height: 40),
+          ),
+        ),
+      );
+      expect(events('blocks').last['blocks'], [
+        {
+          'id': 'title',
+          'rect': [300, 280, 200, 40],
+        },
+      ]);
+
+      await open(const SizedBox.expand());
+      await tick();
+      expect(events('blocks').last['blocks'], isEmpty);
+      expect(
+        events('blocks').where((m) => (m['blocks'] as List).isEmpty),
+        hasLength(1),
+      );
+
+      navigator.currentState!.pop();
+      await tester.pumpAndSettle();
+      await tick();
+      expect(
+        (events('blocks').last['blocks'] as List).single,
+        containsPair('id', 'title'),
+      );
+      bridge.dispose();
     });
   });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playback_core/playback_core.dart';
@@ -13,6 +14,7 @@ import '../../data/services/plugin_sync_service.dart';
 import '../../data/services/remote_search_session.dart';
 import '../../data/services/retro_artwork/retro_artwork_activity_gate.dart';
 import '../../di/injection.dart';
+import '../../di/providers.dart';
 import '../../playback/apple_player_ui.dart';
 import '../../playback/external_player_policy.dart';
 import '../../preference/user_preferences.dart';
@@ -35,6 +37,7 @@ import '../screens/browse/all_genres_screen.dart';
 import '../screens/calendar/calendar_screen.dart';
 import '../screens/browse/collection_screen.dart';
 import '../screens/browse/favorites_screen.dart';
+import '../screens/notifications/kids_ask_screen.dart';
 import '../screens/notifications/notification_history_screen.dart';
 import '../screens/browse/folder_browse_screen.dart';
 import '../screens/browse/library_browse_screen.dart';
@@ -49,6 +52,7 @@ import '../widgets/book/book_navigation.dart';
 import '../widgets/music/music_navigation.dart';
 import '../../data/models/tmdb_item_ref.dart';
 import '../screens/detail/item_detail_screen.dart';
+import '../screens/detail/layout/detail_layout.dart';
 import '../screens/games/game_library_screen.dart';
 import '../screens/games/game_system_screen.dart';
 import '../screens/games/game_detail_screen.dart';
@@ -57,10 +61,9 @@ import '../screens/playback/game_emulator_screen.dart';
 import '../screens/playback/native_game_player_screen.dart';
 import '../screens/detail/item_list_screen.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/home/kids_home_screen.dart';
 import '../screens/seerr/seerr_browse_screen.dart';
-import '../screens/seerr/seerr_collection_screen.dart';
 import '../screens/seerr/seerr_discover_screen.dart';
-import '../screens/seerr/seerr_person_screen.dart';
 import '../screens/seerr/seerr_requests_screen.dart';
 import '../screens/livetv/live_tv_channel_player_loader.dart';
 import '../screens/livetv/live_tv_guide_screen.dart';
@@ -81,6 +84,7 @@ import '../screens/playback/trailer_player_screen.dart';
 import '../screens/playback/video_player_screen.dart';
 import '../screens/playback/appletv_player_host_screen.dart';
 import '../screens/playback/appletv_livetv_player_host_screen.dart';
+import '../screens/search/kids_shows_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/settings/settings_side_panel.dart';
 import '../screens/setup/setup_wizard_gate.dart';
@@ -171,9 +175,10 @@ Page<void> _detailPage(
   GoRouterState state,
   Widget Function({bool quickLook}) screen,
 ) {
+  final prefs = GetIt.instance<UserPreferences>();
   final quickLook =
-      GetIt.instance<UserPreferences>().effectiveDetailScreenStyle ==
-          DetailScreenStyle.quickLook &&
+      prefs.effectiveDetailScreenStyle == DetailScreenStyle.quickLook &&
+      activeDetailsLayout(prefs) == null &&
       state.uri.queryParameters['full'] != 'true';
   if (!quickLook) {
     return MaterialPage<void>(
@@ -339,8 +344,14 @@ final appRouter = GoRouter(
     GoRoute(
       path: Destinations.home,
       builder: (context, state) {
-        final session = GetIt.instance<SessionRepository>();
-        return HomeScreen(key: ValueKey(session.activeUserId ?? ''));
+        final key = ValueKey(
+          GetIt.instance<SessionRepository>().activeUserId ?? '',
+        );
+        return Consumer(
+          builder: (context, ref, _) => ref.watch(kidsModeProvider)
+              ? KidsHomeScreen(key: key)
+              : HomeScreen(key: key),
+        );
       },
     ),
     GoRoute(
@@ -354,19 +365,31 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: Destinations.search,
-      builder: (context, state) => SearchScreen(
-        // A link to search while it's open reuses this page, so the URI key
-        // gives the screen a fresh state that reads the new query.
-        key: state.extra is RemoteSearchSession
-            ? ObjectKey(state.extra)
-            : ValueKey(state.uri.toString()),
-        remoteSearch: state.extra is RemoteSearchSession
-            ? state.extra as RemoteSearchSession
-            : null,
-        initialQuery: state.uri.queryParameters['query'],
-        scopedLibraryId: state.uri.queryParameters['libraryId'],
-        preferRequests: state.uri.queryParameters['tab'] == 'requests',
-      ),
+      builder: (context, state) {
+        final params = state.uri.queryParameters;
+        final search = SearchScreen(
+          // A link to search while it's open reuses this page, so the URI key
+          // gives the screen a fresh state that reads the new query.
+          key: state.extra is RemoteSearchSession
+              ? ObjectKey(state.extra)
+              : ValueKey(state.uri.toString()),
+          remoteSearch: state.extra is RemoteSearchSession
+              ? state.extra as RemoteSearchSession
+              : null,
+          initialQuery: params['query'],
+          scopedLibraryId: params['libraryId'],
+          preferRequests: params['tab'] == 'requests',
+          startVoice: params['voice'] == '1',
+        );
+        // In Kids Mode a plain trip to search from the nav bar opens My Shows.
+        // A query, a library or a remote search still means search, and so
+        // does turning the mode off while My Shows is open.
+        if (params.isNotEmpty || state.extra != null) return search;
+        return Consumer(
+          builder: (context, ref, _) =>
+              ref.watch(kidsModeProvider) ? const KidsShowsScreen() : search,
+        );
+      },
     ),
 
     // Browsing
@@ -431,6 +454,25 @@ final appRouter = GoRouter(
     GoRoute(
       path: Destinations.notifications,
       builder: (context, state) => const NotificationHistoryScreen(),
+    ),
+    GoRoute(
+      path: Destinations.kidsAsk,
+      builder: (context, state) =>
+          KidsAskScreen(id: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: Destinations.kidsShows,
+      builder: (context, state) =>
+          const KidsShowsScreen(activeRoute: Destinations.home),
+    ),
+    GoRoute(
+      path: Destinations.kidsMovies,
+      builder: (context, state) =>
+          const KidsShowsScreen(movies: true, activeRoute: Destinations.home),
+    ),
+    GoRoute(
+      path: Destinations.kidsGames,
+      builder: (context, state) => const KidsGamesScreen(),
     ),
     GoRoute(
       path: Destinations.folderBrowse,
@@ -814,26 +856,35 @@ final appRouter = GoRouter(
         );
       }),
     ),
+    // A collection or a person only in Seerr opens on the same details page
+    // as anything else, which the picker draws.
     GoRoute(
       path: Destinations.seerrCollectionDetail,
-      builder: (context, state) {
-        final collectionId = state.pathParameters['collectionId']!;
-        return SeerrCollectionScreen(collectionId: collectionId);
-      },
+      pageBuilder: (_, state) => _detailPage(state, ({quickLook = false}) {
+        final ref = TmdbItemRef(
+          TmdbItemKind.collection,
+          state.pathParameters['collectionId']!,
+        );
+        return ItemDetailScreen(
+          key: ValueKey(ref.itemId),
+          itemId: ref.itemId,
+          quickLook: quickLook,
+        );
+      }),
     ),
     GoRoute(
       path: Destinations.seerrPersonDetail,
-      builder: (context, state) {
-        final personId = state.pathParameters['personId']!;
-        final prefs = GetIt.instance<UserPreferences>();
-        if (prefs.get(UserPreferences.detailScreenStyle) != DetailScreenStyle.classic) {
-          return ItemDetailScreen(
-            key: ValueKey('tmdb:$personId'),
-            itemId: 'tmdb:$personId',
-          );
-        }
-        return SeerrPersonScreen(personId: personId);
-      },
+      pageBuilder: (_, state) => _detailPage(state, ({quickLook = false}) {
+        final ref = TmdbItemRef(
+          TmdbItemKind.person,
+          state.pathParameters['personId']!,
+        );
+        return ItemDetailScreen(
+          key: ValueKey(ref.itemId),
+          itemId: ref.itemId,
+          quickLook: quickLook,
+        );
+      }),
     ),
   ],
 );
