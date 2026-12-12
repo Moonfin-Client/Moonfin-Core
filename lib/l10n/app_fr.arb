@@ -18898,5 +18898,13 @@
     "profilePictureFailed": "Impossible de changer l'image de profil",
     "@profilePictureFailed": {
         "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
+    },
+    "mediaBarOverlayColor": "Couleur de la superposition",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "mediaBarOverlayOpacity": "Opacité de la superposition",
+    "@mediaBarOverlayOpacity": {
+        "description": "Media bar setting for how strong the overlay color is"
     }
 }
