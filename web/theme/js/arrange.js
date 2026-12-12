@@ -7,6 +7,7 @@ const AR_SCREENS=[
 ];
 const AR_FRAME={global:[960,540],tv:[960,540],desktop:[960,600],mobile:[390,844]};
 const AR_HINT_KEY='moonfin-theme-editor-arrange-hint-v1';
+const AR_JSON_KEY='moonfin-theme-editor-arrange-json-v1';
 const AR_GAPS={none:0,small:8,medium:16,large:28};
 
 const AR_ICONS={
@@ -516,7 +517,16 @@ function arHideHint(){
   try{ localStorage.setItem(AR_HINT_KEY,'1'); }catch(e){}
   renderArrange(true);
 }
-function arToggleJson(){ AR.json=!AR.json; renderArrange(true); }
+function arToggleJson(){
+  AR.json=!AR.json;
+  try{ localStorage.setItem(AR_JSON_KEY,AR.json?'1':'0'); }catch(e){}
+  renderArrange(true);
+  if(!AR.json) return;
+  const area=document.getElementById('arJsonText');
+  area.focus();
+  area.setSelectionRange(0,0);
+  area.scrollTop=0;
+}
 function arOnJson(el){
   const text=el.value.trim();
   const msg=document.getElementById('arJsonMsg');
@@ -611,6 +621,7 @@ function arBarHtml(){
       <div class="seg" role="group" aria-label="Screen">${screens}</div>
       <div class="seg" role="group" aria-label="View"><button type="button" data-k="v-wire" aria-pressed="${AR.view==='wire'}" onclick="arSetView('wire')">Wireframe</button><button type="button" data-k="v-live" aria-pressed="${AR.view==='live'}" onclick="arSetView('live')">Live</button></div>
       <span class="grow"></span>
+      <button type="button" class="btn btn-s small" data-k="json" aria-pressed="${AR.json}" aria-controls="arJson" onclick="arToggleJson()">Layout as JSON</button>
       <label class="ar-preset"><span class="sr">Start from a layout</span>
         <select data-k="preset" onchange="if(this.value){arUsePreset(this.value);this.value='';}"><option value="">Start from...</option>${presets}</select></label>
       <button type="button" class="btn btn-s small" data-k="reset" onclick="arReset()"${arCanReset()?'':' disabled'}>Reset layout</button>
@@ -1135,8 +1146,6 @@ function arSyncJson(){
   const box=document.getElementById('arJson');
   if(!box) return;
   box.hidden=!AR.json;
-  const btn=document.getElementById('arJsonToggle');
-  if(btn) btn.setAttribute('aria-expanded',String(AR.json));
   if(!AR.json) return;
   const area=document.getElementById('arJsonText'), msg=document.getElementById('arJsonMsg');
   const tree=arOwn();
@@ -1167,7 +1176,7 @@ function arSyncQuick(){
 }
 
 function initArrange(){
-  try{ AR.hint=localStorage.getItem(AR_HINT_KEY)!=='1'; }catch(e){}
+  try{ AR.hint=localStorage.getItem(AR_HINT_KEY)!=='1'; AR.json=localStorage.getItem(AR_JSON_KEY)==='1'; }catch(e){}
   const wire=document.getElementById('wire');
   if(wire){
     wire.addEventListener('dragover',arOnDragOver);

@@ -115,15 +115,13 @@
   </section>
 
   <aside class="inspector" aria-label="Selected piece">
+    <section class="ar-sec" id="arJson" aria-labelledby="arJsonH" hidden>
+      <h2 id="arJsonH">Layout as JSON</h2>
+      <textarea id="arJsonText" class="tree-json" rows="10" spellcheck="false" aria-labelledby="arJsonH" aria-describedby="arJsonMsg" oninput="arOnJson(this)"></textarea>
+      <span class="muted" id="arJsonMsg"></span>
+    </section>
     <div id="arInspector"></div>
     <section class="ar-sec" id="arQuick"></section>
-    <section class="ar-sec">
-      <button type="button" class="linkbtn" id="arJsonToggle" aria-expanded="false" aria-controls="arJson" onclick="arToggleJson()">Layout as JSON</button>
-      <div id="arJson" hidden>
-        <textarea id="arJsonText" class="tree-json" rows="10" spellcheck="false" aria-label="This layout as JSON" aria-describedby="arJsonMsg" oninput="arOnJson(this)"></textarea>
-        <span class="muted" id="arJsonMsg"></span>
-      </div>
-    </section>
   </aside>
 </div>
 

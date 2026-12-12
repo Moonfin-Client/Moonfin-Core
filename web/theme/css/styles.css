@@ -32,6 +32,7 @@ select,input{color-scheme:dark}
 .btn-s:hover{border-color:var(--e-link)}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.small{height:34px;padding:0 12px;font-size:13px}
+.btn[aria-pressed="true"]{background:var(--e-on);border-color:var(--e-link)}
 .btn.danger{color:#ffb4a8;border-color:#5a3a3a}
 .btn.danger:hover{border-color:#ffb4a8}
 .hist{display:flex;gap:6px}
