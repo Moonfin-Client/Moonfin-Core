@@ -7207,6 +7207,10 @@
   "@recentlyReleased": {
     "description": "Home section: recently released"
   },
+  "favoriteGames": "Favorite Games",
+  "@favoriteGames": {
+    "description": "Home row: the user's favorite games"
+  },
   "recentlyReleasedSeriesType": "Recently Released Series Sort By",
   "@recentlyReleasedSeriesType": {
     "description": "Setting for sorting series in recently released series row"
