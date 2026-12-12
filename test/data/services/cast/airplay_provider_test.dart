@@ -24,16 +24,19 @@ class _FakeNativeAirPlayChannel extends Fake implements NativeAirPlayChannel {
   String? loadedUrl;
   String? loadedTitle;
   int? loadedPositionTicks;
+  int? loadedTimelineOffsetTicks;
 
   @override
   Future<void> loadAirPlay({
     required String url,
     String? title,
     int positionTicks = 0,
+    int timelineOffsetTicks = 0,
   }) async {
     loadedUrl = url;
     loadedTitle = title;
     loadedPositionTicks = positionTicks;
+    loadedTimelineOffsetTicks = timelineOffsetTicks;
   }
 }
 
@@ -125,8 +128,11 @@ void main() {
 
       expect(resolver.lastStartTimeTicks, tenMinutesTicks);
       expect(nativeAirPlay.loadedPositionTicks, tenMinutesTicks);
+      expect(nativeAirPlay.loadedTimelineOffsetTicks, 0);
       expect(nativeCast.routePickerShown, isTrue);
-      expect(provider.takeServerPlayback()?.resolution.timelineOffset, Duration.zero);
+      final playback = provider.takeServerPlayback();
+      expect(playback?.resolution.timelineOffset, Duration.zero);
+      expect(playback?.positionsOnMediaTimeline, isTrue);
     });
 
     test('Silo growing-manifest HLS remux (seeksThroughServer) starts native at 0', () async {
@@ -157,10 +163,13 @@ void main() {
 
       expect(resolver.lastStartTimeTicks, tenMinutesTicks);
       expect(nativeAirPlay.loadedPositionTicks, 0);
+      expect(nativeAirPlay.loadedTimelineOffsetTicks, tenMinutesTicks);
+      final playback = provider.takeServerPlayback();
       expect(
-        provider.takeServerPlayback()?.resolution.timelineOffset,
+        playback?.resolution.timelineOffset,
         const Duration(seconds: 600),
       );
+      expect(playback?.positionsOnMediaTimeline, isTrue);
     });
 
     test('Silo stream with timelineOffset subtracts offset from native seek', () async {
@@ -191,6 +200,7 @@ void main() {
 
       expect(resolver.lastStartTimeTicks, tenMinutesTicks);
       expect(nativeAirPlay.loadedPositionTicks, 10 * 10000000);
+      expect(nativeAirPlay.loadedTimelineOffsetTicks, 590 * 10000000);
     });
 
     for (final serverType in [

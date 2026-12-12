@@ -147,8 +147,9 @@ class AirPlayProvider
     streamUrl = streamUrl.replaceFirst('?&', '?');
 
     // When Silo starts a growing-manifest remux at the resume point, native
-    // AVPlayer starts at 0 of that stream and CastSessionReporter adds
-    // resolution.timelineOffset. Otherwise native AVPlayer seeks once ready.
+    // AVPlayer starts at 0 of that stream and adds timelineOffsetTicks when
+    // reporting media-timeline position (and subtracts it on seek). Otherwise
+    // native AVPlayer seeks once ready.
     final requestedTicks =
         startPositionTicks != null && startPositionTicks > 0
             ? startPositionTicks
@@ -163,6 +164,7 @@ class AirPlayProvider
       url: streamUrl,
       title: item.name,
       positionTicks: nativeStartTicks,
+      timelineOffsetTicks: timelineOffsetTicks,
     );
 
     await _native.showAirPlayRoutePicker();
@@ -171,6 +173,7 @@ class AirPlayProvider
             service: siloPluginFor(client).createPlaySessionService(),
             item: item,
             resolution: resolution,
+            positionsOnMediaTimeline: true,
           )
         : null;
   }
