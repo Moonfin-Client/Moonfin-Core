@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
-import '../../../data/models/bookshelf_detail.dart';
 import '../../../data/models/media_bar_slide_item.dart';
 import 'bookshelf_glow.dart';
 
@@ -19,14 +18,10 @@ class BookshelfLayout extends StatelessWidget {
 
   final ValueChanged<int> onSelect;
   final VoidCallback onInfo;
-  final VoidCallback? onPlay;
-
-  final VoidCallback? onHoverOff;
 
   /// Room a phone's navigation takes at the top and bottom of the bar.
   final double topInset;
   final double bottomInset;
-  final BookshelfDetail? Function(String itemId) detailFor;
 
   const BookshelfLayout({
     super.key,
@@ -34,9 +29,6 @@ class BookshelfLayout extends StatelessWidget {
     required this.activeIndex,
     required this.onSelect,
     required this.onInfo,
-    this.onPlay,
-    required this.detailFor,
-    this.onHoverOff,
     this.topInset = 0,
     this.bottomInset = 0,
   });
@@ -80,7 +72,6 @@ class BookshelfLayout extends StatelessWidget {
         final rightCount = (rightEnd - (activeIndex + 1)).clamp(0, totalCount);
 
         final activeItem = items[activeIndex];
-        final activeDetail = detailFor(activeItem.itemId);
 
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -201,7 +192,6 @@ class BookshelfLayout extends StatelessWidget {
                         child: _buildActiveBook(
                           context: context,
                           item: activeItem,
-                          detail: activeDetail,
                           width: activeBookWidth,
                           height: activeBookHeight,
                           isMobile: isMobile,
@@ -281,15 +271,20 @@ class BookshelfLayout extends StatelessWidget {
   Widget _buildActiveBook({
     required BuildContext context,
     required MediaBarSlideItem item,
-    required BookshelfDetail? detail,
     required double width,
     required double height,
     required bool isMobile,
   }) {
     final baseColor = glowColorForGenres(item.genres);
-    final imageApi = GetIt.instance<MediaServerClient>().imageApi;
+    // An outside title isn't on the server, so it has no image there to ask for.
     final posterUrl =
-        item.posterUrl ?? imageApi.getPrimaryImageUrl(item.itemId, maxWidth: 600);
+        item.posterUrl ??
+        (item.isExternal
+            ? null
+            : GetIt.instance<MediaServerClient>().imageApi.getPrimaryImageUrl(
+                item.itemId,
+                maxWidth: 600,
+              ));
 
     // Adjusted centering alignment: center within the cover face area (crease to right edge)
     final creaseWidth = width * 0.12;
@@ -309,30 +304,25 @@ class BookshelfLayout extends StatelessWidget {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final cacheW = (width * 0.88 * dpr).round().clamp(150, 400);
 
+    Widget book(ImageProvider? imageProvider) => _buildActualBookWidget(
+      context: context,
+      width: width,
+      height: height,
+      creaseWidth: creaseWidth,
+      baseColor: baseColor,
+      desatMatrix: desatMatrix,
+      imageProvider: imageProvider,
+    );
+    if (posterUrl == null) return book(null);
+
     return OfflineAwareImage(
       imageUrl: posterUrl,
       memCacheWidth: cacheW,
       fadeInDuration: Duration.zero,
       fadeOutDuration: Duration.zero,
       placeholder: (context, url) => const SizedBox.shrink(),
-      errorWidget: (context, url, error) => _buildActualBookWidget(
-        context: context,
-        width: width,
-        height: height,
-        creaseWidth: creaseWidth,
-        baseColor: baseColor,
-        desatMatrix: desatMatrix,
-        imageProvider: null,
-      ),
-      imageBuilder: (context, imageProvider) => _buildActualBookWidget(
-        context: context,
-        width: width,
-        height: height,
-        creaseWidth: creaseWidth,
-        baseColor: baseColor,
-        desatMatrix: desatMatrix,
-        imageProvider: imageProvider,
-      ),
+      errorWidget: (context, url, error) => book(null),
+      imageBuilder: (context, imageProvider) => book(imageProvider),
     );
   }
 

@@ -8,6 +8,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/settings/media_bar_settings_screen.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -80,6 +81,52 @@ void main() {
     expect(find.text(l10n.ratingSources), findsOneWidget);
     expect(find.text(l10n.ratingLabels), findsNothing);
     expect(find.text(l10n.ratingBadges), findsNothing);
+  });
+
+  testWidgets('MakD hides the switches it ignores', (tester) async {
+    final l10n = await pumpFor(tester, UserPreferences.mediaBarModeMakd);
+    expect(find.text(l10n.ratingSources), findsOneWidget);
+    expect(find.text(l10n.ratingLabels), findsNothing);
+    expect(find.text(l10n.ratingBadges), findsNothing);
+  });
+
+  for (final (mode, layout, shown) in [
+    (UserPreferences.mediaBarModeMoonfin, InterfaceLayout.desktop, true),
+    (UserPreferences.mediaBarModeBanner, InterfaceLayout.desktop, false),
+    (UserPreferences.mediaBarModeBookshelf, InterfaceLayout.desktop, false),
+    (UserPreferences.mediaBarModeMakd, InterfaceLayout.desktop, true),
+    (UserPreferences.mediaBarModeMakd, InterfaceLayout.phone, false),
+    (UserPreferences.mediaBarModeAya, InterfaceLayout.phone, false),
+  ]) {
+    testWidgets('$mode on ${layout.name} ${shown ? 'shows' : 'hides'} the '
+        'trailer settings', (tester) async {
+      PlatformDetection.setInterfaceLayout(layout);
+      addTearDown(
+        () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+      );
+      final l10n = await pumpFor(tester, mode);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -10000));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(l10n.trailerPreview),
+        shown ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
+  testWidgets('an interval synced from Roku or Smart-TV is kept and listed', (
+    tester,
+  ) async {
+    await prefs.set(UserPreferences.mediaBarIntervalMs, 7000);
+    final l10n = await pumpFor(tester, UserPreferences.mediaBarModeMoonfin);
+    await tester.scrollUntilVisible(
+      find.text(l10n.autoAdvanceInterval),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(prefs.get(UserPreferences.mediaBarIntervalMs), 7000);
+    expect(find.text(l10n.secondsCount(7)), findsOneWidget);
   });
 
   testWidgets('Aya has no ratings section', (tester) async {

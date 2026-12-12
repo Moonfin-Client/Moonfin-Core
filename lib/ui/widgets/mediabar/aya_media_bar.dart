@@ -406,10 +406,18 @@ class _AyaMediaBarState extends State<AyaMediaBar> {
 
   Widget _buildIndicators() => Positioned(
     top: AyaMediaBar._indicatorTopInset,
+    left: AyaMediaBar._indicatorRightInset,
     right: AyaMediaBar._indicatorRightInset,
-    child: MediaBarIndicatorBars(
-      count: widget.items.length,
-      current: widget.activeIndex,
+    child: Align(
+      alignment: Alignment.centerRight,
+      // A long slideshow on a phone shrinks its bars to fit.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: MediaBarIndicatorBars(
+          count: widget.items.length,
+          current: widget.activeIndex,
+        ),
+      ),
     ),
   );
 }

@@ -441,18 +441,6 @@ class AggregatedItem {
     return null;
   }
 
-  String? get hdrType {
-    for (final stream in mediaStreams) {
-      if (stream['Type'] == 'Video') {
-        final rangeType = stream['VideoRangeType'] as String?;
-        if (rangeType != null && rangeType != 'SDR') return rangeType;
-        final range = stream['VideoRange'] as String?;
-        if (range != null && range != 'SDR') return range;
-      }
-    }
-    return null;
-  }
-
   Map<String, dynamic>? get _defaultAudioStream {
     Map<String, dynamic>? first;
     for (final stream in mediaStreams) {

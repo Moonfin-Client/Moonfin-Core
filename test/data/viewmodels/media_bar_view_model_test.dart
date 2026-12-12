@@ -9,6 +9,7 @@ import 'package:moonfin/data/models/media_bar_slide_item.dart';
 import 'package:moonfin/data/models/media_bar_state.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/media_bar_repository.dart';
+import 'package:moonfin/data/repositories/tmdb_repository.dart';
 import 'package:moonfin/data/services/media_bar_cache_store.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/viewmodels/media_bar_view_model.dart';
@@ -77,13 +78,13 @@ void main() {
 
   tearDown(() => GetIt.instance.reset());
 
-  MediaBarViewModel create() {
+  MediaBarViewModel create({MdbListRepository? mdbList}) {
     final client = _Client();
     when(() => client.baseUrl).thenReturn('http://server');
     when(() => client.userId).thenReturn('user');
     return MediaBarViewModel(
       repository,
-      _MdbList(),
+      mdbList ?? _MdbList(),
       prefs,
       client,
       cache: cache,
@@ -240,6 +241,19 @@ void main() {
     viewModel.dispose();
   });
 
+  test('changing the blocked ratings reloads the media bar', () async {
+    final viewModel = create();
+    unawaited(viewModel.load());
+    loads.first.complete(const MediaBarReady([]));
+    await pumpEventQueue();
+
+    await prefs.set(UserPreferences.blockedParentalRatings, 'R');
+    await pumpEventQueue();
+
+    expect(loads, hasLength(2));
+    viewModel.dispose();
+  });
+
   test('changing the recently released sort reloads the media bar', () async {
     final viewModel = create();
     unawaited(viewModel.load());
@@ -254,5 +268,109 @@ void main() {
 
     expect(loads, hasLength(2));
     viewModel.dispose();
+  });
+
+  group('ratings', () {
+    const kept = MediaBarSlideItem(
+      itemId: 'kept',
+      serverId: 'server',
+      title: 'Kept',
+      tmdbId: '1',
+    );
+    const dropped = MediaBarSlideItem(
+      itemId: 'dropped',
+      serverId: 'server',
+      title: 'Dropped',
+      tmdbId: '2',
+    );
+
+    _MdbList ratingsSource() {
+      final mdbList = _MdbList();
+      when(
+        () => mdbList.resolveTmdbId(
+          itemId: any(named: 'itemId'),
+          serverId: any(named: 'serverId'),
+          knownTmdbId: any(named: 'knownTmdbId'),
+        ),
+      ).thenAnswer((call) async => call.namedArguments[#knownTmdbId]);
+      when(
+        () => mdbList.getRatings(
+          tmdbId: any(named: 'tmdbId'),
+          mediaType: any(named: 'mediaType'),
+        ),
+      ).thenAnswer((_) async => {'imdb': 7.5});
+      return mdbList;
+    }
+
+    setUp(() async {
+      await prefs.set(UserPreferences.mediaBarEnableAdditionalRatings, true);
+      await prefs.set(
+        UserPreferences.mediaBarMode,
+        UserPreferences.mediaBarModeMoonfin,
+      );
+    });
+
+    test('a reload keeps the ratings of the slides that stay', () async {
+      final mdbList = ratingsSource();
+      final viewModel = create(mdbList: mdbList);
+      unawaited(viewModel.load());
+      loads.first.complete(const MediaBarReady([kept, dropped]));
+      await pumpEventQueue();
+
+      unawaited(viewModel.load(force: true));
+      loads.last.complete(const MediaBarReady([kept]));
+      await pumpEventQueue();
+
+      expect(viewModel.ratingsFor('kept'), {'imdb': 7.5});
+      expect(viewModel.ratingsFor('dropped'), isEmpty);
+      verify(
+        () => mdbList.getRatings(tmdbId: '1', mediaType: 'Movie'),
+      ).called(1);
+      viewModel.dispose();
+    });
+
+    test('a style that draws no ratings looks none up', () async {
+      await prefs.set(
+        UserPreferences.mediaBarMode,
+        UserPreferences.mediaBarModeAya,
+      );
+      final mdbList = ratingsSource();
+      final viewModel = create(mdbList: mdbList);
+      unawaited(viewModel.load());
+      loads.first.complete(const MediaBarReady([kept]));
+      await pumpEventQueue();
+
+      verifyNever(
+        () => mdbList.getRatings(
+          tmdbId: any(named: 'tmdbId'),
+          mediaType: any(named: 'mediaType'),
+        ),
+      );
+      viewModel.dispose();
+    });
+
+    test('an IMDb-only outside title stays off the server', () async {
+      final server = _Client();
+      final mdbList = MdbListRepository(server, TmdbRepository(server));
+      addTearDown(mdbList.dispose);
+      final viewModel = create(mdbList: mdbList);
+      unawaited(viewModel.load());
+      loads.first.complete(
+        const MediaBarReady([
+          MediaBarSlideItem(
+            itemId: 'tt0133093',
+            serverId: MediaBarSlideItem.externalServerId,
+            title: 'The Matrix',
+            imdbId: 'tt0133093',
+          ),
+        ]),
+      );
+      await pumpEventQueue();
+
+      await viewModel.ensureRatings('tt0133093');
+
+      verifyNever(() => server.itemsApi);
+      viewModel.dispose();
+    });
   });
 }

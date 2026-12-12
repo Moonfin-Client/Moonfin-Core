@@ -62,7 +62,9 @@ void main() {
     String contentType = 'both',
     String libraryIds = '',
     String blocked = '',
+    List<String?> libraryRatings = const [null, null, null],
     Map<String, Map<String, dynamic>> details = const {},
+    int failingFetches = 0,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final store = PreferenceStore();
@@ -114,6 +116,7 @@ void main() {
       },
     );
     final items = _ItemsApi();
+    var fetches = 0;
     when(
       () => items.getItems(
         includeItemTypes: any(named: 'includeItemTypes'),
@@ -132,13 +135,15 @@ void main() {
       if (invocation.namedArguments[#limit] == 1) {
         return {'Items': const [], 'TotalRecordCount': 3};
       }
+      if (fetches++ < failingFetches) throw StateError('server down');
       return {
         'Items': [
-          for (var i = 0; i < 3; i++)
+          for (var i = 0; i < libraryRatings.length; i++)
             {
               'Id': 'own$i',
               'Type': 'Movie',
               'BackdropImageTags': ['b'],
+              'OfficialRating': ?libraryRatings[i],
             },
         ],
       };
@@ -226,10 +231,44 @@ void main() {
     expect(slides.where((s) => !s.isExternal), hasLength(3));
   });
 
+  test('keeps unrated library titles when nothing is blocked', () async {
+    final slides = await load(
+      libraryIds: 'lib',
+      lists: const {},
+      libraryRatings: ['G', null, 'R'],
+    );
+
+    expect(slides.map((s) => s.itemId).toSet(), {'own0', 'own1', 'own2'});
+  });
+
+  test('keeps unrated library titles off once a rating is blocked', () async {
+    final slides = await load(
+      libraryIds: 'lib',
+      lists: const {},
+      blocked: 'R',
+      libraryRatings: ['G', 'NR', 'R'],
+    );
+
+    expect(slides.map((s) => s.itemId), ['own0']);
+  });
+
   test('falls back to the libraries when the lists come back empty', () async {
     final slides = await load(lists: {'imdb_top_250_movies': const []});
 
     expect(slides, isNotEmpty);
     expect(slides.every((s) => !s.isExternal), isTrue);
+  });
+
+  test('the fallback after a failed load still mixes in the lists', () async {
+    final slides = await load(
+      libraryIds: 'lib',
+      failingFetches: 2,
+      lists: {
+        'imdb_top_250_movies': [_title('1'), _title('2')],
+      },
+    );
+
+    expect(slides.where((s) => s.isExternal), hasLength(2));
+    expect(slides.where((s) => !s.isExternal), hasLength(3));
   });
 }

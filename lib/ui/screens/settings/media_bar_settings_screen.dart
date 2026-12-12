@@ -37,7 +37,6 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
   // UserPreferences reaches that scoped key. Writing straight to the store
   // lands on a bare key nothing else reads and startup drops.
   final _prefs = GetIt.instance<UserPreferences>();
-  static const _validAutoAdvanceIntervals = <int>{5000, 10000, 15000, 30000};
   static const _collectionFetchLimit = 200;
   bool _selectorOpen = false;
   late final PreferenceBinding<String> _mediaBarModeBinding;
@@ -53,10 +52,6 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
     final normalized = UserPreferences.normalizeMediaBarMode(current);
     if (current != normalized) {
       _prefs.set(UserPreferences.mediaBarMode, normalized);
-    }
-    final currentInterval = _prefs.get(UserPreferences.mediaBarIntervalMs);
-    if (!_validAutoAdvanceIntervals.contains(currentInterval)) {
-      _prefs.set(UserPreferences.mediaBarIntervalMs, 10000);
     }
   }
 
@@ -293,6 +288,22 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
     return l10n.itemsSelected(items.length);
   }
 
+  /// The picker's lengths, sorted with the stored one. A length synced from
+  /// another app that this list doesn't offer is kept as is.
+  Map<int, String> _intervalOptions(AppLocalizations l10n) {
+    final named = {
+      5000: l10n.fiveSeconds,
+      10000: l10n.tenSeconds,
+      15000: l10n.fifteenSeconds,
+      30000: l10n.thirtySeconds,
+    };
+    final stored = _prefs.get(UserPreferences.mediaBarIntervalMs);
+    return {
+      for (final ms in {...named.keys, stored}.toList()..sort())
+        ms: named[ms] ?? l10n.secondsCount((ms / 1000).round()),
+    };
+  }
+
   @override
   Widget build(BuildContext context) =>
       RequestInitialFocus(child: _buildContent(context));
@@ -507,9 +518,10 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                       ),
                     ),
                   ),
-                  // Banner draws its ratings bare and Gallery without badges,
-                  // so those switches would do nothing there.
-                  if (mode != UserPreferences.mediaBarModeBanner)
+                  // Banner and MakD draw their ratings bare and Gallery
+                  // without badges, so those switches would do nothing there.
+                  if (mode != UserPreferences.mediaBarModeBanner &&
+                      mode != UserPreferences.mediaBarModeMakd)
                     SwitchPreferenceTile(
                       preference: UserPreferences.mediaBarShowRatingLabels,
                       title: l10n.ratingLabels,
@@ -518,6 +530,7 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                       onChanged: _pushSync,
                     ),
                   if (mode != UserPreferences.mediaBarModeBanner &&
+                      mode != UserPreferences.mediaBarModeMakd &&
                       mode != UserPreferences.mediaBarModeGallery)
                     SwitchPreferenceTile(
                       preference: UserPreferences.mediaBarShowRatingBadges,
@@ -602,58 +615,55 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                   preference: UserPreferences.mediaBarIntervalMs,
                   title: l10n.autoAdvanceInterval,
                   icon: Icons.timer,
-                  options: {
-                    5000: l10n.fiveSeconds,
-                    10000: l10n.tenSeconds,
-                    15000: l10n.fifteenSeconds,
-                    30000: l10n.thirtySeconds,
-                  },
+                  options: _intervalOptions(l10n),
                   onChanged: _pushSync,
                 ),
               ],
             ),
 
-            SettingsSectionHeader(l10n.trailers),
-            adaptiveListSection(
-              children: [
-                SwitchPreferenceTile(
-                  preference: UserPreferences.mediaBarTrailerPreview,
-                  title: l10n.trailerPreview,
-                  // The switch would otherwise read as on while nothing
-                  // plays, so say why.
-                  subtitle: trailersHeldBack
-                      ? l10n.trailerPreviewHeldBack
-                      : l10n.autoPlayTrailers,
-                  icon: Icons.movie_outlined,
-                  onChanged: _pushSync,
-                ),
-                SwitchPreferenceTile(
-                  preference: UserPreferences.mediaBarTrailerAudio,
-                  title: l10n.trailerAudio,
-                  subtitle: l10n.enableTrailerAudio,
-                  icon: Icons.volume_up,
-                  onChanged: _pushSync,
-                ),
-                SliderPreferenceTile(
-                  preference: UserPreferences.trailerVolume,
-                  title: l10n.trailerVolume,
-                  description: l10n.trailerVolumeDescription,
-                  icon: Icons.volume_down,
-                  min: 0,
-                  max: 100,
-                  divisions: 20,
-                  labelOf: (v) => '$v%',
-                  onChangeEnd: _pushSync,
-                ),
-                SwitchPreferenceTile(
-                  preference: UserPreferences.mediaBarTrailerCaptions,
-                  title: l10n.trailerCaptions,
-                  subtitle: l10n.trailerCaptionsDescription,
-                  icon: Icons.closed_caption_outlined,
-                  onChanged: _pushSync,
-                ),
-              ],
-            ),
+            if (mediaBarPlaysTrailers(_prefs)) ...[
+              SettingsSectionHeader(l10n.trailers),
+              adaptiveListSection(
+                children: [
+                  SwitchPreferenceTile(
+                    preference: UserPreferences.mediaBarTrailerPreview,
+                    title: l10n.trailerPreview,
+                    // The switch would otherwise read as on while nothing
+                    // plays, so say why.
+                    subtitle: trailersHeldBack
+                        ? l10n.trailerPreviewHeldBack
+                        : l10n.autoPlayTrailers,
+                    icon: Icons.movie_outlined,
+                    onChanged: _pushSync,
+                  ),
+                  SwitchPreferenceTile(
+                    preference: UserPreferences.mediaBarTrailerAudio,
+                    title: l10n.trailerAudio,
+                    subtitle: l10n.enableTrailerAudio,
+                    icon: Icons.volume_up,
+                    onChanged: _pushSync,
+                  ),
+                  SliderPreferenceTile(
+                    preference: UserPreferences.trailerVolume,
+                    title: l10n.trailerVolume,
+                    description: l10n.trailerVolumeDescription,
+                    icon: Icons.volume_down,
+                    min: 0,
+                    max: 100,
+                    divisions: 20,
+                    labelOf: (v) => '$v%',
+                    onChangeEnd: _pushSync,
+                  ),
+                  SwitchPreferenceTile(
+                    preference: UserPreferences.mediaBarTrailerCaptions,
+                    title: l10n.trailerCaptions,
+                    subtitle: l10n.trailerCaptionsDescription,
+                    icon: Icons.closed_caption_outlined,
+                    onChanged: _pushSync,
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

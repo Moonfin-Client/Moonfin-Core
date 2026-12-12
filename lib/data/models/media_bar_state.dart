@@ -10,7 +10,10 @@ class MediaBarLoading extends MediaBarState {
 
 class MediaBarReady extends MediaBarState {
   final List<MediaBarSlideItem> items;
-  const MediaBarReady(this.items);
+
+  /// The same slides as before with their new release labels added.
+  final bool labelsOnly;
+  const MediaBarReady(this.items, {this.labelsOnly = false});
 }
 
 class MediaBarError extends MediaBarState {

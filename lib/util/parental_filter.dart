@@ -68,10 +68,17 @@ class ParentalFilter {
     return ceiling != null && severity >= ceiling;
   }
 
-  /// The same for a raw server map, which is what the media bar and the
+  /// The same for a raw server map, which is what search and the
   /// recommendation scorer hold instead of an item.
   bool isBlockedRaw(Map<String, dynamic> raw) =>
       isBlockedRating(raw['OfficialRating']?.toString());
+
+  /// The stricter test the media bar uses. Once anything is blocked, a title
+  /// with no real rating (blank, NR, Not Rated, Unrated) stays off as well.
+  bool isBlockedOrUnrated(String? rating) =>
+      isActive &&
+      (parentalRatingSeverity(rating ?? '') == kRatingUnrated ||
+          isBlockedRating(rating));
 
   @override
   bool operator ==(Object other) =>

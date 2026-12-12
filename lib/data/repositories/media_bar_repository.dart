@@ -12,6 +12,7 @@ import 'package:server_core/server_core.dart';
 import '../../preference/home_section_config.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
+import '../../ui/widgets/mediabar/media_bar_layout.dart';
 import '../../util/artwork_request_size.dart';
 import '../../util/device_performance.dart';
 import '../../util/tmdb_thumb.dart';
@@ -102,13 +103,11 @@ class MediaBarRepository {
     if (externalPool.isNotEmpty &&
         libraryIds.isEmpty &&
         collectionIds.isEmpty) {
-      final slides = _applySortOrderToSlides(
-        await _mixInExternal(
-          const [],
-          externalPool,
-          maxItems,
-          excludedGenres,
-        ),
+      final slides = await _finishSlides(
+        const [],
+        externalPool,
+        maxItems,
+        excludedGenres,
         sortOrder,
       );
       if (slides.isNotEmpty) return MediaBarReady(slides);
@@ -272,27 +271,12 @@ class MediaBarRepository {
         );
       }
 
-      final movieLabels =
-          _prefs.get(UserPreferences.mediaBarNewReleaseBanner) &&
-          _newReleaseKinds.contains(UserPreferences.mediaBarNewMovie);
-      final labels = movieLabels
-          ? _newMovies(selected)
-          : const <String, MediaBarNewReleaseInfo>{};
-
-      final followed = _followedIds(selected);
-      final items = _applySortOrderToSlides(
-        await _mixInExternal(
-          [
-            for (final item in selected)
-              _toSlideItem(item).withNewRelease(labels[item['Id']?.toString()]),
-          ],
-          externalPool,
-          maxItems,
-          excludedGenres,
-          followed: followed,
-        ),
+      final items = await _finishSlides(
+        selected,
+        externalPool,
+        maxItems,
+        excludedGenres,
         sortOrder,
-        followed: followed,
       );
       if (items.isEmpty) {
         return const MediaBarError('No items with backdrop images found');
@@ -304,22 +288,49 @@ class MediaBarRepository {
         fetchLimit,
         contentType: contentType,
       );
-      final selected = _selectItemsWithBackdrops(
-        firstLibraryItems,
+      final items = await _finishSlides(
+        _selectItemsWithBackdrops(firstLibraryItems, maxItems, excludedGenres),
+        externalPool,
         maxItems,
         excludedGenres,
+        sortOrder,
       );
-      if (selected.isNotEmpty) {
-        return MediaBarReady(
-          _applySortOrderToSlides(
-            selected.map(_toSlideItem).toList(),
-            sortOrder,
-            followed: _followedIds(selected),
-          ),
-        );
-      }
+      if (items.isNotEmpty) return MediaBarReady(items);
       return MediaBarError(e);
     }
+  }
+
+  /// The slides for the [selected] library titles, with their New Movie
+  /// labels, the outside titles mixed in and [sortOrder] applied.
+  Future<List<MediaBarSlideItem>> _finishSlides(
+    List<Map<String, dynamic>> selected,
+    List<ImdbExternalListItem> externalPool,
+    int maxItems,
+    Set<String> excludedGenres,
+    String sortOrder,
+  ) async {
+    final movieLabels =
+        _prefs.get(UserPreferences.mediaBarNewReleaseBanner) &&
+        _newReleaseKinds.contains(UserPreferences.mediaBarNewMovie);
+    final labels = movieLabels
+        ? _newMovies(selected)
+        : const <String, MediaBarNewReleaseInfo>{};
+
+    final followed = _followedIds(selected);
+    return _applySortOrderToSlides(
+      await _mixInExternal(
+        [
+          for (final item in selected)
+            _toSlideItem(item).withNewRelease(labels[item['Id']?.toString()]),
+        ],
+        externalPool,
+        maxItems,
+        excludedGenres,
+        followed: followed,
+      ),
+      sortOrder,
+      followed: followed,
+    );
   }
 
   List<Map<String, dynamic>> _selectItemsWithBackdrops(
@@ -425,14 +436,15 @@ class MediaBarRepository {
         (year > 0 ? DateTime.utc(year) : null);
   }
 
-  /// The check an item has to pass to go on the bar.
+  /// The check an item has to pass to go on the bar. Once the viewer blocks any
+  /// rating, an unrated title stays off the bar too, as an outside one does.
   bool Function(Map<String, dynamic>) _usableFor(Set<String> excludedGenres) {
     final filter = activeParentalFilter;
     return (item) =>
         _hasBackdrop(item) &&
         !_isBoxSet(item) &&
         !_hasExcludedGenre(item, excludedGenres) &&
-        !filter.isBlockedRaw(item);
+        !filter.isBlockedOrUnrated(item['OfficialRating']?.toString());
   }
 
   List<String> _splitCsv(Preference<String> pref) =>
@@ -1168,11 +1180,7 @@ class MediaBarRepository {
       if (!itemTypes.contains(item.type)) continue;
       // A missing rating on an outside title means nobody looked it up, so
       // it stays out once the viewer blocks anything, as on Home.
-      final rating = item.officialRating?.trim() ?? '';
-      if (filter.isActive &&
-          (rating.isEmpty || filter.isBlockedRating(rating))) {
-        continue;
-      }
+      if (filter.isBlockedOrUnrated(item.officialRating)) continue;
       if ((item.backdropUrl ?? '').isEmpty && !sync.tmdbDetailsAvailable) {
         continue;
       }
@@ -1328,10 +1336,7 @@ class MediaBarRepository {
   // Only Aya gets a screen-wide backdrop. The other layouts preload about a
   // dozen slides, which at this size would outgrow a TV's image cache.
   int get _backdropWidth {
-    final mode = UserPreferences.normalizeMediaBarMode(
-      _prefs.get(UserPreferences.mediaBarMode),
-    );
-    if (mode != UserPreferences.mediaBarModeAya ||
+    if (drawnMediaBarMode(_prefs) != UserPreferences.mediaBarModeAya ||
         _prefs.resolveDevicePerformanceTier() ==
             DevicePerformanceTier.reduced) {
       return 1280;

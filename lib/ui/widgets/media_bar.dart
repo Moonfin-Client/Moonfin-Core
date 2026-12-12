@@ -4,7 +4,7 @@ import 'dart:ui';
 import 'package:moonfin/ui/widgets/top_toolbar.dart';
 
 import 'offline_aware_image.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -13,7 +13,6 @@ import 'package:go_router/go_router.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
-import 'package:moonfin_native_video/moonfin_native_video.dart';
 import 'package:logger/logger.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:playback_emby/playback_emby.dart';
@@ -42,8 +41,6 @@ import '../../l10n/app_localizations.dart';
 import '../util/error_message.dart';
 import '../../playback/appletv_preview_player.dart';
 import '../../playback/html_video_backend_profile.dart';
-import '../../playback/inline_preview_engine.dart';
-import '../../playback/media3_player_backend.dart';
 import '../../playback/mpv_client_certificate.dart';
 import '../../playback/mpv_player_registry.dart';
 import '../../playback/silo_plugin_for.dart';
@@ -101,6 +98,36 @@ class MediaBar extends StatefulWidget {
     MediaQuery.devicePixelRatioOf(context),
   );
 
+  /// Where a slide opens. Outside titles open in Seerr like their Home cards.
+  static String destinationFor(
+    MediaBarSlideItem item, {
+    bool autoPlay = false,
+  }) {
+    if (item.isExternal) {
+      return Destinations.seerrMedia(
+        item.tmdbId ?? item.itemId,
+        mediaType: item.itemType == 'Series' ? 'tv' : 'movie',
+        title: item.title,
+      );
+    }
+    return Destinations.item(
+      item.itemId,
+      serverId: item.serverId,
+      autoPlay: autoPlay,
+    );
+  }
+
+  static bool isHomePath(String path) =>
+      path == Destinations.home || path.startsWith('${Destinations.home}/');
+
+  static List<String> idsOf(List<MediaBarSlideItem> items) => [
+    for (final item in items) item.itemId,
+  ];
+
+  /// On TV the slides only turn while the bar has focus.
+  static bool waitsForFocus(FocusNode? focusNode) =>
+      PlatformDetection.isTV && focusNode?.hasFocus == false;
+
   final MediaBarViewModel viewModel;
   final UserPreferences prefs;
   final bool externallyPaused;
@@ -140,7 +167,6 @@ class _MediaBarState extends State<MediaBar>
   static const _previewRevealDelay = Duration(seconds: 3);
   static const _trailerPrepareDebounce = Duration(milliseconds: 500);
   static const _trailerResolveTimeout = Duration(seconds: 10);
-  static const _trailerReadyTimeout = Duration(seconds: 5);
   static const _mediaKitTrailerReadyTimeout = Duration(seconds: 15);
   static const _youtubeRevealBufferDelay = Duration(milliseconds: 900);
   static const _trailerFailureRetryDelay = Duration(minutes: 5);
@@ -160,12 +186,6 @@ class _MediaBarState extends State<MediaBar>
   final _playbackManager = GetIt.instance<PlaybackManager>();
   final _audioArbiter = GetIt.instance<PlaybackArbiter>();
   final _screensaverController = GetIt.instance<ScreensaverController>();
-  // The playback module only registers a Media3 backend on some platforms, so
-  // ask the container instead of repeating its platform list here.
-  final Media3PlayerBackend? _media3TrailerBackend =
-      GetIt.instance.isRegistered<Media3PlayerBackend>()
-      ? GetIt.instance<Media3PlayerBackend>()
-      : null;
   final _sponsorBlockService = SponsorBlockService();
   final _sponsorBlockSession = SponsorBlockSkipSession();
   bool _isHomeRouteActive = true;
@@ -174,9 +194,11 @@ class _MediaBarState extends State<MediaBar>
   Timer? _autoAdvanceTimer;
   Timer? _hoverPauseTimer;
   bool _isPaused = false;
+  bool _barFocused = false;
   int _currentIndex = 0;
+  List<String> _slideIds = const [];
 
-  bool _readyHooksAppliedForCurrentLoad = false;
+  List<MediaBarSlideItem>? _hookedSlides;
 
   DateTime? _keyDownTime;
   static const _keyLongPressThreshold = Duration(milliseconds: 500);
@@ -188,8 +210,6 @@ class _MediaBarState extends State<MediaBar>
   bool _trailerUsingAppleTv = false;
   StreamSubscription<bool>? _mainPlaybackSub;
   StreamSubscription<bool>? _trailerCompletedSub;
-  StreamSubscription<bool>? _media3TrailerCompletedSub;
-  StreamSubscription<Map<String, dynamic>>? _media3EventSub;
   StreamSubscription<Duration>? _trailerPositionSub;
   Timer? _trailerRevealTimer;
   Timer? _trailerPrepareTimer;
@@ -223,7 +243,6 @@ class _MediaBarState extends State<MediaBar>
   bool get _trailerVideoShown =>
       (_activeYouTubeVideoId != null ||
           _activeWebTrailerUrl != null ||
-          _trailerUsingMedia3 ||
           _trailerController != null) &&
       _trailerVideoOpacity > 0;
 
@@ -248,7 +267,6 @@ class _MediaBarState extends State<MediaBar>
     }
   }
   bool _mainPlaybackActive = false;
-  bool _trailerUsingMedia3 = false;
   String? _activeYouTubeVideoId;
   String? _pendingYouTubeVideoId;
   String? _retainedYouTubeVideoId;
@@ -264,7 +282,6 @@ class _MediaBarState extends State<MediaBar>
   double _makdDragDx = 0;
   final Map<String, bool> _makdFavorites = {};
   String? _dismissedTrailerItemId;
-  int? _media3PlatformViewId;
   bool _bookshelfLoadingOverlay = false;
   bool _galleryLoadingOverlay = false;
   // Failure times per item. Mobile gets another try after
@@ -272,7 +289,6 @@ class _MediaBarState extends State<MediaBar>
   // Other platforms stay blocked for the rest of the session.
   final Map<String, DateTime> _failedTrailerAt = <String, DateTime>{};
   late bool _lastHardwareDecodingEnabled;
-  late bool _lastUseMedia3TrailerEngine;
 
   // The left sidebar is drawn over the media bar, so content starts past it.
   double get _sidebarInset =>
@@ -324,16 +340,14 @@ class _MediaBarState extends State<MediaBar>
     _lastHardwareDecodingEnabled = widget.prefs.get(
       UserPreferences.hardwareDecoding,
     );
-    _lastUseMedia3TrailerEngine = _useMedia3TrailerEngine();
     _mainPlaybackActive = _playbackManager.state.isPlaying;
     _mainPlaybackSub = _playbackManager.state.playingStream.listen(
       _onMainPlaybackChanged,
     );
-    _media3EventSub = _media3TrailerBackend?.errorStream.listen(
-      _onMedia3BackendEvent,
-      onError: (_) {},
-    );
     _isHomeRouteActive = _isHomeRouteCurrent();
+    _slideIds = MediaBar.idsOf(widget.viewModel.items);
+    _barFocused = widget.focusNode?.hasFocus ?? false;
+    widget.focusNode?.addListener(_onBarFocusChanged);
     appRouter.routerDelegate.addListener(_syncHomeRouteActive);
     PlayerRouteObserver.instance.isPlayerActive
         .addListener(_onPlayerRouteChanged);
@@ -342,16 +356,14 @@ class _MediaBarState extends State<MediaBar>
     _screensaverController.visible.addListener(_onScreensaverVisibleChanged);
     WidgetsBinding.instance.addObserver(this);
     _audioArbiter.register(this);
-    // The home list recycles this widget past its cache extent, and by then
-    // the view model is already loaded so it never notifies again. Without
-    // this the bar would come back with no trailer.
-    if (PlatformDetection.isMobile) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        _startAutoAdvance();
-        _scheduleTrailerForCurrentSlide();
-      });
-    }
+    // The slides are often in before the bar mounts, as when the home list
+    // recycles it or saved slides land first, so the next notify can be a
+    // long way off or never come.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.viewModel.items.isNotEmpty) _startAutoAdvance();
+      if (PlatformDetection.isMobile) _scheduleTrailerForCurrentSlide();
+    });
   }
 
   // _scheduleTrailerPreview re-checks the route and the prefs itself, so the
@@ -392,9 +404,6 @@ class _MediaBarState extends State<MediaBar>
     try {
       await _appleTvTrailerPlayer?.stop();
     } catch (_) {}
-    // _cancelTrailerPreview released Media3 if the trailer owned it. The
-    // backend is shared with main playback, which is what revokes the
-    // trailer, so releasing it again here would stop that playback.
   }
 
   @override
@@ -417,10 +426,10 @@ class _MediaBarState extends State<MediaBar>
     _youTubeRevealTimer?.cancel();
     _trailerRevealWatchdog?.cancel();
     _mainPlaybackSub?.cancel();
-    _media3EventSub?.cancel();
     unawaited(_disposeTrailerPlayer());
     widget.viewModel.removeListener(_onStateChanged);
     widget.prefs.removeListener(_onPrefsChanged);
+    widget.focusNode?.removeListener(_onBarFocusChanged);
     _screensaverController.visible.removeListener(_onScreensaverVisibleChanged);
     WidgetsBinding.instance.removeObserver(this);
     appRouter.routerDelegate.removeListener(_syncHomeRouteActive);
@@ -429,8 +438,7 @@ class _MediaBarState extends State<MediaBar>
     super.dispose();
   }
 
-  // Re-evaluate the persistent Media3 view's mount condition, and stop any
-  // trailer the new route now covers. Main playback already cancels through
+  // Stop any trailer the new route now covers. Main playback already cancels through
   // the audio arbiter, but a player route with no audio of its own, like the
   // photo viewer, does not.
   //
@@ -448,14 +456,11 @@ class _MediaBarState extends State<MediaBar>
     setState(() {});
   }
 
-  bool _isHomePath(String path) {
-    return path == Destinations.home ||
-        path.startsWith('${Destinations.home}/');
-  }
-
   bool _isHomeRouteCurrent() {
     return _isHomeRouteTopmost &&
-        _isHomePath(appRouter.routerDelegate.currentConfiguration.uri.path);
+        MediaBar.isHomePath(
+          appRouter.routerDelegate.currentConfiguration.uri.path,
+        );
   }
 
   /// Whether a trailer may play right now. Re-checked after every await in the
@@ -475,32 +480,7 @@ class _MediaBarState extends State<MediaBar>
         !_mainPlaybackActive;
   }
 
-  bool _useMedia3TrailerEngine() {
-    return usesMedia3ForInlinePreview();
-  }
-
-  /// Whether the Media3 platform view stays mounted between trailers so each
-  /// trailer reuses the same native view via setSource. It is not gated on the home
-  /// route because an unpainted view under an opaque route costs nothing and skips
-  /// the expensive teardown/create cycle on every detail push. It MUST stay
-  /// unmounted while a player route is up, though: a freshly mounted view's
-  /// native init takes over Media3Bridge.activeView and force-releases the
-  /// fullscreen player's surface. Auto-advance between queue items emits a
-  /// brief isPlaying=false, so gating on playback state alone lets the preview
-  /// view mount mid-session and black-screen the next item.
-  bool get _shouldMountPersistentMedia3View =>
-      _useMedia3TrailerEngine() &&
-      widget.prefs.resolveMediaBarTrailerPreview() &&
-      !_mainPlaybackActive &&
-      !PlayerRouteObserver.instance.isPlayerActive.value;
-
   void _onMainPlaybackChanged(bool isPlaying) {
-    if (isPlaying &&
-        _trailerUsingMedia3 &&
-        _activeTrailerItemId != null &&
-        _isHomeRouteCurrent()) {
-      return;
-    }
     if (isPlaying) {
       _mainPlaybackInactiveTimer?.cancel();
       _mainPlaybackInactiveTimer = null;
@@ -508,9 +488,8 @@ class _MediaBarState extends State<MediaBar>
       return;
     }
     // Debounce the drop to false: buffering, a scrub, and queue auto-advance all
-    // report a brief isPlaying=false, and remounting the preview during that
-    // window would steal the shared Media3 slot from the live player. A real
-    // stop stays false past the timer.
+    // report a brief isPlaying=false, and a real stop stays false past the
+    // timer.
     if (!_mainPlaybackActive || _mainPlaybackInactiveTimer != null) return;
     _mainPlaybackInactiveTimer = Timer(const Duration(seconds: 1), () {
       _mainPlaybackInactiveTimer = null;
@@ -524,8 +503,6 @@ class _MediaBarState extends State<MediaBar>
     if (active) {
       _cancelTrailerPreview();
     }
-    // Re-evaluate the persistent Media3 view's mount condition.
-    if (mounted) setState(() {});
   }
 
   @override
@@ -540,6 +517,11 @@ class _MediaBarState extends State<MediaBar>
   @override
   void didUpdateWidget(MediaBar oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.focusNode != oldWidget.focusNode) {
+      oldWidget.focusNode?.removeListener(_onBarFocusChanged);
+      widget.focusNode?.addListener(_onBarFocusChanged);
+      _onBarFocusChanged();
+    }
     if (widget.externallyPaused != oldWidget.externallyPaused) {
       if (widget.externallyPaused) {
         _autoAdvanceTimer?.cancel();
@@ -594,12 +576,30 @@ class _MediaBarState extends State<MediaBar>
     if (!mounted) return;
     setState(() {});
     final state = widget.viewModel.state;
-    if (state is MediaBarLoading) {
-      _readyHooksAppliedForCurrentLoad = false;
+    // A different set starts over on a fresh interval, but one that still
+    // leads with the slide on screen keeps it so its trailer plays on.
+    final ids = state is MediaBarReady ? MediaBar.idsOf(state.items) : null;
+    if (ids != null && !listEquals(ids, _slideIds)) {
+      final keepsSlide =
+          _currentIndex == 0 &&
+          ids.isNotEmpty &&
+          _slideIds.isNotEmpty &&
+          ids.first == _slideIds.first;
+      _slideIds = ids;
+      if (keepsSlide) {
+        _startAutoAdvance();
+      } else {
+        _onPageChanged(0);
+      }
     }
 
-    if (state is MediaBarReady && !_readyHooksAppliedForCurrentLoad) {
-      _readyHooksAppliedForCurrentLoad = true;
+    // A refresh hands over new slides without a loading state between, so
+    // every new set takes its favorites from the fresh data. Labels landing
+    // on the same slides leave a heart that was just toggled alone.
+    if (state is MediaBarReady &&
+        !state.labelsOnly &&
+        !identical(state.items, _hookedSlides)) {
+      _hookedSlides = state.items;
       _makdFavorites.clear();
       _prefetchAround(state.items, _currentIndex);
       _prefetchAllInBackground(state.items, _currentIndex);
@@ -614,13 +614,10 @@ class _MediaBarState extends State<MediaBar>
     if (_isHomeRouteActive &&
         state is MediaBarReady &&
         state.items.isNotEmpty) {
-      _startAutoAdvance();
+      // Ratings and details notify as each one lands, and restarting the
+      // timer for every one would hold the first slide well past its time.
+      if (_autoAdvanceTimer?.isActive != true) _startAutoAdvance();
       final current = state.items.elementAtOrNull(_currentIndex);
-      // A new set can put another title under a trailer that is still playing.
-      if (_activeTrailerItemId != null &&
-          _activeTrailerItemId != current?.itemId) {
-        _cancelTrailerPreview(retainYouTubePlayer: true);
-      }
       if (_activeTrailerItemId == null && current != null) {
         _scheduleTrailerPreview(current);
       }
@@ -641,29 +638,9 @@ class _MediaBarState extends State<MediaBar>
     return DateTime.now().difference(failedAt) < _trailerFailureRetryDelay;
   }
 
-  void _onMedia3BackendEvent(Map<String, dynamic> _) {
-    if (!_trailerUsingMedia3 || !_isHomeRouteActive) return;
-    if (_activeTrailerItemId == null) return;
-
-    _markTrailerFailed(_activeTrailerItemId);
-    if (mounted) {
-      // The bar keeps cycling; a media3 failure does not implicate the
-      // dormant WebView.
-      _cancelTrailerPreview(retainYouTubePlayer: true);
-    }
-  }
-
   bool _isMakdMode() =>
       drawnMediaBarMode(widget.prefs) ==
       UserPreferences.mediaBarModeMakd;
-
-  bool _isMakdMobileMode() => PlatformDetection.useMobileUi && _isMakdMode();
-
-  bool _isAyaMobileMode() {
-    if (!PlatformDetection.useMobileUi) return false;
-    final mode = drawnMediaBarMode(widget.prefs);
-    return mode == UserPreferences.mediaBarModeAya;
-  }
 
   void _prefetchAllInBackground(
     List<MediaBarSlideItem> items,
@@ -743,18 +720,9 @@ class _MediaBarState extends State<MediaBar>
     if (!mounted) return;
     setState(() {});
 
-    if (_isMakdMobileMode() || _isAyaMobileMode()) {
+    if (!mediaBarPlaysTrailers(widget.prefs)) {
       _cancelTrailerPreview();
       return;
-    }
-
-    final useMedia3Trailer = _useMedia3TrailerEngine();
-    final trailerEngineChanged =
-        useMedia3Trailer != _lastUseMedia3TrailerEngine;
-    if (trailerEngineChanged) {
-      _lastUseMedia3TrailerEngine = useMedia3Trailer;
-      _cancelTrailerPreview();
-      unawaited(_disposeTrailerPlayer());
     }
 
     final trailerPreviewEnabled = widget.prefs.resolveMediaBarTrailerPreview();
@@ -775,8 +743,6 @@ class _MediaBarState extends State<MediaBar>
       if (!hardwareDecodingChanged) {
         _cancelTrailerPreview();
       }
-    } else if (_trailerUsingMedia3) {
-      _media3TrailerBackend!.setVolume(_trailerVolume);
     } else if (_trailerUsingAppleTv) {
       unawaited(_appleTvTrailerPlayer?.setVolume(_trailerVolume));
     } else if (_trailerPlayer != null) {
@@ -811,10 +777,19 @@ class _MediaBarState extends State<MediaBar>
     }
   }
 
+  // Focus coming back starts a full interval, and leaving stops the slides.
+  void _onBarFocusChanged() {
+    final focused = widget.focusNode?.hasFocus ?? false;
+    if (focused == _barFocused) return;
+    _barFocused = focused;
+    if (PlatformDetection.isTV) _startAutoAdvance();
+  }
+
   void _startAutoAdvance() {
     _autoAdvanceTimer?.cancel();
     if (!widget.prefs.get(UserPreferences.mediaBarAutoAdvance)) return;
     if (widget.externallyPaused) return;
+    if (MediaBar.waitsForFocus(widget.focusNode)) return;
     if (_isTrailerPlaying) return;
     if (!_isHomeRouteActive) return;
     final intervalMs = widget.prefs.get(UserPreferences.mediaBarIntervalMs);
@@ -958,14 +933,6 @@ class _MediaBarState extends State<MediaBar>
     _keyDownTime = null;
   }
 
-  /// A trailer plays over the whole bar, so a theme's tree that draws the art
-  /// smaller than the bar has none.
-  bool _treeShrinksBackdrop() {
-    final tree = activeMediaBarLayout(widget.prefs);
-    final backdrop = tree?.block('backdrop');
-    return backdrop != null && !tree!.children.contains(backdrop);
-  }
-
   bool _isBookshelfMode() {
     final mode = drawnMediaBarMode(widget.prefs);
     return mode == UserPreferences.mediaBarModeBookshelf;
@@ -977,10 +944,7 @@ class _MediaBarState extends State<MediaBar>
   }
 
   void _scheduleTrailerPreview(MediaBarSlideItem item) {
-    if (_isMakdMobileMode() ||
-        _isBookshelfMode() ||
-        _isAyaMobileMode() ||
-        _treeShrinksBackdrop()) {
+    if (!mediaBarPlaysTrailers(widget.prefs)) {
       _cancelTrailerPreview();
       return;
     }
@@ -1038,7 +1002,6 @@ class _MediaBarState extends State<MediaBar>
     bool retainYouTubePlayer = false,
   }) {
     final wasTrailerPlaying = _isTrailerPlaying;
-    final wasUsingMedia3 = _trailerUsingMedia3;
     final wasUsingAppleTv = _trailerUsingAppleTv;
     _trailerRevealTimer?.cancel();
     _trailerPrepareTimer?.cancel();
@@ -1047,17 +1010,11 @@ class _MediaBarState extends State<MediaBar>
     _trailerResolveId++;
     _trailerRevealArmed = false;
     _isTrailerPlaying = false;
-    _trailerUsingMedia3 = false;
     _trailerUsingAppleTv = false;
     // Stop both media-bar-owned players unconditionally: the flags can desync
     // from what is actually playing.
     _trailerPlayer?.stop();
     unawaited(_appleTvTrailerPlayer?.stop());
-    // Media3 is a shared singleton (also drives row previews); only release it
-    // when the trailer owned it.
-    if (wasUsingMedia3) {
-      unawaited(_media3TrailerBackend?.release(previewOnly: true));
-    }
     _activeTrailerItemId = null;
     _pendingTrailerItemId = null;
     _pendingYouTubeVideoId = null;
@@ -1069,7 +1026,6 @@ class _MediaBarState extends State<MediaBar>
         _activeWebTrailerUrl != null ||
         releaseRetainedYouTube ||
         _trailerVideoOpacity != 0.0 ||
-        wasUsingMedia3 ||
         wasUsingAppleTv) {
       _activeYouTubeVideoId = null;
       _activeWebTrailerUrl = null;
@@ -1235,38 +1191,7 @@ class _MediaBarState extends State<MediaBar>
         : (localRes?.requestHeaders ?? const <String, String>{});
 
     try {
-      final useMedia3 = _useMedia3TrailerEngine() && !webOnly;
-      if (useMedia3) {
-        _media3TrailerCompletedSub ??= _media3TrailerBackend!.completedStream
-            .listen(_onTrailerCompleted);
-        _trailerUsingMedia3 = true;
-        // Another view (a row preview or a player screen) may have attached
-        // since the last trailer, so reclaim control routing first.
-        final persistentViewId = _media3PlatformViewId;
-        if (persistentViewId != null) {
-          await _media3TrailerBackend!.activateView(persistentViewId);
-          if (!mounted || resolveId != _trailerResolveId) return;
-        }
-        await _media3TrailerBackend!.setVolume(0);
-        await _media3TrailerBackend.configureSubtitleStyle(verticalOffset: 0.15);
-        if (!mounted || resolveId != _trailerResolveId) return;
-
-        final payload = <String, dynamic>{
-          'url': streamUrl,
-          'mediaType': localRes?.mediaType ?? 'video',
-          'preview': true,
-          'preferredAudioLanguage': ?youTubeAudioLanguage,
-          if (localHeaders.isNotEmpty) 'headers': localHeaders,
-          if (localRes?.container != null) 'container': localRes!.container,
-          if (localRes?.videoRangeType != null)
-            'videoRangeType': localRes!.videoRangeType,
-        };
-        await _media3TrailerBackend.play(payload).timeout(_openTimeout);
-        if (resolveId != _trailerResolveId || !_trailerShouldBeActive()) {
-          await _media3TrailerBackend.stop();
-          return;
-        }
-      } else if (PlatformDetection.useApplePreviewPlayer) {
+      if (PlatformDetection.useApplePreviewPlayer) {
         _trailerUsingAppleTv = true;
         final player = _ensureAppleTvTrailerPlayer();
         await player
@@ -1283,7 +1208,6 @@ class _MediaBarState extends State<MediaBar>
         }
         if (mounted) setState(() {});
       } else {
-        _trailerUsingMedia3 = false;
         final player = _ensureTrailerPlayer();
         await player.setVolume(0);
         if (!mounted || resolveId != _trailerResolveId) return;
@@ -1401,44 +1325,6 @@ class _MediaBarState extends State<MediaBar>
       return;
     }
 
-    if (_trailerUsingMedia3) {
-      try {
-        await _media3TrailerBackend!.setVolume(_trailerVolume);
-        if (!mounted || resolveId != _trailerResolveId) return;
-
-        await _media3TrailerBackend.resume();
-        if (resolveId != _trailerResolveId || !_trailerShouldBeActive()) {
-          _cancelTrailerPreview();
-          return;
-        }
-      } catch (_) {
-        _markTrailerFailed(item.itemId);
-        _cancelTrailerPreview();
-        return;
-      }
-
-      _isTrailerPlaying = true;
-      _autoAdvanceTimer?.cancel();
-      final ready = await _waitForMedia3TrailerReady(resolveId);
-      if (resolveId != _trailerResolveId || !_trailerShouldBeActive()) {
-        _cancelTrailerPreview();
-        return;
-      }
-      // The advance timer is already cancelled by this point, so a trailer that
-      // never reaches playing has to be treated like any other start failure.
-      // Revealing it instead parks the bar on this slide for good.
-      if (!ready) {
-        _markTrailerFailed(item.itemId);
-        _cancelTrailerPreview();
-        return;
-      }
-
-      if (_trailerVideoOpacity != 1) {
-        setState(() => _trailerVideoOpacity = 1);
-      }
-      return;
-    }
-
     if (_trailerUsingAppleTv) {
       final player = _appleTvTrailerPlayer;
       if (player == null) return;
@@ -1496,66 +1382,6 @@ class _MediaBarState extends State<MediaBar>
 
     if (_trailerVideoOpacity != 1) {
       setState(() => _trailerVideoOpacity = 1);
-    }
-  }
-
-  Future<bool> _waitForMedia3TrailerReady(int resolveId) async {
-    if (!mounted || resolveId != _trailerResolveId) return false;
-
-    var isPlaying = _media3TrailerBackend!.isPlaying;
-    var isBuffering = _media3TrailerBackend.isBuffering;
-    var buffered = _media3TrailerBackend.buffer;
-    var position = _media3TrailerBackend.position;
-    if (isPlaying &&
-        (!isBuffering ||
-            buffered > Duration.zero ||
-            position > Duration.zero)) {
-      return true;
-    }
-
-    final completer = Completer<bool>();
-    late StreamSubscription<bool> playingSub;
-    late StreamSubscription<bool> bufferingSub;
-    late StreamSubscription<Duration> bufferSub;
-    late StreamSubscription<Duration> positionSub;
-
-    void checkReady() {
-      if (!completer.isCompleted &&
-          isPlaying &&
-          (!isBuffering ||
-              buffered > Duration.zero ||
-              position > Duration.zero)) {
-        completer.complete(true);
-      }
-    }
-
-    playingSub = _media3TrailerBackend.playingStream.listen((value) {
-      isPlaying = value;
-      checkReady();
-    });
-    bufferingSub = _media3TrailerBackend.bufferingStream.listen((value) {
-      isBuffering = value;
-      checkReady();
-    });
-    bufferSub = _media3TrailerBackend.bufferStream.listen((value) {
-      buffered = value;
-      checkReady();
-    });
-    positionSub = _media3TrailerBackend.positionStream.listen((value) {
-      position = value;
-      checkReady();
-    });
-
-    try {
-      return await completer.future.timeout(
-        _trailerReadyTimeout,
-        onTimeout: () => false,
-      );
-    } finally {
-      await playingSub.cancel();
-      await bufferingSub.cancel();
-      await bufferSub.cancel();
-      await positionSub.cancel();
     }
   }
 
@@ -1630,14 +1456,8 @@ class _MediaBarState extends State<MediaBar>
     _clearSponsorBlockTracking();
     _trailerCompletedSub?.cancel();
     _trailerCompletedSub = null;
-    _media3TrailerCompletedSub?.cancel();
-    _media3TrailerCompletedSub = null;
     _appleTvTrailerCompletedSub?.cancel();
     _appleTvTrailerCompletedSub = null;
-    if (_trailerUsingMedia3) {
-      _trailerUsingMedia3 = false;
-      unawaited(_media3TrailerBackend!.stop());
-    }
     if (_trailerUsingAppleTv) {
       _trailerUsingAppleTv = false;
     }
@@ -1669,21 +1489,13 @@ class _MediaBarState extends State<MediaBar>
     _clearSponsorBlockTracking();
     final token = ++_sponsorBlockToken;
 
-    if (_trailerUsingMedia3) {
-      _trailerPositionSub = _media3TrailerBackend!.positionStream.listen((
-        position,
-      ) {
-        _handleSponsorBlockPosition(position);
-      });
-    } else {
-      final player = _trailerPlayer;
-      if (player == null) {
-        return;
-      }
-      _trailerPositionSub = player.stream.position.listen((position) {
-        _handleSponsorBlockPosition(position);
-      });
+    final player = _trailerPlayer;
+    if (player == null) {
+      return;
     }
+    _trailerPositionSub = player.stream.position.listen((position) {
+      _handleSponsorBlockPosition(position);
+    });
 
     unawaited(() async {
       final segments = await _sponsorBlockService.fetchSegments(
@@ -1717,11 +1529,7 @@ class _MediaBarState extends State<MediaBar>
     _sponsorBlockSeekInFlight = true;
     unawaited(() async {
       try {
-        if (_trailerUsingMedia3) {
-          await _media3TrailerBackend!.seekTo(skipTo);
-        } else {
-          await _trailerPlayer?.seek(skipTo);
-        }
+        await _trailerPlayer?.seek(skipTo);
       } catch (_) {
       } finally {
         _sponsorBlockSeekInFlight = false;
@@ -1754,7 +1562,7 @@ class _MediaBarState extends State<MediaBar>
 
   bool _supportsEmbeddedYouTubePreview() {
     // Prefer the iframe on every WebView platform (Android incl. TV); when no
-    // WebView is available it reports unavailable and Media3 is the fallback.
+    // WebView is available it reports unavailable and the resolved stream plays.
     return _embeddedYouTubeAvailable &&
         (PlatformDetection.isWeb ||
             PlatformDetection.isAndroid ||
@@ -2125,17 +1933,23 @@ class _MediaBarState extends State<MediaBar>
                       _BackdropLayer(items: items, currentIndex: _currentIndex),
                     ),
                   ),
-                  ..._buildVideoOverlays(allowPersistentMedia3: true),
+                  ..._buildVideoOverlays(),
                   if (items.length > 1 && !_isTrailerPlaying)
                     Positioned(
                       bottom: 8 + widget.rowPeek + chrome.bottom,
                       left: 0,
                       right: 0,
-                      child: _IndicatorDots(
-                        count: items.length,
-                        current: _currentIndex,
-                        overlayColor: overlayColor,
-                        overlayOpacity: overlayOpacity,
+                      child: Center(
+                        // A long slideshow on a phone shrinks its dots to fit.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _IndicatorDots(
+                            count: items.length,
+                            current: _currentIndex,
+                            overlayColor: overlayColor,
+                            overlayOpacity: overlayOpacity,
+                          ),
+                        ),
                       ),
                     ),
                   if (currentItem != null && (!isMobile || isTablet))
@@ -2225,21 +2039,7 @@ class _MediaBarState extends State<MediaBar>
                                 item: currentItem,
                                 // Desktop and TV carry it under the logo.
                                 showRelease: isMobile && !isTablet,
-                                ratings: widget.viewModel.ratingsFor(
-                                  currentItem.itemId,
-                                ),
-                                enableAdditionalRatings: widget.prefs.get(
-                                  UserPreferences.mediaBarEnableAdditionalRatings,
-                                ),
-                                enabledRatings: widget.prefs.get(
-                                  UserPreferences.mediaBarEnabledRatings,
-                                ),
-                                showLabels: widget.prefs.get(
-                                  UserPreferences.mediaBarShowRatingLabels,
-                                ),
-                                showBadges: widget.prefs.get(
-                                  UserPreferences.mediaBarShowRatingBadges,
-                                ),
+                                ratings: _slideRatings(currentItem),
                                 compact: _isTrailerPlaying,
                                 overlayColor: overlayColor,
                                 overlayOpacity: overlayOpacity,
@@ -2368,7 +2168,7 @@ class _MediaBarState extends State<MediaBar>
               overlayColor.withValues(alpha: overlayOpacity),
             ),
           ),
-          if (whole) ..._buildVideoOverlays(allowPersistentMedia3: true),
+          if (whole) ..._buildVideoOverlays(),
         ],
       );
       // Anywhere but across the whole bar it's a picture, like the details
@@ -2377,14 +2177,14 @@ class _MediaBarState extends State<MediaBar>
     }
 
     final overview = item == null ? '' : cleanOverview(item.overview);
-    final overviewStyle = (phone
+    final overviewStyle = (isMobile
             ? theme.textTheme.bodySmall
             : theme.textTheme.bodyMedium)
         ?.copyWith(
           color: AppColorScheme.onSurface.withValues(alpha: 0.9),
           shadows: _textShadows,
         );
-    final overviewLines = phone ? 2 : 3;
+    final overviewLines = isMobile ? 2 : 3;
 
     final blocks = <String, Widget>{
       if (placed['backdrop'] case final block?)
@@ -2624,7 +2424,7 @@ class _MediaBarState extends State<MediaBar>
                     decorate: (image) => MakdSlideIn(blur: !m.tv, child: image),
                   ),
                 ),
-                ..._buildVideoOverlays(allowPersistentMedia3: true),
+                ..._buildVideoOverlays(),
                 AnimatedOpacity(
                   opacity: _isTrailerPlaying ? 0 : 1,
                   duration: const Duration(milliseconds: 250),
@@ -2743,27 +2543,13 @@ class _MediaBarState extends State<MediaBar>
 
   /// [item]'s ratings by the media bar's rating settings, or null when it
   /// has none.
-  RatingsRow? _slideRatings(MediaBarSlideItem item, {bool? showBadges}) {
-    final ratings = widget.viewModel.ratingsFor(item.itemId);
-    if (ratings.isEmpty &&
-        item.communityRating == null &&
-        item.criticRating == null) {
-      return null;
-    }
-    return RatingsRow(
-      ratings: ratings,
-      communityRating: item.communityRating,
-      criticRating: item.criticRating,
-      enableAdditionalRatings: widget.prefs.get(
-        UserPreferences.mediaBarEnableAdditionalRatings,
-      ),
-      enabledRatings: widget.prefs.get(UserPreferences.mediaBarEnabledRatings),
-      showLabels: widget.prefs.get(UserPreferences.mediaBarShowRatingLabels),
-      showBadges:
-          showBadges ??
-          widget.prefs.get(UserPreferences.mediaBarShowRatingBadges),
-    );
-  }
+  RatingsRow? _slideRatings(MediaBarSlideItem item, {bool? showBadges}) =>
+      RatingsRow.forMediaBar(
+        item: item,
+        ratings: widget.viewModel.ratingsFor(item.itemId),
+        prefs: widget.prefs,
+        showBadges: showBadges,
+      );
 
   /// The button the remote is on, ringed only while keys drive focus.
   MakdButton? _makdRing(List<MakdButton> buttons) =>
@@ -2861,10 +2647,6 @@ class _MediaBarState extends State<MediaBar>
       _currentIndex = clampedIndex;
     }
 
-    final activeItem = items[clampedIndex];
-    if (widget.viewModel.bookshelfDetailFor(activeItem.itemId) == null) {
-      unawaited(widget.viewModel.ensureBookshelfDetail(activeItem.itemId));
-    }
     final chrome = mobileChromeInsets(context, widget.prefs, widget.height);
 
     return MouseRegion(
@@ -2886,10 +2668,8 @@ class _MediaBarState extends State<MediaBar>
               BookshelfLayout(
                 items: items,
                 activeIndex: clampedIndex,
-                onSelect: _selectBookshelfIndex,
+                onSelect: _selectSlide,
                 onInfo: () => _navigateToItem(context, items),
-                onPlay: () => _playFromBookshelf(context, items),
-                detailFor: widget.viewModel.bookshelfDetailFor,
                 topInset: chrome.top,
                 bottomInset: chrome.bottom,
               ),
@@ -2900,14 +2680,6 @@ class _MediaBarState extends State<MediaBar>
         ),
       ),
     );
-  }
-
-  void _selectBookshelfIndex(int index) {
-    final items = widget.viewModel.items;
-    if (index < 0 || index >= items.length) return;
-    if (index == _currentIndex) return;
-    _goToPage(index);
-    unawaited(widget.viewModel.ensureBookshelfDetail(items[index].itemId));
   }
 
   void _playFromBookshelf(BuildContext context, List<MediaBarSlideItem> items) {
@@ -2957,7 +2729,7 @@ class _MediaBarState extends State<MediaBar>
         ? GalleryCoverflow(
             items: items,
             activeIndex: clampedIndex,
-            onSelect: _selectGalleryIndex,
+            onSelect: _selectSlide,
             onInfo: () => _navigateToItem(context, items),
             onPlay: () => _playFromGallery(context, items),
             activeRatings: activeRatings,
@@ -2971,7 +2743,7 @@ class _MediaBarState extends State<MediaBar>
         : GalleryLayout(
             items: items,
             activeIndex: clampedIndex,
-            onSelect: _selectGalleryIndex,
+            onSelect: _selectSlide,
             onInfo: () => _navigateToItem(context, items),
             detailFor: widget.viewModel.galleryDetailFor,
             activeRatings: activeRatings,
@@ -3070,7 +2842,7 @@ class _MediaBarState extends State<MediaBar>
       _currentIndex = clampedIndex;
     }
 
-    final trailerOverlays = _buildVideoOverlays(allowPersistentMedia3: true);
+    final trailerOverlays = _buildVideoOverlays();
 
     return MouseRegion(
       onEnter: (_) => _setPaused(true),
@@ -3135,17 +2907,9 @@ class _MediaBarState extends State<MediaBar>
     );
   }
 
-  void _selectGalleryIndex(int index) {
-    final items = widget.viewModel.items;
-    if (index < 0 || index >= items.length) return;
-    if (index == _currentIndex) return;
-    setState(() => _currentIndex = index);
-    _startAutoAdvance();
-    // Keep the booted WebView across the slide change so the next YouTube
-    // trailer starts fast.
-    _cancelTrailerPreview(retainYouTubePlayer: true);
-    _prefetchGalleryWindow(items, index);
-    _scheduleTrailerPreview(items[index]);
+  void _selectSlide(int index) {
+    if (index < 0 || index >= widget.viewModel.items.length) return;
+    _goToPage(index);
   }
 
   void _playFromGallery(BuildContext context, List<MediaBarSlideItem> items) {
@@ -3256,54 +3020,20 @@ class _MediaBarState extends State<MediaBar>
     final item = items.elementAtOrNull(_currentIndex);
     if (item != null) {
       _cancelTrailerPreview();
-      context.push(_destinationFor(item));
+      context.push(MediaBar.destinationFor(item));
     }
   }
 
-  /// Where a slide opens. Outside titles open in Seerr like their Home cards.
-  static String _destinationFor(
-    MediaBarSlideItem item, {
-    bool autoPlay = false,
-  }) {
-    if (item.isExternal) {
-      return Destinations.seerrMedia(
-        item.tmdbId ?? item.itemId,
-        mediaType: item.itemType == 'Series' ? 'tv' : 'movie',
-        title: item.title,
-      );
-    }
-    return Destinations.item(
-      item.itemId,
-      serverId: item.serverId,
-      autoPlay: autoPlay,
-    );
-  }
-
-  List<Widget> _buildVideoOverlays({bool allowPersistentMedia3 = false}) {
-    final mountPersistentMedia3 =
-        allowPersistentMedia3 && _shouldMountPersistentMedia3View;
+  List<Widget> _buildVideoOverlays() {
     return [
-      if (_trailerUsingMedia3 ||
-          mountPersistentMedia3 ||
-          _trailerController != null ||
+      if (_trailerController != null ||
           (_trailerUsingAppleTv && _appleTvTrailerPlayer?.textureId != null))
         Positioned.fill(
           child: IgnorePointer(
             child: AnimatedOpacity(
-              // The idle persistent view stays fully hidden; the native side
-              // shows an opaque black cover when stopped.
-              opacity: _trailerUsingMedia3 || !mountPersistentMedia3
-                  ? _trailerVideoOpacity
-                  : 0.0,
+              opacity: _trailerVideoOpacity,
               duration: const Duration(milliseconds: 800),
-              child: _trailerUsingMedia3 || mountPersistentMedia3
-                  ? Media3VideoView(
-                      fill: Colors.transparent,
-                      role: 'preview',
-                      onPlatformViewCreated: (id) =>
-                          _media3PlatformViewId = id,
-                    )
-                  : _trailerUsingAppleTv
+              child: _trailerUsingAppleTv
                   ? FittedBox(
                       fit: BoxFit.cover,
                       clipBehavior: Clip.hardEdge,
@@ -3331,7 +3061,7 @@ class _MediaBarState extends State<MediaBar>
           child: IgnorePointer(
             child: AnimatedOpacity(
               // The retained (dormant) WebView must stay hidden even while a
-              // Media3/local trailer reveals underneath at shared opacity.
+              // local trailer reveals underneath at shared opacity.
               opacity: _activeYouTubeVideoId != null
                   ? _trailerVideoOpacity
                   : 0.0,
@@ -3415,7 +3145,7 @@ class _MediaBarState extends State<MediaBar>
     final item = items.elementAtOrNull(_currentIndex);
     if (item != null) {
       _cancelTrailerPreview();
-      context.push(_destinationFor(item, autoPlay: true));
+      context.push(MediaBar.destinationFor(item, autoPlay: true));
     }
   }
 
@@ -3559,11 +3289,7 @@ class _KenBurnsImageState extends State<_KenBurnsImage>
 
 class _SlideInfo extends StatelessWidget {
   final MediaBarSlideItem item;
-  final Map<String, double> ratings;
-  final bool enableAdditionalRatings;
-  final String enabledRatings;
-  final bool showLabels;
-  final bool showBadges;
+  final RatingsRow? ratings;
   final bool compact;
   final Color overlayColor;
   final double overlayOpacity;
@@ -3577,10 +3303,6 @@ class _SlideInfo extends StatelessWidget {
     required this.item,
     this.showRelease = false,
     required this.ratings,
-    required this.enableAdditionalRatings,
-    required this.enabledRatings,
-    this.showLabels = true,
-    this.showBadges = true,
     this.compact = false,
     required this.overlayColor,
     required this.overlayOpacity,
@@ -3617,20 +3339,9 @@ class _SlideInfo extends StatelessWidget {
               const SizedBox(height: 6),
             ],
           _MetadataRow(item: item),
-          if (!compact &&
-              (ratings.isNotEmpty ||
-                  item.communityRating != null ||
-                  item.criticRating != null)) ...[
+          if (!compact && ratings != null) ...[
             const SizedBox(height: 6),
-            RatingsRow(
-              ratings: ratings,
-              communityRating: item.communityRating,
-              criticRating: item.criticRating,
-              enableAdditionalRatings: enableAdditionalRatings,
-              enabledRatings: enabledRatings,
-              showLabels: showLabels,
-              showBadges: showBadges,
-            ),
+            ratings!,
           ],
           if (!compact) ...[
             const SizedBox(height: 8),
@@ -3853,20 +3564,12 @@ class _TheaterLoadingOverlay extends StatelessWidget {
             ),
             const SizedBox(height: 22),
             Text(
-              'BUFFERING',
+              AppLocalizations.of(context).watchPartyStatusBuffering
+                  .toUpperCase(),
               style: theme.textTheme.titleLarge?.copyWith(
                 color: AppColorScheme.onSurface,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 4.0,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'OPTIMIZING FOR YOU',
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: AppColorScheme.onSurface.withValues(alpha: 0.7),
-                fontWeight: FontWeight.w600,
-                letterSpacing: 3.0,
               ),
             ),
           ],

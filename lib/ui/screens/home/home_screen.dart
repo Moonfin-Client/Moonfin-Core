@@ -3866,6 +3866,11 @@ class _ContentRowsState extends State<_ContentRows>
         if (_scrollController.hasClients && _scrollController.offset > 0) {
           _scrollController.jumpTo(0);
         }
+        // Taken now rather than next frame, since the route would focus a row
+        // in between and a row selection pauses the bar for 15 seconds.
+        if (_mediaBarFocusNode.context != null) {
+          _mediaBarFocusNode.requestFocus();
+        }
         _requestMediaBarFocus();
         return;
       }
@@ -5309,15 +5314,11 @@ class _ContentRowsState extends State<_ContentRows>
                                                       ? _navigateFromMediaBarToNavbar
                                                       : null,
                                                   onOpen: (item) => context.push(
-                                                    Destinations.item(
-                                                      item.itemId,
-                                                      serverId: item.serverId,
-                                                    ),
+                                                    MediaBar.destinationFor(item),
                                                   ),
                                                   onPlay: (item) => context.push(
-                                                    Destinations.item(
-                                                      item.itemId,
-                                                      serverId: item.serverId,
+                                                    MediaBar.destinationFor(
+                                                      item,
                                                       autoPlay: true,
                                                     ),
                                                   ),

@@ -4,6 +4,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import '../../../data/models/media_bar_slide_item.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/platform_detection.dart';
 import '../../layout_tree/layout_scrim.dart';
 import '../../layout_tree/screen_layout.dart';
 import 'makd_classic.dart';
@@ -59,6 +60,22 @@ String drawnMediaBarMode(UserPreferences prefs, {bool effective = false}) =>
             ? prefs.effectiveMediaBarMode
             : prefs.get(UserPreferences.mediaBarMode),
       );
+
+/// Whether the bar as it's drawn can play a trailer. One plays over the whole
+/// bar, so a theme's tree that draws the art smaller than the bar has none.
+/// Banner and Bookshelf never play one, and MakD and Aya don't on a phone.
+bool mediaBarPlaysTrailers(UserPreferences prefs) {
+  final tree = activeMediaBarLayout(prefs);
+  final backdrop = tree?.block('backdrop');
+  if (backdrop != null && !tree!.children.contains(backdrop)) return false;
+  return switch (drawnMediaBarMode(prefs)) {
+    UserPreferences.mediaBarModeBanner ||
+    UserPreferences.mediaBarModeBookshelf => false,
+    UserPreferences.mediaBarModeMakd ||
+    UserPreferences.mediaBarModeAya => !PlatformDetection.useMobileUi,
+    _ => true,
+  };
+}
 
 /// Info, Play and Favorite in the theme's button colors. The remote moves
 /// between them with Left and Right, so [focused] is the one it's on.

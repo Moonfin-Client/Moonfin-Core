@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../data/models/aggregated_item.dart';
+import '../../data/models/media_bar_slide_item.dart';
 import '../../data/services/rating_icon_provider.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/personal_rating_intervals.dart';
@@ -110,6 +111,34 @@ class RatingsRow extends StatelessWidget {
       columns: columns,
       columnTextScale: columnTextScale,
       centered: centered,
+    );
+  }
+
+  /// A media bar slide's ratings by the media bar's settings, or null when
+  /// there's nothing to draw. Scores outside their scale drop, as in
+  /// [forDetailScreen].
+  static RatingsRow? forMediaBar({
+    required MediaBarSlideItem item,
+    required Map<String, double> ratings,
+    required UserPreferences prefs,
+    bool? showLabels,
+    bool? showBadges,
+  }) {
+    final community = _inScale(item.communityRating, 10);
+    final critic = _inScale(item.criticRating?.toDouble(), 100);
+    if (ratings.isEmpty && community == null && critic == null) return null;
+    return RatingsRow(
+      ratings: ratings,
+      communityRating: community,
+      criticRating: critic?.round(),
+      enableAdditionalRatings: prefs.get(
+        UserPreferences.mediaBarEnableAdditionalRatings,
+      ),
+      enabledRatings: prefs.get(UserPreferences.mediaBarEnabledRatings),
+      showLabels:
+          showLabels ?? prefs.get(UserPreferences.mediaBarShowRatingLabels),
+      showBadges:
+          showBadges ?? prefs.get(UserPreferences.mediaBarShowRatingBadges),
     );
   }
 
