@@ -3,6 +3,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../data/models/media_bar_slide_item.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../preference/media_bar_style.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
 import '../../layout_tree/layout_scrim.dart';
@@ -52,14 +53,20 @@ LayoutContainer? activeMediaBarLayout(UserPreferences prefs) =>
 /// The Media Bar Mode the bar is drawn as. A theme's tree is built on the
 /// Moonfin slideshow, so whatever sizes, times or peeks the bar treats it as
 /// Moonfin. Home asks for the [effective] mode, which Kids Mode turns off.
-String drawnMediaBarMode(UserPreferences prefs, {bool effective = false}) =>
-    activeMediaBarLayout(prefs) != null
-    ? UserPreferences.mediaBarModeMoonfin
-    : UserPreferences.normalizeMediaBarMode(
+MediaBarStyle drawnMediaBarStyle(
+  UserPreferences prefs, {
+  bool effective = false,
+}) => activeMediaBarLayout(prefs) != null
+    ? MediaBarStyle.moonfin
+    : MediaBarStyle.of(
         effective
             ? prefs.effectiveMediaBarMode
             : prefs.get(UserPreferences.mediaBarMode),
       );
+
+/// [drawnMediaBarStyle] under the name the preference stores.
+String drawnMediaBarMode(UserPreferences prefs, {bool effective = false}) =>
+    drawnMediaBarStyle(prefs, effective: effective).name;
 
 /// Whether the bar as it's drawn can play a trailer. One plays over the whole
 /// bar, so a theme's tree that draws the art smaller than the bar has none.
@@ -68,12 +75,10 @@ bool mediaBarPlaysTrailers(UserPreferences prefs) {
   final tree = activeMediaBarLayout(prefs);
   final backdrop = tree?.block('backdrop');
   if (backdrop != null && !tree!.children.contains(backdrop)) return false;
-  return switch (drawnMediaBarMode(prefs)) {
-    UserPreferences.mediaBarModeBanner ||
-    UserPreferences.mediaBarModeBookshelf => false,
-    UserPreferences.mediaBarModeMakd ||
-    UserPreferences.mediaBarModeAya => !PlatformDetection.useMobileUi,
-    _ => true,
+  return switch (drawnMediaBarStyle(prefs)) {
+    MediaBarStyle.banner || MediaBarStyle.bookshelf => false,
+    MediaBarStyle.makd || MediaBarStyle.aya => !PlatformDetection.useMobileUi,
+    MediaBarStyle.moonfin || MediaBarStyle.gallery || MediaBarStyle.off => true,
   };
 }
 

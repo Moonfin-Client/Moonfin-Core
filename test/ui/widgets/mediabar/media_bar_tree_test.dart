@@ -9,6 +9,7 @@ import 'package:moonfin/data/models/media_bar_state.dart';
 import 'package:moonfin/data/services/background_service.dart';
 import 'package:moonfin/data/viewmodels/media_bar_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/media_bar_style.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/ui/widgets/media_bar.dart';
@@ -156,7 +157,7 @@ void main() {
 
   testWidgets('a theme tree draws in place of the picked mode', (tester) async {
     await pumpBar(tester, _withButtons);
-    expect(drawnMediaBarMode(prefs), UserPreferences.mediaBarModeMoonfin);
+    expect(drawnMediaBarStyle(prefs), MediaBarStyle.moonfin);
     expect(find.byType(MediaBarTreeButtons), findsOneWidget);
     expect(find.byType(MakdDots), findsNothing);
     expect(find.text('The first one.'), findsOneWidget);
@@ -268,7 +269,7 @@ void main() {
     await prefs.set(UserPreferences.themeScreenLayouts, false);
     ThemeRegistry.setActiveSpec(_withBar(_withButtons));
     expect(activeMediaBarLayout(prefs), isNull);
-    expect(drawnMediaBarMode(prefs), UserPreferences.mediaBarModeMakd);
+    expect(drawnMediaBarStyle(prefs), MediaBarStyle.makd);
     await prefs.set(UserPreferences.themeScreenLayouts, true);
     await prefs.set(
       UserPreferences.mediaBarMode,

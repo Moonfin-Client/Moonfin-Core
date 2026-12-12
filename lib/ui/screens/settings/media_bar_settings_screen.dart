@@ -6,6 +6,7 @@ import 'package:server_core/server_core.dart';
 
 import '../../../data/repositories/media_bar_repository.dart';
 import '../../../data/services/plugin_sync_service.dart';
+import '../../../preference/media_bar_style.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/device_performance.dart';
@@ -315,7 +316,7 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
         DevicePerformanceTier.reduced;
     // What the rows below offer follows the bar as it's drawn, so a theme's
     // tree shows the Moonfin options.
-    final mode = drawnMediaBarMode(_prefs);
+    final style = drawnMediaBarStyle(_prefs);
     final theme = ThemeRegistry.active;
     return withCleanSettingsTypography(
       context,
@@ -332,15 +333,8 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                   description: l10n.mediaBarModeDescription,
                   icon: Icons.featured_play_list,
                   options: {
-                    UserPreferences.mediaBarModeMoonfin:
-                        l10n.mediaBarModeMoonfin,
-                    UserPreferences.mediaBarModeMakd: l10n.mediaBarModeMakd,
-                    UserPreferences.mediaBarModeBookshelf:
-                        l10n.mediaBarModeBookshelf,
-                    UserPreferences.mediaBarModeGallery: l10n.mediaBarModeGallery,
-                    UserPreferences.mediaBarModeBanner: l10n.mediaBarModeBanner,
-                    UserPreferences.mediaBarModeAya: l10n.mediaBarModeAya,
-                    UserPreferences.mediaBarModeOff: l10n.mediaBarModeOff,
+                    for (final option in MediaBarStyle.values)
+                      option.name: option.label(l10n),
                   },
                   onChanged: () {
                     _pushSync();
@@ -359,7 +353,7 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                     onChanged: () => setState(() {}),
                   ),
                 if (!PlatformDetection.useMobileUi &&
-                    UserPreferences.mediaBarModeAllowsRowPeek(mode))
+                    style.allowsRowPeek)
                   SwitchPreferenceTile(
                     preference: UserPreferences.mediaBarRowPeek,
                     title: l10n.peekHomeRows,
@@ -490,7 +484,7 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
               ],
             ),
 
-            if (UserPreferences.mediaBarModeDrawsRatings(mode)) ...[
+            if (style.drawsRatings) ...[
               SettingsSectionHeader(l10n.ratings),
               adaptiveListSection(
                 children: [
@@ -520,8 +514,8 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                   ),
                   // Banner and MakD draw their ratings bare and Gallery
                   // without badges, so those switches would do nothing there.
-                  if (mode != UserPreferences.mediaBarModeBanner &&
-                      mode != UserPreferences.mediaBarModeMakd)
+                  if (style != MediaBarStyle.banner &&
+                      style != MediaBarStyle.makd)
                     SwitchPreferenceTile(
                       preference: UserPreferences.mediaBarShowRatingLabels,
                       title: l10n.ratingLabels,
@@ -529,9 +523,9 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                       icon: Icons.label,
                       onChanged: _pushSync,
                     ),
-                  if (mode != UserPreferences.mediaBarModeBanner &&
-                      mode != UserPreferences.mediaBarModeMakd &&
-                      mode != UserPreferences.mediaBarModeGallery)
+                  if (style != MediaBarStyle.banner &&
+                      style != MediaBarStyle.makd &&
+                      style != MediaBarStyle.gallery)
                     SwitchPreferenceTile(
                       preference: UserPreferences.mediaBarShowRatingBadges,
                       title: l10n.ratingBadges,

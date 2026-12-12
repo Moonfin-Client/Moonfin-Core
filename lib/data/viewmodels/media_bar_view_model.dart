@@ -41,6 +41,7 @@ class MediaBarViewModel extends ChangeNotifier {
   late String _lastContentType;
   late String _lastItemCount;
   late String _lastSources;
+  late bool _lastDrawsRatings;
   PluginSyncService? _sync;
   bool _lastPluginAvailable = false;
 
@@ -56,9 +57,7 @@ class MediaBarViewModel extends ChangeNotifier {
   Future<void> ensureRatings(String itemId) async {
     if (itemId.isEmpty) return;
     if (!_prefs.get(UserPreferences.mediaBarEnableAdditionalRatings)) return;
-    if (!UserPreferences.mediaBarModeDrawsRatings(drawnMediaBarMode(_prefs))) {
-      return;
-    }
+    if (!drawnMediaBarStyle(_prefs).drawsRatings) return;
     if (_ratings.containsKey(itemId)) return;
     if (!_ratingsInFlight.add(itemId)) return;
     try {
@@ -110,6 +109,7 @@ class MediaBarViewModel extends ChangeNotifier {
     _lastContentType = _prefs.get(UserPreferences.mediaBarContentType);
     _lastItemCount = _prefs.get(UserPreferences.mediaBarItemCount);
     _lastSources = _sources();
+    _lastDrawsRatings = drawnMediaBarStyle(_prefs).drawsRatings;
     _prefs.addListener(_onPrefsChanged);
     if (GetIt.instance.isRegistered<PluginSyncService>()) {
       _sync = GetIt.instance<PluginSyncService>();
@@ -153,6 +153,11 @@ class MediaBarViewModel extends ChangeNotifier {
   ].join('|');
 
   void _onPrefsChanged() {
+    // A theme's tree can take the bar over from a style that draws no ratings
+    // without anything reloading, so the slides look theirs up then.
+    final drawsRatings = drawnMediaBarStyle(_prefs).drawsRatings;
+    if (drawsRatings && !_lastDrawsRatings) _loadRatings(items);
+    _lastDrawsRatings = drawsRatings;
     final mode = UserPreferences.normalizeMediaBarMode(
       _prefs.effectiveMediaBarMode,
     );

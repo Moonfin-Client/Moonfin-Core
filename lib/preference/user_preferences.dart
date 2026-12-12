@@ -18,6 +18,7 @@ import '../util/platform_detection.dart';
 import '../preview/preview_mode.dart';
 import 'home_rows.dart';
 import 'home_section_config.dart';
+import 'media_bar_style.dart';
 import 'preference_constants.dart';
 import 'seerr_row_config.dart';
 
@@ -34,14 +35,8 @@ class UserPreferences extends ChangeNotifier {
   static const mediaBarModeBanner = 'banner';
   static const mediaBarModeAya = 'aya';
   static const mediaBarModeOff = 'off';
-  static const mediaBarModeValues = <String>{
-    mediaBarModeMoonfin,
-    mediaBarModeMakd,
-    mediaBarModeBookshelf,
-    mediaBarModeGallery,
-    mediaBarModeBanner,
-    mediaBarModeAya,
-    mediaBarModeOff,
+  static final mediaBarModeValues = {
+    for (final style in MediaBarStyle.values) style.name,
   };
 
   static const seasonalNone = 'none';
@@ -1613,12 +1608,8 @@ class UserPreferences extends ChangeNotifier {
     return normalizeMediaBarMode(mode) != mediaBarModeOff;
   }
 
-  /// Banner already leaves the first row on screen, so only the other styles
-  /// let it peek over the bar.
-  static bool mediaBarModeAllowsRowPeek(String? mode) {
-    final normalized = normalizeMediaBarMode(mode);
-    return normalized != mediaBarModeOff && normalized != mediaBarModeBanner;
-  }
+  static bool mediaBarModeAllowsRowPeek(String? mode) =>
+      MediaBarStyle.of(mode).allowsRowPeek;
 
   /// Item types the media bar can show.
   ///
@@ -4120,14 +4111,6 @@ class UserPreferences extends ChangeNotifier {
     labels: mediaBarShowRatingLabels,
     badges: mediaBarShowRatingBadges,
   );
-
-  static bool mediaBarModeDrawsRatings(String? mode) =>
-      const {
-        mediaBarModeMoonfin,
-        mediaBarModeMakd,
-        mediaBarModeGallery,
-        mediaBarModeBanner,
-      }.contains(normalizeMediaBarMode(mode));
 
   /// Content ratings the viewer has blocked, as an upper cased CSV. Blocked
   /// means hidden from every list and refused on open and on play, not just

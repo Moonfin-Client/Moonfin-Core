@@ -5,6 +5,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/media_bar_style.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/settings/media_bar_settings_screen.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
@@ -38,14 +39,14 @@ void main() {
   test('only the styles that draw ratings get the section', () {
     expect(
       {
-        for (final mode in UserPreferences.mediaBarModeValues)
-          if (UserPreferences.mediaBarModeDrawsRatings(mode)) mode,
+        for (final style in MediaBarStyle.values)
+          if (style.drawsRatings) style,
       },
       {
-        UserPreferences.mediaBarModeMoonfin,
-        UserPreferences.mediaBarModeMakd,
-        UserPreferences.mediaBarModeGallery,
-        UserPreferences.mediaBarModeBanner,
+        MediaBarStyle.moonfin,
+        MediaBarStyle.makd,
+        MediaBarStyle.gallery,
+        MediaBarStyle.banner,
       },
     );
   });

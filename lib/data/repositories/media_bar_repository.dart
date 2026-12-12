@@ -10,6 +10,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../preference/home_section_config.dart';
+import '../../preference/media_bar_style.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../ui/widgets/mediabar/media_bar_layout.dart';
@@ -1336,7 +1337,7 @@ class MediaBarRepository {
   // Only Aya gets a screen-wide backdrop. The other layouts preload about a
   // dozen slides, which at this size would outgrow a TV's image cache.
   int get _backdropWidth {
-    if (drawnMediaBarMode(_prefs) != UserPreferences.mediaBarModeAya ||
+    if (drawnMediaBarStyle(_prefs) != MediaBarStyle.aya ||
         _prefs.resolveDevicePerformanceTier() ==
             DevicePerformanceTier.reduced) {
       return 1280;

@@ -11,6 +11,7 @@ import 'package:server_core/server_core.dart';
 import '../../../auth/repositories/user_repository.dart';
 import '../../../data/services/plugin_sync_service.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../preference/media_bar_style.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/focus/dpad_keys.dart';
@@ -541,45 +542,23 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
   }
 
   List<_SetupOption> _mediaBarOptions(AppLocalizations l10n) {
-    final modes = {
-      UserPreferences.mediaBarModeMoonfin: (
-        l10n.mediaBarModeMoonfin,
-        l10n.setupMediaBarMoonfinHint,
-      ),
-      UserPreferences.mediaBarModeMakd: (
-        l10n.mediaBarModeMakd,
-        l10n.setupMediaBarMakdHint,
-      ),
-      UserPreferences.mediaBarModeBookshelf: (
-        l10n.mediaBarModeBookshelf,
-        l10n.setupMediaBarBookshelfHint,
-      ),
-      UserPreferences.mediaBarModeGallery: (
-        l10n.mediaBarModeGallery,
-        l10n.setupMediaBarGalleryHint,
-      ),
-      UserPreferences.mediaBarModeBanner: (
-        l10n.mediaBarModeBanner,
-        l10n.setupMediaBarBannerHint,
-      ),
-      UserPreferences.mediaBarModeAya: (
-        l10n.mediaBarModeAya,
-        l10n.setupMediaBarAyaHint,
-      ),
-      UserPreferences.mediaBarModeOff: (
-        l10n.mediaBarModeOff,
-        l10n.setupMediaBarOffHint,
-      ),
-    };
     final selected = _mediaBar ?? _prefs.get(UserPreferences.mediaBarMode);
     return [
-      for (final MapEntry(key: mode, value: (label, hint)) in modes.entries)
+      for (final style in MediaBarStyle.values)
         _SetupOption(
-          label: label,
-          hint: hint,
-          selected: selected == mode,
-          preview: () => mediaBarPreview(mode),
-          onSelect: () => setState(() => _mediaBar = mode),
+          label: style.label(l10n),
+          hint: switch (style) {
+            MediaBarStyle.moonfin => l10n.setupMediaBarMoonfinHint,
+            MediaBarStyle.makd => l10n.setupMediaBarMakdHint,
+            MediaBarStyle.bookshelf => l10n.setupMediaBarBookshelfHint,
+            MediaBarStyle.gallery => l10n.setupMediaBarGalleryHint,
+            MediaBarStyle.banner => l10n.setupMediaBarBannerHint,
+            MediaBarStyle.aya => l10n.setupMediaBarAyaHint,
+            MediaBarStyle.off => l10n.setupMediaBarOffHint,
+          },
+          selected: selected == style.name,
+          preview: () => mediaBarPreview(style.name),
+          onSelect: () => setState(() => _mediaBar = style.name),
         ),
     ];
   }

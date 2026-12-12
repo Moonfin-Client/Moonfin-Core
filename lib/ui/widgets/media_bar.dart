@@ -28,6 +28,7 @@ import '../../data/services/media_server_client_factory.dart';
 import '../../data/services/sponsorblock_service.dart';
 import '../../data/services/youtube_stream_resolver.dart';
 import '../../data/viewmodels/media_bar_view_model.dart';
+import '../../preference/media_bar_style.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../navigation/app_router.dart';
@@ -638,9 +639,7 @@ class _MediaBarState extends State<MediaBar>
     return DateTime.now().difference(failedAt) < _trailerFailureRetryDelay;
   }
 
-  bool _isMakdMode() =>
-      drawnMediaBarMode(widget.prefs) ==
-      UserPreferences.mediaBarModeMakd;
+  bool _isMakdMode() => drawnMediaBarStyle(widget.prefs) == MediaBarStyle.makd;
 
   void _prefetchAllInBackground(
     List<MediaBarSlideItem> items,
@@ -933,15 +932,11 @@ class _MediaBarState extends State<MediaBar>
     _keyDownTime = null;
   }
 
-  bool _isBookshelfMode() {
-    final mode = drawnMediaBarMode(widget.prefs);
-    return mode == UserPreferences.mediaBarModeBookshelf;
-  }
+  bool _isBookshelfMode() =>
+      drawnMediaBarStyle(widget.prefs) == MediaBarStyle.bookshelf;
 
-  bool _isGalleryMode() {
-    final mode = drawnMediaBarMode(widget.prefs);
-    return mode == UserPreferences.mediaBarModeGallery;
-  }
+  bool _isGalleryMode() =>
+      drawnMediaBarStyle(widget.prefs) == MediaBarStyle.gallery;
 
   void _scheduleTrailerPreview(MediaBarSlideItem item) {
     if (!mediaBarPlaysTrailers(widget.prefs)) {
@@ -1742,11 +1737,6 @@ class _MediaBarState extends State<MediaBar>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = widget.viewModel.state;
-    final mode = drawnMediaBarMode(widget.prefs);
-    final useMakdStyle = mode == UserPreferences.mediaBarModeMakd;
-    final useBookshelfStyle = mode == UserPreferences.mediaBarModeBookshelf;
-    final useGalleryStyle = mode == UserPreferences.mediaBarModeGallery;
-    final useAyaStyle = mode == UserPreferences.mediaBarModeAya;
     final tree = activeMediaBarLayout(widget.prefs);
     _publishFeaturedSlide(
       state is MediaBarReady ? state.items.elementAtOrNull(_currentIndex) : null,
@@ -1776,15 +1766,18 @@ class _MediaBarState extends State<MediaBar>
             ? const SizedBox.shrink()
             : tree != null
             ? _buildTreeSlideshow(context, items, tree)
-            : (useAyaStyle
-                  ? _buildAyaSlideshow(context, items)
-                  : (useGalleryStyle
-                        ? _buildGallerySlideshow(context, items)
-                        : (useBookshelfStyle
-                              ? _buildBookshelfSlideshow(context, items)
-                              : (useMakdStyle
-                                    ? _buildMakdSlideshow(context, items)
-                                    : _buildSlideshow(context, items))))),
+            : switch (drawnMediaBarStyle(widget.prefs)) {
+                MediaBarStyle.aya => _buildAyaSlideshow(context, items),
+                MediaBarStyle.gallery => _buildGallerySlideshow(context, items),
+                MediaBarStyle.bookshelf => _buildBookshelfSlideshow(
+                  context,
+                  items,
+                ),
+                MediaBarStyle.makd => _buildMakdSlideshow(context, items),
+                MediaBarStyle.moonfin ||
+                MediaBarStyle.banner ||
+                MediaBarStyle.off => _buildSlideshow(context, items),
+              },
     };
   }
 

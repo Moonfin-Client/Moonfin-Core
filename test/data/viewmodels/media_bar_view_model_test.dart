@@ -15,6 +15,8 @@ import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/viewmodels/media_bar_view_model.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/util/platform_detection.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -346,6 +348,52 @@ void main() {
           mediaType: any(named: 'mediaType'),
         ),
       );
+      viewModel.dispose();
+    });
+
+    test('a theme tree taking over from Aya looks the ratings up', () async {
+      await prefs.set(
+        UserPreferences.mediaBarMode,
+        UserPreferences.mediaBarModeAya,
+      );
+      await prefs.set(UserPreferences.themeScreenLayouts, false);
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+      ThemeRegistry.setActiveSpec(
+        ThemeSpec.fromJson({
+          ...ThemeRegistry.resolveById(ThemeRegistry.moonfinId).toStoredJson(),
+          'screens': {
+            'mediaBar': {
+              'tv': {
+                'type': 'overlay',
+                'children': [
+                  {'block': 'backdrop', 'scrim': 'start'},
+                  {
+                    'type': 'column',
+                    'align': 'start',
+                    'children': ['logo', 'info', 'ratings'],
+                  },
+                ],
+              },
+            },
+          },
+        }),
+      );
+      addTearDown(() {
+        ThemeRegistry.setActiveById(ThemeRegistry.moonfinId);
+        PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
+      });
+      final mdbList = ratingsSource();
+      final viewModel = create(mdbList: mdbList);
+      unawaited(viewModel.load());
+      loads.first.complete(const MediaBarReady([kept]));
+      await pumpEventQueue();
+      expect(viewModel.ratingsFor('kept'), isEmpty);
+
+      await prefs.set(UserPreferences.themeScreenLayouts, true);
+      await pumpEventQueue();
+
+      expect(viewModel.ratingsFor('kept'), {'imdb': 7.5});
+      expect(loads, hasLength(1));
       viewModel.dispose();
     });
 

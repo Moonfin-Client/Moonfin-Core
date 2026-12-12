@@ -22,6 +22,7 @@ import '../../../data/viewmodels/media_bar_view_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/bottom_nav_tabs.dart';
 import '../../../preference/detail_metadata_layout.dart';
+import '../../../preference/media_bar_style.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/seerr_preferences.dart';
 import '../../../preference/user_preferences.dart';
@@ -453,73 +454,76 @@ double _overlayOpacity(BuildContext context) =>
 // Media bar modes
 // ---------------------------------------------------------------------------
 
-Widget mediaBarPreview(String mode) => _liveOrFallback(
-  live: (context, titles) {
-    final items = _withNewReleasePreview(context, titles);
-    final peek = _rowPeekCover(context, mode);
-    final bar = _mediaBarModePreview(context, mode, items, rowPeek: peek);
-    if (peek == 0) return bar;
-    return ClipRect(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          bar,
-          Positioned(
-            left: 0,
-            right: 0,
-            top: _designSize().height - peek,
-            child: _homeRowsColumn(
-              context,
-              items,
-              modern:
-                  !_phone &&
-                  previewValue(
-                    context,
-                    UserPreferences.homeRowsStyle,
-                  ).usesModernCards,
-              infoArea: false,
+Widget mediaBarPreview(String mode) {
+  final style = MediaBarStyle.of(mode);
+  return _liveOrFallback(
+    live: (context, titles) {
+      final items = _withNewReleasePreview(context, titles);
+      final peek = _rowPeekCover(context, style);
+      final bar = _mediaBarModePreview(context, style, items, rowPeek: peek);
+      if (peek == 0) return bar;
+      return ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            bar,
+            Positioned(
+              left: 0,
+              right: 0,
+              top: _designSize().height - peek,
+              child: _homeRowsColumn(
+                context,
+                items,
+                modern:
+                    !_phone &&
+                    previewValue(
+                      context,
+                      UserPreferences.homeRowsStyle,
+                    ).usesModernCards,
+                infoArea: false,
+              ),
             ),
-          ),
-        ],
-      ),
-    );
-  },
-  fallback: _fallbackMediaBar(mode),
-  fallbackAspect: 16 / 7,
-);
+          ],
+        ),
+      );
+    },
+    fallback: _fallbackMediaBar(style),
+    fallbackAspect: 16 / 7,
+  );
+}
 
-/// [mode]'s bar. Moonfin and MakD keep their backdrop under a row peeking
+/// [style]'s bar. Moonfin and MakD keep their backdrop under a row peeking
 /// [rowPeek] up into the bar and lift their content above it, and the others
 /// shrink to what's left, as on Home.
 Widget _mediaBarModePreview(
   BuildContext context,
-  String mode,
+  MediaBarStyle style,
   List<MediaBarSlideItem> items, {
   double rowPeek = 0,
-}) => switch (mode) {
-  UserPreferences.mediaBarModeMakd => _makdBar(context, items, rowPeek),
-  UserPreferences.mediaBarModeBookshelf => Padding(
+}) => switch (style) {
+  MediaBarStyle.moonfin => _moonfinBar(context, items, rowPeek),
+  MediaBarStyle.makd => _makdBar(context, items, rowPeek),
+  MediaBarStyle.bookshelf => Padding(
     padding: EdgeInsets.only(bottom: rowPeek),
     child: _bookshelfBar(context, items),
   ),
-  UserPreferences.mediaBarModeGallery => Padding(
+  MediaBarStyle.gallery => Padding(
     padding: EdgeInsets.only(bottom: rowPeek),
     child: _galleryBar(context, items),
   ),
-  UserPreferences.mediaBarModeBanner => _bannerBar(context, items),
-  UserPreferences.mediaBarModeAya => Padding(
+  MediaBarStyle.banner => _bannerBar(context, items),
+  MediaBarStyle.aya => Padding(
     padding: EdgeInsets.only(bottom: rowPeek),
     child: _ayaBar(context, items),
   ),
   // The rows carry the whole screen with the bar off, so the preview packs
   // them tighter than the style default to show more than one.
-  UserPreferences.mediaBarModeOff => _homeRowsScreen(
+  MediaBarStyle.off => _homeRowsScreen(
     context,
     items,
     modern: !_phone,
     rowGapOverride: 24,
   ),
-  _ => _moonfinBar(context, items, rowPeek),
 };
 
 /// The titles the preview draws, with the new release banner on the first one
@@ -2889,14 +2893,12 @@ bool _showSampleLabels(BuildContext context) {
 /// is on: its title and the top half of its cards, as on Home. Zero where
 /// Home doesn't peek. MakD off TV starts the rows at 65% instead, and phones
 /// only peek under MakD.
-double _rowPeekCover(BuildContext context, String mode) {
-  final makd =
-      UserPreferences.normalizeMediaBarMode(mode) ==
-      UserPreferences.mediaBarModeMakd;
+double _rowPeekCover(BuildContext context, MediaBarStyle style) {
+  final makd = style == MediaBarStyle.makd;
   final peeks = _phone
       ? makd
       : previewValue(context, UserPreferences.mediaBarRowPeek) &&
-            UserPreferences.mediaBarModeAllowsRowPeek(mode);
+            style.allowsRowPeek;
   if (!peeks || previewValue(context, UserPreferences.fullScreenRows)) {
     return 0;
   }
@@ -6062,8 +6064,8 @@ Widget _backdrop() => DecoratedBox(
   child: const SizedBox.expand(),
 );
 
-Widget _fallbackMediaBar(String mode) => switch (mode) {
-  UserPreferences.mediaBarModeMoonfin => Stack(
+Widget _fallbackMediaBar(MediaBarStyle style) => switch (style) {
+  MediaBarStyle.moonfin => Stack(
     fit: StackFit.expand,
     children: [
       _backdrop(),
@@ -6078,7 +6080,7 @@ Widget _fallbackMediaBar(String mode) => switch (mode) {
       ),
     ],
   ),
-  UserPreferences.mediaBarModeMakd => Stack(
+  MediaBarStyle.makd => Stack(
     fit: StackFit.expand,
     children: [
       _backdrop(),
@@ -6106,14 +6108,14 @@ Widget _fallbackMediaBar(String mode) => switch (mode) {
       ),
     ],
   ),
-  UserPreferences.mediaBarModeBookshelf => Center(
+  MediaBarStyle.bookshelf => Center(
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 6,
       children: [for (var i = 0; i < 5; i++) _posterCard(18)],
     ),
   ),
-  UserPreferences.mediaBarModeGallery => Center(
+  MediaBarStyle.gallery => Center(
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -6127,7 +6129,7 @@ Widget _fallbackMediaBar(String mode) => switch (mode) {
       ],
     ),
   ),
-  UserPreferences.mediaBarModeAya => Padding(
+  MediaBarStyle.aya => Padding(
     padding: const EdgeInsets.all(6),
     child: Stack(
       fit: StackFit.expand,
@@ -6155,7 +6157,7 @@ Widget _fallbackMediaBar(String mode) => switch (mode) {
       ],
     ),
   ),
-  UserPreferences.mediaBarModeBanner => Stack(
+  MediaBarStyle.banner => Stack(
     fit: StackFit.expand,
     children: [
       _backdrop(),
@@ -6176,7 +6178,7 @@ Widget _fallbackMediaBar(String mode) => switch (mode) {
       ),
     ],
   ),
-  _ => Padding(
+  MediaBarStyle.off => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 8),
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
