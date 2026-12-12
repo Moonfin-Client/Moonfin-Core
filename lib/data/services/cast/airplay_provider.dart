@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:playback_emby/playback_emby.dart';
@@ -24,8 +25,15 @@ class AirPlayProvider
   final NativeCastChannel _native;
   final NativeAirPlayChannel _nativeAirPlay;
   final MediaServerClientFactory _clientFactory;
+  @visibleForTesting
+  final MediaStreamResolver Function(MediaServerClient)? resolverBuilder;
 
-  AirPlayProvider(this._native, this._nativeAirPlay, this._clientFactory);
+  AirPlayProvider(
+    this._native,
+    this._nativeAirPlay,
+    this._clientFactory, {
+    @visibleForTesting this.resolverBuilder,
+  });
 
   /// The last cast's Silo session, for the cast service to report.
   CastServerPlayback? _serverPlayback;
@@ -38,6 +46,10 @@ class AirPlayProvider
   }
 
   MediaStreamResolver _resolverForClient(MediaServerClient client) {
+    final customBuilder = resolverBuilder;
+    if (customBuilder != null) {
+      return customBuilder(client);
+    }
     return switch (client.serverType) {
       ServerType.jellyfin => JellyfinPlugin(client).createStreamResolver(),
       ServerType.emby => EmbyPlugin(client).createStreamResolver(),
@@ -101,12 +113,16 @@ class AirPlayProvider
     // since AVPlayer is never told which embedded track to use.
     final hasExplicitIndices =
         audioStreamIndex != null || subtitleStreamIndex != null;
+    final isSilo = client.serverType == ServerType.silo;
     final resolution = await _resolverForClient(client).resolve(
       item,
       deviceProfile: airPlayDeviceProfile(),
       audioStreamIndex: audioStreamIndex,
       subtitleStreamIndex: subtitleStreamIndex,
-      startTimeTicks: null,
+      // Silo growing-manifest HLS remuxes must start at the resume point on
+      // the server; direct play and full-VOD HLS stay at 0 so AVPlayer seeks
+      // locally across the full timeline.
+      startTimeTicks: isSilo ? startPositionTicks : null,
       mediaSourceId: mediaSourceId,
       pinMediaSource: pinMediaSource,
       enableDirectPlay: !hasExplicitIndices,
@@ -130,12 +146,23 @@ class AirPlayProvider
 
     streamUrl = streamUrl.replaceFirst('?&', '?');
 
-    // The native side seeks once the item is ready, so the resolve above
-    // stays at zero and the whole stream remains seekable.
+    // When Silo starts a growing-manifest remux at the resume point, native
+    // AVPlayer starts at 0 of that stream and CastSessionReporter adds
+    // resolution.timelineOffset. Otherwise native AVPlayer seeks once ready.
+    final requestedTicks =
+        startPositionTicks != null && startPositionTicks > 0
+            ? startPositionTicks
+            : 0;
+    final timelineOffsetTicks = resolution.timelineOffset.inMicroseconds * 10;
+    final nativeStartTicks = resolution.seeksThroughServer
+        ? 0
+        : (requestedTicks > timelineOffsetTicks
+            ? requestedTicks - timelineOffsetTicks
+            : 0);
     await _nativeAirPlay.loadAirPlay(
       url: streamUrl,
       title: item.name,
-      positionTicks: startPositionTicks ?? 0,
+      positionTicks: nativeStartTicks,
     );
 
     await _native.showAirPlayRoutePicker();

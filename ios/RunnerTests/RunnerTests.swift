@@ -1,3 +1,4 @@
+import AVFoundation
 import MediaPlayer
 import UIKit
 import QuartzCore
@@ -887,5 +888,112 @@ final class SubtitleFallbackFontTests: XCTestCase {
             // Missing glyphs all draw the same box, so only real ones change when reversed.
             XCTAssertNotEqual(fallback, render(String(text.reversed())), family)
         }
+    }
+}
+
+@MainActor
+final class AirPlayControllerTests: XCTestCase {
+    private func makeTestVideoURL(durationSeconds: Int = 10) throws -> URL {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("airplay-resume-\(UUID().uuidString).mp4")
+        let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
+        let settings: [String: Any] = [
+            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoWidthKey: 64,
+            AVVideoHeightKey: 64,
+        ]
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: settings)
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(
+            assetWriterInput: input,
+            sourcePixelBufferAttributes: [
+                kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32ARGB,
+                kCVPixelBufferWidthKey as String: 64,
+                kCVPixelBufferHeightKey as String: 64,
+            ]
+        )
+        writer.add(input)
+        XCTAssertTrue(writer.startWriting())
+        writer.startSession(atSourceTime: .zero)
+
+        let totalFrames = durationSeconds * 2
+        for frame in 0..<totalFrames {
+            while !input.isReadyForMoreMediaData {
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
+            }
+            var pixelBuffer: CVPixelBuffer?
+            CVPixelBufferCreate(
+                kCFAllocatorDefault, 64, 64, kCVPixelFormatType_32ARGB, nil, &pixelBuffer
+            )
+            let pts = CMTime(value: CMTimeValue(frame), timescale: 2)
+            adaptor.append(pixelBuffer!, withPresentationTime: pts)
+        }
+        input.markAsFinished()
+        let finished = expectation(description: "asset writer finished")
+        writer.finishWriting { finished.fulfill() }
+        wait(for: [finished], timeout: 10)
+        XCTAssertEqual(writer.status, .completed, "\(String(describing: writer.error))")
+        return url
+    }
+
+    func testPresentPlayerForAirPlaySeeksToResumePositionWithoutDoubleCounting() throws {
+        let videoURL = try makeTestVideoURL(durationSeconds: 10)
+        defer { try? FileManager.default.removeItem(at: videoURL) }
+
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let hostVC = UIViewController()
+        window.rootViewController = hostVC
+        window.makeKeyAndVisible()
+
+        let controller = AirPlayController()
+        defer { controller.stop() }
+
+        controller.presentPlayerForAirPlay(
+            urlString: videoURL.absoluteString,
+            title: "Resume Test",
+            positionSeconds: 5.0,
+            from: hostVC
+        )
+
+        let resumed = expectation(description: "AVPlayer sought to ~5s")
+        let deadline = Date().addingTimeInterval(8)
+        Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { timer in
+            let current = controller.avPlayer?.currentTime().seconds ?? 0
+            if current >= 4.5 && current < 8.5 {
+                timer.invalidate()
+                resumed.fulfill()
+            } else if Date() > deadline {
+                timer.invalidate()
+                resumed.fulfill()
+            }
+        }
+        wait(for: [resumed], timeout: 10)
+
+        let currentSeconds = controller.avPlayer?.currentTime().seconds ?? -1
+        XCTAssertGreaterThanOrEqual(currentSeconds, 4.5, "Expected AVPlayer to seek to ~5s, got \(currentSeconds)")
+        XCTAssertLessThan(currentSeconds, 8.5, "Expected AVPlayer near 5s, got \(currentSeconds)")
+
+        let reportedSeconds = Double(controller.latestPositionTicks) / 10_000_000.0
+        XCTAssertGreaterThanOrEqual(reportedSeconds, 4.5)
+        XCTAssertLessThan(reportedSeconds, 8.5, "Reported position must not double-count start offset, got \(reportedSeconds)")
+
+        // Subsequent seek should land accurately with no stale offset.
+        controller.seek(positionTicks: Int64(2.0 * 10_000_000))
+        let sought = expectation(description: "AVPlayer sought to ~2s")
+        let seekDeadline = Date().addingTimeInterval(5)
+        Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { timer in
+            let current = controller.avPlayer?.currentTime().seconds ?? 99
+            if current >= 1.5 && current <= 3.5 {
+                timer.invalidate()
+                sought.fulfill()
+            } else if Date() > seekDeadline {
+                timer.invalidate()
+                sought.fulfill()
+            }
+        }
+        wait(for: [sought], timeout: 7)
+
+        let afterSeek = controller.avPlayer?.currentTime().seconds ?? -1
+        XCTAssertGreaterThanOrEqual(afterSeek, 1.5)
+        XCTAssertLessThanOrEqual(afterSeek, 3.5)
     }
 }

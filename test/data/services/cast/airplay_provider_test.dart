@@ -1,0 +1,253 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/data/services/cast/airplay_provider.dart';
+import 'package:moonfin/data/services/cast/cast_target.dart';
+import 'package:moonfin/data/services/cast/native_airplay_channel.dart';
+import 'package:moonfin/data/services/cast/native_cast_channel.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
+import 'package:playback_core/playback_core.dart';
+import 'package:server_core/server_core.dart';
+
+class _FakeNativeCastChannel extends Fake implements NativeCastChannel {
+  bool routePickerShown = false;
+
+  @override
+  Future<bool> isAirPlayRoutePickerAvailable() async => true;
+
+  @override
+  Future<void> showAirPlayRoutePicker() async {
+    routePickerShown = true;
+  }
+}
+
+class _FakeNativeAirPlayChannel extends Fake implements NativeAirPlayChannel {
+  String? loadedUrl;
+  String? loadedTitle;
+  int? loadedPositionTicks;
+
+  @override
+  Future<void> loadAirPlay({
+    required String url,
+    String? title,
+    int positionTicks = 0,
+  }) async {
+    loadedUrl = url;
+    loadedTitle = title;
+    loadedPositionTicks = positionTicks;
+  }
+}
+
+class _FakeClient extends Fake implements MediaServerClient {
+  @override
+  final ServerType serverType;
+
+  @override
+  String? get accessToken => 'tok';
+
+  _FakeClient(this.serverType);
+}
+
+class _FakeClientFactory extends Fake implements MediaServerClientFactory {
+  final MediaServerClient _client;
+
+  _FakeClientFactory(this._client);
+
+  @override
+  MediaServerClient? getClientIfExists(String serverId) => _client;
+}
+
+class _FakeResolver extends MediaStreamResolver {
+  final StreamResolutionResult result;
+  int? lastStartTimeTicks;
+
+  _FakeResolver(this.result);
+
+  @override
+  Future<StreamResolutionResult> resolve(
+    dynamic mediaItem, {
+    Map<String, dynamic>? deviceProfile,
+    int? maxStreamingBitrate,
+    int? audioStreamIndex,
+    int? subtitleStreamIndex,
+    int? startTimeTicks,
+    String? mediaSourceId,
+    bool pinMediaSource = false,
+    bool enableDirectPlay = true,
+    bool enableDirectStream = true,
+    bool enableTranscoding = true,
+  }) async {
+    lastStartTimeTicks = startTimeTicks;
+    return result;
+  }
+}
+
+const _target = CastTarget(
+  id: 'airplay-system-picker',
+  kind: CastTargetKind.airPlay,
+  title: 'AirPlay',
+);
+
+final _item = AggregatedItem(
+  id: 'item-1',
+  serverId: 'srv-1',
+  rawData: const {'Id': 'item-1', 'Name': 'Test Movie', 'Type': 'Movie'},
+);
+
+void main() {
+  const tenMinutesTicks = 600 * 10000000;
+
+  group('AirPlayProvider.playToTarget resume positioning', () {
+    test('Silo direct play / full-VOD HLS passes startTimeTicks to Silo and seeks natively', () async {
+      final nativeCast = _FakeNativeCastChannel();
+      final nativeAirPlay = _FakeNativeAirPlayChannel();
+      final resolver = _FakeResolver(
+        const StreamResolutionResult(
+          streamUrl: 'https://silo.example/stream.mp4?token=abc',
+          mediaSourceId: 'ms-1',
+          playSessionId: 'ps-1',
+          playMethod: StreamPlayMethod.directPlay,
+          timelineOffset: Duration.zero,
+          seeksThroughServer: false,
+        ),
+      );
+      final provider = AirPlayProvider(
+        nativeCast,
+        nativeAirPlay,
+        _FakeClientFactory(_FakeClient(ServerType.silo)),
+        resolverBuilder: (_) => resolver,
+      );
+
+      await provider.playToTarget(
+        _target,
+        item: _item,
+        startPositionTicks: tenMinutesTicks,
+      );
+
+      expect(resolver.lastStartTimeTicks, tenMinutesTicks);
+      expect(nativeAirPlay.loadedPositionTicks, tenMinutesTicks);
+      expect(nativeCast.routePickerShown, isTrue);
+      expect(provider.takeServerPlayback()?.resolution.timelineOffset, Duration.zero);
+    });
+
+    test('Silo growing-manifest HLS remux (seeksThroughServer) starts native at 0', () async {
+      final nativeCast = _FakeNativeCastChannel();
+      final nativeAirPlay = _FakeNativeAirPlayChannel();
+      final resolver = _FakeResolver(
+        const StreamResolutionResult(
+          streamUrl: 'https://silo.example/hls/master.m3u8?token=abc',
+          mediaSourceId: 'ms-1',
+          playSessionId: 'ps-1',
+          playMethod: StreamPlayMethod.directStream,
+          timelineOffset: Duration(seconds: 600),
+          seeksThroughServer: true,
+        ),
+      );
+      final provider = AirPlayProvider(
+        nativeCast,
+        nativeAirPlay,
+        _FakeClientFactory(_FakeClient(ServerType.silo)),
+        resolverBuilder: (_) => resolver,
+      );
+
+      await provider.playToTarget(
+        _target,
+        item: _item,
+        startPositionTicks: tenMinutesTicks,
+      );
+
+      expect(resolver.lastStartTimeTicks, tenMinutesTicks);
+      expect(nativeAirPlay.loadedPositionTicks, 0);
+      expect(
+        provider.takeServerPlayback()?.resolution.timelineOffset,
+        const Duration(seconds: 600),
+      );
+    });
+
+    test('Silo stream with timelineOffset subtracts offset from native seek', () async {
+      final nativeCast = _FakeNativeCastChannel();
+      final nativeAirPlay = _FakeNativeAirPlayChannel();
+      final resolver = _FakeResolver(
+        const StreamResolutionResult(
+          streamUrl: 'https://silo.example/hls/master.m3u8?token=abc',
+          mediaSourceId: 'ms-1',
+          playSessionId: 'ps-1',
+          playMethod: StreamPlayMethod.transcode,
+          timelineOffset: Duration(seconds: 590),
+          seeksThroughServer: false,
+        ),
+      );
+      final provider = AirPlayProvider(
+        nativeCast,
+        nativeAirPlay,
+        _FakeClientFactory(_FakeClient(ServerType.silo)),
+        resolverBuilder: (_) => resolver,
+      );
+
+      await provider.playToTarget(
+        _target,
+        item: _item,
+        startPositionTicks: tenMinutesTicks,
+      );
+
+      expect(resolver.lastStartTimeTicks, tenMinutesTicks);
+      expect(nativeAirPlay.loadedPositionTicks, 10 * 10000000);
+    });
+
+    for (final serverType in [
+      ServerType.jellyfin,
+      ServerType.emby,
+      ServerType.plex,
+    ]) {
+      test('$serverType resolves at null and seeks natively to startPositionTicks', () async {
+        final nativeCast = _FakeNativeCastChannel();
+        final nativeAirPlay = _FakeNativeAirPlayChannel();
+        final resolver = _FakeResolver(
+          const StreamResolutionResult(
+            streamUrl: 'https://media.example/video.mp4',
+            mediaSourceId: 'ms-1',
+            playSessionId: 'ps-1',
+            playMethod: StreamPlayMethod.directPlay,
+          ),
+        );
+        final provider = AirPlayProvider(
+          nativeCast,
+          nativeAirPlay,
+          _FakeClientFactory(_FakeClient(serverType)),
+          resolverBuilder: (_) => resolver,
+        );
+
+        await provider.playToTarget(
+          _target,
+          item: _item,
+          startPositionTicks: tenMinutesTicks,
+        );
+
+        expect(resolver.lastStartTimeTicks, isNull);
+        expect(nativeAirPlay.loadedPositionTicks, tenMinutesTicks);
+        expect(nativeCast.routePickerShown, isTrue);
+      });
+    }
+
+    test('null or zero startPositionTicks passes 0 to native', () async {
+      final nativeCast = _FakeNativeCastChannel();
+      final nativeAirPlay = _FakeNativeAirPlayChannel();
+      final resolver = _FakeResolver(
+        const StreamResolutionResult(
+          streamUrl: 'https://silo.example/stream.mp4',
+          mediaSourceId: 'ms-1',
+          playSessionId: 'ps-1',
+          playMethod: StreamPlayMethod.directPlay,
+        ),
+      );
+      final provider = AirPlayProvider(
+        nativeCast,
+        nativeAirPlay,
+        _FakeClientFactory(_FakeClient(ServerType.silo)),
+        resolverBuilder: (_) => resolver,
+      );
+
+      await provider.playToTarget(_target, item: _item, startPositionTicks: null);
+      expect(nativeAirPlay.loadedPositionTicks, 0);
+    });
+  });
+}
