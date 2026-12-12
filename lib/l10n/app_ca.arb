@@ -21423,5 +21423,13 @@
     "minimalistEpisodeDetailsSubtitle": "Mostra la descripció, la durada i el progrés de cada episodi a les targetes d'episodi de Minimalista.",
     "@minimalistEpisodeDetailsSubtitle": {
         "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
+    },
+    "mediaBarOverlayColor": "Color de la superposició",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "mediaBarOverlayOpacity": "Opacitat de la superposició",
+    "@mediaBarOverlayOpacity": {
+        "description": "Media bar setting for how strong the overlay color is"
     }
 }
