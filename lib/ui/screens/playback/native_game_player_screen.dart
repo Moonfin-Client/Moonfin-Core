@@ -1147,6 +1147,9 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         return;
       }
 
+      // Wait for any in-flight Transfer Pak write-back for this Game Boy game
+      // before reading Moonbase SRAM, so an immediate relaunch sees the fresh save.
+      await TransferPakRamSync.waitForPendingSync(widget.gameId);
       // The core reads its battery save file only at load.
       _saveDir = saveDir;
       final sram = GameSramSync(games, widget.gameId, saveDir);
@@ -1292,6 +1295,13 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         _progress = null;
       });
     }
+    if (p.extension(n64ContentPath).toLowerCase() == '.ndd') {
+      _setFatalError(
+        'N64 Transfer Pak is not supported with 64DD disk images.',
+      );
+      return null;
+    }
+
     final gbDetail = await games.getGame(tpLibraryId, tpGameId);
     if (!mounted) return null;
     if (gbDetail == null || !isTransferPakCartridgeCore(gbDetail.core)) {
@@ -2792,7 +2802,13 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         if (sram != null) unawaited(sram.finishFromFile());
         final tpRam = _transferPakRamSync;
         if (tpRam != null) {
-          unawaited(tpRam.finishFromFile(sharedSaveDir: _saveDir));
+          final tpFinish = tpRam.finishFromFile(sharedSaveDir: _saveDir);
+          try {
+            await tpFinish.timeout(const Duration(seconds: 2));
+          } catch (_) {
+            // Keep exit responsive if the network is slow; any immediate Game Boy
+            // launch still awaits TransferPakRamSync.waitForPendingSync.
+          }
         }
       } catch (_) {
         // The route must still be escapable when native teardown fails or stalls.

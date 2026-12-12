@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -9,6 +10,8 @@ class _FakeGamesApi extends GamesApi {
   final Map<String, List<GameSystem>> systemsByLibrary = {};
   final Map<(String, String?), List<GameSummary>> gamesBySystem = {};
   final Map<(String, String), List<int>> saves = {};
+  bool failPutSave = false;
+  Completer<void>? putSaveGate;
 
   @override
   Future<List<GameLibrary>> getLibraries() async => const [];
@@ -92,6 +95,9 @@ class _FakeGamesApi extends GamesApi {
     List<int> data, {
     String kind = 'state',
   }) async {
+    final gate = putSaveGate;
+    if (gate != null) await gate.future;
+    if (failPutSave) throw Exception('offline');
     saves[(gameId, kind)] = List<int>.from(data);
   }
 }
@@ -114,9 +120,6 @@ void main() {
         'Choro Q 64 2 - Hachamecha Grand Prix Race (Japan)',
         'Jikkyou Powerful Pro Yakyuu 6 (Japan)',
         'Jikkyō Powerful Pro Yakyū 2000 (Japan)',
-        'Mario Artist - Paint Studio (Japan) (64DD).ndd',
-        'Mario Artist - Polygon Studio (Japan)',
-        'Mario Artist - Talent Studio (Japan)',
         'Nushi Tsuri 64 - Shiokaze ni Notte (Japan)',
         'PD Ultraman Battle Collection 64 (Japan)',
         'Puyo Puyo~n Party (Japan)',
@@ -162,6 +165,9 @@ void main() {
         'Jikkyou Powerful Pro Yakyuu Basic-ban 2001 (Japan)',
         'Nushi Tsuri 64 (Japan)',
         'Puyo Puyo Sun 64 (Japan)',
+        'Mario Artist - Paint Studio (Japan) (64DD)',
+        'Mario Artist - Polygon Studio (Japan)',
+        'Mario Artist - Talent Studio (Japan)',
       ];
       for (final title in unsupportedN64) {
         expect(
@@ -170,6 +176,16 @@ void main() {
           reason: 'Did not expect Transfer Pak support for "$title"',
         );
       }
+
+      // 64DD disk images (.ndd) are never accepted by mupen64plus_next's "gb" subsystem.
+      expect(
+        supportsTransferPakForGame(
+          core: 'n64',
+          title: 'Pokémon Stadium',
+          fileName: 'stadium.ndd',
+        ),
+        isFalse,
+      );
 
       expect(
         supportsTransferPakForGame(core: 'snes', title: 'Pokémon Stadium'),
@@ -366,6 +382,60 @@ void main() {
       // Server gets User B's updated save, while User A's unowned local file is untouched.
       expect(games.saves[('pkmn-blue', 'sram')], userBUpdated);
       expect(await sharedSrm.readAsBytes(), userASave);
+    });
+
+    test('does not mirror into shared .srm when putSave fails offline', () async {
+      final games = _FakeGamesApi();
+      final userDir = await Directory('${tempDir.path}/userOffline').create();
+      final sharedSaveDir = await Directory('${tempDir.path}/savesOffline').create();
+      final initialBytes = utf8.encode('PKMN-BLUE-V1');
+      final updatedBytes = utf8.encode('PKMN-BLUE-V2-OFFLINE');
+
+      games.saves[('pkmn-blue', 'sram')] = initialBytes;
+      final sharedSrm = File('${sharedSaveDir.path}/pkmn-blue.srm');
+      final sharedSynced = File('${sharedSaveDir.path}/pkmn-blue.srm.synced');
+      await sharedSrm.writeAsBytes(initialBytes);
+      await sharedSynced.writeAsBytes(initialBytes);
+
+      final sync = TransferPakRamSync(games, 'pkmn-blue', userDir);
+      expect(await sync.prepare(), isTrue);
+
+      games.failPutSave = true;
+      await sync.file.writeAsBytes(updatedBytes);
+      await sync.finishFromFile(sharedSaveDir: sharedSaveDir);
+
+      // Upload failed: neither server nor shared .srm/.srm.synced was mutated.
+      expect(games.saves[('pkmn-blue', 'sram')], initialBytes);
+      expect(await sharedSrm.readAsBytes(), initialBytes);
+      expect(await sharedSynced.readAsBytes(), initialBytes);
+    });
+
+    test('waitForPendingSync waits for an in-flight finishFromFile upload', () async {
+      final games = _FakeGamesApi();
+      final userDir = await Directory('${tempDir.path}/userRace').create();
+      final initialBytes = utf8.encode('PKMN-BLUE-V1');
+      final updatedBytes = utf8.encode('PKMN-BLUE-V2-RACE');
+      games.saves[('pkmn-blue', 'sram')] = initialBytes;
+
+      final sync = TransferPakRamSync(games, 'pkmn-blue', userDir);
+      expect(await sync.prepare(), isTrue);
+
+      final gate = Completer<void>();
+      games.putSaveGate = gate;
+      await sync.file.writeAsBytes(updatedBytes);
+      final finishFuture = sync.finishFromFile();
+
+      var waited = false;
+      final waitFuture = TransferPakRamSync.waitForPendingSync('pkmn-blue').then((_) {
+        waited = true;
+      });
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(waited, isFalse);
+
+      gate.complete();
+      await Future.wait([finishFuture, waitFuture]);
+      expect(waited, isTrue);
+      expect(games.saves[('pkmn-blue', 'sram')], updatedBytes);
     });
   });
 }

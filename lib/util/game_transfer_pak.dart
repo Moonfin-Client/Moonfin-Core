@@ -22,18 +22,21 @@ const String n64TransferPakOptionValue = 'transfer';
 bool supportsTransferPakForCore(String core) =>
     libretroCoreId(core) == 'mupen64plus_next';
 
-/// Whether a game's [core], [title], and [fileName] identify an N64 title
-/// known to support the Nintendo 64 Transfer Pak (64 GB Pack).
+/// Whether a game's [core], [title], and [fileName] identify an N64 cartridge
+/// title known to support the Nintendo 64 Transfer Pak (64 GB Pack).
 ///
 /// Most N64 games never supported the Transfer Pak, so the UI gates the
 /// Transfer Pak controls on this predicate to avoid confusing users on titles
-/// like Super Mario 64 or Ocarina of Time.
+/// like Super Mario 64 or Ocarina of Time. 64DD disk images (`.ndd`) are
+/// excluded because `mupen64plus_next`'s `"gb"` subsystem only loads standard
+/// N64 cartridge ROMs in its N64 slot.
 bool supportsTransferPakForGame({
   required String core,
   required String title,
   String fileName = '',
 }) {
   if (!supportsTransferPakForCore(core)) return false;
+  if (fileName.trim().toLowerCase().endsWith('.ndd')) return false;
   return _matchTransferPakSpec(title, fileName) != null;
 }
 
@@ -157,8 +160,10 @@ bool Function(String, String) _anyPattern(List<RegExp> patterns) =>
     (title, fileName) =>
         patterns.any((p) => p.hasMatch(title) || p.hasMatch(fileName));
 
-/// Compatibility table for all 20 officially released N64 / 64DD titles that
-/// support the Transfer Pak across US, European, and Japanese releases.
+/// Compatibility table for all 17 officially released cartridge-based N64
+/// titles that support the Transfer Pak across US, European, and Japanese
+/// releases (64DD `.ndd` titles are excluded because `mupen64plus_next`'s
+/// `"gb"` subsystem only accepts N64 cartridge ROMs).
 ///
 /// Order matters: more specific titles (such as Pokémon Stadium 2) appear
 /// before broader prefixes (such as Pokémon Stadium).
@@ -262,19 +267,6 @@ final List<_TransferPakTitleSpec> _transferPakSpecs = <_TransferPakTitleSpec>[
           (p.hasMatch(f) && !p2.hasMatch(f));
     },
     compatibilityHint: 'Power Pro Kun Pocket',
-  ),
-  // Mario Artist: Paint / Polygon / Talent Studio (64DD) -> Game Boy Camera
-  _TransferPakTitleSpec(
-    n64Patterns: [
-      RegExp(r'\bmario artist (paint|polygon|talent) studio\b'),
-      RegExp(r'マリオアーティスト.*(ペイント|ポリゴン|タレント)スタジオ'),
-    ],
-    cartridgeMatcher: _anyPattern([
-      RegExp(r'\bgame ?boy camera\b'),
-      RegExp(r'\bpocket camera\b'),
-      RegExp(r'ポケットカメラ'),
-    ]),
-    compatibilityHint: 'Game Boy Camera',
   ),
   // Nushi Tsuri 64: Shiokaze ni Notte (JP) -> Kawa no Nushi Tsuri 4
   _TransferPakTitleSpec(
@@ -640,6 +632,22 @@ class TransferPakRamSync {
 
   static const _timeout = Duration(seconds: 10);
 
+  /// Tracks in-flight [finishFromFile] uploads per Game Boy game ID so an
+  /// immediate follow-up launch of the paired Game Boy title (or another
+  /// Transfer Pak session) waits for the upload to settle before reading
+  /// Moonbase `sram`.
+  static final Map<String, Future<void>> _pendingFinishes =
+      <String, Future<void>>{};
+
+  /// Waits for any in-flight Transfer Pak save upload for [gbGameId] to settle.
+  static Future<void> waitForPendingSync(String gbGameId) async {
+    final pending = _pendingFinishes[gbGameId];
+    if (pending == null) return;
+    try {
+      await pending;
+    } catch (_) {}
+  }
+
   final GamesApi _games;
   final String _gbGameId;
 
@@ -654,6 +662,7 @@ class TransferPakRamSync {
   /// from Moonbase (`kind: 'sram'`). Returns true when a non-empty battery
   /// save is present on disk at [file].
   Future<bool> prepare() async {
+    await waitForPendingSync(_gbGameId);
     try {
       if (await file.exists()) {
         final local = await file.readAsBytes();
@@ -688,12 +697,32 @@ class TransferPakRamSync {
   /// Syncs any changes written by `mupen64plus_next` to [file] back to
   /// Moonbase for the same user.
   ///
-  /// When [sharedSaveDir] is provided and its `<gbGameId>.srm` matches the
-  /// exact pre-session synced bytes (proving it belonged to the same user with
-  /// no separate unsynced edits), that local `.srm` is refreshed too so
-  /// launching the Game Boy title next on this device sees the updated save
-  /// immediately.
-  Future<void> finishFromFile({Directory? sharedSaveDir}) async {
+  /// When [sharedSaveDir] is provided, the upload succeeded, and the shared
+  /// `<gbGameId>.srm` matches the exact pre-session synced bytes (proving it
+  /// belonged to the same user with no separate unsynced edits), that local
+  /// `.srm` is refreshed too so launching the Game Boy title next on this
+  /// device sees the updated save immediately.
+  Future<void> finishFromFile({Directory? sharedSaveDir}) {
+    final previous = _pendingFinishes[_gbGameId];
+    late final Future<void> run;
+    run = () async {
+      if (previous != null) {
+        try {
+          await previous;
+        } catch (_) {}
+      }
+      await _finishFromFileImpl(sharedSaveDir: sharedSaveDir);
+    }();
+    _pendingFinishes[_gbGameId] = run;
+    run.whenComplete(() {
+      if (identical(_pendingFinishes[_gbGameId], run)) {
+        _pendingFinishes.remove(_gbGameId);
+      }
+    });
+    return run;
+  }
+
+  Future<void> _finishFromFileImpl({Directory? sharedSaveDir}) async {
     try {
       if (!await file.exists()) return;
       final bytes = await file.readAsBytes();
@@ -702,8 +731,8 @@ class TransferPakRamSync {
           ? await _synced.readAsBytes()
           : null;
       if (previousSynced != null && listEquals(previousSynced, bytes)) return;
-      await _upload(bytes);
-      if (sharedSaveDir != null && previousSynced != null) {
+      final uploaded = await _upload(bytes);
+      if (uploaded && sharedSaveDir != null && previousSynced != null) {
         await _mirrorIfOwned(sharedSaveDir, previousSynced, bytes);
       }
     } catch (e) {
@@ -711,12 +740,14 @@ class TransferPakRamSync {
     }
   }
 
-  Future<void> _upload(List<int> bytes) async {
+  Future<bool> _upload(List<int> bytes) async {
     try {
       await _games.putSave(_gbGameId, bytes, kind: 'sram').timeout(_timeout);
       await _synced.writeAsBytes(bytes, flush: true);
+      return true;
     } catch (e) {
       debugPrint('[TransferPakRamSync] $_gbGameId upload failed, kept: $e');
+      return false;
     }
   }
 

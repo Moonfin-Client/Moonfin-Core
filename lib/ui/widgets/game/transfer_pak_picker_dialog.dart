@@ -170,7 +170,7 @@ class _TransferPakPickerDialogState extends State<TransferPakPickerDialog> {
         userId: widget.userId,
       );
       _probingIds.remove(gameId);
-      if (!mounted || generation != _probeGeneration) return;
+      if (!mounted) return;
       setState(() {
         _saveAvailability[gameId] = hasSave;
       });
@@ -188,7 +188,10 @@ class _TransferPakPickerDialogState extends State<TransferPakPickerDialog> {
     final filtered = _filteredCartridges;
     final currentId = widget.currentPairing?.gameId;
     final showSearch =
-        !PlatformDetection.isTV && !_loading && _error == null && active.length > 6;
+        !PlatformDetection.isTV &&
+        !_loading &&
+        _error == null &&
+        (active.length > 6 || _query.isNotEmpty);
     final compatibilityHint = transferPakCompatibilityHint(
       n64Title: widget.n64GameTitle,
       n64FileName: widget.n64FileName,

@@ -1117,7 +1117,6 @@ void main() {
     testWidgets(
       'N64 native games show Transfer Pak card and let the user attach a Game Boy cartridge with their save',
       (tester) async {
-        debugDefaultTargetPlatformOverride = TargetPlatform.android;
         tester.view.physicalSize = const Size(1600, 900);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
@@ -1222,8 +1221,194 @@ void main() {
         expect(stored?.libraryId, 'library');
         expect(find.text('Pokemon - Blue Version'), findsOneWidget);
         expect(find.text('Your Game Boy save is ready'), findsOneWidget);
+      },
+    );
 
-        debugDefaultTargetPlatformOverride = null;
+    testWidgets(
+      'raw title keeps parenthesized sequel numbers so Stadium (2) matches Gen 2 cartridges',
+      (tester) async {
+        tester.view.physicalSize = const Size(1600, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await _registerInstalledCores(['mupen64plus_next']);
+
+        when(() => client.userId).thenReturn('user-ash');
+        when(() => gamesApi.getGame('library', 'stadium2')).thenAnswer(
+          (_) async => _gameDetail(
+            id: 'stadium2',
+            title: 'Pokémon Stadium (2)',
+            system: 'Nintendo 64',
+            core: 'n64',
+            fileName: 'stadium.z64',
+            recommendedCore: 'n64',
+            availableCores: const ['n64'],
+          ),
+        );
+        when(
+          () => gamesApi.getSave(any(), kind: any(named: 'kind')),
+        ).thenAnswer((_) async => null);
+        when(() => gamesApi.getSystems('library')).thenAnswer(
+          (_) async => const [
+            GameSystem(id: 'gbc', name: 'Game Boy Color', core: 'gb', gameCount: 2),
+          ],
+        );
+        when(() => gamesApi.getGames('library', system: 'gbc')).thenAnswer(
+          (_) async => const [
+            GameSummary(
+              id: 'crystal',
+              title: 'Pokémon Crystal',
+              system: 'Game Boy Color',
+              core: 'gb',
+              fileName: 'Crystal.gbc',
+            ),
+            GameSummary(
+              id: 'mario-land',
+              title: 'Super Mario Land',
+              system: 'Game Boy',
+              core: 'gb',
+              fileName: 'Super Mario Land.gb',
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const GameDetailScreen(
+              libraryId: 'library',
+              gameId: 'stadium2',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(transferPakCard));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pokémon Crystal'), findsOneWidget);
+        expect(find.text('Super Mario Land'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'keeps search field visible when toggling back to compatible-only with an active query',
+      (tester) async {
+        tester.view.physicalSize = const Size(1600, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await _registerInstalledCores(['mupen64plus_next']);
+
+        when(() => client.userId).thenReturn('user-ash');
+        when(() => gamesApi.getGame('library', 'stadium')).thenAnswer(
+          (_) async => _gameDetail(
+            id: 'stadium',
+            title: 'Pokemon Stadium (USA)',
+            system: 'Nintendo 64',
+            core: 'n64',
+            fileName: 'Pokemon Stadium (USA).z64',
+            recommendedCore: 'n64',
+            availableCores: const ['n64'],
+          ),
+        );
+        when(
+          () => gamesApi.getSave(any(), kind: any(named: 'kind')),
+        ).thenAnswer((_) async => null);
+        when(() => gamesApi.getSystems('library')).thenAnswer(
+          (_) async => const [
+            GameSystem(id: 'gb', name: 'Game Boy', core: 'gb', gameCount: 7),
+          ],
+        );
+        when(() => gamesApi.getGames('library', system: 'gb')).thenAnswer(
+          (_) async => const [
+            GameSummary(
+              id: 'blue',
+              title: 'Pokemon Blue',
+              system: 'Game Boy',
+              core: 'gb',
+              fileName: 'Pokemon Blue.gb',
+            ),
+            GameSummary(
+              id: 'g1',
+              title: 'Super Mario Land',
+              system: 'Game Boy',
+              core: 'gb',
+              fileName: 'g1.gb',
+            ),
+            GameSummary(
+              id: 'g2',
+              title: 'Tetris',
+              system: 'Game Boy',
+              core: 'gb',
+              fileName: 'g2.gb',
+            ),
+            GameSummary(
+              id: 'g3',
+              title: 'Kirby',
+              system: 'Game Boy',
+              core: 'gb',
+              fileName: 'g3.gb',
+            ),
+            GameSummary(
+              id: 'g4',
+              title: 'Metroid II',
+              system: 'Game Boy',
+              core: 'gb',
+              fileName: 'g4.gb',
+            ),
+            GameSummary(
+              id: 'g5',
+              title: 'Wario Land',
+              system: 'Game Boy',
+              core: 'gb',
+              fileName: 'g5.gb',
+            ),
+            GameSummary(
+              id: 'g6',
+              title: 'Dr. Mario',
+              system: 'Game Boy',
+              core: 'gb',
+              fileName: 'g6.gb',
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const GameDetailScreen(
+              libraryId: 'library',
+              gameId: 'stadium',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(transferPakCard));
+        await tester.pumpAndSettle();
+
+        // Only 1 compatible cartridge, so search is initially hidden.
+        expect(find.byKey(const ValueKey('transferPakSearch')), findsNothing);
+
+        // Toggle to all 7 GB games -> search appears.
+        await tester.tap(find.byKey(const ValueKey('transferPakToggleAll')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('transferPakSearch')), findsOneWidget);
+
+        await tester.enterText(
+          find.byKey(const ValueKey('transferPakSearch')),
+          'Tetris',
+        );
+        await tester.pumpAndSettle();
+
+        // Switch back to compatible only -> search stays visible so user can clear it.
+        await tester.tap(find.byKey(const ValueKey('transferPakToggleAll')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('transferPakSearch')), findsOneWidget);
+        expect(find.text('No cartridges match your filter.'), findsOneWidget);
       },
     );
 

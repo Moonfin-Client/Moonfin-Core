@@ -88,8 +88,14 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
   int _saveCheckGeneration = 0;
   bool _hardwareRenderingEnabled = true;
   TransferPakPairing? _transferPakPairing;
+  TransferPakPairing? _committedTransferPakPairing;
   _TransferPakSaveState _transferPakSaveState = _TransferPakSaveState.idle;
   int _transferPakCheckGeneration = 0;
+  int _transferPakEditGeneration = 0;
+  bool _transferPakPairingReady = true;
+  Future<void>? _transferPakPairingLoadFuture;
+  Future<void> _transferPakSaveQueue = Future<void>.value();
+  bool _launching = false;
   List<GameSummary> _related = const [];
   String? _artworkScope;
   RetroArtworkActivityGate? _retroArtworkActivityGate;
@@ -311,7 +317,11 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
         title: game.title,
         fileName: game.fileName,
       )) {
-        unawaited(_loadTransferPak(games, game));
+        _transferPakPairingReady = false;
+        _transferPakPairingLoadFuture = _loadTransferPak(games, game);
+      } else {
+        _transferPakPairingReady = true;
+        _transferPakPairingLoadFuture = null;
       }
       _loadRelated(games, game);
     } catch (e) {
@@ -369,8 +379,15 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
 
   Future<void> _loadTransferPak(GamesApi games, GameDetail game) async {
     final generation = ++_transferPakCheckGeneration;
+    final editGeneration = _transferPakEditGeneration;
     final pairing = await TransferPakStore.load(games, game.id);
-    if (!mounted || generation != _transferPakCheckGeneration) return;
+    _transferPakPairingReady = true;
+    if (!mounted ||
+        generation != _transferPakCheckGeneration ||
+        editGeneration != _transferPakEditGeneration) {
+      return;
+    }
+    _committedTransferPakPairing = pairing;
     if (pairing == null) {
       setState(() {
         _transferPakPairing = null;
@@ -382,6 +399,14 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       _transferPakPairing = pairing;
       _transferPakSaveState = _TransferPakSaveState.checking;
     });
+    unawaited(_probeTransferPakBatterySave(games, pairing, generation));
+  }
+
+  Future<void> _probeTransferPakBatterySave(
+    GamesApi games,
+    TransferPakPairing pairing,
+    int generation,
+  ) async {
     final hasSave = await TransferPakStore.hasUserBatterySave(
       games,
       pairing.gameId,
@@ -408,7 +433,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       return;
     }
     if (!_usesNativeBackend(game)) {
-      if (_canSelectCore(game)) {
+      if (_canSwitchToNativeBackend(game)) {
         await _selectCore();
       }
       return;
@@ -422,7 +447,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
         builder: (context) => TransferPakPickerDialog(
           gamesApi: games,
           libraryId: widget.libraryId,
-          n64GameTitle: gameHeadlineTitle(game.title, game.fileName),
+          n64GameTitle: game.title,
           n64FileName: game.fileName,
           currentPairing: _transferPakPairing,
           userId: _client.userId,
@@ -436,7 +461,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     final previousPairing = _transferPakPairing;
     final previousSaveState = _transferPakSaveState;
     final nextPairing = result.pairing;
-    final generation = ++_transferPakCheckGeneration;
+    final editGeneration = ++_transferPakEditGeneration;
+    final checkGeneration = ++_transferPakCheckGeneration;
+    _transferPakPairingReady = true;
     setState(() {
       _transferPakPairing = nextPairing;
       _transferPakSaveState = nextPairing == null
@@ -444,35 +471,53 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
           : _TransferPakSaveState.checking;
     });
 
+    final previousWrite = _transferPakSaveQueue;
+    final writeDone = Completer<void>();
+    _transferPakSaveQueue = writeDone.future;
     try {
+      await previousWrite;
       await TransferPakStore.save(games, game.id, nextPairing);
+      _committedTransferPakPairing = nextPairing;
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _transferPakPairing = previousPairing;
-        _transferPakSaveState = previousSaveState;
-      });
-      final detail = describeError(e, AppLocalizations.of(context));
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not save Transfer Pak setting: $detail')),
-      );
+      if (mounted && editGeneration == _transferPakEditGeneration) {
+        final fallback = _committedTransferPakPairing;
+        final reusePreviousState =
+            fallback == previousPairing &&
+            previousSaveState != _TransferPakSaveState.checking;
+        final restoredState = fallback == null
+            ? _TransferPakSaveState.idle
+            : reusePreviousState
+            ? previousSaveState
+            : _TransferPakSaveState.checking;
+        setState(() {
+          _transferPakPairing = fallback;
+          _transferPakSaveState = restoredState;
+        });
+        if (fallback != null && restoredState == _TransferPakSaveState.checking) {
+          final retryGen = ++_transferPakCheckGeneration;
+          unawaited(
+            _probeTransferPakBatterySave(games, fallback, retryGen),
+          );
+        }
+        final detail = describeError(e, AppLocalizations.of(context));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save Transfer Pak setting: $detail')),
+        );
+      }
       return;
+    } finally {
+      if (!writeDone.isCompleted) writeDone.complete();
     }
 
-    if (nextPairing == null || !mounted || generation != _transferPakCheckGeneration) {
+    if (nextPairing == null ||
+        !mounted ||
+        editGeneration != _transferPakEditGeneration ||
+        checkGeneration != _transferPakCheckGeneration) {
       return;
     }
-    final hasSave = await TransferPakStore.hasUserBatterySave(
-      games,
-      nextPairing.gameId,
-      userId: _client.userId,
+    unawaited(
+      _probeTransferPakBatterySave(games, nextPairing, checkGeneration),
     );
-    if (!mounted || generation != _transferPakCheckGeneration) return;
-    setState(() {
-      _transferPakSaveState = hasSave
-          ? _TransferPakSaveState.available
-          : _TransferPakSaveState.missing;
-    });
   }
 
   void _retrySaveCheck() {
@@ -482,15 +527,16 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     unawaited(_loadSave(games, game));
   }
 
-  void _play({required bool fresh}) {
-    final game = _game;
-    if (game == null ||
+  Future<void> _play({required bool fresh}) async {
+    if (_launching) return;
+    final initialGame = _game;
+    if (initialGame == null ||
         (_saveReadiness != _SaveReadiness.absent &&
             _saveReadiness != _SaveReadiness.available)) {
       return;
     }
     if (!PlatformDetection.gamesPlaybackSupported ||
-        !gameCoreSupported(game.core)) {
+        !gameCoreSupported(initialGame.core)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context).gamePlaybackUnsupported),
@@ -498,31 +544,51 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       );
       return;
     }
-    final biosId = game.bios.isNotEmpty ? game.bios.first.id : null;
-    final pairing =
-        supportsTransferPakForGame(
-              core: game.core,
-              title: game.title,
-              fileName: game.fileName,
-            ) &&
-            _usesNativeBackend(game)
-        ? _transferPakPairing
-        : null;
-    context.push(
-      Destinations.gamePlayerOf(
-        widget.libraryId,
-        game.id,
-        core: game.core,
-        romFileName: game.fileName,
-        biosId: biosId,
-        name: game.title,
-        startFresh: fresh,
-        forceEmulatorJs: _usesEmulatorJsOverride(game),
-        hardwareRenderingEnabled: _hardwareRenderingEnabled,
-        transferPakLibraryId: pairing?.libraryId,
-        transferPakGameId: pairing?.gameId,
-      ),
-    );
+    _launching = true;
+    try {
+      if (supportsTransferPakForGame(
+            core: initialGame.core,
+            title: initialGame.title,
+            fileName: initialGame.fileName,
+          ) &&
+          _usesNativeBackend(initialGame)) {
+        final loadFuture = _transferPakPairingLoadFuture;
+        if (!_transferPakPairingReady && loadFuture != null) {
+          await loadFuture;
+        }
+        await _transferPakSaveQueue;
+        if (!mounted) return;
+      }
+      final game = _game;
+      if (game == null) return;
+      final biosId = game.bios.isNotEmpty ? game.bios.first.id : null;
+      final pairing =
+          supportsTransferPakForGame(
+                core: game.core,
+                title: game.title,
+                fileName: game.fileName,
+              ) &&
+              _usesNativeBackend(game)
+          ? _transferPakPairing
+          : null;
+      context.push(
+        Destinations.gamePlayerOf(
+          widget.libraryId,
+          game.id,
+          core: game.core,
+          romFileName: game.fileName,
+          biosId: biosId,
+          name: game.title,
+          startFresh: fresh,
+          forceEmulatorJs: _usesEmulatorJsOverride(game),
+          hardwareRenderingEnabled: _hardwareRenderingEnabled,
+          transferPakLibraryId: pairing?.libraryId,
+          transferPakGameId: pairing?.gameId,
+        ),
+      );
+    } finally {
+      _launching = false;
+    }
   }
 
   Future<void> _toggleHardwareRendering() async {
@@ -1919,9 +1985,10 @@ class _TransferPakCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final native = _usesNativeBackend(game);
+    final canSwitchToNative = _canSwitchToNativeBackend(game);
     final accent = Theme.of(context).colorScheme.primary;
     final attached = pairing;
-    final canInteract = native || _canSelectCore(game);
+    final canInteract = native || canSwitchToNative;
 
     final Color iconBg;
     final Color iconColor;
@@ -1951,8 +2018,10 @@ class _TransferPakCard extends StatelessWidget {
     final String secondaryLine;
     Color? statusDotColor;
     if (!native) {
-      secondaryLine = _canSelectCore(game)
+      secondaryLine = canSwitchToNative
           ? 'Switch player to Mupen64Plus-Next to link a Game Boy save'
+          : nativeCoreReachable(game.core)
+          ? 'Enable Native Emulator in Settings → Playback to link a Game Boy save'
           : 'Transfer Pak is only supported with the native N64 core';
     } else if (attached == null) {
       secondaryLine = 'Attach a Game Boy cartridge with your synced save';
@@ -2637,6 +2706,15 @@ bool _usesEmulatorJsOverride(GameDetail game) =>
 
 bool _usesNativeBackend(GameDetail game) =>
     !_usesEmulatorJsOverride(game) && usesNativeGameBackendFor(game.core);
+
+/// Whether the per-game player picker can actually switch [game] back to its
+/// native libretro backend. When the global native-emulator preference is off,
+/// clearing the per-game EmulatorJS override still leaves the game on
+/// EmulatorJS, so Transfer Pak guides the user to Settings instead.
+bool _canSwitchToNativeBackend(GameDetail game) =>
+    _usesEmulatorJsOverride(game) &&
+    usesNativeGameBackendFor(game.core) &&
+    _canSelectCore(game);
 
 /// Hidden when there is only one supported per-game player/core outcome. A
 /// backend choice and an arcade-core choice are separate capabilities: normal
