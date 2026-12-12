@@ -5019,6 +5019,12 @@ class AppLocalizationsMk extends AppLocalizations {
   String get navbarColor => 'Боја на лентата за навигација';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Греј';
 
   @override

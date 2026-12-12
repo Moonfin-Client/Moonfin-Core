@@ -5023,6 +5023,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get navbarColor => 'Колір панелі навігації';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Сірий';
 
   @override

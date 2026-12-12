@@ -5017,6 +5017,12 @@ class AppLocalizationsTe extends AppLocalizations {
   String get navbarColor => 'నవబార్ రంగు';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'బూడిద రంగు';
 
   @override

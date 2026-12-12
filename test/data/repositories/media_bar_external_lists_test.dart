@@ -65,6 +65,7 @@ void main() {
     List<String?> libraryRatings = const [null, null, null],
     Map<String, Map<String, dynamic>> details = const {},
     int failingFetches = 0,
+    String source = UserPreferences.mediaBarSourceRandom,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final store = PreferenceStore();
@@ -76,6 +77,7 @@ void main() {
     await prefs.set(UserPreferences.mediaBarExternalLists, lists.keys.join(','));
     await prefs.set(UserPreferences.mediaBarLibraryIds, libraryIds);
     await prefs.set(UserPreferences.blockedParentalRatings, blocked);
+    await prefs.set(UserPreferences.mediaBarSourceType, source);
     GetIt.instance.registerSingleton<UserPreferences>(prefs);
 
     final sync = _Sync();
@@ -115,6 +117,17 @@ void main() {
         ],
       },
     );
+    Map<String, dynamic> libraryPage() => {
+      'Items': [
+        for (var i = 0; i < libraryRatings.length; i++)
+          {
+            'Id': 'own$i',
+            'Type': 'Movie',
+            'BackdropImageTags': ['b'],
+            'OfficialRating': ?libraryRatings[i],
+          },
+      ],
+    };
     final items = _ItemsApi();
     var fetches = 0;
     when(
@@ -136,18 +149,17 @@ void main() {
         return {'Items': const [], 'TotalRecordCount': 3};
       }
       if (fetches++ < failingFetches) throw StateError('server down');
-      return {
-        'Items': [
-          for (var i = 0; i < libraryRatings.length; i++)
-            {
-              'Id': 'own$i',
-              'Type': 'Movie',
-              'BackdropImageTags': ['b'],
-              'OfficialRating': ?libraryRatings[i],
-            },
-        ],
-      };
+      return libraryPage();
     });
+    when(
+      () => items.getLatestItems(
+        parentId: any(named: 'parentId'),
+        includeItemTypes: any(named: 'includeItemTypes'),
+        limit: any(named: 'limit'),
+        fields: any(named: 'fields'),
+        enableImageTypes: any(named: 'enableImageTypes'),
+      ),
+    ).thenAnswer((_) async => libraryPage());
     final images = _ImageApi();
     when(
       () => images.getBackdropImageUrl(
@@ -230,6 +242,30 @@ void main() {
     expect(slides.where((s) => s.isExternal), hasLength(2));
     expect(slides.where((s) => !s.isExternal), hasLength(3));
   });
+
+  for (final (libraryCount, listCount, expected) in [
+    (8, 8, 'LXLXLXLXLX'),
+    (2, 8, 'LXLXXXXXXX'),
+    (8, 2, 'LXLXLLLLLL'),
+  ]) {
+    test('a dated source with $libraryCount library and $listCount list '
+        'titles keeps the library newest first', () async {
+      final slides = await load(
+        source: UserPreferences.mediaBarSourceRecentlyAdded,
+        libraryIds: 'lib',
+        libraryRatings: List.filled(libraryCount, null),
+        lists: {
+          'imdb_top_250_movies': [
+            for (var i = 1; i <= listCount; i++) _title('$i'),
+          ],
+        },
+      );
+
+      expect(slides.map((s) => s.isExternal ? 'X' : 'L').join(), expected);
+      final library = slides.where((s) => !s.isExternal).map((s) => s.itemId);
+      expect(library, [for (var i = 0; i < library.length; i++) 'own$i']);
+    });
+  }
 
   test('keeps unrated library titles when nothing is blocked', () async {
     final slides = await load(

@@ -5072,6 +5072,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navbarColor => 'Цвет панели навигации';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Серый';
 
   @override

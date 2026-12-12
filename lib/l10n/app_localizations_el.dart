@@ -5036,6 +5036,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get navbarColor => 'Χρώμα γραμμής πλοήγησης';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Γκρί';
 
   @override

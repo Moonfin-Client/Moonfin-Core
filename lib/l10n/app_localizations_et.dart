@@ -5008,6 +5008,12 @@ class AppLocalizationsEt extends AppLocalizations {
   String get navbarColor => 'Navbari värv';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Hall';
 
   @override

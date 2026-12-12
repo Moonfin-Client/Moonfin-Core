@@ -5021,6 +5021,12 @@ class AppLocalizationsSw extends AppLocalizations {
   String get navbarColor => 'Rangi ya Upau wa Urambazaji';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Kijivu';
 
   @override

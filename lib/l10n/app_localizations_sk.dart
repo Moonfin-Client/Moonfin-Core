@@ -5022,6 +5022,12 @@ class AppLocalizationsSk extends AppLocalizations {
   String get navbarColor => 'Farba navigačného panela';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Šedá';
 
   @override

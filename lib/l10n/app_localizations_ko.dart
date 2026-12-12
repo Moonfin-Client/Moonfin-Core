@@ -4906,6 +4906,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get navbarColor => '탐색 바 색상';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => '회색';
 
   @override

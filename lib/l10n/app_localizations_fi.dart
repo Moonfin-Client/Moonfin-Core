@@ -5027,6 +5027,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get navbarColor => 'Navipalkin Väri';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Harmaa';
 
   @override

@@ -5007,6 +5007,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get navbarColor => 'Gezinti Çubuğu Rengi';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Gri';
 
   @override

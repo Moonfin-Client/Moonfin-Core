@@ -4997,6 +4997,12 @@ class AppLocalizationsSi extends AppLocalizations {
   String get navbarColor => 'නවබාර් වර්ණය';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'අළු';
 
   @override

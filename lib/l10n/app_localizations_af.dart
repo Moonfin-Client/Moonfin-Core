@@ -5003,6 +5003,12 @@ class AppLocalizationsAf extends AppLocalizations {
   String get navbarColor => 'Navbar kleur';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Grys';
 
   @override

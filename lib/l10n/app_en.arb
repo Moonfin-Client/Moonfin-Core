@@ -6598,6 +6598,14 @@
   "@navbarColor": {
     "description": "Setting for navbar color"
   },
+  "mediaBarOverlayColor": "Overlay Color",
+  "@mediaBarOverlayColor": {
+    "description": "Media bar setting for the color the bar tints its info card and wash with"
+  },
+  "mediaBarOverlayOpacity": "Overlay Opacity",
+  "@mediaBarOverlayOpacity": {
+    "description": "Media bar setting for how strong the overlay color is"
+  },
   "gray": "Gray",
   "@gray": {
     "description": "Color: gray"

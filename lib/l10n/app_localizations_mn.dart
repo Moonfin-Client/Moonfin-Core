@@ -5002,6 +5002,12 @@ class AppLocalizationsMn extends AppLocalizations {
   String get navbarColor => 'Navbar өнгө';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Саарал';
 
   @override

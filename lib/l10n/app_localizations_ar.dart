@@ -5014,6 +5014,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navbarColor => 'لون شريط التنقل';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'رمادي';
 
   @override

@@ -5030,6 +5030,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get navbarColor => 'Navigációs sáv színe';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Szürke';
 
   @override

@@ -5011,6 +5011,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get navbarColor => 'Шарлау тақтасының түсі';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Сұр';
 
   @override

@@ -1588,6 +1588,14 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         'oldest',
       ],
     ),
+    mediaBar.leaf('mediaBarOverlayColor', l10n.mediaBarOverlayColor, keywords: [
+      'tint',
+    ]),
+    mediaBar.leaf(
+      'mediaBarOverlayOpacity',
+      l10n.mediaBarOverlayOpacity,
+      keywords: ['transparency'],
+    ),
     mediaBar.leaf(
       'mediaBarEnableAdditionalRatings',
       l10n.additionalRatings,

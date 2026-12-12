@@ -5034,6 +5034,12 @@ class AppLocalizationsLt extends AppLocalizations {
   String get navbarColor => 'Navigacijos juostos spalva';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Pilka';
 
   @override

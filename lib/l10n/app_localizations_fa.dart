@@ -4986,6 +4986,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get navbarColor => 'رنگ نوار ناوبری';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'خاکستری';
 
   @override

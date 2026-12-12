@@ -4856,6 +4856,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navbarColor => '导航栏颜色';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => '灰色';
 
   @override

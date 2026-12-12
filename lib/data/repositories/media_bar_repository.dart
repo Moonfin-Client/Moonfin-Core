@@ -1190,9 +1190,12 @@ class MediaBarRepository {
     return pool..shuffle(_random);
   }
 
-  /// [library] with titles from [external] shuffled in, [maxItems] in all,
-  /// the [followed] library series first. Only the outside titles that make
-  /// the cut are looked up on TMDB.
+  /// [library] with titles from [external] mixed in, [maxItems] in all, the
+  /// [followed] library series first. A dated source keeps its newest first
+  /// order with a list title in every other slot, so the lists take at most
+  /// half the bar unless the library runs short. Any other source is shuffled
+  /// together. Only the outside titles that make the cut are looked up on
+  /// TMDB.
   Future<List<MediaBarSlideItem>> _mixInExternal(
     List<MediaBarSlideItem> library,
     List<ImdbExternalListItem> external,
@@ -1201,8 +1204,17 @@ class MediaBarRepository {
     Set<String> followed = const {},
   }) async {
     if (external.isEmpty) return library;
+    final picks = external.take(maxItems).toList();
     final chosen = mediaBarOrder(
-      <Object>[...library, ...external.take(maxItems)]..shuffle(_random),
+      _isDatedSource
+          ? <Object>[
+              for (final (i, slide) in library.indexed) ...[
+                slide,
+                if (i < picks.length) picks[i],
+              ],
+              ...picks.skip(library.length),
+            ]
+          : (<Object>[...library, ...picks]..shuffle(_random)),
       isFollowed: (pick) =>
           pick is MediaBarSlideItem && followed.contains(pick.itemId),
       followedFirst: _followedFirst,

@@ -5025,6 +5025,12 @@ class AppLocalizationsSl extends AppLocalizations {
   String get navbarColor => 'Barva navigacijske vrstice';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'siva';
 
   @override

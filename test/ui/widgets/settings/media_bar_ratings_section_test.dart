@@ -115,6 +115,24 @@ void main() {
     });
   }
 
+  for (final (mode, shown) in [
+    (UserPreferences.mediaBarModeMoonfin, true),
+    (UserPreferences.mediaBarModeMakd, true),
+    (UserPreferences.mediaBarModeBanner, false),
+    (UserPreferences.mediaBarModeGallery, false),
+    (UserPreferences.mediaBarModeBookshelf, false),
+    (UserPreferences.mediaBarModeAya, false),
+  ]) {
+    testWidgets('$mode ${shown ? 'shows' : 'hides'} the overlay settings', (
+      tester,
+    ) async {
+      final l10n = await pumpFor(tester, mode);
+      final found = shown ? findsOneWidget : findsNothing;
+      expect(find.text(l10n.mediaBarOverlayColor), found);
+      expect(find.text(l10n.mediaBarOverlayOpacity), found);
+    });
+  }
+
   testWidgets('an interval synced from Roku or Smart-TV is kept and listed', (
     tester,
   ) async {

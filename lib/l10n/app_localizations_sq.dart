@@ -5025,6 +5025,12 @@ class AppLocalizationsSq extends AppLocalizations {
   String get navbarColor => 'Ngjyra e shiritit të navigimit';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Gri';
 
   @override

@@ -5021,6 +5021,12 @@ class AppLocalizationsMl extends AppLocalizations {
   String get navbarColor => 'നവബാർ നിറം';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'ചാരനിറം';
 
   @override

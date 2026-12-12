@@ -5112,6 +5112,12 @@ class AppLocalizationsHr extends AppLocalizations {
   String get navbarColor => 'Boja navigacijske trake';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Sivo';
 
   @override

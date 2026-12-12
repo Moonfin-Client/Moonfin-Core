@@ -5017,6 +5017,12 @@ class AppLocalizationsKn extends AppLocalizations {
   String get navbarColor => 'ನವಬಾರ್ ಬಣ್ಣ';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'ಬೂದು';
 
   @override

@@ -5001,6 +5001,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get navbarColor => 'Warna Navbar';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Abu-abu';
 
   @override

@@ -5027,6 +5027,12 @@ class AppLocalizationsCy extends AppLocalizations {
   String get navbarColor => 'Lliw Navbar';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Llwyd';
 
   @override

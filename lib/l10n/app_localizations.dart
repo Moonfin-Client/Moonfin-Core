@@ -8818,6 +8818,18 @@ abstract class AppLocalizations {
   /// **'Navbar Color'**
   String get navbarColor;
 
+  /// Media bar setting for the color the bar tints its info card and wash with
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay Color'**
+  String get mediaBarOverlayColor;
+
+  /// Media bar setting for how strong the overlay color is
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay Opacity'**
+  String get mediaBarOverlayOpacity;
+
   /// Color: gray
   ///
   /// In en, this message translates to:

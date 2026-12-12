@@ -4994,6 +4994,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get navbarColor => 'নববার রঙ';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'ধূসর';
 
   @override

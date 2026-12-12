@@ -5019,6 +5019,12 @@ class AppLocalizationsBe extends AppLocalizations {
   String get navbarColor => 'Колер панэлі навігацыі';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => 'Шэры';
 
   @override

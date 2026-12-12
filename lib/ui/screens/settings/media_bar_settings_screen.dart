@@ -10,6 +10,7 @@ import '../../../preference/media_bar_style.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/device_performance.dart';
+import '../../../util/overlay_color_palette.dart';
 import '../../../util/platform_detection.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../widgets/settings/settings_section_header.dart';
@@ -422,6 +423,26 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                   },
                   onChanged: _pushSync,
                 ),
+                if (style == MediaBarStyle.moonfin ||
+                    style == MediaBarStyle.makd) ...[
+                  StringPickerPreferenceTile(
+                    preference: UserPreferences.mediaBarOverlayColor,
+                    title: l10n.mediaBarOverlayColor,
+                    icon: Icons.palette,
+                    options: OverlayColorPalette.localizedOptions(l10n),
+                    onChanged: _pushSync,
+                  ),
+                  SliderPreferenceTile(
+                    preference: UserPreferences.mediaBarOverlayOpacity,
+                    title: l10n.mediaBarOverlayOpacity,
+                    icon: Icons.opacity,
+                    min: 0,
+                    max: 100,
+                    divisions: 20,
+                    labelOf: (v) => '$v%',
+                    onChangeEnd: _pushSync,
+                  ),
+                ],
               ],
             ),
 
