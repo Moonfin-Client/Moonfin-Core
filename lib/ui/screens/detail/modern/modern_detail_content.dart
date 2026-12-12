@@ -3419,6 +3419,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final mediaSourceMap = <String, dynamic>{
       'Container': source.container ?? selectedSource?['Container'],
       'Bitrate': source.bitrate ?? selectedSource?['Bitrate'],
+      'TranscodingUrl': source.transcodingUrl,
       'MediaStreams': mediaStreams,
     };
 

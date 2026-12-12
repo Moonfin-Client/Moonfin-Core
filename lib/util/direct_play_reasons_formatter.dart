@@ -3,6 +3,8 @@ import 'package:playback_core/playback_core.dart';
 import '../l10n/app_localizations.dart';
 import '../playback/hdr_stream_capability.dart';
 import '../playback/known_defects.dart';
+import '../playback/playback_info_sections.dart'
+    show formatPlaybackBitrate, transcodeTargetBitrate;
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import 'platform_detection.dart';
@@ -106,8 +108,9 @@ String? checkClientDolbyVisionTranscodeReason(
 DirectPlayReasonItem formatDirectPlayReason(
   DirectPlayFailureDetail detail,
   AppLocalizations l10n,
-  UserPreferences prefs,
-) {
+  UserPreferences prefs, {
+  int? transcodeTarget,
+}) {
   String description;
   String? hint;
 
@@ -167,11 +170,25 @@ DirectPlayReasonItem formatDirectPlayReason(
 
     case 'ContainerBitrateExceedsLimit':
     case 'VideoBitrateExceedsLimit':
-      if (detail.sourceBitrate != null && detail.maxStreamingBitrate != null) {
-        final fileMb = (detail.sourceBitrate! / 1000000).toStringAsFixed(1);
-        final maxMb = (detail.maxStreamingBitrate! / 1000000).toStringAsFixed(1);
+      final fileBitrate = detail.sourceBitrate;
+      final appLimit = detail.maxStreamingBitrate;
+      // The app's own limit lets this file through, so the server has a lower
+      // one and raising the app's setting wouldn't help.
+      if (appLimit == null ||
+          (fileBitrate != null && fileBitrate <= appLimit)) {
+        description = fileBitrate != null &&
+                transcodeTarget != null &&
+                transcodeTarget < fileBitrate
+            ? l10n.transcodeServerBitrateExceededWithValues(
+                formatPlaybackBitrate(fileBitrate),
+                formatPlaybackBitrate(transcodeTarget))
+            : l10n.transcodeContainerBitrateExceedsLimit;
+        break;
+      }
+      if (fileBitrate != null) {
         description = l10n.transcodeBitrateExceededWithValues(
-            '$fileMb Mbps', '$maxMb Mbps');
+            formatPlaybackBitrate(fileBitrate),
+            formatPlaybackBitrate(appLimit));
       } else {
         description = reason == 'ContainerBitrateExceedsLimit'
             ? l10n.transcodeContainerBitrateExceedsLimit
@@ -302,7 +319,14 @@ List<DirectPlayReasonItem> buildDirectPlayReasonItems({
     combinedDetails.insert(0, DirectPlayFailureDetail(reason: clientDvReason));
   }
 
+  final transcodeTarget =
+      transcodeTargetBitrate(mediaSource?['TranscodingUrl'] as String?);
   return combinedDetails
-      .map((d) => formatDirectPlayReason(d, l10n, prefs))
+      .map((d) => formatDirectPlayReason(
+            d,
+            l10n,
+            prefs,
+            transcodeTarget: transcodeTarget,
+          ))
       .toList();
 }

@@ -27739,7 +27739,7 @@ abstract class AppLocalizations {
   /// No description provided for @transcodeContainerBitrateExceedsLimit.
   ///
   /// In en, this message translates to:
-  /// **'File bitrate exceeds player streaming limit.'**
+  /// **'File bitrate exceeds the streaming limit.'**
   String get transcodeContainerBitrateExceedsLimit;
 
   /// No description provided for @transcodeVideoBitrateExceedsLimit.
@@ -27823,10 +27823,19 @@ abstract class AppLocalizations {
     String maxBitrate,
   );
 
+  /// Reason a file can't direct play: its bitrate is above the server's own limit
+  ///
+  /// In en, this message translates to:
+  /// **'File bitrate ({fileBitrate}) exceeds the streaming limit set on the server ({maxBitrate}).'**
+  String transcodeServerBitrateExceededWithValues(
+    String fileBitrate,
+    String maxBitrate,
+  );
+
   /// No description provided for @transcodeBitrateHint.
   ///
   /// In en, this message translates to:
-  /// **'Tip: Increase \'Maximum Bitrate\' in Playback settings to allow direct streaming.'**
+  /// **'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.'**
   String get transcodeBitrateHint;
 
   /// No description provided for @transcodeResolutionHint.
@@ -30962,6 +30971,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server is converting this file so this device can play it.'**
   String get playbackInfoNoteTranscodeUnknown;
+
+  /// Playback information note under the play method when only the video is transcoded and the bitrate is the only reason
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting the video to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeVideoBitrate;
+
+  /// Playback information note under the play method when only the audio is transcoded and the bitrate is the only reason
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting the audio to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeAudioBitrate;
+
+  /// Playback information note under the play method when the video and the audio are transcoded and the bitrate is the only reason
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting the video and audio to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeBothBitrate;
+
+  /// Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting this file to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeUnknownBitrate;
 
   /// Playback information note under the play method when a download plays
   ///

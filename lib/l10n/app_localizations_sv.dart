@@ -16177,6 +16177,14 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String transcodeServerBitrateExceededWithValues(
+    String fileBitrate,
+    String maxBitrate,
+  ) {
+    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+  }
+
+  @override
   String get transcodeBitrateHint =>
       'Tips: Höj ”Högsta bithastighet vid strömning” i uppspelningsinställningarna för att tillåta direktströmning.';
 
@@ -18062,6 +18070,22 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get playbackInfoNoteTranscodeUnknown =>
       'Servern konverterar den här filen så att den här enheten kan spela upp den.';
+
+  @override
+  String get playbackInfoNoteTranscodeVideoBitrate =>
+      'The server is converting the video to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeAudioBitrate =>
+      'The server is converting the audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeBothBitrate =>
+      'The server is converting the video and audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeUnknownBitrate =>
+      'The server is converting this file to stay under the streaming limit.';
 
   @override
   String get playbackInfoNoteOffline => 'Spelar en nedladdad kopia.';

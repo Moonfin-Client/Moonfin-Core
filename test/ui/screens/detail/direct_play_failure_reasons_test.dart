@@ -189,6 +189,10 @@ void main() {
       expect(item.hint, equals(l10n.transcodeBitrateHint));
     });
 
+    test('the bitrate tip names the setting as Settings shows it', () {
+      expect(l10n.transcodeBitrateHint, contains("'${l10n.maxStreamingBitrate}'"));
+    });
+
     test('VideoResolutionNotSupported provides resolution tip', () async {
       final prefs = await _createPrefs();
       final item = formatDirectPlayReason(
@@ -305,6 +309,51 @@ void main() {
   });
 
   group('buildDirectPlayReasonItems', () {
+    Future<DirectPlayReasonItem> bitrateItem({
+      required int? appLimit,
+      String? transcodingUrl =
+          '/videos/src/master.m3u8?VideoBitrate=1616000&AudioBitrate=384000',
+    }) async => buildDirectPlayReasonItems(
+      serverReasons: const ['ContainerBitrateExceedsLimit'],
+      mediaSource: {'Bitrate': 6400000, 'TranscodingUrl': transcodingUrl},
+      deviceProfile: null,
+      prefs: await _createPrefs(),
+      l10n: l10n,
+      maxStreamingBitrate: appLimit,
+    ).single;
+
+    test("a server cap below the app's limit is named, with no tip", () async {
+      // Null is the Auto setting, which sends no limit.
+      for (final appLimit in [200000000, 6400000, null]) {
+        final item = await bitrateItem(appLimit: appLimit);
+        expect(
+          item.description,
+          'File bitrate (6.4 Mbps) exceeds the streaming limit set on the '
+          'server (2.0 Mbps).',
+        );
+        expect(item.hint, isNull);
+      }
+    });
+
+    test('a server cap the URL leaves out shows no number', () async {
+      final item = await bitrateItem(
+        appLimit: 200000000,
+        transcodingUrl: null,
+      );
+      expect(item.description, l10n.transcodeContainerBitrateExceedsLimit);
+      expect(item.hint, isNull);
+    });
+
+    test("a file over the app's own limit keeps the tip", () async {
+      final item = await bitrateItem(appLimit: 5000000);
+      expect(
+        item.description,
+        'File bitrate (6.4 Mbps) exceeds the configured streaming limit '
+        '(5.0 Mbps).',
+      );
+      expect(item.hint, l10n.transcodeBitrateHint);
+    });
+
     test('end-to-end resolves server and profile reasons into formatted items with hints', () async {
       final prefs = await _createPrefs({'ass_enabled': false});
 
