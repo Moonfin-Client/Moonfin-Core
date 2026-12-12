@@ -54,7 +54,8 @@ jobs:
       - name: Build web bundle
         run: |
           flutter pub get
-          flutter build web --wasm --release --no-web-resources-cdn --base-href "/Moonfin/Web/"
+          flutter build web --wasm --release --no-web-resources-cdn --base-href "/Moonfin/Web/" \
+            --dart-define=WEBRTC_USE_HTML_ELEMENT_VIEW=true
           bash scripts/fetch-web-fonts.sh build/web
 
       - name: Ensure jq is available

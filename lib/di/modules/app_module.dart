@@ -158,7 +158,11 @@ Future<void> _stopPlaybackForAccessSchedule() async {
   // on screen.
   final matches = appRouter.routerDelegate.currentConfiguration.matches;
   final path = matches.isEmpty ? '' : matches.last.matchedLocation;
-  if (Destinations.isPlayerRoute(path)) appRouter.go(Destinations.home);
+  // A RomM stream is not a player route, but leaving it is what ends its
+  // session and stream.
+  if (Destinations.isPlayerRoute(path) || Destinations.isGameStreamRoute(path)) {
+    appRouter.go(Destinations.home);
+  }
 }
 
 void registerAppModule() {
