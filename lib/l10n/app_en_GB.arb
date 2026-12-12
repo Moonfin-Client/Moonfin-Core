@@ -9263,7 +9263,7 @@
     "transcodeVideoResolutionNotSupported": "Video resolution is not supported by this device.",
     "transcodeVideoBitDepthNotSupported": "Video bit depth is not supported.",
     "transcodeVideoFramerateNotSupported": "Video framerate is not supported.",
-    "transcodeContainerBitrateExceedsLimit": "File bitrate exceeds player streaming limit.",
+    "transcodeContainerBitrateExceedsLimit": "File bitrate exceeds the streaming limit.",
     "transcodeVideoBitrateExceedsLimit": "Video bitrate exceeds streaming limit.",
     "transcodeAudioBitrateExceedsLimit": "Audio bitrate exceeds streaming limit.",
     "transcodeAudioChannelsNotSupported": "Number of audio channels is not supported.",
@@ -11947,7 +11947,7 @@
             }
         }
     },
-    "transcodeBitrateHint": "Tip: Increase 'Maximum Bitrate' in Playback settings to allow direct streaming.",
+    "transcodeBitrateHint": "Tip: Increase 'Max Streaming Bitrate' in Playback settings to allow direct streaming.",
     "transcodeResolutionHint": "Tip: Increase 'Maximum Resolution' in Playback settings to allow direct streaming.",
     "transcodeVideoRangeNotSupported": "Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.",
     "transcodeDolbyVisionProfile7ElDisabled": "Dolby Vision Profile 7 enhancement layer direct play is disabled.",

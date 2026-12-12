@@ -15613,6 +15613,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String transcodeServerBitrateExceededWithValues(
+    String fileBitrate,
+    String maxBitrate,
+  ) {
+    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+  }
+
+  @override
   String get transcodeBitrateHint =>
       '팁: 재생 설정에서 \'최대 비트 전송률\'을 높이면 다이렉트 스트리밍이 가능합니다.';
 
@@ -17427,6 +17435,22 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get playbackInfoNoteTranscodeUnknown =>
       '이 기기에서 재생할 수 있도록 서버가 이 파일을 변환하고 있습니다.';
+
+  @override
+  String get playbackInfoNoteTranscodeVideoBitrate =>
+      'The server is converting the video to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeAudioBitrate =>
+      'The server is converting the audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeBothBitrate =>
+      'The server is converting the video and audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeUnknownBitrate =>
+      'The server is converting this file to stay under the streaming limit.';
 
   @override
   String get playbackInfoNoteOffline => '다운로드한 사본을 재생하고 있습니다.';

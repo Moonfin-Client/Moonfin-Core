@@ -456,6 +456,7 @@ class _DirectPlayChipState extends State<_DirectPlayChip> {
           mediaSource: {
             'Container': result.container ?? widget.source['Container'],
             'Bitrate': result.bitrate ?? widget.source['Bitrate'],
+            'TranscodingUrl': result.transcodingUrl,
             'MediaStreams': mediaStreams,
           },
           deviceProfile: profile,

@@ -15020,7 +15020,7 @@
   "transcodeVideoResolutionNotSupported": "Video resolution is not supported by this device.",
   "transcodeVideoBitDepthNotSupported": "Video bit depth is not supported.",
   "transcodeVideoFramerateNotSupported": "Video framerate is not supported.",
-  "transcodeContainerBitrateExceedsLimit": "File bitrate exceeds player streaming limit.",
+  "transcodeContainerBitrateExceedsLimit": "File bitrate exceeds the streaming limit.",
   "transcodeVideoBitrateExceedsLimit": "Video bitrate exceeds streaming limit.",
   "transcodeAudioBitrateExceedsLimit": "Audio bitrate exceeds streaming limit.",
   "transcodeAudioChannelsNotSupported": "Number of audio channels is not supported.",
@@ -15049,7 +15049,12 @@
   "@transcodeBitrateExceededWithValues": {
     "placeholders": { "fileBitrate": { "type": "String" }, "maxBitrate": { "type": "String" } }
   },
-  "transcodeBitrateHint": "Tip: Increase 'Maximum Bitrate' in Playback settings to allow direct streaming.",
+  "transcodeServerBitrateExceededWithValues": "File bitrate ({fileBitrate}) exceeds the streaming limit set on the server ({maxBitrate}).",
+  "@transcodeServerBitrateExceededWithValues": {
+    "description": "Reason a file can't direct play: its bitrate is above the server's own limit",
+    "placeholders": { "fileBitrate": { "type": "String" }, "maxBitrate": { "type": "String" } }
+  },
+  "transcodeBitrateHint": "Tip: Increase 'Max Streaming Bitrate' in Playback settings to allow direct streaming.",
   "transcodeResolutionHint": "Tip: Increase 'Maximum Resolution' in Playback settings to allow direct streaming.",
   "transcodeVideoRangeNotSupported": "Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.",
   "transcodeDolbyVisionProfile7ElDisabled": "Dolby Vision Profile 7 enhancement layer direct play is disabled.",
@@ -17288,6 +17293,22 @@
   "playbackInfoNoteTranscodeUnknown": "The server is converting this file so this device can play it.",
   "@playbackInfoNoteTranscodeUnknown": {
     "description": "Playback information note under the play method for a transcode when it isn't known what is converted"
+  },
+  "playbackInfoNoteTranscodeVideoBitrate": "The server is converting the video to stay under the streaming limit.",
+  "@playbackInfoNoteTranscodeVideoBitrate": {
+    "description": "Playback information note under the play method when only the video is transcoded and the bitrate is the only reason"
+  },
+  "playbackInfoNoteTranscodeAudioBitrate": "The server is converting the audio to stay under the streaming limit.",
+  "@playbackInfoNoteTranscodeAudioBitrate": {
+    "description": "Playback information note under the play method when only the audio is transcoded and the bitrate is the only reason"
+  },
+  "playbackInfoNoteTranscodeBothBitrate": "The server is converting the video and audio to stay under the streaming limit.",
+  "@playbackInfoNoteTranscodeBothBitrate": {
+    "description": "Playback information note under the play method when the video and the audio are transcoded and the bitrate is the only reason"
+  },
+  "playbackInfoNoteTranscodeUnknownBitrate": "The server is converting this file to stay under the streaming limit.",
+  "@playbackInfoNoteTranscodeUnknownBitrate": {
+    "description": "Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted"
   },
   "playbackInfoNoteOffline": "Playing a downloaded copy.",
   "@playbackInfoNoteOffline": {
