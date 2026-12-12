@@ -2459,27 +2459,16 @@ class _DetailContentState extends State<_DetailContent> {
             reorderable: canManagePlaylistTracks && isDefaultPlaylistOrder,
             isPlaylist: isPlaylist,
             imageApi: viewModel.imageApi,
-            onPlayTrack: (index) {
-              final manager = GetIt.instance<PlaybackManager>();
-              unawaited(() async {
-                final isAudio = displayedTracks.every(_isAudioItem);
-                await launchPlayerWhilePreparing(
-                  context,
-                  manager: manager,
-                  destination: isAudio
-                      ? Destinations.audioPlayer
-                      : Destinations.videoPlayer,
-                  startPlayback: (launchSession) async {
-                    await runPlaybackStart(
-                      launchSession,
-                      () =>
-                          manager.playItems(displayedTracks, startIndex: index),
-                    );
-                    return true;
-                  },
-                );
-              }());
-            },
+            onPlayTrack: (index) =>
+                unawaited(playDetailTracks(context, displayedTracks, index)),
+            onPlayTrackFromStart: (index) => unawaited(
+              playDetailTracks(
+                context,
+                displayedTracks,
+                index,
+                fromStart: true,
+              ),
+            ),
             onReorder: canManagePlaylistTracks && isDefaultPlaylistOrder
                 ? (oldIndex, newIndex) {
                     var target = newIndex;

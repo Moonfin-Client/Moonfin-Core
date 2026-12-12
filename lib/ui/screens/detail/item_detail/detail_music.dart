@@ -520,6 +520,7 @@ class DetailTrackList extends StatelessWidget {
   final bool isAudiobook;
   final bool groupByDisc;
   final ValueChanged<int> onPlayTrack;
+  final ValueChanged<int>? onPlayTrackFromStart;
   final bool reorderable;
   final ReorderCallback? onReorder;
   final ValueChanged<AggregatedItem>? onRemoveFromPlaylist;
@@ -537,6 +538,7 @@ class DetailTrackList extends StatelessWidget {
     this.isAudiobook = false,
     this.groupByDisc = false,
     required this.onPlayTrack,
+    this.onPlayTrackFromStart,
     this.reorderable = false,
     this.onReorder,
     this.onRemoveFromPlaylist,
@@ -579,6 +581,9 @@ class DetailTrackList extends StatelessWidget {
             reorderable: true,
             reorderIndex: index,
             onTap: () => onPlayTrack(index),
+            onPlayFromStart: onPlayTrackFromStart == null
+                ? null
+                : () => onPlayTrackFromStart!(index),
             onRemoveFromPlaylist: onRemoveFromPlaylist,
             onMoveUp: onMoveUp,
             onMoveDown: onMoveDown,
@@ -640,6 +645,9 @@ class DetailTrackList extends StatelessWidget {
           reorderable: reorderable,
           reorderIndex: index,
           onTap: () => onPlayTrack(index),
+          onPlayFromStart: onPlayTrackFromStart == null
+              ? null
+              : () => onPlayTrackFromStart!(index),
           onRemoveFromPlaylist: onRemoveFromPlaylist,
           onMoveUp: onMoveUp,
           onMoveDown: onMoveDown,
@@ -672,6 +680,7 @@ class TrackTile extends StatefulWidget {
   final bool reorderable;
   final int reorderIndex;
   final VoidCallback onTap;
+  final VoidCallback? onPlayFromStart;
   final ValueChanged<AggregatedItem>? onRemoveFromPlaylist;
   final ValueChanged<int>? onMoveUp;
   final ValueChanged<int>? onMoveDown;
@@ -692,6 +701,7 @@ class TrackTile extends StatefulWidget {
     required this.reorderable,
     required this.reorderIndex,
     required this.onTap,
+    this.onPlayFromStart,
     this.onRemoveFromPlaylist,
     this.onMoveUp,
     this.onMoveDown,
@@ -1113,6 +1123,7 @@ class _TrackTileState extends State<TrackTile> with FocusStateMixin {
       context,
       track: widget.track,
       onPlay: widget.onTap,
+      onPlayFromStart: widget.onPlayFromStart,
       onPlayNext: () => manager.queueService.insertNext(widget.track),
       onViewDetails: () {
         context.push(

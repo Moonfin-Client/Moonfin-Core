@@ -75,6 +75,7 @@ import '../item_detail_screen.dart'
         DetailSimilarRow,
         DetailTrackList,
         ExpandableBiography,
+        playDetailTracks,
         selectedMediaSourceForItem,
         PersonDates,
         FilmographyRow,
@@ -916,13 +917,6 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     });
   }
 
-  bool _isAudioItem(AggregatedItem item) {
-    final mediaType = item.rawData['MediaType'] as String?;
-    return item.type == 'Audio' ||
-        item.type == 'AudioBook' ||
-        mediaType == 'Audio';
-  }
-
   bool _isAudiobook(AggregatedItem item) =>
       item.type == 'AudioBook' ||
       (item.type == 'Book' && item.rawData['MediaType'] == 'Audio');
@@ -1182,6 +1176,8 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                   getFocusNode: (id) =>
                       _trackFocusNodes.putIfAbsent(id, () => FocusNode()),
                   onPlayTrack: (index) => _playPlaylistTrack(context, index),
+                  onPlayTrackFromStart: (index) =>
+                      _playPlaylistTrack(context, index, fromStart: true),
                   reorderable: hasPlaylistItems && _vm.collectionSort == CollectionSortOption.custom,
                   onReorder: hasPlaylistItems
                       ? (oldIndex, newIndex) {
@@ -3803,7 +3799,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       groupByDisc: item.type == 'MusicAlbum',
       getFocusNode: (id) =>
           _trackFocusNodes.putIfAbsent(id, () => FocusNode()),
-      onPlayTrack: (index) => _playTrack(context, index, displayedTracks),
+      onPlayTrack: (index) => playDetailTracks(context, displayedTracks, index),
+      onPlayTrackFromStart: (index) =>
+          playDetailTracks(context, displayedTracks, index, fromStart: true),
       reorderable: canManagePlaylistTracks,
       onReorder: canManagePlaylistTracks
           ? (oldIndex, newIndex) {
@@ -4035,44 +4033,17 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     );
   }
 
-  Future<void> _playTrack(BuildContext context, int index, [List<AggregatedItem>? tracksOverride]) async {
-    final manager = GetIt.instance<PlaybackManager>();
-    final tracks = tracksOverride ?? _vm.tracks;
-    final isAudio = tracks.every(_isAudioItem);
-    await launchPlayerWhilePreparing(
-      context,
-      manager: manager,
-      destination: isAudio
-          ? Destinations.audioPlayer
-          : Destinations.videoPlayer,
-      startPlayback: (launchSession) async {
-        await runPlaybackStart(
-          launchSession,
-          () => manager.playItems(tracks, startIndex: index),
-        );
-        return true;
-      },
-    );
-  }
-
-  Future<void> _playPlaylistTrack(BuildContext context, int index) async {
+  Future<void> _playPlaylistTrack(
+    BuildContext context,
+    int index, {
+    bool fromStart = false,
+  }) async {
     if (_vm.playlistSortRefreshing) return;
-    final manager = GetIt.instance<PlaybackManager>();
-    final tracks = _vm.collectionPlaylistItems;
-    final isAudio = tracks.every(_isAudioItem);
-    await launchPlayerWhilePreparing(
+    await playDetailTracks(
       context,
-      manager: manager,
-      destination: isAudio
-          ? Destinations.audioPlayer
-          : Destinations.videoPlayer,
-      startPlayback: (launchSession) async {
-        await runPlaybackStart(
-          launchSession,
-          () => manager.playItems(tracks, startIndex: index),
-        );
-        return true;
-      },
+      _vm.collectionPlaylistItems,
+      index,
+      fromStart: fromStart,
     );
   }
 

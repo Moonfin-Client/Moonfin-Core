@@ -87,8 +87,8 @@ SpotlightCardActions _actions({
   openStudio: (_) {},
   playFromChapter: (_) {},
   playExtra: (_) {},
-  playTrack: (_) {},
-  playPlaylistTrack: (_) {},
+  playTrack: (_, {fromStart = false}) {},
+  playPlaylistTrack: (_, {fromStart = false}) {},
   trackFocusNode: trackFocusNode ?? (_) => FocusNode(),
   collectionSortFocusNode: collectionSortFocusNode,
 );

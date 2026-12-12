@@ -55,8 +55,8 @@ class SpotlightCardActions {
   final void Function(String studioName) openStudio;
   final void Function(Duration position) playFromChapter;
   final void Function(AggregatedItem extra) playExtra;
-  final void Function(int index) playTrack;
-  final void Function(int index) playPlaylistTrack;
+  final void Function(int index, {bool fromStart}) playTrack;
+  final void Function(int index, {bool fromStart}) playPlaylistTrack;
   final FocusNode Function(String trackId) trackFocusNode;
   final FocusNode? collectionSortFocusNode;
 
@@ -925,6 +925,8 @@ class _SpotlightCardsBuilder {
             groupByDisc: item.type == 'MusicAlbum',
             getFocusNode: actions.trackFocusNode,
             onPlayTrack: actions.playTrack,
+            onPlayTrackFromStart: (index) =>
+                actions.playTrack(index, fromStart: true),
           ),
         ),
       ],
@@ -953,6 +955,8 @@ class _SpotlightCardsBuilder {
             showAlbum: true,
             getFocusNode: actions.trackFocusNode,
             onPlayTrack: actions.playTrack,
+            onPlayTrackFromStart: (index) =>
+                actions.playTrack(index, fromStart: true),
             reorderable: canManage,
             onReorder: canManage
                 ? (oldIndex, newIndex) => vm.reorderPlaylistTrack(
@@ -1294,6 +1298,9 @@ class _SpotlightCardsBuilder {
               onPlayTrack: (index) => hasPlaylistItems
                   ? actions.playPlaylistTrack(index)
                   : actions.openItem(tracks[index]),
+              onPlayTrackFromStart: hasPlaylistItems
+                  ? (index) => actions.playPlaylistTrack(index, fromStart: true)
+                  : null,
               reorderable: hasPlaylistItems && vm.collectionSort == CollectionSortOption.custom,
               onReorder: hasPlaylistItems
                   ? (oldIndex, newIndex) {

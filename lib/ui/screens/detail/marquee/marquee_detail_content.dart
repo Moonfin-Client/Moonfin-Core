@@ -2669,29 +2669,10 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         columns: columns,
         thumbnails: thumbnails,
         current: current,
-        onPlay: (i) => unawaited(_playFrom(items, i)),
+        onPlay: (i) => unawaited(playDetailTracks(context, items, i)),
         onMenu: (i) => _entryMenu(items, i),
         onLeave: (isUp) => isUp ? moveUp(node) : moveDown(node),
       ),
-    );
-  }
-
-  /// Plays [items] from [index] on: the audio player for music, the video
-  /// player for anything with a picture.
-  Future<void> _playFrom(List<AggregatedItem> items, int index) async {
-    final manager = GetIt.instance<PlaybackManager>();
-    final audio = items.every((i) => i.type == 'Audio');
-    await launchPlayerWhilePreparing(
-      context,
-      manager: manager,
-      destination: audio ? Destinations.audioPlayer : Destinations.videoPlayer,
-      startPlayback: (session) async {
-        await runPlaybackStart(
-          session,
-          () => manager.playItems(items, startIndex: index),
-        );
-        return true;
-      },
     );
   }
 
@@ -2704,7 +2685,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       TrackActionDialog.show(
         context,
         track: item,
-        onPlay: () => unawaited(_playFrom(items, index)),
+        onPlay: () => unawaited(playDetailTracks(context, items, index)),
+        onPlayFromStart: () =>
+            unawaited(playDetailTracks(context, items, index, fromStart: true)),
         onPlayNext: () => manager.queueService.insertNext(item),
         onAddToQueue: () => manager.queueService.addToQueue(item),
         onAddToPlaylist: () => AddToPlaylistDialog.show(

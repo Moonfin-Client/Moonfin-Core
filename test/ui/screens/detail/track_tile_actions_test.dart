@@ -12,6 +12,7 @@ import 'package:moonfin/data/services/download_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
+import 'package:moonfin/ui/widgets/track_action_dialog.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -39,21 +40,52 @@ final _movie = AggregatedItem(
   },
 );
 
-Future<void> _pump(WidgetTester tester, {bool reorderable = false}) async {
+final _startedMovie = AggregatedItem(
+  id: 'movie-2',
+  serverId: 'server-1',
+  rawData: const {
+    'Id': 'movie-2',
+    'Name': 'Wish',
+    'Type': 'Movie',
+    'MediaType': 'Video',
+    'UserData': {'PlaybackPositionTicks': 900000000},
+  },
+);
+
+final _startedSong = AggregatedItem(
+  id: 'song-1',
+  serverId: 'server-1',
+  rawData: const {
+    'Id': 'song-1',
+    'Name': 'Shiny',
+    'Type': 'Audio',
+    'MediaType': 'Audio',
+    'UserData': {'PlaybackPositionTicks': 900000000},
+  },
+);
+
+Future<void> _pump(
+  WidgetTester tester, {
+  bool reorderable = false,
+  AggregatedItem? track,
+  VoidCallback? onTap,
+  VoidCallback? onPlayFromStart,
+}) async {
   final router = GoRouter(
     routes: [
       GoRoute(
         path: '/',
         builder: (_, _) => Scaffold(
           body: TrackTile(
-            track: _movie,
+            track: track ?? _movie,
             index: 1,
             currentIndex: 0,
             totalCount: 2,
             isPlaylist: true,
             reorderable: reorderable,
             reorderIndex: 0,
-            onTap: () {},
+            onTap: onTap ?? () {},
+            onPlayFromStart: onPlayFromStart,
           ),
         ),
       ),
@@ -131,5 +163,45 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('View Details'), findsOneWidget);
+  });
+
+  test('a started video resumes and music starts at the top', () {
+    expect(trackResumeStart(_startedMovie), const Duration(seconds: 90));
+    expect(trackResumeStart(_startedSong), Duration.zero);
+    expect(trackResumeStart(_movie), Duration.zero);
+  });
+
+  testWidgets('a started row offers Resume and Start Over (#2786)', (
+    tester,
+  ) async {
+    var resumed = 0;
+    var fromStart = 0;
+    await _pump(
+      tester,
+      track: _startedMovie,
+      onTap: () => resumed++,
+      onPlayFromStart: () => fromStart++,
+    );
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('Play'), findsNothing);
+    await tester.tap(find.text('Start Over'));
+    await tester.pumpAndSettle();
+
+    expect(fromStart, 1);
+    expect(resumed, 0);
+  });
+
+  testWidgets('a row with nothing to resume keeps a plain Play', (
+    tester,
+  ) async {
+    await _pump(tester, onPlayFromStart: () {});
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Play'), findsOneWidget);
+    expect(find.text('Start Over'), findsNothing);
   });
 }

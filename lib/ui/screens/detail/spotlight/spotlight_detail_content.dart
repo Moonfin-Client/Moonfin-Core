@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moonfin_design/moonfin_design.dart';
-import 'package:playback_core/playback_core.dart';
 
 import '../../../../data/models/aggregated_item.dart';
 import '../../../../data/repositories/tmdb_repository.dart';
@@ -23,7 +22,6 @@ import '../../../../util/platform_detection.dart';
 import '../../../../util/original_title.dart';
 import '../../../../util/wheel_scroll_controller.dart';
 import '../../../navigation/destinations.dart';
-import '../../../navigation/playback_launcher.dart';
 import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/focus/can_claim_initial_focus.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
@@ -44,6 +42,7 @@ import '../item_detail_screen.dart'
         ExpandableBiography,
         PersonDates,
         detailTechRow,
+        playDetailTracks,
         selectedMediaSourceForItem;
 import '../modern/modern_detail_content.dart' show modernMetadataLine;
 import '../play_item_on_screen.dart';
@@ -394,40 +393,24 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
           ),
       playFromChapter: (position) =>
           _closeModalThen(() => widget.onPlayFromChapter?.call(position)),
-      playExtra: (extra) => _closeModalThen(() => _playItems([extra], 0)),
-      playTrack: (index) => _closeModalThen(() => _playItems(_vm.tracks, index)),
-      playPlaylistTrack: (index) =>
-          _closeModalThen(() => _playItems(_vm.playlistItems, index)),
+      playExtra: (extra) => _closeModalThen(
+        () => playDetailTracks(context, [extra], 0, fromStart: true),
+      ),
+      playTrack: (index, {fromStart = false}) => _closeModalThen(
+        () =>
+            playDetailTracks(context, _vm.tracks, index, fromStart: fromStart),
+      ),
+      playPlaylistTrack: (index, {fromStart = false}) => _closeModalThen(
+        () => playDetailTracks(
+          context,
+          _vm.playlistItems,
+          index,
+          fromStart: fromStart,
+        ),
+      ),
       trackFocusNode: (id) =>
           _trackFocusNodes.putIfAbsent(id, () => FocusNode()),
       collectionSortFocusNode: _collectionSortFocusNode,
-    );
-  }
-
-  bool _isAudioItem(AggregatedItem item) {
-    final mediaType = item.rawData['MediaType'] as String?;
-    return item.type == 'Audio' ||
-        item.type == 'AudioBook' ||
-        mediaType == 'Audio';
-  }
-
-  Future<void> _playItems(List<AggregatedItem> items, int index) async {
-    if (items.isEmpty) return;
-    final manager = GetIt.instance<PlaybackManager>();
-    final isAudio = items.every(_isAudioItem);
-    await launchPlayerWhilePreparing(
-      context,
-      manager: manager,
-      destination: isAudio
-          ? Destinations.audioPlayer
-          : Destinations.videoPlayer,
-      startPlayback: (launchSession) async {
-        await runPlaybackStart(
-          launchSession,
-          () => manager.playItems(items, startIndex: index),
-        );
-        return true;
-      },
     );
   }
 
