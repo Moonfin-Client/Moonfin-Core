@@ -164,4 +164,50 @@ void main() {
       );
     },
   );
+
+  test(
+    'load() forwards subsystemIdent and subsystemRomPaths when supplied',
+    () async {
+      final calls = <MethodCall>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(controlChannel, (call) async {
+            calls.add(call);
+            return {
+              'textureId': 1,
+              'width': 320,
+              'height': 240,
+              'aspect': 4 / 3,
+              'fps': 60.0,
+              'sampleRate': 44100.0,
+            };
+          });
+
+      final player = NativeGamePlayerChannel();
+      await player.load(
+        core: 'mupen64plus_next',
+        corePath: '/cores/mupen64plus_next.so',
+        romPath: '/roms/stadium.z64',
+        systemDir: '/sys',
+        saveDir: '/saves',
+        gameId: 'stadium',
+        options: const {'mupen64plus-pak1': 'transfer'},
+        subsystemIdent: 'gb',
+        subsystemRomPaths: const [
+          '/tp/blue.sav',
+          '/roms/blue.gb',
+          '/roms/stadium.z64',
+        ],
+      );
+
+      expect(calls, hasLength(1));
+      final args = (calls.single.arguments as Map).cast<String, dynamic>();
+      expect(args['subsystemIdent'], 'gb');
+      expect(args['subsystemRomPaths'], [
+        '/tp/blue.sav',
+        '/roms/blue.gb',
+        '/roms/stadium.z64',
+      ]);
+      expect(args['options'], {'mupen64plus-pak1': 'transfer'});
+    },
+  );
 }

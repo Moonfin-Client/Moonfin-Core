@@ -35,7 +35,8 @@ final class GameSession {
 
   func load(
     core: String, corePath: String, romPath: String, systemDir: String,
-    saveDir: String, gameId: String, options: [String: String]
+    saveDir: String, gameId: String, options: [String: String],
+    subsystemIdent: String? = nil, subsystemRomPaths: [String] = []
   ) -> AvInfo? {
     var callbacks = lh_callbacks()
     callbacks.user = Unmanaged.passUnretained(self).toOpaque()
@@ -68,6 +69,18 @@ final class GameSession {
     // to it directly, rather than the host calling back into this class once
     // per poll (see the callbacks removed above).
     input.attach(host: host)
+
+    if let subsystemIdent, !subsystemIdent.isEmpty, !subsystemRomPaths.isEmpty {
+      let (paths, subCleanup) = Self.cStringArray(subsystemRomPaths)
+      let subRc = lh_set_subsystem(host, subsystemIdent, paths, Int32(paths.count))
+      subCleanup()
+      guard subRc == 0 else {
+        input.attach(host: nil)
+        lh_destroy(host)
+        self.host = nil
+        return nil
+      }
+    }
 
     let (keys, values, count, cleanup) = Self.cStrings(options)
     var info = lh_av_info()
@@ -286,5 +299,15 @@ final class GameSession {
       for v in values { Darwin.free(UnsafeMutablePointer(mutating: v)) }
     }
     return (keys, values, map.count, cleanup)
+  }
+
+  private static func cStringArray(_ list: [String]) -> (
+    values: [UnsafePointer<CChar>?], cleanup: () -> Void
+  ) {
+    let values = list.map { UnsafePointer(strdup($0)) }
+    let cleanup = {
+      for v in values { Darwin.free(UnsafeMutablePointer(mutating: v)) }
+    }
+    return (values, cleanup)
   }
 }

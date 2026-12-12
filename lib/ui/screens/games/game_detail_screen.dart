@@ -24,6 +24,7 @@ import '../../widgets/focus/focusable_button.dart';
 import '../../widgets/game/game_poster_rail.dart';
 import '../../widgets/game/retro_artwork_image.dart';
 import '../../widgets/game/retro_artwork_shape.dart';
+import '../../widgets/game/transfer_pak_picker_dialog.dart';
 import '../../../data/services/background_service.dart';
 import '../../../data/services/retro_artwork/retro_artwork_activity_gate.dart';
 import '../../../data/services/retro_artwork/retro_artwork_cache.dart';
@@ -33,6 +34,7 @@ import '../../../util/game_artwork_cache.dart';
 import '../../../util/game_core_licenses.dart';
 import '../../../util/game_cores.dart';
 import '../../../util/game_library.dart';
+import '../../../util/game_transfer_pak.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/tv_image_cache_stub.dart'
     if (dart.library.io) '../../../util/tv_image_cache_io.dart';
@@ -71,6 +73,8 @@ class GameDetailScreen extends StatefulWidget {
 
 enum _SaveReadiness { checking, absent, available, failed }
 
+enum _TransferPakSaveState { idle, checking, available, missing }
+
 class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
   final MediaServerClient _client = GetIt.instance<MediaServerClient>();
   final FocusNode _primaryActionFocusNode = FocusNode(
@@ -83,6 +87,15 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
   _SaveReadiness _saveReadiness = _SaveReadiness.checking;
   int _saveCheckGeneration = 0;
   bool _hardwareRenderingEnabled = true;
+  TransferPakPairing? _transferPakPairing;
+  TransferPakPairing? _committedTransferPakPairing;
+  _TransferPakSaveState _transferPakSaveState = _TransferPakSaveState.idle;
+  int _transferPakCheckGeneration = 0;
+  int _transferPakEditGeneration = 0;
+  bool _transferPakPairingReady = true;
+  Future<void>? _transferPakPairingLoadFuture;
+  Future<void> _transferPakSaveQueue = Future<void>.value();
+  bool _launching = false;
   List<GameSummary> _related = const [];
   String? _artworkScope;
   RetroArtworkActivityGate? _retroArtworkActivityGate;
@@ -299,6 +312,17 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       // Save state and related games are enrichments; a failure here must not block the
       // screen that already has its core data.
       unawaited(_loadSave(games, game));
+      if (supportsTransferPakForGame(
+        core: game.core,
+        title: game.title,
+        fileName: game.fileName,
+      )) {
+        _transferPakPairingReady = false;
+        _transferPakPairingLoadFuture = _loadTransferPak(games, game);
+      } else {
+        _transferPakPairingReady = true;
+        _transferPakPairingLoadFuture = null;
+      }
       _loadRelated(games, game);
     } catch (e) {
       if (!mounted) return;
@@ -353,6 +377,149 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     } catch (_) {}
   }
 
+  Future<void> _loadTransferPak(GamesApi games, GameDetail game) async {
+    final generation = ++_transferPakCheckGeneration;
+    final editGeneration = _transferPakEditGeneration;
+    final pairing = await TransferPakStore.load(games, game.id);
+    _transferPakPairingReady = true;
+    if (!mounted ||
+        generation != _transferPakCheckGeneration ||
+        editGeneration != _transferPakEditGeneration) {
+      return;
+    }
+    _committedTransferPakPairing = pairing;
+    if (pairing == null) {
+      setState(() {
+        _transferPakPairing = null;
+        _transferPakSaveState = _TransferPakSaveState.idle;
+      });
+      return;
+    }
+    setState(() {
+      _transferPakPairing = pairing;
+      _transferPakSaveState = _TransferPakSaveState.checking;
+    });
+    unawaited(_probeTransferPakBatterySave(games, pairing, generation));
+  }
+
+  Future<void> _probeTransferPakBatterySave(
+    GamesApi games,
+    TransferPakPairing pairing,
+    int generation,
+  ) async {
+    final hasSave = await TransferPakStore.hasUserBatterySave(
+      games,
+      pairing.gameId,
+      userId: _client.userId,
+    );
+    if (!mounted || generation != _transferPakCheckGeneration) return;
+    setState(() {
+      _transferPakSaveState = hasSave
+          ? _TransferPakSaveState.available
+          : _TransferPakSaveState.missing;
+    });
+  }
+
+  Future<void> _selectTransferPak() async {
+    final game = _game;
+    final games = _client.gamesApi;
+    if (game == null ||
+        games == null ||
+        !supportsTransferPakForGame(
+          core: game.core,
+          title: game.title,
+          fileName: game.fileName,
+        )) {
+      return;
+    }
+    if (!_usesNativeBackend(game)) {
+      if (_canSwitchToNativeBackend(game)) {
+        await _selectCore();
+      }
+      return;
+    }
+
+    _ownDialogDepth++;
+    final TransferPakPickerResult? result;
+    try {
+      result = await showDialog<TransferPakPickerResult>(
+        context: context,
+        builder: (context) => TransferPakPickerDialog(
+          gamesApi: games,
+          libraryId: widget.libraryId,
+          n64GameTitle: game.title,
+          n64FileName: game.fileName,
+          currentPairing: _transferPakPairing,
+          userId: _client.userId,
+        ),
+      );
+    } finally {
+      _ownDialogDepth--;
+    }
+    if (result == null || !mounted) return;
+
+    final previousPairing = _transferPakPairing;
+    final previousSaveState = _transferPakSaveState;
+    final nextPairing = result.pairing;
+    final editGeneration = ++_transferPakEditGeneration;
+    final checkGeneration = ++_transferPakCheckGeneration;
+    _transferPakPairingReady = true;
+    setState(() {
+      _transferPakPairing = nextPairing;
+      _transferPakSaveState = nextPairing == null
+          ? _TransferPakSaveState.idle
+          : _TransferPakSaveState.checking;
+    });
+
+    final previousWrite = _transferPakSaveQueue;
+    final writeDone = Completer<void>();
+    _transferPakSaveQueue = writeDone.future;
+    try {
+      await previousWrite;
+      await TransferPakStore.save(games, game.id, nextPairing);
+      _committedTransferPakPairing = nextPairing;
+    } catch (e) {
+      if (mounted && editGeneration == _transferPakEditGeneration) {
+        final fallback = _committedTransferPakPairing;
+        final reusePreviousState =
+            fallback == previousPairing &&
+            previousSaveState != _TransferPakSaveState.checking;
+        final restoredState = fallback == null
+            ? _TransferPakSaveState.idle
+            : reusePreviousState
+            ? previousSaveState
+            : _TransferPakSaveState.checking;
+        setState(() {
+          _transferPakPairing = fallback;
+          _transferPakSaveState = restoredState;
+        });
+        if (fallback != null && restoredState == _TransferPakSaveState.checking) {
+          final retryGen = ++_transferPakCheckGeneration;
+          unawaited(
+            _probeTransferPakBatterySave(games, fallback, retryGen),
+          );
+        }
+        final detail = describeError(e, AppLocalizations.of(context));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save Transfer Pak setting: $detail')),
+        );
+      }
+      return;
+    } finally {
+      if (!writeDone.isCompleted) writeDone.complete();
+    }
+
+    if (nextPairing == null ||
+        !mounted ||
+        editGeneration != _transferPakEditGeneration ||
+        checkGeneration != _transferPakCheckGeneration) {
+      return;
+    }
+    unawaited(
+      _probeTransferPakBatterySave(games, nextPairing, checkGeneration),
+    );
+  }
+
   void _retrySaveCheck() {
     final games = _client.gamesApi;
     final game = _game;
@@ -360,15 +527,16 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     unawaited(_loadSave(games, game));
   }
 
-  void _play({required bool fresh}) {
-    final game = _game;
-    if (game == null ||
+  Future<void> _play({required bool fresh}) async {
+    if (_launching) return;
+    final initialGame = _game;
+    if (initialGame == null ||
         (_saveReadiness != _SaveReadiness.absent &&
             _saveReadiness != _SaveReadiness.available)) {
       return;
     }
     if (!PlatformDetection.gamesPlaybackSupported ||
-        !gameCoreSupported(game.core)) {
+        !gameCoreSupported(initialGame.core)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context).gamePlaybackUnsupported),
@@ -376,20 +544,51 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       );
       return;
     }
-    final biosId = game.bios.isNotEmpty ? game.bios.first.id : null;
-    context.push(
-      Destinations.gamePlayerOf(
-        widget.libraryId,
-        game.id,
-        core: game.core,
-        romFileName: game.fileName,
-        biosId: biosId,
-        name: game.title,
-        startFresh: fresh,
-        forceEmulatorJs: _usesEmulatorJsOverride(game),
-        hardwareRenderingEnabled: _hardwareRenderingEnabled,
-      ),
-    );
+    _launching = true;
+    try {
+      if (supportsTransferPakForGame(
+            core: initialGame.core,
+            title: initialGame.title,
+            fileName: initialGame.fileName,
+          ) &&
+          _usesNativeBackend(initialGame)) {
+        final loadFuture = _transferPakPairingLoadFuture;
+        if (!_transferPakPairingReady && loadFuture != null) {
+          await loadFuture;
+        }
+        await _transferPakSaveQueue;
+        if (!mounted) return;
+      }
+      final game = _game;
+      if (game == null) return;
+      final biosId = game.bios.isNotEmpty ? game.bios.first.id : null;
+      final pairing =
+          supportsTransferPakForGame(
+                core: game.core,
+                title: game.title,
+                fileName: game.fileName,
+              ) &&
+              _usesNativeBackend(game)
+          ? _transferPakPairing
+          : null;
+      context.push(
+        Destinations.gamePlayerOf(
+          widget.libraryId,
+          game.id,
+          core: game.core,
+          romFileName: game.fileName,
+          biosId: biosId,
+          name: game.title,
+          startFresh: fresh,
+          forceEmulatorJs: _usesEmulatorJsOverride(game),
+          hardwareRenderingEnabled: _hardwareRenderingEnabled,
+          transferPakLibraryId: pairing?.libraryId,
+          transferPakGameId: pairing?.gameId,
+        ),
+      );
+    } finally {
+      _launching = false;
+    }
   }
 
   Future<void> _toggleHardwareRendering() async {
@@ -545,6 +744,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
                 onSelectCore: _selectCore,
                 hardwareRenderingEnabled: _hardwareRenderingEnabled,
                 onToggleHardwareRendering: _toggleHardwareRendering,
+                transferPakPairing: _transferPakPairing,
+                transferPakSaveState: _transferPakSaveState,
+                onSelectTransferPak: _selectTransferPak,
                 onOpenGame: _openGame,
               )
             : _PortraitBody(
@@ -568,6 +770,9 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
                 onSelectCore: _selectCore,
                 hardwareRenderingEnabled: _hardwareRenderingEnabled,
                 onToggleHardwareRendering: _toggleHardwareRendering,
+                transferPakPairing: _transferPakPairing,
+                transferPakSaveState: _transferPakSaveState,
+                onSelectTransferPak: _selectTransferPak,
                 onOpenGame: _openGame,
               );
       },
@@ -591,6 +796,9 @@ class _PortraitBody extends StatelessWidget {
     required this.onSelectCore,
     required this.hardwareRenderingEnabled,
     required this.onToggleHardwareRendering,
+    required this.transferPakPairing,
+    required this.transferPakSaveState,
+    required this.onSelectTransferPak,
     required this.onOpenGame,
   });
 
@@ -608,6 +816,9 @@ class _PortraitBody extends StatelessWidget {
   final VoidCallback onSelectCore;
   final bool hardwareRenderingEnabled;
   final VoidCallback onToggleHardwareRendering;
+  final TransferPakPairing? transferPakPairing;
+  final _TransferPakSaveState transferPakSaveState;
+  final VoidCallback onSelectTransferPak;
   final ValueChanged<GameSummary> onOpenGame;
 
   @override
@@ -689,6 +900,21 @@ class _PortraitBody extends StatelessWidget {
               onToggleHardwareRendering: onToggleHardwareRendering,
             ),
           ),
+          if (supportsTransferPakForGame(
+            core: game.core,
+            title: game.title,
+            fileName: game.fileName,
+          ))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              child: _TransferPakCard(
+                game: game,
+                pairing: transferPakPairing,
+                saveState: transferPakSaveState,
+                hasN64SaveState: saveReadiness == _SaveReadiness.available,
+                onPressed: onSelectTransferPak,
+              ),
+            ),
           if (game.overview != null && game.overview!.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
@@ -740,6 +966,9 @@ class _LandscapeBody extends StatelessWidget {
     required this.onSelectCore,
     required this.hardwareRenderingEnabled,
     required this.onToggleHardwareRendering,
+    required this.transferPakPairing,
+    required this.transferPakSaveState,
+    required this.onSelectTransferPak,
     required this.onOpenGame,
   });
 
@@ -758,6 +987,9 @@ class _LandscapeBody extends StatelessWidget {
   final VoidCallback onSelectCore;
   final bool hardwareRenderingEnabled;
   final VoidCallback onToggleHardwareRendering;
+  final TransferPakPairing? transferPakPairing;
+  final _TransferPakSaveState transferPakSaveState;
+  final VoidCallback onSelectTransferPak;
   final ValueChanged<GameSummary> onOpenGame;
 
   @override
@@ -820,6 +1052,21 @@ class _LandscapeBody extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       _SaveStatus(readiness: saveReadiness, large: true),
+                      if (supportsTransferPakForGame(
+                        core: game.core,
+                        title: game.title,
+                        fileName: game.fileName,
+                      )) ...[
+                        const SizedBox(height: 16),
+                        _TransferPakCard(
+                          game: game,
+                          pairing: transferPakPairing,
+                          saveState: transferPakSaveState,
+                          hasN64SaveState:
+                              saveReadiness == _SaveReadiness.available,
+                          onPressed: onSelectTransferPak,
+                        ),
+                      ],
                       if (game.overview != null &&
                           game.overview!.isNotEmpty) ...[
                         const SizedBox(height: 20),
@@ -1720,6 +1967,197 @@ class _PlayerCard extends StatelessWidget {
   }
 }
 
+class _TransferPakCard extends StatelessWidget {
+  const _TransferPakCard({
+    required this.game,
+    required this.pairing,
+    required this.saveState,
+    required this.hasN64SaveState,
+    required this.onPressed,
+  });
+
+  final GameDetail game;
+  final TransferPakPairing? pairing;
+  final _TransferPakSaveState saveState;
+  final bool hasN64SaveState;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final native = _usesNativeBackend(game);
+    final canSwitchToNative = _canSwitchToNativeBackend(game);
+    final accent = Theme.of(context).colorScheme.primary;
+    final attached = pairing;
+    final canInteract = native || canSwitchToNative;
+
+    final Color iconBg;
+    final Color iconColor;
+    if (!native) {
+      iconBg = const Color(0x1FFFFFFF);
+      iconColor = Colors.white54;
+    } else if (attached == null) {
+      iconBg = const Color(0x1FFFFFFF);
+      iconColor = Colors.white70;
+    } else if (saveState == _TransferPakSaveState.missing) {
+      iconBg = const Color(0x26FF9F43);
+      iconColor = const Color(0xFFFFC47A);
+    } else {
+      iconBg = const Color(0x247FE0B0);
+      iconColor = const Color(0xFFA9F0CC);
+    }
+
+    final String primaryLine;
+    if (!native) {
+      primaryLine = 'Requires Native N64 core';
+    } else if (attached != null) {
+      primaryLine = gameHeadlineTitle(attached.title, attached.fileName);
+    } else {
+      primaryLine = 'Unplugged';
+    }
+
+    final String secondaryLine;
+    Color? statusDotColor;
+    if (!native) {
+      secondaryLine = canSwitchToNative
+          ? 'Switch player to Mupen64Plus-Next to link a Game Boy save'
+          : nativeCoreReachable(game.core)
+          ? 'Enable Native Emulator in Settings → Playback to link a Game Boy save'
+          : 'Transfer Pak is only supported with the native N64 core';
+    } else if (attached == null) {
+      secondaryLine = 'Attach a Game Boy cartridge with your synced save';
+    } else {
+      switch (saveState) {
+        case _TransferPakSaveState.checking:
+          secondaryLine = 'Checking your Game Boy save…';
+        case _TransferPakSaveState.available:
+          statusDotColor = const Color(0xFF7FE0B0);
+          secondaryLine = hasN64SaveState
+              ? 'Your save is ready · Use Start fresh after switching cartridges'
+              : 'Your Game Boy save is ready';
+        case _TransferPakSaveState.missing:
+          statusDotColor = const Color(0xFFFFC47A);
+          secondaryLine =
+              'No in-game save found for your account yet — save in-game in your Game Boy game first';
+        case _TransferPakSaveState.idle:
+          secondaryLine = attached.system.isNotEmpty
+              ? attached.system
+              : 'Game Boy cartridge attached';
+      }
+    }
+
+    final String actionText = !native
+        ? 'Switch'
+        : attached == null
+        ? 'Attach'
+        : 'Change';
+
+    final body = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              Icons.sd_card_rounded,
+              color: iconColor,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Transfer Pak (Player 1)',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.6),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  primaryLine,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Row(
+                  children: [
+                    if (statusDotColor != null) ...[
+                      Container(
+                        width: 7,
+                        height: 7,
+                        margin: const EdgeInsets.only(right: 6),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: statusDotColor,
+                        ),
+                      ),
+                    ],
+                    Flexible(
+                      child: Text(
+                        secondaryLine,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.65),
+                          fontSize: 12.5,
+                          height: 1.25,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          if (canInteract) ...[
+            const SizedBox(width: 8),
+            Text(
+              actionText,
+              style: TextStyle(
+                color: accent,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            Icon(Icons.chevron_right, color: accent, size: 18),
+          ],
+        ],
+      ),
+    );
+
+    return adaptiveGlass(
+      context: context,
+      fallbackColor: const Color(0x14FFFFFF),
+      cornerRadius: 16,
+      child: canInteract
+          ? FocusableButton(
+              key: const ValueKey('gameDetailTransferPak'),
+              padding: EdgeInsets.zero,
+              borderRadius: 16,
+              autoScroll: true,
+              semanticLabel: 'Transfer Pak, $primaryLine. $actionText',
+              onPressed: onPressed,
+              child: body,
+            )
+          : body,
+    );
+  }
+}
+
 class _HardwareRenderingToggle extends StatelessWidget {
   const _HardwareRenderingToggle({
     required this.enabled,
@@ -2268,6 +2706,15 @@ bool _usesEmulatorJsOverride(GameDetail game) =>
 
 bool _usesNativeBackend(GameDetail game) =>
     !_usesEmulatorJsOverride(game) && usesNativeGameBackendFor(game.core);
+
+/// Whether the per-game player picker can actually switch [game] back to its
+/// native libretro backend. When the global native-emulator preference is off,
+/// clearing the per-game EmulatorJS override still leaves the game on
+/// EmulatorJS, so Transfer Pak guides the user to Settings instead.
+bool _canSwitchToNativeBackend(GameDetail game) =>
+    _usesEmulatorJsOverride(game) &&
+    usesNativeGameBackendFor(game.core) &&
+    _canSelectCore(game);
 
 /// Hidden when there is only one supported per-game player/core outcome. A
 /// backend choice and an arcade-core choice are separate capabilities: normal

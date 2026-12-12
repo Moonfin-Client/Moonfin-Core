@@ -651,6 +651,8 @@ final appRouter = GoRouter(
         final forceEmulatorJs =
             state.uri.queryParameters['backend'] == 'emulatorjs';
         final hardwareRenderingEnabled = state.uri.queryParameters['hw'] != '0';
+        final transferPakLibraryId = state.uri.queryParameters['tpLib'];
+        final transferPakGameId = state.uri.queryParameters['tpGame'];
         return _opaqueFullScreenPage<void>(
           state: state,
           // Native libretro or the EmulatorJS WebView: forced where only one
@@ -665,6 +667,8 @@ final appRouter = GoRouter(
                   gameName: state.uri.queryParameters['name'],
                   startFresh: startFresh,
                   hardwareRenderingEnabled: hardwareRenderingEnabled,
+                  transferPakLibraryId: transferPakLibraryId,
+                  transferPakGameId: transferPakGameId,
                 )
               : GameEmulatorScreen(
                   libraryId: libraryId,

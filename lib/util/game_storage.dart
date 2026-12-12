@@ -51,6 +51,20 @@ class GameStorage {
   static Future<Directory> saveDir() async =>
       _dir(await _durableRoot(), 'games/saves');
 
+  /// User-scoped working directory for N64 Transfer Pak Game Boy RAM files.
+  /// Isolated by [userId] so switching accounts on a shared device never
+  /// exposes one user's local Game Boy battery save to another user.
+  static Future<Directory> transferPakDir(String? userId) async => _dir(
+    await _durableRoot(),
+    'games/transferpak/${_userDirectoryKey(userId)}',
+  );
+
+  static String _userDirectoryKey(String? userId) {
+    final trimmed = userId?.trim() ?? '';
+    if (trimmed.isEmpty) return 'default';
+    return sha256.convert(utf8.encode(trimmed)).toString();
+  }
+
   /// Moves saves and BIOS files off the cache directory, where earlier builds
   /// put them. Costs two directory checks once everything has moved.
   static Future<void> migrateOffCache() async {

@@ -25,6 +25,7 @@ import 'touch_gamepad.dart';
 import '../settings/emulator_core_settings_screen.dart';
 import '../../../util/game_sram_sync.dart';
 import '../../../util/game_storage.dart';
+import '../../../util/game_transfer_pak.dart';
 import '../../../util/core_input_descriptors.dart';
 import '../../../util/native_controller_mapping.dart';
 import '../../../util/windows_native_gamepad.dart';
@@ -146,6 +147,8 @@ class NativeGamePlayerScreen extends StatefulWidget {
     this.gameName,
     this.startFresh = false,
     this.hardwareRenderingEnabled = true,
+    this.transferPakLibraryId,
+    this.transferPakGameId,
     @visibleForTesting this.player,
   });
 
@@ -157,6 +160,11 @@ class NativeGamePlayerScreen extends StatefulWidget {
 
   /// Whether Android should register its experimental EGL backend.
   final bool hardwareRenderingEnabled;
+
+  /// Optional paired Game Boy / Game Boy Color game inserted into Controller 1's
+  /// N64 Transfer Pak (using the current user's synced battery save).
+  final String? transferPakLibraryId;
+  final String? transferPakGameId;
 
   /// Test-only seam: a fake [NativeGamePlayer] widget tests can drive
   /// through load/event lifecycles without a native runner. Always null in
@@ -205,6 +213,10 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   // suppressing the route pop that the user still needs.
   bool _sessionStopped = false;
   GameSramSync? _sram;
+  TransferPakRamSync? _transferPakRamSync;
+  Directory? _saveDir;
+  String? _transferPakTitle;
+  bool _transferPakHadSave = false;
   RetroArtworkActivityGate? _artworkActivityGate;
   bool _holdsGameplayArtworkBlock = false;
   ScreensaverController? _screensaverController;
@@ -1135,10 +1147,42 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         return;
       }
 
+      // Wait for any in-flight Transfer Pak write-back for this Game Boy game
+      // before reading Moonbase SRAM, so an immediate relaunch sees the fresh save.
+      await TransferPakRamSync.waitForPendingSync(widget.gameId);
       // The core reads its battery save file only at load.
+      _saveDir = saveDir;
       final sram = GameSramSync(games, widget.gameId, saveDir);
       await sram.prepare();
       _sram = sram;
+
+      // Optional N64 Transfer Pak: downloads the paired GB/GBC ROM and mounts
+      // the current user's synced GB battery save into mupen64plus_next's
+      // "gb" subsystem (slot order: [GB RAM, GB ROM, N64 Cartridge]).
+      String? subsystemIdent;
+      List<String>? subsystemRomPaths;
+      if (supportsTransferPakForCore(widget.core) &&
+          widget.transferPakLibraryId != null &&
+          widget.transferPakLibraryId!.isNotEmpty &&
+          widget.transferPakGameId != null &&
+          widget.transferPakGameId!.isNotEmpty) {
+        final prepared = await _prepareTransferPak(
+          games,
+          widget.transferPakLibraryId!,
+          widget.transferPakGameId!,
+          contentPath,
+        );
+        if (!mounted) return;
+        if (prepared == null) {
+          _releaseGameplayArtworkBlock();
+          return;
+        }
+        subsystemIdent = n64TransferPakSubsystemIdent;
+        subsystemRomPaths = prepared.romPaths;
+        _transferPakRamSync = prepared.ramSync;
+        _transferPakTitle = prepared.title;
+        _transferPakHadSave = prepared.hadSave;
+      }
 
       Map<String, String>? settingsJson;
       try {
@@ -1150,10 +1194,14 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         // managed to read is not, so writes stay disabled for this session.
         _coreOptionsReadable = false;
       }
-      final overrides = softwareRenderingOverrides(
-        coreId,
-        hardwareRenderingEnabled: widget.hardwareRenderingEnabled,
-      );
+      final overrides = <String, String>{
+        ...softwareRenderingOverrides(
+          coreId,
+          hardwareRenderingEnabled: widget.hardwareRenderingEnabled,
+        ),
+        if (subsystemIdent != null)
+          n64TransferPakOptionKey: n64TransferPakOptionValue,
+      };
       _savedBeforeOverrides = {
         for (final key in overrides.keys) key: settingsJson?[key],
       };
@@ -1173,6 +1221,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         gameId: widget.gameId,
         options: settingsJson,
         hardwareRenderingEnabled: widget.hardwareRenderingEnabled,
+        subsystemIdent: subsystemIdent,
+        subsystemRomPaths: subsystemRomPaths,
       );
       if (!mounted) {
         await _player.stop();
@@ -1205,7 +1255,18 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
           await _player.loadState(Uint8List.fromList(save));
         }
       }
-      if (mounted) setState(() => _textureId = info.textureId);
+      if (mounted) {
+        setState(() => _textureId = info.textureId);
+        if (_transferPakTitle case final tpTitle?) {
+          if (_transferPakHadSave) {
+            _showInputNotice('Transfer Pak: $tpTitle');
+          } else {
+            _showCoreMessage(
+              'Transfer Pak attached ($tpTitle), but no in-game Game Boy save was found for your account yet.',
+            );
+          }
+        }
+      }
     } catch (e) {
       _releaseGameplayArtworkBlock();
       // load() may have succeeded before this threw, leaving the host, audio
@@ -1219,6 +1280,96 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         }
       }
     }
+  }
+
+  Future<({List<String> romPaths, TransferPakRamSync ramSync, String title, bool hadSave})?>
+  _prepareTransferPak(
+    GamesApi games,
+    String tpLibraryId,
+    String tpGameId,
+    String n64ContentPath,
+  ) async {
+    if (mounted) {
+      setState(() {
+        _status = 'Preparing Transfer Pak...';
+        _progress = null;
+      });
+    }
+    if (p.extension(n64ContentPath).toLowerCase() == '.ndd') {
+      _setFatalError(
+        'N64 Transfer Pak is not supported with 64DD disk images.',
+      );
+      return null;
+    }
+
+    final gbDetail = await games.getGame(tpLibraryId, tpGameId);
+    if (!mounted) return null;
+    if (gbDetail == null || !isTransferPakCartridgeCore(gbDetail.core)) {
+      _setFatalError(
+        'The paired Transfer Pak cartridge could not be found in your library.',
+      );
+      return null;
+    }
+
+    final String gbFileName;
+    try {
+      gbFileName = sanitizeDownloadFileName(gbDetail.fileName);
+    } on FormatException catch (e) {
+      _setFatalError(
+        'The paired Game Boy ROM has an invalid file name. (${e.message})',
+      );
+      return null;
+    }
+
+    final gbCacheDir = await GameStorage.romDir(tpLibraryId, tpGameId);
+    await GameStorage.writeMeta(gbCacheDir, gbDetail.title, gbDetail.system);
+    if (!mounted) return null;
+
+    final gbRomFile = File(p.join(gbCacheDir.path, gbFileName));
+    if (!await gbRomFile.exists()) {
+      await games.downloadRom(
+        tpLibraryId,
+        tpGameId,
+        gbRomFile.path,
+        onProgress: (received, total) {
+          if (mounted && total > 0) {
+            setState(() => _progress = received / total);
+          }
+        },
+      );
+    }
+    if (!mounted) return null;
+
+    setState(() {
+      _status = 'Starting...';
+      _progress = null;
+    });
+    final gbContentPath = await _extractIfArchive(
+      gbRomFile,
+      gbCacheDir,
+      preserveArchive: false,
+      discSet: false,
+    );
+    if (gbContentPath == null) {
+      if (mounted && _error == null) {
+        setState(
+          () => _error =
+              'The paired Game Boy ROM archive format is not supported.',
+        );
+      }
+      return null;
+    }
+
+    final tpRamDir = await GameStorage.transferPakDir(_client.userId);
+    final ramSync = TransferPakRamSync(games, tpGameId, tpRamDir);
+    final hadSave = await ramSync.prepare();
+    // mupen64plus_next's "gb" subsystem expects [Gameboy RAM, Gameboy ROM, N64 Cartridge].
+    return (
+      romPaths: <String>[ramSync.file.path, gbContentPath, n64ContentPath],
+      ramSync: ramSync,
+      title: gbDetail.title.isNotEmpty ? gbDetail.title : gbFileName,
+      hadSave: hadSave,
+    );
   }
 
   /// Makes sure the core's support files are in the system directory, fetching
@@ -2649,6 +2800,16 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         // leave it half written, so that one waits for the next launch instead.
         final sram = _sram;
         if (sram != null) unawaited(sram.finishFromFile());
+        final tpRam = _transferPakRamSync;
+        if (tpRam != null) {
+          final tpFinish = tpRam.finishFromFile(sharedSaveDir: _saveDir);
+          try {
+            await tpFinish.timeout(const Duration(seconds: 2));
+          } catch (_) {
+            // Keep exit responsive if the network is slow; any immediate Game Boy
+            // launch still awaits TransferPakRamSync.waitForPendingSync.
+          }
+        }
       } catch (_) {
         // The route must still be escapable when native teardown fails or stalls.
       }
