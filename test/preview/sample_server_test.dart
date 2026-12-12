@@ -141,6 +141,34 @@ void main() {
       expect((found['Items'] as List).single['Name'], 'Harbor Lights');
     });
 
+    test("a credit's person has a page with their titles and is listed "
+        'nowhere else', () async {
+      final person = await client.itemsApi.getItem(_id(100));
+      expect(person['Type'], 'Person');
+      expect(person['Name'], 'Ada Lane');
+
+      final titles = await client.itemsApi.getItems(
+        personIds: [_id(100)],
+        includeItemTypes: ['Movie', 'Series', 'MusicVideo', 'Episode'],
+        recursive: true,
+      );
+      expect(
+        (titles['Items'] as List).map((i) => i['Name']),
+        unorderedEquals(['Blue Harbor', 'Harbor Lights']),
+      );
+
+      final everything = await client.itemsApi.getItems(recursive: true);
+      expect(
+        (everything['Items'] as List).map((i) => i['Type']),
+        isNot(contains('Person')),
+      );
+      final found = await client.itemsApi.getItems(
+        searchTerm: 'Ada',
+        recursive: true,
+      );
+      expect(found['Items'], isEmpty);
+    });
+
     test('serves the library artwork and nothing for unknown ids', () {
       final seriesId = _id(20);
       expect(

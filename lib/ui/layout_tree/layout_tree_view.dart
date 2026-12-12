@@ -5,6 +5,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
+import '../../preview/preview_block_bounds.dart';
+import '../../preview/preview_mode.dart';
 import 'screen_layout.dart';
 
 /// Lays out a layout tree whose blocks are already built. [blocks] holds the
@@ -20,6 +22,7 @@ class LayoutTreeView extends StatelessWidget {
     this.rootInsets = EdgeInsets.zero,
     this.bleed = const {},
     this.card = layoutCard,
+    this.reportBounds = false,
   });
 
   final LayoutContainer root;
@@ -35,12 +38,19 @@ class LayoutTreeView extends StatelessWidget {
   /// Draws a container's `card` surface behind its children.
   final Widget Function(Widget child) card;
 
+  /// Whether the theme editor's preview is told where each block lands. A
+  /// settings preview that draws a tree leaves it off.
+  final bool reportBounds;
+
   @override
   Widget build(BuildContext context) =>
       _node(context, pruneLayout(root, blocks.keys.toSet()));
 
   Widget _node(BuildContext context, LayoutNode node) => switch (node) {
-    LayoutBlock(:final id) => blocks[id]!,
+    LayoutBlock(:final id) =>
+      reportBounds && PreviewMode.active
+          ? PreviewBlockBounds(id: id, child: blocks[id]!)
+          : blocks[id]!,
     LayoutContainer(surface: LayoutSurface.card) => card(
       _laidOut(context, node),
     ),

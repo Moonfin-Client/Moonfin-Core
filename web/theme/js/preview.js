@@ -1,6 +1,6 @@
 // Live preview: Moonfin Web runs in preview mode at ../ and draws its real screens with the theme.
 const PREVIEW_SIZES={tv:[1920,1080],desktop:[1440,900],mobile:[390,844]};
-const SCENE_LABELS={home:'Home','details-movie':'Movie details','details-series':'Series details','library-video':'Movies',
+const SCENE_LABELS={home:'Home','details-movie':'Movie details','details-series':'Series details',person:'Person','library-video':'Movies',
   'library-music':'Music','library-books':'Books',player:'Player',search:'Search',livetv:'Live TV',settings:'Settings',
   seerr:'Seerr',calendar:'Calendar'};
 const PROFILE_ICONS={
@@ -14,7 +14,8 @@ let previewReadyMs=20000;
 const SAMPLE_ONLY=/(^|\.)moonfin\.io$/.test(location.hostname);
 
 const PV={profile:'tv',source:SAMPLE_ONLY?'sample':'library',scene:'home',useLayout:true,options:{},
-  ready:null,state:'idle',error:null,frame:null,readyTimer:null,themeTimer:null,lastTheme:null,lastLayout:null};
+  ready:null,state:'idle',error:null,frame:null,readyTimer:null,themeTimer:null,lastTheme:null,lastLayout:null,
+  blocks:null,scale:1,hover:null};
 
 function sceneLabel(id){ return SCENE_LABELS[id]||humanize(String(id).replace(/-/g,' ')); }
 
@@ -22,11 +23,16 @@ function initPreview(){
   PV.frame=document.getElementById('previewFrame');
   window.addEventListener('message',onPreviewMessage);
   PV.frame.addEventListener('load',()=>{
+    hookAppPointer();
     if(PV.state!=='loading') return;
     clearTimeout(PV.readyTimer);
     PV.readyTimer=setTimeout(()=>{ if(!PV.ready) setPreviewState('silent'); },previewReadyMs);
   });
   if('ResizeObserver' in window) new ResizeObserver(fitPreview).observe(document.getElementById('stage'));
+  const ol=document.getElementById('pvOutlines');
+  ol.addEventListener('dragover',onLiveDrag);
+  ol.addEventListener('dragenter',onLiveDrag);
+  ol.addEventListener('drop',onLiveDrop);
   document.getElementById('sourceSeg').parentElement.hidden=SAMPLE_ONLY;
   renderPreviewChrome();
   if(location.protocol==='file:'){ setPreviewState('file'); return; }
@@ -46,6 +52,7 @@ function loadPreview(){
   PV.error=null;
   PV.lastTheme=null;
   PV.lastLayout=null;
+  PV.blocks=null;
   setPreviewState('loading');
   PV.frame.src=`../?themePreview=1&profile=${encodeURIComponent(PV.profile)}&source=${encodeURIComponent(PV.source)}`;
 }
@@ -72,6 +79,13 @@ function onPreviewMessage(e){
     PV.error={code:String(m.code||''),message:typeof m.message==='string'?m.message:''};
     renderPreviewChrome();
   }
+  else if(m.event==='blocks'&&Array.isArray(m.blocks)){
+    const okRect=r=>Array.isArray(r)&&r.length===4&&r.every(Number.isFinite);
+    PV.blocks={scene:typeof m.scene==='string'?m.scene:'',
+      size:Array.isArray(m.size)&&m.size.length===2&&m.size.every(Number.isFinite)?m.size:null,
+      blocks:m.blocks.filter(b=>b&&typeof b.id==='string'&&okRect(b.rect))};
+    renderOutlines();
+  }
 }
 
 function onPreviewReady(m){
@@ -87,6 +101,7 @@ function onPreviewReady(m){
   setPreviewState('ready');
   // The app opens on Home, so only another scene needs asking for.
   if(!PV.ready.scenes.includes(PV.scene)) PV.scene='home';
+  if(mode==='arrange'&&AR.view==='live'&&PV.ready.scenes.includes(arScreen().scene)) PV.scene=arScreen().scene;
   sendTheme(true);
   sendLayout(true);
   const opts={};
@@ -104,12 +119,129 @@ function sendTheme(force){
   postPreview({cmd:'theme',theme});
 }
 
+// Arrange always previews the theme's layout, since that's what it edits.
 function sendLayout(force){
   const layout=ST.layout&&typeof ST.layout==='object'&&!Array.isArray(ST.layout)?ST.layout:null;
-  const json=JSON.stringify([layout,PV.useLayout]);
+  const use=PV.useLayout||mode==='arrange';
+  const json=JSON.stringify([layout,use]);
   if(!force&&json===PV.lastLayout) return;
   PV.lastLayout=json;
-  postPreview({cmd:'layout',layout,use:PV.useLayout});
+  postPreview({cmd:'layout',layout,use});
+}
+
+function previewModeChanged(){
+  sendLayout(false);
+  arrangeLiveChanged();
+  fitPreview();
+}
+
+// Live on the board shows the board's screen on the board's device. Global keeps the device the preview is on.
+// Without an app next to the editor there's nothing to show it in.
+function arrangeLiveChanged(){
+  if(mode!=='arrange'||AR.view!=='live'||PV.state==='file'||PV.state==='missing') return;
+  const scene=arScreen().scene;
+  const profile=editScope==='global'?PV.profile:editScope;
+  if(profile!==PV.profile){
+    PV.scene=scene;
+    pickProfile(profile);
+    return;
+  }
+  if(PV.ready&&PV.scene!==scene){
+    if(PV.ready.scenes.includes(scene)) pickScene(scene);
+    else PV.error={code:'unknown-scene',message:`This copy of Moonfin Web can't show ${sceneLabel(scene)} in the preview.`};
+  } else PV.scene=scene;
+  renderPreviewChrome();
+}
+
+function arrangeLive(){ return mode==='arrange'&&AR.view==='live'&&!!PV.ready; }
+
+// The outlines sit over the scaled app, from where the app says each block landed.
+function renderOutlines(){
+  const host=document.getElementById('pvOutlines');
+  if(!host) return;
+  const on=arrangeLive()&&PV.blocks&&PV.blocks.scene===PV.scene;
+  host.hidden=!on;
+  if(!on){ host.innerHTML=''; return; }
+  const s=PV.scale, selId=(arSelected()||{}).id;
+  const note=outlineNote();
+  host.innerHTML=PV.blocks.blocks.map(b=>{
+    const [x,y,w,h]=b.rect;
+    const cls=b.id===selId?' sel':b.id===PV.hover?' hov':'';
+    return `<div class="ol${cls}" data-id="${esc(b.id)}" style="left:${x*s}px;top:${y*s}px;width:${w*s}px;height:${h*s}px"><span>${esc(arName(b.id))}</span></div>`;
+  }).join('')+(note?`<p class="ol-none">${esc(note)}</p>`:'');
+}
+function outlineNote(){
+  const list=PV.blocks.blocks, h=PV.blocks.size?PV.blocks.size[1]:Infinity;
+  if(!list.length){
+    if(AR.screen==='mediaBar'&&arBarOff()) return "The media bar is off, so there's nothing to outline.";
+    if(arTree()===undefined) return 'This screen has no layout yet, so the app draws its normal style.';
+    return 'The app shows no layout pieces here. A layout that breaks a rule is ignored, and the screen keeps its normal style.';
+  }
+  // Home comes back from a title scrolled to the row it left from, which can leave the bar above the screen.
+  if(!list.some(b=>b.rect[1]+b.rect[3]>0&&b.rect[1]<h)) return 'The outlined pieces are scrolled out of sight. Scroll the app to bring them back.';
+  return '';
+}
+
+// The block under a point in the app, preferring the smallest one, so the backdrop only wins on its own.
+function blockAt(x,y){
+  if(!PV.blocks||PV.blocks.scene!==PV.scene) return null;
+  let best=null;
+  PV.blocks.blocks.forEach(b=>{
+    const [bx,by,bw,bh]=b.rect;
+    if(x<bx||y<by||x>bx+bw||y>by+bh) return;
+    if(!best||bw*bh<best.rect[2]*best.rect[3]) best=b;
+  });
+  return best;
+}
+
+// While Live is on the board, a click on a block in the app picks it, and everything else reaches the app.
+function hookAppPointer(){
+  let win;
+  try{ win=PV.frame.contentWindow; if(!win||!win.document) return; }catch(e){ return; }
+  const over=ev=>arrangeLive()?blockAt(ev.clientX,ev.clientY):null;
+  win.addEventListener('pointermove',ev=>{
+    const b=over(ev), id=b?b.id:null;
+    if(id===PV.hover) return;
+    PV.hover=id;
+    document.querySelectorAll('#pvOutlines .ol').forEach(el=>el.classList.toggle('hov',el.dataset.id===id&&!el.classList.contains('sel')));
+  },true);
+  const stop=ev=>{
+    const b=over(ev);
+    if(!b) return;
+    ev.stopPropagation();
+    ev.preventDefault();
+    if(ev.type==='pointerdown') arPick('b:'+b.id);
+  };
+  ['pointerdown','pointerup','mousedown','mouseup','click'].forEach(t=>win.addEventListener(t,stop,true));
+}
+
+// A piece dragged over the live app drops before or after the outline it's over.
+function liveSlot(ev){
+  const el=ev.target.closest&&ev.target.closest('.ol');
+  if(!el) return null;
+  const tree=arTree(), path=arFindBlock(tree,el.dataset.id);
+  if(!arIsBox(tree)) return tree===undefined?{empty:true}:null;
+  if(!path) return {path:[],index:arKids(tree).length};
+  if(!path.length) return null;
+  const parent=path.slice(0,-1);
+  return {path:parent,index:path[path.length-1]+(arAfter((arNode(tree,parent)||{}).type,ev.clientX,ev.clientY,el.getBoundingClientRect())?1:0)};
+}
+function onLiveDrag(ev){
+  if(!AR.drag) return;
+  const slot=liveSlot(ev);
+  document.querySelectorAll('#pvOutlines .ol.drop').forEach(e=>e.classList.remove('drop'));
+  if(!slot||!arSlotOk(AR.drag,slot)) return;
+  ev.preventDefault();
+  const el=ev.target.closest('.ol');
+  if(el) el.classList.add('drop');
+}
+function onLiveDrop(ev){
+  const src=AR.drag;
+  if(!src) return;
+  ev.preventDefault();
+  const slot=liveSlot(ev);
+  arDragEnd();
+  if(slot) arDrop(src,slot);
 }
 
 function previewThemeChanged(){
@@ -180,6 +312,8 @@ function fitPreview(){
   PV.frame.style.transform=`scale(${s})`;
   box.style.width=Math.floor(w*s)+'px';
   box.style.height=Math.floor(h*s)+'px';
+  PV.scale=s;
+  renderOutlines();
 }
 
 const OPEN_ELSEWHERE='Open it from your Moonfin server at /Moonfin/Web/theme/ or at moonfin.io/web/theme/. You can still edit and export here.';

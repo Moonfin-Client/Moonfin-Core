@@ -1,14 +1,7 @@
-// Guided view: five steps over the same theme that Edit every token edits.
-const STEPS=[
-  {title:'Start from a base',intro:'Pick a built-in theme or one from the Theme Store. Your name and ID stay as they are.',next:'Colors'},
-  {title:'Colors',intro:'Pick the main colors. Colors that matched one of them follow along. Edit every token has the rest.',next:'Look'},
-  {title:'Look',intro:'Pick fonts and finishing touches. The preview updates as you go.',next:'Layout'},
-  {title:'Layout',intro:'Suggest styles for people who pick this theme. The app asks them before it changes anything.',next:'Review'},
-  {title:'Review and export',intro:'Name the theme, check it over, then export it.'},
-];
+// The Colors, Looks, Styles and Review panels.
 
-// The base the theme started from and the open step. A null base theme means the start state.
-const GUIDE={base:{name:'Moonfin',theme:null},step:0,done:[]};
+// The base the theme started from. A null base theme means the start state.
+const GUIDE={base:{name:'Moonfin',theme:null}};
 
 const BUILT_IN_BASES=[
   {file:'moonfin',name:'Moonfin'},
@@ -45,8 +38,7 @@ const WARNING_HOME={'colors.onBackground':[0,4],'colors.onSurface':[1,4],'colors
 const PLAIN_PAIRS={'colors.onBackground':'Text on the background','colors.onSurface':'Text on panels','colors.onAccent':'Text on the accent',
   'colors.onButtonNormal':'Button text','colors.onButtonFocused':'Text on focused buttons','borders.focusBorder.color':'The focus outline on the background'};
 
-const BODY_FONTS=[['Roboto','Roboto'],['ArchivoNarrow','Archivo Narrow'],['NeonPulseDisplay','Orbitron'],['NeonPulseBody','Rajdhani'],['EightBitHero','Press Start 2P']];
-const TITLE_FONTS=[['','App default','Roboto'],...BODY_FONTS.slice(1)];
+const TITLE_FONTS=[['','App default','Roboto'],...FONTS.slice(1)];
 const TOUCHES=[
   ['accentTitles','Accent titles','Titles and row headings use the accent'],
   ['edgeGlow','Edge glow','A thin glowing edge on bars, panels and focus'],
@@ -58,21 +50,20 @@ const TOUCHES=[
 
 // Labels for layout keys and their values, shared with the preview's Try with controls.
 const KEY_LABELS={
-  navbarPosition:['Navigation','nav'],topNavbarStyle:['Top bar','top bar'],sidebarStyle:['Sidebar','sidebar'],
-  bottomNavbarStyle:['Bottom bar','bottom bar'],detailScreenStyle:['Details style','details'],homeRowsStyle:['Home rows','rows'],
-  libraryStyle:['Library style','library'],musicLibraryStyle:['Music library','music library'],bookLibraryStyle:['Book library','book library'],
-  calendarStyle:['Calendar','calendar'],mediaBarMode:['Media bar','media bar'],homeBackdropStyle:['Home backdrop','home backdrop'],
-  detailsBackdropEnabled:['Details backdrop'],detailsScreenBlur:['Details blur'],browsingBlur:['Browsing blur'],
-  detailExpandedTabs:['Expanded tabs'],posterSize:['Poster size','posters'],
-  detailsBackdropSize:['Backdrop size'],homeRowInfoOverlay:['Info overlay'],keyboardStyle:['Keyboard'],
-  trickplayMode:['Trickplay'],playerTransportPosition:['Play buttons'],epgMobileView:['Guide view'],
+  navbarPosition:'Navigation',topNavbarStyle:'Top bar',sidebarStyle:'Sidebar',bottomNavbarStyle:'Bottom bar',
+  detailScreenStyle:'Details style',homeRowsStyle:'Home rows',libraryStyle:'Library style',musicLibraryStyle:'Music library',
+  bookLibraryStyle:'Book library',calendarStyle:'Calendar',mediaBarMode:'Media bar',homeBackdropStyle:'Home backdrop',
+  detailsBackdropEnabled:'Details backdrop',detailsScreenBlur:'Details blur',browsingBlur:'Browsing blur',
+  detailExpandedTabs:'Expanded tabs',posterSize:'Poster size',detailsBackdropSize:'Backdrop size',homeRowInfoOverlay:'Info overlay',
+  keyboardStyle:'Keyboard',trickplayMode:'Trickplay',playerTransportPosition:'Play buttons',epgMobileView:'Guide view',
 };
 const VALUE_LABELS={v1:'Classic',v2:'Modern',quickLook:'Quick Look',quickAccess:'Quick access',readingRoom:'Reading room',
   makd:'MakD',fullScreen:'Full screen',extraLarge:'Extra large',aya:'Aya',onScreen:'On screen',
   'trickplayMode.disabled':'Off','trickplayMode.single':'Single thumbnail','trickplayMode.strip':'Filmstrip','trickplayMode.full':'Full screen'};
-const SCOPE_LABELS={global:'All devices',tv:'TV',mobile:'Phone',desktop:'Desktop'};
+// The device scopes in the order the editor lists them.
+const SCOPE_LABELS={global:'Global',tv:'TV',desktop:'Desktop',mobile:'Phone'};
 
-function keyLabel(k){ return (KEY_LABELS[k]&&KEY_LABELS[k][0])||humanize(k); }
+function keyLabel(k){ return KEY_LABELS[k]||humanize(k); }
 function valueLabel(v,k){
   if(v===true) return 'On';
   if(v===false) return 'Off';
@@ -82,37 +73,28 @@ function valueLabel(v,k){
 function baseTheme(){ return GUIDE.base.theme||START_STATE; }
 
 function guideState(){
-  return {base:{name:GUIDE.base.name,theme:GUIDE.base.theme},step:GUIDE.step,done:GUIDE.done.slice()};
+  return {base:{name:GUIDE.base.name,theme:GUIDE.base.theme}};
 }
 
+// These set the base without drawing it, so they go before loadFromObj(), which draws the panels.
 function setGuideState(g){
   const ok=g&&typeof g==='object'&&g.base&&typeof g.base.name==='string';
-  GUIDE.base=ok?{name:g.base.name,theme:g.base.theme&&typeof g.base.theme==='object'?g.base.theme:null}:{name:'Moonfin',theme:null};
-  GUIDE.step=ok&&Number.isInteger(g.step)&&g.step>=0&&g.step<STEPS.length?g.step:0;
-  GUIDE.done=ok&&Array.isArray(g.done)?g.done.filter(i=>Number.isInteger(i)&&i>=0&&i<STEPS.length):[];
-  renderGuided();
+  GUIDE.base=ok?{name:g.base.name,theme:isObj(g.base.theme)?g.base.theme:null}:{name:'Moonfin',theme:null};
 }
-
 function setBase(name,theme){
-  GUIDE.base={name:String(name||'Imported theme'),theme:JSON.parse(JSON.stringify(theme))};
-  renderBaseChips();
-  syncGuided();
+  GUIDE.base={name:String(name||'Imported theme'),theme:clone(theme)};
 }
 
 // Takes everything from the base except the theme's own name, ID, description and author.
 function startFromBase(name,theme){
-  const before={state:snapshot(),guide:guideState()};
-  const next=JSON.parse(JSON.stringify(theme));
+  const next=clone(theme);
   next.id=ID_RE.test(ST.id)&&!RESERVED_IDS.includes(ST.id)?ST.id:'my-theme';
   next.displayName=ST.displayName;
   next.description=ST.description||'';
   if(ST.author) next.author=ST.author; else delete next.author;
+  setBase(name,next);
   loadFromObj(next);
-  setBase(name,ST);
-  showNotice('Started from '+name,()=>{
-    loadFromObj(before.state);
-    setGuideState(before.guide);
-  });
+  showNotice('Started from '+name,undo);
 }
 
 function loadBuiltIns(){
@@ -199,18 +181,16 @@ function renderBaseChips(){
     return baseChip(`pickBuiltIn('${b.file}')`,b.name,c,cur===b.name,!t);
   }).join('');
   let store='';
-  if(GUIDE.step===0){
-    if(catalog.state==='loading') store='<p class="muted">Loading the Theme Store...</p>';
-    else if(catalog.state==='error') store='<p class="muted">The Theme Store couldn\'t be reached.</p>';
-    else if(catalog.state==='ready') store=catalog.entries.length?catalog.entries.map(e=>{
-      const sw=e.swatch||{};
-      const name=typeof e.displayName==='string'&&e.displayName?e.displayName:e.id;
-      return baseChip(`pickCatalog('${e.id}')`,name,[sw.background,sw.surface,sw.accent],cur===name,false);
-    }).join(''):'<p class="muted">The Theme Store has no themes yet.</p>';
-    store=`<div class="sub-h" id="storeHead">From the Theme Store</div><div class="chips" role="group" aria-labelledby="storeHead">${store}</div>`;
-  }
+  if(catalog.state==='loading') store='<p class="muted">Loading the Theme Store...</p>';
+  else if(catalog.state==='error') store='<p class="muted">The Theme Store couldn\'t be reached.</p>';
+  else if(catalog.state==='ready') store=catalog.entries.length?catalog.entries.map(e=>{
+    const sw=e.swatch||{};
+    const name=typeof e.displayName==='string'&&e.displayName?e.displayName:e.id;
+    return baseChip(`pickCatalog('${e.id}')`,name,[sw.background,sw.surface,sw.accent],cur===name,false);
+  }).join(''):'<p class="muted">The Theme Store has no themes yet.</p>';
+  store=`<div class="sub-h" id="storeHead">From the Theme Store</div><div class="chips" role="group" aria-labelledby="storeHead">${store}</div>`;
   host.innerHTML=`<div class="chips" role="group" aria-label="Built-in themes">${builtin}
-    ${GUIDE.step===0?'<button type="button" class="chip" onclick="randomizeTheme()">Random colors</button>':''}</div>${store}`;
+    <button type="button" class="chip" onclick="randomizeTheme()">Random colors</button></div>${store}`;
 }
 
 function colorValue(g){
@@ -277,25 +257,6 @@ function colorWarnings(ws,i){
   return ws.filter(w=>w.light?i===0:(WARNING_HOME[w.path]||[]).includes(i)).map(plainWarning);
 }
 
-function colorChanges(){
-  const leaves=t=>{
-    const out={};
-    const walk=(o,p)=>{
-      if(typeof o==='string'){ if(HEX_RE.test(o)) out[p]='#'+argb(o).toUpperCase(); return; }
-      if(o&&typeof o==='object') Object.keys(o).forEach(k=>walk(o[k],p+'.'+k));
-    };
-    ['colors','semantic','book','borders','textGlow','navColorCycle'].forEach(k=>walk(t[k],k));
-    return out;
-  };
-  const a=leaves(baseTheme()), b=leaves(ST);
-  return [...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k]).length;
-}
-
-function fontLabel(name){
-  const f=BODY_FONTS.find(x=>x[0]===name);
-  return f?f[1]:name;
-}
-
 function onTitleFont(v){
   if(v) ST.fontFamily=v; else delete ST.fontFamily;
   refresh(); queuePersist();
@@ -329,35 +290,22 @@ function resetFocusScale(){
   refresh(); queuePersist();
 }
 
-let guidedScope='global';
-function onGuidedScope(scope){
-  guidedScope=scope;
-  renderGuided();
+// Puts the Colors or Looks keys back the way the base has them, or clears one device's Styles picks. Undo brings them back.
+const RESET_PARTS={
+  colors:['colors','semantic','book'],
+  looks:['fontFamily','bodyFontFamily','accentTitles','edgeGlow','outlinePanels','isGlass','isPixel','navSurface','transparentNavbarSurface','card','borders','textGlow','navColorCycle'],
+};
+function resetPart(part){
+  const base=baseTheme(), next=snapshot();
+  if(part==='styles'){
+    if(next.layout&&typeof next.layout==='object') delete next.layout[editScope];
+    if(next.layout&&!Object.keys(next.layout).length) delete next.layout;
+  } else RESET_PARTS[part].forEach(k=>{ if(k in base) next[k]=clone(base[k]); else delete next[k]; });
+  loadFromObj(next);
+  setStatus(part==='styles'?`${SCOPE_LABELS[editScope]} styles cleared`:`${part==='colors'?'Colors':'Looks'} reset to ${GUIDE.base.name}`,'ok');
 }
 
-function layoutSummary(){
-  const parts=[];
-  LAYOUT_SCOPES.forEach(scope=>{
-    const add=text=>parts.push(scope==='global'?text:`${text} on ${SCOPE_LABELS[scope]}`);
-    Object.entries(layoutPicks(scope)).forEach(([k,v])=>{
-      if(!LAYOUT_KEYS[k]) return;
-      const noun=KEY_LABELS[k]&&KEY_LABELS[k][1];
-      add(noun&&typeof v==='string'&&!/^\d+$/.test(v)?`${valueLabel(v,k)} ${noun}`:`${keyLabel(k)} ${String(valueLabel(v,k)).toLowerCase()}`);
-    });
-    const tree=detailsTree(scope);
-    if(tree!==undefined){
-      const p=detailsPreset(tree);
-      add(`${p==='custom'?'Custom':DETAILS_PRESETS[p].label} details page`);
-    }
-  });
-  return parts.length?shortList(parts):'Leave it all to the viewer';
-}
-
-function shortList(parts,max=3){
-  return parts.length>max?`${parts.slice(0,max).join(', ')} and ${parts.length-max} more`:parts.join(', ');
-}
-
-// Checks shared by the Review step and the preview pane.
+// Checks shared by the Review panel and the preview pane.
 
 const CHECK_ICONS={
   ok:'<path d="M5 12l5 5 9-10"/>',
@@ -393,20 +341,6 @@ function reviewDetails(ws,errs){
       <p class="muted">Export still works with warnings, but catalog submissions with warnings fail CI.</p>`:'');
 }
 
-function stepSummary(i){
-  if(i===0) return GUIDE.base.name;
-  if(i===1){ const n=colorChanges(); return n?`${n} changed from ${GUIDE.base.name}`:`Same as ${GUIDE.base.name}`; }
-  if(i===2){
-    const parts=[ST.fontFamily?fontLabel(ST.fontFamily):'App default font'];
-    TOUCHES.forEach(([k,name])=>{ if(k==='textGlow'?(ST.textGlow||[]).length:ST[k]===true) parts.push(name.toLowerCase()); });
-    if(ST.navSurface&&ST.navSurface!=='solid') parts.push(ST.navSurface+' nav');
-    if(ST.card&&ST.card.focusEffect==='glow') parts.push('glow focus');
-    return shortList(parts,4);
-  }
-  if(i===3) return layoutSummary();
-  return 'Name, ID, checks, then export';
-}
-
 function seg(group,label,items,cur,handler){
   return `<div class="seg" role="group" aria-label="${esc(label)}" data-seg="${group}">${items.map(([v,l])=>
     `<button type="button" data-v="${esc(v)}" aria-pressed="${v===cur}" onclick="${handler}('${v}')">${esc(l)}</button>`).join('')}</div>`;
@@ -428,8 +362,7 @@ function colorsBody(){
 }
 
 function lookBody(){
-  const body=ST.bodyFontFamily;
-  const bodyOpts=BODY_FONTS.map(([v,l])=>`<option value="${esc(JSON.stringify(v))}">${esc(l)}</option>`).join('');
+  const bodyOpts=FONTS.map(([v,l])=>`<option value="${esc(JSON.stringify(v))}">${esc(l)}</option>`).join('');
   return `
     <fieldset class="fs">
       <legend>Title font</legend>
@@ -468,18 +401,17 @@ function lookBody(){
 }
 
 function layoutBody(){
-  const scopes=LAYOUT_SCOPES.map(s=>[s,SCOPE_LABELS[s]]);
   return `
-    <div class="inline"><span class="lbl" id="gd-scope">Applies to</span>${seg('scope','Applies to',scopes,guidedScope,'onGuidedScope')}</div>
-    <p class="muted">A device applies All devices first, then its own picks. Picks change looks only.</p>
+    <div class="inline"><span class="lbl" id="gd-scope">Applies to</span>${seg('scope','Applies to',Object.entries(SCOPE_LABELS),editScope,'arSetScope')}</div>
+    <p class="muted">A device takes Global's picks first, then its own. Picks change looks only, and apply only when a viewer picks the theme and says yes.</p>
     <div class="layout-grid">${Object.entries(LAYOUT_KEYS).map(([k,vals])=>`
       <label class="field"><span class="lbl">${esc(keyLabel(k))}</span>
-        <select data-key="${k}" data-spath="layout.${guidedScope}.${k}" onchange="onSel(this)">
-          <option value="">Leave it to the viewer</option>
+        <select data-key="${k}" data-spath="layout.${editScope}.${k}" onchange="onSel(this)">
+          <option value="">${editScope==='global'?'Leave it to the viewer':'Same as Global'}</option>
           ${vals.map(v=>`<option value="${esc(JSON.stringify(v))}">${esc(valueLabel(v,k))}</option>`).join('')}
         </select>${LAYOUT_NOTES[k]?`<span class="muted">${esc(LAYOUT_NOTES[k])}</span>`:''}</label>`).join('')}</div>
-    ${layoutExtras(guidedScope).map(t=>`<p class="muted">${t}</p>`).join('')}
-    ${screenPicker(guidedScope)}`;
+    ${layoutExtras(editScope).map(t=>`<p class="muted">${t}</p>`).join('')}
+    <p class="muted">The details page, a person's page and Home's media bar can be laid out piece by piece under <button type="button" class="linkbtn" onclick="setMode('arrange')">Arrange</button>.</p>`;
 }
 
 function reviewBody(){
@@ -493,83 +425,37 @@ function reviewBody(){
     </div>
     <div class="sub-h">Checks</div>
     <ul class="checks" id="reviewChecks"></ul>
-    <div id="reviewDetails"></div>`;
+    <div id="reviewDetails"></div>
+    <p class="muted">Export limits: blur 0 to 64, spread -32 to 32, glow offsets -500 to 500, border width 0 to 16, corner radius 0 to 9999, text glow spread 0, at least 1 placeholder color, and 256 KiB per file. IDs are lowercase, and the built-in IDs are reserved.</p>
+    <div><button type="button" class="btn btn-p" onclick="doExport()">Export JSON</button></div>`;
 }
 
-function stepBody(i){
-  if(i===0) return '<div id="baseChips"></div>';
-  if(i===1) return colorsBody();
-  if(i===2) return lookBody();
-  if(i===3) return layoutBody();
-  return reviewBody();
+function partHead(part,title,intro){
+  const reset=part==='styles'?`Clear ${SCOPE_LABELS[editScope]}'s picks`:`Reset to ${GUIDE.base.name}`;
+  return `<div class="panel-head"><div><h2>${esc(title)}</h2><p class="muted">${esc(intro)}</p></div>
+    ${part?`<button type="button" class="btn btn-s small" onclick="resetPart('${part}')">${esc(reset)}</button>`:''}</div>`;
 }
 
-function compactRow(i){
-  if(i===0) return '<div id="baseChips" class="compact"></div>';
-  if(i===1) return `<div class="chips compact" role="group" aria-label="Main colors">${GUIDED_COLORS.map((g,c)=>
-    `<button type="button" class="color-chip" data-chip="${c}" onclick="openStep(1,${c})"><span class="mini-well" aria-hidden="true"></span>${esc(g.name)}</button>`).join('')}</div>`;
-  return '';
-}
-
+// Fills each panel. The token lists sit in their own hosts below, so drawing these again leaves them alone.
 function renderGuided(){
-  const host=document.getElementById('steps');
-  if(!host||view!=='guided') return;
-  host.innerHTML=STEPS.map((s,i)=>{
-    const done=GUIDE.done.includes(i);
-    if(i===GUIDE.step){
-      const last=i===STEPS.length-1;
-      return `<li class="step open" aria-current="step">
-        <div class="step-row"><span class="step-num on" aria-hidden="true">${i+1}</span>
-          <div class="grow"><h2 class="step-title big">${esc(s.title)}</h2><p class="step-intro">${esc(s.intro)}</p></div>
-          <span class="muted">Step ${i+1} of ${STEPS.length}</span></div>
-        <div class="step-body">${stepBody(i)}</div>
-        <div class="step-nav">
-          ${i?`<button type="button" class="btn btn-s" onclick="openStep(${i-1})">Back to ${esc(STEPS[i-1].title==='Start from a base'?'Base':STEPS[i-1].title)}</button>`:'<span></span>'}
-          ${last?'<button type="button" class="btn btn-p" onclick="doExport()">Export JSON</button>'
-            :`<button type="button" class="btn btn-p" onclick="openStep(${i+1})">Next: ${esc(s.next)}</button>`}
-        </div></li>`;
-    }
-    return `<li class="step${done?' done':''}">
-      <h2 class="step-h"><button type="button" class="step-head" onclick="openStep(${i})">
-        <span class="step-num${done?' ok':''}" aria-hidden="true">${done?checkIcon('ok'):i+1}</span>
-        <span class="step-title">${esc(s.title)}${done?'<span class="sr">, done</span>':''}</span>
-        <span class="step-sum" data-sum="${i}"></span></button></h2>
-      ${done?compactRow(i):''}</li>`;
-  }).join('');
-  if(GUIDE.step===0){ loadCatalog(); }
+  const fill=(id,html)=>{ const el=document.getElementById(id); if(el) el.innerHTML=html; };
+  fill('gd-colors',partHead('colors','Colors','Start from a base, then pick the main colors. Colors that matched one of them follow along.')
+    +'<div id="baseChips"></div><div class="sub-h">Main colors</div>'+colorsBody());
+  fill('gd-looks',partHead('looks','Looks','Pick fonts and finishing touches. The preview updates as you go.')+lookBody());
+  fill('gd-styles',partHead('styles','Styles','Suggest styles for people who pick this theme. The app asks them before it changes anything.')+layoutBody());
+  fill('gd-review',partHead('','Review and export','Name the theme, check it over, then export it.')+reviewBody());
+  loadCatalog();
   loadBuiltIns();
   renderBaseChips();
   syncGuided();
 }
 
-function openStep(i,focusColor){
-  if(i===GUIDE.step&&focusColor==null) return;
-  if(!GUIDE.done.includes(GUIDE.step)) GUIDE.done.push(GUIDE.step);
-  GUIDE.step=Math.max(0,Math.min(STEPS.length-1,i));
-  renderGuided();
-  const open=document.querySelector('.step.open');
-  if(open&&open.scrollIntoView) open.scrollIntoView({block:'nearest'});
-  const target=focusColor!=null?document.getElementById('gc_'+focusColor):open&&open.querySelector('h2');
-  if(target){
-    if(target.tagName==='H2') target.tabIndex=-1;
-    target.focus({preventScroll:true});
-  }
-}
-
 // Updates the values shown in place, so an input that's in use keeps its focus and picker.
 function syncGuided(){
-  syncScreenPickers();
   const ws=themeWarnings(ST), errs=exportIssues();
   const checks=checksHtml(ws,errs);
   const pv=document.getElementById('previewChecks');
   if(pv) pv.innerHTML=checks;
-  if(view!=='guided') return;
-  document.querySelectorAll('[data-sum]').forEach(el=>{ el.textContent=stepSummary(Number(el.dataset.sum)); });
-  document.querySelectorAll('[data-chip]').forEach(el=>{
-    const v=colorValue(GUIDED_COLORS[el.dataset.chip]);
-    el.querySelector('.mini-well').style.background=hex2css(v);
-    el.setAttribute('aria-label',`Edit ${GUIDED_COLORS[el.dataset.chip].name}, ${hex2rgb(v)}`);
-  });
   document.querySelectorAll('[data-color]').forEach(row=>{
     const i=Number(row.dataset.color), g=GUIDED_COLORS[i], v=colorValue(g);
     const well=row.querySelector('.color-well'), hex=row.querySelector('.hex');
@@ -599,7 +485,7 @@ function syncGuided(){
     const n=Object.keys(layoutPicks(b.dataset.v)).length;
     b.textContent=SCOPE_LABELS[b.dataset.v]+(n?` (${n})`:'');
   });
-  const cur={navSurface:ST.navSurface||'solid',focusEffect:(ST.card&&ST.card.focusEffect)||'ring',scope:guidedScope};
+  const cur={navSurface:ST.navSurface||'solid',focusEffect:(ST.card&&ST.card.focusEffect)||'ring',scope:editScope};
   document.querySelectorAll('[data-seg]').forEach(g=>{
     if(!(g.dataset.seg in cur)) return;
     g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===cur[g.dataset.seg])));
@@ -611,7 +497,8 @@ function syncGuided(){
     document.getElementById('gd-scale-out').textContent=set?ST.card.focusScale.toFixed(2)+'x':'Default';
     document.getElementById('gd-scale-reset').hidden=!set;
   }
-  document.querySelectorAll('#steps select[data-spath]').forEach(el=>{ if(document.activeElement!==el) setSelect(el,rpath(el.dataset.spath)); });
+  // The token lists' selects too, since those lists only sync while they show.
+  document.querySelectorAll('select[data-spath]').forEach(el=>{ if(document.activeElement!==el) setSelect(el,rpath(el.dataset.spath)); });
   syncMeta(document.activeElement);
   const idMsg=document.getElementById('gd-id-msg');
   if(idMsg) idMsg.textContent=idProblem();

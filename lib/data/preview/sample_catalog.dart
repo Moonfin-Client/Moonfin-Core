@@ -29,6 +29,22 @@ class SampleCatalog implements OfflineCatalog {
       _entries.add(entry);
       _byId[entry.id] = entry;
     }
+    // The credits name people the file has no items for. Each gets an item
+    // with only a name, so a person's page opens, and stays out of [entries]
+    // so no row, search or library lists them.
+    for (final item in items) {
+      for (final credit in (item['People'] as List?) ?? const []) {
+        if (credit case {'Id': final String id, 'Name': final String name}
+            when !_byId.containsKey(id)) {
+          _byId[id] = _entryFor({
+            'Id': id,
+            'Name': name,
+            'Type': 'Person',
+            'ServerId': sampleServerId,
+          }, 0);
+        }
+      }
+    }
   }
 
   /// Reads [url] and resolves its image paths against the folder it sits in.
