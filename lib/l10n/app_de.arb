@@ -21025,5 +21025,13 @@
     "notificationChannelRecordings": "Aufnahmen",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "mediaBarOverlayColor": "Überlagerungsfarbe",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "mediaBarOverlayOpacity": "Deckkraft der Überlagerung",
+    "@mediaBarOverlayOpacity": {
+        "description": "Media bar setting for how strong the overlay color is"
     }
 }
