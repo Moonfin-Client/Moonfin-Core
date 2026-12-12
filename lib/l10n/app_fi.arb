@@ -11346,7 +11346,7 @@
             }
         }
     },
-    "transcodeBitrateHint": "Vinkki: Nosta ”Maksimibittinopeus” -arvoa Toisto-asetuksissa, jotta suoratoisto on mahdollista.",
+    "transcodeBitrateHint": "Vinkki: Nosta ”Suurin suoratoistobittinopeus” arvoa Toisto-asetuksissa, jotta suoratoisto on mahdollista.",
     "transcodeResolutionHint": "Vinkki: Nosta toistomäärityksissä ”Maksimiresoluutio”-arvoa, jotta suoratoisto on mahdollista.",
     "transcodeVideoRangeNotSupported": "Tämä näyttö ei tue videon dynaamista aluetta (esim. Dolby Vision / HDR).",
     "transcodeDolbyVisionProfile7ElDisabled": "Dolby Vision Profile 7 - tehostuskerros suoratoistossa on pois käytöstä.",
@@ -21455,5 +21455,33 @@
     "mediaBarOverlayOpacity": "Peittokuvan läpinäkyvyys",
     "@mediaBarOverlayOpacity": {
         "description": "Media bar setting for how strong the overlay color is"
+    },
+    "transcodeServerBitrateExceededWithValues": "Tiedoston bittinopeus ({fileBitrate}) ylittää palvelimella asetetun suoratoistorajan ({maxBitrate}).",
+    "@transcodeServerBitrateExceededWithValues": {
+        "description": "Reason a file can't direct play: its bitrate is above the server's own limit",
+        "placeholders": {
+            "fileBitrate": {
+                "type": "String"
+            },
+            "maxBitrate": {
+                "type": "String"
+            }
+        }
+    },
+    "playbackInfoNoteTranscodeVideoBitrate": "Palvelin muuntaa videon, jotta se pysyy suoratoistorajan alapuolella.",
+    "@playbackInfoNoteTranscodeVideoBitrate": {
+        "description": "Playback information note under the play method when only the video is transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeAudioBitrate": "Palvelin muuntaa äänen, jotta se pysyy suoratoistorajan alapuolella.",
+    "@playbackInfoNoteTranscodeAudioBitrate": {
+        "description": "Playback information note under the play method when only the audio is transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeBothBitrate": "Palvelin muuntaa videon ja äänen, jotta ne mahtuvat suoratoistorajaan.",
+    "@playbackInfoNoteTranscodeBothBitrate": {
+        "description": "Playback information note under the play method when the video and the audio are transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeUnknownBitrate": "Palvelin muuntaa tämän tiedoston, jotta se mahtuu suoratoistorajaan.",
+    "@playbackInfoNoteTranscodeUnknownBitrate": {
+        "description": "Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted"
     }
 }
