@@ -301,6 +301,7 @@ class SampleLiveTvApi extends NoLiveTvApi {
     String? fields,
     bool? enableTotalRecordCount,
     String? userId,
+    bool? addCurrentProgram,
   }) async {
     final start = startIndex ?? 0;
     final all = _catalog.channels;

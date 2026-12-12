@@ -191,6 +191,7 @@ class RowDataSource {
   Future<HomeRow> loadFavoritesChannels(String serverId) async {
     final response = await _client.liveTvApi.getChannels(
       fields: 'ImageTags,UserData',
+      addCurrentProgram: false,
     );
     final pairs = <(GuideChannel, AggregatedItem)>[];
     for (final item in _parseItems(response, serverId)) {

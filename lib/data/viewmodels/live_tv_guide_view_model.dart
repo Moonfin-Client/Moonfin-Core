@@ -1000,6 +1000,9 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       fields: 'ImageTags,UserData',
       enableTotalRecordCount: false,
       userId: _client.userId,
+      // The guide fetches programs itself, so the server need not look up
+      // the airing program of every channel.
+      addCurrentProgram: false,
     );
     // A user switch while this was out would publish the old user's favorites.
     if (_disposed ||
