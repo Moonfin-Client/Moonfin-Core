@@ -164,6 +164,7 @@ GameDetail _gameDetail({
   String? userCoreOverride,
   String? userBackendOverride,
   String? coreCompatibilityReason,
+  GameStreamOffer? stream,
 }) => GameDetail(
   id: id,
   title: title,
@@ -179,6 +180,7 @@ GameDetail _gameDetail({
   userCoreOverride: userCoreOverride,
   userBackendOverride: userBackendOverride,
   coreCompatibilityReason: coreCompatibilityReason,
+  stream: stream,
 );
 
 /// Stubs `setGameBackendOverride` to succeed with the detail already
@@ -439,6 +441,186 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     },
   );
+
+  testWidgets('a RomM game that streams offers RomM in the player picker', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(1600, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _registerInstalledCores(const []);
+    final psx = _gameDetail(
+      title: 'Vagrant Story',
+      system: 'PlayStation',
+      core: 'psx',
+      fileName: 'Vagrant Story.chd',
+      supportsBackendOverrides: true,
+      stream: const GameStreamOffer(label: 'DuckStation'),
+    );
+    when(() => gamesApi.getGame('library', 'game')).thenAnswer((_) async => psx);
+    when(
+      () => gamesApi.setGameBackendOverride('library', 'game', backend: 'stream'),
+    ).thenAnswer(
+      (_) async => _gameDetail(
+        title: 'Vagrant Story',
+        system: 'PlayStation',
+        core: 'psx',
+        supportsBackendOverrides: true,
+        userBackendOverride: 'stream',
+        stream: const GameStreamOffer(label: 'DuckStation'),
+      ),
+    );
+
+    await pumpDetailScreen(tester);
+    await openPlayerPicker(tester);
+
+    final dialog = find.byType(AlertDialog);
+    expect(
+      find.descendant(of: dialog, matching: find.text('Stream from RomM')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(of: dialog, matching: find.text('DuckStation')),
+    );
+    await tester.pumpAndSettle();
+
+    verify(
+      () => gamesApi.setGameBackendOverride('library', 'game', backend: 'stream'),
+    ).called(1);
+    verifyNever(
+      () => gamesApi.setGameCoreOverride(any(), any(), core: any(named: 'core')),
+    );
+    // The player button says it streams rather than naming EmulatorJS.
+    final player = find.byKey(const ValueKey('gameDetailPlayer'));
+    expect(
+      find.descendant(of: player, matching: find.text('Streaming')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: player, matching: find.text('EmulatorJS')),
+      findsNothing,
+    );
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a stream-only game defaults to streaming, not EmulatorJS', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(1600, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _registerInstalledCores(const []);
+    when(() => gamesApi.getGame('library', 'game')).thenAnswer(
+      (_) async => _gameDetail(
+        title: 'Tears of the Kingdom',
+        system: 'Switch',
+        core: '',
+        fileName: 'zelda.nsp',
+        supportsBackendOverrides: true,
+        stream: const GameStreamOffer(label: 'Eden'),
+      ),
+    );
+
+    await pumpDetailScreen(tester);
+
+    // There is no native core and EmulatorJS has none for Switch, so the only
+    // player is the RomM stream.
+    expect(find.text('Streaming'), findsOneWidget);
+    expect(find.text('Eden'), findsOneWidget);
+    expect(find.text('EmulatorJS'), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a stream with progress in RomM offers Continue, not a fresh start',
+      (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(1600, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _registerInstalledCores(const []);
+    when(() => gamesApi.getGame('library', 'game')).thenAnswer(
+      (_) async => _gameDetail(
+        title: 'Vagrant Story',
+        system: 'PlayStation',
+        core: 'psx',
+        fileName: 'Vagrant Story.chd',
+        supportsBackendOverrides: true,
+        userBackendOverride: 'stream',
+        stream: const GameStreamOffer(label: 'DuckStation', hasSave: true),
+      ),
+    );
+
+    await pumpDetailScreen(tester);
+    await tester.pumpAndSettle();
+
+    // The stream's saves live in RomM, so the page must not ask the plugin's
+    // save store (this game has no core to key one with).
+    verifyNever(() => gamesApi.getSave(any()));
+    expect(find.text('Continue'), findsOneWidget);
+    expect(find.text('Save found. Continue picks up from it.'), findsOneWidget);
+    expect(find.text('Start fresh'), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a stream with no progress in RomM offers a plain Play', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(1600, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _registerInstalledCores(const []);
+    when(() => gamesApi.getGame('library', 'game')).thenAnswer(
+      (_) async => _gameDetail(
+        title: 'Vagrant Story',
+        system: 'PlayStation',
+        core: 'psx',
+        fileName: 'Vagrant Story.chd',
+        supportsBackendOverrides: true,
+        userBackendOverride: 'stream',
+        stream: const GameStreamOffer(label: 'DuckStation'),
+      ),
+    );
+
+    await pumpDetailScreen(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Play'), findsOneWidget);
+    expect(find.text('Continue'), findsNothing);
+    expect(find.text('Start fresh'), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a RomM link from before streaming asks to link again', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(1600, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _registerInstalledCores(const []);
+    when(() => gamesApi.getGame('library', 'game')).thenAnswer(
+      (_) async => _gameDetail(
+        system: 'PlayStation',
+        core: 'psx',
+        supportsBackendOverrides: true,
+        stream: const GameStreamOffer(needsRelink: true),
+      ),
+    );
+
+    await pumpDetailScreen(tester);
+    await openPlayerPicker(tester);
+
+    expect(find.text('Link RomM to stream this game'), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
 
   testWidgets('Down from the app bar focuses the primary play action', (
     tester,

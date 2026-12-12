@@ -27,6 +27,22 @@ class MoonbaseGamesApi implements GamesApi {
     this._serverType,
   );
 
+  /// Whether this client plays RomM streams. The app sets it once at startup.
+  /// The library calls then send `canStream=true`, and the server lists RomM's
+  /// stream-only platforms, whose games have no core and only play as a
+  /// stream. Without it the server leaves them out, so a client that can't
+  /// stream never lists a game it can't start.
+  static bool playsStreams = false;
+
+  /// [query] plus `canStream` when this client plays streams, or null when
+  /// that leaves nothing to send.
+  static Map<String, dynamic>? _withStreamQuery([
+    Map<String, dynamic> query = const {},
+  ]) {
+    final all = {...query, if (playsStreams) 'canStream': 'true'};
+    return all.isEmpty ? null : all;
+  }
+
   String get _base => _baseUrlProvider().replaceAll(RegExp(r'/+$'), '');
 
   String get _apiKeyQuery {
@@ -48,6 +64,7 @@ class MoonbaseGamesApi implements GamesApi {
   Future<List<GameSystem>> getSystems(String libraryId) async {
     final response = await _dio.get(
       '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Systems',
+      queryParameters: _withStreamQuery(),
     );
     return _asList(
       response.data,
@@ -165,8 +182,9 @@ class MoonbaseGamesApi implements GamesApi {
   Future<List<GameSummary>> getGames(String libraryId, {String? system}) async {
     final response = await _dio.get(
       '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Games',
-      queryParameters:
-          (system != null && system.isNotEmpty) ? {'system': system} : null,
+      queryParameters: _withStreamQuery({
+        if (system != null && system.isNotEmpty) 'system': system,
+      }),
     );
     return _asList(
       response.data,
@@ -181,7 +199,10 @@ class MoonbaseGamesApi implements GamesApi {
   }) async {
     final response = await _dio.get(
       '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Recent',
-      queryParameters: {'sort': released ? 'released' : 'added', 'limit': limit},
+      queryParameters: _withStreamQuery({
+        'sort': released ? 'released' : 'added',
+        'limit': limit,
+      }),
     );
     return _asList(
       response.data,
@@ -192,6 +213,7 @@ class MoonbaseGamesApi implements GamesApi {
   Future<GameDetail?> getGame(String libraryId, String gameId) async {
     final response = await _dio.get(
       '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Games/${Uri.encodeComponent(gameId)}',
+      queryParameters: _withStreamQuery(),
     );
     final data = response.data;
     if (data is Map) {
@@ -395,6 +417,81 @@ class MoonbaseGamesApi implements GamesApi {
     } on DioException catch (error) {
       if (error.response?.statusCode == 404) return RommAccount.unavailable;
       rethrow;
+    }
+  }
+
+  @override
+  Future<GameStreamSession> startStream(String libraryId, String gameId) =>
+      _streamCall(
+        () => _dio.post(_streamPath(libraryId, gameId)),
+        (json) {
+          final session = GameStreamSession.fromJson(json);
+          // Without an id the session can't be polled or ended: refuse it
+          // rather than hold a container nothing can release.
+          if (session.sessionId.isEmpty) {
+            throw const GameStreamException('unavailable');
+          }
+          return session;
+        },
+      );
+
+  @override
+  Future<GameStreamState> streamState(
+    String libraryId,
+    String gameId,
+    String sessionId,
+  ) => _streamCall(
+    () => _dio.get(_streamPath(libraryId, gameId, sessionId)),
+    GameStreamState.fromJson,
+  );
+
+  @override
+  Future<GameStreamState> heartbeatStream(
+    String libraryId,
+    String gameId,
+    String sessionId,
+  ) => _streamCall(
+    () => _dio.post('${_streamPath(libraryId, gameId, sessionId)}/Heartbeat'),
+    GameStreamState.fromJson,
+  );
+
+  @override
+  Future<void> endStream(String libraryId, String gameId, String sessionId) =>
+      _streamCall(
+        () => _dio.delete(_streamPath(libraryId, gameId, sessionId)),
+        (_) {},
+      );
+
+  String _streamPath(String libraryId, String gameId, [String? sessionId]) =>
+      '/Moonfin/Games/${Uri.encodeComponent(libraryId)}/Games/${Uri.encodeComponent(gameId)}/Stream'
+      '${sessionId == null ? '' : '/${Uri.encodeComponent(sessionId)}'}';
+
+  /// Turns the plugin's `{error, romName}` answers into [GameStreamException].
+  /// A plugin without streaming answers 404 with no body.
+  Future<T> _streamCall<T>(
+    Future<Response> Function() send,
+    T Function(Map<String, dynamic>) parse,
+  ) async {
+    try {
+      final data = (await send()).data;
+      return parse(data is Map ? data.cast<String, dynamic>() : const {});
+    } on DioException catch (error) {
+      final body = error.response?.data;
+      if (body is Map && body['error'] is String) {
+        throw GameStreamException(
+          body['error'] as String,
+          romName: body['romName'] as String?,
+        );
+      }
+      // A request the caller cancelled isn't a failure to report.
+      if (error.type == DioExceptionType.cancel) rethrow;
+      final status = error.response?.statusCode;
+      // No answer, or one the server or a proxy couldn't give right now:
+      // worth asking again. Anything else is a refusal that stands.
+      if (status == null || status == 429 || status >= 500) {
+        throw const GameStreamException('unreachable');
+      }
+      throw const GameStreamException('unavailable');
     }
   }
 
