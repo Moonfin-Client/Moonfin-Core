@@ -51,6 +51,11 @@ void main() {
     await store.init();
     prefs = UserPreferences(store);
     await prefs.set(UserPreferences.mediaBarAutoAdvance, false);
+    // Its default depends on the layout when it's first read, so it's set.
+    await prefs.set(
+      UserPreferences.mediaBarMode,
+      UserPreferences.mediaBarModeMoonfin,
+    );
     PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
     final manager = PlaybackManager();
     GetIt.instance

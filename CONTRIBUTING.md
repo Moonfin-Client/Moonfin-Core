@@ -24,7 +24,7 @@ Every Android command takes a `--flavor`, and the per-platform build commands ar
 ## Making changes
 
 - Match the surrounding code. Follow what the file you are in already does rather than introducing a new pattern.
-- `flutter analyze` must come back clean and `flutter test` must pass. CI runs both as "Checks" and tells you within about 15 minutes if they don't, but it is faster to find out locally.
+- `flutter analyze` must come back clean and `flutter test` must pass. CI runs both as "Checks" and tells you within about 15 minutes if they don't, but it's faster to find out locally. `scripts/ci/bundle_tests.py` runs the suite the way CI does, with the test files in bundles so the app compiles once per bundle rather than once per file, which takes a few minutes. Give it test files to run just those.
 - Test on at least one real target and say which one in the pull request. Code under `lib/` is shared, so think about how your change behaves with touch, a pointer and a D-pad even if you can only test one of them.
 - Keep each pull request to one change. A fix and an unrelated refactor are two pull requests.
 - Don't edit the translation files under `lib/l10n/` by hand. Weblate owns them and will overwrite your edits on its next sync. New English strings go in `lib/l10n/app_en.arb`, and translations happen at [translate.moonfin.io](https://translate.moonfin.io/engage/moonfin-core/).

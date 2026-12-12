@@ -64,13 +64,15 @@ WEB_ONLY = re.compile(r"""^\s*import\s+['"](dart:js_interop|dart:html|dart:js|da
 MAIN = re.compile(r'^\s*(?:Future<void>|void)\s+main\s*\(', re.M)
 # Test files that can't share a process with others: one that sets up its own
 # binding, since a process has one, one with a library annotation such as
-# @TestOn or @Tags, which a bundle would drop, and one with an async main(),
-# since a group body may not be async.
+# @TestOn or @Tags, which a bundle would drop, one with an async main(),
+# since a group body may not be async, and one that says so with a line
+# starting "// Needs its own test process".
 OWN_BINDING = re.compile(r'\b[A-Za-z]+Binding\.ensureInitialized\(\)')
 TEST_BINDING = re.compile(r'^\s*(?:TestWidgetsFlutterBinding|AutomatedTestWidgetsFlutterBinding)'
                           r'\.ensureInitialized', re.M)
 LIBRARY_ANNOTATION = re.compile(r'^@(?:TestOn|Tags|Skip|Timeout|OnPlatform)\b', re.M)
 ASYNC_MAIN = re.compile(r'^\s*(?:Future<void>\s+main\s*\(|(?:void\s+)?main\s*\([^)]*\)\s*async\b)', re.M)
+OWN_PROCESS_MARK = re.compile(r'^// Needs its own test process\b', re.M)
 
 
 def read(root, path):
@@ -271,7 +273,8 @@ def own_tests_stage(root, runner, tests, lib_files, packages):
 
 def needs_own_process(text):
     return bool((OWN_BINDING.search(text) and not TEST_BINDING.search(text))
-                or LIBRARY_ANNOTATION.search(text) or ASYNC_MAIN.search(text))
+                or LIBRARY_ANNOTATION.search(text) or ASYNC_MAIN.search(text)
+                or OWN_PROCESS_MARK.search(text))
 
 
 def write_bundle(root, path, files):
@@ -295,7 +298,9 @@ def suite_stage(root, runner, skip, lib_files, packages):
     app_tests = sorted(
         os.path.relpath(p, root).replace(os.sep, '/')
         for p in glob.glob(os.path.join(root, 'test', '**', '*_test.dart'), recursive=True)
-        if not os.path.basename(p).startswith(GENERATED_PREFIX))
+        if not os.path.basename(p).startswith(GENERATED_PREFIX)
+        # scripts/ci/bundle_tests.py's bundles, if a run left them behind.
+        and not os.path.relpath(p, root).replace(os.sep, '/').startswith('test/_bundles/'))
     app_tests = [t for t in app_tests if t not in skip]
     solo = [t for t in app_tests if needs_own_process(read(root, t))]
     bundled = [t for t in app_tests if t not in solo]

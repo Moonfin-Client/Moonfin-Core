@@ -64,6 +64,7 @@ void main() {
 
   tearDown(() {
     PlatformDetection.setAudioCapabilities(null);
+    PlatformDetection.setTvMode(false);
     AudioCapabilityProbe.resetForTesting();
     debugDefaultTargetPlatformOverride = null;
   });

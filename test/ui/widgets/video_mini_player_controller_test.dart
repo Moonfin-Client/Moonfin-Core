@@ -46,6 +46,8 @@ Route<dynamic> _route(String name) => PageRouteBuilder<void>(
   pageBuilder: (_, a, b) => const SizedBox.shrink(),
 );
 
+// Needs its own test process: VideoMiniPlayerController.instance only
+// listens for player routes when it's first built in a desktop layout.
 void main() {
   final linux = TargetPlatformVariant.only(TargetPlatform.linux);
   final observer = PlayerRouteObserver.instance;

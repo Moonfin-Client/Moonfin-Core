@@ -143,3 +143,6 @@ web/drift_worker.js.map
 # Tizen build output. Tizen was removed upstream; these are generated
 # NuGet/MSBuild artifacts.
 tizen/obj/
+
+# Test bundles written by scripts/ci/bundle_tests.py
+/test/_bundles/

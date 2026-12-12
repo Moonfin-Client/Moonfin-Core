@@ -59,6 +59,11 @@ void main() {
     await prefs.set(UserPreferences.mediaBarAutoAdvance, true);
     await prefs.set(UserPreferences.mediaBarIntervalMs, 5000);
     await prefs.set(UserPreferences.mediaBarTrailerPreview, false);
+    // Its default depends on the layout when it's first read, so it's set.
+    await prefs.set(
+      UserPreferences.mediaBarMode,
+      UserPreferences.mediaBarModeMoonfin,
+    );
     PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
     appRouter.routerDelegate.currentConfiguration = appRouter.configuration
         .findMatch(Uri.parse(Destinations.home));
