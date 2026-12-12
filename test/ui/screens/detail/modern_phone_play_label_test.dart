@@ -210,14 +210,15 @@ void main() {
 
   // The revealed tiles share the collapsed row's columns, so a short last line
   // lines up under them instead of spreading its few tiles to both edges.
-  testWidgets('a short revealed line keeps the columns above it', (
-    tester,
+  Future<void> expectRevealedColumns(
+    WidgetTester tester,
+    int maxVisible,
   ) async {
     tester.view.physicalSize = const Size(393 * 3, 852 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
-    await pumpButtons(tester, fullWidthPrimary: true, maxVisible: 3);
+    await pumpButtons(tester, fullWidthPrimary: true, maxVisible: maxVisible);
     await tester.tap(find.byIcon(Icons.expand_more));
     await tester.pumpAndSettle();
 
@@ -238,14 +239,30 @@ void main() {
     final lines = (rows.keys.toList()..sort()).map((k) => rows[k]!).toList();
     final columns = lines.first..sort();
     expect(lines.length, greaterThan(1));
-    // The case under test: some revealed line is shorter than the first.
-    expect(lines.skip(1).any((l) => l.length < columns.length), isTrue);
     for (final line in lines.skip(1)) {
+      // No revealed line may hold more tiles than the row above has columns.
+      expect(line.length, lessThanOrEqualTo(columns.length));
       line.sort();
       for (var i = 0; i < line.length; i++) {
         expect(line[i], moreOrLessEquals(columns[i]));
       }
     }
+    // The case under test: some revealed line is shorter than the first.
+    expect(lines.skip(1).any((l) => l.length < columns.length), isTrue);
+  }
+
+  testWidgets('a short revealed line keeps the columns above it', (
+    tester,
+  ) async {
+    await expectRevealedColumns(tester, 3);
+  });
+
+  // With one circle visible, the row above has two columns but a revealed line
+  // has room for five tiles: the revealed lines still break at two.
+  testWidgets('revealed lines break at the columns above, not the width', (
+    tester,
+  ) async {
+    await expectRevealedColumns(tester, 2);
   });
 
   // OK on a remote mustn't press an invisible Play, and Play still gets the
