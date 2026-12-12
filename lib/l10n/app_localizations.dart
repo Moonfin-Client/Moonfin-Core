@@ -8818,6 +8818,18 @@ abstract class AppLocalizations {
   /// **'Navbar Color'**
   String get navbarColor;
 
+  /// Media bar setting for the color the bar tints its info card and wash with
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay Color'**
+  String get mediaBarOverlayColor;
+
+  /// Media bar setting for how strong the overlay color is
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay Opacity'**
+  String get mediaBarOverlayOpacity;
+
   /// Color: gray
   ///
   /// In en, this message translates to:
@@ -11638,12 +11650,6 @@ abstract class AppLocalizations {
   /// **'Crew'**
   String get crewSection;
 
-  /// Person age display
-  ///
-  /// In en, this message translates to:
-  /// **'age {age}'**
-  String ageValue(int age);
-
   /// Shown when request list is empty
   ///
   /// In en, this message translates to:
@@ -11812,12 +11818,6 @@ abstract class AppLocalizations {
   /// **'Request Collection'**
   String get requestCollection;
 
-  /// Collection header summary line
-  ///
-  /// In en, this message translates to:
-  /// **'{total} movies · {available} available'**
-  String collectionMoviesSummary(int total, int available);
-
   /// Submit button on the collection request sheet
   ///
   /// In en, this message translates to:
@@ -11841,12 +11841,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Requested {ok} of {total} movies'**
   String requestedMoviesPartial(int ok, int total);
-
-  /// Shown instead of the request button when nothing is requestable
-  ///
-  /// In en, this message translates to:
-  /// **'All movies are already available or requested'**
-  String get collectionAllRequested;
 
   /// Button on the seerr detail screen to report a media issue
   ///
@@ -20914,11 +20908,191 @@ abstract class AppLocalizations {
   /// **'Enter your PIN to restore the full app'**
   String get kidsModeExitSubtitle;
 
+  /// Shown when Exit Kids Mode is picked but no PIN was ever saved on this device
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.'**
+  String get kidsModeNoPin;
+
+  /// Kids Mode Home tile and the title of its screen, which shows every allowed show as a big round picture. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'My Shows'**
+  String get kidsShowsTitle;
+
+  /// Kids Mode button that starts voice search. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Say it'**
+  String get kidsShowsSayIt;
+
+  /// Kids Mode button that opens a big A to Z letter pad for spelling the name of a show or movie. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Spell it'**
+  String get kidsShowsSpellIt;
+
+  /// Shown on the Kids Mode My Shows screen when there are no shows to show
+  ///
+  /// In en, this message translates to:
+  /// **'No shows here yet'**
+  String get kidsShowsEmpty;
+
+  /// Hint in the empty box above the Kids Mode letter pad, before any letter is picked. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a letter'**
+  String get kidsSpellPickLetter;
+
+  /// Shown on the Kids Mode letter pad when no show or movie matches the picked letters. {letters} is what the child spelled, like BXQ. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing called “{letters}”'**
+  String kidsSpellNoMatch(String letters);
+
+  /// Shown under the no-match line on the Kids Mode letter pad, above a few favorite shows. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Try another letter, or pick one of these'**
+  String get kidsSpellTryAnother;
+
+  /// Kids Mode Home tile and the title of its screen, which shows every allowed movie as a big round picture. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'My Movies'**
+  String get kidsMoviesTitle;
+
+  /// Shown on the Kids Mode My Movies screen when there are no movies to show
+  ///
+  /// In en, this message translates to:
+  /// **'No movies here yet'**
+  String get kidsMoviesEmpty;
+
+  /// Kids Mode Home tile and the title of its screen, which shows the retro games the child may play. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'My Games'**
+  String get kidsGamesTitle;
+
+  /// Shown on the Kids Mode My Games screen when there are no games to show
+  ///
+  /// In en, this message translates to:
+  /// **'No games here yet'**
+  String get kidsGamesEmpty;
+
+  /// Greeting at the top of Kids Mode Home. {name} is the profile's name. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {name}!'**
+  String kidsHomeGreeting(String name);
+
+  /// Kids Mode entry that asks grown-ups to turn Kids Mode off. {names} is a list of titles like Mom or Dad. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Ask {names}'**
+  String kidsModeAsk(String names);
+
+  /// Explanation under the Ask entry in Kids Mode
+  ///
+  /// In en, this message translates to:
+  /// **'Sends them a message to turn off Kids Mode'**
+  String get kidsModeAskSubtitle;
+
+  /// Joins the last grown-up title onto the list in Ask Mom or Dad. {first} is one title or a comma separated list of them, {last} is the final title
+  ///
+  /// In en, this message translates to:
+  /// **'{first} or {last}'**
+  String kidsModeAskOr(String first, String last);
+
+  /// Shown while Kids Mode waits on a grown-up's answer. {names} is a list of titles like Mom or Dad. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {names} to answer'**
+  String kidsModeAskWaiting(String names);
+
+  /// Shown when a grown-up approves leaving Kids Mode. {title} is what the child calls them, like Mom. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'{title} said yes'**
+  String kidsModeAskYes(String title);
+
+  /// Shown when a grown-up denies leaving Kids Mode. {title} is what the child calls them, like Dad. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'{title} said not now'**
+  String kidsModeAskNo(String title);
+
+  /// Shown when an ask to leave Kids Mode ran out without an answer. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody answered. You can ask again later.'**
+  String get kidsModeAskEnded;
+
+  /// Shown when the ask to leave Kids Mode couldn't reach the server. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'The message didn\'t go through. Try again.'**
+  String get kidsModeAskFailed;
+
+  /// Heading on a grown-up's device when a child asks to leave Kids Mode. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to leave Kids Mode'**
+  String kidsAskTitle(String name);
+
+  /// Explanation on a grown-up's device under the ask to leave Kids Mode. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'Approving turns off Kids Mode on the device {name} is using.'**
+  String kidsAskBody(String name);
+
+  /// Shown on a grown-up's device after approving a child's ask. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'Kids Mode is turning off for {name}'**
+  String kidsAskApproved(String name);
+
+  /// Shown on a grown-up's device after denying a child's ask. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'Kids Mode stays on for {name}'**
+  String kidsAskDenied(String name);
+
+  /// Shown when another grown-up answered the ask first. {title} is what the child calls them, like Mom
+  ///
+  /// In en, this message translates to:
+  /// **'{title} already answered'**
+  String kidsAskAlreadyAnswered(String title);
+
+  /// Shown when a child's ask to leave Kids Mode expired or can't be found
+  ///
+  /// In en, this message translates to:
+  /// **'This ask has ended'**
+  String get kidsAskGone;
+
+  /// Shown instead of Approve and Deny when the device that opened a child's ask is itself in Kids Mode
+  ///
+  /// In en, this message translates to:
+  /// **'This device is in Kids Mode, so a grown-up has to answer on their own device.'**
+  String get kidsAskInKidsMode;
+
   /// Shown in the PIN dialog when a link asks to switch to another user while Kids Mode is on. {name} is the user being switched to
   ///
   /// In en, this message translates to:
   /// **'Enter the Kids Mode PIN to switch to {name}'**
   String kidsModePinToSwitchUser(String name);
+
+  /// Switch in the Kids Mode player that turns subtitles on and off. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Words on screen'**
+  String get kidsPlayerWords;
+
+  /// Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Almost done!'**
+  String get kidsPlayerAlmostDone;
 
   /// No description provided for @pinIncorrect.
   ///
@@ -22959,6 +23133,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore my previous layout'**
   String get themeLayoutRestore;
+
+  /// Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names
+  ///
+  /// In en, this message translates to:
+  /// **'Details Page Layout'**
+  String get themeLayoutScreens;
+
+  /// Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names
+  ///
+  /// In en, this message translates to:
+  /// **'Media Bar Layout'**
+  String get themeLayoutMediaBar;
+
+  /// Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Theme\'s Layout'**
+  String get themeScreenLayouts;
+
+  /// Subtitle of the switch on the media bar settings that lays the media bar out the way the active theme does
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} lays out the media bar its own way, in place of the mode above'**
+  String themeMediaBarLayoutSubtitle(String themeName);
+
+  /// Subtitle of the switch that lays the details page out the way the active theme does
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} lays out this page its own way, in place of the style above'**
+  String themeScreenLayoutsSubtitle(String themeName);
 
   /// No description provided for @themeEditor.
   ///
@@ -27547,7 +27751,7 @@ abstract class AppLocalizations {
   /// No description provided for @transcodeContainerBitrateExceedsLimit.
   ///
   /// In en, this message translates to:
-  /// **'File bitrate exceeds player streaming limit.'**
+  /// **'File bitrate exceeds the streaming limit.'**
   String get transcodeContainerBitrateExceedsLimit;
 
   /// No description provided for @transcodeVideoBitrateExceedsLimit.
@@ -27631,10 +27835,19 @@ abstract class AppLocalizations {
     String maxBitrate,
   );
 
+  /// Reason a file can't direct play: its bitrate is above the server's own limit
+  ///
+  /// In en, this message translates to:
+  /// **'File bitrate ({fileBitrate}) exceeds the streaming limit set on the server ({maxBitrate}).'**
+  String transcodeServerBitrateExceededWithValues(
+    String fileBitrate,
+    String maxBitrate,
+  );
+
   /// No description provided for @transcodeBitrateHint.
   ///
   /// In en, this message translates to:
-  /// **'Tip: Increase \'Maximum Bitrate\' in Playback settings to allow direct streaming.'**
+  /// **'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.'**
   String get transcodeBitrateHint;
 
   /// No description provided for @transcodeResolutionHint.
@@ -28632,6 +28845,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replace all thumbnails on Classic details page with series thumbnail'**
   String get detailUseSeriesThumbnailsSubtitle;
+
+  /// Setting title to show each episode's description, runtime and progress on the Minimalist details style
+  ///
+  /// In en, this message translates to:
+  /// **'Minimalist Episode Details'**
+  String get minimalistEpisodeDetails;
+
+  /// Description for the setting that shows episode details on the Minimalist details style's episode cards
+  ///
+  /// In en, this message translates to:
+  /// **'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.'**
+  String get minimalistEpisodeDetailsSubtitle;
 
   /// Setting title to hide media description on home screen
   ///
@@ -30758,6 +30983,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server is converting this file so this device can play it.'**
   String get playbackInfoNoteTranscodeUnknown;
+
+  /// Playback information note under the play method when only the video is transcoded and the bitrate is the only reason
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting the video to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeVideoBitrate;
+
+  /// Playback information note under the play method when only the audio is transcoded and the bitrate is the only reason
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting the audio to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeAudioBitrate;
+
+  /// Playback information note under the play method when the video and the audio are transcoded and the bitrate is the only reason
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting the video and audio to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeBothBitrate;
+
+  /// Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting this file to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeUnknownBitrate;
 
   /// Playback information note under the play method when a download plays
   ///

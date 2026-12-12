@@ -579,47 +579,47 @@ class AppLocalizationsCa extends AppLocalizations {
       'Automàtic s\'adapta al teu dispositiu. Tria Apple o Material per forçar un aspecte concret.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'Icona de l\'aplicació';
 
   @override
-  String get appIconClassic => 'Classic';
+  String get appIconClassic => 'Clàssic';
 
   @override
-  String get appIconDeepSea => 'Deep Sea';
+  String get appIconDeepSea => 'Fons marí';
 
   @override
-  String get appIconPearl => 'Pearl';
+  String get appIconPearl => 'Perla';
 
   @override
   String get appIconAurora => 'Aurora';
 
   @override
-  String get appIconDusk => 'Dusk';
+  String get appIconDusk => 'Capvespre';
 
   @override
-  String get appIconEmber => 'Ember';
+  String get appIconEmber => 'Brasa';
 
   @override
-  String get appIconLagoon => 'Lagoon';
+  String get appIconLagoon => 'Llacuna';
 
   @override
-  String get appIconGilded => 'Gilded';
+  String get appIconGilded => 'Daurat';
 
   @override
-  String get appIconNeon => 'Neon';
+  String get appIconNeon => 'Neó';
 
   @override
-  String get appIconGraphite => 'Graphite';
+  String get appIconGraphite => 'Grafit';
 
   @override
-  String get appIconBlossom => 'Blossom';
+  String get appIconBlossom => 'Flor';
 
   @override
-  String get appIconStarlight => 'Starlight';
+  String get appIconStarlight => 'Llum d\'estels';
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'Moonfin es tancarà per canviar-ne la icona. Torna a obrir-la des de la icona nova.';
 
   @override
   String get interfaceStyleAutomatic => 'Automàtic';
@@ -5057,6 +5057,12 @@ class AppLocalizationsCa extends AppLocalizations {
   String get navbarColor => 'Color de la barra de navegació';
 
   @override
+  String get mediaBarOverlayColor => 'Color de la superposició';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Opacitat de la superposició';
+
+  @override
   String get gray => 'Gris';
 
   @override
@@ -6186,57 +6192,57 @@ class AppLocalizationsCa extends AppLocalizations {
   String get seerrPushDeviceNotRegistered => 'No registrat';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => 'Notificacions';
 
   @override
   String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+      'Alertes del teu servidor, hores de silenci i historial';
 
   @override
   String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+      'Tria quines alertes de sol·licituds, incidències i biblioteques reps';
 
   @override
-  String get notificationsLibrarySection => 'Library';
+  String get notificationsLibrarySection => 'Biblioteca';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Episodis nous';
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      'Les pel·lícules sempre envien notificacions. Les sèries que veus són les que has marcat com a preferides o que has començat.';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => 'Totes les sèries';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching => 'Només les sèries que veig';
 
   @override
-  String get notificationsRecordings => 'Recordings';
+  String get notificationsRecordings => 'Enregistraments';
 
   @override
   String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+      'Quan un enregistrament que has programat acaba o falla';
 
   @override
-  String get notificationsOtherSection => 'Other';
+  String get notificationsOtherSection => 'Altres';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => 'Hores de silenci';
 
   @override
   String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+      'Reté les notificacions del telèfon i envia un resum quan s\'acaben';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Començarà';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => 'Acaba';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => 'Historial de notificacions';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6248,15 +6254,15 @@ class AppLocalizationsCa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      other: '$countString sense llegir',
+      one: '1 sense llegir',
+      zero: 'No hi ha res sense llegir',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => 'Encara no hi ha cap notificació';
 
   @override
   String testNotificationSent(num count) {
@@ -6268,10 +6274,10 @@ class AppLocalizationsCa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString dispositius',
+      one: '1 dispositiu',
     );
-    return 'Sent to $_temp0.';
+    return 'S\'ha enviat a $_temp0.';
   }
 
   @override
@@ -6284,8 +6290,9 @@ class AppLocalizationsCa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other:
+          '$countString dispositius ja no estan registrats i s\'han eliminat.',
+      one: '1 dispositiu ja no està registrat i s\'ha eliminat.',
     );
     return '$_temp0';
   }
@@ -6300,42 +6307,43 @@ class AppLocalizationsCa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: 'No s\'ha pogut contactar amb $countString dispositius.',
+      one: 'No s\'ha pogut contactar amb 1 dispositiu.',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      'S\'ha enviat la notificació dins l\'aplicació. No hi ha cap dispositiu registrat per a les notificacions push.';
 
   @override
   String get notificationChannelGeneral => 'General';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => 'Sol·licituds noves';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates =>
+      'Actualitzacions de sol·licituds';
 
   @override
-  String get notificationChannelIssues => 'Issues';
+  String get notificationChannelIssues => 'Incidències';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => 'Contingut nou';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => 'Recordatoris';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => 'Missatges del servidor';
 
   @override
-  String get notificationChannelWatchParty => 'Watch parties';
+  String get notificationChannelWatchParty => 'Watch Parties';
 
   @override
-  String get notificationChannelRecordings => 'Recordings';
+  String get notificationChannelRecordings => 'Enregistraments';
 
   @override
   String loggedInAs(String username) {
@@ -6750,11 +6758,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get crewSection => 'Equip';
 
   @override
-  String ageValue(int age) {
-    return 'edat $age';
-  }
-
-  @override
   String get noRequests => 'No hi ha peticions';
 
   @override
@@ -6849,11 +6852,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get requestCollection => 'Sol·licitar la col·lecció';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '$total pel·lícules · $available disponibles';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return 'Sol·licita $count pel·lícules';
   }
@@ -6872,10 +6870,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String requestedMoviesPartial(int ok, int total) {
     return 'S\'han sol·licitat $ok de $total pel·lícules';
   }
-
-  @override
-  String get collectionAllRequested =>
-      'Totes les pel·lícules ja estan disponibles o sol·licitades';
 
   @override
   String get reportIssue => 'Informar d\'una incidència';
@@ -12165,9 +12159,129 @@ class AppLocalizationsCa extends AppLocalizations {
       'Introdueix el PIN per recuperar l\'aplicació completa';
 
   @override
+  String get kidsModeNoPin =>
+      'No hi ha cap PIN del mode infantil en aquest dispositiu, així que el mode infantil es manté activat. Si esborres les dades de l\'aplicació, es desactiva.';
+
+  @override
+  String get kidsShowsTitle => 'Les meves sèries';
+
+  @override
+  String get kidsShowsSayIt => 'Digues-ho';
+
+  @override
+  String get kidsShowsSpellIt => 'Lletreja-ho';
+
+  @override
+  String get kidsShowsEmpty => 'Encara no hi ha sèries aquí';
+
+  @override
+  String get kidsSpellPickLetter => 'Tria una lletra';
+
+  @override
+  String kidsSpellNoMatch(String letters) {
+    return 'No hi ha res que es digui «$letters»';
+  }
+
+  @override
+  String get kidsSpellTryAnother =>
+      'Prova una altra lletra o tria\'n un d\'aquests';
+
+  @override
+  String get kidsMoviesTitle => 'Les meves pel·lícules';
+
+  @override
+  String get kidsMoviesEmpty => 'Encara no hi ha pel·lícules aquí';
+
+  @override
+  String get kidsGamesTitle => 'Els meus jocs';
+
+  @override
+  String get kidsGamesEmpty => 'Encara no hi ha jocs aquí';
+
+  @override
+  String kidsHomeGreeting(String name) {
+    return 'Hola, $name!';
+  }
+
+  @override
+  String kidsModeAsk(String names) {
+    return 'Demana-ho a $names';
+  }
+
+  @override
+  String get kidsModeAskSubtitle =>
+      'Els envia un missatge perquè desactivin el mode infantil';
+
+  @override
+  String kidsModeAskOr(String first, String last) {
+    return '$first o $last';
+  }
+
+  @override
+  String kidsModeAskWaiting(String names) {
+    return 'S\'està esperant que $names respongui';
+  }
+
+  @override
+  String kidsModeAskYes(String title) {
+    return '$title ha dit que sí';
+  }
+
+  @override
+  String kidsModeAskNo(String title) {
+    return '$title ha dit que ara no';
+  }
+
+  @override
+  String get kidsModeAskEnded =>
+      'No ha respost ningú. Ho pots tornar a demanar més tard.';
+
+  @override
+  String get kidsModeAskFailed =>
+      'No s\'ha pogut enviar el missatge. Torna-ho a provar.';
+
+  @override
+  String kidsAskTitle(String name) {
+    return '$name vol sortir del mode infantil';
+  }
+
+  @override
+  String kidsAskBody(String name) {
+    return 'Si ho aproves, es desactivarà el mode infantil al dispositiu que fa servir $name.';
+  }
+
+  @override
+  String kidsAskApproved(String name) {
+    return 'S\'està desactivant el mode infantil per a $name';
+  }
+
+  @override
+  String kidsAskDenied(String name) {
+    return 'El mode infantil continua activat per a $name';
+  }
+
+  @override
+  String kidsAskAlreadyAnswered(String title) {
+    return '$title ja ha respost';
+  }
+
+  @override
+  String get kidsAskGone => 'Aquesta sol·licitud ja ha acabat';
+
+  @override
+  String get kidsAskInKidsMode =>
+      'Aquest dispositiu és en mode infantil, així que un adult ha de respondre des del seu propi dispositiu.';
+
+  @override
   String kidsModePinToSwitchUser(String name) {
     return 'Introdueix el PIN del mode infantil per canviar a $name';
   }
+
+  @override
+  String get kidsPlayerWords => 'Paraules a la pantalla';
+
+  @override
+  String get kidsPlayerAlmostDone => 'Ja gairebé està!';
 
   @override
   String get pinIncorrect => 'PIN incorrecte';
@@ -13374,6 +13488,25 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get themeLayoutRestore => 'Restaura el meu disseny anterior';
+
+  @override
+  String get themeLayoutScreens => 'Disposició de la pàgina de detalls';
+
+  @override
+  String get themeLayoutMediaBar => 'Disposició de la barra multimèdia';
+
+  @override
+  String get themeScreenLayouts => 'Utilitza la disposició del tema';
+
+  @override
+  String themeMediaBarLayoutSubtitle(String themeName) {
+    return '$themeName organitza la barra multimèdia a la seva manera, en lloc del mode de dalt';
+  }
+
+  @override
+  String themeScreenLayoutsSubtitle(String themeName) {
+    return '$themeName organitza aquesta pàgina a la seva manera, en lloc de l\'estil de dalt';
+  }
 
   @override
   String get themeEditor => 'Editor de temes';
@@ -16209,6 +16342,14 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String transcodeServerBitrateExceededWithValues(
+    String fileBitrate,
+    String maxBitrate,
+  ) {
+    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+  }
+
+  @override
   String get transcodeBitrateHint =>
       'Consell: augmenta «Taxa de bits màxima» a la configuració de Reproducció per permetre la reproducció directa en línia.';
 
@@ -16759,6 +16900,13 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
       'Substitueix totes les miniatures a la pàgina de detalls clàssica per la miniatura de la sèrie';
+
+  @override
+  String get minimalistEpisodeDetails => 'Detalls dels episodis a Minimalista';
+
+  @override
+  String get minimalistEpisodeDetailsSubtitle =>
+      'Mostra la descripció, la durada i el progrés de cada episodi a les targetes d\'episodi de Minimalista.';
 
   @override
   String get hideHomeMediaDescription => 'Amaga la descripció dels mitjans';
@@ -18101,6 +18249,22 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get playbackInfoNoteTranscodeUnknown =>
       'El servidor està convertint aquest fitxer perquè aquest dispositiu el pugui reproduir.';
+
+  @override
+  String get playbackInfoNoteTranscodeVideoBitrate =>
+      'The server is converting the video to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeAudioBitrate =>
+      'The server is converting the audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeBothBitrate =>
+      'The server is converting the video and audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeUnknownBitrate =>
+      'The server is converting this file to stay under the streaming limit.';
 
   @override
   String get playbackInfoNoteOffline => 'S\'està reproduint una còpia baixada.';
