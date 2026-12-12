@@ -53,12 +53,16 @@ AggregatedItem? marqueeDefaultPick(List<AggregatedItem> episodes) {
   return episodes.first;
 }
 
-/// "S2 · E3", or null when the episode has no numbers.
+/// "S2 · E3" ("S2 · E3-4" for a multi-episode file), or null when the
+/// episode has no numbers.
 String? marqueeEpisodeCode(AggregatedItem episode, AppLocalizations l10n) {
   final season = episode.parentIndexNumber;
   final number = episode.indexNumber;
   if (season == null || number == null) return null;
-  return l10n.marqueeSeasonEpisode(season, number);
+  final last = episode.indexNumberEnd;
+  return last == null
+      ? l10n.marqueeSeasonEpisode(season, number)
+      : l10n.marqueeSeasonEpisodeRange(season, number, last);
 }
 
 /// Where a season or episode page sends the series page it redirects to:

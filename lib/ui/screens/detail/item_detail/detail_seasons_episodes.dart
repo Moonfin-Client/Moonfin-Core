@@ -436,7 +436,7 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
   Widget build(BuildContext context) {
     final ep = widget.episode;
     final desktopScale = _desktopUiScale();
-    final epNum = ep.indexNumber;
+    final epNum = ep.episodeNumberText;
     final runtime = ep.runtime;
     final runtimeText = runtime != null
         ? (runtime.inHours > 0
@@ -731,9 +731,7 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
   Widget build(BuildContext context) {
     final episode = widget.episode;
     final desktopScale = _desktopUiScale();
-    final s = episode.parentIndexNumber;
-    final e = episode.indexNumber;
-    final label = s != null && e != null ? 'S$s:E$e' : null;
+    final label = episode.seasonEpisodeCode;
     final subtitle = [?label, episode.name].join(' - ');
 
     final isMobile = _isCompact(context);
@@ -907,15 +905,25 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
 /// titles unreadable on a phone. An episode with no title of its own still
 /// gets the spelled out label, since a bare number says nothing on its own.
 ///
+/// [last] is the final episode of a multi-episode file, numbered "E1-2".
+///
 /// Public for the title tests. Every production caller lives in this file.
 @visibleForTesting
-String episodeCardTitle(BuildContext context, String name, int? number) {
+String episodeCardTitle(
+  BuildContext context,
+  String name,
+  int? number, {
+  int? last,
+}) {
+  final l10n = AppLocalizations.of(context);
   if (name.isEmpty) {
-    return number == null
-        ? ''
-        : AppLocalizations.of(context).episodeLabel(number);
+    if (number == null) return '';
+    return last == null
+        ? l10n.episodeLabel(number)
+        : l10n.episodeRangeLabel(number, last);
   }
-  return number == null ? name : 'E$number: $name';
+  if (number == null) return name;
+  return last == null ? 'E$number: $name' : 'E$number-$last: $name';
 }
 
 class DetailEpisodeCard extends StatefulWidget {
@@ -1141,7 +1149,12 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              episodeCardTitle(context, episode.name, epNum),
+                              episodeCardTitle(
+                                context,
+                                episode.name,
+                                epNum,
+                                last: episode.indexNumberEnd,
+                              ),
                               style: Theme.of(context).textTheme.titleSmall
                                   ?.copyWith(
                                     color: AppColorScheme.accentTitles

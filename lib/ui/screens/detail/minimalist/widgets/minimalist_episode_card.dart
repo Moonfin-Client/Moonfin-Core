@@ -88,7 +88,8 @@ class _MinimalistEpisodeCardState extends State<MinimalistEpisodeCard> {
   Widget build(BuildContext context) {
     final thumbHeight = widget.width * 9 / 16;
     final episode = widget.episode;
-    final number = episode.indexNumber;
+    // "3-4" for a multi-episode file
+    final number = episode.episodeNumberText;
     final runtime = widget.showDetails ? episode.runtime : null;
     final played = widget.showDetails ? episode.playedPercentage ?? 0 : 0.0;
     final description = widget.description ?? '';
@@ -144,7 +145,7 @@ class _MinimalistEpisodeCardState extends State<MinimalistEpisodeCard> {
                           Positioned(
                             left: 8,
                             bottom: 8,
-                            child: _StillBadge(label: '$number', fontSize: 17),
+                            child: _StillBadge(label: number, fontSize: 17),
                           ),
                         if (runtime != null && runtime > Duration.zero)
                           Positioned(

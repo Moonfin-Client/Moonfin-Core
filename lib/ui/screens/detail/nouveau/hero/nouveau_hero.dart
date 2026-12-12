@@ -874,7 +874,9 @@ class NouveauHeroState extends State<NouveauHero> {
         ],
       ),
       style: style,
-      episodeLabel: l10n.seasonEpisodeLabel,
+      episodeLabel: (season, episode, last) => last == null
+          ? l10n.seasonEpisodeLabel(season, episode)
+          : l10n.seasonEpisodeRangeLabel(season, episode, last),
     );
 
     final separator = Text(

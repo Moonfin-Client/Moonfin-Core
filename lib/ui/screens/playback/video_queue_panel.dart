@@ -12,6 +12,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../util/overview_text.dart';
 import '../../widgets/nav_styles/nav_art.dart';
 import 'player_media_row.dart';
+import '../../../util/episode_labels.dart';
 
 /// A queue entry as an item, whether it was queued as one or as raw data.
 AggregatedItem queueItem(dynamic raw) => raw is AggregatedItem
@@ -28,10 +29,10 @@ String queueItemLine(AppLocalizations l10n, AggregatedItem item) {
   final episode = item.type == 'Episode';
   return [
     if (episode && item.seriesName?.isNotEmpty == true) item.seriesName!,
-    if (episode && item.parentIndexNumber != null && item.indexNumber != null)
-      l10n.seasonEpisodeLabel(item.parentIndexNumber!, item.indexNumber!)
-    else if (episode && item.indexNumber != null)
-      l10n.episodeNumber(item.indexNumber!)
+    if (episode && item.seasonEpisodeLabel(l10n) != null)
+      item.seasonEpisodeLabel(l10n)!
+    else if (episode && item.episodeLabel(l10n) != null)
+      item.episodeLabel(l10n)!
     else if (item.type == 'Movie')
       l10n.movie,
     if (!episode && item.productionYear != null) '${item.productionYear}',

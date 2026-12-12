@@ -125,7 +125,7 @@ class _HeaderSection extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (item.parentIndexNumber != null && item.indexNumber != null)
+                if (item.seasonEpisodeCode != null)
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
@@ -136,7 +136,7 @@ class _HeaderSection extends StatelessWidget {
                       borderRadius: AppRadius.circular(12),
                     ),
                     child: Text(
-                      'S${item.parentIndexNumber}E${item.indexNumber}',
+                      item.seasonEpisodeCode!.replaceFirst(':', ''),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: Colors.white.withValues(alpha: 0.9),
                         fontWeight: FontWeight.w600,

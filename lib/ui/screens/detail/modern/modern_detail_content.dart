@@ -4804,9 +4804,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
 
     if (episode == null) return null;
 
-    final s = episode.parentIndexNumber;
-    final e = episode.indexNumber;
-    final code = (s != null && e != null) ? 'S$s:E$e' : null;
+    final code = episode.seasonEpisodeCode;
     final title = code != null ? '$code - ${episode.name}' : episode.name;
     final combinedLabel = customLabel != null
         ? '$customLabel - ${episode.name}'
@@ -5530,7 +5528,9 @@ Widget modernMetadataLine(
     ),
     style: style,
     runtimeIcon: Icon(Icons.schedule, size: 14, color: muted),
-    episodeLabel: (season, episode) => 'S$season:E$episode',
+    episodeLabel: (season, episode, last) => last == null
+        ? 'S$season:E$episode'
+        : 'S$season:E$episode-$last',
   );
   if (pieces.isEmpty) return const SizedBox.shrink();
 

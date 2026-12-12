@@ -483,10 +483,7 @@ class _ExpandableBiographyState extends State<ExpandableBiography> {
       subtitle: item.personRole ?? item.productionYear?.toString(),
     );
   }
-  final episode = switch ((item.parentIndexNumber, item.indexNumber)) {
-    (final season?, final episode?) => 'S$season:E$episode',
-    _ => null,
-  };
+  final episode = item.seasonEpisodeCode;
   return (
     title: item.seriesName ?? item.name,
     subtitle: episode != null ? '$episode - ${item.name}' : item.name,

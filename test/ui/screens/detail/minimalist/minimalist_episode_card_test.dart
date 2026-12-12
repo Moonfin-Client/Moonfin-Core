@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 AggregatedItem _episode({
   int? number = 1,
+  int? numberEnd,
   String name = 'The Magic Xylophone',
   bool played = false,
   String? overview,
@@ -24,6 +25,7 @@ AggregatedItem _episode({
     'Name': name,
     'Type': 'Episode',
     'IndexNumber': ?number,
+    'IndexNumberEnd': ?numberEnd,
     'Overview': ?overview,
     'RunTimeTicks': ?runTimeTicks,
     'UserData': {
@@ -85,6 +87,11 @@ void main() {
   testWidgets('the number sits on the artwork', (tester) async {
     await _pump(tester, episode: _episode(number: 7));
     expect(find.text('7'), findsOneWidget);
+  });
+
+  testWidgets('a multi-episode file shows its whole range', (tester) async {
+    await _pump(tester, episode: _episode(number: 3, numberEnd: 4));
+    expect(find.text('3-4'), findsOneWidget);
   });
 
   testWidgets('an episode with no number just has no badge', (tester) async {
