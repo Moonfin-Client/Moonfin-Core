@@ -102,6 +102,17 @@ void main() {
     expect(linkedStacklessPath, '/item/1');
   });
 
+  testWidgets('a link to Home leaves nothing to go back to', (tester) async {
+    final router = buildRouter();
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    unawaited(openLinkedRoute(router, '/item/1'));
+    await tester.pumpAndSettle();
+    unawaited(openLinkedRoute(router, '/home'));
+    await tester.pumpAndSettle();
+    expect(find.text('/home'), findsOneWidget);
+    expect(linkedStacklessPath, isNull);
+  });
+
   group('library links', () {
     setUp(() async {
       SharedPreferences.setMockInitialValues({});

@@ -206,7 +206,8 @@ Future<void> openLinkedRoute(GoRouter router, String route) async {
   }
   if (!route.startsWith('${Destinations.liveTv}/') &&
       !route.startsWith(Destinations.watchParty)) {
-    linkedStacklessPath = Uri.tryParse(route)?.path;
+    final path = Uri.tryParse(route)?.path;
+    linkedStacklessPath = path == Destinations.home ? null : path;
     router.go(route);
     return;
   }
