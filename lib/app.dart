@@ -688,12 +688,14 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
     return false;
   }
 
-  /// The admin area's group tabs and a kids ask opened from its notification
+  /// The admin area's group tabs and pages opened from a link or notification
   /// replace the router's stack, so they have nothing under them. Back there
   /// goes home instead of offering to close the app.
   bool _isStacklessPage() {
     final path = appRouter.routerDelegate.currentConfiguration.uri.path;
-    return path.startsWith(Destinations.admin) || path.startsWith('/kids-ask/');
+    return path.startsWith(Destinations.admin) ||
+        path.startsWith('/kids-ask/') ||
+        path == linkedStacklessPath;
   }
 
   bool _leaveStacklessPage() {

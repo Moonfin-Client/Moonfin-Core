@@ -206,6 +206,7 @@ Future<void> openLinkedRoute(GoRouter router, String route) async {
   }
   if (!route.startsWith('${Destinations.liveTv}/') &&
       !route.startsWith(Destinations.watchParty)) {
+    linkedStacklessPath = Uri.tryParse(route)?.path;
     router.go(route);
     return;
   }
@@ -213,6 +214,10 @@ Future<void> openLinkedRoute(GoRouter router, String route) async {
   await WidgetsBinding.instance.endOfFrame;
   unawaited(router.push(route));
 }
+
+/// The page the last link opened with nothing under it, so Back there goes
+/// Home instead of offering to close the app.
+String? linkedStacklessPath;
 
 /// Counts linked routes, so a library lookup that finishes after a newer link
 /// has opened doesn't replace it.

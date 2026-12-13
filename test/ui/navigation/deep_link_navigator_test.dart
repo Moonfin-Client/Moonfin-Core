@@ -99,6 +99,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('/item/1'), findsOneWidget);
     expect(router.canPop(), isFalse);
+    expect(linkedStacklessPath, '/item/1');
   });
 
   group('library links', () {
