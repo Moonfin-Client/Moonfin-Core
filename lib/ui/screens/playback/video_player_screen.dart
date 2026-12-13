@@ -105,6 +105,7 @@ import '../../widgets/playback/still_watching_dialog.dart';
 import '../../widgets/playback/stream_info_dialog.dart';
 import '../../widgets/keyboard_shortcuts/keyboard_shortcut_reference.dart';
 import '../../../playback/player_key_bindings.dart';
+import '../../../playback/appletv_background_exit.dart';
 import '../../../playback/paused_background_exit.dart';
 import '../../../playback/rewind_subtitles.dart';
 import '../../../util/audio_track_logic.dart';
@@ -426,14 +427,22 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   DateTime? _userLeftAppAt;
   bool _videoNeedsReattachAfterScreenOff = false;
   Timer? _tvBackgroundExitTimer;
+  bool get _hasActiveBackgroundKeeper =>
+      _isInPiP ||
+      _castService.activeKind != null ||
+      _syncPlayManager?.state.enabled == true ||
+      _watchParty?.controlsPlayback == true;
+
   late final _pausedBackgroundExit = PausedBackgroundExit(
     // A cast, a party or picture in picture still needs the player.
+    mayClose: () => _state.isPaused && !_hasActiveBackgroundKeeper,
+    close: () => unawaited(_exitPlayback()),
+  );
+  late final _appleTvBackgroundExit = AppleTvBackgroundExit(
     mayClose: () =>
-        _state.isPaused &&
-        !_isInPiP &&
-        _castService.activeKind == null &&
-        _syncPlayManager?.state.enabled != true &&
-        _watchParty?.controlsPlayback != true,
+        !_isStopping &&
+        !_isTvLifecycleExitSuppressed() &&
+        !_hasActiveBackgroundKeeper,
     close: () => unawaited(_exitPlayback()),
   );
   Timer? _tvTemporarySpeedHoldTimer;
@@ -1629,6 +1638,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (PlatformDetection.isIOS) {
       _pausedBackgroundExit.onLifecycleChanged(lifecycleState);
     }
+    if (PlatformDetection.isAppleTV) {
+      _appleTvBackgroundExit.onLifecycleChanged(lifecycleState);
+    }
     if (lifecycleState != AppLifecycleState.resumed) {
       _cancelTemporarySpeed();
       _endHeldSeek();
@@ -1642,6 +1654,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
         if (PlatformDetection.isAndroid && !PlatformDetection.isTV) {
+          return;
+        }
+        if (PlatformDetection.isAppleTV) {
           return;
         }
         if (PlatformDetection.isTV) {

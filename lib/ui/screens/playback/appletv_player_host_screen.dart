@@ -29,6 +29,7 @@ import '../../../playback/cinema_skip_controller.dart';
 import '../../../playback/apple_player_ui.dart';
 import '../../../playback/native_apple_player_backend.dart';
 import '../../../playback/now_playing_artwork.dart';
+import '../../../playback/appletv_background_exit.dart';
 import '../../../playback/paused_background_exit.dart';
 import '../../../playback/appletv_subtitles.dart';
 import '../../../playback/appletv_track_options.dart';
@@ -116,15 +117,22 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   bool _episodeBrowserShown = false;
   bool _queueBrowserShown = false;
   late final CinemaSkipController _cinemaSkip;
+  bool get _hasActiveBackgroundKeeper =>
+      (GetIt.instance.isRegistered<PipService>() &&
+          GetIt.instance<PipService>().isInPiP) ||
+      _syncPlay?.state.enabled == true ||
+      _followingParty;
+
   late final _pausedBackgroundExit = PausedBackgroundExit(
     // Picture in picture or a group still needs the player.
     mayClose: () =>
         !_exiting &&
         (_manager?.state.isPaused ?? false) &&
-        !(GetIt.instance.isRegistered<PipService>() &&
-            GetIt.instance<PipService>().isInPiP) &&
-        _syncPlay?.state.enabled != true &&
-        !_followingParty,
+        !_hasActiveBackgroundKeeper,
+    close: () => unawaited(_closeInBackground()),
+  );
+  late final _appleTvBackgroundExit = AppleTvBackgroundExit(
+    mayClose: () => !_exiting && !_hasActiveBackgroundKeeper,
     close: () => unawaited(_closeInBackground()),
   );
 
@@ -194,7 +202,9 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   @override
   void initState() {
     super.initState();
-    if (PlatformDetection.isIOS) WidgetsBinding.instance.addObserver(this);
+    if (PlatformDetection.isIOS || PlatformDetection.isAppleTV) {
+      WidgetsBinding.instance.addObserver(this);
+    }
     unawaited(playbackDeviceLabel().then((label) => _deviceLabel = label));
     _cinemaSkip = CinemaSkipController(
       onSkip: () => _manager?.nextInQueue() ?? Future<void>.value(),
@@ -2088,8 +2098,13 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) =>
-      _pausedBackgroundExit.onLifecycleChanged(state);
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (PlatformDetection.isAppleTV) {
+      _appleTvBackgroundExit.onLifecycleChanged(state);
+      return;
+    }
+    _pausedBackgroundExit.onLifecycleChanged(state);
+  }
 
   // The route can't finish leaving until the app is back, so the stop goes
   // out first while the app is still running.
