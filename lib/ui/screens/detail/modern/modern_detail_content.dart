@@ -4482,7 +4482,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final itemLogoHeight = (_landscape ? 75.0 : 64.0) * logoScaleFactor;
     final itemLogoWidth = (_landscape ? 300.0 : 260.0) * logoScaleFactor;
     final seriesLogoTag = item.seriesLogoImageTag;
-    final seriesLogoId = item.seriesId;
+    final seriesLogoId = item.parentLogoItemId ?? item.seriesId;
     final hasSeriesLogo = showLogo &&
         seriesLogoTag != null &&
         seriesLogoId != null;

@@ -738,7 +738,10 @@ void main() {
           maxWidth: any(named: 'maxWidth'),
           tag: any(named: 'tag'),
         ),
-      ).thenAnswer((invocation) => 'http://server/logo/${invocation.positionalArguments.first}');
+      ).thenAnswer(
+        (invocation) =>
+            'http://server/logo/${invocation.positionalArguments.first}?tag=${invocation.namedArguments[#tag]}',
+      );
       when(() => vm.item).thenReturn(AggregatedItem(
         id: 'child-1',
         serverId: 'server-1',
@@ -748,7 +751,7 @@ void main() {
           'Type': type,
           'SeriesId': 'series-1',
           'SeriesName': 'Arcane',
-          'ParentLogoItemId': 'series-1',
+          'ParentLogoItemId': 'logo-owner-1',
           'ParentLogoImageTag': 'logo-tag',
         },
       ));
@@ -757,7 +760,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       final logos = tester.widgetList<LogoView>(find.byType(LogoView));
-      expect(logos.map((l) => l.imageUrl), contains('http://server/logo/series-1'));
+      expect(logos.map((l) => l.imageUrl), contains('http://server/logo/logo-owner-1?tag=logo-tag'));
       verifyNever(() => itemsApi.getItem(any()));
     });
   }

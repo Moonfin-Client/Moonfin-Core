@@ -519,6 +519,34 @@ void main() {
       );
     });
 
+    test("an episode card's logo is its series' logo", () {
+      siloItemToBaseItemDto({
+        'type': 'episode',
+        'content_id': 'episode-u-1-3',
+        'series_id': 'series-u',
+        'season_number': 1,
+        'episode_number': 3,
+        'logo_url': '/series-logo.webp',
+      }, images: images);
+      // The episode's own detail, which carries no logo.
+      final detail = siloItemToBaseItemDto({
+        'type': 'episode',
+        'content_id': 'episode-u-1-3',
+        'series_id': 'series-u',
+        'season_number': 1,
+        'episode_number': 3,
+      }, images: images)!;
+      expect(detail['ParentLogoItemId'], 'series-u');
+      expect(
+        detail['ParentLogoImageTag'],
+        images.tagFor('series-u', SiloImageType.logo),
+      );
+      expect(
+        images.urlFor('series-u', SiloImageType.logo),
+        'https://silo.example/series-logo.webp',
+      );
+    });
+
     test('an episode card keeps its series thumb after the series is read', () {
       final card = {
         'type': 'episode',
