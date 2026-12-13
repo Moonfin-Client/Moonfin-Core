@@ -1298,6 +1298,37 @@ void main() {
     }
   });
 
+  test('a resumed download stopped before it plays stops at its resume point',
+      () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver()..isLocalMedia = true;
+    final service = _TestService();
+    final manager = _manager(backend, resolver, service);
+    final playGate = Completer<void>();
+    const resumeAt = Duration(minutes: 30);
+
+    try {
+      backend.playGate = playGate;
+      backend.onPlay = (_) => backend.currentPosition = Duration.zero;
+      final starting = manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'downloaded', 'Type': 'Movie'},
+      ], startPosition: resumeAt);
+      await pumpEventQueue(times: 10);
+      expect(backend.playedUrls, hasLength(1));
+      backend.currentPosition = Duration.zero;
+
+      await manager.stop();
+      playGate.complete();
+      await starting;
+      await pumpEventQueue(times: 10);
+
+      expect(service.stoppedPositions, <Duration>[resumeAt]);
+    } finally {
+      if (!playGate.isCompleted) playGate.complete();
+      manager.dispose();
+    }
+  });
+
   test('queued decoder fallback is canceled when manual next advances source',
       () async {
     final backend = _TestBackend();
