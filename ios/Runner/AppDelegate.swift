@@ -981,11 +981,14 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
         let title = args["title"] as? String ?? ""
         let positionTicks = (args["positionTicks"] as? NSNumber)?.int64Value ?? 0
         let positionSeconds = Double(positionTicks) / 10_000_000.0
+        let timelineOffsetTicks = (args["timelineOffsetTicks"] as? NSNumber)?.int64Value ?? 0
+        let timelineOffsetSeconds = Double(timelineOffsetTicks) / 10_000_000.0
         DispatchQueue.main.async {
           self.airPlayController.presentPlayerForAirPlay(
             urlString: url,
             title: title,
             positionSeconds: positionSeconds,
+            timelineOffsetSeconds: timelineOffsetSeconds,
             from: vc
           )
         }

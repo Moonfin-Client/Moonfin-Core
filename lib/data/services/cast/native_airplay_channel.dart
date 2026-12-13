@@ -44,6 +44,7 @@ class NativeAirPlayChannel {
     required String url,
     String? title,
     int positionTicks = 0,
+    int timelineOffsetTicks = 0,
   }) async {
     if (!_supported) {
       return;
@@ -52,6 +53,7 @@ class NativeAirPlayChannel {
       'url': url,
       'title': ?title,
       'positionTicks': positionTicks,
+      'timelineOffsetTicks': timelineOffsetTicks,
     });
   }
 
