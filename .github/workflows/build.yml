@@ -599,13 +599,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # The 2026-12-07 Windows image dropped unzip from Git Bash, and flutter-action needs it (subosito/flutter-action#408).
+      - name: Install Inno Setup and unzip
+        shell: pwsh
+        run: choco install innosetup unzip -y --no-progress
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-
-      - name: Install Inno Setup
-        shell: pwsh
-        run: choco install innosetup -y --no-progress
 
       # vcpkg builds libarchive and its dependencies from source, OpenSSL
       # included, which took about 13 minutes of every run. Its binary cache
