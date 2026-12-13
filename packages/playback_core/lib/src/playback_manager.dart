@@ -4762,8 +4762,12 @@ class PlaybackManager implements AudioOwnable {
     try {
       await _stopAndReportCurrent(skipQueueChange: true, finished: finished);
       // Stopped meanwhile (the app sent to the background, say): nothing
-      // plays next.
-      if (stops != _stopRequests) return;
+      // plays next, and the queue is let go as that Stop would have, since
+      // it joined this stop, which keeps the queue.
+      if (stops != _stopRequests) {
+        _releaseQueue();
+        return;
+      }
       _resetBackendSelectionLock();
       final hadNext = queueService.next();
       if (hadNext) {

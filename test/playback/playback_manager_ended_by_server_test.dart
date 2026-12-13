@@ -454,6 +454,6 @@ void main() {
     await stop;
 
     expect(backend.playing, isFalse);
-    expect(manager.queueService.currentItem?['Id'], isNot('b'));
+    expect(manager.queueService.currentItem, isNull);
   });
 }
