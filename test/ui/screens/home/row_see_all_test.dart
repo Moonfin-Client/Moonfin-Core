@@ -55,6 +55,14 @@ void main() {
     expect(target?.isCollection, isTrue);
   });
 
+  test('a pinned playlist row leads to the playlist', () {
+    final target = homeRowSeeAllTarget(
+      _row('pluginDynamic:playlists:server:playlist:pl-1'),
+    );
+    expect(target?.id, 'pl-1');
+    expect(target?.isCollection, isTrue);
+  });
+
   test('a Silo collection keeps the colons in its id', () {
     for (final id in ['silo-libcollection:1:42', 'silo-collection:42']) {
       final target = homeRowSeeAllTarget(
@@ -142,6 +150,15 @@ void main() {
           _row('pluginDynamic:collections:server:home:box-7'),
         ),
         Destinations.item('box-7', serverId: 'server'),
+      );
+    });
+
+    test('a pinned playlist opens its page', () async {
+      expect(
+        await HomeScreen.seeAllRoute(
+          _row('pluginDynamic:playlists:server:playlist:pl-1'),
+        ),
+        Destinations.item('pl-1', serverId: 'server'),
       );
     });
 

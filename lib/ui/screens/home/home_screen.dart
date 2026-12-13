@@ -819,6 +819,7 @@ class HomeRowListState extends State<HomeRowList>
   final Map<String, GlobalKey> _rowContainerKeys = {};
   final Map<String, ScrollController> _rowHorizontalControllers = {};
   final Map<String, RowGlide> _rowGlides = {};
+  final Map<String, FocusNode> _seeAllHeaderNodes = {};
   final Map<String, double> _rowHorizontalOffsetsById = {};
 
   /// Each row's width and card count when the fill check last asked it for
@@ -1667,6 +1668,10 @@ class HomeRowListState extends State<HomeRowList>
       glide.dispose();
     }
     _rowGlides.clear();
+    for (final node in _seeAllHeaderNodes.values) {
+      node.dispose();
+    }
+    _seeAllHeaderNodes.clear();
     _disposeSharedPreview();
     super.dispose();
   }
@@ -3281,6 +3286,62 @@ class HomeRowListState extends State<HomeRowList>
         () => RowGlide(widget.prefs),
       );
 
+  FocusNode _seeAllHeaderNode(int rowIndex) {
+    final rowId = _rowIdForIndex(rowIndex);
+    return _seeAllHeaderNodes.putIfAbsent(
+      rowId,
+      () => FocusNode(debugLabel: 'homeRowSeeAll:$rowId'),
+    );
+  }
+
+  /// Up from a row's first card stops at its header's See All before leaving
+  /// the row, so a remote reaches it without crossing every card. Rows enter
+  /// at their first card, so this costs one press on the way up and none on
+  /// the way down. A row reached by a move still settling is being passed
+  /// through, as with a held Up, so it lets focus straight on.
+  bool _focusSeeAllHeaderFrom(int rowIndex) {
+    if (_verticalNavInFlight) return false;
+    final rowState = _rowStateOf(rowIndex);
+    if (rowState == null || rowState.focusedIndex != 0) return false;
+    final node = _seeAllHeaderNodes[_rowIdForIndex(rowIndex)];
+    if (node == null || node.context == null || !node.canRequestFocus) {
+      return false;
+    }
+    _markUserGesture();
+    node.requestFocus();
+    return true;
+  }
+
+  KeyEventResult _onSeeAllHeaderKey(
+    int rowIndex,
+    KeyEvent event,
+    VoidCallback onSeeAll,
+  ) {
+    if (isActivateKey(event)) {
+      onSeeAll();
+      return KeyEventResult.handled;
+    }
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowUp) {
+      _onRowVerticalNavigation(rowIndex: rowIndex, isUp: true);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowDown) {
+      _markUserGesture();
+      _rowStateOf(rowIndex)?.requestFocusAt(0);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowLeft) {
+      _onRowLeftEdge();
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowRight) return KeyEventResult.handled;
+    return KeyEventResult.ignored;
+  }
+
   static const double _loadMoreTriggerDistance = 600.0;
 
   Timer? _resizeCheckDebounce;
@@ -4159,6 +4220,21 @@ class HomeRowListState extends State<HomeRowList>
       if (_isSidebarFocus) {
         return;
       }
+      // Focus moving between a row and its header's See All stays in the row.
+      // Either side's blur can be told before the other side's focus.
+      if (_seeAllHeaderNodes[_rowIdForIndex(rowIndex)]?.hasFocus ?? false) {
+        if (_activePreviewKey != null ||
+            _pendingPreviewKey != null ||
+            (_previewDelayTimer?.isActive ?? false)) {
+          _finishSharedPreview();
+        }
+        return;
+      }
+      final primaryRow = FocusManager.instance.primaryFocus?.context
+          ?.findAncestorStateOfType<LockedFocusRowState>();
+      if (primaryRow != null && identical(primaryRow, _rowStateOf(rowIndex))) {
+        return;
+      }
       if (OverlaySheetController.hasOpenSheet || SettingsPanel.isOpenNotifier.value) {
         return;
       }
@@ -4498,7 +4574,9 @@ class HomeRowListState extends State<HomeRowList>
       final state = key.currentState;
       return state is LockedFocusRowState && state.hasFocusedItem;
     });
-    return homeRowsHaveFocus || _mediaBarFocusNode.hasFocus;
+    return homeRowsHaveFocus ||
+        _seeAllHeaderNodes.values.any((node) => node.hasFocus) ||
+        _mediaBarFocusNode.hasFocus;
   }
 
   // True when nothing is focused, focus collapsed to a bare scope after a
@@ -6379,6 +6457,10 @@ class HomeRowListState extends State<HomeRowList>
       rowIndex: rowIndex,
       hasItems: row.items.isNotEmpty,
       height: rowTotalHeight,
+      onSeeAll: _showsSeeAll(row, prefs)
+          ? () => unawaited(_openSeeAll(row))
+          : null,
+      seeAllFocusColor: focusColor,
       child: _withCarouselPanel(
         row: row,
         isCarousel: isCarousel,
@@ -6403,10 +6485,9 @@ class HomeRowListState extends State<HomeRowList>
             rowPadding + headroom,
           ),
           onFocusChange: (has) => _onRowFocusTracked(rowIndex, has),
-          onVerticalNavigation: (isUp) => _onRowVerticalNavigation(
-            rowIndex: rowIndex,
-            isUp: isUp,
-          ),
+          onVerticalNavigation: (isUp) =>
+              (isUp && _focusSeeAllHeaderFrom(rowIndex)) ||
+              _onRowVerticalNavigation(rowIndex: rowIndex, isUp: isUp),
           onLeftEdge: _onRowLeftEdge,
           onIndexChanged: (index, item) {
           if (identical(item, _seeAllItem)) {
@@ -7153,6 +7234,8 @@ class HomeRowListState extends State<HomeRowList>
     required int rowIndex,
     required bool hasItems,
     required double height,
+    VoidCallback? onSeeAll,
+    Color? seeAllFocusColor,
     required Widget child,
   }) {
     final rows = widget.viewModel.rows;
@@ -7180,7 +7263,12 @@ class HomeRowListState extends State<HomeRowList>
             child: Row(
               children: [
                 Expanded(
-                  child: Column(
+                  // The title opens See All too, a bigger target for touch
+                  // than the button beside it.
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: hasItems ? onSeeAll : null,
+                    child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -7252,7 +7340,21 @@ class HomeRowListState extends State<HomeRowList>
                       ],
                     ],
                   ),
+                  ),
                 ),
+                if (hasItems && onSeeAll != null)
+                  _RowHeaderSeeAll(
+                    focusNode: _seeAllHeaderNode(rowIndex),
+                    label: AppLocalizations.of(context).seeAll,
+                    focusColor: seeAllFocusColor ??
+                        Color(
+                          widget.prefs.get(UserPreferences.focusColor).colorValue,
+                        ),
+                    onPressed: onSeeAll,
+                    onFocusChange: (has) => _onRowFocusTracked(rowIndex, has),
+                    onKeyEvent: (event) =>
+                        _onSeeAllHeaderKey(rowIndex, event, onSeeAll),
+                  ),
                 if (showHeaderControls) ...[
                   Focus(
                     canRequestFocus: false,
@@ -7947,4 +8049,77 @@ class _PointerFriendlyScrollActivity extends DrivenScrollActivity {
 
   @override
   bool get shouldIgnorePointer => false;
+}
+
+/// The See All at the end of a row's header. Pointer and touch tap it, and a
+/// remote reaches it with Up from the row's first card.
+class _RowHeaderSeeAll extends StatelessWidget {
+  const _RowHeaderSeeAll({
+    required this.focusNode,
+    required this.label,
+    required this.focusColor,
+    required this.onPressed,
+    required this.onFocusChange,
+    required this.onKeyEvent,
+  });
+
+  final FocusNode focusNode;
+  final String label;
+  final Color focusColor;
+  final VoidCallback onPressed;
+  final ValueChanged<bool> onFocusChange;
+  final KeyEventResult Function(KeyEvent event) onKeyEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final textStyle = Theme.of(context).textTheme.labelLarge;
+    return Focus(
+      focusNode: focusNode,
+      onFocusChange: onFocusChange,
+      onKeyEvent: (_, event) => onKeyEvent(event),
+      child: ListenableBuilder(
+        listenable: focusNode,
+        builder: (context, _) {
+          final focused = focusNode.hasFocus;
+          final foreground = focused
+              ? (ThemeData.estimateBrightnessForColor(focusColor) ==
+                        Brightness.dark
+                    ? Colors.white
+                    : Colors.black)
+              : AppColorScheme.onSurface.withValues(alpha: 0.85);
+          return Semantics(
+            button: true,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onPressed,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 120),
+                  padding: const EdgeInsets.fromLTRB(10, 1, 4, 1),
+                  decoration: BoxDecoration(
+                    color: focused ? focusColor : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        label,
+                        style: textStyle?.copyWith(
+                          color: foreground,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, size: 18, color: foreground),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
