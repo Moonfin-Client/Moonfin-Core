@@ -197,14 +197,19 @@ class SceneDelegate: FlutterSceneDelegate {
     private func beginBackgroundStopGrace() {
         endBackgroundStopGrace()
         let app = UIApplication.shared
-        backgroundStopTaskId = app.beginBackgroundTask(withName: "moonfin.background.stop") { [weak self] in
+        var taskId: UIBackgroundTaskIdentifier = .invalid
+        taskId = app.beginBackgroundTask(withName: "moonfin.background.stop") { [weak self] in
+            if taskId != .invalid {
+                app.endBackgroundTask(taskId)
+            }
             DispatchQueue.main.async {
-                self?.endBackgroundStopGrace()
+                self?.clearBackgroundStopGrace(matching: taskId)
             }
         }
-        guard backgroundStopTaskId != .invalid else { return }
+        guard taskId != .invalid else { return }
+        backgroundStopTaskId = taskId
         let work = DispatchWorkItem { [weak self] in
-            self?.endBackgroundStopGrace()
+            self?.endBackgroundStopGrace(matching: taskId)
         }
         backgroundStopTaskTimer = work
         DispatchQueue.main.asyncAfter(
@@ -213,13 +218,21 @@ class SceneDelegate: FlutterSceneDelegate {
         )
     }
 
-    private func endBackgroundStopGrace() {
+    private func clearBackgroundStopGrace(matching taskId: UIBackgroundTaskIdentifier) {
+        guard backgroundStopTaskId == taskId else { return }
+        backgroundStopTaskTimer?.cancel()
+        backgroundStopTaskTimer = nil
+        backgroundStopTaskId = .invalid
+    }
+
+    private func endBackgroundStopGrace(matching taskId: UIBackgroundTaskIdentifier? = nil) {
+        if let taskId, backgroundStopTaskId != taskId { return }
         backgroundStopTaskTimer?.cancel()
         backgroundStopTaskTimer = nil
         guard backgroundStopTaskId != .invalid else { return }
-        let taskId = backgroundStopTaskId
+        let currentId = backgroundStopTaskId
         backgroundStopTaskId = .invalid
-        UIApplication.shared.endBackgroundTask(taskId)
+        UIApplication.shared.endBackgroundTask(currentId)
     }
 }
 

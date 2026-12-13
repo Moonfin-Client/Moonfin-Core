@@ -439,11 +439,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     close: () => unawaited(_exitPlayback()),
   );
   late final _appleTvBackgroundExit = AppleTvBackgroundExit(
-    mayClose: () =>
-        !_isStopping &&
-        !_isTvLifecycleExitSuppressed() &&
-        !_hasActiveBackgroundKeeper,
-    close: () => unawaited(_exitPlayback()),
+    mayClose: () => !_isStopping && !_hasActiveBackgroundKeeper,
+    close: () => unawaited(_closeInBackground()),
   );
   Timer? _tvTemporarySpeedHoldTimer;
   DateTime? _suppressBackNavigationUntil;
@@ -3036,6 +3033,18 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       // stays, and from now on it follows the OSD visibility.
       setState(() {});
     });
+  }
+
+  /// Stops playback and pops the player route when Apple TV enters the
+  /// background, without waiting on orientation unlocks or a foreground frame.
+  Future<void> _closeInBackground() async {
+    if (_isStopping) return;
+    _isStopping = true;
+    _cancelTemporarySpeed();
+    await _manager.stop(userInitiated: false);
+    if (!mounted) return;
+    _dismissTopOverlayRouteIfAny();
+    _popPlayerRoute();
   }
 
   /// [finished] is for leaving by skipping the rest of the item: the stop

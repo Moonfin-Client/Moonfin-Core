@@ -487,5 +487,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(AppleTvPlayerHostScreen), findsNothing);
+    verifyNever(() => manager.stop(userInitiated: true));
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

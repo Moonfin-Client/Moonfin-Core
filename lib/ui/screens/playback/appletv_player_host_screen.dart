@@ -80,6 +80,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   StreamSubscription<bool>? _reconnectingSub;
   StreamSubscription<Map<String, dynamic>>? _actionSub;
   bool _exiting = false;
+  bool _stoppedInBackground = false;
   // The item an exit marked finished. A remote can move the queue before
   // dispose stops it, and only this item should count as watched.
   Object? _finishedExitItem;
@@ -2109,6 +2110,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   // The route can't finish leaving until the app is back, so the stop goes
   // out first while the app is still running.
   Future<void> _closeInBackground() async {
+    _stoppedInBackground = true;
     await _manager?.stop(userInitiated: false);
     _handleExit();
   }
@@ -2155,17 +2157,19 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       unawaited(SystemChrome.setPreferredOrientations([]));
     }
     unawaited(_backend?.dismissPlayer() ?? Future<void>.value());
-    try {
-      final manager = GetIt.instance<PlaybackManager>();
-      if (!manager.playbackDeferredToExternalPlayer) {
-        if (_finishedExitItem != null &&
-            identical(manager.queueService.currentItem, _finishedExitItem)) {
-          manager.stopAsFinished();
-        } else {
-          manager.stop(userInitiated: true);
+    if (!_stoppedInBackground) {
+      try {
+        final manager = GetIt.instance<PlaybackManager>();
+        if (!manager.playbackDeferredToExternalPlayer) {
+          if (_finishedExitItem != null &&
+              identical(manager.queueService.currentItem, _finishedExitItem)) {
+            manager.stopAsFinished();
+          } else {
+            manager.stop(userInitiated: true);
+          }
         }
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
     super.dispose();
   }
 
