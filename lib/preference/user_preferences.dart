@@ -2927,7 +2927,7 @@ class UserPreferences extends ChangeNotifier {
   /// never.
   static final sleepAfterIdle = Preference(
     key: 'pref_sleep_after_idle',
-    defaultValue: 0,
+    defaultValue: 60,
   );
 
   static final screensaverDimming = Preference(
