@@ -54,4 +54,92 @@ void main() {
       expect(resume?.itemId, 'b');
     });
   });
+
+  group('resolveVersionProgress', () {
+    final opened = {
+      'IsFavorite': true,
+      'Played': false,
+      'PlaybackPositionTicks': 9000,
+      'PlayedPercentage': 40.0,
+    };
+
+    test('a picked version with no progress shows Play from 0', () {
+      final result = resolveVersionProgress(
+        openedId: 'primary',
+        openedUserData: opened,
+        versions: [
+          {'Id': 'primary', 'UserData': opened},
+          _v('final', ticks: 0),
+        ],
+        pickedId: 'final',
+      );
+      expect(result?.userData['PlaybackPositionTicks'], 0);
+      expect(result?.userData.containsKey('PlayedPercentage'), isFalse);
+      expect(result?.userData['IsFavorite'], true);
+      expect(result?.resumeSourceId, isNull);
+    });
+
+    test('a picked version missing from the response shows Play from 0', () {
+      final result = resolveVersionProgress(
+        openedId: 'primary',
+        openedUserData: opened,
+        versions: [
+          {'Id': 'primary', 'UserData': opened},
+        ],
+        pickedId: 'final',
+      );
+      expect(result?.userData['PlaybackPositionTicks'], 0);
+    });
+
+    test('a picked version with progress takes only its progress', () {
+      final result = resolveVersionProgress(
+        openedId: 'primary',
+        openedUserData: opened,
+        versions: [
+          _v('final', ticks: 5000, last: '2026-12-01T10:00:00Z'),
+        ],
+        pickedId: 'final',
+      );
+      expect(result?.userData['PlaybackPositionTicks'], 5000);
+      expect(result?.userData['LastPlayedDate'], '2026-12-01T10:00:00Z');
+      expect(result?.userData['IsFavorite'], true);
+    });
+
+    test('picking the opened item changes nothing', () {
+      expect(
+        resolveVersionProgress(
+          openedId: 'primary',
+          openedUserData: opened,
+          versions: const [],
+          pickedId: 'primary',
+        ),
+        isNull,
+      );
+    });
+
+    test('the auto case keeps the opened item\'s IsFavorite and Played', () {
+      final result = resolveVersionProgress(
+        openedId: 'primary',
+        openedUserData: {...opened, 'Played': true, 'PlaybackPositionTicks': 0},
+        versions: [
+          _v('final', ticks: 5000, last: '2026-12-01T10:00:00Z'),
+        ],
+      );
+      expect(result?.resumeSourceId, 'final');
+      expect(result?.userData['PlaybackPositionTicks'], 5000);
+      expect(result?.userData['IsFavorite'], true);
+      expect(result?.userData['Played'], true);
+    });
+
+    test('never mutates the opened UserData', () {
+      final copy = Map<String, dynamic>.from(opened);
+      resolveVersionProgress(
+        openedId: 'primary',
+        openedUserData: opened,
+        versions: [_v('final', ticks: 5000)],
+        pickedId: 'other',
+      );
+      expect(opened, copy);
+    });
+  });
 }

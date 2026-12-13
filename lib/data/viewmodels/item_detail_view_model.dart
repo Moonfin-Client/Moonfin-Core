@@ -1457,18 +1457,28 @@ class ItemDetailViewModel extends ChangeNotifier {
         for (final raw in response['Items'] as List? ?? const [])
           if (raw is Map) Map<String, dynamic>.from(raw),
       ];
-      final VersionResume? resume;
-      if (mediaSourceId != null) {
-        final picked = items.where((i) => i['Id']?.toString() == mediaSourceId);
-        resume = pickVersionResume(picked);
-      } else {
-        resume = pickVersionResume(items);
-      }
-      if (resume == null || resume.itemId == data['Id']?.toString()) return;
-      data['UserData'] = resume.userData;
-      if (mediaSourceId == null) resumeMediaSourceId = resume.itemId;
+      final openedUserData = data['UserData'];
+      final progress = resolveVersionProgress(
+        openedId: data['Id']?.toString() ?? itemId,
+        openedUserData: openedUserData is Map
+            ? Map<String, dynamic>.from(openedUserData)
+            : null,
+        versions: items,
+        pickedId: mediaSourceId,
+      );
+      if (progress == null) return;
+      data['UserData'] = progress.userData;
+      resumeMediaSourceId = progress.resumeSourceId;
     } catch (_) {
       // The other versions' progress is a nicety, the page loads without it.
+      // A different cut never shows the opened item's position, though.
+      if (mediaSourceId != null && mediaSourceId != data['Id']?.toString()) {
+        final ud = data['UserData'];
+        data['UserData'] = withVersionProgress(
+          ud is Map ? Map<String, dynamic>.from(ud) : null,
+          null,
+        );
+      }
     }
   }
 
