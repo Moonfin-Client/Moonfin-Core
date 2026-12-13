@@ -11,12 +11,19 @@ import 'package:server_core/server_core.dart';
 
 class _AuthStore extends Fake implements AuthenticationStore {
   final saved = <Server>[];
+  final removed = <String>[];
+  Completer<void>? holdPut;
+  var putWaiting = false;
 
   @override
-  Future<void> putServer(Server server) async => saved.add(server);
+  Future<void> putServer(Server server) async {
+    putWaiting = holdPut != null;
+    await holdPut?.future;
+    saved.add(server);
+  }
 
   @override
-  Future<void> removeServer(String serverId) async {}
+  Future<void> removeServer(String serverId) async => removed.add(serverId);
 }
 
 void main() {
@@ -137,6 +144,32 @@ void main() {
 
     expect(repo.getServer(server.id), isNull);
     expect(store.saved, isEmpty);
+  });
+
+  test('a server removed while it is being saved stays removed', () async {
+    routes = {
+      '/System/Info/Public': {
+        'ServerName': 'Media',
+        'ProductName': 'Jellyfin Server',
+        'Version': '12.4.0',
+        'Id': 'abc',
+      },
+    };
+    final server = saved(ServerType.jellyfin);
+    final repo = await holding(server);
+    store.holdPut = Completer<void>();
+
+    final checked = repo.withCheckedType(server);
+    while (!store.putWaiting) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    await repo.deleteServer(server.id);
+    store.holdPut!.complete();
+    await checked;
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+
+    expect(repo.getServer(server.id), isNull);
+    expect(store.removed, [server.id, server.id]);
   });
 
   test('a server that does not answer keeps its saved type', () async {

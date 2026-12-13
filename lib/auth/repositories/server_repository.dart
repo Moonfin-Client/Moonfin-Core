@@ -286,7 +286,11 @@ class ServerRepository {
       );
       await _authStore.putServer(corrected);
       final current = _servers.indexWhere((s) => s.id == server.id);
-      if (current >= 0) _servers[current] = corrected;
+      if (current < 0) {
+        await _authStore.removeServer(server.id);
+        return server;
+      }
+      _servers[current] = corrected;
       return corrected;
     } catch (_) {
       return server;
