@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
@@ -41,12 +42,12 @@ final adminTasksProvider = StreamProvider.autoDispose<List<TaskInfo>>((ref) {
   );
 });
 
-/// [pushed] with the name, description and category of each task taken from
-/// [known]. The server feed doesn't carry the app's language, so those would
-/// otherwise switch to the server's language on the first update.
+/// [pushed], with the name, description, category and order of each task
+/// taken from [known]. Tasks [known] doesn't have go last, in pushed order.
 List<TaskInfo> _keepNames(List<TaskInfo> pushed, List<TaskInfo> known) {
+  final position = {for (final (i, task) in known.indexed) task.id: i};
   final byId = {for (final task in known) task.id: task};
-  return [
+  final merged = [
     for (final task in pushed)
       if (byId[task.id] case final earlier?)
         TaskInfo(
@@ -63,6 +64,9 @@ List<TaskInfo> _keepNames(List<TaskInfo> pushed, List<TaskInfo> known) {
       else
         task,
   ];
+  int rank(TaskInfo task) => position[task.id] ?? known.length;
+  mergeSort(merged, compare: (a, b) => rank(a).compareTo(rank(b)));
+  return merged;
 }
 
 /// One task out of the live list, so its progress moves without polling.

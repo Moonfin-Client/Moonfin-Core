@@ -26,6 +26,7 @@ import 'api/jellyfin_admin_live_tv_api.dart';
 import 'api/jellyfin_admin_items_api.dart';
 import 'api/jellyfin_client_log_api.dart';
 import 'api/jellyfin_syncplay_api.dart';
+import 'jellyfin_language.dart';
 
 class JellyfinMediaServerClient extends MediaServerClient {
   final Dio _dio;
@@ -37,9 +38,8 @@ class JellyfinMediaServerClient extends MediaServerClient {
   /// [interceptors] run after the client's own, so a test or a diagnostics
   /// harness sees each request as sent, auth header included.
   ///
-  /// [acceptLanguage] gives the language tag sent as `Accept-Language`, so a
-  /// server that localizes its own strings answers in the app's language. It
-  /// goes out on GET requests only.
+  /// [acceptLanguage] gives the app's language tag, sent as `Accept-Language`
+  /// on GET requests so the server answers in that language.
   JellyfinMediaServerClient({
     required String baseUrl,
     required this.deviceInfo,
@@ -103,7 +103,7 @@ class JellyfinMediaServerClient extends MediaServerClient {
             ? _acceptLanguage?.call()
             : null;
         if (language != null && language.isNotEmpty) {
-          options.headers['Accept-Language'] = language;
+          options.headers['Accept-Language'] = jellyfinAcceptLanguage(language);
         }
         if (!_isProgressPing(options.uri)) {
           ServerLog.network('→ ${options.method} ${options.uri}');
