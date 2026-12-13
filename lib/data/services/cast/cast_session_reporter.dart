@@ -102,7 +102,9 @@ class CastSessionReporter {
     // got there yet reports 0.
     if (receiver.state != null) {
       final position = _mediaPosition(reporting, receiver.positionTicks);
-      if (reporting.played || position > reporting.position) {
+      if (reporting.played ||
+          reporting.sought ||
+          position > reporting.position) {
         reporting.position = position;
       }
     }
@@ -123,7 +125,7 @@ class CastSessionReporter {
 
   /// The viewer sought the receiver, so its next position stands even if
   /// it never got sampled playing.
-  void seeked() => _current?.played = true;
+  void seeked() => _current?.sought = true;
 
   /// Stops the reported session, at the last position heard.
   Future<void> end() async {
@@ -174,6 +176,10 @@ class _Reporting {
   Timer? timer;
   Duration position;
   bool played = false;
+
+  /// The viewer sought the receiver: its positions stand from now on. Kept
+  /// apart from [played], which says an idle receiver has finished.
+  bool sought = false;
   bool busy = false;
 
   /// Takes the stream the receiver plays now. One the server starts at the

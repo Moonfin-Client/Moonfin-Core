@@ -133,12 +133,17 @@ class _ServerStartedProvider extends _FakeRemoteProvider
     implements CastServerPlaybackSource {
   CastServerPlayback? _playback;
 
+  /// Holds each cast until completed, when set.
+  Completer<void>? hold;
+
   @override
   Future<void> playToTarget(
     CastTarget target,
     PlaybackSelection selection,
   ) async {
     await super.playToTarget(target, selection);
+    final gate = hold;
+    if (gate != null) await gate.future;
     _playback = CastServerPlayback(
       service: _QuietPlayerService(),
       item: selection.item,
@@ -316,6 +321,75 @@ void main() {
     await service.seek(CastTargetKind.jellyfinSession, positionTicks: 15 * minute);
     expect(provider.commands.last, 'seek:${5 * minute}');
 
+  });
+
+  test('rewinds while a cast-again loads keep only the latest', () async {
+    const minute = 60 * 10000000;
+    final provider = _ServerStartedProvider();
+    final service = CastService([provider]);
+    addTearDown(service.dispose);
+    final selection = PlaybackSelection(
+      item: video,
+      startPositionTicks: 40 * minute,
+      mediaSourceId: null,
+      pinMediaSource: false,
+      audioStreamIndex: null,
+      subtitleStreamIndex: null,
+    );
+    await service.playToTarget(target, selection);
+
+    provider.hold = Completer<void>();
+    final first = service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 30 * minute,
+    );
+    await Future<void>.delayed(Duration.zero);
+    await service.seek(CastTargetKind.jellyfinSession, positionTicks: 20 * minute);
+    await service.seek(CastTargetKind.jellyfinSession, positionTicks: 10 * minute);
+    expect(service.remotePositionNotifier.value, 10 * minute);
+    provider.hold!.complete();
+    provider.hold = null;
+    await first;
+
+    // The first cast-again, then one more for the latest seek only.
+    expect(
+      provider.commands.where((c) => c.startsWith('playToTarget')),
+      hasLength(3),
+    );
+    expect(service.remotePositionNotifier.value, 10 * minute);
+  });
+
+  test('a stop while a cast-again loads drops the queued seek', () async {
+    const minute = 60 * 10000000;
+    final provider = _ServerStartedProvider();
+    final service = CastService([provider]);
+    addTearDown(service.dispose);
+    await service.playToTarget(
+      target,
+      PlaybackSelection(
+        item: video,
+        startPositionTicks: 40 * minute,
+        mediaSourceId: null,
+        pinMediaSource: false,
+        audioStreamIndex: null,
+        subtitleStreamIndex: null,
+      ),
+    );
+    provider.hold = Completer<void>();
+    final first = service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 30 * minute,
+    );
+    await Future<void>.delayed(Duration.zero);
+    await service.seek(CastTargetKind.jellyfinSession, positionTicks: 10 * minute);
+    await service.stop(CastTargetKind.jellyfinSession);
+    provider.hold!.complete();
+    provider.hold = null;
+    await first;
+    expect(
+      provider.commands.where((c) => c.startsWith('playToTarget')),
+      hasLength(2),
+    );
   });
 
   test('nextTrack and previousTrack forward to CastTrackSkipControls and no-op otherwise',

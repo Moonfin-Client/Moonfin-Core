@@ -112,9 +112,10 @@ class AirPlayProvider
       deviceProfile: airPlayDeviceProfile(),
       audioStreamIndex: selection.audioStreamIndex,
       subtitleStreamIndex: selection.subtitleStreamIndex,
-      // Silo growing-manifest HLS remuxes must start at the resume point on
-      // the server; direct play and full-VOD HLS stay at 0 so AVPlayer seeks
-      // locally across the full timeline.
+      // Silo is asked to start at the resume point, since a growing remux
+      // can't be seeked past what it has made; AVPlayer seeks within
+      // whatever Silo returns, from its timelineOffset. The other servers'
+      // streams start at 0 and AVPlayer seeks across the whole timeline.
       startTimeTicks: isSilo ? startPositionTicks : null,
       mediaSourceId: selection.mediaSourceId,
       pinMediaSource: selection.pinMediaSource,

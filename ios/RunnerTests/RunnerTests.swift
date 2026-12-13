@@ -1004,6 +1004,48 @@ final class AirPlayControllerTests: XCTestCase {
         XCTAssertLessThanOrEqual(afterSeek, 3.5)
     }
 
+    // A seek that replaces the pending resume seek still starts playback.
+    func testSeekDuringResumeSeekStillPlays() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let hostVC = UIViewController()
+        window.rootViewController = hostVC
+        window.makeKeyAndVisible()
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+
+        let controller = AirPlayController()
+        defer { controller.stop() }
+
+        // A stream that never gets ready, so the resume seek stays pending.
+        controller.presentPlayerForAirPlay(
+            urlString: "http://10.255.255.1/never/master.m3u8",
+            title: "Seek During Resume",
+            positionSeconds: 600.0,
+            timelineOffsetSeconds: 0,
+            from: hostVC
+        )
+
+        let presented = expectation(description: "player presented")
+        let deadline = Date().addingTimeInterval(5)
+        Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { timer in
+            if let shown = hostVC.presentedViewController, !shown.isBeingPresented {
+                timer.invalidate()
+                presented.fulfill()
+            } else if Date() > deadline {
+                timer.invalidate()
+                presented.fulfill()
+            }
+        }
+        wait(for: [presented], timeout: 7)
+        // Held for the resume seek.
+        XCTAssertEqual(controller.avPlayer?.rate ?? -1, 0)
+
+        controller.seek(positionTicks: Int64(120.0 * 10_000_000))
+        XCTAssertGreaterThan(controller.avPlayer?.rate ?? 0, 0)
+    }
+
     func testPresentPlayerForAirPlayWithTimelineOffsetReportsMediaTimelineAndSeeksRelative() throws {
         let videoURL = try makeTestVideoURL(durationSeconds: 10)
         defer { try? FileManager.default.removeItem(at: videoURL) }

@@ -167,7 +167,15 @@ final class AirPlayController {
     }
 
     private func onVideoAirPlayActivated() {
-        guard !isActive else { return }
+        if isActive {
+            // A new player took over a route that stayed up (a cast started
+            // over another): stopping the old one left the state at idle.
+            if playbackState == "idle" {
+                playbackState = "playing"
+                emitCurrentPlaybackEvent(force: true)
+            }
+            return
+        }
         isActive = true
         playbackState = "playing"
 
@@ -352,6 +360,9 @@ final class AirPlayController {
 
     func seek(positionTicks: Int64) {
         let clampedTicks = max(0, positionTicks)
+        // The resume seek held play back; this seek replaces it, so it has to
+        // start playback once it lands.
+        let replacesInitialSeek = pendingInitialSeekSeconds > 0 || isSeekingInitialPosition
         pendingInitialSeekSeconds = 0
         isSeekingInitialPosition = false
         latestPositionTicks = clampedTicks
@@ -359,6 +370,11 @@ final class AirPlayController {
             let mediaSeconds = Double(clampedTicks) / 10_000_000.0
             let streamSeconds = max(0, mediaSeconds - streamTimelineOffsetSeconds)
             player.seek(to: CMTime(seconds: streamSeconds, preferredTimescale: 600))
+            // Once presented, nothing else starts it: the presentation skipped
+            // play() for the resume seek. Before that, presenting starts it.
+            if replacesInitialSeek && isPlayerPresented && playbackState != "paused" {
+                player.play()
+            }
         }
         updateNowPlayingElapsed(clampedTicks)
         emitCurrentPlaybackEvent(force: true)

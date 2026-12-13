@@ -294,6 +294,20 @@ void main() {
     expect(service.calls.last, 'stop ${_film.id} 600');
   });
 
+  test('a seek before the receiver played doesn\'t make idle end the cast',
+      () async {
+    await begin();
+    reporter.seeked();
+    receiver = (
+      active: true,
+      itemId: _film.id,
+      state: 'idle',
+      positionTicks: 0,
+    );
+    await reporter.tick();
+    expect(reporter.reporting, isTrue);
+  });
+
   test('stops when the cast ends, at the last position', () async {
     await begin();
     receiver = (
