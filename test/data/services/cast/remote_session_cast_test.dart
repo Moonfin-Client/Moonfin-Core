@@ -435,6 +435,38 @@ void main() {
     expect(service.activeKindNotifier.value, CastTargetKind.jellyfinSession);
   });
 
+  test('a cast-again discarded after a Stop still stops the receiver when '
+      'the newer cast failed', () async {
+    const minute = 60 * 10000000;
+    final provider = _ServerStartedProvider();
+    final service = CastService([provider]);
+    addTearDown(service.dispose);
+    final selection = PlaybackSelection(
+      item: video,
+      startPositionTicks: 40 * minute,
+      mediaSourceId: null,
+      pinMediaSource: false,
+      audioStreamIndex: null,
+      subtitleStreamIndex: null,
+    );
+    await service.playToTarget(target, selection);
+    final gate = provider.hold = Completer<void>();
+    final first = service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 30 * minute,
+    );
+    await Future<void>.delayed(Duration.zero);
+    await service.stop(CastTargetKind.jellyfinSession);
+    provider.hold = null;
+    provider.failNext = true;
+    await expectLater(service.playToTarget(target, selection), throwsStateError);
+    gate.complete();
+    await first;
+    // The user's Stop, then the discarded cast-again's own.
+    expect(provider.commands.where((c) => c == 'stop'), hasLength(2));
+    expect(service.activeKindNotifier.value, isNull);
+  });
+
   test('a failed cast-again forgets the seek queued behind it', () async {
     const minute = 60 * 10000000;
     final provider = _ServerStartedProvider();

@@ -49,8 +49,9 @@ class CastService {
   /// doesn't revive a cast stopped meanwhile.
   int _stops = 0;
 
-  /// Counts casts started, so one discarded after a Stop doesn't stop a
-  /// newer cast on the receiver.
+  /// The latest cast started on each receiver, so one discarded after a
+  /// Stop doesn't stop a newer cast there.
+  final Map<String, int> _receiverLoads = {};
   int _loads = 0;
 
   /// Reports a cast to its server session where the server needs it (Silo).
@@ -316,7 +317,22 @@ class CastService {
     castDiag('playToTarget ${target.kind.name} "${target.title}" $selection');
     final stops = _stops;
     final load = ++_loads;
-    await provider.playToTarget(target, selection);
+    final receiver = '${target.kind.name}:${target.id}';
+    final before = _receiverLoads[receiver];
+    _receiverLoads[receiver] = load;
+    try {
+      await provider.playToTarget(target, selection);
+    } catch (_) {
+      // A cast that failed doesn't own the receiver.
+      if (_receiverLoads[receiver] == load) {
+        if (before == null) {
+          _receiverLoads.remove(receiver);
+        } else {
+          _receiverLoads[receiver] = before;
+        }
+      }
+      rethrow;
+    }
     final playback = provider is CastServerPlaybackSource
         ? (provider as CastServerPlaybackSource).takeServerPlayback()
         : null;
@@ -325,8 +341,9 @@ class CastService {
       // it stays stopped. The session ends at zero, which Silo takes as no
       // progress, so the saved resume point stays.
       castDiag('cast stopped while loading ${item.id}; discarding');
-      // A cast started after the Stop owns the receiver now; it's left alone.
-      if (load == _loads) {
+      // A cast started on this receiver after the Stop owns it now; it's
+      // left alone.
+      if (_receiverLoads[receiver] == load) {
         try {
           await _controlProviderForKind(target.kind).stop(target.kind);
         } catch (_) {}
@@ -386,12 +403,14 @@ class CastService {
     PlaybackSelection selection,
     int positionTicks,
   ) async {
-    final confirmedTicks = remotePositionNotifier.value;
-    remotePositionNotifier.value = positionTicks;
     if (_castingAgain) {
+      remotePositionNotifier.value = positionTicks;
       _castAgainTicks = positionTicks;
       return;
     }
+    // The position shown before this cast-again, which a failed one puts back.
+    final shownTicks = remotePositionNotifier.value;
+    remotePositionNotifier.value = positionTicks;
     _castingAgain = true;
     final stops = _stops;
     final sessionId = _castSessionId;
@@ -399,10 +418,14 @@ class CastService {
       await playToTarget(target, selection.withStart(positionTicks));
     } catch (_) {
       // A seek queued behind a failed cast-again isn't replayed later, and
-      // the old cast, still playing, shows where it was.
+      // the old cast, still playing, shows where it was, unless a poll has
+      // read its position since.
+      final requested = _castAgainTicks ?? positionTicks;
       _castAgainTicks = null;
-      if (sessionId == _castSessionId && activeKindNotifier.value == kind) {
-        remotePositionNotifier.value = confirmedTicks;
+      if (sessionId == _castSessionId &&
+          activeKindNotifier.value == kind &&
+          remotePositionNotifier.value == requested) {
+        remotePositionNotifier.value = shownTicks;
       }
       rethrow;
     } finally {
