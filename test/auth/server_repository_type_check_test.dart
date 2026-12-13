@@ -172,6 +172,34 @@ void main() {
     expect(store.removed, [server.id, server.id]);
   });
 
+  test('an edit made while the new version is saved is kept', () async {
+    routes = {
+      '/System/Info/Public': {
+        'ServerName': 'Media',
+        'ProductName': 'Jellyfin Server',
+        'Version': '12.4.0',
+        'Id': 'abc',
+      },
+    };
+    final server = saved(ServerType.jellyfin);
+    final repo = await holding(server);
+    store.holdPut = Completer<void>();
+
+    final checked = repo.withCheckedType(server);
+    while (!store.putWaiting) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    final renamed = server.copyWith(name: 'Renamed');
+    final updating = repo.updateServer(renamed);
+    store.holdPut!.complete();
+    await updating;
+    await checked;
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+
+    expect(repo.getServer(server.id)?.name, 'Renamed');
+    expect(store.saved.last.name, 'Renamed');
+  });
+
   test('a server that does not answer keeps its saved type', () async {
     final unreachable = saved(
       ServerType.jellyfin,

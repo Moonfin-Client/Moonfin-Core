@@ -280,7 +280,8 @@ class ServerRepository {
       if (!typeChanged && !versionChanged) return server;
       final index = _servers.indexWhere((s) => s.id == server.id);
       if (index < 0) return server;
-      final corrected = _servers[index].copyWith(
+      final base = _servers[index];
+      final corrected = base.copyWith(
         serverType: typeChanged ? detected : null,
         version: versionChanged ? version : null,
       );
@@ -289,6 +290,11 @@ class ServerRepository {
       if (current < 0) {
         await _authStore.removeServer(server.id);
         return server;
+      }
+      final latest = _servers[current];
+      if (!identical(latest, base)) {
+        await _authStore.putServer(latest);
+        return latest;
       }
       _servers[current] = corrected;
       return corrected;
