@@ -128,7 +128,6 @@ class SyncService extends ChangeNotifier {
         if (userData != null) {
           final serverPlayed = userData['Played'] as bool? ?? false;
           final serverTicks = userData['PlaybackPositionTicks'] as int? ?? 0;
-          final localPlayed = item.played;
 
           if (serverPlayed) {
             // A played item is the furthest possible progress, so a server
@@ -137,16 +136,14 @@ class SyncService extends ChangeNotifier {
             await _offlineRepo.setSyncedPlaybackPosition(
               item.itemId,
               0,
-              played: true,
               metadataJson: mergeServerUserData(item.metadataJson, userData),
             );
             synced++;
             continue;
           }
 
-          // Otherwise furthest progress wins, but a local completion outranks
-          // any partial server position, so leave it to be pushed below.
-          if (!localPlayed && serverTicks > item.playbackPositionTicks) {
+          // Otherwise furthest progress wins.
+          if (serverTicks > item.playbackPositionTicks) {
             await _offlineRepo.setSyncedPlaybackPosition(
               item.itemId,
               serverTicks,
@@ -157,28 +154,24 @@ class SyncService extends ChangeNotifier {
           }
         }
 
-        if (!item.played && item.playbackPositionTicks == 0) {
+        // An item still at 0 never started, so there is nothing to push.
+        if (item.playbackPositionTicks == 0) {
           await _offlineRepo.markProgressSynced(item.itemId);
           synced++;
           continue;
         }
 
-        final entry = bulk == null ? null : _offlineProgressEntry(item);
-        if (entry != null) {
-          bulkPushes.add((item, entry));
+        if (bulk != null) {
+          bulkPushes.add((item, _offlineProgressEntry(item)));
           continue;
         }
-        if (item.played) {
-          await client.userLibraryApi.markPlayed(item.itemId);
-        } else {
-          final report = PlaybackStopReport(
-            itemId: item.itemId,
-            mediaSourceId: item.itemId,
-            positionTicks: item.playbackPositionTicks,
-            runTimeTicks: _runTimeTicks(item.metadataJson),
-          );
-          await client.playbackApi.reportPlaybackStopped(report.toJson());
-        }
+        final report = PlaybackStopReport(
+          itemId: item.itemId,
+          mediaSourceId: item.itemId,
+          positionTicks: item.playbackPositionTicks,
+          runTimeTicks: _runTimeTicks(item.metadataJson),
+        );
+        await client.playbackApi.reportPlaybackStopped(report.toJson());
         await _offlineRepo.markProgressSynced(item.itemId);
         synced++;
       } catch (e) {
@@ -227,25 +220,21 @@ class SyncService extends ChangeNotifier {
     }
   }
 
-  /// [item]'s offline progress for a bulk sync, or null when it can't be
-  /// expressed there: a played item needs its runtime (it is sent as having
-  /// reached the end), so one without falls back to marking it played.
+  /// [item]'s offline progress for a bulk sync.
   ///
   /// The store keeps no time for offline progress, so it is stamped now. The
   /// server's own newer progress was already preferred above.
-  OfflineProgressEntry? _offlineProgressEntry(DownloadedItem item) {
+  OfflineProgressEntry _offlineProgressEntry(DownloadedItem item) {
     var runtimeTicks = 0;
     try {
       final metadata = jsonDecode(item.metadataJson) as Map<String, dynamic>;
       runtimeTicks = (metadata['RunTimeTicks'] as num?)?.toInt() ?? 0;
     } catch (_) {}
-    final played = item.played;
-    if (played && runtimeTicks <= 0) return null;
     return OfflineProgressEntry(
       itemId: item.itemId,
       position: Duration(microseconds: item.playbackPositionTicks ~/ 10),
       runtime: Duration(microseconds: runtimeTicks ~/ 10),
-      played: played,
+      played: false,
       recordedAt: DateTime.now(),
     );
   }
@@ -315,9 +304,8 @@ class SyncService extends ChangeNotifier {
         );
         final userData = serverData['UserData'] as Map<String, dynamic>?;
         int? serverTicks;
-        var serverPlayed = false;
         if (userData != null) {
-          serverPlayed = userData['Played'] as bool? ?? false;
+          final serverPlayed = userData['Played'] as bool? ?? false;
           serverTicks = serverPlayed ? 0 : (userData['PlaybackPositionTicks'] as int? ?? 0);
         }
 
@@ -352,7 +340,6 @@ class SyncService extends ChangeNotifier {
             parentIndexNumber: Value(localItem.parentIndexNumber),
             progressSynced: Value(localItem.progressSynced),
             playbackPositionTicks: shouldUpdateTicks ? Value(serverTicks) : Value(localItem.playbackPositionTicks),
-            played: Value(shouldUpdateTicks ? serverPlayed : localItem.played),
           ),
         );
         // Silo's item doesn't list the subtitles saved beside its download,

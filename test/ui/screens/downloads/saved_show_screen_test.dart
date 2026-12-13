@@ -32,7 +32,6 @@ DownloadedItem _episode(
   fileSizeBytes: bytes,
   playbackPositionTicks: 0,
   progressSynced: true,
-  played: false,
   qualityPreset: 'original',
   downloadSource: 'manual',
   seriesId: 'bb',

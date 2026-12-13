@@ -31,7 +31,6 @@ class DownloadedItems extends Table {
   IntColumn get fileSizeBytes => integer().withDefault(const Constant(0))();
   IntColumn get playbackPositionTicks => integer().withDefault(const Constant(0))();
   BoolColumn get progressSynced => boolean().withDefault(const Constant(true))();
-  BoolColumn get played => boolean().withDefault(const Constant(false))();
   DateTimeColumn get downloadedAt => dateTime().nullable()();
   TextColumn get qualityPreset => text().withDefault(const Constant('original'))();
   TextColumn get seriesId => text().nullable()();
@@ -73,7 +72,7 @@ class OfflineDatabase extends _$OfflineDatabase {
   OfflineDatabase(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -85,34 +84,8 @@ class OfflineDatabase extends _$OfflineDatabase {
         );
         await _tolerateExisting(() => m.createTable(autoDownloadSubscriptions));
       }
-      if (from < 3) {
-        await _tolerateExisting(
-          () => m.addColumn(downloadedItems, downloadedItems.played),
-        );
-        await _backfillPlayed();
-      }
     },
   );
-
-  /// Marks the synced rows at 0 whose stored user data says played.
-  Future<void> _backfillPlayed() async {
-    final rows = await customSelect(
-      'SELECT item_id, server_id, metadata_json FROM downloaded_items '
-      'WHERE progress_synced = 1 AND playback_position_ticks = 0',
-    ).get();
-    for (final row in rows) {
-      try {
-        final metadata = jsonDecode(row.read<String>('metadata_json'));
-        final userData = metadata is Map ? metadata['UserData'] : null;
-        if (userData is! Map || userData['Played'] != true) continue;
-        await customStatement(
-          'UPDATE downloaded_items SET played = 1 '
-          'WHERE item_id = ? AND server_id = ?',
-          [row.read<String>('item_id'), row.read<String>('server_id')],
-        );
-      } catch (_) {}
-    }
-  }
 
   /// Runs one migration step, letting through only the failure that says the
   /// column or table is already there. A database from before the schema was

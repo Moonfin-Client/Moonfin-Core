@@ -355,7 +355,6 @@ DownloadedItem _download(
       fileSizeBytes: 1,
       playbackPositionTicks: 0,
       progressSynced: true,
-      played: false,
       qualityPreset: 'original',
       downloadSource: 'manual',
     );

@@ -55,7 +55,6 @@ class _FakeOfflineRepository extends Fake implements OfflineRepository {
     fileSizeBytes: 0,
     playbackPositionTicks: 0,
     progressSynced: true,
-    played: false,
     qualityPreset: 'original',
     downloadSource: 'manual',
   );

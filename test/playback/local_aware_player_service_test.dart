@@ -28,11 +28,7 @@ class _Offline extends Fake implements OfflineRepository {
   final List<String> events;
 
   @override
-  Future<void> updatePlaybackPosition(
-    String itemId,
-    int positionTicks, {
-    bool played = false,
-  }) async {
+  Future<void> updatePlaybackPosition(String itemId, int positionTicks) async {
     events.add('recorded');
   }
 }

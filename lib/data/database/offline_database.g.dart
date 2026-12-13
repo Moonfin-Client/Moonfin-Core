@@ -185,19 +185,6 @@ class $DownloadedItemsTable extends DownloadedItems
     ),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _playedMeta = const VerificationMeta('played');
-  @override
-  late final GeneratedColumn<bool> played = GeneratedColumn<bool>(
-    'played',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("played" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
   static const VerificationMeta _downloadedAtMeta = const VerificationMeta(
     'downloadedAt',
   );
@@ -317,7 +304,6 @@ class $DownloadedItemsTable extends DownloadedItems
     fileSizeBytes,
     playbackPositionTicks,
     progressSynced,
-    played,
     downloadedAt,
     qualityPreset,
     seriesId,
@@ -475,12 +461,6 @@ class $DownloadedItemsTable extends DownloadedItems
         ),
       );
     }
-    if (data.containsKey('played')) {
-      context.handle(
-        _playedMeta,
-        played.isAcceptableOrUnknown(data['played']!, _playedMeta),
-      );
-    }
     if (data.containsKey('downloaded_at')) {
       context.handle(
         _downloadedAtMeta,
@@ -623,10 +603,6 @@ class $DownloadedItemsTable extends DownloadedItems
         DriftSqlType.bool,
         data['${effectivePrefix}progress_synced'],
       )!,
-      played: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}played'],
-      )!,
       downloadedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}downloaded_at'],
@@ -689,7 +665,6 @@ class DownloadedItem extends DataClass implements Insertable<DownloadedItem> {
   final int fileSizeBytes;
   final int playbackPositionTicks;
   final bool progressSynced;
-  final bool played;
   final DateTime? downloadedAt;
   final String qualityPreset;
   final String? seriesId;
@@ -720,7 +695,6 @@ class DownloadedItem extends DataClass implements Insertable<DownloadedItem> {
     required this.fileSizeBytes,
     required this.playbackPositionTicks,
     required this.progressSynced,
-    required this.played,
     this.downloadedAt,
     required this.qualityPreset,
     this.seriesId,
@@ -762,7 +736,6 @@ class DownloadedItem extends DataClass implements Insertable<DownloadedItem> {
     map['file_size_bytes'] = Variable<int>(fileSizeBytes);
     map['playback_position_ticks'] = Variable<int>(playbackPositionTicks);
     map['progress_synced'] = Variable<bool>(progressSynced);
-    map['played'] = Variable<bool>(played);
     if (!nullToAbsent || downloadedAt != null) {
       map['downloaded_at'] = Variable<DateTime>(downloadedAt);
     }
@@ -819,7 +792,6 @@ class DownloadedItem extends DataClass implements Insertable<DownloadedItem> {
       fileSizeBytes: Value(fileSizeBytes),
       playbackPositionTicks: Value(playbackPositionTicks),
       progressSynced: Value(progressSynced),
-      played: Value(played),
       downloadedAt: downloadedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(downloadedAt),
@@ -870,7 +842,6 @@ class DownloadedItem extends DataClass implements Insertable<DownloadedItem> {
         json['playbackPositionTicks'],
       ),
       progressSynced: serializer.fromJson<bool>(json['progressSynced']),
-      played: serializer.fromJson<bool>(json['played']),
       downloadedAt: serializer.fromJson<DateTime?>(json['downloadedAt']),
       qualityPreset: serializer.fromJson<String>(json['qualityPreset']),
       seriesId: serializer.fromJson<String?>(json['seriesId']),
@@ -902,7 +873,6 @@ class DownloadedItem extends DataClass implements Insertable<DownloadedItem> {
       'fileSizeBytes': serializer.toJson<int>(fileSizeBytes),
       'playbackPositionTicks': serializer.toJson<int>(playbackPositionTicks),
       'progressSynced': serializer.toJson<bool>(progressSynced),
-      'played': serializer.toJson<bool>(played),
       'downloadedAt': serializer.toJson<DateTime?>(downloadedAt),
       'qualityPreset': serializer.toJson<String>(qualityPreset),
       'seriesId': serializer.toJson<String?>(seriesId),
@@ -932,7 +902,6 @@ class DownloadedItem extends DataClass implements Insertable<DownloadedItem> {
     int? fileSizeBytes,
     int? playbackPositionTicks,
     bool? progressSynced,
-    bool? played,
     Value<DateTime?> downloadedAt = const Value.absent(),
     String? qualityPreset,
     Value<String?> seriesId = const Value.absent(),
@@ -961,7 +930,6 @@ class DownloadedItem extends DataClass implements Insertable<DownloadedItem> {
     fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
     playbackPositionTicks: playbackPositionTicks ?? this.playbackPositionTicks,
     progressSynced: progressSynced ?? this.progressSynced,
-    played: played ?? this.played,
     downloadedAt: downloadedAt.present ? downloadedAt.value : this.downloadedAt,
     qualityPreset: qualityPreset ?? this.qualityPreset,
     seriesId: seriesId.present ? seriesId.value : this.seriesId,
@@ -1012,7 +980,6 @@ class DownloadedItem extends DataClass implements Insertable<DownloadedItem> {
       progressSynced: data.progressSynced.present
           ? data.progressSynced.value
           : this.progressSynced,
-      played: data.played.present ? data.played.value : this.played,
       downloadedAt: data.downloadedAt.present
           ? data.downloadedAt.value
           : this.downloadedAt,
@@ -1058,7 +1025,6 @@ class DownloadedItem extends DataClass implements Insertable<DownloadedItem> {
           ..write('fileSizeBytes: $fileSizeBytes, ')
           ..write('playbackPositionTicks: $playbackPositionTicks, ')
           ..write('progressSynced: $progressSynced, ')
-          ..write('played: $played, ')
           ..write('downloadedAt: $downloadedAt, ')
           ..write('qualityPreset: $qualityPreset, ')
           ..write('seriesId: $seriesId, ')
@@ -1090,7 +1056,6 @@ class DownloadedItem extends DataClass implements Insertable<DownloadedItem> {
     fileSizeBytes,
     playbackPositionTicks,
     progressSynced,
-    played,
     downloadedAt,
     qualityPreset,
     seriesId,
@@ -1121,7 +1086,6 @@ class DownloadedItem extends DataClass implements Insertable<DownloadedItem> {
           other.fileSizeBytes == this.fileSizeBytes &&
           other.playbackPositionTicks == this.playbackPositionTicks &&
           other.progressSynced == this.progressSynced &&
-          other.played == this.played &&
           other.downloadedAt == this.downloadedAt &&
           other.qualityPreset == this.qualityPreset &&
           other.seriesId == this.seriesId &&
@@ -1150,7 +1114,6 @@ class DownloadedItemsCompanion extends UpdateCompanion<DownloadedItem> {
   final Value<int> fileSizeBytes;
   final Value<int> playbackPositionTicks;
   final Value<bool> progressSynced;
-  final Value<bool> played;
   final Value<DateTime?> downloadedAt;
   final Value<String> qualityPreset;
   final Value<String?> seriesId;
@@ -1178,7 +1141,6 @@ class DownloadedItemsCompanion extends UpdateCompanion<DownloadedItem> {
     this.fileSizeBytes = const Value.absent(),
     this.playbackPositionTicks = const Value.absent(),
     this.progressSynced = const Value.absent(),
-    this.played = const Value.absent(),
     this.downloadedAt = const Value.absent(),
     this.qualityPreset = const Value.absent(),
     this.seriesId = const Value.absent(),
@@ -1207,7 +1169,6 @@ class DownloadedItemsCompanion extends UpdateCompanion<DownloadedItem> {
     this.fileSizeBytes = const Value.absent(),
     this.playbackPositionTicks = const Value.absent(),
     this.progressSynced = const Value.absent(),
-    this.played = const Value.absent(),
     this.downloadedAt = const Value.absent(),
     this.qualityPreset = const Value.absent(),
     this.seriesId = const Value.absent(),
@@ -1241,7 +1202,6 @@ class DownloadedItemsCompanion extends UpdateCompanion<DownloadedItem> {
     Expression<int>? fileSizeBytes,
     Expression<int>? playbackPositionTicks,
     Expression<bool>? progressSynced,
-    Expression<bool>? played,
     Expression<DateTime>? downloadedAt,
     Expression<String>? qualityPreset,
     Expression<String>? seriesId,
@@ -1271,7 +1231,6 @@ class DownloadedItemsCompanion extends UpdateCompanion<DownloadedItem> {
       if (playbackPositionTicks != null)
         'playback_position_ticks': playbackPositionTicks,
       if (progressSynced != null) 'progress_synced': progressSynced,
-      if (played != null) 'played': played,
       if (downloadedAt != null) 'downloaded_at': downloadedAt,
       if (qualityPreset != null) 'quality_preset': qualityPreset,
       if (seriesId != null) 'series_id': seriesId,
@@ -1302,7 +1261,6 @@ class DownloadedItemsCompanion extends UpdateCompanion<DownloadedItem> {
     Value<int>? fileSizeBytes,
     Value<int>? playbackPositionTicks,
     Value<bool>? progressSynced,
-    Value<bool>? played,
     Value<DateTime?>? downloadedAt,
     Value<String>? qualityPreset,
     Value<String?>? seriesId,
@@ -1332,7 +1290,6 @@ class DownloadedItemsCompanion extends UpdateCompanion<DownloadedItem> {
       playbackPositionTicks:
           playbackPositionTicks ?? this.playbackPositionTicks,
       progressSynced: progressSynced ?? this.progressSynced,
-      played: played ?? this.played,
       downloadedAt: downloadedAt ?? this.downloadedAt,
       qualityPreset: qualityPreset ?? this.qualityPreset,
       seriesId: seriesId ?? this.seriesId,
@@ -1399,9 +1356,6 @@ class DownloadedItemsCompanion extends UpdateCompanion<DownloadedItem> {
     if (progressSynced.present) {
       map['progress_synced'] = Variable<bool>(progressSynced.value);
     }
-    if (played.present) {
-      map['played'] = Variable<bool>(played.value);
-    }
     if (downloadedAt.present) {
       map['downloaded_at'] = Variable<DateTime>(downloadedAt.value);
     }
@@ -1454,7 +1408,6 @@ class DownloadedItemsCompanion extends UpdateCompanion<DownloadedItem> {
           ..write('fileSizeBytes: $fileSizeBytes, ')
           ..write('playbackPositionTicks: $playbackPositionTicks, ')
           ..write('progressSynced: $progressSynced, ')
-          ..write('played: $played, ')
           ..write('downloadedAt: $downloadedAt, ')
           ..write('qualityPreset: $qualityPreset, ')
           ..write('seriesId: $seriesId, ')
@@ -2096,7 +2049,6 @@ typedef $$DownloadedItemsTableCreateCompanionBuilder =
       Value<int> fileSizeBytes,
       Value<int> playbackPositionTicks,
       Value<bool> progressSynced,
-      Value<bool> played,
       Value<DateTime?> downloadedAt,
       Value<String> qualityPreset,
       Value<String?> seriesId,
@@ -2126,7 +2078,6 @@ typedef $$DownloadedItemsTableUpdateCompanionBuilder =
       Value<int> fileSizeBytes,
       Value<int> playbackPositionTicks,
       Value<bool> progressSynced,
-      Value<bool> played,
       Value<DateTime?> downloadedAt,
       Value<String> qualityPreset,
       Value<String?> seriesId,
@@ -2225,11 +2176,6 @@ class $$DownloadedItemsTableFilterComposer
 
   ColumnFilters<bool> get progressSynced => $composableBuilder(
     column: $table.progressSynced,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get played => $composableBuilder(
-    column: $table.played,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2368,11 +2314,6 @@ class $$DownloadedItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get played => $composableBuilder(
-    column: $table.played,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<DateTime> get downloadedAt => $composableBuilder(
     column: $table.downloadedAt,
     builder: (column) => ColumnOrderings(column),
@@ -2496,9 +2437,6 @@ class $$DownloadedItemsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<bool> get played =>
-      $composableBuilder(column: $table.played, builder: (column) => column);
-
   GeneratedColumn<DateTime> get downloadedAt => $composableBuilder(
     column: $table.downloadedAt,
     builder: (column) => column,
@@ -2594,7 +2532,6 @@ class $$DownloadedItemsTableTableManager
                 Value<int> fileSizeBytes = const Value.absent(),
                 Value<int> playbackPositionTicks = const Value.absent(),
                 Value<bool> progressSynced = const Value.absent(),
-                Value<bool> played = const Value.absent(),
                 Value<DateTime?> downloadedAt = const Value.absent(),
                 Value<String> qualityPreset = const Value.absent(),
                 Value<String?> seriesId = const Value.absent(),
@@ -2622,7 +2559,6 @@ class $$DownloadedItemsTableTableManager
                 fileSizeBytes: fileSizeBytes,
                 playbackPositionTicks: playbackPositionTicks,
                 progressSynced: progressSynced,
-                played: played,
                 downloadedAt: downloadedAt,
                 qualityPreset: qualityPreset,
                 seriesId: seriesId,
@@ -2652,7 +2588,6 @@ class $$DownloadedItemsTableTableManager
                 Value<int> fileSizeBytes = const Value.absent(),
                 Value<int> playbackPositionTicks = const Value.absent(),
                 Value<bool> progressSynced = const Value.absent(),
-                Value<bool> played = const Value.absent(),
                 Value<DateTime?> downloadedAt = const Value.absent(),
                 Value<String> qualityPreset = const Value.absent(),
                 Value<String?> seriesId = const Value.absent(),
@@ -2680,7 +2615,6 @@ class $$DownloadedItemsTableTableManager
                 fileSizeBytes: fileSizeBytes,
                 playbackPositionTicks: playbackPositionTicks,
                 progressSynced: progressSynced,
-                played: played,
                 downloadedAt: downloadedAt,
                 qualityPreset: qualityPreset,
                 seriesId: seriesId,

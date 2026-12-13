@@ -110,7 +110,6 @@ DownloadedItem _savedMovie() => DownloadedItem(
   fileSizeBytes: 1000,
   playbackPositionTicks: 0,
   progressSynced: true,
-  played: false,
   qualityPreset: 'original',
   downloadSource: 'manual',
 );
@@ -129,7 +128,6 @@ DownloadedItem _seriesShell() => DownloadedItem(
   fileSizeBytes: 0,
   playbackPositionTicks: 0,
   progressSynced: true,
-  played: false,
   qualityPreset: 'original',
   downloadSource: 'manual',
   posterPath: '/tmp/poster.jpg',

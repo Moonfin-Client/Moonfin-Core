@@ -116,7 +116,6 @@ void main() {
       fileSizeBytes: 5,
       playbackPositionTicks: 0,
       progressSynced: true,
-      played: false,
       qualityPreset: 'original',
       downloadSource: 'manual',
     );
