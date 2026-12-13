@@ -49,6 +49,10 @@ class CastService {
   /// doesn't revive a cast stopped meanwhile.
   int _stops = 0;
 
+  /// Counts casts started, so one discarded after a Stop doesn't stop a
+  /// newer cast on the receiver.
+  int _loads = 0;
+
   /// Reports a cast to its server session where the server needs it (Silo).
   late final CastSessionReporter sessionReporter = CastSessionReporter(
     read: () => (
@@ -311,6 +315,7 @@ class CastService {
     );
     castDiag('playToTarget ${target.kind.name} "${target.title}" $selection');
     final stops = _stops;
+    final load = ++_loads;
     await provider.playToTarget(target, selection);
     final playback = provider is CastServerPlaybackSource
         ? (provider as CastServerPlaybackSource).takeServerPlayback()
@@ -320,9 +325,12 @@ class CastService {
       // it stays stopped. The session ends at zero, which Silo takes as no
       // progress, so the saved resume point stays.
       castDiag('cast stopped while loading ${item.id}; discarding');
-      try {
-        await _controlProviderForKind(target.kind).stop(target.kind);
-      } catch (_) {}
+      // A cast started after the Stop owns the receiver now; it's left alone.
+      if (load == _loads) {
+        try {
+          await _controlProviderForKind(target.kind).stop(target.kind);
+        } catch (_) {}
+      }
       if (playback != null) {
         try {
           await playback.service.onPlaybackStop(
@@ -378,6 +386,7 @@ class CastService {
     PlaybackSelection selection,
     int positionTicks,
   ) async {
+    final confirmedTicks = remotePositionNotifier.value;
     remotePositionNotifier.value = positionTicks;
     if (_castingAgain) {
       _castAgainTicks = positionTicks;
@@ -385,11 +394,16 @@ class CastService {
     }
     _castingAgain = true;
     final stops = _stops;
+    final sessionId = _castSessionId;
     try {
       await playToTarget(target, selection.withStart(positionTicks));
     } catch (_) {
-      // A seek queued behind a failed cast-again isn't replayed later.
+      // A seek queued behind a failed cast-again isn't replayed later, and
+      // the old cast, still playing, shows where it was.
       _castAgainTicks = null;
+      if (sessionId == _castSessionId && activeKindNotifier.value == kind) {
+        remotePositionNotifier.value = confirmedTicks;
+      }
       rethrow;
     } finally {
       _castingAgain = false;

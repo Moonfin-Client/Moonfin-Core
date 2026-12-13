@@ -402,6 +402,39 @@ void main() {
     expect(provider.commands.last, 'stop');
   });
 
+  test('a cast-again discarded after a Stop leaves a newer cast playing',
+      () async {
+    const minute = 60 * 10000000;
+    final provider = _ServerStartedProvider();
+    final service = CastService([provider]);
+    addTearDown(service.dispose);
+    final selection = PlaybackSelection(
+      item: video,
+      startPositionTicks: 40 * minute,
+      mediaSourceId: null,
+      pinMediaSource: false,
+      audioStreamIndex: null,
+      subtitleStreamIndex: null,
+    );
+    await service.playToTarget(target, selection);
+    provider.hold = Completer<void>();
+    final first = service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 30 * minute,
+    );
+    await Future<void>.delayed(Duration.zero);
+    await service.stop(CastTargetKind.jellyfinSession);
+    final second = service.playToTarget(target, selection);
+    await Future<void>.delayed(Duration.zero);
+    provider.hold!.complete();
+    provider.hold = null;
+    await first;
+    await second;
+    // Only the user's Stop reached the receiver; the new cast stays on.
+    expect(provider.commands.where((c) => c == 'stop'), hasLength(1));
+    expect(service.activeKindNotifier.value, CastTargetKind.jellyfinSession);
+  });
+
   test('a failed cast-again forgets the seek queued behind it', () async {
     const minute = 60 * 10000000;
     final provider = _ServerStartedProvider();
@@ -428,6 +461,8 @@ void main() {
     provider.hold!.complete();
     provider.hold = null;
     await expectLater(first, throwsStateError);
+    // The old cast still plays, so the bar goes back to where it was.
+    expect(service.remotePositionNotifier.value, 40 * minute);
 
     // The next cast-again runs alone; the stale 35 min isn't replayed.
     await service.seek(CastTargetKind.jellyfinSession, positionTicks: 20 * minute);
