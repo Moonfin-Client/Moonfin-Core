@@ -2038,6 +2038,10 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       switch (_collectionType) {
         'movies' => const ['Movie'],
         'tvshows' => const ['Series'],
+        null || '' when isGenreBrowse || isStudioBrowse => const [
+          'Movie',
+          'Series',
+        ],
         _ => null,
       };
 

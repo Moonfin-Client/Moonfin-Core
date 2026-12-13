@@ -399,6 +399,17 @@ void main() {
     }
   });
 
+  test('a genre browse across libraries reads facets for movies and series', () async {
+    final api = _RecordingItemsApi();
+    final vm = await _viewModel(api, libraryId: '', genreId: 'anime-genre-id');
+    addTearDown(vm.dispose);
+
+    await vm.load();
+    await vm.ensureFacetValuesLoaded();
+
+    expect(api.facetItemTypes, ['Movie', 'Series']);
+  });
+
   test('facets asked for before the library type is known wait for it', () async {
     final api = _RecordingItemsApi()..collectionType = 'movies';
     final vm = await _viewModel(api);
