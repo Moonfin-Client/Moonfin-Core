@@ -83,8 +83,9 @@ final class AppleTvSystemChannel: NSObject, UITextFieldDelegate {
     @objc private func applyMenuHandoff() {
         guard let recognizer = findMenuRecognizer() else { return }
         let handOff = wantsMenuHandoff && (gamepadHost?.controllerUserInteractionEnabled ?? false)
-        guard recognizer.isEnabled == handOff else { return }
-        if handOff && recognizer.state != .possible {
+        let enabled = !handOff
+        guard recognizer.isEnabled != enabled else { return }
+        if !enabled && recognizer.state != .possible {
             // Let a press in progress finish first.
             guard !menuRetryScheduled else { return }
             menuRetryScheduled = true
@@ -94,7 +95,7 @@ final class AppleTvSystemChannel: NSObject, UITextFieldDelegate {
             }
             return
         }
-        recognizer.isEnabled = !handOff
+        recognizer.isEnabled = enabled
     }
 
     private func findMenuRecognizer() -> UIGestureRecognizer? {

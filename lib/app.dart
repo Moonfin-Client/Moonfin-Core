@@ -763,6 +763,7 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
     if (CustomTVTextField.isKeyboardVisibleNotifier.value) return false;
     if (OverlaySheetController.hasOpenSheet) return false;
     if (InlineBackInterceptor.hasHandlers) return false;
+    if (SettingsPanel.backHandlers.isNotEmpty) return false;
     if (_exitDialogShowing) return false;
     if (_isPlayerRoute() || _routeReadsBackKey()) return false;
     final navigatorState = appRouter.routerDelegate.navigatorKey.currentState;
