@@ -17,6 +17,7 @@ import '../media_server_client_factory.dart';
 import 'cast_provider.dart';
 import 'cast_session_reporter.dart';
 import 'cast_target.dart';
+import 'playback_selection.dart';
 import 'cast_transport_controls.dart';
 import 'native_dlna_channel.dart';
 import 'receiver_device_profiles.dart';
@@ -226,19 +227,15 @@ class DlnaProvider
   }
 
   @override
-  Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
+  Future<void> playToTarget(CastTarget target, PlaybackSelection selection) async {
+    final item = selection.item;
     final client =
         _clientFactory.getClientIfExists(item.serverId) ??
         GetIt.instance<MediaServerClient>();
+    final mediaSourceId = selection.mediaSourceId;
+    final audioStreamIndex = selection.audioStreamIndex;
+    final subtitleStreamIndex = selection.subtitleStreamIndex;
+    final startPositionTicks = selection.startPositionTicks;
     final hasExplicitIndices = dlnaNeedsServerTrackPick(
       item,
       mediaSourceId: mediaSourceId,
@@ -274,7 +271,7 @@ class DlnaProvider
               ? null
               : startPositionTicks,
           mediaSourceId: mediaSourceId,
-          pinMediaSource: pinMediaSource,
+          pinMediaSource: selection.pinMediaSource,
           enableDirectPlay: !hasExplicitIndices,
           enableDirectStream: !hasExplicitIndices,
         ),

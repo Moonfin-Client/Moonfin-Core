@@ -4,11 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/services/cast/cast_provider.dart';
 import 'package:moonfin/data/services/cast/cast_service.dart';
+import 'package:moonfin/data/services/cast/cast_session_reporter.dart';
 import 'package:moonfin/data/services/cast/cast_target.dart';
 import 'package:moonfin/data/services/cast/cast_transport_controls.dart';
+import 'package:moonfin/data/services/cast/playback_selection.dart';
 import 'package:moonfin/data/services/cast/remote_session_cast_provider.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
-import 'package:playback_core/playback_core.dart' show TransportAction;
+import 'package:playback_core/playback_core.dart'
+    show PlayerService, StreamPlayMethod, StreamResolutionResult, TransportAction;
 import 'package:server_core/server_core.dart';
 
 class _FakeSessionApi extends Fake implements SessionApi {
@@ -81,16 +84,10 @@ class _FakeRemoteProvider
 
   @override
   Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
-    commands.add('playToTarget:${item.id}');
+    CastTarget target,
+    PlaybackSelection selection,
+  ) async {
+    commands.add('playToTarget:${selection.item.id}');
   }
 
   @override
@@ -129,6 +126,42 @@ class _FakeRemoteProvider
   ) async => onFetchSnapshot != null ? onFetchSnapshot!() : snapshot;
 }
 
+class _QuietPlayerService extends Fake implements PlayerService {}
+
+/// A Silo cast whose server started the stream at the resume point.
+class _ServerStartedProvider extends _FakeRemoteProvider
+    implements CastServerPlaybackSource {
+  _ServerStartedProvider(this.offset);
+
+  final Duration offset;
+  CastServerPlayback? _playback;
+
+  @override
+  Future<void> playToTarget(
+    CastTarget target,
+    PlaybackSelection selection,
+  ) async {
+    await super.playToTarget(target, selection);
+    _playback = CastServerPlayback(
+      service: _QuietPlayerService(),
+      item: selection.item,
+      resolution: StreamResolutionResult(
+        streamUrl: 'https://silo.example/stream',
+        mediaSourceId: 'source',
+        playMethod: StreamPlayMethod.directStream,
+        timelineOffset: offset,
+      ),
+    );
+  }
+
+  @override
+  CastServerPlayback? takeServerPlayback() {
+    final playback = _playback;
+    _playback = null;
+    return playback;
+  }
+}
+
 class _NoSkipProvider implements CastProvider, CastTransportControls {
   @override
   Set<CastTargetKind> get supportedKinds => {CastTargetKind.googleCast};
@@ -141,15 +174,9 @@ class _NoSkipProvider implements CastProvider, CastTransportControls {
 
   @override
   Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {}
+    CastTarget target,
+    PlaybackSelection selection,
+  ) async {}
 
   @override
   Future<void> play(CastTargetKind kind) async {}
@@ -169,6 +196,9 @@ class _NoSkipProvider implements CastProvider, CastTransportControls {
   @override
   Future<void> setVolume(CastTargetKind kind, {required double volume}) async {}
 }
+
+PlaybackSelection _selection(AggregatedItem item) =>
+    PlaybackSelection.serverDefaults(item: item, startPositionTicks: null);
 
 void main() {
   const target = CastTarget(
@@ -231,7 +261,7 @@ void main() {
       ),
     );
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     await Future<void>.delayed(Duration.zero);
 
     expect(service.remoteStateNotifier.value, 'playing');
@@ -253,6 +283,39 @@ void main() {
     expect(service.remotePositionNotifier.value, 500000000);
   });
 
+  // Bug #373: a Silo stream started at the resume point counts from there.
+  test('a stream the server started at the resume point reads and seeks on '
+      'the item\'s timeline', () async {
+    const minute = 60 * 10000000;
+    final provider = _ServerStartedProvider(const Duration(minutes: 30));
+    final service = CastService([provider]);
+    addTearDown(service.dispose);
+    provider.snapshot = RemotePlaybackSnapshot(
+      state: 'playing',
+      positionTicks: minute,
+    );
+
+    await service.playToTarget(
+      target,
+      PlaybackSelection(
+        item: video,
+        startPositionTicks: 30 * minute,
+        mediaSourceId: null,
+        pinMediaSource: false,
+        audioStreamIndex: null,
+        subtitleStreamIndex: null,
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(service.remotePositionNotifier.value, 31 * minute);
+
+    await service.seek(CastTargetKind.jellyfinSession, positionTicks: 35 * minute);
+    await service.seek(CastTargetKind.jellyfinSession, positionTicks: 10 * minute);
+    expect(provider.commands, containsAllInOrder(['seek:${5 * minute}', 'seek:0']));
+    expect(service.remotePositionNotifier.value, 10 * minute);
+
+  });
+
   test('nextTrack and previousTrack forward to CastTrackSkipControls and no-op otherwise',
       () async {
     final remote = _FakeRemoteProvider()
@@ -265,7 +328,7 @@ void main() {
     final service = CastService([remote, noSkip]);
     addTearDown(service.dispose);
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     await service.nextTrack(CastTargetKind.jellyfinSession);
     await service.previousTrack(CastTargetKind.jellyfinSession);
 
@@ -284,7 +347,7 @@ void main() {
     final service = CastService([provider]);
     addTearDown(service.dispose);
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
 
     await service.pause(CastTargetKind.jellyfinSession);
     expect(service.remoteStateNotifier.value, 'paused');
@@ -301,7 +364,7 @@ void main() {
     final provider = _FakeRemoteProvider();
     final service = CastService([provider]);
     addTearDown(service.dispose);
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     Future<void> run(Future<void> Function(CastTargetKind kind) action) =>
         action(CastTargetKind.jellyfinSession);
 
@@ -362,7 +425,7 @@ void main() {
       _FakeClientFactory(_FakeClient(sessionApi)),
     );
 
-    await provider.playToTarget(target, item: track1);
+    await provider.playToTarget(target, _selection(track1));
     await provider.nextTrack(CastTargetKind.jellyfinSession);
     await provider.previousTrack(CastTargetKind.jellyfinSession);
 
@@ -416,7 +479,7 @@ void main() {
       ),
     );
 
-    await service.playToTarget(target, item: partial);
+    await service.playToTarget(target, _selection(partial));
     await Future<void>.delayed(Duration.zero);
 
     expect(service.castItemNotifier.value?.runTimeTicks, 3890000000);
@@ -449,8 +512,8 @@ void main() {
       subtitle: 'Moonfin for Android TV',
     );
 
-    await service.playToTarget(target, item: track1);
-    await service.playToTarget(targetB, item: track2);
+    await service.playToTarget(target, _selection(track1));
+    await service.playToTarget(targetB, _selection(track2));
     await Future<void>.delayed(Duration.zero);
 
     // The stale poll from target A resolves now and mustn't overwrite target B.
@@ -488,7 +551,7 @@ void main() {
     final service = CastService([provider]);
     addTearDown(service.dispose);
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     // Trigger a newer poll via nextTrack while the initial poll is still in flight.
     await service.nextTrack(CastTargetKind.jellyfinSession);
     await Future<void>.delayed(Duration.zero);
@@ -524,7 +587,7 @@ void main() {
     final service = CastService([provider]);
     addTearDown(service.dispose);
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     // Start a second poll while the first is still pending.
     await service.nextTrack(CastTargetKind.jellyfinSession);
 
@@ -575,9 +638,9 @@ void main() {
       subtitle: 'Moonfin for Android TV',
     );
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     final pendingPause = service.pause(CastTargetKind.jellyfinSession);
-    await service.playToTarget(targetB, item: track2);
+    await service.playToTarget(targetB, _selection(track2));
     await Future<void>.delayed(Duration.zero);
     expect(service.remoteStateNotifier.value, 'playing');
 
@@ -595,7 +658,7 @@ void main() {
     final service = CastService([provider]);
     addTearDown(service.dispose);
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     await service.pause(CastTargetKind.jellyfinSession);
     expect(service.remoteStateNotifier.value, 'paused');
 

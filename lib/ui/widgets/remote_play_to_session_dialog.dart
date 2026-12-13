@@ -6,10 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
 
-import '../../data/models/aggregated_item.dart';
 import '../../data/services/cast/cast_service.dart';
 import '../../data/services/cast/cast_target.dart';
 import '../../data/services/cast/native_dlna_channel.dart';
+import '../../data/services/cast/playback_selection.dart';
 import '../../l10n/app_localizations.dart';
 import '../util/error_message.dart';
 import 'overlay_sheet.dart';
@@ -25,15 +25,9 @@ Future<void> pauseLocalPlaybackForCastHandoff() async {
 }
 
 Future<void> showRemotePlayToSessionDialog(
-  BuildContext context, {
-  required AggregatedItem item,
-  List<AggregatedItem>? queueItems,
-  int? startPositionTicks,
-  String? mediaSourceId,
-  bool pinMediaSource = false,
-  int? audioStreamIndex,
-  int? subtitleStreamIndex,
-}) async {
+  BuildContext context,
+  PlaybackSelection selection,
+) async {
   final messenger = ScaffoldMessenger.of(context);
   final castService = GetIt.instance<CastService>();
 
@@ -48,7 +42,7 @@ Future<void> showRemotePlayToSessionDialog(
       minChildSize: 0.25,
       maxChildSize: 0.85,
       builder: (_, scrollController) => _CastTargetSheet(
-        stream: castService.discoverTargetsStreamed(item),
+        stream: castService.discoverTargetsStreamed(selection.item),
         scrollController: scrollController,
       ),
     ),
@@ -57,16 +51,7 @@ Future<void> showRemotePlayToSessionDialog(
   if (picked == null || !context.mounted) return;
 
   try {
-    await castService.playToTarget(
-      picked,
-      item: item,
-      queueItems: queueItems,
-      startPositionTicks: startPositionTicks,
-      mediaSourceId: mediaSourceId,
-      pinMediaSource: pinMediaSource,
-      audioStreamIndex: audioStreamIndex,
-      subtitleStreamIndex: subtitleStreamIndex,
-    );
+    await castService.playToTarget(picked, selection);
     if (!context.mounted) return;
     if (picked.kind != CastTargetKind.airPlay) {
       messenger.showSnackBar(

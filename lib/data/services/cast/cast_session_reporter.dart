@@ -54,7 +54,9 @@ class CastSessionReporter {
   /// can't do itself), and [replacing] whether it's doing so: the receiver
   /// going idle meanwhile is the new stream loading, not the cast ending.
   /// [positionsOnMediaTimeline] says the receiver's positions already
-  /// include the stream's timeline offset.
+  /// include the stream's timeline offset. [startPosition] is where on the
+  /// item the cast was asked to start, which stands until the receiver
+  /// plays: a cast stopped before then keeps its resume point.
   Future<void> begin({
     required PlayerService service,
     required AggregatedItem item,
@@ -62,6 +64,7 @@ class CastSessionReporter {
     StreamResolutionResult Function()? currentResolution,
     bool Function()? replacing,
     bool positionsOnMediaTimeline = false,
+    Duration startPosition = Duration.zero,
   }) async {
     await end();
     final reporting = _Reporting(
@@ -71,6 +74,7 @@ class CastSessionReporter {
       currentResolution,
       replacing,
       positionsOnMediaTimeline,
+      startPosition,
     );
     _current = reporting;
     reporting.timer = Timer.periodic(interval, (_) => unawaited(tick()));
@@ -93,10 +97,14 @@ class CastSessionReporter {
       return;
     }
     if (receiver.state == 'playing') reporting.played = true;
-    // Before the receiver says anything (still loading) the session is kept
-    // alive at the start position.
+    // Until the receiver plays (still loading, or seeking to the start) the
+    // session is kept alive at the start position: a receiver that hasn't
+    // got there yet reports 0.
     if (receiver.state != null) {
-      reporting.position = _mediaPosition(reporting, receiver.positionTicks);
+      final position = _mediaPosition(reporting, receiver.positionTicks);
+      if (reporting.played || position > reporting.position) {
+        reporting.position = position;
+      }
     }
     reporting.busy = true;
     try {
@@ -148,7 +156,10 @@ class _Reporting {
     this.currentResolution,
     this.replacing,
     this.positionsOnMediaTimeline,
-  ) : position = resolution.timelineOffset;
+    Duration startPosition,
+  ) : position = startPosition > resolution.timelineOffset
+          ? startPosition
+          : resolution.timelineOffset;
 
   final PlayerService service;
   final AggregatedItem item;

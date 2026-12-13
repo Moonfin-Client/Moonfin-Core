@@ -15,16 +15,10 @@ import '../media_server_client_factory.dart';
 import 'cast_provider.dart';
 import 'cast_session_reporter.dart';
 import 'cast_target.dart';
+import 'playback_selection.dart';
 import 'cast_transport_controls.dart';
 import 'native_cast_channel.dart';
 import 'receiver_device_profiles.dart';
-
-/// Subtitles off arrives as -1, which is the absence of a pick rather than a
-/// pick. Counting it as one forced every cast onto the no-direct-play path
-/// for nothing. The -1 itself still goes to the server, where it keeps the
-/// transcode from burning in whatever subtitle the server would default to.
-bool isExplicitSubtitlePick(int? subtitleStreamIndex) =>
-    subtitleStreamIndex != null && subtitleStreamIndex >= 0;
 
 class GoogleCastProvider
     implements CastProvider, CastTransportControls, CastServerPlaybackSource {
@@ -71,16 +65,12 @@ class GoogleCastProvider
 
   Future<StreamResolutionResult> _resolveForItem(
     MediaServerClient client,
-    AggregatedItem item, {
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
+    PlaybackSelection selection,
+  ) async {
+    final item = selection.item;
     // An explicit track pick forces a transcode so the server applies it,
     // since the receiver has no track selection of its own.
-    final hasExplicitIndices =
-        audioStreamIndex != null || isExplicitSubtitlePick(subtitleStreamIndex);
+    final hasExplicitIndices = selection.hasTrackPick;
     final resolver = _resolverForClient(client);
 
     Future<StreamResolutionResult> attempt({required bool open}) =>
@@ -89,10 +79,16 @@ class GoogleCastProvider
           deviceProfile: chromecastDeviceProfile(
             maxBitrateMbps: _maxBitrateMbps,
           ),
-          mediaSourceId: mediaSourceId,
-          pinMediaSource: pinMediaSource,
-          audioStreamIndex: audioStreamIndex,
-          subtitleStreamIndex: subtitleStreamIndex,
+          mediaSourceId: selection.mediaSourceId,
+          pinMediaSource: selection.pinMediaSource,
+          audioStreamIndex: selection.audioStreamIndex,
+          subtitleStreamIndex: selection.subtitleStreamIndex,
+          // Silo may answer with a remux that grows from where it starts and
+          // can't be seeked past what it has made, so it starts at the resume
+          // point. The other servers' streams are seeked on the receiver.
+          startTimeTicks: client.serverType == ServerType.silo
+              ? selection.startPositionTicks
+              : null,
           enableDirectPlay: open || !hasExplicitIndices,
           enableDirectStream: open || !hasExplicitIndices,
         );
@@ -124,6 +120,18 @@ class GoogleCastProvider
       );
       return retry;
     }
+  }
+
+  /// Where the receiver starts in [resolution]'s stream: a stream the server
+  /// started at the resume point is already there.
+  static int? _receiverStartTicks(
+    PlaybackSelection selection,
+    StreamResolutionResult resolution,
+  ) {
+    final start = selection.startPositionTicks;
+    if (start == null) return null;
+    final inStream = start - resolution.timelineOffset.inMicroseconds * 10;
+    return inStream > 0 ? inStream : null;
   }
 
   // The receiver picks its player from the MIME type, since the stream URL
@@ -166,30 +174,16 @@ class GoogleCastProvider
   }
 
   @override
-  Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
+  Future<void> playToTarget(CastTarget target, PlaybackSelection selection) async {
+    final item = selection.item;
     final client =
         _clientFactory.getClientIfExists(item.serverId) ?? GetIt.instance<MediaServerClient>();
-    final resolution = await _resolveForItem(
-      client,
-      item,
-      mediaSourceId: mediaSourceId,
-      pinMediaSource: pinMediaSource,
-      audioStreamIndex: audioStreamIndex,
-      subtitleStreamIndex: subtitleStreamIndex,
-    );
+    final resolution = await _resolveForItem(client, selection);
     final streamUrl = resolution.streamUrl;
     // Every queued item is resolved up front, and on Silo each resolve opens
     // a session that ends after 45 s without reports, so only the item itself
     // is cast there.
+    final queueItems = selection.queueItems;
     final effectiveQueueItems =
         (queueItems == null ||
             queueItems.isEmpty ||
@@ -198,8 +192,15 @@ class GoogleCastProvider
         : queueItems;
     final queuePayload = <Map<String, dynamic>>[];
     for (final entry in effectiveQueueItems) {
-      final entryResolution =
-          entry.id == item.id ? resolution : await _resolveForItem(client, entry);
+      final entryResolution = entry.id == item.id
+          ? resolution
+          : await _resolveForItem(
+              client,
+              PlaybackSelection.serverDefaults(
+                item: entry,
+                startPositionTicks: null,
+              ),
+            );
       final posterUrl = _posterUrlFor(client, entry);
       queuePayload.add(
         <String, dynamic>{
@@ -226,7 +227,7 @@ class GoogleCastProvider
         subtitle: item.overview,
         posterUrl: _posterUrlFor(client, item),
         queueItems: queuePayload.length > 1 ? queuePayload : null,
-        startPositionTicks: startPositionTicks,
+        startPositionTicks: _receiverStartTicks(selection, resolution),
       );
     } catch (e) {
       castDiag('native cast load failed', error: e);

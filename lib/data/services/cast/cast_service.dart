@@ -9,6 +9,7 @@ import '../log_service.dart';
 import 'cast_provider.dart';
 import 'cast_session_reporter.dart';
 import 'cast_target.dart';
+import 'playback_selection.dart';
 import 'cast_transport_controls.dart';
 import 'native_airplay_channel.dart';
 import 'native_cast_channel.dart';
@@ -31,6 +32,11 @@ class CastService {
   int _castSessionId = 0;
   int _nextPollSeq = 0;
   int _appliedPollSeq = 0;
+
+  /// Where on the item the receiver's stream starts, for a stream the server
+  /// started at the resume point (Silo). The receiver counts from the
+  /// stream's start, and this puts its positions back on the item.
+  int _streamOffsetTicks = 0;
 
   /// Reports a cast to its server session where the server needs it (Silo).
   late final CastSessionReporter sessionReporter = CastSessionReporter(
@@ -103,6 +109,7 @@ class CastService {
         if (activeKindNotifier.value == castKind) {
           _castSessionId++;
           _appliedPollSeq = 0;
+          _streamOffsetTicks = 0;
           activeKindNotifier.value = null;
           activeTargetNotifier.value = null;
           castItemNotifier.value = null;
@@ -112,7 +119,10 @@ class CastService {
         }
       case 'playing' || 'paused' || 'buffering' || 'idle':
         remoteStateNotifier.value = state;
-        remotePositionNotifier.value = (event['positionTicks'] as int?) ?? 0;
+        remotePositionNotifier.value = _onItem(
+          event['positionTicks'] as int?,
+          castKind,
+        );
       case 'error':
         castDiag(
           'receiver error (${castKind.name}): '
@@ -197,7 +207,7 @@ class CastService {
         }
       }
       remoteStateNotifier.value = snapshot.state;
-      remotePositionNotifier.value = snapshot.positionTicks;
+      remotePositionNotifier.value = _onItem(snapshot.positionTicks, kind);
       remoteVolumeNotifier.value = snapshot.volume;
     } catch (_) {}
   }
@@ -277,50 +287,33 @@ class CastService {
     );
   }
 
-  Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
+  Future<void> playToTarget(CastTarget target, PlaybackSelection selection) async {
+    final item = selection.item;
     final provider = _providers.firstWhere(
       (p) => p.supportedKinds.contains(target.kind),
       orElse: () => throw StateError('No cast provider found for target'),
     );
-    castDiag(
-      'playToTarget ${target.kind.name} "${target.title}" item=${item.id} '
-      'audio=$audioStreamIndex subtitle=$subtitleStreamIndex '
-      'source=$mediaSourceId',
-    );
-    await provider.playToTarget(
-      target,
-      item: item,
-      queueItems: queueItems,
-      startPositionTicks: startPositionTicks,
-      mediaSourceId: mediaSourceId,
-      pinMediaSource: pinMediaSource,
-      audioStreamIndex: audioStreamIndex,
-      subtitleStreamIndex: subtitleStreamIndex,
-    );
+    castDiag('playToTarget ${target.kind.name} "${target.title}" $selection');
+    await provider.playToTarget(target, selection);
+    final playback = provider is CastServerPlaybackSource
+        ? (provider as CastServerPlaybackSource).takeServerPlayback()
+        : null;
 
     _castSessionId++;
     _appliedPollSeq = 0;
+    _streamOffsetTicks =
+        playback == null || playback.positionsOnMediaTimeline
+        ? 0
+        : playback.resolution.timelineOffset.inMicroseconds * 10;
     activeTargetNotifier.value = target;
     castItemNotifier.value = item;
     activeKindNotifier.value = target.kind;
     remoteStateNotifier.value = null;
-    remotePositionNotifier.value = startPositionTicks ?? 0;
+    remotePositionNotifier.value = selection.startPositionTicks ?? 0;
     remoteVolumeNotifier.value = null;
     remoteErrorNotifier.value = null;
     _startRemotePolling(target.kind);
 
-    final playback = provider is CastServerPlaybackSource
-        ? (provider as CastServerPlaybackSource).takeServerPlayback()
-        : null;
     if (playback == null) {
       unawaited(sessionReporter.end());
     } else {
@@ -331,11 +324,21 @@ class CastService {
           resolution: playback.resolution,
           currentResolution: playback.currentResolution,
           replacing: playback.replacing,
-          positionsOnMediaTimeline: playback.positionsOnMediaTimeline,
+          // The positions it reads have the offset added already.
+          positionsOnMediaTimeline: true,
+          startPosition: selection.startPosition,
         ),
       );
     }
   }
+
+  /// The offset belongs to the active cast; another kind's late event or
+  /// seek gets none.
+  int _offsetFor(CastTargetKind kind) =>
+      activeKindNotifier.value == kind ? _streamOffsetTicks : 0;
+
+  int _onItem(int? streamTicks, CastTargetKind kind) =>
+      (streamTicks ?? 0) + _offsetFor(kind);
 
   Future<void> play(CastTargetKind kind) async {
     final sessionId = _castSessionId;
@@ -360,7 +363,9 @@ class CastService {
   Future<void> seek(CastTargetKind kind, {required int positionTicks}) async {
     final sessionId = _castSessionId;
     final provider = _controlProviderForKind(kind);
-    await provider.seek(kind, positionTicks: positionTicks);
+    // Before the stream's start there is nothing to seek to.
+    final streamTicks = positionTicks - _offsetFor(kind);
+    await provider.seek(kind, positionTicks: streamTicks < 0 ? 0 : streamTicks);
     if (sessionId == _castSessionId && activeKindNotifier.value == kind) {
       _appliedPollSeq = _nextPollSeq;
       remotePositionNotifier.value = positionTicks;
@@ -389,6 +394,7 @@ class CastService {
     if (activeKindNotifier.value == kind) {
       _castSessionId++;
       _appliedPollSeq = 0;
+      _streamOffsetTicks = 0;
       unawaited(sessionReporter.end());
       _stopRemotePolling();
       activeKindNotifier.value = null;

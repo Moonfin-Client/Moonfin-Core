@@ -5478,17 +5478,34 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         );
         return;
       }
-      final resumeTicks = nextUp.playbackPosition == null
-          ? null
-          : nextUp.playbackPosition!.inMicroseconds * 10;
+      // The episode Play would start, with the tracks it would pick (the
+      // series has no version picker, so the server picks the version).
       await showRemotePlayToSessionDialog(
         context,
-        item: nextUp,
-        startPositionTicks: resumeTicks,
+        _castSelection(nextUp, mediaSourceId: null, pinMediaSource: false),
       );
       return;
     }
 
+    await showRemotePlayToSessionDialog(
+      context,
+      _castSelection(
+        item,
+        mediaSourceId: widget.selectedMediaSourceId,
+        pinMediaSource: _isPickedVersion(
+          widget.viewModel,
+          widget.selectedMediaSourceId,
+        ),
+      ),
+    );
+  }
+
+  /// [item] from its resume point, with the tracks Play would pick.
+  PlaybackSelection _castSelection(
+    AggregatedItem item, {
+    required String? mediaSourceId,
+    required bool pinMediaSource,
+  }) {
     final mediaStreams = _mediaStreamsForCurrentSelection(item);
     final audioStreams = mediaStreams
         .where((s) => s['Type'] == 'Audio')
@@ -5496,26 +5513,19 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final subtitleStreams = mediaStreams
         .where((s) => s['Type'] == 'Subtitle')
         .toList();
-    final audioStreamIndex = _effectiveAudioStreamIndex(audioStreams);
-    final subtitleStreamIndex = _effectiveSubtitleStreamIndex(
-      subtitleStreams,
-      audioStreams,
+    return PlaybackSelection(
       item: item,
-    );
-    final positionTicks = item.playbackPosition == null
-        ? null
-        : item.playbackPosition!.inMicroseconds * 10;
-    await showRemotePlayToSessionDialog(
-      context,
-      item: item,
-      startPositionTicks: positionTicks,
-      mediaSourceId: widget.selectedMediaSourceId,
-      pinMediaSource: _isPickedVersion(
-        widget.viewModel,
-        widget.selectedMediaSourceId,
+      startPositionTicks: item.playbackPosition == null
+          ? null
+          : item.playbackPosition!.inMicroseconds * 10,
+      mediaSourceId: mediaSourceId,
+      pinMediaSource: pinMediaSource,
+      audioStreamIndex: _effectiveAudioStreamIndex(audioStreams),
+      subtitleStreamIndex: _effectiveSubtitleStreamIndex(
+        subtitleStreams,
+        audioStreams,
+        item: item,
       ),
-      audioStreamIndex: audioStreamIndex,
-      subtitleStreamIndex: subtitleStreamIndex,
     );
   }
 

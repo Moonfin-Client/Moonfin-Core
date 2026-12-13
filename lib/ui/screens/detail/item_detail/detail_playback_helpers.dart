@@ -239,8 +239,12 @@ Future<_DolbyVisionPlayDecision?> _showDolbyVisionFallbackDecisionDialog(
 bool _isPickedVersion(ItemDetailViewModel viewModel, String? mediaSourceId) =>
     mediaSourceId != null && mediaSourceId == viewModel.pickedMediaSourceId;
 
+/// A chapter launch still preparing; a second tap meanwhile is dropped, as
+/// Play drops one.
+bool _chapterPlayInFlight = false;
+
 /// Plays [item] from a chapter's [startPosition] with the same Dolby Vision
-/// checks and version pinning as Play.
+/// checks, version pinning and track picks as Play.
 Future<void> playDetailFromChapter(
   BuildContext context,
   ItemDetailViewModel viewModel,
@@ -248,35 +252,50 @@ Future<void> playDetailFromChapter(
   Duration startPosition,
   String? mediaSourceId,
 ) async {
-  final manager = GetIt.instance<PlaybackManager>();
-  await launchPlayerWhilePreparing(
-    context,
-    manager: manager,
-    destination: Destinations.videoPlayer,
-    startPlayback: (launchSession) async {
-      final forceTranscode = await shouldForceTranscodeForDolbyVisionQueue(
-        context,
-        [item],
-        mediaSourceId: mediaSourceId,
-      );
-      if (!context.mounted) return false;
-      return _runWithDolbyVisionStartupFallbackPrompt(
-        context,
-        manager,
-        () => runPlaybackStart(
-          launchSession,
-          () => manager.playItems(
-            [item],
-            startPosition: startPosition,
-            mediaSourceId: mediaSourceId,
-            pinMediaSource: _isPickedVersion(viewModel, mediaSourceId),
-            enableDirectPlay: !forceTranscode,
-            enableDirectStream: !forceTranscode,
+  if (_chapterPlayInFlight) return;
+  _chapterPlayInFlight = true;
+  // The picks on the view model are for the item it shows, not for another
+  // episode a layout lists with it.
+  final picks = viewModel.item?.id == item.id;
+  final audioStreamIndex = picks ? viewModel.selectedAudioIndex : null;
+  final subtitleStreamIndex = picks ? viewModel.selectedSubtitleIndex : null;
+  try {
+    final manager = GetIt.instance<PlaybackManager>();
+    await launchPlayerWhilePreparing(
+      context,
+      manager: manager,
+      destination: Destinations.videoPlayer,
+      startPlayback: (launchSession) async {
+        final forceTranscode = await shouldForceTranscodeForDolbyVisionQueue(
+          context,
+          [item],
+          mediaSourceId: mediaSourceId,
+        );
+        if (!context.mounted) return false;
+        return _runWithDolbyVisionStartupFallbackPrompt(
+          context,
+          manager,
+          () => runPlaybackStart(
+            launchSession,
+            () => manager.playItems(
+              [item],
+              startPosition: startPosition,
+              mediaSourceId: mediaSourceId,
+              pinMediaSource: _isPickedVersion(viewModel, mediaSourceId),
+              audioStreamIndex: audioStreamIndex,
+              subtitleStreamIndex: subtitleStreamIndex,
+              audioSelectionExplicit: audioStreamIndex != null,
+              subtitleSelectionExplicit: subtitleStreamIndex != null,
+              enableDirectPlay: !forceTranscode,
+              enableDirectStream: !forceTranscode,
+            ),
           ),
-        ),
-      );
-    },
-  );
+        );
+      },
+    );
+  } finally {
+    _chapterPlayInFlight = false;
+  }
 }
 
 /// A started video resumes unless [fromStart] is set.
