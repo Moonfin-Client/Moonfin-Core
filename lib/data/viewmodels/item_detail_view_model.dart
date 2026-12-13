@@ -2562,7 +2562,9 @@ class ItemDetailViewModel extends ChangeNotifier {
 
     try {
       final (linked, folders) = await (
-        _findParentCollectionsOnServer(item.id),
+        _findParentCollectionsOnServer(item.id).catchError(
+          (_) => <String, ({String name, Map<String, dynamic> rawData})>{},
+        ),
         _findParentCollectionsByAncestors(item.id, load),
       ).wait;
       if (!_isParentCollectionsLoadCurrent(load) || folders == null) return;

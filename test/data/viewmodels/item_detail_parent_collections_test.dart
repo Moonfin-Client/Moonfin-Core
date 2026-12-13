@@ -26,6 +26,7 @@ const _linkedSet = {'Id': 'set-linked', 'Name': 'Linked set', 'Type': 'BoxSet'};
 /// the [_folderSet] folder, which only its ancestors show.
 class _ItemsApi extends Fake implements ItemsApi, ItemCollectionsApi {
   List<Map<String, dynamic>>? linked = [_linkedSet];
+  var collectionsFail = false;
   final collectionsAskedFor = <String>[];
   final boxSetScans = <String?>[];
 
@@ -48,6 +49,7 @@ class _ItemsApi extends Fake implements ItemsApi, ItemCollectionsApi {
     String? fields,
   }) async {
     collectionsAskedFor.add(itemId);
+    if (collectionsFail) throw Exception('503');
     return linked;
   }
 
@@ -170,6 +172,15 @@ void main() {
       'Folder set',
       'Linked set',
     ]);
+  });
+
+  test('a failed lookup keeps folder collections, with no scan', () async {
+    itemsApi.collectionsFail = true;
+    final vm = await loaded();
+    await vm.loadParentCollections();
+
+    expect(itemsApi.boxSetScans, isEmpty);
+    expect(vm.parentCollections.map((c) => c.name), ['Folder set']);
   });
 
   test('a server without the endpoint scans every collection', () async {
