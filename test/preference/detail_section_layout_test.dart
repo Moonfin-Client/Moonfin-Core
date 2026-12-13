@@ -97,6 +97,13 @@ void main() {
     );
   });
 
+  test('Minimalist and Frost draw parent collections directly', () {
+    expect(
+      DetailSection.collections.styles,
+      containsAll([DetailScreenStyle.minimalist, DetailScreenStyle.frost]),
+    );
+  });
+
   test('Seerr pieces are only offered when Seerr is', () {
     final plugin = _PluginSync();
     when(() => plugin.seerrAvailable).thenReturn(false);

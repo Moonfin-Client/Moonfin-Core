@@ -56,6 +56,7 @@ enum _Tab {
   extras,
   chapters,
   related,
+  collections,
   seerr,
   details,
 }
@@ -396,6 +397,10 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               _vm.similar.isNotEmpty) ||
           (seerrPosters && (seerrOnly || phone)))
         _Tab.related,
+      if (!seerrOnly &&
+          sections.shows(DetailSection.collections) &&
+          _vm.parentCollections.isNotEmpty)
+        _Tab.collections,
       if (!seerrOnly && !phone && _segs(_Tab.seerr, pieces).isNotEmpty)
         _Tab.seerr,
       _Tab.details,
@@ -415,6 +420,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         _Tab.extras => l10n.extras,
         _Tab.chapters => l10n.chapters,
         _Tab.related => short ? l10n.similar : l10n.moreLikeThis,
+        _Tab.collections => l10n.collections,
         _Tab.seerr => _seerrLabel,
         _Tab.details => l10n.details,
       };
@@ -422,7 +428,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   Widget _tabIcon(_Tab tab) {
     final icon = switch (tab) {
       _Tab.overview => Icons.smart_display_outlined,
-      _Tab.items => Icons.collections_bookmark_outlined,
+      _Tab.items || _Tab.collections => DetailSection.collections.icon,
       _Tab.episodes => Icons.format_list_bulleted,
       _Tab.seasons => Icons.layers_outlined,
       _Tab.cast => Icons.people_outline,
@@ -575,15 +581,19 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         context.push(Destinations.item(item.id, serverId: item.serverId)),
   );
 
-  /// A collection's own titles in one run, its movies first. The ones only
-  /// Seerr has carry their request status and open Seerr's page.
   List<_Poster> _collectionPosters() => [
-    for (final (_, _, items) in collectionGroups(
-      _vm,
-      widget.prefs,
-      AppLocalizations.of(context),
-    ))
-      for (final item in items) _itemPoster(item),
+    if (_tab == _Tab.collections)
+      for (final collection in _vm.parentCollections) ...[
+        _libraryPoster(collection.boxSetItem),
+        for (final item in collection.items) _libraryPoster(item),
+      ]
+    else
+      for (final (_, _, items) in collectionGroups(
+        _vm,
+        widget.prefs,
+        AppLocalizations.of(context),
+      ))
+        for (final item in items) _itemPoster(item),
   ];
 
   List<SeerrDiscoverItem> _seerrItems(_Seg seg, SeerrDetailPieces pieces) =>
@@ -1236,7 +1246,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       _Tab.chapters => area(
         Align(alignment: Alignment.topLeft, child: _chaptersRow(item)),
       ),
-      _Tab.items => area(
+      _Tab.items || _Tab.collections => area(
         _scroll(
           _posterGrid(
             _collectionPosters(),
@@ -2865,6 +2875,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       case _Tab.chapters:
         return _chaptersRow(item);
       case _Tab.items:
+      case _Tab.collections:
         return _posterGrid(
           _collectionPosters(),
           columns: 3,

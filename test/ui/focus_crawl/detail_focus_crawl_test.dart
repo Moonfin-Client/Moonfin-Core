@@ -44,9 +44,13 @@ class _ClientFactory extends Mock implements MediaServerClientFactory {}
 
 class _PluginSync extends Mock implements PluginSyncService {}
 
-/// Answers the item itself, and an empty page for every list.
 class _ItemsApi extends Fake implements ItemsApi {
   Map<String, dynamic> item = _movie;
+  List<Map<String, dynamic>> ancestors = const [];
+
+  @override
+  Future<List<Map<String, dynamic>>> getAncestors(String itemId) async =>
+      ancestors;
 
   @override
   Future<Map<String, dynamic>> getItem(
@@ -59,8 +63,16 @@ class _ItemsApi extends Fake implements ItemsApi {
   Future<List<Map<String, dynamic>>> getIntros(String itemId) async => const [];
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      Future.value(const {'Items': [], 'TotalRecordCount': 0});
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #getItems &&
+        invocation.namedArguments[#parentId] == 'box-1') {
+      return Future<Map<String, dynamic>>.value({
+        'Items': [item],
+        'TotalRecordCount': 1,
+      });
+    }
+    return Future.value(const {'Items': [], 'TotalRecordCount': 0});
+  }
 }
 
 class _ImageApi extends Fake implements ImageApi {
@@ -433,6 +445,28 @@ void main() {
       }
     });
   }
+
+  testWidgets('Frost opens the parent collection before its titles', (
+    tester,
+  ) async {
+    itemsApi.ancestors = const [
+      {'Id': 'box-1', 'Name': 'Movie collection', 'Type': 'BoxSet'},
+    ];
+    await pumpDetails(tester, ThemeRegistry.moonfinId, DetailScreenStyle.frost);
+    for (final key in [
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.select,
+      LogicalKeyboardKey.select,
+    ]) {
+      await tester.sendKeyEvent(key);
+      await settleFocus(tester);
+    }
+    expect(
+      tester.widget<ItemDetailScreen>(find.byType(ItemDetailScreen)).itemId,
+      'box-1',
+    );
+  });
 
   // Focusing a Frost tab picks it, so Back from Play with another tab picked
   // first switches back to Overview while Play keeps focus.

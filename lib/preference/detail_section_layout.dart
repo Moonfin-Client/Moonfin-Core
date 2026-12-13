@@ -19,6 +19,18 @@ const _premiere = DetailScreenStyle.premiere;
 const _frost = DetailScreenStyle.frost;
 const _marquee = DetailScreenStyle.marquee;
 
+const _allPageStyles = {
+  _classic,
+  _modern,
+  _spotlight,
+  _nouveau,
+  _minimalist,
+  _stage,
+  _premiere,
+  _frost,
+  _marquee,
+};
+
 /// Where a [DetailSection] sits on the settings screen.
 enum DetailSectionGroup { header, sections, seerr, person, collection, other }
 
@@ -40,17 +52,12 @@ enum DetailSection {
     _premiere,
     _marquee,
   }),
-  tagline('tagline', Icons.format_quote, DetailSectionGroup.header, {
-    _classic,
-    _modern,
-    _spotlight,
-    _nouveau,
-    _minimalist,
-    _stage,
-    _premiere,
-    _frost,
-    _marquee,
-  }),
+  tagline(
+    'tagline',
+    Icons.format_quote,
+    DetailSectionGroup.header,
+    _allPageStyles,
+  ),
   poster('poster', Icons.image_outlined, DetailSectionGroup.header, {_classic}),
   versionBadge(
     'versionBadge',
@@ -103,22 +110,17 @@ enum DetailSection {
     _frost,
     _marquee,
   }),
-  extras('extras', Icons.video_library_outlined, DetailSectionGroup.sections, {
-    _classic,
-    _modern,
-    _spotlight,
-    _nouveau,
-    _minimalist,
-    _stage,
-    _premiere,
-    _frost,
-    _marquee,
-  }),
+  extras(
+    'extras',
+    Icons.video_library_outlined,
+    DetailSectionGroup.sections,
+    _allPageStyles,
+  ),
   collections(
     'collections',
     Icons.collections_bookmark_outlined,
     DetailSectionGroup.sections,
-    {_classic, _modern, _spotlight, _nouveau, _stage, _premiere, _marquee},
+    _allPageStyles,
   ),
   moreLikeThis(
     'moreLikeThis',

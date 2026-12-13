@@ -821,7 +821,7 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
 
     if (sections.shows(DetailSection.collections)) {
       for (final collection in vm.parentCollections) {
-        if (collection.items.isEmpty) continue;
+        final items = [collection.boxSetItem, ...collection.items];
         final node = pageNode('collection-${collection.id}');
         out.add(
           DetailPageSection(
@@ -831,12 +831,12 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
               titleStyle: sectionTitleStyle,
               contentSpacing: detailRowHeadingGap,
               builder: (context, controller) => DetailSimilarRow(
-                items: collection.items,
+                items: items,
                 imageApi: vm.imageApi,
                 prefs: pagePrefs,
                 scrollController: controller,
                 firstItemFocusNode: node,
-                onItemKeyEvent: rowKeys(node, collection.items.length),
+                onItemKeyEvent: rowKeys(node, items.length),
               ),
             ),
           ),
