@@ -282,6 +282,50 @@
   "@profilePictureFailed": {
     "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
   },
+  "avatarPickerTitle": "Choose an avatar",
+  "@avatarPickerTitle": {
+    "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
+  },
+  "avatarPickerSubtitle": "This becomes your profile picture on this server.",
+  "@avatarPickerSubtitle": {
+    "description": "Line under the title of the avatar picker"
+  },
+  "avatarPickerPeople": "People",
+  "@avatarPickerPeople": {
+    "description": "Tab in the avatar picker that shows the avatars of drawn people"
+  },
+  "avatarPickerAnimals": "Animals",
+  "@avatarPickerAnimals": {
+    "description": "Tab in the avatar picker that shows the avatars of drawn animals"
+  },
+  "avatarPickerUse": "Use this avatar",
+  "@avatarPickerUse": {
+    "description": "Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key"
+  },
+  "avatarPickerUpdated": "Profile picture updated",
+  "@avatarPickerUpdated": {
+    "description": "Confirmation in the avatar picker after the new profile picture was saved"
+  },
+  "avatarPickerUploadPhoto": "Upload a photo",
+  "@avatarPickerUploadPhoto": {
+    "description": "Button in the avatar picker that opens a file picker to use a photo instead"
+  },
+  "avatarPickerNow": "Now",
+  "@avatarPickerNow": {
+    "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+  },
+  "avatarPickerNew": "New",
+  "@avatarPickerNew": {
+    "description": "Caption under the chosen avatar in the avatar picker, beside the current picture"
+  },
+  "avatarPickerYourPicture": "Your picture now",
+  "@avatarPickerYourPicture": {
+    "description": "Caption beside the current profile picture in the TV avatar picker"
+  },
+  "avatarPickerKeepCurrent": "Keep your current picture",
+  "@avatarPickerKeepCurrent": {
+    "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+  },
   "addUser": "Add User",
   "@addUser": {
     "description": "Button to add a new user on the server screen"
