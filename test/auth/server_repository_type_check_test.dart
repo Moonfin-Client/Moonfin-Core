@@ -196,8 +196,13 @@ void main() {
     await checked;
     await Future<void>.delayed(const Duration(milliseconds: 200));
 
+    final result = await checked;
+    expect(result.name, 'Renamed');
+    expect(result.version, '12.4.0');
     expect(repo.getServer(server.id)?.name, 'Renamed');
+    expect(repo.getServer(server.id)?.version, '12.4.0');
     expect(store.saved.last.name, 'Renamed');
+    expect(store.saved.last.version, '12.4.0');
   });
 
   test('a server that does not answer keeps its saved type', () async {

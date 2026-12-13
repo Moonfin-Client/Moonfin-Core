@@ -278,23 +278,23 @@ class ServerRepository {
       final versionChanged =
           version != null && version.isNotEmpty && version != server.version;
       if (!typeChanged && !versionChanged) return server;
-      final index = _servers.indexWhere((s) => s.id == server.id);
-      if (index < 0) return server;
-      final base = _servers[index];
-      final corrected = base.copyWith(
+      Server withProbe(Server s) => s.copyWith(
         serverType: typeChanged ? detected : null,
         version: versionChanged ? version : null,
       );
+      final index = _servers.indexWhere((s) => s.id == server.id);
+      if (index < 0) return server;
+      final base = _servers[index];
+      var corrected = withProbe(base);
       await _authStore.putServer(corrected);
       final current = _servers.indexWhere((s) => s.id == server.id);
       if (current < 0) {
         await _authStore.removeServer(server.id);
         return server;
       }
-      final latest = _servers[current];
-      if (!identical(latest, base)) {
-        await _authStore.putServer(latest);
-        return latest;
+      if (!identical(_servers[current], base)) {
+        corrected = withProbe(_servers[current]);
+        await _authStore.putServer(corrected);
       }
       _servers[current] = corrected;
       return corrected;
