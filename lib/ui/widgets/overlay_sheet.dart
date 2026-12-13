@@ -23,6 +23,8 @@ class DialogBackSuppressor {
   /// that handles it would otherwise swallow the next real Back.
   static void newBackPress() => _count = 0;
 
+  static bool get hasPending => _count > 0;
+
   static bool consume() {
     if (_count > 0) {
       _count--;

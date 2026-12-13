@@ -33,6 +33,8 @@ class CustomTVTextField extends StatefulWidget {
   /// popping the route out from under it.
   static final List<VoidCallback> _openKeyboardCloseHandles = <VoidCallback>[];
 
+  static bool get hasOpenKeyboard => _openKeyboardCloseHandles.isNotEmpty;
+
   /// Closes the most recently opened on-screen keyboard.
   /// Returns false when none is open, so callers can fall through.
   static bool closeTopKeyboard() {
