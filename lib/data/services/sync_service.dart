@@ -157,6 +157,12 @@ class SyncService extends ChangeNotifier {
           }
         }
 
+        if (!item.played && item.playbackPositionTicks == 0) {
+          await _offlineRepo.markProgressSynced(item.itemId);
+          synced++;
+          continue;
+        }
+
         final entry = bulk == null ? null : _offlineProgressEntry(item);
         if (entry != null) {
           bulkPushes.add((item, entry));

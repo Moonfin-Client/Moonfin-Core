@@ -2680,7 +2680,9 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
           indexNumber: Value(item.indexNumber),
           parentIndexNumber: Value(item.parentIndexNumber),
           playbackPositionTicks: Value(fullItem.playbackPositionTicks ?? 0),
-          played: Value(fullItem.isPlayed),
+          played: Value(
+            fullItem.isPlayed && (fullItem.playbackPositionTicks ?? 0) == 0,
+          ),
         ),
       );
 

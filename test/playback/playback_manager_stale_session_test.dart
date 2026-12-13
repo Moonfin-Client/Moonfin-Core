@@ -1271,6 +1271,33 @@ void main() {
     }
   });
 
+  test('a download overtaken while resolving reports no stop', () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver()..isLocalMedia = true;
+    final service = _TestService();
+    final manager = _manager(backend, resolver, service);
+    final resolveGate = Completer<void>();
+
+    try {
+      resolver.resolveGate = resolveGate;
+      final starting = manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'downloaded', 'Type': 'Movie'},
+      ], startPosition: const Duration(minutes: 92));
+      await pumpEventQueue(times: 4);
+
+      await manager.stop();
+      resolveGate.complete();
+      await starting;
+      await pumpEventQueue(times: 10);
+
+      expect(backend.playedUrls, isEmpty);
+      expect(service.events, isEmpty);
+    } finally {
+      if (!resolveGate.isCompleted) resolveGate.complete();
+      manager.dispose();
+    }
+  });
+
   test('queued decoder fallback is canceled when manual next advances source',
       () async {
     final backend = _TestBackend();

@@ -6123,23 +6123,23 @@ class PlaybackManager implements AudioOwnable {
   }
 
   /// Reports an overtaken start as stopped where it was asked to start.
+  /// A download opened nothing on the server, so it reports nothing.
   void _cleanupPreemptedSession(
     dynamic item,
     StreamResolutionResult? resolution,
     Duration startPosition,
   ) {
-    if (item != null && resolution != null) {
-      unawaited(
-        _service
-            ?.onPlaybackStop(
-              item,
-              resolution,
-              startPosition,
-              releaseLiveStream: _claimLiveStreamRelease(resolution),
-            )
-            .catchError((_) => null),
-      );
-    }
+    if (item == null || resolution == null || resolution.isLocalMedia) return;
+    unawaited(
+      _service
+          ?.onPlaybackStop(
+            item,
+            resolution,
+            startPosition,
+            releaseLiveStream: _claimLiveStreamRelease(resolution),
+          )
+          .catchError((_) => null),
+    );
   }
 
   void dispose() {

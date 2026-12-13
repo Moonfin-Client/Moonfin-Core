@@ -322,6 +322,17 @@ void main() {
       expect(server.played('m'), isTrue);
     });
 
+    test('a position of 0 the server has no answer for sends nothing', () async {
+      await watchedOffline('m', server, serverTicks: 20 * _min, ticks: 0);
+      server.userData.remove('m');
+
+      await reconnect();
+
+      expect(server.stopReports, isEmpty);
+      expect(server.markedPlayed, isEmpty);
+      expect(await localSynced('m'), isTrue);
+    });
+
     test('a position of 0 that is not played is not marked played', () async {
       await watchedOffline('m', server, serverTicks: 20 * _min, ticks: 0);
 
