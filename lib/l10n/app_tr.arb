@@ -21357,5 +21357,13 @@
     "subtitleSyncStillRunning": "Sunucu hâlâ eşitliyor. Yeni zamanlama, altyazılar bir sonraki yüklendiğinde görünür.",
     "@subtitleSyncStillRunning": {
         "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+    },
+    "avatarPickerPeople": "İnsanlar",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Şimdi",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }
