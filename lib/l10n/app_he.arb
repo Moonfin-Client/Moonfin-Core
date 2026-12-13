@@ -21,7 +21,7 @@
     "@quickConnect": {
         "description": "Quick Connect toggle button label"
     },
-    "password": "סִיסמָה",
+    "password": "סיסמה",
     "@password": {
         "description": "Password field label and toggle button"
     },
@@ -128,7 +128,7 @@
             }
         }
     },
-    "cancel": "לְבַטֵל",
+    "cancel": "ביטול",
     "@cancel": {
         "description": "Generic cancel button label"
     },
@@ -148,7 +148,7 @@
     "@serverAddressHint": {
         "description": "Hint text for the server URL input field"
     },
-    "connect": "לְחַבֵּר",
+    "connect": "התחבר",
     "@connect": {
         "description": "Button to initiate connection to a server"
     },
@@ -160,7 +160,7 @@
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
-    "ok": "בְּסֵדֶר",
+    "ok": "אישור",
     "@ok": {
         "description": "Generic OK button label"
     },
@@ -257,7 +257,7 @@
     "@exitAppConfirmation": {
         "description": "Body text of exit confirmation dialog"
     },
-    "exit": "יְצִיאָה",
+    "exit": "יציאה",
     "@exit": {
         "description": "Exit button label"
     },
@@ -273,7 +273,7 @@
     "@retryHomeRows": {
         "description": "Button to retry loading home rows after failure"
     },
-    "guide": "מַדְרִיך",
+    "guide": "מדריך",
     "@guide": {
         "description": "Live TV guide button label"
     },
@@ -281,7 +281,7 @@
     "@recordings": {
         "description": "Live TV recordings button label"
     },
-    "schedule": "לוּחַ זְמַנִים",
+    "schedule": "לוח שידורים",
     "@schedule": {
         "description": "Live TV schedule button label"
     },
@@ -408,7 +408,7 @@
     "@sortAndFilter": {
         "description": "Dialog title for sort and filter options"
     },
-    "type": "סוּג",
+    "type": "סוג",
     "@type": {
         "description": "Stream info label for subtitle type"
     },
@@ -416,7 +416,7 @@
     "@sortBy": {
         "description": "Section header for sort options"
     },
-    "display": "לְהַצִיג",
+    "display": "תצוגה",
     "@display": {
         "description": "Dialog title for display settings"
     },
@@ -428,15 +428,15 @@
     "@posterSize": {
         "description": "Setting for poster size"
     },
-    "small": "קָטָן",
+    "small": "קטן",
     "@small": {
         "description": "Poster size option"
     },
-    "medium": "בֵּינוֹנִי",
+    "medium": "בינוני",
     "@medium": {
         "description": "Poster size option"
     },
-    "large": "גָדוֹל",
+    "large": "גדול",
     "@large": {
         "description": "Poster size option"
     },
@@ -481,11 +481,11 @@
     "@openBook": {
         "description": "Button to open a book for reading"
     },
-    "chapter": "פֶּרֶק",
+    "chapter": "פרק",
     "@chapter": {
         "description": "Bookmark mode label for epub format"
     },
-    "page": "עַמוּד",
+    "page": "עמוד",
     "@page": {
         "description": "Bookmark mode label for pdf/comic format"
     },
@@ -493,7 +493,7 @@
     "@bookmark": {
         "description": "Generic bookmark mode label"
     },
-    "justNow": "זֶה עַתָה",
+    "justNow": "ממש עכשיו",
     "@justNow": {
         "description": "Relative time for less than a minute ago"
     },
@@ -568,7 +568,7 @@
     "@continueListening": {
         "description": "Section title for audiobooks in progress"
     },
-    "listen": "לְהַקְשִׁיב",
+    "listen": "האזן",
     "@listen": {
         "description": "Primary action label for audiobooks"
     },
@@ -716,7 +716,7 @@
     "@browseByGenre": {
         "description": "Collection picker dialog title for genre browse"
     },
-    "discover": "לְגַלוֹת",
+    "discover": "גלה",
     "@discover": {
         "description": "Section title for book discovery"
     },
@@ -757,7 +757,7 @@
     "@playedStatus": {
         "description": "Section header for played status filter"
     },
-    "readStatus": "לִקְרוֹא",
+    "readStatus": "קרא",
     "@readStatus": {
         "description": "Filter label for read/watched items in book libraries"
     },
@@ -785,7 +785,7 @@
     "@books": {
         "description": "Book media tab label"
     },
-    "author": "מְחַבֵּר",
+    "author": "סופר",
     "@author": {
         "description": "Organize mode label for grouping by author"
     },
@@ -855,7 +855,7 @@
     "@subjects": {
         "description": "Section header for Open Library subjects"
     },
-    "all": "כֹּל",
+    "all": "הכול",
     "@all": {
         "description": "Filter option for showing all items"
     },
@@ -922,7 +922,7 @@
     "@castAndCrew": {
         "description": "Section header for cast and crew section"
     },
-    "collection": "גְבִיָה",
+    "collection": "אוסף",
     "@collection": {
         "description": "Section header for collection items"
     },
@@ -950,7 +950,7 @@
     "@movies": {
         "description": "Section header for movies"
     },
-    "other": "אַחֵר",
+    "other": "אחר",
     "@other": {
         "description": "Section header for other items"
     },
@@ -962,7 +962,7 @@
     "@similarArtists": {
         "description": "Section header for similar artists"
     },
-    "tableOfContents": "תוֹכֶן הָעִניָנִים",
+    "tableOfContents": "תוכן עניינים",
     "@tableOfContents": {
         "description": "Section header for audiobook chapters"
     },
@@ -970,7 +970,7 @@
     "@tracklist": {
         "description": "Section header for album track listing"
     },
-    "biography": "בִּיוֹגְרַפִיָה",
+    "biography": "ביוגרפיה",
     "@biography": {
         "description": "Section header for person biography"
     },
@@ -1025,7 +1025,7 @@
             }
         }
     },
-    "view": "נוֹף",
+    "view": "תצוגה",
     "@view": {
         "description": "Action button label for viewing a photo"
     },
@@ -1033,7 +1033,7 @@
     "@resumeReading": {
         "description": "Action button label to resume reading a book"
     },
-    "read": "לִקְרוֹא",
+    "read": "קרא",
     "@read": {
         "description": "Action button label to start reading a book"
     },
@@ -1066,7 +1066,7 @@
     "@playOffline": {
         "description": "Action button label to play offline"
     },
-    "audio": "שֶׁמַע",
+    "audio": "שמע",
     "@audio": {
         "description": "Action button label for audio track selection"
     },
@@ -1074,7 +1074,7 @@
     "@subtitles": {
         "description": "Action button label for subtitle selection"
     },
-    "version": "גִרְסָה",
+    "version": "גרסה",
     "@version": {
         "description": "Action button label for version/media source selection"
     },
@@ -1086,7 +1086,7 @@
     "@trailer": {
         "description": "Action button label for trailer playback"
     },
-    "finished": "גָמוּר",
+    "finished": "הושלם",
     "@finished": {
         "description": "Status label for a finished book"
     },
@@ -1094,7 +1094,7 @@
     "@favorited": {
         "description": "Status label for a favorited item"
     },
-    "favorite": "מוּעֲדָף",
+    "favorite": "מועדף",
     "@favorite": {
         "description": "Action button label to favorite an item"
     },
@@ -1126,11 +1126,11 @@
     "@editMetadata": {
         "description": "Action button label to edit item metadata"
     },
-    "less": "פָּחוֹת",
+    "less": "פחות",
     "@less": {
         "description": "Action button label to collapse extra buttons"
     },
-    "more": "יוֹתֵר",
+    "more": "עוד",
     "@more": {
         "description": "Action button label to expand extra buttons"
     },
@@ -1225,7 +1225,7 @@
     "@itemDeleted": {
         "description": "Success message after deleting an item"
     },
-    "noPlayableTrailerFound": "לא נמצא טריילר שניתן לשחק.",
+    "noPlayableTrailerFound": "לא נמצא טריילר שניתן לנגן.",
     "@noPlayableTrailerFound": {
         "description": "Error message when no trailer can be played"
     },
@@ -1358,7 +1358,7 @@
     "@deleteFiles": {
         "description": "Action button label for deleting downloaded files"
     },
-    "director": "מְנַהֵל",
+    "director": "במאי",
     "@director": {
         "description": "Metadata label for director"
     },
@@ -1366,7 +1366,7 @@
     "@writers": {
         "description": "Metadata label for writers"
     },
-    "studio": "סטוּדִיוֹ",
+    "studio": "אולפן",
     "@studio": {
         "description": "Metadata label for studio"
     },
@@ -1761,7 +1761,7 @@
     "@reset": {
         "description": "Button label to reset a value"
     },
-    "unknown": "לֹא יְדוּעַ",
+    "unknown": "לא ידוע",
     "@unknown": {
         "description": "Fallback label for unknown items"
     },
@@ -1773,11 +1773,11 @@
     "@playback": {
         "description": "Section header in stream info"
     },
-    "playMethod": "שיטת משחק",
+    "playMethod": "שיטת ניגון",
     "@playMethod": {
         "description": "Stream info label for play method"
     },
-    "directPlay": "משחק ישיר",
+    "directPlay": "ניגון ישיר",
     "@directPlay": {
         "description": "Play method label"
     },
@@ -1797,7 +1797,7 @@
     "@player": {
         "description": "Stream info label for player engine"
     },
-    "container": "מְכוֹלָה",
+    "container": "פורמט קובץ",
     "@container": {
         "description": "Stream info label for media container"
     },
@@ -1805,11 +1805,11 @@
     "@bitrate": {
         "description": "Stream info label for bitrate"
     },
-    "video": "וִידֵאוֹ",
+    "video": "וידאו",
     "@video": {
         "description": "Section header for video stream info"
     },
-    "resolution": "הַחְלָטָה",
+    "resolution": "רזולוציה",
     "@resolution": {
         "description": "Stream info label for video resolution"
     },
@@ -1841,11 +1841,11 @@
     "@sampleRate": {
         "description": "Stream info label for audio sample rate"
     },
-    "format": "פוּרמָט",
+    "format": "פורמט",
     "@format": {
         "description": "Stream info label for subtitle format"
     },
-    "external": "חִיצוֹנִי",
+    "external": "חיצוני",
     "@external": {
         "description": "Subtitle type label for external subtitles"
     },
@@ -1936,7 +1936,7 @@
             }
         }
     },
-    "position": "מַצָב",
+    "position": "מיקום",
     "@position": {
         "description": "Generic position label"
     },
@@ -1962,7 +1962,7 @@
             }
         }
     },
-    "updating": "עִדכּוּן...",
+    "updating": "מעדכן...",
     "@updating": {
         "description": "Button label while updating"
     },
@@ -2093,7 +2093,7 @@
     "@seriesRecordings": {
         "description": "Live TV series recordings label"
     },
-    "now": "עַכשָׁיו",
+    "now": "עכשיו",
     "@now": {
         "description": "Button label to jump to current time in guide"
     },
@@ -2101,7 +2101,7 @@
     "@sports": {
         "description": "Sports category filter label"
     },
-    "news": "חֲדָשׁוֹת",
+    "news": "חדשות",
     "@news": {
         "description": "News category filter label"
     },
@@ -2109,7 +2109,7 @@
     "@kids": {
         "description": "Kids category filter label"
     },
-    "premiere": "בְּכוֹרָה",
+    "premiere": "בכורה",
     "@premiere": {
         "description": "Premiere category filter label"
     },
@@ -2130,11 +2130,11 @@
     "@noChannelsFound": {
         "description": "Empty state when no TV channels match the filter"
     },
-    "liveBadge": "לִחיוֹת",
+    "liveBadge": "שידור חי",
     "@liveBadge": {
         "description": "Badge label shown on currently airing programs"
     },
-    "movie": "סֶרֶט",
+    "movie": "סרט",
     "@movie": {
         "description": "Movie category chip label"
     },
@@ -2257,7 +2257,7 @@
     "@searchThisLibrary": {
         "description": "Search hint when scoped to a specific library"
     },
-    "searchEllipsis": "לְחַפֵּשׂ...",
+    "searchEllipsis": "חיפוש...",
     "@searchEllipsis": {
         "description": "Search hint placeholder"
     },
@@ -2291,7 +2291,7 @@
     "@tvShows": {
         "description": "Filter label for TV shows"
     },
-    "music": "מוּסִיקָה",
+    "music": "מוזיקה",
     "@music": {
         "description": "Filter label for music"
     },
@@ -2333,7 +2333,7 @@
             }
         }
     },
-    "album": "אַלבּוֹם",
+    "album": "אלבום",
     "@album": {
         "description": "Fallback name for an album"
     },
@@ -2596,7 +2596,7 @@
     "@versionLicenses": {
         "description": "About settings description"
     },
-    "account": "חֶשְׁבּוֹן",
+    "account": "חשבון",
     "@account": {
         "description": "Account section title"
     },
@@ -2604,7 +2604,7 @@
     "@signInAndSecurity": {
         "description": "Account section description"
     },
-    "administration": "מִנהָל",
+    "administration": "ניהול שרת",
     "@administration": {
         "description": "Administration section title"
     },
@@ -2657,7 +2657,7 @@
     "@watchedIndicators": {
         "description": "Setting for watched indicator display"
     },
-    "always": "תָמִיד",
+    "always": "תמיד",
     "@always": {
         "description": "Option: always"
     },
@@ -2669,7 +2669,7 @@
     "@episodesOnly": {
         "description": "Option: episodes only"
     },
-    "never": "לְעוֹלָם לֹא",
+    "never": "אף פעם",
     "@never": {
         "description": "Option: never"
     },
@@ -2721,7 +2721,7 @@
     "@seasonalEffects": {
         "description": "Setting for seasonal visual effects"
     },
-    "snow": "שֶׁלֶג",
+    "snow": "שלג",
     "@snow": {
         "description": "Seasonal effect: snow"
     },
@@ -2729,7 +2729,7 @@
     "@fireworks": {
         "description": "Seasonal effect: fireworks"
     },
-    "confetti": "פְּתִיתֵי נִיָר סַסגוֹנִיִם",
+    "confetti": "קונפטי",
     "@confetti": {
         "description": "Seasonal effect: confetti"
     },
@@ -2737,15 +2737,15 @@
     "@fallingLeaves": {
         "description": "Seasonal effect: falling leaves"
     },
-    "themeMusic": "מוזיקת ​​נושא",
+    "themeMusic": "מוזיקת נושא",
     "@themeMusic": {
         "description": "Setting for theme music"
     },
-    "playThemeMusicOnDetailPages": "הפעל מוזיקת ​​נושא בדפי פרטים",
+    "playThemeMusicOnDetailPages": "נגן מוזיקת נושא בדפי פרטים",
     "@playThemeMusicOnDetailPages": {
         "description": "Description for theme music setting"
     },
-    "themeMusicVolume": "נפח מוזיקת ​​נושא",
+    "themeMusicVolume": "עוצמת מוזיקת נושא",
     "@themeMusicVolume": {
         "description": "Setting for theme music volume"
     },
@@ -2795,7 +2795,7 @@
     "@playerZoomMode": {
         "description": "Setting for player zoom mode"
     },
-    "fit": "לְהַתְאִים",
+    "fit": "התאמה למסך",
     "@fit": {
         "description": "Zoom mode: fit"
     },
@@ -2803,7 +2803,7 @@
     "@autoCrop": {
         "description": "Zoom mode: auto crop"
     },
-    "stretch": "לִמְתוֹחַ",
+    "stretch": "מתיחה",
     "@stretch": {
         "description": "Zoom mode: stretch"
     },
@@ -2823,11 +2823,11 @@
     "@scaleOnDevice": {
         "description": "Refresh rate option: scale on device"
     },
-    "trickPlay": "משחק טריק",
+    "trickPlay": "תצוגת הרצה (Trickplay)",
     "@trickPlay": {
         "description": "Setting for trick play thumbnails"
     },
-    "showPreviewThumbnailsWhenSeeking": "הצג תמונות ממוזערות של תצוגה מקדימה בעת חיפוש",
+    "showPreviewThumbnailsWhenSeeking": "הצג תמונות ממוזערות של תצוגה מקדימה בעת הרצה",
     "@showPreviewThumbnailsWhenSeeking": {
         "description": "Description for trick play"
     },
@@ -2863,23 +2863,23 @@
     "@autoServerDefault": {
         "description": "Option: auto server default"
     },
-    "english": "אַנגְלִית",
+    "english": "אנגלית",
     "@english": {
         "description": "Language: English"
     },
-    "spanish": "סְפָרַדִית",
+    "spanish": "ספרדית",
     "@spanish": {
         "description": "Language: Spanish"
     },
-    "french": "צָרְפָתִית",
+    "french": "צרפתית",
     "@french": {
         "description": "Language: French"
     },
-    "german": "גֶרמָנִיָת",
+    "german": "גרמנית",
     "@german": {
         "description": "Language: German"
     },
-    "italian": "אִיטַלְקִית",
+    "italian": "איטלקית",
     "@italian": {
         "description": "Language: Italian"
     },
@@ -2887,7 +2887,7 @@
     "@portuguese": {
         "description": "Language: Portuguese"
     },
-    "japanese": "יַפָּנִית",
+    "japanese": "יפנית",
     "@japanese": {
         "description": "Language: Japanese"
     },
@@ -2895,15 +2895,15 @@
     "@korean": {
         "description": "Language: Korean"
     },
-    "chinese": "סִינִית",
+    "chinese": "סינית",
     "@chinese": {
         "description": "Language: Chinese"
     },
-    "russian": "רוּסִי",
+    "russian": "רוסית",
     "@russian": {
         "description": "Language: Russian"
     },
-    "arabic": "עֲרָבִית",
+    "arabic": "ערבית",
     "@arabic": {
         "description": "Language: Arabic"
     },
@@ -2911,7 +2911,7 @@
     "@hindi": {
         "description": "Language: Hindi"
     },
-    "dutch": "הוֹלַנדִי",
+    "dutch": "הולנדית",
     "@dutch": {
         "description": "Language: Dutch"
     },
@@ -2923,19 +2923,19 @@
     "@norwegian": {
         "description": "Language: Norwegian"
     },
-    "danish": "דַנִי",
+    "danish": "דנית",
     "@danish": {
         "description": "Language: Danish"
     },
-    "finnish": "פִינִית",
+    "finnish": "פינית",
     "@finnish": {
         "description": "Language: Finnish"
     },
-    "polish": "פּוֹלָנִית",
+    "polish": "פולנית",
     "@polish": {
         "description": "Language: Polish"
     },
-    "ac3Passthrough": "מעבר AC3",
+    "ac3Passthrough": "העברה ישירה ל-AC3",
     "@ac3Passthrough": {
         "description": "Setting for AC3 passthrough"
     },
@@ -2995,11 +2995,11 @@
     "@nextUpAndQueuing": {
         "description": "Section title for next up and queuing"
     },
-    "extended": "מוּרחָב",
+    "extended": "מורחב",
     "@extended": {
         "description": "Option: extended"
     },
-    "minimal": "מִינִימָלִי",
+    "minimal": "מינימלי",
     "@minimal": {
         "description": "Option: minimal"
     },
@@ -3140,15 +3140,15 @@
     "@verticalOffset": {
         "description": "Setting for vertical offset"
     },
-    "pgsDirectPlay": "משחק ישיר של PGS",
+    "pgsDirectPlay": "ניגון ישיר ל-PGS",
     "@pgsDirectPlay": {
         "description": "Setting for PGS direct play"
     },
-    "directPlayPgsSubtitles": "משחק ישיר של כתוביות PGS",
+    "directPlayPgsSubtitles": "ניגון ישיר של כתוביות PGS",
     "@directPlayPgsSubtitles": {
         "description": "Description for PGS direct play"
     },
-    "assSsaDirectPlay": "משחק ישיר ASS/SSA",
+    "assSsaDirectPlay": "ניגון ישיר ל-ASS/SSA",
     "@assSsaDirectPlay": {
         "description": "Setting for ASS/SSA direct play"
     },
@@ -3156,19 +3156,19 @@
     "@directPlayAssSsaSubtitles": {
         "description": "Description for ASS/SSA direct play"
     },
-    "white": "לָבָן",
+    "white": "לבן",
     "@white": {
         "description": "Color: white"
     },
-    "black": "שָׁחוֹר",
+    "black": "שחור",
     "@black": {
         "description": "Color: black"
     },
-    "yellow": "צָהוֹב",
+    "yellow": "צהוב",
     "@yellow": {
         "description": "Color: yellow"
     },
-    "green": "יָרוֹק",
+    "green": "ירוק",
     "@green": {
         "description": "Color: green"
     },
@@ -3176,11 +3176,11 @@
     "@cyan": {
         "description": "Color: cyan"
     },
-    "red": "אָדוֹם",
+    "red": "אדום",
     "@red": {
         "description": "Color: red"
     },
-    "transparent": "שָׁקוּף",
+    "transparent": "שקוף",
     "@transparent": {
         "description": "Color: transparent"
     },
@@ -3188,7 +3188,7 @@
     "@semiTransparentBlack": {
         "description": "Color: semi-transparent black"
     },
-    "global": "גלוֹבָּלִי",
+    "global": "גלובלי",
     "@global": {
         "description": "Profile: global"
     },
@@ -3200,7 +3200,7 @@
     "@mobile": {
         "description": "Profile: mobile"
     },
-    "tv": "טֵלֶוִיזִיָה",
+    "tv": "טלוויזיה",
     "@tv": {
         "description": "Profile: TV"
     },
@@ -3259,7 +3259,7 @@
     "@enablePluginSyncDescription": {
         "description": "Description when plugin sync is disabled"
     },
-    "quality": "אֵיכוּת",
+    "quality": "איכות",
     "@quality": {
         "description": "Section title for quality settings"
     },
@@ -3267,7 +3267,7 @@
     "@defaultDownloadQuality": {
         "description": "Setting for default download quality"
     },
-    "network": "רֶשֶׁת",
+    "network": "רשת",
     "@network": {
         "description": "Section title for network settings"
     },
@@ -3279,7 +3279,7 @@
     "@onlyDownloadOnWifi": {
         "description": "Description for wifi-only downloads"
     },
-    "storage": "אִחסוּן",
+    "storage": "אחסון",
     "@storage": {
         "description": "Section title for storage settings"
     },
@@ -3287,7 +3287,7 @@
     "@storageUsed": {
         "description": "Label for storage used"
     },
-    "manage": "לְנַהֵל",
+    "manage": "ניהול",
     "@manage": {
         "description": "Button to manage storage"
     },
@@ -3299,7 +3299,7 @@
     "@downloadLocation": {
         "description": "Setting for download location"
     },
-    "defaultLabel": "בְּרִירַת מֶחדָל",
+    "defaultLabel": "ברירת מחדל",
     "@defaultLabel": {
         "description": "Option: default"
     },
@@ -3319,7 +3319,7 @@
     "@clearAllDownloads": {
         "description": "Button to clear all downloads"
     },
-    "original": "מְקוֹרִי",
+    "original": "מקורי",
     "@original": {
         "description": "Quality option: original"
     },
@@ -3331,7 +3331,7 @@
     "@changeDownloadLocationDescription": {
         "description": "Description for changing download location"
     },
-    "confirm": "לְאַשֵׁר",
+    "confirm": "אישור",
     "@confirm": {
         "description": "Button to confirm an action"
     },
@@ -3347,7 +3347,7 @@
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
-    "enable": "לְאַפשֵׁר",
+    "enable": "הפעל",
     "@enable": {
         "description": "Button to enable a feature"
     },
@@ -3395,7 +3395,7 @@
     "@navbarColor": {
         "description": "Setting for navbar color"
     },
-    "gray": "אָפוֹר",
+    "gray": "אפור",
     "@gray": {
         "description": "Color: gray"
     },
@@ -3403,7 +3403,7 @@
     "@darkBlue": {
         "description": "Color: dark blue"
     },
-    "purple": "סָגוֹל",
+    "purple": "סגול",
     "@purple": {
         "description": "Color: purple"
     },
@@ -3411,15 +3411,15 @@
     "@teal": {
         "description": "Color: teal"
     },
-    "navy": "חֵיל הַיָם",
+    "navy": "כחול נייבי",
     "@navy": {
         "description": "Color: navy"
     },
-    "charcoal": "פֶּחָם",
+    "charcoal": "אפור פחם",
     "@charcoal": {
         "description": "Color: charcoal"
     },
-    "brown": "חוּם",
+    "brown": "חום",
     "@brown": {
         "description": "Color: brown"
     },
@@ -3431,11 +3431,11 @@
     "@darkGreen": {
         "description": "Color: dark green"
     },
-    "slate": "צִפחָה",
+    "slate": "אפור צפחה",
     "@slate": {
         "description": "Color: slate"
     },
-    "indigo": "אִינדִיגוֹ",
+    "indigo": "אינדיגו",
     "@indigo": {
         "description": "Color: indigo"
     },
@@ -3443,7 +3443,7 @@
     "@libraryDisplay": {
         "description": "Section title for library display settings"
     },
-    "posterLabel": "פּוֹסטֵר",
+    "posterLabel": "פוסטר",
     "@posterLabel": {
         "description": "Image type: poster"
     },
@@ -3451,7 +3451,7 @@
     "@thumbnailLabel": {
         "description": "Image type: thumbnail"
     },
-    "bannerLabel": "דֶגֶל",
+    "bannerLabel": "באנר",
     "@bannerLabel": {
         "description": "Image type: banner"
     },
@@ -3768,11 +3768,11 @@
     "@libraryArt": {
         "description": "Screensaver mode: library art"
     },
-    "logo": "סֵמֶל",
+    "logo": "לוגו",
     "@logo": {
         "description": "Screensaver mode: logo"
     },
-    "clock": "שָׁעוֹן",
+    "clock": "שעון",
     "@clock": {
         "description": "Screensaver mode: clock"
     },
@@ -3797,7 +3797,7 @@
     "@maxAgeRating": {
         "description": "Setting for max age rating"
     },
-    "any": "כֹּל",
+    "any": "כלשהו",
     "@any": {
         "description": "Option: any"
     },
@@ -4059,11 +4059,11 @@
     "@enabled": {
         "description": "Status: enabled"
     },
-    "hidden": "מוּסתָר",
+    "hidden": "מוסתר",
     "@hidden": {
         "description": "Status: hidden"
     },
-    "aboutTitle": "אוֹדוֹת",
+    "aboutTitle": "אודות",
     "@aboutTitle": {
         "description": "About screen title"
     },
@@ -4174,11 +4174,11 @@
     "@navigation": {
         "description": "Navigation settings title"
     },
-    "watchedIndicatorsBackdrops": "נצפו מחוונים, תפאורות",
+    "watchedIndicatorsBackdrops": "סימני צפייה ותמונות רקע",
     "@watchedIndicatorsBackdrops": {
         "description": "Appearance settings subtitle on mobile"
     },
-    "focusColorWatchedIndicatorsBackdrops": "צבע מיקוד, מחוונים שנצפו, תפאורות",
+    "focusColorWatchedIndicatorsBackdrops": "צבע מיקוד, סימני צפייה ותמונות רקע",
     "@focusColorWatchedIndicatorsBackdrops": {
         "description": "Appearance settings subtitle on desktop"
     },
@@ -4211,7 +4211,7 @@
     "@clear": {
         "description": "Button to clear"
     },
-    "browse": "לְדַפדֵף",
+    "browse": "עיון",
     "@browse": {
         "description": "Button to browse files"
     },
@@ -4219,7 +4219,7 @@
     "@noResults": {
         "description": "Shown when a search or browse returns no items"
     },
-    "seerrAvailableStatus": "זָמִין",
+    "seerrAvailableStatus": "זמין",
     "@seerrAvailableStatus": {
         "description": "Seerr media status when item is available"
     },
@@ -4244,7 +4244,7 @@
     "@requestMore": {
         "description": "Button to request more seasons"
     },
-    "request": "בַּקָשָׁה",
+    "request": "בקש",
     "@request": {
         "description": "Button to submit a media request"
     },
@@ -4265,15 +4265,15 @@
             }
         }
     },
-    "approve": "לְאַשֵׁר",
+    "approve": "אשר",
     "@approve": {
         "description": "Tooltip/button to approve a request"
     },
-    "declineAction": "יְרִידָה",
+    "declineAction": "דחה",
     "@declineAction": {
         "description": "Tooltip/button to decline a request"
     },
-    "similar": "דוֹמֶה",
+    "similar": "דומה",
     "@similar": {
         "description": "Section title for similar media"
     },
@@ -4302,7 +4302,7 @@
             }
         }
     },
-    "keep": "לִשְׁמוֹר",
+    "keep": "השאר",
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
@@ -4406,7 +4406,7 @@
     "@noRequests": {
         "description": "Shown when request list is empty"
     },
-    "pendingStatus": "תָלוּי וְעוֹמֵד",
+    "pendingStatus": "ממתין לאישור",
     "@pendingStatus": {
         "description": "Request status label"
     },
@@ -4422,7 +4422,7 @@
     "@downloadingStatus": {
         "description": "Request status label"
     },
-    "approvedStatus": "מְאוּשָׁר",
+    "approvedStatus": "מאושר",
     "@approvedStatus": {
         "description": "Request status label"
     },
@@ -4450,15 +4450,15 @@
     "@firstAirDateLabel": {
         "description": "Stat label for first air date"
     },
-    "revenueLabel": "הַכנָסָה",
+    "revenueLabel": "הכנסות",
     "@revenueLabel": {
         "description": "Stat label for revenue"
     },
-    "runtimeLabel": "זמן ריצה",
+    "runtimeLabel": "זמן צפייה",
     "@runtimeLabel": {
         "description": "Stat label for runtime"
     },
-    "budgetLabel": "תַקצִיב",
+    "budgetLabel": "תקציב",
     "@budgetLabel": {
         "description": "Stat label for budget"
     },
@@ -4474,59 +4474,59 @@
     "@episodesLabel": {
         "description": "Stat label for number of episodes"
     },
-    "access": "גִישָׁה",
+    "access": "גישה",
     "add": "הוסף",
-    "address": "כְּתוֹבֶת",
+    "address": "כתובת",
     "analytics": "אנליטיקס",
-    "catalog": "קָטָלוֹג",
-    "content": "תוֹכֶן",
-    "copy": "לְהַעְתִיק",
-    "create": "לִיצוֹר",
+    "catalog": "קטלוג",
+    "content": "תוכן",
+    "copy": "העתק",
+    "create": "יצירה",
     "disable": "השבת",
     "done": "סיום",
     "edit": "עריכה",
-    "encoding": "הַצפָּנָה",
-    "error": "שְׁגִיאָה",
+    "encoding": "קידוד",
+    "error": "שגיאה",
     "forward": "קדימה",
     "general": "כללי",
-    "go": "לָלֶכֶת",
-    "install": "לְהַתְקִין",
-    "installed": "מוּתקָן",
-    "interval": "הַפסָקָה",
-    "name": "שֵׁם",
+    "go": "עבור",
+    "install": "התקן",
+    "installed": "מותקן",
+    "interval": "מרווח",
+    "name": "שם",
     "networking": "רשת",
     "next": "הבא",
-    "path": "נָתִיב",
+    "path": "נתיב",
     "paused": "מושהה",
     "permissions": "הרשאות",
     "processing": "עיבוד",
-    "profile": "פּרוֹפִיל",
+    "profile": "פרופיל",
     "provider": "ספק",
-    "refresh": "לְרַעֲנֵן",
+    "refresh": "רענן",
     "remote": "שלט רחוק",
     "rename": "שנה שם",
-    "revoke": "לְבַטֵל",
-    "role": "תַפְקִיד",
-    "root": "שׁוֹרֶשׁ",
-    "run": "לָרוּץ",
+    "revoke": "בטל הרשאה",
+    "role": "תפקיד",
+    "root": "שורש",
+    "run": "הפעל",
     "search": "חיפוש",
-    "select": "לִבחוֹר",
-    "send": "לִשְׁלוֹחַ",
+    "select": "בחר",
+    "send": "שלח",
     "sessions": "הפעלות",
-    "set": "מַעֲרֶכֶת",
-    "status": "סטָטוּס",
+    "set": "הגדר",
+    "status": "סטטוס",
     "stop": "עצור",
-    "streaming": "נְהִירָה",
-    "time": "זְמַן",
+    "streaming": "הזרמה",
+    "time": "זמן",
     "trickplay": "Trickplay",
     "uninstall": "הסר את ההתקנה",
-    "up": "לְמַעלָה",
-    "update": "לְעַדְכֵּן",
+    "up": "למעלה",
+    "update": "עדכן",
     "upload": "העלה",
     "unmute": "בטל השתקה",
     "mute": "השתק",
     "branding": "מיתוג",
-    "adminDrawerDashboard": "לוּחַ מַחווָנִים",
+    "adminDrawerDashboard": "לוח בקרה",
     "adminDrawerAnalytics": "אנליטיקס",
     "adminDrawerSettings": "הגדרות",
     "adminDrawerBranding": "מיתוג",
@@ -4534,10 +4534,10 @@
     "adminDrawerLibraries": "ספריות",
     "adminDrawerTranscoding": "המרת קידוד",
     "adminDrawerResume": "המשך",
-    "adminDrawerStreaming": "נְהִירָה",
+    "adminDrawerStreaming": "הזרמה",
     "adminDrawerTrickplay": "Trickplay",
     "adminDrawerDevices": "מכשירים",
-    "adminDrawerActivity": "פְּעִילוּת",
+    "adminDrawerActivity": "פעילות",
     "adminDrawerNetworking": "רשת",
     "adminDrawerApiKeys": "מפתחות API",
     "adminDrawerBackups": "גיבויים",
@@ -4634,13 +4634,13 @@
     "sessionVolumeDown": "כרך -",
     "sessionVolumeUp": "כרך +",
     "uhd4k": "4K",
-    "nowPlaying": "עכשיו משחק",
+    "nowPlaying": "מתנגן כעת",
     "volume": "עוצמת קול",
     "actions": "פעולות",
     "videoCodec": "Codec וידאו",
     "audioCodec": "Codec אודיו",
     "hwAccel": "האצת חומרה",
-    "completion": "סִיוּם",
+    "completion": "השלמה",
     "direct": "יָשִׁיר",
     "adminDisconnect": "לְנַתֵק",
     "adminClearDates": "תאריכים ברורים",
@@ -4765,9 +4765,9 @@
     "adminBrowseFilesystem": "עיין במערכת הקבצים של השרת:",
     "adminSaveOptions": "שמור אפשרויות",
     "adminPreferredMetadataLanguage": "שפת מטא נתונים מועדפת",
-    "adminMetadataLanguageHint": "לְמָשָׁל en, de, fr",
+    "adminMetadataLanguageHint": "למשל en, de, fr",
     "adminMetadataCountryCode": "קוד מדינה של מטא נתונים",
-    "adminMetadataCountryHint": "לְמָשָׁל ארה\"ב, DE, FR",
+    "adminMetadataCountryHint": "למשל US, DE, FR",
     "adminLibraryNameRequired": "נדרש שם הספרייה",
     "adminLibraryCreateFailed": "יצירת הספרייה נכשלה: {error}",
     "@adminLibraryCreateFailed": {
@@ -4865,7 +4865,7 @@
     "adminDeleteUser": "מחק משתמש",
     "admin": "מנהל מערכת",
     "adminFullAccessWarning": "למנהלים יש גישה מלאה לשרת. תן בזהירות.",
-    "administrator": "מְנַהֵל",
+    "administrator": "מנהל מערכת",
     "adminHiddenUser": "משתמש נסתר",
     "adminAllowMediaPlayback": "אפשר השמעת מדיה",
     "adminAllowAudioTranscoding": "אפשר המרת קידוד אודיו",
@@ -5023,7 +5023,7 @@
     "adminCreateBackup": "צור גיבוי",
     "adminNoBackups": "לא נמצאו גיבויים",
     "adminViewDetails": "הצג פרטים",
-    "restore": "לְשַׁחְזֵר",
+    "restore": "שחזר",
     "adminLogsLoadFailed": "טעינת יומני השרת נכשלה",
     "adminNoLogFiles": "לא נמצאו קבצי יומן",
     "adminLogCopied": "היומן הועתק ללוח",
@@ -5193,7 +5193,7 @@
     "adminNoPackagesAvailable": "אין חבילות זמינות",
     "adminExperimentalIntegration": "אינטגרציה נסיונית",
     "adminExperimentalWarning": "שילוב הגדרות הפלאגין עדיין ניסיוני. ייתכן שדפי הגדרות מסוימים לא יוצגו כהלכה.",
-    "continueAction": "לְהַמשִׁיך",
+    "continueAction": "המשך",
     "adminPluginRemoveAfterRestart": "\"{name}\" יוסר לאחר הפעלה מחדש של השרת",
     "@adminPluginRemoveAfterRestart": {
         "placeholders": {
@@ -5268,7 +5268,7 @@
             }
         }
     },
-    "adminRepositoryNameHint": "לְמָשָׁל Jellyfin Stable",
+    "adminRepositoryNameHint": "למשל Jellyfin Stable",
     "adminRepositoryUrl": "כתובת האתר של מאגר",
     "adminAddEntry": "הוסף ערך",
     "adminInvalidUrl": "כתובת אתר לא חוקית",
@@ -5346,7 +5346,7 @@
     "adminMinResumePercentage": "אחוז מינימלי של קורות חיים",
     "adminMinResumeSubtitle": "יש להפעיל תוכן מעבר לאחוז הזה כדי לשמור את ההתקדמות",
     "adminMaxResumePercentage": "אחוז קורות חיים מקסימלי",
-    "adminMaxResumeSubtitle": "תוכן נחשב למשחק מלא לאחר אחוז זה",
+    "adminMaxResumeSubtitle": "תוכן נחשב כנצפה במלואו לאחר אחוז זה",
     "adminMinResumeDuration": "משך קורות חיים מינימלי (שניות)",
     "adminMinResumeDurationSubtitle": "פריטים קצרים מזה אינם ניתנים לחידוש",
     "adminMinAudiobookResume": "אחוז מינימלי של קורות חיים לספר אודיו",
@@ -5634,7 +5634,7 @@
     "adminLogsTitle": "יומני שרת",
     "adminLogsNewestFirst": "הכי חדש ראשון",
     "adminLogsOldestFirst": "הישן ביותר ראשון",
-    "adminLogsJustNow": "זֶה עַתָה",
+    "adminLogsJustNow": "ממש עכשיו",
     "adminLogsMinutesAgo": "לפני {minutes} דק׳",
     "@adminLogsMinutesAgo": {
         "placeholders": {
@@ -5677,7 +5677,7 @@
     },
     "adminLogViewerNoMatches": "אין קווים תואמים",
     "adminMetadataEditorTitle": "עורך מטא נתונים",
-    "adminMetadataType": "סוּג",
+    "adminMetadataType": "סוג",
     "adminMetadataDetails": "פרטים",
     "adminMetadataExternalIds": "תעודות זהות חיצוניות",
     "adminMetadataImages": "תמונות",
@@ -5695,18 +5695,18 @@
     "adminMetadataGenres": "ז'אנרים",
     "adminMetadataTags": "תגים",
     "adminMetadataStudios": "אולפנים",
-    "adminMetadataPeople": "אֲנָשִׁים",
+    "adminMetadataPeople": "אנשים",
     "adminMetadataAddGenre": "הוסף ז'אנר",
     "adminMetadataAddTag": "הוסף תג",
     "adminMetadataAddStudio": "הוסף סטודיו",
     "adminMetadataAddPerson": "הוסף אדם",
     "adminMetadataEditPerson": "ערוך אדם",
-    "adminMetadataRole": "תַפְקִיד",
-    "adminMetadataImagePrimary": "יְסוֹדִי",
+    "adminMetadataRole": "תפקיד",
+    "adminMetadataImagePrimary": "ראשי",
     "adminMetadataImageBackdrop": "רקע",
-    "adminMetadataImageLogo": "סֵמֶל",
-    "adminMetadataImageBanner": "דֶגֶל",
-    "adminMetadataImageThumb": "אֲגוּדָל",
+    "adminMetadataImageLogo": "לוגו",
+    "adminMetadataImageBanner": "באנר",
+    "adminMetadataImageThumb": "תמונה ממוזערת",
     "adminMetadataRecursive": "רקורסיבי",
     "adminMetadataProvider": "ספק",
     "adminMetadataImageUpdated": "תמונת {imageType} עודכנה",
@@ -5776,11 +5776,11 @@
         }
     },
     "adminMetadataUpload": "העלה",
-    "adminMetadataUpdate": "לְעַדְכֵּן",
+    "adminMetadataUpdate": "עדכן",
     "adminMetadataRemoteImage": "תמונה מרחוק",
-    "adminPluginsInstalled": "מוּתקָן",
-    "adminPluginsCatalog": "קָטָלוֹג",
-    "adminPluginsActive": "פָּעִיל",
+    "adminPluginsInstalled": "מותקן",
+    "adminPluginsCatalog": "קטלוג",
+    "adminPluginsActive": "פעיל",
     "adminPluginsRestart": "הפעל מחדש",
     "adminPluginsNoSearchResults": "אין תוספים שתואמים לחיפוש שלך",
     "adminPluginsNoneInstalled": "לא מותקנים תוספים",
@@ -5795,7 +5795,7 @@
     "adminPluginsUpdateAvailableGeneric": "עדכון זמין",
     "adminPluginsPendingRemoval": "ממתין להסרה לאחר הפעלה מחדש",
     "adminPluginsChangesPending": "שינויים ממתינים להפעלה מחדש",
-    "adminPluginsEnable": "לְאַפשֵׁר",
+    "adminPluginsEnable": "הפעל",
     "adminPluginsDisable": "השבת",
     "adminPluginsInstallUpdate": "התקן עדכון",
     "adminPluginsInstallUpdateVersioned": "התקן עדכון (v{version})",
@@ -5870,17 +5870,17 @@
     "adminReposEditTitle": "ערוך מאגר",
     "adminReposAddTitle": "הוסף מאגר",
     "adminReposUrl": "כתובת האתר של מאגר",
-    "adminReposNameHint": "לְמָשָׁל Jellyfin Stable",
+    "adminReposNameHint": "למשל Jellyfin Stable",
     "adminPluginSettingsInvalidUrl": "כתובת אתר לא חוקית",
     "adminGeneralSettingsTitle": "הגדרות כלליות",
     "adminGeneralMetadataLanguage": "שפת מטא נתונים מועדפת",
-    "adminGeneralMetadataLanguageHint": "לְמָשָׁל en, de, fr",
+    "adminGeneralMetadataLanguageHint": "למשל en, de, fr",
     "adminGeneralMetadataCountry": "ארץ מטא נתונים מועדפת",
-    "adminGeneralMetadataCountryHint": "לְמָשָׁל ארה\"ב, DE, FR",
+    "adminGeneralMetadataCountryHint": "למשל US, DE, FR",
     "adminGeneralLibraryScanConcurrency": "סריקת ספרייה במקביל",
     "adminGeneralImageEncodingLimit": "מגבלת קידוד תמונה מקבילה",
     "adminUnknownError": "שגיאה לא ידועה",
-    "adminBrowse": "לְדַפדֵף",
+    "adminBrowse": "עיון",
     "adminCloseBrowser": "סגור את הדפדפן",
     "adminNetworkingTitle": "רשת",
     "adminNetworkingRestartWarning": "שינויים בהגדרות הרשת עשויים לדרוש הפעלה מחדש של השרת.",
@@ -5891,9 +5891,9 @@
     "adminNetworkingEnableHttps": "הפעל HTTPS",
     "adminNetworkingLocalNetwork": "רשת מקומית",
     "adminNetworkingLocalAddresses": "כתובות רשת מקומיות",
-    "adminNetworkingAddressHint": "לְמָשָׁל 192.168.1.0/24",
+    "adminNetworkingAddressHint": "למשל 192.168.1.0/24",
     "adminNetworkingKnownProxies": "פרוקסי ידועים",
-    "adminNetworkingProxyHint": "לְמָשָׁל 10.0.0.1",
+    "adminNetworkingProxyHint": "למשל 10.0.0.1",
     "adminNetworkingWhitelist": "רשימת הלבנים",
     "adminNetworkingBlacklist": "רשימה שחורה",
     "adminNetworkingAddEntry": "הוסף ערך",
@@ -5907,12 +5907,12 @@
     "adminPlaybackHwAccelLabel": "האצת חומרה",
     "adminPlaybackEnableHwEncoding": "אפשר קידוד חומרה",
     "adminPlaybackEnableHwDecoding": "אפשר פענוח חומרה עבור:",
-    "adminPlaybackEncoding": "הַצפָּנָה",
+    "adminPlaybackEncoding": "קידוד",
     "adminPlaybackEncodingThreads": "שרשורי קידוד",
     "adminPlaybackFallbackFont": "אפשר גופן חלופי",
     "adminPlaybackFallbackFontPath": "נתיב גופן חלופי",
-    "adminPlaybackStreaming": "נְהִירָה",
-    "adminResumeVideo": "וִידֵאוֹ",
+    "adminPlaybackStreaming": "הזרמה",
+    "adminResumeVideo": "וידאו",
     "adminResumeAudiobooks": "ספרי שמע",
     "adminResumeMinAudiobookPct": "אחוז מינימלי של קורות חיים לספר אודיו",
     "adminResumeMaxAudiobookPct": "אחוז קורות חיים מקסימלי לספרי אודיו",
@@ -5924,16 +5924,16 @@
     "adminTrickplayKeyFrameOnlySubtitle": "מהיר יותר אך דיוק נמוך יותר",
     "adminTrickplayNonBlocking": "ללא חסימה",
     "adminTrickplayBlocking": "חסימה",
-    "adminTrickplayPriorityHigh": "גָבוֹהַ",
+    "adminTrickplayPriorityHigh": "גבוה",
     "adminTrickplayPriorityAboveNormal": "מעל הרגיל",
-    "adminTrickplayPriorityNormal": "נוֹרמָלִי",
+    "adminTrickplayPriorityNormal": "רגיל",
     "adminTrickplayPriorityBelowNormal": "מתחת לנורמה",
-    "adminTrickplayPriorityIdle": "לְהִתְבַּטֵל",
+    "adminTrickplayPriorityIdle": "בהמתנה",
     "adminTrickplayImageSettings": "הגדרות תמונה",
     "adminTrickplayInterval": "מרווח (ms)",
     "adminTrickplayIntervalSubtitle": "באיזו תדירות ללכוד פריימים",
     "adminTrickplayWidthResolutionsHint": "רוחב פיקסלים מופרדים בפסיקים (למשל 320)",
-    "adminTrickplayQuality": "אֵיכוּת",
+    "adminTrickplayQuality": "איכות",
     "adminTrickplayQScale": "סולם איכות",
     "adminTrickplayQScaleSubtitle": "ערכים נמוכים יותר = איכות טובה יותר, קבצים גדולים יותר",
     "adminTrickplayJpegQuality": "איכות JPEG",
@@ -5941,15 +5941,15 @@
     "adminTasksEmpty": "לא נמצאו משימות מתוזמנות",
     "adminTasksNoFilterMatch": "אין משימות שתואמות למסנן הנוכחי",
     "adminTaskCancelling": "מבטל...",
-    "adminTaskRunning": "רִיצָה...",
+    "adminTaskRunning": "פועל...",
     "adminTaskNeverRun": "לעולם אל תברח",
     "adminTaskStop": "עצור",
-    "adminTaskRun": "לָרוּץ",
+    "adminTaskRun": "הפעל",
     "adminTaskDetailLastExecution": "ביצוע אחרון",
     "adminTaskDetailStarted": "התחיל",
     "adminTaskDetailEnded": "הסתיים",
-    "adminTaskDetailDuration": "מֶשֶׁך",
-    "adminTaskDetailErrorLabel": "שְׁגִיאָה:",
+    "adminTaskDetailDuration": "משך",
+    "adminTaskDetailErrorLabel": "שגיאה:",
     "adminTaskTriggerDaily": "מדי יום בשעה {time}",
     "@adminTaskTriggerDaily": {
         "placeholders": {
@@ -5978,10 +5978,10 @@
         }
     },
     "adminTaskTriggerStartup": "בעת הפעלת האפליקציה",
-    "adminTaskTriggerTypeDaily": "יוֹמִי",
-    "adminTaskTriggerTypeWeekly": "שְׁבוּעִי",
+    "adminTaskTriggerTypeDaily": "יומי",
+    "adminTaskTriggerTypeWeekly": "שבועי",
     "adminTaskTriggerTypeInterval": "במרווח",
-    "adminTaskTriggerIntervalLabel": "הַפסָקָה",
+    "adminTaskTriggerIntervalLabel": "מרווח",
     "adminTaskTriggerEveryHour": "כל שעה",
     "adminTaskTriggerEvery6Hours": "כל 6 שעות",
     "adminTaskTriggerEvery12Hours": "כל 12 שעות",
@@ -5995,12 +5995,12 @@
             }
         }
     },
-    "adminTaskTriggerTime": "זְמַן",
+    "adminTaskTriggerTime": "זמן",
     "adminTaskTriggerNoLimit": "אין הגבלה",
-    "adminActivityJustNow": "זֶה עַתָה",
+    "adminActivityJustNow": "ממש עכשיו",
     "adminActivityLastHour": "שעה אחרונה",
-    "adminActivityToday": "הַיוֹם",
-    "adminActivityYesterday": "אֶתמוֹל",
+    "adminActivityToday": "היום",
+    "adminActivityYesterday": "אתמול",
     "adminActivityOlder": "ישן יותר",
     "adminActivityDaysAgo": "לפני {days} ימים",
     "@adminActivityDaysAgo": {
@@ -6026,7 +6026,7 @@
             }
         }
     },
-    "adminActivityNow": "עַכשָׁיו",
+    "adminActivityNow": "עכשיו",
     "adminActivityMinutesShort": "{minutes} דק׳",
     "@adminActivityMinutesShort": {
         "placeholders": {
@@ -6062,7 +6062,7 @@
             }
         }
     },
-    "adminTrickplayDescription": "הגדר יצירת תמונות Trickplay לתמונות ממוזערות של תצוגה מקדימה בחיפוש.",
+    "adminTrickplayDescription": "הגדר יצירת תמונות Trickplay לתמונות ממוזערות של תצוגה מקדימה בעת הרצה.",
     "adminNetworkingPublicHttpsPort": "יציאת HTTPS ציבורית",
     "adminNetworkingBaseUrl": "כתובת האתר הבסיסית",
     "adminNetworkingBaseUrlHint": "למשל /jellyfin",
@@ -6079,7 +6079,7 @@
     "adminResumeMinPct": "אחוז מינימלי של קורות חיים",
     "adminResumeMinPctSubtitle": "יש להפעיל תוכן מעבר לאחוז הזה כדי לשמור את ההתקדמות",
     "adminResumeMaxPct": "אחוז קורות חיים מקסימלי",
-    "adminResumeMaxPctSubtitle": "תוכן נחשב למשחק מלא לאחר אחוז זה",
+    "adminResumeMaxPctSubtitle": "תוכן נחשב כנצפה במלואו לאחר אחוז זה",
     "adminResumeMinDuration": "משך קורות חיים מינימלי (שניות)",
     "adminResumeMinDurationSubtitle": "פריטים קצרים מזה אינם ניתנים לחידוש",
     "adminTrickplayScanBehavior": "התנהגות סריקה",
@@ -6088,7 +6088,7 @@
     "adminTrickplayTileHeight": "גובה אריחים",
     "adminTrickplayProcessThreads": "עיבוד חוטים",
     "adminTrickplayWidthResolutions": "רזולוציות רוחב",
-    "adminMetadataDefault": "בְּרִירַת מֶחדָל",
+    "adminMetadataDefault": "ברירת מחדל",
     "adminMetadataContentTypeUpdated": "סוג התוכן עודכן",
     "adminMetadataContentTypeFailed": "עדכון סוג התוכן נכשל: {error}",
     "@adminMetadataContentTypeFailed": {
@@ -6141,10 +6141,10 @@
     "syncPlayIgnoreWait": "התעלם לחכות",
     "syncPlayIgnoreWaitSubtitle": "אל תחזיק את הקבוצה למעלה בזמן שהמכשיר הזה מאחסן",
     "syncPlayContinueLocallyNoWait": "המשך באופן מקומי מבלי לחכות לחברים איטיים",
-    "syncPlayRepeat": "לַחֲזוֹר עַל",
-    "syncPlayRepeatOne": "אֶחָד",
+    "syncPlayRepeat": "חזרה",
+    "syncPlayRepeatOne": "אחד",
     "syncPlayShuffleModeShuffled": "ערבב",
-    "syncPlayShuffleModeSorted": "מְמוּיָן",
+    "syncPlayShuffleModeSorted": "ממוין",
     "syncPlaySyncCurrentQueue": "סנכרן את תור ההשמעה הנוכחי",
     "syncPlaySyncCurrentQueueSubtitle": "החלף את התור הקבוצתי במה שמתנגן במקום",
     "syncPlayLeaveGroup": "עזוב את הקבוצה",
@@ -6166,12 +6166,12 @@
     "syncPlayAvailableGroups": "קבוצות זמינות",
     "syncPlayNoGroupsAvailable": "אין קבוצות זמינות",
     "syncPlayJoinGroupQuestion": "להצטרף לקבוצת SyncPlay?",
-    "syncPlayJoinGroupWarning": "הצטרפות לקבוצת SyncPlay עשויה להחליף את תור ההשמעה הנוכחי שלך. לְהַמשִׁיך?",
-    "syncPlayJoin": "לְהִצְטַרֵף",
-    "syncPlayStateIdle": "לְהִתְבַּטֵל",
-    "syncPlayStateWaiting": "הַמתָנָה",
+    "syncPlayJoinGroupWarning": "הצטרפות לקבוצת SyncPlay עשויה להחליף את תור הניגון הנוכחי שלך. להמשיך?",
+    "syncPlayJoin": "הצטרף",
+    "syncPlayStateIdle": "בהמתנה",
+    "syncPlayStateWaiting": "ממתין",
     "syncPlayStatePaused": "מושהה",
-    "syncPlayStatePlaying": "משחק",
+    "syncPlayStatePlaying": "מתנגן",
     "syncPlayUserJoinedGroup": "{userName} הצטרף לקבוצת SyncPlay",
     "@syncPlayUserJoinedGroup": {
         "description": "Snackbar message when a user joins a SyncPlay group",
@@ -6222,7 +6222,7 @@
     "seeAll": "ראה הכל",
     "noItems": "אין פריטים",
     "switchUser": "החלף משתמש",
-    "remoteControl": "שְׁלַט רָחוֹק",
+    "remoteControl": "שלט רחוק",
     "mediaBarLoading": "טוען סרגל מדיה...",
     "mediaBarError": "טעינת סרגל המדיה נכשלה",
     "offlineServerUnavailable": "מחובר לאינטרנט, אך השרת הנוכחי אינו זמין.",
@@ -6260,7 +6260,7 @@
             }
         }
     },
-    "audioLabel": "שֶׁמַע",
+    "audioLabel": "שמע",
     "subtitlesLabel": "כתוביות",
     "pinConfirmTitle": "אשר את ה-PIN",
     "pinSetTitle": "הגדר PIN",
@@ -6303,7 +6303,7 @@
         }
     },
     "quickConnectEnterCode": "הזן קוד",
-    "quickConnectAuthorize": "לְאַשֵׁר",
+    "quickConnectAuthorize": "אשר",
     "remoteCommandFailed": "הפקודה נכשלה: {error}",
     "@remoteCommandFailed": {
         "placeholders": {
@@ -6312,12 +6312,12 @@
             }
         }
     },
-    "remoteControlTitle": "שְׁלַט רָחוֹק",
+    "remoteControlTitle": "שלט רחוק",
     "remoteFailedToLoadSessions": "טעינת ההפעלות נכשלה",
     "remoteNoSessions": "אין הפעלות ניתנות לשליטה",
     "remoteStartPlayback": "התחל הפעלה במכשיר אחר",
-    "unknownUser": "לֹא יְדוּעַ",
-    "unknownItem": "לֹא יְדוּעַ",
+    "unknownUser": "לא ידוע",
+    "unknownItem": "לא ידוע",
     "remoteNothingPlaying": "שום דבר לא מתנגן בסשן הזה",
     "castingStarted": "ההעברה החלה במכשיר שנבחר",
     "castingFailed": "התחלת ה-Cast נכשלה: {error}",
@@ -6355,18 +6355,18 @@
     "shuffleSelectLibrary": "בחר ספרייה",
     "shuffleSelectGenre": "בחר ז'אנר",
     "shuffleLibrary": "ספרייה",
-    "shuffleGenre": "ז'ָאנר",
+    "shuffleGenre": "ז'אנר",
     "shuffleNoLibraries": "אין ספריות תואמות זמינות.",
     "shuffleNoGenres": "לא נמצאו ז'אנרים עבור מצב ערבוב זה.",
-    "posterDisplayTitle": "לְהַצִיג",
+    "posterDisplayTitle": "תצוגה",
     "posterImageType": "סוג תמונה",
-    "imageTypePoster": "פּוֹסטֵר",
+    "imageTypePoster": "פוסטר",
     "imageTypeThumbnail": "תמונה ממוזערת",
-    "imageTypeBanner": "דֶגֶל",
+    "imageTypeBanner": "באנר",
     "playlistAddFailed": "ההוספה לפלייליסט נכשלה",
     "playlistCreateFailed": "יצירת רשימת השמעה נכשלה",
     "playlistNew": "רשימת השמעה חדשה",
-    "playlistCreate": "לִיצוֹר",
+    "playlistCreate": "יצירה",
     "playlistCreateNew": "צור רשימת השמעה חדשה",
     "playlistNoneFound": "לא נמצאו רשימות השמעה",
     "addToPlaylist": "הוסף לפלייליסט",
@@ -6375,7 +6375,7 @@
     "playNext": "שחק הבא",
     "stillWatchingContent": "ההשמעה הושהתה. אתה עדיין צופה?",
     "stillWatchingStop": "עצור",
-    "stillWatchingContinue": "לְהַמשִׁיך",
+    "stillWatchingContinue": "המשך",
     "skipSegment": "דלג על {segment}",
     "@skipSegment": {
         "placeholders": {
@@ -6484,7 +6484,7 @@
     "settingsAuthenticationSection": "אימות",
     "settingsSortServersBy": "מיין שרתים לפי",
     "settingsLastUsed": "בשימוש אחרון",
-    "settingsAlphabetical": "אָלֶף בֵּיתִי",
+    "settingsAlphabetical": "אלפביתי",
     "settingsPrivacyAndSafetySection": "פרטיות ובטיחות",
     "settingsBlockedRatings": "דירוגים חסומים",
     "settingsGeneralStyle": "סגנון כללי",
@@ -6505,8 +6505,8 @@
     "settingsMetadataAndRatings": "מטא נתונים ודירוגים",
     "settingsPluginScreenDescription": "Moonbase מפעיל שילובים בצד השרת, כולל מקורות דירוג נוספים, בקשות Seerr והעדפות מסונכרנות.",
     "settingsOfflineDownloads": "הורדות לא מקוונות",
-    "settingsHigh": "גָבוֹהַ",
-    "settingsLow": "נָמוּך",
+    "settingsHigh": "גבוה",
+    "settingsLow": "נמוך",
     "settingsCustomPath": "נתיב מותאם אישית",
     "settingsEnterDownloadFolderPath": "הזן נתיב תיקיית הורדה",
     "settingsConcurrentDownloads": "הורדות במקביל",
@@ -6518,7 +6518,7 @@
     "settingsJoinDiscordSubtitle": "צ'אט עם הקהילה",
     "settingsJoinTheDiscord": "הצטרף ל-Discord",
     "settingsSupportMoonfin": "תמכו ב- Moonfin",
-    "settingsLegal": "מִשׁפָּטִי",
+    "settingsLegal": "משפטי",
     "settingsLicenses": "רישיונות",
     "settingsOpenSourceLicenseNotices": "הודעות רישיון קוד פתוח",
     "settingsPrivacyPolicy": "מדיניות פרטיות",
@@ -6535,12 +6535,12 @@
             }
         }
     },
-    "settingsBoth": "שְׁנֵיהֶם",
+    "settingsBoth": "שניהם",
     "settingsShuffleContentTypeFilter": "ערבב מסנן סוג תוכן",
     "settingsVideoPlaybackPreferences": "העדפות הפעלת וידאו",
     "settingsVideoPlaybackPreferencesSubtitle": "מנוע ליבה והגדרות איכות סטרימינג",
     "settingsAudioPreferences": "העדפות אודיו",
-    "settingsAudioPreferencesSubtitle": "אפשרויות רצועות אודיו, עיבוד ומעבר",
+    "settingsAudioPreferencesSubtitle": "אפשרויות רצועות שמע, עיבוד והעברה ישירה (Passthrough)",
     "settingsAutomationAndQueue": "אוטומציה ותור",
     "settingsAutomationAndQueueSubtitle": "השמעה ורצף אוטומטיים",
     "settingsOfflineDownloadsSubtitle": "איכות הורדה, מגבלות אחסון וגודל תור",
@@ -6548,7 +6548,7 @@
     "settingsAdvancedOptionsSubtitle": "תכונות נגן מיוחדות. השתמש בזהירות, מכיוון שחלק מהאפשרויות עלולות לגרום לבעיות השמעה",
     "settingsSkipIntrosAndOutros": "לדלג על Intros ו-Outros?",
     "settingsPromptUser": "משתמש מהיר",
-    "settingsSkip": "לְדַלֵג",
+    "settingsSkip": "דלג",
     "settingsDoNothing": "אל תעשה כלום",
     "settingsMaxBitrateDescription": "הגבל את קצב הסיביות של הסטרימינג. תוכן מעל סף זה יועבר להמרה כדי להתאים.",
     "settingsMaxResolutionDescription": "הגבל את הרזולוציה המקסימלית שהשחקן יבקש. תוכן ברזולוציה גבוהה יותר יקודד למטה.",
@@ -6578,8 +6578,8 @@
     "settingsBitstreamAc3ToExternalDecoder": "Bitstream AC3 למפענח חיצוני",
     "settingsCinemaMode": "מצב קולנוע",
     "settingsCinemaModeSubtitle": "שחק טריילרים/פררוולים לפני תכונה ראשית",
-    "settingsShort": "קָצָר",
-    "settingsLong": "אָרוֹך",
+    "settingsShort": "קצר",
+    "settingsLong": "ארוך",
     "settingsVeryLong": "ארוך מאוד",
     "settingsVideoStartDelay": "עיכוב תחילת וידאו",
     "settingsMillisecondsValue": "{value} ms",
@@ -6662,7 +6662,7 @@
     "@playerTooltipExitFloatOnTop": {
         "description": "Tooltip label for disabling always-on-top in desktop player"
     },
-    "email": "אֶלֶקטרוֹנִי",
+    "email": "אימייל",
     "@email": {
         "description": "Email field label"
     },
@@ -6674,7 +6674,7 @@
     "@jellyfinAccount": {
         "description": "Auth option label for Seerr sign in using Jellyfin credentials"
     },
-    "localAccount": "מְקוֹמִי",
+    "localAccount": "מקומי",
     "@localAccount": {
         "description": "Auth option label for Seerr sign in using local Seerr credentials"
     },
@@ -6686,7 +6686,7 @@
     "@mediaSources": {
         "description": "Section heading for media source options"
     },
-    "behavior": "הִתְנַהֲגוּת",
+    "behavior": "התנהגות",
     "@behavior": {
         "description": "Section heading for behavior options"
     },
@@ -6754,11 +6754,11 @@
     "@settingsAudioFallbackCodec": {
         "description": "Setting for fallback audio codec"
     },
-    "settingsAudioPassthroughAdvanced": "מעבר (מתקדם)",
+    "settingsAudioPassthroughAdvanced": "העברה ישירה (מתקדם)",
     "@settingsAudioPassthroughAdvanced": {
         "description": "Section title for advanced passthrough controls"
     },
-    "settingsAudioCodecPassthrough": "מעבר קודקים",
+    "settingsAudioCodecPassthrough": "העברה ישירה לקודקים",
     "@settingsAudioCodecPassthrough": {
         "description": "Title for codec passthrough settings group"
     },
@@ -6766,7 +6766,7 @@
     "@settingsAudioCodecPassthroughDescription": {
         "description": "Description for codec passthrough settings group"
     },
-    "settingsAudioEac3Passthrough": "מעבר EAC3",
+    "settingsAudioEac3Passthrough": "העברה ישירה ל-EAC3",
     "@settingsAudioEac3Passthrough": {
         "description": "Setting for EAC3 passthrough"
     },
@@ -6774,15 +6774,15 @@
     "@settingsAudioEac3JocPassthrough": {
         "description": "Setting for EAC3 JOC Atmos passthrough"
     },
-    "settingsAudioDtsCorePassthrough": "מעבר DTS Core",
+    "settingsAudioDtsCorePassthrough": "העברה ישירה ל-DTS Core",
     "@settingsAudioDtsCorePassthrough": {
         "description": "Setting for DTS core passthrough"
     },
-    "settingsAudioDtsHdPassthrough": "מעבר DTS-HD MA",
+    "settingsAudioDtsHdPassthrough": "העברה ישירה ל-DTS-HD MA",
     "@settingsAudioDtsHdPassthrough": {
         "description": "Setting for DTS-HD MA passthrough"
     },
-    "settingsAudioTrueHdPassthrough": "מעבר TrueHD",
+    "settingsAudioTrueHdPassthrough": "העברה ישירה ל-TrueHD",
     "@settingsAudioTrueHdPassthrough": {
         "description": "Setting for TrueHD passthrough"
     },
@@ -6810,7 +6810,7 @@
     "@settingsDetectedAudioCapabilities": {
         "description": "Section title for detected runtime audio capabilities"
     },
-    "settingsDetectedAudioCapabilitiesUnavailable": "אין עדיין תמונת מצב של יכולות זמן ריצה.",
+    "settingsDetectedAudioCapabilitiesUnavailable": "אין עדיין תמונת מצב של יכולות המכשיר.",
     "@settingsDetectedAudioCapabilitiesUnavailable": {
         "description": "Message shown when runtime audio capability snapshot is missing"
     },
@@ -6822,7 +6822,7 @@
     "@settingsAudioDecodeLabel": {
         "description": "Label for audio decode capability row"
     },
-    "settingsAudioPassthroughLabel": "מעבר",
+    "settingsAudioPassthroughLabel": "העברה ישירה (Passthrough)",
     "@settingsAudioPassthroughLabel": {
         "description": "Label for audio passthrough capability row"
     },
@@ -8964,7 +8964,7 @@
     "@castMembers": {
         "description": "Section title for the list of actors and performers in movie and TV metadata. Not the casting-to-a-device action"
     },
-    "playlistTypeVideo": "וִידֵאוֹ",
+    "playlistTypeVideo": "וידאו",
     "@playlistTypeVideo": {
         "description": "Filter checkbox label for video playlists"
     },
@@ -8972,7 +8972,7 @@
     "@audioPlaylistsSection": {
         "description": "Section header above audio playlists when Group by Type is enabled"
     },
-    "settingsAudioPassthroughMode": "מעבר",
+    "settingsAudioPassthroughMode": "העברה ישירה (Passthrough)",
     "@settingsAudioPassthroughMode": {
         "description": "Title of the audio passthrough mode selector"
     },
@@ -8982,7 +8982,7 @@
     },
     "selectAllStudios": "בחר הכל",
     "filtersHeader": "מסננים",
-    "interfaceLayoutTv": "טֵלֶוִיזִיָה",
+    "interfaceLayoutTv": "טלוויזיה",
     "@interfaceLayoutTv": {
         "description": "Interface layout option: 10-foot TV layout"
     },
@@ -8990,7 +8990,7 @@
     "@interfaceLayoutDesktop": {
         "description": "Interface layout option: desktop layout"
     },
-    "mediaBarModeBanner": "דֶגֶל",
+    "mediaBarModeBanner": "באנר",
     "@mediaBarModeBanner": {
         "description": "Media bar style option: Banner"
     },
@@ -9006,7 +9006,7 @@
     "@seerrOriginalLanguage": {
         "description": "Heading for the original language filter in the Seerr browse dialog."
     },
-    "seerrRuntime": "זמן ריצה",
+    "seerrRuntime": "זמן צפייה",
     "@seerrRuntime": {
         "description": "Heading for the runtime window filter in the Seerr browse dialog."
     },
@@ -9018,11 +9018,11 @@
     "@setupStyleModern": {
         "description": "Name of the newer layout, offered in the setup wizard"
     },
-    "adminMetadataDisplayOrderTv": "טֵלֶוִיזִיָה",
-    "adminMetadataLockFieldName": "שֵׁם",
+    "adminMetadataDisplayOrderTv": "טלוויזיה",
+    "adminMetadataLockFieldName": "שם",
     "adminMetadataLockFieldGenres": "ז'אנרים",
     "adminMetadataLockFieldCast": "אנשים",
-    "adminMetadataLockFieldRuntime": "זמן ריצה",
+    "adminMetadataLockFieldRuntime": "זמן צפייה",
     "adminMetadataLockFieldStudios": "אולפנים",
     "adminMetadataLockFieldTags": "תגים",
     "seerrDownloading": "מוריד",
@@ -9041,15 +9041,15 @@
     "@loadingAnimationSizeThumbnail": {
         "description": "Loading animation size option: Thumbnail"
     },
-    "loadingAnimationSizeSmall": "קָטָן",
+    "loadingAnimationSizeSmall": "קטן",
     "@loadingAnimationSizeSmall": {
         "description": "Loading animation size option: Small"
     },
-    "loadingAnimationSizeMedium": "בֵּינוֹנִי",
+    "loadingAnimationSizeMedium": "בינוני",
     "@loadingAnimationSizeMedium": {
         "description": "Loading animation size option: Medium"
     },
-    "loadingAnimationSizeLarge": "גָדוֹל",
+    "loadingAnimationSizeLarge": "גדול",
     "@loadingAnimationSizeLarge": {
         "description": "Loading animation size option: Large"
     },
@@ -9061,7 +9061,7 @@
     "@screensaverBackdrop": {
         "description": "Setting for screensaver backdrop"
     },
-    "screensaverBackdropBlack": "שָׁחוֹר",
+    "screensaverBackdropBlack": "שחור",
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
@@ -9069,11 +9069,11 @@
     "@screensaverBackdropMoonfin": {
         "description": "Screensaver backdrop: Moonfin"
     },
-    "autoDownloadKeepAll": "כֹּל",
+    "autoDownloadKeepAll": "הכול",
     "@autoDownloadKeepAll": {
         "description": "Option meaning no cap on kept unwatched episodes"
     },
-    "autoDownloadDeleteNever": "לְעוֹלָם לֹא",
+    "autoDownloadDeleteNever": "אף פעם",
     "@autoDownloadDeleteNever": {
         "description": "Delete-after-watching option: keep episodes"
     },
@@ -9089,7 +9089,7 @@
     "@keyNameHome": {
         "description": "Key cap label for the Home key"
     },
-    "animationSpeedMedium": "בֵּינוֹנִי",
+    "animationSpeedMedium": "בינוני",
     "@animationSpeedMedium": {
         "description": "Option label for medium/normal animation speed"
     },
@@ -9105,19 +9105,19 @@
     "@detailMetadataGenres": {
         "description": "Item label for genre tags in metadata row"
     },
-    "upcomingEpisodeToday": "הַיוֹם",
+    "upcomingEpisodeToday": "היום",
     "@upcomingEpisodeToday": {
         "description": "Upcoming episode airs today"
     },
-    "animeMarkerPending": "תָלוּי וְעוֹמֵד",
+    "animeMarkerPending": "ממתין לאישור",
     "@animeMarkerPending": {
         "description": "Badge on an anime episode whose filler information the server has matched but not downloaded yet"
     },
-    "savedMediaRead": "לִקְרוֹא",
+    "savedMediaRead": "קרא",
     "@savedMediaRead": {
         "description": "Row menu action that opens a downloaded book in the reader"
     },
-    "sortByName": "שֵׁם",
+    "sortByName": "שם",
     "@sortByName": {
         "description": "Sort option: alphabetical by title"
     },
@@ -9129,15 +9129,15 @@
     "@achievementsStatsWatched": {
         "description": "Section of counters for what a user has watched"
     },
-    "guideRepeatBadge": "לַחֲזוֹר עַל",
+    "guideRepeatBadge": "חזרה",
     "@guideRepeatBadge": {
         "description": "Short badge label shown on a rerun in the guide hero band"
     },
-    "bottomNavbarTabsAvailable": "זָמִין",
+    "bottomNavbarTabsAvailable": "זמין",
     "@bottomNavbarTabsAvailable": {
         "description": "Section header for tabs that can be pinned to the bottom bar"
     },
-    "friendsDecline": "יְרִידָה",
+    "friendsDecline": "דחה",
     "@friendsDecline": {
         "description": "Decline a friend request"
     },
@@ -9149,15 +9149,15 @@
     "@chatLeave": {
         "description": "Action that leaves a group chat"
     },
-    "detailSectionGroupOther": "אַחֵר",
+    "detailSectionGroupOther": "אחר",
     "@detailSectionGroupOther": {
         "description": "Group heading for Details screen sections that fit no other group"
     },
-    "detailSectionLogo": "סֵמֶל",
+    "detailSectionLogo": "לוגו",
     "@detailSectionLogo": {
         "description": "Details screen section: the title logo artwork"
     },
-    "detailSectionPoster": "פּוֹסטֵר",
+    "detailSectionPoster": "פוסטר",
     "@detailSectionPoster": {
         "description": "Details screen section: the poster image beside the title"
     },
@@ -9201,11 +9201,11 @@
     "@detailSectionSeerrPersonAppearances": {
         "description": "Details screen Seerr section: a person's appearances"
     },
-    "detailSectionBiography": "בִּיוֹגְרַפִיָה",
+    "detailSectionBiography": "ביוגרפיה",
     "@detailSectionBiography": {
         "description": "Details screen section: a person's biography"
     },
-    "seasonalRowCountryOther": "אַחֵר",
+    "seasonalRowCountryOther": "אחר",
     "@seasonalRowCountryOther": {
         "description": "Country option for a country the seasonal row does not list"
     },
@@ -9217,7 +9217,7 @@
     "@playlistSortReleaseDate": {
         "description": "Label for sorting playlist items by release date"
     },
-    "playlistSortRuntime": "זמן ריצה",
+    "playlistSortRuntime": "זמן צפייה",
     "@playlistSortRuntime": {
         "description": "Label for sorting playlist items by runtime"
     },
@@ -9238,7 +9238,7 @@
         "description": "Library style option: one bar with labeled buttons"
     },
     "adminMetadataFieldArtists": "אמנים",
-    "adminMetadataFieldAlbum": "אַלבּוֹם",
+    "adminMetadataFieldAlbum": "אלבום",
     "adminMetadataSectionRatings": "דירוגים",
     "adminLiveTvTabRecordings": "הקלטות",
     "adminLogLevelNone": "ללא",
@@ -9247,11 +9247,11 @@
     "adminGroupLibrary": "ספרייה",
     "adminGroupPlayback": "השמעה",
     "adminGroupPeople": "אנשים",
-    "librarySortAlbum": "אַלבּוֹם",
+    "librarySortAlbum": "אלבום",
     "@librarySortAlbum": {
         "description": "Sort option for music: by album name"
     },
-    "librarySortGenre": "ז'ָאנר",
+    "librarySortGenre": "ז'אנר",
     "@librarySortGenre": {
         "description": "Sort option: by genre"
     },
@@ -9277,34 +9277,34 @@
     "@keyboardStyleClassic": {
         "description": "Keyboard style option: the original in-app keyboard"
     },
-    "recordPromptNow": "עַכשָׁיו",
+    "recordPromptNow": "עכשיו",
     "@recordPromptNow": {
         "description": "Label of the Record prompt card for the program that is airing now"
     },
-    "detailsBackdropFit": "לְהַתְאִים",
+    "detailsBackdropFit": "התאמה למסך",
     "@detailsBackdropFit": {
         "description": "Backdrop Size option that shows the whole backdrop across the top of the details screen, fading into the page below it"
     },
-    "externalRowSortName": "שֵׁם",
+    "externalRowSortName": "שם",
     "externalRowSortReleaseDate": "תאריך יציאה",
     "externalRowSortShuffle": "ערבוב",
-    "siloApproveSignInApprove": "לְאַשֵׁר",
+    "siloApproveSignInApprove": "אשר",
     "@siloApproveSignInApprove": {
         "description": "Button in the Silo approve-a-sign-in dialog that approves the typed code"
     },
-    "accountActive": "פָּעִיל",
+    "accountActive": "פעיל",
     "@accountActive": {
         "description": "Marks the account that is signed in now in the Switch User screen"
     },
-    "detailScreenStylePremiere": "בְּכוֹרָה",
+    "detailScreenStylePremiere": "בכורה",
     "@detailScreenStylePremiere": {
         "description": "Detail screen style option: the title centered over a full screen backdrop, with every section down the page under it"
     },
-    "setupStylePremiere": "בְּכוֹרָה",
+    "setupStylePremiere": "בכורה",
     "@setupStylePremiere": {
         "description": "Name of the detail layout that centers the title over a full screen backdrop, offered in the setup wizard"
     },
-    "calendarSettingsColorByType": "סוּג",
+    "calendarSettingsColorByType": "סוג",
     "@calendarSettingsColorByType": {
         "description": "Color by choice that colors episodes and movies differently"
     },
@@ -9316,7 +9316,7 @@
     "@afterHoursCastStatic": {
         "description": "Name of an obstacle in the Cable Crawl arcade game, shown on its How to play card. A cell of TV static. Keep it short, it shows as a heading in a small column"
     },
-    "watchPartyType": "סוּג",
+    "watchPartyType": "סוג",
     "@watchPartyType": {
         "description": "TV quick bar button that opens the keyboard to type a chat message"
     },
@@ -9340,7 +9340,7 @@
     "@interfaceLayoutAutomatic": {
         "description": "Interface layout option: detect from the device"
     },
-    "adminMetadataPersonKindAuthor": "מְחַבֵּר",
+    "adminMetadataPersonKindAuthor": "סופר",
     "adminMetadataLockFieldOverview": "סקירה כללית",
     "screensaverGeneralSettings": "הגדרות כלליות",
     "@screensaverGeneralSettings": {
@@ -9350,11 +9350,11 @@
     "@screensaverBackdropNeonPulse": {
         "description": "Screensaver backdrop: Neon Pulse"
     },
-    "achievementsDailyQuests": "יוֹמִי",
+    "achievementsDailyQuests": "יומי",
     "@achievementsDailyQuests": {
         "description": "Daily quests section"
     },
-    "achievementsWeeklyQuests": "שְׁבוּעִי",
+    "achievementsWeeklyQuests": "שבועי",
     "@achievementsWeeklyQuests": {
         "description": "Weekly quests section"
     },
@@ -9366,7 +9366,7 @@
     "@achievementsStatUsers": {
         "description": "Counter label for how many people use the server"
     },
-    "achievementsActivity": "פְּעִילוּת",
+    "achievementsActivity": "פעילות",
     "@achievementsActivity": {
         "description": "Screen listing badges unlocked across the server"
     },
@@ -9396,7 +9396,7 @@
     "@detailSectionTagline": {
         "description": "Details screen section: the short tagline under the title"
     },
-    "seasonalDensityNormal": "נוֹרמָלִי",
+    "seasonalDensityNormal": "רגיל",
     "@seasonalDensityNormal": {
         "description": "Seasonal effect density: the default amount"
     },
@@ -9421,7 +9421,7 @@
     },
     "sinceYouWatchedSourceLocal": "Moonfin Recommends",
     "sinceYouWatchedSourceOnline": "דמיון TMDb",
-    "calendarSettingsView": "נוֹף",
+    "calendarSettingsView": "תצוגה",
     "@calendarSettingsView": {
         "description": "Calendar settings section header for how the calendar opens and lays out weeks"
     },
@@ -9445,7 +9445,7 @@
     "@sidebarStyleClassic": {
         "description": "Sidebar style: the standard rail that grows into a labeled list"
     },
-    "sharedKeep": "לִשְׁמוֹר",
+    "sharedKeep": "השאר",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"
     },
@@ -9469,7 +9469,7 @@
     "@goToArtist": {
         "description": "Now Playing menu entry that opens the artist of the playing track"
     },
-    "downloadQualityMedium": "בֵּינוֹנִי",
+    "downloadQualityMedium": "בינוני",
     "@downloadQualityMedium": {
         "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
     },
@@ -9477,11 +9477,11 @@
     "@downloadQualityMobile": {
         "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
     },
-    "themePreviewKeep": "לִשְׁמוֹר",
+    "themePreviewKeep": "השאר",
     "@themePreviewKeep": {
         "description": "Button in the theme preview bar that picks the theme being previewed"
     },
-    "readerThemeOriginal": "מְקוֹרִי",
+    "readerThemeOriginal": "מקורי",
     "@readerThemeOriginal": {
         "description": "Book reader page color that follows the app light or dark theme"
     },
@@ -9513,7 +9513,7 @@
     "@notificationsRecordings": {
         "description": "Title of the toggle for Live TV recording notifications"
     },
-    "notificationsOtherSection": "אַחֵר",
+    "notificationsOtherSection": "אחר",
     "@notificationsOtherSection": {
         "description": "Section header for watch party alerts and other notifications"
     },
@@ -9533,7 +9533,7 @@
     "@avatarPickerPeople": {
         "description": "Tab in the avatar picker that shows the avatars of drawn people"
     },
-    "avatarPickerNow": "עַכשָׁיו",
+    "avatarPickerNow": "עכשיו",
     "@avatarPickerNow": {
         "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     },
