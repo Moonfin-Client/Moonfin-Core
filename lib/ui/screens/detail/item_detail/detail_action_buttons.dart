@@ -5480,16 +5480,27 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       }
       // The episode Play would start, with the tracks it would pick (the
       // series has no version picker, so the server picks the version).
-      // The file's own default audio isn't sent as a pick, which would make
-      // a receiver that has no track selection of its own transcode.
+      // Next Up comes without its streams, so they're loaded first, as Play
+      // does; without them the tracks stay unknown rather than "off". The
+      // file's own default audio isn't sent as a pick, which would make a
+      // receiver that has no track selection of its own transcode.
+      final episode = await _ensureHydrated(nextUp);
+      if (!context.mounted) return;
       await showRemotePlayToSessionDialog(
         context,
-        _castSelection(
-          nextUp,
-          mediaSourceId: null,
-          pinMediaSource: false,
-          omitDefaultAudio: true,
-        ),
+        episode.mediaSources.isEmpty
+            ? PlaybackSelection.serverDefaults(
+                item: episode,
+                startPositionTicks: episode.playbackPosition == null
+                    ? null
+                    : episode.playbackPosition!.inMicroseconds * 10,
+              )
+            : _castSelection(
+                episode,
+                mediaSourceId: null,
+                pinMediaSource: false,
+                omitDefaultAudio: true,
+              ),
       );
       return;
     }

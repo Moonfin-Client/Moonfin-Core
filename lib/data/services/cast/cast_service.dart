@@ -310,10 +310,30 @@ class CastService {
       orElse: () => throw StateError('No cast provider found for target'),
     );
     castDiag('playToTarget ${target.kind.name} "${target.title}" $selection');
+    final stops = _stops;
     await provider.playToTarget(target, selection);
     final playback = provider is CastServerPlaybackSource
         ? (provider as CastServerPlaybackSource).takeServerPlayback()
         : null;
+    if (stops != _stops) {
+      // The cast was stopped while this one loaded (cast again for a seek):
+      // it stays stopped. The session ends at zero, which Silo takes as no
+      // progress, so the saved resume point stays.
+      castDiag('cast stopped while loading ${item.id}; discarding');
+      try {
+        await _controlProviderForKind(target.kind).stop(target.kind);
+      } catch (_) {}
+      if (playback != null) {
+        try {
+          await playback.service.onPlaybackStop(
+            playback.item,
+            playback.resolution,
+            Duration.zero,
+          );
+        } catch (_) {}
+      }
+      return;
+    }
 
     _castSessionId++;
     _appliedPollSeq = 0;
@@ -367,6 +387,10 @@ class CastService {
     final stops = _stops;
     try {
       await playToTarget(target, selection.withStart(positionTicks));
+    } catch (_) {
+      // A seek queued behind a failed cast-again isn't replayed later.
+      _castAgainTicks = null;
+      rethrow;
     } finally {
       _castingAgain = false;
     }
@@ -425,10 +449,11 @@ class CastService {
       await _castAgainFrom(kind, target, selection, positionTicks);
       return;
     }
-    sessionReporter.seeked();
     final streamTicks = positionTicks - offset;
     await provider.seek(kind, positionTicks: streamTicks < 0 ? 0 : streamTicks);
     if (sessionId == _castSessionId && activeKindNotifier.value == kind) {
+      // Only a seek the receiver took, on the cast it was meant for.
+      sessionReporter.seeked();
       _appliedPollSeq = _nextPollSeq;
       remotePositionNotifier.value = positionTicks;
     }

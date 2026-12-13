@@ -177,6 +177,39 @@ void main() {
       expect(playback?.positionsOnMediaTimeline, isTrue);
     });
 
+    // A remux cut at the keyframe before the resume point starts early.
+    test('Silo remux cut before the resume point seeks the difference natively', () async {
+      final nativeCast = _FakeNativeCastChannel();
+      final nativeAirPlay = _FakeNativeAirPlayChannel();
+      final resolver = _FakeResolver(
+        const StreamResolutionResult(
+          streamUrl: 'https://silo.example/hls/master.m3u8?token=abc',
+          mediaSourceId: 'ms-1',
+          playSessionId: 'ps-1',
+          playMethod: StreamPlayMethod.directStream,
+          timelineOffset: Duration(milliseconds: 593400),
+          seeksThroughServer: true,
+        ),
+      );
+      final provider = AirPlayProvider(
+        nativeCast,
+        nativeAirPlay,
+        _FakeClientFactory(_FakeClient(ServerType.silo)),
+        resolverBuilder: (_) => resolver,
+      );
+
+      await provider.playToTarget(
+        _target,
+        PlaybackSelection.serverDefaults(
+          item: _item,
+          startPositionTicks: tenMinutesTicks,
+        ),
+      );
+
+      expect(nativeAirPlay.loadedPositionTicks, 66000000);
+      expect(nativeAirPlay.loadedTimelineOffsetTicks, 5934000000);
+    });
+
     test('Silo stream with timelineOffset subtracts offset from native seek', () async {
       final nativeCast = _FakeNativeCastChannel();
       final nativeAirPlay = _FakeNativeAirPlayChannel();

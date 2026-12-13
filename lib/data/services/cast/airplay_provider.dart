@@ -140,20 +140,19 @@ class AirPlayProvider
 
     streamUrl = streamUrl.replaceFirst('?&', '?');
 
-    // When Silo starts a growing-manifest remux at the resume point, native
-    // AVPlayer starts at 0 of that stream and adds timelineOffsetTicks when
-    // reporting media-timeline position (and subtracts it on seek). Otherwise
-    // native AVPlayer seeks once ready.
+    // Native AVPlayer seeks to the requested start within the stream once
+    // ready, and adds timelineOffsetTicks when reporting media-timeline
+    // positions (and subtracts it on seek). A stream Silo started at the
+    // resume point can still begin a little before it (a remux cut at the
+    // keyframe before), so the difference is sought too.
     final requestedTicks =
         startPositionTicks != null && startPositionTicks > 0
             ? startPositionTicks
             : 0;
     final timelineOffsetTicks = resolution.timelineOffset.inMicroseconds * 10;
-    final nativeStartTicks = resolution.seeksThroughServer
-        ? 0
-        : (requestedTicks > timelineOffsetTicks
-            ? requestedTicks - timelineOffsetTicks
-            : 0);
+    final nativeStartTicks = requestedTicks > timelineOffsetTicks
+        ? requestedTicks - timelineOffsetTicks
+        : 0;
     await _nativeAirPlay.loadAirPlay(
       url: streamUrl,
       title: item.name,

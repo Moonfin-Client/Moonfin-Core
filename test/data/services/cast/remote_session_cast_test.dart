@@ -136,6 +136,9 @@ class _ServerStartedProvider extends _FakeRemoteProvider
   /// Holds each cast until completed, when set.
   Completer<void>? hold;
 
+  /// Fails the next cast once it's released.
+  bool failNext = false;
+
   @override
   Future<void> playToTarget(
     CastTarget target,
@@ -144,6 +147,10 @@ class _ServerStartedProvider extends _FakeRemoteProvider
     await super.playToTarget(target, selection);
     final gate = hold;
     if (gate != null) await gate.future;
+    if (failNext) {
+      failNext = false;
+      throw StateError('refused');
+    }
     _playback = CastServerPlayback(
       service: _QuietPlayerService(),
       item: selection.item,
@@ -390,6 +397,45 @@ void main() {
       provider.commands.where((c) => c.startsWith('playToTarget')),
       hasLength(2),
     );
+    // The cast that finished loading after the Stop doesn't come back.
+    expect(service.activeKindNotifier.value, isNull);
+    expect(provider.commands.last, 'stop');
+  });
+
+  test('a failed cast-again forgets the seek queued behind it', () async {
+    const minute = 60 * 10000000;
+    final provider = _ServerStartedProvider();
+    final service = CastService([provider]);
+    addTearDown(service.dispose);
+    final selection = PlaybackSelection(
+      item: video,
+      startPositionTicks: 40 * minute,
+      mediaSourceId: null,
+      pinMediaSource: false,
+      audioStreamIndex: null,
+      subtitleStreamIndex: null,
+    );
+    await service.playToTarget(target, selection);
+
+    provider.hold = Completer<void>();
+    provider.failNext = true;
+    final first = service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 30 * minute,
+    );
+    await Future<void>.delayed(Duration.zero);
+    await service.seek(CastTargetKind.jellyfinSession, positionTicks: 35 * minute);
+    provider.hold!.complete();
+    provider.hold = null;
+    await expectLater(first, throwsStateError);
+
+    // The next cast-again runs alone; the stale 35 min isn't replayed.
+    await service.seek(CastTargetKind.jellyfinSession, positionTicks: 20 * minute);
+    expect(
+      provider.commands.where((c) => c.startsWith('playToTarget')),
+      hasLength(3),
+    );
+    expect(service.remotePositionNotifier.value, 20 * minute);
   });
 
   test('nextTrack and previousTrack forward to CastTrackSkipControls and no-op otherwise',
