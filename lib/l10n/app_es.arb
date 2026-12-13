@@ -14577,5 +14577,17 @@
     "subtitleSyncResetDone": "Sincronización original restablecida.",
     "@subtitleSyncResetDone": {
         "description": "Silo subtitle sync: after Reset timing"
+    },
+    "groupByTitle": "Agrupar por",
+    "@groupByTitle": {
+        "description": "Dialog title and button label for library group by options"
+    },
+    "groupByType": "Agrupar por Tipo",
+    "@groupByType": {
+        "description": "Checkbox label to group playlists by their media type category"
+    },
+    "libraryView": "Vista de la Biblioteca",
+    "@libraryView": {
+        "description": "Section title for library view settings"
     }
 }
