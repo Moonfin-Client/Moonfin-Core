@@ -210,7 +210,7 @@ class AppLocalizationsEo extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Homoj';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -225,7 +225,7 @@ class AppLocalizationsEo extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Nun';
 
   @override
   String get avatarPickerNew => 'New';

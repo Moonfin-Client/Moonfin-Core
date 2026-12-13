@@ -211,7 +211,7 @@ class AppLocalizationsCa extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Gent';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -226,7 +226,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Ara';
 
   @override
   String get avatarPickerNew => 'New';

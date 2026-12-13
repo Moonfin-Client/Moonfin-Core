@@ -209,7 +209,7 @@ class AppLocalizationsYue extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => '人們';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -224,7 +224,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => '現在';
 
   @override
   String get avatarPickerNew => 'New';
@@ -20025,6 +20025,12 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get accountActive => '积极的';
 
   @override
+  String get avatarPickerPeople => 'People';
+
+  @override
+  String get avatarPickerNow => '现在';
+
+  @override
   String get addUser => '添加用户';
 
   @override
@@ -27446,6 +27452,12 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
 
   @override
   String get accountActive => '積極的';
+
+  @override
+  String get avatarPickerPeople => 'People';
+
+  @override
+  String get avatarPickerNow => '現在';
 
   @override
   String get addUser => '新增用戶';

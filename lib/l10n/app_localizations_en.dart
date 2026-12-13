@@ -20342,6 +20342,12 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get accountActive => 'Active';
 
   @override
+  String get avatarPickerPeople => 'People';
+
+  @override
+  String get avatarPickerNow => 'Now';
+
+  @override
   String get addUser => 'Add User';
 
   @override

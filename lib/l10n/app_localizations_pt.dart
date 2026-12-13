@@ -210,7 +210,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Pessoas';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -225,7 +225,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Agora';
 
   @override
   String get avatarPickerNew => 'New';
@@ -20514,6 +20514,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get accountActive => 'Ativo';
 
   @override
+  String get avatarPickerPeople => 'Pessoas';
+
+  @override
+  String get avatarPickerNow => 'Agora';
+
+  @override
   String get addUser => 'Adicionar usuário';
 
   @override
@@ -35903,6 +35909,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get accountActive => 'Ativo';
+
+  @override
+  String get avatarPickerPeople => 'Pessoas';
+
+  @override
+  String get avatarPickerNow => 'Agora';
 
   @override
   String get addUser => 'Adicionar utilizador';
