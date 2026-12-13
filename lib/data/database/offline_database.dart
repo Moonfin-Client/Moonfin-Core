@@ -31,6 +31,7 @@ class DownloadedItems extends Table {
   IntColumn get fileSizeBytes => integer().withDefault(const Constant(0))();
   IntColumn get playbackPositionTicks => integer().withDefault(const Constant(0))();
   BoolColumn get progressSynced => boolean().withDefault(const Constant(true))();
+  BoolColumn get played => boolean().withDefault(const Constant(false))();
   DateTimeColumn get downloadedAt => dateTime().nullable()();
   TextColumn get qualityPreset => text().withDefault(const Constant('original'))();
   TextColumn get seriesId => text().nullable()();
@@ -72,7 +73,7 @@ class OfflineDatabase extends _$OfflineDatabase {
   OfflineDatabase(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -83,6 +84,11 @@ class OfflineDatabase extends _$OfflineDatabase {
           () => m.addColumn(downloadedItems, downloadedItems.downloadSource),
         );
         await _tolerateExisting(() => m.createTable(autoDownloadSubscriptions));
+      }
+      if (from < 3) {
+        await _tolerateExisting(
+          () => m.addColumn(downloadedItems, downloadedItems.played),
+        );
       }
     },
   );

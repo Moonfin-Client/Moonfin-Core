@@ -271,6 +271,7 @@ class RemoveWatchedService {
       await _repository.setSyncedPlaybackPosition(
         itemId,
         0,
+        played: true,
         metadataJson: SyncService.mergeServerUserData(
           row.metadataJson,
           userData,

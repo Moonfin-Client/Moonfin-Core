@@ -252,6 +252,7 @@ DownloadedItem _row(String id, {String type = 'Episode'}) => DownloadedItem(
   fileSizeBytes: 0,
   playbackPositionTicks: 0,
   progressSynced: true,
+  played: false,
   qualityPreset: 'original',
   downloadSource: 'manual',
 );

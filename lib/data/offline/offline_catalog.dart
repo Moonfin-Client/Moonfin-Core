@@ -122,7 +122,11 @@ class OfflineCatalog {
     };
     final ticks = row.playbackPositionTicks;
     final runtime = (metadata['RunTimeTicks'] as num?)?.toInt();
-    if (ticks > 0) {
+    if (row.played) {
+      userData['Played'] = true;
+      userData['PlaybackPositionTicks'] = 0;
+      userData.remove('PlayedPercentage');
+    } else if (ticks > 0) {
       if (runtime != null && runtime > 0 && ticks >= runtime * 0.9) {
         userData['Played'] = true;
         userData['PlaybackPositionTicks'] = 0;

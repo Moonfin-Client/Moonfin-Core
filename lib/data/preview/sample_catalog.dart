@@ -216,6 +216,7 @@ class SampleCatalog implements OfflineCatalog {
         fileSizeBytes: 0,
         playbackPositionTicks: ticks,
         progressSynced: true,
+        played: false,
         // Newest first in the order the file lists them, for the Latest rows.
         downloadedAt:
             DateTime.tryParse(text('DateCreated') ?? '') ??

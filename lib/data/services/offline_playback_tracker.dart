@@ -53,7 +53,7 @@ class OfflinePlaybackTracker {
         _itemDuration > Duration.zero &&
         bestPosition.inMilliseconds / _itemDuration.inMilliseconds > 0.9) {
       _markedComplete = true;
-      await _repo.updatePlaybackPosition(_activeItemId!, 0);
+      await _repo.updatePlaybackPosition(_activeItemId!, 0, played: true);
       return;
     }
 

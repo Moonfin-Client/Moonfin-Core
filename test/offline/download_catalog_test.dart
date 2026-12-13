@@ -21,6 +21,7 @@ DownloadedItem _row(
   fileSizeBytes: bytes,
   playbackPositionTicks: 0,
   progressSynced: true,
+  played: false,
   qualityPreset: 'original',
   downloadSource: 'manual',
 );

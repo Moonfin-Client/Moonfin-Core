@@ -23,6 +23,7 @@ DownloadedItem _saved(
   fileSizeBytes: bytes,
   playbackPositionTicks: 0,
   progressSynced: true,
+  played: false,
   qualityPreset: 'original',
   downloadSource: 'manual',
   seriesId: seriesId,

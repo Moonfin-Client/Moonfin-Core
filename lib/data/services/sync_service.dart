@@ -128,7 +128,7 @@ class SyncService extends ChangeNotifier {
         if (userData != null) {
           final serverPlayed = userData['Played'] as bool? ?? false;
           final serverTicks = userData['PlaybackPositionTicks'] as int? ?? 0;
-          final localPlayed = item.playbackPositionTicks == 0;
+          final localPlayed = item.played;
 
           if (serverPlayed) {
             // A played item is the furthest possible progress, so a server
@@ -137,6 +137,7 @@ class SyncService extends ChangeNotifier {
             await _offlineRepo.setSyncedPlaybackPosition(
               item.itemId,
               0,
+              played: true,
               metadataJson: mergeServerUserData(item.metadataJson, userData),
             );
             synced++;
@@ -161,7 +162,7 @@ class SyncService extends ChangeNotifier {
           bulkPushes.add((item, entry));
           continue;
         }
-        if (item.playbackPositionTicks == 0) {
+        if (item.played) {
           await client.userLibraryApi.markPlayed(item.itemId);
         } else {
           final report = PlaybackStopReport(
@@ -232,7 +233,7 @@ class SyncService extends ChangeNotifier {
       final metadata = jsonDecode(item.metadataJson) as Map<String, dynamic>;
       runtimeTicks = (metadata['RunTimeTicks'] as num?)?.toInt() ?? 0;
     } catch (_) {}
-    final played = item.playbackPositionTicks == 0;
+    final played = item.played;
     if (played && runtimeTicks <= 0) return null;
     return OfflineProgressEntry(
       itemId: item.itemId,
@@ -308,8 +309,9 @@ class SyncService extends ChangeNotifier {
         );
         final userData = serverData['UserData'] as Map<String, dynamic>?;
         int? serverTicks;
+        var serverPlayed = false;
         if (userData != null) {
-          final serverPlayed = userData['Played'] as bool? ?? false;
+          serverPlayed = userData['Played'] as bool? ?? false;
           serverTicks = serverPlayed ? 0 : (userData['PlaybackPositionTicks'] as int? ?? 0);
         }
 
@@ -344,6 +346,7 @@ class SyncService extends ChangeNotifier {
             parentIndexNumber: Value(localItem.parentIndexNumber),
             progressSynced: Value(localItem.progressSynced),
             playbackPositionTicks: shouldUpdateTicks ? Value(serverTicks) : Value(localItem.playbackPositionTicks),
+            played: Value(shouldUpdateTicks ? serverPlayed : localItem.played),
           ),
         );
         // Silo's item doesn't list the subtitles saved beside its download,

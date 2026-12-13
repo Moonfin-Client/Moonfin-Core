@@ -202,10 +202,11 @@ void main() {
     String serverId = 'server-a',
     required int serverTicks,
     required int ticks,
+    bool played = false,
   }) async {
     await download(id, serverId: serverId, ticksAtDownload: serverTicks);
     server.set(id, ticks: serverTicks);
-    await repo.updatePlaybackPosition(id, ticks);
+    await repo.updatePlaybackPosition(id, ticks, played: played);
   }
 
   Future<int> localTicks(String id) async =>
@@ -307,12 +308,28 @@ void main() {
     });
 
     test('finished offline beats a partial server position', () async {
-      await watchedOffline('m', server, serverTicks: 20 * _min, ticks: 0);
+      await watchedOffline(
+        'm',
+        server,
+        serverTicks: 20 * _min,
+        ticks: 0,
+        played: true,
+      );
 
       await reconnect();
 
       expect(server.markedPlayed, ['m']);
       expect(server.played('m'), isTrue);
+    });
+
+    test('a position of 0 that is not played is not marked played', () async {
+      await watchedOffline('m', server, serverTicks: 20 * _min, ticks: 0);
+
+      await reconnect();
+
+      expect(server.markedPlayed, isEmpty);
+      expect(server.played('m'), isFalse);
+      expect(await localTicks('m'), 20 * _min);
     });
 
     test('nothing watched offline: newer server progress comes down', () async {
@@ -374,7 +391,13 @@ void main() {
         serverTicks: 10 * _min,
         ticks: 40 * _min,
       );
-      await watchedOffline('b', server, serverTicks: 20 * _min, ticks: 0);
+      await watchedOffline(
+        'b',
+        server,
+        serverTicks: 20 * _min,
+        ticks: 0,
+        played: true,
+      );
 
       final result = await push();
 
@@ -453,7 +476,7 @@ void main() {
       );
       server.set('m', ticks: 10 * _min);
       when(() => bulk.markPlayed(any())).thenAnswer((_) async {});
-      await repo.updatePlaybackPosition('m', 0);
+      await repo.updatePlaybackPosition('m', 0, played: true);
 
       await push();
 

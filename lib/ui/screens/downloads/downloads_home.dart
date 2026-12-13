@@ -567,7 +567,7 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
   /// The earliest saved episode nobody has started, falling back to the first
   /// one so the action always does something.
   DownloadedItem _nextUnwatched(DownloadGroup group) => group.items.firstWhere(
-    (item) => item.playbackPositionTicks == 0,
+    (item) => !item.played && item.playbackPositionTicks == 0,
     orElse: () => group.first,
   );
 

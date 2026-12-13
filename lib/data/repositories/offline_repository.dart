@@ -83,11 +83,16 @@ class OfflineRepository {
     ));
   }
 
-  Future<void> updatePlaybackPosition(String itemId, int positionTicks) async {
+  Future<void> updatePlaybackPosition(
+    String itemId,
+    int positionTicks, {
+    bool played = false,
+  }) async {
     await (_db.update(_db.downloadedItems)
           ..where((t) => t.itemId.equals(itemId)))
         .write(DownloadedItemsCompanion(
       playbackPositionTicks: Value(positionTicks),
+      played: Value(played),
       progressSynced: const Value(false),
     ));
   }
@@ -107,6 +112,7 @@ class OfflineRepository {
   Future<void> setSyncedPlaybackPosition(
     String itemId,
     int positionTicks, {
+    bool played = false,
     String? metadataJson,
     String? serverId,
   }) async {
@@ -116,6 +122,7 @@ class OfflineRepository {
               : t.itemId.equals(itemId) & t.serverId.equals(serverId)))
         .write(DownloadedItemsCompanion(
       playbackPositionTicks: Value(positionTicks),
+      played: Value(played),
       progressSynced: const Value(true),
       metadataJson:
           metadataJson == null ? const Value.absent() : Value(metadataJson),
