@@ -538,6 +538,72 @@ abstract class AppLocalizations {
   /// **'Couldn\'t update the profile picture'**
   String get profilePictureFailed;
 
+  /// Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an avatar'**
+  String get avatarPickerTitle;
+
+  /// Line under the title of the avatar picker
+  ///
+  /// In en, this message translates to:
+  /// **'This becomes your profile picture on this server.'**
+  String get avatarPickerSubtitle;
+
+  /// Tab in the avatar picker that shows the avatars of drawn people
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get avatarPickerPeople;
+
+  /// Tab in the avatar picker that shows the avatars of drawn animals
+  ///
+  /// In en, this message translates to:
+  /// **'Animals'**
+  String get avatarPickerAnimals;
+
+  /// Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key
+  ///
+  /// In en, this message translates to:
+  /// **'Use this avatar'**
+  String get avatarPickerUse;
+
+  /// Confirmation in the avatar picker after the new profile picture was saved
+  ///
+  /// In en, this message translates to:
+  /// **'Profile picture updated'**
+  String get avatarPickerUpdated;
+
+  /// Button in the avatar picker that opens a file picker to use a photo instead
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a photo'**
+  String get avatarPickerUploadPhoto;
+
+  /// Caption under the current profile picture in the avatar picker, beside the new one
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get avatarPickerNow;
+
+  /// Caption under the chosen avatar in the avatar picker, beside the current picture
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get avatarPickerNew;
+
+  /// Caption beside the current profile picture in the TV avatar picker
+  ///
+  /// In en, this message translates to:
+  /// **'Your picture now'**
+  String get avatarPickerYourPicture;
+
+  /// Hint beside the Back key in the TV avatar picker, which closes it without changes
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your current picture'**
+  String get avatarPickerKeepCurrent;
+
   /// Button to add a new user on the server screen
   ///
   /// In en, this message translates to:

@@ -219,6 +219,11 @@ class PluginSyncService extends ChangeNotifier {
   bool _notificationCenter = false;
   bool get notificationCenter => _pluginAvailable && _notificationCenter;
 
+  /// Whether Moonbase serves the avatar pack at `/Moonfin/Avatars`. Older
+  /// plugins and Moonbase for Plex leave the flag out.
+  bool _avatarsSupported = false;
+  bool get avatarsSupported => _pluginAvailable && _avatarsSupported;
+
   /// Whether the Notifications screen does anything here. Older Jellyfin and
   /// Emby plugins still take the original switches, but on Plex and Silo only
   /// a Moonbase with the notification center does.
@@ -373,6 +378,7 @@ class PluginSyncService extends ChangeNotifier {
     _clientLogSupported = false;
     _pushSupported = false;
     _notificationCenter = false;
+    _avatarsSupported = false;
     if (!keepIncompleteRecordings) _incompleteRecordings?.setSupported(false);
     if (!keepIncompleteRecordings) _recordingOwners?.setSupported(false);
     _activeThemeCacheServerId = null;
@@ -498,6 +504,7 @@ class PluginSyncService extends ChangeNotifier {
       _pushSupported = _readBool(pingResult, 'pushSupported') ?? true;
       _notificationCenter =
           _readBool(pingResult, 'notificationCenter') ?? false;
+      _avatarsSupported = _readBool(pingResult, 'avatarsSupported') ?? false;
       // Older plugins leave this out, which reads as false and hides the button.
       _messages?.setSupported(
         _readBool(pingResult, 'messagesSupported') ?? false,
