@@ -244,6 +244,7 @@ jobs:
     if: needs.plan.outputs.ios == 'true'
     environment: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && 'release' || '' }}
     runs-on: xcode-27
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
 
@@ -255,9 +256,7 @@ jobs:
         run: sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
 
       - name: Resolve dependencies
-        run: |
-          flutter clean
-          flutter pub get
+        run: flutter pub get
 
       # pod install, run by the builds below, resolves moonfin_game_host's
       # vendored_frameworks glob, so the cores have to exist first or the app
@@ -299,12 +298,12 @@ jobs:
           asc-key-base64: ${{ secrets.APPLE_ASC_API_KEY_BASE64 }}
 
       # flutter build ipa never hands the API key to xcodebuild, so on a runner
-      # with no Apple ID it cannot fetch a profile. flutter build writes the
-      # project settings and the snapshot, then xcodebuild archives with the key.
+      # with no Apple ID it can't fetch a profile. --config-only just sets up
+      # the project, so the app builds once, in the archive that has the key.
       - name: Archive for App Store
         if: ${{ inputs.distribution == 'testflight' }}
         run: |
-          flutter build ios --release --no-codesign --dart-define=DISTRIBUTION_CHANNEL=ios_signed
+          flutter build ios --release --no-codesign --config-only --dart-define=DISTRIBUTION_CHANNEL=ios_signed
           xcodebuild \
             -workspace ios/Runner.xcworkspace \
             -scheme Runner \
@@ -335,6 +334,7 @@ jobs:
     if: needs.plan.outputs.macos == 'true'
     environment: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && 'release' || '' }}
     runs-on: xcode-27
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
 
