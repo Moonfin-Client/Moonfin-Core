@@ -168,7 +168,7 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "מעבר בין Moonfin ל-Neon Pulse מבלי להפעיל מחדש את האפליקציה",
+    "settingsAppearanceThemeSubtitle": "החל ערכת נושא מותאמת אישית ועבור בין ממשק בהשראת Apple או Material.",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
@@ -176,7 +176,7 @@
     "@themeMoonfin": {
         "description": "Display name for the Moonfin theme"
     },
-    "themeMoonfinSubtitle": "מראה Moonfin נוכחי שכולכם למדתם לאהוב",
+    "themeMoonfinSubtitle": "ברירת המחדל הנקייה והמקורית של Moonfin.",
     "@themeMoonfinSubtitle": {
         "description": "Preview description for the Moonfin theme"
     },
@@ -986,7 +986,7 @@
     "@noBiographyAvailable": {
         "description": "Placeholder when no biography text is available"
     },
-    "noBooksFound": "לא נמצאו ספרים עבור מחבר זה.",
+    "noBooksFound": "לא נמצאו ספרים",
     "@noBooksFound": {
         "description": "Placeholder when no books are found for an author"
     },
@@ -1254,7 +1254,7 @@
     "@downloadSubtitlesLabel": {
         "description": "Label for the download subtitles option"
     },
-    "searchOpenSubtitlesPlugin": "חפש באמצעות הפלאגין OpenSubtitles",
+    "searchOpenSubtitlesPlugin": "חפש באמצעות OpenSubtitles",
     "@searchOpenSubtitlesPlugin": {
         "description": "Subtitle for the download subtitles option"
     },
@@ -2283,7 +2283,7 @@
     "@seerr": {
         "description": "Seerr brand name"
     },
-    "savedMedia": "מדיה שמורה",
+    "savedMedia": "הורדות",
     "@savedMedia": {
         "description": "Header title for saved/downloaded media screen"
     },
@@ -2693,7 +2693,7 @@
     "@seriesThumbnails": {
         "description": "Setting for series thumbnails"
     },
-    "seriesThumbnailsDescription": "פרקים בלבד: השתמש בגרפיקה של סדרה התואמת לכל סוג תמונה של שורה",
+    "seriesThumbnailsDescription": "בסדרות טלוויזיה, השתמש בתמונת הסדרה הראשית במקום בתמונה הממוזערת של הפרק.",
     "@seriesThumbnailsDescription": {
         "description": "Description for series thumbnails setting"
     },
@@ -2799,7 +2799,7 @@
     "@fit": {
         "description": "Zoom mode: fit"
     },
-    "autoCrop": "חיתוך אוטומטי",
+    "autoCrop": "מילוי מסך",
     "@autoCrop": {
         "description": "Zoom mode: auto crop"
     },
@@ -3303,7 +3303,7 @@
     "@defaultLabel": {
         "description": "Option: default"
     },
-    "saveToDownloadsFolder": "שמור בתיקיית הורדות",
+    "saveToDownloadsFolder": "שמור בתיקיית ההורדות",
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
@@ -3371,7 +3371,7 @@
     "@leftSidebar": {
         "description": "Navigation style: left sidebar"
     },
-    "showShuffleButton": "הצג את לחצן ערבוב",
+    "showShuffleButton": "הצג כפתור 'הפתע אותי'",
     "@showShuffleButton": {
         "description": "Setting for showing shuffle button"
     },
@@ -3483,7 +3483,7 @@
     "@showInNavigation": {
         "description": "Toggle for showing library in navigation"
     },
-    "showInLatestMedia": "הצג במדיה העדכנית ביותר",
+    "showInLatestMedia": "הצג במדיה שנוספה/יצאה לאחרונה",
     "@showInLatestMedia": {
         "description": "Toggle for showing library in latest media"
     },
@@ -3604,7 +3604,7 @@
     "@previewAudio": {
         "description": "Setting for preview audio"
     },
-    "enablePreviewAudio": "אפשר אודיו עבור תצוגות מקדימות של טריילר ופרק",
+    "enablePreviewAudio": "אפשר שמע לתצוגות מקדימות של מדיה",
     "@enablePreviewAudio": {
         "description": "Description for preview audio"
     },
@@ -6129,7 +6129,7 @@
     "syncPlayServerUnsupportedMessage": "SyncPlay דורש שרת Jellyfin. השרת הנוכחי אינו תומך בו.",
     "syncPlayGroupFallbackName": "קבוצת SyncPlay",
     "syncPlayGroupTooltip": "קבוצת SyncPlay",
-    "syncPlayParticipantCount": "{count, plural, one {# משתתף} two {# משתתפים} other {# משתתפים}}",
+    "syncPlayParticipantCount": "{count, plural, one {משתתף {count}} other {{count} משתתפים}}",
     "@syncPlayParticipantCount": {
         "description": "Participant count label shown in SyncPlay UI",
         "placeholders": {
@@ -6229,7 +6229,7 @@
     "offlineNoInternet": "אתה במצב לא מקוון. רק תוכן שהורד זמין.",
     "offlineFileNotAvailable": "הקובץ אינו זמין",
     "offlineSwitchServer": "החלף שרת",
-    "offlineSavedMedia": "מדיה שמורה",
+    "offlineSavedMedia": "הורדות",
     "castGoogleCast": "Google Cast",
     "castAirPlay": "AirPlay",
     "castDlna": "DLNA",
@@ -6494,7 +6494,7 @@
     "settingsLibrariesSubtitle": "נראות ספרייה, תצוגת תיקיות והתנהגות מרובת שרתים",
     "settingsTwentyFourHourClock": "שעון 24 שעות",
     "settingsTwentyFourHourClockSubtitle": "השתמש בעיצוב זמן של 24 שעות בכל מקום שבו השעון מוצג",
-    "settingsShowShuffleButtonInNavigation": "הצג את לחצן ערבוב בסרגל הניווט",
+    "settingsShowShuffleButtonInNavigation": "הצג את כפתור 'הפתע אותי' בסרגל הניווט",
     "settingsShowGenresButtonInNavigation": "הצג את לחצן הז'אנרים בסרגל הניווט",
     "settingsShowFavoritesButtonInNavigation": "הצג את לחצן המועדפים בסרגל הניווט",
     "settingsShowLibrariesButtonInNavigation": "הצג את לחצן הספריות בסרגל הניווט",
@@ -6544,7 +6544,7 @@
     "settingsAutomationAndQueue": "אוטומציה ותור",
     "settingsAutomationAndQueueSubtitle": "השמעה ורצף אוטומטיים",
     "settingsOfflineDownloadsSubtitle": "איכות הורדה, מגבלות אחסון וגודל תור",
-    "settingsSyncplaySubtitle": "היגיון סנכרון למפגשים קבוצתיים",
+    "settingsSyncplaySubtitle": "צפה עם חברים בשרת זה, כולם מסונכרנים יחד",
     "settingsAdvancedOptionsSubtitle": "תכונות נגן מיוחדות. השתמש בזהירות, מכיוון שחלק מהאפשרויות עלולות לגרום לבעיות השמעה",
     "settingsSkipIntrosAndOutros": "לדלג על Intros ו-Outros?",
     "settingsPromptUser": "משתמש מהיר",
@@ -6552,7 +6552,7 @@
     "settingsDoNothing": "אל תעשה כלום",
     "settingsMaxBitrateDescription": "הגבל את קצב הסיביות של הסטרימינג. תוכן מעל סף זה יועבר להמרה כדי להתאים.",
     "settingsMaxResolutionDescription": "הגבל את הרזולוציה המקסימלית שהשחקן יבקש. תוכן ברזולוציה גבוהה יותר יקודד למטה.",
-    "settingsPlayerZoomDescription": "כיצד יש להתאים את הווידאו כך שיתאים למסך.",
+    "settingsPlayerZoomDescription": "אופן התאמת הווידאו למסך. 'מילוי מסך' מגדיל את התמונה עד שהיא ממלאת את המסך וחותך את הקצוות. הוא אינו מזהה פסים שחורים.",
     "settingsPlaybackEngineAndroidTv": "מנוע השמעה (אנדרואיד TV)",
     "settingsPlaybackEngineAndroidTvDescription": "בחר את מנוע ההשמעה המוגדר כברירת מחדל במכשירי Android TV. השינויים חלים על הפעלת ההשמעה הבאה.",
     "settingsPlaybackEngineMedia3Recommended": "Media3 (מומלץ)",
@@ -6591,22 +6591,22 @@
             }
         }
     },
-    "settingsLiveTvDirect": "ישיר בטלוויזיה בשידור חי",
+    "settingsLiveTvDirect": "ניגון ישיר לשידור חי",
     "settingsLiveTvDirectSubtitle": "אפשר הפעלה ישירה עבור טלוויזיה בשידור חי",
-    "settingsOpenGroups": "פתח קבוצות",
-    "settingsOpenGroupsSubtitle": "צור, הצטרף או נהל קבוצות SyncPlay",
-    "settingsSyncplayEnabled": "SyncPlay מופעל",
-    "settingsSyncplayEnabledSubtitle": "אפשר תכונות של צפייה קבוצתית",
-    "settingsSyncplayButton": "לחצן SyncPlay",
-    "settingsSyncplayButtonSubtitle": "הצג את לחצן SyncPlay בסרגל הניווט",
+    "settingsOpenGroups": "פתח צפיות משותפות",
+    "settingsOpenGroupsSubtitle": "פתח צפייה משותפת או הצטרף לאחת פעילה",
+    "settingsSyncplayEnabled": "צפיות משותפות",
+    "settingsSyncplayEnabledSubtitle": "צפה עם חברים בשרת זה, כולם מסונכרנים יחד",
+    "settingsSyncplayButton": "כפתור צפיות משותפות",
+    "settingsSyncplayButtonSubtitle": "הצג את כפתור הצפיות המשותפות בסרגל הניווט",
     "settingsSyncplayAdvancedCorrection": "תיקון מתקדם",
-    "settingsSyncplayAdvancedCorrectionSubtitle": "אפשר לוגיקת סנכרון עדינה",
+    "settingsSyncplayAdvancedCorrectionSubtitle": "השהיות וקיזוז נוסף",
     "settingsSyncplaySyncCorrection": "תיקון סנכרון",
-    "settingsSyncplaySyncCorrectionSubtitle": "התאם אוטומטית את ההשמעה כדי להישאר מסונכרן",
+    "settingsSyncplaySyncCorrectionSubtitle": "שמור שמכשיר זה יישאר מסונכרן עם החדר",
     "settingsSyncplaySpeedToSync": "מהירות לסנכרון",
-    "settingsSyncplaySpeedToSyncSubtitle": "השתמש בכוונון מהירות ההשמעה כדי לסנכרן",
+    "settingsSyncplaySpeedToSyncSubtitle": "נגן מעט מהר או לאט יותר כדי להשלים פער",
     "settingsSyncplaySkipToSync": "דלג לסנכרון",
-    "settingsSyncplaySkipToSyncSubtitle": "השתמש בחיפוש כדי לסנכרן",
+    "settingsSyncplaySkipToSyncSubtitle": "קפוץ קדימה כשהפער גדול מדי",
     "settingsSyncplayMinimumSpeedDelay": "השהיית מהירות מינימלית",
     "settingsSyncplayMaximumSpeedDelay": "השהיית מהירות מרבית",
     "settingsSyncplaySpeedDuration": "מהירות משך",
@@ -6627,7 +6627,7 @@
             }
         }
     },
-    "latestLibraryName": "Latest {libraryName}",
+    "latestLibraryName": "נוספו לאחרונה ב-{libraryName}",
     "@latestLibraryName": {
         "description": "Row title for latest media in a specific library",
         "placeholders": {
@@ -6933,11 +6933,11 @@
     "@disableTunnelingSubtitle": {
         "description": "Setting subtitle for disable tunneling"
     },
-    "mapDolbyVisionP7Title": "מפה את Dolby Vision פרופיל 7 ל-HEVC",
+    "mapDolbyVisionP7Title": "נגן תמיד Dolby Vision פרופיל 7 כ-HDR10",
     "@mapDolbyVisionP7Title": {
         "description": "Setting title: play DV P7 as HDR10 HEVC on non-DV devices"
     },
-    "mapDolbyVisionP7Subtitle": "הפעל זרמי Dolby Vision פרופיל 7 כ-HEVC תואם HDR10 במכשירים ללא תמיכה ב-Dolby Vision.",
+    "mapDolbyVisionP7Subtitle": "דלג על המרת פרופיל 8 והמר הזרמות Dolby Vision פרופיל 7 ל-HEVC תואם HDR10. השתמש בזה אם הזרמות מומרות נראות לא תקינות.",
     "@mapDolbyVisionP7Subtitle": {
         "description": "Setting subtitle for DV P7 to HEVC mapping"
     },
@@ -6949,7 +6949,7 @@
     "@subtitlesUseEmbeddedStylesSubtitle": {
         "description": "Setting subtitle for embedded styles toggle"
     },
-    "subtitlesUseEmbeddedFontSizes": "השתמש בגדלי גופן מוטמעים של הכתוביות",
+    "subtitlesUseEmbeddedFontSizes": "השתמש בגדלי גופן מוטמעים של כתוביות",
     "@subtitlesUseEmbeddedFontSizes": {
         "description": "Setting title: apply font sizes from the subtitle track"
     },
@@ -7015,7 +7015,7 @@
     "homeRowsStyleModern": "מודרני",
     "homeRowsSection": "שורות הבית",
     "rowsType": "Rows Type",
-    "rowsTypeDescription": "קלאסי שומר על סוג תמונה ושכבת מידע לכל שורה. מודרני משתמש בשורות מפוסטר לתמונת רקע.",
+    "rowsTypeDescription": "קלאסי שומר על סוג תמונה ושכבת מידע לכל שורה. מודרני משתמש בשורות מפוסטר לתמונת רקע. קרוסלה מוסיפה חלונית פרטים מתחת לכל שורה.",
     "displayFavoritesRows": "הצג שורות מועדפים",
     "displayFavoritesRowsSubtitle": "הצג סרטים מועדפים, סדרות ושורות מועדפים אחרות במקטעי הבית.",
     "favoritesRowSorting": "מיון שורות המועדפים",
@@ -7031,7 +7031,7 @@
     "genresRowItems": "פריטים בשורות הז'אנרים",
     "genresRowItemsDescription": "הצג סרטים, סדרות או שניהם בשורות הז'אנרים.",
     "appearance": "מראה",
-    "cardSize": "Card Size",
+    "cardSize": "גודל כרטיסייה",
     "externalPlayerApp": "אפליקציית נגן חיצוני",
     "externalPlayerAskEachTimeSubtitle": "הצג בורר אפליקציות בתחילת ההפעלה.",
     "loadingInstalledPlayers": "טוען נגנים מותקנים...",
@@ -7051,7 +7051,7 @@
     "playerRouting": "ניתוב הנגן",
     "preferSoftwareDecoders": "העדף מפענחי תוכנה",
     "preferSoftwareDecodersSubtitle": "השתמש ב-FFmpeg (שמע) וב-libgav1 (AV1) לפני מפענחי חומרה. השבת אם העברת השמע הישירה ב-HDMI מפסיקה לעבוד.",
-    "useExternalPlayer": "Use external player",
+    "useExternalPlayer": "השתמש תמיד בנגן חיצוני",
     "useExternalPlayerSubtitle": "פתח הפעלת וידאו באפליקציה החיצונית שבחרת ב-Android TV.",
     "automaticQueuing": "הוספה אוטומטית לתור",
     "preferSdhSubtitles": "העדף כתוביות SDH",
@@ -7284,11 +7284,11 @@
     "@empty": {
         "description": "Label indicating a section or category is empty"
     },
-    "detailScreenStyle": "סגנון מסך הפרטים",
+    "detailScreenStyle": "סגנון מסך פרטים",
     "@detailScreenStyle": {
         "description": "Label for the media detail screen layout style setting"
     },
-    "detailScreenStyleSubtitle": "קלאסי הוא הפריסה הממורכזת המקורית של Moonfin. מודרני הוא פריסה קולנועית רספונסיבית.",
+    "detailScreenStyleSubtitle": "איך סרט או סדרה נראים כשפותחים אותם.",
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
@@ -7308,7 +7308,7 @@
     "@expandedTabsSubtitle": {
         "description": "Explanation under the expanded tabs setting"
     },
-    "showTechnicalDetails": "להציג פרטים טכניים?",
+    "showTechnicalDetails": "הצג פרטים טכניים",
     "@showTechnicalDetails": {
         "description": "Label for the detail screen setting to show stream/codec technical details"
     },
@@ -7320,7 +7320,7 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "השתמש באלגוריתם הספרייה המקומית של Moonfin Recommends או במדדי הדמיון המקוונים של TMDb. לתשומת לבך: המלצות מקוונות מחייבות שילוב עם Seerr.",
+    "recommendationSystemSubtitle": "השתמש באלגוריתם הספרייה המקומית של המלצות Moonfin, בהמלצות שרת המדיה שלך, או במדדי הדמיון המקוונים של TMDb. הערה: המלצות מקוונות דורשות חיבור ל-Seerr.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
@@ -7332,7 +7332,7 @@
     "@recommendationSystemTmdb": {
         "description": "Recommendation system option: TMDb Similarity"
     },
-    "recommendationsApplyParentalRatingCap": "להחיל מגבלת דירוג הורים?",
+    "recommendationsApplyParentalRatingCap": "החל מגבלת דירוג על המלצות",
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
@@ -7619,7 +7619,7 @@
     "@loopThemeMusicSubtitle": {
         "description": "Description for the loop theme music setting"
     },
-    "settingsScrollWheelAction": "גלגל העכבר",
+    "settingsScrollWheelAction": "גלגלת עכבר",
     "@settingsScrollWheelAction": {
         "description": "Setting title for the mouse scroll wheel action during playback"
     },
@@ -8518,7 +8518,7 @@
             }
         }
     },
-    "enableTunnelingTitle": "הפעל מנהור",
+    "enableTunnelingTitle": "הפעל מנהור (Tunneling)",
     "@enableTunnelingTitle": {
         "description": "Setting title: enable tunneled video playback (advanced)"
     },
@@ -8869,7 +8869,7 @@
     "transcodeVideoResolutionNotSupported": "רזולוציית הווידאו אינה נתמכת במכשיר זה.",
     "transcodeVideoBitDepthNotSupported": "עומק הסיביות של הווידאו אינו נתמך.",
     "transcodeVideoFramerateNotSupported": "קצב הפריימים של הווידאו אינו נתמך.",
-    "transcodeContainerBitrateExceedsLimit": "קצב הסיביות של הקובץ חורג ממגבלת ההזרמה של הנגן.",
+    "transcodeContainerBitrateExceedsLimit": "קצב הסיביות של הקובץ חורג ממגבלת ההזרמה.",
     "transcodeVideoBitrateExceedsLimit": "קצב הסיביות של הווידאו חורג ממגבלת ההזרמה.",
     "transcodeAudioBitrateExceedsLimit": "קצב הסיביות של השמע חורג ממגבלת ההזרמה.",
     "transcodeAudioChannelsNotSupported": "מספר ערוצי השמע אינו נתמך.",
@@ -15413,7 +15413,7 @@
     "@afterHoursTitle": {
         "description": "Name of the hidden arcade in Settings > About. A product name, keep it short"
     },
-    "afterHoursUnlocked": "After Hours נפתח!",
+    "afterHoursUnlocked": "After Hours נפתח",
     "@afterHoursUnlocked": {
         "description": "Toast when the seventh press on the Version row opens the hidden arcade"
     },
@@ -18773,7 +18773,7 @@
     "adminRestoreInProgress": "השחזור מתבצע",
     "adminRestoreWaitingForServer": "ממתין שהשרת יחזור לפעול.",
     "adminRestoreSucceeded": "השחזור הושלם",
-    "adminLogStopWatching": "הפסק מעקב",
+    "adminLogStopWatching": "הפסק צפייה",
     "adminPluginInstallConfirmTitle": "אשר התקנת תוסף",
     "adminPluginInstallDisclaimer": "התקנת תוסף צד שלישי כרוכה בסיכונים. הוא עלול להכיל קוד לא יציב או זדוני, ויכול להשתנות בכל עת. התקן תוספים רק ממפתחים שאתה סומך עליהם, והכר את מה שהם עשויים לעשות, כגון פנייה לשירותים חיצוניים, האטת סריקות ספרייה או הוספת פעילות רקע.",
     "adminAreasLabel": "אזורי ניהול",
