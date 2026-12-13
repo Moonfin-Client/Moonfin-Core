@@ -365,14 +365,18 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   void _acquireScreensaverBlock() {
     if (!GetIt.instance.isRegistered<ScreensaverController>()) return;
     _screensaverController = GetIt.instance<ScreensaverController>();
-    _screensaverController!.setPlaybackActive(true);
+    _screensaverController!
+      ..setPlaybackActive(true)
+      ..setGameActive(true);
   }
 
   void _releaseScreensaverBlock() {
     final controller = _screensaverController;
     if (controller == null) return;
     _screensaverController = null;
-    controller.setPlaybackActive(false);
+    controller
+      ..setPlaybackActive(false)
+      ..setGameActive(false);
   }
 
   @override
