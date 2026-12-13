@@ -25,6 +25,7 @@ import '../repositories/seerr_repository.dart';
 import '../utils/blocked_ratings.dart';
 import '../utils/episode_cast_utils.dart';
 import '../utils/playlist_utils.dart';
+import '../utils/version_resume.dart';
 import '../../preference/seerr_preferences.dart';
 import '../../util/episode_playability.dart';
 import '../../util/seerr_credits.dart';
@@ -325,6 +326,10 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   /// The version the viewer picked in the version selector.
   String? pickedMediaSourceId;
+
+  /// The version whose progress the page resumes, when it isn't the item the
+  /// page opened on. Only set when the viewer hasn't picked a version.
+  String? resumeMediaSourceId;
 
   /// The season the viewer was browsing when they opened this item. Only set
   /// when it differs from the item's own season, which happens for a special
@@ -1387,6 +1392,7 @@ class ItemDetailViewModel extends ChangeNotifier {
         // rather than after it. The check below then answers from its cache.
         if (card != null && gate != null) unawaited(gate.isBlocked(card));
         final data = await _client.itemsApi.getItem(itemId, mediaSourceId: mediaSourceId);
+        await _applyVersionResume(data, mediaSourceId);
         final candidate = AggregatedItem(
           id: itemId,
           serverId: _serverId ?? _client.baseUrl,
@@ -1424,6 +1430,45 @@ class ItemDetailViewModel extends ChangeNotifier {
       _isCardCopy = false;
       _state = ItemDetailState.error;
       notifyListeners();
+    }
+  }
+
+  /// Progress is kept on the item of the version played, so a film opened on
+  /// another version shows no Resume. Takes the position from the version that
+  /// holds it: for the one the viewer picked, or else the latest played.
+  Future<void> _applyVersionResume(
+    Map<String, dynamic> data,
+    String? mediaSourceId,
+  ) async {
+    resumeMediaSourceId = null;
+    final sources = data['MediaSources'];
+    if (sources is! List || sources.length < 2) return;
+    final ids = <String>[
+      for (final source in sources)
+        if (source is Map && source['Id'] != null) source['Id'].toString(),
+    ];
+    if (ids.length < 2) return;
+    try {
+      final response = await _client.itemsApi.getItems(
+        ids: ids,
+        fields: 'UserData',
+      );
+      final items = [
+        for (final raw in response['Items'] as List? ?? const [])
+          if (raw is Map) Map<String, dynamic>.from(raw),
+      ];
+      final VersionResume? resume;
+      if (mediaSourceId != null) {
+        final picked = items.where((i) => i['Id']?.toString() == mediaSourceId);
+        resume = pickVersionResume(picked);
+      } else {
+        resume = pickVersionResume(items);
+      }
+      if (resume == null || resume.itemId == data['Id']?.toString()) return;
+      data['UserData'] = resume.userData;
+      if (mediaSourceId == null) resumeMediaSourceId = resume.itemId;
+    } catch (_) {
+      // The other versions' progress is a nicety, the page loads without it.
     }
   }
 

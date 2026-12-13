@@ -289,24 +289,7 @@ class JellyfinMediaStreamResolver implements MediaStreamResolver {
   PlaybackMediaSource _selectBestSource(
     List<PlaybackMediaSource> sources, {
     String? preferredId,
-  }) {
-    if (preferredId != null) {
-      final preferred = sources.where((s) => s.id == preferredId).firstOrNull;
-      if (preferred != null) {
-        return preferred;
-      }
-    }
-    PlaybackMediaSource? directStream;
-    PlaybackMediaSource? transcode;
-    for (final s in sources) {
-      if (s.supportsDirectPlay) {
-        return s;
-      }
-      directStream ??= s.supportsDirectStream ? s : null;
-      transcode ??= s.supportsTranscoding ? s : null;
-    }
-    return directStream ?? transcode ?? sources.first;
-  }
+  }) => PlaybackMediaSource.selectBest(sources, preferredId: preferredId);
 
   bool _isServerUrl(String url) => url.startsWith(_client.baseUrl);
 

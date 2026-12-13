@@ -631,6 +631,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
         _lastDetailItemId = item.id;
         if (item.mediaSources.isNotEmpty) {
           _selectedMediaSourceId = item.mediaSources.first['Id']?.toString();
+          // The version holding the viewer's progress opens selected, and
+          // pinned like a pick so playback doesn't swap it for another cut.
+          final resumeId = _viewModel.resumeMediaSourceId;
+          if (resumeId != null) {
+            _selectedMediaSourceId = resumeId;
+            _viewModel.pickedMediaSourceId = resumeId;
+          }
         } else {
           _selectedMediaSourceId = null;
         }
