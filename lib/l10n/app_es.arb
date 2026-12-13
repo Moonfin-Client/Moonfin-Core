@@ -14483,5 +14483,99 @@
     "minimalistEpisodeDetailsSubtitle": "Muestra la descripción, la duración y el progreso de cada episodio en tarjetas minimalistas.",
     "@minimalistEpisodeDetailsSubtitle": {
         "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
+    },
+    "kidsModeExitSubtitle": "Introduce tu PIN para restaurar la aplicación completa",
+    "@kidsModeExitSubtitle": {
+        "description": "Explanation under the Exit Kids Mode entry"
+    },
+    "themeLayoutMediaBar": "Diseño de la Barra Multimedia",
+    "@themeLayoutMediaBar": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeScreenLayouts": "Use el Diseño del Tema",
+    "@themeScreenLayouts": {
+        "description": "Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both"
+    },
+    "themeLayoutScreens": "Diseño de la Página de Detalles",
+    "@themeLayoutScreens": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "avatarPickerPeople": "Personas",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Ahora",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "loadingAnimationSpeedFast": "Rápido",
+    "@loadingAnimationSpeedFast": {
+        "description": "Loading animation speed option: Fast"
+    },
+    "darkGray": "Gris Oscuro",
+    "@darkGray": {
+        "description": "Color: dark gray"
+    },
+    "mediaBarSortReleaseDateNewest": "Fecha de Lanzamiento (Más reciente primero)",
+    "@mediaBarSortReleaseDateNewest": {
+        "description": "Media bar sort order option: newest release or air date first"
+    },
+    "homeRowsGenresAndStudios": "Géneros y Estudios",
+    "@homeRowsGenresAndStudios": {
+        "description": "Home Rows editor: heading of the group of disabled genre and studio rows"
+    },
+    "genresAndTags": "Géneros y Etiquetas",
+    "@genresAndTags": {
+        "description": "Button and dialog title for browsing a title's genres, networks and tags"
+    },
+    "mediaBarModeGallery": "Galeria",
+    "@mediaBarModeGallery": {
+        "description": "Media bar style option: Gallery"
+    },
+    "adminMetadataDisplayOrderDvd": "DVD",
+    "achievementsEquipped": "Equipado",
+    "@achievementsEquipped": {
+        "description": "State of the avatar or title a profile is wearing"
+    },
+    "achievementsEarnedAt": "Obtenido con una puntuación de por vida de {score}",
+    "@achievementsEarnedAt": {
+        "description": "What a user has to reach to unlock a cosmetic without paying",
+        "placeholders": {
+            "score": {
+                "type": "int"
+            }
+        }
+    },
+    "setupDetailClassicHint": "Todo centrado en una sola pila.",
+    "@setupDetailClassicHint": {
+        "description": "What the classic detail screen style gives you"
+    },
+    "animationSpeedFast": "Rápido",
+    "@animationSpeedFast": {
+        "description": "Option label for fast animation speed"
+    },
+    "playbackInfoDroppedFrames": "Fotogramas Perdidos",
+    "@playbackInfoDroppedFrames": {
+        "description": "Playback information row label: how many video frames the player skipped"
+    },
+    "siloSectionRecentlyReleasedManga": "Manga Lanzado Recientemente",
+    "@siloSectionRecentlyReleasedManga": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedMovies": "Peliculas Lanzadas Recientemente",
+    "@siloSectionRecentlyReleasedMovies": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecommendedForYou": "Recomendado para Ti",
+    "@siloSectionRecommendedForYou": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "subtitleSyncReset": "Reiniciar sincronización",
+    "@subtitleSyncReset": {
+        "description": "Silo subtitle sync: button that puts back the subtitle's original timing"
+    },
+    "subtitleSyncResetDone": "Sincronización original restablecida.",
+    "@subtitleSyncResetDone": {
+        "description": "Silo subtitle sync: after Reset timing"
     }
 }
