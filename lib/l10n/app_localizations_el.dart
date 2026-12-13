@@ -12550,6 +12550,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Αφαίρεση από τα Αγαπημένα';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Μεταβείτε στη σειρά';
 
   @override

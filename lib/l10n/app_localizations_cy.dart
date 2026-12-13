@@ -12477,6 +12477,9 @@ class AppLocalizationsCy extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Tynnu o Ffefrynnau';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Ewch i Gyfres';
 
   @override

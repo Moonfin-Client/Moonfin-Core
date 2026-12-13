@@ -12381,6 +12381,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'حذف از موارد دلخواه';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'به سریال بروید';
 
   @override

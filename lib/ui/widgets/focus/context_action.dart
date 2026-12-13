@@ -579,15 +579,21 @@ List<ItemContextAction> contextActionsFor(
     ));
   }
 
-  if (type == 'Episode' && (item.seriesId?.isNotEmpty ?? false)) {
-    actions.add(ItemContextAction(
-      icon: Icons.tv_outlined,
-      label: l10n.contextMenuGoToSeries,
-      onSelect: () async {
-        if (!context.mounted) return;
-        context.push(Destinations.item(item.seriesId!, serverId: item.serverId));
-      },
-    ));
+  if (type == 'Episode') {
+    for (final (id, icon, label) in [
+      (item.seasonId, Icons.video_library_outlined, l10n.contextMenuGoToSeason),
+      (item.seriesId, Icons.tv_outlined, l10n.contextMenuGoToSeries),
+    ]) {
+      if (id == null || id.isEmpty) continue;
+      actions.add(ItemContextAction(
+        icon: icon,
+        label: label,
+        onSelect: () async {
+          if (!context.mounted) return;
+          context.push(Destinations.item(id, serverId: item.serverId));
+        },
+      ));
+    }
   }
 
   return actions;

@@ -12418,6 +12418,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'প্রিয় থেকে সরান';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'সিরিজে যান';
 
   @override

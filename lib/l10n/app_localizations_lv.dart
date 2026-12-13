@@ -12474,6 +12474,9 @@ class AppLocalizationsLv extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Noņemt no izlases';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Dodieties uz sēriju';
 
   @override

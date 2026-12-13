@@ -12486,6 +12486,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Ondoa kutoka kwa Vipendwa';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Nenda kwenye Series';
 
   @override

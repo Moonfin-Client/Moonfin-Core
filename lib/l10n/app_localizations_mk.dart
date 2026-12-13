@@ -12488,6 +12488,9 @@ class AppLocalizationsMk extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Отстрани од Омилени';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Одете во Серии';
 
   @override

@@ -12426,6 +12426,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Fjern fra favoritter';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Gå til serie';
 
   @override

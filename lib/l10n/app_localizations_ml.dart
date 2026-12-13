@@ -12527,6 +12527,9 @@ class AppLocalizationsMl extends AppLocalizations {
       'പ്രിയപ്പെട്ടവയിൽ നിന്ന് നീക്കം ചെയ്യുക';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'സീരീസിലേക്ക് പോകുക';
 
   @override

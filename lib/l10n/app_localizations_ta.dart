@@ -12489,6 +12489,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'பிடித்தவையிலிருந்து அகற்று';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'தொடருக்குச் செல்லவும்';
 
   @override

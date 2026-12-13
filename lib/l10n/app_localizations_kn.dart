@@ -12483,6 +12483,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'ಮೆಚ್ಚಿನವುಗಳಿಂದ ತೆಗೆದುಹಾಕಿ';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'ಸರಣಿಗೆ ಹೋಗಿ';
 
   @override

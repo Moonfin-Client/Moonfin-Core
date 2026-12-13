@@ -12474,6 +12474,9 @@ class AppLocalizationsBe extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Выдаліць з абранага';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Перайсці да серыі';
 
   @override

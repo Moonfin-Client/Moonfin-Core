@@ -12380,6 +12380,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'ลบออกจากรายการโปรด';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'ไปที่ซีรีส์';
 
   @override

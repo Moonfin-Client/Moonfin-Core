@@ -12485,6 +12485,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'ఇష్టమైన వాటి నుండి తీసివేయండి';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'సిరీస్‌కి వెళ్లండి';
 
   @override

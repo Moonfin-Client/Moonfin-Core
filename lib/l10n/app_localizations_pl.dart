@@ -12715,6 +12715,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Usuń z ulubionych';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Otwórz serial';
 
   @override

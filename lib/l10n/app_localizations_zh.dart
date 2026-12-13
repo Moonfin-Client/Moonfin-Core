@@ -11964,6 +11964,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => '从收藏中移除';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => '前往剧集';
 
   @override

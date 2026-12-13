@@ -12518,6 +12518,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Eltávolítás a kedvencek közül';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Ugrás a sorozathoz';
 
   @override

@@ -12464,6 +12464,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Таңдаулылардан өшіру';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Серияға өтіңіз';
 
   @override

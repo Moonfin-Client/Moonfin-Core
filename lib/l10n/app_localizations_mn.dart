@@ -12446,6 +12446,9 @@ class AppLocalizationsMn extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Дуртай хэсгээс устгана уу';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Цуврал руу оч';
 
   @override

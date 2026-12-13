@@ -12525,6 +12525,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Poista suosikeista';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Siirry sarjaan';
 
   @override

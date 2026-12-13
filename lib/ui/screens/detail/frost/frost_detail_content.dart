@@ -41,6 +41,7 @@ import '../../../widgets/top_toolbar.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
 import '../item_detail_screen.dart';
+import '../open_season_page.dart';
 import '../play_item_on_screen.dart';
 import '../../../../util/original_title.dart';
 import '../detail_hold.dart';
@@ -1863,11 +1864,18 @@ class _FrostDetailContentState extends State<FrostDetailContent>
           number == 0 ? l10n.specials : l10n.seasonNumber(number),
       ],
       selected: numbers.indexOf(_shownSeason!),
-      onPick: (index) => setState(() {
-        _season = numbers[index];
-        _memory.remove(_Tab.episodes);
-        _showStartEpisode = true;
-      }),
+      onPick: (index) {
+        final number = numbers[index];
+        if (number == _shownSeason) {
+          openSeasonPage(context, _vm, number);
+          return;
+        }
+        setState(() {
+          _season = number;
+          _memory.remove(_Tab.episodes);
+          _showStartEpisode = true;
+        });
+      },
       onDown: () => _node(_Tab.episodes, _startEpisode()).requestFocus(),
       phone: phone,
     );

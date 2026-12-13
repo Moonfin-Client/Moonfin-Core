@@ -12588,6 +12588,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Удалить из избранного';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Перейти к сериалу';
 
   @override

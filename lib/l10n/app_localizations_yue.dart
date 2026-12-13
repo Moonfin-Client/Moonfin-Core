@@ -12177,6 +12177,9 @@ class AppLocalizationsYue extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => '從收藏夾中刪除';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => '前往系列';
 
   @override

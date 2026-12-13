@@ -12474,6 +12474,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Odstrániť z obľúbených';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Prejdite na Séria';
 
   @override

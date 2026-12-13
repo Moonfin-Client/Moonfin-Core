@@ -12540,6 +12540,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Rimuovi dai preferiti';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Vai alla serie';
 
   @override

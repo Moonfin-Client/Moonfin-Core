@@ -12451,6 +12451,9 @@ class AppLocalizationsUg extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'ياقتۇرىدىغانلاردىن ئۆچۈرۈڭ';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'يۈرۈشلۈككە بېرىڭ';
 
   @override

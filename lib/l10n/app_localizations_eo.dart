@@ -12419,6 +12419,9 @@ class AppLocalizationsEo extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Forigi el Favoritoj';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Iru al Serio';
 
   @override

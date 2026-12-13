@@ -23,6 +23,7 @@ import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../../../widgets/sliding_pill_tabs.dart';
 import '../../detail_episode_images.dart';
 import '../../detail_layout_metrics.dart';
+import '../../open_season_page.dart';
 import '../../play_item_on_screen.dart';
 import 'minimalist_episode_card.dart';
 
@@ -466,6 +467,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                 labels: [for (final n in seasons) _seasonLabel(l10n, n)],
                 selectedIndex: selected == null ? 0 : seasons.indexOf(selected),
                 onChanged: (index) => _selectSeason(seasons[index]),
+                onSelectCurrent: () => openSeasonPage(context, _vm, selected),
                 focusNode: widget.episodesFocusNode,
                 onExitLeft: widget.onLeftEdge,
                 onVerticalNavigation: (isUp) {

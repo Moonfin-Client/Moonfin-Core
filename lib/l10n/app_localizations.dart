@@ -21742,6 +21742,12 @@ abstract class AppLocalizations {
   /// **'Remove from Favorites'**
   String get contextMenuRemoveFromFavorites;
 
+  /// Context menu action to navigate to the season of an episode
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Season'**
+  String get contextMenuGoToSeason;
+
   /// Context menu action to navigate to the parent series of an episode
   ///
   /// In en, this message translates to:

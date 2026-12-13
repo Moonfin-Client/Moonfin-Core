@@ -12500,6 +12500,9 @@ class AppLocalizationsSq extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Hiq nga të preferuarat';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Shkoni te Seria';
 
   @override

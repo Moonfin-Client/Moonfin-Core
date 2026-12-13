@@ -12103,6 +12103,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => '즐겨찾기에서 제거';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => '시리즈로 이동';
 
   @override

@@ -12433,6 +12433,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Hapus dari Favorit';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Buka Serial';
 
   @override

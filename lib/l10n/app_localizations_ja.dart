@@ -12228,6 +12228,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'お気に入りから削除';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'シリーズへ';
 
   @override

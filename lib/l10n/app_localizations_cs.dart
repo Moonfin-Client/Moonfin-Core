@@ -12455,6 +12455,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Odebrat z oblíbených';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Přejděte na Série';
 
   @override

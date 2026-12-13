@@ -11898,6 +11898,10 @@
   "@contextMenuRemoveFromFavorites": {
     "description": "Context menu action to remove an item from favorites"
   },
+  "contextMenuGoToSeason": "Go to Season",
+  "@contextMenuGoToSeason": {
+    "description": "Context menu action to navigate to the season of an episode"
+  },
   "contextMenuGoToSeries": "Go to Series",
   "@contextMenuGoToSeries": {
     "description": "Context menu action to navigate to the parent series of an episode"

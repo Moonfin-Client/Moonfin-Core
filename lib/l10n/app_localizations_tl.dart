@@ -12513,6 +12513,9 @@ class AppLocalizationsTl extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Alisin sa Mga Paborito';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Pumunta sa Serye';
 
   @override

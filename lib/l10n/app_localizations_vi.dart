@@ -12431,6 +12431,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Xóa khỏi Mục yêu thích';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Đi tới loạt bài';
 
   @override
