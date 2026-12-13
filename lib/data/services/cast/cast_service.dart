@@ -45,14 +45,22 @@ class CastService {
   bool _castingAgain = false;
   int? _castAgainTicks;
 
+  /// The cast session the running cast-again replaces; seeks for another
+  /// cast don't wait on it.
+  int? _castAgainSession;
+
   /// Counts stops and disconnects, so a seek queued behind a cast-again
   /// doesn't revive a cast stopped meanwhile.
   int _stops = 0;
 
-  /// The latest cast started on each receiver, so one discarded after a
-  /// Stop doesn't stop a newer cast there.
-  final Map<String, int> _receiverLoads = {};
+  /// The casts started on each receiver that haven't failed, latest last, so
+  /// one discarded after a Stop doesn't stop a newer cast there.
+  final Map<String, List<int>> _receiverLoads = {};
   int _loads = 0;
+
+  /// The receiver each kind's provider was last sent to. Providers stop the
+  /// receiver they're on, which a newer cast elsewhere has changed.
+  final Map<CastTargetKind, String> _kindReceivers = {};
 
   /// Reports a cast to its server session where the server needs it (Silo).
   late final CastSessionReporter sessionReporter = CastSessionReporter(
@@ -318,21 +326,18 @@ class CastService {
     final stops = _stops;
     final load = ++_loads;
     final receiver = '${target.kind.name}:${target.id}';
-    final before = _receiverLoads[receiver];
-    _receiverLoads[receiver] = load;
+    final loads = _receiverLoads.putIfAbsent(receiver, () => <int>[])
+      ..add(load);
+    _kindReceivers[target.kind] = receiver;
     try {
       await provider.playToTarget(target, selection);
     } catch (_) {
       // A cast that failed doesn't own the receiver.
-      if (_receiverLoads[receiver] == load) {
-        if (before == null) {
-          _receiverLoads.remove(receiver);
-        } else {
-          _receiverLoads[receiver] = before;
-        }
-      }
+      loads.remove(load);
       rethrow;
     }
+    // Older casts there no longer matter to who owns it.
+    loads.removeWhere((l) => l < load);
     final playback = provider is CastServerPlaybackSource
         ? (provider as CastServerPlaybackSource).takeServerPlayback()
         : null;
@@ -342,10 +347,17 @@ class CastService {
       // progress, so the saved resume point stays.
       castDiag('cast stopped while loading ${item.id}; discarding');
       // A cast started on this receiver after the Stop owns it now; it's
-      // left alone.
-      if (_receiverLoads[receiver] == load) {
+      // left alone. When the provider has moved to another receiver since,
+      // its stop would land there, so only one that can address this
+      // receiver sends it.
+      if (loads.isNotEmpty && loads.last == load) {
+        final controls = _controlProviderForKind(target.kind);
         try {
-          await _controlProviderForKind(target.kind).stop(target.kind);
+          if (_kindReceivers[target.kind] == receiver) {
+            await controls.stop(target.kind);
+          } else if (controls is CastReceiverStop) {
+            await (controls as CastReceiverStop).stopReceiver(target);
+          }
         } catch (_) {}
       }
       if (playback != null) {
@@ -414,6 +426,7 @@ class CastService {
     _castingAgain = true;
     final stops = _stops;
     final sessionId = _castSessionId;
+    _castAgainSession = sessionId;
     try {
       await playToTarget(target, selection.withStart(positionTicks));
     } catch (_) {
@@ -433,7 +446,11 @@ class CastService {
     }
     final next = _castAgainTicks;
     _castAgainTicks = null;
-    if (next != null && stops == _stops && activeKindNotifier.value == kind) {
+    // Replayed only on the cast this one made, not on one started after it.
+    if (next != null &&
+        stops == _stops &&
+        activeKindNotifier.value == kind &&
+        _castSessionId == sessionId + 1) {
       await seek(kind, positionTicks: next);
     }
   }
@@ -469,7 +486,9 @@ class CastService {
   }
 
   Future<void> seek(CastTargetKind kind, {required int positionTicks}) async {
-    if (_castingAgain && activeKindNotifier.value == kind) {
+    if (_castingAgain &&
+        _castAgainSession == _castSessionId &&
+        activeKindNotifier.value == kind) {
       // The stream is being replaced; the latest seek runs on the new one.
       _castAgainTicks = positionTicks;
       remotePositionNotifier.value = positionTicks;

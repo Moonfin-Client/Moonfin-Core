@@ -67,6 +67,7 @@ class _FakeRemoteProvider
         CastProvider,
         CastTransportControls,
         CastTrackSkipControls,
+        CastReceiverStop,
         PollableRemoteState {
   final commands = <String>[];
   RemotePlaybackSnapshot? snapshot;
@@ -105,6 +106,10 @@ class _FakeRemoteProvider
 
   @override
   Future<void> stop(CastTargetKind kind) async => commands.add('stop');
+
+  @override
+  Future<void> stopReceiver(CastTarget target) async =>
+      commands.add('stopReceiver:${target.id}');
 
   @override
   Future<void> nextTrack(CastTargetKind kind) async =>
@@ -465,6 +470,85 @@ void main() {
     // The user's Stop, then the discarded cast-again's own.
     expect(provider.commands.where((c) => c == 'stop'), hasLength(2));
     expect(service.activeKindNotifier.value, isNull);
+  });
+
+  test('a cast-again discarded after a Stop stops its own receiver, not a '
+      'newer cast on another one', () async {
+    const minute = 60 * 10000000;
+    const otherTarget = CastTarget(
+      id: 'tv-session-2',
+      kind: CastTargetKind.jellyfinSession,
+      title: 'Bedroom TV',
+      subtitle: 'Moonfin for Android TV',
+    );
+    final provider = _ServerStartedProvider();
+    final service = CastService([provider]);
+    addTearDown(service.dispose);
+    final selection = PlaybackSelection(
+      item: video,
+      startPositionTicks: 40 * minute,
+      mediaSourceId: null,
+      pinMediaSource: false,
+      audioStreamIndex: null,
+      subtitleStreamIndex: null,
+    );
+    await service.playToTarget(target, selection);
+    final gate = provider.hold = Completer<void>();
+    final first = service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 30 * minute,
+    );
+    await Future<void>.delayed(Duration.zero);
+    await service.stop(CastTargetKind.jellyfinSession);
+    provider.hold = null;
+    await service.playToTarget(otherTarget, selection);
+    gate.complete();
+    await first;
+
+    // The provider is on the other receiver now, so the cleanup goes to the
+    // first one by name and the user's Stop is the only plain one.
+    expect(provider.commands, contains('stopReceiver:tv-session-1'));
+    expect(provider.commands.where((c) => c == 'stop'), hasLength(1));
+    expect(service.activeTargetNotifier.value?.id, 'tv-session-2');
+  });
+
+  test('a seek for a cast started during a cast-again goes straight to it',
+      () async {
+    const minute = 60 * 10000000;
+    const otherTarget = CastTarget(
+      id: 'tv-session-2',
+      kind: CastTargetKind.jellyfinSession,
+      title: 'Bedroom TV',
+      subtitle: 'Moonfin for Android TV',
+    );
+    final provider = _ServerStartedProvider();
+    final service = CastService([provider]);
+    addTearDown(service.dispose);
+    final selection = PlaybackSelection(
+      item: video,
+      startPositionTicks: 40 * minute,
+      mediaSourceId: null,
+      pinMediaSource: false,
+      audioStreamIndex: null,
+      subtitleStreamIndex: null,
+    );
+    await service.playToTarget(target, selection);
+    final gate = provider.hold = Completer<void>();
+    final first = service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 30 * minute,
+    );
+    await Future<void>.delayed(Duration.zero);
+    provider.hold = null;
+    await service.playToTarget(otherTarget, selection);
+    await service.seek(CastTargetKind.jellyfinSession, positionTicks: 50 * minute);
+    expect(provider.commands.where((c) => c.startsWith('seek:')), hasLength(1));
+
+    // The cast-again failing afterwards leaves the new cast's position be.
+    provider.failNext = true;
+    gate.complete();
+    await expectLater(first, throwsStateError);
+    expect(service.remotePositionNotifier.value, 50 * minute);
   });
 
   test('a failed cast-again forgets the seek queued behind it', () async {

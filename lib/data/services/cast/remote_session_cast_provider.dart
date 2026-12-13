@@ -13,6 +13,7 @@ class RemoteSessionCastProvider
         CastProvider,
         CastTransportControls,
         CastTrackSkipControls,
+        CastReceiverStop,
         PollableRemoteState {
   final MediaServerClientFactory _clientFactory;
 
@@ -164,6 +165,12 @@ class RemoteSessionCastProvider
     _activeSessionId = null;
     _activeServerId = null;
     _lastSentVolume = null;
+  }
+
+  @override
+  Future<void> stopReceiver(CastTarget target) async {
+    if (target.id == _activeSessionId) return stop(target.kind);
+    await _activeClient.sessionApi.sendPlayStateCommand(target.id, 'Stop');
   }
 
   /// The server's current record of the session being cast to, or null when
