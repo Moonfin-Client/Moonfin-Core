@@ -1463,8 +1463,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       ]);
       final items = <Map<String, dynamic>>[
         data,
-        for (final sibling in siblings)
-          if (sibling != null) sibling,
+        for (final sibling in siblings) ?sibling,
       ];
       final openedUserData = data['UserData'];
       final progress = resolveVersionProgress(
