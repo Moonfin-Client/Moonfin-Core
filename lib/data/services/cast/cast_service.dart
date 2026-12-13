@@ -38,6 +38,10 @@ class CastService {
   /// stream's start, and this puts its positions back on the item.
   int _streamOffsetTicks = 0;
 
+  /// What the active cast was asked to play, to cast again from an earlier
+  /// point than its stream starts.
+  PlaybackSelection? _selection;
+
   /// Reports a cast to its server session where the server needs it (Silo).
   late final CastSessionReporter sessionReporter = CastSessionReporter(
     read: () => (
@@ -110,6 +114,7 @@ class CastService {
           _castSessionId++;
           _appliedPollSeq = 0;
           _streamOffsetTicks = 0;
+          _selection = null;
           activeKindNotifier.value = null;
           activeTargetNotifier.value = null;
           castItemNotifier.value = null;
@@ -119,7 +124,7 @@ class CastService {
         }
       case 'playing' || 'paused' || 'buffering' || 'idle':
         remoteStateNotifier.value = state;
-        remotePositionNotifier.value = _onItem(
+        remotePositionNotifier.value = itemPositionTicks(
           event['positionTicks'] as int?,
           castKind,
         );
@@ -207,7 +212,10 @@ class CastService {
         }
       }
       remoteStateNotifier.value = snapshot.state;
-      remotePositionNotifier.value = _onItem(snapshot.positionTicks, kind);
+      remotePositionNotifier.value = itemPositionTicks(
+        snapshot.positionTicks,
+        kind,
+      );
       remoteVolumeNotifier.value = snapshot.volume;
     } catch (_) {}
   }
@@ -301,6 +309,7 @@ class CastService {
 
     _castSessionId++;
     _appliedPollSeq = 0;
+    _selection = selection;
     _streamOffsetTicks =
         playback == null || playback.positionsOnMediaTimeline
         ? 0
@@ -337,7 +346,9 @@ class CastService {
   int _offsetFor(CastTargetKind kind) =>
       activeKindNotifier.value == kind ? _streamOffsetTicks : 0;
 
-  int _onItem(int? streamTicks, CastTargetKind kind) =>
+  /// A receiver's position in its stream ([streamTicks]) on the item's own
+  /// timeline, for whoever reads the receiver's events.
+  int itemPositionTicks(int? streamTicks, CastTargetKind kind) =>
       (streamTicks ?? 0) + _offsetFor(kind);
 
   Future<void> play(CastTargetKind kind) async {
@@ -363,8 +374,17 @@ class CastService {
   Future<void> seek(CastTargetKind kind, {required int positionTicks}) async {
     final sessionId = _castSessionId;
     final provider = _controlProviderForKind(kind);
-    // Before the stream's start there is nothing to seek to.
-    final streamTicks = positionTicks - _offsetFor(kind);
+    final offset = _offsetFor(kind);
+    final target = activeTargetNotifier.value;
+    final selection = _selection;
+    if (positionTicks < offset && target != null && selection != null) {
+      // The stream starts later than that (the server started it at the
+      // resume point), so it's cast again from there.
+      await playToTarget(target, selection.withStart(positionTicks));
+      return;
+    }
+    sessionReporter.seeked();
+    final streamTicks = positionTicks - offset;
     await provider.seek(kind, positionTicks: streamTicks < 0 ? 0 : streamTicks);
     if (sessionId == _castSessionId && activeKindNotifier.value == kind) {
       _appliedPollSeq = _nextPollSeq;
@@ -395,6 +415,7 @@ class CastService {
       _castSessionId++;
       _appliedPollSeq = 0;
       _streamOffsetTicks = 0;
+      _selection = null;
       unawaited(sessionReporter.end());
       _stopRemotePolling();
       activeKindNotifier.value = null;

@@ -268,6 +268,32 @@ void main() {
     ]);
   });
 
+  test('a seek while paused stands, though the receiver was never seen '
+      'playing', () async {
+    const fromStart = StreamResolutionResult(
+      streamUrl: 'https://silo.example/api/v2/stream/s?token=t',
+      mediaSourceId: '4598',
+      playSessionId: 's',
+      playMethod: StreamPlayMethod.directPlay,
+    );
+    await reporter.begin(
+      service: service,
+      item: _film,
+      resolution: fromStart,
+      startPosition: const Duration(minutes: 42),
+    );
+    reporter.seeked();
+    receiver = (
+      active: true,
+      itemId: _film.id,
+      state: 'paused',
+      positionTicks: 600 * 10000000,
+    );
+    await reporter.tick();
+    await reporter.end();
+    expect(service.calls.last, 'stop ${_film.id} 600');
+  });
+
   test('stops when the cast ends, at the last position', () async {
     await begin();
     receiver = (

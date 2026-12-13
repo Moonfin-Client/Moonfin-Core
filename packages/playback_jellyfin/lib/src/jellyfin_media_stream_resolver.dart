@@ -229,7 +229,7 @@ class JellyfinMediaStreamResolver implements MediaStreamResolver {
             itemId,
             source,
             info.playSessionId,
-            audioStreamIndex ?? source.defaultAudioStreamIndex,
+            source.defaultAudioStreamIndex,
           )
         : null;
 

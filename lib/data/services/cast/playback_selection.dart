@@ -56,6 +56,17 @@ class PlaybackSelection {
   /// to apply the picks (a transcode).
   bool get hasTrackPick => audioStreamIndex != null || hasSubtitlePick;
 
+  /// The same picks from [ticks].
+  PlaybackSelection withStart(int? ticks) => PlaybackSelection(
+    item: item,
+    queueItems: queueItems,
+    startPositionTicks: ticks,
+    mediaSourceId: mediaSourceId,
+    pinMediaSource: pinMediaSource,
+    audioStreamIndex: audioStreamIndex,
+    subtitleStreamIndex: subtitleStreamIndex,
+  );
+
   Duration get startPosition =>
       Duration(microseconds: (startPositionTicks ?? 0) ~/ 10);
 

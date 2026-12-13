@@ -5480,9 +5480,16 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       }
       // The episode Play would start, with the tracks it would pick (the
       // series has no version picker, so the server picks the version).
+      // The file's own default audio isn't sent as a pick, which would make
+      // a receiver that has no track selection of its own transcode.
       await showRemotePlayToSessionDialog(
         context,
-        _castSelection(nextUp, mediaSourceId: null, pinMediaSource: false),
+        _castSelection(
+          nextUp,
+          mediaSourceId: null,
+          pinMediaSource: false,
+          omitDefaultAudio: true,
+        ),
       );
       return;
     }
@@ -5505,6 +5512,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     AggregatedItem item, {
     required String? mediaSourceId,
     required bool pinMediaSource,
+    bool omitDefaultAudio = false,
   }) {
     final mediaStreams = _mediaStreamsForCurrentSelection(item);
     final audioStreams = mediaStreams
@@ -5513,6 +5521,14 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final subtitleStreams = mediaStreams
         .where((s) => s['Type'] == 'Subtitle')
         .toList();
+    var audioStreamIndex = _effectiveAudioStreamIndex(audioStreams);
+    if (omitDefaultAudio && audioStreams.isNotEmpty) {
+      final fileDefault = (audioStreams.firstWhere(
+        (s) => s['IsDefault'] == true,
+        orElse: () => audioStreams.first,
+      ))['Index'];
+      if (audioStreamIndex == fileDefault) audioStreamIndex = null;
+    }
     return PlaybackSelection(
       item: item,
       startPositionTicks: item.playbackPosition == null
@@ -5520,7 +5536,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           : item.playbackPosition!.inMicroseconds * 10,
       mediaSourceId: mediaSourceId,
       pinMediaSource: pinMediaSource,
-      audioStreamIndex: _effectiveAudioStreamIndex(audioStreams),
+      audioStreamIndex: audioStreamIndex,
       subtitleStreamIndex: _effectiveSubtitleStreamIndex(
         subtitleStreams,
         audioStreams,

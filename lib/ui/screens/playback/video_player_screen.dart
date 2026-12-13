@@ -1376,7 +1376,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         }
         unawaited(_pushMedia3UiMetadata());
       case 'playing' || 'paused' || 'buffering' || 'idle':
-        final positionTicks = (event['positionTicks'] as int?) ?? 0;
+        // On the item's timeline: a stream the server started at the resume
+        // point counts from there.
+        final positionTicks = _castService.itemPositionTicks(
+          event['positionTicks'] as int?,
+          castKind,
+        );
         _castService.remoteStateNotifier.value = state;
         _castService.remotePositionNotifier.value = positionTicks;
         if (mounted) {

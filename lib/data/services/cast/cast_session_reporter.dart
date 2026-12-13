@@ -121,6 +121,10 @@ class CastSessionReporter {
     }
   }
 
+  /// The viewer sought the receiver, so its next position stands even if
+  /// it never got sampled playing.
+  void seeked() => _current?.played = true;
+
   /// Stops the reported session, at the last position heard.
   Future<void> end() async {
     final reporting = _current;

@@ -131,9 +131,6 @@ class _QuietPlayerService extends Fake implements PlayerService {}
 /// A Silo cast whose server started the stream at the resume point.
 class _ServerStartedProvider extends _FakeRemoteProvider
     implements CastServerPlaybackSource {
-  _ServerStartedProvider(this.offset);
-
-  final Duration offset;
   CastServerPlayback? _playback;
 
   @override
@@ -149,7 +146,7 @@ class _ServerStartedProvider extends _FakeRemoteProvider
         streamUrl: 'https://silo.example/stream',
         mediaSourceId: 'source',
         playMethod: StreamPlayMethod.directStream,
-        timelineOffset: offset,
+        timelineOffset: selection.startPosition,
       ),
     );
   }
@@ -287,7 +284,7 @@ void main() {
   test('a stream the server started at the resume point reads and seeks on '
       'the item\'s timeline', () async {
     const minute = 60 * 10000000;
-    final provider = _ServerStartedProvider(const Duration(minutes: 30));
+    final provider = _ServerStartedProvider();
     final service = CastService([provider]);
     addTearDown(service.dispose);
     provider.snapshot = RemotePlaybackSnapshot(
@@ -310,9 +307,14 @@ void main() {
     expect(service.remotePositionNotifier.value, 31 * minute);
 
     await service.seek(CastTargetKind.jellyfinSession, positionTicks: 35 * minute);
+    expect(provider.commands.last, 'seek:${5 * minute}');
+
+    // Before the stream's start: cast again from there.
     await service.seek(CastTargetKind.jellyfinSession, positionTicks: 10 * minute);
-    expect(provider.commands, containsAllInOrder(['seek:${5 * minute}', 'seek:0']));
+    expect(provider.commands.last, 'playToTarget:${video.id}');
     expect(service.remotePositionNotifier.value, 10 * minute);
+    await service.seek(CastTargetKind.jellyfinSession, positionTicks: 15 * minute);
+    expect(provider.commands.last, 'seek:${5 * minute}');
 
   });
 
