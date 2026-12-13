@@ -2561,11 +2561,18 @@ class ItemDetailViewModel extends ChangeNotifier {
     final load = _parentCollectionsLoad;
 
     try {
-      final boxSetInfo =
-          await _findParentCollectionsOnServer(item.id) ??
-          await _findParentCollectionsByScanning(item.id, load);
+      final (linked, folders) = await (
+        _findParentCollectionsOnServer(item.id),
+        _findParentCollectionsByAncestors(item.id, load),
+      ).wait;
+      if (!_isParentCollectionsLoadCurrent(load) || folders == null) return;
+      final boxSetInfo = {
+        ...folders,
+        ...linked ??
+            await _findParentCollectionsByScanningBoxSets(item.id, load),
+      };
       if (!_isParentCollectionsLoadCurrent(load)) return;
-      if (boxSetInfo == null || boxSetInfo.isEmpty) return;
+      if (boxSetInfo.isEmpty) return;
 
       // Keep collections in a stable order so the rows don't shuffle around
       // between opens.
@@ -2642,8 +2649,9 @@ class ItemDetailViewModel extends ChangeNotifier {
     };
   }
 
+  /// Collections the item sits in as a folder, such as a `[boxset]` folder.
   Future<Map<String, ({String name, Map<String, dynamic> rawData})>?>
-  _findParentCollectionsByScanning(String itemId, int load) async {
+  _findParentCollectionsByAncestors(String itemId, int load) async {
     final Map<String, ({String name, Map<String, dynamic> rawData})> boxSetInfo = {};
     final ancestors = await _client.itemsApi.getAncestors(itemId);
     if (!_isParentCollectionsLoadCurrent(load)) return null;
@@ -2664,9 +2672,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       }
     }
 
-    final scanned = await _findParentCollectionsByScanningBoxSets(itemId, load);
-    if (!_isParentCollectionsLoadCurrent(load)) return null;
-    return boxSetInfo..addAll(scanned);
+    return boxSetInfo;
   }
 
   Future<bool> _boxSetContainsItem(String boxSetId, String itemId) async {

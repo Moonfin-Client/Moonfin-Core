@@ -319,6 +319,26 @@ void main() {
     expect(calls, 2);
   });
 
+  test('a server error from item collections is thrown, not scanned', () async {
+    final dio = Dio()
+      ..interceptors.add(
+        _FakeServer((options, handler) {
+          handler.reject(
+            DioException(
+              requestOptions: options,
+              response: Response(requestOptions: options, statusCode: 503),
+              type: DioExceptionType.badResponse,
+            ),
+          );
+        }),
+      );
+
+    await expectLater(
+      JellyfinItemsApi(dio, () => 'user-1').getItemCollections('movie-1'),
+      throwsA(isA<DioException>()),
+    );
+  });
+
   test('an unexpected item collections response returns null', () async {
     final dio = Dio()
       ..interceptors.add(

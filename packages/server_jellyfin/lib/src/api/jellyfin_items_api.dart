@@ -206,8 +206,9 @@ class JellyfinItemsApi implements ItemsApi, ItemCollectionsApi {
           .whereType<Map>()
           .map((e) => e.cast<String, dynamic>())
           .toList(growable: false);
-    } on DioException {
-      return null;
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 404) return null;
+      rethrow;
     }
   }
 

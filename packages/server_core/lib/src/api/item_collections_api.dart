@@ -3,7 +3,7 @@
 /// reading every collection's members.
 abstract interface class ItemCollectionsApi {
   /// The collections that list [itemId] as a member, as `BoxSet` items, or
-  /// null when this server can't answer and the caller should scan instead.
+  /// null when the server has no such endpoint and the caller should scan.
   Future<List<Map<String, dynamic>>?> getItemCollections(
     String itemId, {
     String? fields,
