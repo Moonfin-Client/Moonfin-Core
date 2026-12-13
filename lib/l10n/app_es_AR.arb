@@ -21251,5 +21251,17 @@
     "playbackInfoNoteTranscodeUnknownBitrate": "El servidor está convirtiendo este archivo para mantenerse por debajo del límite de transmisión.",
     "@playbackInfoNoteTranscodeUnknownBitrate": {
         "description": "Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted"
+    },
+    "avatarPickerPeople": "Personas",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Ahora",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "avatarPickerNew": "Nuevo",
+    "@avatarPickerNew": {
+        "description": "Caption under the chosen avatar in the avatar picker, beside the current picture"
     }
 }
