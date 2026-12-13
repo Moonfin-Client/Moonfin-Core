@@ -43,6 +43,10 @@ class HomeRow {
   /// title follows the app's language when that changes after the row loaded.
   final ServerHomeSection? serverSection;
 
+  /// Takes All rows' look whatever its own row settings say, as Seerr
+  /// Discover's rows do.
+  final bool followsAllRows;
+
   const HomeRow({
     required this.id,
     required this.title,
@@ -53,6 +57,7 @@ class HomeRow {
     this.totalCount = 0,
     this.isAudio = false,
     this.serverSection,
+    this.followsAllRows = false,
   });
 
   HomeRow copyWith({
@@ -65,6 +70,7 @@ class HomeRow {
     int? totalCount,
     bool? isAudio,
     ServerHomeSection? serverSection,
+    bool? followsAllRows,
   }) =>
       HomeRow(
         id: id ?? this.id,
@@ -76,6 +82,7 @@ class HomeRow {
         totalCount: totalCount ?? this.totalCount,
         isAudio: isAudio ?? this.isAudio,
         serverSection: serverSection ?? this.serverSection,
+        followsAllRows: followsAllRows ?? this.followsAllRows,
       );
 
   bool get isEmpty => items.isEmpty && !isLoading;

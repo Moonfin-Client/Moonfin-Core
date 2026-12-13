@@ -1,0 +1,18 @@
+{
+  "images" : [
+    {
+      "filename" : "AppIcon-DeepSea-Front-1x.png",
+      "idiom" : "tv",
+      "scale" : "1x"
+    },
+    {
+      "filename" : "AppIcon-DeepSea-Front-2x.png",
+      "idiom" : "tv",
+      "scale" : "2x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

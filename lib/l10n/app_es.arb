@@ -14217,5 +14217,365 @@
     "siloSectionTopPicksToday": "Las mejores selecciones de hoy",
     "@siloSectionTopPicksToday": {
         "description": "Title of a row a Silo server offers for Home"
+    },
+    "currentTime": "Hora actual",
+    "@currentTime": {
+        "description": "The current time as it appears on a clock"
+    },
+    "kidsModeExit": "Salir del Modo Infantil",
+    "@kidsModeExit": {
+        "description": "Settings entry that turns Kids Mode off, shown while Kids Mode is on"
+    },
+    "achievementsCurrentStreak": "{days} dias de racha",
+    "@achievementsCurrentStreak": {
+        "description": "The current watch streak",
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsStatMovies": "Películas vistas",
+    "@achievementsStatMovies": {
+        "description": "Counter label"
+    },
+    "achievementsStatDays": "Dias vistos",
+    "@achievementsStatDays": {
+        "description": "Counter label"
+    },
+    "achievementsStatDaysSignedIn": "Días registrados en",
+    "@achievementsStatDaysSignedIn": {
+        "description": "Counter label"
+    },
+    "achievementsStatDecades": "Décadas observadas",
+    "@achievementsStatDecades": {
+        "description": "Counter label"
+    },
+    "achievementsBoostBody": "Duplica la puntuación durante una hora. Si lo usas de nuevo, la hora se reinicia.",
+    "@achievementsBoostBody": {
+        "description": "What the XP Boost power-up does"
+    },
+    "achievementsDoubleCredit": "Doble Crédito",
+    "@achievementsDoubleCredit": {
+        "description": "Power-up that makes the next item count twice"
+    },
+    "achievementsStreakFreezeBody": "Cubre un día de ausencia. Solo se puede acumular uno.",
+    "@achievementsStreakFreezeBody": {
+        "description": "What the Streak Freeze power-up does"
+    },
+    "playbackInfoFrameRate": "Velocidad de Fotogramas",
+    "@playbackInfoFrameRate": {
+        "description": "Playback information row label: video frames per second"
+    },
+    "playbackInfoDelivery": "Entrega",
+    "@playbackInfoDelivery": {
+        "description": "Playback information row label: how the subtitles reach the player (embedded, external, burned in)"
+    },
+    "playbackInfoFile": "Archivo",
+    "@playbackInfoFile": {
+        "description": "Playback information section header for the media file"
+    },
+    "playbackInfoTechnical": "Técnica",
+    "@playbackInfoTechnical": {
+        "description": "Playback information section header for details aimed at developers and testers"
+    },
+    "playbackInfoNoteDirectPlay": "Reproduciendo el archivo original tal cual esta.",
+    "@playbackInfoNoteDirectPlay": {
+        "description": "Playback information note under the play method for direct play"
+    },
+    "watchPartyResumeWhere": "Donde {name} lo dejó, el punto más temprano al que ha llegado cualquiera aquí.",
+    "@watchPartyResumeWhere": {
+        "description": "Note under the Watch Party resume button naming the member whose position it resumes from",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "calendarSettingsStyleDescription": "Lo que se abre al pulsar el botón Calendario. El mes completo está a un solo botón de distancia en ambos casos.",
+    "@calendarSettingsStyleDescription": {
+        "description": "Description of the Calendar style setting"
+    },
+    "watchPartyNoAccess": "No tienes acceso a lo que están viendo.",
+    "@watchPartyNoAccess": {
+        "description": "Join error, and a notice in the room, when the user cannot play the room's item"
+    },
+    "siloSectionReturningShows": "Regresando Programas",
+    "@siloSectionReturningShows": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionSeasonalValentinesRomanticDramas": "Dramas Románticos",
+    "@siloSectionSeasonalValentinesRomanticDramas": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "timesUpMessageNamed": "La cuenta de {name} no está disponible en este momento.",
+    "@timesUpMessageNamed": {
+        "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "themePreviewRevert": "Revertir",
+    "@themePreviewRevert": {
+        "description": "Button in the theme preview bar that goes back to the theme shown before the preview"
+    },
+    "themeLayoutRestore": "Restaurar mi diseño anterior",
+    "@themeLayoutRestore": {
+        "description": "Theme screen action that puts back the layout settings a theme's layout replaced"
+    },
+    "subtitleSyncTitle": "Sincronizar con el audio",
+    "@subtitleSyncTitle": {
+        "description": "Silo subtitle sync: track picker row and panel title"
+    },
+    "subtitleSyncAction": "Sincronizar",
+    "@subtitleSyncAction": {
+        "description": "Silo subtitle sync: button that starts lining the subtitle up with the audio"
+    },
+    "subtitleSyncHint": "El servidor escucha el audio y ajusta los subtítulos para que coincidan. En un vídeo largo, esto puede tardar unos minutos.",
+    "@subtitleSyncHint": {
+        "description": "Silo subtitle sync: explanation under the panel title"
+    },
+    "subtitleSyncQueued": "Esperando al servidor",
+    "@subtitleSyncQueued": {
+        "description": "Silo subtitle sync: job is queued"
+    },
+    "subtitleSyncAlreadySynced": "Los subtítulos ya coinciden con el audio.",
+    "@subtitleSyncAlreadySynced": {
+        "description": "Silo subtitle sync: job found nothing to change"
+    },
+    "subtitleSyncNoMatch": "Estos subtítulos no coinciden con el audio. Probablemente sean para otro lanzamiento.",
+    "@subtitleSyncNoMatch": {
+        "description": "Silo subtitle sync: job found no alignment"
+    },
+    "subtitleSyncNoAudio": "El servidor no puede leer el audio de este vídeo.",
+    "@subtitleSyncNoAudio": {
+        "description": "Silo subtitle sync: job failed, no readable audio"
+    },
+    "subtitleSyncUnavailable": "El servidor no puede sincronizar los subtítulos en este momento. Inténtalo de nuevo más tarde.",
+    "@subtitleSyncUnavailable": {
+        "description": "Silo subtitle sync: job failed, no worker could analyze the audio"
+    },
+    "subtitleSyncChanged": "Los subtítulos cambiaron durante la sincronización. Inténtalo de nuevo.",
+    "@subtitleSyncChanged": {
+        "description": "Silo subtitle sync: job failed because the subtitle changed"
+    },
+    "subtitleSyncFailed": "Los subtítulos no se pudieron sincronizar.",
+    "@subtitleSyncFailed": {
+        "description": "Silo subtitle sync: job failed for another reason"
+    },
+    "subtitleSyncError": "No se pudo sincronizar el subtítulo con el servidor.",
+    "@subtitleSyncError": {
+        "description": "Silo subtitle sync: a request failed"
+    },
+    "subtitleSyncForbidden": "Esta cuenta no puede sincronizar los subtítulos.",
+    "@subtitleSyncForbidden": {
+        "description": "Silo subtitle sync: the server refused (demo account)"
+    },
+    "subtitleSyncSynced": "Sincronizado ({offset})",
+    "@subtitleSyncSynced": {
+        "description": "Silo subtitle sync: job moved the subtitles; offset like +1200 ms",
+        "placeholders": {
+            "offset": {
+                "type": "String"
+            }
+        }
+    },
+    "subtitleSyncStillRunning": "El servidor aún se está sincronizando. La nueva hora indica cuándo se cargarán los subtítulos la próxima vez.",
+    "@subtitleSyncStillRunning": {
+        "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+    },
+    "appIconClassic": "Clásico",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
+    },
+    "appIconAurora": "Aurora",
+    "@appIconAurora": {
+        "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
+    },
+    "settingsAudioPassthroughModeDisabled": "Desactivado (siempre decodifica en este dispositivo)",
+    "displayStudiosRows": "Mostrar Fila de Estudio",
+    "downloadNotificationFailedTitle": "Descarga Fallida",
+    "@downloadNotificationFailedTitle": {
+        "description": "System notification title for a failed download"
+    },
+    "achievementsStatEarlyMorning": "Sesiones a primera hora de la mañana",
+    "@achievementsStatEarlyMorning": {
+        "description": "Counter label"
+    },
+    "holidayDiwali": "Diwali",
+    "@holidayDiwali": {
+        "description": "Seasonal row title for Diwali"
+    },
+    "detailsScreenBackdrop": "Detalles de Fondo de pantalla",
+    "@detailsScreenBackdrop": {
+        "description": "Setting to show or hide the backdrop image behind the item details screen"
+    },
+    "continueWatchingDefaultAction": "Acción Predeterminada",
+    "@continueWatchingDefaultAction": {
+        "description": "Setting for default click action on Continue Watching and Next Up items"
+    },
+    "settingsDecodingAndRenderingSection": "Decodificación y Renderizado",
+    "@settingsDecodingAndRenderingSection": {
+        "description": "Section header on the Quality & Decoding settings screen"
+    },
+    "seerrDownloadFailed": "Descarga Fallida",
+    "@seerrDownloadFailed": {
+        "description": "Label on the Seerr download bar when the download client reports the download as failed"
+    },
+    "mediaBarSortReleaseDateOldest": "Fecha de Lanzamiento (del más antiguo al más reciente)",
+    "@mediaBarSortReleaseDateOldest": {
+        "description": "Media bar sort order option: oldest release or air date first"
+    },
+    "notificationsTitle": "Notificaciones",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "Biblioteca",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsRecordings": "Grabaciones",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "Otro",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "quietHoursStart": "Inicia",
+    "@quietHoursStart": {
+        "description": "Label for the quiet hours start time"
+    },
+    "notificationChannelGeneral": "General",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "Problema",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "Grabaciones",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
+    },
+    "themeLayoutKeepMine": "Quédate con el mío",
+    "@themeLayoutKeepMine": {
+        "description": "Button that keeps the user's own layout settings after picking a theme that has its own"
+    },
+    "subtitleSyncOriginalTiming": "Momento original",
+    "@subtitleSyncOriginalTiming": {
+        "description": "Silo subtitle sync: the subtitle's timing was never moved"
+    },
+    "subtitleSyncAnalyzing": "Escuchando el audio",
+    "@subtitleSyncAnalyzing": {
+        "description": "Silo subtitle sync: job is reading the audio"
+    },
+    "subtitleSyncMatching": "Coincidencia de los subtítulos",
+    "@subtitleSyncMatching": {
+        "description": "Silo subtitle sync: job is aligning the cues"
+    },
+    "minimalistEpisodeDetails": "Detalles del episodio minimalista",
+    "@minimalistEpisodeDetails": {
+        "description": "Setting title to show each episode's description, runtime and progress on the Minimalist details style"
+    },
+    "minimalistEpisodeDetailsSubtitle": "Muestra la descripción, la duración y el progreso de cada episodio en tarjetas minimalistas.",
+    "@minimalistEpisodeDetailsSubtitle": {
+        "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
+    },
+    "kidsModeExitSubtitle": "Introduce tu PIN para restaurar la aplicación completa",
+    "@kidsModeExitSubtitle": {
+        "description": "Explanation under the Exit Kids Mode entry"
+    },
+    "themeLayoutMediaBar": "Diseño de la Barra Multimedia",
+    "@themeLayoutMediaBar": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeScreenLayouts": "Use el Diseño del Tema",
+    "@themeScreenLayouts": {
+        "description": "Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both"
+    },
+    "themeLayoutScreens": "Diseño de la Página de Detalles",
+    "@themeLayoutScreens": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "avatarPickerPeople": "Personas",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Ahora",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "loadingAnimationSpeedFast": "Rápido",
+    "@loadingAnimationSpeedFast": {
+        "description": "Loading animation speed option: Fast"
+    },
+    "darkGray": "Gris Oscuro",
+    "@darkGray": {
+        "description": "Color: dark gray"
+    },
+    "mediaBarSortReleaseDateNewest": "Fecha de Lanzamiento (Más reciente primero)",
+    "@mediaBarSortReleaseDateNewest": {
+        "description": "Media bar sort order option: newest release or air date first"
+    },
+    "homeRowsGenresAndStudios": "Géneros y Estudios",
+    "@homeRowsGenresAndStudios": {
+        "description": "Home Rows editor: heading of the group of disabled genre and studio rows"
+    },
+    "genresAndTags": "Géneros y Etiquetas",
+    "@genresAndTags": {
+        "description": "Button and dialog title for browsing a title's genres, networks and tags"
+    },
+    "mediaBarModeGallery": "Galeria",
+    "@mediaBarModeGallery": {
+        "description": "Media bar style option: Gallery"
+    },
+    "adminMetadataDisplayOrderDvd": "DVD",
+    "achievementsEquipped": "Equipado",
+    "@achievementsEquipped": {
+        "description": "State of the avatar or title a profile is wearing"
+    },
+    "achievementsEarnedAt": "Obtenido con una puntuación de por vida de {score}",
+    "@achievementsEarnedAt": {
+        "description": "What a user has to reach to unlock a cosmetic without paying",
+        "placeholders": {
+            "score": {
+                "type": "int"
+            }
+        }
+    },
+    "setupDetailClassicHint": "Todo centrado en una sola pila.",
+    "@setupDetailClassicHint": {
+        "description": "What the classic detail screen style gives you"
+    },
+    "animationSpeedFast": "Rápido",
+    "@animationSpeedFast": {
+        "description": "Option label for fast animation speed"
+    },
+    "playbackInfoDroppedFrames": "Fotogramas Perdidos",
+    "@playbackInfoDroppedFrames": {
+        "description": "Playback information row label: how many video frames the player skipped"
+    },
+    "siloSectionRecentlyReleasedManga": "Manga Lanzado Recientemente",
+    "@siloSectionRecentlyReleasedManga": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedMovies": "Peliculas Lanzadas Recientemente",
+    "@siloSectionRecentlyReleasedMovies": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecommendedForYou": "Recomendado para Ti",
+    "@siloSectionRecommendedForYou": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "subtitleSyncReset": "Reiniciar sincronización",
+    "@subtitleSyncReset": {
+        "description": "Silo subtitle sync: button that puts back the subtitle's original timing"
+    },
+    "subtitleSyncResetDone": "Sincronización original restablecida.",
+    "@subtitleSyncResetDone": {
+        "description": "Silo subtitle sync: after Reset timing"
     }
 }

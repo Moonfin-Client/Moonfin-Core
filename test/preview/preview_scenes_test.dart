@@ -59,6 +59,7 @@ const _screens = <String, Type>{
   'home': HomeScreen,
   'details-movie': ItemDetailScreen,
   'details-series': ItemDetailScreen,
+  'person': ItemDetailScreen,
   'library-video': LibraryBrowseScreen,
   'library-music': MusicLibraryScreen,
   'library-books': BookLibraryScreen,
@@ -72,6 +73,7 @@ const _screens = <String, Type>{
 
 /// A sample title each scene shows once its content has loaded.
 const _titles = {
+  'person': 'Ada Lane',
   'library-video': 'Night Train',
   'library-books': 'The Quiet Shore',
   'library-music': 'Tide Songs',

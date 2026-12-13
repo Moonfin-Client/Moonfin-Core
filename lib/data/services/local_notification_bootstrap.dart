@@ -5,25 +5,60 @@ import 'dart:ui' show IsolateNameServer;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:server_core/server_core.dart' show MediaServerClient;
 
 import '../../di/injection.dart';
+import '../../l10n/current_app_localizations.dart';
 import '../../playback/headless_session_bootstrap.dart';
 import '../../ui/navigation/app_router.dart';
 import '../../ui/navigation/deep_link_navigator.dart';
 import '../repositories/seerr_repository.dart';
+import 'kids_ask.dart';
 import 'seerr/seerr_http_client.dart';
 import 'seerr/seerr_models.dart';
 
 /// iOS category tying the approve/decline buttons to request notifications.
 const String seerrRequestCategoryId = 'seerr_request';
 
-/// Android channel for Seerr and plugin notifications. The manifest names the
-/// same id as the default FCM channel, and the server sends it on every push,
-/// so all three have to stay in sync.
+/// Android channel for plugin notifications with no channel of their own. The
+/// manifest names the same id as the default FCM channel, so both have to stay
+/// in sync.
 const String seerrNotificationChannelId = 'seerr_notifications';
-const String seerrNotificationChannelName = 'Requests';
-const String seerrNotificationChannelDesc =
-    'Seerr request, library, and issue notifications';
+
+/// The Android channel for a notification [category], the same one the
+/// server names on the push, so each kind can be muted on its own.
+String notificationChannelFor(String? category) => switch (category) {
+  'request' ||
+  'requestFailed' ||
+  'requestAutoApproved' ||
+  'kidsAsk' => 'moonfin_requests',
+  'requestApproved' ||
+  'requestDeclined' ||
+  'requestAvailable' ||
+  'stuckDownload' => 'moonfin_request_updates',
+  final String c when c.startsWith('issue') => 'moonfin_issues',
+  'newMedia' || 'newMediaSummary' => 'moonfin_new_media',
+  'calendar' => 'moonfin_reminders',
+  'message' => 'moonfin_messages',
+  'watchParty' => 'moonfin_watch_party',
+  'recording' || 'recordingFailed' => 'moonfin_recordings',
+  _ => seerrNotificationChannelId,
+};
+
+Map<String, String> notificationChannelNames() {
+  final l10n = currentAppLocalizations();
+  return {
+    seerrNotificationChannelId: l10n.notificationChannelGeneral,
+    'moonfin_requests': l10n.notificationChannelRequests,
+    'moonfin_request_updates': l10n.notificationChannelRequestUpdates,
+    'moonfin_issues': l10n.notificationChannelIssues,
+    'moonfin_new_media': l10n.notificationChannelNewMedia,
+    'moonfin_reminders': l10n.notificationChannelReminders,
+    'moonfin_messages': l10n.notificationChannelMessages,
+    'moonfin_watch_party': l10n.notificationChannelWatchParty,
+    'moonfin_recordings': l10n.notificationChannelRecordings,
+  };
+}
 
 /// Action ids shared with the plugin's push payloads.
 const String seerrApproveActionId = 'approve';
@@ -97,6 +132,13 @@ Future<void> _runRequestAction({
   required String requestId,
   required int? notificationId,
 }) async {
+  if (isKidsAskId(requestId)) {
+    return _runKidsAskAction(
+      approve: approve,
+      requestId: requestId,
+      notificationId: notificationId,
+    );
+  }
   final parsedId = int.tryParse(requestId);
   if (parsedId == null) return;
 
@@ -158,6 +200,39 @@ Future<void> _runRequestAction({
     );
   } finally {
     seerr?.close();
+  }
+}
+
+/// Answers a child's ask to leave Kids Mode, with the running app's session
+/// or one restored from storage.
+Future<void> _runKidsAskAction({
+  required bool approve,
+  required String requestId,
+  required int? notificationId,
+}) async {
+  try {
+    WidgetsFlutterBinding.ensureInitialized();
+    final MediaServerClient client;
+    if (getIt.isRegistered<MediaServerClient>()) {
+      client = getIt<MediaServerClient>();
+    } else {
+      await configureBackgroundDependencies();
+      client = await HeadlessSessionBootstrap()
+          .restoreClientOrThrow(ignoreDisabledLoginBehavior: true);
+    }
+    if (deviceInKidsMode()) return;
+    await KidsAskApi(client).answer(requestId, approve: approve);
+    if (notificationId != null) {
+      await LocalNotificationBootstrap.instance.plugin.cancel(
+        id: notificationId,
+      );
+    }
+  } catch (e) {
+    await showSeerrActionFailure(
+      approve: approve,
+      requestId: requestId,
+      reason: e,
+    );
   }
 }
 
@@ -227,17 +302,17 @@ Future<void> showSeerrActionFailure({
       id: requestId.hashCode ^ 0x5eec,
       title: approve ? "Couldn't approve" : "Couldn't deny",
       body: body,
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          'seerr_notifications',
-          'Requests',
+          'moonfin_requests',
+          notificationChannelNames()['moonfin_requests']!,
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
           autoCancel: true,
         ),
-        iOS: DarwinNotificationDetails(),
-        macOS: DarwinNotificationDetails(),
-        linux: LinuxNotificationDetails(),
+        iOS: const DarwinNotificationDetails(),
+        macOS: const DarwinNotificationDetails(),
+        linux: const LinuxNotificationDetails(),
       ),
     );
   } catch (_) {}
@@ -342,19 +417,20 @@ class LocalNotificationBootstrap {
       onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
 
-    // Create the channel up front rather than on the first local show, or a
+    // Create the channels up front rather than on the first local show, or a
     // push that arrives before any local notification lands in the generic
-    // channel Android makes up on our behalf. Creating it twice is harmless.
+    // channel Android makes up on our behalf. Creating one again only renames
+    // it, which keeps the names in the app's language.
     try {
-      await plugin
+      final android = plugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>()
-          ?.createNotificationChannel(const AndroidNotificationChannel(
-            seerrNotificationChannelId,
-            seerrNotificationChannelName,
-            description: seerrNotificationChannelDesc,
-            importance: Importance.high,
-          ));
+              AndroidFlutterLocalNotificationsPlugin>();
+      for (final MapEntry(key: id, value: name)
+          in notificationChannelNames().entries) {
+        await android?.createNotificationChannel(
+          AndroidNotificationChannel(id, name, importance: Importance.high),
+        );
+      }
     } catch (_) {}
     _initialized = true;
   }

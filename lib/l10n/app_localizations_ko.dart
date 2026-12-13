@@ -200,6 +200,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profilePictureFailed => 'Couldn\'t update the profile picture';
 
   @override
+  String get avatarPickerTitle => 'Choose an avatar';
+
+  @override
+  String get avatarPickerSubtitle =>
+      'This becomes your profile picture on this server.';
+
+  @override
+  String get avatarPickerPeople => 'People';
+
+  @override
+  String get avatarPickerAnimals => 'Animals';
+
+  @override
+  String get avatarPickerUse => 'Use this avatar';
+
+  @override
+  String get avatarPickerUpdated => 'Profile picture updated';
+
+  @override
+  String get avatarPickerUploadPhoto => 'Upload a photo';
+
+  @override
+  String get avatarPickerNow => 'Now';
+
+  @override
+  String get avatarPickerNew => 'New';
+
+  @override
+  String get avatarPickerYourPicture => 'Your picture now';
+
+  @override
+  String get avatarPickerKeepCurrent => 'Keep your current picture';
+
+  @override
   String get addUser => '사용자 추가';
 
   @override
@@ -571,6 +605,49 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get interfaceStyleSubtitle =>
       '자동은 기기에 맞춰집니다. Apple 또는 Material을 선택하면 해당 스타일로 고정됩니다.';
+
+  @override
+  String get appIcon => 'App Icon';
+
+  @override
+  String get appIconClassic => '클래식';
+
+  @override
+  String get appIconDeepSea => 'Deep Sea';
+
+  @override
+  String get appIconPearl => 'Pearl';
+
+  @override
+  String get appIconAurora => '오로라';
+
+  @override
+  String get appIconDusk => 'Dusk';
+
+  @override
+  String get appIconEmber => 'Ember';
+
+  @override
+  String get appIconLagoon => 'Lagoon';
+
+  @override
+  String get appIconGilded => 'Gilded';
+
+  @override
+  String get appIconNeon => 'Neon';
+
+  @override
+  String get appIconGraphite => 'Graphite';
+
+  @override
+  String get appIconBlossom => 'Blossom';
+
+  @override
+  String get appIconStarlight => 'Starlight';
+
+  @override
+  String get appIconAndroidCloses =>
+      'Moonfin will close to change its icon. Open it again from the new icon.';
 
   @override
   String get interfaceStyleAutomatic => '자동';
@@ -970,6 +1047,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ended => '종료됨';
+
+  @override
+  String get seriesStatusUnreleased => '미출시';
 
   @override
   String get sortAndFilter => '정렬 및 필터';
@@ -2982,8 +3062,18 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String seasonEpisodeRangeLabel(int season, int first, int last) {
+    return 'S$season E$first-$last';
+  }
+
+  @override
   String episodeNumber(int number) {
     return '$number화';
+  }
+
+  @override
+  String episodeRangeLabel(int first, int last) {
+    return 'Episode $first-$last';
   }
 
   @override
@@ -4860,6 +4950,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get navbarColor => '탐색 바 색상';
 
   @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+
+  @override
   String get gray => '회색';
 
   @override
@@ -5217,6 +5313,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mediaBarNewSeason => 'New Season';
+
+  @override
+  String get mediaBarNewEpisode => 'New Episode';
 
   @override
   String get mediaBarNewEpisodes => 'New Episodes';
@@ -5933,6 +6032,158 @@ class AppLocalizationsKo extends AppLocalizations {
   String get seerrPushDeviceNotRegistered => 'Not registered';
 
   @override
+  String get notificationsTitle => '알림';
+
+  @override
+  String get notificationsSettingsSubtitle =>
+      'Alerts from your server, quiet hours, and history';
+
+  @override
+  String get notificationsSeerrLink =>
+      'Choose which request, issue, and library alerts you get';
+
+  @override
+  String get notificationsLibrarySection => '라이브러리';
+
+  @override
+  String get notificationsNewEpisodes => 'New Episodes';
+
+  @override
+  String get notificationsNewEpisodesDescription =>
+      'Movies always notify. Shows you watch are ones you favorited or have started.';
+
+  @override
+  String get notificationsNewEpisodesAll => 'All shows';
+
+  @override
+  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+
+  @override
+  String get notificationsRecordings => '녹화';
+
+  @override
+  String get notificationsRecordingsSubtitle =>
+      'When a recording you scheduled finishes or fails';
+
+  @override
+  String get notificationsOtherSection => '다른';
+
+  @override
+  String get quietHours => 'Quiet Hours';
+
+  @override
+  String get quietHoursSubtitle =>
+      'Hold phone notifications and send one summary when they end';
+
+  @override
+  String get quietHoursStart => 'Starts';
+
+  @override
+  String get quietHoursEnd => 'Ends';
+
+  @override
+  String get notificationHistory => 'Notification History';
+
+  @override
+  String notificationHistoryUnread(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString unread',
+      one: '1 unread',
+      zero: 'Nothing unread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationHistoryEmpty => 'No notifications yet';
+
+  @override
+  String testNotificationSent(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString devices',
+      one: '1 device',
+    );
+    return 'Sent to $_temp0.';
+  }
+
+  @override
+  String testNotificationRemoved(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString devices are no longer registered and were removed.',
+      one: '1 device is no longer registered and was removed.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String testNotificationUnreachable(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString devices couldn\'t be reached.',
+      one: '1 device couldn\'t be reached.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get testNotificationNoDevices =>
+      'In-app notification sent. No devices are registered for push.';
+
+  @override
+  String get notificationChannelGeneral => '일반';
+
+  @override
+  String get notificationChannelRequests => 'New requests';
+
+  @override
+  String get notificationChannelRequestUpdates => 'Request updates';
+
+  @override
+  String get notificationChannelIssues => '문제';
+
+  @override
+  String get notificationChannelNewMedia => 'New media';
+
+  @override
+  String get notificationChannelReminders => 'Reminders';
+
+  @override
+  String get notificationChannelMessages => 'Server messages';
+
+  @override
+  String get notificationChannelWatchParty => 'Watch parties';
+
+  @override
+  String get notificationChannelRecordings => '녹화';
+
+  @override
   String loggedInAs(String username) {
     return '로그인 계정: $username';
   }
@@ -6328,11 +6579,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get crewSection => '제작진';
 
   @override
-  String ageValue(int age) {
-    return '$age세';
-  }
-
-  @override
   String get noRequests => '요청 없음';
 
   @override
@@ -6425,11 +6671,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get requestCollection => '컬렉션 요청';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '영화 $total편 · $available편 이용 가능';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return '영화 $count편 요청';
   }
@@ -6448,9 +6689,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String requestedMoviesPartial(int ok, int total) {
     return '영화 $total편 중 $ok편을 요청했습니다';
   }
-
-  @override
-  String get collectionAllRequested => '모든 영화가 이미 이용 가능하거나 요청되었습니다';
 
   @override
   String get reportIssue => '문제 신고';
@@ -6541,6 +6779,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+
+  @override
+  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
 
   @override
   String get whatsWrong => '어떤 문제인가요?';
@@ -11434,9 +11675,126 @@ class AppLocalizationsKo extends AppLocalizations {
   String get kidsModeExitSubtitle => 'PIN을 입력하면 전체 앱으로 돌아갑니다';
 
   @override
+  String get kidsModeNoPin =>
+      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+
+  @override
+  String get kidsShowsTitle => 'My Shows';
+
+  @override
+  String get kidsShowsSayIt => 'Say it';
+
+  @override
+  String get kidsShowsSpellIt => 'Spell it';
+
+  @override
+  String get kidsShowsEmpty => 'No shows here yet';
+
+  @override
+  String get kidsSpellPickLetter => 'Pick a letter';
+
+  @override
+  String kidsSpellNoMatch(String letters) {
+    return 'Nothing called “$letters”';
+  }
+
+  @override
+  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+
+  @override
+  String get kidsMoviesTitle => 'My Movies';
+
+  @override
+  String get kidsMoviesEmpty => 'No movies here yet';
+
+  @override
+  String get kidsGamesTitle => 'My Games';
+
+  @override
+  String get kidsGamesEmpty => 'No games here yet';
+
+  @override
+  String kidsHomeGreeting(String name) {
+    return 'Hi, $name!';
+  }
+
+  @override
+  String kidsModeAsk(String names) {
+    return 'Ask $names';
+  }
+
+  @override
+  String get kidsModeAskSubtitle =>
+      'Sends them a message to turn off Kids Mode';
+
+  @override
+  String kidsModeAskOr(String first, String last) {
+    return '$first or $last';
+  }
+
+  @override
+  String kidsModeAskWaiting(String names) {
+    return 'Waiting for $names to answer';
+  }
+
+  @override
+  String kidsModeAskYes(String title) {
+    return '$title said yes';
+  }
+
+  @override
+  String kidsModeAskNo(String title) {
+    return '$title said not now';
+  }
+
+  @override
+  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+
+  @override
+  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+
+  @override
+  String kidsAskTitle(String name) {
+    return '$name wants to leave Kids Mode';
+  }
+
+  @override
+  String kidsAskBody(String name) {
+    return 'Approving turns off Kids Mode on the device $name is using.';
+  }
+
+  @override
+  String kidsAskApproved(String name) {
+    return 'Kids Mode is turning off for $name';
+  }
+
+  @override
+  String kidsAskDenied(String name) {
+    return 'Kids Mode stays on for $name';
+  }
+
+  @override
+  String kidsAskAlreadyAnswered(String title) {
+    return '$title already answered';
+  }
+
+  @override
+  String get kidsAskGone => 'This ask has ended';
+
+  @override
+  String get kidsAskInKidsMode =>
+      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+
+  @override
   String kidsModePinToSwitchUser(String name) {
     return 'Enter the Kids Mode PIN to switch to $name';
   }
+
+  @override
+  String get kidsPlayerWords => 'Words on screen';
+
+  @override
+  String get kidsPlayerAlmostDone => 'Almost done!';
 
   @override
   String get pinIncorrect => '잘못된 PIN';
@@ -12570,6 +12928,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get themeLayoutRestore => 'Restore my previous layout';
 
   @override
+  String get themeLayoutScreens => 'Details Page Layout';
+
+  @override
+  String get themeLayoutMediaBar => 'Media Bar Layout';
+
+  @override
+  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+
+  @override
+  String themeMediaBarLayoutSubtitle(String themeName) {
+    return '$themeName lays out the media bar its own way, in place of the mode above';
+  }
+
+  @override
+  String themeScreenLayoutsSubtitle(String themeName) {
+    return '$themeName lays out this page its own way, in place of the style above';
+  }
+
+  @override
   String get themeEditor => '테마 편집기';
 
   @override
@@ -12667,7 +13044,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeRowImageTypeDescription => 'Card image for this row';
 
   @override
-  String get homeRowOptions => 'Options';
+  String get homeRowOptions => '옵션';
 
   @override
   String get homeRowShowOnHome => 'Show on Home';
@@ -15286,6 +15663,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String transcodeServerBitrateExceededWithValues(
+    String fileBitrate,
+    String maxBitrate,
+  ) {
+    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+  }
+
+  @override
   String get transcodeBitrateHint =>
       '팁: 재생 설정에서 \'최대 비트 전송률\'을 높이면 다이렉트 스트리밍이 가능합니다.';
 
@@ -15823,6 +16208,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '클래식 상세 페이지의 모든 썸네일을 시리즈 썸네일로 대체합니다';
 
   @override
+  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+
+  @override
+  String get minimalistEpisodeDetailsSubtitle =>
+      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+
+  @override
   String get hideHomeMediaDescription => '홈 화면에서 미디어 설명 숨기기';
 
   @override
@@ -15958,8 +16350,18 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String marqueeSeasonEpisodeRange(int season, int first, int last) {
+    return 'S$season · E$first-$last';
+  }
+
+  @override
   String marqueeEpisodeNumber(int episode) {
     return 'E$episode';
+  }
+
+  @override
+  String marqueeEpisodeRange(int first, int last) {
+    return 'E$first-$last';
   }
 
   @override
@@ -17093,6 +17495,22 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get playbackInfoNoteTranscodeUnknown =>
       '이 기기에서 재생할 수 있도록 서버가 이 파일을 변환하고 있습니다.';
+
+  @override
+  String get playbackInfoNoteTranscodeVideoBitrate =>
+      'The server is converting the video to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeAudioBitrate =>
+      'The server is converting the audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeBothBitrate =>
+      'The server is converting the video and audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeUnknownBitrate =>
+      'The server is converting this file to stay under the streaming limit.';
 
   @override
   String get playbackInfoNoteOffline => '다운로드한 사본을 재생하고 있습니다.';
@@ -19309,4 +19727,71 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+
+  @override
+  String get subtitleSyncTitle => 'Sync to audio';
+
+  @override
+  String get subtitleSyncAction => 'Sync';
+
+  @override
+  String get subtitleSyncReset => 'Reset timing';
+
+  @override
+  String get subtitleSyncOriginalTiming => 'Original timing';
+
+  @override
+  String get subtitleSyncHint =>
+      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+
+  @override
+  String get subtitleSyncQueued => 'Waiting for the server';
+
+  @override
+  String get subtitleSyncAnalyzing => 'Listening to the audio';
+
+  @override
+  String get subtitleSyncMatching => 'Matching the subtitles';
+
+  @override
+  String get subtitleSyncAlreadySynced =>
+      'The subtitles already match the audio.';
+
+  @override
+  String get subtitleSyncNoMatch =>
+      'These subtitles don\'t match the audio. They\'re probably for another release.';
+
+  @override
+  String get subtitleSyncNoAudio =>
+      'The server can\'t read this video\'s audio.';
+
+  @override
+  String get subtitleSyncUnavailable =>
+      'The server can\'t sync subtitles right now. Try again later.';
+
+  @override
+  String get subtitleSyncChanged =>
+      'The subtitles changed while they were being synced. Try again.';
+
+  @override
+  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+
+  @override
+  String get subtitleSyncResetDone => 'Original timing restored.';
+
+  @override
+  String get subtitleSyncError =>
+      'Couldn\'t reach the server\'s subtitle sync.';
+
+  @override
+  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+
+  @override
+  String subtitleSyncSynced(String offset) {
+    return 'Synced ($offset)';
+  }
+
+  @override
+  String get subtitleSyncStillRunning =>
+      'The server is still syncing. The new timing shows the next time the subtitles load.';
 }

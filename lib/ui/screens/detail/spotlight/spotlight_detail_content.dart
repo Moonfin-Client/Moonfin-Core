@@ -7,52 +7,44 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moonfin_design/moonfin_design.dart';
-import 'package:playback_core/playback_core.dart';
 
 import '../../../../data/models/aggregated_item.dart';
-import '../../../../data/repositories/seerr_repository.dart';
 import '../../../../data/repositories/tmdb_repository.dart';
 import '../../../../data/services/plugin_sync_service.dart';
 import '../../../../data/services/seerr/seerr_api_models.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../preference/detail_metadata_layout.dart';
 import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
-import '../upcoming_episode_badge.dart';
-import '../../../../util/date_format_util.dart';
 import '../../../../util/overview_text.dart';
-import '../../../../util/seerr_credits.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../util/original_title.dart';
 import '../../../../util/wheel_scroll_controller.dart';
 import '../../../navigation/destinations.dart';
-import '../../../navigation/playback_launcher.dart';
 import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/focus/can_claim_initial_focus.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/logo_view.dart';
-import '../../../widgets/separated_wrap.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/quick_return_wrapper.dart';
 import '../../../widgets/rating_display.dart';
 import '../../../widgets/seerr/seerr_image_urls.dart';
-import '../../../widgets/seerr/seerr_item_status.dart';
-import '../../../widgets/seerr/seerr_status_pill.dart';
-import '../../../widgets/status_pill.dart';
+import '../../../widgets/seerr/seerr_request_dialog.dart';
 import '../../../widgets/top_toolbar.dart';
+import '../detail_backdrop.dart';
 import '../detail_layout_metrics.dart';
+import '../detail_logo.dart';
 import '../item_detail_screen.dart'
     show
         DetailActionButtons,
         ExpandableBiography,
         PersonDates,
-        detailEndsAt,
-        detailRuntimeForItem,
-        selectedMediaSourceForItem,
-        technicalDetailsFor;
+        detailTechRow,
+        playDetailTracks,
+        selectedMediaSourceForItem;
+import '../modern/modern_detail_content.dart' show modernMetadataLine;
 import '../play_item_on_screen.dart';
 import 'spotlight_cards.dart';
 import 'spotlight_images.dart';
@@ -122,9 +114,10 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
   String? _tmdbStudiosItemId;
 
   // A person's Seerr combined credits, for the filmography modal.
-  List<SeerrDiscoverItem> _seerrAppearances = const [];
-  List<SeerrDiscoverItem> _seerrCrewCredits = const [];
-  String? _seerrLoadedForItemId;
+  List<SeerrDiscoverItem> get _seerrAppearances =>
+      _vm.seerrCredits?.cast ?? const [];
+  List<SeerrDiscoverItem> get _seerrCrewCredits =>
+      _vm.seerrCredits?.crew ?? const [];
 
   String? _personBackdropUrl;
   String? _personBackdropKey;
@@ -226,11 +219,6 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
           widget.initialFocusNode;
     }
     unawaited(_loadStudioLogos());
-    unawaited(
-      _loadSeerrAppearances().then((_) {
-        if (mounted) _selectPersonBackdrop();
-      }),
-    );
     _selectPersonBackdrop(notify: false);
   }
 
@@ -266,11 +254,6 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     }
     _selectPersonBackdrop();
     unawaited(_loadStudioLogos());
-    unawaited(
-      _loadSeerrAppearances().then((_) {
-        if (mounted) _selectPersonBackdrop();
-      }),
-    );
   }
 
   @override
@@ -320,36 +303,6 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     setState(() => _tmdbStudios = companies);
   }
 
-  Future<void> _loadSeerrAppearances() async {
-    final item = _vm.item;
-    if (item == null || item.type != 'Person') return;
-    final tmdbId = item.tmdbId;
-    if (tmdbId == null || tmdbId.isEmpty) return;
-    if (!GetIt.instance<PluginSyncService>().seerrAvailable) return;
-    // Run once per person. The view model notifies many times as data streams
-    // in and each call would otherwise re-issue the same combined-credits
-    // fetch.
-    if (_seerrLoadedForItemId == item.id) return;
-    _seerrLoadedForItemId = item.id;
-
-    try {
-      final repo = await GetIt.instance.getAsync<SeerrRepository>();
-      await repo.ensureInitialized();
-      final personId = int.tryParse(tmdbId);
-      if (personId == null) return;
-      final credits = await loadSeerrPersonCredits(repo, personId);
-      if (!mounted) return;
-      setState(() {
-        _seerrAppearances = credits.cast;
-        _seerrCrewCredits = credits.crew;
-      });
-      _selectPersonBackdrop();
-    } catch (_) {
-      // Seerr credits are an extra. The filmography card falls back to the
-      // library lists when the lookup fails.
-    }
-  }
-
   // ---------------------------------------------------------------------------
   // Modal plumbing
 
@@ -367,8 +320,13 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
   SpotlightCardActions _cardActions(AggregatedItem item) {
     return SpotlightCardActions(
       openItem: (entry) => _closeModalThen(() {
+        final seerr = _vm.seerr;
         if (item.type == 'Episode' && entry.id == item.id) {
           playItemOnScreen(context);
+        } else if (entry.type == 'Season' &&
+            entry.serverId == 'seerr' &&
+            seerr != null) {
+          showSeerrSeasonRequestDialog(context, seerr, entry.indexNumber ?? 0);
         } else if (entry.serverId == 'seerr') {
           final mediaType = entry.seerrMediaType ??
               (entry.type == 'Series' || entry.type == 'tv' ? 'tv' : 'movie');
@@ -435,40 +393,24 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
           ),
       playFromChapter: (position) =>
           _closeModalThen(() => widget.onPlayFromChapter?.call(position)),
-      playExtra: (extra) => _closeModalThen(() => _playItems([extra], 0)),
-      playTrack: (index) => _closeModalThen(() => _playItems(_vm.tracks, index)),
-      playPlaylistTrack: (index) =>
-          _closeModalThen(() => _playItems(_vm.playlistItems, index)),
+      playExtra: (extra) => _closeModalThen(
+        () => playDetailTracks(context, [extra], 0, fromStart: true),
+      ),
+      playTrack: (index, {fromStart = false}) => _closeModalThen(
+        () =>
+            playDetailTracks(context, _vm.tracks, index, fromStart: fromStart),
+      ),
+      playPlaylistTrack: (index, {fromStart = false}) => _closeModalThen(
+        () => playDetailTracks(
+          context,
+          _vm.playlistItems,
+          index,
+          fromStart: fromStart,
+        ),
+      ),
       trackFocusNode: (id) =>
           _trackFocusNodes.putIfAbsent(id, () => FocusNode()),
       collectionSortFocusNode: _collectionSortFocusNode,
-    );
-  }
-
-  bool _isAudioItem(AggregatedItem item) {
-    final mediaType = item.rawData['MediaType'] as String?;
-    return item.type == 'Audio' ||
-        item.type == 'AudioBook' ||
-        mediaType == 'Audio';
-  }
-
-  Future<void> _playItems(List<AggregatedItem> items, int index) async {
-    if (items.isEmpty) return;
-    final manager = GetIt.instance<PlaybackManager>();
-    final isAudio = items.every(_isAudioItem);
-    await launchPlayerWhilePreparing(
-      context,
-      manager: manager,
-      destination: isAudio
-          ? Destinations.audioPlayer
-          : Destinations.videoPlayer,
-      startPlayback: (launchSession) async {
-        await runPlaybackStart(
-          launchSession,
-          () => manager.playItems(items, startIndex: index),
-        );
-        return true;
-      },
     );
   }
 
@@ -572,10 +514,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
         : item?.type == 'Person'
         ? _personBackdropUrl
         : (backdropUrl ?? itemBackdrop);
-    final blurAmount = widget.prefs
-        .get(UserPreferences.detailsBackgroundBlurAmount)
-        .toDouble();
-    final opacityFactor = blurAmount / 25.0;
+    final opacityFactor = detailBackdropAmount(widget.prefs) / 25.0;
     const maxAlpha = 0.80;
     final alpha = opacityFactor * maxAlpha;
     final gradientScale = 0.3 + 0.7 * opacityFactor;
@@ -585,18 +524,11 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
       children: [
         ColoredBox(color: base),
         if (url != null && url.isNotEmpty) ...[
-          DetailBackdropFit(
+          DetailBackdropImage(
+            url: url,
             prefs: widget.prefs,
-            child: OfflineAwareImage(
-              imageUrl: url,
-              fit: BoxFit.cover,
-              alignment: landscape ? Alignment.centerRight : Alignment.topCenter,
-              fadeInDuration: Duration.zero,
-              sourceAspectRatio: 16 / 9,
-              maxDecodeWidth: ArtworkDecode.maxSourceWidth,
-              priority: ImageFetchPriority.high,
-              errorWidget: (context, url, error) => const SizedBox.shrink(),
-            ),
+            alignment: landscape ? Alignment.centerRight : Alignment.topCenter,
+            crossfade: false,
           ),
           ColoredBox(color: AppColorScheme.scrim.withValues(alpha: alpha)),
         ],
@@ -672,9 +604,13 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
       ? AppColorScheme.accent
       : Colors.white;
 
-  Widget? _buildTagline(BuildContext context, AggregatedItem item) {
-    final tagline = item.tagline?.trim();
-    if (tagline == null || tagline.isEmpty) return null;
+  Widget? _buildTagline(
+    BuildContext context,
+    AggregatedItem item,
+    DetailSectionVisibility sections,
+  ) {
+    final tagline = detailTagline(item, sections);
+    if (tagline == null) return null;
     return Text(
       tagline.toUpperCase(),
       maxLines: 2,
@@ -687,13 +623,13 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     );
   }
 
-  /// With [showLogo] off this draws what an item with no logo gets: the
-  /// title, and on an episode the show's name above it.
+  /// With logos hidden in [sections] this draws what an item with no logo
+  /// gets: the title, and on an episode the show's name above it.
   Widget _buildTitleOrLogo(
     BuildContext context,
     AggregatedItem item,
     Map<String, dynamic>? selectedSource, {
-    required bool showLogo,
+    required DetailSectionVisibility sections,
     required bool showVersionBadge,
     String? realName,
     AggregatedItem? titleItem,
@@ -701,12 +637,11 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     final textTheme = Theme.of(context).textTheme;
     final logoScaleFactor = _desktopScale > 1.1 ? 0.70 : 1.0;
     final isEpisode = item.type == 'Episode';
-    final logoTag = showLogo
-        ? item.logoImageTag ?? (isEpisode ? item.seriesLogoImageTag : null)
-        : null;
-    final logoId = logoTag != null
-        ? (item.logoImageTag != null ? item.id : item.seriesId)
-        : null;
+    final logo = detailLogoRef(
+      item,
+      sections,
+      seriesLogoFor: const {'Episode'},
+    );
     final itemName = realName ?? item.name;
     final titleSource = titleItem ?? item;
 
@@ -748,7 +683,6 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     if (isEpisode) {
       final seriesLogoHeight = (_landscape ? 90.0 : 64.0) * logoScaleFactor;
       final seriesLogoWidth = (_landscape ? 360.0 : 260.0) * logoScaleFactor;
-      final hasSeriesLogo = logoTag != null && logoId != null;
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -760,16 +694,16 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
               height: seriesLogoHeight,
               child: Align(
                 alignment: Alignment.bottomLeft,
-                child: hasSeriesLogo
+                child: logo != null
                     ? Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           LogoView(
                             imageUrl: _vm.imageApi.getLogoImageUrl(
-                              logoId,
+                              logo.id,
                               maxWidth: 350,
-                              tag: logoTag,
+                              tag: logo.tag,
                             ),
                             maxHeight: seriesLogoHeight,
                             maxWidth: seriesLogoWidth,
@@ -805,7 +739,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
               ),
             ),
           ),
-          if (!hasSeriesLogo && item.seriesName == null && hasMultipleVersions)
+          if (logo == null && item.seriesName == null && hasMultipleVersions)
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
@@ -821,7 +755,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
       );
     }
 
-    if (logoTag != null && logoId != null) {
+    if (logo != null) {
       final itemLogoHeight = (_landscape ? 90.0 : 64.0) * logoScaleFactor;
       final itemLogoWidth = (_landscape ? 360.0 : 260.0) * logoScaleFactor;
       final origSubtitle = detailOriginalTitleLine(
@@ -838,9 +772,9 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
           children: [
             LogoView(
               imageUrl: _vm.imageApi.getLogoImageUrl(
-                logoId,
+                logo.id,
                 maxWidth: 350,
-                tag: logoTag,
+                tag: logo.tag,
               ),
               maxHeight: itemLogoHeight,
               maxWidth: itemLogoWidth,
@@ -895,174 +829,6 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
           fontSize: _landscape ? 16 : 14,
         ),
       ],
-    );
-  }
-
-  Widget _metadataRow(
-    BuildContext context,
-    AggregatedItem item,
-    Map<String, dynamic>? selectedMediaSource,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final muted = AppColorScheme.onBackground.withValues(alpha: 0.75);
-    final style = textTheme.bodyMedium?.copyWith(color: muted);
-
-    final showFullDate = widget.prefs.get(UserPreferences.detailShowFullDate);
-    final locale = Localizations.localeOf(context).toString();
-    final hidden = detailMetadataLayout.hidden(widget.prefs);
-    final ordered = detailMetadataLayout.ordered(
-      DetailMetadataItem.values,
-      (entry) => entry.id,
-      widget.prefs,
-    );
-
-    final pieces = <Widget>[];
-    void addText(String? value) {
-      if (value == null || value.isEmpty) return;
-      pieces.add(Text(value, style: style));
-    }
-
-    for (final entry in ordered) {
-      if (hidden.contains(entry.id)) continue;
-      switch (entry) {
-        case DetailMetadataItem.year:
-          addText(
-            formatDetailReleaseDate(
-              item,
-              showFullDate: showFullDate,
-              locale: locale,
-            ),
-          );
-        case DetailMetadataItem.parentalRating:
-          addText(item.officialRating);
-        case DetailMetadataItem.runtimeAndSeasons:
-          if (item.type == 'Series' && item.childCount != null) {
-            addText(l10n.seasonCount(item.childCount!));
-          }
-          if (item.type == 'Season') {
-            final epCount = _vm.episodes.isNotEmpty
-                ? _vm.episodes.length
-                : (item.childCount ?? 0);
-            if (epCount > 0) addText(l10n.episodeCount(epCount));
-          }
-          if (item.type == 'Episode') {
-            final s = item.parentIndexNumber;
-            final e = item.indexNumber;
-            if (s != null && e != null) addText('S$s:E$e');
-          }
-          final runtime = detailRuntimeForItem(
-            item,
-            selectedMediaSource,
-            episodes: _vm.episodes,
-          );
-          if (runtime != null && item.type != 'Series') {
-            pieces.add(
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.schedule, size: 14, color: muted),
-                  const SizedBox(width: 4),
-                  Text(spotlightRuntimeLabel(runtime), style: style),
-                ],
-              ),
-            );
-            final end = detailEndsAt(
-              item,
-              runtime,
-              use24Hour: widget.prefs.get(UserPreferences.use24HourClock),
-              episodes: _vm.episodes,
-            );
-            addText(l10n.endsAt(end));
-          }
-        case DetailMetadataItem.status:
-          final status = item.status;
-          if (item.type == 'Series' && SeriesStatus.of(status) != null) {
-            pieces.add(SeriesStatusPill(status: status));
-          }
-        case DetailMetadataItem.upcomingEpisodeDate:
-          if (item.type == 'Series' && _vm.upcomingEpisode != null) {
-            pieces.add(
-              UpcomingEpisodeBadge(
-                text: _vm.upcomingEpisode!.format(context),
-              ),
-            );
-          }
-        case DetailMetadataItem.genres:
-          if (item.genres.isNotEmpty) {
-            addText(item.genres.take(3).join(' · '));
-          }
-        case DetailMetadataItem.seerrAvailability:
-          final seerrStatus = seerrItemStatus(_vm);
-          if (seerrStatus != null) {
-            pieces.add(SeerrStatusPills(state: seerrStatus, onlyNoteworthy: true));
-          }
-      }
-    }
-
-    if (pieces.isEmpty) return const SizedBox.shrink();
-
-    return SeparatedWrap(
-      separator: Text('·', style: style),
-      spacing: 8,
-      runSpacing: 6,
-      children: pieces,
-    );
-  }
-
-  Widget _techChip(ThemeData theme, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        border: Border.fromBorderSide(
-          ThemeRegistry.active.borders.chipBorder.copyWith(
-            color: AppColorScheme.edgeGlow
-                ? AppColorScheme.accent.withValues(alpha: 0.7)
-                : Colors.white.withValues(alpha: 0.3),
-          ),
-        ),
-        borderRadius: AppRadius.circular(4),
-      ),
-      child: Text(
-        label,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: AppColorScheme.onSurface,
-          shadows: const [Shadow(blurRadius: 4, color: Colors.black54)],
-        ),
-      ),
-    );
-  }
-
-  Widget? _buildTechnicalDetailsRow(
-    BuildContext context,
-    AggregatedItem item,
-    Map<String, dynamic>? selectedMediaSource,
-  ) {
-    final theme = Theme.of(context);
-    final muted = AppColorScheme.onSurface.withValues(alpha: 0.75);
-    final style = theme.textTheme.bodyMedium?.copyWith(color: muted);
-
-    final tech = technicalDetailsFor(item, selectedMediaSource);
-    final pieces = <Widget>[];
-    if (tech.formattedSize != null) {
-      pieces.add(
-        Text(
-          tech.formattedSize!,
-          style: style?.copyWith(
-            fontWeight: FontWeight.w700,
-            shadows: const [Shadow(blurRadius: 4, color: Colors.black54)],
-          ),
-        ),
-      );
-    }
-    pieces.addAll(tech.badges.map((b) => _techChip(theme, b)));
-    if (pieces.isEmpty) return null;
-
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 8,
-      runSpacing: 6,
-      children: pieces,
     );
   }
 
@@ -1154,7 +920,11 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
   ) {
     final series = item.type == 'BookSeries' ? item : null;
     item = _vm.seriesFeaturedBook ?? item;
-    final overview = cleanOverview(item.overview?.trim());
+    final overview = detailOverview(
+      item,
+      widget.prefs,
+      isSeerr: _vm.isSeerrOnly,
+    );
     final isPerson = item.type == 'Person';
     final visibility = DetailSectionVisibility.of(widget.prefs);
     final selectedSource = selectedMediaSourceForItem(
@@ -1164,26 +934,19 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     final showTech =
         !isPerson && widget.prefs.effectiveDetailShowTechnicalDetails;
     final techRow = showTech
-        ? _buildTechnicalDetailsRow(context, item, selectedSource)
+        ? detailTechRow(context, item, selectedSource)
         : null;
-    final showRatings =
-        !isPerson &&
-        widget.prefs.effectiveShowDetailRatings &&
-        (_vm.ratings.isNotEmpty ||
-            item.communityRating != null ||
-            item.criticRating != null ||
-            item.personalRating != null);
-    final showOverview =
-        overview.isNotEmpty &&
-        (!isPerson || visibility.shows(DetailSection.biography)) &&
-        !hidesMediaDescription(
-          itemType: item.type,
-          prefs: widget.prefs,
-          isSeerr: _vm.isSeerrOnly,
-        );
-    final tagline = isPerson || !visibility.shows(DetailSection.tagline)
+    final ratings = isPerson
         ? null
-        : _buildTagline(context, item);
+        : RatingsRow.forDetailScreen(
+            item: item,
+            extraRatings: _vm.ratings,
+            prefs: widget.prefs,
+          );
+    final showOverview =
+        overview != null &&
+        (!isPerson || visibility.shows(DetailSection.biography));
+    final tagline = isPerson ? null : _buildTagline(context, item, visibility);
     final itemName = series?.name ?? item.name;
     final realItem = series ?? item;
 
@@ -1199,32 +962,24 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
             context,
             item,
             selectedSource,
-            showLogo: visibility.shows(DetailSection.logo),
+            sections: visibility,
             showVersionBadge: visibility.shows(DetailSection.versionBadge),
             realName: itemName,
             titleItem: realItem,
           ),
         const SizedBox(height: 8),
         if (!isPerson) ...[
-          _metadataRow(context, item, selectedSource),
+          modernMetadataLine(
+            context,
+            item,
+            _vm,
+            prefs: widget.prefs,
+            mediaSource: selectedSource,
+          ),
           IncompleteRecordingDetailLine(itemId: item.id),
         ],
         if (techRow != null) ...[const SizedBox(height: 8), techRow],
-        if (showRatings) ...[
-          const SizedBox(height: 8),
-          RatingsRow(
-            ratings: _vm.ratings,
-            communityRating: item.communityRating,
-            criticRating: item.criticRating,
-            personalRating: item.personalRating,
-            enableAdditionalRatings: widget.prefs.get(
-              UserPreferences.enableAdditionalRatings,
-            ),
-            enabledRatings: widget.prefs.get(UserPreferences.enabledRatings),
-            showLabels: widget.prefs.get(UserPreferences.showRatingLabels),
-            showBadges: widget.prefs.get(UserPreferences.showRatingBadges),
-          ),
-        ],
+        if (ratings != null) ...[const SizedBox(height: 8), ratings],
         if (showOverview) ...[
           const SizedBox(height: 10),
           _buildOverview(context, overview),

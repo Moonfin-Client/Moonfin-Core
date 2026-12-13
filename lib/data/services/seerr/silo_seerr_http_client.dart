@@ -684,7 +684,10 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
   Future<List<dynamic>> getLanguages() async => const [];
 
   @override
-  Future<Map<String, dynamic>> getRecentlyAdded({int take = 20}) async =>
+  Future<Map<String, dynamic>> getRecentlyAdded({
+    int take = 20,
+    int skip = 0,
+  }) async =>
       const {'results': <Object>[]};
 
   // Title detail.

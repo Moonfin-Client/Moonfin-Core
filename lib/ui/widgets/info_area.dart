@@ -13,6 +13,7 @@ import '../../preference/user_preferences.dart';
 import '../../util/overview_text.dart';
 import '../../util/platform_detection.dart';
 import '../../util/tv_ui_scale.dart';
+import 'outside_title_details.dart';
 import 'rating_display.dart';
 import 'simple_info_row.dart';
 
@@ -86,9 +87,11 @@ class InfoArea extends StatelessWidget {
           alignment: Alignment.topLeft,
           children: [...previousChildren, ?currentChild],
         ),
-        child: _InfoAreaContent(
+        child: OutsideTitleDetails(
           key: ValueKey('${item.serverId}:${item.id}'),
           item: item,
+          builder: (context, item, logoUrl) =>
+              _InfoAreaContent(item: item, logoUrl: logoUrl),
         ),
       ),
     );
@@ -98,7 +101,10 @@ class InfoArea extends StatelessWidget {
 class _InfoAreaContent extends StatefulWidget {
   final AggregatedItem item;
 
-  const _InfoAreaContent({super.key, required this.item});
+  /// An outside title's logo, which has no server image to come from.
+  final String? logoUrl;
+
+  const _InfoAreaContent({required this.item, this.logoUrl});
 
   @override
   State<_InfoAreaContent> createState() => _InfoAreaContentState();
@@ -538,7 +544,10 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
       logoItemId = item.logoImageTag != null ? item.id : null;
       logoTag = item.logoImageTag;
     }
-    final hasLogo = logoItemId != null && logoTag != null;
+    final outsideLogo = widget.logoUrl;
+    final logoUrl = logoItemId != null && logoTag != null
+        ? imageApi.getLogoImageUrl(logoItemId, maxWidth: 640, tag: logoTag)
+        : outsideLogo;
 
     return SizedBox(
       width: double.infinity,
@@ -552,20 +561,20 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
             height: box(96),
             child: Align(
               alignment: Alignment.bottomLeft,
-              child: hasLogo
+              child: logoUrl != null
                   ? ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: box(640)),
                       child: Image(
-                        image: offlineAwareImageProvider(
-                          imageApi.getLogoImageUrl(
-                            logoItemId,
-                            maxWidth: 640,
-                            tag: logoTag,
-                          ),
-                        ),
+                        image: offlineAwareImageProvider(logoUrl),
                         fit: BoxFit.contain,
                         height: box(96),
                         alignment: Alignment.bottomLeft,
+                        // An outside logo arrives late, so the title holds
+                        // its place until it's drawn.
+                        frameBuilder: logoUrl == outsideLogo
+                            ? (_, child, frame, sync) =>
+                                  frame == null && !sync ? titleText : child
+                            : null,
                         errorBuilder: (_, _, _) => titleText,
                       ),
                     )

@@ -20884,5 +20884,560 @@
     "issueCommentSharedWithTracker": "Els comentaris també s'envien al gestor d'incidències que fan servir els administradors del teu servidor.",
     "@issueCommentSharedWithTracker": {
         "description": "Under the comment box of a Silo issue whose comments are also sent to an issue tracker such as Seerr"
+    },
+    "mediaBarNewEpisode": "Nou episodi",
+    "@mediaBarNewEpisode": {
+        "description": "Media bar label on a series with a single episode that aired recently"
+    },
+    "issueStatusDismissed": "Descartada",
+    "@issueStatusDismissed": {
+        "description": "Status of a Silo issue the admins closed without a fix"
+    },
+    "issueReportCount": "{count, plural, =1{1 informe} other{{count} informes}}",
+    "@issueReportCount": {
+        "description": "On an issue card in a Silo admin's Issues tab: how many people reported it",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "withdrawIssueAction": "Retira la incidència",
+    "@withdrawIssueAction": {
+        "description": "Button that removes the viewer's own issue report from a Silo server"
+    },
+    "withdrawIssueConfirm": "Vols retirar aquesta incidència? Se suprimiran el teu informe i els teus comentaris.",
+    "@withdrawIssueConfirm": {
+        "description": "Confirmation before withdrawing the viewer's own issue report on Silo"
+    },
+    "deleteSiloIssueConfirm": "Vols suprimir aquesta incidència? Se suprimiran els seus informes i la cronologia. Qualsevol còpia al gestor d'incidències es mantindrà.",
+    "@deleteSiloIssueConfirm": {
+        "description": "Confirmation before a Silo admin deletes an issue with everyone's reports"
+    },
+    "issueActionFailed": "No s'ha pogut actualitzar aquesta incidència. Torna-ho a provar.",
+    "@issueActionFailed": {
+        "description": "Snackbar when resolving, reopening or deleting an issue fails"
+    },
+    "subtitleSyncTitle": "Sincronitza amb l'àudio",
+    "@subtitleSyncTitle": {
+        "description": "Silo subtitle sync: track picker row and panel title"
+    },
+    "subtitleSyncAction": "Sincronitza",
+    "@subtitleSyncAction": {
+        "description": "Silo subtitle sync: button that starts lining the subtitle up with the audio"
+    },
+    "subtitleSyncReset": "Restableix la temporització",
+    "@subtitleSyncReset": {
+        "description": "Silo subtitle sync: button that puts back the subtitle's original timing"
+    },
+    "subtitleSyncOriginalTiming": "Temporització original",
+    "@subtitleSyncOriginalTiming": {
+        "description": "Silo subtitle sync: the subtitle's timing was never moved"
+    },
+    "subtitleSyncHint": "El servidor escolta l'àudio i desplaça els subtítols perquè hi coincideixin. En un vídeo llarg, això pot trigar uns minuts.",
+    "@subtitleSyncHint": {
+        "description": "Silo subtitle sync: explanation under the panel title"
+    },
+    "subtitleSyncQueued": "S'està esperant el servidor",
+    "@subtitleSyncQueued": {
+        "description": "Silo subtitle sync: job is queued"
+    },
+    "subtitleSyncAnalyzing": "S'està escoltant l'àudio",
+    "@subtitleSyncAnalyzing": {
+        "description": "Silo subtitle sync: job is reading the audio"
+    },
+    "subtitleSyncMatching": "S'estan ajustant els subtítols",
+    "@subtitleSyncMatching": {
+        "description": "Silo subtitle sync: job is aligning the cues"
+    },
+    "subtitleSyncAlreadySynced": "Els subtítols ja coincideixen amb l'àudio.",
+    "@subtitleSyncAlreadySynced": {
+        "description": "Silo subtitle sync: job found nothing to change"
+    },
+    "subtitleSyncNoMatch": "Aquests subtítols no coincideixen amb l'àudio. Probablement són d'una altra versió.",
+    "@subtitleSyncNoMatch": {
+        "description": "Silo subtitle sync: job found no alignment"
+    },
+    "subtitleSyncNoAudio": "El servidor no pot llegir l'àudio d'aquest vídeo.",
+    "@subtitleSyncNoAudio": {
+        "description": "Silo subtitle sync: job failed, no readable audio"
+    },
+    "subtitleSyncUnavailable": "Ara mateix el servidor no pot sincronitzar els subtítols. Torna-ho a provar més tard.",
+    "@subtitleSyncUnavailable": {
+        "description": "Silo subtitle sync: job failed, no worker could analyze the audio"
+    },
+    "subtitleSyncChanged": "Els subtítols han canviat mentre es sincronitzaven. Torna-ho a provar.",
+    "@subtitleSyncChanged": {
+        "description": "Silo subtitle sync: job failed because the subtitle changed"
+    },
+    "subtitleSyncFailed": "No s'han pogut sincronitzar els subtítols.",
+    "@subtitleSyncFailed": {
+        "description": "Silo subtitle sync: job failed for another reason"
+    },
+    "subtitleSyncResetDone": "S'ha restaurat la temporització original.",
+    "@subtitleSyncResetDone": {
+        "description": "Silo subtitle sync: after Reset timing"
+    },
+    "subtitleSyncError": "No s'ha pogut connectar amb la sincronització de subtítols del servidor.",
+    "@subtitleSyncError": {
+        "description": "Silo subtitle sync: a request failed"
+    },
+    "subtitleSyncForbidden": "Aquest compte no pot sincronitzar subtítols.",
+    "@subtitleSyncForbidden": {
+        "description": "Silo subtitle sync: the server refused (demo account)"
+    },
+    "subtitleSyncSynced": "Sincronitzats ({offset})",
+    "@subtitleSyncSynced": {
+        "description": "Silo subtitle sync: job moved the subtitles; offset like +1200 ms",
+        "placeholders": {
+            "offset": {
+                "type": "String"
+            }
+        }
+    },
+    "subtitleSyncStillRunning": "El servidor encara està sincronitzant. La nova temporització es mostrarà la pròxima vegada que es carreguin els subtítols.",
+    "@subtitleSyncStillRunning": {
+        "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+    },
+    "appIconClassic": "Clàssic",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
+    },
+    "appIconAurora": "Aurora",
+    "@appIconAurora": {
+        "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
+    },
+    "notificationsTitle": "Notificacions",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "Biblioteca",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsNewEpisodes": "Episodis nous",
+    "@notificationsNewEpisodes": {
+        "description": "Title of the choice between notifying about every show or only shows the user watches"
+    },
+    "notificationsRecordings": "Enregistraments",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "Altres",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "quietHoursStart": "Començarà",
+    "@quietHoursStart": {
+        "description": "Label for the quiet hours start time"
+    },
+    "notificationChannelGeneral": "General",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "Incidències",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "Enregistraments",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
+    },
+    "appIcon": "Icona de l'aplicació",
+    "@appIcon": {
+        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
+    },
+    "appIconDeepSea": "Fons marí",
+    "@appIconDeepSea": {
+        "description": "Name of an app icon with the logo on dark navy blue, like the deep ocean"
+    },
+    "appIconPearl": "Perla",
+    "@appIconPearl": {
+        "description": "Name of an app icon with the logo on white, named after the gem"
+    },
+    "appIconDusk": "Capvespre",
+    "@appIconDusk": {
+        "description": "Name of an app icon with a white logo on deep purple, like the sky after sunset"
+    },
+    "appIconEmber": "Brasa",
+    "@appIconEmber": {
+        "description": "Name of an app icon with a gold to pink logo on warm black, like glowing coals"
+    },
+    "appIconLagoon": "Llacuna",
+    "@appIconLagoon": {
+        "description": "Name of an app icon with a white logo on teal and cyan, like shallow tropical water"
+    },
+    "appIconGilded": "Daurat",
+    "@appIconGilded": {
+        "description": "Name of an app icon with a gold logo on dark ink, meaning covered in gold"
+    },
+    "appIconNeon": "Neó",
+    "@appIconNeon": {
+        "description": "Name of an app icon drawing the logo as glowing pink and cyan neon tubes on black"
+    },
+    "appIconGraphite": "Grafit",
+    "@appIconGraphite": {
+        "description": "Name of an app icon with a silver logo on dark gray, named after the gray mineral"
+    },
+    "appIconBlossom": "Flor",
+    "@appIconBlossom": {
+        "description": "Name of an app icon with a white logo on peach and pink, like flower petals"
+    },
+    "appIconStarlight": "Llum d'estels",
+    "@appIconStarlight": {
+        "description": "Name of an app icon with a white logo under a navy night sky with stars"
+    },
+    "appIconAndroidCloses": "Moonfin es tancarà per canviar-ne la icona. Torna a obrir-la des de la icona nova.",
+    "@appIconAndroidCloses": {
+        "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
+    },
+    "notificationsSettingsSubtitle": "Alertes del teu servidor, hores de silenci i historial",
+    "@notificationsSettingsSubtitle": {
+        "description": "Subtitle for the Notifications settings category"
+    },
+    "notificationsSeerrLink": "Tria quines alertes de sol·licituds, incidències i biblioteques reps",
+    "@notificationsSeerrLink": {
+        "description": "Subtitle of the tile in the Seerr settings that opens the notification settings"
+    },
+    "notificationsNewEpisodesDescription": "Les pel·lícules sempre envien notificacions. Les sèries que veus són les que has marcat com a preferides o que has començat.",
+    "@notificationsNewEpisodesDescription": {
+        "description": "Description of the new episodes choice"
+    },
+    "notificationsNewEpisodesAll": "Totes les sèries",
+    "@notificationsNewEpisodesAll": {
+        "description": "Option that notifies about new episodes of every show"
+    },
+    "notificationsNewEpisodesWatching": "Només les sèries que veig",
+    "@notificationsNewEpisodesWatching": {
+        "description": "Option that notifies only about new episodes of shows the user favorited or started"
+    },
+    "notificationsRecordingsSubtitle": "Quan un enregistrament que has programat acaba o falla",
+    "@notificationsRecordingsSubtitle": {
+        "description": "Subtitle of the Live TV recording notifications toggle"
+    },
+    "quietHours": "Hores de silenci",
+    "@quietHours": {
+        "description": "Title of the quiet hours setting for notifications"
+    },
+    "quietHoursSubtitle": "Reté les notificacions del telèfon i envia un resum quan s'acaben",
+    "@quietHoursSubtitle": {
+        "description": "Subtitle of the quiet hours switch"
+    },
+    "quietHoursEnd": "Acaba",
+    "@quietHoursEnd": {
+        "description": "Label for the quiet hours end time"
+    },
+    "notificationHistory": "Historial de notificacions",
+    "@notificationHistory": {
+        "description": "Title of the screen listing past notifications"
+    },
+    "notificationHistoryUnread": "{count, plural, =0{No hi ha res sense llegir} =1{1 sense llegir} other{{count} sense llegir}}",
+    "@notificationHistoryUnread": {
+        "description": "Unread count shown on the notification history entry",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "notificationHistoryEmpty": "Encara no hi ha cap notificació",
+    "@notificationHistoryEmpty": {
+        "description": "Shown when the notification history is empty"
+    },
+    "testNotificationSent": "S'ha enviat a {count, plural, =1{1 dispositiu} other{{count} dispositius}}.",
+    "@testNotificationSent": {
+        "description": "Test notification result when the push reached devices",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationRemoved": "{count, plural, =1{1 dispositiu ja no està registrat i s'ha eliminat.} other{{count} dispositius ja no estan registrats i s'han eliminat.}}",
+    "@testNotificationRemoved": {
+        "description": "Test notification result for devices whose push registration had expired",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationUnreachable": "{count, plural, =1{No s'ha pogut contactar amb 1 dispositiu.} other{No s'ha pogut contactar amb {count} dispositius.}}",
+    "@testNotificationUnreachable": {
+        "description": "Test notification result for devices the push failed to reach",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationNoDevices": "S'ha enviat la notificació dins l'aplicació. No hi ha cap dispositiu registrat per a les notificacions push.",
+    "@testNotificationNoDevices": {
+        "description": "Test notification result when no device is registered for push"
+    },
+    "notificationChannelRequests": "Sol·licituds noves",
+    "@notificationChannelRequests": {
+        "description": "Android notification channel for new media requests"
+    },
+    "notificationChannelRequestUpdates": "Actualitzacions de sol·licituds",
+    "@notificationChannelRequestUpdates": {
+        "description": "Android notification channel for approved, declined and available requests"
+    },
+    "notificationChannelNewMedia": "Contingut nou",
+    "@notificationChannelNewMedia": {
+        "description": "Android notification channel for media added to the library"
+    },
+    "notificationChannelReminders": "Recordatoris",
+    "@notificationChannelReminders": {
+        "description": "Android notification channel for calendar reminders"
+    },
+    "notificationChannelMessages": "Missatges del servidor",
+    "@notificationChannelMessages": {
+        "description": "Android notification channel for messages from the server admin"
+    },
+    "notificationChannelWatchParty": "Watch Parties",
+    "@notificationChannelWatchParty": {
+        "description": "Android notification channel for watch party alerts"
+    },
+    "kidsModeNoPin": "No hi ha cap PIN del mode infantil en aquest dispositiu, així que el mode infantil es manté activat. Si esborres les dades de l'aplicació, es desactiva.",
+    "@kidsModeNoPin": {
+        "description": "Shown when Exit Kids Mode is picked but no PIN was ever saved on this device"
+    },
+    "kidsShowsTitle": "Les meves sèries",
+    "@kidsShowsTitle": {
+        "description": "Kids Mode Home tile and the title of its screen, which shows every allowed show as a big round picture. Written for a young child"
+    },
+    "kidsShowsSayIt": "Digues-ho",
+    "@kidsShowsSayIt": {
+        "description": "Kids Mode button that starts voice search. Written for a young child"
+    },
+    "kidsShowsSpellIt": "Lletreja-ho",
+    "@kidsShowsSpellIt": {
+        "description": "Kids Mode button that opens a big A to Z letter pad for spelling the name of a show or movie. Written for a young child"
+    },
+    "kidsShowsEmpty": "Encara no hi ha sèries aquí",
+    "@kidsShowsEmpty": {
+        "description": "Shown on the Kids Mode My Shows screen when there are no shows to show"
+    },
+    "kidsSpellPickLetter": "Tria una lletra",
+    "@kidsSpellPickLetter": {
+        "description": "Hint in the empty box above the Kids Mode letter pad, before any letter is picked. Written for a young child"
+    },
+    "kidsSpellNoMatch": "No hi ha res que es digui «{letters}»",
+    "@kidsSpellNoMatch": {
+        "description": "Shown on the Kids Mode letter pad when no show or movie matches the picked letters. {letters} is what the child spelled, like BXQ. Written for a young child",
+        "placeholders": {
+            "letters": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsSpellTryAnother": "Prova una altra lletra o tria'n un d'aquests",
+    "@kidsSpellTryAnother": {
+        "description": "Shown under the no-match line on the Kids Mode letter pad, above a few favorite shows. Written for a young child"
+    },
+    "kidsMoviesTitle": "Les meves pel·lícules",
+    "@kidsMoviesTitle": {
+        "description": "Kids Mode Home tile and the title of its screen, which shows every allowed movie as a big round picture. Written for a young child"
+    },
+    "kidsMoviesEmpty": "Encara no hi ha pel·lícules aquí",
+    "@kidsMoviesEmpty": {
+        "description": "Shown on the Kids Mode My Movies screen when there are no movies to show"
+    },
+    "kidsGamesTitle": "Els meus jocs",
+    "@kidsGamesTitle": {
+        "description": "Kids Mode Home tile and the title of its screen, which shows the retro games the child may play. Written for a young child"
+    },
+    "kidsGamesEmpty": "Encara no hi ha jocs aquí",
+    "@kidsGamesEmpty": {
+        "description": "Shown on the Kids Mode My Games screen when there are no games to show"
+    },
+    "kidsHomeGreeting": "Hola, {name}!",
+    "@kidsHomeGreeting": {
+        "description": "Greeting at the top of Kids Mode Home. {name} is the profile's name. Written for a young child",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAsk": "Demana-ho a {names}",
+    "@kidsModeAsk": {
+        "description": "Kids Mode entry that asks grown-ups to turn Kids Mode off. {names} is a list of titles like Mom or Dad. Written for a young child",
+        "placeholders": {
+            "names": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskSubtitle": "Els envia un missatge perquè desactivin el mode infantil",
+    "@kidsModeAskSubtitle": {
+        "description": "Explanation under the Ask entry in Kids Mode"
+    },
+    "kidsModeAskOr": "{first} o {last}",
+    "@kidsModeAskOr": {
+        "description": "Joins the last grown-up title onto the list in Ask Mom or Dad. {first} is one title or a comma separated list of them, {last} is the final title",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "last": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskWaiting": "S'està esperant que {names} respongui",
+    "@kidsModeAskWaiting": {
+        "description": "Shown while Kids Mode waits on a grown-up's answer. {names} is a list of titles like Mom or Dad. Written for a young child",
+        "placeholders": {
+            "names": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskYes": "{title} ha dit que sí",
+    "@kidsModeAskYes": {
+        "description": "Shown when a grown-up approves leaving Kids Mode. {title} is what the child calls them, like Mom. Written for a young child",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskNo": "{title} ha dit que ara no",
+    "@kidsModeAskNo": {
+        "description": "Shown when a grown-up denies leaving Kids Mode. {title} is what the child calls them, like Dad. Written for a young child",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskEnded": "No ha respost ningú. Ho pots tornar a demanar més tard.",
+    "@kidsModeAskEnded": {
+        "description": "Shown when an ask to leave Kids Mode ran out without an answer. Written for a young child"
+    },
+    "kidsModeAskFailed": "No s'ha pogut enviar el missatge. Torna-ho a provar.",
+    "@kidsModeAskFailed": {
+        "description": "Shown when the ask to leave Kids Mode couldn't reach the server. Written for a young child"
+    },
+    "kidsAskTitle": "{name} vol sortir del mode infantil",
+    "@kidsAskTitle": {
+        "description": "Heading on a grown-up's device when a child asks to leave Kids Mode. {name} is the child's user name",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskBody": "Si ho aproves, es desactivarà el mode infantil al dispositiu que fa servir {name}.",
+    "@kidsAskBody": {
+        "description": "Explanation on a grown-up's device under the ask to leave Kids Mode. {name} is the child's user name",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskApproved": "S'està desactivant el mode infantil per a {name}",
+    "@kidsAskApproved": {
+        "description": "Shown on a grown-up's device after approving a child's ask. {name} is the child's user name",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskDenied": "El mode infantil continua activat per a {name}",
+    "@kidsAskDenied": {
+        "description": "Shown on a grown-up's device after denying a child's ask. {name} is the child's user name",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskAlreadyAnswered": "{title} ja ha respost",
+    "@kidsAskAlreadyAnswered": {
+        "description": "Shown when another grown-up answered the ask first. {title} is what the child calls them, like Mom",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskGone": "Aquesta sol·licitud ja ha acabat",
+    "@kidsAskGone": {
+        "description": "Shown when a child's ask to leave Kids Mode expired or can't be found"
+    },
+    "kidsAskInKidsMode": "Aquest dispositiu és en mode infantil, així que un adult ha de respondre des del seu propi dispositiu.",
+    "@kidsAskInKidsMode": {
+        "description": "Shown instead of Approve and Deny when the device that opened a child's ask is itself in Kids Mode"
+    },
+    "kidsPlayerWords": "Paraules a la pantalla",
+    "@kidsPlayerWords": {
+        "description": "Switch in the Kids Mode player that turns subtitles on and off. Written for a young child"
+    },
+    "kidsPlayerAlmostDone": "Ja gairebé està!",
+    "@kidsPlayerAlmostDone": {
+        "description": "Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child"
+    },
+    "themeLayoutScreens": "Disposició de la pàgina de detalls",
+    "@themeLayoutScreens": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeLayoutMediaBar": "Disposició de la barra multimèdia",
+    "@themeLayoutMediaBar": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeScreenLayouts": "Utilitza la disposició del tema",
+    "@themeScreenLayouts": {
+        "description": "Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both"
+    },
+    "themeMediaBarLayoutSubtitle": "{themeName} organitza la barra multimèdia a la seva manera, en lloc del mode de dalt",
+    "@themeMediaBarLayoutSubtitle": {
+        "description": "Subtitle of the switch on the media bar settings that lays the media bar out the way the active theme does",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "themeScreenLayoutsSubtitle": "{themeName} organitza aquesta pàgina a la seva manera, en lloc de l'estil de dalt",
+    "@themeScreenLayoutsSubtitle": {
+        "description": "Subtitle of the switch that lays the details page out the way the active theme does",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "minimalistEpisodeDetails": "Detalls dels episodis a Minimalista",
+    "@minimalistEpisodeDetails": {
+        "description": "Setting title to show each episode's description, runtime and progress on the Minimalist details style"
+    },
+    "minimalistEpisodeDetailsSubtitle": "Mostra la descripció, la durada i el progrés de cada episodi a les targetes d'episodi de Minimalista.",
+    "@minimalistEpisodeDetailsSubtitle": {
+        "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
+    },
+    "mediaBarOverlayColor": "Color de la superposició",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "mediaBarOverlayOpacity": "Opacitat de la superposició",
+    "@mediaBarOverlayOpacity": {
+        "description": "Media bar setting for how strong the overlay color is"
+    },
+    "avatarPickerPeople": "Gent",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Ara",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }

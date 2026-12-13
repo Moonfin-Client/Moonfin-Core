@@ -14,6 +14,7 @@ import '../../util/focus/dpad_keys.dart';
 import '../../util/focus/key_event_utils.dart';
 import '../../util/overview_text.dart';
 import '../navigation/app_router.dart';
+import '../navigation/destinations.dart';
 import 'support_dialog.dart';
 import 'track_selector_dialog.dart';
 
@@ -77,6 +78,27 @@ class _ServerMessagesBody extends StatelessWidget {
       listenable: service,
       builder: (context, _) {
         final messages = service.messages;
+        final unread = service.notificationUnread;
+        final history =
+            service.notificationsSupported && service.notifications.isNotEmpty
+            ? Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _DialogTextButton(
+                    label: unread > 0
+                        ? '${l10n.notificationHistory} (${l10n.notificationHistoryUnread(unread)})'
+                        : l10n.notificationHistory,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      appRouter.push(Destinations.notifications);
+                    },
+                  ),
+                ),
+              )
+            : null;
+
+        if (messages.isEmpty && history != null) return history;
 
         if (messages.isEmpty) {
           return Padding(
@@ -94,6 +116,7 @@ class _ServerMessagesBody extends StatelessWidget {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            ?history,
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),

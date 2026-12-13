@@ -8,12 +8,14 @@ import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:server_core/server_core.dart';
 
+import '../models/notification_history_item.dart';
 import '../models/server_message.dart';
 import 'moonbase_endpoint.dart';
 import 'storage_path_service.dart';
 
 /// Holds the admin messages for the server the user is signed in to, and which
-/// ones this user has already read.
+/// ones this user has already read. Also holds the server's notification
+/// history, since both are reached from the same messages button.
 /// Messages are cached on disk so the list still opens offline, and so a message
 /// posted while the app was closed is there on the next launch. The live event
 /// only reaches clients that are running.
@@ -25,6 +27,9 @@ class ServerMessagesService extends ChangeNotifier {
   Set<String> _readIds = <String>{};
   String? _scopeKey;
   bool _supported = false;
+  bool _notificationsSupported = false;
+  List<NotificationHistoryItem> _notifications = const [];
+  int _notificationUnread = 0;
 
   ServerMessagesService(this._store, {@visibleForTesting Dio? dio})
     : _dio = dio ?? Dio() {
@@ -57,10 +62,94 @@ class ServerMessagesService extends ChangeNotifier {
       )
       .toList();
 
-  void setSupported(bool value) {
-    if (_supported == value) return;
+  /// True when the server keeps a notification history for this user.
+  bool get notificationsSupported => _notificationsSupported;
+
+  /// The history, newest first.
+  List<NotificationHistoryItem> get notifications => _notifications;
+
+  int get notificationUnread => _notificationUnread;
+
+  /// Whether the messages button has anything to open.
+  bool get hasAnything => _messages.isNotEmpty || _notifications.isNotEmpty;
+
+  /// What the messages button counts: unread messages and notifications.
+  int get badgeCount => unreadCount + _notificationUnread;
+
+  void setSupported(bool value, {bool notifications = false}) {
+    if (_supported == value && _notificationsSupported == notifications) {
+      return;
+    }
     _supported = value;
+    _notificationsSupported = notifications;
+    if (!notifications) {
+      _notifications = const [];
+      _notificationUnread = 0;
+    }
     notifyListeners();
+  }
+
+  /// Adds an alert that just came in live, ahead of the next fetch.
+  void noteNotification(NotificationHistoryItem item) {
+    if (!_notificationsSupported) return;
+    if (_notifications.any((existing) => existing.id == item.id)) return;
+    _notifications = [item, ..._notifications];
+    _notificationUnread++;
+    notifyListeners();
+  }
+
+  Future<void> refreshNotifications(MediaServerClient client) async {
+    if (!_notificationsSupported) return;
+    try {
+      final ep = await moonbaseEndpoint(client, _dio);
+      if (ep == null) return;
+      final response = await _dio.get(
+        '${ep.base}/Moonfin/Notifications/History',
+        queryParameters: {'limit': 50},
+        options: Options(headers: ep.headers),
+      );
+      final data = response.data;
+      // A sign out during the fetch already cleared the history.
+      if (data is! Map || !_notificationsSupported) return;
+      final items = data['items'] ?? data['Items'];
+      final unread = data['unreadCount'] ?? data['UnreadCount'];
+      _notifications = [
+        if (items is List)
+          for (final entry in items.whereType<Map>())
+            ?NotificationHistoryItem.fromJson(Map<String, dynamic>.from(entry)),
+      ];
+      _notificationUnread = unread is num ? unread.toInt() : 0;
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> markNotificationsRead(MediaServerClient client) async {
+    if (_notificationUnread == 0) return;
+    _notificationUnread = 0;
+    notifyListeners();
+    await _sendNotificationsCall(client, 'POST', '/History/Read');
+  }
+
+  Future<void> clearNotifications(MediaServerClient client) async {
+    _notifications = const [];
+    _notificationUnread = 0;
+    notifyListeners();
+    await _sendNotificationsCall(client, 'DELETE', '/History');
+  }
+
+  Future<void> _sendNotificationsCall(
+    MediaServerClient client,
+    String method,
+    String path,
+  ) async {
+    try {
+      final ep = await moonbaseEndpoint(client, _dio);
+      if (ep == null) return;
+      await _dio.request<void>(
+        '${ep.base}/Moonfin/Notifications$path',
+        options: Options(method: method, headers: ep.headers),
+      );
+    } catch (_) {}
   }
 
   /// Loads the cached list, then asks the server for a fresh one.
@@ -75,6 +164,8 @@ class ServerMessagesService extends ChangeNotifier {
         notifyListeners();
       }
     }
+
+    unawaited(refreshNotifications(client));
 
     if (!_supported) {
       // No plugin, or one without the messages endpoints. The cache above is all
@@ -126,6 +217,9 @@ class ServerMessagesService extends ChangeNotifier {
     _readIds = <String>{};
     _scopeKey = null;
     _supported = false;
+    _notificationsSupported = false;
+    _notifications = const [];
+    _notificationUnread = 0;
     notifyListeners();
   }
 

@@ -200,6 +200,8 @@ void main() {
 
     test('a movie has no Cast & Crew tab, a Seerr title no Extras', () {
       expect(marqueeTabsFor('Movie'), all);
+      expect(marqueeTabsFor('Season'), all);
+      expect(marqueeTabsFor('Episode'), all);
       expect(marqueeTabsFor('Movie', seerrOnly: true), [
         MarqueeTab.main,
         MarqueeTab.similar,

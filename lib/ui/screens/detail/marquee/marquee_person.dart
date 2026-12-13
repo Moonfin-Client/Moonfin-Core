@@ -4,6 +4,7 @@ import '../../../../data/viewmodels/seerr_media_detail_view_model.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../util/date_format_util.dart';
 import '../../../widgets/seerr/seerr_status_pill.dart';
+import '../person_dates.dart';
 
 // ---- Person -----------------------------------------------------------------
 
@@ -42,19 +43,11 @@ String? marqueePersonLine(
   required bool birthplace,
   DateTime? now,
 }) {
-  String format(DateTime d) => formatMediumDate(d, locale: locale);
-  final birth = person.premiereDate;
-  final death = person.endDate;
   final place = birthplace
       ? person.productionLocations.firstOrNull?.trim()
       : null;
-  final age = birth == null || death != null
-      ? null
-      : _ageAt(birth, now ?? DateTime.now());
   final parts = [
-    if (birth != null) l10n.born(format(birth)),
-    if (death != null) l10n.died(format(death)),
-    if (age != null && age > 0) l10n.age(age),
+    ...personDateParts(person, l10n, locale: locale, now: now),
     if (place != null && place.isNotEmpty) place,
   ];
   return parts.isEmpty ? null : parts.join(' · ');
@@ -69,15 +62,6 @@ String? marqueeRoleLine(AggregatedItem title) {
     if (title.productionYear case final year?) '$year',
   ];
   return parts.isEmpty ? null : parts.join(' · ');
-}
-
-int _ageAt(DateTime birth, DateTime at) {
-  var age = at.year - birth.year;
-  if (at.month < birth.month ||
-      (at.month == birth.month && at.day < birth.day)) {
-    age--;
-  }
-  return age;
 }
 
 // ---- Seerr-only titles ------------------------------------------------------

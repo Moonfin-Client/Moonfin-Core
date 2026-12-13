@@ -104,10 +104,21 @@ class MediaCard extends StatefulWidget {
     return height;
   }
 
+  /// How much taller a card grows for a [description].
+  static double descriptionHeight(BuildContext context) =>
+      2 *
+      _lineHeight(MediaQuery.textScalerOf(context), _labelBaseStyle(context));
+
   final String? title;
   final String? subtitle;
   final Widget? subtitleWidget;
+
+  /// Up to two lines under the subtitle, such as an episode's overview.
+  final String? description;
   final String? imageUrl;
+
+  /// Drawn in place of [imageUrl], for a card that paints its own artwork.
+  final Widget? art;
   final double width;
   final double aspectRatio;
   final VoidCallback? onTap;
@@ -133,10 +144,6 @@ class MediaCard extends StatefulWidget {
   final bool? externalIsFocused;
   final bool autofocus;
   final bool suppressImageFocusBorder;
-
-  /// Leaves out the theme's focus glow, unless the theme's card focus effect
-  /// asks for it.
-  final bool suppressFocusGlow;
   final Color? titleColor;
   final Color? subtitleColor;
   final bool isGenreFallback;
@@ -156,6 +163,10 @@ class MediaCard extends StatefulWidget {
 
   /// Gives the label the classic home rows' larger type and spacing.
   final bool classicHomeLabel;
+
+  /// Keeps a focused card's top edge still, so it grows down and its labels
+  /// slide down with it.
+  final bool focusGrowsDown;
 
   /// The item behind the subbed/dubbed pill. Set only for standalone items such as
   /// movies, which have no series to inherit a verdict from.
@@ -192,7 +203,9 @@ class MediaCard extends StatefulWidget {
     this.title,
     this.subtitle,
     this.subtitleWidget,
+    this.description,
     this.imageUrl,
+    this.art,
     this.width = 150,
     this.aspectRatio = 2 / 3,
     this.onTap,
@@ -218,7 +231,6 @@ class MediaCard extends StatefulWidget {
     this.externalIsFocused,
     this.autofocus = false,
     this.suppressImageFocusBorder = false,
-    this.suppressFocusGlow = false,
     this.titleColor,
     this.subtitleColor,
     this.imageOverlays = const [],
@@ -230,6 +242,7 @@ class MediaCard extends StatefulWidget {
     this.isBanner = false,
     this.showLabel = true,
     this.classicHomeLabel = false,
+    this.focusGrowsDown = false,
     this.animeMarkerItemId,
     this.posterBadgeItemId,
     this.recordingItemId,
@@ -450,6 +463,9 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
     final cardActive =
         widget.cardFocusExpansion &&
         (externallyDriven ? effectiveFocused : showFocusBorder);
+    final focusCurve = PlatformDetection.isAppleTV
+        ? Curves.easeOutCubic
+        : Curves.linear;
     final inner = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => widget.onPressStart?.call(),
@@ -469,7 +485,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
             final cardWidth = cardConstraints.maxWidth.isFinite
                 ? cardConstraints.maxWidth
                 : (widget.width.isFinite ? widget.width : 150.0);
-            return Column(
+            final card = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -478,15 +494,14 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                   child: AnimatedScale(
                     scale: cardActive ? MediaCard.focusScale : 1.0,
                     duration: navigationAnimationDuration,
-                    curve: PlatformDetection.isAppleTV
-                        ? Curves.easeOutCubic
-                        : Curves.linear,
+                    curve: focusCurve,
                     alignment: (widget.showLabel && widget.title != null) ||
                             widget.cardFocusExpansion
                         ? Alignment.bottomCenter
                         : Alignment.center,
                     child: _CardImage(
                       imageUrl: widget.imageUrl,
+                      art: widget.art,
                       title: widget.title,
                       aspectRatio: widget.aspectRatio,
                       isFavorite: widget.isFavorite,
@@ -498,7 +513,6 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                       hovered: hovered,
                       focusColor: widget.focusColor,
                       suppressFocusBorder: widget.suppressImageFocusBorder,
-                      suppressFocusGlow: widget.suppressFocusGlow,
                       isCircular: widget.itemType == 'Person',
                       itemType: widget.itemType,
                       seerrMediaType: widget.seerrMediaType,
@@ -571,8 +585,32 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                               style: subtitleStyle,
                             ),
                     ),
+                  if (widget.description != null)
+                    SizedBox(
+                      width: cardWidth,
+                      child: Text(
+                        widget.description!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: subtitleStyle,
+                      ),
+                    ),
                 ],
               ],
+            );
+            if (!widget.focusGrowsDown) return card;
+            // The artwork scales up from its bottom edge, so moving the whole
+            // card down by that growth on the same curve holds its top still.
+            final growth = cardActive
+                ? cardWidth / widget.aspectRatio * (MediaCard.focusScale - 1)
+                : 0.0;
+            return TweenAnimationBuilder<double>(
+              tween: Tween(end: growth),
+              duration: navigationAnimationDuration,
+              curve: focusCurve,
+              builder: (context, dy, child) =>
+                  Transform.translate(offset: Offset(0, dy), child: child),
+              child: card,
             );
           },
         ),
@@ -746,6 +784,7 @@ class _TvFocusParallaxState extends State<_TvFocusParallax>
 
 class _CardImage extends StatelessWidget {
   final String? imageUrl;
+  final Widget? art;
   final String? title;
   final double aspectRatio;
   final bool isFavorite;
@@ -757,7 +796,6 @@ class _CardImage extends StatelessWidget {
   final bool hovered;
   final Color? focusColor;
   final bool suppressFocusBorder;
-  final bool suppressFocusGlow;
   final bool isCircular;
   final String? itemType;
   final String? seerrMediaType;
@@ -774,6 +812,7 @@ class _CardImage extends StatelessWidget {
 
   const _CardImage({
     this.imageUrl,
+    this.art,
     this.title,
     required this.aspectRatio,
     required this.isFavorite,
@@ -785,7 +824,6 @@ class _CardImage extends StatelessWidget {
     this.hovered = false,
     this.focusColor,
     this.suppressFocusBorder = false,
-    this.suppressFocusGlow = false,
     this.isCircular = false,
     this.itemType,
     this.seerrMediaType,
@@ -820,7 +858,7 @@ class _CardImage extends StatelessWidget {
     final showGlow =
         showBorder &&
         borders.focusGlow.isNotEmpty &&
-        (!suppressFocusGlow || AppColorScheme.cardFocusGlow);
+        AppColorScheme.cardFocusGlow;
     final seerrStyle = SeerrMediaStatus.hasDot(seerrStatus)
         ? seerrBadgeStyle()
         : null;
@@ -872,7 +910,7 @@ class _CardImage extends StatelessWidget {
                   padding: (itemType == 'Network' || itemType == 'Studio')
                       ? const EdgeInsets.all(8.0)
                       : EdgeInsets.zero,
-                  child: imageUrl != null
+                  child: art ?? (imageUrl != null
                       ? Stack(
                           fit: StackFit.expand,
                           children: [
@@ -935,7 +973,7 @@ class _CardImage extends StatelessWidget {
                             ],
                           ],
                         )
-                      : _PlaceholderIcon(itemType: itemType, title: title),
+                      : _PlaceholderIcon(itemType: itemType, title: title)),
                 ),
                 if (isFavorite ||
                     _showSeerrMediaTypeBadge ||
@@ -1008,7 +1046,7 @@ class _CardImage extends StatelessWidget {
                     right: 6,
                     child: _buildWatchedIndicator(),
                   ),
-                if (playedPercentage != null && playedPercentage! > 0)
+                if (showsProgressBar(playedPercentage))
                   Positioned(
                     left: 6,
                     right: 6,
@@ -1037,9 +1075,7 @@ class _CardImage extends StatelessWidget {
                       top:
                           bannerInset +
                           (showSeerrDot || _showWatchedIndicator ? 34 : 6),
-                      bottom: playedPercentage != null && playedPercentage! > 0
-                          ? 18
-                          : 6,
+                      bottom: showsProgressBar(playedPercentage) ? 18 : 6,
                     ),
                   ),
                 ...imageOverlays,

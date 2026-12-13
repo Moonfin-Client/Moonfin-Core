@@ -424,6 +424,14 @@ class PlatformDetection {
   static bool get useDesktopUi => !_hasMobileFormFactor && !isTV;
   static bool get useMobileUi => _hasMobileFormFactor && !isTV;
 
+  /// The form factor a synced profile or a theme's scope names: `tv`,
+  /// `mobile` or `desktop`.
+  static String get formFactor => isTV
+      ? 'tv'
+      : useMobileUi
+      ? 'mobile'
+      : 'desktop';
+
   /// Offline media is available on phones, tablets, desktops in any layout,
   /// and Android TV. Other TV platforms don't provide the download backend.
   static bool get supportsOfflineDownloads =>

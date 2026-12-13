@@ -506,3 +506,101 @@ class _ShuffleContentTypePickerTileState
     }
   }
 }
+
+class _AppIconPickerTile extends StatefulWidget {
+  const _AppIconPickerTile();
+
+  @override
+  State<_AppIconPickerTile> createState() => _AppIconPickerTileState();
+}
+
+class _AppIconPickerTileState extends State<_AppIconPickerTile> {
+  AppIconVariant _current = AppIconVariant.classic;
+  bool _pickerOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      AppIconService.current().then((current) {
+        if (mounted) setState(() => _current = current);
+      }),
+    );
+  }
+
+  String _label(AppIconVariant variant, AppLocalizations l10n) =>
+      switch (variant) {
+        AppIconVariant.classic => l10n.appIconClassic,
+        AppIconVariant.deepSea => l10n.appIconDeepSea,
+        AppIconVariant.pearl => l10n.appIconPearl,
+        AppIconVariant.aurora => l10n.appIconAurora,
+        AppIconVariant.dusk => l10n.appIconDusk,
+        AppIconVariant.ember => l10n.appIconEmber,
+        AppIconVariant.lagoon => l10n.appIconLagoon,
+        AppIconVariant.gilded => l10n.appIconGilded,
+        AppIconVariant.neon => l10n.appIconNeon,
+        AppIconVariant.graphite => l10n.appIconGraphite,
+        AppIconVariant.blossom => l10n.appIconBlossom,
+        AppIconVariant.starlight => l10n.appIconStarlight,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _TvSettingsListTile(
+      leading: const Icon(Icons.apps),
+      title: Text(l10n.appIcon),
+      subtitle: Text(_label(_current, l10n)),
+      onTap: () => unawaited(_showPicker(context)),
+    );
+  }
+
+  Future<void> _showPicker(BuildContext context) async {
+    if (_pickerOpen) return;
+    _pickerOpen = true;
+    final l10n = AppLocalizations.of(context);
+    try {
+      final result = await showSettingsPicker<AppIconVariant>(
+        context,
+        title: l10n.appIcon,
+        values: AppIconVariant.values,
+        current: _current,
+        labelOf: (variant) => _label(variant, l10n),
+        leadingOf: (variant) => ClipRRect(
+          borderRadius: BorderRadius.circular(9),
+          child: Image.asset(variant.previewAsset, width: 40, height: 40),
+        ),
+      );
+      if (result == null || result == _current) return;
+      // Android closes the app when the launcher entry it was opened from is
+      // disabled, so say so first.
+      if (PlatformDetection.isAndroid) {
+        if (!mounted) return;
+        final confirmed = await showFocusRestoringDialog<bool>(
+          context: this.context,
+          builder: (dialogContext) => AlertDialog.adaptive(
+            title: Text(l10n.appIcon),
+            content: Text(l10n.appIconAndroidCloses),
+            actions: [
+              adaptiveDialogAction(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.cancel),
+              ),
+              adaptiveDialogAction(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.ok),
+              ),
+            ],
+          ),
+        );
+        if (confirmed != true) return;
+      }
+      await AppIconService.set(result);
+      if (mounted) setState(() => _current = result);
+    } on PlatformException catch (e) {
+      debugPrint('App icon change failed: $e');
+    } finally {
+      _pickerOpen = false;
+    }
+  }
+}

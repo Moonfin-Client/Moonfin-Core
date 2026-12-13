@@ -560,14 +560,14 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
     String? name;
     String? series;
     int? season;
-    int? episode;
+    String? episode;
     String? itemPage;
     String? seriesPage;
     if (item is AggregatedItem) {
       name = item.name;
       series = item.seriesName;
       season = item.parentIndexNumber;
-      episode = item.indexNumber;
+      episode = item.episodeNumberText;
       itemPage = Destinations.item(item.id, serverId: item.serverId);
       if (item.seriesId case final seriesId?) {
         seriesPage = Destinations.item(seriesId, serverId: item.serverId);
@@ -577,7 +577,13 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
       name = meta?['Name'] as String?;
       series = meta?['SeriesName'] as String?;
       season = meta?['ParentIndexNumber'] as int?;
-      episode = meta?['IndexNumber'] as int?;
+      episode = meta == null
+          ? null
+          : AggregatedItem(
+              id: '',
+              serverId: '',
+              rawData: Map<String, dynamic>.from(meta),
+            ).episodeNumberText;
       if (name == null && item is String) name = item.split('/').last;
     }
     name ??= '';

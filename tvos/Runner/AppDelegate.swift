@@ -96,6 +96,7 @@ class AppDelegate: FlutterAppDelegate {
             messenger: flutterViewController.binaryMessenger)
         sfSymbolChannel = AppleTvSfSymbolChannel(
             messenger: flutterViewController.binaryMessenger)
+        setUpAppIconChannel(messenger: flutterViewController.binaryMessenger)
         gameChannel = AppleTvGameChannel(
             messenger: flutterViewController.binaryMessenger,
             textures: flutterViewController,
@@ -125,6 +126,27 @@ class AppDelegate: FlutterAppDelegate {
         }
         nativeApplePlayerChannel?.handleGuideButton()
         return true
+    }
+
+    private func setUpAppIconChannel(messenger: FlutterBinaryMessenger) {
+        let channel = FlutterMethodChannel(name: "moonfin/app_icon", binaryMessenger: messenger)
+        channel.setMethodCallHandler { call, result in
+            switch call.method {
+            case "current":
+                result(UIApplication.shared.alternateIconName)
+            case "set":
+                UIApplication.shared.setAlternateIconName(call.arguments as? String) { error in
+                    DispatchQueue.main.async {
+                        result(error.map {
+                            FlutterError(
+                                code: "set_failed", message: $0.localizedDescription, details: nil)
+                        })
+                    }
+                }
+            default:
+                result(FlutterMethodNotImplemented)
+            }
+        }
     }
 }
 

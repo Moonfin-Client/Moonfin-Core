@@ -303,6 +303,26 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
     }
   }
 
+  private func setUpAppIconChannel(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "moonfin/app_icon", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "current":
+        result(UIApplication.shared.alternateIconName)
+      case "set":
+        UIApplication.shared.setAlternateIconName(call.arguments as? String) { error in
+          DispatchQueue.main.async {
+            result(error.map {
+              FlutterError(code: "set_failed", message: $0.localizedDescription, details: nil)
+            })
+          }
+        }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
   private func setUpWidgetChannel(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "moonfin/ios_widgets", binaryMessenger: messenger)
     let writes = DispatchQueue(label: "org.moonfin.widgets.cache")
@@ -462,6 +482,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
     setUpWidgetChannel(messenger: messenger)
     setUpBackgroundRefreshChannel(messenger: messenger)
     setUpDeviceStorageChannel(messenger: messenger)
+    setUpAppIconChannel(messenger: messenger)
 
     let storageChannel = FlutterMethodChannel(
       name: "com.moonfin/ios_storage",

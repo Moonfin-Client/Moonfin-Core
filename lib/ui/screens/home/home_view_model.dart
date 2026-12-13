@@ -36,7 +36,6 @@ import '../../../data/repositories/mdblist_repository.dart';
 import '../../../data/repositories/seerr_repository.dart';
 import '../../../data/repositories/tmdb_repository.dart';
 import '../../../data/services/plugin_sync_service.dart';
-import '../../../data/services/seerr/seerr_api_models.dart';
 import '../../../data/services/seerr/seerr_discover_sliders.dart';
 import '../../../data/utils/bounded_concurrency.dart';
 import '../../../util/calendar_days.dart';
@@ -48,16 +47,16 @@ import '../../../util/server_url.dart';
 import '../../../util/trace.dart';
 import '../../../util/home_row_server.dart';
 import '../../../preference/seerr_preferences.dart';
-import '../../../data/viewmodels/seerr_discover_view_model.dart';
-import '../../widgets/seerr/seerr_shortcuts.dart';
 import '../../../data/services/custom_external_lists_service.dart';
 import '../../../data/utils/blocked_ratings.dart';
 import '../../../util/seasonal_country.dart';
-import '../../../util/seerr_genre_art.dart';
 import '../../util/home_row_title_localizer.dart';
 import '../../navigation/app_router.dart' show PlayerRouteObserver;
+import 'external_row_sort.dart';
+import 'home_row_source.dart';
+import 'seerr_row_loader.dart';
 
-class HomeViewModel extends ChangeNotifier {
+class HomeViewModel extends ChangeNotifier implements HomeRowSource {
   /// Cards in a merged row, matching what a single library row shows.
   static const _mergedRowItemLimit = 15;
 
@@ -70,6 +69,7 @@ class HomeViewModel extends ChangeNotifier {
   final HomeRowCacheStore _cacheStore;
   final Set<String> _inFlightPagingRowIds = {};
   final Map<String, int> _rowOffsets = {};
+  late final SeerrRowLoader _seerrRows = SeerrRowLoader(_prefs);
   final Set<String> _rowsPagedThisLoad = {};
 
   /// How many items a row asks for per page, matching what RowDataSource
@@ -81,6 +81,7 @@ class HomeViewModel extends ChangeNotifier {
   final TvChannelsService _tvChannels = TvChannelsService();
 
   List<HomeRow> _rows = [];
+  @override
   List<HomeRow> get rows {
     final base = _emptySectionIds.isEmpty
         ? _rows
@@ -109,6 +110,7 @@ class HomeViewModel extends ChangeNotifier {
       row.isLoading && row.items.isEmpty && _emptySectionIds.contains(row.id);
 
   bool _isLoading = false;
+  @override
   bool get isLoading => _isLoading;
   Future<void> _loadDone = Future<void>.value();
   Future<void> _bgMerge = Future<void>.value();
@@ -214,11 +216,12 @@ class HomeViewModel extends ChangeNotifier {
     final multiServer = _prefs.get(UserPreferences.enableMultiServerLibraries);
     final merge = _prefs.effectiveMergeContinueWatchingNextUp;
     final blocked = _prefs.get(UserPreferences.blockedParentalRatings);
+    final kids = _prefs.get(UserPreferences.kidsModeEnabled);
     // Offline rows are cached separately so cached online rows never hydrate
     // an offline home (and vice versa).
     final offline = _isOffline;
     final shape = RowDataSource.fieldShapeToken;
-    return '$_serverId|$userId|$sections|$multiServer|$merge|$blocked|offline:$offline|fields:$shape';
+    return '$_serverId|$userId|$sections|$multiServer|$merge|$blocked|kids:$kids|offline:$offline|fields:$shape';
   }
 
   /// Called again when the resume and next up rows refresh on their own, or
@@ -304,6 +307,7 @@ class HomeViewModel extends ChangeNotifier {
   static bool _isTmdbSectionType(HomeSectionType type) =>
       UserPreferences.isTmdbSectionType(type);
 
+  @override
   ImageApi imageApiForServer(String serverId) {
     if (!_multiServerEnabled) return _dataSource.imageApi;
     return _multiServerRepo.getImageApiForServer(serverId);
@@ -754,10 +758,12 @@ class HomeViewModel extends ChangeNotifier {
     }
   }
 
+  @override
   bool get hasDeferredSections => _deferredSections.isNotEmpty;
 
   /// Loads the deferred sections behind [nearRows], the rows on or near the
   /// screen.
+  @override
   void loadSectionsNear(Iterable<HomeRow> nearRows) {
     final loadSection = _loadDeferredSection;
     if (loadSection == null) return;
@@ -1045,6 +1051,7 @@ class HomeViewModel extends ChangeNotifier {
     }
   }
 
+  @override
   Future<void> refresh({
     bool preserveExisting = true,
     bool newMediaBar = false,
@@ -1243,6 +1250,7 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  @override
   Future<void> loadMoreForRow(int rowIndex) async {
     final displayedRows = rows;
     if (rowIndex < 0 || rowIndex >= displayedRows.length) return;
@@ -1257,14 +1265,9 @@ class HomeViewModel extends ChangeNotifier {
     _rowsPagedThisLoad.add(row.id);
     final trace = traceStart('mf.home.pageRow');
     try {
-      final seerrType = _seerrRowTypeForId(row.id);
-      if (seerrType != null) {
-        await _loadMoreSeerrRow(rowIndex, seerrType);
-        return;
-      }
-      final slider = _seerrSliderRows[row.id];
-      if (slider != null) {
-        await _loadMoreSeerrSliderRow(rowIndex, slider);
+      if (_seerrRows.pages(row)) {
+        final paged = await _seerrRows.loadMore(row);
+        if (paged != null) _replaceRowById(paged);
         return;
       }
 
@@ -1354,7 +1357,7 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   Future<List<HomeRow>> _loadConfig(HomeSectionConfig cfg, {bool forceRefresh = false}) async {
-    if (isSeerrSliderSection(cfg)) return _loadSeerrSliderRow(cfg);
+    if (isSeerrSliderSection(cfg)) return _seerrRows.loadSliderRow(cfg);
     if (cfg.isPluginDynamic) {
       final section = cfg.pluginSection;
       if (section == null || section.isEmpty) return const [];
@@ -1849,80 +1852,20 @@ class HomeViewModel extends ChangeNotifier {
       case HomeSectionType.mediaBar:
         _mediaBarViewModel.load();
         return [];
-      case HomeSectionType.seerrShortcuts:
-        return [await _loadSeerrShortcutsRow(l10n)];
-      case HomeSectionType.seerrRecentRequests:
-        return _loadSeerrRow(
-          SeerrRowType.recentRequests,
-          l10n.recentRequests,
-          'seerr_recent_requests',
-        );
-      case HomeSectionType.seerrWatchlist:
-        return _loadSeerrRow(
-          SeerrRowType.yourWatchlist,
-          l10n.yourWatchlist,
-          'seerr_watchlist',
-        );
-      case HomeSectionType.seerrRecentlyAdded:
-        return _loadSeerrRow(
-          SeerrRowType.recentlyAdded,
-          l10n.recentlyAdded,
-          'seerr_recently_added',
-        );
-      case HomeSectionType.seerrPopularMovies:
-        return _loadSeerrRow(
-          SeerrRowType.popularMovies,
-          l10n.popularMovies,
-          'seerr_popular_movies',
-        );
-      case HomeSectionType.seerrUpcomingMovies:
-        return _loadSeerrRow(
-          SeerrRowType.upcomingMovies,
-          l10n.upcomingMovies,
-          'seerr_upcoming_movies',
-        );
-      case HomeSectionType.seerrPopularSeries:
-        return _loadSeerrRow(
-          SeerrRowType.popularSeries,
-          l10n.popularSeries,
-          'seerr_popular_series',
-        );
-      case HomeSectionType.seerrUpcomingSeries:
-        return _loadSeerrRow(
-          SeerrRowType.upcomingSeries,
-          l10n.upcomingSeries,
-          'seerr_upcoming_series',
-        );
-      case HomeSectionType.seerrTrending:
-        return _loadSeerrRow(
-          SeerrRowType.trending,
-          l10n.trending,
-          'seerr_trending',
-        );
-      case HomeSectionType.seerrMovieGenres:
-        return _loadSeerrRow(
-          SeerrRowType.movieGenres,
-          l10n.movieGenres,
-          'seerr_movie_genres',
-        );
-      case HomeSectionType.seerrStudios:
-        return _loadSeerrRow(
-          SeerrRowType.studios,
-          l10n.studios,
-          'seerr_studios',
-        );
-      case HomeSectionType.seerrSeriesGenres:
-        return _loadSeerrRow(
-          SeerrRowType.seriesGenres,
-          l10n.seriesGenres,
-          'seerr_series_genres',
-        );
-      case HomeSectionType.seerrNetworks:
-        return _loadSeerrRow(
-          SeerrRowType.networks,
-          l10n.networks,
-          'seerr_networks',
-        );
+      case HomeSectionType.seerrShortcuts ||
+          HomeSectionType.seerrRecentRequests ||
+          HomeSectionType.seerrWatchlist ||
+          HomeSectionType.seerrRecentlyAdded ||
+          HomeSectionType.seerrPopularMovies ||
+          HomeSectionType.seerrUpcomingMovies ||
+          HomeSectionType.seerrPopularSeries ||
+          HomeSectionType.seerrUpcomingSeries ||
+          HomeSectionType.seerrTrending ||
+          HomeSectionType.seerrMovieGenres ||
+          HomeSectionType.seerrStudios ||
+          HomeSectionType.seerrSeriesGenres ||
+          HomeSectionType.seerrNetworks:
+        return _seerrRows.load(section.seerrRowType!, l10n);
       case HomeSectionType.radarrCalendar:
         return _loadRadarrCalendarRow(forceRefresh: forceRefresh);
       case HomeSectionType.sonarrCalendar:
@@ -2052,18 +1995,21 @@ class HomeViewModel extends ChangeNotifier {
       await GetIt.instance<GameLibraryRegistry>().refresh();
     }
 
+    bool isGames(AggregatedLibrary lib) =>
+        isGameLibrary(lib.id, lib.collectionType, lib.name);
+
+    // In Kids Mode games are only reachable through My Games.
+    final kidsMode = _prefs.get(UserPreferences.kidsModeEnabled);
     final filteredViews = views.where((lib) {
       final collectionType = lib.collectionType.toLowerCase();
       if (collectionType == 'playlists' ||
           collectionType == 'boxsets' ||
-          collectionType == 'livetv') {
+          collectionType == 'livetv' ||
+          (kidsMode && isGames(lib))) {
         return false;
       }
       return !latestExcludes.contains(lib.id);
     }).toList();
-
-    bool isGames(AggregatedLibrary lib) =>
-        isGameLibrary(lib.id, lib.collectionType, lib.name);
 
     Future<HomeRow?> rowFor(AggregatedLibrary lib) async {
       try {
@@ -2369,7 +2315,7 @@ class HomeViewModel extends ChangeNotifier {
           isLoading: true,
         );
       case HomeSectionType.seerrShortcuts:
-        return _seerrShortcutsRow(l10n);
+        return _seerrRows.shortcutsRow(l10n);
       case HomeSectionType.seerrTrending:
         return HomeRow(
           id: 'seerr_trending',
@@ -2815,678 +2761,6 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  static const _seerrEnrichConcurrency = 5;
-  static const _seerrRowIdPrefix = 'seerr_';
-
-  /// Last page fetched per Seerr row. Seerr counts in pages where the rest of
-  /// the home rows count in items, so this can't share `_rowOffsets`.
-  final Map<String, int> _seerrRowPages = {};
-
-  /// The live slider behind each Seerr slider row, kept for paging.
-  final Map<String, SeerrDiscoverSlider> _seerrSliderRows = {};
-
-  /// A row for a slider an admin set up on Seerr's discover page. One Seerr
-  /// no longer has, or has switched off, is left off Home rather than shown
-  /// empty.
-  Future<List<HomeRow>> _loadSeerrSliderRow(HomeSectionConfig cfg) async {
-    try {
-      final repo = await GetIt.instance.getAsync<SeerrRepository>();
-      await repo.ensureInitialized();
-      if (!repo.isAvailable) return const [];
-
-      final slider = findSeerrSliderFor(cfg, await repo.getDiscoverSliders());
-      if (slider == null || !slider.isSupported) return const [];
-
-      final page = await repo.getSliderPage(slider);
-      final items = applyExternalRowSort(
-        _seerrAggregatedItems(
-          page.results,
-          null,
-          GetIt.instance<SeerrPreferences>().blockNsfw,
-        ),
-        _prefs.get(UserPreferences.seerrRowsSortBy),
-        _prefs.get(UserPreferences.seerrRowsSortOrder),
-      );
-      _seerrRowPages[cfg.stableId] = 1;
-      _seerrSliderRows[cfg.stableId] = slider;
-      return [
-        _seerrRow(
-          cfg.stableId,
-          slider.title,
-          items,
-          totalCount: page.totalPages > 1 ? items.length + 1 : items.length,
-        ),
-      ];
-    } catch (e) {
-      debugPrint('[SeerrHomeRow] Failed to load Seerr slider row: $e');
-      return const [];
-    }
-  }
-
-  /// Appends the next page of a slider row, the way [_loadMoreSeerrRow] does
-  /// for the built-in Seerr rows.
-  Future<void> _loadMoreSeerrSliderRow(
-    int rowIndex,
-    SeerrDiscoverSlider slider,
-  ) async {
-    final row = _rows[rowIndex];
-    final repo = await GetIt.instance.getAsync<SeerrRepository>();
-    await repo.ensureInitialized();
-    if (!repo.isAvailable) return;
-
-    final nextPage = (_seerrRowPages[row.id] ?? 1) + 1;
-    final page = await repo.getSliderPage(slider, page: nextPage);
-    _seerrRowPages[row.id] = nextPage;
-    _appendSeerrRowItems(
-      row,
-      page.results,
-      null,
-      exhausted: nextPage >= page.totalPages,
-    );
-  }
-
-  Future<List<HomeRow>> _loadSeerrRow(
-    SeerrRowType type,
-    String title,
-    String rowId,
-  ) async {
-    try {
-      final repo = await GetIt.instance.getAsync<SeerrRepository>();
-      final seerrPrefs = GetIt.instance<SeerrPreferences>();
-      await repo.ensureInitialized();
-      if (!repo.isAvailable) {
-        return [];
-      }
-
-      final blockNsfw = seerrPrefs.blockNsfw;
-      final limit = seerrPrefs.fetchLimit.limit;
-
-      List<SeerrDiscoverItem> rawItems = [];
-      var hasMorePages = false;
-
-      if (type == SeerrRowType.movieGenres) {
-        final genres = await repo.getGenreSliderMovies();
-        final items = [
-          for (final g in genres)
-            _seerrFilterItem(
-              id: g.id.toString(),
-              name: g.name,
-              imagePath: seerrGenreBackdropUrl(g.id, g.backdrops) ?? '',
-              type: 'Genre',
-              mediaType: 'movie',
-              filterType: 'genre',
-            ),
-        ];
-        return [
-          _seerrRow(
-            rowId,
-            title,
-            applyExternalRowSort(
-              items,
-              _prefs.get(UserPreferences.seerrRowsSortBy),
-              _prefs.get(UserPreferences.seerrRowsSortOrder),
-            ),
-          ),
-        ];
-      } else if (type == SeerrRowType.seriesGenres) {
-        final genres = await repo.getGenreSliderTv();
-        final items = [
-          for (final g in genres)
-            _seerrFilterItem(
-              id: g.id.toString(),
-              name: g.name,
-              imagePath: seerrGenreBackdropUrl(g.id, g.backdrops) ?? '',
-              type: 'Genre',
-              mediaType: 'tv',
-              filterType: 'genre',
-            ),
-        ];
-        return [
-          _seerrRow(
-            rowId,
-            title,
-            applyExternalRowSort(
-              items,
-              _prefs.get(UserPreferences.seerrRowsSortBy),
-              _prefs.get(UserPreferences.seerrRowsSortOrder),
-            ),
-          ),
-        ];
-      } else if (type == SeerrRowType.networks) {
-        final items = [
-          for (final n in SeerrDiscoverViewModel.popularNetworks)
-            _seerrFilterItem(
-              id: n.id.toString(),
-              name: n.name,
-              imagePath: n.logoPath ?? '',
-              type: 'Network',
-              mediaType: 'tv',
-              filterType: 'network',
-            ),
-        ];
-        return [
-          _seerrRow(
-            rowId,
-            title,
-            applyExternalRowSort(
-              items,
-              _prefs.get(UserPreferences.seerrRowsSortBy),
-              _prefs.get(UserPreferences.seerrRowsSortOrder),
-            ),
-          ),
-        ];
-      } else if (type == SeerrRowType.studios) {
-        final items = [
-          for (final s in SeerrDiscoverViewModel.popularStudios)
-            _seerrFilterItem(
-              id: s.id.toString(),
-              name: s.name,
-              imagePath: s.logoPath ?? '',
-              type: 'Studio',
-              mediaType: 'movie',
-              filterType: 'studio',
-            ),
-        ];
-        return [
-          _seerrRow(
-            rowId,
-            title,
-            applyExternalRowSort(
-              items,
-              _prefs.get(UserPreferences.seerrRowsSortBy),
-              _prefs.get(UserPreferences.seerrRowsSortOrder),
-            ),
-          ),
-        ];
-      } else if (type == SeerrRowType.recentRequests) {
-        final user = await repo.getCurrentUser();
-        final response = await repo.getRequests(
-          requestedBy: user.canViewAllRequests ? null : user.id,
-          limit: limit,
-        );
-        rawItems = await _enrichSeerrItems(
-          repo,
-          _seerrItemsFromRequests(response.results),
-        );
-        hasMorePages = (response.pageInfo?.pages ?? 1) > 1;
-      } else if (type == SeerrRowType.recentlyAdded) {
-        final media = await repo.getRecentlyAdded(limit: limit);
-        final mapped = media
-            .map(
-              (m) => SeerrDiscoverItem(
-                id: m.tmdbId ?? m.id,
-                title: m.title,
-                name: m.name,
-                overview: m.overview,
-                releaseDate: m.releaseDate,
-                firstAirDate: m.firstAirDate,
-                mediaType: m.mediaType,
-                posterPath: m.posterPath,
-                backdropPath: m.backdropPath,
-                mediaInfo: SeerrMediaInfo(
-                  id: m.id,
-                  tmdbId: m.tmdbId,
-                  status: m.status,
-                ),
-              ),
-            )
-            .toList();
-        rawItems = await _enrichSeerrItems(repo, mapped);
-      } else {
-        final page = await _loadSeerrPage(repo, type, page: 1, limit: limit);
-        if (page != null) {
-          rawItems = type == SeerrRowType.yourWatchlist
-              ? await _enrichSeerrItems(repo, page.results)
-              : page.results;
-          hasMorePages = page.totalPages > 1;
-        }
-      }
-
-      final items = applyExternalRowSort(
-        _seerrAggregatedItems(rawItems, type, blockNsfw),
-        _prefs.get(UserPreferences.seerrRowsSortBy),
-        _prefs.get(UserPreferences.seerrRowsSortOrder),
-      );
-      _seerrRowPages[rowId] = 1;
-
-      // Paging keys off `hasMore`, so a row with further pages has to claim a
-      // total above what it holds. The real total is no help because the
-      // filtering above drops items the count still includes.
-      return [
-        _seerrRow(
-          rowId,
-          title,
-          items,
-          totalCount: hasMorePages ? items.length + 1 : items.length,
-        ),
-      ];
-    } catch (e) {
-      debugPrint('[SeerrHomeRow] Failed to load Seerr row $type: $e');
-      return [];
-    }
-  }
-
-  /// Appends the next Seerr page to [rowIndex]. Called from [loadMoreForRow],
-  /// which owns the in-flight guard and the `hasMore` check.
-  Future<void> _loadMoreSeerrRow(int rowIndex, SeerrRowType type) async {
-    final row = _rows[rowIndex];
-    final repo = await GetIt.instance.getAsync<SeerrRepository>();
-    final seerrPrefs = GetIt.instance<SeerrPreferences>();
-    await repo.ensureInitialized();
-    if (!repo.isAvailable) return;
-
-    final limit = seerrPrefs.fetchLimit.limit;
-    final nextPage = (_seerrRowPages[row.id] ?? 1) + 1;
-
-    // Assume this is the last page until a response says otherwise, so a row
-    // without a paged endpoint stops asking rather than retrying forever.
-    var rawItems = const <SeerrDiscoverItem>[];
-    var exhausted = true;
-
-    if (type == SeerrRowType.recentRequests) {
-      final user = await repo.getCurrentUser();
-      final response = await repo.getRequests(
-        requestedBy: user.canViewAllRequests ? null : user.id,
-        limit: limit,
-        offset: (nextPage - 1) * limit,
-      );
-      rawItems = await _enrichSeerrItems(
-        repo,
-        _seerrItemsFromRequests(response.results),
-      );
-      exhausted = nextPage >= (response.pageInfo?.pages ?? nextPage);
-    } else {
-      final page = await _loadSeerrPage(
-        repo,
-        type,
-        page: nextPage,
-        limit: limit,
-      );
-      if (page != null) {
-        rawItems = type == SeerrRowType.yourWatchlist
-            ? await _enrichSeerrItems(repo, page.results)
-            : page.results;
-        exhausted = nextPage >= page.totalPages;
-      }
-    }
-
-    // Advance even when the page contributed nothing. Availability filtering can
-    // empty a whole page, and holding the pointer back would refetch that same
-    // page on every scroll instead of moving on.
-    _seerrRowPages[row.id] = nextPage;
-    _appendSeerrRowItems(row, rawItems, type, exhausted: exhausted);
-  }
-
-  /// Adds a fetched page to a Seerr row, skipping what it already shows.
-  void _appendSeerrRowItems(
-    HomeRow row,
-    List<SeerrDiscoverItem> rawItems,
-    SeerrRowType? type, {
-    required bool exhausted,
-  }) {
-    final existingKeys = row.items
-        .map((item) => '${item.rawData['SeerrMediaType'] ?? ''}:${item.id}')
-        .toSet();
-    final newItems = _seerrAggregatedItems(
-      rawItems,
-      type,
-      GetIt.instance<SeerrPreferences>().blockNsfw,
-    ).where(
-      (item) => !existingKeys.contains(
-        '${item.rawData['SeerrMediaType'] ?? ''}:${item.id}',
-      ),
-    ).toList();
-
-    // Only the new page is sorted. Sorting the whole row would move cards the
-    // viewer has already scrolled past.
-    final items = [
-      ...row.items,
-      ...applyExternalRowSort(
-        newItems,
-        _prefs.get(UserPreferences.seerrRowsSortBy),
-        _prefs.get(UserPreferences.seerrRowsSortOrder),
-      ),
-    ];
-
-    _replaceRowById(
-      row.copyWith(
-        items: items,
-        totalCount: exhausted ? items.length : items.length + 1,
-      ),
-    );
-  }
-
-  /// Row ids are the prefix followed by the type's serialized name, so deriving
-  /// the type keeps this in step as row types come and go.
-  SeerrRowType? _seerrRowTypeForId(String rowId) {
-    if (!rowId.startsWith(_seerrRowIdPrefix)) return null;
-    final name = rowId.substring(_seerrRowIdPrefix.length);
-    for (final type in SeerrRowType.values) {
-      if (type.serializedName == name) return type;
-    }
-    return null;
-  }
-
-  Future<List<SeerrDiscoverItem>> _enrichSeerrItems(
-    SeerrRepository repo,
-    List<SeerrDiscoverItem> items,
-  ) async =>
-      (await mapBounded(
-        items,
-        _seerrEnrichConcurrency,
-        (item) => _enrichSeerrItem(repo, item),
-      )).whereType<SeerrDiscoverItem>().toList();
-
-  List<SeerrDiscoverItem> _seerrItemsFromRequests(List<SeerrRequest> requests) {
-    return requests.where((r) => r.media != null).map((r) {
-      final media = r.media!;
-      return SeerrDiscoverItem(
-        id: media.tmdbId ?? media.id,
-        title: media.title ?? media.name,
-        name: media.name ?? media.title,
-        overview: media.overview,
-        releaseDate: media.releaseDate,
-        firstAirDate: media.firstAirDate,
-        mediaType: r.type,
-        posterPath: media.posterPath,
-        backdropPath: media.backdropPath,
-        mediaInfo: SeerrMediaInfo(
-          id: media.id,
-          tmdbId: media.tmdbId,
-          status: media.status,
-        ),
-      );
-    }).toList();
-  }
-
-  /// A null [type] is a discover slider row, which hides what is available
-  /// like the other discovery rows.
-  List<AggregatedItem> _seerrAggregatedItems(
-    List<SeerrDiscoverItem> rawItems,
-    SeerrRowType? type,
-    bool blockNsfw,
-  ) {
-    // The request, watchlist and recently added rows are meant to show media the
-    // user already has, so only the discovery rows hide what is available.
-    final hidesAvailable =
-        type != SeerrRowType.recentlyAdded &&
-        type != SeerrRowType.recentRequests &&
-        type != SeerrRowType.yourWatchlist;
-
-    return rawItems
-        .where((item) {
-          if (hidesAvailable && (item.isAvailable || item.isBlacklisted)) {
-            return false;
-          }
-          if (blockNsfw) {
-            if (item.adult) return false;
-            final text = '${item.displayTitle} ${item.overview ?? ''}';
-            if (SeerrDiscoverViewModel.nsfwPatterns.any(
-              (p) => p.hasMatch(text),
-            )) {
-              return false;
-            }
-          }
-          return true;
-        })
-        .map(
-          (item) => AggregatedItem(
-            id: item.id.toString(),
-            serverId: 'seerr',
-            rawData: {
-              'Name': item.displayTitle,
-              'Type': item.mediaType == 'tv' ? 'Series' : 'Movie',
-              'Overview': item.overview ?? '',
-              'PosterPath': item.posterPath ?? '',
-              'BackdropPath': item.backdropPath ?? '',
-              'ProductionYear': _extractYear(
-                item.releaseDate ?? item.firstAirDate,
-              ),
-              'SeerrMediaType': item.mediaType,
-              'SeerrStatus': item.mediaInfo?.status,
-              'CommunityRating': item.voteAverage,
-              'Popularity': item.popularity,
-            },
-          ),
-        )
-        .toList();
-  }
-
-  HomeRow _seerrRow(
-    String rowId,
-    String title,
-    List<AggregatedItem> items, {
-    int totalCount = 0,
-  }) {
-    return HomeRow(
-      id: rowId,
-      title: title,
-      rowType: HomeRowType.pluginDynamic,
-      items: items,
-      totalCount: totalCount,
-    );
-  }
-
-  /// Jump tiles with no fetch behind them, so the row renders complete on the
-  /// first frame while the artwork catches up.
-  HomeRow _seerrShortcutsRow(
-    AppLocalizations l10n, {
-    Map<SeerrShortcut, String> backdrops = const {},
-  }) => _seerrRow(
-    'seerr_shortcuts',
-    seerrBrand(l10n.seerrShortcutsRow),
-    [
-      for (final shortcut in SeerrShortcut.values)
-        AggregatedItem(
-          id: 'seerr_shortcut_${shortcut.name}',
-          serverId: 'seerr',
-          rawData: {
-            'Name': shortcut.label(l10n),
-            'Type': 'Folder',
-            'Overview': '',
-            'SeerrShortcut': shortcut.name,
-            'BackdropPath': backdrops[shortcut] ?? '',
-          },
-        ),
-    ],
-  );
-
-  /// One trending read dresses every tile. Artwork is the only thing it adds,
-  /// so a failure still leaves a usable row.
-  Future<HomeRow> _loadSeerrShortcutsRow(AppLocalizations l10n) async {
-    try {
-      final repo = await GetIt.instance.getAsync<SeerrRepository>();
-      await repo.ensureInitialized();
-      if (!repo.isAvailable) return _seerrShortcutsRow(l10n);
-
-      final page = await repo.getTrending(
-        limit: GetIt.instance<SeerrPreferences>().fetchLimit.limit,
-      );
-      final items = page.results.toList()..shuffle();
-      List<String> pathsFor(String mediaType) => [
-        for (final item in items)
-          if (item.mediaType == mediaType &&
-              (item.backdropPath?.isNotEmpty ?? false))
-            item.backdropPath!,
-      ];
-
-      return _seerrShortcutsRow(
-        l10n,
-        backdrops: pickShortcutBackdrops(
-          shortcuts: SeerrShortcut.values,
-          movieBackdrops: pathsFor('movie'),
-          tvBackdrops: pathsFor('tv'),
-        ),
-      );
-    } catch (_) {
-      return _seerrShortcutsRow(l10n);
-    }
-  }
-
-  AggregatedItem _seerrFilterItem({
-    required String id,
-    required String name,
-    required String imagePath,
-    required String type,
-    required String mediaType,
-    required String filterType,
-  }) {
-    return AggregatedItem(
-      id: id,
-      serverId: 'seerr',
-      rawData: {
-        'Name': name,
-        'Type': type,
-        'Overview': '',
-        'PosterPath': imagePath,
-        'BackdropPath': imagePath,
-        'MediaType': mediaType,
-        'FilterType': filterType,
-        'FilterName': name,
-      },
-    );
-  }
-
-  Future<SeerrDiscoverPage?> _loadSeerrPage(
-    SeerrRepository repo,
-    SeerrRowType type, {
-    required int page,
-    required int limit,
-  }) async {
-    final offset = (page - 1) * limit;
-    switch (type) {
-      case SeerrRowType.yourWatchlist:
-        return repo.getWatchlist(page: page);
-      case SeerrRowType.trending:
-        return repo.getTrending(limit: limit, offset: offset);
-      case SeerrRowType.popularMovies:
-        return repo.getTrendingMovies(limit: limit, offset: offset);
-      case SeerrRowType.popularSeries:
-        return repo.getTrendingTv(limit: limit, offset: offset);
-      case SeerrRowType.upcomingMovies:
-        return repo.getUpcomingMovies(page: page);
-      case SeerrRowType.upcomingSeries:
-        return repo.getUpcomingTv(page: page);
-      default:
-        return null;
-    }
-  }
-
-  Future<SeerrDiscoverItem> _enrichSeerrItem(
-    SeerrRepository repo,
-    SeerrDiscoverItem item,
-  ) async {
-    if (item.backdropPath != null &&
-        item.voteAverage != null &&
-        (item.releaseDate != null || item.firstAirDate != null)) {
-      return item;
-    }
-    final tmdbId = item.mediaInfo?.tmdbId ?? item.id;
-    if (tmdbId <= 0) return item;
-    try {
-      if (item.mediaType == 'tv') {
-        final details = await repo.getTvDetails(tmdbId);
-        return SeerrDiscoverItem(
-          id: item.id,
-          mediaType: item.mediaType,
-          title: item.title ?? details.title,
-          name: item.name ?? details.name,
-          originalTitle: item.originalTitle,
-          originalName: item.originalName,
-          posterPath: details.posterPath ?? item.posterPath,
-          backdropPath: details.backdropPath ?? item.backdropPath,
-          overview: details.overview ?? item.overview,
-          releaseDate: item.releaseDate ?? details.firstAirDate,
-          firstAirDate: item.firstAirDate ?? details.firstAirDate,
-          originalLanguage: item.originalLanguage,
-          genreIds: item.genreIds,
-          voteAverage: details.voteAverage ?? item.voteAverage,
-          voteCount: item.voteCount,
-          popularity: details.popularity ?? item.popularity,
-          adult: item.adult,
-          mediaInfo: item.mediaInfo,
-          character: item.character,
-          job: item.job,
-          department: item.department,
-        );
-      }
-      final details = await repo.getMovieDetails(tmdbId);
-      return SeerrDiscoverItem(
-        id: item.id,
-        mediaType: item.mediaType,
-        title: item.title ?? details.title,
-        name: item.name,
-        originalTitle: item.originalTitle,
-        originalName: item.originalName,
-        posterPath: details.posterPath ?? item.posterPath,
-        backdropPath: details.backdropPath ?? item.backdropPath,
-        overview: details.overview ?? item.overview,
-        releaseDate: item.releaseDate ?? details.releaseDate,
-        firstAirDate: item.firstAirDate ?? details.releaseDate,
-        originalLanguage: item.originalLanguage,
-        genreIds: item.genreIds,
-        voteAverage: details.voteAverage ?? item.voteAverage,
-        voteCount: item.voteCount,
-        popularity: details.popularity ?? item.popularity,
-        adult: item.adult,
-        mediaInfo: item.mediaInfo,
-        character: item.character,
-        job: item.job,
-        department: item.department,
-      );
-    } catch (_) {
-      return item;
-    }
-  }
-
-  /// [items] in the order an external row's sort settings ask for. Ties go to
-  /// the name, since a release date is often only a year and Dart's sort
-  /// isn't stable.
-  @visibleForTesting
-  static List<AggregatedItem> applyExternalRowSort(
-    List<AggregatedItem> items,
-    ExternalRowSortBy sortBy,
-    SortDirection sortOrder,
-  ) {
-    if (sortBy == ExternalRowSortBy.none || items.isEmpty) return items;
-    final sorted = List<AggregatedItem>.from(items);
-    if (sortBy == ExternalRowSortBy.shuffle) {
-      sorted.shuffle();
-      return sorted;
-    }
-    sorted.sort((a, b) {
-      int cmp = 0;
-      switch (sortBy) {
-        case ExternalRowSortBy.name:
-          cmp = a.name.toLowerCase().compareTo(b.name.toLowerCase());
-          break;
-        case ExternalRowSortBy.releaseDate:
-          final ay = a.productionYear ?? 0;
-          final by = b.productionYear ?? 0;
-          cmp = ay.compareTo(by);
-          break;
-        case ExternalRowSortBy.rating:
-          final ar = a.communityRating ?? 0.0;
-          final br = b.communityRating ?? 0.0;
-          cmp = ar.compareTo(br);
-          break;
-        case ExternalRowSortBy.popularity:
-          final ap = (a.rawData['Popularity'] as num?)?.toDouble() ?? 0.0;
-          final bp = (b.rawData['Popularity'] as num?)?.toDouble() ?? 0.0;
-          cmp = ap.compareTo(bp);
-          break;
-        case ExternalRowSortBy.none:
-        case ExternalRowSortBy.shuffle:
-          break;
-      }
-      if (cmp == 0) {
-        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-      }
-      return sortOrder == SortDirection.ascending ? cmp : -cmp;
-    });
-    return sorted;
-  }
-
   /// The cards of an IMDb or TMDB chart row: outside entries, with the titles
   /// the library has swapped for their library copies.
   Future<List<AggregatedItem>> _externalListCards(
@@ -3888,17 +3162,6 @@ class HomeViewModel extends ChangeNotifier {
 
     if (owned.isEmpty && suggestions.isEmpty) return null;
     return SeasonalRowData(holiday: holiday, owned: owned, suggestions: suggestions);
-  }
-
-  int? _extractYear(String? dateString) {
-    if (dateString == null || dateString.isEmpty) return null;
-    try {
-      final parts = dateString.split('-');
-      if (parts.isNotEmpty) {
-        return int.tryParse(parts[0]);
-      }
-    } catch (_) {}
-    return null;
   }
 
   List<AggregatedItem> _filterAndFormatRadarrItems(List<AggregatedItem> rawItems) {

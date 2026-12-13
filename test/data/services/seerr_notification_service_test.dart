@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/services/seerr_notification_service.dart';
 
 class _RecordingService extends SeerrNotificationService {
+  _RecordingService({bool background = false})
+      : super(systemDrawsPush: () => background);
+
   final shown = <String>[];
   final requestIds = <String?>[];
 
@@ -13,6 +16,7 @@ class _RecordingService extends SeerrNotificationService {
     String route, {
     String? requestId,
     bool isRequest = false,
+    String? category,
   }) {
     shown.add('$title|$body|$route');
     requestIds.add(requestId);
@@ -42,6 +46,12 @@ void main() {
       async.elapse(wait);
       expect(service.shown, hasLength(2));
     });
+  });
+
+  test('the stream copy stays quiet while the system draws the push', () {
+    final service = _RecordingService(background: true);
+    service.show('New in library', 'Dune was added', '/item/1');
+    expect(service.shown, isEmpty);
   });
 
   test('a push after its stream copy stays quiet', () {

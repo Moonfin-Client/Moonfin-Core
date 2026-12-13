@@ -214,7 +214,6 @@ class _GameLibraryScreenState extends State<GameLibraryScreen>
         final horizontalPadding = compact ? 16.0 : 48.0 * layoutScale;
         final focusColor =
             Color(_prefs.get(UserPreferences.focusColor).colorValue);
-        final edgeGlow = AppColorScheme.edgeGlow;
         final cardFocusExpansion = _prefs.get(
           UserPreferences.cardFocusExpansion,
         );
@@ -270,7 +269,6 @@ class _GameLibraryScreenState extends State<GameLibraryScreen>
               focusNode: getGridItemFocusNode(index, prefix: 'game_system'),
               focusColor: focusColor,
               cardFocusExpansion: cardFocusExpansion,
-              suppressFocusGlow: edgeGlow,
               onKeyEvent: (_, event) {
                 if (event.isActionable && event.logicalKey.isRightKey) {
                   final isLastColumn =

@@ -110,23 +110,30 @@ class PersonLinksRow extends StatelessWidget {
   /// to link.
   final EdgeInsetsGeometry padding;
 
+  /// The first link's focus, for a page that moves focus into the row.
+  final FocusNode? firstFocusNode;
+
   const PersonLinksRow({
     super.key,
     required this.item,
     this.accounts,
     this.alignment = WrapAlignment.center,
     this.padding = EdgeInsets.zero,
+    this.firstFocusNode,
   });
+
+  /// The links to draw, none on TV or with the links switched off.
+  List<PersonLink> get links =>
+      PlatformDetection.isTV ||
+          !DetailSectionVisibility.of(
+            GetIt.instance<UserPreferences>(),
+          ).shows(DetailSection.personLinks)
+      ? const []
+      : personLinksFor(item, accounts);
 
   @override
   Widget build(BuildContext context) {
-    if (PlatformDetection.isTV ||
-        !DetailSectionVisibility.of(
-          GetIt.instance<UserPreferences>(),
-        ).shows(DetailSection.personLinks)) {
-      return const SizedBox.shrink();
-    }
-    final links = personLinksFor(item, accounts);
+    final links = this.links;
     if (links.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: padding,
@@ -134,7 +141,13 @@ class PersonLinksRow extends StatelessWidget {
         alignment: alignment,
         spacing: 8,
         runSpacing: 8,
-        children: [for (final link in links) _PersonLinkButton(link: link)],
+        children: [
+          for (final (i, link) in links.indexed)
+            _PersonLinkButton(
+              link: link,
+              focusNode: i == 0 ? firstFocusNode : null,
+            ),
+        ],
       ),
     );
   }
@@ -142,8 +155,9 @@ class PersonLinksRow extends StatelessWidget {
 
 class _PersonLinkButton extends StatefulWidget {
   final PersonLink link;
+  final FocusNode? focusNode;
 
-  const _PersonLinkButton({required this.link});
+  const _PersonLinkButton({required this.link, this.focusNode});
 
   @override
   State<_PersonLinkButton> createState() => _PersonLinkButtonState();
@@ -214,6 +228,7 @@ class _PersonLinkButtonState extends State<_PersonLinkButton> {
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
+            focusNode: widget.focusNode,
             customBorder: const CircleBorder(),
             // InkWell keeps the arrow on desktop; a link shows the hand.
             mouseCursor: SystemMouseCursors.click,

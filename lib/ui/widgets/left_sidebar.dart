@@ -17,6 +17,7 @@ import '../../data/repositories/user_views_repository.dart';
 import '../../data/services/achievements_service.dart';
 import '../../data/services/library_scope_service.dart';
 import '../../data/services/plugin_sync_service.dart';
+import '../../preference/media_bar_style.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/seerr_preferences.dart';
 import '../../preference/user_preferences.dart';
@@ -55,6 +56,7 @@ import 'offline_aware_image.dart';
 import 'adaptive/sf_symbol.dart';
 import 'user_avatar_image.dart';
 import 'media_bar.dart';
+import 'mediabar/media_bar_layout.dart';
 import 'nav_styles/mosaic_nav.dart';
 import 'nav_styles/nav_back_guard.dart';
 import 'nav_styles/nav_button_style.dart';
@@ -955,12 +957,12 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
           onSelect: () => openOver(() => FriendsNavSlot.open(context)),
         ),
       if (_prefs.get(UserPreferences.showServerMessagesButton) &&
-          (messages?.messages.isNotEmpty ?? false))
+          (messages?.hasAnything ?? false))
         NavEntry(
           id: 'messages',
           label: l10n.serverMessages,
           icon: Icons.info_outline_rounded,
-          badge: messages!.unreadCount,
+          badge: messages!.badgeCount,
           onSelect: () => openOver(() => showServerMessagesDialog(context)),
         ),
       NavEntry(
@@ -1034,14 +1036,11 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   }
 
   Widget _buildMosaic(List<NavEntry> entries, AppLocalizations l10n) {
-    final mediaBarMode = UserPreferences.normalizeMediaBarMode(
-      _prefs.get(UserPreferences.mediaBarMode),
-    );
+    final style = drawnMediaBarStyle(_prefs, effective: true);
     // Only the slideshow publishes a slide, so with the bar off or a banner
     // the one kept from before would be stale.
     final featured =
-        mediaBarMode == UserPreferences.mediaBarModeOff ||
-            mediaBarMode == UserPreferences.mediaBarModeBanner
+        style == MediaBarStyle.off || style == MediaBarStyle.banner
         ? null
         : MediaBar.featuredSlide.value;
     final clockBehavior = _prefs.get(UserPreferences.clockBehavior);

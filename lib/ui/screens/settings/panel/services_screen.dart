@@ -64,6 +64,8 @@ class _ServicesScreenState extends State<_ServicesScreen> {
     );
     final seerrShown = seerrOnAnySignedInServer();
     final calendarShown = GetIt.instance<PluginSyncService>().calendarAvailable;
+    final notificationsShown = GetIt.instance<PluginSyncService>()
+        .notificationsOffered;
     return ListView(
       children: [
         adaptiveListSection(
@@ -104,6 +106,17 @@ class _ServicesScreenState extends State<_ServicesScreen> {
                 subtitle: Text(l10n.achievementBadgesSubtitle),
                 onTap: () => context.pushSettingsScreen(
                   const AchievementsScreen(),
+                ),
+              ),
+            if (notificationsShown)
+              _TvSettingsListTile(
+                autofocus:
+                    !seerrShown && !calendarShown && !achievements.available,
+                leading: const Icon(Icons.notifications),
+                title: Text(l10n.notificationsTitle),
+                subtitle: Text(l10n.notificationsSettingsSubtitle),
+                onTap: () => context.pushSettingsScreen(
+                  const NotificationSettingsScreen(),
                 ),
               ),
           ],

@@ -269,8 +269,8 @@ void main() {
     final seerrPrefs = GetIt.instance<SeerrPreferences>();
     adapter.failNotificationPosts = true;
     await seerrPrefs.setNotifyOnNewMedia(true);
-    await service.pushNotificationPrefs(client);
-    expect(seerrPrefs.notificationPrefsUnsynced, isTrue);
+    await service.pushNotificationPrefs(client, changed: {'notifyOnNewMedia'});
+    expect(seerrPrefs.dirtyNotificationPrefs, {'notifyOnNewMedia'});
 
     adapter.failNotificationPosts = false;
     adapter.notificationPrefs = {'notifyOnNewMedia': false};
@@ -278,7 +278,7 @@ void main() {
     await service.syncNotificationPrefs(client);
 
     expect(seerrPrefs.notifyOnNewMedia, isTrue);
-    expect(seerrPrefs.notificationPrefsUnsynced, isFalse);
+    expect(seerrPrefs.dirtyNotificationPrefs, isEmpty);
     expect(adapter.requests, contains('POST /Moonfin/Notifications/Prefs'));
     expect(
       adapter.requests,

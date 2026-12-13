@@ -111,11 +111,62 @@ class SeerrPreferences {
   Future<void> setNotifyOnNewMedia(bool value) =>
       _store.setBool(_userKey('notify_new_media'), value);
 
-  // Set while a change to the notification choices hasn't reached the server.
+  // Handles on the same keys, so settings tiles can bind to them.
+  Preference<bool> get notifyOnNewRequestsPref =>
+      Preference(key: _userKey('notify_new_requests'), defaultValue: true);
+  Preference<bool> get notifyOnLibraryAddedPref =>
+      Preference(key: _userKey('notify_library_added'), defaultValue: true);
+  Preference<bool> get notifyOnIssuesPref =>
+      Preference(key: _userKey('notify_issues'), defaultValue: true);
+  Preference<bool> get notifyOnNewMediaPref =>
+      Preference(key: _userKey('notify_new_media'), defaultValue: false);
+  Preference<bool> get notifyOnRecordingsPref =>
+      Preference(key: _userKey('notify_recordings'), defaultValue: true);
+  EnumPreference<NewMediaScope> get newMediaScopePref => EnumPreference(
+    key: _userKey('new_media_scope'),
+    defaultValue: NewMediaScope.all,
+    values: NewMediaScope.values,
+  );
+
+  /// Comma separated library ids, empty for every library.
+  Preference<String> get newMediaLibraryIdsPref =>
+      Preference(key: _userKey('new_media_libraries'), defaultValue: '');
+  Preference<bool> get quietHoursEnabledPref =>
+      Preference(key: _userKey('quiet_hours_enabled'), defaultValue: false);
+  Preference<String> get quietHoursStartPref =>
+      Preference(key: _userKey('quiet_hours_start'), defaultValue: '22:00');
+  Preference<String> get quietHoursEndPref =>
+      Preference(key: _userKey('quiet_hours_end'), defaultValue: '07:00');
+
+  // Set by clients before the server kept per-key choices. It means the four
+  // original choices changed and haven't reached the server.
   bool get notificationPrefsUnsynced =>
       _store.getBool(_userKey('notify_prefs_unsynced')) ?? false;
   Future<void> setNotificationPrefsUnsynced(bool value) =>
       _store.setBool(_userKey('notify_prefs_unsynced'), value);
+
+  /// Server keys of notification choices changed here that haven't reached
+  /// the server yet. Only these go up, so an admin default keeps applying to
+  /// every choice the user never touched.
+  Set<String> get dirtyNotificationPrefs => {
+    ...(_store.getString(_userKey('notify_prefs_dirty')) ?? '')
+        .split(',')
+        .where((key) => key.isNotEmpty),
+    if (notificationPrefsUnsynced) ...legacyNotificationPrefKeys,
+  };
+
+  Future<void> setDirtyNotificationPrefs(Set<String> keys) async {
+    await _store.setString(_userKey('notify_prefs_dirty'), keys.join(','));
+    if (keys.isEmpty) await setNotificationPrefsUnsynced(false);
+  }
+
+  /// The choices every Moonbase version takes.
+  static const legacyNotificationPrefKeys = {
+    'notifyOnNewRequests',
+    'notifyOnLibraryAdded',
+    'notifyOnIssues',
+    'notifyOnNewMedia',
+  };
 
   SeerrFetchLimit get fetchLimit {
     final stored = _store.getString(_userKey('fetch_limit'));
@@ -233,7 +284,9 @@ class SeerrPreferences {
       'show_in_navigation', 'show_in_toolbar', 'show_request_status',
       'requests_filter',
       'block_nsfw', 'notify_new_requests', 'notify_library_added',
-      'notify_issues', 'notify_new_media',
+      'notify_issues', 'notify_new_media', 'notify_recordings',
+      'new_media_scope', 'new_media_libraries', 'quiet_hours_enabled',
+      'quiet_hours_start', 'quiet_hours_end', 'notify_prefs_dirty',
       'fetch_limit', 'rows_config', 'home_rows_config',
       'hd_movie_profile_id', '4k_movie_profile_id',
       'hd_tv_profile_id', '4k_tv_profile_id',
@@ -247,6 +300,10 @@ class SeerrPreferences {
     }
   }
 }
+
+/// Which new episodes notify: every show, or only shows the user favorited or
+/// started. The names are the values the server reads.
+enum NewMediaScope { all, watching }
 
 /// [SeerrPreferences.brand] for widgets, which may build before the
 /// preferences are registered.

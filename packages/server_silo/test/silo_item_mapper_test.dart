@@ -386,6 +386,94 @@ void main() {
     });
   });
 
+  group('multi-episode files', () {
+    Map<String, dynamic> episode(Map<String, dynamic> extra) =>
+        siloItemToBaseItemDto({
+          'type': 'episode',
+          'content_id': 'episode-x-1-3',
+          'series_id': 'series-x',
+          'season_number': 1,
+          'episode_number': 3,
+          ...extra,
+        }, images: images)!;
+
+    test('a folded E03-E04 row carries its last episode', () {
+      final dto = episode({'episode_number_end': 4});
+      expect(dto['IndexNumber'], 3);
+      expect(dto['IndexNumberEnd'], 4);
+    });
+
+    test('a folded row is named after every episode it holds', () {
+      final dto = episode({
+        'title': 'Boxed In',
+        'episode_number_end': 4,
+        'spanned_episodes': [
+          {
+            'content_id': 'episode-x-1-4',
+            'episode_number': 4,
+            'title': 'Beekeepers',
+          },
+        ],
+      });
+      expect(dto['Name'], 'Boxed In / Beekeepers');
+    });
+
+    test('a folded row joins the overviews like Jellyfin', () {
+      final dto = episode({
+        'title': 'Boxed In',
+        'overview': 'Trapped in a box.',
+        'episode_number_end': 4,
+        'spanned_episodes': [
+          {
+            'content_id': 'episode-x-1-4',
+            'episode_number': 4,
+            'title': 'Beekeepers',
+            'overview': 'Honey from a wasps nest.',
+          },
+        ],
+      });
+      expect(dto['Overview'], 'Trapped in a box. / Honey from a wasps nest.');
+    });
+
+    test('a folded part with no title leaves the name alone', () {
+      final dto = episode({
+        'title': 'Boxed In',
+        'episode_number_end': 4,
+        'spanned_episodes': [
+          {'content_id': 'episode-x-1-4', 'episode_number': 4},
+        ],
+      });
+      expect(dto['Name'], 'Boxed In');
+    });
+
+    test("an episode's detail reads the range off its files", () {
+      final dto = episode({
+        'versions': [
+          {'id': 'v1', 'multi_episode_start': 3, 'multi_episode_end': 4},
+        ],
+      });
+      expect(dto['IndexNumberEnd'], 4);
+    });
+
+    test('a single-episode copy beside the double file keeps it single', () {
+      final dto = episode({
+        'versions': [
+          {'id': 'v1', 'multi_episode_start': 3, 'multi_episode_end': 4},
+          {'id': 'v2'},
+        ],
+      });
+      expect(dto.containsKey('IndexNumberEnd'), isFalse);
+    });
+
+    test('a single episode has no end', () {
+      expect(episode({}).containsKey('IndexNumberEnd'), isFalse);
+      expect(
+        episode({'episode_number_end': 3}).containsKey('IndexNumberEnd'),
+        isFalse,
+      );
+    });
+  });
+
   group('artwork rules for episodes', () {
     test('a series poster sent with an episode never becomes its image', () {
       final dto = siloItemToBaseItemDto({

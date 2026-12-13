@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
+import '../../util/platform_detection.dart';
 import 'user_avatar_image.dart';
 
 enum ProfileBadge { none, active, pin }
@@ -188,11 +189,18 @@ class _Badge extends StatelessWidget {
 }
 
 class ProfileStatusLine extends StatelessWidget {
-  const ProfileStatusLine(this.text, {super.key, this.icon, this.color});
+  const ProfileStatusLine(
+    this.text, {
+    super.key,
+    this.icon,
+    this.color,
+    this.maxLines = 1,
+  });
 
   final String text;
   final IconData? icon;
   final Color? color;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +221,7 @@ class ProfileStatusLine extends StatelessWidget {
           child: Text(
             text,
             style: resolved,
-            maxLines: 1,
+            maxLines: maxLines,
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -334,8 +342,6 @@ class _ProfileCarouselState extends State<ProfileCarousel> {
   FocusNode get _node => widget.focusNode ?? (_ownNode ??= FocusNode());
   bool _focused = false;
 
-  // Tracked per slot, so the camera button hides when the selection moves off
-  // the hovered avatar.
   int? _hovered;
 
   Offset _heroCenter() {
@@ -539,7 +545,6 @@ class _ProfileCarouselState extends State<ProfileCarousel> {
             _ => 0.3,
           };
     final editable = distance == 0 && _canEdit(index);
-    final shown = editable && _hovered == index;
     // A screen reader's long press has no position, so the avatar's middle
     // stands in.
     void edit(Offset position) => widget.onEditPicture?.call(
@@ -569,13 +574,13 @@ class _ProfileCarouselState extends State<ProfileCarousel> {
             cursor: SystemMouseCursors.click,
             onEnter: (_) {
               if (widget.onEditPicture != null && _hovered != index) {
-                setState(() => _hovered = index);
+                _hovered = index;
                 _syncBrowserMenu();
               }
             },
             onExit: (_) {
               if (_hovered == index) {
-                setState(() => _hovered = null);
+                _hovered = null;
                 _syncBrowserMenu();
               }
             },
@@ -598,20 +603,15 @@ class _ProfileCarouselState extends State<ProfileCarousel> {
                 clipBehavior: Clip.none,
                 children: [
                   Positioned.fill(child: avatar),
-                  if (editable)
+                  // TV has no pointer and gets its own Choose an avatar
+                  // button instead.
+                  if (editable && !PlatformDetection.isTV)
                     Positioned(
                       left: 0,
                       bottom: 0,
-                      child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 120),
-                        opacity: shown ? 1 : 0,
-                        child: IgnorePointer(
-                          ignoring: !shown,
-                          child: _EditPictureButton(
-                            label: widget.editPictureLabel,
-                            onPressed: edit,
-                          ),
-                        ),
+                      child: _EditPictureButton(
+                        label: widget.editPictureLabel,
+                        onPressed: edit,
                       ),
                     ),
                 ],
@@ -703,7 +703,7 @@ class ProfileDots extends StatelessWidget {
 
 /// The phone picker's big avatar with the name under it. A horizontal swipe
 /// moves to the previous or next profile.
-class ProfileHero extends StatefulWidget {
+class ProfileHero extends StatelessWidget {
   const ProfileHero({
     super.key,
     required this.entry,
@@ -719,83 +719,60 @@ class ProfileHero extends StatefulWidget {
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
 
-  /// Called with where to open the picture menu, from a long press on the
-  /// avatar or from the camera button a tap shows.
+  /// Called with where to open the picture menu, from a tap or long press on
+  /// the avatar or from its camera button.
   final ValueChanged<Offset>? onEditPicture;
   final String editPictureLabel;
 
-  @override
-  State<ProfileHero> createState() => _ProfileHeroState();
-}
-
-class _ProfileHeroState extends State<ProfileHero> {
-  bool _editShown = false;
-
-  @override
-  void didUpdateWidget(covariant ProfileHero oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.entry.id != widget.entry.id || !widget.entry.canEditPicture) {
-      _editShown = false;
-    }
-  }
-
   Widget _editable(Widget avatar) {
-    final onEdit = widget.onEditPicture;
-    if (onEdit == null || !widget.entry.canEditPicture) return avatar;
-    void edit(Offset position) {
-      setState(() => _editShown = false);
-      onEdit(position);
-    }
-
+    final onEdit = onEditPicture;
+    if (onEdit == null || !entry.canEditPicture) return avatar;
     return Builder(
-      builder: (context) => GestureDetector(
-        onTap: () => setState(() => _editShown = !_editShown),
-        onLongPressStart: (details) {
-          HapticFeedback.mediumImpact();
-          var position = details.globalPosition;
-          // A screen reader's long press has no position.
+      builder: (context) {
+        // A screen reader's tap or long press has no position.
+        void edit(Offset position) {
           if (position == Offset.zero) {
             final box = context.findRenderObject() as RenderBox?;
             if (box != null) {
               position = box.localToGlobal(box.size.center(Offset.zero));
             }
           }
-          edit(position);
-        },
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            avatar,
-            Positioned(
-              left: 0,
-              bottom: 0,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 120),
-                opacity: _editShown ? 1 : 0,
-                child: IgnorePointer(
-                  ignoring: !_editShown,
-                  child: _EditPictureButton(
-                    label: widget.editPictureLabel,
-                    onPressed: edit,
-                  ),
+          onEdit(position);
+        }
+
+        return GestureDetector(
+          onTapUp: (details) => edit(details.globalPosition),
+          onLongPressStart: (details) {
+            HapticFeedback.mediumImpact();
+            edit(details.globalPosition);
+          },
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              avatar,
+              Positioned(
+                left: 0,
+                bottom: 0,
+                child: _EditPictureButton(
+                  label: editPictureLabel,
+                  onPressed: edit,
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final entry = widget.entry;
-    final subtitle = widget.subtitle;
+    final subtitle = this.subtitle;
     final onSurface = AppColorScheme.onSurface;
     return _SwipeDetector(
       behavior: HitTestBehavior.opaque,
-      onPrevious: widget.onPrevious,
-      onNext: widget.onNext,
+      onPrevious: onPrevious,
+      onNext: onNext,
       // Full width, so a swipe that starts beside the avatar still counts.
       child: SizedBox(
         width: double.infinity,

@@ -72,4 +72,37 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     expect(tester.getRect(find.byType(OfflineAwareImage)), settled);
   });
+
+  testWidgets('a long slideshow keeps its bars on a phone screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AyaMediaBar(
+            items: [
+              for (var i = 0; i < 30; i++)
+                MediaBarSlideItem(
+                  itemId: '$i',
+                  serverId: 'server',
+                  title: '$i',
+                ),
+            ],
+            activeIndex: 0,
+            height: 300,
+            padding: EdgeInsets.zero,
+            focusExpansionEnabled: false,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final bars = tester.getRect(find.byType(MediaBarIndicatorBars));
+    expect(bars.left, greaterThanOrEqualTo(0));
+    expect(bars.right, lessThanOrEqualTo(390));
+  });
 }

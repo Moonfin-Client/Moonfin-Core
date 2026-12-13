@@ -235,10 +235,11 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   Timer? _seekCommitTimer;
   DateTime? _scrubHoldStart;
 
-  /// Whether the controls row carries the rewind buttons. The stream reports
-  /// its window a little after it starts, so this follows the position.
+  /// Whether the controls row carries the rewind buttons. It's checked on a
+  /// timer because the window keeps growing while paused, when no position
+  /// updates come in.
   bool _canRewind = false;
-  StreamSubscription<Duration>? _rewindWindowSub;
+  Timer? _rewindWindowTimer;
 
   // Index of the currently focused OSD control within _osdFocusOrder. Tracked
   // explicitly so arrow navigation never depends on FocusManager.primaryFocus
@@ -301,11 +302,9 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _tvSkipForwardFocus.addListener(_onControlFocusChanged);
     _tvJumpToLiveFocus.addListener(_onControlFocusChanged);
     _canRewind = _rewindWindow != null;
-    _rewindWindowSub = _state.positionStream.listen((_) {
+    _rewindWindowTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       final canRewind = _rewindWindow != null;
-      if (mounted && canRewind != _canRewind) {
-        setState(() => _canRewind = canRewind);
-      }
+      if (canRewind != _canRewind) setState(() => _canRewind = canRewind);
     });
     _playCurrentChannel();
     _scheduleHide();
@@ -337,7 +336,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _carouselPrewarm?.dispose();
     _hideTimer?.cancel();
     _seekCommitTimer?.cancel();
-    _rewindWindowSub?.cancel();
+    _rewindWindowTimer?.cancel();
     _programRefreshTimer?.cancel();
     _backendSub?.cancel();
     _liveFailureSub?.cancel();

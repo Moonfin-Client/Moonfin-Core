@@ -18,6 +18,7 @@ import '../../../../preference/home_rows.dart';
 import '../../../../preference/home_section_config.dart';
 import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
+import '../../../../util/item_watch_state.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../util/tv_ui_scale.dart';
 import '../../../util/home_row_title_localizer.dart';
@@ -626,7 +627,9 @@ bool Function(HomeRow row)? _rowShowing(
         HomeViewModel.sectionConfigForRow(row, configs)?.stableId == id;
   }
   final bool Function(AggregatedItem item)? shows = switch (key) {
-    'pref_hide_home_watch_progress' => (i) => (i.playedPercentage ?? 0) > 0,
+    'pref_hide_home_watch_progress' => (i) => showsProgressBar(
+      i.playedPercentage,
+    ),
     'pref_hide_home_unwatched_count' => (i) => (i.unplayedItemCount ?? 0) > 0,
     'pref_watched_indicator_behavior' =>
       (i) => i.isPlayed || (i.unplayedItemCount ?? 0) > 0,
@@ -1092,7 +1095,12 @@ class _HomeFrame {
     return tallest == 0 ? posterSize.portraitHeight * platformScale : tallest;
   }();
 
-  double headroom(HomeRow row) => cardExpansion && !phone
+  /// The room Home keeps under [row]'s cards for a focused one to grow into.
+  double headroom(HomeRow row) =>
+      cardExpansion &&
+          !phone &&
+          !isSquareRow(row) &&
+          !rowLook(row).modernSpacing
       ? maxImageHeight(row) * (MediaCard.focusScale - 1)
       : 0.0;
 
@@ -1374,7 +1382,6 @@ class _Row extends StatelessWidget {
     final modern = frame.isModern(row);
     final carousel = frame.isCarousel(row) && row.items.isNotEmpty;
     final rowPadding = _rowPadding(frame);
-    final topPadding = rowPadding + frame.headroom(row);
     final spacing = frame.spacing(row);
     final cards = <Widget>[];
     final leading = _leading(frame, row);
@@ -1449,9 +1456,9 @@ class _Row extends StatelessWidget {
             child: Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
                 leading,
-                topPadding,
-                0,
                 rowPadding,
+                0,
+                rowPadding + frame.headroom(row),
               ),
               child: OverflowBox(
                 alignment: AlignmentDirectional.topStart,
@@ -1502,6 +1509,7 @@ class _Row extends StatelessWidget {
       aspectRatio: image.aspectRatio,
       isBanner: image.aspectRatio == kBannerAspectRatio,
       classicHomeLabel: !modern,
+      focusGrowsDown: true,
       showLabel: !carousel && !_namedOnCard(row),
       isFavorite: item.isFavorite,
       isPlayed: item.isPlayed,
@@ -1524,9 +1532,9 @@ class _Row extends StatelessWidget {
       focusColor: Color(
         previewValue(context, UserPreferences.focusColor).colorValue,
       ),
-      cardFocusExpansion: modern ? false : frame.cardExpansion,
+      cardFocusExpansion:
+          frame.cardExpansion && !frame.rowLook(row).modernSpacing,
       externalIsFocused: isFocused,
-      suppressFocusGlow: ThemeRegistry.active.borders.focusGlow.isNotEmpty,
     );
     // A focused title too long for its card scrolls on Home. Here it would
     // scroll for as long as the setting has focus, redrawing the preview

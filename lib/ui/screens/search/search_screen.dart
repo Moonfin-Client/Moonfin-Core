@@ -30,6 +30,7 @@ import '../../navigation/route_lifecycle_observer.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/game_library.dart';
+import '../../../util/item_watch_state.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
@@ -57,12 +58,16 @@ class SearchScreen extends StatefulWidget {
   /// when it has request results.
   final bool preferRequests;
 
+  /// Starts listening as soon as the screen opens, for Kids Mode's Say it.
+  final bool startVoice;
+
   const SearchScreen({
     super.key,
     this.initialQuery,
     this.scopedLibraryId,
     this.remoteSearch,
     this.preferRequests = false,
+    this.startVoice = false,
   });
 
   @override
@@ -151,6 +156,12 @@ class _SearchScreenState extends State<SearchScreen>
     _searchFocus.addListener(_onFocusChanged);
     _searchInputFocus.addListener(_onFocusChanged);
     _voiceController.addListener(_onVoiceControllerChanged);
+
+    if (widget.startVoice) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _toggleVoiceSearch();
+      });
+    }
 
     if (widget.remoteSearch != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1100,7 +1111,11 @@ class _SearchScreenState extends State<SearchScreen>
       ),
     );
 
-    return RequestInitialFocus(targetNode: _fieldNode, child: scaffold);
+    // Listening from the start lands on the mic, so no keyboard comes up.
+    return RequestInitialFocus(
+      targetNode: widget.startVoice ? _voiceFocus : _fieldNode,
+      child: scaffold,
+    );
   }
 
   Widget _buildBody() {
@@ -1673,7 +1688,7 @@ class _SearchScreenState extends State<SearchScreen>
           Positioned(
             left: 6,
             right: 6,
-            bottom: (item.playedPercentage ?? 0) > 0 ? 16 : 6,
+            bottom: showsProgressBar(item.playedPercentage) ? 16 : 6,
             child: Align(
               alignment: Alignment.bottomLeft,
               child: _ServerBadge(name: serverName),

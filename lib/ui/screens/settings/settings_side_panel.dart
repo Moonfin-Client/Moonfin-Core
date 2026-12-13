@@ -19,9 +19,11 @@ import '../../../data/repositories/poster_badge_repository.dart';
 import '../../../data/services/achievements_service.dart';
 import '../../../data/services/auto_download_service.dart';
 import '../../../data/services/moonbase_endpoint.dart';
+import '../../../data/services/kids_ask.dart';
 import '../../../data/services/plugin_sync_service.dart';
 import '../../../data/services/custom_external_lists_service.dart';
 import '../../../data/services/topshelf_service.dart';
+import '../../../data/services/app_icon_service.dart';
 import '../../../data/models/media_segment.dart';
 import '../../../data/utils/media_segment_actions.dart';
 import '../../../data/repositories/seerr_repository.dart';
@@ -51,6 +53,7 @@ import '../../../util/pin_code_util.dart';
 import '../../../util/personal_rating_intervals.dart';
 import '../../../util/signed_in_server_features.dart';
 import '../../widgets/pin_entry_dialog.dart';
+import '../../widgets/kids_ask_dialog.dart';
 import '../../widgets/app_update_dialog.dart';
 
 import '../../../auth/store/authentication_preferences.dart';
@@ -114,6 +117,7 @@ import 'downloaded_games_screen.dart';
 import 'library_order_screen.dart';
 import 'library_settings_screen.dart';
 import 'media_bar_settings_screen.dart';
+import 'notification_settings_screen.dart';
 import 'screensaver_settings_screen.dart';
 import 'parental_settings_screen.dart';
 import 'pin_code_settings_screen.dart';
@@ -126,6 +130,7 @@ import 'subtitle_settings_screen.dart';
 import '../../../preference/detail_metadata_layout.dart';
 import '../../../preference/detail_section_layout.dart';
 import '../detail/detail_buttons.dart';
+import '../detail/layout/detail_layout.dart';
 import '../detail/playlist_sort_filter_bar.dart';
 import '../playback/osd_buttons.dart';
 import '../watch_party/watch_together_route.dart';
@@ -181,12 +186,13 @@ bool get _showThemeEditorEntry =>
     PlatformDetection.isWeb && webRuntimeConfig.pluginMode;
 
 /// Whether Integrations has anything to show: Seerr, which a signed-in server
-/// with the Moonfin plugin could offer, or the calendar and achievements,
-/// which the active server's plugin answered for.
+/// with the Moonfin plugin could offer, or the calendar, notifications and
+/// achievements, which the active server's plugin answered for.
 bool get _integrationsOffered =>
     seerrOnAnySignedInServer() ||
     (GetIt.instance.isRegistered<PluginSyncService>() &&
-        GetIt.instance<PluginSyncService>().calendarAvailable) ||
+        (GetIt.instance<PluginSyncService>().calendarAvailable ||
+            GetIt.instance<PluginSyncService>().notificationsOffered)) ||
     (GetIt.instance.isRegistered<AchievementsService>() &&
         GetIt.instance<AchievementsService>().available);
 
@@ -320,26 +326,68 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
   /// Turns Kids Mode off once the PIN checks out. The PIN is the whole
   /// boundary, so a missing one leaves the mode on rather than opening it up.
   Future<void> _exitKidsMode(BuildContext context) async {
-    final prefs = GetIt.instance<UserPreferences>();
     final userId = GetIt.instance<SessionRepository>().activeUserId ?? '';
     final pin = PinCodeUtil.kidsMode(GetIt.instance<PreferenceStore>(), userId);
 
-    if (pin.isPinEnabled) {
-      final verified = await PinEntryDialog.show(
-        context,
-        mode: PinEntryMode.verify,
-        onVerify: pin.verifyPin,
-        onFailedAttempt: pin.registerFailedAttempt,
-        lockoutRemaining: () => pin.lockoutRemaining,
+    if (!pin.isPinEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).kidsModeNoPin)),
       );
-      if (!verified) return;
+      return;
     }
+    final verified = await PinEntryDialog.show(
+      context,
+      mode: PinEntryMode.verify,
+      onVerify: pin.verifyPin,
+      onFailedAttempt: pin.registerFailedAttempt,
+      lockoutRemaining: () => pin.lockoutRemaining,
+    );
+    if (!verified) return;
+    await _turnOffKidsMode(pin);
+  }
 
-    await prefs.set(UserPreferences.kidsModeEnabled, false);
+  Future<void> _turnOffKidsMode(PinCodeUtil pin) async {
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.kidsModeEnabled,
+      false,
+    );
     // The PIN belonged to this stretch of the mode. Clearing it means the next
     // time Kids Mode goes on, someone picks a code for it rather than a
     // forgotten one still quietly being the way out.
     await pin.removePin();
+  }
+
+  /// The grown-ups a child can ask, on a server that can notify them.
+  List<String> _kidsAskTitles() {
+    final getIt = GetIt.instance;
+    if (!getIt.isRegistered<PluginSyncService>() ||
+        !getIt<PluginSyncService>().notificationCenter) {
+      return const [];
+    }
+    return kidsGrownUpTitles(
+      getIt<UserPreferences>().get(UserPreferences.kidsModeGrownUps),
+    );
+  }
+
+  Future<void> _askGrownUps(BuildContext context, List<String> titles) async {
+    final getIt = GetIt.instance;
+    final approvedBy = await KidsAskDialog.show(
+      context,
+      api: KidsAskApi(getIt<MediaServerClient>()),
+      profile: getIt<PluginSyncService>().syncProfile,
+      titles: titles,
+    );
+    if (approvedBy == null) return;
+    final userId = getIt<SessionRepository>().activeUserId ?? '';
+    await _turnOffKidsMode(
+      PinCodeUtil.kidsMode(getIt<PreferenceStore>(), userId),
+    );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).kidsModeAskYes(approvedBy)),
+      ),
+    );
   }
 
   void _closeSettingsPanel() {
@@ -560,6 +608,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     // Kids Mode leaves one entry standing. Hiding settings outright would
     // leave no way back, and a hidden gesture is worse than an obvious tile.
     if (kidsMode) {
+      final askTitles = _kidsAskTitles();
       return [
         _SettingsCategory(
           l10n.kidsMode,
@@ -567,6 +616,13 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
           () => _SettingsEntryListScreen(
             title: l10n.kidsMode,
             entries: [
+              if (askTitles.isNotEmpty)
+                _PanelEntry(
+                  icon: Icons.front_hand_outlined,
+                  title: l10n.kidsModeAsk(kidsGrownUpNames(askTitles, l10n)),
+                  subtitle: l10n.kidsModeAskSubtitle,
+                  onTap: () => unawaited(_askGrownUps(context, askTitles)),
+                ),
               _PanelEntry(
                 icon: Icons.lock_open,
                 title: l10n.kidsModeExit,
@@ -630,8 +686,6 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
           () => const DownloadSettingsScreen(),
           preview: false,
         ),
-      // Seerr and achievements both come from the Moonfin plugin. With
-      // neither on offer (only Silo signed in) the screen would be empty.
       if (_integrationsOffered)
         _SettingsCategory(
           l10n.integrations,

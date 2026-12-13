@@ -75,6 +75,9 @@ class Destinations {
   static const watchParty = '/watch-party';
   static const search = '/search';
 
+  /// Voice search, for when My Shows stands in for search in Kids Mode.
+  static const searchVoice = '/search?typing=1&voice=1';
+
   // Browsing
   static const libraryBrowse = '/library/:libraryId';
   static const allGenres = '/genres';
@@ -83,6 +86,14 @@ class Destinations {
   /// Opens the user's calendar style. The month grid sits under it.
   static const calendar = '/calendar';
   static const calendarMonth = '/calendar/month';
+
+  /// The notification history. A quiet hours summary push opens it.
+  static const notifications = '/notifications';
+  static const kidsAsk = '/kids-ask/:id';
+
+  static const kidsShows = '/kids/shows';
+  static const kidsMovies = '/kids/movies';
+  static const kidsGames = '/kids/games';
 
   static const folderBrowse = '/folder/:folderId';
   static const collectionBrowse = '/collection/:collectionId';
@@ -207,11 +218,13 @@ class Destinations {
   /// DisplaySpecialsWithinSeasons is listed under a regular season while still
   /// living in Specials. Carrying it keeps the episode list and the play queue
   /// on the season that was on screen. [full] opens the full page where Quick
-  /// Look would open its drawer.
+  /// Look would open its drawer. [fromStart] has [autoPlay] skip the resume
+  /// point.
   static String item(
     String itemId, {
     String? serverId,
     bool autoPlay = false,
+    bool fromStart = false,
     String? seasonContext,
     bool full = false,
     String? libraryId,
@@ -222,6 +235,7 @@ class Destinations {
     final params = <String>[
       if (serverId != null) 'serverId=$serverId',
       if (autoPlay) 'autoPlay=true',
+      if (autoPlay && fromStart) 'fromStart=true',
       if (seasonContext != null && seasonContext.isNotEmpty)
         'seasonContext=${Uri.encodeQueryComponent(seasonContext)}',
       if (full) 'full=true',

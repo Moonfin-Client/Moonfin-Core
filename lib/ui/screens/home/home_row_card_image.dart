@@ -11,6 +11,7 @@ import '../../../util/platform_detection.dart';
 import '../../../util/tmdb_thumb.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/modern_row.dart';
+import '../../widgets/seerr/seerr_image_urls.dart';
 import 'home_row_look.dart';
 
 /// The artwork a home row card paints and the size it paints it at.
@@ -64,11 +65,10 @@ String? carouselBackdropUrl(AggregatedItem item, ImageApi imageApi) {
 
 /// A TMDB image at [width] for a stored Seerr path, which may already be a
 /// full url.
-String? seerrTmdbImageUrl(String? path, int width) {
-  if (path == null || path.isEmpty) return null;
-  if (path.startsWith('http')) return path;
-  return 'https://image.tmdb.org/t/p/w$width$path';
-}
+String? seerrTmdbImageUrl(String? path, int width) =>
+    path == null || path.isEmpty
+    ? null
+    : seerrImageUrl('https://image.tmdb.org/t/p/w$width', path);
 
 /// [seerrThumbUrl] for a Seerr item. A numeric item id counts as its TMDB id.
 String? seerrItemThumbUrl(AggregatedItem item) => seerrThumbUrl(
@@ -180,11 +180,14 @@ ImageType homeRowImageTypeForRow(
     return ImageType.poster;
   }
 
+  final rows = homeRowsSettingsFor(row, settings ?? prefs.homeRowsSettings);
   final section = homeRowSection(row, prefs);
   if (section == null) {
-    return ImageType.poster;
+    return row.followsAllRows
+        ? rows.allImageType ?? ImageType.poster
+        : ImageType.poster;
   }
-  return (settings ?? prefs.homeRowsSettings).imageTypeFor(section);
+  return rows.imageTypeFor(section);
 }
 
 bool _isLatestMusicRow(HomeRow row) {

@@ -15,6 +15,7 @@ import 'package:server_silo/server_silo.dart';
 import '../../auth/services/silo_token_storage.dart';
 import '../../auth/store/authentication_store.dart';
 import '../../data/repositories/seerr_repository.dart';
+import '../models/notification_history_item.dart';
 import 'seerr/seerr_discover_sliders.dart';
 import 'incomplete_recordings_service.dart';
 import 'recording_owners_service.dart';
@@ -212,6 +213,24 @@ class PluginSyncService extends ChangeNotifier {
   /// phone. Older plugins leave the flag out and all of them could push.
   bool _pushSupported = false;
   bool get pushSupported => _pluginAvailable && _pushSupported;
+
+  /// Whether the plugin keeps the newer notification choices, quiet hours and
+  /// a notification history. Older plugins and Silo don't.
+  bool _notificationCenter = false;
+  bool get notificationCenter => _pluginAvailable && _notificationCenter;
+
+  /// Whether Moonbase serves the avatar pack at `/Moonfin/Avatars`. Older
+  /// plugins and Moonbase for Plex leave the flag out.
+  bool _avatarsSupported = false;
+  bool get avatarsSupported => _pluginAvailable && _avatarsSupported;
+
+  /// Whether the Notifications screen does anything here. Older Jellyfin and
+  /// Emby plugins still take the original switches, but on Plex and Silo only
+  /// a Moonbase with the notification center does.
+  bool get notificationsOffered =>
+      notificationCenter ||
+      (_pluginAvailable &&
+          activeServerSupports((f) => f.supportsFullMoonfinPlugin));
   String? _activeThemeCacheServerId;
 
   final _seerrNotifications =
@@ -358,6 +377,8 @@ class PluginSyncService extends ChangeNotifier {
     _arrQueueAvailable = false;
     _clientLogSupported = false;
     _pushSupported = false;
+    _notificationCenter = false;
+    _avatarsSupported = false;
     if (!keepIncompleteRecordings) _incompleteRecordings?.setSupported(false);
     if (!keepIncompleteRecordings) _recordingOwners?.setSupported(false);
     _activeThemeCacheServerId = null;
@@ -479,12 +500,16 @@ class PluginSyncService extends ChangeNotifier {
       _calendarDaysAhead = _readCount(pingResult, 'calendarDaysAhead') ?? 90;
       _calendarReminders = _readBool(pingResult, 'calendarReminders') ?? false;
       _arrQueueAvailable = _readBool(pingResult, 'arrQueueAvailable') ?? false;
+      _clientLogSupported = _readBool(pingResult, 'clientLogSupported') ?? false;
+      _pushSupported = _readBool(pingResult, 'pushSupported') ?? true;
+      _notificationCenter =
+          _readBool(pingResult, 'notificationCenter') ?? false;
+      _avatarsSupported = _readBool(pingResult, 'avatarsSupported') ?? false;
       // Older plugins leave this out, which reads as false and hides the button.
       _messages?.setSupported(
         _readBool(pingResult, 'messagesSupported') ?? false,
+        notifications: _notificationCenter,
       );
-      _clientLogSupported = _readBool(pingResult, 'clientLogSupported') ?? false;
-      _pushSupported = _readBool(pingResult, 'pushSupported') ?? true;
       // The Emby port and older plugins leave this out, which hides the feature.
       _incompleteRecordings?.setSupported(
         _readBool(pingResult, 'incompleteRecordingsSupported') ?? false,
@@ -537,11 +562,7 @@ class PluginSyncService extends ChangeNotifier {
     return status == _PluginAvailabilityStatus.available;
   }
 
-  String get _profileName {
-    if (PlatformDetection.isTV) return 'tv';
-    if (PlatformDetection.useMobileUi) return 'mobile';
-    return 'desktop';
-  }
+  String get _profileName => PlatformDetection.formFactor;
 
   String get currentDeviceProfile => _profileName;
 
@@ -822,17 +843,32 @@ class PluginSyncService extends ChangeNotifier {
       final route = _eventValue(parsed, 'route');
       final kind = _eventValue(parsed, 'kind');
       final requestIdRaw = _eventValue(parsed, 'requestId');
-      // A summary of several library additions has no single page to open,
-      // so an empty route still comes through.
-      _seerrNotifications.add(
-        SeerrNotificationEvent(
-          title: title is String ? title : '',
-          body: body is String ? body : '',
-          route: route is String ? route.trim() : '',
-          requestId: requestIdRaw is String ? requestIdRaw : null,
-          isRequest: kind == 'request',
-        ),
+      final category = _eventValue(parsed, 'category');
+      final id = _eventValue(parsed, 'id');
+      final event = SeerrNotificationEvent(
+        title: title is String ? title : '',
+        body: body is String ? body : '',
+        // A summary of several library additions has no single page to open,
+        // so an empty route still comes through.
+        route: route is String ? route.trim() : '',
+        requestId: requestIdRaw is String ? requestIdRaw : null,
+        isRequest: kind == 'request',
+        category: category is String ? category : null,
       );
+      // Only a plugin that keeps a history gives the alert an id.
+      if (id is String && id.isNotEmpty) {
+        _messages?.noteNotification(
+          NotificationHistoryItem(
+            id: id,
+            category: event.category ?? '',
+            title: event.title,
+            body: event.body,
+            route: event.route,
+            createdAt: DateTime.now(),
+          ),
+        );
+      }
+      _seerrNotifications.add(event);
       return;
     }
 
@@ -1076,12 +1112,19 @@ class PluginSyncService extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> pushNotificationPrefs(MediaServerClient client) async {
+  /// Sends the notification choices named in [changed], plus any earlier
+  /// change that never reached the server.
+  Future<void> pushNotificationPrefs(
+    MediaServerClient client, {
+    Set<String> changed = const {},
+  }) async {
     if (PreviewMode.active) return;
     // Cleared once the server has them, so a change that never got there goes
     // up at the next sign-in instead of being replaced by the server's copy.
-    await _seerrPrefs.setNotificationPrefsUnsynced(true);
-    if (!_pluginAvailable || !serverHasMoonfinPlugin(client)) {
+    final dirty = {..._seerrPrefs.dirtyNotificationPrefs, ...changed};
+    await _seerrPrefs.setDirtyNotificationPrefs(dirty);
+    if (!_pluginAvailable ||
+        !(serverHasMoonfinPlugin(client) || notificationCenter)) {
       debugPrint('PluginSync: skip pushNotificationPrefs, plugin unavailable');
       return;
     }
@@ -1096,27 +1139,70 @@ class PluginSyncService extends ChangeNotifier {
 
       await _dio.post(
         '${ep.base}/Moonfin/Notifications/Prefs',
-        data: {
-          'notifyOnNewRequests': _seerrPrefs.notifyOnNewRequests,
-          'notifyOnLibraryAdded': _seerrPrefs.notifyOnLibraryAdded,
-          'notifyOnIssues': _seerrPrefs.notifyOnIssues,
-          'notifyOnNewMedia': _seerrPrefs.notifyOnNewMedia,
-        },
+        data: notificationPrefsPayload(
+          _seerrPrefs,
+          _prefs,
+          dirty,
+          notificationCenter: notificationCenter,
+        ),
         options: Options(
           headers: {...headers, 'Content-Type': 'application/json'},
         ),
       );
-      await _seerrPrefs.setNotificationPrefsUnsynced(false);
+      await _seerrPrefs.setDirtyNotificationPrefs(
+        _seerrPrefs.dirtyNotificationPrefs.difference(dirty),
+      );
     } catch (_) {}
+  }
+
+  /// The body for a prefs POST. A plugin without [notificationCenter] reads a
+  /// missing choice as off, so it always gets the original four. A newer one
+  /// gets only [dirty], plus the clock offset its quiet hours need.
+  @visibleForTesting
+  static Map<String, dynamic> notificationPrefsPayload(
+    SeerrPreferences seerr,
+    UserPreferences prefs,
+    Set<String> dirty, {
+    required bool notificationCenter,
+  }) {
+    final all = <String, Object>{
+      'notifyOnNewRequests': seerr.notifyOnNewRequests,
+      'notifyOnLibraryAdded': seerr.notifyOnLibraryAdded,
+      'notifyOnIssues': seerr.notifyOnIssues,
+      'notifyOnNewMedia': seerr.notifyOnNewMedia,
+    };
+    if (!notificationCenter) return all;
+    all.addAll({
+      'notifyOnRecordings': prefs.get(seerr.notifyOnRecordingsPref),
+      'newMediaScope': prefs.get(seerr.newMediaScopePref).name,
+      'newMediaLibraryIds': prefs
+          .get(seerr.newMediaLibraryIdsPref)
+          .split(',')
+          .where((id) => id.isNotEmpty)
+          .toList(),
+      'quietHoursEnabled': prefs.get(seerr.quietHoursEnabledPref),
+      'quietHoursStart': prefs.get(seerr.quietHoursStartPref),
+      'quietHoursEnd': prefs.get(seerr.quietHoursEndPref),
+    });
+    return {
+      for (final key in dirty)
+        if (all.containsKey(key)) key: all[key]!,
+      // The offset is read when it's sent, so quiet hours can run an hour off
+      // after a daylight saving change until the app next signs in.
+      'utcOffsetMinutes': DateTime.now().timeZoneOffset.inMinutes,
+    };
   }
 
   /// Takes the notification choices the server keeps for this user, so a new
   /// install shows them instead of pushing its defaults over them.
   Future<void> syncNotificationPrefs(MediaServerClient client) async {
-    if (_seerrPrefs.notificationPrefsUnsynced) {
+    if (_seerrPrefs.dirtyNotificationPrefs.isNotEmpty) {
       return pushNotificationPrefs(client);
     }
-    if (!_pluginAvailable || !serverHasMoonfinPlugin(client)) return;
+    if (!_pluginAvailable ||
+        !(serverHasMoonfinPlugin(client) || notificationCenter)) {
+      return;
+    }
 
     try {
       final ep = await moonbaseEndpoint(client, _dio);
@@ -1136,6 +1222,36 @@ class PluginSyncService extends ChangeNotifier {
         final value = _readBool(data, key);
         if (value != null) await save(value);
       }
+      if (!notificationCenter) return;
+      final recordings = _readBool(data, 'notifyOnRecordings');
+      if (recordings != null) {
+        await _prefs.set(_seerrPrefs.notifyOnRecordingsPref, recordings);
+      }
+      final scope = _readString(data, 'newMediaScope');
+      final scopes = NewMediaScope.values.where((v) => v.name == scope);
+      if (scopes.isNotEmpty) {
+        await _prefs.set(_seerrPrefs.newMediaScopePref, scopes.first);
+      }
+      final libraries = _readValue(data, 'newMediaLibraryIds');
+      if (libraries is List) {
+        await _prefs.set(
+          _seerrPrefs.newMediaLibraryIdsPref,
+          libraries.whereType<String>().join(','),
+        );
+      }
+      final quiet = _readBool(data, 'quietHoursEnabled');
+      if (quiet != null) {
+        await _prefs.set(_seerrPrefs.quietHoursEnabledPref, quiet);
+      }
+      for (final (key, pref) in [
+        ('quietHoursStart', _seerrPrefs.quietHoursStartPref),
+        ('quietHoursEnd', _seerrPrefs.quietHoursEndPref),
+      ]) {
+        final value = _readString(data, key);
+        if (value != null && value.isNotEmpty) await _prefs.set(pref, value);
+      }
+      // Sends nothing but the clock offset, so quiet hours follow this device.
+      await pushNotificationPrefs(client);
     } catch (_) {}
   }
 
@@ -1203,7 +1319,14 @@ class PluginSyncService extends ChangeNotifier {
 
   /// Asks the plugin to send the signed-in user a test notification, in-app and
   /// as a push.
-  Future<({bool success, bool pushEnabled, int devicesCount})?>
+  Future<
+    ({
+      bool success,
+      bool pushEnabled,
+      int devicesCount,
+      List<({bool ok, bool dead})>? devices,
+    })?
+  >
   sendTestNotification(MediaServerClient client) async {
     if (!_pluginAvailable || !client.features.supportsPushNotifications) {
       return null;
@@ -1224,6 +1347,13 @@ class PluginSyncService extends ChangeNotifier {
           devicesCount: data['devicesCount'] is int
               ? data['devicesCount'] as int
               : 0,
+          // Older plugins don't wait for delivery, so they send no results.
+          devices: data['devices'] is List
+              ? [
+                  for (final d in (data['devices'] as List).whereType<Map>())
+                    (ok: d['ok'] == true, dead: d['dead'] == true),
+                ]
+              : null,
         );
       }
       return null;
@@ -1916,6 +2046,20 @@ class PluginSyncService extends ChangeNotifier {
       for (final field in syncedFields) {
         _applySyncedField(resolved, field);
       }
+      // An admin clearing a list sends no key at all, and the device never
+      // pushes its own, so a missing key has to clear the copy here.
+      for (final (key, pref) in [
+        ('kidsModeShowIds', UserPreferences.kidsModeShowIds),
+        ('kidsModeMovieIds', UserPreferences.kidsModeMovieIds),
+        ('kidsModeGameIds', UserPreferences.kidsModeGameIds),
+      ]) {
+        if (resolved[key] is! List) _storeSynced(pref, '');
+      }
+      final grownUps = resolved['kidsModeGrownUps'];
+      _storeSynced(
+        UserPreferences.kidsModeGrownUps,
+        grownUps is List && grownUps.isNotEmpty ? jsonEncode(grownUps) : '',
+      );
     }
 
     _applySinceYouWatchedNumRows(resolved);
@@ -2291,6 +2435,7 @@ class PluginSyncService extends ChangeNotifier {
     'bookLibraryStyle',
     'calendarStyle',
     'mediaBarMode',
+    'mediaBarRowPeek',
     'homeBackdropStyle',
     'detailsBackdropEnabled',
     'detailsScreenBlur',
@@ -2381,10 +2526,17 @@ class PluginSyncService extends ChangeNotifier {
       _prefs.get(UserPreferences.themeLayoutSnapshot).isNotEmpty;
 
   /// Keeps the values [changes] replace for [restoreThemeLayout], then writes
-  /// [changes] like a manual change, in one batch so they push once.
-  Future<void> applyThemeLayout(Map<String, Object> changes) async {
+  /// [changes] like a manual change, in one batch so they push once. With
+  /// [screens] it also turns on the theme's own screen layouts, which stay
+  /// on this device.
+  Future<void> applyThemeLayout(
+    Map<String, Object> changes, {
+    bool screens = false,
+  }) async {
     final local = _buildProfileFromLocal();
     final before = {
+      if (screens)
+        _screenLayoutsKey: _prefs.get(UserPreferences.themeScreenLayouts),
       for (final key in changes.keys) key: local[key],
       if (changes.containsKey('homeBackdropStyle'))
         'homeBackdropEnabled': local['homeBackdropEnabled'],
@@ -2393,9 +2545,13 @@ class PluginSyncService extends ChangeNotifier {
     };
     await _prefs.batchNotifications(() async {
       await _prefs.set(UserPreferences.themeLayoutSnapshot, jsonEncode(before));
+      if (screens) await _prefs.set(UserPreferences.themeScreenLayouts, true);
       await _writeLayout(changes);
     });
   }
+
+  // Not a synced key, so the snapshot's readers skip it.
+  static const _screenLayoutsKey = 'localThemeScreenLayouts';
 
   /// Writes back what the last theme layout replaced, and forgets it.
   Future<void> restoreThemeLayout() async {
@@ -2405,9 +2561,14 @@ class PluginSyncService extends ChangeNotifier {
     try {
       before = jsonDecode(raw);
     } catch (_) {}
+    final snapshot = before is Map ? before.cast<String, dynamic>() : null;
     await _prefs.batchNotifications(() async {
       await _prefs.set(UserPreferences.themeLayoutSnapshot, '');
-      if (before is Map) await _writeLayout(before.cast<String, dynamic>());
+      if (snapshot == null) return;
+      if (snapshot[_screenLayoutsKey] case final bool screens) {
+        await _prefs.set(UserPreferences.themeScreenLayouts, screens);
+      }
+      await _writeLayout(snapshot);
     });
   }
 
@@ -2921,6 +3082,7 @@ class SeerrNotificationEvent {
     required this.route,
     this.requestId,
     this.isRequest = false,
+    this.category,
   });
 
   final String title;
@@ -2930,4 +3092,8 @@ class SeerrNotificationEvent {
   final String route;
   final String? requestId;
   final bool isRequest;
+
+  /// What kind of alert this is, which picks its Android channel. Older
+  /// plugins send none.
+  final String? category;
 }

@@ -13,13 +13,11 @@ class GameCardFocusFrame extends StatelessWidget {
     required this.active,
     required this.child,
     this.focusColor,
-    this.suppressFocusGlow = false,
   });
 
   final bool active;
   final Widget child;
   final Color? focusColor;
-  final bool suppressFocusGlow;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +26,7 @@ class GameCardFocusFrame extends StatelessWidget {
     final showGlow =
         active &&
         borders.focusGlow.isNotEmpty &&
-        (!suppressFocusGlow || AppColorScheme.cardFocusGlow);
+        AppColorScheme.cardFocusGlow;
 
     // The glow and border slots are always present, so [child] keeps the same
     // index in this Stack. Inserting the glow ahead of it only while active

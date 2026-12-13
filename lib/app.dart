@@ -674,7 +674,7 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
       return true;
     }
 
-    if (_leaveAdminArea()) return true;
+    if (_leaveStacklessPage()) return true;
 
     if (!_exitDialogShowing) {
       _exitDialogShowing = true;
@@ -685,12 +685,15 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
     return false;
   }
 
-  /// The admin area's group tabs replace the router's stack, so its top level
-  /// pages have nothing under them. Back there leaves the area for home
-  /// instead of offering to close the app.
-  bool _leaveAdminArea() {
+  /// The admin area's group tabs and a kids ask opened from its notification
+  /// replace the router's stack, so they have nothing under them. Back there
+  /// goes home instead of offering to close the app.
+  bool _leaveStacklessPage() {
     final path = appRouter.routerDelegate.currentConfiguration.uri.path;
-    if (!path.startsWith(Destinations.admin)) return false;
+    if (!path.startsWith(Destinations.admin) &&
+        !path.startsWith('/kids-ask/')) {
+      return false;
+    }
     appRouter.go(Destinations.home);
     return true;
   }
@@ -769,7 +772,7 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
       return true;
     }
     if (!appRouter.canPop()) {
-      if (!_leaveAdminArea() && !_exitDialogShowing) {
+      if (!_leaveStacklessPage() && !_exitDialogShowing) {
         _exitDialogShowing = true;
         unawaited(_showExitConfirmation());
       }
@@ -930,7 +933,7 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
         if (PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack) {
           return true;
         }
-        if (_leaveAdminArea()) return true;
+        if (_leaveStacklessPage()) return true;
         _exitDialogShowing = true;
         unawaited(_showExitConfirmation());
       }
@@ -1247,6 +1250,7 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
               event.route,
               requestId: event.requestId,
               isRequest: event.isRequest,
+              category: event.category,
             ),
           );
     }

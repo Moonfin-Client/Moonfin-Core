@@ -44,8 +44,11 @@ enum DetailSection {
     _classic,
     _modern,
     _spotlight,
+    _nouveau,
+    _minimalist,
     _stage,
     _premiere,
+    _frost,
     _marquee,
   }),
   poster('poster', Icons.image_outlined, DetailSectionGroup.header, {_classic}),
@@ -95,6 +98,9 @@ enum DetailSection {
     _modern,
     _spotlight,
     _nouveau,
+    _stage,
+    _premiere,
+    _frost,
     _marquee,
   }),
   extras('extras', Icons.video_library_outlined, DetailSectionGroup.sections, {
@@ -299,6 +305,7 @@ enum DetailSection {
       styles.contains(style) ||
       (style == DetailScreenStyle.minimalist &&
           this != DetailSection.playlistOrder &&
+          this != DetailSection.seerrCollection &&
           styles.contains(DetailScreenStyle.spotlight)) ||
       (style == DetailScreenStyle.quickLook &&
           styles.contains(DetailScreenStyle.modern)) ||

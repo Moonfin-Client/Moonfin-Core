@@ -538,6 +538,72 @@ abstract class AppLocalizations {
   /// **'Couldn\'t update the profile picture'**
   String get profilePictureFailed;
 
+  /// Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an avatar'**
+  String get avatarPickerTitle;
+
+  /// Line under the title of the avatar picker
+  ///
+  /// In en, this message translates to:
+  /// **'This becomes your profile picture on this server.'**
+  String get avatarPickerSubtitle;
+
+  /// Tab in the avatar picker that shows the avatars of drawn people
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get avatarPickerPeople;
+
+  /// Tab in the avatar picker that shows the avatars of drawn animals
+  ///
+  /// In en, this message translates to:
+  /// **'Animals'**
+  String get avatarPickerAnimals;
+
+  /// Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key
+  ///
+  /// In en, this message translates to:
+  /// **'Use this avatar'**
+  String get avatarPickerUse;
+
+  /// Confirmation in the avatar picker after the new profile picture was saved
+  ///
+  /// In en, this message translates to:
+  /// **'Profile picture updated'**
+  String get avatarPickerUpdated;
+
+  /// Button in the avatar picker that opens a file picker to use a photo instead
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a photo'**
+  String get avatarPickerUploadPhoto;
+
+  /// Caption under the current profile picture in the avatar picker, beside the new one
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get avatarPickerNow;
+
+  /// Caption under the chosen avatar in the avatar picker, beside the current picture
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get avatarPickerNew;
+
+  /// Caption beside the current profile picture in the TV avatar picker
+  ///
+  /// In en, this message translates to:
+  /// **'Your picture now'**
+  String get avatarPickerYourPicture;
+
+  /// Hint beside the Back key in the TV avatar picker, which closes it without changes
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your current picture'**
+  String get avatarPickerKeepCurrent;
+
   /// Button to add a new user on the server screen
   ///
   /// In en, this message translates to:
@@ -1017,6 +1083,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automatic matches your device. Choose Apple or Material to force a look.'**
   String get interfaceStyleSubtitle;
+
+  /// Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'App Icon'**
+  String get appIcon;
+
+  /// Name of the default app icon, the logo on black
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get appIconClassic;
+
+  /// Name of an app icon with the logo on dark navy blue, like the deep ocean
+  ///
+  /// In en, this message translates to:
+  /// **'Deep Sea'**
+  String get appIconDeepSea;
+
+  /// Name of an app icon with the logo on white, named after the gem
+  ///
+  /// In en, this message translates to:
+  /// **'Pearl'**
+  String get appIconPearl;
+
+  /// Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights
+  ///
+  /// In en, this message translates to:
+  /// **'Aurora'**
+  String get appIconAurora;
+
+  /// Name of an app icon with a white logo on deep purple, like the sky after sunset
+  ///
+  /// In en, this message translates to:
+  /// **'Dusk'**
+  String get appIconDusk;
+
+  /// Name of an app icon with a gold to pink logo on warm black, like glowing coals
+  ///
+  /// In en, this message translates to:
+  /// **'Ember'**
+  String get appIconEmber;
+
+  /// Name of an app icon with a white logo on teal and cyan, like shallow tropical water
+  ///
+  /// In en, this message translates to:
+  /// **'Lagoon'**
+  String get appIconLagoon;
+
+  /// Name of an app icon with a gold logo on dark ink, meaning covered in gold
+  ///
+  /// In en, this message translates to:
+  /// **'Gilded'**
+  String get appIconGilded;
+
+  /// Name of an app icon drawing the logo as glowing pink and cyan neon tubes on black
+  ///
+  /// In en, this message translates to:
+  /// **'Neon'**
+  String get appIconNeon;
+
+  /// Name of an app icon with a silver logo on dark gray, named after the gray mineral
+  ///
+  /// In en, this message translates to:
+  /// **'Graphite'**
+  String get appIconGraphite;
+
+  /// Name of an app icon with a white logo on peach and pink, like flower petals
+  ///
+  /// In en, this message translates to:
+  /// **'Blossom'**
+  String get appIconBlossom;
+
+  /// Name of an app icon with a white logo under a navy night sky with stars
+  ///
+  /// In en, this message translates to:
+  /// **'Starlight'**
+  String get appIconStarlight;
+
+  /// Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon
+  ///
+  /// In en, this message translates to:
+  /// **'Moonfin will close to change its icon. Open it again from the new icon.'**
+  String get appIconAndroidCloses;
 
   /// Interface style option: follow the platform
   ///
@@ -1773,6 +1923,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ended'**
   String get ended;
+
+  /// Series status badge for a series that hasn't started airing
+  ///
+  /// In en, this message translates to:
+  /// **'Unreleased'**
+  String get seriesStatusUnreleased;
 
   /// Dialog title for sort and filter options
   ///
@@ -5272,11 +5428,23 @@ abstract class AppLocalizations {
   /// **'S{season} E{episode}'**
   String seasonEpisodeLabel(int season, int episode);
 
+  /// Season and episode label for one file holding several episodes, like S1 E1-2
+  ///
+  /// In en, this message translates to:
+  /// **'S{season} E{first}-{last}'**
+  String seasonEpisodeRangeLabel(int season, int first, int last);
+
   /// Episode label with number
   ///
   /// In en, this message translates to:
   /// **'Episode {number}'**
   String episodeNumber(int number);
+
+  /// Episode label for one file holding several episodes, like Episode 1-2
+  ///
+  /// In en, this message translates to:
+  /// **'Episode {first}-{last}'**
+  String episodeRangeLabel(int first, int last);
 
   /// Shown when a series cannot be found
   ///
@@ -8728,6 +8896,18 @@ abstract class AppLocalizations {
   /// **'Navbar Color'**
   String get navbarColor;
 
+  /// Media bar setting for the color the bar tints its info card and wash with
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay Color'**
+  String get mediaBarOverlayColor;
+
+  /// Media bar setting for how strong the overlay color is
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay Opacity'**
+  String get mediaBarOverlayOpacity;
+
   /// Color: gray
   ///
   /// In en, this message translates to:
@@ -9364,7 +9544,13 @@ abstract class AppLocalizations {
   /// **'New Season'**
   String get mediaBarNewSeason;
 
-  /// Media bar label on a series with one or more episodes that aired recently
+  /// Media bar label on a series with a single episode that aired recently
+  ///
+  /// In en, this message translates to:
+  /// **'New Episode'**
+  String get mediaBarNewEpisode;
+
+  /// Media bar label on a series with multiple episodes that aired recently
   ///
   /// In en, this message translates to:
   /// **'New Episodes'**
@@ -10684,6 +10870,192 @@ abstract class AppLocalizations {
   /// **'Not registered'**
   String get seerrPushDeviceNotRegistered;
 
+  /// Title of the notification settings screen and of the entries that open it
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// Subtitle for the Notifications settings category
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts from your server, quiet hours, and history'**
+  String get notificationsSettingsSubtitle;
+
+  /// Subtitle of the tile in the Seerr settings that opens the notification settings
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which request, issue, and library alerts you get'**
+  String get notificationsSeerrLink;
+
+  /// Section header for new media and recording notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get notificationsLibrarySection;
+
+  /// Title of the choice between notifying about every show or only shows the user watches
+  ///
+  /// In en, this message translates to:
+  /// **'New Episodes'**
+  String get notificationsNewEpisodes;
+
+  /// Description of the new episodes choice
+  ///
+  /// In en, this message translates to:
+  /// **'Movies always notify. Shows you watch are ones you favorited or have started.'**
+  String get notificationsNewEpisodesDescription;
+
+  /// Option that notifies about new episodes of every show
+  ///
+  /// In en, this message translates to:
+  /// **'All shows'**
+  String get notificationsNewEpisodesAll;
+
+  /// Option that notifies only about new episodes of shows the user favorited or started
+  ///
+  /// In en, this message translates to:
+  /// **'Only shows I watch'**
+  String get notificationsNewEpisodesWatching;
+
+  /// Title of the toggle for Live TV recording notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings'**
+  String get notificationsRecordings;
+
+  /// Subtitle of the Live TV recording notifications toggle
+  ///
+  /// In en, this message translates to:
+  /// **'When a recording you scheduled finishes or fails'**
+  String get notificationsRecordingsSubtitle;
+
+  /// Section header for watch party alerts and other notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get notificationsOtherSection;
+
+  /// Title of the quiet hours setting for notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet Hours'**
+  String get quietHours;
+
+  /// Subtitle of the quiet hours switch
+  ///
+  /// In en, this message translates to:
+  /// **'Hold phone notifications and send one summary when they end'**
+  String get quietHoursSubtitle;
+
+  /// Label for the quiet hours start time
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get quietHoursStart;
+
+  /// Label for the quiet hours end time
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get quietHoursEnd;
+
+  /// Title of the screen listing past notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Notification History'**
+  String get notificationHistory;
+
+  /// Unread count shown on the notification history entry
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing unread} =1{1 unread} other{{count} unread}}'**
+  String notificationHistoryUnread(num count);
+
+  /// Shown when the notification history is empty
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get notificationHistoryEmpty;
+
+  /// Test notification result when the push reached devices
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {count, plural, =1{1 device} other{{count} devices}}.'**
+  String testNotificationSent(num count);
+
+  /// Test notification result for devices whose push registration had expired
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 device is no longer registered and was removed.} other{{count} devices are no longer registered and were removed.}}'**
+  String testNotificationRemoved(num count);
+
+  /// Test notification result for devices the push failed to reach
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 device couldn\'t be reached.} other{{count} devices couldn\'t be reached.}}'**
+  String testNotificationUnreachable(num count);
+
+  /// Test notification result when no device is registered for push
+  ///
+  /// In en, this message translates to:
+  /// **'In-app notification sent. No devices are registered for push.'**
+  String get testNotificationNoDevices;
+
+  /// Android notification channel for test and other server notifications
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get notificationChannelGeneral;
+
+  /// Android notification channel for new media requests
+  ///
+  /// In en, this message translates to:
+  /// **'New requests'**
+  String get notificationChannelRequests;
+
+  /// Android notification channel for approved, declined and available requests
+  ///
+  /// In en, this message translates to:
+  /// **'Request updates'**
+  String get notificationChannelRequestUpdates;
+
+  /// Android notification channel for media issue reports
+  ///
+  /// In en, this message translates to:
+  /// **'Issues'**
+  String get notificationChannelIssues;
+
+  /// Android notification channel for media added to the library
+  ///
+  /// In en, this message translates to:
+  /// **'New media'**
+  String get notificationChannelNewMedia;
+
+  /// Android notification channel for calendar reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get notificationChannelReminders;
+
+  /// Android notification channel for messages from the server admin
+  ///
+  /// In en, this message translates to:
+  /// **'Server messages'**
+  String get notificationChannelMessages;
+
+  /// Android notification channel for watch party alerts
+  ///
+  /// In en, this message translates to:
+  /// **'Watch parties'**
+  String get notificationChannelWatchParty;
+
+  /// Android notification channel for Live TV recordings
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings'**
+  String get notificationChannelRecordings;
+
   /// Label showing logged in username
   ///
   /// In en, this message translates to:
@@ -11356,12 +11728,6 @@ abstract class AppLocalizations {
   /// **'Crew'**
   String get crewSection;
 
-  /// Person age display
-  ///
-  /// In en, this message translates to:
-  /// **'age {age}'**
-  String ageValue(int age);
-
   /// Shown when request list is empty
   ///
   /// In en, this message translates to:
@@ -11530,12 +11896,6 @@ abstract class AppLocalizations {
   /// **'Request Collection'**
   String get requestCollection;
 
-  /// Collection header summary line
-  ///
-  /// In en, this message translates to:
-  /// **'{total} movies · {available} available'**
-  String collectionMoviesSummary(int total, int available);
-
   /// Submit button on the collection request sheet
   ///
   /// In en, this message translates to:
@@ -11559,12 +11919,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Requested {ok} of {total} movies'**
   String requestedMoviesPartial(int ok, int total);
-
-  /// Shown instead of the request button when nothing is requestable
-  ///
-  /// In en, this message translates to:
-  /// **'All movies are already available or requested'**
-  String get collectionAllRequested;
 
   /// Button on the seerr detail screen to report a media issue
   ///
@@ -11703,6 +12057,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t report this issue. Try again.'**
   String get issueReportFailed;
+
+  /// Snackbar when resolving, reopening or deleting an issue fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update this issue. Try again.'**
+  String get issueActionFailed;
 
   /// Label for the issue description field
   ///
@@ -20626,11 +20986,191 @@ abstract class AppLocalizations {
   /// **'Enter your PIN to restore the full app'**
   String get kidsModeExitSubtitle;
 
+  /// Shown when Exit Kids Mode is picked but no PIN was ever saved on this device
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.'**
+  String get kidsModeNoPin;
+
+  /// Kids Mode Home tile and the title of its screen, which shows every allowed show as a big round picture. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'My Shows'**
+  String get kidsShowsTitle;
+
+  /// Kids Mode button that starts voice search. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Say it'**
+  String get kidsShowsSayIt;
+
+  /// Kids Mode button that opens a big A to Z letter pad for spelling the name of a show or movie. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Spell it'**
+  String get kidsShowsSpellIt;
+
+  /// Shown on the Kids Mode My Shows screen when there are no shows to show
+  ///
+  /// In en, this message translates to:
+  /// **'No shows here yet'**
+  String get kidsShowsEmpty;
+
+  /// Hint in the empty box above the Kids Mode letter pad, before any letter is picked. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a letter'**
+  String get kidsSpellPickLetter;
+
+  /// Shown on the Kids Mode letter pad when no show or movie matches the picked letters. {letters} is what the child spelled, like BXQ. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing called “{letters}”'**
+  String kidsSpellNoMatch(String letters);
+
+  /// Shown under the no-match line on the Kids Mode letter pad, above a few favorite shows. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Try another letter, or pick one of these'**
+  String get kidsSpellTryAnother;
+
+  /// Kids Mode Home tile and the title of its screen, which shows every allowed movie as a big round picture. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'My Movies'**
+  String get kidsMoviesTitle;
+
+  /// Shown on the Kids Mode My Movies screen when there are no movies to show
+  ///
+  /// In en, this message translates to:
+  /// **'No movies here yet'**
+  String get kidsMoviesEmpty;
+
+  /// Kids Mode Home tile and the title of its screen, which shows the retro games the child may play. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'My Games'**
+  String get kidsGamesTitle;
+
+  /// Shown on the Kids Mode My Games screen when there are no games to show
+  ///
+  /// In en, this message translates to:
+  /// **'No games here yet'**
+  String get kidsGamesEmpty;
+
+  /// Greeting at the top of Kids Mode Home. {name} is the profile's name. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {name}!'**
+  String kidsHomeGreeting(String name);
+
+  /// Kids Mode entry that asks grown-ups to turn Kids Mode off. {names} is a list of titles like Mom or Dad. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Ask {names}'**
+  String kidsModeAsk(String names);
+
+  /// Explanation under the Ask entry in Kids Mode
+  ///
+  /// In en, this message translates to:
+  /// **'Sends them a message to turn off Kids Mode'**
+  String get kidsModeAskSubtitle;
+
+  /// Joins the last grown-up title onto the list in Ask Mom or Dad. {first} is one title or a comma separated list of them, {last} is the final title
+  ///
+  /// In en, this message translates to:
+  /// **'{first} or {last}'**
+  String kidsModeAskOr(String first, String last);
+
+  /// Shown while Kids Mode waits on a grown-up's answer. {names} is a list of titles like Mom or Dad. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {names} to answer'**
+  String kidsModeAskWaiting(String names);
+
+  /// Shown when a grown-up approves leaving Kids Mode. {title} is what the child calls them, like Mom. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'{title} said yes'**
+  String kidsModeAskYes(String title);
+
+  /// Shown when a grown-up denies leaving Kids Mode. {title} is what the child calls them, like Dad. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'{title} said not now'**
+  String kidsModeAskNo(String title);
+
+  /// Shown when an ask to leave Kids Mode ran out without an answer. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody answered. You can ask again later.'**
+  String get kidsModeAskEnded;
+
+  /// Shown when the ask to leave Kids Mode couldn't reach the server. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'The message didn\'t go through. Try again.'**
+  String get kidsModeAskFailed;
+
+  /// Heading on a grown-up's device when a child asks to leave Kids Mode. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to leave Kids Mode'**
+  String kidsAskTitle(String name);
+
+  /// Explanation on a grown-up's device under the ask to leave Kids Mode. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'Approving turns off Kids Mode on the device {name} is using.'**
+  String kidsAskBody(String name);
+
+  /// Shown on a grown-up's device after approving a child's ask. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'Kids Mode is turning off for {name}'**
+  String kidsAskApproved(String name);
+
+  /// Shown on a grown-up's device after denying a child's ask. {name} is the child's user name
+  ///
+  /// In en, this message translates to:
+  /// **'Kids Mode stays on for {name}'**
+  String kidsAskDenied(String name);
+
+  /// Shown when another grown-up answered the ask first. {title} is what the child calls them, like Mom
+  ///
+  /// In en, this message translates to:
+  /// **'{title} already answered'**
+  String kidsAskAlreadyAnswered(String title);
+
+  /// Shown when a child's ask to leave Kids Mode expired or can't be found
+  ///
+  /// In en, this message translates to:
+  /// **'This ask has ended'**
+  String get kidsAskGone;
+
+  /// Shown instead of Approve and Deny when the device that opened a child's ask is itself in Kids Mode
+  ///
+  /// In en, this message translates to:
+  /// **'This device is in Kids Mode, so a grown-up has to answer on their own device.'**
+  String get kidsAskInKidsMode;
+
   /// Shown in the PIN dialog when a link asks to switch to another user while Kids Mode is on. {name} is the user being switched to
   ///
   /// In en, this message translates to:
   /// **'Enter the Kids Mode PIN to switch to {name}'**
   String kidsModePinToSwitchUser(String name);
+
+  /// Switch in the Kids Mode player that turns subtitles on and off. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Words on screen'**
+  String get kidsPlayerWords;
+
+  /// Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child
+  ///
+  /// In en, this message translates to:
+  /// **'Almost done!'**
+  String get kidsPlayerAlmostDone;
 
   /// No description provided for @pinIncorrect.
   ///
@@ -22671,6 +23211,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore my previous layout'**
   String get themeLayoutRestore;
+
+  /// Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names
+  ///
+  /// In en, this message translates to:
+  /// **'Details Page Layout'**
+  String get themeLayoutScreens;
+
+  /// Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names
+  ///
+  /// In en, this message translates to:
+  /// **'Media Bar Layout'**
+  String get themeLayoutMediaBar;
+
+  /// Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Theme\'s Layout'**
+  String get themeScreenLayouts;
+
+  /// Subtitle of the switch on the media bar settings that lays the media bar out the way the active theme does
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} lays out the media bar its own way, in place of the mode above'**
+  String themeMediaBarLayoutSubtitle(String themeName);
+
+  /// Subtitle of the switch that lays the details page out the way the active theme does
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} lays out this page its own way, in place of the style above'**
+  String themeScreenLayoutsSubtitle(String themeName);
 
   /// No description provided for @themeEditor.
   ///
@@ -27259,7 +27829,7 @@ abstract class AppLocalizations {
   /// No description provided for @transcodeContainerBitrateExceedsLimit.
   ///
   /// In en, this message translates to:
-  /// **'File bitrate exceeds player streaming limit.'**
+  /// **'File bitrate exceeds the streaming limit.'**
   String get transcodeContainerBitrateExceedsLimit;
 
   /// No description provided for @transcodeVideoBitrateExceedsLimit.
@@ -27343,10 +27913,19 @@ abstract class AppLocalizations {
     String maxBitrate,
   );
 
+  /// Reason a file can't direct play: its bitrate is above the server's own limit
+  ///
+  /// In en, this message translates to:
+  /// **'File bitrate ({fileBitrate}) exceeds the streaming limit set on the server ({maxBitrate}).'**
+  String transcodeServerBitrateExceededWithValues(
+    String fileBitrate,
+    String maxBitrate,
+  );
+
   /// No description provided for @transcodeBitrateHint.
   ///
   /// In en, this message translates to:
-  /// **'Tip: Increase \'Maximum Bitrate\' in Playback settings to allow direct streaming.'**
+  /// **'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.'**
   String get transcodeBitrateHint;
 
   /// No description provided for @transcodeResolutionHint.
@@ -28345,6 +28924,18 @@ abstract class AppLocalizations {
   /// **'Replace all thumbnails on Classic details page with series thumbnail'**
   String get detailUseSeriesThumbnailsSubtitle;
 
+  /// Setting title to show each episode's description, runtime and progress on the Minimalist details style
+  ///
+  /// In en, this message translates to:
+  /// **'Minimalist Episode Details'**
+  String get minimalistEpisodeDetails;
+
+  /// Description for the setting that shows episode details on the Minimalist details style's episode cards
+  ///
+  /// In en, this message translates to:
+  /// **'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.'**
+  String get minimalistEpisodeDetailsSubtitle;
+
   /// Setting title to hide media description on home screen
   ///
   /// In en, this message translates to:
@@ -28597,11 +29188,23 @@ abstract class AppLocalizations {
   /// **'S{season} · E{episode}'**
   String marqueeSeasonEpisode(int season, int episode);
 
+  /// Short season and episode number for one file holding several episodes, on the Marquee details page, like S2 · E3-4
+  ///
+  /// In en, this message translates to:
+  /// **'S{season} · E{first}-{last}'**
+  String marqueeSeasonEpisodeRange(int season, int first, int last);
+
   /// Short episode number before an episode's name in the Marquee phone episode list, like E4
   ///
   /// In en, this message translates to:
   /// **'E{episode}'**
   String marqueeEpisodeNumber(int episode);
+
+  /// Short episode number for one file holding several episodes, before its name in the Marquee phone episode list, like E1-2
+  ///
+  /// In en, this message translates to:
+  /// **'E{first}-{last}'**
+  String marqueeEpisodeRange(int first, int last);
 
   /// Chip in the Details tab of the Marquee details page when this device plays the file as it is
   ///
@@ -30470,6 +31073,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server is converting this file so this device can play it.'**
   String get playbackInfoNoteTranscodeUnknown;
+
+  /// Playback information note under the play method when only the video is transcoded and the bitrate is the only reason
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting the video to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeVideoBitrate;
+
+  /// Playback information note under the play method when only the audio is transcoded and the bitrate is the only reason
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting the audio to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeAudioBitrate;
+
+  /// Playback information note under the play method when the video and the audio are transcoded and the bitrate is the only reason
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting the video and audio to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeBothBitrate;
+
+  /// Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted
+  ///
+  /// In en, this message translates to:
+  /// **'The server is converting this file to stay under the streaming limit.'**
+  String get playbackInfoNoteTranscodeUnknownBitrate;
 
   /// Playback information note under the play method when a download plays
   ///
@@ -34072,6 +34699,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load from the server.'**
   String get shufflePickLoadFailed;
+
+  /// Silo subtitle sync: track picker row and panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Sync to audio'**
+  String get subtitleSyncTitle;
+
+  /// Silo subtitle sync: button that starts lining the subtitle up with the audio
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get subtitleSyncAction;
+
+  /// Silo subtitle sync: button that puts back the subtitle's original timing
+  ///
+  /// In en, this message translates to:
+  /// **'Reset timing'**
+  String get subtitleSyncReset;
+
+  /// Silo subtitle sync: the subtitle's timing was never moved
+  ///
+  /// In en, this message translates to:
+  /// **'Original timing'**
+  String get subtitleSyncOriginalTiming;
+
+  /// Silo subtitle sync: explanation under the panel title
+  ///
+  /// In en, this message translates to:
+  /// **'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.'**
+  String get subtitleSyncHint;
+
+  /// Silo subtitle sync: job is queued
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the server'**
+  String get subtitleSyncQueued;
+
+  /// Silo subtitle sync: job is reading the audio
+  ///
+  /// In en, this message translates to:
+  /// **'Listening to the audio'**
+  String get subtitleSyncAnalyzing;
+
+  /// Silo subtitle sync: job is aligning the cues
+  ///
+  /// In en, this message translates to:
+  /// **'Matching the subtitles'**
+  String get subtitleSyncMatching;
+
+  /// Silo subtitle sync: job found nothing to change
+  ///
+  /// In en, this message translates to:
+  /// **'The subtitles already match the audio.'**
+  String get subtitleSyncAlreadySynced;
+
+  /// Silo subtitle sync: job found no alignment
+  ///
+  /// In en, this message translates to:
+  /// **'These subtitles don\'t match the audio. They\'re probably for another release.'**
+  String get subtitleSyncNoMatch;
+
+  /// Silo subtitle sync: job failed, no readable audio
+  ///
+  /// In en, this message translates to:
+  /// **'The server can\'t read this video\'s audio.'**
+  String get subtitleSyncNoAudio;
+
+  /// Silo subtitle sync: job failed, no worker could analyze the audio
+  ///
+  /// In en, this message translates to:
+  /// **'The server can\'t sync subtitles right now. Try again later.'**
+  String get subtitleSyncUnavailable;
+
+  /// Silo subtitle sync: job failed because the subtitle changed
+  ///
+  /// In en, this message translates to:
+  /// **'The subtitles changed while they were being synced. Try again.'**
+  String get subtitleSyncChanged;
+
+  /// Silo subtitle sync: job failed for another reason
+  ///
+  /// In en, this message translates to:
+  /// **'The subtitles couldn\'t be synced.'**
+  String get subtitleSyncFailed;
+
+  /// Silo subtitle sync: after Reset timing
+  ///
+  /// In en, this message translates to:
+  /// **'Original timing restored.'**
+  String get subtitleSyncResetDone;
+
+  /// Silo subtitle sync: a request failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server\'s subtitle sync.'**
+  String get subtitleSyncError;
+
+  /// Silo subtitle sync: the server refused (demo account)
+  ///
+  /// In en, this message translates to:
+  /// **'This account can\'t sync subtitles.'**
+  String get subtitleSyncForbidden;
+
+  /// Silo subtitle sync: job moved the subtitles; offset like +1200 ms
+  ///
+  /// In en, this message translates to:
+  /// **'Synced ({offset})'**
+  String subtitleSyncSynced(String offset);
+
+  /// Silo subtitle sync: Moonfin stopped following a job that was still running
+  ///
+  /// In en, this message translates to:
+  /// **'The server is still syncing. The new timing shows the next time the subtitles load.'**
+  String get subtitleSyncStillRunning;
 }
 
 class _AppLocalizationsDelegate

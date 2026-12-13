@@ -8,6 +8,7 @@ import '../../../../../preference/detail_section_layout.dart';
 import '../../../../../preference/user_preferences.dart';
 import '../../../../../util/platform_detection.dart';
 import '../../../../../util/seerr_credits.dart';
+import '../../detail_layout_metrics.dart';
 import '../shared/nouveau_segmented_selector.dart';
 import 'nouveau_filmography_section.dart';
 import 'nouveau_seerr_filmography_section.dart';
@@ -60,8 +61,6 @@ class NouveauPersonContent extends StatefulWidget {
 }
 
 class NouveauPersonContentState extends State<NouveauPersonContent> {
-  static const double _tabsToRailSpacing = 10;
-
   static const double _bottomSpacing = 32;
   static const double _compactBottomSpacing = 24;
 
@@ -511,7 +510,7 @@ class NouveauPersonContentState extends State<NouveauPersonContent> {
       children: [
         _buildTabs(context),
 
-        SizedBox(height: compact ? 12 : _tabsToRailSpacing),
+        const SizedBox(height: detailRowHeadingGap + detailRowRingRoom),
 
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 220),
