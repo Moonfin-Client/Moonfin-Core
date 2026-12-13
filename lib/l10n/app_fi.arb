@@ -21581,5 +21581,9 @@
                 "type": "int"
             }
         }
+    },
+    "contextMenuGoToSeason": "Siirry kauteen",
+    "@contextMenuGoToSeason": {
+        "description": "Context menu action to navigate to the season of an episode"
     }
 }
