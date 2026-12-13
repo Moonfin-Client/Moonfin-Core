@@ -43,7 +43,7 @@ jobs:
           }
 
           checksums=$(gh api -H 'Accept: application/vnd.github.raw' \
-            "repos/$repo/contents/.github/release-checksums.json?ref=$GITHUB_SHA" 2>/dev/null || echo '{}')
+            "repos/$repo/contents/.github/release-checksums.json?ref=$GITHUB_SHA" 2>/dev/null) || checksums='{}'
 
           # Files that finished uploading before the last passing run, give or take 15 minutes, were checked by it.
           since=$(( $(last_pass "$repo") - 900 ))
