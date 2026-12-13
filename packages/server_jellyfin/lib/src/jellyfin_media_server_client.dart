@@ -38,7 +38,8 @@ class JellyfinMediaServerClient extends MediaServerClient {
   /// harness sees each request as sent, auth header included.
   ///
   /// [acceptLanguage] gives the language tag sent as `Accept-Language`, so a
-  /// server that localizes its own strings answers in the app's language.
+  /// server that localizes its own strings answers in the app's language. It
+  /// goes out on GET requests only.
   JellyfinMediaServerClient({
     required String baseUrl,
     required this.deviceInfo,
@@ -98,7 +99,9 @@ class JellyfinMediaServerClient extends MediaServerClient {
           deviceInfo: deviceInfo,
           accessToken: _accessToken,
         );
-        final language = _acceptLanguage?.call();
+        final language = options.method == 'GET'
+            ? _acceptLanguage?.call()
+            : null;
         if (language != null && language.isNotEmpty) {
           options.headers['Accept-Language'] = language;
         }

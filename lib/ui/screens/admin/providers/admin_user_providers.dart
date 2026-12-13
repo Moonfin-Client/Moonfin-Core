@@ -34,11 +34,36 @@ final adminTasksProvider = StreamProvider.autoDispose<List<TaskInfo>>((ref) {
           .getTasks(isHidden: false);
       return data.map(TaskInfo.fromJson).toList();
     },
-    onPush: (event, _) => event is ScheduledTasksInfoMessage
-        ? event.tasks.map(TaskInfo.fromJson).toList()
+    onPush: (event, current) => event is ScheduledTasksInfoMessage
+        ? _keepNames(event.tasks.map(TaskInfo.fromJson).toList(), current)
         : null,
+    merge: (loaded, pushed) => _keepNames(pushed, loaded),
   );
 });
+
+/// [pushed] with the name, description and category of each task taken from
+/// [known]. The server feed doesn't carry the app's language, so those would
+/// otherwise switch to the server's language on the first update.
+List<TaskInfo> _keepNames(List<TaskInfo> pushed, List<TaskInfo> known) {
+  final byId = {for (final task in known) task.id: task};
+  return [
+    for (final task in pushed)
+      if (byId[task.id] case final earlier?)
+        TaskInfo(
+          id: task.id,
+          name: earlier.name,
+          key: task.key,
+          description: earlier.description,
+          category: earlier.category,
+          state: task.state,
+          currentProgressPercentage: task.currentProgressPercentage,
+          lastExecutionResult: task.lastExecutionResult,
+          triggers: task.triggers,
+        )
+      else
+        task,
+  ];
+}
 
 /// One task out of the live list, so its progress moves without polling.
 final adminTaskProvider =

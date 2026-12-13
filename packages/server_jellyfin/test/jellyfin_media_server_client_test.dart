@@ -11,8 +11,9 @@ const _device = DeviceInfo(
 );
 
 Future<Map<String, dynamic>> _requestHeaders(
-  String Function()? acceptLanguage,
-) async {
+  String Function()? acceptLanguage, {
+  Future<void> Function(JellyfinMediaServerClient client)? send,
+}) async {
   late Map<String, dynamic> headers;
   final client = JellyfinMediaServerClient(
     baseUrl: 'http://server.test',
@@ -33,7 +34,7 @@ Future<Map<String, dynamic>> _requestHeaders(
     ],
   );
   try {
-    await client.systemApi.getPublicSystemInfo();
+    await (send?.call(client) ?? client.systemApi.getPublicSystemInfo());
   } catch (_) {}
   return headers;
 }
@@ -43,6 +44,15 @@ void main() {
     test('carries the language the app is showing', () async {
       final headers = await _requestHeaders(() => 'de');
       expect(headers['Accept-Language'], 'de');
+    });
+
+    test('is left off requests that change something', () async {
+      final headers = await _requestHeaders(
+        () => 'de',
+        send: (client) =>
+            client.sessionApi.sendPlayStateCommand('session-1', 'PlayPause'),
+      );
+      expect(headers.containsKey('Accept-Language'), isFalse);
     });
 
     test('is left off when the app gives no language', () async {
