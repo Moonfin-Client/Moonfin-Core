@@ -1448,18 +1448,27 @@ class ItemDetailViewModel extends ChangeNotifier {
         if (source is Map && source['Id'] != null) source['Id'].toString(),
     ];
     if (ids.length < 2) return;
+    final openedId = data['Id']?.toString() ?? itemId;
     try {
-      final response = await _client.itemsApi.getItems(
-        ids: ids,
-        fields: 'UserData',
-      );
-      final items = [
-        for (final raw in response['Items'] as List? ?? const [])
-          if (raw is Map) Map<String, dynamic>.from(raw),
+      // Jellyfin's item queries leave alternate versions out (a query by
+      // their ids comes back empty), so each other version is read on its
+      // own. One that fails to load just drops out of the comparison.
+      final siblings = await Future.wait([
+        for (final id in ids)
+          if (id != openedId)
+            _client.itemsApi
+                .getItem(id)
+                .then<Map<String, dynamic>?>(Map<String, dynamic>.from)
+                .catchError((Object _) => null),
+      ]);
+      final items = <Map<String, dynamic>>[
+        data,
+        for (final sibling in siblings)
+          if (sibling != null) sibling,
       ];
       final openedUserData = data['UserData'];
       final progress = resolveVersionProgress(
-        openedId: data['Id']?.toString() ?? itemId,
+        openedId: openedId,
         openedUserData: openedUserData is Map
             ? Map<String, dynamic>.from(openedUserData)
             : null,
