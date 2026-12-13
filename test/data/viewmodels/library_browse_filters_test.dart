@@ -37,6 +37,7 @@ class _RecordingItemsApi implements ItemsApi {
 
   QueryFilterValues facets = QueryFilterValues.empty;
   int facetRequests = 0;
+  int itemRequests = 0;
   List<String>? facetItemTypes;
 
   @override
@@ -106,6 +107,7 @@ class _RecordingItemsApi implements ItemsApi {
     this.excludeItemTypes = excludeItemTypes;
     this.genreIds = genreIds;
     this.collapseBoxSetItems = collapseBoxSetItems;
+    itemRequests++;
     return <String, dynamic>{'TotalRecordCount': 0, 'Items': const []};
   }
 
@@ -319,6 +321,7 @@ void main() {
       await vm.toggleAudioLanguageFilter('jpn');
       await vm.toggleSubtitleLanguageFilter('eng');
 
+      expect(api.itemRequests, greaterThan(0));
       expect(api.audioLanguages, isNull);
       expect(api.subtitleLanguages, isNull);
       expect(vm.hasActiveFilters, isFalse);
@@ -372,6 +375,7 @@ void main() {
     final vm = await _viewModel(api);
     addTearDown(vm.dispose);
 
+    await vm.load();
     await vm.ensureFacetValuesLoaded();
     await vm.ensureFacetValuesLoaded();
 
@@ -393,6 +397,21 @@ void main() {
 
       expect(api.facetItemTypes, types);
     }
+  });
+
+  test('facets asked for before the library type is known wait for it', () async {
+    final api = _RecordingItemsApi()..collectionType = 'movies';
+    final vm = await _viewModel(api);
+    addTearDown(vm.dispose);
+
+    await vm.ensureFacetValuesLoaded();
+    expect(api.facetRequests, 0);
+
+    await vm.load();
+    await pumpEventQueue();
+
+    expect(api.facetRequests, 1);
+    expect(api.facetItemTypes, ['Movie']);
   });
 
   test('Emby hides the two options its items query has no answer for', () async {

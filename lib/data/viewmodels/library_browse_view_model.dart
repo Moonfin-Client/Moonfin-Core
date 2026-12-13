@@ -277,6 +277,8 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   QueryFilterValues get facetValues => _facetValues;
 
   bool _facetsRequested = false;
+  bool _collectionTypeChecked = false;
+  bool _facetsWaitingForType = false;
 
   late String _letterFilter;
   String get letterFilter => _letterFilter;
@@ -755,6 +757,11 @@ class LibraryBrowseViewModel extends ChangeNotifier {
             _collectionType = 'books';
           }
         }
+      }
+      _collectionTypeChecked = true;
+      if (_facetsWaitingForType) {
+        _facetsWaitingForType = false;
+        unawaited(ensureFacetValuesLoaded());
       }
 
       // Folders come first until something else is picked, and a saved sort
@@ -1993,6 +2000,11 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   Future<void> ensureFacetValuesLoaded() async {
     // A merged browse only knows its servers once the first load finishes.
     if (_facetsRequested || (isMergedBrowse && _mergedSources.isEmpty)) return;
+    // Wait for the library's type, which picks the facet item types.
+    if (includeItemTypes == null && !_collectionTypeChecked) {
+      _facetsWaitingForType = true;
+      return;
+    }
     _facetsRequested = true;
     try {
       final values = isMergedBrowse
