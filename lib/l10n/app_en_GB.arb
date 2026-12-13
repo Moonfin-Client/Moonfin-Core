@@ -12967,5 +12967,13 @@
     "mediaBarOverlayColor": "Overlay Colour",
     "@mediaBarOverlayColor": {
         "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "avatarPickerPeople": "People",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Now",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }
