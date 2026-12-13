@@ -40,6 +40,8 @@ const _games = AggregatedLibrary(
 );
 
 void main() {
+  setUp(() => linkedStacklessPath = null);
+
   GoRouter buildRouter() => GoRouter(
     initialLocation: '/search',
     routes: [
@@ -90,6 +92,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('/watch-party'), findsOneWidget);
     expect(router.canPop(), isTrue);
+    expect(linkedStacklessPath, isNull);
   });
 
   testWidgets('other links replace the stack', (tester) async {

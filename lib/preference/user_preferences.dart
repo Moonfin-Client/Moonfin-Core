@@ -2134,7 +2134,8 @@ class UserPreferences extends ChangeNotifier {
   ///
   /// On by default on Apple TV. Off there routes controller input to the
   /// GameController profiles instead of the responder chain, which takes the
-  /// arrow presses third party remotes send along with it.
+  /// arrow presses third party remotes send along with it. Screens where Back
+  /// leaves the app turn it back on so Menu reaches the Home screen.
   static final gamepadNavigationEnabled = Preference(
     key: 'pref_gamepad_navigation_enabled',
     defaultValue: PlatformDetection.isAppleTV,

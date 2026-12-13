@@ -40,16 +40,6 @@ class AppExit {
   }
 
   static Future<void> closeApp() async {
-    // Apple TV suspends instead of quitting, so keep everything open.
-    if (PlatformDetection.isAppleTV) {
-      try {
-        await _appleTvSystemChannel.invokeMethod('exitApp');
-      } catch (e, st) {
-        debugPrint('[AppExit] Apple TV exit channel error: $e\n$st');
-      }
-      return;
-    }
-
     await prepareForExit();
 
     if (PlatformDetection.isAndroid) {
@@ -59,6 +49,15 @@ class AppExit {
         if (handled) return;
       } catch (e, st) {
         debugPrint('[AppExit] Android platform channel error: $e\n$st');
+      }
+    }
+
+    if (PlatformDetection.isAppleTV) {
+      try {
+        await _appleTvSystemChannel.invokeMethod('exitApp');
+        return;
+      } catch (e, st) {
+        debugPrint('[AppExit] Apple TV exit channel error: $e\n$st');
       }
     }
 

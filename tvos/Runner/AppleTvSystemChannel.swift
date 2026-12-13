@@ -9,6 +9,7 @@ final class AppleTvSystemChannel: NSObject, UITextFieldDelegate {
     private let textField = UITextField(frame: .zero)
     private var textInputResult: FlutterResult?
     private var wantsMenuHandoff = false
+    private var gamepadNavigationEnabled = true
     private weak var menuRecognizer: UIGestureRecognizer?
     private var menuEnabledObservation: NSKeyValueObservation?
     private var menuRetryScheduled = false
@@ -32,13 +33,13 @@ final class AppleTvSystemChannel: NSObject, UITextFieldDelegate {
     private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "setGamepadNavigationEnabled":
-            gamepadHost?.controllerUserInteractionEnabled = (call.arguments as? Bool) ?? false
+            gamepadNavigationEnabled = (call.arguments as? Bool) ?? false
             applyMenuHandoff()
             result(nil)
         case "setMenuHandoff":
             wantsMenuHandoff = (call.arguments as? Bool) ?? false
             applyMenuHandoff()
-            result(nil)
+            result(findMenuRecognizer() != nil)
         case "showTextInput":
             guard let arguments = call.arguments as? [String: Any] else {
                 result(FlutterError(
@@ -69,24 +70,24 @@ final class AppleTvSystemChannel: NSObject, UITextFieldDelegate {
             finishTextInput(with: nil)
             result(nil)
         case "exitApp":
-            // Fallback when Menu reaches Flutter on a top-level screen.
             result(nil)
-            UIControl().sendAction(
-                #selector(URLSessionTask.suspend), to: UIApplication.shared, for: nil)
+            exit(0)
         default:
             result(FlutterMethodNotImplemented)
         }
     }
 
-    /// Disables the engine's Menu recognizer while Flutter has no use for Back,
-    /// so tvOS handles it. Kept on while controller input bypasses UIKit.
+    /// Hands Menu to tvOS while Flutter has no use for Back: turns off the
+    /// engine's recognizer and lets controller input reach UIKit.
     @objc private func applyMenuHandoff() {
-        guard let recognizer = findMenuRecognizer() else { return }
-        let handOff = wantsMenuHandoff && (gamepadHost?.controllerUserInteractionEnabled ?? false)
-        let enabled = !handOff
-        guard recognizer.isEnabled != enabled else { return }
-        if !enabled && recognizer.state != .possible {
+        guard let recognizer = findMenuRecognizer() else {
+            gamepadHost?.controllerUserInteractionEnabled = gamepadNavigationEnabled
+            return
+        }
+        let handOff = wantsMenuHandoff
+        if handOff && recognizer.isEnabled && recognizer.state != .possible {
             // Let a press in progress finish first.
+            gamepadHost?.controllerUserInteractionEnabled = gamepadNavigationEnabled
             guard !menuRetryScheduled else { return }
             menuRetryScheduled = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
@@ -95,7 +96,8 @@ final class AppleTvSystemChannel: NSObject, UITextFieldDelegate {
             }
             return
         }
-        recognizer.isEnabled = enabled
+        if recognizer.isEnabled == handOff { recognizer.isEnabled = !handOff }
+        gamepadHost?.controllerUserInteractionEnabled = handOff || gamepadNavigationEnabled
     }
 
     private func findMenuRecognizer() -> UIGestureRecognizer? {

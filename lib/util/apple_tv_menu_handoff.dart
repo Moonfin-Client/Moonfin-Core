@@ -11,6 +11,9 @@ class AppleTvMenuHandoff {
 
   static bool? _sent;
 
+  /// Whether the runner found the engine's Menu recognizer to hand off.
+  static bool available = false;
+
   /// Sends [handOff] whenever it changes, checked after every frame.
   static void install(bool Function() handOff) {
     SchedulerBinding.instance.addPersistentFrameCallback((_) {
@@ -18,7 +21,10 @@ class AppleTvMenuHandoff {
       if (value == _sent) return;
       _sent = value;
       unawaited(
-        _channel.invokeMethod<void>('setMenuHandoff', value).catchError((_) {}),
+        _channel
+            .invokeMethod<bool>('setMenuHandoff', value)
+            .then((found) => available = found ?? false)
+            .catchError((_) => available = false),
       );
     });
   }

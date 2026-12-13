@@ -182,6 +182,7 @@ Future<void> _navigate(String route, String? pinnedUserId) async {
 /// party link does the same, so its screen has a way back.
 Future<void> openLinkedRoute(GoRouter router, String route) async {
   final link = ++_latestLink;
+  linkedStacklessPath = null;
   if (_libraryLinkId(route) case final id?) {
     route = await _libraryRoute(id);
     // A newer link already opened while this one looked its library up.

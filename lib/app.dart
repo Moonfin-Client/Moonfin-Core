@@ -688,9 +688,9 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
     return false;
   }
 
-  /// The admin area's group tabs and pages opened from a link or notification
-  /// replace the router's stack, so they have nothing under them. Back there
-  /// goes home instead of offering to close the app.
+  /// The admin area's group tabs, a kids ask and a page a link opened replace
+  /// the router's stack, so they have nothing under them. Back there goes home
+  /// instead of offering to close the app.
   bool _isStacklessPage() {
     final path = appRouter.routerDelegate.currentConfiguration.uri.path;
     return path.startsWith(Destinations.admin) ||
@@ -857,6 +857,12 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
         appRouter.go(Destinations.home);
         return true;
       case BackStep.leaveApp:
+        // A Menu press that beat the handoff to tvOS; the next one leaves.
+        if (PlatformDetection.isAppleTV &&
+            AppleTvMenuHandoff.available &&
+            _menuLeavesApp()) {
+          return true;
+        }
         _exitDialogShowing = true;
         unawaited(_showExitConfirmation());
         return true;
