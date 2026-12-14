@@ -2802,7 +2802,7 @@
     "@scaleOnDevice": {
         "description": "Refresh rate option: scale on device"
     },
-    "trickPlay": "Juego de trucos",
+    "trickPlay": "Trick Play",
     "@trickPlay": {
         "description": "Setting for trick play thumbnails"
     },
@@ -6528,7 +6528,7 @@
     },
     "settingsLiveTvDirect": "Reproducción directa de TV en vivo",
     "settingsLiveTvDirectSubtitle": "Habilitar reproducción directa para TV en vivo",
-    "settingsOpenGroups": "Salas abiertas",
+    "settingsOpenGroups": "Watch Parties abiertas",
     "settingsOpenGroupsSubtitle": "Creá una sala o unite a una en curso",
     "settingsSyncplayEnabled": "Salas de reproducción compartida",
     "settingsSyncplayEnabledSubtitle": "Mirá contenido con amigos en este servidor, todos sincronizados",
@@ -7181,11 +7181,11 @@
     "@animeMarkerSubbedAndDubbed": {
         "description": "Badge on anime that carries both the original Japanese audio and a dub, so it can be watched either way"
     },
-    "animeMarkerSubbedShort": "Subt.",
+    "animeMarkerSubbedShort": "Subt",
     "@animeMarkerSubbedShort": {
         "description": "Short form of the Subbed badge"
     },
-    "animeMarkerDubbedShort": "Dobl.",
+    "animeMarkerDubbedShort": "Dobl",
     "@animeMarkerDubbedShort": {
         "description": "Short form of the Dubbed badge"
     },
@@ -12880,7 +12880,7 @@
     "sortOrder": "Orden",
     "ascending": "Ascendente",
     "descending": "Descendente",
-    "favoritesRowSortOrderDescription": "Ordena las filas de favoritos en sentido ascendente o descendente.",
+    "favoritesRowSortOrderDescription": "Ordená las filas de favoritos en orden ascendente o descendente.",
     "collectionsRowSortOrderDescription": "Ordena las filas de colecciones en sentido ascendente o descendente.",
     "collectionsRowShowEpisodes": "Mostrar episodios individuales",
     "collectionsRowShowEpisodesSubtitle": "Expande las series para mostrar cada episodio por separado.",
@@ -19197,7 +19197,7 @@
     "@liveTvRecordingFromStartPrompt": {
         "description": "Message in the prompt shown when tuning to a channel whose current program is being recorded, offering to play the recording from its beginning"
     },
-    "playerSwipeSeek": "Deslizar para buscar",
+    "playerSwipeSeek": "Deslizá para buscar",
     "@playerSwipeSeek": {
         "description": "Setting that lets a sideways swipe on the video move playback back or ahead"
     },
@@ -21349,5 +21349,9 @@
                 "type": "int"
             }
         }
+    },
+    "contextMenuGoToSeason": "Ir a la temporada",
+    "@contextMenuGoToSeason": {
+        "description": "Context menu action to navigate to the season of an episode"
     }
 }
