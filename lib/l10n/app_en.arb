@@ -1121,6 +1121,10 @@
   "@streamSetupFailed": {
     "description": "Shown when the player could not build its connection to the game"
   },
+  "streamWebRtcOff": "RomM's streaming station isn't set up for Moonfin. Set SELKIES_MODE=webrtc on its container.",
+  "@streamWebRtcOff": {
+    "description": "Shown when RomM's streaming station has WebRTC turned off. SELKIES_MODE=webrtc is a setting on the station's container and must stay as it is"
+  },
   "streamConnectionLost": "The connection to the game was lost.",
   "@streamConnectionLost": {
     "description": "Shown when the stream's connection dropped and could not be recovered"

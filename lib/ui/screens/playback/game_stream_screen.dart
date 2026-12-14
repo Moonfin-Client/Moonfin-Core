@@ -574,6 +574,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     StreamFailure.connectionLost => _l10n.streamConnectionLost,
     StreamFailure.stationEnded => _l10n.streamEnded,
     StreamFailure.superseded => _l10n.streamTakenOver,
+    StreamFailure.webRtcOff => _l10n.streamWebRtcOff,
   };
 }
 

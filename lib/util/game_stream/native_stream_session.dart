@@ -12,8 +12,10 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../platform_detection.dart';
@@ -34,6 +36,9 @@ enum StreamFailure {
 
   /// A newer connection to the room took the session over.
   superseded,
+
+  /// The station runs Selkies' WebSocket mode, its default, not WebRTC.
+  webRtcOff,
 }
 
 class NativeStreamSession {
@@ -73,6 +78,9 @@ class NativeStreamSession {
   /// Candidates that arrived before the remote description was set.
   final List<RemoteIce> _pendingIce = <RemoteIce>[];
 
+  /// The station's STUN and TURN servers, for a player outside its network.
+  List<dynamic> _iceServers = const [];
+
   /// Bumped whenever the peer is discarded, so a creation still in flight
   /// can tell it was superseded.
   int _peerGeneration = 0;
@@ -81,6 +89,12 @@ class NativeStreamSession {
 
   /// `ws[s]://{host}{route}/api/webrtc/signaling/`, the station's signaling
   /// endpoint for the room's page.
+  Uri get _signalingUrl {
+    final url = _roomApi('webrtc/signaling/');
+    return url.replace(scheme: url.scheme == 'https' ? 'wss' : 'ws');
+  }
+
+  /// An endpoint of the station's API for the room.
   ///
   /// The room URL RomM provides is the station's SPA entry point (e.g.
   /// `/s1/`), not the room's own sub-path. The WebStation SPA discovers
@@ -89,12 +103,11 @@ class NativeStreamSession {
   /// path. Until the discovery socket is implemented, the station's default
   /// session sub-path (`stream`) is appended. A recorded port of 0 is the
   /// reverse proxy's default port, not a real one.
-  Uri get _signalingUrl {
+  Uri _roomApi(String endpoint) {
     final uri = Uri.parse(roomUrl);
-    final scheme = uri.scheme == 'https' ? 'wss' : 'ws';
     final path = uri.path.replaceFirst(RegExp(r'/+$'), '');
     final host = uri.port == 0 ? uri.host : uri.authority;
-    return Uri.parse('$scheme://$host$path/stream/api/webrtc/signaling/');
+    return Uri.parse('${uri.scheme}://$host$path/stream/api/$endpoint');
   }
 
   /// The session token the room URL carries.
@@ -129,6 +142,30 @@ class NativeStreamSession {
     await _connect();
   }
 
+  /// Asks the station for its STUN and TURN servers. False when it answers
+  /// that WebRTC is off, which ends the session. Without a usable answer the
+  /// stream goes on, as a player on the station's network needs no servers.
+  Future<bool> _loadIceServers() async {
+    try {
+      final response = await http
+          .get(
+            _roomApi('turn'),
+            headers: {'Authorization': 'Bearer ${_token ?? ''}'},
+          )
+          .timeout(const Duration(seconds: 5));
+      if (response.statusCode == 409) {
+        if (!_disposed) _giveUp(StreamFailure.webRtcOff, response.body);
+        return false;
+      }
+      if (response.statusCode == 200) {
+        _iceServers = jsonDecode(response.body)['iceServers'] as List<dynamic>;
+      }
+    } catch (e) {
+      diag('no ICE servers from the station: $e');
+    }
+    return true;
+  }
+
   /// Ends the session: peer connection, socket, and the video surface.
   Future<void> dispose() async {
     if (_disposed) {
@@ -159,7 +196,7 @@ class NativeStreamSession {
   }
 
   Future<void> _connect() async {
-    if (_disposed) return;
+    if (_disposed || !await _loadIceServers() || _disposed) return;
     final socket = WebSocketChannel.connect(_signalingUrl);
     _socket = socket;
     // A failed connect also fails `ready`. The stream's close reports it, so
@@ -249,8 +286,8 @@ class NativeStreamSession {
 
   Future<void> _makePeer() async {
     final generation = _peerGeneration;
-    final pc = await createPeerConnection(const <String, dynamic>{
-      'iceServers': <Map<String, dynamic>>[],
+    final pc = await createPeerConnection(<String, dynamic>{
+      'iceServers': _iceServers,
     });
     // Disposed, or the peer this was creating was discarded: close it rather
     // than overwrite (and leak) whatever is current.

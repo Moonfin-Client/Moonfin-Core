@@ -19,7 +19,8 @@ class _MockMediaServerClient extends Mock implements MediaServerClient {}
 
 class _MockGamesApi extends Mock implements GamesApi {}
 
-/// A station that never answers: the signaling socket stays connecting.
+/// A station that can't be reached over HTTP. The signaling socket keeps a
+/// client of its own, which stays connecting in a widget test.
 class _SilentStation extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) => _SilentHttpClient();
@@ -28,7 +29,7 @@ class _SilentStation extends HttpOverrides {
 class _SilentHttpClient extends Fake implements HttpClient {
   @override
   Future<HttpClientRequest> openUrl(String method, Uri url) =>
-      Completer<HttpClientRequest>().future;
+      Future.error(const SocketException('no station'));
 }
 
 const _gamepadChannel = MethodChannel('org.moonfin.androidtv/gamepad');
