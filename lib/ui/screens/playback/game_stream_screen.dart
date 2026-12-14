@@ -143,6 +143,13 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _l10n = AppLocalizations.of(context);
+    // Runs again when a route covers the stream or uncovers it. A player on
+    // top needs the remote, so the stream only holds it while it's current.
+    final current = ModalRoute.of(context)?.isCurrent ?? false;
+    if (PlatformDetection.isAndroid) {
+      AndroidGamepadChannel.setGameActive(current);
+    }
+    if (_phase == _Phase.failed) _focusFailedBack();
   }
 
   bool _onKey(KeyEvent event) {
@@ -351,8 +358,16 @@ class _GameStreamScreenState extends State<GameStreamScreen>
       _phase = _Phase.failed;
       _failure = message;
     });
+    _focusFailedBack();
+  }
+
+  /// Focuses the failure screen's Back, unless another route is on top: that
+  /// one keeps its keys.
+  void _focusFailedBack() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _failedBackFocus.requestFocus();
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+        _failedBackFocus.requestFocus();
+      }
     });
   }
 
@@ -420,7 +435,10 @@ class _GameStreamScreenState extends State<GameStreamScreen>
       autofocus: true,
       // Every key stops here, except on the failure screen, where the Back
       // button takes Enter. The keyboard handlers have already read them.
-      onKeyEvent: (_, _) => _failedBackFocus.hasFocus
+      // Android's Back passes too: it only reaches PopScope if unhandled here.
+      onKeyEvent: (_, event) =>
+          _failedBackFocus.hasFocus ||
+              event.logicalKey == LogicalKeyboardKey.goBack
           ? KeyEventResult.ignored
           : KeyEventResult.handled,
       child: PopScope(

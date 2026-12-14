@@ -1,0 +1,283 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/l10n/app_localizations_en.dart';
+import 'package:moonfin/ui/screens/playback/game_stream_screen.dart';
+import 'package:moonfin/util/platform_detection.dart';
+import 'package:playback_core/playback_core.dart';
+import 'package:server_core/server_core.dart';
+
+class _MockMediaServerClient extends Mock implements MediaServerClient {}
+
+class _MockGamesApi extends Mock implements GamesApi {}
+
+const _gamepadChannel = MethodChannel('org.moonfin.androidtv/gamepad');
+const _webRtcChannel = MethodChannel('FlutterWebRTC.Method');
+
+const _android = TargetPlatformVariant({TargetPlatform.android});
+const _androidAndLinux = TargetPlatformVariant({
+  TargetPlatform.android,
+  TargetPlatform.linux,
+});
+
+final _l10n = AppLocalizationsEn();
+
+/// Home, then the game page whose Play button opens the stream, with a video
+/// player that can be pushed over it.
+class _Harness {
+  _Harness(this.tester);
+
+  final WidgetTester tester;
+  final games = _MockGamesApi();
+  final arbiter = PlaybackArbiter();
+
+  /// Every `active` the native gamepad channel was sent, in order.
+  final gameActive = <bool>[];
+  final playerKeys = <LogicalKeyboardKey>[];
+  final playerFocus = FocusNode(debugLabel: 'video player');
+  int playPresses = 0;
+
+  late final router = GoRouter(
+    initialLocation: '/home',
+    routes: [
+      GoRoute(path: '/home', builder: (_, _) => const Text('HOME')),
+      GoRoute(
+        path: '/game',
+        builder: (_, _) => Scaffold(
+          body: TextButton(
+            autofocus: true,
+            onPressed: () => playPresses++,
+            child: const Text('PLAY'),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/stream',
+        builder: (_, _) =>
+            const GameStreamScreen(libraryId: 'lib', gameId: 'game'),
+      ),
+      GoRoute(
+        path: '/video',
+        builder: (_, _) => Focus(
+          focusNode: playerFocus,
+          autofocus: true,
+          onKeyEvent: (_, event) {
+            if (event is KeyDownEvent) playerKeys.add(event.logicalKey);
+            return KeyEventResult.handled;
+          },
+          child: const Scaffold(body: Text('VIDEO')),
+        ),
+      ),
+    ],
+  );
+
+  /// Fixed pumps, since the stream's spinner never settles.
+  Future<void> settle() async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> push(String location) async {
+    unawaited(router.push(location));
+    await settle();
+  }
+
+  /// Starts a movie over the stream: the route first, then the sound.
+  Future<void> playerTakesOver() async {
+    await push('/video');
+    expect(playerFocus.hasPrimaryFocus, isTrue);
+    await arbiter.acquire(AudioProducer.mainPlayback);
+    await settle();
+    expect(find.text('VIDEO'), findsOneWidget);
+  }
+
+  bool get backButtonFocused =>
+      Focus.of(tester.element(find.text(_l10n.back))).hasPrimaryFocus;
+}
+
+enum _Stream { starting, playing, failed }
+
+/// Opens the stream over the game page and leaves it in [state].
+Future<_Harness> _openStream(WidgetTester tester, _Stream state) async {
+  final h = _Harness(tester);
+  final client = _MockMediaServerClient();
+  when(() => client.gamesApi).thenReturn(h.games);
+  when(() => h.games.startStream(any(), any())).thenAnswer(
+    (_) => switch (state) {
+      _Stream.starting => Completer<GameStreamSession>().future,
+      _Stream.playing => Future.value(
+        const GameStreamSession(sessionId: 'session', label: 'DuckStation'),
+      ),
+      _Stream.failed => Future.error(const GameStreamException('busy')),
+    },
+  );
+  when(() => h.games.streamState(any(), any(), any())).thenAnswer(
+    (_) async =>
+        const GameStreamState(state: 'ready', roomUrl: 'http://room.test/s1/'),
+  );
+  when(
+    () => h.games.endStream(any(), any(), any()),
+  ).thenAnswer((_) async {});
+  GetIt.instance
+    ..registerSingleton<MediaServerClient>(client)
+    ..registerSingleton<PlaybackArbiter>(h.arbiter);
+
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(_gamepadChannel, (call) async {
+    if (call.method == 'setActive') {
+      h.gameActive.add((call.arguments as Map)['active'] as bool);
+    }
+    return null;
+  });
+  // Never answers, so a playing stream stops short of opening a socket.
+  messenger.setMockMethodCallHandler(
+    _webRtcChannel,
+    (_) => Completer<Object?>().future,
+  );
+  PlatformDetection.setTvMode(PlatformDetection.isAndroid);
+  addTearDown(() async {
+    PlatformDetection.setTvMode(false);
+    messenger.setMockMethodCallHandler(_gamepadChannel, null);
+    messenger.setMockMethodCallHandler(_webRtcChannel, null);
+    h.router.dispose();
+    h.playerFocus.dispose();
+    await GetIt.instance.reset();
+  });
+
+  await tester.pumpWidget(
+    MaterialApp.router(
+      routerConfig: h.router,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+    ),
+  );
+  await h.push('/game');
+  await h.push('/stream');
+  expect(
+    find.text(_l10n.streamStarting),
+    state == _Stream.failed ? findsNothing : findsOneWidget,
+  );
+  expect(
+    find.text(_l10n.streamBusy),
+    state == _Stream.failed ? findsOneWidget : findsNothing,
+  );
+  return h;
+}
+
+void main() {
+  for (final state in [_Stream.starting, _Stream.playing]) {
+    testWidgets('remote Back leaves a ${state.name} stream once', (
+      tester,
+    ) async {
+      final h = await _openStream(tester, state);
+
+      // Android only acts on a Back that Flutter leaves unhandled, down and up.
+      // Flutter's key maps have no physical key for goBack, so the simulator
+      // needs a stand-in. Only the logical key matters here.
+      final down = await tester.sendKeyDownEvent(
+        LogicalKeyboardKey.goBack,
+        physicalKey: PhysicalKeyboardKey.escape,
+      );
+      final up = await tester.sendKeyUpEvent(
+        LogicalKeyboardKey.goBack,
+        physicalKey: PhysicalKeyboardKey.escape,
+      );
+      expect((down: down, up: up), (down: false, up: false));
+
+      await tester.binding.handlePopRoute();
+      await h.settle();
+      expect(find.byType(GameStreamScreen), findsNothing);
+      expect(find.text('PLAY'), findsOneWidget);
+      if (state == _Stream.playing) {
+        verify(() => h.games.endStream('lib', 'game', 'session')).called(1);
+      }
+    }, variant: _android);
+
+    testWidgets('a ${state.name} stream holds every other key', (tester) async {
+      final h = await _openStream(tester, state);
+
+      for (final key in [
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.arrowLeft,
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.select,
+        LogicalKeyboardKey.enter,
+      ]) {
+        expect(await tester.sendKeyEvent(key), isTrue, reason: key.debugName);
+      }
+      await h.settle();
+      expect(h.playPresses, 0);
+      expect(find.byType(GameStreamScreen), findsOneWidget);
+    }, variant: _android);
+  }
+
+  testWidgets('a player that takes over keeps its focus and keys', (
+    tester,
+  ) async {
+    final h = await _openStream(tester, _Stream.playing);
+    await h.playerTakesOver();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    expect(h.playerKeys, [
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.space,
+    ]);
+    expect(h.playerFocus.hasPrimaryFocus, isTrue);
+  }, variant: _androidAndLinux);
+
+  for (final state in [_Stream.playing, _Stream.failed]) {
+    testWidgets('a player over a ${state.name} stream gets the native input', (
+      tester,
+    ) async {
+      final h = await _openStream(tester, state);
+      expect(h.gameActive.last, isTrue);
+      // Before it claims the sound: it takes keys while its movie loads too.
+      await h.push('/video');
+      expect(h.gameActive.last, isFalse);
+
+      await h.arbiter.acquire(AudioProducer.mainPlayback);
+      await h.settle();
+      expect(h.gameActive.last, isFalse);
+
+      h.router.pop();
+      await h.settle();
+      expect(h.gameActive.last, isTrue);
+    }, variant: _android);
+  }
+
+  testWidgets('closing the player shows the ended stream, and Enter leaves', (
+    tester,
+  ) async {
+    final h = await _openStream(tester, _Stream.playing);
+    await h.playerTakesOver();
+
+    h.router.pop();
+    await h.settle();
+    expect(find.text(_l10n.streamEndedForOtherAudio), findsOneWidget);
+    expect(h.backButtonFocused, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await h.settle();
+    expect(find.byType(GameStreamScreen), findsNothing);
+    expect(find.text('PLAY'), findsOneWidget);
+  }, variant: _androidAndLinux);
+
+  testWidgets('a failed stream focuses Back, and Enter leaves', (tester) async {
+    final h = await _openStream(tester, _Stream.failed);
+    expect(h.backButtonFocused, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await h.settle();
+    expect(find.byType(GameStreamScreen), findsNothing);
+    expect(find.text('PLAY'), findsOneWidget);
+  }, variant: _androidAndLinux);
+}
