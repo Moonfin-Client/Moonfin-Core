@@ -1125,33 +1125,59 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     return [...configs]..insert(at < 0 ? configs.length : at, section);
   }
 
+  /// Counts Leaving Soon refreshes, so an older read that lands after a newer
+  /// one can't put a kept title back on the row.
+  int _leavingSoonRefreshes = 0;
+
   /// Reloads the Leaving Soon row, since a title leaves or is kept from other
-  /// devices and the web page too. A failed read keeps the row as it was.
+  /// devices and the web page too. A failed read keeps the row as it was. A row
+  /// Home may no longer show, because Kids Mode came on or the server turned
+  /// the feature off, is taken off instead.
   Future<void> _refreshLeavingSoonRow() async {
-    if (!_leavingSoonOn) return;
+    final refresh = ++_leavingSoonRefreshes;
+    if (!_leavingSoonOn) {
+      _dropLeavingSoonRow();
+      return;
+    }
     if (_rows.any((r) => r.id == leavingSoonRowId)) {
       await _refreshRowInPlace(
         leavingSoonRowId,
-        () => _fetchLeavingSoonRow(currentAppLocalizations()),
+        () async {
+          final fresh = await _fetchLeavingSoonRow(currentAppLocalizations());
+          // Throwing keeps the row, the same as a failed read does.
+          if (refresh != _leavingSoonRefreshes || !_leavingSoonOn) {
+            throw StateError('A newer Leaving Soon refresh took over');
+          }
+          return fresh;
+        },
         (items) => items,
       );
       return;
     }
-    await _restoreMissingLeavingSoon();
+    await _restoreMissingLeavingSoon(refresh);
   }
 
-  /// Brings Leaving Soon back when the row was left out for having nothing
-  /// leaving. Like On Now, it checks the row on its own first, so a row that
-  /// stays empty costs one small request per return rather than a reload of
-  /// every empty section.
-  Future<void> _restoreMissingLeavingSoon() async {
-    if (!_emptySectionIds.contains(leavingSoonRowId)) return;
+  void _dropLeavingSoonRow() {
+    _emptySectionIds.remove(leavingSoonRowId);
+    _rowOffsets.remove(leavingSoonRowId);
+    if (!_rows.any((r) => r.id == leavingSoonRowId)) return;
+    _rows = _rows.where((r) => r.id != leavingSoonRowId).toList();
+    notifyListeners();
+  }
+
+  /// Brings Leaving Soon back when the row is missing: it was left out for
+  /// having nothing leaving, or the first read failed, or the server only
+  /// turned the feature on after Home loaded. Like On Now, it checks the row on
+  /// its own first, so a row that stays empty costs one small request per
+  /// return rather than a reload of every empty section.
+  Future<void> _restoreMissingLeavingSoon(int refresh) async {
     final HomeRow fresh;
     try {
       fresh = await _fetchLeavingSoonRow(currentAppLocalizations());
     } catch (_) {
       return;
     }
+    if (refresh != _leavingSoonRefreshes || !_leavingSoonOn) return;
     if (filterEmptyElements(fresh.items).isEmpty) return;
     await load(preserveExisting: true, newSectionsOnly: true);
   }
