@@ -182,6 +182,10 @@ Widget watchPartySettingsScreenForTesting() => const _SyncPlaySettingsScreen();
 @visibleForTesting
 Widget playerSettingsScreenForTesting() => const _VideoPlaybackScreen();
 
+@visibleForTesting
+Widget detailsScreenSettingsScreenForTesting() =>
+    const _DetailsScreenSettingsScreen();
+
 bool get _showThemeEditorEntry =>
     PlatformDetection.isWeb && webRuntimeConfig.pluginMode;
 

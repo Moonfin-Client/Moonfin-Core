@@ -59,8 +59,7 @@ void main() {
     );
   });
 
-  test('Minimalist also lists what Spotlight draws for the pages it hands '
-      'over', () {
+  test('Minimalist keeps only the Spotlight sections its pages use', () {
     final minimalist = DetailSection.values
         .where((s) => s.isAvailableIn(DetailScreenStyle.minimalist))
         .toSet();
@@ -68,16 +67,18 @@ void main() {
         .where((s) => s.isAvailableIn(DetailScreenStyle.spotlight))
         .toSet();
 
-    expect(
-      minimalist,
-      containsAll(
-        spotlight.difference({
-          DetailSection.playlistOrder,
-          DetailSection.seerrCollection,
-        }),
-      ),
-    );
-    expect(minimalist, isNot(contains(DetailSection.seerrCollection)));
+    expect(spotlight.difference(minimalist), {
+      DetailSection.playlistOrder,
+      DetailSection.seerrCollection,
+      DetailSection.moreEpisodes,
+      DetailSection.reviews,
+      DetailSection.seerrGenresTags,
+      DetailSection.seerrStats,
+      DetailSection.seerrStreaming,
+      DetailSection.seerrRecommendations,
+      DetailSection.seerrSimilar,
+    });
+    expect(minimalist, contains(DetailSection.versionBadge));
     expect(minimalist, contains(DetailSection.logo));
     expect(minimalist, isNot(contains(DetailSection.poster)));
   });
@@ -107,6 +108,24 @@ void main() {
       DetailSection.collections.styles,
       containsAll([DetailScreenStyle.minimalist, DetailScreenStyle.frost]),
     );
+  });
+
+  test('Stage, Premiere and Frost include settings for Modern pages', () {
+    for (final style in [
+      DetailScreenStyle.stage,
+      DetailScreenStyle.premiere,
+      DetailScreenStyle.frost,
+    ]) {
+      expect(
+        DetailSection.values.where((section) => section.isAvailableIn(style)),
+        containsAll([
+          DetailSection.mediaInfo,
+          DetailSection.logo,
+          DetailSection.collections,
+        ]),
+        reason: style.name,
+      );
+    }
   });
 
   test('Seerr pieces are only offered when Seerr is', () {
@@ -154,7 +173,7 @@ void main() {
     );
   });
 
-  test('a tree on still offers Lyrics when Classic is picked', () async {
+  test('a details layout keeps the settings for Classic pages', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.setMockInitialValues({});
     final store = PreferenceStore();
@@ -180,8 +199,8 @@ void main() {
     );
     addTearDown(() => ThemeRegistry.setActiveById(ThemeRegistry.moonfinId));
 
-    // The tree's settings follow Stage, which doesn't draw Lyrics, but the
-    // picked Classic style does.
+    expect(activeDetailsLayout(prefs), isNotNull);
     expect(detailSectionOffered(DetailSection.lyrics, prefs), isTrue);
+    expect(showsModernTabs(prefs), isFalse);
   });
 }

@@ -298,29 +298,28 @@ enum DetailSection {
   /// The styles that draw this section themselves.
   final Set<DetailScreenStyle> styles;
 
-  /// Whether picking [style] can put this section on screen. Minimalist only
-  /// draws video and collection pages and hands every other page to
-  /// Spotlight, so it also shows whatever Spotlight does on those. Stage,
-  /// Premiere and Frost hand people to Modern the same way, and Quick Look's
-  /// full page is Modern.
-  bool isAvailableIn(DetailScreenStyle style) =>
-      styles.contains(style) ||
-      (style == DetailScreenStyle.minimalist &&
-          this != DetailSection.playlistOrder &&
-          this != DetailSection.seerrCollection &&
-          styles.contains(DetailScreenStyle.spotlight)) ||
-      (style == DetailScreenStyle.quickLook &&
-          styles.contains(DetailScreenStyle.modern)) ||
-      ((style == DetailScreenStyle.stage ||
-              style == DetailScreenStyle.premiere ||
-              style == DetailScreenStyle.frost) &&
-          _drawnByModern &&
-          styles.contains(DetailScreenStyle.modern));
-
-  bool get _drawnByModern =>
+  bool get isPersonSection =>
       group == DetailSectionGroup.person ||
       this == DetailSection.seerrPersonAppearances ||
       this == DetailSection.seerrPersonCrew;
+
+  /// Includes sections on pages that another style draws.
+  bool isAvailableIn(DetailScreenStyle style) {
+    if (styles.contains(style)) return true;
+    return switch (style) {
+      _minimalist =>
+        styles.contains(_spotlight) &&
+            this != playlistOrder &&
+            this != moreEpisodes &&
+            this != reviews &&
+            (group != DetailSectionGroup.seerr || isPersonSection),
+      _stage || _premiere || _frost =>
+        styles.contains(_modern) &&
+            (isPersonSection || this == mediaInfo || this == logo),
+      DetailScreenStyle.quickLook => styles.contains(_modern),
+      _ => false,
+    };
+  }
 
   /// Whether this device and server can show it at all. A TV has no browser
   /// to open a person's links in, and reviews need a plugin that serves them.

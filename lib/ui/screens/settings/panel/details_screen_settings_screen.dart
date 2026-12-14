@@ -254,7 +254,7 @@ class _DetailsScreenSettingsScreenState
                       const _DetailSectionsScreen(),
                     ),
                   ),
-                  if (_showsModernTabs(style()))
+                  if (showsModernTabs(prefs))
                     SwitchPreferenceTile(
                       preference: UserPreferences.detailExpandedTabs,
                       title: l10n.expandedTabs,
@@ -428,12 +428,6 @@ const _seriesThumbnailStyles = {
   DetailScreenStyle.premiere,
   DetailScreenStyle.marquee,
 };
-
-/// Every style but Classic hands some pages to Modern: a playlist, and on
-/// Stage, Premiere and Frost a person or an album. Quick Look's full page is
-/// Modern too.
-bool _showsModernTabs(DetailScreenStyle style) =>
-    style != DetailScreenStyle.classic;
 
 /// Whether the blur slider blurs the backdrop (true) or darkens it (false), or
 /// null for a style that ignores it.
