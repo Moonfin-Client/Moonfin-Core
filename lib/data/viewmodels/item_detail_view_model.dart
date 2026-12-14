@@ -376,8 +376,9 @@ class ItemDetailViewModel extends ChangeNotifier {
   bool get _isBookSeries => itemId.startsWith('bookSeries:');
 
   /// What favorite, played and rating changes go to. A series page shows its
-  /// featured book, so that's what they change.
-  String get _mutationId => seriesFeaturedBook?.id ?? itemId;
+  /// featured book, and a Seerr person found in the library is saved under
+  /// the library's id.
+  String get _mutationId => seriesFeaturedBook?.id ?? _localPersonId ?? itemId;
 
   /// The library [book] is filed in, so its series page knows where to look.
   /// The route carries it when the book was opened from its library,
@@ -674,7 +675,18 @@ class ItemDetailViewModel extends ChangeNotifier {
   bool get supportsFractionalRatings =>
       _client.features.supportsFractionalRatings;
 
-  bool get supportsPersonFavorites => _client.features.supportsPersonFavorites;
+  /// Whether this person's heart can save: the server keeps favorites for
+  /// people, and the person is on it rather than only in Seerr.
+  bool get supportsPersonFavorites =>
+      _client.features.supportsPersonFavorites &&
+      TmdbItemRef.tryParse(item?.id ?? itemId) == null;
+
+  /// Whether this person's Seerr page is somewhere else to go: they have a
+  /// TMDB id, Seerr is set up, and this page didn't open from Seerr.
+  bool get canOpenSeerrPersonPage =>
+      (item?.tmdbId?.isNotEmpty ?? false) &&
+      TmdbItemRef.tryParse(itemId) == null &&
+      GetIt.instance<PluginSyncService>().seerrAvailable;
 
   /// Plex keeps no YouTube links, so a trailer it doesn't have is searched
   /// for on YouTube instead.

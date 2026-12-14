@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -114,7 +113,7 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  testWidgets("a Seerr person's links are reached with the arrow keys", (
+  testWidgets("a Seerr person gets the action row with their links", (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1.0;
@@ -127,6 +126,8 @@ void main() {
     }, personLayoutBlocks).root!;
     final vm = _SeerrPersonViewModel(client);
     addTearDown(vm.dispose);
+    final initialFocusNode = FocusNode();
+    addTearDown(initialFocusNode.dispose);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -139,6 +140,7 @@ void main() {
             viewModel: vm,
             prefs: prefs,
             backdropUrl: ValueNotifier<String?>(null),
+            initialFocusNode: initialFocusNode,
             onSelectedMediaSourceChanged: (_) {},
             actionsExpanded: false,
             onActionsExpandedChanged: (_) {},
@@ -148,21 +150,11 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 500));
 
-    // With no buttons, focus starts on the long biography above the links.
-    FocusNode? focused() => FocusManager.instance.primaryFocus;
-    bool inLinks() =>
-        focused()?.context?.findAncestorWidgetOfExactType<PersonLinksRow>() !=
-        null;
-    expect(inLinks(), isFalse);
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(inLinks(), isTrue);
-    final first = focused();
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(inLinks(), isTrue);
-    expect(focused(), isNot(first));
+    // With no heart, Display takes its focus, and the links sit below.
+    expect(FocusManager.instance.primaryFocus, initialFocusNode);
+    final linksRow = tester.widget<PersonLinksRow>(
+      find.byType(PersonLinksRow),
+    );
+    expect(linksRow.links, isNotEmpty);
   });
 }

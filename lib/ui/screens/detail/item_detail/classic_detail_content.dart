@@ -1839,10 +1839,7 @@ class _DetailContentState extends State<_DetailContent> {
     final biography = detailBiography(item, _visibility);
     final hasBio = biography != null;
 
-    final hasSeerrButton =
-        item.tmdbId != null &&
-        item.tmdbId!.isNotEmpty &&
-        GetIt.instance<PluginSyncService>().seerrAvailable;
+    final hasSeerrButton = viewModel.canOpenSeerrPersonPage;
     final seerrFocusNode = hasSeerrButton
         ? _sectionFocusNode('detailPersonSeerrButton')
         : null;
