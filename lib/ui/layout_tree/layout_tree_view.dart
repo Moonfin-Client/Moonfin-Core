@@ -7,6 +7,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../preview/preview_block_bounds.dart';
 import '../../preview/preview_mode.dart';
+import '../widgets/scroll_edge_arrows.dart';
 import 'screen_layout.dart';
 
 /// Lays out a layout tree whose blocks are already built. [blocks] holds the
@@ -345,36 +346,39 @@ class _RailState extends State<_Rail> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final width = constraints.maxWidth * widget.itemWidth;
-      return SingleChildScrollView(
+      return ScrollEdgeArrows(
         controller: _scroll,
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < widget.children.length; i++) ...[
-              if (i > 0) SizedBox(width: widget.gap),
-              SizedBox(
-                width: width,
-                child: Builder(
-                  builder: (item) => Focus(
-                    canRequestFocus: false,
-                    skipTraversal: true,
-                    onFocusChange: (has) {
-                      if (has) _reveal(item);
-                    },
-                    child: _cell(
-                      context,
-                      i,
-                      widget.children.length,
-                      widget.gap,
-                      widget.children[i],
+        child: SingleChildScrollView(
+          controller: _scroll,
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < widget.children.length; i++) ...[
+                if (i > 0) SizedBox(width: widget.gap),
+                SizedBox(
+                  width: width,
+                  child: Builder(
+                    builder: (item) => Focus(
+                      canRequestFocus: false,
+                      skipTraversal: true,
+                      onFocusChange: (has) {
+                        if (has) _reveal(item);
+                      },
+                      child: _cell(
+                        context,
+                        i,
+                        widget.children.length,
+                        widget.gap,
+                        widget.children[i],
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       );
     },
