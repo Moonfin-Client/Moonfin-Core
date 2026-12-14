@@ -472,7 +472,7 @@ void main() {
     await expectLater(service.playToTarget(target, selection), throwsStateError);
     gate.complete();
     await first;
-    // The user's Stop, then the discarded cast-again's own.
+    // The user's Stop, then the discarded cast-again's receiver by name.
     expect(provider.commands.where((c) => c == 'stop'), hasLength(1));
     expect(provider.commands.last, 'stopReceiver:tv-session-1');
     expect(service.activeKindNotifier.value, isNull);
@@ -604,6 +604,50 @@ void main() {
     expect(service.activeTargetNotifier.value?.id, 'tv-session-2');
     expect(service.remotePositionNotifier.value, 20 * minute);
     expect(provider.commands.last, 'stopReceiver:tv-session-1');
+  });
+
+  test('a seek queued behind a cast-again that a newer cast replaced is not '
+      'replayed on the newer cast', () async {
+    const minute = 60 * 10000000;
+    const otherTarget = CastTarget(
+      id: 'tv-session-2',
+      kind: CastTargetKind.jellyfinSession,
+      title: 'Bedroom TV',
+      subtitle: 'Moonfin for Android TV',
+    );
+    final provider = _ServerStartedProvider();
+    final service = CastService([provider]);
+    addTearDown(service.dispose);
+    final selection = PlaybackSelection(
+      item: video,
+      startPositionTicks: 40 * minute,
+      mediaSourceId: null,
+      pinMediaSource: false,
+      audioStreamIndex: null,
+      subtitleStreamIndex: null,
+    );
+    await service.playToTarget(target, selection);
+    final gate = provider.hold = Completer<void>();
+    final first = service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 30 * minute,
+    );
+    await Future<void>.delayed(Duration.zero);
+    await service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 10 * minute,
+    );
+    provider.hold = null;
+    await service.playToTarget(otherTarget, selection);
+    gate.complete();
+    await first;
+
+    expect(service.activeTargetNotifier.value?.id, 'tv-session-2');
+    expect(provider.commands.where((c) => c.startsWith('seek:')), isEmpty);
+    expect(
+      provider.commands.where((c) => c.startsWith('playToTarget')),
+      hasLength(3),
+    );
   });
 
   test('a failed cast-again forgets the seek queued behind it', () async {

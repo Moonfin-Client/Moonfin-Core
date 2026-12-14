@@ -320,7 +320,15 @@ class CastService {
     );
   }
 
-  Future<void> playToTarget(CastTarget target, PlaybackSelection selection) async {
+  Future<void> playToTarget(CastTarget target, PlaybackSelection selection) =>
+      _playToTarget(target, selection);
+
+  /// [playToTarget], answering whether this cast went through rather than
+  /// being discarded.
+  Future<bool> _playToTarget(
+    CastTarget target,
+    PlaybackSelection selection,
+  ) async {
     final item = selection.item;
     final provider = _providers.firstWhere(
       (p) => p.supportedKinds.contains(target.kind),
@@ -332,22 +340,16 @@ class CastService {
     final receiver = '${target.kind.name}:${target.id}';
     final loads = _receiverLoads.putIfAbsent(receiver, () => <int>[])
       ..add(load);
-    final kindReceiverBefore = _kindReceivers[target.kind];
+    // Taken as where the provider is from here on, failed or not: some
+    // switch before they fail, and a stop skipped is better than one sent to
+    // the wrong device.
     _kindReceivers[target.kind] = receiver;
     try {
       await provider.playToTarget(target, selection);
     } catch (_) {
-      // A cast that failed doesn't own the receiver, and the provider is
-      // taken as still on the one it was on.
+      // A cast that failed doesn't own the receiver.
       loads.remove(load);
       if (loads.isEmpty) _receiverLoads.remove(receiver);
-      if (_kindReceivers[target.kind] == receiver) {
-        if (kindReceiverBefore == null) {
-          _kindReceivers.remove(target.kind);
-        } else {
-          _kindReceivers[target.kind] = kindReceiverBefore;
-        }
-      }
       rethrow;
     }
     // Older casts there no longer matter to who owns it.
@@ -355,7 +357,12 @@ class CastService {
     final playback = provider is CastServerPlaybackSource
         ? (provider as CastServerPlaybackSource).takeServerPlayback()
         : null;
-    if (stops != _stops || _committedLoad > load) {
+    // A provider that can address each receiver keeps the newest cast, and
+    // stops an older one landing after it. One with a single native session
+    // ends up on whichever load landed last, so the last one is kept.
+    final controls = _controlProviderForKind(target.kind);
+    final replaced = controls is CastReceiverStop && _committedLoad > load;
+    if (stops != _stops || replaced) {
       // The cast was stopped while this one loaded (cast again for a seek),
       // or a newer cast went through first: it stays stopped. The session
       // ends at zero, which Silo takes as no progress, so the saved resume
@@ -366,7 +373,6 @@ class CastService {
       // Otherwise its stop goes to the receiver it's on, so it's sent only
       // when that is still this one.
       if (loads.isNotEmpty && loads.last == load) {
-        final controls = _controlProviderForKind(target.kind);
         try {
           if (controls is CastReceiverStop) {
             await (controls as CastReceiverStop).stopReceiver(target, item);
@@ -386,7 +392,7 @@ class CastService {
           );
         } catch (_) {}
       }
-      return;
+      return false;
     }
 
     _committedLoad = load;
@@ -422,6 +428,7 @@ class CastService {
         ),
       );
     }
+    return true;
   }
 
   /// Casts [selection] again from [positionTicks]. One runs at a time: seeks
@@ -448,8 +455,12 @@ class CastService {
     final stops = _stops;
     final sessionId = _castSessionId;
     _castAgainSession = sessionId;
+    final bool committed;
     try {
-      await playToTarget(target, selection.withStart(positionTicks));
+      committed = await _playToTarget(
+        target,
+        selection.withStart(positionTicks),
+      );
     } catch (_) {
       // A seek queued behind a failed cast-again isn't replayed later, and
       // the old cast, still playing, shows where it was, unless a poll has
@@ -474,6 +485,7 @@ class CastService {
     _castAgainTicks = null;
     // Replayed only on the cast this one made, not on one started after it.
     if (next != null &&
+        committed &&
         stops == _stops &&
         activeKindNotifier.value == kind &&
         _castSessionId == sessionId + 1) {
