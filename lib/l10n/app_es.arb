@@ -14731,5 +14731,9 @@
     "avatarPickerKeepCurrent": "Conserva tu foto actual",
     "@avatarPickerKeepCurrent": {
         "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+    },
+    "mdblistWatchingNow": "Viéndolo en MDBList",
+    "@mdblistWatchingNow": {
+        "description": "Title of the Watching on MDBList home row"
     }
 }
