@@ -168,9 +168,13 @@ class RemoteSessionCastProvider
   }
 
   @override
-  Future<void> stopReceiver(CastTarget target) async {
-    if (target.id == _activeSessionId) return stop(target.kind);
-    await _activeClient.sessionApi.sendPlayStateCommand(target.id, 'Stop');
+  Future<void> stopReceiver(CastTarget target, AggregatedItem item) async {
+    if (target.id == _activeSessionId &&
+        item.serverId == _activeServerId) {
+      return stop(target.kind);
+    }
+    // The session lives on the server the item was cast from.
+    await _clientFor(item).sessionApi.sendPlayStateCommand(target.id, 'Stop');
   }
 
   /// The server's current record of the session being cast to, or null when

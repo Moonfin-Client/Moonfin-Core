@@ -48,7 +48,8 @@ abstract class CastTrackSkipControls {
 /// A transport that can stop one receiver by itself, not only the one it is
 /// on now (Jellyfin remote sessions, each a session id on the server).
 abstract class CastReceiverStop {
-  Future<void> stopReceiver(CastTarget target);
+  /// Stops [target], cast to with [item] (whose server it is reached through).
+  Future<void> stopReceiver(CastTarget target, AggregatedItem item);
 }
 
 /// A transport whose receiver has to be asked where it is. Cast, DLNA and

@@ -108,7 +108,7 @@ class _FakeRemoteProvider
   Future<void> stop(CastTargetKind kind) async => commands.add('stop');
 
   @override
-  Future<void> stopReceiver(CastTarget target) async =>
+  Future<void> stopReceiver(CastTarget target, AggregatedItem item) async =>
       commands.add('stopReceiver:${target.id}');
 
   @override
@@ -402,9 +402,10 @@ void main() {
       provider.commands.where((c) => c.startsWith('playToTarget')),
       hasLength(2),
     );
-    // The cast that finished loading after the Stop doesn't come back.
+    // The cast that finished loading after the Stop doesn't come back, and
+    // its receiver is stopped by name (the provider let go of it on Stop).
     expect(service.activeKindNotifier.value, isNull);
-    expect(provider.commands.last, 'stop');
+    expect(provider.commands.last, 'stopReceiver:tv-session-1');
   });
 
   test('a cast-again discarded after a Stop leaves a newer cast playing',
@@ -437,6 +438,10 @@ void main() {
     await second;
     // Only the user's Stop reached the receiver; the new cast stays on.
     expect(provider.commands.where((c) => c == 'stop'), hasLength(1));
+    expect(
+      provider.commands.where((c) => c.startsWith('stopReceiver')),
+      isEmpty,
+    );
     expect(service.activeKindNotifier.value, CastTargetKind.jellyfinSession);
   });
 
@@ -468,7 +473,8 @@ void main() {
     gate.complete();
     await first;
     // The user's Stop, then the discarded cast-again's own.
-    expect(provider.commands.where((c) => c == 'stop'), hasLength(2));
+    expect(provider.commands.where((c) => c == 'stop'), hasLength(1));
+    expect(provider.commands.last, 'stopReceiver:tv-session-1');
     expect(service.activeKindNotifier.value, isNull);
   });
 
@@ -541,7 +547,10 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     provider.hold = null;
     await service.playToTarget(otherTarget, selection);
-    await service.seek(CastTargetKind.jellyfinSession, positionTicks: 50 * minute);
+    await service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 50 * minute,
+    );
     expect(provider.commands.where((c) => c.startsWith('seek:')), hasLength(1));
 
     // The cast-again failing afterwards leaves the new cast's position be.
@@ -549,6 +558,52 @@ void main() {
     gate.complete();
     await expectLater(first, throwsStateError);
     expect(service.remotePositionNotifier.value, 50 * minute);
+  });
+
+  test('an older cast-again landing after a newer cast leaves the newer one '
+      'in charge, its own cast-again included', () async {
+    const minute = 60 * 10000000;
+    const otherTarget = CastTarget(
+      id: 'tv-session-2',
+      kind: CastTargetKind.jellyfinSession,
+      title: 'Bedroom TV',
+      subtitle: 'Moonfin for Android TV',
+    );
+    final provider = _ServerStartedProvider();
+    final service = CastService([provider]);
+    addTearDown(service.dispose);
+    final selection = PlaybackSelection(
+      item: video,
+      startPositionTicks: 40 * minute,
+      mediaSourceId: null,
+      pinMediaSource: false,
+      audioStreamIndex: null,
+      subtitleStreamIndex: null,
+    );
+    await service.playToTarget(target, selection);
+    final gate = provider.hold = Completer<void>();
+    final first = service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 30 * minute,
+    );
+    await Future<void>.delayed(Duration.zero);
+    provider.hold = null;
+    await service.playToTarget(otherTarget, selection);
+    // Before the new cast's stream start, so it casts again itself.
+    await service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 20 * minute,
+    );
+    expect(
+      provider.commands.where((c) => c.startsWith('playToTarget')),
+      hasLength(4),
+    );
+
+    gate.complete();
+    await first;
+    expect(service.activeTargetNotifier.value?.id, 'tv-session-2');
+    expect(service.remotePositionNotifier.value, 20 * minute);
+    expect(provider.commands.last, 'stopReceiver:tv-session-1');
   });
 
   test('a failed cast-again forgets the seek queued behind it', () async {
