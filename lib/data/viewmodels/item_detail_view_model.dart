@@ -834,6 +834,10 @@ class ItemDetailViewModel extends ChangeNotifier {
   LeavingSoonStatus? get leavingSoon => _leavingSoon;
   bool _leavingSoonActionInFlight = false;
 
+  /// Counts Keeps, so a status read that started before one can't land after
+  /// it and bring the label and button back.
+  int _leavingSoonGeneration = 0;
+
   /// Moonbase counts down movies and whole series only.
   static const _leavingSoonTypes = {'Movie', 'Series'};
 
@@ -841,15 +845,26 @@ class ItemDetailViewModel extends ChangeNotifier {
     final item = _item;
     if (item == null || !_leavingSoonTypes.contains(item.type)) return;
     try {
+      // Home leaves the row out in Kids Mode, so the details page says
+      // nothing about it either.
+      if (GetIt.instance<UserPreferences>().get(UserPreferences.kidsModeEnabled)) {
+        return;
+      }
       final sync = GetIt.instance<PluginSyncService>();
       if (!sync.leavingSoonSupported) return;
+      final generation = _leavingSoonGeneration;
       // The flag came from the active server's ping, so only ask that one.
       if (GetIt.instance.isRegistered<MediaServerClient>() &&
           GetIt.instance<MediaServerClient>().baseUrl != _client.baseUrl) {
         return;
       }
       final status = await sync.fetchLeavingSoonItem(_client, item.id);
-      if (_isDisposed || status == null || _item?.id != item.id) return;
+      if (_isDisposed ||
+          status == null ||
+          _item?.id != item.id ||
+          generation != _leavingSoonGeneration) {
+        return;
+      }
       _leavingSoon = status;
       notifyListeners();
     } catch (_) {}
@@ -869,9 +884,11 @@ class ItemDetailViewModel extends ChangeNotifier {
       return null;
     }
     _leavingSoonActionInFlight = true;
+    _leavingSoonGeneration++;
     try {
       final result = await GetIt.instance<PluginSyncService>()
           .keepLeavingSoonItem(_client, item.id);
+      _leavingSoonGeneration++;
       if (_isDisposed) return result;
       if (result.success) {
         _leavingSoon = const LeavingSoonStatus();
