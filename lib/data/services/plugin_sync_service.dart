@@ -227,8 +227,6 @@ class PluginSyncService extends ChangeNotifier {
       (_pluginAvailable &&
           activeServerSupports((f) => f.supportsFullMoonfinPlugin));
   String? _activeThemeCacheServerId;
-  // Counts resetState calls, so a sync that outlives its account can tell.
-  int _syncSession = 0;
 
   final _seerrNotifications =
       StreamController<SeerrNotificationEvent>.broadcast();
@@ -345,12 +343,6 @@ class PluginSyncService extends ChangeNotifier {
     bool stopStream = true,
     bool keepIncompleteRecordings = false,
   }) {
-    // Only a reset that tells listeners ends the session (sign out, account
-    // switch, a failed sync); a ping resets quietly in the middle of a sync.
-    if (notify) {
-      _syncSession++;
-      _readingProfileOnSignIn = false;
-    }
     _syncRetryTimer?.cancel();
     _signInSettingsRead.clear();
     if (stopStream) {
@@ -665,13 +657,8 @@ class PluginSyncService extends ChangeNotifier {
     return true;
   }
 
-  /// False when an account switch left this sync behind, so the caller
-  /// leaves the next account alone too.
-  Future<bool> syncOnLogin(MediaServerClient client, {String? serverId}) async {
+  Future<void> syncOnLogin(MediaServerClient client, {String? serverId}) async {
     _readingProfileOnSignIn = true;
-    // An account switch during the reads below resets the state, and this
-    // sync then leaves the next account alone.
-    var session = _syncSession;
     final userKey = _userSyncKey(client, serverId: serverId);
     _signInSettingsRead.remove(userKey);
     var retrying = false;
@@ -680,134 +667,73 @@ class PluginSyncService extends ChangeNotifier {
       await _hydrateCachedThemes(client, serverId: serverId);
 
       final availability = await _refreshAvailabilityStatus(client);
-      if (session != _syncSession) return false;
       if (availability == _PluginAvailabilityStatus.available) {
         _syncRetryCount = 0;
       }
       await _notePluginMissing(client, serverId, availability);
-      if (session != _syncSession) return false;
+
+      // Reads the cache first, so messages are there even with no connection.
+      await _messages?.refresh(client, serverId: serverId);
 
       final syncInitializedPref =
           UserPreferences.pluginSyncInitializedForServer(
             _serverSyncKey(client, serverId: serverId),
           );
-      final readsSettings =
-          availability == _PluginAvailabilityStatus.available &&
-          (!_prefs.get(syncInitializedPref) ||
-              _prefs.get(UserPreferences.pluginSyncEnabled));
-
-      // Reads the cache first, so messages are there even with no connection.
-      // When the settings are read, the messages come right after them.
-      if (!readsSettings) {
-        await _messages?.refresh(client, serverId: serverId);
-        if (session != _syncSession) return false;
-      }
-
       if (_prefs.get(syncInitializedPref)) {
         if (_prefs.get(UserPreferences.pluginSyncEnabled) &&
             availability == _PluginAvailabilityStatus.available) {
+          await _refreshCustomThemes(client, serverId: serverId);
+
           final profile = syncProfile;
-          final resolved = await _readThemesAndSettings(
-            client,
-            profile,
-            serverId: serverId,
-          );
-          if (session != _syncSession) return false;
+          final resolved = await _fetchResolvedProfile(client, profile);
           if (resolved != null) {
             await _applyServerSettings(client, profile, resolved);
           }
-          if (session != _syncSession) return false;
-          // A failed read keeps pending pushes held until the sync ends.
-          if (resolved != null) _markSignInSettingsRead(userKey);
-          await _messages?.refresh(client, serverId: serverId);
-          if (session != _syncSession) return false;
 
           unawaited(_startSettingsStream(client));
         } else if (!_prefs.get(UserPreferences.pluginSyncEnabled) ||
             availability == _PluginAvailabilityStatus.unavailable) {
           await _carryTvDownloadOptIn(client);
-          if (session != _syncSession) return false;
         }
 
         if (availability == _PluginAvailabilityStatus.unknown) {
           retrying = _scheduleSyncRetry(client, serverId: serverId);
         }
-        return true;
+        return;
       }
 
       if (availability == _PluginAvailabilityStatus.unknown) {
         retrying = _scheduleSyncRetry(client, serverId: serverId);
-        return true;
+        return;
       }
 
       if (availability != _PluginAvailabilityStatus.available) {
         await _prefs.set(syncInitializedPref, true);
         await _applyFallbackHomeRows();
         await _carryTvDownloadOptIn(client);
-        return true;
+        return;
       }
 
+      await _refreshCustomThemes(client, serverId: serverId);
+
       final profile = syncProfile;
-      final resolved = await _readThemesAndSettings(
-        client,
-        profile,
-        serverId: serverId,
-      );
-      if (session != _syncSession) return false;
+      final resolved = await _fetchResolvedProfile(client, profile);
       if (resolved == null) {
-        await _messages?.refresh(client, serverId: serverId);
-        return true;
+        return;
       }
 
       await _prefs.set(UserPreferences.pluginSyncEnabled, true);
 
       await _applyServerSettings(client, profile, resolved);
-      if (session != _syncSession) return false;
       await _prefs.set(syncInitializedPref, true);
-      if (session != _syncSession) return false;
-      _markSignInSettingsRead(userKey);
-      await _messages?.refresh(client, serverId: serverId);
-      if (session != _syncSession) return false;
       unawaited(_startSettingsStream(client));
-      return true;
     } catch (_) {
-      // A sync left behind by an account switch leaves the next one alone.
-      if (session == _syncSession) {
-        resetState();
-        // Its own reset, so the wait below still ends as before.
-        session = _syncSession;
-        return true;
-      }
-      return false;
+      resetState();
     } finally {
-      if (session == _syncSession) {
-        _readingProfileOnSignIn = false;
-        // A retry reads them later, so the wait isn't over yet.
-        if (!retrying) _signInSettingsRead.add(userKey);
-      }
+      _readingProfileOnSignIn = false;
+      // A retry reads them later, so the wait isn't over yet.
+      if (!retrying) _signInSettingsRead.add(userKey);
     }
-  }
-
-  /// The settings are in, so the setup wizard and pending pushes stop
-  /// waiting while the messages load.
-  void _markSignInSettingsRead(String userKey) {
-    _readingProfileOnSignIn = false;
-    _signInSettingsRead.add(userKey);
-  }
-
-  /// Reads the server's custom themes and the resolved settings together.
-  /// Both finish before this returns, so the settings apply with any custom
-  /// theme they pick already registered.
-  Future<Map<String, dynamic>?> _readThemesAndSettings(
-    MediaServerClient client,
-    String profile, {
-    String? serverId,
-  }) async {
-    final (_, resolved) = await (
-      _refreshCustomThemes(client, serverId: serverId),
-      _fetchResolvedProfile(client, profile),
-    ).wait;
-    return resolved;
   }
 
   void _stopSettingsStream() {
@@ -1887,6 +1813,23 @@ class PluginSyncService extends ChangeNotifier {
     }
   }
 
+  /// Registers the cached custom themes of [serverId] before the first frame,
+  /// so a server custom theme draws from launch instead of the built-in theme
+  /// until the sign-in sync reads the same cache. The sync replaces them with
+  /// the server's current list as before.
+  static Future<void> hydrateCachedThemesForStartup(String serverId) async {
+    final id = serverId.trim();
+    if (id.isEmpty) return;
+    try {
+      final baseDirectory = await GetIt.instance<StoragePathService>()
+          .getThemeCacheDir();
+      final specs = await _loadCachedCustomThemes(
+        Directory('${baseDirectory.path}/$id'),
+      );
+      if (specs.isNotEmpty) ThemeRegistry.replaceCustomThemes(specs);
+    } catch (_) {}
+  }
+
   static Future<List<ThemeSpec>> _loadCachedCustomThemes(
     Directory cacheDirectory,
   ) async {
@@ -1981,23 +1924,6 @@ class PluginSyncService extends ChangeNotifier {
     }());
   }
 
-  /// Registers the cached custom themes of [serverId] before the first frame,
-  /// so a server custom theme draws from launch instead of the built-in theme
-  /// until the sign-in sync reads the same cache. The sync replaces them with
-  /// the server's current list as before.
-  static Future<void> hydrateCachedThemesForStartup(String serverId) async {
-    final id = serverId.trim();
-    if (id.isEmpty) return;
-    try {
-      final baseDirectory = await GetIt.instance<StoragePathService>()
-          .getThemeCacheDir();
-      final specs = await _loadCachedCustomThemes(
-        Directory('${baseDirectory.path}/$id'),
-      );
-      if (specs.isNotEmpty) ThemeRegistry.replaceCustomThemes(specs);
-    } catch (_) {}
-  }
-
   Future<Directory?> _hydrateCachedThemes(
     MediaServerClient client, {
     String? serverId,
@@ -2020,9 +1946,7 @@ class PluginSyncService extends ChangeNotifier {
     MediaServerClient client, {
     String? serverId,
   }) async {
-    // The cache was read at sign-in already; a failed fetch keeps what that
-    // put in the registry.
-    final cacheDirectory = await _getThemeCacheDirectory(
+    final cacheDirectory = await _hydrateCachedThemes(
       client,
       serverId: serverId,
     );
