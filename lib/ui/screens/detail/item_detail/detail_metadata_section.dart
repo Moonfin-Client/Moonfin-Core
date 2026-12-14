@@ -236,6 +236,11 @@ class DetailMetadataSection extends StatefulWidget {
   final FocusNode? downTarget;
   final KeyEventResult Function(FocusNode? target)? onRequestFocus;
 
+  /// Left off the first group and right off the last, for a layout with a
+  /// block beside the facts.
+  final VoidCallback? onLeftEdge;
+  final VoidCallback? onRightEdge;
+
   /// Gives each group a share of the width by how much it has to say, so a
   /// long list of studios sits side by side rather than one to a line.
   final bool weighByText;
@@ -248,6 +253,8 @@ class DetailMetadataSection extends StatefulWidget {
     this.upTarget,
     this.downTarget,
     this.onRequestFocus,
+    this.onLeftEdge,
+    this.onRightEdge,
     this.weighByText = false,
   });
 
@@ -539,11 +546,11 @@ class DetailMetadataSectionState extends State<DetailMetadataSection> {
                             isEntered: _enteredGroupIndex == groupIndex,
                             onEnter: () => _enterGroup(groupIndex),
                             onLeft: groupIndex == 0
-                                ? null
+                                ? widget.onLeftEdge
                                 : () => _groupFocusNodes[groupIndex - 1]
                                       .requestFocus(),
                             onRight: groupIndex == _groups.length - 1
-                                ? null
+                                ? widget.onRightEdge
                                 : () => _groupFocusNodes[groupIndex + 1]
                                       .requestFocus(),
                             onUp: () => _focusTarget(widget.upTarget),

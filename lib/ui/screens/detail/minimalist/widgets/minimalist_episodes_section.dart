@@ -70,6 +70,10 @@ class MinimalistEpisodesSection extends StatefulWidget {
   /// something to its left.
   final VoidCallback? onLeftEdge;
 
+  /// Right off the last tab or the last episode, for a layout that has
+  /// something to its right.
+  final VoidCallback? onRightEdge;
+
   const MinimalistEpisodesSection({
     super.key,
     required this.viewModel,
@@ -81,6 +85,7 @@ class MinimalistEpisodesSection extends StatefulWidget {
     this.episodesFocusNode,
     this.onVerticalNavigation,
     this.onLeftEdge,
+    this.onRightEdge,
   });
 
   @override
@@ -354,6 +359,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
               controller: _railController,
               focusNode: widget.episodesFocusNode,
               onLeftEdge: widget.onLeftEdge,
+              onRightEdge: widget.onRightEdge,
               clipBehavior: Clip.none,
               onTap: (_, season) => request(season),
               onVerticalNavigation: (isUp) =>
@@ -470,6 +476,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                 onSelectCurrent: () => openSeasonPage(context, _vm, selected),
                 focusNode: widget.episodesFocusNode,
                 onExitLeft: widget.onLeftEdge,
+                onExitRight: widget.onRightEdge,
                 onVerticalNavigation: (isUp) {
                   if (!isUp) {
                     _railKey.currentState?.requestFocusFromMemory();
@@ -505,6 +512,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                     _openedIn = selected;
                   },
                   onLeftEdge: widget.onLeftEdge,
+                  onRightEdge: widget.onRightEdge,
                   clipBehavior: Clip.none,
                   // The row handles the remote's select and hold. The card
                   // below handles the pointer, so both have to agree.
