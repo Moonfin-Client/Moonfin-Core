@@ -15,6 +15,12 @@ class StreamKeyRouteTest {
     }
 
     @Test
+    fun `a built-in keyboard goes to Flutter but never outranks a pad`() {
+        assertEquals(StreamKeyRoute.KEYBOARD, StreamKeyRoute.of(null, builtInKeyboard = true))
+        assertEquals(StreamKeyRoute.PAD, StreamKeyRoute.of(NativeInputDeviceClass.GAMEPAD, builtInKeyboard = true))
+    }
+
+    @Test
     fun `the remote keeps the label path the menu needs`() {
         assertEquals(StreamKeyRoute.APP, StreamKeyRoute.of(NativeInputDeviceClass.REMOTE))
         assertEquals(StreamKeyRoute.APP, StreamKeyRoute.of(null))

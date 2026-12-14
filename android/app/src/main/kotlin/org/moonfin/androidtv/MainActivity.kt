@@ -75,6 +75,7 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
     // contract on every platform, so its handler sees pad keys and motion
     // before the app's own router does.
     private var streamInputActive = false
+    private val onTv by lazy { isTelevision(this) }
 
     /**
      * Where a key goes first during a session: a real pad's events feed the
@@ -86,8 +87,15 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         if (!streamInputActive) {
             StreamKeyRoute.APP // Skips the classifier on every key outside a session.
         } else {
-            StreamKeyRoute.of(device?.let(NativeInputDeviceClassifier::classifyCached))
+            StreamKeyRoute.of(
+                device?.let(NativeInputDeviceClassifier::classifyCached),
+                builtInKeyboard = device != null && isBuiltInKeyboard(device),
+            )
         }
+
+    // Never on a TV: its remote can come in through a built-in keyboard device.
+    private fun isBuiltInKeyboard(device: InputDevice): Boolean =
+        !onTv && !device.isVirtual && device.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC
 
     private fun isStreamPad(device: InputDevice?): Boolean =
         streamKeyRoute(device) == StreamKeyRoute.PAD
