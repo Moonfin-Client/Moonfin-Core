@@ -831,7 +831,15 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// Whether this title's Leaving Soon countdown is running and whether this
   /// user may keep it, null until Moonbase answers.
   LeavingSoonStatus? _leavingSoon;
-  LeavingSoonStatus? get leavingSoon => _leavingSoon;
+
+  /// Null in Kids Mode, however the status got here: Home leaves the row out
+  /// there, so the label and the Keep button go with it, even when Kids Mode
+  /// is switched on while this page is open.
+  LeavingSoonStatus? get leavingSoon => _kidsModeOn ? null : _leavingSoon;
+
+  bool get _kidsModeOn =>
+      GetIt.instance.isRegistered<UserPreferences>() &&
+      GetIt.instance<UserPreferences>().get(UserPreferences.kidsModeEnabled);
   bool _leavingSoonActionInFlight = false;
 
   /// Counts Keeps, so a status read that started before one can't land after
@@ -847,9 +855,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     try {
       // Home leaves the row out in Kids Mode, so the details page says
       // nothing about it either.
-      if (GetIt.instance<UserPreferences>().get(UserPreferences.kidsModeEnabled)) {
-        return;
-      }
+      if (_kidsModeOn) return;
       final sync = GetIt.instance<PluginSyncService>();
       if (!sync.leavingSoonSupported) return;
       final generation = _leavingSoonGeneration;
@@ -862,7 +868,9 @@ class ItemDetailViewModel extends ChangeNotifier {
       if (_isDisposed ||
           status == null ||
           _item?.id != item.id ||
-          generation != _leavingSoonGeneration) {
+          generation != _leavingSoonGeneration ||
+          // Kids Mode may have come on while the status was in flight.
+          _kidsModeOn) {
         return;
       }
       _leavingSoon = status;
@@ -876,7 +884,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// the status is asked for again.
   Future<LeavingSoonKeepResult?> keepLeavingSoon() async {
     final item = _item;
-    final status = _leavingSoon;
+    final status = leavingSoon;
     if (item == null ||
         status == null ||
         !status.canKeep ||
