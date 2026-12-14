@@ -158,6 +158,14 @@ void main() {
       'range': [0, 25],
       'scenes': ['details-movie', 'details-series'],
     });
+    expect(options['mediaBarOpacity'], {
+      'range': [0, 100],
+      'scenes': ['home'],
+    });
+    expect(
+      (options['mediaBarOverlayColor'] as Map)['values'],
+      containsAll(['gray', 'navy', 'moonfinCyan']),
+    );
     expect(options['detailsBackdropEnabled'], containsPair('bool', true));
     expect(
       (options['navbarPosition'] as Map)['values'],
@@ -289,6 +297,8 @@ void main() {
           'options': {
             'detailScreenStyle': 'frost',
             'detailsScreenBlur': 12,
+            'mediaBarOpacity': 30,
+            'mediaBarOverlayColor': 'navy',
             'trickplayMode': 'strip',
             'sidebarStyle': 'sideways',
             'madeUp': true,
@@ -298,6 +308,9 @@ void main() {
       await settle();
       expect(prefs.get(UserPreferences.detailScreenStyle), DetailScreenStyle.frost);
       expect(prefs.get(UserPreferences.detailsBackgroundBlurAmount), 12);
+      // The opacity syncs as a number and the blur as text, and each lands.
+      expect(prefs.get(UserPreferences.mediaBarOverlayOpacity), 30);
+      expect(prefs.get(UserPreferences.mediaBarOverlayColor), 'navy');
       expect(prefs.get(UserPreferences.trickPlayMode), TrickplayMode.strip);
       expect(prefs.get(UserPreferences.sidebarStyle), SidebarStyle.classic);
 

@@ -53,12 +53,13 @@ const KEY_LABELS={
   navbarPosition:'Navigation',topNavbarStyle:'Top bar',sidebarStyle:'Sidebar',bottomNavbarStyle:'Bottom bar',
   detailScreenStyle:'Details style',homeRowsStyle:'Home rows',libraryStyle:'Library style',musicLibraryStyle:'Music library',
   bookLibraryStyle:'Book library',calendarStyle:'Calendar',mediaBarMode:'Media bar',mediaBarRowPeek:'Peek home rows',homeBackdropStyle:'Home backdrop',
+  mediaBarOverlayColor:'Bar overlay color',mediaBarOpacity:'Bar overlay opacity',
   detailsBackdropEnabled:'Details backdrop',detailsScreenBlur:'Details blur',browsingBlur:'Browsing blur',
   detailExpandedTabs:'Expanded tabs',posterSize:'Poster size',detailsBackdropSize:'Backdrop size',homeRowInfoOverlay:'Info overlay',
   keyboardStyle:'Keyboard',trickplayMode:'Trickplay',playerTransportPosition:'Play buttons',epgMobileView:'Guide view',
 };
 const VALUE_LABELS={v1:'Classic',v2:'Modern',quickLook:'Quick Look',quickAccess:'Quick access',readingRoom:'Reading room',
-  makd:'MakD',fullScreen:'Full screen',extraLarge:'Extra large',aya:'Aya',onScreen:'On screen',
+  makd:'MakD',fullScreen:'Full screen',extraLarge:'Extra large',aya:'Aya',onScreen:'On screen',dark_blue:'Dark blue',dark_red:'Dark red',dark_green:'Dark green',
   'trickplayMode.disabled':'Off','trickplayMode.single':'Single thumbnail','trickplayMode.strip':'Filmstrip','trickplayMode.full':'Full screen'};
 // The device scopes in the order the editor lists them.
 const SCOPE_LABELS={global:'Global',tv:'TV',desktop:'Desktop',mobile:'Phone'};

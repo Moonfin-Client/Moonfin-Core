@@ -8,6 +8,7 @@ import '../data/services/plugin_sync_service.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../ui/theme/app_theme_controller.dart';
+import '../util/overlay_color_palette.dart';
 import 'preview_block_bounds.dart';
 
 /// One preview option the editor can set, as `ready.options` lists it.
@@ -17,16 +18,17 @@ class PreviewOption {
     this.range,
     this.scenes,
     this.local = false,
+    this.rangeAsText = true,
   });
 
-  const PreviewOption.toggle({this.scenes})
-    : values = null,
-      range = null,
-      local = false;
+  const PreviewOption.toggle({List<String>? scenes}) : this(scenes: scenes);
 
   final List<String>? values;
   final (int, int)? range;
   final List<String>? scenes;
+
+  /// The blurs sync their number as text, and the bar's opacity as a number.
+  final bool rangeAsText;
 
   /// A setting this app doesn't sync, so it's written straight to the
   /// preference rather than through the synced field readers.
@@ -47,7 +49,8 @@ class PreviewOption {
     if (values != null) return values!.contains(value) ? value : null;
     if (range case (final min, final max)) {
       if (value is! num || value != value.roundToDouble()) return null;
-      return value >= min && value <= max ? '${value.toInt()}' : null;
+      if (value < min || value > max) return null;
+      return rangeAsText ? '${value.toInt()}' : value.toInt();
     }
     return value is bool ? value : null;
   }
@@ -60,7 +63,8 @@ const _details = ['details-movie', 'details-series'];
 const _treeScenes = [..._details, 'person'];
 
 /// Every option this profile can preview: SCHEMA.md's layout keys with their
-/// values, then the settings only the preview offers.
+/// values, and the settings only the preview offers. The editor lists a
+/// scene's options in this order.
 Map<String, PreviewOption> previewOptionsFor(String profile) {
   final mobile = profile == 'mobile';
   // The on-screen keyboard is a TV's, and a TV player keeps its play buttons
@@ -118,6 +122,17 @@ Map<String, PreviewOption> previewOptionsFor(String profile) {
       scenes: ['home'],
     ),
     'mediaBarRowPeek': const PreviewOption.toggle(scenes: ['home']),
+    // The bar darkens its art in the viewer's own color and strength, not
+    // the theme's scrim, so these show it the way different viewers see it.
+    'mediaBarOverlayColor': const PreviewOption(
+      values: OverlayColorPalette.keys,
+      scenes: ['home'],
+    ),
+    'mediaBarOpacity': const PreviewOption(
+      range: (0, 100),
+      rangeAsText: false,
+      scenes: ['home'],
+    ),
     'homeBackdropStyle': const PreviewOption(
       values: ['off', 'fullScreen', 'corner', 'top'],
       scenes: ['home'],
