@@ -868,7 +868,9 @@ class ItemDetailViewModel extends ChangeNotifier {
       // nothing about it either.
       if (_kidsModeOn) return;
       final sync = GetIt.instance<PluginSyncService>();
-      if (!sync.leavingSoonSupported) return;
+      if (!sync.leavingSoonSupported && !sync.leavingSoonRequestsSupported) {
+        return;
+      }
       final generation = _leavingSoonGeneration;
       // The flag came from the active server's ping, so only ask that one.
       if (GetIt.instance.isRegistered<MediaServerClient>() &&
@@ -911,7 +913,44 @@ class ItemDetailViewModel extends ChangeNotifier {
       _leavingSoonGeneration++;
       if (_isDisposed) return result;
       if (result.success) {
-        _leavingSoon = const LeavingSoonStatus();
+        _leavingSoon = status.kept();
+        notifyListeners();
+      } else if (result.staleStatus) {
+        _leavingSoon = status.notKeepable();
+        notifyListeners();
+        unawaited(_loadLeavingSoon());
+      }
+      return result;
+    } finally {
+      _leavingSoonActionInFlight = false;
+    }
+  }
+
+  /// Asks for this title to be removed, which then isn't offered again and
+  /// shows where the request stands. Null when there's nothing to ask for or
+  /// a Keep or request is already out. When the server says the title isn't
+  /// this user's to ask about, the button goes and the status is asked for
+  /// again.
+  Future<LeavingSoonRequestResult?> requestLeavingSoonDeletion(
+    String reason,
+  ) async {
+    final item = _item;
+    final status = _leavingSoon;
+    if (item == null ||
+        status == null ||
+        !status.canRequestDelete ||
+        _leavingSoonActionInFlight) {
+      return null;
+    }
+    _leavingSoonActionInFlight = true;
+    _leavingSoonGeneration++;
+    try {
+      final result = await GetIt.instance<PluginSyncService>()
+          .requestLeavingSoonDeletion(_client, item.id, reason);
+      _leavingSoonGeneration++;
+      if (_isDisposed) return result;
+      if (result.success) {
+        _leavingSoon = status.requested(result.state);
         notifyListeners();
       } else if (result.statusCode == 404) {
         // Not leaving any more, so there is no countdown left to show, even
@@ -923,6 +962,8 @@ class ItemDetailViewModel extends ChangeNotifier {
         _leavingSoon = LeavingSoonStatus(
           leaving: status.leaving,
           leavingAt: status.leavingAt,
+          canKeep: status.canKeep,
+          requestState: status.requestState,
         );
         notifyListeners();
         unawaited(_loadLeavingSoon());

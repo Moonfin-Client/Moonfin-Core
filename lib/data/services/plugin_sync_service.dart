@@ -152,6 +152,11 @@ class PluginSyncService extends ChangeNotifier {
   /// plugins leave it out.
   bool _leavingSoonSupported = false;
   bool get leavingSoonSupported => _pluginAvailable && _leavingSoonSupported;
+
+  /// Whether the admin lets viewers ask for a title to be removed.
+  bool _leavingSoonRequestsSupported = false;
+  bool get leavingSoonRequestsSupported =>
+      _pluginAvailable && _leavingSoonRequestsSupported;
   bool _recommendationsSupported = false;
   bool get recommendationsSupported =>
       _pluginAvailable && _recommendationsSupported;
@@ -381,6 +386,7 @@ class PluginSyncService extends ChangeNotifier {
     _tmdbDetailsSupported = false;
     _discoverChartsSupported = false;
     _leavingSoonSupported = false;
+    _leavingSoonRequestsSupported = false;
     _recommendationsSupported = false;
     _smartSearchEnabled = false;
     _calendarAvailable = false;
@@ -506,6 +512,8 @@ class PluginSyncService extends ChangeNotifier {
           _readBool(pingResult, 'discoverChartsSupported') ?? false;
       _leavingSoonSupported =
           _readBool(pingResult, 'leavingSoonSupported') ?? false;
+      _leavingSoonRequestsSupported =
+          _readBool(pingResult, 'leavingSoonRequestsSupported') ?? false;
       _recommendationsSupported =
           _readBool(pingResult, 'recommendationsSupported') ?? false;
       _smartSearchEnabled =
@@ -1870,6 +1878,42 @@ class PluginSyncService extends ChangeNotifier {
     } catch (e) {
       debugPrint('[PluginSyncService] LeavingSoon/Keep failed: $e');
       return const LeavingSoonKeepResult(success: false);
+    }
+  }
+
+  /// Asks for a title to be removed from the library, with the viewer's
+  /// [reason]. The result keeps the HTTP status, Moonbase's own message and
+  /// the request as it stands for the caller to show.
+  Future<LeavingSoonRequestResult> requestLeavingSoonDeletion(
+    MediaServerClient client,
+    String itemId,
+    String reason,
+  ) async {
+    try {
+      final ep = await moonbaseEndpoint(client, _dio);
+      if (ep == null) return const LeavingSoonRequestResult(success: false);
+      final response = await _dio.post(
+        '${ep.base}/Moonfin/LeavingSoon/RequestDelete/$itemId',
+        data: {'reason': clampLeavingSoonReason(reason)},
+        options: Options(headers: ep.headers),
+      );
+      return LeavingSoonRequestResult.fromReply(
+        response.statusCode,
+        response.data,
+      );
+    } on DioException catch (e) {
+      final reply = LeavingSoonRequestResult.fromReply(
+        e.response?.statusCode,
+        e.response?.data,
+      );
+      debugPrint(
+        '[PluginSyncService] LeavingSoon/RequestDelete failed: '
+        '${reply.statusCode} ${reply.error ?? e.message}',
+      );
+      return reply;
+    } catch (e) {
+      debugPrint('[PluginSyncService] LeavingSoon/RequestDelete failed: $e');
+      return const LeavingSoonRequestResult(success: false);
     }
   }
 
