@@ -80,11 +80,6 @@ class _PadLane {
 
   bool get offRest =>
       _buttons.values.any((v) => v != 0) || _axes.values.any((v) => v != 0);
-
-  void clear() {
-    _buttons.clear();
-    _axes.clear();
-  }
 }
 
 /// Ctrl and Alt held: with Escape, the chord that opens a stream's quit
@@ -379,16 +374,14 @@ class NativeStreamInput {
     if (listEquals(slots, _slots)) return;
     _slots = List<int>.unmodifiable(slots);
     diag('slots granted: $_slots');
-    final held = <_PadLane, List<(int, double, bool)>>{};
     final pads = _pads.values.toList();
     for (var i = 0; i < pads.length; i++) {
       final pad = pads[i];
       final old = pad.slot;
       if (old == null || (i < _slots.length && _slots[i] == old)) continue;
-      held[pad] = pad.held;
       _retire(pad);
     }
-    _assignSlots(held);
+    _assignSlots();
   }
 
   /// The roster sweep: a pad the plugin no longer lists is gone (battery,
@@ -418,7 +411,6 @@ class NativeStreamInput {
   /// that takes the controllers cannot leave a button held in a game.
   void releasePads() {
     for (final pad in _pads.values) {
-      if (pad.slot == null) continue;
       for (final (control, axis) in pad.sent.toList()) {
         _padChange(pad, control, 0, axis: axis);
       }
@@ -474,9 +466,8 @@ class NativeStreamInput {
   }
 
   /// Hands each waiting pad a free granted slot, first: a pad holding a slot
-  /// the grant no longer names is retired. A pad that waited presses what it
-  /// holds now; one in [moved] presses what it held on its old slot.
-  void _assignSlots([Map<_PadLane, List<(int, double, bool)>> moved = const {}]) {
+  /// the grant no longer names is retired.
+  void _assignSlots() {
     for (final pad in _pads.values) {
       final slot = pad.slot;
       if (slot != null && !_slots.contains(slot)) _retire(pad);
@@ -488,24 +479,22 @@ class NativeStreamInput {
       if (free.isEmpty) break;
       final slot = pad.slot = free.first;
       taken.add(slot);
-      _announce(pad, slot, held: moved[pad] ?? pad.held);
+      _announce(pad, slot);
     }
   }
 
   /// Announces [pad] on [slot] and presses what it holds there.
-  void _announce(_PadLane pad, int slot,
-      {List<(int, double, bool)> held = const []}) {
+  void _announce(_PadLane pad, int slot) {
     diag('pad ${pad.deviceId} -> slot $slot');
     _send(gamepadConnect(slot, pad.deviceId, _wireAxes, _wireButtons));
-    for (final (control, value, axis) in held) {
+    for (final (control, value, axis) in pad.held) {
       _send(_padLine(slot, control, value, axis: axis));
-      pad.mark(control, value, axis: axis);
     }
     _padHeartbeatArm();
   }
 
   /// Releases everything [pad] holds on its slot, retires the slot, and
-  /// leaves the pad waiting for another.
+  /// leaves the pad waiting for another, which starts from what it still holds.
   void _retire(_PadLane pad) {
     final slot = pad.slot;
     if (slot != null) {
@@ -514,7 +503,6 @@ class NativeStreamInput {
       }
       _send(gamepadRelease(slot));
     }
-    pad.clear();
     pad.slot = null;
   }
 }

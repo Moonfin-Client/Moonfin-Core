@@ -462,6 +462,57 @@ void main() {
       ]);
     });
 
+    test('releasePads leaves a waiting pad at rest for a later grant', () {
+      input.setSlots(const [0]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-b', GamepadButton.x, 1));
+      input.padNormalized(_padEvent('pad-b', GamepadAxis.leftStickX, 0.5,
+          type: KeyType.analog));
+      // The host's menu opens. It takes the pads, so pad-b letting go while it
+      // is up is never reported here.
+      input.releasePads();
+      sent.clear();
+      input.setSlots(const [0, 1]);
+      expect(sent, ['js,c,1,cGFkLWI=,4,17']);
+      // The next press is a new one.
+      input.padNormalized(_padEvent('pad-b', GamepadButton.x, 1));
+      expect(sent.last, 'js,b,1,2,1');
+    });
+
+    test('a pad that loses its slot and gets it back keeps its held controls',
+        () {
+      input.setSlots(const [0]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.padNormalized(_padEvent('pad-a', GamepadAxis.leftStickX, 0.5,
+          type: KeyType.analog));
+      sent.clear();
+      input.setSlots(const []);
+      expect(sent, ['js,b,0,0,0', 'js,a,0,0,0', 'js,d,0']);
+      sent.clear();
+      input.setSlots(const [0]);
+      expect(sent, ['js,c,0,cGFkLWE=,4,17', 'js,b,0,0,1', 'js,a,0,0,0.5']);
+    });
+
+    test('a control released while the pad had no slot stays released', () {
+      input.setSlots(const [0]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.setSlots(const []);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 0));
+      sent.clear();
+      input.setSlots(const [0]);
+      expect(sent, ['js,c,0,cGFkLWE=,4,17']);
+    });
+
+    test('releasePads while a pad has lost its slot leaves it at rest', () {
+      input.setSlots(const [0]);
+      input.padNormalized(_padEvent('pad-a', GamepadButton.a, 1));
+      input.setSlots(const []);
+      input.releasePads();
+      sent.clear();
+      input.setSlots(const [0]);
+      expect(sent, ['js,c,0,cGFkLWE=,4,17']);
+    });
+
     test('releasePads returns held controls to rest without retiring', () {
       input.padNormalized(_padEvent('pad1', GamepadButton.a, 1));
       input.releasePads();
