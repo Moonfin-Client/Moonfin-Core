@@ -1445,8 +1445,12 @@ class ItemDetailViewModel extends ChangeNotifier {
   }
 
   Future<void> _loadProgressVersion(Map<String, dynamic> data) async {
-    _progressVersion = await _progressVersionOf(data);
-    pickedMediaSourceId ??= _progressVersion?.id;
+    final picked = pickedMediaSourceId;
+    final version = await _progressVersionOf(data);
+    // Another version was picked meanwhile, and its own load sets the progress.
+    if (pickedMediaSourceId != picked) return;
+    _progressVersion = version;
+    pickedMediaSourceId ??= version?.id;
   }
 
   /// The version of [data] to take the progress from, or null when that's the
