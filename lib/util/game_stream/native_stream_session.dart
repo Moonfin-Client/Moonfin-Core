@@ -55,6 +55,7 @@ class NativeStreamSession {
 
   /// Where the received video paints; hand it to a video view widget.
   final RTCVideoRenderer renderer = RTCVideoRenderer();
+  Future<void>? _rendererReady;
 
   WebSocketChannel? _socket;
   StreamSubscription<Object?>? _socketSub;
@@ -109,7 +110,7 @@ class NativeStreamSession {
   /// [onError] when the station drops it.
   Future<void> start() async {
     diag('start: $_signalingUrl');
-    await renderer.initialize();
+    await (_rendererReady = renderer.initialize());
     // Native renderers call onFirstFrameRendered; the web renderer never
     // does, but reports the picture's size once it has one. Either counts.
     var firstFrameSeen = false;
@@ -148,6 +149,8 @@ class NativeStreamSession {
     _socketSub = null;
     _socket = null;
     try {
+      // Disposed while still opening, the renderer would leak its surface.
+      await _rendererReady;
       await renderer.dispose();
     } catch (_) {
       // Never started.
