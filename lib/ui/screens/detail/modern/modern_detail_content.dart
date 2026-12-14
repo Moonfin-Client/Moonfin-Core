@@ -4146,6 +4146,41 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     ];
   }
 
+  /// A season's heading: the show's logo with the season's name beside it.
+  /// Null when it isn't a season, logos are hidden or the show has none.
+  Widget? _seasonLogoHeading(
+    AggregatedItem item,
+    TextTheme textTheme,
+    double logoScaleFactor,
+  ) {
+    if (item.type != 'Season' ||
+        !_sections.shows(DetailSection.logo) ||
+        _seriesLogoTag == null ||
+        _seriesLogoId == null) {
+      return null;
+    }
+    return Row(
+      children: [
+        LogoView(
+          imageUrl: _vm.imageApi.getLogoImageUrl(
+            _seriesLogoId!,
+            maxWidth: 200,
+            tag: _seriesLogoTag,
+          ),
+          maxHeight: 50 * logoScaleFactor,
+          maxWidth: 150 * logoScaleFactor,
+        ),
+        const SizedBox(width: 16),
+        Text(
+          item.name,
+          style:
+              (_landscape ? textTheme.displaySmall : textTheme.headlineMedium)
+                  ?.copyWith(fontWeight: FontWeight.w700, color: _titleColor),
+        ),
+      ],
+    );
+  }
+
   Widget _buildHero(
     BuildContext context,
     AggregatedItem item,
@@ -4156,7 +4191,6 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
 
     final textTheme = Theme.of(context).textTheme;
     final isEpisode = item.type == 'Episode';
-    final isSeason = item.type == 'Season';
     // A hidden logo falls back to the title text, as a missing one does.
     final showLogo = _sections.shows(DetailSection.logo);
     final logo = detailLogoRef(item, _sections, seriesLogoFor: const {'Episode'});
@@ -4550,27 +4584,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       mainAxisSize: hasUpNext ? MainAxisSize.max : MainAxisSize.min,
       children: [
         if (!hideTitleAndLogo) ...[
-          if (showLogo && isSeason && _seriesLogoTag != null && _seriesLogoId != null) ...[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                LogoView(
-                  imageUrl: _vm.imageApi
-                      .getLogoImageUrl(_seriesLogoId!, maxWidth: 200, tag: _seriesLogoTag),
-                  maxHeight: 50 * logoScaleFactor,
-                  maxWidth: 150 * logoScaleFactor,
-                ),
-                const SizedBox(width: 16),
-                Text(
-                  item.name,
-                  style: (_landscape
-                          ? textTheme.displaySmall
-                          : textTheme.headlineMedium)
-                      ?.copyWith(fontWeight: FontWeight.w700, color: _titleColor),
-                ),
-              ],
-            ),
-          ] else if (isEpisode) ...[
+          if (_seasonLogoHeading(item, textTheme, logoScaleFactor)
+              case final seasonHeading?)
+            seasonHeading
+          else if (isEpisode) ...[
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: SizedBox(
@@ -5228,7 +5245,11 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 24),
-              if (logo != null) ...[
+              if (_seasonLogoHeading(item, textTheme, logoScaleFactor)
+                  case final seasonHeading?) ...[
+                seasonHeading,
+                const SizedBox(height: 6),
+              ] else if (logo != null) ...[
                 SizedBox(
                   height: 75 * logoScaleFactor,
                   child: Row(

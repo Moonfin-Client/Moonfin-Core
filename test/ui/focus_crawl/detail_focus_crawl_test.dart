@@ -567,6 +567,25 @@ void main() {
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'castFirst');
   });
 
+  testWidgets('Marquee calls a collection of movies and shows Items', (
+    tester,
+  ) async {
+    itemsApi.children = {
+      'item-1': [
+        {'Id': 'm-1', 'Name': 'A Film', 'Type': 'Movie'},
+        {'Id': 's-1', 'Name': 'A Show', 'Type': 'Series'},
+      ],
+    };
+    await pumpDetails(
+      tester,
+      ThemeRegistry.moonfinId,
+      DetailScreenStyle.marquee,
+      item: const {'Id': 'item-1', 'Name': 'A Collection', 'Type': 'BoxSet'},
+    );
+    expect(find.textContaining('Items'), findsOneWidget);
+    expect(find.textContaining('Movies'), findsNothing);
+  });
+
   for (final type in ['Season', 'Photo']) {
     testWidgets('Down from a Classic $type overview comes back to Play', (
       tester,
