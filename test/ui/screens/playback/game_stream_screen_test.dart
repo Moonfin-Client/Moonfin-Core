@@ -291,7 +291,62 @@ void main() {
       expect(h.playPresses, 0);
       expect(find.byType(GameStreamScreen), findsOneWidget);
     }, variant: _android);
+
+    testWidgets('a ${state.name} stream leaves the volume keys to Android', (
+      tester,
+    ) async {
+      final h = await _openStream(tester, state);
+      if (state == _Stream.playing) await h.showPicture();
+
+      for (final key in [
+        LogicalKeyboardKey.audioVolumeUp,
+        LogicalKeyboardKey.audioVolumeDown,
+        LogicalKeyboardKey.audioVolumeMute,
+      ]) {
+        final down = await tester.sendKeyDownEvent(key);
+        final up = await tester.sendKeyUpEvent(key);
+        expect(
+          (down: down, up: up),
+          (down: false, up: false),
+          reason: key.debugName,
+        );
+      }
+    }, variant: _android);
   }
+
+  testWidgets('a starting stream says so while RomM unpacks the game', (
+    tester,
+  ) async {
+    final h = await _openStream(tester, _Stream.starting);
+    String? phase;
+    when(
+      () => h.games.streamState(any(), any(), any()),
+    ).thenAnswer((_) async => GameStreamState(state: 'starting', phase: phase));
+    h.claim.complete(_session);
+
+    const unpacks = {
+      'copying_rom': false,
+      'extracting_archive': true,
+      'extracting_pkg': true,
+    };
+    final shown = <String, bool>{};
+    for (phase in unpacks.keys) {
+      // Long enough for the next poll to bring the phase.
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(find.textContaining(_l10n.streamStarting), findsOneWidget);
+      shown[phase] = find
+          .textContaining(_l10n.streamUnpacking)
+          .evaluate()
+          .isNotEmpty;
+    }
+    expect(shown, unpacks);
+
+    // Leave, and let the last poll's wait run out.
+    h.router.pop();
+    await h.settle();
+    await tester.pump(const Duration(seconds: 2));
+  }, variant: _android);
 
   testWidgets('a player that takes over keeps its focus and keys', (
     tester,

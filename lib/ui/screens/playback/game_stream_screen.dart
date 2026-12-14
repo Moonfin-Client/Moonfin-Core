@@ -442,10 +442,16 @@ class _GameStreamScreenState extends State<GameStreamScreen>
       autofocus: true,
       // Every key stops here, except on the failure screen, where the Back
       // button takes Enter. The keyboard handlers have already read them.
-      // Android's Back passes too: it only reaches PopScope if unhandled here.
+      // Android's Back passes too, as it only reaches PopScope if unhandled
+      // here, and so do the volume keys, which Android acts on itself.
       onKeyEvent: (_, event) =>
           _failedBackFocus.hasFocus ||
-              event.logicalKey == LogicalKeyboardKey.goBack
+              const [
+                LogicalKeyboardKey.goBack,
+                LogicalKeyboardKey.audioVolumeUp,
+                LogicalKeyboardKey.audioVolumeDown,
+                LogicalKeyboardKey.audioVolumeMute,
+              ].contains(event.logicalKey)
           ? KeyEventResult.ignored
           : KeyEventResult.handled,
       child: PopScope(
@@ -558,10 +564,9 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// as unpacking a large one. The session's own progress lines are a trace for
   /// whoever is debugging it, not something to show a player.
   String _startingNote() {
-    final phase = _serverPhase;
-    return phase == 'extracting' || phase == 'unpacking'
-        ? '\n${_l10n.streamUnpacking}'
-        : '';
+    // The station says what it unpacks: extracting_archive, extracting_pkg.
+    final unpacking = _serverPhase?.startsWith('extracting') ?? false;
+    return unpacking ? '\n${_l10n.streamUnpacking}' : '';
   }
 
   String _describeFailure(StreamFailure failure) => switch (failure) {
