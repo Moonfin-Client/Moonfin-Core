@@ -406,6 +406,13 @@ class HomeSectionConfig {
       enabled: false,
       order: 48,
     ),
+    // Not the viewer's to switch: Home shows it whenever the server's admin
+    // turned it on, at this place in the layout.
+    HomeSectionConfig(
+      type: HomeSectionType.leavingSoon,
+      enabled: false,
+      order: 49,
+    ),
   ];
 
   static bool isSupportedJson(Map<String, dynamic> json) {

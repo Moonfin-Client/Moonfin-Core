@@ -1482,6 +1482,63 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
   }
 
+  /// Keeps the title and answers with a snackbar, in the server's own words
+  /// when it gave a reason for saying no.
+  Future<void> _keepLeavingSoon(AppLocalizations l10n) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final pressed = FocusManager.instance.primaryFocus;
+    final result = await viewModel.keepLeavingSoon();
+    if (result == null || !mounted) return;
+    // Kept, or no longer this user's to keep: either way the button is gone.
+    if (result.success || result.staleStatus) _returnFocusToPlay(pressed);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          result.success
+              ? l10n.leavingSoonKept
+              : result.error ?? l10n.leavingSoonActionFailed,
+        ),
+      ),
+    );
+  }
+
+  /// A button that has done its job leaves the row, which would take the
+  /// remote's focus with it.
+  void _returnFocusToPlay(FocusNode? pressed) {
+    if (PlatformDetection.useMobileUi) return;
+    if (!identical(FocusManager.instance.primaryFocus, pressed)) return;
+    _tvPlayFocusNode.requestFocus();
+  }
+
+  /// [row] with "Leaving in N days" under it while the title is leaving, and
+  /// untouched otherwise.
+  Widget _withLeavingSoonLabel(
+    Widget row,
+    AppLocalizations l10n, {
+    required bool alignStart,
+  }) {
+    final leavingAt = viewModel.leavingSoon?.leavingAt;
+    if (leavingAt == null) return row;
+    final days = leavingSoonDaysLeft(leavingAt);
+    final color = days <= leavingSoonUrgentDays
+        ? AppColorScheme.statusError
+        : AppColorScheme.onSurface.withValues(alpha: 0.75);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: alignStart
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: [
+        row,
+        const SizedBox(height: 12),
+        Text(
+          l10n.leavingSoonIn(days),
+          style: TextStyle(color: color, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+
   @override
   void didUpdateWidget(covariant DetailActionButtons oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -2248,6 +2305,13 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           onPressed: () =>
               showSeerrManageRequestsSheet(context: context, vm: seerr),
         ),
+      if (viewModel.leavingSoon?.canKeep == true &&
+          shows(DetailButton.leavingSoonKeep))
+        DetailButton.leavingSoonKeep: _DetailActionButton(
+          label: l10n.keep,
+          icon: DetailButton.leavingSoonKeep.icon,
+          onPressed: () => _keepLeavingSoon(l10n),
+        ),
       if (incompleteRecordingFor(item.id) != null &&
           shows(DetailButton.keepAsComplete))
         DetailButton.keepAsComplete: _DetailActionButton(
@@ -2566,7 +2630,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       return Focus(
         canRequestFocus: false,
         skipTraversal: true,
-        child: withDownloads,
+        child: _withLeavingSoonLabel(withDownloads, l10n, alignStart: true),
       );
     }
 
@@ -3179,7 +3243,14 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           );
         });
       },
-      child: withDownloads,
+      child: _withLeavingSoonLabel(
+        withDownloads,
+        l10n,
+        alignStart:
+            widget.modernStyle &&
+            !widget.centerRow &&
+            !(widget.marqueeStyle && compact),
+      ),
     );
   }
 

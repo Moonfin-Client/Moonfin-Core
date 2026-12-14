@@ -29,6 +29,7 @@ import '../../../data/repositories/seerr_repository.dart';
 import '../../../data/repositories/tmdb_repository.dart';
 import '../../../data/repositories/user_views_repository.dart';
 import '../../widgets/seerr/seerr_shortcuts.dart';
+import '../../../data/services/leaving_soon.dart';
 import '../../widgets/modern_row.dart';
 import '../../../data/services/theme_music_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
@@ -6737,11 +6738,16 @@ class HomeRowListState extends State<HomeRowList>
                               ? null
                               : cardTitle),
                     showLabel: !isWatchingNow && !isCarousel,
+                    overlayOccupiesTopLeft: row.id == leavingSoonRowId,
                     imageOverlays: isWatchingNow
                         ? _buildWatchingNowOverlays(item, l10n)
                         : (isSeerrGenreCard
                             ? [Positioned.fill(child: SeerrGenreLabel(name: item.name))]
-                            : mergedServerCountOverlays(context, item)),
+                            : [
+                                ...mergedServerCountOverlays(context, item),
+                                if (row.id == leavingSoonRowId)
+                                  ..._buildLeavingSoonOverlays(item, l10n),
+                              ]),
                     imageUnderlays: [
                       if (glide != null &&
                           canUseExpandedV2Card &&
@@ -6983,6 +6989,42 @@ class HomeRowListState extends State<HomeRowList>
     );
   }
 
+
+  /// The days a Leaving Soon card has left, counted as it's drawn.
+  List<Widget> _buildLeavingSoonOverlays(
+    AggregatedItem item,
+    AppLocalizations l10n,
+  ) {
+    final leavingAt = parseServerDate(item.rawData['LeavingAt']);
+    if (leavingAt == null) return const [];
+    final days = leavingSoonDaysLeft(leavingAt);
+    return [
+      Positioned(
+        // The corner, so the badge never sits over a poster's own title. The
+        // card moves its favorite heart down to make room.
+        left: 6,
+        top: 6,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: days <= leavingSoonUrgentDays
+                ? AppColorScheme.statusError
+                : AppColorScheme.badgeBackground,
+            borderRadius: AppRadius.circular(4),
+          ),
+          child: Text(
+            l10n.leavingSoonBadge(days),
+            maxLines: 1,
+            style: TextStyle(
+              color: AppColorScheme.onBadge,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
 
   List<Widget> _buildWatchingNowOverlays(
     AggregatedItem item,

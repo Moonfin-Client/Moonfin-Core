@@ -17,6 +17,7 @@ import '../models/aggregated_item.dart';
 import '../models/lyrics.dart';
 import '../models/tmdb_item_ref.dart';
 import '../services/blocked_content_gate.dart';
+import '../services/leaving_soon.dart';
 import '../services/row_data_source.dart';
 import '../services/series_track_sync.dart';
 import '../repositories/item_mutation_repository.dart';
@@ -827,6 +828,68 @@ class ItemDetailViewModel extends ChangeNotifier {
   UpcomingEpisodeInfo? _upcomingEpisode;
   UpcomingEpisodeInfo? get upcomingEpisode => _upcomingEpisode;
 
+  /// Whether this title's Leaving Soon countdown is running and whether this
+  /// user may keep it, null until Moonbase answers.
+  LeavingSoonStatus? _leavingSoon;
+  LeavingSoonStatus? get leavingSoon => _leavingSoon;
+  bool _leavingSoonActionInFlight = false;
+
+  /// Moonbase counts down movies and whole series only.
+  static const _leavingSoonTypes = {'Movie', 'Series'};
+
+  Future<void> _loadLeavingSoon() async {
+    final item = _item;
+    if (item == null || !_leavingSoonTypes.contains(item.type)) return;
+    try {
+      final sync = GetIt.instance<PluginSyncService>();
+      if (!sync.leavingSoonSupported) return;
+      // The flag came from the active server's ping, so only ask that one.
+      if (GetIt.instance.isRegistered<MediaServerClient>() &&
+          GetIt.instance<MediaServerClient>().baseUrl != _client.baseUrl) {
+        return;
+      }
+      final status = await sync.fetchLeavingSoonItem(_client, item.id);
+      if (_isDisposed || status == null || _item?.id != item.id) return;
+      _leavingSoon = status;
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  /// Keeps this title, which starts its countdown over. Null when there's
+  /// nothing to keep or a Keep is already out. When the server says the title
+  /// isn't this user's to keep or isn't leaving any more, the button goes and
+  /// the status is asked for again.
+  Future<LeavingSoonKeepResult?> keepLeavingSoon() async {
+    final item = _item;
+    final status = _leavingSoon;
+    if (item == null ||
+        status == null ||
+        !status.canKeep ||
+        _leavingSoonActionInFlight) {
+      return null;
+    }
+    _leavingSoonActionInFlight = true;
+    try {
+      final result = await GetIt.instance<PluginSyncService>()
+          .keepLeavingSoonItem(_client, item.id);
+      if (_isDisposed) return result;
+      if (result.success) {
+        _leavingSoon = const LeavingSoonStatus();
+        notifyListeners();
+      } else if (result.staleStatus) {
+        _leavingSoon = LeavingSoonStatus(
+          leaving: status.leaving,
+          leavingAt: status.leavingAt,
+        );
+        notifyListeners();
+        unawaited(_loadLeavingSoon());
+      }
+      return result;
+    } finally {
+      _leavingSoonActionInFlight = false;
+    }
+  }
+
   /// Only used to resolve an IMDb-keyed id by searching for it.
   String? _seerrOnlyTitle;
   set seerrOnlyTitle(String? value) => _seerrOnlyTitle = value;
@@ -1549,6 +1612,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     // holds up library content that is already here.
     unawaited(forActions(_loadSeerrOverlay()));
     unawaited(forActions(_loadSiloIssueStatus()));
+    unawaited(forActions(_loadLeavingSoon()));
     if (type == 'Person') {
       futures.add(_loadFilmography());
       futures.add(forActions(_loadPersonAccounts()));
