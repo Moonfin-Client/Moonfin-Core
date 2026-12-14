@@ -312,6 +312,11 @@ class AppLocalizationsTa extends AppLocalizations {
       'கிளாசிக் என்பது Moonfin இன் அசல் மையப்படுத்தப்பட்ட அமைப்பு. மாடர்ன் என்பது திரைக்கேற்ப மாறும் சினிமா பாணி அமைப்பு.';
 
   @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
+
+  @override
   String get detailScreenStyleMoonfin => 'கிளாசிக்';
 
   @override

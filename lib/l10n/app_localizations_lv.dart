@@ -312,6 +312,11 @@ class AppLocalizationsLv extends AppLocalizations {
       'Klasiskais ir oriģinālais centrētais Moonfin izkārtojums. Modernais ir adaptīvs kinematogrāfisks izkārtojums.';
 
   @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
+
+  @override
   String get detailScreenStyleMoonfin => 'Klasiskais';
 
   @override

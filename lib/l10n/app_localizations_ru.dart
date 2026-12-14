@@ -312,6 +312,11 @@ class AppLocalizationsRu extends AppLocalizations {
       '«Классический» — исходная центрированная компоновка Moonfin. «Современный» — адаптивная кинематографичная компоновка.';
 
   @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
+
+  @override
   String get detailScreenStyleMoonfin => 'Классический';
 
   @override

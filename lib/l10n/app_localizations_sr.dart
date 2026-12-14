@@ -312,6 +312,11 @@ class AppLocalizationsSr extends AppLocalizations {
       'Класични је изворни, центрирани изглед Мунфина. Савремени је прилагодљив, филмски изглед. У центру пажње најпре истиче главни садржај, уз искачуће картице. Нови је приказ преко целог екрана са одељцима поређаним један испод другог. Минималистички приказује графички приказ садржаја, једно дугме за репродукцију и епизоде.';
 
   @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
+
+  @override
   String get detailScreenStyleMoonfin => 'Класични';
 
   @override

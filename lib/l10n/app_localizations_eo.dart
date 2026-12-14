@@ -312,6 +312,11 @@ class AppLocalizationsEo extends AppLocalizations {
       'Klasika estas la origina centrigita aranĝo de Moonfin. Moderna estas respondema kinema aranĝo.';
 
   @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
+
+  @override
   String get detailScreenStyleMoonfin => 'Klasika';
 
   @override

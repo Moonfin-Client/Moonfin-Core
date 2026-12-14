@@ -315,6 +315,11 @@ class AppLocalizationsFi extends AppLocalizations {
       'Miltä elokuva tai sarja näyttää, kun sen avaa.';
 
   @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
+
+  @override
   String get detailScreenStyleMoonfin => 'Klassinen';
 
   @override

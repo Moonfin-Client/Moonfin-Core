@@ -742,6 +742,12 @@ abstract class AppLocalizations {
   /// **'How a movie or show looks when you open it.'**
   String get detailScreenStyleSubtitle;
 
+  /// Explanation under the detail screen style setting while a theme's details layout is on
+  ///
+  /// In en, this message translates to:
+  /// **'Used for music, books and playlists while {themeName}\'s layout is on'**
+  String detailScreenStyleTreeDescription(String themeName);
+
   /// Detail screen style option: the classic centered layout
   ///
   /// In en, this message translates to:

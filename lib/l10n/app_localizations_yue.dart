@@ -311,6 +311,11 @@ class AppLocalizationsYue extends AppLocalizations {
       '「經典」係 Moonfin 原本嘅置中版面。「現代」係自適應嘅電影感版面。';
 
   @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
+
+  @override
   String get detailScreenStyleMoonfin => '經典';
 
   @override

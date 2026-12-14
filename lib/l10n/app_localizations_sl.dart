@@ -313,6 +313,11 @@ class AppLocalizationsSl extends AppLocalizations {
       'Klasični je izvirna sredinska postavitev Moonfin. Sodobni je odzivna filmska postavitev.';
 
   @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
+
+  @override
   String get detailScreenStyleMoonfin => 'Klasični';
 
   @override

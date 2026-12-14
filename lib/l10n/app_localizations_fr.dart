@@ -313,6 +313,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'apparence d\'un film ou d\'une série quand vous l\'ouvrez.';
 
   @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
+
+  @override
   String get detailScreenStyleMoonfin => 'Classique';
 
   @override

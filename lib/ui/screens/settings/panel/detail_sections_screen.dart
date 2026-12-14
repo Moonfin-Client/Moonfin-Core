@@ -38,10 +38,7 @@ class _DetailSectionsScreen extends StatelessWidget {
               final musicOnAnyServer = musicOnAnySignedInServer();
               final offered = DetailSection.values
                   .where(
-                    (s) =>
-                        s.isOffered &&
-                        (s.isAvailableIn(style) ||
-                            detailSectionInTree(s, prefs)),
+                    (s) => s.isOffered && detailSectionOffered(s, prefs),
                   )
                   // Lyrics belong to songs: not offered when no signed-in
                   // server has music (all Silo, say).

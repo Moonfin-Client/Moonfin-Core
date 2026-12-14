@@ -98,3 +98,15 @@ bool detailSectionInTree(DetailSection section, UserPreferences prefs) =>
         (section.group == DetailSectionGroup.person ||
             section == DetailSection.seerrPersonAppearances ||
             section == DetailSection.seerrPersonCrew));
+
+/// Whether the details settings list [section]. With a details tree on, the
+/// picked style still draws music, books and playlists, so its sections stay
+/// listed, even the ones a tree page ignores.
+bool detailSectionOffered(DetailSection section, UserPreferences prefs) {
+  if (section.isAvailableIn(detailSettingsStyle(prefs))) return true;
+  if (activeDetailsLayout(prefs) != null &&
+      section.isAvailableIn(prefs.get(UserPreferences.detailScreenStyle))) {
+    return true;
+  }
+  return detailSectionInTree(section, prefs);
+}

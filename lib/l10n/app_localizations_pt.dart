@@ -312,6 +312,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Clássico é o layout centralizado original do Moonfin. Moderno é um layout cinematográfico responsivo.';
 
   @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
+
+  @override
   String get detailScreenStyleMoonfin => 'Clássico';
 
   @override

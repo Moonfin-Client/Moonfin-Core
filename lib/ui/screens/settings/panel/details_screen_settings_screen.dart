@@ -48,7 +48,11 @@ class _DetailsScreenSettingsScreenState
                     autofocus: true,
                     preference: UserPreferences.detailScreenStyle,
                     title: l10n.detailScreenStyle,
-                    description: l10n.detailScreenStyleSubtitle,
+                    description: activeDetailsLayout(prefs) != null
+                        ? l10n.detailScreenStyleTreeDescription(
+                            theme.displayName,
+                          )
+                        : l10n.detailScreenStyleSubtitle,
                     icon: Icons.movie_outlined,
                     labelOf: (v) => switch (v) {
                       DetailScreenStyle.classic =>

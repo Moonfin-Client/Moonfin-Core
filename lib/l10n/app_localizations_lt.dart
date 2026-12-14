@@ -313,6 +313,11 @@ class AppLocalizationsLt extends AppLocalizations {
       'Kaip filmas ar serialas atrodo, kai jį atidarote.';
 
   @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
+
+  @override
   String get detailScreenStyleMoonfin => 'Klasikinis';
 
   @override
