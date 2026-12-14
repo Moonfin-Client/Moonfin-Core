@@ -5,7 +5,7 @@ name: Release watch
 # .github/release-checksums.json list of files from before signing. It also
 # reports deleted or changed releases, turned off workflows, release and wiki
 # edits by anyone but the owner, and watches in the other repos that stopped
-# passing. Smart-TV, Plugin and Roku call this workflow for their own watch.
+# running. Smart-TV, Plugin and Roku call this workflow for their own watch.
 
 on:
   schedule:
@@ -162,9 +162,9 @@ jobs:
             if [ "$state" != active ]
             then
               echo "The release watch in $other is $state" >> "$problems"
-            elif [ $(( now - $(date -d "$added" +%s) )) -gt 21600 ] && [ $(( now - $(last_run "$other" '"success"') )) -gt 21600 ]
+            elif [ $(( now - $(date -d "$added" +%s) )) -gt 21600 ] && [ $(( now - $(last_run "$other" '"success", "failure"') )) -gt 21600 ]
             then
-              echo "The release watch in $other hasn't passed in 6 hours" >> "$problems"
+              echo "The release watch in $other hasn't run in 6 hours" >> "$problems"
             fi
           done
 
