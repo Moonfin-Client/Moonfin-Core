@@ -1102,6 +1102,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
   /// and Kids Mode is off.
   bool get _leavingSoonOn =>
       !_prefs.get(UserPreferences.kidsModeEnabled) &&
+      GetIt.instance.isRegistered<PluginSyncService>() &&
       GetIt.instance<PluginSyncService>().externalRowAvailable(
             HomeSectionType.leavingSoon,
           ) ==
