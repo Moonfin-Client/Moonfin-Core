@@ -786,7 +786,7 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
           editingText &&
           View.of(context).viewInsets.bottom > 0,
       sheetOpen: OverlaySheetController.hasOpenSheet,
-      hasInterceptors: InlineBackInterceptor.hasHandlers,
+      hasInterceptors: InlineBackInterceptor.wouldHandleBack,
       playerRoute: _isPlayerRoute(),
       routeReadsBackKey: _routeReadsBackKey(),
       hasNavigator: navigatorState != null,

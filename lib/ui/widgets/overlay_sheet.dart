@@ -41,12 +41,22 @@ class InlineBackInterceptor {
   InlineBackInterceptor._();
 
   static final List<bool Function()> _handlers = <bool Function()>[];
+  static final Map<bool Function(), bool Function()> _wouldHandle = {};
 
-  static void push(bool Function() onBack) => _handlers.add(onBack);
+  /// [wouldHandle] says, without side effects, whether [onBack] would take
+  /// Back right now; without it the handler counts as always taking it.
+  static void push(bool Function() onBack, {bool Function()? wouldHandle}) {
+    _handlers.add(onBack);
+    if (wouldHandle != null) _wouldHandle[onBack] = wouldHandle;
+  }
 
-  static void remove(bool Function() onBack) => _handlers.remove(onBack);
+  static void remove(bool Function() onBack) {
+    _handlers.remove(onBack);
+    _wouldHandle.remove(onBack);
+  }
 
-  static bool get hasHandlers => _handlers.isNotEmpty;
+  static bool get wouldHandleBack =>
+      _handlers.any((h) => _wouldHandle[h]?.call() ?? true);
 
   static bool handleBack() {
     for (final handler in _handlers.reversed) {
