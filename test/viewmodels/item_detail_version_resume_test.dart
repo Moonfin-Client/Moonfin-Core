@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -30,6 +32,9 @@ class _ItemsApi extends Fake implements ItemsApi {
   Map<String, int> runTimeTicks = {};
   final requested = <String>{};
 
+  /// Holds back the answer for an item until its completer is done.
+  final held = <String, Completer<void>>{};
+
   @override
   Future<Map<String, dynamic>> getItem(
     String itemId, {
@@ -37,8 +42,9 @@ class _ItemsApi extends Fake implements ItemsApi {
     String? mediaSourceId,
   }) async {
     requested.add(itemId);
-    final held = userData[itemId];
-    if (held == null) throw Exception('404: $itemId');
+    await held[itemId]?.future;
+    final data = userData[itemId];
+    if (data == null) throw Exception('404: $itemId');
     return {
       'Id': itemId,
       'Name': 'A movie',
@@ -47,7 +53,7 @@ class _ItemsApi extends Fake implements ItemsApi {
         for (final id in sourceIds) {'Id': id, 'Name': id},
       ],
       'RunTimeTicks': runTimeTicks[itemId],
-      'UserData': {...held},
+      'UserData': {...data},
     };
   }
 }
@@ -315,6 +321,29 @@ void main() {
       await pick(vm, 'opened');
       expect(vm.item?.playbackPositionTicks, 1000);
     });
+
+    for (final (name, start) in [
+      ('pick', (ItemDetailViewModel vm) => pick(vm, 'other')),
+      ('heart', (ItemDetailViewModel vm) => vm.toggleFavorite()),
+    ]) {
+      test('a slow answer from an earlier $name does not replace a later pick',
+          () async {
+        itemsApi.userData = {'opened': _at(1000), 'other': _at(5000)};
+        final vm = createViewModel();
+        await pick(vm, 'other');
+
+        final slow = itemsApi.held['other'] = Completer<void>();
+        final earlier = start(vm);
+        await pumpEventQueue();
+        await pick(vm, 'opened');
+        slow.complete();
+        await earlier;
+        await pumpEventQueue();
+
+        expect(vm.pickedMediaSourceId, 'opened');
+        expect(vm.item?.playbackPositionTicks, 1000);
+      });
+    }
 
     test('a reload after playback keeps to the picked version', () async {
       itemsApi.userData = {
