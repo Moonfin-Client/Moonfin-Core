@@ -237,6 +237,30 @@ void main() {
       );
     });
 
+    // The conversion can only show on a machine that isn't on UTC, so this
+    // picks the local moment whose UTC date is the neighbouring one on
+    // whichever side of UTC the machine sits. A version that read the UTC
+    // calendar day would be a day off here.
+    test(
+      'a UTC instant whose UTC date differs is counted on the local date',
+      () {
+        final east = !DateTime(2026, 12, 20).timeZoneOffset.isNegative;
+        final local = east
+            ? DateTime(2026, 12, 20, 0, 30)
+            : DateTime(2026, 12, 20, 23, 30);
+        final leavingAt = local.toUtc();
+        expect(leavingAt.day, isNot(20));
+
+        expect(
+          leavingSoonDaysLeft(leavingAt, now: DateTime(2026, 12, 14, 12)),
+          6,
+        );
+      },
+      skip: DateTime(2026, 12, 20).timeZoneOffset == Duration.zero
+          ? 'needs a runner outside UTC'
+          : null,
+    );
+
     test('a date already past is today, never negative', () {
       expect(
         leavingSoonDaysLeft(
