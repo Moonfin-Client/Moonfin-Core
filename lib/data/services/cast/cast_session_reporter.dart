@@ -68,7 +68,7 @@ class CastSessionReporter {
     Duration startPosition = Duration.zero,
   }) async {
     final generation = ++_begins;
-    await end();
+    await _end();
     // A newer cast began while this one's Stop was sent; it reports.
     if (generation != _begins) return;
     final reporting = _Reporting(
@@ -133,6 +133,12 @@ class CastSessionReporter {
 
   /// Stops the reported session, at the last position heard.
   Future<void> end() async {
+    // A cast still beginning is over too.
+    _begins++;
+    await _end();
+  }
+
+  Future<void> _end() async {
     final reporting = _current;
     if (reporting == null) return;
     _current = null;

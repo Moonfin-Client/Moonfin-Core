@@ -405,4 +405,15 @@ void main() {
     await reporter.tick();
     expect(service.calls.last, startsWith('progress ${episode.id}'));
   });
+
+  test('a cast stopped while its reporter begins isn\'t reported', () async {
+    await begin();
+    service.stopGate = Completer<void>();
+    final next = begin();
+    final stop = reporter.end();
+    service.stopGate!.complete();
+    await next;
+    await stop;
+    expect(reporter.reporting, isFalse);
+  });
 }

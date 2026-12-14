@@ -26,9 +26,25 @@ class _FakeNative extends Fake implements NativeCastChannel {
     String? posterUrl,
     List<Map<String, dynamic>>? queueItems,
     int? startPositionTicks,
+    bool autoplay = true,
   }) async {
-    calls.add('load $streamUrl at ${(startPositionTicks ?? 0) ~/ _minute}');
+    calls.add(
+      'load $streamUrl at ${(startPositionTicks ?? 0) ~/ _minute}'
+      '${autoplay ? '' : ' paused'}',
+    );
+    await loadGate?.future;
   }
+
+  /// Holds each load until completed, when set.
+  Completer<void>? loadGate;
+
+  final events = StreamController<Map<String, dynamic>>.broadcast();
+
+  void receiver(String state) =>
+      events.add({'kind': 'googleCast', 'state': state});
+
+  @override
+  Stream<Map<String, dynamic>> googleCastEventStream() => events.stream;
 
   @override
   Future<void> seekGoogleCast({required int positionTicks}) async =>
@@ -53,6 +69,18 @@ class _FakeClientFactory extends Fake implements MediaServerClientFactory {
   @override
   MediaServerClient? getClientIfExists(String serverId) => _FakeClient();
 }
+
+class _SiloClient extends Fake implements MediaServerClient {
+  @override
+  ServerType get serverType => ServerType.silo;
+}
+
+class _SiloClientFactory extends Fake implements MediaServerClientFactory {
+  @override
+  MediaServerClient? getClientIfExists(String serverId) => _SiloClient();
+}
+
+class _QuietService extends Fake implements PlayerService {}
 
 StreamResolutionResult _stream(int startMinute, {bool throughServer = true}) =>
     StreamResolutionResult(
@@ -121,6 +149,15 @@ void main() {
   late _FakeReplanner server;
   late GoogleCastProvider provider;
 
+  PlaybackSelection selectionOf(AggregatedItem item) => PlaybackSelection(
+    item: item,
+    startPositionTicks: 30 * _minute,
+    mediaSourceId: null,
+    pinMediaSource: false,
+    audioStreamIndex: null,
+    subtitleStreamIndex: null,
+  );
+
   Future<void> cast({bool throughServer = true}) async {
     native = _FakeNative();
     server = _FakeReplanner(throughServer: throughServer);
@@ -129,18 +166,10 @@ void main() {
       _FakeClientFactory(),
       resolverBuilder: (_) => server,
     );
-    await provider.playToTarget(
-      _target,
-      PlaybackSelection(
-        item: _film,
-        startPositionTicks: 30 * _minute,
-        mediaSourceId: null,
-        pinMediaSource: false,
-        audioStreamIndex: null,
-        subtitleStreamIndex: null,
-      ),
-    );
+    await provider.playToTarget(_target, selectionOf(_film));
   }
+
+  Future<void> settle() => Future<void>.delayed(Duration.zero);
 
   test('a stream the server started at the resume point starts there',
       () async {
@@ -179,14 +208,88 @@ void main() {
     expect(native.calls.last, 'load stream-5 at 0');
   });
 
-  test('a paused cast stays paused on the new stream', () async {
+  test('a paused cast loads the new stream paused', () async {
     await cast();
     await provider.pause(CastTargetKind.googleCast);
     await provider.seek(CastTargetKind.googleCast, positionTicks: 10 * _minute);
-    expect(native.calls.sublist(native.calls.length - 2), [
+    expect(native.calls.last, 'load stream-10 at 0 paused');
+  });
+
+  test('a cast paused and resumed from the TV follows the TV', () async {
+    await cast();
+    await provider.pause(CastTargetKind.googleCast);
+    native.receiver('playing');
+    await settle();
+    await provider.seek(CastTargetKind.googleCast, positionTicks: 10 * _minute);
+    expect(native.calls.last, 'load stream-10 at 0');
+
+    native.receiver('paused');
+    await settle();
+    await provider.seek(CastTargetKind.googleCast, positionTicks: 20 * _minute);
+    expect(native.calls.last, 'load stream-20 at 0 paused');
+  });
+
+  test('paused while the new stream loads: paused once it\'s in', () async {
+    await cast();
+    native.loadGate = Completer<void>();
+    final seek = provider.seek(
+      CastTargetKind.googleCast,
+      positionTicks: 10 * _minute,
+    );
+    await settle();
+    await provider.pause(CastTargetKind.googleCast);
+    native.loadGate!.complete();
+    await seek;
+    expect(native.calls.sublist(native.calls.length - 3), [
       'load stream-10 at 0',
       'pause',
+      'pause',
     ]);
+  });
+
+  test('a seek before the start of a stream the receiver can seek asks '
+      'the server for one that starts there', () async {
+    await cast(throughServer: false);
+    await provider.seek(CastTargetKind.googleCast, positionTicks: 10 * _minute);
+    expect(server.replans, [10]);
+    expect(native.calls.last, 'load stream-10 at 0');
+  });
+
+  test('a session ended while the server answers loads nothing', () async {
+    await cast();
+    server.hold = Completer<void>();
+    final seek = provider.seek(
+      CastTargetKind.googleCast,
+      positionTicks: 10 * _minute,
+    );
+    native.receiver('disconnected');
+    await settle();
+    server.hold!.complete();
+    await seek;
+    expect(native.calls.where((c) => c.contains('stream-10')), isEmpty);
+  });
+
+  test('a new cast while the last one\'s seek is served isn\'t replaced by '
+      'it', () async {
+    await cast();
+    server.hold = Completer<void>();
+    final seek = provider.seek(
+      CastTargetKind.googleCast,
+      positionTicks: 10 * _minute,
+    );
+    final episode = AggregatedItem(
+      id: 'episode',
+      serverId: 'srv',
+      rawData: const {'Id': 'episode', 'Name': 'Episode', 'Type': 'Episode'},
+    );
+    native.loadGate = Completer<void>();
+    final next = provider.playToTarget(_target, selectionOf(episode));
+    await settle();
+    server.hold!.complete();
+    await seek;
+    native.loadGate!.complete();
+    await next;
+    expect(native.calls.where((c) => c.contains('stream-10')), isEmpty);
   });
 
   test('a cast stopped while the server answers loads nothing', () async {
@@ -201,5 +304,32 @@ void main() {
     server.hold!.complete();
     await seek;
     expect(native.calls.where((c) => c.startsWith('load')), isEmpty);
+  });
+
+  test('a new stream loading after a server seek counts as replacing until '
+      'it plays', () async {
+    native = _FakeNative();
+    server = _FakeReplanner();
+    provider = GoogleCastProvider(
+      native,
+      _SiloClientFactory(),
+      resolverBuilder: (_) => server,
+      sessionService: (_) => _QuietService(),
+    );
+    await provider.playToTarget(_target, selectionOf(_film));
+    final playback = provider.takeServerPlayback()!;
+    await provider.seek(CastTargetKind.googleCast, positionTicks: 10 * _minute);
+    expect(playback.replacing!(), isTrue);
+    // The old stream's last status, sent as the load went out.
+    native.receiver('playing');
+    await settle();
+    expect(playback.replacing!(), isTrue);
+    native.receiver('buffering');
+    await settle();
+    expect(playback.replacing!(), isTrue);
+    native.receiver('playing');
+    await settle();
+    expect(playback.replacing!(), isFalse);
+    expect(playback.currentResolution!().streamUrl, 'stream-10');
   });
 }

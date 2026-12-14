@@ -1344,6 +1344,8 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         val posterUrl = args["posterUrl"] as? String
         val queueItems = parseQueueItems(args["queueItems"])
         val startTicks = (args["startPositionTicks"] as? Number)?.toLong()
+        // A stream replaced on a paused cast loads paused.
+        val autoplay = args["autoplay"] as? Boolean ?: true
 
         if (targetId.isNullOrEmpty() || streamUrl.isNullOrEmpty()) {
             result.error("BAD_ARGS", "Missing targetId or streamUrl", null)
@@ -1379,6 +1381,7 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
                 queueItems = queueItems,
                 startTicks = startTicks,
                 result = result,
+                autoplay = autoplay,
             )
             return
         }
@@ -1444,6 +1447,7 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         queueItems: List<Map<String, Any>>,
         startTicks: Long?,
         result: MethodChannel.Result,
+        autoplay: Boolean = true,
     ) {
         val remoteClient = session.remoteMediaClient
         if (remoteClient == null) {
@@ -1505,7 +1509,7 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
             )
             val loadRequest = MediaLoadRequestData.Builder()
                 .setMediaInfo(mediaInfo)
-                .setAutoplay(true)
+                .setAutoplay(autoplay)
                 .setCurrentTime(startMs)
                 .build()
             watchCastLoadResult(remoteClient.load(loadRequest))

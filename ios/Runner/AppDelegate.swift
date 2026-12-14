@@ -818,6 +818,8 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
         let posterUrl = posterUrlRaw.flatMap(URL.init(string:))
         let queueItems = (args["queueItems"] as? [[String: Any]]) ?? []
         let startPositionTicks = (args["startPositionTicks"] as? NSNumber)?.int64Value
+        // A stream replaced on a paused cast loads paused.
+        let autoplay = (args["autoplay"] as? Bool) ?? true
 
         self.startGoogleCastSession(
           targetId: targetId,
@@ -828,6 +830,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
           posterUrl: posterUrl,
           queueItems: queueItems,
           startPositionTicks: startPositionTicks,
+          autoplay: autoplay,
           result: result
         )
       case "showAirPlayRoutePicker":
@@ -1122,6 +1125,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
     posterUrl: URL?,
     queueItems: [[String: Any]],
     startPositionTicks: Int64?,
+    autoplay: Bool = true,
     result: @escaping FlutterResult
   ) {
     DispatchQueue.main.async {
@@ -1140,6 +1144,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
           posterUrl: posterUrl,
           queueItems: queueItems,
           startPositionTicks: startPositionTicks,
+          autoplay: autoplay,
           result: result
         )
         return
@@ -1222,6 +1227,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
     posterUrl: URL?,
     queueItems: [[String: Any]],
     startPositionTicks: Int64?,
+    autoplay: Bool = true,
     result: @escaping FlutterResult
   ) {
     guard let remoteClient = session.remoteMediaClient else {
@@ -1286,6 +1292,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
       let requestBuilder = GCKMediaLoadRequestDataBuilder()
       requestBuilder.mediaInformation = mediaInfo
       requestBuilder.startTime = startSeconds
+      requestBuilder.autoplay = NSNumber(value: autoplay)
       remoteClient.loadMedia(with: requestBuilder.build())
     }
 

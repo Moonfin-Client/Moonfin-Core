@@ -70,11 +70,13 @@ class NativeCastChannel {
     String? posterUrl,
     List<Map<String, dynamic>>? queueItems,
     int? startPositionTicks,
+    bool autoplay = true,
   }) async {
     if (!_supported) {
       return;
     }
     await _channel.invokeMethod<void>('startGoogleCastSession', {
+      if (!autoplay) 'autoplay': false,
       'targetId': targetId,
       'streamUrl': streamUrl,
       'contentType': ?contentType,
