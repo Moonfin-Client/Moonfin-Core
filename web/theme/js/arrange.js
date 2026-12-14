@@ -124,21 +124,21 @@ const AR_BOXES={
 const AR_PRESETS={
   details:{
     stacked:{label:'Stacked',tree:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview']}},
-    beside:{label:'Poster beside',tree:{type:'column',gap:'large',children:[
+    beside:{label:'Poster beside',phone:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview','tracks','facts','episodes']},tree:{type:'column',gap:'large',children:[
       {type:'row',gap:'large',children:[
         {type:'column',flex:1,children:['poster','actions']},
         {type:'column',flex:3,gap:'small',children:['title','info','overview','tracks','facts','episodes']}]}]}},
     hero:{label:'Hero banner',tree:{type:'column',gap:'large',children:[
       {type:'overlay',height:0.55,gap:'large',children:['backdrop',{type:'column',align:'bottomStart',gap:'small',children:['title','info','actions']}]},
       'overview','tracks']}},
-    right:{label:'Poster on the right',tree:{type:'column',gap:'large',children:[
+    right:{label:'Poster on the right',phone:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview','tracks']},tree:{type:'column',gap:'large',children:[
       {type:'row',gap:'large',children:[
         {type:'column',flex:3,gap:'small',children:['title','info','actions','overview','tracks']},
         {block:'poster',align:'end'}]}]}},
-    grid:{label:'Rows in a grid',tree:{type:'column',gap:'large',children:[
+    grid:{label:'Rows in a grid',phone:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview','cast','similar','extras','collections']},tree:{type:'column',gap:'large',children:[
       {type:'row',gap:'large',children:['poster',{type:'column',flex:3,gap:'small',children:['title','info','actions','overview']}]},
       {type:'grid',columns:2,children:['cast','similar','extras','collections']}]}},
-    rail:{label:'Rows side by side',tree:{type:'column',gap:'large',children:[
+    rail:{label:'Rows side by side',phone:{type:'column',children:['title','info','actions','overview','cast','similar','extras']},tree:{type:'column',gap:'large',children:[
       'title','info','actions','overview',{type:'rail',itemWidth:0.6,children:['cast','similar','extras']}]}},
   },
   person:{
