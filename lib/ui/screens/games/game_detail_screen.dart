@@ -13,6 +13,7 @@ import 'package:moonfin_design/moonfin_design.dart' show GlassSettings;
 import 'package:server_core/server_core.dart';
 
 import '../../navigation/destinations.dart';
+import '../../navigation/home_refresh_bus.dart';
 import '../../navigation/route_lifecycle_observer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
@@ -83,6 +84,13 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
   _SaveReadiness _saveReadiness = _SaveReadiness.checking;
   int _saveCheckGeneration = 0;
   bool _hardwareRenderingEnabled = true;
+  bool _favorite = false;
+  bool _favoritesSupported = false;
+  bool _favoriteBusy = false;
+
+  /// Bumped on every favorite change the user makes, so a game detail that
+  /// was requested before it can't put the old heart back.
+  int _favoriteChanges = 0;
   List<GameSummary> _related = const [];
   String? _artworkScope;
   RetroArtworkActivityGate? _retroArtworkActivityGate;
@@ -266,6 +274,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       return;
     }
 
+    final favoriteChangesAtStart = _favoriteChanges;
     try {
       final game = await games.getGame(widget.libraryId, widget.gameId);
       if (!mounted) return;
@@ -282,6 +291,10 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       unawaited(retainGameArtworkCacheScope(artworkScope));
       setState(() {
         _game = game;
+        if (_favoriteChanges == favoriteChangesAtStart) {
+          _favorite = game.favorite;
+        }
+        _favoritesSupported = game.favoritesSupported;
         _saveReadiness = _SaveReadiness.checking;
         _loading = false;
       });
@@ -351,6 +364,89 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
             .toList(growable: false);
       });
     } catch (_) {}
+  }
+
+  /// Sets or clears the current user's RomM favorite, showing the new state at
+  /// once and putting it back if the server refuses.
+  Future<void> _toggleFavorite() async {
+    final games = _client.gamesApi;
+    final game = _game;
+    if (games == null || game == null || _favoriteBusy) return;
+
+    final next = !_favorite;
+    _favoriteChanges++;
+    setState(() {
+      _favorite = next;
+      _favoriteBusy = true;
+    });
+    try {
+      final saved = await games.setGameFavorite(
+        widget.libraryId,
+        game.id,
+        favorite: next,
+      );
+      // Home's Favorite games row has changed membership.
+      homeRefreshBus.requestNowOrAfterNavigation();
+      if (mounted) setState(() => _favorite = saved);
+    } on GameFavoriteException catch (e) {
+      if (!mounted) return;
+      setState(() => _favorite = !next);
+      await _explainFavoriteFailure(e.error);
+    } catch (_) {
+      // No answer is not a refusal: the change may have landed with its
+      // response lost, so ask the server what it holds.
+      bool? actual;
+      try {
+        actual = (await games.getGame(widget.libraryId, game.id))?.favorite;
+      } catch (_) {}
+      if (!mounted) return;
+      setState(() => _favorite = actual ?? !next);
+      if (actual == next) {
+        homeRefreshBus.requestNowOrAfterNavigation();
+      } else {
+        await _explainFavoriteFailure('unavailable');
+      }
+    } finally {
+      if (mounted) setState(() => _favoriteBusy = false);
+    }
+  }
+
+  Future<void> _explainFavoriteFailure(String error) async {
+    if (error == 'needsRelink' || error == 'notLinked') {
+      _ownDialogDepth++;
+      try {
+        final link = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(AppLocalizations.of(context).gameFavoriteRelinkTitle),
+            content: Text(AppLocalizations.of(context).gameFavoriteRelinkBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(AppLocalizations.of(context).cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(AppLocalizations.of(context).rommLinkAccount),
+              ),
+            ],
+          ),
+        );
+        if (link == true && mounted) {
+          unawaited(context.push(Destinations.rommAccount));
+        }
+      } finally {
+        _ownDialogDepth--;
+      }
+      return;
+    }
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).gameFavoriteFailed(error)),
+      ),
+    );
   }
 
   void _retrySaveCheck() {
@@ -430,12 +526,17 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     if (games == null) return;
     var updated = game;
     var didUpdate = false;
+    final favoriteChangesAtStart = _favoriteChanges;
     void applyUpdate(GameDetail detail) {
       updated = detail;
       didUpdate = true;
       if (!mounted) return;
       setState(() {
         _game = detail;
+        if (_favoriteChanges == favoriteChangesAtStart) {
+          _favorite = detail.favorite;
+        }
+        _favoritesSupported = detail.favoritesSupported;
         _saveCheckGeneration++;
         _saveReadiness = _SaveReadiness.checking;
       });
@@ -498,6 +599,16 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
             ),
           ),
         ),
+        actions: [
+          if (_favoritesSupported)
+            IconButton(
+              tooltip: _favorite
+                  ? AppLocalizations.of(context).gameFavoriteRemove
+                  : AppLocalizations.of(context).gameFavoriteAdd,
+              onPressed: _favoriteBusy ? null : _toggleFavorite,
+              icon: Icon(_favorite ? Icons.favorite : Icons.favorite_border),
+            ),
+        ],
       ),
       body: _buildBody(),
     );
