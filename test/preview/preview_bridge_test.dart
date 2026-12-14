@@ -329,11 +329,13 @@ void main() {
       bridge.receive(_origin, true, _cmd('layout', {'layout': empty, 'use': true}));
       await settle();
       expect(prefs.get(UserPreferences.themeScreenLayouts), isTrue);
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isTrue);
       expect(opened, ['details-movie']);
 
       bridge.receive(_origin, true, _cmd('layout', {'layout': empty, 'use': false}));
       await settle();
       expect(prefs.get(UserPreferences.themeScreenLayouts), isFalse);
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isFalse);
       expect(opened, ['details-movie', 'details-movie']);
     });
 

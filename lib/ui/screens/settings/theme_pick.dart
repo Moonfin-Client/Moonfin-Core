@@ -18,23 +18,21 @@ import '../../widgets/overlay_sheet.dart';
 Future<void> pickTheme(BuildContext context, String themeId) async {
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context);
-  await AppThemeScope.of(context)
-      .applyThemeById(GetIt.instance<UserPreferences>(), themeId);
+  final prefs = GetIt.instance<UserPreferences>();
+  await AppThemeScope.of(context).applyThemeById(prefs, themeId);
   final spec = ThemeRegistry.availableThemes[themeId];
   if (spec == null || !context.mounted) return;
 
   final sync = GetIt.instance<PluginSyncService>();
   final changes = sync.themeLayoutChanges(spec.layout);
-  final takesScreens = !GetIt.instance<UserPreferences>().get(
-    UserPreferences.themeScreenLayouts,
-  );
   final details =
-      takesScreens &&
+      !prefs.get(UserPreferences.themeScreenLayouts) &&
       (detailsScreen.layoutIn(spec) != null ||
           personScreen.layoutIn(spec) != null);
-  final mediaBar = takesScreens && mediaBarScreen.layoutIn(spec) != null;
-  final screens = details || mediaBar;
-  if (changes.isEmpty && !screens) return;
+  final mediaBar =
+      !prefs.get(UserPreferences.themeMediaBarLayout) &&
+      mediaBarScreen.layoutIn(spec) != null;
+  if (changes.isEmpty && !details && !mediaBar) return;
   final labels = [
     for (final key in changes.keys) _layoutLabel(l10n, key),
     if (details) l10n.themeLayoutScreens,
@@ -50,7 +48,11 @@ Future<void> pickTheme(BuildContext context, String themeId) async {
     ),
   );
   if (useLayout == true) {
-    await sync.applyThemeLayout(changes, screens: screens);
+    await sync.applyThemeLayout(
+      changes,
+      screens: details,
+      mediaBar: mediaBar,
+    );
     // The restore tile comes in above and can push what was picked from out
     // of view.
     await WidgetsBinding.instance.endOfFrame;

@@ -189,6 +189,7 @@ void main() {
       await tester.tap(find.text('Use its layout'));
       await tester.pumpAndSettle();
       expect(prefs.get(UserPreferences.themeScreenLayouts), isTrue);
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isTrue);
     });
 
     testWidgets('is skipped when the layout changes nothing here', (

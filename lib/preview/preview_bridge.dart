@@ -211,6 +211,7 @@ class PreviewBridge {
   TrickplayMode _startTrickplay = TrickplayMode.single;
   PlayerTransportPosition _startTransport = PlayerTransportPosition.onScreen;
   bool _startScreens = false;
+  bool _startMediaBar = false;
 
   /// The scene on screen and the option values it was last given. Some
   /// screens read a setting once when they open, so a change to one of the
@@ -262,6 +263,7 @@ class PreviewBridge {
     _startScreens = _appliedScreens = prefs.get(
       UserPreferences.themeScreenLayouts,
     );
+    _startMediaBar = prefs.get(UserPreferences.themeMediaBarLayout);
     _applied = _effective(_startSynced);
     // The editor shows the theme's own focus ring and colors. Both stay in
     // memory with every other preview write.
@@ -403,6 +405,10 @@ class PreviewBridge {
     // Using the layout also draws the theme's own screen layouts.
     final screens = _useLayout || _startScreens;
     await prefs.set(UserPreferences.themeScreenLayouts, screens);
+    await prefs.set(
+      UserPreferences.themeMediaBarLayout,
+      _useLayout || _startMediaBar,
+    );
     final applied = _effective(wire);
     final changed = {
       for (final key in _options.keys)
