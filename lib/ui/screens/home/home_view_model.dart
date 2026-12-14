@@ -2580,8 +2580,17 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     HomeSectionType type,
     AppLocalizations l10n,
   ) {
-    final filter = _favoriteFilterForSection(type);
-    return 'Favorite ${filter.displayName}';
+    return switch (type) {
+      HomeSectionType.favoriteMovies => l10n.favoriteMoviesRow,
+      HomeSectionType.favoriteSeries => l10n.favoriteSeriesRow,
+      HomeSectionType.favoriteEpisodes => l10n.favoriteEpisodesRow,
+      HomeSectionType.favoritePeople => l10n.favoritePeopleRow,
+      HomeSectionType.favoriteArtists => l10n.favoriteArtistsRow,
+      HomeSectionType.favoriteMusicVideos => l10n.favoriteMusicVideosRow,
+      HomeSectionType.favoriteAlbums => l10n.favoriteAlbumsRow,
+      HomeSectionType.favoriteSongs => l10n.favoriteSongsRow,
+      _ => l10n.favorites,
+    };
   }
 
   Future<void> _loadResumeAndNextUpInBackground() {
