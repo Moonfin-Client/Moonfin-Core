@@ -376,6 +376,48 @@ void main() {
     await adapter.allCancelled.future;
     expect(adapter.active, 0);
   });
+
+  test('favorite games call the library Favorites route', () async {
+    final adapter = _JsonAdapter('[]');
+    final api = MoonbaseGamesApi(
+      Dio()..httpClientAdapter = adapter,
+      () => 'http://redstar.example:8101',
+      () => 'test-token',
+      ServerType.jellyfin,
+    );
+
+    expect(await api.getFavoriteGames('Retro Games', limit: 12), isEmpty);
+    expect(adapter.last?.path, contains('Retro%20Games'));
+    expect(adapter.last?.path, endsWith('/Favorites'));
+    expect(adapter.last?.queryParameters['limit'], 12);
+  });
+
+  test('favorite games from a plugin without the route are empty', () async {
+    Dio failing(int status) => Dio()
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) => handler.reject(
+            DioException(
+              requestOptions: options,
+              response: Response(requestOptions: options, statusCode: status),
+              type: DioExceptionType.badResponse,
+            ),
+          ),
+        ),
+      );
+    MoonbaseGamesApi api(Dio dio) => MoonbaseGamesApi(
+          dio,
+          () => 'http://redstar.example:8101',
+          () => 'test-token',
+          ServerType.jellyfin,
+        );
+
+    expect(await api(failing(404)).getFavoriteGames('lib'), isEmpty);
+    await expectLater(
+      api(failing(500)).getFavoriteGames('lib'),
+      throwsA(isA<DioException>()),
+    );
+  });
 }
 
 class _BlockingArtworkAdapter implements HttpClientAdapter {
@@ -398,6 +440,32 @@ class _BlockingArtworkAdapter implements HttpClientAdapter {
       if (active == 0 && !allCancelled.isCompleted) allCancelled.complete();
     }
     throw DioException(requestOptions: options, type: DioExceptionType.cancel);
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _JsonAdapter implements HttpClientAdapter {
+  _JsonAdapter(this.body);
+
+  final String body;
+  RequestOptions? last;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    last = options;
+    return ResponseBody.fromString(
+      body,
+      200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
   }
 
   @override

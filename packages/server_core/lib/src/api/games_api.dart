@@ -67,6 +67,13 @@ abstract class GamesApi {
     int limit = 16,
   });
 
+  /// GET /Moonfin/Games/{libraryId}/Favorites, the current user's RomM
+  /// favorites in this library. Empty on a server or library without them.
+  Future<List<RecentGame>> getFavoriteGames(
+    String libraryId, {
+    int limit = 20,
+  }) async => const [];
+
   /// GET /Moonfin/Games/{libraryId}/Games/{gameId}
   Future<GameDetail?> getGame(String libraryId, String gameId);
 
