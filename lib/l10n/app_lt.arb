@@ -12754,5 +12754,29 @@
     "detailsBackgroundOpacity": "Fono nepermatomumas",
     "@detailsBackgroundOpacity": {
         "description": "Setting for details background opacity on modern screens"
+    },
+    "reportedByNameAndOthers": "Pranešė {name} ir dar {count}",
+    "@reportedByNameAndOthers": {
+        "description": "On an issue card in a Silo admin's Issues tab when several people reported the same issue",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "kidsShowsTitle": "Mano serialai",
+    "@kidsShowsTitle": {
+        "description": "Kids Mode Home tile and the title of its screen, which shows every allowed show as a big round picture. Written for a young child"
+    },
+    "kidsMoviesTitle": "Mano filmai",
+    "@kidsMoviesTitle": {
+        "description": "Kids Mode Home tile and the title of its screen, which shows every allowed movie as a big round picture. Written for a young child"
+    },
+    "kidsGamesTitle": "Mano žaidimai",
+    "@kidsGamesTitle": {
+        "description": "Kids Mode Home tile and the title of its screen, which shows the retro games the child may play. Written for a young child"
     }
 }
