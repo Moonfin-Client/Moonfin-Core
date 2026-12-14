@@ -781,17 +781,20 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     return _tabFocusNodes[index];
   }
 
+  /// The picked tab, or the first one while none is picked.
+  FocusNode get _entryTabNode => _tabNode(max(_selectedTab, 0));
+
   void _focusSelectedTab() {
-    // On TV _selectedTab starts at -1 (no tab chosen); guard the list index.
-    if (_selectedTab < 0) return;
-    _tabNode(_selectedTab).requestFocus();
+    // With every tab hidden there's no tab bar to land on.
+    final node = _entryTabNode;
+    if (node.context?.mounted == true) node.requestFocus();
   }
 
   /// Where Down from the action buttons goes. Null when every tab is hidden or
   /// empty, since the tab bar isn't built then and a node it never attached
   /// would send Down up to the navbar instead.
   FocusNode? _tabBarDownTarget(List<_ModernTab> tabs) =>
-      tabs.isEmpty ? null : _tabNode(_selectedTab >= 0 ? _selectedTab : 0);
+      tabs.isEmpty ? null : _entryTabNode;
 
   // Moves D-pad focus into the first track of the track list, using the same
   // focus node the DetailTrackList attaches to that row. Returns false when
@@ -1854,9 +1857,13 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   final Set<String> _expandedCollectionCastItems = {};
   final Set<String> _expandedCollectionCrewItems = {};
 
-  Widget _boxSetCastTab(BuildContext context, AggregatedItem item) {
+  /// The box set's titles in playlist order, each with the people [peopleFor]
+  /// gives it. Titles with nobody to show are left out, so focus moves between
+  /// the ones that draw.
+  List<(AggregatedItem, List<Map<String, dynamic>>)> _boxSetPeopleRows(
+    List<Map<String, dynamic>>? Function(AggregatedItem) peopleFor,
+  ) {
     final sortedItems = [..._vm.collectionItems];
-    // Sort items by their order in playlistItems (playlist order)
     sortedItems.sort((a, b) {
       final aIndex = _vm.playlistItems.indexWhere((p) => p.seriesId == a.id || p.id == a.id);
       final bIndex = _vm.playlistItems.indexWhere((p) => p.seriesId == b.id || p.id == b.id);
@@ -1865,22 +1872,34 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       if (bIndex == -1) return -1;
       return aIndex.compareTo(bIndex);
     });
+    return [
+      for (final childItem in sortedItems)
+        if (peopleFor(childItem) case final people?) (childItem, people),
+    ];
+  }
 
-    if (!_initializedBoxSetCastExpanded && sortedItems.isNotEmpty) {
+  /// Cast members for one box set title, or null when it has no actors to show.
+  List<Map<String, dynamic>>? _boxSetCastPeopleFor(AggregatedItem childItem) {
+    final people = childItem.rawData['People'] as List?;
+    if (people == null || people.isEmpty) return null;
+    final childActors = people.cast<Map<String, dynamic>>().where((p) {
+      final type = p['Type'] as String?;
+      return type == 'Actor' || type == 'GuestStar';
+    }).toList();
+    return childActors.isEmpty ? null : childActors;
+  }
+
+  Widget _boxSetCastTab(BuildContext context, AggregatedItem item) {
+    final renderable = _boxSetPeopleRows(_boxSetCastPeopleFor);
+
+    if (!_initializedBoxSetCastExpanded && renderable.isNotEmpty) {
       _initializedBoxSetCastExpanded = true;
-      _expandedCollectionCastItems.add(sortedItems.first.id);
+      _expandedCollectionCastItems.add(renderable.first.$1.id);
     }
 
     final children = <Widget>[];
-    for (var i = 0; i < sortedItems.length; i++) {
-      final childItem = sortedItems[i];
-      final people = childItem.rawData['People'] as List?;
-      if (people == null || people.isEmpty) continue;
-      final childActors = people.cast<Map<String, dynamic>>().where((p) {
-        final type = p['Type'] as String?;
-        return type == 'Actor' || type == 'GuestStar';
-      }).toList();
-      if (childActors.isEmpty) continue;
+    for (var i = 0; i < renderable.length; i++) {
+      final (childItem, childActors) = renderable[i];
 
       final isExpanded = _expandedCollectionCastItems.contains(childItem.id);
       
@@ -1917,7 +1936,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               if (i == 0) {
                 _focusSelectedTab();
               } else {
-                final prevItem = sortedItems[i - 1];
+                final prevItem = renderable[i - 1].$1;
                 final prevExpanded = _expandedCollectionCastItems.contains(prevItem.id);
                 if (prevExpanded) {
                   _boxSetRowFirstFocusNodes[prevItem.id]?.requestFocus();
@@ -1933,8 +1952,8 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             onNavigateDown: () {
               if (isExpanded) {
                 rowFirstNode.requestFocus();
-              } else if (i < sortedItems.length - 1) {
-                final nextItem = sortedItems[i + 1];
+              } else if (i < renderable.length - 1) {
+                final nextItem = renderable[i + 1].$1;
                 final nextNode = _boxSetHeadingFocusNodes.putIfAbsent(nextItem.id, () => FocusNode(debugLabel: 'heading_cast_${nextItem.name}'));
                 nextNode.requestFocus();
               }
@@ -2011,8 +2030,8 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                   onItemKeyEvent: (index, event) {
                     if (event is KeyDownEvent || event is KeyRepeatEvent) {
                       if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-                        if (i < sortedItems.length - 1) {
-                          final nextItem = sortedItems[i + 1];
+                        if (i < renderable.length - 1) {
+                          final nextItem = renderable[i + 1].$1;
                           final nextNode = _boxSetHeadingFocusNodes.putIfAbsent(nextItem.id, () => FocusNode(debugLabel: 'heading_cast_${nextItem.name}'));
                           nextNode.requestFocus();
                         }
@@ -2060,78 +2079,77 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     );
   }
 
+  /// Crew members for one box set title with roles merged and normalized, or
+  /// null when the title has no crew to show.
+  List<Map<String, dynamic>>? _boxSetCrewPeopleFor(
+      AggregatedItem childItem, AppLocalizations l10n) {
+    final people = childItem.rawData['People'] as List?;
+    if (people == null || people.isEmpty) return null;
+    final childCrewRaw = people.cast<Map<String, dynamic>>().where((p) {
+      final type = p['Type'] as String?;
+      return type == 'Director' || type == 'Writer';
+    }).toList();
+    if (childCrewRaw.isEmpty) return null;
+
+    final Map<String, Map<String, dynamic>> merged = {};
+    for (final person in childCrewRaw) {
+      final id = person['Id']?.toString() ?? person['Name']?.toString() ?? '';
+      if (id.isEmpty) continue;
+      final type = person['Type'] as String?;
+      final roleStr = person['Role']?.toString().trim();
+      final role = (roleStr != null && roleStr.isNotEmpty)
+          ? roleStr
+          : (type == 'Director' ? l10n.director : l10n.writer);
+      if (merged.containsKey(id)) {
+        final roles = merged[id]!['Roles'] as Set<String>;
+        roles.add(role);
+      } else {
+        merged[id] = {
+          ...person,
+          'Roles': <String>{role},
+        };
+      }
+    }
+    final childCrew = merged.values.map((person) {
+      final roles = person['Roles'] as Set<String>;
+      final normalizedRoles = roles.map((r) {
+        final trimmed = r.trim();
+        if (trimmed.isEmpty) return '';
+        return trimmed.split(RegExp(r'[;,]'))
+            .map((s) => s.trim())
+            .where((s) => s.isNotEmpty)
+            .map((s) {
+              if (s == s.toUpperCase() && s.length > 1) {
+                return s[0] + s.substring(1).toLowerCase();
+              }
+              return s;
+            })
+            .join('\n');
+      }).expand((r) => r.split('\n')).where((r) => r.isNotEmpty).toSet();
+
+      return {
+        ...person,
+        'Role': normalizedRoles.join('\n'),
+      };
+    }).toList();
+
+    return childCrew.isEmpty ? null : childCrew;
+  }
+
   Widget _boxSetCrewTab(BuildContext context, AggregatedItem item) {
     final l10n = AppLocalizations.of(context);
-    final sortedItems = [..._vm.collectionItems];
-    // Sort items by their order in playlistItems (playlist order)
-    sortedItems.sort((a, b) {
-      final aIndex = _vm.playlistItems.indexWhere((p) => p.seriesId == a.id || p.id == a.id);
-      final bIndex = _vm.playlistItems.indexWhere((p) => p.seriesId == b.id || p.id == b.id);
-      if (aIndex == -1 && bIndex == -1) return 0;
-      if (aIndex == -1) return 1;
-      if (bIndex == -1) return -1;
-      return aIndex.compareTo(bIndex);
-    });
+    final renderable = _boxSetPeopleRows(
+      (childItem) => _boxSetCrewPeopleFor(childItem, l10n),
+    );
 
-    if (!_initializedBoxSetCrewExpanded && sortedItems.isNotEmpty) {
+    if (!_initializedBoxSetCrewExpanded && renderable.isNotEmpty) {
       _initializedBoxSetCrewExpanded = true;
-      _expandedCollectionCrewItems.add(sortedItems.first.id);
+      _expandedCollectionCrewItems.add(renderable.first.$1.id);
     }
 
     final children = <Widget>[];
-    for (var i = 0; i < sortedItems.length; i++) {
-      final childItem = sortedItems[i];
-      final people = childItem.rawData['People'] as List?;
-      if (people == null || people.isEmpty) continue;
-      final childCrewRaw = people.cast<Map<String, dynamic>>().where((p) {
-        final type = p['Type'] as String?;
-        return type == 'Director' || type == 'Writer';
-      }).toList();
-      if (childCrewRaw.isEmpty) continue;
-
-      final Map<String, Map<String, dynamic>> merged = {};
-      for (final person in childCrewRaw) {
-        final id = person['Id']?.toString() ?? person['Name']?.toString() ?? '';
-        if (id.isEmpty) continue;
-        final type = person['Type'] as String?;
-        final roleStr = person['Role']?.toString().trim();
-        final role = (roleStr != null && roleStr.isNotEmpty)
-            ? roleStr
-            : (type == 'Director' ? l10n.director : l10n.writer);
-        if (merged.containsKey(id)) {
-          final roles = merged[id]!['Roles'] as Set<String>;
-          roles.add(role);
-        } else {
-          merged[id] = {
-            ...person,
-            'Roles': <String>{role},
-          };
-        }
-      }
-      final childCrew = merged.values.map((person) {
-        final roles = person['Roles'] as Set<String>;
-        final normalizedRoles = roles.map((r) {
-          final trimmed = r.trim();
-          if (trimmed.isEmpty) return '';
-          return trimmed.split(RegExp(r'[;,]'))
-              .map((s) => s.trim())
-              .where((s) => s.isNotEmpty)
-              .map((s) {
-                if (s == s.toUpperCase() && s.length > 1) {
-                  return s[0] + s.substring(1).toLowerCase();
-                }
-                return s;
-              })
-              .join('\n');
-        }).expand((r) => r.split('\n')).where((r) => r.isNotEmpty).toSet();
-
-        return {
-          ...person,
-          'Role': normalizedRoles.join('\n'),
-        };
-      }).toList();
-
-      if (childCrew.isEmpty) continue;
+    for (var i = 0; i < renderable.length; i++) {
+      final (childItem, childCrew) = renderable[i];
 
       final isExpanded = _expandedCollectionCrewItems.contains(childItem.id);
       
@@ -2168,7 +2186,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               if (i == 0) {
                 _focusSelectedTab();
               } else {
-                final prevItem = sortedItems[i - 1];
+                final prevItem = renderable[i - 1].$1;
                 final prevExpanded = _expandedCollectionCrewItems.contains(prevItem.id);
                 if (prevExpanded) {
                   _boxSetRowFirstFocusNodes[prevItem.id]?.requestFocus();
@@ -2184,8 +2202,8 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             onNavigateDown: () {
               if (isExpanded) {
                 rowFirstNode.requestFocus();
-              } else if (i < sortedItems.length - 1) {
-                final nextItem = sortedItems[i + 1];
+              } else if (i < renderable.length - 1) {
+                final nextItem = renderable[i + 1].$1;
                 final nextNode = _boxSetHeadingFocusNodes.putIfAbsent(nextItem.id, () => FocusNode(debugLabel: 'heading_crew_${nextItem.name}'));
                 nextNode.requestFocus();
               }
@@ -2262,8 +2280,8 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                   onItemKeyEvent: (index, event) {
                     if (event is KeyDownEvent || event is KeyRepeatEvent) {
                       if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-                        if (i < sortedItems.length - 1) {
-                          final nextItem = sortedItems[i + 1];
+                        if (i < renderable.length - 1) {
+                          final nextItem = renderable[i + 1].$1;
                           final nextNode = _boxSetHeadingFocusNodes.putIfAbsent(nextItem.id, () => FocusNode(debugLabel: 'heading_crew_${nextItem.name}'));
                           nextNode.requestFocus();
                         }

@@ -324,7 +324,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     } else if (segment.context?.mounted == true) {
       segment.requestFocus();
     } else {
-      _tabNode(_tab).requestFocus();
+      _toActions();
     }
   }
 
