@@ -123,6 +123,204 @@ void main() {
     });
   });
 
+  group('deletion requests', () {
+    test('an older plugin leaves both fields out', () {
+      final status = LeavingSoonStatus.fromJson(const {
+        'leaving': false,
+        'canKeep': false,
+      });
+
+      expect(status.canRequestDelete, isFalse);
+      expect(status.requestState, isNull);
+    });
+
+    test('reads whether this viewer may ask, and a null request', () {
+      final status = LeavingSoonStatus.fromJson(const {
+        'leaving': false,
+        'canKeep': false,
+        'canRequestDelete': true,
+        'requestState': null,
+      });
+
+      expect(status.canRequestDelete, isTrue);
+      expect(status.requestState, isNull);
+    });
+
+    test('a non-bool canRequestDelete is not taken as true', () {
+      expect(
+        LeavingSoonStatus.fromJson(const {'canRequestDelete': 'true'})
+            .canRequestDelete,
+        isFalse,
+      );
+      expect(
+        LeavingSoonStatus.fromJson(const {'canRequestDelete': 1})
+            .canRequestDelete,
+        isFalse,
+      );
+    });
+
+    test('a pending request', () {
+      final state = LeavingSoonStatus.fromJson(const {
+        'canRequestDelete': false,
+        'requestState': {'status': 'pending', 'deleteAt': null},
+      }).requestState;
+
+      expect(state?.status, LeavingSoonRequestStatus.pending);
+      expect(state?.deleteAt, isNull);
+    });
+
+    test('a scheduled request carries the admin\'s date', () {
+      final state = LeavingSoonRequestState.tryParse(const {
+        'status': 'Scheduled',
+        'deleteAt': '2027-01-05T00:00:00Z',
+      });
+
+      expect(state?.status, LeavingSoonRequestStatus.scheduled);
+      expect(state?.deleteAt, DateTime.utc(2027, 1, 5));
+    });
+
+    test('only a scheduled request has a date', () {
+      final state = LeavingSoonRequestState.tryParse(const {
+        'status': 'rejected',
+        'deleteAt': '2027-01-05T00:00:00Z',
+      });
+
+      expect(state?.status, LeavingSoonRequestStatus.rejected);
+      expect(state?.deleteAt, isNull);
+    });
+
+    test('statuses the app has nothing to say about read as other', () {
+      for (final status in ['cancelled', 'deleted', 'failed', 'new', 7, null]) {
+        expect(
+          LeavingSoonRequestState.tryParse({'status': status})?.status,
+          LeavingSoonRequestStatus.other,
+          reason: '$status',
+        );
+      }
+    });
+
+    test('anything but an object is no request', () {
+      expect(LeavingSoonRequestState.tryParse(null), isNull);
+      expect(LeavingSoonRequestState.tryParse('pending'), isNull);
+    });
+
+    test('a Keep leaves the request alone', () {
+      const status = LeavingSoonStatus(
+        leaving: true,
+        canKeep: true,
+        canRequestDelete: true,
+        requestState: LeavingSoonRequestState(
+          status: LeavingSoonRequestStatus.pending,
+        ),
+      );
+      final kept = status.kept();
+
+      expect(kept.leaving, isFalse);
+      expect(kept.canKeep, isFalse);
+      expect(kept.canRequestDelete, isTrue);
+      expect(kept.requestState?.status, LeavingSoonRequestStatus.pending);
+    });
+
+    test('a refused Keep leaves the rest alone', () {
+      final status = LeavingSoonStatus(
+        leaving: true,
+        leavingAt: DateTime.utc(2026, 12, 20),
+        canKeep: true,
+        canRequestDelete: true,
+      ).notKeepable();
+
+      expect(status.leaving, isTrue);
+      expect(status.leavingAt, DateTime.utc(2026, 12, 20));
+      expect(status.canKeep, isFalse);
+      expect(status.canRequestDelete, isTrue);
+    });
+
+    test('a sent request is pending unless the server says otherwise', () {
+      const before = LeavingSoonStatus(canRequestDelete: true);
+
+      final guess = before.requested(null);
+      expect(guess.canRequestDelete, isFalse);
+      expect(guess.requestState?.status, LeavingSoonRequestStatus.pending);
+
+      final told = before.requested(
+        LeavingSoonRequestState(
+          status: LeavingSoonRequestStatus.scheduled,
+          deleteAt: DateTime.utc(2027, 1, 5),
+        ),
+      );
+      expect(told.requestState?.status, LeavingSoonRequestStatus.scheduled);
+      expect(told.requestState?.deleteAt, DateTime.utc(2027, 1, 5));
+    });
+
+    test('a request that went through', () {
+      final result = LeavingSoonRequestResult.fromReply(200, const {
+        'success': true,
+        'error': null,
+        'requestState': {'status': 'pending'},
+      });
+
+      expect(result.success, isTrue);
+      expect(result.error, isNull);
+      expect(result.staleStatus, isFalse);
+      expect(result.state?.status, LeavingSoonRequestStatus.pending);
+    });
+
+    test('keeps the status and the server\'s message on a refusal', () {
+      final result = LeavingSoonRequestResult.fromReply(403, const {
+        'success': false,
+        'error': 'Requests are turned off.',
+      });
+
+      expect(result.success, isFalse);
+      expect(result.statusCode, 403);
+      expect(result.error, 'Requests are turned off.');
+      expect(result.staleStatus, isTrue);
+      expect(result.state, isNull);
+    });
+
+    test('a 404 means the page is out of date, a 500 does not', () {
+      expect(
+        LeavingSoonRequestResult.fromReply(404, const {'error': 'No.'})
+            .staleStatus,
+        isTrue,
+      );
+      expect(
+        LeavingSoonRequestResult.fromReply(500, const {'error': 'No.'})
+            .staleStatus,
+        isFalse,
+      );
+    });
+
+    test('a 2xx without success true, or with no body, is not a request', () {
+      expect(
+        LeavingSoonRequestResult.fromReply(200, const {'success': false})
+            .success,
+        isFalse,
+      );
+      expect(LeavingSoonRequestResult.fromReply(200, null).success, isFalse);
+      expect(LeavingSoonRequestResult.fromReply(null, null).success, isFalse);
+    });
+  });
+
+  group('clampLeavingSoonReason', () {
+    test('trims and leaves a short reason alone', () {
+      expect(clampLeavingSoonReason('  too big a file \n'), 'too big a file');
+      expect(clampLeavingSoonReason('   '), '');
+    });
+
+    test('cuts a long one to the limit', () {
+      final reason = clampLeavingSoonReason('a' * 1500);
+      expect(reason.length, leavingSoonReasonLimit);
+    });
+
+    test('does not send half of an emoji', () {
+      // The 1000th unit would be the first half of a surrogate pair.
+      final reason = clampLeavingSoonReason('${'a' * 999}\u{1F600}');
+
+      expect(reason, 'a' * 999);
+    });
+  });
+
   group('mapLeavingSoonRow', () {
     test('matches schedule ids with or without dashes, in any case', () {
       final items = mapLeavingSoonRow({
