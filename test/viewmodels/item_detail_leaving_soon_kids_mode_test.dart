@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -20,21 +21,30 @@ class _ItemsApi extends Mock implements ItemsApi {}
 
 class _PluginSyncService extends Mock implements PluginSyncService {}
 
-// Kids Mode never shows the Leaving Soon label or the Keep button, whether it
-// was already on, comes on while the status is being read, or comes on while a
-// status is already showing.
+// Kids Mode and the server's support flag decide whether the details page
+// shows the Leaving Soon label and Keep button, including when either changes
+// while the page is open.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late _Client client;
+  late _PluginSyncService pluginSync;
   late UserPreferences prefs;
-  late Completer<LeavingSoonStatus?> statusRead;
+
+  // What the server says, one answer per read. Reads after these run out
+  // fail, so a status can only come from an answer queued here.
+  late List<Future<LeavingSoonStatus?>> reads;
+  late List<VoidCallback> syncListeners;
+  late bool supported;
+  var readCount = 0;
 
   final status = LeavingSoonStatus(
     leaving: true,
     leavingAt: DateTime(2026, 12, 20),
     canKeep: true,
   );
+
+  setUpAll(() => registerFallbackValue(() {}));
 
   setUp(() async {
     await GetIt.instance.reset();
@@ -58,13 +68,22 @@ void main() {
       () => itemsApi.getItem('movie-1'),
     ).thenAnswer((_) async => {'Id': 'movie-1', 'Type': 'Movie'});
 
-    statusRead = Completer<LeavingSoonStatus?>();
-    final pluginSync = _PluginSyncService();
+    reads = [];
+    readCount = 0;
+    syncListeners = [];
+    supported = true;
+    pluginSync = _PluginSyncService();
     when(() => pluginSync.seerrAvailable).thenReturn(false);
-    when(() => pluginSync.leavingSoonSupported).thenReturn(true);
+    when(() => pluginSync.leavingSoonSupported).thenAnswer((_) => supported);
+    when(() => pluginSync.addListener(any())).thenAnswer((invocation) {
+      syncListeners.add(invocation.positionalArguments.first as VoidCallback);
+    });
     when(
       () => pluginSync.fetchLeavingSoonItem(client, 'movie-1'),
-    ).thenAnswer((_) => statusRead.future);
+    ).thenAnswer((_) {
+      readCount++;
+      return reads.isEmpty ? Future.value(null) : reads.removeAt(0);
+    });
     GetIt.instance.registerSingleton<PluginSyncService>(pluginSync);
   });
 
@@ -81,22 +100,37 @@ void main() {
     );
   }
 
+  void supportChanges(bool now) {
+    supported = now;
+    for (final listener in List.of(syncListeners)) {
+      listener();
+    }
+  }
+
   test('a status read in flight is dropped when Kids Mode comes on', () async {
+    final read = Completer<LeavingSoonStatus?>();
+    reads.add(read.future);
     final viewModel = createViewModel();
     await viewModel.load();
     await prefs.set(UserPreferences.kidsModeEnabled, true);
 
-    statusRead.complete(status);
+    read.complete(status);
     await pumpEventQueue();
-
     expect(viewModel.leavingSoon, isNull);
     expect(await viewModel.keepLeavingSoon(), isNull);
+
+    // Turning Kids Mode off asks again, and that read fails, so a status
+    // that is showing now is the late one coming back.
+    await prefs.set(UserPreferences.kidsModeEnabled, false);
+    await pumpEventQueue();
+    expect(readCount, 2);
+    expect(viewModel.leavingSoon, isNull);
   });
 
-  test('a status already showing goes when Kids Mode comes on', () async {
+  test('a status already showing goes with Kids Mode and is read again after', () async {
+    reads.add(Future.value(status));
     final viewModel = createViewModel();
     await viewModel.load();
-    statusRead.complete(status);
     await pumpEventQueue();
     expect(viewModel.leavingSoon?.canKeep, isTrue);
 
@@ -104,23 +138,92 @@ void main() {
     expect(viewModel.leavingSoon, isNull);
     expect(await viewModel.keepLeavingSoon(), isNull);
 
+    reads.add(Future.value(status));
     await prefs.set(UserPreferences.kidsModeEnabled, false);
+    await pumpEventQueue();
     expect(viewModel.leavingSoon?.canKeep, isTrue);
   });
 
   test('Kids Mode already on never asks for the status', () async {
     await prefs.set(UserPreferences.kidsModeEnabled, true);
+    reads.add(Future.value(status));
     final viewModel = createViewModel();
     await viewModel.load();
-    statusRead.complete(status);
     await pumpEventQueue();
 
     expect(viewModel.leavingSoon, isNull);
-    verifyNever(
-      () => GetIt.instance<PluginSyncService>().fetchLeavingSoonItem(
-        client,
-        'movie-1',
-      ),
-    );
+    expect(readCount, 0);
+  });
+
+  test('the server turning the feature off clears the status and on reads it again', () async {
+    reads.add(Future.value(status));
+    final viewModel = createViewModel();
+    await viewModel.load();
+    await pumpEventQueue();
+    expect(viewModel.leavingSoon?.canKeep, isTrue);
+
+    supportChanges(false);
+    expect(viewModel.leavingSoon, isNull);
+    expect(await viewModel.keepLeavingSoon(), isNull);
+
+    reads.add(Future.value(status));
+    supportChanges(true);
+    await pumpEventQueue();
+    expect(viewModel.leavingSoon?.canKeep, isTrue);
+  });
+
+  test('a page opened while the feature is off shows it once the server turns it on', () async {
+    supported = false;
+    final viewModel = createViewModel();
+    await viewModel.load();
+    await pumpEventQueue();
+    expect(readCount, 0);
+
+    reads.add(Future.value(status));
+    supportChanges(true);
+    await pumpEventQueue();
+    expect(viewModel.leavingSoon?.canKeep, isTrue);
+  });
+
+  group('a Keep the server turns down', () {
+    setUp(() {
+      reads.add(Future.value(status));
+    });
+
+    Future<ItemDetailViewModel> shown() async {
+      final viewModel = createViewModel();
+      await viewModel.load();
+      await pumpEventQueue();
+      expect(viewModel.leavingSoon?.canKeep, isTrue);
+      return viewModel;
+    }
+
+    test('404 clears the countdown even when asking again fails', () async {
+      when(() => pluginSync.keepLeavingSoonItem(client, 'movie-1')).thenAnswer(
+        (_) async =>
+            const LeavingSoonKeepResult(success: false, statusCode: 404),
+      );
+      final viewModel = await shown();
+
+      await viewModel.keepLeavingSoon();
+      await pumpEventQueue();
+
+      expect(viewModel.leavingSoon?.leavingAt, isNull);
+      expect(viewModel.leavingSoon?.canKeep, isFalse);
+    });
+
+    test('403 keeps the countdown and drops the button', () async {
+      when(() => pluginSync.keepLeavingSoonItem(client, 'movie-1')).thenAnswer(
+        (_) async =>
+            const LeavingSoonKeepResult(success: false, statusCode: 403),
+      );
+      final viewModel = await shown();
+
+      await viewModel.keepLeavingSoon();
+      await pumpEventQueue();
+
+      expect(viewModel.leavingSoon?.leavingAt, status.leavingAt);
+      expect(viewModel.leavingSoon?.canKeep, isFalse);
+    });
   });
 }

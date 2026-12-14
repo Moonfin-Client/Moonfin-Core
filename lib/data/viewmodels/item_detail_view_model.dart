@@ -832,14 +832,67 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// user may keep it, null until Moonbase answers.
   LeavingSoonStatus? _leavingSoon;
 
-  /// Null in Kids Mode, however the status got here: Home leaves the row out
-  /// there, so the label and the Keep button go with it, even when Kids Mode
-  /// is switched on while this page is open.
-  LeavingSoonStatus? get leavingSoon => _kidsModeOn ? null : _leavingSoon;
+  /// Null while Leaving Soon isn't allowed: in Kids Mode, or while the server
+  /// says the feature is off. Home leaves the row out then, so the label and
+  /// the Keep button go with it, however the status got here and even when the
+  /// setting changes while this page is open.
+  LeavingSoonStatus? get leavingSoon {
+    final status = _leavingSoon;
+    if (status == null) return null;
+    return _leavingSoonAllowed ? status : null;
+  }
 
   bool get _kidsModeOn =>
       GetIt.instance.isRegistered<UserPreferences>() &&
       GetIt.instance<UserPreferences>().get(UserPreferences.kidsModeEnabled);
+
+  bool get _leavingSoonAllowed =>
+      !_kidsModeOn &&
+      GetIt.instance.isRegistered<PluginSyncService>() &&
+      GetIt.instance<PluginSyncService>().leavingSoonSupported;
+
+  /// What [_leavingSoonAllowed] said last, so a change is told from the many
+  /// other things that notify the preferences and the plugin service.
+  bool _leavingSoonWasAllowed = false;
+  bool _watchingLeavingSoonInputs = false;
+
+  void _watchLeavingSoonInputs() {
+    if (_watchingLeavingSoonInputs) return;
+    _watchingLeavingSoonInputs = true;
+    _leavingSoonWasAllowed = _leavingSoonAllowed;
+    if (GetIt.instance.isRegistered<UserPreferences>()) {
+      GetIt.instance<UserPreferences>().addListener(_onLeavingSoonInputs);
+    }
+    if (GetIt.instance.isRegistered<PluginSyncService>()) {
+      GetIt.instance<PluginSyncService>().addListener(_onLeavingSoonInputs);
+    }
+  }
+
+  void _unwatchLeavingSoonInputs() {
+    if (!_watchingLeavingSoonInputs) return;
+    _watchingLeavingSoonInputs = false;
+    if (GetIt.instance.isRegistered<UserPreferences>()) {
+      GetIt.instance<UserPreferences>().removeListener(_onLeavingSoonInputs);
+    }
+    if (GetIt.instance.isRegistered<PluginSyncService>()) {
+      GetIt.instance<PluginSyncService>().removeListener(_onLeavingSoonInputs);
+    }
+  }
+
+  /// Kids Mode or the server's support flag changed while the page is open.
+  /// Turning off drops the status and any read still out; turning on asks
+  /// again, since what was held may be out of date.
+  void _onLeavingSoonInputs() {
+    if (_isDisposed) return;
+    final allowed = _leavingSoonAllowed;
+    if (allowed == _leavingSoonWasAllowed) return;
+    _leavingSoonWasAllowed = allowed;
+    _leavingSoonGeneration++;
+    _leavingSoon = null;
+    notifyListeners();
+    if (allowed) unawaited(_loadLeavingSoon());
+  }
+
   bool _leavingSoonActionInFlight = false;
 
   /// Counts Keeps, so a status read that started before one can't land after
@@ -853,6 +906,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     final item = _item;
     if (item == null || !_leavingSoonTypes.contains(item.type)) return;
     try {
+      _watchLeavingSoonInputs();
       // Home leaves the row out in Kids Mode, so the details page says
       // nothing about it either.
       if (_kidsModeOn) return;
@@ -869,8 +923,9 @@ class ItemDetailViewModel extends ChangeNotifier {
           status == null ||
           _item?.id != item.id ||
           generation != _leavingSoonGeneration ||
-          // Kids Mode may have come on while the status was in flight.
-          _kidsModeOn) {
+          // Kids Mode may have come on, or the server turned the feature off,
+          // while the status was in flight.
+          !_leavingSoonAllowed) {
         return;
       }
       _leavingSoon = status;
@@ -901,7 +956,13 @@ class ItemDetailViewModel extends ChangeNotifier {
       if (result.success) {
         _leavingSoon = const LeavingSoonStatus();
         notifyListeners();
+      } else if (result.statusCode == 404) {
+        // Not leaving any more, so there is no countdown left to show, even
+        // if asking again fails.
+        _leavingSoon = const LeavingSoonStatus();
+        notifyListeners();
       } else if (result.staleStatus) {
+        // 403: still leaving, but not this user's to keep.
         _leavingSoon = LeavingSoonStatus(
           leaving: status.leaving,
           leavingAt: status.leavingAt,
@@ -3646,6 +3707,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    _unwatchLeavingSoonInputs();
     userDataSync.removeListener(_onUserDataChanged);
     // The child owns a download poll timer, so this is what stops it.
     _seerr?.removeListener(_onSeerrChanged);
