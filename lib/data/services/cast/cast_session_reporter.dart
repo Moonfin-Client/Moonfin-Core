@@ -45,6 +45,7 @@ class CastSessionReporter {
   final Duration interval;
 
   _Reporting? _current;
+  int _begins = 0;
 
   /// Starts reporting [resolution] of [item] through [service]. A cast
   /// already reported is stopped first.
@@ -66,7 +67,10 @@ class CastSessionReporter {
     bool positionsOnMediaTimeline = false,
     Duration startPosition = Duration.zero,
   }) async {
+    final generation = ++_begins;
     await end();
+    // A newer cast began while this one's Stop was sent; it reports.
+    if (generation != _begins) return;
     final reporting = _Reporting(
       service,
       item,

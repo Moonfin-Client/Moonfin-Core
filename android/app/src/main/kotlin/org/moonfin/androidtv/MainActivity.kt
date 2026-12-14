@@ -1679,7 +1679,8 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         if (!message.isNullOrBlank()) {
             payload["message"] = message
         }
-        if (positionTicks != null && positionTicks > 0L) {
+        // Zero is sent too: a stream that starts at an offset maps it there.
+        if (positionTicks != null) {
             payload["positionTicks"] = positionTicks
         }
         runOnUiThread {

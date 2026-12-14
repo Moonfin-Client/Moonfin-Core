@@ -45,13 +45,6 @@ abstract class CastTrackSkipControls {
   Future<void> previousTrack(CastTargetKind kind);
 }
 
-/// A transport that can stop one receiver by itself, not only the one it is
-/// on now (Jellyfin remote sessions, each a session id on the server).
-abstract class CastReceiverStop {
-  /// Stops [target], cast to with [item] (whose server it is reached through).
-  Future<void> stopReceiver(CastTarget target, AggregatedItem item);
-}
-
 /// A transport whose receiver has to be asked where it is. Cast, DLNA and
 /// AirPlay push native events and don't implement this, so polling stays off
 /// for them.

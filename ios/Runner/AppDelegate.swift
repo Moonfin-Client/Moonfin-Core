@@ -1470,7 +1470,8 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
        !message.isEmpty {
       event["message"] = message
     }
-    if let positionTicks, positionTicks > 0 {
+    // Zero is sent too: a stream that starts at an offset maps it there.
+    if let positionTicks {
       event["positionTicks"] = positionTicks
     }
 

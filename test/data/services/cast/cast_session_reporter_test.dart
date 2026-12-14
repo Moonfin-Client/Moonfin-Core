@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/services/cast/cast_session_reporter.dart';
@@ -42,9 +44,13 @@ class _Service extends PlayerService {
     StreamResolutionResult resolution,
     Duration position, {
     bool releaseLiveStream = true,
-  }) async => calls.add(
-    'stop ${(mediaItem as AggregatedItem).id} ${position.inSeconds}',
-  );
+  }) async {
+    calls.add('stop ${(mediaItem as AggregatedItem).id} ${position.inSeconds}');
+    await stopGate?.future;
+  }
+
+  /// Holds each Stop request until completed.
+  Completer<void>? stopGate;
 
   @override
   void dispose() {}
@@ -370,5 +376,33 @@ void main() {
     await begin();
     await begin();
     expect(service.calls, ['stop ${_film.id} 593']);
+  });
+
+  test('a cast begun while the last Stop is sent is not replaced by one '
+      'begun before it', () async {
+    final episode = AggregatedItem(
+      id: 'episode-1',
+      serverId: 's',
+      rawData: const {'Id': 'episode-1', 'Type': 'Episode'},
+    );
+    await begin();
+    service.stopGate = Completer<void>();
+    final older = begin();
+    final newer = reporter.begin(
+      service: service,
+      item: episode,
+      resolution: _resolution,
+    );
+    await newer;
+    service.stopGate!.complete();
+    await older;
+    receiver = (
+      active: true,
+      itemId: episode.id,
+      state: 'playing',
+      positionTicks: 0,
+    );
+    await reporter.tick();
+    expect(service.calls.last, startsWith('progress ${episode.id}'));
   });
 }
