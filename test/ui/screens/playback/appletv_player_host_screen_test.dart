@@ -487,6 +487,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(AppleTvPlayerHostScreen), findsNothing);
-    verifyNever(() => manager.stop(userInitiated: true));
+    // Dispose stops again, in case another item started during the first stop.
+    verify(() => manager.stop(userInitiated: true)).called(1);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }
