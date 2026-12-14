@@ -387,14 +387,12 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
   StreamSubscription<String?>? _backgroundSub;
   bool _themeMusicStarted = false;
   bool _seerrRedirectDone = false;
-  String? _selectedMediaSourceId;
   bool _showNavbar = true;
   bool _actionsExpanded = false;
   bool _fullPageOpened = false;
   Timer? _focusedBackdropDebounce;
   String? _lastFocusedBackdropItemId;
   String? _lastDetailBackdropKey;
-  String? _lastDetailItemId;
   bool _showedCardCopy = false;
   final GlobalKey<NouveauDetailContentState> _nouveauContentKey =
       GlobalKey<NouveauDetailContentState>();
@@ -627,21 +625,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
           }
         });
       }
-      if (!_viewModel.isCardCopy && _lastDetailItemId != item.id) {
-        _lastDetailItemId = item.id;
-        if (item.mediaSources.isNotEmpty) {
-          _selectedMediaSourceId = item.mediaSources.first['Id']?.toString();
-          // The version holding the viewer's progress opens selected, and
-          // pinned like a pick so playback doesn't swap it for another cut.
-          final resumeId = _viewModel.resumeMediaSourceId;
-          if (resumeId != null) {
-            _selectedMediaSourceId = resumeId;
-            _viewModel.pickedMediaSourceId = resumeId;
-          }
-        } else {
-          _selectedMediaSourceId = null;
-        }
-      }
       // The card's copy hasn't been through the parental gate yet.
       if (!_themeMusicStarted && !widget.quickLook && !_viewModel.isCardCopy) {
         _themeMusicStarted = true;
@@ -682,15 +665,19 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     personTree: activePersonLayout(_prefs) != null,
   );
 
+  /// Read from the view model each time, so it always matches the progress the
+  /// item shows.
+  String? get _selectedMediaSourceId => _viewModel.isCardCopy
+      ? null
+      : _viewModel.pickedMediaSourceId ??
+            _viewModel.item?.mediaSources.firstOrNull?['Id']?.toString();
+
   DetailContentArgs get _contentArgs => DetailContentArgs(
     viewModel: _viewModel,
     prefs: _prefs,
     backdropUrl: _backdropUrl,
     selectedMediaSourceId: _selectedMediaSourceId,
-    onSelectedMediaSourceChanged: (id) {
-      setState(() => _selectedMediaSourceId = id);
-      _viewModel.load(mediaSourceId: id);
-    },
+    onSelectedMediaSourceChanged: (id) => _viewModel.load(mediaSourceId: id),
     initialFocusNode: _ensureInitialFocusNode(),
     autoPlay: widget.autoPlay,
     actionsExpanded: _actionsExpanded,

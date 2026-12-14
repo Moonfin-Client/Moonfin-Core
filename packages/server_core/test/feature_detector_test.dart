@@ -54,6 +54,21 @@ void main() {
     );
   });
 
+  test('only Jellyfin 12 and later keep progress per version', () {
+    bool keeps(ServerType type, String version) =>
+        _detector(type, version).keepsProgressPerVersion;
+
+    for (final version in ['12.0.0', '12.4.0', '13.0.0']) {
+      expect(keeps(ServerType.jellyfin, version), isTrue, reason: version);
+    }
+    for (final version in ['10.11.11', 'unknown', '']) {
+      expect(keeps(ServerType.jellyfin, version), isFalse, reason: version);
+    }
+    for (final type in [ServerType.emby, ServerType.plex, ServerType.silo]) {
+      expect(keeps(type, '12.4.0'), isFalse, reason: '$type');
+    }
+  });
+
   test('Jellyfin keeps its existing flags', () {
     final f = _for(ServerType.jellyfin);
     expect(f.supportsSyncPlay, isTrue);

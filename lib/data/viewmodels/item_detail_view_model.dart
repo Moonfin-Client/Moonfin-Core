@@ -7,6 +7,7 @@ import 'package:server_core/server_core.dart';
 import 'package:dio/dio.dart';
 import 'package:server_silo/server_silo.dart';
 
+import '../../auth/repositories/server_repository.dart';
 import '../../auth/services/silo_token_storage.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../../preference/detail_section_layout.dart';
@@ -16,6 +17,7 @@ import '../models/aggregated_item.dart';
 import '../models/lyrics.dart';
 import '../models/tmdb_item_ref.dart';
 import '../services/blocked_content_gate.dart';
+import '../services/media_server_client_factory.dart';
 import '../services/row_data_source.dart';
 import '../services/series_track_sync.dart';
 import '../repositories/item_mutation_repository.dart';
@@ -25,7 +27,6 @@ import '../repositories/seerr_repository.dart';
 import '../utils/blocked_ratings.dart';
 import '../utils/episode_cast_utils.dart';
 import '../utils/playlist_utils.dart';
-import '../utils/version_resume.dart';
 import '../../preference/seerr_preferences.dart';
 import '../../util/episode_playability.dart';
 import '../../util/seerr_credits.dart';
@@ -324,12 +325,13 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   final String itemId;
 
-  /// The version the viewer picked in the version selector.
+  /// The version the viewer picked in the version selector, or the one in
+  /// progress that the page picked for them.
   String? pickedMediaSourceId;
 
-  /// The version whose progress the page resumes, when it isn't the item the
-  /// page opened on. Only set when the viewer hasn't picked a version.
-  String? resumeMediaSourceId;
+  /// The version whose progress [item] shows, when it isn't the opened item's
+  /// own. Only Jellyfin 12 and up has one.
+  AggregatedItem? _progressVersion;
 
   /// The season the viewer was browsing when they opened this item. Only set
   /// when it differs from the item's own season, which happens for a special
@@ -959,8 +961,15 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (_isDisposed) return;
     var changed = false;
 
-    final item = userDataSync.applyOrNull(_item);
-    if (!identical(item, _item)) {
+    _progressVersion = userDataSync.applyOrNull(_progressVersion);
+    final item = _withVersionProgress(userDataSync.applyOrNull(_item));
+    // With another version's progress laid over it, the item is a new copy
+    // each time, even when it shows the same.
+    if (!identical(item, _item) &&
+        !mapEquals(
+          item?.rawData['UserData'] as Map?,
+          _item?.rawData['UserData'] as Map?,
+        )) {
       _item = item;
       changed = true;
     }
@@ -1392,12 +1401,14 @@ class ItemDetailViewModel extends ChangeNotifier {
         // rather than after it. The check below then answers from its cache.
         if (card != null && gate != null) unawaited(gate.isBlocked(card));
         final data = await _client.itemsApi.getItem(itemId, mediaSourceId: mediaSourceId);
-        await _applyVersionResume(data, mediaSourceId);
-        final candidate = AggregatedItem(
-          id: itemId,
-          serverId: _serverId ?? _client.baseUrl,
-          rawData: data,
-        );
+        await _loadProgressVersion(data);
+        final candidate = _withVersionProgress(
+          AggregatedItem(
+            id: itemId,
+            serverId: _serverId ?? _client.baseUrl,
+            rawData: data,
+          ),
+        )!;
         // Checked before the item is published and before the secondary loads
         // fan out, so nothing downstream can read the title and nothing goes
         // off fetching episodes for a page that will never be shown. No gate
@@ -1433,61 +1444,79 @@ class ItemDetailViewModel extends ChangeNotifier {
     }
   }
 
-  /// Progress is kept on the item of the version played, so a film opened on
-  /// another version shows no Resume. Takes the position from the version that
-  /// holds it: for the one the viewer picked, or else the latest played.
-  Future<void> _applyVersionResume(
-    Map<String, dynamic> data,
-    String? mediaSourceId,
-  ) async {
-    resumeMediaSourceId = null;
+  Future<void> _loadProgressVersion(Map<String, dynamic> data) async {
+    _progressVersion = await _progressVersionOf(data);
+    pickedMediaSourceId ??= _progressVersion?.id;
+  }
+
+  /// The version of [data] to take the progress from, or null when that's the
+  /// opened item itself. It's the picked version, or else the first one if
+  /// it's in progress, since the server lists that one first.
+  Future<AggregatedItem?> _progressVersionOf(Map<String, dynamic> data) async {
+    final picked = pickedMediaSourceId;
     final sources = data['MediaSources'];
-    if (sources is! List || sources.length < 2) return;
-    final ids = <String>[
-      for (final source in sources)
-        if (source is Map && source['Id'] != null) source['Id'].toString(),
-    ];
-    if (ids.length < 2) return;
-    final openedId = data['Id']?.toString() ?? itemId;
+    if (sources is! List || sources.length < 2) return null;
+    if (!_keepsProgressPerVersion) return null;
+    final id = picked ?? (sources.first as Map)['Id']?.toString();
+    if (id == null || id == itemId) return null;
+    Map<String, dynamic> version;
     try {
-      // Jellyfin's item queries leave alternate versions out (a query by
-      // their ids comes back empty), so each other version is read on its
-      // own. One that fails to load just drops out of the comparison.
-      final siblings = await Future.wait([
-        for (final id in ids)
-          if (id != openedId)
-            _client.itemsApi
-                .getItem(id)
-                .then<Map<String, dynamic>?>(Map<String, dynamic>.from)
-                .catchError((Object _) => null),
-      ]);
-      final items = <Map<String, dynamic>>[
-        data,
-        for (final sibling in siblings) ?sibling,
-      ];
-      final openedUserData = data['UserData'];
-      final progress = resolveVersionProgress(
-        openedId: openedId,
-        openedUserData: openedUserData is Map
-            ? Map<String, dynamic>.from(openedUserData)
-            : null,
-        versions: items,
-        pickedId: mediaSourceId,
-      );
-      if (progress == null) return;
-      data['UserData'] = progress.userData;
-      resumeMediaSourceId = progress.resumeSourceId;
+      version = await _client.itemsApi.getItem(id);
     } catch (_) {
-      // The other versions' progress is a nicety, the page loads without it.
-      // A different cut never shows the opened item's position, though.
-      if (mediaSourceId != null && mediaSourceId != data['Id']?.toString()) {
-        final ud = data['UserData'];
-        data['UserData'] = withVersionProgress(
-          ud is Map ? Map<String, dynamic>.from(ud) : null,
-          null,
-        );
-      }
+      // Without its progress a picked version starts over, rather than from
+      // the opened one's position.
+      version = const {};
     }
+    final item = AggregatedItem(
+      id: id,
+      serverId: _serverId ?? _client.baseUrl,
+      rawData: version,
+    );
+    return picked == null && (item.playbackPositionTicks ?? 0) <= 0
+        ? null
+        : item;
+  }
+
+  bool get _keepsProgressPerVersion {
+    final getIt = GetIt.instance;
+    if (!getIt.isRegistered<ServerRepository>() ||
+        !getIt.isRegistered<MediaServerClientFactory>()) {
+      return false;
+    }
+    final server = getIt<ServerRepository>().getServer(
+      getIt<MediaServerClientFactory>().serverIdOf(_client),
+    );
+    return FeatureDetector(
+      serverType: _client.serverType,
+      serverVersion: server?.version ?? '',
+    ).keepsProgressPerVersion;
+  }
+
+  /// [item] with the progress of [_progressVersion], and the length it's
+  /// measured against. The rest, like the heart, stays the opened item's own.
+  AggregatedItem? _withVersionProgress(AggregatedItem? item) {
+    final version = _progressVersion;
+    if (item == null || version == null) return item;
+    final own = item.rawData['UserData'];
+    final progress = version.rawData['UserData'];
+    final merged = <String, dynamic>{
+      if (own is Map) ...own.cast<String, dynamic>(),
+      for (final key in const [
+        'PlaybackPositionTicks',
+        'PlayedPercentage',
+        'LastPlayedDate',
+      ])
+        key: progress is Map ? progress[key] : null,
+    };
+    return AggregatedItem(
+      id: item.id,
+      serverId: item.serverId,
+      rawData: {
+        ...item.rawData,
+        'RunTimeTicks': ?version.rawData['RunTimeTicks'],
+        'UserData': merged,
+      },
+    );
   }
 
   // While any rating is blocked, only a card that carries its own rating is
@@ -3420,10 +3449,13 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (_isBookSeries) return;
     try {
       final data = await _client.itemsApi.getItem(itemId);
-      _item = AggregatedItem(
-        id: itemId,
-        serverId: _serverId ?? _client.baseUrl,
-        rawData: _withProbedSources(data),
+      await _loadProgressVersion(data);
+      _item = _withVersionProgress(
+        AggregatedItem(
+          id: itemId,
+          serverId: _serverId ?? _client.baseUrl,
+          rawData: _withProbedSources(data),
+        ),
       );
       notifyListeners();
     } catch (_) {}
