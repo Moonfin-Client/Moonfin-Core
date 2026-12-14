@@ -25,6 +25,23 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     return headers;
   }
 
+  bool _isServerUrl(String url) {
+    final server = Uri.tryParse(_client.baseUrl);
+    final target = Uri.tryParse(url);
+    if (server == null || target == null) return false;
+    if (target.scheme != server.scheme ||
+        target.host.toLowerCase() != server.host.toLowerCase() ||
+        target.port != server.port) {
+      return false;
+    }
+    final basePath = server.path.endsWith('/')
+        ? server.path.substring(0, server.path.length - 1)
+        : server.path;
+    return basePath.isEmpty ||
+        target.path == basePath ||
+        target.path.startsWith('$basePath/');
+  }
+
   String _directPlayStreamUrl(String itemId, String? mediaSourceId) {
     final streamUrl = _client.playbackApi.getStreamUrl(
       itemId,
@@ -207,7 +224,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
         .firstWhere((value) => value != null && value.isNotEmpty, orElse: () => null);
     final normalizationGainDb =
         MediaStreamResolver.extractNormalizationGainDb(source.mediaStreams);
-    final requestHeaders = url.startsWith(_client.baseUrl)
+    final requestHeaders = _isServerUrl(url)
         ? _buildRequestHeaders()
         : const <String, String>{};
 
@@ -266,7 +283,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     if (token == null || token.isEmpty) {
       return url;
     }
-    if (!url.startsWith(_client.baseUrl)) {
+    if (!_isServerUrl(url)) {
       return url;
     }
     final lower = url.toLowerCase();

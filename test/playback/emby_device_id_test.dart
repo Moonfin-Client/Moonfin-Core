@@ -121,5 +121,32 @@ void main() {
       expect(result.streamUrl, 'https://cdn.example.net/stream/video.mkv');
       expect(result.requestHeaders, isEmpty);
     });
+
+    test('does not attach credentials to lookalike prefix hosts', () async {
+      final api = _EmbyPlaybackApi(<String, dynamic>{
+        'Id': 'ms-prefix',
+        'Protocol': 'Http',
+        'IsRemote': true,
+        'Path': 'https://emby.example.com.cdn.test/stream/video.mkv',
+        'Container': 'mkv',
+        'SupportsDirectPlay': true,
+        'SupportsDirectStream': false,
+        'SupportsTranscoding': false,
+        'MediaStreams': <Map<String, dynamic>>[
+          <String, dynamic>{'Type': 'Video', 'Codec': 'h264', 'Index': 0},
+        ],
+      });
+      final resolver = EmbyMediaStreamResolver(_FakeEmbyClient(api));
+
+      final result = await resolver.resolve(
+        <String, dynamic>{'Id': '1003', 'Type': 'Movie'},
+      );
+
+      expect(
+        result.streamUrl,
+        'https://emby.example.com.cdn.test/stream/video.mkv',
+      );
+      expect(result.requestHeaders, isEmpty);
+    });
   });
 }
