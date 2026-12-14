@@ -261,16 +261,23 @@ class GoogleCastProvider
         : queueItems;
     final queuePayload = <Map<String, dynamic>>[];
     for (final entry in effectiveQueueItems) {
-      final entryResolution = entry.id == item.id
-          ? resolution
-          : (await _resolveForItem(
-              resolver,
-              client,
-              PlaybackSelection.serverDefaults(
-                item: entry,
-                startPositionTicks: null,
-              ),
-            )).$1;
+      final StreamResolutionResult entryResolution;
+      try {
+        entryResolution = entry.id == item.id
+            ? resolution
+            : (await _resolveForItem(
+                resolver,
+                client,
+                PlaybackSelection.serverDefaults(
+                  item: entry,
+                  startPositionTicks: null,
+                ),
+              )).$1;
+      } catch (_) {
+        // Queues are cast only where there's no session to stop (not Silo).
+        restorePrevious();
+        rethrow;
+      }
       final posterUrl = _posterUrlFor(client, entry);
       queuePayload.add(
         <String, dynamic>{
@@ -305,13 +312,11 @@ class GoogleCastProvider
       // The Silo session the resolve opened would otherwise wait out its
       // timeout.
       if (castNeedsSessionReports(client)) {
-        try {
-          await _sessionServiceFor(client).onPlaybackStop(
-            item,
-            resolution,
-            Duration.zero,
-          );
-        } catch (_) {}
+        unawaited(
+          _sessionServiceFor(client)
+              .onPlaybackStop(item, resolution, Duration.zero)
+              .catchError((Object _) {}),
+        );
       }
       rethrow;
     }
@@ -398,21 +403,27 @@ class GoogleCastProvider
           final inStream = _inStream(target, next);
           // A paused cast loads the new stream paused.
           final autoplay = !cast.pauseWanted;
-          await _native.startGoogleCastSession(
-            targetId: cast.target.id,
-            streamUrl: next.streamUrl,
-            contentType: _contentTypeFor(next),
-            title: selection.item.name,
-            subtitle: selection.item.overview,
-            posterUrl: _posterUrlFor(cast.client, selection.item),
-            startPositionTicks: inStream > 0 ? inStream : null,
-            autoplay: autoplay,
-          );
+          // Until the new stream plays, its idle is the load. Set first: its
+          // statuses can come in before the load call returns.
+          cast.loadingNewStream();
+          try {
+            await _native.startGoogleCastSession(
+              targetId: cast.target.id,
+              streamUrl: next.streamUrl,
+              contentType: _contentTypeFor(next),
+              title: selection.item.name,
+              subtitle: selection.item.overview,
+              posterUrl: _posterUrlFor(cast.client, selection.item),
+              startPositionTicks: inStream > 0 ? inStream : null,
+              autoplay: autoplay,
+            );
+          } catch (_) {
+            cast.loaded();
+            rethrow;
+          }
           // The receiver has the new stream; its positions count from where
-          // that one starts. Until it plays, its idle is the load.
-          cast
-            ..resolution = next
-            ..loadingNewStream();
+          // that one starts.
+          cast.resolution = next;
           cast.playWanted = false;
           // Paused or played while the new stream loaded.
           if (identical(_cast, cast) && cast.pauseWanted == autoplay) {
@@ -454,8 +465,10 @@ class GoogleCastProvider
         ..pauseWanted = true
         ..playWanted = false;
     }
-    await _native.pauseGoogleCast();
+    // Set first, for a seek made while the Pause is on its way; the
+    // receiver's statuses correct it.
     cast?.paused = true;
+    await _native.pauseGoogleCast();
   }
 
   @override
@@ -471,8 +484,8 @@ class GoogleCastProvider
         ..playWanted = true;
       return;
     }
-    await _native.playGoogleCast();
     cast?.paused = false;
+    await _native.playGoogleCast();
   }
 
   @override
