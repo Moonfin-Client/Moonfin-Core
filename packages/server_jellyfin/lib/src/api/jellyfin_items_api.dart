@@ -1,7 +1,10 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 
-class JellyfinItemsApi implements ItemsApi {
+class JellyfinItemsApi implements ItemsApi, SubtitleUploadApi {
   final Dio _dio;
   final String Function() _getUserId;
 
@@ -768,5 +771,40 @@ class JellyfinItemsApi implements ItemsApi {
   @override
   Future<void> downloadRemoteSubtitle(String itemId, String subtitleId) async {
     await _dio.post('/Items/$itemId/RemoteSearch/Subtitles/$subtitleId');
+  }
+
+  @override
+  Future<void> uploadSubtitle(
+    String itemId, {
+    required Uint8List data,
+    required String language,
+    required String format,
+    bool isForced = false,
+    bool isHearingImpaired = false,
+  }) async {
+    await _dio.post(
+      '/Videos/$itemId/Subtitles',
+      data: {
+        'Language': language,
+        'Format': format,
+        'IsForced': isForced,
+        'IsHearingImpaired': isHearingImpaired,
+        'Data': base64Encode(data),
+      },
+    );
+  }
+
+  @override
+  Future<Uint8List> fetchSubtitleFile(
+    String itemId, {
+    required String mediaSourceId,
+    required int streamIndex,
+    required String format,
+  }) async {
+    final response = await _dio.get<List<int>>(
+      '/Videos/$itemId/$mediaSourceId/Subtitles/$streamIndex/0/Stream.$format',
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return Uint8List.fromList(response.data ?? const <int>[]);
   }
 }

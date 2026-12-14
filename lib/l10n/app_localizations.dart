@@ -3286,6 +3286,66 @@ abstract class AppLocalizations {
   /// **'Search using OpenSubtitles'**
   String get searchOpenSubtitlesPlugin;
 
+  /// Label for the option that attaches a subtitle file from this device to the video
+  ///
+  /// In en, this message translates to:
+  /// **'Upload subtitles from file...'**
+  String get uploadSubtitlesLabel;
+
+  /// Subtitle for the upload subtitles option
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a subtitle file ({extensions})'**
+  String uploadSubtitlesHint(String extensions);
+
+  /// Title of the list where the language of an uploaded subtitle file is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle language'**
+  String get subtitleUploadLanguageTitle;
+
+  /// Shown while a subtitle file is being sent to the server
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading subtitle…'**
+  String get uploadingSubtitle;
+
+  /// Success message after uploading and selecting a subtitle file
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle uploaded and selected: {name}'**
+  String subtitleUploadedSelected(String name);
+
+  /// Message when a subtitle file was uploaded but is not yet visible on the item
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle uploaded. It may take a moment to appear while the server refreshes the item.'**
+  String get subtitleUploadedPending;
+
+  /// Error when the chosen subtitle file cannot be read
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the selected file.'**
+  String get subtitleUploadUnreadable;
+
+  /// Title of the file chooser window opened to pick a subtitle file to upload
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a subtitle file ({extensions})'**
+  String subtitleUploadPickerTitle(String extensions);
+
+  /// Shown when the chosen file is not a supported subtitle file type, followed by the supported extensions
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported file type: {extension}. Supported: {supported}'**
+  String subtitleUploadUnsupportedType(String extension, String supported);
+
+  /// Shown instead of uploading when the chosen subtitle file has the same text as a subtitle the video already has
+  ///
+  /// In en, this message translates to:
+  /// **'These subtitles are already attached: {name}'**
+  String subtitleUploadDuplicate(String name);
+
   /// Dialog title for downloading remote subtitles
   ///
   /// In en, this message translates to:

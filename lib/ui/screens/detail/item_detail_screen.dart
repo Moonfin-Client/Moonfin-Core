@@ -126,6 +126,7 @@ import '../../widgets/horizontal_scroll_section.dart';
 import '../../widgets/rating_display.dart';
 import '../../widgets/personal_rating_dialog.dart';
 import '../../widgets/track_action_dialog.dart';
+import '../../widgets/subtitle_upload_flow.dart';
 import '../../widgets/track_selector_dialog.dart';
 import '../../widgets/remote_play_to_session_dialog.dart';
 import '../../widgets/fullscreen_backdrop_switcher.dart';

@@ -2391,6 +2391,78 @@
   "@searchOpenSubtitlesPlugin": {
     "description": "Subtitle for the download subtitles option"
   },
+  "uploadSubtitlesLabel": "Upload subtitles from file...",
+  "@uploadSubtitlesLabel": {
+    "description": "Label for the option that attaches a subtitle file from this device to the video"
+  },
+  "uploadSubtitlesHint": "Pick a subtitle file ({extensions})",
+  "@uploadSubtitlesHint": {
+    "description": "Subtitle for the upload subtitles option, followed by the supported file extensions",
+    "placeholders": {
+      "extensions": {
+        "type": "String",
+        "example": ".srt, .ass, .ssa, .vtt, .smi"
+      }
+    }
+  },
+  "subtitleUploadLanguageTitle": "Subtitle language",
+  "@subtitleUploadLanguageTitle": {
+    "description": "Title of the list where the language of an uploaded subtitle file is chosen"
+  },
+  "uploadingSubtitle": "Uploading subtitle\u2026",
+  "@uploadingSubtitle": {
+    "description": "Shown while a subtitle file is being sent to the server"
+  },
+  "subtitleUploadedSelected": "Subtitle uploaded and selected: {name}",
+  "@subtitleUploadedSelected": {
+    "description": "Success message after uploading and selecting a subtitle file",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subtitleUploadedPending": "Subtitle uploaded. It may take a moment to appear while the server refreshes the item.",
+  "@subtitleUploadedPending": {
+    "description": "Message when a subtitle file was uploaded but is not yet visible on the item"
+  },
+  "subtitleUploadUnreadable": "Could not read the selected file.",
+  "@subtitleUploadUnreadable": {
+    "description": "Error when the chosen subtitle file cannot be read"
+  },
+  "subtitleUploadPickerTitle": "Choose a subtitle file ({extensions})",
+  "@subtitleUploadPickerTitle": {
+    "description": "Title of the file chooser window opened to pick a subtitle file to upload, followed by the supported file extensions",
+    "placeholders": {
+      "extensions": {
+        "type": "String",
+        "example": ".srt, .ass, .ssa, .vtt, .sub"
+      }
+    }
+  },
+  "subtitleUploadUnsupportedType": "Unsupported file type: {extension}. Supported: {supported}",
+  "@subtitleUploadUnsupportedType": {
+    "description": "Shown when the chosen file is not a supported subtitle file type, followed by the supported extensions",
+    "placeholders": {
+      "extension": {
+        "type": "String",
+        "example": ".xyz"
+      },
+      "supported": {
+        "type": "String",
+        "example": ".srt, .ass, .ssa, .vtt, .sub"
+      }
+    }
+  },
+  "subtitleUploadDuplicate": "These subtitles are already attached: {name}",
+  "@subtitleUploadDuplicate": {
+    "description": "Shown instead of uploading when the chosen subtitle file has the same text as a subtitle the video already has",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "downloadSubtitles": "Download Subtitles",
   "searchingSubtitles": "Searching for subtitles\u2026",
   "@searchingSubtitles": {

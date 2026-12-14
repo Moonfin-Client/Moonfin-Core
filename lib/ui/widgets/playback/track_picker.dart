@@ -23,6 +23,7 @@ import '../../../util/subtitle_appearance_schedule.dart';
 import '../../../util/subtitle_track_logic.dart';
 import '../overlay_sheet.dart';
 import '../progress_snack_bar.dart';
+import '../subtitle_upload_flow.dart';
 import '../track_selector_dialog.dart';
 import 'delay_footer.dart';
 import 'subtitle_appearance_footer.dart';
@@ -99,6 +100,9 @@ abstract final class TrackPicker {
         !secondary &&
         item is AggregatedItem &&
         canDownloadRemoteSubtitles(item);
+    final canUploadFile =
+        canDownloadRemote &&
+        supportsSubtitleUpload(clientFor(item).itemsApi);
     final mutate = runMutation ?? _runDirectly;
 
     // Asked alongside the track list so the picker doesn't wait for it.
@@ -164,6 +168,11 @@ abstract final class TrackPicker {
           TrackOption(
             label: l10n.downloadSubtitlesLabel,
             subtitle: l10n.searchOpenSubtitlesPlugin,
+          ),
+        if (canUploadFile)
+          TrackOption(
+            label: l10n.uploadSubtitlesLabel,
+            subtitle: l10n.uploadSubtitlesHint(subtitleUploadExtensionsLabel()),
           ),
       ],
     ];
@@ -457,6 +466,20 @@ abstract final class TrackPicker {
         );
         return;
       }
+      if (canUploadFile && result - 2 == streams.length) {
+        await _uploadSubtitleFile(
+          context,
+          manager: manager,
+          item: item,
+          client: clientFor(item),
+          subtitleStreams: streams,
+          mutate: mutate,
+          onSubtitlesChanged: onSubtitlesChanged,
+          onDialogOpenChanged: onDialogOpenChanged,
+          useRootNavigator: useRootNavigator,
+        );
+        return;
+      }
       if (streamIndex != null) {
         await mutate(
           'subtitle_$streamIndex',
@@ -716,6 +739,74 @@ abstract final class TrackPicker {
     } else {
       manager.backend?.setSubtitleDelay(delay);
     }
+  }
+
+  static Future<void> _uploadSubtitleFile(
+    BuildContext context, {
+    required PlaybackManager manager,
+    required AggregatedItem item,
+    required MediaServerClient client,
+    required List<Map<String, dynamic>> subtitleStreams,
+    required PlayerMutation mutate,
+    VoidCallback? onSubtitlesChanged,
+    ValueChanged<bool>? onDialogOpenChanged,
+    bool useRootNavigator = true,
+  }) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    final existingIndexes = subtitleStreams
+        .map((stream) => stream['Index'] as int?)
+        .whereType<int>()
+        .toSet();
+
+    final result = await uploadSubtitleFromFile(
+      context,
+      client: client,
+      item: item,
+      existingStreams: subtitleStreams,
+      mediaSourceId: manager.currentResolution?.mediaSourceId,
+      useRootNavigator: useRootNavigator,
+      wrapDialog: (open) => _whileOpen(onDialogOpenChanged, open),
+      awaitNewStream: () => awaitNewSubtitleStream(
+        client: client,
+        item: item,
+        existingIndexes: existingIndexes,
+        keepGoing: () => context.mounted,
+      ),
+    );
+    if (result == null) return;
+
+    // Report the result through the messenger taken before the upload, even if
+    // the picker that started it has closed meanwhile.
+    if (result.isEmpty) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.subtitleUploadedPending)),
+      );
+      return;
+    }
+    final streamIndex = result['Index'] as int?;
+    if (streamIndex != null && context.mounted) {
+      unawaited(
+        mutate(
+          'uploaded_subtitle_$streamIndex',
+          () => manager.changeSubtitleTrack(streamIndex, refreshStreams: true),
+        ).then((_) {
+          if (context.mounted) onSubtitlesChanged?.call();
+        }),
+      );
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.subtitleUploadedSelected(
+            result['DisplayTitle'] as String? ??
+                result['Title'] as String? ??
+                result['Language'] as String? ??
+                l10n.unknown,
+          ),
+        ),
+      ),
+    );
   }
 
   static Future<void> _downloadRemoteSubtitles(

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:server_jellyfin/src/api/jellyfin_items_api.dart';
 import 'package:test/test.dart';
@@ -262,5 +265,60 @@ void main() {
       'Ids': ['a'],
       'IsPublic': false,
     });
+  });
+
+  test('subtitle upload posts base64 data to the video', () async {
+    RequestOptions? request;
+    final dio = Dio()
+      ..interceptors.add(
+        _FakeServer((options, handler) {
+          request = options;
+          handler.resolve(Response(requestOptions: options, statusCode: 204));
+        }),
+      );
+
+    await JellyfinItemsApi(dio, () => 'user-1').uploadSubtitle(
+      'movie-1',
+      data: Uint8List.fromList(utf8.encode('1\n')),
+      language: 'pol',
+      format: 'srt',
+    );
+
+    expect(request?.method, 'POST');
+    expect(request?.path, '/Videos/movie-1/Subtitles');
+    final body = request?.data as Map;
+    expect(body['Language'], 'pol');
+    expect(body['Format'], 'srt');
+    expect(body['IsForced'], false);
+    expect(body['Data'], base64Encode(utf8.encode('1\n')));
+  });
+
+  test('subtitle file fetch asks the stream endpoint for bytes', () async {
+    RequestOptions? request;
+    final dio = Dio()
+      ..interceptors.add(
+        _FakeServer((options, handler) {
+          request = options;
+          handler.resolve(
+            Response<List<int>>(
+              requestOptions: options,
+              statusCode: 200,
+              data: utf8.encode('1\n'),
+            ),
+          );
+        }),
+      );
+
+    final bytes = await JellyfinItemsApi(dio, () => 'user-1').fetchSubtitleFile(
+      'movie-1',
+      mediaSourceId: 'source-1',
+      streamIndex: 4,
+      format: 'srt',
+    );
+
+    expect(request?.method, 'GET');
+    expect(request?.path, '/Videos/movie-1/source-1/Subtitles/4/0/Stream.srt');
+    expect(request?.responseType, ResponseType.bytes);
+    expect(bytes, utf8.encode('1\n'));
   });
 }

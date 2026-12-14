@@ -5980,6 +5980,61 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
   }
 
+  Future<void> _uploadSubtitleFile(
+    BuildContext context,
+    AggregatedItem item,
+    List<Map<String, dynamic>> subtitleStreams,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    final client = GetIt.instance<MediaServerClient>();
+    final existingIndexes = subtitleStreams
+        .map((stream) => stream['Index'] as int?)
+        .whereType<int>()
+        .toSet();
+
+    final result = await uploadSubtitleFromFile(
+      context,
+      client: client,
+      item: item,
+      existingStreams: subtitleStreams,
+      mediaSourceId: selectedMediaSourceForItem(
+        item,
+        widget.selectedMediaSourceId,
+      )?['Id']?.toString(),
+      awaitNewStream: () =>
+          _awaitDownloadedSubtitle(item, client, existingIndexes),
+    );
+    if (result == null) return;
+
+    // The messenger and strings were taken before the upload, so the result is
+    // reported even if this widget went away meanwhile (for example while the
+    // system file picker covered the app).
+    if (result.isEmpty) {
+      trySnackBar(
+        messenger,
+        SnackBar(content: Text(l10n.subtitleUploadedPending)),
+      );
+      return;
+    }
+    if (mounted) {
+      setState(() => _selectedSubtitleIndex = result['Index'] as int?);
+    }
+    trySnackBar(
+      messenger,
+      SnackBar(
+        content: Text(
+          l10n.subtitleUploadedSelected(
+            result['DisplayTitle'] as String? ??
+                result['Title'] as String? ??
+                result['Language'] as String? ??
+                l10n.unknown,
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showSubtitleSelector(
     BuildContext context,
     AggregatedItem item,
@@ -5989,6 +6044,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final prefs = GetIt.instance<UserPreferences>();
     _syncSubtitleSelectionFromActivePlayback();
     final canDownloadRemote = _canDownloadRemoteSubtitles(item);
+    final canUpload =
+        canDownloadRemote &&
+        supportsSubtitleUpload(GetIt.instance<MediaServerClient>().itemsApi);
     final displayStreams = sortedSubtitleStreams(streams);
     final effectiveSubtitleIndex = _effectiveSubtitleStreamIndex(
       streams,
@@ -6033,6 +6091,17 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         ),
       );
     }
+    final uploadOptionIndex = canUpload ? options.length : null;
+    if (canUpload) {
+      options.add(
+        TrackOption(
+          label: AppLocalizations.of(context).uploadSubtitlesLabel,
+          subtitle: AppLocalizations.of(context).uploadSubtitlesHint(
+            subtitleUploadExtensionsLabel(),
+          ),
+        ),
+      );
+    }
     final result = await TrackSelectorDialog.show(
       context,
       title: AppLocalizations.of(context).subtitleTrack,
@@ -6043,6 +6112,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     if (result != null) {
       if (downloadOptionIndex != null && result == downloadOptionIndex) {
         await _downloadRemoteSubtitles(context, item, streams, audioStreams);
+        return;
+      }
+      if (uploadOptionIndex != null && result == uploadOptionIndex) {
+        await _uploadSubtitleFile(context, item, streams);
         return;
       }
       final streamIndex = mapSubtitleResultToStreamIndex(

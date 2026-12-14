@@ -1847,6 +1847,47 @@ class AppLocalizationsBn extends AppLocalizations {
       'OpenSubtitles প্লাগইন ব্যবহার করে অনুসন্ধান করুন';
 
   @override
+  String get uploadSubtitlesLabel => 'Upload subtitles from file...';
+
+  @override
+  String uploadSubtitlesHint(String extensions) {
+    return 'Pick a subtitle file ($extensions)';
+  }
+
+  @override
+  String get subtitleUploadLanguageTitle => 'Subtitle language';
+
+  @override
+  String get uploadingSubtitle => 'Uploading subtitle…';
+
+  @override
+  String subtitleUploadedSelected(String name) {
+    return 'Subtitle uploaded and selected: $name';
+  }
+
+  @override
+  String get subtitleUploadedPending =>
+      'Subtitle uploaded. It may take a moment to appear while the server refreshes the item.';
+
+  @override
+  String get subtitleUploadUnreadable => 'Could not read the selected file.';
+
+  @override
+  String subtitleUploadPickerTitle(String extensions) {
+    return 'Choose a subtitle file ($extensions)';
+  }
+
+  @override
+  String subtitleUploadUnsupportedType(String extension, String supported) {
+    return 'Unsupported file type: $extension. Supported: $supported';
+  }
+
+  @override
+  String subtitleUploadDuplicate(String name) {
+    return 'These subtitles are already attached: $name';
+  }
+
+  @override
   String get downloadSubtitles => 'সাবটাইটেল ডাউনলোড করুন';
 
   @override
