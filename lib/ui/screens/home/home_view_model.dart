@@ -2034,7 +2034,12 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
       case HomeSectionType.seasonal:
         return _loadSeasonalRow(l10n, forceRefresh: forceRefresh);
       case HomeSectionType.leavingSoon:
-        return _fetchLeavingSoonRow(l10n).then((row) => [row]);
+        return _fetchLeavingSoonRow(l10n).then((row) {
+          // A return refresh still out started before this answer, so its
+          // reply must not replace what this load is about to apply.
+          _leavingSoonRefreshes++;
+          return [row];
+        });
       case HomeSectionType.sinceYouWatched1:
       case HomeSectionType.sinceYouWatched2:
       case HomeSectionType.sinceYouWatched3:
@@ -3265,6 +3270,9 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
       _client,
     );
     if (body == null) throw StateError('Moonbase did not answer');
+    // A 200 that says it failed isn't an empty answer, and reading it as one
+    // would wipe the row that is showing.
+    if (body['success'] == false) throw StateError('Moonbase reported failure');
     return HomeRow(
       id: leavingSoonRowId,
       title: l10n.leavingSoon,

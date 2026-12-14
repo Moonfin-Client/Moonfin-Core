@@ -188,4 +188,49 @@ void main() {
     await model.refreshResumeAndNextUp();
     expect(leavingSoonIds(), ['a', 'b']);
   });
+
+  test('a failure the server reports with a 200 keeps the row', () async {
+    await model.load();
+    expect(leavingSoonIds(), ['a', 'b']);
+
+    answer = () async => {'success': false, 'error': 'try again'};
+    await model.refreshResumeAndNextUp();
+    expect(leavingSoonIds(), ['a', 'b']);
+  });
+
+  test('a full load takes the row off once the server turns it off', () async {
+    await model.load();
+    expect(leavingSoonIds(), ['a', 'b']);
+
+    supported = false;
+    await model.load(preserveExisting: true);
+    expect(leavingSoonIds(), isNull);
+
+    supported = true;
+    await model.load(preserveExisting: true);
+    expect(leavingSoonIds(), ['a', 'b']);
+
+    supported = false;
+    await model.load(preserveExisting: true, newSectionsOnly: true);
+    expect(leavingSoonIds(), isNull);
+  });
+
+  test('a return refresh overtaken by a full load does not undo it', () async {
+    await model.load();
+    expect(leavingSoonIds(), ['a', 'b']);
+
+    final older = Completer<Map<String, dynamic>?>();
+    answer = () => older.future;
+    final refresh = model.refreshResumeAndNextUp();
+    await pumpEventQueue();
+
+    // A Keep reaches the full load, which applies the newer row.
+    answer = () async => _body(['b']);
+    await model.load(preserveExisting: true);
+    expect(leavingSoonIds(), ['b']);
+
+    older.complete(_body(['a', 'b']));
+    await refresh;
+    expect(leavingSoonIds(), ['b']);
+  });
 }
