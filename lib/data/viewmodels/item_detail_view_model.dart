@@ -939,6 +939,8 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (item == null ||
         status == null ||
         !status.canRequestDelete ||
+        // The server turns a blank reason away.
+        clampLeavingSoonReason(reason).isEmpty ||
         _leavingSoonActionInFlight) {
       return null;
     }

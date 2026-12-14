@@ -172,9 +172,11 @@ class LeavingSoonRequestResult {
     );
   }
 
-  /// The title isn't visible to this user (404) or requests are off (403), so
-  /// what the details page shows is out of date.
-  bool get staleStatus => statusCode == 403 || statusCode == 404;
+  /// The title isn't visible to this user (404), requests are off (403) or an
+  /// admin already scheduled it from someone else's request (409), so what the
+  /// details page shows is out of date.
+  bool get staleStatus =>
+      statusCode == 403 || statusCode == 404 || statusCode == 409;
 }
 
 /// How a Keep went: the HTTP status and the reason Moonbase gave, if any.

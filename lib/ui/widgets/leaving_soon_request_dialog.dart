@@ -8,8 +8,9 @@ import 'seerr/seerr_text_field.dart';
 import 'seerr/seerr_tv_controls.dart';
 import 'track_selector_dialog.dart';
 
-/// Asks whether to request [title]'s removal. Answers with the reason typed,
-/// empty when none was, or null when the viewer backed out.
+/// Asks whether to request [title]'s removal. The server wants a reason, so
+/// the request button waits for one. Answers with the reason typed, or null
+/// when the viewer backed out.
 Future<String?> showRequestDeletionDialog(
   BuildContext context, {
   required String title,
@@ -68,13 +69,18 @@ class _RequestDeletionDialogState extends State<_RequestDeletionDialog> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: SeerrDialogButton(
-                  label: l10n.requestDeletion,
-                  primary: true,
-                  primaryColor: AppColorScheme.statusError,
-                  onPressed: () => Navigator.of(
-                    context,
-                  ).pop(clampLeavingSoonReason(_reason.text)),
+                child: ListenableBuilder(
+                  listenable: _reason,
+                  builder: (context, _) => SeerrDialogButton(
+                    label: l10n.requestDeletion,
+                    primary: true,
+                    primaryColor: AppColorScheme.statusError,
+                    onPressed: _reason.text.trim().isEmpty
+                        ? null
+                        : () => Navigator.of(
+                            context,
+                          ).pop(clampLeavingSoonReason(_reason.text)),
+                  ),
                 ),
               ),
             ],

@@ -278,6 +278,18 @@ void main() {
       expect(result.state, isNull);
     });
 
+    test('a title already scheduled from another request keeps its message',
+        () {
+      final result = LeavingSoonRequestResult.fromReply(409, const {
+        'success': false,
+        'error': 'This title is already scheduled for removal.',
+      });
+
+      expect(result.success, isFalse);
+      expect(result.error, 'This title is already scheduled for removal.');
+      expect(result.staleStatus, isTrue);
+    });
+
     test('a 404 means the page is out of date, a 500 does not', () {
       expect(
         LeavingSoonRequestResult.fromReply(404, const {'error': 'No.'})

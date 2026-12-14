@@ -20947,9 +20947,9 @@
             }
         }
     },
-    "requestDeletionReason": "Reason (optional)",
+    "requestDeletionReason": "Why should it be removed?",
     "@requestDeletionReason": {
-        "description": "Hint of the reason field in the request deletion dialog"
+        "description": "Hint of the required reason field in the request deletion dialog"
     },
     "requestDeletionSent": "Deletion requested. An admin will decide.",
     "@requestDeletionSent": {
