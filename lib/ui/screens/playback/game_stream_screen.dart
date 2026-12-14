@@ -485,7 +485,8 @@ class _GameStreamScreenState extends State<GameStreamScreen>
       }
       return;
     }
-    _session?.padNormalized(event);
+    // Saving on the way out: the game is done taking input.
+    if (!_exiting) _session?.padNormalized(event);
   }
 
   /// Start and Select held together open the menu, the one gesture that works
@@ -562,6 +563,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
     }
     if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter ||
+        key == LogicalKeyboardKey.select ||
         key == LogicalKeyboardKey.space) {
       if (released) _menuChoose(_menuSelected);
       return true;
