@@ -20934,6 +20934,52 @@
     "@leavingSoonActionFailed": {
         "description": "Message when keeping a leaving title fails and the server gave no reason"
     },
+    "requestDeletion": "Request deletion",
+    "@requestDeletion": {
+        "description": "Button and dialog title: ask the server's admin to remove a title from the library"
+    },
+    "requestDeletionMessage": "Ask an admin to remove \"{title}\" from the library?",
+    "@requestDeletionMessage": {
+        "description": "Body of the request deletion dialog",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "requestDeletionReason": "Reason (optional)",
+    "@requestDeletionReason": {
+        "description": "Hint of the reason field in the request deletion dialog"
+    },
+    "requestDeletionSent": "Deletion requested. An admin will decide.",
+    "@requestDeletionSent": {
+        "description": "Message after a deletion request is sent"
+    },
+    "requestDeletionFailed": "The request didn't go through. Try again.",
+    "@requestDeletionFailed": {
+        "description": "Message when a deletion request fails and the server gave no reason"
+    },
+    "requestDeletionPending": "Deletion requested, waiting for an admin",
+    "@requestDeletionPending": {
+        "description": "Details screen label: the viewer's deletion request hasn't been decided yet"
+    },
+    "requestDeletionScheduled": "Scheduled to be removed on {date}",
+    "@requestDeletionScheduled": {
+        "description": "Details screen label: an admin approved the viewer's deletion request for this date",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "requestDeletionScheduledNoDate": "Scheduled to be removed",
+    "@requestDeletionScheduledNoDate": {
+        "description": "Details screen label: an admin approved the viewer's deletion request, no date given"
+    },
+    "requestDeletionRejected": "Your deletion request was declined",
+    "@requestDeletionRejected": {
+        "description": "Details screen label: an admin declined the viewer's deletion request"
+    },
     "favoriteMoviesRow": "Favorite Movies",
     "@favoriteMoviesRow": {
         "description": "Title of the home screen row with favorite movies"

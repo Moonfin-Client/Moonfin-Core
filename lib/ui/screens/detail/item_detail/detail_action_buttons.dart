@@ -1508,6 +1508,52 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     );
   }
 
+  /// Asks for the title to be removed once the viewer has given a reason, and
+  /// answers with a snackbar, in the server's own words when it gave a reason
+  /// for saying no.
+  Future<void> _requestLeavingSoonDeletion(
+    AppLocalizations l10n,
+    String title,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final pressed = FocusManager.instance.primaryFocus;
+    final reason = await showRequestDeletionDialog(context, title: title);
+    if (reason == null || !mounted) return;
+    final result = await viewModel.requestLeavingSoonDeletion(reason);
+    if (result == null || !mounted) return;
+    // Asked, or not this viewer's to ask: either way the button is gone.
+    if (result.success || result.staleStatus) _returnFocusToPlay(pressed);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          result.success
+              ? l10n.requestDeletionSent
+              : result.error ?? l10n.requestDeletionFailed,
+        ),
+      ),
+    );
+  }
+
+  /// What the viewer's own deletion request says, null when there is nothing
+  /// to tell.
+  String? _requestStateLabel(AppLocalizations l10n) {
+    final state = viewModel.leavingSoon?.requestState;
+    return switch (state?.status) {
+      LeavingSoonRequestStatus.pending => l10n.requestDeletionPending,
+      LeavingSoonRequestStatus.scheduled =>
+        state?.deleteAt == null
+            ? l10n.requestDeletionScheduledNoDate
+            : l10n.requestDeletionScheduled(
+                formatMediumDate(
+                  state!.deleteAt!.toLocal(),
+                  locale: Localizations.localeOf(context).toString(),
+                ),
+              ),
+      LeavingSoonRequestStatus.rejected => l10n.requestDeletionRejected,
+      _ => null,
+    };
+  }
+
   /// A button that has done its job leaves the row, which would take the
   /// remote's focus with it.
   void _returnFocusToPlay(FocusNode? pressed) {
@@ -1516,8 +1562,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     _tvPlayFocusNode.requestFocus();
   }
 
-  /// [row] with "Leaving in N days" under it while the title is leaving, and
-  /// untouched otherwise.
+  /// [row] with "Leaving in N days" and where the viewer's deletion request
+  /// stands under it, and untouched when there is neither to say.
   Widget _withLeavingSoonLabel(
     Widget row,
     AppLocalizations l10n, {
@@ -1526,7 +1572,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final label = widget.showLeavingSoonLabel
         ? leavingSoonLabel(viewModel.leavingSoon, l10n)
         : null;
-    if (label == null) return row;
+    final requestLabel = _requestStateLabel(l10n);
+    if (label == null && requestLabel == null) return row;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: alignStart
@@ -1534,8 +1581,20 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           : CrossAxisAlignment.center,
       children: [
         row,
-        const SizedBox(height: 12),
-        label,
+        if (label != null) ...[
+          const SizedBox(height: 12),
+          label,
+        ],
+        if (requestLabel != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            requestLabel,
+            style: TextStyle(
+              color: AppColorScheme.onSurface.withValues(alpha: 0.75),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -1641,6 +1700,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         button.icon == Icons.favorite ||
         button.icon == Icons.playlist_add ||
         button.icon == Icons.delete_outline ||
+        button.icon == DetailButton.requestDeletion.icon ||
         button.icon == Icons.movie_outlined;
   }
 
@@ -1649,6 +1709,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         button.icon == Icons.check_circle_outline ||
         button.icon == Icons.favorite ||
         button.icon == Icons.playlist_add ||
+        button.icon == DetailButton.requestDeletion.icon ||
         button.icon == Icons.settings;
   }
 
@@ -1658,6 +1719,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         button.icon == Icons.favorite ||
         button.icon == Icons.playlist_add ||
         button.icon == Icons.settings ||
+        button.icon == DetailButton.requestDeletion.icon ||
         button.icon == Icons.movie_outlined;
   }
 
@@ -2312,6 +2374,13 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           label: l10n.keep,
           icon: DetailButton.leavingSoonKeep.icon,
           onPressed: () => _keepLeavingSoon(l10n),
+        ),
+      if (viewModel.leavingSoon?.canRequestDelete == true &&
+          shows(DetailButton.requestDeletion))
+        DetailButton.requestDeletion: _DetailActionButton(
+          label: l10n.requestDeletion,
+          icon: DetailButton.requestDeletion.icon,
+          onPressed: () => _requestLeavingSoonDeletion(l10n, item.name),
         ),
       if (incompleteRecordingFor(item.id) != null &&
           shows(DetailButton.keepAsComplete))

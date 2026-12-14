@@ -42,6 +42,7 @@ enum DetailButton {
   playlist('playlist'),
   download('download'),
   deleteFiles('deleteFiles'),
+  requestDeletion('requestDeletion'),
   goToSeries('goToSeries'),
   seerrWatchlist('seerrWatchlist'),
   seerrReportIssue('seerrReportIssue'),
@@ -98,6 +99,7 @@ enum DetailButton {
       DetailButton.addToMyRecordings =>
         _recordingOwnersSupported && canManageLiveTv(),
       DetailButton.leavingSoonKeep => _leavingSoonSupported,
+      DetailButton.requestDeletion => _leavingSoonRequestsSupported,
       // Not when no signed-in server has playlists (all Silo, say).
       DetailButton.playlist => playlistsOnAnySignedInServer(),
       _ => true,
@@ -162,6 +164,14 @@ enum DetailButton {
     }
   }
 
+  static bool get _leavingSoonRequestsSupported {
+    try {
+      return GetIt.instance<PluginSyncService>().leavingSoonRequestsSupported;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static bool get _syncPlayAvailable {
     try {
       if (GetIt.instance.isRegistered<SyncPlayManager>()) {
@@ -202,6 +212,7 @@ enum DetailButton {
     DetailButton.keepAsComplete => Icons.task_alt,
     DetailButton.addToMyRecordings => Icons.bookmark_add_outlined,
     DetailButton.leavingSoonKeep => Icons.update,
+    DetailButton.requestDeletion => Icons.auto_delete_outlined,
     DetailButton.admin => Icons.settings,
   };
 
@@ -230,6 +241,7 @@ enum DetailButton {
     DetailButton.keepAsComplete => l10n.keepAsComplete,
     DetailButton.addToMyRecordings => l10n.addToMyRecordings,
     DetailButton.leavingSoonKeep => l10n.keep,
+    DetailButton.requestDeletion => l10n.requestDeletion,
     DetailButton.admin => l10n.admin,
   };
 }
