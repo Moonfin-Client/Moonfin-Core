@@ -228,6 +228,7 @@ class _HomeShellState extends State<_HomeShell>
   String _lastBlockedParentalRatings = '';
   bool _lastSeerrAvailable = false;
   bool _lastPluginAvailable = false;
+  bool _lastLeavingSoonSupported = false;
   bool _themeMusicRegistered = false;
   String? _lastObservedPath;
 
@@ -276,6 +277,7 @@ class _HomeShellState extends State<_HomeShell>
     );
     _lastSeerrAvailable = _pluginSyncService.seerrAvailable;
     _lastPluginAvailable = _pluginSyncService.pluginAvailable;
+    _lastLeavingSoonSupported = _pluginSyncService.leavingSoonSupported;
     _lastMergeRadarrSonarrCalendars = _userPrefs.get(UserPreferences.mergeRadarrSonarrCalendars);
     _lastRadarrCalendarShowCinema = _userPrefs.get(UserPreferences.radarrCalendarShowCinema);
     _lastRadarrCalendarShowDigital = _userPrefs.get(UserPreferences.radarrCalendarShowDigital);
@@ -367,12 +369,17 @@ class _HomeShellState extends State<_HomeShell>
     if (!mounted) return;
     final seerrAvailable = _pluginSyncService.seerrAvailable;
     final pluginAvailable = _pluginSyncService.pluginAvailable;
+    // The admin can turn Leaving Soon on or off while Home is open, and the
+    // row follows it.
+    final leavingSoonSupported = _pluginSyncService.leavingSoonSupported;
     if (seerrAvailable == _lastSeerrAvailable &&
-        pluginAvailable == _lastPluginAvailable) {
+        pluginAvailable == _lastPluginAvailable &&
+        leavingSoonSupported == _lastLeavingSoonSupported) {
       return;
     }
     _lastSeerrAvailable = seerrAvailable;
     _lastPluginAvailable = pluginAvailable;
+    _lastLeavingSoonSupported = leavingSoonSupported;
     _viewModel.refresh(newSectionsOnly: true);
   }
 
