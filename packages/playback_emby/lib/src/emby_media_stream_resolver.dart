@@ -7,6 +7,37 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
 
   EmbyMediaStreamResolver(this._client);
 
+  Map<String, String> _buildRequestHeaders() {
+    final token = _client.accessToken;
+    final headers = <String, String>{
+      'Authorization': buildServerAuthorizationHeader(
+        scheme: 'Emby',
+        deviceInfo: _client.deviceInfo,
+        accessToken: token,
+      ),
+    };
+    if (_client.deviceInfo.id.isNotEmpty) {
+      headers['X-Emby-Device-Id'] = _client.deviceInfo.id;
+    }
+    if (token != null && token.isNotEmpty) {
+      headers['X-Emby-Token'] = token;
+    }
+    return headers;
+  }
+
+  String _directPlayStreamUrl(String itemId, String? mediaSourceId) {
+    final streamUrl = _client.playbackApi.getStreamUrl(
+      itemId,
+      mediaSourceId: mediaSourceId,
+    );
+    final deviceId = _client.deviceInfo.id;
+    if (deviceId.isEmpty || streamUrl.toLowerCase().contains('deviceid=')) {
+      return streamUrl;
+    }
+    final separator = streamUrl.contains('?') ? '&' : '?';
+    return '$streamUrl${separator}DeviceId=${Uri.encodeComponent(deviceId)}';
+  }
+
   @override
   Future<StreamResolutionResult> resolve(
     dynamic mediaItem, {
@@ -176,12 +207,16 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
         .firstWhere((value) => value != null && value.isNotEmpty, orElse: () => null);
     final normalizationGainDb =
         MediaStreamResolver.extractNormalizationGainDb(source.mediaStreams);
+    final requestHeaders = url.startsWith(_client.baseUrl)
+        ? _buildRequestHeaders()
+        : const <String, String>{};
 
     return StreamResolutionResult(
       streamUrl: url,
       mediaSourceId: source.id,
       liveStreamId: source.liveStreamId,
       playSessionId: playbackInfo.playSessionId,
+      requestHeaders: requestHeaders,
       playMethod: playMethod,
       container: source.container,
       videoRangeType: videoRangeType,
@@ -297,7 +332,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
 
     if (source.supportsDirectPlay) {
       return (
-        _client.playbackApi.getStreamUrl(itemId, mediaSourceId: source.id),
+        _directPlayStreamUrl(itemId, source.id),
         StreamPlayMethod.directPlay,
       );
     }
@@ -314,7 +349,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
       );
     }
     return (
-      _client.playbackApi.getStreamUrl(itemId, mediaSourceId: source.id),
+      _directPlayStreamUrl(itemId, source.id),
       StreamPlayMethod.directPlay,
     );
   }
