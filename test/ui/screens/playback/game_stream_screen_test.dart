@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -17,8 +19,28 @@ class _MockMediaServerClient extends Mock implements MediaServerClient {}
 
 class _MockGamesApi extends Mock implements GamesApi {}
 
+/// A station that never answers: the signaling socket stays connecting.
+class _SilentStation extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) => _SilentHttpClient();
+}
+
+class _SilentHttpClient extends Fake implements HttpClient {
+  @override
+  Future<HttpClientRequest> openUrl(String method, Uri url) =>
+      Completer<HttpClientRequest>().future;
+}
+
 const _gamepadChannel = MethodChannel('org.moonfin.androidtv/gamepad');
 const _webRtcChannel = MethodChannel('FlutterWebRTC.Method');
+const _renderer = {'textureId': 7};
+const _rendererEvents = EventChannel('FlutterWebRTC/Texture7');
+
+const _session = GameStreamSession(sessionId: 'session', label: 'DuckStation');
+const _ready = GameStreamState(
+  state: 'ready',
+  roomUrl: 'http://room.test/s1/',
+);
 
 const _android = TargetPlatformVariant({TargetPlatform.android});
 const _androidAndLinux = TargetPlatformVariant({
@@ -42,6 +64,14 @@ class _Harness {
   final playerKeys = <LogicalKeyboardKey>[];
   final playerFocus = FocusNode(debugLabel: 'video player');
   int playPresses = 0;
+
+  /// RomM's answer to a starting stream, and the plugin's new video renderer.
+  final claim = Completer<GameStreamSession>();
+  final rendererCreated = Completer<Object?>();
+  MockStreamHandlerEventSink? _rendererSink;
+
+  /// When each heartbeat reached RomM.
+  final beats = <DateTime>[];
 
   late final router = GoRouter(
     initialLocation: '/home',
@@ -98,6 +128,35 @@ class _Harness {
     expect(find.text('VIDEO'), findsOneWidget);
   }
 
+  /// The plugin reports the room's first decoded picture.
+  Future<void> showPicture() async {
+    if (!rendererCreated.isCompleted) rendererCreated.complete(_renderer);
+    await settle();
+    _rendererSink!.success({'event': 'didFirstFrameRendered'});
+    await settle();
+    expectPlaying();
+  }
+
+  void expectPlaying() {
+    expect(find.byType(RTCVideoView), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text(_l10n.back), findsNothing);
+  }
+
+  /// A movie takes the sound, which fails the stream with that message.
+  Future<void> loseSound() async {
+    await arbiter.acquire(AudioProducer.mainPlayback);
+    await settle();
+    expect(find.text(_l10n.streamEndedForOtherAudio), findsOneWidget);
+  }
+
+  Future<void> pumpFor(Duration time) async {
+    const step = Duration(seconds: 5);
+    for (var t = Duration.zero; t < time; t += step) {
+      await tester.pump(step);
+    }
+  }
+
   bool get backButtonFocused =>
       Focus.of(tester.element(find.text(_l10n.back))).hasPrimaryFocus;
 }
@@ -111,17 +170,20 @@ Future<_Harness> _openStream(WidgetTester tester, _Stream state) async {
   when(() => client.gamesApi).thenReturn(h.games);
   when(() => h.games.startStream(any(), any())).thenAnswer(
     (_) => switch (state) {
-      _Stream.starting => Completer<GameStreamSession>().future,
-      _Stream.playing => Future.value(
-        const GameStreamSession(sessionId: 'session', label: 'DuckStation'),
-      ),
+      _Stream.starting => h.claim.future,
+      _Stream.playing => Future.value(_session),
       _Stream.failed => Future.error(const GameStreamException('busy')),
     },
   );
-  when(() => h.games.streamState(any(), any(), any())).thenAnswer(
-    (_) async =>
-        const GameStreamState(state: 'ready', roomUrl: 'http://room.test/s1/'),
-  );
+  when(
+    () => h.games.streamState(any(), any(), any()),
+  ).thenAnswer((_) async => _ready);
+  when(
+    () => h.games.heartbeatStream(any(), any(), any()),
+  ).thenAnswer((_) async {
+    h.beats.add(tester.binding.clock.now());
+    return _ready;
+  });
   when(
     () => h.games.endStream(any(), any(), any()),
   ).thenAnswer((_) async {});
@@ -136,16 +198,26 @@ Future<_Harness> _openStream(WidgetTester tester, _Stream state) async {
     }
     return null;
   });
-  // Never answers, so a playing stream stops short of opening a socket.
+  // A playing stream waits here until the test creates its renderer.
   messenger.setMockMethodCallHandler(
     _webRtcChannel,
-    (_) => Completer<Object?>().future,
+    (call) async =>
+        call.method == 'createVideoRenderer' ? h.rendererCreated.future : null,
+  );
+  messenger.setMockStreamHandler(
+    _rendererEvents,
+    MockStreamHandler.inline(
+      onListen: (_, sink) {
+        h._rendererSink = sink;
+      },
+    ),
   );
   PlatformDetection.setTvMode(PlatformDetection.isAndroid);
   addTearDown(() async {
     PlatformDetection.setTvMode(false);
     messenger.setMockMethodCallHandler(_gamepadChannel, null);
     messenger.setMockMethodCallHandler(_webRtcChannel, null);
+    messenger.setMockStreamHandler(_rendererEvents, null);
     h.router.dispose();
     h.playerFocus.dispose();
     await GetIt.instance.reset();
@@ -172,6 +244,8 @@ Future<_Harness> _openStream(WidgetTester tester, _Stream state) async {
 }
 
 void main() {
+  setUpAll(() => HttpOverrides.global = _SilentStation());
+
   for (final state in [_Stream.starting, _Stream.playing]) {
     testWidgets('remote Back leaves a ${state.name} stream once', (
       tester,
@@ -280,4 +354,96 @@ void main() {
     expect(find.byType(GameStreamScreen), findsNothing);
     expect(find.text('PLAY'), findsOneWidget);
   }, variant: _androidAndLinux);
+
+  testWidgets('a ready room without a picture fails within two minutes', (
+    tester,
+  ) async {
+    final h = await _openStream(tester, _Stream.playing);
+    h.rendererCreated.complete(_renderer);
+
+    await h.pumpFor(const Duration(minutes: 2));
+    expect(h.beats, isNotEmpty);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text(_l10n.back), findsOneWidget);
+    expect(find.text(_l10n.streamSetupFailed), findsOneWidget);
+
+    await h.pumpFor(const Duration(minutes: 3));
+    verify(() => h.games.endStream('lib', 'game', 'session')).called(1);
+  }, variant: _android);
+
+  testWidgets('a stream with a picture plays on', (tester) async {
+    final h = await _openStream(tester, _Stream.playing);
+    await h.showPicture();
+
+    await h.pumpFor(const Duration(minutes: 6));
+    h.expectPlaying();
+    expect(h.beats.length, greaterThan(2));
+    verifyNever(() => h.games.endStream(any(), any(), any()));
+  }, variant: _android);
+
+  group('a stream that lost the sound keeps saying so when', () {
+    void expectFirstMessage() {
+      expect(find.text(_l10n.streamEndedForOtherAudio), findsOneWidget);
+      expect(find.text(_l10n.back), findsOneWidget);
+    }
+
+    testWidgets('the pending claim is refused', (tester) async {
+      final h = await _openStream(tester, _Stream.starting);
+      await h.loseSound();
+      h.claim.completeError(const GameStreamException('busy'));
+      await h.settle();
+      expectFirstMessage();
+    }, variant: _android);
+
+    testWidgets('a pending heartbeat comes back ended', (tester) async {
+      final h = await _openStream(tester, _Stream.playing);
+      await h.showPicture();
+      final pending = Completer<GameStreamState>();
+      when(
+        () => h.games.heartbeatStream(any(), any(), any()),
+      ).thenAnswer((_) => pending.future);
+      await h.pumpFor(const Duration(seconds: 30));
+      verify(() => h.games.heartbeatStream(any(), any(), any())).called(1);
+
+      await h.loseSound();
+      pending.complete(const GameStreamState(state: 'ended'));
+      await h.settle();
+      expectFirstMessage();
+      verify(() => h.games.endStream('lib', 'game', 'session')).called(1);
+    }, variant: _android);
+  });
+
+  testWidgets('switching away and back keeps the heartbeats coming', (
+    tester,
+  ) async {
+    final h = await _openStream(tester, _Stream.playing);
+    final opened = tester.binding.clock.now();
+    await h.showPicture();
+
+    for (var i = 0; i < 12; i++) {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await h.pumpFor(const Duration(seconds: 20));
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await h.pumpFor(const Duration(seconds: 20));
+    }
+
+    h.expectPlaying();
+    final times = [opened, ...h.beats, tester.binding.clock.now()];
+    final gaps = [
+      for (var i = 1; i < times.length; i++) times[i].difference(times[i - 1]),
+    ];
+    expect(gaps, everyElement(lessThan(const Duration(minutes: 3))));
+  }, variant: _android);
 }

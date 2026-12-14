@@ -63,6 +63,9 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// Large games unpack before they launch, so the wait is generous.
   static const Duration _startTimeout = Duration(minutes: 5);
 
+  /// How long a ready room may take to show its first picture.
+  static const Duration _firstFrameTimeout = Duration(minutes: 1);
+
   /// Containers are scarce, so a session left in the background is saved and
   /// ended rather than held. A quick app switch keeps it.
   static const Duration _backgroundGrace = Duration(seconds: 60);
@@ -90,9 +93,9 @@ class _GameStreamScreenState extends State<GameStreamScreen>
 
   Timer? _heartbeat;
   Timer? _backgroundTimer;
+  Timer? _firstFrameTimer;
   bool _ended = false;
   bool _exiting = false;
-  bool _inBackground = false;
   bool _firstFrame = false;
   int _missedBeats = 0;
 
@@ -200,17 +203,14 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Tracked while starting too: a game that becomes ready in the background
-    // must not hold its container on heartbeats nobody is watching.
+    // must not hold its container with nobody watching. The heartbeat runs on
+    // meanwhile: quick app switches that kept restarting it would starve RomM.
     if (_ended || _phase == _Phase.failed) return;
     if (state == AppLifecycleState.resumed) {
-      _inBackground = false;
       _backgroundTimer?.cancel();
       _backgroundTimer = null;
-      if (_sessionId != null) _startHeartbeat();
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
-      _inBackground = true;
-      _heartbeat?.cancel();
       _backgroundTimer ??= Timer(_backgroundGrace, () {
         _fail(_l10n.streamEndedInBackground);
       });
@@ -235,7 +235,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
       _sessionId = session.sessionId;
       // RomM ends a session after three minutes without a heartbeat, and a
       // large game can unpack for longer than that, so beat from the claim.
-      if (!_inBackground) _startHeartbeat();
+      _startHeartbeat();
       final deadline = DateTime.now().add(_startTimeout);
       var missedPolls = 0;
       while (!_abandoned) {
@@ -296,9 +296,13 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// reused one, so a re-stream can't inherit a disposed peer.
   void _beginStream(String roomUrl) {
     _firstFrame = false;
+    _firstFrameTimer = Timer(_firstFrameTimeout, () {
+      _fail(_l10n.streamSetupFailed);
+    });
     final stream = _session =
         NativeStreamSession(roomUrl,
             onFirstFrame: () {
+              _firstFrameTimer?.cancel();
               if (mounted) setState(() => _firstFrame = true);
             },
             onError: (failure) => _fail(_describeFailure(failure)));
@@ -309,6 +313,7 @@ class _GameStreamScreenState extends State<GameStreamScreen>
 
   /// Drops the WebRTC session: its socket, its peer, and its input lanes.
   void _teardownStream() {
+    _firstFrameTimer?.cancel();
     final stream = _session;
     _session = null;
     if (stream != null) unawaited(stream.dispose().catchError((Object _) {}));
@@ -346,6 +351,8 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   }
 
   void _fail(String message) {
+    // The first failure is the cause; anything after it is fallout.
+    if (_phase == _Phase.failed) return;
     _heartbeat?.cancel();
     _backgroundTimer?.cancel();
     _backgroundTimer = null;
