@@ -3,13 +3,6 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 
-/// Bytes that only a Windows-1250 (Central European) file uses for letters:
-/// the C1 range, which Latin-1 files leave unused, and the Polish letters
-/// that sit elsewhere in ISO 8859-1.
-const Set<int> _cp1250Markers = {
-  0x8C, 0x8F, 0x9C, 0x9F, 0xA3, 0xA5, 0xB3, 0xB9, //
-};
-
 /// Windows-1250 for the bytes 0x80..0xFF. The five bytes it leaves undefined
 /// come out as their Latin-1 code point.
 const String _cp1250High =
@@ -23,9 +16,11 @@ const String _cp1250High =
     'đńňóôőö÷řůúűüýţ˙';
 
 /// Decodes the bytes of a subtitle file: UTF-8 (a byte order mark is dropped)
-/// or, when the bytes are not valid UTF-8, Windows-1250 if they look like it
-/// and Latin-1 otherwise, the two encodings older Polish and Western
-/// European subtitle files come in.
+/// or, when the bytes are not valid UTF-8, Windows-1250, the encoding older
+/// Polish and Central European subtitle files come in. Only one legacy
+/// encoding is tried, so a given file always decodes the same way; a file in
+/// another one (Windows-1252) decodes to the wrong letters and so is not
+/// recognised as a copy of a UTF-8 subtitle.
 String decodeSubtitleBytes(Uint8List bytes) {
   var data = bytes;
   if (data.length >= 3 &&
@@ -37,8 +32,6 @@ String decodeSubtitleBytes(Uint8List bytes) {
   try {
     return utf8.decode(data);
   } on FormatException {
-    final useCp1250 = data.any(_cp1250Markers.contains);
-    if (!useCp1250) return latin1.decode(data);
     final buffer = StringBuffer();
     for (final byte in data) {
       buffer.write(

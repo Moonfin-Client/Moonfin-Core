@@ -1891,8 +1891,31 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String subtitleUploadDuplicate(String name) {
-    return 'These subtitles are already attached: $name';
+    return 'These subtitles look already attached: $name. Upload anyway?';
   }
+
+  @override
+  String get subtitleUploadAnyway => 'Upload anyway';
+
+  @override
+  String subtitleUploadTooLarge(String limit) {
+    return 'This file is too large for a subtitle file (limit $limit MB).';
+  }
+
+  @override
+  String get subtitleUploaded => 'Subtitle uploaded.';
+
+  @override
+  String subtitleUploadedRefreshFailed(String error) {
+    return 'Subtitle uploaded, but the server did not refresh the item: $error';
+  }
+
+  @override
+  String get subtitleUploadBusy =>
+      'A subtitle upload for this item is already in progress.';
+
+  @override
+  String get subtitleUploadChecking => 'Checking existing subtitles…';
 
   @override
   String get downloadSubtitles => 'Laadige alla subtiitrid';

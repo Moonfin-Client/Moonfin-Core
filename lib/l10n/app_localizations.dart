@@ -3292,7 +3292,7 @@ abstract class AppLocalizations {
   /// **'Upload subtitles from file...'**
   String get uploadSubtitlesLabel;
 
-  /// Subtitle for the upload subtitles option
+  /// Subtitle for the upload subtitles option, followed by the supported file extensions
   ///
   /// In en, this message translates to:
   /// **'Pick a subtitle file ({extensions})'**
@@ -3328,7 +3328,7 @@ abstract class AppLocalizations {
   /// **'Could not read the selected file.'**
   String get subtitleUploadUnreadable;
 
-  /// Title of the file chooser window opened to pick a subtitle file to upload
+  /// Title of the file chooser window opened to pick a subtitle file to upload, followed by the supported file extensions
   ///
   /// In en, this message translates to:
   /// **'Choose a subtitle file ({extensions})'**
@@ -3340,11 +3340,47 @@ abstract class AppLocalizations {
   /// **'Unsupported file type: {extension}. Supported: {supported}'**
   String subtitleUploadUnsupportedType(String extension, String supported);
 
-  /// Shown instead of uploading when the chosen subtitle file has the same text as a subtitle the video already has
+  /// Shown when the chosen subtitle file seems to have the same text as a subtitle the video already has, before asking whether to upload it anyway
   ///
   /// In en, this message translates to:
-  /// **'These subtitles are already attached: {name}'**
+  /// **'These subtitles look already attached: {name}. Upload anyway?'**
   String subtitleUploadDuplicate(String name);
+
+  /// Button that uploads a subtitle file although the video seems to have it already
+  ///
+  /// In en, this message translates to:
+  /// **'Upload anyway'**
+  String get subtitleUploadAnyway;
+
+  /// Shown when the chosen file is bigger than the size limit for subtitle files
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large for a subtitle file (limit {limit} MB).'**
+  String subtitleUploadTooLarge(String limit);
+
+  /// Message when a subtitle file was uploaded but could not be selected automatically
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle uploaded.'**
+  String get subtitleUploaded;
+
+  /// Message when a subtitle file was uploaded but looking up the item afterwards kept failing, followed by the error
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle uploaded, but the server did not refresh the item: {error}'**
+  String subtitleUploadedRefreshFailed(String error);
+
+  /// Shown when a subtitle upload is started for a video that is still being uploaded to
+  ///
+  /// In en, this message translates to:
+  /// **'A subtitle upload for this item is already in progress.'**
+  String get subtitleUploadBusy;
+
+  /// Shown while a chosen subtitle file is compared with the subtitles the video already has
+  ///
+  /// In en, this message translates to:
+  /// **'Checking existing subtitles…'**
+  String get subtitleUploadChecking;
 
   /// Dialog title for downloading remote subtitles
   ///

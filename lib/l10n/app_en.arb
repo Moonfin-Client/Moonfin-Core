@@ -2454,14 +2454,49 @@
       }
     }
   },
-  "subtitleUploadDuplicate": "These subtitles are already attached: {name}",
+  "subtitleUploadDuplicate": "These subtitles look already attached: {name}. Upload anyway?",
   "@subtitleUploadDuplicate": {
-    "description": "Shown instead of uploading when the chosen subtitle file has the same text as a subtitle the video already has",
+    "description": "Shown when the chosen subtitle file seems to have the same text as a subtitle the video already has, before asking whether to upload it anyway",
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
+  },
+  "subtitleUploadAnyway": "Upload anyway",
+  "@subtitleUploadAnyway": {
+    "description": "Button that uploads a subtitle file although the video seems to have it already"
+  },
+  "subtitleUploadTooLarge": "This file is too large for a subtitle file (limit {limit} MB).",
+  "@subtitleUploadTooLarge": {
+    "description": "Shown when the chosen file is bigger than the size limit for subtitle files",
+    "placeholders": {
+      "limit": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "subtitleUploaded": "Subtitle uploaded.",
+  "@subtitleUploaded": {
+    "description": "Message when a subtitle file was uploaded but could not be selected automatically"
+  },
+  "subtitleUploadedRefreshFailed": "Subtitle uploaded, but the server did not refresh the item: {error}",
+  "@subtitleUploadedRefreshFailed": {
+    "description": "Message when a subtitle file was uploaded but looking up the item afterwards kept failing, followed by the error",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "subtitleUploadBusy": "A subtitle upload for this item is already in progress.",
+  "@subtitleUploadBusy": {
+    "description": "Shown when a subtitle upload is started for a video that is still being uploaded to"
+  },
+  "subtitleUploadChecking": "Checking existing subtitles\u2026",
+  "@subtitleUploadChecking": {
+    "description": "Shown while a chosen subtitle file is compared with the subtitles the video already has"
   },
   "downloadSubtitles": "Download Subtitles",
   "searchingSubtitles": "Searching for subtitles\u2026",

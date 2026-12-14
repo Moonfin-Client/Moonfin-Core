@@ -5802,8 +5802,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   Future<Map<String, dynamic>?> _awaitDownloadedSubtitle(
     AggregatedItem currentItem,
     MediaServerClient client,
-    Set<int> existingIndexes,
-  ) async {
+    Set<int> existingIndexes, {
+    SubtitlePollOutcome? outcome,
+    bool selectFound = false,
+  }) async {
+    // The reload below can take this widget down, so the view model is kept.
+    final vm = viewModel;
     final found = await awaitNewSubtitleStream(
       client: client,
       item: currentItem,
@@ -5813,13 +5817,17 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         selectedMediaSourceForItem(refreshed, widget.selectedMediaSourceId),
       ),
       keepGoing: () => mounted,
+      outcome: outcome,
     );
 
     if (found != null) {
       // The playing session resolved before the download, so its stream list
       // has to stop standing in for the item the reload is about to bring back.
       GetIt.instance<PlaybackManager>().markStreamsOutdated(currentItem.id);
-      await viewModel.load();
+      await vm.load();
+      // The reload restores the saved track, so the new one is set afterwards,
+      // whether or not this widget is still there.
+      if (selectFound) vm.selectedSubtitleIndex = found['Index'] as int?;
     }
     return found;
   }
@@ -5987,7 +5995,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   ) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
-    final client = GetIt.instance<MediaServerClient>();
+    final client = _clientForItem(item);
     final existingIndexes = subtitleStreams
         .map((stream) => stream['Index'] as int?)
         .whereType<int>()
@@ -6002,34 +6010,25 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         item,
         widget.selectedMediaSourceId,
       )?['Id']?.toString(),
-      awaitNewStream: () =>
-          _awaitDownloadedSubtitle(item, client, existingIndexes),
+      awaitNewStream: (outcome) => _awaitDownloadedSubtitle(
+        item,
+        client,
+        existingIndexes,
+        outcome: outcome,
+        selectFound: true,
+      ),
     );
     if (result == null) return;
 
     // The messenger and strings were taken before the upload, so the result is
     // reported even if this widget went away meanwhile (for example while the
-    // system file picker covered the app).
-    if (result.isEmpty) {
-      trySnackBar(
-        messenger,
-        SnackBar(content: Text(l10n.subtitleUploadedPending)),
-      );
-      return;
-    }
-    if (mounted) {
-      setState(() => _selectedSubtitleIndex = result['Index'] as int?);
-    }
+    // system file picker covered the app). The new track was already selected
+    // in the view model, after the reload that follows the upload.
     trySnackBar(
       messenger,
       SnackBar(
         content: Text(
-          l10n.subtitleUploadedSelected(
-            result['DisplayTitle'] as String? ??
-                result['Title'] as String? ??
-                result['Language'] as String? ??
-                l10n.unknown,
-          ),
+          subtitleUploadResultMessage(l10n, result, selected: true),
         ),
       ),
     );
@@ -6046,7 +6045,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final canDownloadRemote = _canDownloadRemoteSubtitles(item);
     final canUpload =
         canDownloadRemote &&
-        supportsSubtitleUpload(GetIt.instance<MediaServerClient>().itemsApi);
+        supportsSubtitleUpload(_clientForItem(item).itemsApi);
     final displayStreams = sortedSubtitleStreams(streams);
     final effectiveSubtitleIndex = _effectiveSubtitleStreamIndex(
       streams,

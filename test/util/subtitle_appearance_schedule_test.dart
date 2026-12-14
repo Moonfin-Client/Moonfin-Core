@@ -63,6 +63,22 @@ void main() {
       expect(calls, 3);
     });
 
+    test('the whole wait is bounded by the total budget', () async {
+      var calls = 0;
+      final found = await pollForSubtitleAppearance<String>(
+        () async {
+          calls++;
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+          return null;
+        },
+        totalBudget: const Duration(milliseconds: 500),
+      );
+
+      expect(found, isNull);
+      // 200 ms per probe plus the delays: stopped well before all 13 probes.
+      expect(calls, lessThan(5));
+    });
+
     test('stops before probing when the caller has gone away', () async {
       var calls = 0;
       final found = await pollForSubtitleAppearance<String>(() async {
@@ -114,6 +130,52 @@ void main() {
         ],
       }, mediaSourceId: 'b');
       expect(found?['Index'], 5);
+    });
+
+    test('reports when every lookup failed', () async {
+      final client = _Client();
+      final items = _ItemsApi();
+      when(() => client.itemsApi).thenReturn(items);
+      when(
+        () => items.getItem(any(), fields: any(named: 'fields')),
+      ).thenAnswer((_) async => throw StateError('server down'));
+      final outcome = SubtitlePollOutcome();
+      final found = await awaitNewSubtitleStream(
+        client: client,
+        item: AggregatedItem(id: 'i', serverId: 's', rawData: const {}),
+        existingIndexes: {2},
+        outcome: outcome,
+        keepGoing: () => outcome.probes < 2,
+      );
+      expect(found, isNull);
+      expect(outcome.allFailed, isTrue);
+      expect(outcome.lastError, isA<StateError>());
+    });
+
+    test('a lookup that works is not a failure', () async {
+      final outcome = SubtitlePollOutcome();
+      final client = _Client();
+      final items = _ItemsApi();
+      when(() => client.itemsApi).thenReturn(items);
+      var calls = 0;
+      when(
+        () => items.getItem(any(), fields: any(named: 'fields')),
+      ).thenAnswer((_) async {
+        if (++calls == 1) throw StateError('once');
+        return {
+          'MediaStreams': [subtitle(2)],
+        };
+      });
+      final found = await awaitNewSubtitleStream(
+        client: client,
+        item: AggregatedItem(id: 'i', serverId: 's', rawData: const {}),
+        existingIndexes: {2},
+        outcome: outcome,
+        keepGoing: () => outcome.probes < 3,
+      );
+      expect(found, isNull);
+      expect(outcome.probes, 3);
+      expect(outcome.allFailed, isFalse);
     });
 
     test('an unknown version, or one with no streams, uses the item', () async {

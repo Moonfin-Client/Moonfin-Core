@@ -759,51 +759,54 @@ abstract final class TrackPicker {
         .whereType<int>()
         .toSet();
 
+    // What is playing now. The upload and the wait for the new stream take a
+    // while, and playback can move on meanwhile.
+    final itemId = item.id;
+    final mediaSourceId = manager.currentResolution?.mediaSourceId;
+    bool stillPlaying() => subtitleTargetUnchanged(
+      itemId: itemId,
+      mediaSourceId: mediaSourceId,
+      currentItemId: manager.queueService.currentItem?.id,
+      currentMediaSourceId: manager.currentResolution?.mediaSourceId,
+    );
+
     final result = await uploadSubtitleFromFile(
       context,
       client: client,
       item: item,
       existingStreams: subtitleStreams,
-      mediaSourceId: manager.currentResolution?.mediaSourceId,
+      mediaSourceId: mediaSourceId,
       useRootNavigator: useRootNavigator,
       wrapDialog: (open) => _whileOpen(onDialogOpenChanged, open),
-      awaitNewStream: () => awaitNewSubtitleStream(
+      awaitNewStream: (outcome) => awaitNewSubtitleStream(
         client: client,
         item: item,
         existingIndexes: existingIndexes,
-        keepGoing: () => context.mounted,
+        mediaSourceId: mediaSourceId,
+        keepGoing: () => context.mounted && stillPlaying(),
+        outcome: outcome,
       ),
     );
     if (result == null) return;
 
     // Report the result through the messenger taken before the upload, even if
     // the picker that started it has closed meanwhile.
-    if (result.isEmpty) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.subtitleUploadedPending)),
-      );
-      return;
-    }
-    final streamIndex = result['Index'] as int?;
-    if (streamIndex != null && context.mounted) {
-      unawaited(
-        mutate(
-          'uploaded_subtitle_$streamIndex',
-          () => manager.changeSubtitleTrack(streamIndex, refreshStreams: true),
-        ).then((_) {
-          if (context.mounted) onSubtitlesChanged?.call();
-        }),
-      );
+    var selected = false;
+    final streamIndex = result.stream?['Index'] as int?;
+    if (streamIndex != null && context.mounted && stillPlaying()) {
+      final accepted = await mutate('uploaded_subtitle_$streamIndex', () async {
+        // Checked again here: the change may have waited behind another one.
+        if (!stillPlaying()) return;
+        await manager.changeSubtitleTrack(streamIndex, refreshStreams: true);
+        selected = true;
+      });
+      selected = selected && accepted;
+      if (selected && context.mounted) onSubtitlesChanged?.call();
     }
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          l10n.subtitleUploadedSelected(
-            result['DisplayTitle'] as String? ??
-                result['Title'] as String? ??
-                result['Language'] as String? ??
-                l10n.unknown,
-          ),
+          subtitleUploadResultMessage(l10n, result, selected: selected),
         ),
       ),
     );
