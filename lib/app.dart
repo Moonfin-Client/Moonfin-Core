@@ -1374,7 +1374,7 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     if (GetIt.instance<UserPreferences>().get(
           UserPreferences.muteChatBannersDuringPlayback,
         ) &&
-        _onPlayerRoute()) {
+        _playing()) {
       return;
     }
     final navContext = _navigatorContext();
