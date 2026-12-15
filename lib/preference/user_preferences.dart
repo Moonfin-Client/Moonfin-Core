@@ -4784,6 +4784,14 @@ class UserPreferences extends ChangeNotifier {
     key: 'pref_always_authenticate',
     defaultValue: false,
   );
+
+  /// Device-wide, like auto login: it is about who is in front of this
+  /// screen, not a choice any one user makes.
+  static final askWhosWatchingAfter = EnumPreference(
+    key: 'pref_ask_whos_watching_after',
+    defaultValue: WhosWatchingTimeout.off,
+    values: WhosWatchingTimeout.values,
+  );
   static final liveTvChannelSortBy = EnumPreference(
     key: 'live_tv_channel_sort_by',
     defaultValue: ChannelSortBy.number,

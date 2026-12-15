@@ -20414,5 +20414,22 @@
   "subtitleSyncStillRunning": "The server is still syncing. The new timing shows the next time the subtitles load.",
   "@subtitleSyncStillRunning": {
     "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+  },
+  "askWhosWatchingAfter": "Ask Who's Watching After",
+  "@askWhosWatchingAfter": {
+    "description": "Setting under Account & Security. How long the app has to be in the background, or under the screensaver, before coming back opens the Who's watching? user picker again"
+  },
+  "askWhosWatchingAfterSubtitle": "Show the user picker when you come back to the app after this long",
+  "@askWhosWatchingAfterSubtitle": {
+    "description": "Description under the Ask Who's Watching After setting"
+  },
+  "hoursShort": "{hours} hr",
+  "@hoursShort": {
+    "description": "Hours duration short format, the hour counterpart of minutesShort",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
   }
 }

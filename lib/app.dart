@@ -13,10 +13,12 @@ import 'package:flutter_tvos/flutter_tvos.dart'
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'auth/repositories/session_repository.dart';
+import 'auth/whos_watching_guard.dart';
 import 'data/models/achievement_models.dart';
 import 'data/models/aggregated_item.dart';
 import 'data/services/achievements_service.dart';
@@ -38,6 +40,7 @@ import 'l10n/app_localizations.dart';
 import 'l10n/current_app_localizations.dart';
 import 'preference/preference_constants.dart' show GlassSettledQuality;
 import 'preference/user_preferences.dart';
+import 'preview/preview_mode.dart';
 import 'preview/preview_session.dart';
 import 'syncplay/syncplay_manager.dart';
 import 'ui/navigation/app_router.dart';
@@ -485,6 +488,7 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
   static const _mouseThumbNavDebounce = Duration(milliseconds: 180);
 
   final FocusNode _focusNode = FocusNode(debugLabel: 'GlobalShortcutScope');
+  final WhosWatchingGuard _whosWatchingGuard = WhosWatchingGuard();
   final ScreensaverController _screensaverController =
       GetIt.instance<ScreensaverController>();
   // Not on web. The browser maps the thumb buttons to its own history, which
@@ -995,6 +999,47 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
         ScreensaverController.pausesActivity(state);
     _maybePausePlaybackForBackground(state);
     if (_restoresWindowFocus) _carryFocusAcrossWindowSwitch(state);
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _whosWatchingGuard.markAway();
+    } else if (state == AppLifecycleState.resumed) {
+      _maybeAskWhosWatching();
+    }
+  }
+
+  /// Opens Who's watching? for the active server when the app comes back
+  /// after being away longer than Ask Who's Watching After allows. Leaves the
+  /// screen alone while something is playing, in Kids Mode (whose way out is
+  /// behind its PIN), or when nobody is signed in.
+  void _maybeAskWhosWatching() {
+    final away = _whosWatchingGuard.markBack();
+    if (away == null) return;
+    try {
+      final timeout = GetIt.instance<PreferenceStore>().get(
+        UserPreferences.askWhosWatchingAfter,
+      );
+      if (!WhosWatchingGuard.shouldAsk(timeout, away)) return;
+      if (PreviewMode.active) return;
+      if (GetIt.instance<UserPreferences>().get(
+        UserPreferences.kidsModeEnabled,
+      )) {
+        return;
+      }
+      final session = GetIt.instance<SessionRepository>();
+      final serverId = session.activeServerId;
+      if (serverId == null || serverId.isEmpty) return;
+      if (session.activeUserId == null) return;
+      final path = appRouter.routerDelegate.currentConfiguration.uri.path;
+      if (Destinations.isSignedOutRoute(path) ||
+          Destinations.playsThroughPlaybackManager(path)) {
+        return;
+      }
+      if (GetIt.instance.isRegistered<PlaybackManager>()) {
+        final player = GetIt.instance<PlaybackManager>().state;
+        if (player.isPlaying || player.playWhenReady == true) return;
+      }
+      appRouter.go('${Destinations.server}?serverId=$serverId');
+    } catch (_) {}
   }
 
   // The view can park focus on the root as the window loses it, before the app
@@ -1085,6 +1130,10 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
   void _onScreensaverVisibleChanged() {
     if (_screensaverController.visible.value) {
       GetIt.instance<ThemeMusicService>().forceStop();
+      // Walking away with the app open counts as away too.
+      _whosWatchingGuard.markAway();
+    } else {
+      _maybeAskWhosWatching();
     }
   }
 

@@ -56,6 +56,17 @@ class _AccountScreen extends StatelessWidget {
                 subtitle: l10n.requirePasswordWithToken,
                 icon: Icons.lock,
               ),
+              EnumPreferenceTile<WhosWatchingTimeout>(
+                preference: UserPreferences.askWhosWatchingAfter,
+                title: l10n.askWhosWatchingAfter,
+                description: l10n.askWhosWatchingAfterSubtitle,
+                icon: Icons.people,
+                labelOf: (v) => switch (v) {
+                  WhosWatchingTimeout.off => l10n.off,
+                  _ when v.minutes < 60 => l10n.minutesShort(v.minutes),
+                  _ => l10n.hoursShort(v.minutes ~/ 60),
+                },
+              ),
               _TvSettingsListTile(
                 leading: const Icon(Icons.pin),
                 title: Text(l10n.pinCode),

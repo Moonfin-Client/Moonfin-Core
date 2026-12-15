@@ -511,6 +511,12 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       subtitle: l10n.requirePasswordWithToken,
       keywords: ['password'],
     ),
+    account.leaf(
+      'pref_ask_whos_watching_after',
+      l10n.askWhosWatchingAfter,
+      subtitle: l10n.askWhosWatchingAfterSubtitle,
+      keywords: ['profile', 'user', 'switch', 'idle', 'inactive', 'resume'],
+    ),
     if (!PlatformDetection.isWeb) ...[
       account.leaf('pref_user_sort_by', l10n.settingsSortServersBy, keywords: [
         'server order',
