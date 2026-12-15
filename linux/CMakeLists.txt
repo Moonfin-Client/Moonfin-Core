@@ -89,6 +89,13 @@ if(TARGET sqlite3_flutter_libs_plugin)
     C_VISIBILITY_PRESET hidden)
 endif()
 
+# flutter_webrtc sets a Windows-only global on every platform, and newer clang
+# (Fedora 45's, at least) warns that it's never read. apply_standard_settings
+# makes that warning fatal, which would stop the whole Linux build.
+if(TARGET flutter_webrtc_plugin)
+  target_compile_options(flutter_webrtc_plugin PRIVATE -Wno-error)
+endif()
+
 
 # === Installation ===
 # By default, "installing" just makes a relocatable bundle in the build
