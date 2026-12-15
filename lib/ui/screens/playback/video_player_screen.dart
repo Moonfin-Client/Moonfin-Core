@@ -378,7 +378,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   int? _subtitleIndexBeforeQuickOff;
   // The queue entry the remembered track belongs to; a mode change re-notifies
   // the queue without changing it.
-  dynamic _subtitleQuickOffItem;
+  Object? _subtitleQuickOffOccurrence;
   Timer? _ccLongPressTimer;
   bool _subtitleReapplyRetryScheduled = false;
   bool _isStopping = false;
@@ -468,6 +468,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   int _nextUpGeneration = 0;
   AggregatedItem? _nextUpItem;
   Object? _nextUpSuccessor;
+  late ({int source, Object? occurrence}) _nextUpOwner;
 
   /// When the series' next episode airs, for the end card of an episode the
   /// library has nothing after yet. The card shows while [_showNextUp] is set
@@ -483,7 +484,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   // The entry whose skipped credits are held until Still Watching is answered.
   Object? _outroHoldEntry;
   int _consecutiveEpisodes = 0;
-  Object? _lastCountedOccurrence;
   StreamSubscription? _positionSub;
   StreamSubscription? _queueSub;
   StreamSubscription<dynamic>? _finishedItemStopSub;
@@ -971,6 +971,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _bringupState = _manager.bringupState;
     _bringupSub = _manager.bringupStateStream.listen((state) {
       if (!mounted) return;
+      if (state.unattendedEpisodeTransition) _consecutiveEpisodes++;
       setState(() {
         _bringupState = state;
       });
@@ -1087,18 +1088,21 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       }
     }
     var lastPlaybackOccurrence = _queue.currentOccurrenceIdentity;
-    _lastCountedOccurrence = lastPlaybackOccurrence;
     _queueSub = _queue.queueChangedStream.listen((_) {
       final occurrence = _queue.currentOccurrenceIdentity;
       final occurrenceChanged = !identical(lastPlaybackOccurrence, occurrence);
       lastPlaybackOccurrence = occurrence;
-      if (!identical(_lastCountedOccurrence, occurrence)) {
-        if (_lastCountedOccurrence != null && occurrence != null) {
-          _consecutiveEpisodes++;
-        }
-        _lastCountedOccurrence = occurrence;
-      }
-      _nextUpGeneration++;
+      // An edit that leaves the preview valid must not skip a Still Watching
+      // answer the card still owes; keep the card, its hold and its actions.
+      final keepDuePrompt =
+          !occurrenceChanged &&
+          _showNextUp &&
+          !_isNextUpAdvancing &&
+          _nextUpSuccessor != null &&
+          _queue.repeatMode != RepeatMode.repeatOne &&
+          identical(_nextUpSuccessor, _eligibleNextOccurrence()) &&
+          _needsStillWatching;
+      if (!keepDuePrompt) _nextUpGeneration++;
       // A quick seek's target belongs to the item it started on.
       _directSeekSettle?.cancel();
       _directSeekTarget = null;
@@ -1106,12 +1110,31 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (!_queueButtonEligible) _closeQueuePanel();
       _loadSegmentsForCurrentItem();
       unawaited(_loadNextAirDate());
-      // Any queue change retires a Next Up hold. If playback already reached the
-      // end under it, the manager handles that end now, exactly once. Credits
-      // waiting on Still Watching stay held while their entry is current.
+      // A pending Next Up answer owns its hold even if its successor changed.
+      // Releasing EOF here could play an item nobody agreed to start.
+      final stalePreview =
+          !occurrenceChanged &&
+          _showNextUp &&
+          _nextUpSuccessor != null &&
+          (_queue.repeatMode == RepeatMode.repeatOne ||
+              !identical(_nextUpSuccessor, _eligibleNextOccurrence()));
       if (_outroHoldEntry == null || !identical(_outroHoldEntry, occurrence)) {
         _outroHoldEntry = null;
-        _manager.releaseAutoNextSuppression();
+        if (occurrenceChanged) {
+          _manager.discardAutoNextSuppression();
+        } else if (_showNextUp && !_isNextUpAdvancing && !keepDuePrompt) {
+          if (stalePreview &&
+              _queue.repeatMode == RepeatMode.repeatOne &&
+              _manager.hasHeldPlaybackEnd) {
+            unawaited(_releaseAfterStillWatching());
+          } else if (stalePreview) {
+            final ended = _manager.hasHeldPlaybackEnd;
+            _manager.discardAutoNextSuppression();
+            if (ended) unawaited(_exitPlayback(finished: true));
+          } else {
+            _manager.releaseAutoNextSuppression();
+          }
+        }
       }
       unawaited(_pushMedia3UiMetadata());
       _syncMedia3VolumeBoostLevel();
@@ -1120,15 +1143,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _syncCinemaSkip();
       _resetSkipSegmentAutoHide();
       setState(() {
-        _nextUpDismissed = false;
+        _nextUpDismissed =
+            stalePreview || (!occurrenceChanged && _nextUpDismissed);
         _lastOutroMarkedItemId = null;
-        _showNextUp = false;
+        _showNextUp = keepDuePrompt;
         _skipSegment = null;
         // Stream indexes belong to the file they came from, so the next item
         // must not have a track from the last one put back on it.
-        if (!identical(_subtitleQuickOffItem, _queue.currentItem)) {
+        if (!identical(_subtitleQuickOffOccurrence, occurrence)) {
           _subtitleIndexBeforeQuickOff = null;
-          _subtitleQuickOffItem = null;
+          _subtitleQuickOffOccurrence = null;
         }
         if (occurrenceChanged) _rewindSubtitles.reset();
         if (isPreroll) {
@@ -2605,7 +2629,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   // Finishing the credits is not an explicit Stop. With repeat selected,
   // the manager completes the session and follows the queue's repeat mode.
-  bool _finishTerminalOutro(Duration? target) {
+  bool _finishTerminalOutro(Duration? target, {required bool unattended}) {
     if (!outroRunsToEnd(target, _state.duration)) return false;
     // The pending answer decides what happens next, so nothing else may.
     if (_stillWatchingPending) return true;
@@ -2614,11 +2638,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (_needsStillWatching) {
         unawaited(_advanceAfterStillWatching());
       } else {
-        unawaited(_manager.nextInQueueAsFinished());
+        unawaited(_manager.nextInQueueAsFinished(unattended: unattended));
       }
       return true;
     }
-    if (_hasDistinctQueueNextItem()) return false;
+    if (_queue.hasNext) return false;
+    _markCurrentItemPlayedForOutroSkip();
     unawaited(_exitPlayback(finished: true));
     return true;
   }
@@ -2640,13 +2665,19 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (replaceSkipOutroWithNextUp && isOutro && _showNextUp) {
         return;
       }
-      if (isOutro) _markCurrentItemPlayedForOutroSkip();
       if (replaceSkipOutroWithNextUp && isOutro && _shouldShowNextUpOverlay()) {
-        unawaited(_seekDirect(skipTo));
+        // Leave the outgoing episode playable while Continue is undecided.
+        if (!_needsStillWatching) {
+          _markCurrentItemPlayedForOutroSkip();
+          unawaited(_seekDirect(skipTo));
+        }
         _presentNextUpOverlay();
         return;
       }
-      if (isOutro && _finishTerminalOutro(result.skipTo)) return;
+      if (isOutro && _finishTerminalOutro(result.skipTo, unattended: true)) {
+        return;
+      }
+      if (isOutro) _markCurrentItemPlayedForOutroSkip();
       _seekDirect(skipTo);
       _clearSkipSegment();
       return;
@@ -2699,7 +2730,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
 
     if (remaining <= threshold) {
-      showNextUp ? _presentNextUpOverlay() : _presentNextAirDate();
+      showNextUp ? _presentNextUpOverlay() : _presentNextUpCard(null);
     }
   }
 
@@ -2765,22 +2796,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       !_nextUpDismissed &&
       !_showNextUp &&
       !_hasDistinctQueueNextItem();
-
-  void _presentNextAirDate() {
-    // Holds the player on the last frame so the card isn't closed with it.
-    _manager.suppressAutoNext = true;
-    _resetSkipSegmentAutoHide();
-    setState(() {
-      _showNextUp = true;
-      _nextUpItem = null;
-      _nextUpSuccessor = null;
-      _controlsVisible = false;
-      _skipSegment = null;
-      _skipTo = null;
-    });
-    _hideTimer?.cancel();
-    _focusNextUpPlay();
-  }
 
   bool _shouldShowNextUpOverlay() {
     final nextUpBehavior = _prefs.get(UserPreferences.nextUpBehavior);
@@ -2853,17 +2868,25 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       : null;
 
   void _presentNextUpOverlay() {
-    if (!_shouldShowNextUpOverlay()) return;
+    if (_isNextUpAdvancing || !_shouldShowNextUpOverlay()) return;
 
     final nextItem = _nextUpCandidate();
-    if (nextItem == null) return;
+    if (nextItem != null) _presentNextUpCard(nextItem);
+  }
 
+  // A null item presents the informational air-date card. Play Now can
+  // rebuild either card before the outgoing queue has been replaced.
+  void _presentNextUpCard(AggregatedItem? nextItem) {
     _manager.suppressAutoNext = true;
     _resetSkipSegmentAutoHide();
     setState(() {
       _showNextUp = true;
       _nextUpItem = nextItem;
-      _nextUpSuccessor = _eligibleNextOccurrence();
+      _nextUpSuccessor = nextItem == null ? null : _eligibleNextOccurrence();
+      _nextUpOwner = (
+        source: _manager.playbackIntent.source,
+        occurrence: _queue.currentOccurrenceIdentity,
+      );
       _controlsVisible = false;
       _skipSegment = null;
       _skipTo = null;
@@ -2872,19 +2895,20 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _focusNextUpPlay();
   }
 
-  // A timer can fire before the rebuild that retires its preview. Bind each
-  // action to the preview that was on screen when it was built.
-  bool Function() _nextUpRequestGuard() {
+  // A rebuild may refresh the buttons, but only a new presentation may
+  // take ownership of another source or queue entry.
+  bool Function() _nextUpRequestGuard({bool pendingAnswer = false}) {
     final generation = _nextUpGeneration;
-    final occurrence = _queue.currentOccurrenceIdentity;
+    final owner = _nextUpOwner;
     final successor = _nextUpSuccessor;
     final mode = _queue.repeatMode;
     final shuffled = _queue.isShuffled;
     // The queue's own change event arrives a moment after a mode change.
     return () =>
         mounted &&
-        generation == _nextUpGeneration &&
-        identical(occurrence, _queue.currentOccurrenceIdentity) &&
+        owner.source == _manager.playbackIntent.source &&
+        (pendingAnswer || generation == _nextUpGeneration) &&
+        identical(owner.occurrence, _queue.currentOccurrenceIdentity) &&
         identical(successor, _eligibleNextOccurrence()) &&
         mode == _queue.repeatMode &&
         shuffled == _queue.isShuffled &&
@@ -2898,30 +2922,105 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     };
   }
 
-  Future<void> _handleNextUpPlay() async {
-    final isCurrent = _nextUpRequestGuard();
+  Future<void> _handleNextUpPlay({bool unattended = false}) async {
+    if (!_showNextUp) return;
+    final isCurrent = _nextUpRequestGuard(pendingAnswer: true);
     final successor = _nextUpSuccessor;
     if (_isNextUpAdvancing || successor == null || !isCurrent()) return;
     _suppressBackNavigation(duration: const Duration(milliseconds: 500));
     _isNextUpAdvancing = true;
+    final asked = _manager.playbackIntent;
+    final entry = _queue.currentOccurrenceIdentity;
+    int? ownedPause;
+    Future<void> recover() async {
+      if (!mounted ||
+          asked.source != _manager.playbackIntent.source ||
+          !identical(entry, _queue.currentOccurrenceIdentity)) {
+        return;
+      }
+      final ended = _manager.hasHeldPlaybackEnd;
+      _manager.discardAutoNextSuppression();
+      _nextUpDismissed = true;
+      if (ended) {
+        await _exitPlayback(finished: true);
+      } else if (ownedPause == _manager.pauseCommandRevision) {
+        await _manager.resume();
+      }
+    }
     setState(() => _showNextUp = false);
     try {
-      if (!await _checkStillWatching(isCurrent) || !isCurrent()) return;
+      if (!await _checkStillWatching(
+        isCurrent,
+        nextUp: true,
+        onPauseOwned: (revision) => ownedPause = revision,
+      )) {
+        return;
+      }
+      if (!isCurrent() || asked.seek != _manager.playbackIntent.seek) {
+        await recover();
+        return;
+      }
       // The next item, not the next chapter, even when the card came up
       // during one.
-      await _manager.nextInQueueAsFinished(expectedSuccessor: successor);
+      await _manager.nextInQueueAsFinished(
+        expectedSuccessor: successor,
+        unattended: unattended,
+      );
+      // Only a rejected advance still owns this occurrence and source.
+      await recover();
     } finally {
       _isNextUpAdvancing = false;
     }
   }
 
-  void _handleNextUpDismiss() {
+  // Neither Repeat One nor an air-date card previews a successor. After
+  // confirmation the manager handles the original EOF under the same mode.
+  Future<void> _releaseAfterStillWatching() async {
+    final asked = _manager.playbackIntent;
+    final entry = _queue.currentOccurrenceIdentity;
+    final mode = _queue.repeatMode;
+    bool owns() =>
+        mounted &&
+        asked.source == _manager.playbackIntent.source &&
+        identical(entry, _queue.currentOccurrenceIdentity) &&
+        mode == _queue.repeatMode &&
+        (mode == RepeatMode.repeatOne
+            ? _manager.hasHeldPlaybackEnd
+            : !_hasDistinctQueueNextItem());
+    int? ownedPause;
+    _isNextUpAdvancing = true;
+    try {
+      if (!await _checkStillWatching(
+        owns,
+        nextUp: true,
+        onPauseOwned: (revision) => ownedPause = revision,
+      )) {
+        return;
+      }
+      if (!owns()) return;
+      // Never resume a finished backend. An air-date timer can expire
+      // before EOF, in which case only our own pause needs undoing.
+      final ended = _manager.hasHeldPlaybackEnd;
+      _manager.releaseAutoNextSuppression();
+      if (!ended && ownedPause == _manager.pauseCommandRevision) {
+        await _manager.resume();
+      }
+    } finally {
+      _isNextUpAdvancing = false;
+    }
+  }
+
+  void _handleNextUpDismiss({bool unattended = false}) {
     _suppressBackNavigation(duration: const Duration(milliseconds: 500));
     setState(() {
       _showNextUp = false;
       _nextUpDismissed = true;
     });
-    _manager.releaseAutoNextSuppression();
+    if (unattended && _needsStillWatching) {
+      unawaited(_releaseAfterStillWatching());
+    } else {
+      _manager.releaseAutoNextSuppression();
+    }
   }
 
   void _handleNextUpCancel() {
@@ -2934,11 +3033,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     unawaited(_exitPlayback(finished: true));
   }
 
-  void _handleNextAirDateEnd() {
+  void _handleNextAirDateEnd({bool unattended = false}) {
     if (_queue.repeatMode == RepeatMode.repeatAll) {
       // An air date is informational, not a different queued successor.
       // Release EOF so the manager can wrap, even with autoplay disabled.
-      _handleNextUpDismiss();
+      _handleNextUpDismiss(unattended: unattended);
     } else {
       _handleNextUpCancel();
     }
@@ -2963,11 +3062,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   /// A viewer reaching for the remote has answered the prompt's question.
-  void _noteViewerActivity() {
-    _consecutiveEpisodes = 0;
-    // Account for a selection whose queue notification is still pending.
-    _lastCountedOccurrence = _queue.currentOccurrenceIdentity;
-  }
+  void _noteViewerActivity() => _consecutiveEpisodes = 0;
 
   bool _changeQueueMode(bool Function() change) {
     if (!change()) return false;
@@ -2998,12 +3093,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         mounted &&
         !replaced() &&
         identical(entry, _queue.currentOccurrenceIdentity);
+    int? ownedPause;
     _outroHoldEntry = entry;
     _isNextUpAdvancing = true;
     _manager.suppressAutoNext = true;
     setState(() => _showNextUp = false);
     try {
-      final proceed = await _checkStillWatching(isCurrent);
+      final proceed = await _checkStillWatching(
+        isCurrent,
+        onPauseOwned: (revision) => ownedPause = revision,
+      );
       if (!mounted) return;
       // Playback was replaced under the prompt, so there is nothing to hold.
       if (replaced()) {
@@ -3016,7 +3115,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _releaseOutroHold();
       // A seek back means there is more to watch.
       if (soughtBackSince(asked, _manager.playbackIntent, askedAt)) {
-        unawaited(_manager.resume());
+        if (ownedPause == _manager.pauseCommandRevision) {
+          unawaited(_manager.resume());
+        }
         return;
       }
       if (_queue.repeatMode == RepeatMode.none &&
@@ -3024,7 +3125,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         await _exitPlayback(finished: true);
         return;
       }
-      await _manager.nextInQueueAsFinished();
+      await _manager.nextInQueueAsFinished(unattended: true);
     } finally {
       _isNextUpAdvancing = false;
     }
@@ -3032,18 +3133,55 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   /// Returns false when the caller should drop the queue advance it was about
   /// to make, because the viewer chose to stop or the queue already moved.
-  Future<bool> _checkStillWatching(bool Function() isCurrent) async {
+  Future<bool> _checkStillWatching(
+    bool Function() isCurrent, {
+    bool nextUp = false,
+    ValueChanged<int>? onPauseOwned,
+  }) async {
     if (!_needsStillWatching) return true;
 
-    _manager.pause();
+    final asked = _manager.playbackIntent;
+    final askedAt = _state.position;
+    final entry = _queue.currentOccurrenceIdentity;
+    final wasPaused = _manager.viewerPaused;
+    final pause = _manager.pauseForPrompt().then<bool>(
+      (paused) => paused,
+      onError: (Object _, StackTrace _) => false,
+    );
+    final pauseRevision = _manager.pauseCommandRevision;
     _stillWatchingPending = true;
     final bool? shouldContinue;
+    final bool paused;
     try {
       shouldContinue = await StillWatchingDialog.show(context);
+      paused = await pause;
     } finally {
       _stillWatchingPending = false;
     }
-    if (!isCurrent()) return false;
+    if (!mounted ||
+        asked.source != _manager.playbackIntent.source ||
+        !identical(entry, _queue.currentOccurrenceIdentity)) {
+      return false;
+    }
+    final current = isCurrent();
+    final rewound = soughtBackSince(asked, _manager.playbackIntent, askedAt);
+    final ownsPause =
+        !wasPaused && paused && pauseRevision == _manager.pauseCommandRevision;
+    if (!current ||
+        (shouldContinue == true && (rewound || !paused)) ||
+        pauseRevision != _manager.pauseCommandRevision) {
+      final ended = !rewound && _manager.hasHeldPlaybackEnd;
+      _manager.discardAutoNextSuppression();
+      _outroHoldEntry = null;
+      _nextUpDismissed = true;
+      if (ended && (nextUp || !paused)) {
+        await _exitPlayback(finished: true);
+      } else if (ownsPause && (shouldContinue == true || !current)) {
+        if (shouldContinue == true) _noteViewerActivity();
+        await _manager.resume();
+      }
+      return false;
+    }
     if (shouldContinue != true) {
       _markCurrentItemPlayedForOutroSkip();
       unawaited(_exitPlayback(finished: true));
@@ -3051,6 +3189,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
 
     _noteViewerActivity();
+    if (ownsPause) onPauseOwned?.call(pauseRevision);
     // The finished episode is deliberately not resumed. Replaying it lands a
     // late end of track callback on the manager, and once the advance below
     // clears suppressAutoNext that callback ends the session and closes the
@@ -3107,7 +3246,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _presentNextUpOverlay();
       return;
     }
-    if (isOutro && _finishTerminalOutro(_skipTo)) return;
+    if (isOutro && _finishTerminalOutro(_skipTo, unattended: false)) return;
 
     if (_skipTo != null) {
       _seekDirect(_skipTo!);
@@ -3742,6 +3881,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       final current = _transportPosition;
       final target = current > rewind ? current - rewind : Duration.zero;
       try {
+        _suppressSeekPrompts();
         await _manager.seekTo(target);
       } catch (_) {}
     }
@@ -4833,7 +4973,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                           onTimeout:
                               _queue.repeatMode == RepeatMode.repeatAll ||
                                   _prefs.get(UserPreferences.autoplayNextEpisode)
-                              ? _nextUpAction(_handleNextUpPlay)
+                              ? _nextUpAction(
+                                  () => _handleNextUpPlay(unattended: true),
+                                )
                               : _nextUpAction(_handleNextUpCancel),
                           focusNode: _tvNextUpPlayFocus,
                           dismissFocusNode: _tvNextUpDismissFocus,
@@ -4849,7 +4991,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                               NextUpBehavior.minimal,
                           timeoutMs: _prefs.get(UserPreferences.nextUpTimeout),
                           onDismiss: _nextUpAction(_handleNextAirDateEnd),
-                          onTimeout: _nextUpAction(_handleNextAirDateEnd),
+                          onTimeout: _nextUpAction(
+                            () => _handleNextAirDateEnd(unattended: true),
+                          ),
                           focusNode: _tvNextUpPlayFocus,
                           dismissFocusNode: _tvNextUpDismissFocus,
                         ),
@@ -8070,7 +8214,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final activeIndex = _manager.subtitleStreamIndex ?? -1;
     if (activeIndex >= 0) {
       _subtitleIndexBeforeQuickOff = activeIndex;
-      _subtitleQuickOffItem = _queue.currentItem;
+      _subtitleQuickOffOccurrence = _queue.currentOccurrenceIdentity;
       if (await _runSinglePlayerMutation(
         'subtitles_off',
         _manager.disableSubtitles,
@@ -8087,7 +8231,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                 s['Index'] != secondary,
           )
           .toList();
-      final remembered = _subtitleIndexBeforeQuickOff;
+      final remembered =
+          identical(
+            _subtitleQuickOffOccurrence,
+            _queue.currentOccurrenceIdentity,
+          )
+          ? _subtitleIndexBeforeQuickOff
+          : null;
       final target = usable.any((s) => s['Index'] == remembered)
           ? remembered
           : quick

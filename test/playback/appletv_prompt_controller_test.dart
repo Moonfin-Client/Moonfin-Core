@@ -26,6 +26,7 @@ class _FakeCommands implements AppleTvPromptCommands {
   String? lastMarkedPlayedId;
   bool suppressAutoNext = false;
   void Function()? onAdvance;
+  Future<bool>? pendingPresentation;
 
   int count(String name) => calls.where((c) => c == name).length;
 
@@ -52,7 +53,7 @@ class _FakeCommands implements AppleTvPromptCommands {
   @override
   Future<bool> showStillWatching() async {
     calls.add('showStillWatching');
-    return stillWatchingPresents;
+    return pendingPresentation ?? Future.value(stillWatchingPresents);
   }
 
   @override
@@ -79,13 +80,19 @@ class _FakeCommands implements AppleTvPromptCommands {
   }
 
   @override
-  void pause() => calls.add('pause');
+  Future<bool> pauseForPrompt() async {
+    calls.add('pause');
+    return true;
+  }
 
   @override
   void resume() => calls.add('resume');
 
   @override
-  Future<void> advanceNext() async {
+  Future<void> advanceNext({
+    Object? expectedSuccessor,
+    bool unattended = false,
+  }) async {
     calls.add('advanceNext');
     onAdvance?.call();
   }
@@ -99,6 +106,23 @@ class _FakeCommands implements AppleTvPromptCommands {
     calls.add('setSuppressAutoNext:$value');
     suppressAutoNext = value;
   }
+
+  @override
+  void releaseAutoNextSuppression() => setSuppressAutoNext(false);
+
+  @override
+  void discardAutoNextSuppression() => setSuppressAutoNext(false);
+
+  @override
+  bool hasHeldPlaybackEnd = false;
+
+  @override
+  int get pauseCommandRevision => count('pause') + count('resume');
+
+  @override
+  bool get viewerPaused =>
+      pauseCommandRevision > 0 &&
+      calls.lastWhere((call) => call == 'pause' || call == 'resume') == 'pause';
 
   @override
   void markPlayed(String itemId) {
@@ -129,6 +153,7 @@ AppleTvQueueSnapshot _snapshot({
     hasNext: hasNext,
     currentId: currentId,
     nextId: nextId,
+    nextOccurrence: nextId,
     nextExists: nextExists,
     nextEligible: nextEligible,
     currentIsPreroll: currentIsPreroll,
@@ -467,18 +492,22 @@ void main() {
       expect(h.commands.count('advanceNext'), 1);
     });
 
-    test('play falls back to cancel when the next item disappeared', () async {
-      final h = _Harness(await testPrefs());
+    test(
+      'a stale preview before EOF retires without ending playback',
+      () async {
+        final h = _Harness(await testPrefs());
 
       h.tick(remainingMs: 900);
       h.snapshot = _snapshot(hasNext: false);
       await h.controller.handleNextUpPlay();
 
-      expect(h.commands.count('advanceNext'), 0);
-      expect(h.commands.count('markPlayed'), 1);
-      expect(h.commands.count('exitPlayback:finished'), 1);
-      expect(h.commands.count('exitPlayback'), 0);
-    });
+        expect(h.commands.count('advanceNext'), 0);
+        expect(h.commands.count('markPlayed'), 0);
+        expect(h.commands.count('exitPlayback:finished'), 0);
+        expect(h.commands.count('exitPlayback'), 0);
+        expect(h.commands.suppressAutoNext, isFalse);
+      },
+    );
 
     test('rapid double play advances once', () async {
       final h = _Harness(await testPrefs());
@@ -542,10 +571,11 @@ void main() {
       h.controller.resolveStillWatching(shouldContinue: true);
       await play;
 
-      expect(h.commands.count('resume'), 1);
-      expect(h.commands.count('advanceNext'), 1);
-      expect(h.controller.consecutiveEpisodes, 0);
-    });
+        expect(h.commands.count('resume'), 0);
+        expect(h.commands.count('advanceNext'), 1);
+        expect(h.controller.consecutiveEpisodes, 0);
+      },
+    );
 
     test('stop exits without advancing', () async {
       final h = await harnessAtThreshold();
@@ -588,18 +618,18 @@ void main() {
       h.tick(remainingMs: 900);
       await h.controller.handleNextUpPlay();
 
-      expect(h.commands.count('resume'), 1);
-      expect(h.commands.count('advanceNext'), 1);
-      expect(h.controller.consecutiveEpisodes, 2);
-    });
+        expect(h.commands.count('resume'), 0);
+        expect(h.commands.count('advanceNext'), 1);
+        expect(h.controller.consecutiveEpisodes, 2);
+      },
+    );
 
-    test('counter increments on queue change and resets only on continue',
-        () async {
+    test('queue edits do not count as unattended episodes', () async {
       final h = _Harness(await testPrefs());
 
       h.controller.onQueueChanged();
       h.controller.onQueueChanged();
-      expect(h.controller.consecutiveEpisodes, 2);
+      expect(h.controller.consecutiveEpisodes, 0);
     });
 
     test('dispose during a pending prompt neither resumes nor advances',
@@ -618,8 +648,7 @@ void main() {
       expect(h.commands.count('exitPlayback'), 0);
     });
 
-    test('stop after the queue moved under the prompt still exits, unmarked',
-        () async {
+    test('stop from a stale prompt does not stop the replacement', () async {
       final h = await harnessAtThreshold();
 
       h.tick(remainingMs: 900);
@@ -632,7 +661,7 @@ void main() {
 
       expect(h.commands.count('markPlayed'), 0);
       expect(h.commands.count('exitPlayback:finished'), 0);
-      expect(h.commands.count('exitPlayback'), 1);
+      expect(h.commands.count('exitPlayback'), 0);
       expect(h.commands.count('advanceNext'), 0);
       expect(h.commands.count('resume'), 0);
     });
@@ -652,7 +681,7 @@ void main() {
       expect(h.commands.count('advanceNext'), 0);
       expect(h.commands.count('resume'), 0);
       expect(h.commands.count('exitPlayback'), 0);
-      expect(h.controller.consecutiveEpisodes, 0);
+      expect(h.controller.consecutiveEpisodes, 2);
     });
   });
 
@@ -673,15 +702,6 @@ void main() {
       h.controller.handleSkipSegment();
 
       expect(h.controller.consecutiveEpisodes, 0);
-    });
-
-    test('an episode that plays itself out still counts', () async {
-      final h = _Harness(await testPrefs());
-
-      h.controller.onQueueChanged();
-      h.controller.onQueueChanged();
-
-      expect(h.controller.consecutiveEpisodes, 2);
     });
   });
 
@@ -708,6 +728,69 @@ void main() {
   });
 
   group('stale card regression', () {
+    test(
+      'queue edits preserve Still Watching for the same successor',
+      () async {
+        final h = _Harness(await testPrefs());
+        await h.prefs.set(
+          UserPreferences.stillWatchingBehavior,
+          StillWatchingBehavior.short_,
+        );
+        h.controller.consecutiveEpisodes = 2;
+        h.tick(remainingMs: 900);
+        h.commands.hasHeldPlaybackEnd = true;
+        h.controller.onQueueChanged();
+        expect(h.commands.suppressAutoNext, isTrue);
+        final play = h.controller.handleNextUpPlay();
+        await pumpEventQueue();
+        expect(h.commands.count('advanceNext'), 0);
+        expect(h.commands.count('showStillWatching'), 1);
+        h.controller.resolveStillWatching(shouldContinue: true);
+        await play;
+        expect(h.commands.count('advanceNext'), 1);
+      },
+    );
+
+    test('Next Up cannot advance after its shown successor changes', () async {
+      final h = _Harness(await testPrefs());
+      await h.prefs.set(
+        UserPreferences.stillWatchingBehavior,
+        StillWatchingBehavior.short_,
+      );
+      h.controller.consecutiveEpisodes = 2;
+      h.tick(remainingMs: 900);
+      final play = h.controller.handleNextUpPlay();
+      await pumpEventQueue();
+      h.snapshot = _snapshot(nextId: 'inserted');
+      h.controller.onQueueChanged();
+      h.controller.resolveStillWatching(shouldContinue: true);
+      await play;
+      expect(h.commands.count('advanceNext'), 0);
+      expect(h.commands.count('resume'), 1);
+    });
+
+    test(
+      'failed modal presentation cannot advance replaced playback',
+      () async {
+        final h = _Harness(await testPrefs());
+        await h.prefs.set(
+          UserPreferences.stillWatchingBehavior,
+          StillWatchingBehavior.short_,
+        );
+        h.controller.consecutiveEpisodes = 2;
+        final presentation = Completer<bool>();
+        h.commands.pendingPresentation = presentation.future;
+        h.tick(remainingMs: 900);
+        final play = h.controller.handleNextUpPlay();
+        expect(h.commands.count('showStillWatching'), 1);
+        h.replacePlayback();
+        presentation.complete(false);
+        await play;
+        expect(h.commands.count('advanceNext'), 0);
+        expect(h.commands.count('resume'), 0);
+      },
+    );
+
     test('queue change hides the card and the next episode presents fresh',
         () async {
       final h = _Harness(await testPrefs());
@@ -1034,6 +1117,7 @@ void main() {
 
           expect(h.commands.count('advanceNext'), 0);
           expect(h.commands.count('resume'), 1);
+          expect(h.commands.count('markPlayed'), 0);
           expect(h.commands.suppressAutoNext, isFalse);
           expect(queue.currentOccurrenceIdentity, same(entry));
         });

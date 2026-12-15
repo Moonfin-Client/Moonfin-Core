@@ -19,6 +19,7 @@ class AppleTvQueueSnapshot {
     this.currentId,
     this.currentOccurrence,
     this.nextId,
+    this.nextOccurrence,
     this.nextExists = false,
     this.nextEligible = false,
     this.currentIsPreroll = false,
@@ -36,6 +37,7 @@ class AppleTvQueueSnapshot {
   /// Which queue entry is current. The same item can be queued twice.
   final Object? currentOccurrence;
   final String? nextId;
+  final Object? nextOccurrence;
   final bool nextExists;
   final bool nextEligible;
   final bool currentIsPreroll;
@@ -77,19 +79,25 @@ abstract class AppleTvPromptCommands {
 
   Future<void> seekTo(Duration position);
 
-  void pause();
+  Future<bool> pauseForPrompt();
 
   void resume();
 
-  /// Advances via the playback manager, which re-reads the live queue. The
-  /// controller never captures a target item, matching the Flutter player.
-  Future<void> advanceNext();
+  Future<void> advanceNext({
+    Object? expectedSuccessor,
+    bool unattended = false,
+  });
 
   /// [finished] is for leaving by skipping the rest of the item: the stop
   /// then reports its end, so the server counts it played.
   Future<void> exitPlayback({bool finished = false});
 
   void setSuppressAutoNext(bool value);
+  void releaseAutoNextSuppression();
+  void discardAutoNextSuppression();
+  bool get hasHeldPlaybackEnd;
+  int get pauseCommandRevision;
+  bool get viewerPaused;
 
   void markPlayed(String itemId);
 }
@@ -218,10 +226,30 @@ class AppleTvPlaybackPromptController {
   }
 
   void _presentNextUp() {
-    if (!_shouldShowNextUp()) return;
+    if (_isNextUpAdvancing || !_shouldShowNextUp()) return;
 
     final snapshot = _queueSnapshot();
-    if (!_hasDistinctNext(snapshot)) return;
+    final successor = snapshot.nextOccurrence;
+    if (!_hasDistinctNext(snapshot) || successor == null) return;
+    final source = _playbackIntent().source;
+    final entry = _currentEntry;
+    bool ownsSource() =>
+        !_disposed &&
+        _playbackIntent().source == source &&
+        _currentEntry == entry;
+    bool matches() {
+      final live = _queueSnapshot();
+      return ownsSource() &&
+          _hasDistinctNext(live) &&
+          live.repeatMode != RepeatMode.repeatOne &&
+          identical(live.nextOccurrence, successor);
+    }
+
+    _nextUpRequest = (
+      successor: successor,
+      ownsSource: ownsSource,
+      matches: matches,
+    );
 
     final behavior = _prefs.get(UserPreferences.nextUpBehavior);
     final isMinimal = behavior == NextUpBehavior.minimal;
@@ -248,7 +276,7 @@ class AppleTvPlaybackPromptController {
         // Repeat all carries on whatever the autoplay preference says.
         if (_queueSnapshot().repeatMode == RepeatMode.repeatAll ||
             _prefs.get(UserPreferences.autoplayNextEpisode)) {
-          unawaited(handleNextUpPlay());
+          unawaited(handleNextUpPlay(unattended: true));
         } else {
           handleNextUpCancel();
         }
@@ -256,46 +284,118 @@ class AppleTvPlaybackPromptController {
     }
   }
 
-  Future<void> handleNextUpPlay() async {
-    if (_isNextUpAdvancing || _disposed) return;
-    if (!_hasDistinctNext(_queueSnapshot())) {
-      handleNextUpCancel();
+  ({Object successor, bool Function() ownsSource, bool Function() matches})?
+  _nextUpRequest;
+
+  void _retireStalePreview(bool ownsSource) {
+    final ended = ownsSource && _commands.hasHeldPlaybackEnd;
+    _commands.discardAutoNextSuppression();
+    if (ownsSource) _nextUpDismissed = true;
+    if (ended) unawaited(_commands.exitPlayback(finished: true));
+  }
+
+  Future<void> handleNextUpPlay({bool unattended = false}) async {
+    final request = _nextUpRequest;
+    if (_isNextUpAdvancing || _disposed || !_showNextUp || request == null) {
+      return;
+    }
+    if (!request.matches()) {
+      _hideNextUpCard();
+      _retireStalePreview(request.ownsSource());
       return;
     }
     _isNextUpAdvancing = true;
-    _nextUpTimer?.cancel();
-    _showNextUp = false;
-    unawaited(_commands.hideNextUp());
+    _hideNextUpCard();
+    int? ownedPause;
+    final seek = _playbackIntent().seek;
+    void recover() {
+      if (!request.ownsSource()) return;
+      final ended = _commands.hasHeldPlaybackEnd;
+      _retireStalePreview(true);
+      if (!ended && ownedPause == _commands.pauseCommandRevision) {
+        _commands.resume();
+      }
+    }
     try {
-      final proceed = await _checkStillWatching();
+      final proceed = await _checkStillWatching(
+        previewMatches: request.matches,
+        onPauseOwned: (revision) => ownedPause = revision,
+      );
       if (!proceed || _disposed) return;
-      await _commands.advanceNext();
+      if (!request.matches() || _playbackIntent().seek != seek) {
+        recover();
+        return;
+      }
+      final pauseRevision = _commands.pauseCommandRevision;
+      await _commands.advanceNext(
+        expectedSuccessor: request.successor,
+        unattended: unattended,
+      );
+      if (!request.matches() ||
+          _playbackIntent().seek != seek ||
+          _commands.pauseCommandRevision != pauseRevision) {
+        recover();
+      }
+    } finally {
+      _isNextUpAdvancing = false;
+    }
+  }
+
+  /// Repeat One was enabled at a genuine held EOF: replay the same occurrence
+  /// once, after any Still Watching answer, and never start a successor.
+  Future<void> _replayHeldRepeatOne(bool Function() ownsSource) async {
+    bool owns() =>
+        !_disposed &&
+        ownsSource() &&
+        _queueSnapshot().repeatMode == RepeatMode.repeatOne &&
+        _commands.hasHeldPlaybackEnd;
+    _isNextUpAdvancing = true;
+    try {
+      final proceed = await _checkStillWatching(previewMatches: owns);
+      if (!proceed || !owns()) return;
+      // The manager opens the replay. Don't restart the spent backend.
+      _commands.releaseAutoNextSuppression();
     } finally {
       _isNextUpAdvancing = false;
     }
   }
 
   void handleNextUpDismiss() {
-    if (_disposed) return;
-    _commands.setSuppressAutoNext(false);
+    final request = _nextUpRequest;
+    if (_disposed || !_showNextUp || request == null) return;
+    _hideNextUpCard();
+    _nextUpDismissed = true;
+    if (request.matches()) {
+      _commands.releaseAutoNextSuppression();
+    } else {
+      _retireStalePreview(request.ownsSource());
+    }
+  }
+
+  void _hideNextUpCard() {
     _nextUpTimer?.cancel();
     _showNextUp = false;
-    _nextUpDismissed = true;
+    _nextUpRequest = null;
     unawaited(_commands.hideNextUp());
   }
 
   void handleNextUpCancel() {
-    if (_disposed) return;
-    _nextUpTimer?.cancel();
-    _showNextUp = false;
+    final request = _nextUpRequest;
+    if (_disposed || !_showNextUp || request == null) return;
+    _hideNextUpCard();
+    if (!request.matches()) {
+      _retireStalePreview(request.ownsSource());
+      return;
+    }
     _nextUpDismissed = true;
-    unawaited(_commands.hideNextUp());
     _markCurrentPlayed();
     unawaited(_commands.exitPlayback(finished: true));
   }
 
   /// A viewer reaching for the remote has answered the prompt's question.
   void _noteViewerActivity() => consecutiveEpisodes = 0;
+
+  void onUnattendedEpisodeReady() => consecutiveEpisodes++;
 
   bool get _needsStillWatching {
     final behavior = _prefs.get(UserPreferences.stillWatchingBehavior);
@@ -312,50 +412,67 @@ class AppleTvPlaybackPromptController {
   /// prompt shows and the queue never advances until the user answers, so the
   /// next episode can never start playing under the modal.
   ///
-  /// [resumeOnContinue] is false when the outgoing episode has nothing left to
-  /// play and the advance starts the next one.
-  Future<bool> _checkStillWatching({bool resumeOnContinue = true}) async {
+  Future<bool> _checkStillWatching({
+    bool Function()? previewMatches,
+    void Function(int)? onPauseOwned,
+  }) async {
     if (!_needsStillWatching) return true;
 
     final pendingEntry = _currentEntry;
-    final pendingSource = _playbackIntent().source;
-    _commands.pause();
+    final asked = _playbackIntent();
+    final askedAt = _position;
+    final wasPaused = _commands.viewerPaused;
+    final pause = _commands.pauseForPrompt();
+    final pauseRevision = _commands.pauseCommandRevision;
+    bool ownsSource() =>
+        !_disposed &&
+        _currentEntry == pendingEntry &&
+        _playbackIntent().source == asked.source;
     _stillWatchingPending = true;
     final bool shouldContinue;
+    final bool presented;
+    final bool paused;
     try {
-      final presented = await _commands.showStillWatching();
-      if (_disposed) return false;
+      presented = await _commands.showStillWatching();
+      if (!ownsSource()) return false;
       if (!presented) {
-        // The modal couldn't present (something else was on screen). Fail
-        // open: keep playing and keep the counter so the prompt retries after
-        // the next episode.
-        if (resumeOnContinue) _commands.resume();
-        return true;
+        // Keep the counter so the next episode can retry presenting the modal.
+        shouldContinue = true;
+      } else {
+        final completer = Completer<bool>();
+        _stillWatchingCompleter = completer;
+        shouldContinue = await completer.future;
+        _stillWatchingCompleter = null;
       }
-
-      final completer = Completer<bool>();
-      _stillWatchingCompleter = completer;
-      shouldContinue = await completer.future;
-      _stillWatchingCompleter = null;
-      if (_disposed) return false;
+      paused = await pause;
     } finally {
       _stillWatchingPending = false;
     }
 
-    // A group or remote can move the queue or restart playback while the
-    // prompt is up. Stop still stops, but only the playback it asked about
-    // counts as finished, and continue doesn't advance a second time.
-    final sameItem =
-        _currentEntry == pendingEntry &&
-        _playbackIntent().source == pendingSource;
+    if (!ownsSource()) return false;
+    if (presented && shouldContinue) _noteViewerActivity();
+    final current = previewMatches?.call() ?? true;
+    final rewound = soughtBackSince(asked, _playbackIntent(), askedAt);
+    final samePause = pauseRevision == _commands.pauseCommandRevision;
+    final ownsPause = paused && !wasPaused && samePause;
+    if (!current || (shouldContinue && (rewound || !paused)) || !samePause) {
+      final ended = !rewound && _commands.hasHeldPlaybackEnd;
+      _commands.discardAutoNextSuppression();
+      _outroHoldEntry = null;
+      _nextUpDismissed = true;
+      if (ended && (previewMatches != null || !paused)) {
+        await _commands.exitPlayback(finished: true);
+      } else if (ownsPause && (shouldContinue || !current)) {
+        _commands.resume();
+      }
+      return false;
+    }
     if (shouldContinue) {
-      consecutiveEpisodes = 0;
-      if (!sameItem) return false;
-      if (resumeOnContinue) _commands.resume();
+      if (ownsPause) onPauseOwned?.call(pauseRevision);
       return true;
     }
-    if (sameItem) _markCurrentPlayed();
-    unawaited(_commands.exitPlayback(finished: sameItem));
+    _markCurrentPlayed();
+    unawaited(_commands.exitPlayback(finished: true));
     return false;
   }
 
@@ -371,17 +488,30 @@ class AppleTvPlaybackPromptController {
     if (_disposed) return;
     // Held credits stay held through a queue edit that leaves their entry
     // current. Any other change retires the hold.
-    if (_outroHoldEntry == null || _outroHoldEntry != _currentEntry) {
+    if (_outroHoldEntry != null && _outroHoldEntry != _currentEntry) {
       _outroHoldEntry = null;
-      _commands.setSuppressAutoNext(false);
+      _commands.discardAutoNextSuppression();
     }
-    consecutiveEpisodes++;
     _nextUpDismissed = false;
     _markedPlayed = false;
-    _nextUpTimer?.cancel();
-    _showNextUp = false;
-    unawaited(_commands.hideNextUp());
     _clearSkipSegment();
+    final request = _nextUpRequest;
+    if (request != null) {
+      if (request.matches() && _needsStillWatching) return;
+      _hideNextUpCard();
+      if (!_isNextUpAdvancing &&
+          request.ownsSource() &&
+          _queueSnapshot().repeatMode == RepeatMode.repeatOne &&
+          _commands.hasHeldPlaybackEnd) {
+        unawaited(_replayHeldRepeatOne(request.ownsSource));
+        return;
+      }
+      if (request.matches()) {
+        _commands.releaseAutoNextSuppression();
+      } else {
+        _retireStalePreview(request.ownsSource());
+      }
+    }
   }
 
   void _checkSegments(Duration position, Duration duration) {
@@ -401,13 +531,20 @@ class AppleTvPlaybackPromptController {
       if (replaceSkipOutroWithNextUp && isOutro && _showNextUp) {
         return;
       }
-      if (isOutro) _markCurrentPlayed();
       if (replaceSkipOutroWithNextUp && isOutro && _shouldShowNextUp()) {
-        unawaited(_commands.seekTo(skipTo));
+        // Leave the outgoing episode playable while Continue is undecided.
+        if (!_needsStillWatching) {
+          _markCurrentPlayed();
+          unawaited(_commands.seekTo(skipTo));
+        }
         _presentNextUp();
         return;
       }
-      if (isOutro && _finishTerminalOutro(result.skipTo, duration)) return;
+      if (isOutro &&
+          _finishTerminalOutro(result.skipTo, duration, unattended: true)) {
+        return;
+      }
+      if (isOutro) _markCurrentPlayed();
       unawaited(_commands.seekTo(skipTo));
       _clearSkipSegment();
       return;
@@ -456,7 +593,11 @@ class AppleTvPlaybackPromptController {
 
   // Finishing the credits is not an explicit Stop. With repeat selected,
   // the manager completes the session and follows the queue's repeat mode.
-  bool _finishTerminalOutro(Duration? target, Duration duration) {
+  bool _finishTerminalOutro(
+    Duration? target,
+    Duration duration, {
+    required bool unattended,
+  }) {
     if (!outroRunsToEnd(target, duration)) return false;
     // The pending answer decides what happens next, so nothing else may.
     if (_stillWatchingPending) return true;
@@ -466,11 +607,12 @@ class AppleTvPlaybackPromptController {
       if (_needsStillWatching) {
         unawaited(_advanceAfterStillWatching());
       } else {
-        unawaited(_commands.advanceNext());
+        unawaited(_commands.advanceNext(unattended: unattended));
       }
       return true;
     }
-    if (_hasDistinctNext(snapshot)) return false;
+    if (snapshot.hasNext) return false;
+    _markCurrentPlayed();
     unawaited(_commands.exitPlayback(finished: true));
     return true;
   }
@@ -482,6 +624,7 @@ class AppleTvPlaybackPromptController {
     final asked = _playbackIntent();
     final askedAt = _position;
     _outroHoldEntry = entry;
+    int? ownedPause;
     _isNextUpAdvancing = true;
     _nextUpTimer?.cancel();
     if (_showNextUp) {
@@ -490,7 +633,9 @@ class AppleTvPlaybackPromptController {
     }
     _commands.setSuppressAutoNext(true);
     try {
-      final proceed = await _checkStillWatching(resumeOnContinue: false);
+      final proceed = await _checkStillWatching(
+        onPauseOwned: (revision) => ownedPause = revision,
+      );
       if (_disposed) return;
       // Playback was replaced under the prompt, so there is nothing to hold.
       if (_playbackIntent().source != asked.source) {
@@ -505,7 +650,7 @@ class AppleTvPlaybackPromptController {
       _releaseOutroHold();
       // A seek back means there is more to watch.
       if (soughtBackSince(asked, _playbackIntent(), askedAt)) {
-        _commands.resume();
+        if (ownedPause == _commands.pauseCommandRevision) _commands.resume();
         return;
       }
       final snapshot = _queueSnapshot();
@@ -514,7 +659,7 @@ class AppleTvPlaybackPromptController {
         await _commands.exitPlayback(finished: true);
         return;
       }
-      await _commands.advanceNext();
+      await _commands.advanceNext(unattended: true);
     } finally {
       _isNextUpAdvancing = false;
     }
@@ -523,7 +668,7 @@ class AppleTvPlaybackPromptController {
   void _releaseOutroHold() {
     if (_outroHoldEntry == null) return;
     _outroHoldEntry = null;
-    _commands.setSuppressAutoNext(false);
+    _commands.discardAutoNextSuppression();
   }
 
   // Skipping the credits counts as finishing, even when they start before the
@@ -559,7 +704,10 @@ class AppleTvPlaybackPromptController {
       return;
     }
 
-    if (isOutro && _finishTerminalOutro(_skipTo, _duration)) return;
+    if (isOutro &&
+        _finishTerminalOutro(_skipTo, _duration, unattended: false)) {
+      return;
+    }
 
     final skipTo = _skipTo;
     if (skipTo != null) {
@@ -588,10 +736,8 @@ class AppleTvPlaybackPromptController {
       _clearSkipSegment();
     }
     if (hadNextUpPrompt) {
-      _nextUpTimer?.cancel();
-      _showNextUp = false;
-      unawaited(_commands.hideNextUp());
-      _commands.setSuppressAutoNext(false);
+      _hideNextUpCard();
+      _commands.discardAutoNextSuppression();
     }
   }
 
@@ -617,6 +763,9 @@ class AppleTvPlaybackPromptController {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
+    if (_nextUpRequest != null || _isNextUpAdvancing) {
+      _commands.discardAutoNextSuppression();
+    }
     _nextUpTimer?.cancel();
     _nextUpTimer = null;
     _skipSegmentAutoHideTimer?.cancel();

@@ -279,7 +279,7 @@ class PlaybackManager implements AudioOwnable {
     int intent,
     Object? occurrence,
     PlayerBackend? backend,
-    DateTime at,
+    Duration? endPosition,
   })?
   _heldAutoNextCompletion;
 
@@ -290,23 +290,51 @@ class PlaybackManager implements AudioOwnable {
     _heldAutoNextCompletion = null;
   }
 
-  /// Releases a [suppressAutoNext] hold. If the same playback session already
-  /// reached its end while held, that completion is handled now, once, with its
-  /// original time so the too-soon check is not reset by the delay.
+  /// Consume the decision made when the event arrived. Time spent on the
+  /// card and subsequent position updates can't turn a startup pulse into EOF.
   void releaseAutoNextSuppression() {
-    final held = _heldAutoNextCompletion;
+    final end = _heldEndPosition;
     discardAutoNextSuppression();
-    if (held == null ||
-        held.session != _playbackSessionToken ||
-        held.intent != _viewerIntentGeneration ||
-        // Entry identity, not item or index: shuffle moves the index, and the
-        // same item may be queued twice.
-        held.occurrence == null ||
-        !identical(held.occurrence, queueService.currentOccurrenceIdentity) ||
-        !identical(held.backend, _backend)) {
-      return;
+    if (end != null &&
+        !_waitingForMedia &&
+        !_isAutoNexting &&
+        !_isManualNexting) {
+      _handleCompletion(end);
     }
-    _onTrackCompleted(true, completedAt: held.at);
+  }
+
+  bool get _ownsHeldCompletion {
+    final held = _heldAutoNextCompletion;
+    return held != null &&
+        held.session == _playbackSessionToken &&
+        held.intent == _viewerIntentGeneration &&
+        held.occurrence != null &&
+        identical(held.occurrence, queueService.currentOccurrenceIdentity) &&
+        identical(held.backend, _backend);
+  }
+
+  /// Whether an invalidated preview has a real EOF to retire, rather than a
+  /// still-playable source or an early backend completion pulse.
+  bool get hasHeldPlaybackEnd => _heldEndPosition != null;
+
+  Duration? get _heldEndPosition =>
+      _ownsHeldCompletion ? _heldAutoNextCompletion!.endPosition : null;
+
+  Duration? get _nearEndPosition {
+    if (_withinStartupWindow) return null;
+    final duration = _itemKnownDuration > Duration.zero
+        ? _itemKnownDuration
+        : (_backendMediaDuration > Duration.zero
+              ? _backendMediaDuration
+              : state.duration);
+    final position = state.position > _lastKnownPosition
+        ? state.position
+        : _lastKnownPosition;
+    if (duration <= Duration.zero ||
+        duration - position > const Duration(seconds: 5)) {
+      return null;
+    }
+    return position;
   }
 
   bool autoAdvanceEnabled = true;
@@ -1750,7 +1778,12 @@ class PlaybackManager implements AudioOwnable {
     return Duration.zero;
   }
 
-  void _onTrackCompleted(bool completed, {DateTime? completedAt}) {
+  bool get _withinStartupWindow {
+    final started = _playbackStartTime;
+    return started != null && clock().difference(started).inSeconds < 5;
+  }
+
+  void _onTrackCompleted(bool completed) {
     if (!completed) {
       _heldAutoNextCompletion = null;
       return;
@@ -1765,41 +1798,48 @@ class PlaybackManager implements AudioOwnable {
       return;
     }
 
-    final completedItem = queueService.currentItem;
-    if (completedItem != null) {
-      final itemId = MediaStreamResolver.extractItemId(completedItem);
-      onSubtitleTrackChanged?.call(itemId, null);
-      onAudioTrackChanged?.call(itemId, null);
+    if (_waitingForMedia || _isAutoNexting || _isManualNexting) {
+      _logCompletion('suppressed');
+      return;
     }
 
-    if (_waitingForMedia ||
-        _isAutoNexting ||
-        _isManualNexting ||
-        suppressAutoNext) {
-      if (suppressAutoNext &&
-          !_waitingForMedia &&
-          !_isAutoNexting &&
-          !_isManualNexting) {
-        final held = _heldAutoNextCompletion;
-        final occurrence = queueService.currentOccurrenceIdentity;
-        if (held == null ||
-            held.session != _playbackSessionToken ||
-            held.intent != _viewerIntentGeneration ||
-            !identical(held.occurrence, occurrence) ||
-            !identical(held.backend, _backend)) {
-          _heldAutoNextCompletion = (
-            session: _playbackSessionToken,
-            intent: _viewerIntentGeneration,
-            occurrence: occurrence,
-            backend: _backend,
-            at: completedAt ?? clock(),
-          );
-        }
+    final backendEnd = _backendEndPosition;
+    if (suppressAutoNext) {
+      // A duplicate pulse cannot age out of the startup guard. A new event
+      // at the actual end of a short clip can still supersede that pulse.
+      if (!_ownsHeldCompletion ||
+          (_heldAutoNextCompletion!.endPosition == null &&
+              backendEnd != null)) {
+        final end = backendEnd ?? _nearEndPosition;
+        _heldAutoNextCompletion = (
+          session: _playbackSessionToken,
+          intent: _viewerIntentGeneration,
+          occurrence: queueService.currentOccurrenceIdentity,
+          backend: _backend,
+          endPosition: end,
+        );
+        if (end != null) _clearCompletedTracks();
       }
       _logCompletion('suppressed');
       return;
     }
+
     _heldAutoNextCompletion = null;
+    _clearCompletedTracks();
+    _handleCompletion(backendEnd);
+  }
+
+  void _clearCompletedTracks() {
+    final completedItem = queueService.currentItem;
+    // Legacy offline queues contain URLs, not items with saved track choices.
+    if (completedItem != null && completedItem is! String) {
+      final itemId = MediaStreamResolver.extractItemId(completedItem);
+      onSubtitleTrackChanged?.call(itemId, null);
+      onAudioTrackChanged?.call(itemId, null);
+    }
+  }
+
+  void _handleCompletion(Duration? end) {
     if (!autoAdvanceEnabled &&
         queueService.repeatMode == RepeatMode.none &&
         !_isPreroll(queueService.currentItem)) {
@@ -1812,10 +1852,7 @@ class PlaybackManager implements AudioOwnable {
       });
       return;
     }
-    if (_playbackStartTime != null &&
-        (completedAt ?? clock()).difference(_playbackStartTime!).inSeconds <
-            5 &&
-        !_backendReachedEnd) {
+    if (end == null && _withinStartupWindow) {
       _logCompletion('too-soon');
       return;
     }
@@ -1827,17 +1864,24 @@ class PlaybackManager implements AudioOwnable {
         ? _itemKnownDuration
         : (backendDuration > Duration.zero ? backendDuration : state.duration);
 
-    if (effectiveDuration <= Duration.zero) {
+    // Repeat can receive EOF before the last position tick. Keep the
+    // confirmed position for the stop report too, even if the player clock
+    // has reset while a card held the event.
+    final growing =
+        (_currentResolution ?? _lastPlaybackResolution)?.declaredDuration !=
+        null;
+    if (end != null &&
+        !growing &&
+        queueService.repeatMode != RepeatMode.none &&
+        !_isAudioLikeItem(queueService.currentItem)) {
+      if (end > _lastKnownPosition) _lastKnownPosition = end;
+    } else if (effectiveDuration <= Duration.zero) {
       _logCompletion('no-duration', effectiveDuration: effectiveDuration);
       return;
-    }
-
-    final remaining = effectiveDuration - pos;
-    if (remaining > const Duration(seconds: 5)) {
+    } else if (effectiveDuration - pos > const Duration(seconds: 5)) {
       // A growing recording only ends early when it stopped recording, and
       // reopening it would play the same end again.
-      if ((_currentResolution ?? _lastPlaybackResolution)?.declaredDuration !=
-          null) {
+      if (growing) {
         _logCompletion('not-near-end', effectiveDuration: effectiveDuration);
         return;
       }
@@ -1867,16 +1911,20 @@ class PlaybackManager implements AudioOwnable {
     _autoNext().whenComplete(() => _isAutoNexting = false);
   }
 
-  /// Whether the player's own clock says its media is spent, which tells a
+  /// The media position at a confirmed player end. This distinguishes a
   /// short item's real end from a stray completion during startup. More has to
   /// be behind the position than ahead of it, so a clip of a second or two
   /// can't pass when it has barely begun.
-  bool get _backendReachedEnd {
+  Duration? get _backendEndPosition {
     final backend = _backend;
-    if (backend == null || backend.duration <= Duration.zero) return false;
-    final remaining = backend.duration - backend.position;
-    return remaining <= const Duration(seconds: 1) &&
-        backend.position > remaining;
+    if (backend == null) return null;
+    final duration = backend.duration;
+    if (duration <= Duration.zero) return null;
+    final position = backend.position;
+    final remaining = duration - position;
+    return remaining <= const Duration(seconds: 1) && position > remaining
+        ? _mediaPosition(position)
+        : null;
   }
 
   /// Which branch of [_onTrackCompleted] ran, and the state it decided on.
@@ -3083,13 +3131,55 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
+  // A preview names its exact successor. A video repeat without a preview
+  // owns only the outgoing occurrence and mode. Both yield to a later seek
+  // or pause, even while the backend is stopping. The source generation is
+  // checked separately because starting the advance changes it.
+  bool Function()? _completionGuard({Object? expectedSuccessor}) {
+    final mode = queueService.repeatMode;
+    if (expectedSuccessor == null &&
+        (mode == RepeatMode.none ||
+            _isAudioLikeItem(queueService.currentItem))) {
+      return null;
+    }
+    final origin = queueService.currentOccurrenceIdentity;
+    final seek = _seekCount;
+    final pause = _pauseCommandRevision;
+    return () {
+      if (seek != _seekCount ||
+          pause != _pauseCommandRevision ||
+          origin == null ||
+          !identical(origin, queueService.currentOccurrenceIdentity)) {
+        return false;
+      }
+      if (expectedSuccessor == null) return queueService.repeatMode == mode;
+      return queueService.repeatMode != RepeatMode.repeatOne &&
+          identical(
+            expectedSuccessor,
+            queueService.occurrenceIdentityAt(queueService.currentIndex + 1),
+          );
+    };
+  }
+
   Future<void> _autoNext() async {
+    final outgoingIntent = _viewerIntentGeneration;
+    final current = _completionGuard();
     if (await _maybeIntercept(TransportAction.next)) return;
+    if (outgoingIntent != _viewerIntentGeneration || current?.call() == false) {
+      return;
+    }
     _beginNewPlaybackSource('the queue advanced to another item');
+    final intent = _viewerIntentGeneration;
+    final unattended = _isStillWatchingEpisode(queueService.currentItem);
     _requestReplacement(_queuedNextItem);
     _forgetMediaSource();
+    await _stopAndReportCurrent(skipQueueChange: true);
+    if (intent != _viewerIntentGeneration) return;
+    if (current?.call() == false) {
+      if (!_endingByServer) _notifySessionEnded();
+      return;
+    }
     if (_isOfflinePlayback) {
-      await _stopAndReportCurrent(skipQueueChange: true);
       final hadNext = queueService.next();
       if (hadNext) {
         final item = queueService.currentItem as String?;
@@ -3101,21 +3191,26 @@ class PlaybackManager implements AudioOwnable {
       }
       return;
     }
-    await _stopAndReportCurrent(skipQueueChange: true);
     _resetBackendSelectionLock();
     final hadNext = queueService.next();
     if (hadNext) {
-      await _playCurrentItem();
+      await _playCurrentItem(unattendedIntent: unattended ? intent : null);
       return;
     }
 
-    final advancedToNextSeason = await _tryAutoAdvanceToNextSeason();
-    if (!advancedToNextSeason) {
+    final advancedToNextSeason = await _tryAutoAdvanceToNextSeason(
+      intent,
+      unattended: unattended,
+    );
+    if (!advancedToNextSeason && intent == _viewerIntentGeneration) {
       _notifySessionEnded();
     }
   }
 
-  Future<bool> _tryAutoAdvanceToNextSeason() async {
+  Future<bool> _tryAutoAdvanceToNextSeason(
+    int intent, {
+    required bool unattended,
+  }) async {
     final provider = _nextSeasonItemsProvider;
     if (provider == null) return false;
     if (_isOfflinePlayback) return false;
@@ -3140,11 +3235,13 @@ class PlaybackManager implements AudioOwnable {
       return false;
     }
 
-    if (nextSeasonItems.isEmpty) return false;
+    if (intent != _viewerIntentGeneration || nextSeasonItems.isEmpty) {
+      return false;
+    }
 
     queueService.addItems(nextSeasonItems);
     if (!queueService.next()) return false;
-    await _playCurrentItem();
+    await _playCurrentItem(unattendedIntent: unattended ? intent : null);
     return true;
   }
 
@@ -3208,6 +3305,7 @@ class PlaybackManager implements AudioOwnable {
     bool stopCurrentAsFinished = false,
   }) async {
     _beginNewPlaybackSource('the viewer tuned somewhere else');
+    final intent = _viewerIntentGeneration;
     _viewerPaused = !autoPlay;
     _clearPendingItemOverrides();
     _vetoedAudioCodecs.clear();
@@ -3253,6 +3351,7 @@ class PlaybackManager implements AudioOwnable {
       ),
     );
     await _stopAndReportCurrent(finished: stopCurrentAsFinished);
+    if (intent != _viewerIntentGeneration) return;
     _secondarySubtitleStreamIndex = null;
     _secondarySubtitleDelaySeconds = 0;
     _resetBackendSelectionLock();
@@ -3341,6 +3440,16 @@ class PlaybackManager implements AudioOwnable {
     return false;
   }
 
+  bool _isStillWatchingEpisode(dynamic item) {
+    if (item == null || _isPreroll(item)) return false;
+    try {
+      final raw = item is Map ? item : item.rawData;
+      return raw is Map && raw['Type'] == 'Episode';
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Whether a queue item is a live TV channel.
   bool _isLiveTvItem(dynamic item) => MediaStreamResolver.isLiveTvItem(item);
 
@@ -3375,6 +3484,7 @@ class PlaybackManager implements AudioOwnable {
     // made while a re-resolve is still running would otherwise read that
     // re-resolve's teardown as its own.
     bool reopening = false,
+    int? unattendedIntent,
   }) async {
     _deferredStartPosition = Duration.zero;
     _deferPlaybackToExternalPlayer = false;
@@ -3804,6 +3914,7 @@ class PlaybackManager implements AudioOwnable {
             replanFrom: resolution,
             reopening: true,
             replanReason: ReplanReason.failure,
+            unattendedIntent: unattendedIntent,
           );
         } finally {
           _closeLiveStreamOnce(resolution);
@@ -3906,6 +4017,7 @@ class PlaybackManager implements AudioOwnable {
           withholdExternalPgs: pickedEmbeddedPgs,
           replanFrom: resolution,
           reopening: true,
+          unattendedIntent: unattendedIntent,
         );
         return;
       } finally {
@@ -4241,6 +4353,7 @@ class PlaybackManager implements AudioOwnable {
           replanFrom: resolution,
           reopening: true,
           replanReason: ReplanReason.failure,
+          unattendedIntent: unattendedIntent,
         );
         return;
       }
@@ -4371,6 +4484,11 @@ class PlaybackManager implements AudioOwnable {
         itemId: itemId,
         backend: _traceBackendName(_backend),
         playMethod: resolution.playMethod.name,
+        unattendedEpisodeTransition:
+            unattendedIntent == _viewerIntentGeneration &&
+            (autoPlayIntent?.call() ?? autoPlay) &&
+            !_currentItemIsLive &&
+            _isStillWatchingEpisode(item),
       ),
     );
     // `autoPlay` is the manager's own intent, so it decides arming here
@@ -4634,10 +4752,16 @@ class PlaybackManager implements AudioOwnable {
   }
 
   Future<void> resume() async {
+    final revision = ++_pauseCommandRevision;
+    final source = _viewerIntentGeneration;
     final pausedAt = _viewerPausedAt;
     _viewerPaused = false;
     _viewerPausedAt = null;
     if (await _maybeIntercept(TransportAction.resume)) return;
+    if (source != _viewerIntentGeneration ||
+        revision != _pauseCommandRevision) {
+      return;
+    }
     // A reconnect under way plays once it reopens; a stream that failed on a
     // lost connection is reopened where it was.
     if (_reconnecting) return;
@@ -4666,11 +4790,50 @@ class PlaybackManager implements AudioOwnable {
     await _backend?.resume();
   }
 
+  int _pauseCommandRevision = 0;
+  int get pauseCommandRevision => _pauseCommandRevision;
+
   Future<void> pause() async {
+    await _pause(forPrompt: false);
+  }
+
+  /// Reports whether this source was actually paused by Still Watching.
+  /// Intercepted or failed commands must not give the prompt a pause to undo.
+  Future<bool> pauseForPrompt() => _pause(forPrompt: true);
+
+  Future<bool> _pause({required bool forPrompt}) async {
+    final revision = ++_pauseCommandRevision;
+    final source = _viewerIntentGeneration;
+    final wasPaused = _viewerPaused;
+    final pausedAt = _viewerPausedAt;
+    bool ownsCommand() =>
+        source == _viewerIntentGeneration && revision == _pauseCommandRevision;
+    void restoreIntent() {
+      if (!forPrompt || !ownsCommand()) return;
+      _viewerPaused = wasPaused;
+      _viewerPausedAt = pausedAt;
+    }
+
     _viewerPaused = true;
     _viewerPausedAt = clock();
-    if (await _maybeIntercept(TransportAction.pause)) return;
-    await _backend?.pause();
+    try {
+      if (await _maybeIntercept(TransportAction.pause)) {
+        restoreIntent();
+        return false;
+      }
+      if (!ownsCommand()) return false;
+      final backend = _backend;
+      if (backend == null && forPrompt) {
+        restoreIntent();
+        return false;
+      }
+      await backend?.pause();
+      return ownsCommand();
+    } catch (_) {
+      if (!forPrompt) rethrow;
+      restoreIntent();
+      return false;
+    }
   }
 
   Future<bool> _waitForMediaReady({
@@ -4729,7 +4892,7 @@ class PlaybackManager implements AudioOwnable {
     if (userInitiated && await _maybeIntercept(TransportAction.stop)) return;
     _abandonLiveRecovery('the viewer stopped playback');
     _viewerPaused = false;
-    await _stopAndReportCurrent();
+    await _stopAndReportCurrent(clearQueueOnJoin: true);
   }
 
   /// Stops like `stop(userInitiated: false)`, but reports the stop at the end
@@ -4739,7 +4902,7 @@ class PlaybackManager implements AudioOwnable {
   Future<void> stopAsFinished() async {
     _abandonLiveRecovery('the viewer stopped playback');
     _viewerPaused = false;
-    await _stopAndReportCurrent(finished: true);
+    await _stopAndReportCurrent(finished: true, clearQueueOnJoin: true);
   }
 
   /// Ends the server/backend ownership of a backgrounded video while keeping
@@ -4763,8 +4926,8 @@ class PlaybackManager implements AudioOwnable {
 
   Future<void> seekTo(Duration position) async {
     _noteSeek(position);
-    if (await _maybeIntercept(TransportAction.seek, position: position)) return;
     _heldAutoNextCompletion = null;
+    if (await _maybeIntercept(TransportAction.seek, position: position)) return;
     _lastKnownPosition = position;
     // While one is being served the stream is being replaced, so a new seek
     // only moves its target.
@@ -4862,7 +5025,9 @@ class PlaybackManager implements AudioOwnable {
   /// Next and the media session's next action want, since both mean the next
   /// item however far into this one the position is.
   Future<void> nextInQueue() async {
+    final intent = _viewerIntentGeneration;
     if (await _maybeIntercept(TransportAction.next)) return;
+    if (intent != _viewerIntentGeneration) return;
     await _advanceQueue();
   }
 
@@ -4873,33 +5038,28 @@ class PlaybackManager implements AudioOwnable {
   ///
   /// A Next Up card may supply [expectedSuccessor] to constrain the local
   /// advance to the exact, non-wrapping occurrence it displayed.
-  Future<void> nextInQueueAsFinished({Object? expectedSuccessor}) async {
-    final origin = queueService.currentOccurrenceIdentity;
+  Future<void> nextInQueueAsFinished({
+    Object? expectedSuccessor,
+    bool unattended = false,
+  }) async {
     final intent = _viewerIntentGeneration;
-    bool matchesPreview() =>
-        origin != null &&
-        identical(origin, queueService.currentOccurrenceIdentity) &&
-        queueService.repeatMode != RepeatMode.repeatOne &&
-        identical(
-          expectedSuccessor,
-          queueService.occurrenceIdentityAt(queueService.currentIndex + 1),
-        );
-
-    if (expectedSuccessor != null && !matchesPreview()) return;
+    final current = _completionGuard(expectedSuccessor: expectedSuccessor);
+    if (current?.call() == false) return;
     if (await _maybeIntercept(TransportAction.nextAsFinished)) return;
-    if (expectedSuccessor != null &&
-        (intent != _viewerIntentGeneration || !matchesPreview())) {
-      return;
-    }
+    if (intent != _viewerIntentGeneration || current?.call() == false) return;
     await _advanceQueue(
       finished: true,
-      stillHasSuccessor: expectedSuccessor == null ? null : matchesPreview,
+      unattended: unattended,
+      stillCurrent: current,
+      previewed: expectedSuccessor != null,
     );
   }
 
   Future<void> _advanceQueue({
     bool finished = false,
-    bool Function()? stillHasSuccessor,
+    bool unattended = false,
+    bool Function()? stillCurrent,
+    bool previewed = false,
   }) async {
     // A finished item under repeat one is followed by itself, even as the last
     // entry. Replay it here: AetherEngine parks a seek to the end as paused and
@@ -4920,10 +5080,13 @@ class PlaybackManager implements AudioOwnable {
     if (_isManualNexting || _isAutoNexting) return;
     _beginNewPlaybackSource('the viewer advanced the queue');
     final intent = _viewerIntentGeneration;
+    final unattendedIntent =
+        unattended && _isStillWatchingEpisode(queueService.currentItem)
+        ? intent
+        : null;
     bool ownsSuccessor() =>
-        intent == _viewerIntentGeneration &&
-        (stillHasSuccessor?.call() ?? false);
-    if (stillHasSuccessor == null) {
+        intent == _viewerIntentGeneration && (stillCurrent?.call() ?? false);
+    if (!previewed) {
       _requestReplacement(_queuedNextItem);
     } else {
       _pendingQueueReplacement = ownsSuccessor;
@@ -4932,21 +5095,21 @@ class PlaybackManager implements AudioOwnable {
     _forgetMediaSource();
     try {
       await _stopAndReportCurrent(skipQueueChange: true, finished: finished);
-      if (stillHasSuccessor != null) {
-        if (intent != _viewerIntentGeneration) return;
-        if (!stillHasSuccessor()) {
-          // This request stopped playback but can no longer play the previewed
-          // item. Close the stopped session unless server teardown owns it.
+      if (intent != _viewerIntentGeneration) return;
+      if (stillCurrent != null) {
+        // Retire the outgoing hold without replaying it into the next source.
+        discardAutoNextSuppression();
+        if (!stillCurrent()) {
           if (!_endingByServer) _notifySessionEnded();
           return;
         }
-        _replacementRequests++;
+        if (previewed) _replacementRequests++;
       }
       _resetBackendSelectionLock();
       final hadNext = queueService.next();
       _clearPendingQueueReplacement(ownsSuccessor);
       if (hadNext) {
-        await _playCurrentItem();
+        await _playCurrentItem(unattendedIntent: unattendedIntent);
       }
     } finally {
       _clearPendingQueueReplacement(ownsSuccessor);
@@ -4993,10 +5156,19 @@ class PlaybackManager implements AudioOwnable {
     _forgetMediaSource();
     _pendingQueueReplacement = isReplacement;
     try {
-      await _stopAndReportCurrent(skipQueueChange: true);
-      if (intent != _viewerIntentGeneration) return;
+      final stop = _stopAndReportCurrent(skipQueueChange: true);
+      final stoppingToken = _playbackSessionToken;
+      await stop;
+      // A server-ended stop may already have closed and released the queue.
+      if (intent != _viewerIntentGeneration ||
+          stoppingToken != _playbackSessionToken) {
+        return;
+      }
       final selectedIndex = queueService.indexOfOccurrence(occurrence);
-      if (selectedIndex < 0) return;
+      if (selectedIndex < 0) {
+        if (!_endingByServer) _notifySessionEnded();
+        return;
+      }
       if (!identical(occurrence, queueService.currentOccurrenceIdentity)) {
         _replacementRequests++;
       }
@@ -6128,6 +6300,7 @@ class PlaybackManager implements AudioOwnable {
     Future<void> Function(String url)? onAutoNext,
   }) async {
     _beginNewPlaybackSource('the viewer started an offline source');
+    final intent = _viewerIntentGeneration;
     _replacementRequests++;
     _deferredStartPosition = Duration.zero;
     _deferPlaybackToExternalPlayer = false;
@@ -6149,6 +6322,7 @@ class PlaybackManager implements AudioOwnable {
     _itemEpoch++;
     _endReconnect();
     await _stopAndReportCurrent();
+    if (intent != _viewerIntentGeneration) return;
     _resetBackendSelectionLock();
     _isOfflinePlayback = true;
     _onOfflineStop = onStop;
@@ -6218,12 +6392,44 @@ class PlaybackManager implements AudioOwnable {
     bool releaseServerResources = false,
     bool preserveSubtitleDelay = false,
     bool finished = false,
+    bool clearQueueOnJoin = false,
   }) async {
     final existingStop = _stopInFlight;
     if (existingStop != null) {
-      await existingStop;
-      if (!preserveSubtitleDelay) _resetSubtitleDelaySession();
-      return false;
+      final intent = _viewerIntentGeneration;
+      if (!clearQueueOnJoin) {
+        await existingStop;
+        if (intent == _viewerIntentGeneration && !preserveSubtitleDelay) {
+          _resetSubtitleDelaySession();
+        }
+        return false;
+      }
+      // An explicit Stop can join a queue-preserving teardown. Extend the
+      // existing pending stop so replacement playback waits for offline cleanup.
+      final session = _playbackSessionToken;
+      bool ownsStop() =>
+          intent == _viewerIntentGeneration && session == _playbackSessionToken;
+      Object? cleanupError;
+      StackTrace? cleanupStack;
+      final stopped = await _trackStop(() async {
+        await existingStop;
+        if (!ownsStop()) return false;
+        if (!preserveSubtitleDelay) _resetSubtitleDelaySession();
+        try {
+          if (_isOfflinePlayback) await _retireOfflinePlayback();
+        } catch (error, stack) {
+          // Report a failed cleanup to this Stop, not to a replacement start
+          // waiting for the protected teardown to settle.
+          cleanupError = error;
+          cleanupStack = stack;
+        } finally {
+          if (ownsStop()) _releaseQueue();
+        }
+        return false;
+      }());
+      final error = cleanupError;
+      if (error != null) Error.throwWithStackTrace(error, cleanupStack!);
+      return stopped;
     }
 
     final stopFuture = (() async {
@@ -6248,7 +6454,7 @@ class PlaybackManager implements AudioOwnable {
       _deferredStartPosition = Duration.zero;
       _deferPlaybackToExternalPlayer = false;
       _endLiveStallWatch();
-      _playbackSessionToken++;
+      final stoppingToken = ++_playbackSessionToken;
       _stopProgressTimer();
       final backend = _backend;
       if (_hasNoActivePlayback(backend)) {
@@ -6265,7 +6471,8 @@ class PlaybackManager implements AudioOwnable {
           _onOfflineStop = null;
           _onOfflineAutoNext = null;
         }
-        await _backend?.stop();
+        await backend?.stop();
+        if (stoppingToken != _playbackSessionToken) return false;
         _playbackStartTime = null;
         _waitingForMedia = false;
         if (!skipQueueChange) {
@@ -6330,7 +6537,8 @@ class PlaybackManager implements AudioOwnable {
       _lastPlaybackItem = null;
       _lastPlaybackResolution = null;
       if (finishedItem != null) notifyFinishedItemStop(finishedItem);
-      await _backend?.stop();
+      await backend?.stop();
+      if (stoppingToken != _playbackSessionToken) return false;
       _playbackStartTime = null;
       _waitingForMedia = false;
       if (!skipQueueChange) {
@@ -6339,6 +6547,18 @@ class PlaybackManager implements AudioOwnable {
       return true;
     })();
 
+    return _trackStop(stopFuture);
+  }
+
+  Future<void> _retireOfflinePlayback() async {
+    final onStop = _onOfflineStop;
+    _onOfflineStop = null;
+    _onOfflineAutoNext = null;
+    _isOfflinePlayback = false;
+    await onStop?.call();
+  }
+
+  Future<bool> _trackStop(Future<bool> stopFuture) async {
     _stopInFlight = stopFuture;
     try {
       return await stopFuture;
@@ -6556,6 +6776,9 @@ class PlaybackBringupState {
   final String? playMethod;
   final String? error;
 
+  /// True only for the ready state of an owned automatic episode transition.
+  final bool unattendedEpisodeTransition;
+
   const PlaybackBringupState({
     required this.phase,
     this.sessionToken,
@@ -6563,6 +6786,7 @@ class PlaybackBringupState {
     this.backend,
     this.playMethod,
     this.error,
+    this.unattendedEpisodeTransition = false,
   });
 
   const PlaybackBringupState.idle()
@@ -6571,7 +6795,8 @@ class PlaybackBringupState {
       itemId = null,
       backend = null,
       playMethod = null,
-      error = null;
+      error = null,
+      unattendedEpisodeTransition = false;
 }
 
 /// Progress of a bounded live recovery in flight, for a screen to show a
