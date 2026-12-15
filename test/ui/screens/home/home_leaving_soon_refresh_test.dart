@@ -50,6 +50,7 @@ void main() {
   late _MockClient client;
   late _MockSync sync;
   late HomeViewModel model;
+  late UserPreferences prefs;
 
   // What the plugin says about Leaving Soon, and what the row read answers.
   var supported = true;
@@ -62,10 +63,14 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final store = PreferenceStore();
     await store.init();
-    final prefs = UserPreferences(store);
+    prefs = UserPreferences(store);
     await prefs.setHomeSectionsConfig([
       for (final config in HomeSectionConfig.defaults())
-        config.copyWith(enabled: config.type == HomeSectionType.nextUp),
+        config.copyWith(
+          enabled:
+              config.type == HomeSectionType.nextUp ||
+              config.type == HomeSectionType.leavingSoon,
+        ),
     ]);
     await prefs.set(
       UserPreferences.lastExternalRowsRefreshTime,
@@ -213,6 +218,25 @@ void main() {
     supported = false;
     await model.load(preserveExisting: true, newSectionsOnly: true);
     expect(leavingSoonIds(), isNull);
+  });
+
+  test('leaving soon is a section on by default', () {
+    final section = HomeSectionConfig.defaults().firstWhere(
+      (c) => c.type == HomeSectionType.leavingSoon,
+    );
+    expect(section.enabled, isTrue);
+  });
+
+  test('a user who hides the section gets no row and no request', () async {
+    await prefs.setHomeSectionsConfig([
+      for (final config in HomeSectionConfig.defaults())
+        config.copyWith(enabled: config.type == HomeSectionType.nextUp),
+    ]);
+
+    await model.load();
+    await model.refreshResumeAndNextUp();
+    expect(leavingSoonIds(), isNull);
+    verifyNever(() => sync.fetchLeavingSoonRow(client));
   });
 
   test('a return refresh overtaken by a full load does not undo it', () async {

@@ -450,7 +450,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
               ),
             ]
           : activeConfigs;
-      final configs = _withLeavingSoon(baseConfigs);
+      final configs = _withoutLeavingSoonWhenOff(baseConfigs);
       _otherServerRows = await _findOtherServerRows(configs);
       _otherSavedServers = otherSavedServerAddresses(_serverId);
       final showFavoritesRows = _prefs.get(
@@ -642,7 +642,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
             sectionRows = const <HomeRow>[];
           }
         }
-        final currentConfigs = _withLeavingSoon(
+        final currentConfigs = _withoutLeavingSoonWhenOff(
           _prefs.activeHomeSectionConfigs,
         );
         final isStillActive = currentConfigs.any((c) => c.stableId == cfg.stableId);
@@ -1098,32 +1098,32 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     ]);
   }
 
-  /// Whether Home shows Leaving Soon at all: the server's admin turned it on
-  /// and Kids Mode is off.
-  bool get _leavingSoonOn =>
-      !_prefs.get(UserPreferences.kidsModeEnabled) &&
+  static bool _isLeavingSoon(HomeSectionConfig c) =>
+      c.isBuiltin && c.type == HomeSectionType.leavingSoon;
+
+  /// Whether the server's admin turned Leaving Soon on.
+  bool get _leavingSoonSupported =>
       GetIt.instance.isRegistered<PluginSyncService>() &&
       GetIt.instance<PluginSyncService>().externalRowAvailable(
             HomeSectionType.leavingSoon,
           ) ==
           true;
 
-  /// [configs] with the Leaving Soon section in its place in the layout. It
-  /// has no switch: the server's admin turns it on, and Home leaves the row
-  /// out while the server says it's off or nothing is leaving. Kids Mode keeps
-  /// it off like every row outside its allow list.
-  List<HomeSectionConfig> _withLeavingSoon(List<HomeSectionConfig> configs) {
-    if (!_leavingSoonOn) return configs;
-    bool isLeavingSoon(HomeSectionConfig c) =>
-        c.isBuiltin && c.type == HomeSectionType.leavingSoon;
-    if (configs.any(isLeavingSoon)) return configs;
-    final saved =
-        _prefs.homeSectionsConfig.firstWhereOrNull(isLeavingSoon) ??
-        HomeSectionConfig.defaults().firstWhere(isLeavingSoon);
-    final section = saved.copyWith(enabled: true);
-    final at = configs.indexWhere((c) => c.order > section.order);
-    return [...configs]..insert(at < 0 ? configs.length : at, section);
-  }
+  /// Whether Home shows Leaving Soon: the server's admin turned it on and the
+  /// user's Home sections have it on. Kids Mode leaves it out of those, like
+  /// every row outside its allow list.
+  bool get _leavingSoonOn =>
+      _leavingSoonSupported &&
+      _prefs.activeHomeSectionConfigs.any(_isLeavingSoon);
+
+  /// [configs] without the Leaving Soon section while the server has the
+  /// feature off. It is a normal section otherwise, on by default, that users
+  /// can move or hide.
+  List<HomeSectionConfig> _withoutLeavingSoonWhenOff(
+    List<HomeSectionConfig> configs,
+  ) => _leavingSoonSupported
+      ? configs
+      : configs.where((c) => !_isLeavingSoon(c)).toList();
 
   /// Counts Leaving Soon refreshes, so an older read that lands after a newer
   /// one can't put a kept title back on the row.

@@ -669,9 +669,6 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
             (!showSeerrRows ||
                 !section.enabled ||
                 _unshownSeerrSliderIds.contains(section.stableId)));
-    // The server's admin turns Leaving Soon on for everyone, so there is no
-    // switch for it here.
-    final hiddenByAdmin = section.type == HomeSectionType.leavingSoon;
     final hiddenByExternal =
         GetIt.instance<PluginSyncService>().externalRowAvailable(
           section.type,
@@ -716,7 +713,6 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
         hiddenByStudios ||
         hiddenByLiveTv ||
         hiddenBySeerr ||
-        hiddenByAdmin ||
         hiddenByExternal ||
         hiddenByAudio ||
         hiddenBySinceYouWatched ||

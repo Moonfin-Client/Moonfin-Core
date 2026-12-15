@@ -406,11 +406,11 @@ class HomeSectionConfig {
       enabled: false,
       order: 48,
     ),
-    // Not the viewer's to switch: Home shows it whenever the server's admin
-    // turned it on, at this place in the layout.
+    // On by default, but Home only shows it while the server's admin has
+    // Leaving Soon turned on. Users can move or hide it like any other row.
     HomeSectionConfig(
       type: HomeSectionType.leavingSoon,
-      enabled: false,
+      enabled: true,
       order: 49,
     ),
   ];
