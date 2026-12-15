@@ -3383,7 +3383,7 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInButton": "Näytä Kirjastot Työkalupalkissa",
+    "showLibrariesInButton": "Näytä kirjastot painike",
     "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
@@ -21585,5 +21585,14 @@
     "contextMenuGoToSeason": "Siirry kauteen",
     "@contextMenuGoToSeason": {
         "description": "Context menu action to navigate to the season of an episode"
+    },
+    "detailScreenStyleTreeDescription": "Käytetään musiikin, kirjojen ja soittolistojen kuunteluun, kun {themeName}:n ulkoasu on käytössä",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
     }
 }
