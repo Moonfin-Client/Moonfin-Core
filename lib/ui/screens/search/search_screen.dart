@@ -27,6 +27,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../preference/seerr_preferences.dart';
 import '../../navigation/destinations.dart';
 import '../../navigation/route_lifecycle_observer.dart';
+import '../../../util/device_hinge.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/game_library.dart';
@@ -993,7 +994,14 @@ class _SearchScreenState extends State<SearchScreen>
             children: [
               const SizedBox(height: 30),
               if (topbar || !PlatformDetection.isTV)
-                const SizedBox(height: 50),
+                SizedBox(
+                  height:
+                      !topbar &&
+                          (DeviceHinge.verticalBarSlot(context) != null ||
+                              DeviceHinge.topBarSlot(context) != null)
+                      ? 0
+                      : 50,
+                ),
               Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
