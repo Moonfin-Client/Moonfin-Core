@@ -436,8 +436,10 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] value in
                 // A reload after a background return reads 0 while it opens.
-                // Keep the saved position until the reload has finished.
-                guard let self, self.foregroundRestore == nil else { return }
+                // Keep the saved position until the reload has finished, but
+                // not past a newer load that took over from it.
+                guard let self, self.foregroundRestore?.generation != self.loadGeneration
+                else { return }
                 if value != self.currentTime {
                     self.lastClockAdvanceAt = CACurrentMediaTime()
                 }
