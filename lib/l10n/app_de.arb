@@ -3329,8 +3329,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Bibliotheken in der Symbolleiste anzeigen",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Bibliotheken in der Symbolleiste anzeigen",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Navigationsleisten-Transparenz",
