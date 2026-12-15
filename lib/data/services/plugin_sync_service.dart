@@ -2485,7 +2485,9 @@ class PluginSyncService extends ChangeNotifier {
   /// defaults to on. The preferences stay untouched because the profile's own
   /// synced fields already set them, and writing false would push that back.
   /// The seasonal row is the exception: a layout that leaves it out still
-  /// travels with its synced toggle, so the toggle decides.
+  /// travels with its synced toggle, so the toggle decides. Leaving Soon keeps
+  /// its local state, since apps from before it drop it from the layouts they
+  /// save.
   int _appendDisabledBuiltinSections(
     List<HomeSectionConfig> sections,
     int order,
@@ -2498,7 +2500,11 @@ class PluginSyncService extends ChangeNotifier {
       final enabled = (type == prefs.HomeSectionType.seasonal &&
               _prefs.get(UserPreferences.seasonalRowEnabled)) ||
           (type == prefs.HomeSectionType.mdblistWatchingNow &&
-              _prefs.get(UserPreferences.mdblistWatchingNowEnabled));
+              _prefs.get(UserPreferences.mdblistWatchingNowEnabled)) ||
+          (type == prefs.HomeSectionType.leavingSoon &&
+              _prefs.homeSectionsConfig.any(
+                (c) => c.isBuiltin && c.type == type && c.enabled,
+              ));
       sections.add(
         HomeSectionConfig(type: type, enabled: enabled, order: order++),
       );
