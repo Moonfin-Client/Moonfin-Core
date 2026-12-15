@@ -27,6 +27,7 @@ import '../../../../playback/subtitle_style.dart';
 import '../../../../playback/subtitle_view_config.dart';
 import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
+import '../../../../util/device_hinge.dart';
 import '../../../../util/device_performance.dart';
 import '../../../../util/game_library.dart' show isGameLibrary;
 import '../../../../util/platform_detection.dart';
@@ -122,7 +123,7 @@ Widget _onCanvas(BuildContext context, Widget screen) => MediaQuery(
     viewPadding: EdgeInsets.zero,
     viewInsets: EdgeInsets.zero,
   ),
-  child: screen,
+  child: NoVerticalBar(child: screen),
 );
 
 /// [scene] with its text at the UI scale a picker is trying. The app scales
