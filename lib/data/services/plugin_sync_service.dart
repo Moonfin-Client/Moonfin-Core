@@ -1800,18 +1800,7 @@ class PluginSyncService extends ChangeNotifier {
         options: Options(headers: ep.headers),
       );
       final data = response.data;
-      if (data is Map<String, dynamic>) {
-        if (client.serverType != ServerType.plex) return data;
-        // Moonbase for Plex answers with Plex's own metadata.
-        return {
-          ...data,
-          'items': [
-            for (final raw
-                in (data['items'] as List? ?? const []).whereType<Map>())
-              plexItemToJellyfin(raw.cast<String, dynamic>()),
-          ],
-        };
-      }
+      if (data is Map<String, dynamic>) return data;
     } catch (e) {
       debugPrint('[PluginSyncService] fetchLeavingSoonRow failed: $e');
     }
