@@ -3329,8 +3329,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Mostra Librerie nella Barra Strumenti",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Mostra Librerie nella Barra Strumenti",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Opacità Barra Navigazione",
