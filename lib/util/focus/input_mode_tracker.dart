@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -46,6 +48,7 @@ class InputModeTracker extends StatefulWidget {
 
   /// The last event of each mouse, to take it off the mouse tracker.
   static final Map<int, PointerEvent> _mice = {};
+  static final Set<int> _removedMice = {};
   static bool _watchingMice = false;
 
   /// Starts recording mice. Called from main as soon as the binding exists,
@@ -61,7 +64,22 @@ class InputModeTracker extends StatefulWidget {
     if (event.kind != PointerDeviceKind.mouse) return;
     if (event is PointerRemovedEvent) {
       _mice.remove(event.device);
+    } else if (event is PointerScrollEvent &&
+        _removedMice.remove(event.device)) {
+      // A scroll never reaches the mouse tracker, so a wheel turn on a parked
+      // cursor would leave it dead. Re-add it like a real move would.
+      scheduleMicrotask(() {
+        GestureBinding.instance.handlePointerEvent(
+          PointerAddedEvent(
+            viewId: event.viewId,
+            kind: event.kind,
+            device: event.device,
+            position: event.position,
+          ),
+        );
+      });
     } else {
+      _removedMice.remove(event.device);
       _mice[event.device] = event;
     }
   }
@@ -108,6 +126,7 @@ class _InputModeTrackerState extends State<InputModeTracker> {
   void _removeMice() {
     final mice = InputModeTracker._mice.values.toList();
     InputModeTracker._mice.clear();
+    InputModeTracker._removedMice.addAll(mice.map((mouse) => mouse.device));
     for (final mouse in mice) {
       GestureBinding.instance.handlePointerEvent(
         PointerRemovedEvent(
