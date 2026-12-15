@@ -3329,8 +3329,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Visa bibliotek i verktygsfältet",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Visa bibliotek i verktygsfältet",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Navigeringsfältets opacitet",
