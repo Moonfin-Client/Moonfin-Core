@@ -833,9 +833,10 @@ class ItemDetailViewModel extends ChangeNotifier {
   LeavingSoonStatus? _leavingSoon;
 
   /// Null while Leaving Soon isn't allowed: in Kids Mode, or while the server
-  /// says the feature is off. Home leaves the row out then, so the label and
-  /// the Keep button go with it. The page redraws when either changes; turning
-  /// it back on shows again once the page is reopened.
+  /// says both the countdown and deletion requests are off. Home leaves the
+  /// row out then, so the label and the Keep button go with it. The page
+  /// redraws when either changes; turning it back on shows again once the page
+  /// is reopened.
   LeavingSoonStatus? get leavingSoon {
     final status = _leavingSoon;
     if (status == null) return null;
@@ -846,10 +847,14 @@ class ItemDetailViewModel extends ChangeNotifier {
       GetIt.instance.isRegistered<UserPreferences>() &&
       GetIt.instance<UserPreferences>().get(UserPreferences.kidsModeEnabled);
 
-  bool get _leavingSoonAllowed =>
-      !_kidsModeOn &&
-      GetIt.instance.isRegistered<PluginSyncService>() &&
-      GetIt.instance<PluginSyncService>().leavingSoonSupported;
+  bool get _leavingSoonAllowed {
+    if (_kidsModeOn || !GetIt.instance.isRegistered<PluginSyncService>()) {
+      return false;
+    }
+    // Deletion requests can be on while the Leaving Soon row is off.
+    final sync = GetIt.instance<PluginSyncService>();
+    return sync.leavingSoonSupported || sync.leavingSoonRequestsSupported;
+  }
 
   bool _leavingSoonActionInFlight = false;
 
@@ -915,7 +920,13 @@ class ItemDetailViewModel extends ChangeNotifier {
       if (result.success) {
         _leavingSoon = status.kept();
         notifyListeners();
+      } else if (result.statusCode == 404) {
+        // Not leaving any more, so there is no countdown left to show, even
+        // if asking again fails. A deletion request stands on its own.
+        _leavingSoon = status.kept();
+        notifyListeners();
       } else if (result.staleStatus) {
+        // 403: still leaving, but not this user's to keep.
         _leavingSoon = status.notKeepable();
         notifyListeners();
         unawaited(_loadLeavingSoon());
@@ -935,7 +946,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     String reason,
   ) async {
     final item = _item;
-    final status = _leavingSoon;
+    final status = leavingSoon;
     if (item == null ||
         status == null ||
         !status.canRequestDelete ||
@@ -954,13 +965,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       if (result.success) {
         _leavingSoon = status.requested(result.state);
         notifyListeners();
-      } else if (result.statusCode == 404) {
-        // Not leaving any more, so there is no countdown left to show, even
-        // if asking again fails.
-        _leavingSoon = const LeavingSoonStatus();
-        notifyListeners();
       } else if (result.staleStatus) {
-        // 403: still leaving, but not this user's to keep.
         _leavingSoon = LeavingSoonStatus(
           leaving: status.leaving,
           leavingAt: status.leavingAt,

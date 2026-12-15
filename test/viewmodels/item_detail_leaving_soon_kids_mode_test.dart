@@ -75,6 +75,7 @@ void main() {
     pluginSync = _PluginSyncService();
     when(() => pluginSync.seerrAvailable).thenReturn(false);
     when(() => pluginSync.leavingSoonSupported).thenAnswer((_) => supported);
+    when(() => pluginSync.leavingSoonRequestsSupported).thenReturn(false);
     when(() => pluginSync.addListener(any())).thenAnswer((invocation) {
       syncListeners.add(invocation.positionalArguments.first as VoidCallback);
     });
@@ -176,6 +177,22 @@ void main() {
     await viewModel.load();
     await pumpEventQueue();
     expect(readCount, 0);
+    expect(viewModel.leavingSoon, isNull);
+  });
+
+  test('deletion requests alone, with the row off, still show the status', () async {
+    supported = false;
+    when(() => pluginSync.leavingSoonRequestsSupported).thenReturn(true);
+    reads.add(Future.value(const LeavingSoonStatus(canRequestDelete: true)));
+    final viewModel = createViewModel();
+    await viewModel.load();
+    await pumpEventQueue();
+
+    expect(readCount, 1);
+    expect(viewModel.leavingSoon?.canRequestDelete, isTrue);
+    expect(viewModel.leavingSoon?.leaving, isFalse);
+
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
     expect(viewModel.leavingSoon, isNull);
   });
 
