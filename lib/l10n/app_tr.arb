@@ -3329,8 +3329,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Kitaplıkları Araç Çubuğunda Göster",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Kitaplıkları Araç Çubuğunda Göster",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Gezinti Çubuğunun Opaklığı",
