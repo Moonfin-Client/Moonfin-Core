@@ -214,6 +214,19 @@ void main() {
     expect(jsonDecode(cached.readAsStringSync())['someFutureField'], 'kept');
   });
 
+  test("the last server's cached themes register before sign-in", () async {
+    final dir = Directory.systemTemp.createTempSync('theme_cache_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    GetIt.instance.registerSingleton<StoragePathService>(_DirStorage(dir));
+    Directory('${dir.path}/srv1').createSync();
+    File('${dir.path}/srv1/cached_theme.json')
+        .writeAsStringSync(jsonEncode(_theme('cached_theme')));
+
+    await PluginSyncService.hydrateCachedThemesForStartup('srv1');
+
+    expect(ThemeRegistry.availableThemes, contains('cached_theme'));
+  });
+
   group('a missing theme never clears the choice', () {
     test('when the server no longer has it', () async {
       await pull({'customThemeId': 'gone_theme'});

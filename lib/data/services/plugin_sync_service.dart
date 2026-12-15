@@ -1816,7 +1816,24 @@ class PluginSyncService extends ChangeNotifier {
     }
   }
 
-  Future<List<ThemeSpec>> _loadCachedCustomThemes(
+  /// Registers the cached custom themes of [serverId] before the first frame,
+  /// so a server custom theme draws from launch instead of the built-in theme
+  /// until the sign-in sync reads the same cache. The sync replaces them with
+  /// the server's current list as before.
+  static Future<void> hydrateCachedThemesForStartup(String serverId) async {
+    final id = serverId.trim();
+    if (id.isEmpty) return;
+    try {
+      final baseDirectory = await GetIt.instance<StoragePathService>()
+          .getThemeCacheDir();
+      final specs = await _loadCachedCustomThemes(
+        Directory('${baseDirectory.path}/$id'),
+      );
+      if (specs.isNotEmpty) ThemeRegistry.replaceCustomThemes(specs);
+    } catch (_) {}
+  }
+
+  static Future<List<ThemeSpec>> _loadCachedCustomThemes(
     Directory cacheDirectory,
   ) async {
     final specs = <ThemeSpec>[];
