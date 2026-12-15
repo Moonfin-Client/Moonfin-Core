@@ -310,6 +310,9 @@ class _FrostedButtonFaceState extends State<_FrostedButtonFace> {
   }
 }
 
+/// Width of a phone action tile: its circle plus the label underneath.
+const double _kMobileActionTileWidth = 66;
+
 class _DetailActionButton extends StatefulWidget {
   final String label;
   final IconData? icon;
@@ -524,7 +527,7 @@ class _DetailActionButtonState extends State<_DetailActionButton>
     if (isMobile) {
       // Vertical tile: circular icon with its label always shown underneath.
       return SizedBox(
-        width: 66,
+        width: _kMobileActionTileWidth,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
