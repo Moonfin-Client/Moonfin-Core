@@ -575,6 +575,21 @@ enum UserSelectBehavior {
   currentUser,
 }
 
+/// How long the app has to be away (in the background, or under the
+/// screensaver) before coming back opens Who's watching? again.
+enum WhosWatchingTimeout {
+  off(0),
+  m15(15),
+  m30(30),
+  h1(60),
+  h2(120),
+  h4(240),
+  h8(480);
+
+  const WhosWatchingTimeout(this.minutes);
+  final int minutes;
+}
+
 enum HomeSectionType {
   mediaBar('mediabar'),
   latestMedia('latestmedia'),
