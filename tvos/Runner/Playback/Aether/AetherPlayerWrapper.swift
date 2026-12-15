@@ -435,7 +435,9 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         engine.clock.$currentTime
             .receive(on: DispatchQueue.main)
             .sink { [weak self] value in
-                guard let self else { return }
+                // A reload after a background return reads 0 while it opens.
+                // Keep the saved position until the reload has finished.
+                guard let self, self.foregroundRestore == nil else { return }
                 if value != self.currentTime {
                     self.lastClockAdvanceAt = CACurrentMediaTime()
                 }
