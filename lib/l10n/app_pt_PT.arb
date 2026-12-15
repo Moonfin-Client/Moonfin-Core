@@ -3658,8 +3658,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Mostrar bibliotecas na barra de ferramentas",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Mostrar bibliotecas na barra de ferramentas",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "showSeerrButton": "Mostrar botão Seerr",
