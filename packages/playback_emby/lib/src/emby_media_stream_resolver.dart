@@ -245,20 +245,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
   PlaybackMediaSource _selectBestSource(
     List<PlaybackMediaSource> sources, {
     String? preferredId,
-  }) {
-    if (preferredId != null) {
-      final preferred = sources.where((s) => s.id == preferredId).firstOrNull;
-      if (preferred != null) return preferred;
-    }
-    PlaybackMediaSource? directStream;
-    PlaybackMediaSource? transcode;
-    for (final s in sources) {
-      if (s.supportsDirectPlay) return s;
-      directStream ??= s.supportsDirectStream ? s : null;
-      transcode ??= s.supportsTranscoding ? s : null;
-    }
-    return directStream ?? transcode ?? sources.first;
-  }
+  }) => PlaybackMediaSource.selectBest(sources, preferredId: preferredId);
 
   (String, StreamPlayMethod) _resolveStreamUrl(
     String itemId,

@@ -133,6 +133,13 @@ class FeatureDetector {
   bool get skipsDisabledAv1Encoding =>
       _isJellyfin && _versionAtLeast(10, 9, ifUnknown: false);
 
+  /// Whether each version of a film keeps its own resume position, on an item
+  /// whose id is its media source id. Jellyfin does from 12.0. Older ones and
+  /// the other servers keep it on the item that was opened. An unknown version
+  /// counts as older, since guessing wrong hides Resume.
+  bool get keepsProgressPerVersion =>
+      _isJellyfin && _versionAtLeast(12, 0, ifUnknown: false);
+
   /// The 4K filter in the library picker. Emby's items query takes no 4K
   /// flag. Silo filters 4K by resolution.
   bool get supportsUhdFilter => !_isEmby;

@@ -143,7 +143,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   Timer? _pickTimer;
   MarqueeItemModels? _models;
   final _rowKeys = <String, GlobalKey<DetailActionButtonsState>>{};
-  final _sourceIds = <String, String?>{};
+
+  /// The version picked for [id], or the one its Resume belongs to.
+  String? _sourceOf(String id) => _models?.peek(id)?.pickedMediaSourceId;
 
   /// The strip's item last frame, to put focus back on Play when the strip
   /// changes under it.
@@ -608,7 +610,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           m,
           vm: vm,
           key: key,
-          sourceId: _sourceIds[id],
+          sourceId: _sourceOf(id),
           detached: true,
         ),
       ),
@@ -690,17 +692,14 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
             m,
             vm: vm,
             key: key,
-            sourceId: _sourceIds[item.id],
-            onSource: (source) {
-              setState(() => _sourceIds[item.id] = source);
-              unawaited(vm.load(mediaSourceId: source));
-            },
+            sourceId: _sourceOf(item.id),
+            onSource: (source) => unawaited(vm.load(mediaSourceId: source)),
             detached: true,
           ),
           mediaLine: (item) => MarqueeMediaLine(
             item: item,
             vm: vm,
-            selectedMediaSourceId: _sourceIds[item.id],
+            selectedMediaSourceId: _sourceOf(item.id),
             metrics: m,
             showResolution: sections.shows(DetailSection.versionBadge),
           ),
@@ -716,7 +715,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
                 m,
                 title: l10n.marqueeEpisodeDetails,
                 fileOnly: true,
-                sourceId: _sourceIds[item.id],
+                sourceId: _sourceOf(item.id),
               )?.child,
             ];
             return rows.isEmpty
@@ -1015,11 +1014,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
             m,
             vm: shownVm,
             key: _rowKeys.putIfAbsent(id, GlobalKey.new),
-            sourceId: _sourceIds[id],
-            onSource: (source) {
-              setState(() => _sourceIds[id] = source);
-              unawaited(shownVm.load(mediaSourceId: source));
-            },
+            sourceId: _sourceOf(id),
+            onSource: (source) =>
+                unawaited(shownVm.load(mediaSourceId: source)),
           ),
         ),
       );
@@ -1072,7 +1069,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       item: heroItem,
       vm: heroVm,
       selectedMediaSourceId: shown != null
-          ? _sourceIds[shown.id]
+          ? _sourceOf(shown.id)
           : widget.selectedMediaSourceId,
       prefs: widget.prefs,
       metrics: m,
@@ -1109,7 +1106,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
                   item: waiting ? shown : heroItem,
                   vm: waiting ? shownVm! : heroVm,
                   selectedMediaSourceId: shown != null
-                      ? _sourceIds[shown.id]
+                      ? _sourceOf(shown.id)
                       : widget.selectedMediaSourceId,
                   metrics: m,
                   showResolution: sections.shows(DetailSection.versionBadge),
@@ -2094,7 +2091,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
                     m,
                     title: l10n.marqueeEpisodeDetails,
                     fileOnly: true,
-                    sourceId: _sourceIds[shown.id],
+                    sourceId: _sourceOf(shown.id),
                   )?.child ??
                   const SizedBox.shrink(),
             ),
@@ -2125,7 +2122,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           vm,
           episode,
           start,
-          _sourceIds[episode.id],
+          _sourceOf(episode.id),
         ),
       ),
     ),
