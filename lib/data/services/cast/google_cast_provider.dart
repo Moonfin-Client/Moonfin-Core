@@ -427,14 +427,19 @@ class GoogleCastProvider
           cast.playWanted = false;
           // Paused or played while the new stream loaded, or while the
           // command that corrects it was on its way.
+          // A newer seek queued meanwhile loads with the latest choice.
           var playing = autoplay;
-          while (identical(_cast, cast) && cast.pauseWanted == playing) {
+          while (identical(_cast, cast) &&
+              cast.seekTarget == served &&
+              cast.pauseWanted == playing) {
             playing = !playing;
             try {
               playing
                   ? await _native.playGoogleCast()
                   : await _native.pauseGoogleCast();
-            } catch (_) {
+              cast.paused = !playing;
+            } catch (e) {
+              castDiag('play/pause after server seek failed', error: e);
               break;
             }
           }
@@ -487,7 +492,8 @@ class GoogleCastProvider
     if (cast != null && cast.seekRunning) {
       cast
         ..pauseWanted = false
-        ..playWanted = true;
+        ..playWanted = true
+        ..paused = false;
       return;
     }
     cast?.paused = false;
