@@ -834,8 +834,8 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   /// Null while Leaving Soon isn't allowed: in Kids Mode, or while the server
   /// says the feature is off. Home leaves the row out then, so the label and
-  /// the Keep button go with it, however the status got here and even when the
-  /// setting changes while this page is open.
+  /// the Keep button go with it. The page redraws when either changes; turning
+  /// it back on shows again once the page is reopened.
   LeavingSoonStatus? get leavingSoon {
     final status = _leavingSoon;
     if (status == null) return null;
@@ -851,48 +851,6 @@ class ItemDetailViewModel extends ChangeNotifier {
       GetIt.instance.isRegistered<PluginSyncService>() &&
       GetIt.instance<PluginSyncService>().leavingSoonSupported;
 
-  /// What [_leavingSoonAllowed] said last, so a change is told from the many
-  /// other things that notify the preferences and the plugin service.
-  bool _leavingSoonWasAllowed = false;
-  bool _watchingLeavingSoonInputs = false;
-
-  void _watchLeavingSoonInputs() {
-    if (_watchingLeavingSoonInputs) return;
-    _watchingLeavingSoonInputs = true;
-    _leavingSoonWasAllowed = _leavingSoonAllowed;
-    if (GetIt.instance.isRegistered<UserPreferences>()) {
-      GetIt.instance<UserPreferences>().addListener(_onLeavingSoonInputs);
-    }
-    if (GetIt.instance.isRegistered<PluginSyncService>()) {
-      GetIt.instance<PluginSyncService>().addListener(_onLeavingSoonInputs);
-    }
-  }
-
-  void _unwatchLeavingSoonInputs() {
-    if (!_watchingLeavingSoonInputs) return;
-    _watchingLeavingSoonInputs = false;
-    if (GetIt.instance.isRegistered<UserPreferences>()) {
-      GetIt.instance<UserPreferences>().removeListener(_onLeavingSoonInputs);
-    }
-    if (GetIt.instance.isRegistered<PluginSyncService>()) {
-      GetIt.instance<PluginSyncService>().removeListener(_onLeavingSoonInputs);
-    }
-  }
-
-  /// Kids Mode or the server's support flag changed while the page is open.
-  /// Turning off drops the status and any read still out; turning on asks
-  /// again, since what was held may be out of date.
-  void _onLeavingSoonInputs() {
-    if (_isDisposed) return;
-    final allowed = _leavingSoonAllowed;
-    if (allowed == _leavingSoonWasAllowed) return;
-    _leavingSoonWasAllowed = allowed;
-    _leavingSoonGeneration++;
-    _leavingSoon = null;
-    notifyListeners();
-    if (allowed) unawaited(_loadLeavingSoon());
-  }
-
   bool _leavingSoonActionInFlight = false;
 
   /// Counts Keeps, so a status read that started before one can't land after
@@ -906,7 +864,6 @@ class ItemDetailViewModel extends ChangeNotifier {
     final item = _item;
     if (item == null || !_leavingSoonTypes.contains(item.type)) return;
     try {
-      _watchLeavingSoonInputs();
       // Home leaves the row out in Kids Mode, so the details page says
       // nothing about it either.
       if (_kidsModeOn) return;
@@ -3707,7 +3664,6 @@ class ItemDetailViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
-    _unwatchLeavingSoonInputs();
     userDataSync.removeListener(_onUserDataChanged);
     // The child owns a download poll timer, so this is what stops it.
     _seerr?.removeListener(_onSeerrChanged);

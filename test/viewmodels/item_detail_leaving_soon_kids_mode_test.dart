@@ -119,15 +119,14 @@ void main() {
     expect(viewModel.leavingSoon, isNull);
     expect(await viewModel.keepLeavingSoon(), isNull);
 
-    // Turning Kids Mode off asks again, and that read fails, so a status
-    // that is showing now is the late one coming back.
+    // The late read was dropped, so nothing comes back with Kids Mode off.
     await prefs.set(UserPreferences.kidsModeEnabled, false);
     await pumpEventQueue();
-    expect(readCount, 2);
+    expect(readCount, 1);
     expect(viewModel.leavingSoon, isNull);
   });
 
-  test('a status already showing goes with Kids Mode and is read again after', () async {
+  test('a status already showing goes with Kids Mode and comes back after', () async {
     reads.add(Future.value(status));
     final viewModel = createViewModel();
     await viewModel.load();
@@ -138,10 +137,10 @@ void main() {
     expect(viewModel.leavingSoon, isNull);
     expect(await viewModel.keepLeavingSoon(), isNull);
 
-    reads.add(Future.value(status));
     await prefs.set(UserPreferences.kidsModeEnabled, false);
     await pumpEventQueue();
     expect(viewModel.leavingSoon?.canKeep, isTrue);
+    expect(readCount, 1);
   });
 
   test('Kids Mode already on never asks for the status', () async {
@@ -155,7 +154,7 @@ void main() {
     expect(readCount, 0);
   });
 
-  test('the server turning the feature off clears the status and on reads it again', () async {
+  test('the server turning the feature off hides the status and on shows it again', () async {
     reads.add(Future.value(status));
     final viewModel = createViewModel();
     await viewModel.load();
@@ -166,23 +165,18 @@ void main() {
     expect(viewModel.leavingSoon, isNull);
     expect(await viewModel.keepLeavingSoon(), isNull);
 
-    reads.add(Future.value(status));
     supportChanges(true);
     await pumpEventQueue();
     expect(viewModel.leavingSoon?.canKeep, isTrue);
   });
 
-  test('a page opened while the feature is off shows it once the server turns it on', () async {
+  test('a page opened while the feature is off asks nothing', () async {
     supported = false;
     final viewModel = createViewModel();
     await viewModel.load();
     await pumpEventQueue();
     expect(readCount, 0);
-
-    reads.add(Future.value(status));
-    supportChanges(true);
-    await pumpEventQueue();
-    expect(viewModel.leavingSoon?.canKeep, isTrue);
+    expect(viewModel.leavingSoon, isNull);
   });
 
   group('a Keep the server turns down', () {
