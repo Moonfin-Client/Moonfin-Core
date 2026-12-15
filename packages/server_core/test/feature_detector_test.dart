@@ -54,6 +54,21 @@ void main() {
     );
   });
 
+  group('supportsItemCollections', () {
+    test('is on from Jellyfin 12.0', () {
+      expect(_detector(ServerType.jellyfin, '12.0.0').supportsItemCollections, isTrue);
+      expect(_detector(ServerType.jellyfin, '12.4.0').supportsItemCollections, isTrue);
+    });
+
+    test('is off before 12.0', () {
+      expect(_detector(ServerType.jellyfin, '10.11.11').supportsItemCollections, isFalse);
+    });
+
+    test('is off for Emby', () {
+      expect(_detector(ServerType.emby, '4.10.2.0').supportsItemCollections, isFalse);
+    });
+  });
+
   test('Jellyfin keeps its existing flags', () {
     final f = _for(ServerType.jellyfin);
     expect(f.supportsSyncPlay, isTrue);

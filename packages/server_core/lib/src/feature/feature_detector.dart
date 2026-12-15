@@ -45,6 +45,9 @@ class FeatureDetector {
 
   bool get supportsClientLog => _isJellyfin;
 
+  /// Jellyfin's `/Items/{id}/Collections`, which arrived in 12.0.
+  bool get supportsItemCollections => _isJellyfin && _versionAtLeast(12, 0);
+
   bool get supportsBifTrickplay => _isEmby;
 
   /// Seerr requests and discovery. Moonfin reaches Seerr through the Moonfin
