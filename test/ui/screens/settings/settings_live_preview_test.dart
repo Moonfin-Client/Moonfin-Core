@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -14,7 +15,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:moonfin_design/moonfin_design.dart' show AppColorScheme;
+import 'package:moonfin_design/moonfin_design.dart'
+    show AppColorScheme, ThemeRegistry, ThemeSpec;
 import 'package:moonfin/auth/models/user.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
@@ -38,6 +40,7 @@ import 'package:moonfin/preference/detail_metadata_layout.dart';
 import 'package:moonfin/preference/home_rows.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/layout_tree/layout_tree_view.dart';
 import 'package:moonfin/ui/screens/browse/book_category_screen.dart';
 import 'package:moonfin/ui/screens/browse/classic_book_browse_screen.dart';
 import 'package:moonfin/ui/screens/browse/immersive_music_screen.dart';
@@ -931,6 +934,33 @@ void main() {
         controller.showScene(SettingsPreviewScene.details);
         await pump();
       }
+      // Each of the shared fixture's details trees, as the theme's global one.
+      final fixture =
+          jsonDecode(
+                File(
+                  'packages/design/test/fixtures/themes/good/'
+                  'fixture_v2_screens.theme.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      final trees = fixture['screens']['details'] as Map<String, dynamic>;
+      addTearDown(() => ThemeRegistry.setActiveById(ThemeRegistry.moonfinId));
+      controller.tryValue('pref_theme_screen_layouts', true);
+      for (final tree in ['global', 'tv', 'desktop']) {
+        ThemeRegistry.setActiveSpec(
+          ThemeSpec.fromJson({
+            ...fixture,
+            'screens': {
+              'details': {'global': trees[tree]},
+            },
+          }),
+        );
+        controller.showScene(SettingsPreviewScene.details);
+        await pump();
+        expect(find.byType(LayoutTreeView), findsOneWidget);
+      }
+      ThemeRegistry.setActiveById(ThemeRegistry.moonfinId);
+      controller.clearTry('pref_theme_screen_layouts');
       controller
         ..tryValue('enableAdditionalRatings', true)
         ..tryValue('enabledRatings', _allRatingSources)
@@ -1435,6 +1465,43 @@ void main() {
       await pumpPreview(tester, controller);
       expect(controller.scene, SettingsPreviewScene.details);
       expect(find.byType(RatingsRow), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets("the theme's details tree draws while its switch is on", (
+      tester,
+    ) async {
+      ThemeRegistry.setActiveSpec(
+        ThemeSpec.fromJson({
+          ...ThemeRegistry.resolveById(ThemeRegistry.moonfinId).toStoredJson(),
+          'id': 'tree_preview',
+          'screens': {
+            'details': {
+              'global': {
+                'type': 'column',
+                'children': ['actions', 'cast'],
+              },
+            },
+          },
+        }),
+      );
+      addTearDown(() => ThemeRegistry.setActiveById(ThemeRegistry.moonfinId));
+      final controller = SettingsPreviewController()
+        ..focus(
+          const SettingsPreviewEntry(
+            title: 'Layout',
+            prefKey: 'pref_theme_screen_layouts',
+          ),
+        )
+        ..tryValue('pref_detail_screen_style', DetailScreenStyle.classic)
+        ..tryValue('pref_theme_screen_layouts', true);
+      await pumpPreview(tester, controller);
+      expect(find.byType(LayoutTreeView), findsOneWidget);
+      expect(find.text(l10n.castAndCrew), findsOneWidget);
+
+      controller.tryValue('pref_theme_screen_layouts', false);
+      await pumpPreview(tester, controller);
+      expect(find.byType(LayoutTreeView), findsNothing);
       debugDefaultTargetPlatformOverride = null;
     });
 

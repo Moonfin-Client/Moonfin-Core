@@ -219,6 +219,11 @@ class PluginSyncService extends ChangeNotifier {
   bool _notificationCenter = false;
   bool get notificationCenter => _pluginAvailable && _notificationCenter;
 
+  /// Whether Moonbase serves the avatar pack at `/Moonfin/Avatars`. Older
+  /// plugins and Moonbase for Plex leave the flag out.
+  bool _avatarsSupported = false;
+  bool get avatarsSupported => _pluginAvailable && _avatarsSupported;
+
   /// Whether the Notifications screen does anything here. Older Jellyfin and
   /// Emby plugins still take the original switches, but on Plex and Silo only
   /// a Moonbase with the notification center does.
@@ -373,6 +378,7 @@ class PluginSyncService extends ChangeNotifier {
     _clientLogSupported = false;
     _pushSupported = false;
     _notificationCenter = false;
+    _avatarsSupported = false;
     if (!keepIncompleteRecordings) _incompleteRecordings?.setSupported(false);
     if (!keepIncompleteRecordings) _recordingOwners?.setSupported(false);
     _activeThemeCacheServerId = null;
@@ -498,6 +504,7 @@ class PluginSyncService extends ChangeNotifier {
       _pushSupported = _readBool(pingResult, 'pushSupported') ?? true;
       _notificationCenter =
           _readBool(pingResult, 'notificationCenter') ?? false;
+      _avatarsSupported = _readBool(pingResult, 'avatarsSupported') ?? false;
       // Older plugins leave this out, which reads as false and hides the button.
       _messages?.setSupported(
         _readBool(pingResult, 'messagesSupported') ?? false,
@@ -555,11 +562,7 @@ class PluginSyncService extends ChangeNotifier {
     return status == _PluginAvailabilityStatus.available;
   }
 
-  String get _profileName {
-    if (PlatformDetection.isTV) return 'tv';
-    if (PlatformDetection.useMobileUi) return 'mobile';
-    return 'desktop';
-  }
+  String get _profileName => PlatformDetection.formFactor;
 
   String get currentDeviceProfile => _profileName;
 
@@ -2043,6 +2046,20 @@ class PluginSyncService extends ChangeNotifier {
       for (final field in syncedFields) {
         _applySyncedField(resolved, field);
       }
+      // An admin clearing a list sends no key at all, and the device never
+      // pushes its own, so a missing key has to clear the copy here.
+      for (final (key, pref) in [
+        ('kidsModeShowIds', UserPreferences.kidsModeShowIds),
+        ('kidsModeMovieIds', UserPreferences.kidsModeMovieIds),
+        ('kidsModeGameIds', UserPreferences.kidsModeGameIds),
+      ]) {
+        if (resolved[key] is! List) _storeSynced(pref, '');
+      }
+      final grownUps = resolved['kidsModeGrownUps'];
+      _storeSynced(
+        UserPreferences.kidsModeGrownUps,
+        grownUps is List && grownUps.isNotEmpty ? jsonEncode(grownUps) : '',
+      );
     }
 
     _applySinceYouWatchedNumRows(resolved);
@@ -2418,6 +2435,7 @@ class PluginSyncService extends ChangeNotifier {
     'bookLibraryStyle',
     'calendarStyle',
     'mediaBarMode',
+    'mediaBarRowPeek',
     'homeBackdropStyle',
     'detailsBackdropEnabled',
     'detailsScreenBlur',
@@ -2508,10 +2526,20 @@ class PluginSyncService extends ChangeNotifier {
       _prefs.get(UserPreferences.themeLayoutSnapshot).isNotEmpty;
 
   /// Keeps the values [changes] replace for [restoreThemeLayout], then writes
-  /// [changes] like a manual change, in one batch so they push once.
-  Future<void> applyThemeLayout(Map<String, Object> changes) async {
+  /// [changes] like a manual change, in one batch so they push once. With
+  /// [screens] it also turns on the theme's own screen layouts, and with
+  /// [mediaBar] its media bar layout. Both stay on this device.
+  Future<void> applyThemeLayout(
+    Map<String, Object> changes, {
+    bool screens = false,
+    bool mediaBar = false,
+  }) async {
     final local = _buildProfileFromLocal();
     final before = {
+      if (screens)
+        _screenLayoutsKey: _prefs.get(UserPreferences.themeScreenLayouts),
+      if (mediaBar)
+        _mediaBarLayoutKey: _prefs.get(UserPreferences.themeMediaBarLayout),
       for (final key in changes.keys) key: local[key],
       if (changes.containsKey('homeBackdropStyle'))
         'homeBackdropEnabled': local['homeBackdropEnabled'],
@@ -2520,9 +2548,15 @@ class PluginSyncService extends ChangeNotifier {
     };
     await _prefs.batchNotifications(() async {
       await _prefs.set(UserPreferences.themeLayoutSnapshot, jsonEncode(before));
+      if (screens) await _prefs.set(UserPreferences.themeScreenLayouts, true);
+      if (mediaBar) await _prefs.set(UserPreferences.themeMediaBarLayout, true);
       await _writeLayout(changes);
     });
   }
+
+  // Not synced keys, so the snapshot's readers skip them.
+  static const _screenLayoutsKey = 'localThemeScreenLayouts';
+  static const _mediaBarLayoutKey = 'localThemeMediaBarLayout';
 
   /// Writes back what the last theme layout replaced, and forgets it.
   Future<void> restoreThemeLayout() async {
@@ -2532,9 +2566,17 @@ class PluginSyncService extends ChangeNotifier {
     try {
       before = jsonDecode(raw);
     } catch (_) {}
+    final snapshot = before is Map ? before.cast<String, dynamic>() : null;
     await _prefs.batchNotifications(() async {
       await _prefs.set(UserPreferences.themeLayoutSnapshot, '');
-      if (before is Map) await _writeLayout(before.cast<String, dynamic>());
+      if (snapshot == null) return;
+      if (snapshot[_screenLayoutsKey] case final bool screens) {
+        await _prefs.set(UserPreferences.themeScreenLayouts, screens);
+      }
+      if (snapshot[_mediaBarLayoutKey] case final bool mediaBar) {
+        await _prefs.set(UserPreferences.themeMediaBarLayout, mediaBar);
+      }
+      await _writeLayout(snapshot);
     });
   }
 

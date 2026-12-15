@@ -9263,7 +9263,7 @@
     "transcodeVideoResolutionNotSupported": "Video resolution is not supported by this device.",
     "transcodeVideoBitDepthNotSupported": "Video bit depth is not supported.",
     "transcodeVideoFramerateNotSupported": "Video framerate is not supported.",
-    "transcodeContainerBitrateExceedsLimit": "File bitrate exceeds player streaming limit.",
+    "transcodeContainerBitrateExceedsLimit": "File bitrate exceeds the streaming limit.",
     "transcodeVideoBitrateExceedsLimit": "Video bitrate exceeds streaming limit.",
     "transcodeAudioBitrateExceedsLimit": "Audio bitrate exceeds streaming limit.",
     "transcodeAudioChannelsNotSupported": "Number of audio channels is not supported.",
@@ -11947,7 +11947,7 @@
             }
         }
     },
-    "transcodeBitrateHint": "Tip: Increase 'Maximum Bitrate' in Playback settings to allow direct streaming.",
+    "transcodeBitrateHint": "Tip: Increase 'Max Streaming Bitrate' in Playback settings to allow direct streaming.",
     "transcodeResolutionHint": "Tip: Increase 'Maximum Resolution' in Playback settings to allow direct streaming.",
     "transcodeVideoRangeNotSupported": "Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.",
     "transcodeDolbyVisionProfile7ElDisabled": "Dolby Vision Profile 7 enhancement layer direct play is disabled.",
@@ -12931,5 +12931,49 @@
     "appIconAurora": "Aurora",
     "@appIconAurora": {
         "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
+    },
+    "notificationsTitle": "Notifications",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "Library",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsRecordings": "Recordings",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "Other",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "quietHoursStart": "Starts",
+    "@quietHoursStart": {
+        "description": "Label for the quiet hours start time"
+    },
+    "notificationChannelGeneral": "General",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "Issues",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "Recordings",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
+    },
+    "mediaBarOverlayColor": "Overlay Colour",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "avatarPickerPeople": "People",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Now",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }

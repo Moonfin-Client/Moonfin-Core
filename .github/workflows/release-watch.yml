@@ -1,0 +1,171 @@
+name: Release watch
+
+# Checks every hour that each release file, drafts included, was uploaded by
+# the owner, was signed by a tag build in its repo, or is on the repo's
+# .github/release-checksums.json list of files from before signing. It also
+# reports deleted or changed releases, turned off workflows, release and wiki
+# edits by anyone but the owner, and watches in the other repos that stopped
+# running. Smart-TV, Plugin and Roku call this workflow for their own watch.
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  workflow_call:
+  release:
+    types: [published, unpublished, edited, deleted]
+  gollum:
+
+permissions:
+  # Draft releases are only listed for a token that can push.
+  contents: write
+  attestations: read
+  actions: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - name: Check releases, workflows, the wiki and the other watches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER_LOGIN: RadicalMuffinMan
+          WATCHED_REPOS: Moonfin-Client/Moonfin-Core Moonfin-Client/Smart-TV Moonfin-Client/Plugin Moonfin-Client/Roku
+          SENDER: ${{ github.event.sender.login }}
+          RELEASE_ACTION: ${{ github.event.action }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          WIKI_PAGES: ${{ join(github.event.pages.*.title, ', ') }}
+        run: |
+          set -euo pipefail
+          repo=$GITHUB_REPOSITORY
+          problems=$RUNNER_TEMP/problems.txt
+          asset=$RUNNER_TEMP/asset
+          releases=$RUNNER_TEMP/releases.json
+          : > "$problems"
+
+          report() {
+            if [ -s "$problems" ]
+            then
+              echo "## Release watch found problems" >> "$GITHUB_STEP_SUMMARY"
+              sed 's/^/- /' "$problems" >> "$GITHUB_STEP_SUMMARY"
+              sed 's/^/::error::/' "$problems"
+              exit 1
+            fi
+          }
+
+          if [ "$GITHUB_EVENT_NAME" = release ] && [ "$SENDER" != "$OWNER_LOGIN" ]
+          then
+            echo "$SENDER $RELEASE_ACTION the $RELEASE_TAG release" >> "$problems"
+          elif [ "$GITHUB_EVENT_NAME" = gollum ] && [ "$SENDER" != "$OWNER_LOGIN" ]
+          then
+            echo "$SENDER edited the wiki ($WIKI_PAGES)" >> "$problems"
+          fi
+          if [ "$GITHUB_EVENT_NAME" = release ] || [ "$GITHUB_EVENT_NAME" = gollum ]
+          then
+            report
+            exit 0
+          fi
+
+          # Start of the newest hourly or manual watch run on a repo's default branch
+          # that ended with one of the given conclusions, or 0.
+          last_run() {
+            local branch
+            branch=$(gh api "repos/$1" --jq .default_branch)
+            gh api "repos/$1/actions/workflows/release-watch.yml/runs?branch=$branch&status=completed&per_page=50" \
+              --jq "[.workflow_runs[] | select((.event == \"schedule\" or .event == \"workflow_dispatch\") and (.conclusion | IN($2)))][0].run_started_at // \"1970-01-01T00:00:00Z\" | fromdateiso8601"
+          }
+
+          checksums=$(gh api -H 'Accept: application/vnd.github.raw' \
+            "repos/$repo/contents/.github/release-checksums.json?ref=$GITHUB_SHA" 2>/dev/null) || checksums='{}'
+
+          # Problems with files keep failing until they're fixed, so only files that finished
+          # uploading before the last passing run, give or take 15 minutes, can be skipped.
+          # A changed release is only news once, so that check starts from the last finished run.
+          since=$(( $(last_run "$repo" '"success"') - 900 ))
+          seen=$(( $(last_run "$repo" '"success", "failure"') - 900 ))
+
+          gh api --paginate "repos/$repo/releases?per_page=100" --jq '.[]' | jq -s . > "$releases"
+
+          jq -r --argjson sums "$checksums" --arg owner "$OWNER_LOGIN" --argjson since "$since" '
+            .[] | .tag_name as $tag | .assets[]
+            | select(.state == "uploaded" and .uploader.login != $owner)
+            | select(.digest == null or $sums[$tag][.name] != .digest)
+            | select((.updated_at | fromdateiso8601) >= $since)
+            | [$tag, .name, (.uploader.login // "a deleted account"), .id] | @tsv' "$releases" |
+            while IFS=$'\t' read -r tag name uploader id
+            do
+              gh api -H 'Accept: application/octet-stream' "repos/$repo/releases/assets/$id" > "$asset"
+              if ! out=$(gh attestation verify "$asset" --repo "$repo" --deny-self-hosted-runners \
+                  --cert-identity-regex "^https://github\.com/$repo/\.github/workflows/[^@]+@refs/tags/" 2>&1)
+              then
+                echo "$tag: $name was uploaded by $uploader and no tag build signed it ($(tail -n 1 <<< "$out"))" >> "$problems"
+              fi
+            done
+          rm -f "$asset"
+
+          jq -r --argjson sums "$checksums" '
+            (map({key: .tag_name, value: [.assets[].name]}) | from_entries) as $have
+            | $sums | to_entries[] | .key as $tag | select($have[$tag] != null)
+            | .value | keys[] | select(IN($have[$tag][]) | not)
+            | "\(.) was deleted from the \($tag) release"' "$releases" >> "$problems"
+
+          # Every tag has had a release, and only the owner can delete tags, so a tag
+          # without one means its release was deleted, unless its build is still running.
+          gh api --paginate "repos/$repo/tags?per_page=100" --jq '.[].name' |
+            jq -R -r --slurpfile rel "$releases" 'select(IN($rel[0][].tag_name) | not)' |
+            while IFS= read -r tag
+            do
+              building=$(gh api "repos/$repo/actions/runs?branch=$tag&per_page=1" \
+                --jq '.workflow_runs[0] | . != null and (.status != "completed" or now - (.run_started_at | fromdateiso8601) < 21600)')
+              if [ "$building" != true ]
+              then
+                echo "The $tag tag has no release, so its release was deleted" >> "$problems"
+              fi
+            done
+
+          # A release change that isn't a file upload shows up as a newer updated_at.
+          # Release events name who made it, but only for releases whose tag has this watch.
+          jq -r --argjson seen "$seen" '
+            .[] | select(.draft | not)
+            | (.updated_at | fromdateiso8601) as $updated
+            | select($updated >= $seen and $updated - ([.assets[].updated_at | fromdateiso8601] | max // 0) > 120)
+            | [.tag_name, $updated] | @tsv' "$releases" |
+            while IFS=$'\t' read -r tag updated
+            do
+              by=$(gh api "repos/$repo/actions/workflows/release-watch.yml/runs?event=release&branch=$tag&per_page=20" --jq '.workflow_runs[]' |
+                jq -rs --argjson updated "$updated" '
+                  [.[] | select(((.created_at | fromdateiso8601) - $updated) as $gap | $gap > -600 and $gap < 600)
+                  | .actor.login] | unique | join(", ")')
+              if [ -z "$by" ]
+              then
+                echo "The $tag release was changed and GitHub doesn't say by whom" >> "$problems"
+              elif [ "$by" != "$OWNER_LOGIN" ]
+              then
+                echo "The $tag release was changed by $by" >> "$problems"
+              fi
+            done
+
+          gh api --paginate "repos/$repo/actions/workflows?per_page=100" \
+            --jq '.workflows[] | select(.state | startswith("disabled")) | "The \(.name) workflow is turned off (\(.state))"' >> "$problems"
+
+          now=$(date +%s)
+          for other in $WATCHED_REPOS
+          do
+            [ "$other" = "$repo" ] && continue
+            if ! info=$(gh api "repos/$other/actions/workflows/release-watch.yml" --jq '"\(.state) \(.created_at)"' 2>/dev/null)
+            then
+              echo "$other has no release watch" >> "$problems"
+              continue
+            fi
+            read -r state added <<< "$info"
+            if [ "$state" != active ]
+            then
+              echo "The release watch in $other is $state" >> "$problems"
+            elif [ $(( now - $(date -d "$added" +%s) )) -gt 21600 ] && [ $(( now - $(last_run "$other" '"success", "failure"') )) -gt 21600 ]
+            then
+              echo "The release watch in $other hasn't run in 6 hours" >> "$problems"
+            fi
+          done
+
+          report

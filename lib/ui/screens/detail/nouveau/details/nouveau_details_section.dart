@@ -21,10 +21,8 @@ import '../../../../../util/play_method_label.dart';
 import '../../../../navigation/destinations.dart';
 import '../../../../widgets/focus/focusable_wrapper.dart';
 import '../../../../widgets/navigation_layout.dart';
-import '../../../../widgets/seerr/seerr_item_chips.dart';
+import '../../../../widgets/seerr/seerr_facts.dart';
 import '../../../../widgets/seerr/seerr_item_status.dart';
-import '../../../../widgets/seerr/seerr_stats_card.dart';
-import '../../../../widgets/seerr/seerr_streaming_row.dart';
 import '../../item_detail_screen.dart' show selectedMediaSourceForItem;
 import '../shared/nouveau_spacing.dart';
 
@@ -1307,9 +1305,11 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
 
                     KeyedSubtree(
                       key: _seerrRevealKey,
-                      child: SeerrItemChips(
+                      child: SeerrFacts(
                         state: seerrState,
-                        firstFocusNode: _seerrChipsFocusNode,
+                        pieces: seerrPieces,
+                        parts: const {SeerrFactsPart.tags},
+                        tagsFocusNode: _seerrChipsFocusNode,
                         onNavigateUp: () {
                           if (hasStudios &&
                               _focusRememberedStudio(
@@ -1414,26 +1414,21 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (hasSeerrStats) ...[
+                          if (hasSeerrStats || hasSeerrStreaming) ...[
                             SizedBox(
                               height: hasSeerrChips || hasStudios
                                   ? 26
                                   : NouveauSpacing.detailsTitleToContent,
                             ),
 
-                            SeerrStatsCard(state: seerrState),
-                          ],
-
-                          if (hasSeerrStreaming) ...[
-                            SizedBox(
-                              height:
-                                  hasSeerrStats || hasSeerrChips || hasStudios
-                                  ? 26
-                                  : NouveauSpacing.detailsTitleToContent,
-                            ),
-
-                            SeerrStreamingRow(
-                              providers: seerrState.streamingProviders,
+                            SeerrFacts(
+                              state: seerrState,
+                              pieces: seerrPieces,
+                              parts: const {
+                                SeerrFactsPart.facts,
+                                SeerrFactsPart.streaming,
+                              },
+                              spacing: 26,
                             ),
                           ],
 

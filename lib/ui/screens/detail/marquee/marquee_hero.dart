@@ -6,9 +6,11 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/original_title.dart';
+import '../../../../util/overview_text.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/rating_display.dart';
+import '../detail_logo.dart';
 import '../item_detail_screen.dart';
 import 'marquee_info_line.dart';
 import 'marquee_layout.dart';
@@ -241,20 +243,14 @@ class MarqueeHero extends StatelessWidget {
   /// An episode or a season shows its show's logo and name.
   bool get _partOfShow => item.type == 'Episode' || item.type == 'Season';
 
-  String? get _logoTag => sections.shows(DetailSection.logo)
-      ? item.logoImageTag ?? (_partOfShow ? item.seriesLogoImageTag : null)
-      : null;
-
-  String? get _logoId => item.logoImageTag != null
-      ? item.id
-      : (_partOfShow ? item.seriesId : null);
+  ({String id, String tag})? get _logo => detailLogoRef(item, sections);
 
   /// A title not in the library has its pills beside the strip.
   MarqueeInfoParts get _infoParts => vm.isSeerrOnly || pillsElsewhere
       ? MarqueeInfoParts.text
       : MarqueeInfoParts.all;
 
-  bool get _hasLogo => _logoTag != null && (_logoId?.isNotEmpty ?? false);
+  bool get _hasLogo => _logo != null;
 
   /// The line under the logo: an episode's number and name, a season's
   /// name, else the tagline.
@@ -266,7 +262,7 @@ class MarqueeHero extends StatelessWidget {
     // A collection's name, under its logo; without one the name is already
     // the title in the logo's box.
     if (item.type == 'BoxSet' && _hasLogo) return item.name;
-    return sections.shows(DetailSection.tagline) ? item.tagline : null;
+    return detailTagline(item, sections);
   }
 
   /// The logo in its box, or the title as text at the foot of the same box.
@@ -275,12 +271,13 @@ class MarqueeHero extends StatelessWidget {
   Widget _mark(Size size, {bool hug = false}) {
     final m = metrics;
     final align = m.isPhone ? Alignment.bottomCenter : Alignment.bottomLeft;
-    final child = _hasLogo
+    final logo = _logo;
+    final child = logo != null
         ? LogoView(
             imageUrl: vm.imageApi.getLogoImageUrl(
-              _logoId!,
+              logo.id,
               maxWidth: 700,
-              tag: _logoTag,
+              tag: logo.tag,
             ),
             maxWidth: size.width,
             maxHeight: size.height,

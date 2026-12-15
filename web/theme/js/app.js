@@ -105,13 +105,8 @@ const OPTIONAL_COLOR_KEYS=['error','card','accentSecondary'];
 const FLAG_KEYS=['transparentNavbarSurface','isGlass','isPixel','accentTitles','edgeGlow','outlinePanels'];
 const NAV_SURFACES=['solid','translucent','transparent','glass'];
 const FOCUS_EFFECTS=['ring','glow'];
-const FONTS=[
-  ['Roboto','Roboto'],
-  ['ArchivoNarrow','Archivo Narrow'],
-  ['NeonPulseDisplay','Orbitron (NeonPulseDisplay)'],
-  ['NeonPulseBody','Rajdhani (NeonPulseBody)'],
-  ['EightBitHero','Press Start 2P (EightBitHero)'],
-];
+// The fonts Moonfin ships, by the name a theme uses and the name people know.
+const FONTS=[['Roboto','Roboto'],['ArchivoNarrow','Archivo Narrow'],['NeonPulseDisplay','Orbitron'],['NeonPulseBody','Rajdhani'],['EightBitHero','Press Start 2P']];
 const FONT_NAMES=FONTS.map(f=>f[0]);
 const LAYOUT_SCOPES=['global','tv','mobile','desktop'];
 const BLUR_VALUES=Array.from({length:26},(_,i)=>String(i));
@@ -120,13 +115,14 @@ const LAYOUT_KEYS={
   topNavbarStyle:['classic','tabline','atlas'],
   sidebarStyle:['classic','reel','mosaic'],
   bottomNavbarStyle:['dock','split','strip'],
-  detailScreenStyle:['classic','modern','spotlight','nouveau','minimalist','stage','premiere','quickLook','frost'],
+  detailScreenStyle:['classic','modern','spotlight','nouveau','minimalist','stage','premiere','quickLook','frost','marquee'],
   homeRowsStyle:['v1','v2','carousel'],
   libraryStyle:['classic','modern','docked'],
   musicLibraryStyle:['classic','quickAccess','immersive'],
   bookLibraryStyle:['classic','readingRoom','bookstore'],
   calendarStyle:['agenda','countdown'],
   mediaBarMode:['moonfin','makd','bookshelf','gallery','banner','aya','off'],
+  mediaBarRowPeek:[true,false],
   homeBackdropStyle:['off','fullScreen','corner','top'],
   detailsBackdropEnabled:[true,false],
   detailsScreenBlur:BLUR_VALUES,
@@ -135,9 +131,46 @@ const LAYOUT_KEYS={
   posterSize:['small','medium','large','extraLarge'],
 };
 const LAYOUT_NOTES={
+  mediaBarRowPeek:'Only TVs and computers peek.',
   bottomNavbarStyle:'Only Moonfin on phones draws this. TV apps skip it.',
   bookLibraryStyle:'Roku has one book layout and skips this.',
 };
+// The blocks each screen offers a layout tree, the same as the catalogs in
+// detail_layout.dart and media_bar_layout.dart.
+const DETAILS_FOCUSABLE=['overview','actions','tracks','facts','episodes','collection','cast','extras','chapters','collections','similar','reviews','seerrFacts','seerrTags','streaming','seerrCollection','seerrRows'];
+const PERSON_FOCUSABLE=['overview','actions','filmography','appearances','crew'];
+const TREE_SCRIMS=['flat','bottom','start','none'];
+const TREE_ALIGNS=['topStart','top','topEnd','start','center','end','bottomStart','bottom','bottomEnd'];
+const SCREEN_BLOCKS={
+  details:{
+    ids:['backdrop','poster','title','info',...DETAILS_FOCUSABLE],
+    focusable:DETAILS_FOCUSABLE,
+    required:['actions'],
+    root:'column',
+    options:{backdrop:{scrim:TREE_SCRIMS,position:TREE_ALIGNS}},
+  },
+  person:{
+    ids:['backdrop','poster','title','info',...PERSON_FOCUSABLE],
+    focusable:PERSON_FOCUSABLE,
+    required:[],
+    root:'column',
+    options:{backdrop:{scrim:TREE_SCRIMS,position:TREE_ALIGNS}},
+  },
+  mediaBar:{
+    ids:['backdrop','logo','release','info','ratings','overview','buttons','dots','arrows'],
+    focusable:[],
+    required:['logo'],
+    root:'overlay',
+    options:{backdrop:{scrim:TREE_SCRIMS,image:['backdrop','thumb','banner'],position:TREE_ALIGNS},dots:{style:['dots','bars']},arrows:{style:['edges','pair']}},
+    looks:['moonfin','makd','aya','banner'],
+  },
+};
+// The limits on a tree, the same as screen_layout.dart's.
+const TREE_LIMITS={depth:6,children:24,nodes:64};
+const TREE_CONTAINERS=['column','row','grid','rail','overlay'];
+const TREE_GAPS=['none','small','medium','large'];
+const TREE_ONLY=[['columns','grid'],['itemWidth','rail'],['height','overlay']];
+const TREE_SURFACES=['none','card'];
 const CONTRAST_PAIRS=[
   ['colors.onBackground','colors.background',4.5],
   ['colors.onSurface','colors.surface',4.5],
@@ -155,7 +188,6 @@ const OPT_INIT={
 };
 // Older drafts carry the old mock preview's settings, which never export.
 const EDITOR_KEYS=['previewNavMode','previewProfile'];
-let layoutScope='global';
 
 const DRAFT_KEY='moonfin-theme-editor-draft-v1';
 const EDITOR_LAYOUT_KEY='moonfin-theme-editor-layout-v1';
@@ -163,10 +195,11 @@ const EDITOR_EXPORT_VERSION='2026.11.30';
 let dirty=false;
 let persistTimer=null;
 let editorWidth=540;
-let view='guided';
+let mode='colors';
+const MODES=[['colors','Colors'],['looks','Looks'],['styles','Styles'],['arrange','Arrange'],['review','Review']];
 
 function maxEditorWidthForViewport(){
-  return Math.max(380,Math.min(820,window.innerWidth-460));
+  return Math.max(380,Math.min(820,window.innerWidth-540));
 }
 
 function clampEditorWidth(w){
@@ -174,7 +207,7 @@ function clampEditorWidth(w){
 }
 
 function saveEditorLayout(){
-  try{ localStorage.setItem(EDITOR_LAYOUT_KEY,JSON.stringify({editorWidth,view})); }catch(e){}
+  try{ localStorage.setItem(EDITOR_LAYOUT_KEY,JSON.stringify({editorWidth,mode})); }catch(e){}
 }
 
 function applyEditorWidth(width,persist=true){
@@ -189,21 +222,32 @@ function loadEditorLayout(){
   let saved=null;
   try{ saved=JSON.parse(localStorage.getItem(EDITOR_LAYOUT_KEY)||'null'); }catch(e){}
   applyEditorWidth(saved&&saved.editorWidth?saved.editorWidth:Math.min(540,Math.round(window.innerWidth*0.38)),false);
-  setView(saved&&saved.view==='expert'?'expert':'guided',false);
+  setMode(saved&&saved.mode,false);
 }
 
-// Both views edit the same theme, so switching only redraws the panel that shows.
-function setView(next,persist=true){
-  view=next==='expert'?'expert':'guided';
-  document.body.dataset.view=view;
-  const sw=document.getElementById('expertToggle');
-  if(sw) sw.checked=view==='expert';
-  if(view==='expert'){
-    // Guided steps can add glow, text glow and layout entries, so the lists are rebuilt.
-    rebuildSections();
-    populateAll();
-  } else renderGuided();
-  renderWarnings();
+const MODE_ICONS={
+  colors:'<span class="ic ic-colors"></span>',
+  looks:'<span class="ic ic-looks"></span>',
+  styles:'<span class="ic ic-styles"></span>',
+  arrange:'<span class="ic ic-arrange"></span>',
+  review:'<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+};
+function renderRail(){
+  const rail=document.getElementById('modeRail');
+  if(!rail) return;
+  rail.innerHTML=MODES.map(([k,name])=>`<button type="button" aria-current="${k===mode?'page':'false'}" onclick="setMode('${k}')">${MODE_ICONS[k]}${esc(name)}</button>`).join('');
+}
+
+// CSS shows each section from body's data-mode. The board and the token lists don't draw while they're hidden,
+// so they're drawn here on the way in.
+function setMode(next,persist=true){
+  const was=mode;
+  mode=MODES.some(m=>m[0]===next)?next:'colors';
+  document.body.dataset.mode=mode;
+  renderRail();
+  if(mode==='arrange') renderArrange(true);
+  else syncTokens();
+  if(was!==mode) previewModeChanged();
   if(persist) saveEditorLayout();
 }
 
@@ -263,6 +307,8 @@ function rgb_a_to_hex(rgb,a){ return '#'+Math.round(a).toString(16).padStart(2,'
 function parseHex(v){
   return typeof v==='string'&&HEX_RE.test(v)?'#'+argb(v).toUpperCase():null;
 }
+const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
 function esc(s){
   return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -298,11 +344,25 @@ function renderWarnings(){
     :'';
 }
 
-// Runs after every edit: warnings, the guided steps and the live preview follow the theme.
+// Every edit calls this, so each view follows the theme.
 function refresh(){
+  syncTokens();
   renderWarnings();
   syncGuided();
+  renderArrange();
   previewThemeChanged();
+}
+
+// The token lists are rebuilt only when their shape changes, so a field that's in use keeps its focus.
+// They only sync while Colors or Looks shows them.
+let tokenShape='';
+function syncTokens(){
+  if(mode!=='colors'&&mode!=='looks') return;
+  const b=ST.borders||{};
+  const shape=JSON.stringify([(b.focusGlow||[]).length,(ST.textGlow||[]).length,(ST.navColorCycle||[]).length,
+    ((ST.book||{}).placeholderPalette||[]).length,radiusModeOf(b.cardRadius),radiusModeOf(b.chipRadius)]);
+  if(shape!==tokenShape){ tokenShape=shape; rebuildSections(); }
+  populateAll();
 }
 
 function stampDirty(v){
@@ -311,7 +371,59 @@ function stampDirty(v){
   if(d) d.textContent=dirty?'Unsaved changes':'Clean';
 }
 
+// Each step is the theme and the base it started from, so Undo puts both back.
+const HIST={past:[],future:[],cur:null,timer:null};
+const histNow=()=>JSON.stringify({state:ST,base:GUIDE.base});
+function histReset(){
+  clearTimeout(HIST.timer);
+  HIST.past=[]; HIST.future=[]; HIST.timer=null;
+  HIST.cur=histNow();
+  histButtons();
+}
+function histNote(){
+  clearTimeout(HIST.timer);
+  HIST.timer=setTimeout(histCommit,400);
+  histButtons(true);
+}
+function histCommit(){
+  clearTimeout(HIST.timer);
+  HIST.timer=null;
+  const now=histNow();
+  if(HIST.cur!==null&&now!==HIST.cur){
+    HIST.past.push(HIST.cur);
+    if(HIST.past.length>200) HIST.past.shift();
+    HIST.future=[];
+  }
+  HIST.cur=now;
+  histButtons();
+}
+function histGo(back){
+  histCommit();
+  const from=back?HIST.past:HIST.future, to=back?HIST.future:HIST.past;
+  if(!from.length) return;
+  to.push(HIST.cur);
+  const step=JSON.parse(from.pop());
+  setGuideState({base:step.base});
+  loadFromObj(step.state,false);
+  HIST.cur=histNow();
+  histButtons();
+  saveSoon();
+  setStatus(back?'Undone':'Redone','ok');
+}
+function undo(){ histGo(true); }
+function redo(){ histGo(false); }
+function histButtons(pending){
+  const u=document.getElementById('undoBtn'), r=document.getElementById('redoBtn');
+  if(u) u.disabled=!HIST.past.length&&!pending;
+  if(r) r.disabled=!HIST.future.length||!!pending;
+}
+
 function queuePersist(){
+  histNote();
+  saveSoon();
+}
+// Saves the draft shortly, without a history step.
+function saveSoon(){
   stampDirty(true);
   setStatus('Editing','warn');
   hideNotice();
@@ -320,7 +432,7 @@ function queuePersist(){
 }
 
 function snapshot(){
-  return JSON.parse(JSON.stringify(ST));
+  return clone(ST);
 }
 
 function saveDraft(silent=false){
@@ -368,8 +480,8 @@ function restoreDraftOnLoad(){
   let d=null;
   try{ d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'); }catch(e){}
   if(!d||!d.state||typeof d.state!=='object'||Array.isArray(d.state)) return;
-  loadFromObj(d.state,false);
   setGuideState(d.guide);
+  loadFromObj(d.state,false);
   const stamp=document.getElementById('draftStamp');
   if(stamp&&d.savedAt) stamp.textContent='Draft: '+new Date(d.savedAt).toLocaleString();
   stampDirty(false);
@@ -383,9 +495,10 @@ function restoreDraftOnLoad(){
 function resetToStart(){
   if(persistTimer) clearTimeout(persistTimer);
   persistTimer=null;
-  loadFromObj(START_STATE,false);
   setGuideState(null);
+  loadFromObj(START_STATE,false);
   stampDirty(false);
+  histNote();
 }
 
 function clearDraft(){
@@ -474,7 +587,6 @@ function normalizeStateForConstraints(){
 // that passes here passes catalog CI and the servers.
 function validateTheme(t){
   const e=[];
-  const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
   const colorVal=(v,p)=>{ if(typeof v!=='string'||!HEX_RE.test(v)) e.push(`${p} must be a color (#RRGGBB or #AARRGGBB)`); };
   const color=(o,k,p)=>{ if(!isObj(o)||!(k in o)) e.push(`${p} is required`); else colorVal(o[k],p); };
   const numVal=(v,p,min,max)=>{
@@ -582,6 +694,15 @@ function validateTheme(t){
     });
   }
 
+  const screens=optObj(t,'screens','screens');
+  if(screens){
+    // Screens and scopes it doesn't know pass, as they do under layout.
+    Object.entries(SCREEN_BLOCKS).forEach(([screen,blocks])=>{
+      const trees=optObj(screens,screen,`screens.${screen}`);
+      if(trees) LAYOUT_SCOPES.forEach(scope=>{ if(scope in trees) e.push(...treeErrors(trees[scope],blocks,`screens.${screen}.${scope}`)); });
+    });
+  }
+
   const colors=reqObj(t,'colors','colors');
   if(colors){
     REQUIRED_COLOR_KEYS.forEach(k=>color(colors,k,`colors.${k}`));
@@ -632,13 +753,70 @@ function validateTheme(t){
   return e;
 }
 
+// Gives the same errors as parseScreenLayout() in screen_layout.dart.
+function treeErrors(tree,blocks,where){
+  const e=[], seen=new Set();
+  let nodes=0;
+  const whole=(n,k,min,max,at)=>{ if(k in n&&!(Number.isInteger(n[k])&&n[k]>=min&&n[k]<=max)) e.push(`${at}.${k} must be a whole number from ${min} to ${max}`); };
+  const share=(n,k,min,max,at)=>{ if(k in n&&!(isNum(n[k])&&n[k]>=min&&n[k]<=max)) e.push(`${at}.${k} must be a number from ${min} to ${max}`); };
+  // True, with the error noted, when v isn't in list.
+  const notOneOf=(v,list,what)=>!list.includes(v)&&e.push(`${what} must be one of ${list.join(', ')}`)>0;
+  const hasFocusable=n=>n.block?blocks.focusable.includes(n.block):n.children.some(hasFocusable);
+  const options=blocks.options||{};
+  const optionKeys=[...new Set(Object.values(options).flatMap(Object.keys))];
+  const read=(raw,at,depth,inRail)=>{
+    if(++nodes>TREE_LIMITS.nodes){ if(nodes===TREE_LIMITS.nodes+1) e.push(`${where} has more than ${TREE_LIMITS.nodes} nodes`); return null; }
+    if(depth>TREE_LIMITS.depth){ e.push(`${at} is nested deeper than ${TREE_LIMITS.depth} levels`); return null; }
+    const n=typeof raw==='string'?{block:raw}:raw;
+    if(!isObj(n)){ e.push(`${at} must be a block id or an object`); return null; }
+    whole(n,'flex',1,12,at);
+    if('align' in n) notOneOf(n.align,TREE_ALIGNS,`${at}.align`);
+    if('look' in n){
+      if(depth!==1||!blocks.looks) e.push(`${at}.look only applies to the top box of a media bar tree`);
+      else notOneOf(n.look,blocks.looks,`${at}.look`);
+    }
+    if('block' in n){
+      if('type' in n){ e.push(`${at} has both a block and a type`); return null; }
+      if(typeof n.block!=='string'||!blocks.ids.includes(n.block)){ e.push(`${at}.block "${n.block}" is not a block this screen has`); return null; }
+      if(seen.has(n.block)){ e.push(`${at}.block "${n.block}" is placed more than once`); return null; }
+      seen.add(n.block);
+      const own=options[n.block]||{};
+      optionKeys.forEach(k=>{
+        if(!(k in n)) return;
+        if(!own[k]) e.push(`${at}.${k} only applies to ${Object.keys(options).filter(id=>k in options[id]).join(', ')}`);
+        else notOneOf(n[k],own[k],`${at}.${k}`);
+      });
+      return {block:n.block};
+    }
+    if(notOneOf(n.type,TREE_CONTAINERS,`${at}.type`)) return null;
+    if(n.type==='rail'&&inRail){ e.push(`${at} is a rail inside a rail`); return null; }
+    TREE_ONLY.forEach(([k,owner])=>{ if(k in n&&n.type!==owner) e.push(`${at}.${k} only applies to a ${owner}`); });
+    if('gap' in n) notOneOf(n.gap,TREE_GAPS,`${at}.gap`);
+    if(n.type==='grid') whole(n,'columns',2,6,at);
+    if(n.type==='rail') share(n,'itemWidth',0.15,1,at);
+    if(n.type==='overlay') share(n,'height',0.2,1,at);
+    if('surface' in n) notOneOf(n.surface,TREE_SURFACES,`${at}.surface`);
+    if(!Array.isArray(n.children)||!n.children.length){ e.push(`${at}.children must be a list with at least one node`); return null; }
+    if(n.children.length>TREE_LIMITS.children){ e.push(`${at}.children has more than ${TREE_LIMITS.children} nodes`); return null; }
+    const children=n.children.map((c,i)=>read(c,`${at}.children[${i}]`,depth+1,inRail||n.type==='rail')).filter(Boolean);
+    if(n.type==='overlay'&&children.filter(hasFocusable).length>1) e.push(`${at} holds more than one part that takes focus`);
+    return {type:n.type,children};
+  };
+  const root=read(tree,where,1,false);
+  const top=blocks.root||'column';
+  if(root&&root.block) e.push(`${where} must be a ${top}`);
+  else if(root&&root.type!==top) e.push(`${where}.type must be ${top} at the top of a tree`);
+  blocks.required.forEach(id=>{ if(!seen.has(id)) e.push(`${where} has no "${id}" block`); });
+  return e;
+}
+
 function fileErrors(json){
   const bytes=new TextEncoder().encode(json).length;
   return bytes>MAX_THEME_BYTES?[`The file is ${bytes} bytes, over the 256 KiB limit.`]:[];
 }
 
 // Mirrors checkWarnings() in validate-themes.mjs. Each warning names the field it sits next to,
-// and contrast warnings also carry the fill, the ratio and the minimum for the guided steps.
+// and contrast warnings also carry the fill, the ratio and the minimum for the Colors panel.
 function themeWarnings(t){
   const w=[];
   const c=(t&&t.colors)||{};
@@ -856,22 +1034,7 @@ function mkSrow(label,path,opts,notSet){
       <select data-spath="${path}" aria-label="${esc(meta.label)}" onchange="onSel(this)"><option value="">${esc(notSet||'Not set')}</option>${options}</select>
     </div>`;
 }
-function mkTrow(label,path){
-  const meta=tokenMeta(path,label);
-  return `
-    <div class="trow" data-wpath="${path}">
-      ${clabel(meta)}
-      <input type="checkbox" data-bpath="${path}" aria-label="${esc(meta.label)}" onchange="onBool(this)">
-    </div>`;
-}
 const rnote=t=>`<div class="rnote">${t}</div>`;
-function mkMetaRow(label,key,placeholder,max){
-  return `
-    <div class="trow" data-wpath="${key}">
-      <label class="clabel" for="x_${key}"><span class="clabel-main">${label}</span><span class="clabel-sub">${key}</span></label>
-      <input class="metain" id="x_${key}" data-meta="${key}" placeholder="${esc(placeholder)}"${max?` maxlength="${max}"`:''} oninput="onMeta(this)">
-    </div>`;
-}
 function mkBsub(title,pref){
   return `<div class="bsub">
     <div class="bsubt">${title}</div>
@@ -914,85 +1077,47 @@ function toRadiusUniform(v,fallback){
 }
 
 const SECTIONS=[
-  {id:'meta', title:'Theme details', open:true, custom:'meta'},
-  {id:'bg',   title:'Background & Surface',open:true, tokens:[
+  {id:'bg',   tab:'colors', title:'Background & Surface', tokens:[
     ['background','colors.background'],['onBackground','colors.onBackground'],
     ['surface','colors.surface'],['onSurface','colors.onSurface'],
     ['surfaceVariant','colors.surfaceVariant'],['scrim','colors.scrim'],
   ], opt:[['card','colors.card']]},
-  {id:'acc',  title:'Accent', open:true, tokens:[
+  {id:'acc',  tab:'colors', title:'Accent', tokens:[
     ['accent','colors.accent'],['onAccent','colors.onAccent'],
   ], opt:[['accentSecondary','colors.accentSecondary']]},
-  {id:'look', title:'Look & Fonts', open:true, custom:'look'},
-  {id:'btn',  title:'Buttons', open:false, tokens:[
+  {id:'btn',  tab:'colors', title:'Buttons', tokens:[
     ['buttonNormal','colors.buttonNormal'],['buttonFocused','colors.buttonFocused'],
     ['buttonDisabled','colors.buttonDisabled'],['buttonActive','colors.buttonActive'],
     ['onButtonNormal','colors.onButtonNormal'],['onButtonFocused','colors.onButtonFocused'],
     ['onButtonDisabled','colors.onButtonDisabled'],
   ]},
-  {id:'inp',  title:'Input Fields', open:false, tokens:[
+  {id:'inp',  tab:'colors', title:'Input Fields', tokens:[
     ['inputBackground','colors.inputBackground'],['inputFocused','colors.inputFocused'],
     ['inputBorder','colors.inputBorder'],['inputBorderFocused','colors.inputBorderFocused'],
   ]},
-  {id:'rng',  title:'Range & Seekbar', open:false, tokens:[
+  {id:'rng',  tab:'colors', title:'Range & Seekbar', tokens:[
     ['rangeTrack','colors.rangeTrack'],['rangeProgress','colors.rangeProgress'],
     ['rangeThumb','colors.rangeThumb'],['seekbarBuffered','colors.seekbarBuffered'],
   ]},
-  {id:'bdg',  title:'Badges', open:false, tokens:[
+  {id:'bdg',  tab:'colors', title:'Badges', tokens:[
     ['badgeBackground','colors.badgeBackground'],['onBadge','colors.onBadge'],
     ['badgeUnplayed','colors.badgeUnplayed'],['badgeWatched','colors.badgeWatched'],
   ]},
-  {id:'rec',  title:'Recording', open:false, tokens:[
+  {id:'rec',  tab:'colors', title:'Recording', tokens:[
     ['recordingActive','colors.recordingActive'],['recordingScheduled','colors.recordingScheduled'],
   ]},
-  {id:'sem',  title:'Semantic / Status', open:false, tokens:[
+  {id:'sem',  tab:'colors', title:'Semantic / Status', tokens:[
     ['statusAvailable','semantic.statusAvailable'],['statusRequested','semantic.statusRequested'],
     ['statusPending','semantic.statusPending'],['statusDownloading','semantic.statusDownloading'],
     ['mediaTypeBadgeMovie','semantic.mediaTypeBadgeMovie'],['mediaTypeBadgeShow','semantic.mediaTypeBadgeShow'],
   ], opt:[['statusError','semantic.statusError'],['error','colors.error']]},
-  {id:'book', title:'Book Tokens', open:false, custom:'book'},
-  {id:'brd',  title:'Borders & Radius', open:false, custom:'brd'},
-  {id:'glow', title:'Focus Glow', open:false, custom:'glow'},
-  {id:'adv',  title:'Advanced (Text Glow · Nav Cycle)', open:false, custom:'adv'},
-  {id:'lay',  title:'Layout Picks', open:false, custom:'layout'},
+  {id:'book', tab:'colors', title:'Book Tokens', custom:'book'},
+  {id:'brd',  tab:'looks', title:'Borders & Radius', custom:'brd'},
+  {id:'glow', tab:'looks', title:'Focus Glow', custom:'glow'},
+  {id:'adv',  tab:'looks', title:'Advanced: Text Glow and Nav Cycle', custom:'adv'},
 ];
 
-function buildEditor(){
-  const el=document.getElementById('escroll');
-  el.innerHTML=SECTIONS.map(sec=>{
-    let body='';
-    if(sec.tokens){
-      body=sec.tokens.map(([lb,p])=>mkCrow(lb,p)).join('')+(sec.opt||[]).map(([lb,p])=>mkCrow(lb,p,true)).join('');
-    } else if(sec.custom==='meta'){
-      body=`
-        ${mkMetaRow('ID','id','my-theme',40)}
-        ${mkMetaRow('Name','displayName','My Theme',60)}
-        ${mkMetaRow('Description','description','Optional')}
-        ${mkMetaRow('Author','author','Optional',80)}
-        ${rnote('Export limits: blur 0 to 64, spread -32 to 32, glow offsets -500 to 500, border width 0 to 16, corner radius 0 to 9999, text glow spread 0, at least 1 placeholder color, and 256 KiB per file. Ids are lowercase, and the built-in ids are reserved.')}`;
-    } else if(sec.custom==='look'){
-      body=`
-        ${mkSrow('Font','fontFamily',FONTS,'Default')}
-        ${mkSrow('Body Font','bodyFontFamily',FONTS,'Same as Font')}
-        ${rnote('Roku uses its system font for Roboto and Rajdhani. Press Start 2P is drawn at 0.6 scale.')}
-        ${mkTrow('Accent Titles','accentTitles')}
-        ${mkTrow('Edge Glow','edgeGlow')}
-        ${mkTrow('Outline Panels','outlinePanels')}
-        ${mkTrow('Glass Look','isGlass')}
-        ${rnote('Roku draws glass as a sheen, with no blur.')}
-        ${mkTrow('Pixel Look','isPixel')}
-        ${mkSrow('Nav Surface','navSurface',NAV_SURFACES.map(v=>[v,humanize(v)]))}
-        ${rnote('Glass blurs where the platform can.')}`;
-    } else if(sec.custom==='layout'){
-      body=`
-        <div class="trow">
-          <label for="layoutScope">Scope</label>
-          <select id="layoutScope" onchange="onLayoutScope(this.value)">${LAYOUT_SCOPES.map(s=>`<option value="${s}">${s}</option>`).join('')}</select>
-        </div>
-        ${rnote('A device applies global first, then its own scope. Layout picks change looks only, and apply only when a user picks the theme and says yes.')}
-        <div id="layoutBody"></div>`;
-    } else if(sec.custom==='brd'){
-      body=`
+const BRD_BODY=()=>`
         ${mkBsub('Card Border','borders.cardBorder')}
         ${mkBsub('Chip Border','borders.chipBorder')}
         ${mkBsub('Focus Border','borders.focusBorder')}
@@ -1034,8 +1159,7 @@ function buildEditor(){
           ${rnote('Applies only while the user\'s card focus expansion setting is on.')}
           ${mkSrow('Focus Effect','card.focusEffect',FOCUS_EFFECTS.map(v=>[v,humanize(v)]),'Not set (ring)')}
         </div>`;
-    } else if(sec.custom==='book'){
-      body=`
+const BOOK_BODY=()=>`
         ${mkCrow('Background','book.background')}
         ${mkCrow('Accent','book.accent')}
         ${mkCrow('Muted Text','book.mutedText')}
@@ -1048,20 +1172,29 @@ function buildEditor(){
         ${mkCrow('Gradient Bottom','book.gradientBottom')}
         ${mkCrow('Inactive Chip','book.inactiveChip')}
         <div id="bookPaletteBody"></div>`;
-    } else if(sec.custom==='glow'){
-      body='<div id="glowBody"></div>';
-    } else if(sec.custom==='adv'){
-      body='<div id="advBody"></div>';
-    }
-    return `<div class="sec${sec.open?' open':''}" id="sec-${sec.id}">
-      <div class="sec-hd" onclick="toggleSec('sec-${sec.id}')"><span>${sec.title}</span><span class="ch">▼</span></div>
-      <div class="sec-bd" id="bd-${sec.id}">${body}</div>
-    </div>`;
-  }).join('');
+
+function sectionBody(sec){
+  if(sec.tokens) return sec.tokens.map(([lb,p])=>mkCrow(lb,p)).join('')+(sec.opt||[]).map(([lb,p])=>mkCrow(lb,p,true)).join('');
+  if(sec.custom==='brd') return BRD_BODY();
+  if(sec.custom==='book') return BOOK_BODY();
+  if(sec.custom==='glow') return '<div id="glowBody"></div>';
+  if(sec.custom==='adv') return '<div id="advBody"></div>';
+  return '';
+}
+
+function buildEditor(){
+  ['colors','looks'].forEach(tab=>{
+    const el=document.getElementById('tok-'+tab);
+    if(!el) return;
+    el.innerHTML=SECTIONS.filter(sec=>sec.tab===tab).map(sec=>`<div class="sec" id="sec-${sec.id}">
+      <div class="sec-hd" role="button" tabindex="0" aria-expanded="false" onclick="toggleSec('sec-${sec.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSec('sec-${sec.id}');}"><span>${sec.title}</span><span class="ch" aria-hidden="true">▼</span></div>
+      <div class="sec-bd" id="bd-${sec.id}">${sectionBody(sec)}</div>
+    </div>`).join('');
+  });
   rebuildSections();
 }
 
-function rebuildSections(){ rebuildRadiusEditors(); rebuildBook(); rebuildGlow(); rebuildAdv(); rebuildLayout(); }
+function rebuildSections(){ rebuildRadiusEditors(); rebuildBook(); rebuildGlow(); rebuildAdv(); }
 
 function layoutPicks(scope){
   const l=ST.layout&&typeof ST.layout==='object'?ST.layout:{};
@@ -1074,31 +1207,6 @@ function layoutExtras(scope){
   const keys=Object.keys(layoutPicks(scope)).filter(k=>!LAYOUT_KEYS[k]);
   const scopes=Object.keys(all).filter(s=>!LAYOUT_SCOPES.includes(s));
   return [keys.length?'Kept as is: '+esc(keys.join(', ')):'',scopes.length?'Other scopes kept as is: '+esc(scopes.join(', ')):''].filter(Boolean);
-}
-
-function rebuildLayout(){
-  const el=document.getElementById('layoutBody');
-  if(!el) return;
-  el.innerHTML=Object.entries(LAYOUT_KEYS).map(([k,vals])=>
-    mkSrow(humanize(k),`layout.${layoutScope}.${k}`,vals.map(v=>[v,typeof v==='boolean'?(v?'Yes':'No'):v]))
-    +(LAYOUT_NOTES[k]?rnote(LAYOUT_NOTES[k]):'')).join('')
-    +layoutExtras(layoutScope).map(rnote).join('');
-}
-
-function onLayoutScope(scope){
-  layoutScope=scope;
-  rebuildLayout();
-  populateAll();
-}
-
-function layoutLabels(){
-  const sel=document.getElementById('layoutScope');
-  if(!sel) return;
-  [...sel.options].forEach(o=>{
-    const n=Object.keys(layoutPicks(o.value)).length;
-    o.textContent=o.value+(n?` (${n} set)`:'');
-  });
-  sel.value=layoutScope;
 }
 
 function rebuildRadiusEditors(){
@@ -1128,8 +1236,6 @@ function onRadiusMode(key,mode){
   } else {
     ST.borders[key]=toRadiusUniform(ST.borders[key],radiusDefault(key));
   }
-  rebuildRadiusEditors();
-  populateAll();
   refresh();
   queuePersist();
 }
@@ -1153,7 +1259,7 @@ function addBookPalette(){
   if(!Array.isArray(ST.book.placeholderPalette)) ST.book.placeholderPalette=[];
   if(ST.book.placeholderPalette.length>=16) return;
   ST.book.placeholderPalette.push('#FF1A5C9A');
-  rebuildBook(); populateAll(); refresh(); queuePersist();
+  refresh(); queuePersist();
 }
 
 function rmBookPalette(i){
@@ -1163,7 +1269,7 @@ function rmBookPalette(i){
     return;
   }
   ST.book.placeholderPalette.splice(i,1);
-  rebuildBook(); populateAll(); refresh(); queuePersist();
+  refresh(); queuePersist();
 }
 
 function rebuildGlow(){
@@ -1208,30 +1314,30 @@ function rebuildAdv(){
 function addGlow(){
   if(!ST.borders.focusGlow) ST.borders.focusGlow=[];
   ST.borders.focusGlow.push({color:'#99FF2E92',blurRadius:8,spreadRadius:.5,offsetX:0,offsetY:0});
-  rebuildGlow(); populateAll(); refresh(); queuePersist();
+  refresh(); queuePersist();
 }
-function rmGlow(i){ ST.borders.focusGlow.splice(i,1); rebuildGlow(); populateAll(); refresh(); queuePersist(); }
+function rmGlow(i){ ST.borders.focusGlow.splice(i,1); refresh(); queuePersist(); }
 function addCyc(){
   if(!ST.navColorCycle) ST.navColorCycle=[];
   if(ST.navColorCycle.length>=16) return;
   ST.navColorCycle.push('#FFFF2E92');
-  rebuildAdv(); populateAll(); refresh(); queuePersist();
+  refresh(); queuePersist();
 }
-function rmCyc(i){ ST.navColorCycle.splice(i,1); rebuildAdv(); populateAll(); refresh(); queuePersist(); }
+function rmCyc(i){ ST.navColorCycle.splice(i,1); refresh(); queuePersist(); }
 function addTG(){
   if(!ST.textGlow) ST.textGlow=[];
   if(ST.textGlow.length>=8) return;
   ST.textGlow.push({color:'#6600E5FF',blurRadius:8,offsetX:0,offsetY:0});
-  rebuildAdv(); populateAll(); refresh(); queuePersist();
+  refresh(); queuePersist();
 }
-function rmTG(i){ ST.textGlow.splice(i,1); rebuildAdv(); populateAll(); refresh(); queuePersist(); }
+function rmTG(i){ ST.textGlow.splice(i,1); refresh(); queuePersist(); }
 
 function onNavBdr(){
   const on=document.getElementById('navBEn').checked;
   const f=document.getElementById('navBFields');
   if(on){ ST.borders.navBorder={color:'#FF404040',width:1}; f.style.display='flex'; }
   else{ ST.borders.navBorder=null; f.style.display='none'; }
-  populateAll(); refresh(); queuePersist();
+  refresh(); queuePersist();
 }
 
 function syncC(id,hex,keepText){
@@ -1263,15 +1369,11 @@ function onHex(id,path){
 function onOptToggle(el){
   const p=el.dataset.opath;
   if(el.checked) spath(p,OPT_INIT[p]()); else dpath(p);
-  populateAll(); refresh(); queuePersist();
+  refresh(); queuePersist();
 }
 function onSel(el){
   const p=el.dataset.spath;
   if(el.value==='') dpath(p); else spath(p,JSON.parse(el.value));
-  layoutLabels(); refresh(); queuePersist();
-}
-function onBool(el){
-  if(el.checked) spath(el.dataset.bpath,true); else dpath(el.dataset.bpath);
   refresh(); queuePersist();
 }
 function setSelect(sel,v){
@@ -1327,7 +1429,9 @@ function onN(el){
 }
 
 function populateAll(){
+  const active=document.activeElement;
   document.querySelectorAll('[data-cpath]').forEach(row=>{
+    if(row.contains(active)&&active.type!=='color') return;
     const p=row.dataset.cpath, v=rpath(p);
     if(typeof v==='string'){
       const id='c_'+p.replace(/\./g,'_');
@@ -1335,11 +1439,10 @@ function populateAll(){
     }
   });
   document.querySelectorAll('input.ninput[data-npath]').forEach(el=>{
+    if(el===active) return;
     const v=rpath(el.dataset.npath);
     if(typeof v==='number') el.value=v;
   });
-  document.querySelectorAll('select[data-spath]').forEach(el=>setSelect(el,rpath(el.dataset.spath)));
-  document.querySelectorAll('input[data-bpath]').forEach(el=>{ el.checked=rpath(el.dataset.bpath)===true; });
   document.querySelectorAll('.optchk').forEach(ch=>{
     const set=rpath(ch.dataset.opath)!==undefined;
     const row=ch.parentElement;
@@ -1352,14 +1455,12 @@ function populateAll(){
       const al=row.querySelector('.alphalbl'); if(al) al.textContent='';
     }
   });
-  layoutLabels();
   const nbEn=document.getElementById('navBEn');
   if(nbEn){
     nbEn.checked=ST.borders.navBorder!=null;
     const f=document.getElementById('navBFields');
     if(f) f.style.display=ST.borders.navBorder?'flex':'none';
   }
-  syncMeta();
 }
 
 // The name, id, description and author each have a field in more than one place.
@@ -1384,7 +1485,12 @@ function onMeta(el){
   refresh();
   queuePersist();
 }
-function toggleSec(id){ document.getElementById(id).classList.toggle('open'); }
+function toggleSec(id){
+  const sec=document.getElementById(id);
+  const open=sec.classList.toggle('open');
+  const hd=sec.querySelector('.sec-hd');
+  if(hd) hd.setAttribute('aria-expanded',String(open));
+}
 
 function randInt(min,max){
   return min+Math.floor(Math.random()*(max-min+1));
@@ -1504,8 +1610,8 @@ function doImport(ev){
       setIssues(['Import rejected. The file isn\'t a complete, valid theme:',...issues]);
       return;
     }
-    loadFromObj(j);
     setBase(j.displayName||j.id,j);
+    loadFromObj(j);
     setIssues([]);
     setStatus('Theme imported','ok');
   };
@@ -1514,7 +1620,7 @@ function doImport(ev){
 
 // Replaces the whole state with j and keeps every key, known or not, for export.
 function loadFromObj(j,persist=true){
-  const next=JSON.parse(JSON.stringify(j));
+  const next=clone(j);
   Object.keys(ST).forEach(k=>{ delete ST[k]; });
   Object.assign(ST,next);
   EDITOR_KEYS.forEach(k=>{ delete ST[k]; });
@@ -1523,8 +1629,7 @@ function loadFromObj(j,persist=true){
   if(typeof ST.description!=='string') ST.description='';
   if(ST.navSurface===undefined&&ST.transparentNavbarSurface===true) ST.navSurface='transparent';
   normalizeStateForConstraints();
-  rebuildSections();
-  populateAll(); renderGuided(); refresh();
+  renderGuided(); refresh();
   if(persist) queuePersist();
 }
 
@@ -1547,7 +1652,7 @@ function doExport(){
   const json=runValidation();
   if(!json){
     setStatus('Fix issues before export','err');
-    if(view==='guided') openStep(4);
+    setMode('review');
     return;
   }
   const a=document.createElement('a');
@@ -1561,19 +1666,28 @@ function doExport(){
 const START_STATE=snapshot();
 
 function init(){
+  renderGuided();
   buildEditor();
+  initArrange();
   loadEditorLayout();
   initEditorResizer();
-  populateAll();
   setStatus('Ready','ok');
   restoreDraftOnLoad();
+  histReset();
   refresh();
   initPreview();
+  // An edit made just before the tab closes would miss the draft timer.
+  window.addEventListener('pagehide',()=>{ if(persistTimer){ clearTimeout(persistTimer); saveDraft(true); } });
   window.addEventListener('keydown',e=>{
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
-      e.preventDefault();
-      doExport();
-    }
+    if(!(e.ctrlKey||e.metaKey)) return;
+    // Autofill sends keydown without a key.
+    const k=(e.key||'').toLowerCase();
+    if(k==='s'){ e.preventDefault(); doExport(); return; }
+    // Text fields keep their own undo.
+    const t=e.target, typing=t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT'&&!['checkbox','radio','range','color','button'].includes(t.type));
+    if(typing) return;
+    if(k==='z'&&!e.shiftKey){ e.preventDefault(); undo(); }
+    else if(k==='y'||k==='z'&&e.shiftKey){ e.preventDefault(); redo(); }
   });
 }
 document.addEventListener('DOMContentLoaded',init);

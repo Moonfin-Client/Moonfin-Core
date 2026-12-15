@@ -10,9 +10,17 @@ import '../../util/download_utils.dart';
 import 'focusable_dialog_row.dart';
 import 'overlay_sheet.dart';
 
+Duration trackResumeStart(AggregatedItem track) => track.isAudioLike
+    ? Duration.zero
+    : (track.playbackPosition ?? Duration.zero);
+
 class TrackActionDialog extends StatelessWidget {
   final AggregatedItem track;
   final VoidCallback? onPlay;
+
+  /// Only pass this where [onPlay] resumes. The menu shows it when there's
+  /// something to resume.
+  final VoidCallback? onPlayFromStart;
   final VoidCallback? onPlayNext;
   final VoidCallback? onViewDetails;
   final VoidCallback? onAddToQueue;
@@ -28,6 +36,7 @@ class TrackActionDialog extends StatelessWidget {
     super.key,
     required this.track,
     this.onPlay,
+    this.onPlayFromStart,
     this.onPlayNext,
     this.onViewDetails,
     this.onAddToQueue,
@@ -44,6 +53,7 @@ class TrackActionDialog extends StatelessWidget {
     BuildContext context, {
     required AggregatedItem track,
     VoidCallback? onPlay,
+    VoidCallback? onPlayFromStart,
     VoidCallback? onPlayNext,
     VoidCallback? onViewDetails,
     VoidCallback? onAddToQueue,
@@ -60,6 +70,7 @@ class TrackActionDialog extends StatelessWidget {
       builder: (_) => TrackActionDialog(
         track: track,
         onPlay: onPlay,
+        onPlayFromStart: onPlayFromStart,
         onPlayNext: onPlayNext,
         onViewDetails: onViewDetails,
         onAddToQueue: onAddToQueue,
@@ -79,6 +90,10 @@ class TrackActionDialog extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final downloadService = GetIt.instance<DownloadService>();
     final offlineRepo = GetIt.instance<OfflineRepository>();
+    final resumable =
+        onPlay != null &&
+        onPlayFromStart != null &&
+        trackResumeStart(track) > Duration.zero;
 
     return StreamBuilder(
       stream: offlineRepo.watchItem(track.id),
@@ -157,12 +172,21 @@ class TrackActionDialog extends StatelessWidget {
                         if (onPlay != null)
                           FocusableDialogRow(
                             icon: Icons.play_arrow,
-                            label: l10n.play,
+                            label: resumable ? l10n.resume : l10n.play,
                             onTap: () {
                               Navigator.pop(context);
                               onPlay!();
                             },
                             autofocus: true,
+                          ),
+                        if (resumable)
+                          FocusableDialogRow(
+                            icon: Icons.replay,
+                            label: l10n.startOver,
+                            onTap: () {
+                              Navigator.pop(context);
+                              onPlayFromStart!();
+                            },
                           ),
                         if (onPlayNext != null)
                           FocusableDialogRow(

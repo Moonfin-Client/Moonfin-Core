@@ -1422,11 +1422,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
         enableTotalRecordCount: enableTotalRecordCount,
       );
     } on DioException catch (e) {
-      final statusCode = e.response?.statusCode ?? 0;
-      final isServerError = statusCode >= 500;
-      if (!isServerError) {
-        rethrow;
-      }
+      if (!worthLighterRetry(e)) rethrow;
 
       final fallbackSort = sortBy.toLowerCase().contains('isfolder')
           ? 'SortName'

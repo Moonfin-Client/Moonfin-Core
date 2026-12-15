@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/models/series_track_preference.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/util/language_matching.dart';
 import 'package:moonfin/util/playback_track_selection.dart';
 
 import 'media_segment_fakes.dart';
@@ -104,6 +105,74 @@ void main() {
         ),
         -1,
       );
+    });
+  });
+
+  group('Kids Mode words', () {
+    final subtitles = <Map<String, dynamic>>[
+      {'Type': 'Subtitle', 'Index': 3, 'Language': 'jpn'},
+      {'Type': 'Subtitle', 'Index': 4, 'Language': 'eng', 'IsForced': true},
+      {'Type': 'Subtitle', 'Index': 5, 'Language': 'eng'},
+      {'Type': 'Subtitle', 'Index': 6, 'Language': 'spa'},
+    ];
+
+    setUp(() async {
+      await prefs.set(UserPreferences.defaultAudioLanguage, 'eng');
+      await prefs.set(UserPreferences.defaultSubtitleLanguage, 'spa');
+      await prefs.set(UserPreferences.fallbackSubtitleLanguage, '');
+    });
+
+    int? pick(String? spoken, {String app = 'en'}) => selectKidsSubtitleIndex(
+      subtitleStreams: subtitles,
+      spokenLanguage: spoken,
+      appLanguage: app,
+      prefs: prefs,
+    );
+
+    test('match the voices when the home speaks that language', () {
+      expect(pick('eng'), 5);
+    });
+
+    test('use the profile language when the voices are foreign', () {
+      expect(pick('jpn'), 6);
+    });
+
+    test('fall back to the app language, skipping signs-only tracks', () async {
+      await prefs.set(UserPreferences.defaultSubtitleLanguage, 'fra');
+      expect(pick('jpn'), 5);
+    });
+
+    test('are left out when nothing matches the home', () async {
+      await prefs.set(UserPreferences.defaultSubtitleLanguage, 'fra');
+      expect(pick('jpn', app: 'de'), isNull);
+    });
+  });
+
+  group('Kids Mode languages', () {
+    test('one track per language, without commentary', () {
+      final choices = kidsAudioLanguageChoices([
+        {'Type': 'Audio', 'Index': 1, 'Language': 'jpn'},
+        {'Type': 'Audio', 'Index': 2, 'Language': 'eng'},
+        {'Type': 'Audio', 'Index': 3, 'Language': 'eng', 'Title': 'Commentary'},
+        {'Type': 'Audio', 'Index': 4, 'Language': 'jpn'},
+      ]);
+      expect(choices.map((c) => c.index), [1, 2]);
+    });
+
+    test('nothing to choose with one language', () {
+      expect(
+        kidsAudioLanguageChoices([
+          {'Type': 'Audio', 'Index': 1, 'Language': 'eng'},
+          {'Type': 'Audio', 'Index': 2, 'Language': 'en'},
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('are named in their own language', () {
+      expect(languageOwnName('eng'), 'English');
+      expect(languageOwnName('spa'), 'Español');
+      expect(languageOwnName('ger'), 'Deutsch');
     });
   });
 }

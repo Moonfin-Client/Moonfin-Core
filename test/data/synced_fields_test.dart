@@ -174,6 +174,9 @@ void main() {
     'imdbRowsSortOrder',
     'interfaceStyle',
     'keyboardStyle',
+    'kidsModeGameIds',
+    'kidsModeMovieIds',
+    'kidsModeShowIds',
     'languageOverride',
     'libraryCardTitles',
     'libraryPosterSize',
@@ -225,6 +228,7 @@ void main() {
     'mergeContinueWatchingNextUp',
     'mergeRadarrSonarrCalendars',
     'mergeRecentRowsByType',
+    'minimalistEpisodeDetails',
     'navbarAlwaysExpanded',
     'navbarColor',
     'navbarOpacity',
@@ -455,12 +459,18 @@ void main() {
       expect(field.codec, SyncCodec.integer);
     });
 
-    test('only the API keys are receive-only', () {
+    test('only the API keys and the Kids Mode picks are receive-only', () {
       final receiveOnly = syncedFields
           .where((f) => f.receiveOnly)
           .map((f) => f.serverKey)
           .toSet();
-      expect(receiveOnly, {'mdblistApiKey', 'tmdbApiKey'});
+      expect(receiveOnly, {
+        'mdblistApiKey',
+        'tmdbApiKey',
+        'kidsModeShowIds',
+        'kidsModeMovieIds',
+        'kidsModeGameIds',
+      });
     });
 
     // A synced field that isn't scoped per server and user carries one server's value onto

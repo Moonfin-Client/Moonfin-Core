@@ -123,7 +123,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
   required VoidCallback openThemeEditor,
 }) {
   final prefs = GetIt.instance<UserPreferences>();
-  final detailStyle = prefs.get(UserPreferences.detailScreenStyle);
+  final detailStyle = detailSettingsStyle(prefs);
   final seerrAvailable = GetIt.instance<PluginSyncService>().seerrAvailable;
   final tmdbAvailable = GetIt.instance<PluginSyncService>().tmdbAvailable;
   final pluginAvailable = GetIt.instance<PluginSyncService>().pluginAvailable;
@@ -449,8 +449,8 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
   );
   final notifications = _SearchSection(
     slug: 'notifications',
-    path: [l10n.notificationsTitle],
-    icon: Icons.notifications_outlined,
+    path: [l10n.integrations, l10n.notificationsTitle],
+    icon: Icons.notifications,
     open: () => push(const NotificationSettingsScreen()),
   );
   final seerr = _SearchSection(
@@ -792,7 +792,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
           : l10n.actionButtonsOnScreenDescription,
       keywords: ['more', 'overflow', 'buttons', 'actions'],
     ),
-    if (_showsModernTabs(detailStyle))
+    if (showsModernTabs(prefs))
       details.leaf(
         'pref_detail_expanded_tabs',
         l10n.expandedTabs,
@@ -834,6 +834,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         l10n.detailUseSeriesThumbnails,
         subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
         keywords: ['spoiler', 'thumbnails', 'series artwork'],
+      ),
+    if (detailStyle == DetailScreenStyle.minimalist)
+      details.leaf(
+        'pref_minimalist_episode_details',
+        l10n.minimalistEpisodeDetails,
+        subtitle: l10n.minimalistEpisodeDetailsSubtitle,
+        keywords: ['episodes', 'description', 'runtime', 'progress'],
       ),
     details.leaf(
       'pref_recommendation_system_source',
@@ -1580,6 +1587,14 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         'newest',
         'oldest',
       ],
+    ),
+    mediaBar.leaf('mediaBarOverlayColor', l10n.mediaBarOverlayColor, keywords: [
+      'tint',
+    ]),
+    mediaBar.leaf(
+      'mediaBarOverlayOpacity',
+      l10n.mediaBarOverlayOpacity,
+      keywords: ['transparency'],
     ),
     mediaBar.leaf(
       'mediaBarEnableAdditionalRatings',
@@ -2516,7 +2531,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
 
     if (_integrationsOffered)
       services.screen(
-        keywords: ['seerr', 'calendar', 'achievements', 'services'],
+        keywords: [
+          'seerr',
+          'calendar',
+          'achievements',
+          'notifications',
+          'services',
+        ],
       ),
     if (calendarAvailable) ...[
       calendarSettings.screen(

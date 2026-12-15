@@ -24,7 +24,11 @@ void main() {
     GlassSettings.usePackageRenderer = true;
   }
 
-  Future<List<int>> pumpPill(WidgetTester tester) async {
+  Future<List<int>> pumpPill(
+    WidgetTester tester, {
+    FocusNode? focusNode,
+    VoidCallback? onSelectCurrent,
+  }) async {
     final changes = <int>[];
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -32,6 +36,8 @@ void main() {
           labels: const ['Movies', 'Shows', 'Music'],
           selectedIndex: 0,
           onChanged: changes.add,
+          focusNode: focusNode,
+          onSelectCurrent: onSelectCurrent,
         ),
       ),
     ));
@@ -130,6 +136,54 @@ void main() {
     );
     await tester.pump();
     expect(changes, [2]);
+  });
+
+  group('onSelectCurrent', () {
+    testWidgets('Select on the selected pill calls it', (tester) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      var selects = 0;
+      final changes = await pumpPill(
+        tester,
+        focusNode: node,
+        onSelectCurrent: () => selects++,
+      );
+      node.requestFocus();
+      await tester.pump();
+      expect(await tester.sendKeyEvent(LogicalKeyboardKey.select), isTrue);
+      expect(selects, 1);
+      expect(changes, isEmpty);
+    });
+
+    testWidgets('a tap on the selected pill calls it', (tester) async {
+      var selects = 0;
+      final changes = await pumpPill(tester, onSelectCurrent: () => selects++);
+      await tester.tap(find.text('Movies'));
+      await tester.pump();
+      expect(selects, 1);
+      expect(changes, isEmpty);
+    });
+
+    testWidgets('a tap on another pill only changes the selection', (
+      tester,
+    ) async {
+      var selects = 0;
+      final changes = await pumpPill(tester, onSelectCurrent: () => selects++);
+      await tester.tap(find.text('Shows'));
+      await tester.pump();
+      expect(selects, 0);
+      expect(changes, [1]);
+    });
+
+    testWidgets('without it Select passes on', (tester) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      final changes = await pumpPill(tester, focusNode: node);
+      node.requestFocus();
+      await tester.pump();
+      expect(await tester.sendKeyEvent(LogicalKeyboardKey.select), isFalse);
+      expect(changes, isEmpty);
+    });
   });
 
   /// The strip hugging its segments, and what it has to leave room for.

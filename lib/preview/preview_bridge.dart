@@ -8,6 +8,8 @@ import '../data/services/plugin_sync_service.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../ui/theme/app_theme_controller.dart';
+import '../util/overlay_color_palette.dart';
+import 'preview_block_bounds.dart';
 
 /// One preview option the editor can set, as `ready.options` lists it.
 class PreviewOption {
@@ -16,16 +18,17 @@ class PreviewOption {
     this.range,
     this.scenes,
     this.local = false,
+    this.rangeAsText = true,
   });
 
-  const PreviewOption.toggle({this.scenes})
-    : values = null,
-      range = null,
-      local = false;
+  const PreviewOption.toggle({List<String>? scenes}) : this(scenes: scenes);
 
   final List<String>? values;
   final (int, int)? range;
   final List<String>? scenes;
+
+  /// The blurs sync their number as text, and the bar's opacity as a number.
+  final bool rangeAsText;
 
   /// A setting this app doesn't sync, so it's written straight to the
   /// preference rather than through the synced field readers.
@@ -46,7 +49,8 @@ class PreviewOption {
     if (values != null) return values!.contains(value) ? value : null;
     if (range case (final min, final max)) {
       if (value is! num || value != value.roundToDouble()) return null;
-      return value >= min && value <= max ? '${value.toInt()}' : null;
+      if (value < min || value > max) return null;
+      return rangeAsText ? '${value.toInt()}' : value.toInt();
     }
     return value is bool ? value : null;
   }
@@ -54,8 +58,13 @@ class PreviewOption {
 
 const _details = ['details-movie', 'details-series'];
 
+/// The scenes a theme's screen layouts draw. A person's page without a tree
+/// is drawn in the details style.
+const _treeScenes = [..._details, 'person'];
+
 /// Every option this profile can preview: SCHEMA.md's layout keys with their
-/// values, then the settings only the preview offers.
+/// values, and the settings only the preview offers. The editor lists a
+/// scene's options in this order.
 Map<String, PreviewOption> previewOptionsFor(String profile) {
   final mobile = profile == 'mobile';
   // The on-screen keyboard is a TV's, and a TV player keeps its play buttons
@@ -84,8 +93,9 @@ Map<String, PreviewOption> previewOptionsFor(String profile) {
         'premiere',
         'quickLook',
         'frost',
+        'marquee',
       ],
-      scenes: _details,
+      scenes: _treeScenes,
     ),
     'homeRowsStyle': const PreviewOption(
       values: ['v1', 'v2', 'carousel'],
@@ -109,6 +119,18 @@ Map<String, PreviewOption> previewOptionsFor(String profile) {
     ),
     'mediaBarMode': const PreviewOption(
       values: ['moonfin', 'makd', 'bookshelf', 'gallery', 'banner', 'aya', 'off'],
+      scenes: ['home'],
+    ),
+    'mediaBarRowPeek': const PreviewOption.toggle(scenes: ['home']),
+    // The bar darkens its art in the viewer's own color and strength, not
+    // the theme's scrim, so these show it the way different viewers see it.
+    'mediaBarOverlayColor': const PreviewOption(
+      values: OverlayColorPalette.keys,
+      scenes: ['home'],
+    ),
+    'mediaBarOpacity': const PreviewOption(
+      range: (0, 100),
+      rangeAsText: false,
       scenes: ['home'],
     ),
     'homeBackdropStyle': const PreviewOption(
@@ -203,12 +225,21 @@ class PreviewBridge {
   Map<String, Object?> _startSynced = const {};
   TrickplayMode _startTrickplay = TrickplayMode.single;
   PlayerTransportPosition _startTransport = PlayerTransportPosition.onScreen;
+  bool _startScreens = false;
+  bool _startMediaBar = false;
 
   /// The scene on screen and the option values it was last given. Some
   /// screens read a setting once when they open, so a change to one of the
   /// scene's options opens it again.
   String _scene = 'home';
   Map<String, Object?> _applied = const {};
+  bool _appliedScreens = false;
+
+  Timer? _blocksTimer;
+  String? _sentBlocks;
+
+  /// While a scene opens, the blocks on screen belong to neither scene.
+  bool _opening = false;
 
   /// A message from the page. Anything not from the editor's own origin and
   /// window is dropped unread, and so is anything that isn't the preview's.
@@ -244,6 +275,10 @@ class PreviewBridge {
     ])..removeWhere((_, value) => value == null);
     _startTrickplay = prefs.get(UserPreferences.trickPlayMode);
     _startTransport = prefs.get(UserPreferences.playerTransportPosition);
+    _startScreens = _appliedScreens = prefs.get(
+      UserPreferences.themeScreenLayouts,
+    );
+    _startMediaBar = prefs.get(UserPreferences.themeMediaBarLayout);
     _applied = _effective(_startSynced);
     // The editor shows the theme's own focus ring and colors. Both stay in
     // memory with every other preview write.
@@ -260,6 +295,10 @@ class PreviewBridge {
       },
       'licenseLine': ?info.licenseLine,
     });
+    _blocksTimer = Timer.periodic(
+      const Duration(milliseconds: 250),
+      (_) => _sendBlocks(),
+    );
     final pending = _pending ?? const [];
     _pending = null;
     pending.forEach(_enqueue);
@@ -312,7 +351,7 @@ class PreviewBridge {
         if (scene is! String || !_scenes.contains(scene)) {
           return error('unknown-scene', "The preview can't open \"$scene\".");
         }
-        await openScene(scene);
+        await _open(scene);
         _scene = scene;
         _send('scene', {'scene': scene});
       default:
@@ -378,18 +417,56 @@ class PreviewBridge {
               .asNameMap()[_picked['playerTransportPosition']] ??
           _startTransport,
     );
+    // Using the layout also draws the theme's own screen layouts.
+    final screens = _useLayout || _startScreens;
+    await prefs.set(UserPreferences.themeScreenLayouts, screens);
+    await prefs.set(
+      UserPreferences.themeMediaBarLayout,
+      _useLayout || _startMediaBar,
+    );
     final applied = _effective(wire);
     final changed = {
       for (final key in _options.keys)
         if (applied[key] != _applied[key]) key,
     };
     _applied = applied;
-    if (changed.any((key) {
-      final scenes = _options[key]!.scenes;
-      return scenes == null || scenes.contains(_scene);
-    })) {
-      await openScene(_scene);
+    final screensChanged = screens != _appliedScreens;
+    _appliedScreens = screens;
+    if (screensChanged && _treeScenes.contains(_scene) ||
+        changed.any((key) {
+          final scenes = _options[key]!.scenes;
+          return scenes == null || scenes.contains(_scene);
+        })) {
+      await _open(_scene);
     }
+  }
+
+  Future<void> _open(String scene) async {
+    _opening = true;
+    try {
+      await openScene(scene);
+    } finally {
+      _opening = false;
+    }
+  }
+
+  /// Tells the editor where each layout tree block on screen sits, when that
+  /// has changed since it was last told.
+  void _sendBlocks() {
+    if (_opening) return;
+    final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+    final size = view == null
+        ? Size.zero
+        : view.physicalSize / view.devicePixelRatio;
+    final fields = {
+      'scene': _scene,
+      'size': [size.width.round(), size.height.round()],
+      'blocks': previewBlockRects(),
+    };
+    final json = jsonEncode(fields);
+    if (json == _sentBlocks) return;
+    _sentBlocks = json;
+    _send('blocks', fields);
   }
 
   /// Every option's value with [wire] written, the local ones included.
@@ -408,5 +485,8 @@ class PreviewBridge {
     ...fields,
   });
 
-  void dispose() => theme.removeListener(_keepPreview);
+  void dispose() {
+    _blocksTimer?.cancel();
+    theme.removeListener(_keepPreview);
+  }
 }

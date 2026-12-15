@@ -583,6 +583,7 @@ class _SpotlightFileDetailsSectionState
     final mediaSourceMap = <String, dynamic>{
       'Container': source.container ?? widget.mediaSource['Container'],
       'Bitrate': source.bitrate ?? widget.mediaSource['Bitrate'],
+      'TranscodingUrl': source.transcodingUrl,
       'MediaStreams': mediaStreams,
     };
 

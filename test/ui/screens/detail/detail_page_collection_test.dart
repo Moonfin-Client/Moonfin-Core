@@ -40,6 +40,9 @@ void main() {
     when(
       () => vm.missingCollectionItems,
     ).thenReturn([_item('wanted', 'Movie', serverId: 'seerr')]);
+    when(() => vm.showsMissingCollectionItems(prefs)).thenAnswer(
+      (_) => prefs.get(UserPreferences.seerrShowMissingCollectionItems),
+    );
   });
 
   List<String> ids(String kind) => [

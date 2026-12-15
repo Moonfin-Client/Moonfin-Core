@@ -71,6 +71,10 @@ class MediaBarSlideItem {
   final String? overview;
   final String? backdropUrl;
 
+  /// The landscape thumb, which a theme's bar can show in place of the
+  /// backdrop.
+  final String? thumbUrl;
+
   /// The wide banner art, which usually has the title painted into it.
   final String? bannerUrl;
   final String? logoUrl;
@@ -104,6 +108,7 @@ class MediaBarSlideItem {
     required this.title,
     this.overview,
     this.backdropUrl,
+    this.thumbUrl,
     this.bannerUrl,
     this.logoUrl,
     this.posterUrl,
@@ -128,12 +133,23 @@ class MediaBarSlideItem {
   /// opens in Seerr and has nothing to play.
   bool get isExternal => serverId == externalServerId;
 
+  /// The art the bar shows: the backdrop, or the thumb or banner [image]
+  /// names, falling back to the backdrop and then the thumb when the title
+  /// lacks it.
+  String? artUrl({String? image}) => switch (image) {
+    'thumb' => thumbUrl ?? backdropUrl,
+    // An outside title's banner is a stand-in thumb, so it keeps its backdrop.
+    'banner' when !isExternal => bannerUrl ?? backdropUrl ?? thumbUrl,
+    _ => backdropUrl ?? thumbUrl,
+  };
+
   Map<String, dynamic> toJson() => {
     'itemId': itemId,
     'serverId': serverId,
     'title': title,
     'overview': ?overview,
     'backdropUrl': ?backdropUrl,
+    'thumbUrl': ?thumbUrl,
     'bannerUrl': ?bannerUrl,
     'logoUrl': ?logoUrl,
     'posterUrl': ?posterUrl,
@@ -169,6 +185,7 @@ class MediaBarSlideItem {
       title: title,
       overview: json['overview'] as String?,
       backdropUrl: json['backdropUrl'] as String?,
+      thumbUrl: json['thumbUrl'] as String?,
       bannerUrl: json['bannerUrl'] as String?,
       logoUrl: json['logoUrl'] as String?,
       posterUrl: json['posterUrl'] as String?,
@@ -210,6 +227,7 @@ class MediaBarSlideItem {
     title: title,
     overview: dropOverview ? null : overview,
     backdropUrl: backdropUrl,
+    thumbUrl: thumbUrl,
     bannerUrl: bannerUrl,
     logoUrl: logoUrl,
     posterUrl: posterUrl,

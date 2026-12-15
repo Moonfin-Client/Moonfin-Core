@@ -6,7 +6,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
-import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
@@ -17,8 +16,6 @@ import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _ViewModel extends Mock implements ItemDetailViewModel {}
-
-class _Sync extends Mock implements PluginSyncService {}
 
 class _SeerrPrefs extends Mock implements SeerrPreferences {}
 
@@ -131,10 +128,6 @@ void main() {
       await store.init();
       GetIt.instance.registerSingleton<UserPreferences>(UserPreferences(store));
 
-      final sync = _Sync();
-      when(() => sync.seerrAvailable).thenReturn(true);
-      GetIt.instance.registerSingleton<PluginSyncService>(sync);
-
       final seerrPrefs = _SeerrPrefs();
       when(() => seerrPrefs.labelOrDefault(any())).thenReturn('Seerr');
       GetIt.instance.registerSingleton<SeerrPreferences>(seerrPrefs);
@@ -146,6 +139,7 @@ void main() {
 
       vm = _ViewModel();
       when(() => vm.item).thenReturn(_person());
+      when(() => vm.canOpenSeerrPersonPage).thenReturn(true);
       when(() => vm.supportsPersonFavorites).thenReturn(true);
       when(() => vm.actionsSettled).thenReturn(true);
       when(() => vm.personAccounts).thenReturn(_jackBlack);

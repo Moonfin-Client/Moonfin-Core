@@ -311,6 +311,46 @@ void main() {
     );
   });
 
+  testWidgets('a crew box with nothing below lets Down go on', (tester) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final vm = movie();
+    await vm.load();
+    final crew = FocusNode(debugLabel: 'crew');
+    addTearDown(crew.dispose);
+    final passedOn = <LogicalKeyboardKey>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.buildTheme(ThemeRegistry.active),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Focus(
+            onKeyEvent: (_, event) {
+              if (event is KeyDownEvent) passedOn.add(event.logicalKey);
+              return KeyEventResult.handled;
+            },
+            child: DetailMetadataSection(
+              viewModel: vm,
+              firstItemFocusNode: crew,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    crew.requestFocus();
+    await tester.pump();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    expect(passedOn, [
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowUp,
+    ]);
+  });
+
   testWidgets('a person shows their music videos until the section is off', (
     tester,
   ) async {

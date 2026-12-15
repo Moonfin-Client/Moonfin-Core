@@ -14,10 +14,8 @@ import '../../../../util/detail_track_highlight.dart';
 import '../../../../util/direct_play_reasons_formatter.dart';
 import '../../../../util/media_source_summary.dart';
 import '../../../../util/playback_time_label.dart';
-import '../../../widgets/seerr/seerr_item_chips.dart';
+import '../../../widgets/seerr/seerr_facts.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
-import '../../../widgets/seerr/seerr_stats_card.dart';
-import '../../../widgets/seerr/seerr_streaming_row.dart';
 import '../item_detail_screen.dart';
 import 'marquee_layout.dart';
 import 'marquee_media_line.dart';
@@ -125,23 +123,14 @@ class MarqueeDetailsTab extends StatelessWidget {
         ),
       );
     }
-    if (state != null && (pieces.chips || pieces.stats || pieces.streaming)) {
+    if (state != null && SeerrFacts.shown(pieces).isNotEmpty) {
       groups.add(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 14,
-          children: [
-            if (pieces.chips)
-              SeerrItemChips(
-                state: state,
-                firstFocusNode: chipsNode,
-                onNavigateUp: onUp,
-                onNavigateDown: onDown,
-              ),
-            if (pieces.stats) SeerrStatsCard(state: state),
-            if (pieces.streaming)
-              SeerrStreamingRow(providers: state.streamingProviders),
-          ],
+        SeerrFacts(
+          state: state,
+          pieces: pieces,
+          tagsFocusNode: chipsNode,
+          onNavigateUp: onUp,
+          onNavigateDown: onDown,
         ),
       );
     }
@@ -467,6 +456,7 @@ class _DirectPlayChipState extends State<_DirectPlayChip> {
           mediaSource: {
             'Container': result.container ?? widget.source['Container'],
             'Bitrate': result.bitrate ?? widget.source['Bitrate'],
+            'TranscodingUrl': result.transcodingUrl,
             'MediaStreams': mediaStreams,
           },
           deviceProfile: profile,

@@ -606,7 +606,7 @@ void main() {
 
     backend.window = const LiveSeekWindow(start: Duration.zero, edge: twoHours);
     manager.state.setPosition(twoHours);
-    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.byTooltip(l10n.playerTooltipSeekBack), findsOneWidget);
 
     await press(tester, LogicalKeyboardKey.arrowRight);
@@ -614,6 +614,20 @@ void main() {
       FocusManager.instance.primaryFocus?.debugLabel,
       'LiveTvSkipForward',
     );
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the buttons join the row while paused', (tester) async {
+    await pumpPlayer(tester);
+    await manager.pause();
+    expect(find.byTooltip(l10n.liveTvJumpToLive), findsNothing);
+
+    // A paused stream's window keeps growing without a position update.
+    backend.window = const LiveSeekWindow(start: Duration.zero, edge: twoHours);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byTooltip(l10n.playerTooltipSeekBack), findsOneWidget);
+    expect(find.byTooltip(l10n.liveTvJumpToLive), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });

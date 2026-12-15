@@ -1162,7 +1162,14 @@ class SessionRepository {
       GetIt.instance<MediaBrowseService>().clearCache();
       if (signedIn) {
         WatchNextService().schedulePeriodicRefresh();
-        unawaited(TvChannelsService().publish());
+        // Building the channels asks the server for every row, so with the
+        // app open it waits until the app is in the background rather than
+        // slow Home's first load. A headless boot has nothing to wait for.
+        if (_isHeadlessAndroidBoot()) {
+          unawaited(TvChannelsService().publish());
+        } else {
+          TvChannelsService().update();
+        }
       } else {
         unawaited(GetIt.instance<LastPlaybackSessionStore>().clear());
         WatchNextService().clear();

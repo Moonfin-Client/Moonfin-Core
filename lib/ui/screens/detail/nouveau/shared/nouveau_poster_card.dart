@@ -54,7 +54,6 @@ class NouveauPosterCard extends StatefulWidget {
 
 class _NouveauPosterCardState extends State<NouveauPosterCard> {
   static const Duration _focusMotionDuration = Duration(milliseconds: 160);
-  static const Duration _secondaryMotionDuration = Duration(milliseconds: 210);
   static const Duration _secondaryEffectDelay = Duration(milliseconds: 120);
   static const Duration _infoShowDuration = Duration(milliseconds: 280);
   static const Duration _infoHideDuration = Duration(milliseconds: 180);
@@ -232,26 +231,15 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                AnimatedScale(
-                  scale: _active
-                      ? _secondaryActive
-                            ? 1.034
-                            : 1.016
-                      : 1.0,
-                  duration: _secondaryActive
-                      ? _secondaryMotionDuration
-                      : _focusMotionDuration,
-                  curve: Curves.easeOutCubic,
-                  child: widget.imageUrl != null && widget.imageUrl!.isNotEmpty
-                      ? OfflineAwareImage(
-                          imageUrl: widget.imageUrl!,
-                          fit: BoxFit.cover,
-                          errorWidget: (_, _, _) {
-                            return _buildPlaceholder(foreground);
-                          },
-                        )
-                      : _buildPlaceholder(foreground),
-                ),
+                widget.imageUrl != null && widget.imageUrl!.isNotEmpty
+                    ? OfflineAwareImage(
+                        imageUrl: widget.imageUrl!,
+                        fit: BoxFit.cover,
+                        errorWidget: (_, _, _) {
+                          return _buildPlaceholder(foreground);
+                        },
+                      )
+                    : _buildPlaceholder(foreground),
 
                 Positioned(
                   top: 10,

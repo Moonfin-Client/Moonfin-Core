@@ -45,7 +45,7 @@ void main() {
       () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
     );
 
-    testWidgets('hovering the signed-in avatar shows the camera button', (
+    testWidgets('the signed-in avatar always shows the camera button', (
       tester,
     ) async {
       final edits = <int>[];
@@ -54,22 +54,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final button = find.byIcon(Icons.photo_camera_outlined);
-      double opacity() => tester
-          .widget<AnimatedOpacity>(
-            // The button's own fade, since the slot fades too.
-            find
-                .ancestor(of: button, matching: find.byType(AnimatedOpacity))
-                .first,
-          )
-          .opacity;
-      expect(opacity(), 0);
-
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: Offset.zero);
-      addTearDown(mouse.removePointer);
-      await mouse.moveTo(_hero(tester));
-      await tester.pumpAndSettle();
-      expect(opacity(), 1);
+      expect(button, findsOneWidget);
 
       await tester.tap(button);
       await tester.pumpAndSettle();
@@ -102,7 +87,7 @@ void main() {
       expect(activated, [0]);
     });
 
-    testWidgets('moving the selection away hides the camera button', (
+    testWidgets('only the middle avatar has the camera button', (
       tester,
     ) async {
       final edits = <int>[];
@@ -133,28 +118,22 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final heroAt = _hero(tester);
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: heroAt);
-      addTearDown(mouse.removePointer);
-      await tester.pumpAndSettle();
 
       setOuter(() => selected = 1);
       await tester.pumpAndSettle();
-      await mouse.moveTo(Offset.zero);
-      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.photo_camera_outlined), findsNothing);
       setOuter(() => selected = 0);
       await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.photo_camera_outlined), findsOneWidget);
+    });
 
-      final button = find.byIcon(Icons.photo_camera_outlined);
-      final opacity = tester
-          .widget<AnimatedOpacity>(
-            find
-                .ancestor(of: button, matching: find.byType(AnimatedOpacity))
-                .first,
-          )
-          .opacity;
-      expect(opacity, 0);
+    testWidgets('TV has no camera button', (tester) async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+      await tester.pumpWidget(
+        _carousel(entries: const [_editable, _other], edits: []),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.photo_camera_outlined), findsNothing);
     });
 
     testWidgets('the menu key opens it from the keyboard', (tester) async {
@@ -253,49 +232,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(edits, isEmpty);
     });
-    testWidgets('a tap shows the camera button, which opens the menu', (
+
+    testWidgets('the camera button is always there and a tap opens the menu', (
       tester,
     ) async {
       final edits = <Offset>[];
       await tester.pumpWidget(hero(_editable, edits));
       final button = find.byIcon(Icons.photo_camera_outlined);
-      double opacity() => tester
-          .widget<AnimatedOpacity>(
-            find.ancestor(of: button, matching: find.byType(AnimatedOpacity)),
-          )
-          .opacity;
-      expect(opacity(), 0);
+      expect(button, findsOneWidget);
 
       await tester.tapAt(_hero(tester));
       await tester.pumpAndSettle();
-      expect(opacity(), 1);
-      expect(edits, isEmpty);
+      expect(edits, [_hero(tester)]);
 
       await tester.tap(button);
       await tester.pumpAndSettle();
-      expect(edits, hasLength(1));
-      // Using it hides the button again.
-      expect(opacity(), 0);
-
-      await tester.tapAt(_hero(tester));
-      await tester.pumpAndSettle();
-      await tester.tapAt(_hero(tester));
-      await tester.pumpAndSettle();
-      expect(opacity(), 0);
+      expect(edits, hasLength(2));
     });
 
-    testWidgets('moving to another profile hides it', (tester) async {
+    testWidgets('another profile has no camera button', (tester) async {
       final edits = <Offset>[];
       await tester.pumpWidget(hero(_editable, edits));
-      await tester.tapAt(_hero(tester));
-      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.photo_camera_outlined), findsOneWidget);
 
       await tester.pumpWidget(hero(_other, edits));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.photo_camera_outlined), findsNothing);
       await tester.tapAt(tester.getCenter(find.text('J')));
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.photo_camera_outlined), findsNothing);
+      expect(edits, isEmpty);
     });
   });
 }

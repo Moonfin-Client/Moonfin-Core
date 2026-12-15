@@ -918,6 +918,87 @@ void main() {
     );
   });
 
+  group('a transcode only the bitrate caused', () {
+    const base =
+        'http://jf.local:8096/videos/src/master.m3u8?VideoCodec=hevc,h264'
+        '&AudioCodec=eac3&VideoBitrate=1616000&AudioBitrate=384000';
+
+    String note({
+      String reasons = 'ContainerBitrateExceedsLimit',
+      bool videoDirect = true,
+      bool audioDirect = false,
+      bool forced = false,
+    }) => _lines(
+      buildPlaybackInfoSections(
+        l10n: _l10n,
+        resolution: _resolution(
+          StreamPlayMethod.transcode,
+          url: '$base&TranscodeReasons=$reasons',
+        ),
+        mediaStreams: const [
+          {'Type': 'Video', 'Index': 0, 'Codec': 'hevc', 'BitRate': 1432000},
+          {'Type': 'Audio', 'Index': 1, 'Codec': 'eac3', 'BitRate': 768000},
+        ],
+        mediaSource: const {'Container': 'mkv', 'Bitrate': 2200000},
+        transcodingInfo: {
+          'IsVideoDirect': videoDirect,
+          'IsAudioDirect': audioDirect,
+        },
+        transcodeForced: forced,
+      ),
+    ).firstWhere((line) => line.startsWith('(note)'));
+
+    test('says so instead of blaming the device', () {
+      expect(
+        note(),
+        '(note) The server is converting the audio to stay under the '
+        'streaming limit.',
+      );
+      expect(
+        note(videoDirect: false, audioDirect: true),
+        '(note) The server is converting the video to stay under the '
+        'streaming limit.',
+      );
+      expect(
+        note(videoDirect: false),
+        '(note) The server is converting the video and audio to stay under '
+        'the streaming limit.',
+      );
+    });
+
+    test('says so when what is converted is unknown', () {
+      final lines = _lines(
+        buildPlaybackInfoSections(
+          l10n: _l10n,
+          resolution: _resolution(
+            StreamPlayMethod.transcode,
+            url: 'http://x/master.m3u8?TranscodeReasons='
+                'ContainerBitrateExceedsLimit',
+          ),
+          mediaStreams: const [],
+        ),
+      );
+      expect(
+        lines,
+        contains(
+          '(note) The server is converting this file to stay under the '
+          'streaming limit.',
+        ),
+      );
+    });
+
+    test('keeps the device wording once anything else is involved', () {
+      const device =
+          '(note) The server is converting the audio so this device can play '
+          'it.';
+      expect(
+        note(reasons: 'ContainerBitrateExceedsLimit,AudioCodecNotSupported'),
+        device,
+      );
+      expect(note(forced: true), device);
+    });
+  });
+
   test('an Emby transcode shows its reasons and converted codecs', () {
     final lines = _lines(
       buildPlaybackInfoSections(

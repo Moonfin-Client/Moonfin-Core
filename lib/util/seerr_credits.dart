@@ -1,6 +1,7 @@
 import '../data/models/aggregated_item.dart';
 import '../data/repositories/seerr_repository.dart';
 import '../data/services/seerr/seerr_api_models.dart';
+import '../preference/user_preferences.dart';
 
 /// A person's combined credits from Seerr, split the way the detail screens
 /// show them.
@@ -13,8 +14,9 @@ typedef SeerrPersonCredits = ({
 const _excludedJobs = {'thanks', 'special thanks'};
 
 /// Fetches [personId]'s combined credits, keeping only entries with artwork
-/// and dropping courtesy crew jobs. Every detail style shows the same list,
-/// so they all come through here.
+/// and dropping blocklisted titles and courtesy crew jobs. A library title
+/// without a poster stays, since Silo's credits are library titles. Every
+/// detail style shows the same list, so they all come through here.
 Future<SeerrPersonCredits> loadSeerrPersonCredits(
   SeerrRepository repo,
   int personId,
@@ -22,15 +24,15 @@ Future<SeerrPersonCredits> loadSeerrPersonCredits(
   final credits = await repo.getPersonCombinedCredits(personId);
   int byTitle(SeerrDiscoverItem a, SeerrDiscoverItem b) =>
       a.displayTitle.compareTo(b.displayTitle);
+  bool shows(SeerrDiscoverItem i) =>
+      (i.posterPath != null || i.mediaInfo?.jellyfinMediaId != null) &&
+      !i.isBlacklisted;
   return (
-    cast: credits.cast.where((i) => i.posterPath != null).toList()
-      ..sort(byTitle),
+    cast: credits.cast.where(shows).toList()..sort(byTitle),
     crew:
         credits.crew
             .where(
-              (i) =>
-                  i.posterPath != null &&
-                  !_excludedJobs.contains(i.job?.toLowerCase()),
+              (i) => shows(i) && !_excludedJobs.contains(i.job?.toLowerCase()),
             )
             .toList()
           ..sort(byTitle),
@@ -140,6 +142,19 @@ List<SeerrDiscoverItem> sortSeerrCredits(
 
   return sorted;
 }
+
+/// [list] in the viewer's person page order, with repeats of a title folded
+/// into one when they asked for that.
+List<SeerrDiscoverItem> arrangeSeerrCredits(
+  List<SeerrDiscoverItem> list,
+  UserPreferences prefs, {
+  required bool isCrew,
+}) => sortSeerrCredits(
+  prefs.get(UserPreferences.personPageGroupItems)
+      ? groupSeerrCredits(list, isCrew: isCrew)
+      : list,
+  prefs.get(UserPreferences.personPageSortOption),
+);
 
 /// Orders a person's Jellyfin filmography items by the person page sort preference.
 /// Items with no date at all sink to the bottom whichever way the dates run.

@@ -43,6 +43,14 @@
    ],
    "MediaType": "Video",
    "Overview": "A short sample film for the theme preview.",
+   "People": [
+    {
+     "Name": "Ada Lane",
+     "Id": "000000000000000000000000005a0064",
+     "Role": "Director",
+     "Type": "Director"
+    }
+   ],
    "PremiereDate": "2020-05-01T00:00:00.0000000Z",
    "ImageTags": {
     "Primary": "p",
@@ -92,6 +100,14 @@
    "ParentId": "000000000000000000000000005a0002",
    "ProductionYear": 2024,
    "Overview": "A sample series.",
+   "People": [
+    {
+     "Name": "Ada Lane",
+     "Id": "000000000000000000000000005a0064",
+     "Role": "Captain",
+     "Type": "Actor"
+    }
+   ],
    "Genres": [
     "Comedy"
    ],

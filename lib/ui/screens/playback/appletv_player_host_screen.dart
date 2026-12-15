@@ -1217,7 +1217,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     if (next is AggregatedItem) {
       nextTitle = next.name;
       nextEpisodeInfo = next.indexNumber != null
-          ? 'S${next.parentIndexNumber ?? '?'}:E${next.indexNumber}'
+          ? 'S${next.parentIndexNumber ?? '?'}:E${next.episodeNumberText}'
           : '';
       if (next.primaryImageTag != null) {
         nextImageUrl =
@@ -1308,7 +1308,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     String topSubtitle = '';
     if (item is AggregatedItem) {
       final episodeInfo = item.indexNumber != null
-          ? 'S${item.parentIndexNumber ?? '?'}:E${item.indexNumber}'
+          ? 'S${item.parentIndexNumber ?? '?'}:E${item.episodeNumberText}'
           : null;
       final episodeLine = [
         ?episodeInfo,

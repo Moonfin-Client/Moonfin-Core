@@ -11,8 +11,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 AggregatedItem _episode({
   int? number = 1,
+  int? numberEnd,
   String name = 'The Magic Xylophone',
   bool played = false,
+  String? overview,
+  int? runTimeTicks,
+  double? playedPercentage,
 }) => AggregatedItem(
   id: 'ep-1',
   serverId: 'srv1',
@@ -20,8 +24,14 @@ AggregatedItem _episode({
     'Id': 'ep-1',
     'Name': name,
     'Type': 'Episode',
-    if (number != null) 'IndexNumber': number,
-    'UserData': {'Played': played},
+    'IndexNumber': ?number,
+    'IndexNumberEnd': ?numberEnd,
+    'Overview': ?overview,
+    'RunTimeTicks': ?runTimeTicks,
+    'UserData': {
+      'Played': played,
+      'PlayedPercentage': ?playedPercentage,
+    },
   },
 );
 
@@ -29,6 +39,8 @@ Future<void> _pump(
   WidgetTester tester, {
   AggregatedItem? episode,
   String? imageUrl,
+  String? description,
+  bool showDetails = true,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -39,6 +51,8 @@ Future<void> _pump(
             episode: episode ?? _episode(),
             imageUrl: imageUrl,
             width: 266,
+            description: description,
+            showDetails: showDetails,
           ),
         ),
       ),
@@ -75,6 +89,11 @@ void main() {
     expect(find.text('7'), findsOneWidget);
   });
 
+  testWidgets('a multi-episode file shows its whole range', (tester) async {
+    await _pump(tester, episode: _episode(number: 3, numberEnd: 4));
+    expect(find.text('3-4'), findsOneWidget);
+  });
+
   testWidgets('an episode with no number just has no badge', (tester) async {
     await _pump(tester, episode: _episode(number: null));
 
@@ -89,6 +108,69 @@ void main() {
 
     expect(find.byIcon(Icons.movie_outlined), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the description shows in two lines only when asked', (
+    tester,
+  ) async {
+    final episode = _episode(overview: 'Bingo and Bluey play a game.');
+    await _pump(tester, episode: episode);
+    expect(find.text('Bingo and Bluey play a game.'), findsNothing);
+
+    await _pump(
+      tester,
+      episode: episode,
+      description: 'Bingo and Bluey play a game.',
+    );
+    final text = tester.widget<Text>(find.text('Bingo and Bluey play a game.'));
+    expect(text.maxLines, 2);
+  });
+
+  testWidgets('the still carries the runtime and how far in', (tester) async {
+    await _pump(
+      tester,
+      episode: _episode(runTimeTicks: 7 * 60 * 10000000, playedPercentage: 40),
+    );
+    expect(find.text('7m'), findsOneWidget);
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bar.value, closeTo(0.4, 0.001));
+  });
+
+  testWidgets('without details the still has only its number', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      episode: _episode(runTimeTicks: 7 * 60 * 10000000, playedPercentage: 40),
+      showDetails: false,
+    );
+    expect(find.text('7m'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  testWidgets('a watched episode has no progress bar', (tester) async {
+    await _pump(
+      tester,
+      episode: _episode(played: true, playedPercentage: 100),
+    );
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  testWidgets('the rail keeps room for the description', (tester) async {
+    const scaler = TextScaler.noScaling;
+    final without = MinimalistEpisodeCard.textHeight(
+      scaler,
+      266,
+      description: false,
+    );
+    final with_ = MinimalistEpisodeCard.textHeight(
+      scaler,
+      266,
+      description: true,
+    );
+    expect(with_ - without, closeTo(4 + 14 * 1.35 * 2, 0.01));
   });
 
   testWidgets('a watched episode says so', (tester) async {

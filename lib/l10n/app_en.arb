@@ -282,6 +282,50 @@
   "@profilePictureFailed": {
     "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
   },
+  "avatarPickerTitle": "Choose an avatar",
+  "@avatarPickerTitle": {
+    "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
+  },
+  "avatarPickerSubtitle": "This becomes your profile picture on this server.",
+  "@avatarPickerSubtitle": {
+    "description": "Line under the title of the avatar picker"
+  },
+  "avatarPickerPeople": "People",
+  "@avatarPickerPeople": {
+    "description": "Tab in the avatar picker that shows the avatars of drawn people"
+  },
+  "avatarPickerAnimals": "Animals",
+  "@avatarPickerAnimals": {
+    "description": "Tab in the avatar picker that shows the avatars of drawn animals"
+  },
+  "avatarPickerUse": "Use this avatar",
+  "@avatarPickerUse": {
+    "description": "Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key"
+  },
+  "avatarPickerUpdated": "Profile picture updated",
+  "@avatarPickerUpdated": {
+    "description": "Confirmation in the avatar picker after the new profile picture was saved"
+  },
+  "avatarPickerUploadPhoto": "Upload a photo",
+  "@avatarPickerUploadPhoto": {
+    "description": "Button in the avatar picker that opens a file picker to use a photo instead"
+  },
+  "avatarPickerNow": "Now",
+  "@avatarPickerNow": {
+    "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+  },
+  "avatarPickerNew": "New",
+  "@avatarPickerNew": {
+    "description": "Caption under the chosen avatar in the avatar picker, beside the current picture"
+  },
+  "avatarPickerYourPicture": "Your picture now",
+  "@avatarPickerYourPicture": {
+    "description": "Caption beside the current profile picture in the TV avatar picker"
+  },
+  "avatarPickerKeepCurrent": "Keep your current picture",
+  "@avatarPickerKeepCurrent": {
+    "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+  },
   "addUser": "Add User",
   "@addUser": {
     "description": "Button to add a new user on the server screen"
@@ -383,6 +427,15 @@
   "detailScreenStyleSubtitle": "How a movie or show looks when you open it.",
   "@detailScreenStyleSubtitle": {
     "description": "Explanation under the detail screen style setting"
+  },
+  "detailScreenStyleTreeDescription": "Used for music, books and playlists while {themeName}'s layout is on",
+  "@detailScreenStyleTreeDescription": {
+    "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+    "placeholders": {
+      "themeName": {
+        "type": "String"
+      }
+    }
   },
   "detailScreenStyleMoonfin": "Classic",
   "@detailScreenStyleMoonfin": {
@@ -4208,6 +4261,15 @@
       }
     }
   },
+  "seasonEpisodeRangeLabel": "S{season} E{first}-{last}",
+  "@seasonEpisodeRangeLabel": {
+    "description": "Season and episode label for one file holding several episodes, like S1 E1-2",
+    "placeholders": {
+      "season": {"type": "int"},
+      "first": {"type": "int"},
+      "last": {"type": "int"}
+    }
+  },
   "episodeNumber": "Episode {number}",
   "@episodeNumber": {
     "description": "Episode label with number",
@@ -4215,6 +4277,14 @@
       "number": {
         "type": "int"
       }
+    }
+  },
+  "episodeRangeLabel": "Episode {first}-{last}",
+  "@episodeRangeLabel": {
+    "description": "Episode label for one file holding several episodes, like Episode 1-2",
+    "placeholders": {
+      "first": {"type": "int"},
+      "last": {"type": "int"}
     }
   },
   "seriesNotFound": "Series not found",
@@ -6610,6 +6680,14 @@
   "@navbarColor": {
     "description": "Setting for navbar color"
   },
+  "mediaBarOverlayColor": "Overlay Color",
+  "@mediaBarOverlayColor": {
+    "description": "Media bar setting for the color the bar tints its info card and wash with"
+  },
+  "mediaBarOverlayOpacity": "Overlay Opacity",
+  "@mediaBarOverlayOpacity": {
+    "description": "Media bar setting for how strong the overlay color is"
+  },
   "gray": "Gray",
   "@gray": {
     "description": "Color: gray"
@@ -8733,15 +8811,6 @@
   "@crewSection": {
     "description": "Section title for crew credits"
   },
-  "ageValue": "age {age}",
-  "@ageValue": {
-    "description": "Person age display",
-    "placeholders": {
-      "age": {
-        "type": "int"
-      }
-    }
-  },
   "noRequests": "No requests",
   "@noRequests": {
     "description": "Shown when request list is empty"
@@ -8880,18 +8949,6 @@
   "@requestCollection": {
     "description": "Button to request movies from a collection"
   },
-  "collectionMoviesSummary": "{total} movies · {available} available",
-  "@collectionMoviesSummary": {
-    "description": "Collection header summary line",
-    "placeholders": {
-      "total": {
-        "type": "int"
-      },
-      "available": {
-        "type": "int"
-      }
-    }
-  },
   "requestMoviesCount": "Request {count} movies",
   "@requestMoviesCount": {
     "description": "Submit button on the collection request sheet",
@@ -8933,10 +8990,6 @@
         "type": "int"
       }
     }
-  },
-  "collectionAllRequested": "All movies are already available or requested",
-  "@collectionAllRequested": {
-    "description": "Shown instead of the request button when nothing is requestable"
   },
   "reportIssue": "Report Issue",
   "@reportIssue": {
@@ -11447,6 +11500,181 @@
   "@kidsModeExitSubtitle": {
     "description": "Explanation under the Exit Kids Mode entry"
   },
+  "kidsModeNoPin": "There's no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app's data turns it off.",
+  "@kidsModeNoPin": {
+    "description": "Shown when Exit Kids Mode is picked but no PIN was ever saved on this device"
+  },
+  "kidsShowsTitle": "My Shows",
+  "@kidsShowsTitle": {
+    "description": "Kids Mode Home tile and the title of its screen, which shows every allowed show as a big round picture. Written for a young child"
+  },
+  "kidsShowsSayIt": "Say it",
+  "@kidsShowsSayIt": {
+    "description": "Kids Mode button that starts voice search. Written for a young child"
+  },
+  "kidsShowsSpellIt": "Spell it",
+  "@kidsShowsSpellIt": {
+    "description": "Kids Mode button that opens a big A to Z letter pad for spelling the name of a show or movie. Written for a young child"
+  },
+  "kidsShowsEmpty": "No shows here yet",
+  "@kidsShowsEmpty": {
+    "description": "Shown on the Kids Mode My Shows screen when there are no shows to show"
+  },
+  "kidsSpellPickLetter": "Pick a letter",
+  "@kidsSpellPickLetter": {
+    "description": "Hint in the empty box above the Kids Mode letter pad, before any letter is picked. Written for a young child"
+  },
+  "kidsSpellNoMatch": "Nothing called “{letters}”",
+  "@kidsSpellNoMatch": {
+    "description": "Shown on the Kids Mode letter pad when no show or movie matches the picked letters. {letters} is what the child spelled, like BXQ. Written for a young child",
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsSpellTryAnother": "Try another letter, or pick one of these",
+  "@kidsSpellTryAnother": {
+    "description": "Shown under the no-match line on the Kids Mode letter pad, above a few favorite shows. Written for a young child"
+  },
+  "kidsMoviesTitle": "My Movies",
+  "@kidsMoviesTitle": {
+    "description": "Kids Mode Home tile and the title of its screen, which shows every allowed movie as a big round picture. Written for a young child"
+  },
+  "kidsMoviesEmpty": "No movies here yet",
+  "@kidsMoviesEmpty": {
+    "description": "Shown on the Kids Mode My Movies screen when there are no movies to show"
+  },
+  "kidsGamesTitle": "My Games",
+  "@kidsGamesTitle": {
+    "description": "Kids Mode Home tile and the title of its screen, which shows the retro games the child may play. Written for a young child"
+  },
+  "kidsGamesEmpty": "No games here yet",
+  "@kidsGamesEmpty": {
+    "description": "Shown on the Kids Mode My Games screen when there are no games to show"
+  },
+  "kidsHomeGreeting": "Hi, {name}!",
+  "@kidsHomeGreeting": {
+    "description": "Greeting at the top of Kids Mode Home. {name} is the profile's name. Written for a young child",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsModeAsk": "Ask {names}",
+  "@kidsModeAsk": {
+    "description": "Kids Mode entry that asks grown-ups to turn Kids Mode off. {names} is a list of titles like Mom or Dad. Written for a young child",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsModeAskSubtitle": "Sends them a message to turn off Kids Mode",
+  "@kidsModeAskSubtitle": {
+    "description": "Explanation under the Ask entry in Kids Mode"
+  },
+  "kidsModeAskOr": "{first} or {last}",
+  "@kidsModeAskOr": {
+    "description": "Joins the last grown-up title onto the list in Ask Mom or Dad. {first} is one title or a comma separated list of them, {last} is the final title",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsModeAskWaiting": "Waiting for {names} to answer",
+  "@kidsModeAskWaiting": {
+    "description": "Shown while Kids Mode waits on a grown-up's answer. {names} is a list of titles like Mom or Dad. Written for a young child",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsModeAskYes": "{title} said yes",
+  "@kidsModeAskYes": {
+    "description": "Shown when a grown-up approves leaving Kids Mode. {title} is what the child calls them, like Mom. Written for a young child",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsModeAskNo": "{title} said not now",
+  "@kidsModeAskNo": {
+    "description": "Shown when a grown-up denies leaving Kids Mode. {title} is what the child calls them, like Dad. Written for a young child",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsModeAskEnded": "Nobody answered. You can ask again later.",
+  "@kidsModeAskEnded": {
+    "description": "Shown when an ask to leave Kids Mode ran out without an answer. Written for a young child"
+  },
+  "kidsModeAskFailed": "The message didn't go through. Try again.",
+  "@kidsModeAskFailed": {
+    "description": "Shown when the ask to leave Kids Mode couldn't reach the server. Written for a young child"
+  },
+  "kidsAskTitle": "{name} wants to leave Kids Mode",
+  "@kidsAskTitle": {
+    "description": "Heading on a grown-up's device when a child asks to leave Kids Mode. {name} is the child's user name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskBody": "Approving turns off Kids Mode on the device {name} is using.",
+  "@kidsAskBody": {
+    "description": "Explanation on a grown-up's device under the ask to leave Kids Mode. {name} is the child's user name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskApproved": "Kids Mode is turning off for {name}",
+  "@kidsAskApproved": {
+    "description": "Shown on a grown-up's device after approving a child's ask. {name} is the child's user name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskDenied": "Kids Mode stays on for {name}",
+  "@kidsAskDenied": {
+    "description": "Shown on a grown-up's device after denying a child's ask. {name} is the child's user name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskAlreadyAnswered": "{title} already answered",
+  "@kidsAskAlreadyAnswered": {
+    "description": "Shown when another grown-up answered the ask first. {title} is what the child calls them, like Mom",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsAskGone": "This ask has ended",
+  "@kidsAskGone": {
+    "description": "Shown when a child's ask to leave Kids Mode expired or can't be found"
+  },
+  "kidsAskInKidsMode": "This device is in Kids Mode, so a grown-up has to answer on their own device.",
+  "@kidsAskInKidsMode": {
+    "description": "Shown instead of Approve and Deny when the device that opened a child's ask is itself in Kids Mode"
+  },
   "kidsModePinToSwitchUser": "Enter the Kids Mode PIN to switch to {name}",
   "@kidsModePinToSwitchUser": {
     "description": "Shown in the PIN dialog when a link asks to switch to another user while Kids Mode is on. {name} is the user being switched to",
@@ -11455,6 +11683,14 @@
         "type": "String"
       }
     }
+  },
+  "kidsPlayerWords": "Words on screen",
+  "@kidsPlayerWords": {
+    "description": "Switch in the Kids Mode player that turns subtitles on and off. Written for a young child"
+  },
+  "kidsPlayerAlmostDone": "Almost done!",
+  "@kidsPlayerAlmostDone": {
+    "description": "Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child"
   },
   "pinIncorrect": "Incorrect PIN",
   "pinTryAgainIn": "Too many attempts. Try again in {wait}.",
@@ -11682,6 +11918,10 @@
   "contextMenuRemoveFromFavorites": "Remove from Favorites",
   "@contextMenuRemoveFromFavorites": {
     "description": "Context menu action to remove an item from favorites"
+  },
+  "contextMenuGoToSeason": "Go to Season",
+  "@contextMenuGoToSeason": {
+    "description": "Context menu action to navigate to the season of an episode"
   },
   "contextMenuGoToSeries": "Go to Series",
   "@contextMenuGoToSeries": {
@@ -12352,6 +12592,36 @@
   "themeLayoutRestore": "Restore my previous layout",
   "@themeLayoutRestore": {
     "description": "Theme screen action that puts back the layout settings a theme's layout replaced"
+  },
+  "themeLayoutScreens": "Details Page Layout",
+  "@themeLayoutScreens": {
+    "description": "Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names"
+  },
+  "themeLayoutMediaBar": "Media Bar Layout",
+  "@themeLayoutMediaBar": {
+    "description": "Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names"
+  },
+  "themeScreenLayouts": "Use the Theme's Layout",
+  "@themeScreenLayouts": {
+    "description": "Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both"
+  },
+  "themeMediaBarLayoutSubtitle": "{themeName} lays out the media bar its own way, in place of the mode above",
+  "@themeMediaBarLayoutSubtitle": {
+    "description": "Subtitle of the switch on the media bar settings that lays the media bar out the way the active theme does",
+    "placeholders": {
+      "themeName": {
+        "type": "String"
+      }
+    }
+  },
+  "themeScreenLayoutsSubtitle": "{themeName} lays out this page its own way, in place of the style above",
+  "@themeScreenLayoutsSubtitle": {
+    "description": "Subtitle of the switch that lays the details page out the way the active theme does",
+    "placeholders": {
+      "themeName": {
+        "type": "String"
+      }
+    }
   },
   "themeEditor": "Theme Editor",
   "themeEditorSubtitle": "Open the Moonfin Theme Editor in your browser",
@@ -14844,7 +15114,7 @@
   "transcodeVideoResolutionNotSupported": "Video resolution is not supported by this device.",
   "transcodeVideoBitDepthNotSupported": "Video bit depth is not supported.",
   "transcodeVideoFramerateNotSupported": "Video framerate is not supported.",
-  "transcodeContainerBitrateExceedsLimit": "File bitrate exceeds player streaming limit.",
+  "transcodeContainerBitrateExceedsLimit": "File bitrate exceeds the streaming limit.",
   "transcodeVideoBitrateExceedsLimit": "Video bitrate exceeds streaming limit.",
   "transcodeAudioBitrateExceedsLimit": "Audio bitrate exceeds streaming limit.",
   "transcodeAudioChannelsNotSupported": "Number of audio channels is not supported.",
@@ -14873,7 +15143,12 @@
   "@transcodeBitrateExceededWithValues": {
     "placeholders": { "fileBitrate": { "type": "String" }, "maxBitrate": { "type": "String" } }
   },
-  "transcodeBitrateHint": "Tip: Increase 'Maximum Bitrate' in Playback settings to allow direct streaming.",
+  "transcodeServerBitrateExceededWithValues": "File bitrate ({fileBitrate}) exceeds the streaming limit set on the server ({maxBitrate}).",
+  "@transcodeServerBitrateExceededWithValues": {
+    "description": "Reason a file can't direct play: its bitrate is above the server's own limit",
+    "placeholders": { "fileBitrate": { "type": "String" }, "maxBitrate": { "type": "String" } }
+  },
+  "transcodeBitrateHint": "Tip: Increase 'Max Streaming Bitrate' in Playback settings to allow direct streaming.",
   "transcodeResolutionHint": "Tip: Increase 'Maximum Resolution' in Playback settings to allow direct streaming.",
   "transcodeVideoRangeNotSupported": "Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.",
   "transcodeDolbyVisionProfile7ElDisabled": "Dolby Vision Profile 7 enhancement layer direct play is disabled.",
@@ -15453,6 +15728,14 @@
   "@detailUseSeriesThumbnailsSubtitle": {
     "description": "Description for setting to use series thumbnails on Classic details page"
   },
+  "minimalistEpisodeDetails": "Minimalist Episode Details",
+  "@minimalistEpisodeDetails": {
+    "description": "Setting title to show each episode's description, runtime and progress on the Minimalist details style"
+  },
+  "minimalistEpisodeDetailsSubtitle": "Show each episode's description, runtime and progress on Minimalist's episode cards.",
+  "@minimalistEpisodeDetailsSubtitle": {
+    "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
+  },
   "hideHomeMediaDescription": "Hide Media Description",
   "@hideHomeMediaDescription": {
     "description": "Setting title to hide media description on home screen"
@@ -15625,11 +15908,28 @@
       "episode": {"type": "int"}
     }
   },
+  "marqueeSeasonEpisodeRange": "S{season} · E{first}-{last}",
+  "@marqueeSeasonEpisodeRange": {
+    "description": "Short season and episode number for one file holding several episodes, on the Marquee details page, like S2 · E3-4",
+    "placeholders": {
+      "season": {"type": "int"},
+      "first": {"type": "int"},
+      "last": {"type": "int"}
+    }
+  },
   "marqueeEpisodeNumber": "E{episode}",
   "@marqueeEpisodeNumber": {
     "description": "Short episode number before an episode's name in the Marquee phone episode list, like E4",
     "placeholders": {
       "episode": {"type": "int"}
+    }
+  },
+  "marqueeEpisodeRange": "E{first}-{last}",
+  "@marqueeEpisodeRange": {
+    "description": "Short episode number for one file holding several episodes, before its name in the Marquee phone episode list, like E1-2",
+    "placeholders": {
+      "first": {"type": "int"},
+      "last": {"type": "int"}
     }
   },
   "marqueeDirectPlayYes": "Direct Play on this device",
@@ -17104,6 +17404,22 @@
   "playbackInfoNoteTranscodeUnknown": "The server is converting this file so this device can play it.",
   "@playbackInfoNoteTranscodeUnknown": {
     "description": "Playback information note under the play method for a transcode when it isn't known what is converted"
+  },
+  "playbackInfoNoteTranscodeVideoBitrate": "The server is converting the video to stay under the streaming limit.",
+  "@playbackInfoNoteTranscodeVideoBitrate": {
+    "description": "Playback information note under the play method when only the video is transcoded and the bitrate is the only reason"
+  },
+  "playbackInfoNoteTranscodeAudioBitrate": "The server is converting the audio to stay under the streaming limit.",
+  "@playbackInfoNoteTranscodeAudioBitrate": {
+    "description": "Playback information note under the play method when only the audio is transcoded and the bitrate is the only reason"
+  },
+  "playbackInfoNoteTranscodeBothBitrate": "The server is converting the video and audio to stay under the streaming limit.",
+  "@playbackInfoNoteTranscodeBothBitrate": {
+    "description": "Playback information note under the play method when the video and the audio are transcoded and the bitrate is the only reason"
+  },
+  "playbackInfoNoteTranscodeUnknownBitrate": "The server is converting this file to stay under the streaming limit.",
+  "@playbackInfoNoteTranscodeUnknownBitrate": {
+    "description": "Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted"
   },
   "playbackInfoNoteOffline": "Playing a downloaded copy.",
   "@playbackInfoNoteOffline": {
