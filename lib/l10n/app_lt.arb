@@ -918,7 +918,7 @@
     "@moreLikeThis": {
         "description": "Section header for similar items"
     },
-    "castAndCrew": "Aktoriai ir įgula",
+    "castAndCrew": "Aktoriai ir kūrėjai",
     "@castAndCrew": {
         "description": "Section header for cast and crew section"
     },
@@ -1358,7 +1358,7 @@
     "@deleteFiles": {
         "description": "Action button label for deleting downloaded files"
     },
-    "director": "DIREKTORIAUS",
+    "director": "REŽISIERIUS",
     "@director": {
         "description": "Metadata label for director"
     },
@@ -3363,11 +3363,11 @@
     "@navigationStyle": {
         "description": "Setting for navigation style"
     },
-    "topBar": "Juosta viršuje",
+    "topBar": "Viršutinis skydelis",
     "@topBar": {
         "description": "Navigation style: top bar"
     },
-    "leftSidebar": "Šoninė juosta kairėje",
+    "leftSidebar": "Kairysis šoninis skydelis",
     "@leftSidebar": {
         "description": "Navigation style: left sidebar"
     },
@@ -3383,15 +3383,15 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Rodyti bibliotekas įrankių juostoje",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Rodyti „Bibliotekos“ mygtuką",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
-    "navbarOpacity": "Navigacijos juostos neskaidrumas",
+    "navbarOpacity": "Naršymo skydelio neskaidrumas",
     "@navbarOpacity": {
         "description": "Setting for navbar opacity"
     },
-    "navbarColor": "Navigacijos juostos spalva",
+    "navbarColor": "Naršymo skydelio spalva",
     "@navbarColor": {
         "description": "Setting for navbar color"
     },
@@ -3512,15 +3512,15 @@
             }
         }
     },
-    "mediaBar": "Medijos juosta",
+    "mediaBar": "Medijos skydelis",
     "@mediaBar": {
         "description": "Media bar section title"
     },
-    "mediaBarMode": "Medijos juostos stilius",
+    "mediaBarMode": "Medijos skydelio stilius",
     "@mediaBarMode": {
         "description": "Setting for choosing media bar style"
     },
-    "mediaBarModeDescription": "Pasirinkite iš įvairių medijos juostos stilių arba išjunkite medijos juostą",
+    "mediaBarModeDescription": "Pasirinkite iš įvairių medijos skydelo stilių arba išjunkite medijos skydelį",
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
@@ -3536,7 +3536,7 @@
     "@mediaBarModeOff": {
         "description": "Media bar style option: Off"
     },
-    "enableMediaBar": "Įjungti medijos juostą",
+    "enableMediaBar": "Įjungti medijos skydelį",
     "@enableMediaBar": {
         "description": "Setting for enabling media bar"
     },
@@ -3588,7 +3588,7 @@
     "@trailerPreview": {
         "description": "Setting for trailer preview"
     },
-    "autoPlayTrailers": "Automatiškai paleisti anonsus medijos juostoje po 3 sekundžių",
+    "autoPlayTrailers": "Automatiškai paleisti anonsus medijos skydelyje po 3 sekundžių",
     "@autoPlayTrailers": {
         "description": "Description for trailer preview"
     },
@@ -3970,7 +3970,7 @@
     "@recentRequests": {
         "description": "Seerr row: recent requests"
     },
-    "recentlyAdded": "Neseniai pridėta",
+    "recentlyAdded": "Neseniai pridėta medija",
     "@recentlyAdded": {
         "description": "Seerr row: recently added"
     },
@@ -4389,7 +4389,7 @@
     "@appearances": {
         "description": "Section title for cast appearances"
     },
-    "crewSection": "Įgula",
+    "crewSection": "Kūrybinė grupė",
     "@crewSection": {
         "description": "Section title for crew credits"
     },
@@ -4454,7 +4454,7 @@
     "@revenueLabel": {
         "description": "Stat label for revenue"
     },
-    "runtimeLabel": "Vykdymo laikas",
+    "runtimeLabel": "Trukmė",
     "@runtimeLabel": {
         "description": "Stat label for runtime"
     },
@@ -6536,7 +6536,7 @@
         }
     },
     "settingsBoth": "Abu",
-    "settingsShuffleContentTypeFilter": "Maišyti turinio tipo filtras",
+    "settingsShuffleContentTypeFilter": "Maišomo turinio tipo filtras",
     "settingsVideoPlaybackPreferences": "Vaizdo įrašų atkūrimo nuostatos",
     "settingsVideoPlaybackPreferencesSubtitle": "Pagrindiniai vaizdo įrašų variklio ir srautinio perdavimo kokybės nustatymai",
     "settingsAudioPreferences": "Garso nuostatos",
@@ -7011,11 +7011,11 @@
     "themeEditorSubtitle": "Naršyklėje atidarykite Moonfin temų rengyklę",
     "homeScreen": "Pagrindinis ekranas",
     "bottomBar": "Apatinė juosta",
-    "homeRowsStyleClassic": "Klasikinis",
-    "homeRowsStyleModern": "Modernus",
+    "homeRowsStyleClassic": "Classic",
+    "homeRowsStyleModern": "Modern",
     "homeRowsSection": "Pradžios eilutės",
     "rowsType": "Eilučių tipas",
-    "rowsTypeDescription": "Klasikinis išlaiko kiekvienos eilutės vaizdo tipą ir informacijos sluoksnį. Modernus naudoja eilutes, kuriose portretiniai vaizdai keičiami fonu. Karuselė prideda išsamios informacijos skydelį po kiekviena eilute.",
+    "rowsTypeDescription": "Classic išlaiko kiekvienos eilutės vaizdo tipą ir informacijos sluoksnį. Modern naudoja eilutes, kuriose portretiniai vaizdai keičiami fonu. Carousel prideda išsamios informacijos skydelį po kiekviena eilute.",
     "displayFavoritesRows": "Rodyti mėgstamų eilutes",
     "displayFavoritesRowsSubtitle": "Rodyti mėgstamus filmus, serialus ir kitas mėgstamų įrašų eilutes pagrindinio ekrano skiltyse.",
     "favoritesRowSorting": "Eilutės „Mėgstami“ rikiavimas",
@@ -7292,11 +7292,11 @@
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
-    "detailScreenStyleMoonfin": "Klasikinis",
+    "detailScreenStyleMoonfin": "Classic",
     "@detailScreenStyleMoonfin": {
         "description": "Detail screen style option: the classic centered layout"
     },
-    "detailScreenStyleModern": "Modernus",
+    "detailScreenStyleModern": "Modern",
     "@detailScreenStyleModern": {
         "description": "Detail screen style option: the responsive cinematic layout"
     },
@@ -7388,7 +7388,7 @@
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
-    "themeGlass": "Stiklas",
+    "themeGlass": "Glass",
     "@themeGlass": {
         "description": "Display name for the Glass theme"
     },
@@ -7817,7 +7817,7 @@
     },
     "reportDownloadsActivity": "Rodyti atsisiuntimus serveryje",
     "reportDownloadsActivitySubtitle": "Leisti serverio administratoriui matyti jūsų perkoduotus atsisiuntimus valdymo skydelyje",
-    "navbarAlwaysExpanded": "Visada rodyti naršymo juostos užrašus",
+    "navbarAlwaysExpanded": "Visada rodyti naršymo skydelio užrašus",
     "@navbarAlwaysExpanded": {
         "description": "Setting to keep every top navbar heading's text label visible at all times, tvOS-style"
     },
@@ -8960,7 +8960,7 @@
     "imdbLowestRatedMovies": "IMDb prasčiausiai vertinami filmai",
     "imdbTopEnglishMovies": "IMDb geriausiai vertinami filmai anglų kalba",
     "emulatorCoreDownloading": "Atsisiunčiama",
-    "castMembers": "Transliuoti",
+    "castMembers": "Aktoriai",
     "@castMembers": {
         "description": "Section title for the list of actors and performers in movie and TV metadata. Not the casting-to-a-device action"
     },
@@ -9006,23 +9006,23 @@
     "@seerrOriginalLanguage": {
         "description": "Heading for the original language filter in the Seerr browse dialog."
     },
-    "seerrRuntime": "Vykdymo laikas",
+    "seerrRuntime": "Trukmė",
     "@seerrRuntime": {
         "description": "Heading for the runtime window filter in the Seerr browse dialog."
     },
-    "setupStyleClassic": "Klasikinis",
+    "setupStyleClassic": "Classic",
     "@setupStyleClassic": {
         "description": "Name of the original layout, offered in the setup wizard"
     },
-    "setupStyleModern": "Modernus",
+    "setupStyleModern": "Modern",
     "@setupStyleModern": {
         "description": "Name of the newer layout, offered in the setup wizard"
     },
     "adminMetadataDisplayOrderTv": "televizorius",
-    "adminMetadataLockFieldName": "Vardas",
+    "adminMetadataLockFieldName": "Pavadinimas",
     "adminMetadataLockFieldGenres": "Žanrai",
     "adminMetadataLockFieldCast": "Žmonės",
-    "adminMetadataLockFieldRuntime": "Vykdymo laikas",
+    "adminMetadataLockFieldRuntime": "Trukmė",
     "adminMetadataLockFieldStudios": "Studijos",
     "adminMetadataLockFieldTags": "Žymos",
     "seerrDownloading": "Atsisiunčiama",
@@ -9117,7 +9117,7 @@
     "@savedMediaRead": {
         "description": "Row menu action that opens a downloaded book in the reader"
     },
-    "sortByName": "Vardas",
+    "sortByName": "Pavadinimas",
     "@sortByName": {
         "description": "Sort option: alphabetical by title"
     },
@@ -9169,7 +9169,7 @@
     "@detailSectionLyrics": {
         "description": "Details screen section: the lyrics panel for songs"
     },
-    "detailSectionCast": "Transliuoti",
+    "detailSectionCast": "Aktoriai",
     "@detailSectionCast": {
         "description": "Details screen section: the cast row, tab or card"
     },
@@ -9217,7 +9217,7 @@
     "@playlistSortReleaseDate": {
         "description": "Label for sorting playlist items by release date"
     },
-    "playlistSortRuntime": "Vykdymo laikas",
+    "playlistSortRuntime": "Trukmė",
     "@playlistSortRuntime": {
         "description": "Label for sorting playlist items by runtime"
     },
@@ -9229,11 +9229,11 @@
     "@rendererModeAuto": {
         "description": "Renderer option: let the app choose per device"
     },
-    "libraryStyleClassic": "Klasikinis",
+    "libraryStyleClassic": "Classic",
     "@libraryStyleClassic": {
         "description": "Library style option: the original header"
     },
-    "libraryStyleModern": "Modernus",
+    "libraryStyleModern": "Modern",
     "@libraryStyleModern": {
         "description": "Library style option: one bar with labeled buttons"
     },
@@ -9255,7 +9255,7 @@
     "@librarySortGenre": {
         "description": "Sort option: by genre"
     },
-    "bookLibraryStyleClassic": "Klasikinis",
+    "bookLibraryStyleClassic": "Classic",
     "@bookLibraryStyleClassic": {
         "description": "Book library style option: the original shelves"
     },
@@ -9265,7 +9265,7 @@
     },
     "adminEmbyConnect": "Emby Connect",
     "adminTranscodingHwaAdvanced": "Išplėstiniai",
-    "musicLibraryStyleClassic": "Klasikinis",
+    "musicLibraryStyleClassic": "Classic",
     "@musicLibraryStyleClassic": {
         "description": "Music library style option: the original rows"
     },
@@ -9273,7 +9273,7 @@
     "@keyNameDelete": {
         "description": "Key cap label for the Delete key"
     },
-    "keyboardStyleClassic": "Klasikinis",
+    "keyboardStyleClassic": "Classic",
     "@keyboardStyleClassic": {
         "description": "Keyboard style option: the original in-app keyboard"
     },
@@ -9296,11 +9296,11 @@
     "@accountActive": {
         "description": "Marks the account that is signed in now in the Switch User screen"
     },
-    "detailScreenStylePremiere": "Premjera",
+    "detailScreenStylePremiere": "Premiere",
     "@detailScreenStylePremiere": {
         "description": "Detail screen style option: the title centered over a full screen backdrop, with every section down the page under it"
     },
-    "setupStylePremiere": "Premjera",
+    "setupStylePremiere": "Premiere",
     "@setupStylePremiere": {
         "description": "Name of the detail layout that centers the title over a full screen backdrop, offered in the setup wizard"
     },
@@ -9415,7 +9415,7 @@
     "@seriesRecordingAllEpisodes": {
         "description": "Series recording choice that records every showing, repeats included"
     },
-    "keyboardStyleGlass": "Stiklas",
+    "keyboardStyleGlass": "Glass",
     "@keyboardStyleGlass": {
         "description": "Keyboard style option: a frosted glass panel with larger keys"
     },
@@ -9437,11 +9437,11 @@
     "@afterHoursStart": {
         "description": "Button on the How to play card that starts the game. Start as in begin playing"
     },
-    "topNavbarStyleClassic": "Klasikinis",
+    "topNavbarStyleClassic": "Classic",
     "@topNavbarStyleClassic": {
         "description": "Top bar style: the standard centered pill of icon buttons"
     },
-    "sidebarStyleClassic": "Klasikinis",
+    "sidebarStyleClassic": "Classic",
     "@sidebarStyleClassic": {
         "description": "Sidebar style: the standard rail that grows into a labeled list"
     },
@@ -9577,7 +9577,7 @@
     "transcodeSubtitleBurnInAssDisabled": "ASS/SSA subtitrams reikalingas perkodavimas, nes išjungtas tiesioginis atkūrimas.",
     "transcodeAudioSampleRateNotSupported": "Garso diskretizavimo dažnis nepalaikomas.",
     "transcodeAudioBitDepthNotSupported": "Garso bitų gylis nepalaikomas.",
-    "modernCardsTransitionSpeedSubtitle": "Reguliuoja animacijos greitį išplečiant pažymėtas šiuolaikines korteles",
+    "modernCardsTransitionSpeedSubtitle": "Koreguoja animacijos greitį, kai išskleidžiamos pasirinktos modernaus stiliaus kortelės",
     "@modernCardsTransitionSpeedSubtitle": {
         "description": "Description for modern cards transition speed setting"
     },
@@ -9880,7 +9880,7 @@
     "@setupHomeRowsQuestion": {
         "description": "Setup wizard question for the home row style"
     },
-    "homeRowsStyleCarousel": "Karuselė",
+    "homeRowsStyleCarousel": "Carousel",
     "@homeRowsStyleCarousel": {
         "description": "Name of the home row style that shows a large details panel under each row's posters"
     },
@@ -10232,7 +10232,7 @@
     "@hideMediaDescriptionEpisode": {
         "description": "Setting title to hide descriptions on episode pages"
     },
-    "hideMediaDescriptionEpisodeSubtitle": "Slėpti aprašus epizodų išsamios informacijos puslapiuose, sezono epizodų sąrašuose ir leistuvo šoniniame skydelyje",
+    "hideMediaDescriptionEpisodeSubtitle": "Slėpti aprašus epizodų informacijos puslapiuose, sezonų epizodų sąrašuose ir grotuvo šoniniame meniu",
     "@hideMediaDescriptionEpisodeSubtitle": {
         "description": "Setting description to hide descriptions on episode detail pages, season episode lists, and player drawer"
     },
@@ -10490,7 +10490,7 @@
     "@landscape": {
         "description": "Orientation choice: the device held sideways"
     },
-    "keyboardStyleNative": "Sistemos",
+    "keyboardStyleNative": "Native",
     "@keyboardStyleNative": {
         "description": "Keyboard style option: the TV or device's own system keyboard"
     },
@@ -10498,11 +10498,11 @@
     "@uiScaleGrandparents": {
         "description": "UI scaling option above extra large"
     },
-    "detailScreenStyleMinimalist": "Minimalistinis",
+    "detailScreenStyleMinimalist": "Minimalist",
     "@detailScreenStyleMinimalist": {
         "description": "Detail screen style option: artwork, one play button and the episodes, and the style Kids Mode always shows"
     },
-    "detailScreenStyleStage": "Scena",
+    "detailScreenStyleStage": "Stage",
     "@detailScreenStyleStage": {
         "description": "Detail screen style option: the poster leads, with play under it and the details beside it"
     },
@@ -10629,11 +10629,11 @@
     "@performanceModeSubtitle": {
         "description": "Explanation under the device performance setting"
     },
-    "setupStyleMinimalist": "Minimalistinis",
+    "setupStyleMinimalist": "Minimalist",
     "@setupStyleMinimalist": {
         "description": "Name of the stripped-back detail layout, offered in the setup wizard"
     },
-    "setupStyleStage": "Scena",
+    "setupStyleStage": "Stage",
     "@setupStyleStage": {
         "description": "Name of the poster-led detail layout, offered in the setup wizard"
     },
@@ -11351,7 +11351,7 @@
     "@spotlightMoreActions": {
         "description": "Tooltip/semantics of the spotlight ellipsis button and the title of the overflow actions menu it opens"
     },
-    "actionButtonsOnScreenCappedDescription": "„Scena“ rodo ne daugiau kaip 5 mygtukus, o „Greita peržiūra“ ir „Šerkšnas“ – ne daugiau kaip 6. Likusieji yra skiltyje „Daugiau“.",
+    "actionButtonsOnScreenCappedDescription": "Stage rodo daugiausia 5 mygtukus, Quick Look – 6, o Frost – 5 arba 6, priklausomai nuo ekrano. Likusieji yra skiltyje „Daugiau“.",
     "@actionButtonsOnScreenCappedDescription": {
         "description": "Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row"
     },
@@ -11815,7 +11815,7 @@
     "@musicMixEverything": {
         "description": "Songs screen mix card that shuffles the whole library"
     },
-    "detailScreenStyleFrost": "Šerkšnas",
+    "detailScreenStyleFrost": "Frost",
     "@detailScreenStyleFrost": {
         "description": "Detail screen style option: the title in a glass window over a blurred copy of its art, with tabs under the buttons"
     },
@@ -11823,7 +11823,7 @@
     "@seerrBadgeStyleBadge": {
         "description": "Seerr badge style that shows a status dot in a poster corner"
     },
-    "setupStyleFrost": "Šerkšnas",
+    "setupStyleFrost": "Frost",
     "@setupStyleFrost": {
         "description": "Name of the detail layout that floats the title in a glass window, offered in the setup wizard"
     },
@@ -12651,11 +12651,11 @@
     "@setupDetailStageHint": {
         "description": "What the Stage detail screen style gives you"
     },
-    "detailScreenStyleQuickLook": "Greita peržiūra",
+    "detailScreenStyleQuickLook": "Quick Look",
     "@detailScreenStyleQuickLook": {
         "description": "Detail screen style option: a drawer over the screen the title was picked on, instead of a full page"
     },
-    "setupStyleQuickLook": "Greita peržiūra",
+    "setupStyleQuickLook": "Quick Look",
     "@setupStyleQuickLook": {
         "description": "Name of the detail layout that opens a drawer over the current screen, offered in the setup wizard"
     },
@@ -12663,19 +12663,19 @@
     "@setupDetailFrostHint": {
         "description": "What the Frost detail screen style gives you"
     },
-    "keyboardStyleDescription": "„Sisteminis“ naudoja jūsų televizoriaus klaviatūrą. „Klasikinis“ yra originali Moonfin klaviatūra. „Stiklas“ yra matinio stiklo skydelis su didesniais klavišais. „Apatinis“ užpildo apatinę ekrano dalį, o tai, ką renkate, rodo virš klavišų.",
+    "keyboardStyleDescription": "Native naudoja jūsų televizoriaus klaviatūrą. Classic yra originali Moonfin klaviatūra. Glass yra matinio stiklo skydelis su didesniais klavišais. Docked užpildo apatinę ekrano dalį, o tai, ką renkate, rodo virš klavišų.",
     "@keyboardStyleDescription": {
         "description": "Explanation under the keyboard style setting"
     },
-    "keyboardStyleDocked": "Apatinis",
+    "keyboardStyleDocked": "Docked",
     "@keyboardStyleDocked": {
         "description": "Keyboard style option: a full-width keyboard docked to the bottom of the screen"
     },
-    "playerTransportDocked": "Apatinis",
+    "playerTransportDocked": "Prikabintas",
     "@playerTransportDocked": {
         "description": "Option that puts the play, skip and seek buttons in the bottom bar with the other player buttons"
     },
-    "libraryStyleDocked": "Apatinis",
+    "libraryStyleDocked": "Docked",
     "@libraryStyleDocked": {
         "description": "Library style option: a side panel on TV and desktop, a bottom bar on phones"
     },
@@ -12731,7 +12731,7 @@
     "@keyboardShortcutsTitle": {
         "description": "Title of the screen and dialog that list every keyboard shortcut"
     },
-    "musicLibraryStyleQuickAccess": "Greita prieiga",
+    "musicLibraryStyleQuickAccess": "Quick Access",
     "@musicLibraryStyleQuickAccess": {
         "description": "Music library style option: a grid of recent albums and playlists over the rows"
     },
@@ -12778,5 +12778,202 @@
     "kidsGamesTitle": "Mano žaidimai",
     "@kidsGamesTitle": {
         "description": "Kids Mode Home tile and the title of its screen, which shows the retro games the child may play. Written for a young child"
+    },
+    "osdButtonsDescription": "Pasirinkite, kuriuos mygtukus rodo leistuvas",
+    "@osdButtonsDescription": {
+        "description": "Subtitle for the player buttons settings tile"
+    },
+    "detailButtonsDescription": "Pasirinkite, kuriuos mygtukus rodo išsamios informacijos ekranas",
+    "@detailButtonsDescription": {
+        "description": "Subtitle for the details action buttons settings tile"
+    },
+    "detailButtonsSectionDescription": "Leisti visada pirmas, o užrakinti mygtukai visada rodomi. Visa kita nustatote jūs, o kiekvieno tipo įrenginys turi savo sąrašą.",
+    "@detailButtonsSectionDescription": {
+        "description": "Explains that the play buttons can't be hidden and that the list is per device kind"
+    },
+    "showLibrariesIndividuallySubtitle": "Rodyti kiekvieną biblioteką kaip atskirą mygtuką naršymo skydelyje, o ne meniu „Bibliotekos“",
+    "@showLibrariesIndividuallySubtitle": {
+        "description": "Subtitle for the Show Libraries Individually setting"
+    },
+    "friendsShowButtonSubtitle": "Draugai ir pokalbiai iš „Achievement Badges“ papildinio",
+    "@friendsShowButtonSubtitle": {
+        "description": "Subtitle of the setting that adds a Friends button"
+    },
+    "bottomNavbarButtonsNote": "Tai nulemia, kas rodoma apatinės naršymo juostos centre ir kuriuos skirtukus galite prisegti prie apatinės juostos. Skirtukai, kurie jau yra juostoje, čia nerodomi.",
+    "@bottomNavbarButtonsNote": {
+        "description": "Note under the navigation buttons section while the bottom bar is in use"
+    },
+    "cinemaSkipPrerollsDescription": "Rodyti mygtuką „Praleisti“ kino teatro režimo anonsų, reklamų ir kitų įžangų metu.",
+    "calendarSettingsRequestButtonSubtitle": "Rodyti Seerr užklausos mygtuką trūkstamiems filmams ir sezonams",
+    "@calendarSettingsRequestButtonSubtitle": {
+        "description": "Subtitle of the Request button calendar setting. Seerr is a product name"
+    },
+    "seerrRowsSortOrderDescription": "Rikiuoti Seerr eilutes didėjimo arba mažėjimo tvarka.",
+    "detailScreenStyleSpotlight": "Spotlight",
+    "@detailScreenStyleSpotlight": {
+        "description": "Detail screen style option: the hero-first layout with summary cards that open grid modals"
+    },
+    "setupStyleSpotlight": "Spotlight",
+    "@setupStyleSpotlight": {
+        "description": "Name of the hero-first detail layout, offered in the setup wizard"
+    },
+    "detailScreenStyleNouveau": "Nouveau",
+    "@detailScreenStyleNouveau": {
+        "description": "Detail screen style option: nouveau full-screen layout with integrated sections"
+    },
+    "setupStyleNouveau": "Nouveau",
+    "@setupStyleNouveau": {
+        "description": "Name of the full-screen stacked detail layout, offered in the setup wizard"
+    },
+    "detailScreenStyleMarquee": "Marquee",
+    "@detailScreenStyleMarquee": {
+        "description": "Detail screen style option: tabs ringed with bulbs over the title, a ticket-shaped Play button, and each part of the page behind its own tab"
+    },
+    "setupStyleMarquee": "Marquee",
+    "@setupStyleMarquee": {
+        "description": "Name of the detail layout with tabs ringed with bulbs and a ticket-shaped Play button, offered in the setup wizard"
+    },
+    "musicLibraryStyleImmersive": "Immersive",
+    "@musicLibraryStyleImmersive": {
+        "description": "Music library style option: a full-width album hero over the rows"
+    },
+    "trickplayDisplayStyleStrip": "Filmo juosta",
+    "@trickplayDisplayStyleStrip": {
+        "description": "Trickplay display style option: a row of 5 thumbnails around the scrub position"
+    },
+    "trickplayDisplayStyleSingle": "Viena miniatiūra",
+    "@trickplayDisplayStyleSingle": {
+        "description": "Trickplay display style option: one thumbnail at the scrub position"
+    },
+    "libraryStyle": "Vaizdo įrašų bibliotekos stilius",
+    "@libraryStyle": {
+        "description": "Label for the setting that picks the library page header layout"
+    },
+    "bookLibraryStyle": "Knygų bibliotekos stilius",
+    "@bookLibraryStyle": {
+        "description": "Label for the setting that picks the book and audiobook library layout"
+    },
+    "bookLibraryStyleReadingRoom": "Reading Room",
+    "@bookLibraryStyleReadingRoom": {
+        "description": "Book library style option: large Continue cards over a few shelves"
+    },
+    "bookLibraryStyleBookstore": "Bookstore",
+    "@bookLibraryStyleBookstore": {
+        "description": "Book library style option: browse entries over a title grid"
+    },
+    "musicLibraryStyle": "Muzikos bibliotekos stilius",
+    "@musicLibraryStyle": {
+        "description": "Label for the setting that picks the music library layout"
+    },
+    "bottomNavbarStyle": "Apatinės juostos stilius",
+    "@bottomNavbarStyle": {
+        "description": "Settings title for choosing how the mobile bottom navigation bar looks"
+    },
+    "settingsApplePlayerUiNative": "Savitasis Apple stilius",
+    "@settingsApplePlayerUiNative": {
+        "description": "Option for the native video player that the Apple TV app uses, offered on iPhone and iPad"
+    },
+    "calendarSettingsStyle": "Kalendoriaus stilius",
+    "@calendarSettingsStyle": {
+        "description": "Calendar setting that picks what the Calendar button opens"
+    },
+    "sidebarStyle": "Šoninio skydelio stilius",
+    "@sidebarStyle": {
+        "description": "Settings title for choosing how the left sidebar looks"
+    },
+    "topNavbarStyle": "Viršutinės juostos stilius",
+    "@topNavbarStyle": {
+        "description": "Settings title for choosing how the top navigation bar looks"
+    },
+    "detailScreenStyleTreeDescription": "Naudojama muzikai, knygoms ir grojaraščiams, kol įjungtas {themeName} išdėstymas",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "topNavbarStyleClassicHint": "Standartinė juosta",
+    "@topNavbarStyleClassicHint": {
+        "description": "Hint under the Classic top bar style option"
+    },
+    "topNavbarStyleTablineHint": "Teksto skirtukai su pabraukimu, be piliulės",
+    "@topNavbarStyleTablineHint": {
+        "description": "Hint under the Tabline top bar style option"
+    },
+    "topNavbarStyleTabline": "Tabline",
+    "@topNavbarStyleTabline": {
+        "description": "Top bar style: text tabs with an underline and no container"
+    },
+    "topNavbarStyleAtlas": "Atlas",
+    "@topNavbarStyleAtlas": {
+        "description": "Top bar style: a solid bar whose tabs open a panel of shortcuts and artwork"
+    },
+    "sidebarStyleReel": "Reel",
+    "@sidebarStyleReel": {
+        "description": "Sidebar style: a wheel of destinations that turns through a fixed focus window"
+    },
+    "sidebarStyleMosaic": "Mosaic",
+    "@sidebarStyleMosaic": {
+        "description": "Sidebar style: a panel of tiles with each library shown by its artwork"
+    },
+    "sidebarStyleClassicHint": "Standartinis šoninis skydelis",
+    "@sidebarStyleClassicHint": {
+        "description": "Hint under the Classic sidebar style option"
+    },
+    "sidebarStyleReelHint": "Ratas, besisukantis per tikslus",
+    "@sidebarStyleReelHint": {
+        "description": "Hint under the Reel sidebar style option"
+    },
+    "spotlightCastCrewStudios": "Aktoriai, kūrybinė grupė ir studijos",
+    "@spotlightCastCrewStudios": {
+        "description": "Title of the spotlight summary card that opens the people and studios modal"
+    },
+    "detailSectionSeerrPersonCrew": "Kūrėjų sąrašas",
+    "@detailSectionSeerrPersonCrew": {
+        "description": "Details screen Seerr section: a person's crew credits"
+    },
+    "detailSectionCrew": "Režisieriai ir scenaristai",
+    "@detailSectionCrew": {
+        "description": "Details screen section: directors and writers"
+    },
+    "adminMetadataPersonKindDirector": "Režisierius",
+    "marqueeDirectorsWriters": "Režisieriai ir scenaristai",
+    "@marqueeDirectorsWriters": {
+        "description": "Title of the row of directors and writers in the Cast & Crew tab of the Marquee details page"
+    },
+    "achievementsTopDirectors": "Populiariausi režisieriai",
+    "@achievementsTopDirectors": {
+        "description": "Recap list of most-watched directors"
+    },
+    "rate": "Įvertinti",
+    "@rate": {
+        "description": "Action that opens the personal rating control."
+    },
+    "playbackInfoFile": "Failas",
+    "@playbackInfoFile": {
+        "description": "Playback information section header for the media file"
+    },
+    "adminMetadataPersonKindWriter": "Scenaristas",
+    "savedMediaOfLimit": "{used} iš {limit}",
+    "@savedMediaOfLimit": {
+        "description": "Storage used against the configured limit, for example '56.4 GB of 80 GB'",
+        "placeholders": {
+            "used": {
+                "type": "String"
+            },
+            "limit": {
+                "type": "String"
+            }
+        }
+    },
+    "detailSectionMediaInfo": "Medijos informacija",
+    "@detailSectionMediaInfo": {
+        "description": "Details screen section: file, stream and Direct Play details"
+    },
+    "navigationBar": "Naršymo skydelis",
+    "@navigationBar": {
+        "description": "Settings screen for the navigation bar style and buttons"
     }
 }
