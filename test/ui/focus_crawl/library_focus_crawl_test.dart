@@ -20,6 +20,7 @@ import 'package:moonfin/ui/screens/browse/music_library_screen.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/left_sidebar.dart';
 import 'package:moonfin/ui/widgets/top_toolbar.dart';
+import 'package:moonfin/util/device_hinge.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
@@ -288,6 +289,82 @@ void main() {
     });
 
     tearDown(tearDownBottomNav);
+
+    for (final style in [LibraryStyle.modern, LibraryStyle.docked]) {
+      testWidgets('${style.name} header puts its buttons in the Duo column', (
+        tester,
+      ) async {
+        const column = Rect.fromLTRB(562, 233, 639, 973);
+        await prefs.set(UserPreferences.libraryStyle, style);
+        usePhoneView(tester, size: const Size(669, 973));
+        DeviceHinge.debugVerticalBar = const VerticalBar(
+          edge: VerticalBarEdge.right,
+          items: column,
+        );
+        addTearDown(() => DeviceHinge.debugVerticalBar = null);
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const LibraryBrowseScreen(libraryId: 'lib-1'),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 2));
+
+        final back = find.byIcon(Icons.arrow_back);
+        expect(back, findsOneWidget);
+        expect(tester.getCenter(back).dx, column.center.dx);
+        final display = find.byIcon(Icons.settings);
+        if (style == LibraryStyle.modern) {
+          expect(display, findsOneWidget);
+          expect(tester.getCenter(display).dx, column.center.dx);
+          expect(
+            tester.getCenter(display).dy,
+            greaterThan(tester.getCenter(back).dy),
+          );
+        } else {
+          expect(display, findsNothing);
+        }
+      });
+    }
+
+    testWidgets('classic header stacks its buttons in the Duo column', (
+      tester,
+    ) async {
+      const column = Rect.fromLTRB(562, 233, 639, 973);
+      await prefs.set(UserPreferences.libraryStyle, LibraryStyle.classic);
+      usePhoneView(tester, size: const Size(669, 973));
+      DeviceHinge.debugVerticalBar = const VerticalBar(
+        edge: VerticalBarEdge.right,
+        items: column,
+      );
+      addTearDown(() => DeviceHinge.debugVerticalBar = null);
+      await tester.pumpWidget(
+        DeviceHingeScope(
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const LibraryBrowseScreen(libraryId: 'lib-1'),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 2));
+
+      final back = tester.getCenter(find.byIcon(Icons.arrow_back));
+      final sort = tester.getCenter(find.byIcon(Icons.sort));
+      expect(back.dx, column.center.dx);
+      expect(back.dy, column.top + 24);
+      expect(sort.dx, column.center.dx);
+      expect(sort.dy, greaterThan(back.dy));
+
+      DeviceHinge.debugVerticalBar = null;
+      await tester.pump();
+      expect(tester.getCenter(find.byIcon(Icons.arrow_back)).dy, lessThan(233));
+      expect(
+        tester.getCenter(find.byIcon(Icons.arrow_back)).dx,
+        lessThan(column.left),
+      );
+    });
 
     for (final themeId in ThemeRegistry.builtInIds) {
       for (final style in LibraryStyle.values) {

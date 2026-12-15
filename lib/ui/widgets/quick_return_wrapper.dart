@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../util/device_hinge.dart';
 import '../../util/platform_detection.dart';
 import '../navigation/route_lifecycle_observer.dart';
 import 'bottom_nav/bottom_navbar.dart';
@@ -33,6 +36,7 @@ class QuickReturnWrapper extends StatefulWidget {
     this.isAtStart,
     this.onReturn,
     this.hideNavbar = false,
+    this.inVerticalBar = false,
   }) : assert(
          scrollController != null || isAtStart != null,
          'Give it a controller to watch or a notifier telling it where it is.',
@@ -42,6 +46,10 @@ class QuickReturnWrapper extends StatefulWidget {
   final ScrollController? scrollController;
   final Axis scrollDirection;
   final bool hideNavbar;
+
+  /// Puts the button at the foot of the status bar column, when there is one.
+  /// Only for a wrapper whose top left is the window's.
+  final bool inVerticalBar;
 
   /// Focused after the scroll finishes, so a remote carries on from the first
   /// card rather than from wherever the old focus scrolled away to.
@@ -207,36 +215,55 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
     final barInset =
         widget.hideNavbar ? null : BottomNavInsetScope.maybeOf(context);
 
+    final Widget button = AnimatedOpacity(
+      opacity: _isScrolledAway ? 1.0 : 0.0,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      child: AnimatedScale(
+        scale: _isScrolledAway ? 1.0 : 0.8,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        child: IgnorePointer(
+          ignoring: !_isScrolledAway,
+          child: ExcludeFocus(
+            excluding: !_isScrolledAway,
+            child: _QuickReturnButton(
+              onPressed: _returnToStart,
+              scrollDirection: widget.scrollDirection,
+            ),
+          ),
+        ),
+      ),
+    );
+
     return Stack(
       fit: StackFit.expand,
       children: [
         widget.child,
-        Positioned(
-          right: 24,
-          bottom: barInset != null ? barInset + 12 : 24,
-          child: SafeArea(
-            bottom: barInset == null,
-            child: AnimatedOpacity(
-              opacity: _isScrolledAway ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutCubic,
-              child: AnimatedScale(
-                scale: _isScrolledAway ? 1.0 : 0.8,
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOutCubic,
-                child: IgnorePointer(
-                  ignoring: !_isScrolledAway,
-                  child: ExcludeFocus(
-                    excluding: !_isScrolledAway,
-                    child: _QuickReturnButton(
-                      onPressed: _returnToStart,
-                      scrollDirection: widget.scrollDirection,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+        Builder(
+          builder: (context) {
+            final slot = widget.inVerticalBar
+                ? DeviceHinge.verticalBarSlot(context)
+                : null;
+            if (slot == null) {
+              return Positioned(
+                right: 24,
+                bottom: barInset != null ? barInset + 12 : 24,
+                child: SafeArea(bottom: barInset == null, child: button),
+              );
+            }
+            final size = MediaQuery.sizeOf(context);
+            final foot = math.min(
+              slot.bottom,
+              size.height -
+                  (barInset ?? MediaQuery.viewPaddingOf(context).bottom),
+            );
+            return Positioned(
+              left: slot.center.dx - _QuickReturnButton.size / 2,
+              bottom: size.height - foot + 12,
+              child: button,
+            );
+          },
         ),
       ],
     );
@@ -248,6 +275,8 @@ class _QuickReturnButton extends StatefulWidget {
     required this.onPressed,
     required this.scrollDirection,
   });
+
+  static const size = 48.0;
 
   final VoidCallback onPressed;
   final Axis scrollDirection;
@@ -288,8 +317,8 @@ class _QuickReturnButtonState extends State<_QuickReturnButton> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 curve: Curves.easeOutCubic,
-                width: 48,
-                height: 48,
+                width: _QuickReturnButton.size,
+                height: _QuickReturnButton.size,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isActive ? accent : Colors.transparent,
