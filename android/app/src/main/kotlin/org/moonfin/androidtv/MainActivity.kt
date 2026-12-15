@@ -1394,12 +1394,12 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         val listener = object : SessionManagerListener<CastSession> {
             override fun onSessionStarted(session: CastSession, sessionId: String) {
                 cleanupPendingCast(sessionManager, this)
-                loadOnCastSession(session, streamUrl, contentType, title, subtitle, posterUrl, queueItems, startTicks, result)
+                loadOnCastSession(session, streamUrl, contentType, title, subtitle, posterUrl, queueItems, startTicks, result, autoplay = autoplay)
             }
 
             override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) {
                 cleanupPendingCast(sessionManager, this)
-                loadOnCastSession(session, streamUrl, contentType, title, subtitle, posterUrl, queueItems, startTicks, result)
+                loadOnCastSession(session, streamUrl, contentType, title, subtitle, posterUrl, queueItems, startTicks, result, autoplay = autoplay)
             }
 
             override fun onSessionStartFailed(session: CastSession, error: Int) {

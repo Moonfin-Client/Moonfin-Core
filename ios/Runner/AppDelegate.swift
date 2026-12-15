@@ -101,6 +101,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
     let posterUrl: URL?
     let queueItems: [[String: Any]]
     let startPositionTicks: Int64?
+    let autoplay: Bool
     let result: FlutterResult
   }
 
@@ -1186,6 +1187,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
         posterUrl: posterUrl,
         queueItems: queueItems,
         startPositionTicks: startPositionTicks,
+        autoplay: autoplay,
         result: result
       )
 
@@ -1446,6 +1448,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
       posterUrl: request.posterUrl,
       queueItems: request.queueItems,
       startPositionTicks: request.startPositionTicks,
+      autoplay: request.autoplay,
       result: request.result
     )
   }

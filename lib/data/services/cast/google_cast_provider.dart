@@ -293,7 +293,7 @@ class GoogleCastProvider
     final contentType = _contentTypeFor(resolution);
     castDiag(
       'loading on ${target.id}: $contentType, '
-      'queue=${queuePayload.length}, url=$streamUrl',
+      'queue=${queuePayload.length}, ${resolution.playMethod.name}',
     );
     try {
       await _native.startGoogleCastSession(
@@ -399,7 +399,7 @@ class GoogleCastProvider
           served = target;
           // Stopped, ended, or another cast started, while Silo answered.
           if (!identical(_cast, cast)) return true;
-          castDiag('server seek to $target: ${next.streamUrl}');
+          castDiag('server seek to $target: ${next.playMethod.name}');
           final inStream = _inStream(target, next);
           // A paused cast loads the new stream paused.
           final autoplay = !cast.pauseWanted;
@@ -425,14 +425,20 @@ class GoogleCastProvider
           // that one starts.
           cast.resolution = next;
           cast.playWanted = false;
-          // Paused or played while the new stream loaded.
-          if (identical(_cast, cast) && cast.pauseWanted == autoplay) {
+          // Paused or played while the new stream loaded, or while the
+          // command that corrects it was on its way.
+          var playing = autoplay;
+          while (identical(_cast, cast) && cast.pauseWanted == playing) {
+            playing = !playing;
             try {
-              autoplay
-                  ? await _native.pauseGoogleCast()
-                  : await _native.playGoogleCast();
-            } catch (_) {}
+              playing
+                  ? await _native.playGoogleCast()
+                  : await _native.pauseGoogleCast();
+            } catch (_) {
+              break;
+            }
           }
+          cast.playWanted = false;
         } catch (_) {
           // A newer seek is queued: serve it rather than drop it with this
           // one's error.

@@ -38,6 +38,9 @@ class _FakeNative extends Fake implements NativeCastChannel {
   /// Holds each load until completed, when set.
   Completer<void>? loadGate;
 
+  /// Holds each Pause until completed, when set.
+  Completer<void>? pauseGate;
+
   final events = StreamController<Map<String, dynamic>>.broadcast();
 
   void receiver(String state) =>
@@ -51,7 +54,10 @@ class _FakeNative extends Fake implements NativeCastChannel {
       calls.add('seek ${positionTicks ~/ _minute}');
 
   @override
-  Future<void> pauseGoogleCast() async => calls.add('pause');
+  Future<void> pauseGoogleCast() async {
+    calls.add('pause');
+    await pauseGate?.future;
+  }
 
   @override
   Future<void> playGoogleCast() async => calls.add('play');
@@ -244,6 +250,29 @@ void main() {
       'load stream-10 at 0',
       'pause',
       'pause',
+    ]);
+  });
+
+  test('played while the corrective Pause is on its way: plays', () async {
+    await cast();
+    native.loadGate = Completer<void>();
+    final seek = provider.seek(
+      CastTargetKind.googleCast,
+      positionTicks: 10 * _minute,
+    );
+    await settle();
+    native.pauseGate = Completer<void>();
+    unawaited(provider.pause(CastTargetKind.googleCast));
+    native.loadGate!.complete();
+    await settle();
+    await provider.play(CastTargetKind.googleCast);
+    native.pauseGate!.complete();
+    await seek;
+    expect(native.calls.sublist(native.calls.length - 4), [
+      'load stream-10 at 0',
+      'pause',
+      'pause',
+      'play',
     ]);
   });
 
