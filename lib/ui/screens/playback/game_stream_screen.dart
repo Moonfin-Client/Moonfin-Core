@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../../auth/repositories/server_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../util/focus/gamepad/android_gamepad_channel.dart';
 import '../../../util/focus/gamepad/gamepad_suppressor.dart';
@@ -83,6 +84,9 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   final MediaServerClient _client = GetIt.instance<MediaServerClient>();
   ScreensaverController? _screensaver;
   NativeStreamSession? _session;
+
+  /// Stops trusting the station's self-signed certificate once its stream ends.
+  void Function()? _untrustStation;
 
   _Phase _phase = _Phase.starting;
   String? _sessionId;
@@ -296,6 +300,9 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// reused one, so a re-stream can't inherit a disposed peer.
   void _beginStream(String roomUrl) {
     _firstFrame = false;
+    _untrustStation = GetIt.instance.isRegistered<ServerRepository>()
+        ? GetIt.instance<ServerRepository>().trustStreamHost(roomUrl)
+        : null;
     _firstFrameTimer = Timer(_firstFrameTimeout, () {
       _fail(_l10n.streamSetupFailed);
     });
@@ -314,6 +321,8 @@ class _GameStreamScreenState extends State<GameStreamScreen>
   /// Drops the WebRTC session: its socket, its peer, and its input lanes.
   void _teardownStream() {
     _firstFrameTimer?.cancel();
+    _untrustStation?.call();
+    _untrustStation = null;
     final stream = _session;
     _session = null;
     if (stream != null) unawaited(stream.dispose().catchError((Object _) {}));

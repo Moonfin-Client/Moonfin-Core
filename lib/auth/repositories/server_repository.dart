@@ -46,12 +46,24 @@ class ServerRepository {
     }
   }
 
+  /// Hosts of the game streams playing now. RomM hands out its station's
+  /// address, which is rarely a saved server's, but it came from one.
+  final List<String> _streamHosts = [];
+
+  /// Keeps [roomUrl]'s host trusted until the returned callback is called.
+  void Function() trustStreamHost(String roomUrl) {
+    final host = Uri.tryParse(roomUrl)?.host ?? '';
+    _streamHosts.add(host);
+    return () => _streamHosts.remove(host);
+  }
+
   /// Whether [host] belongs to a saved server at any address it's reached on,
   /// or to one the user typed. Self-signed certificates are only accepted for
   /// these.
   bool _isOwnServerHost(String host) =>
       _typedHosts.contains(host) ||
       _leavingHosts.contains(host) ||
+      _streamHosts.contains(host) ||
       _servers.any(
         (s) => [
           s.address,

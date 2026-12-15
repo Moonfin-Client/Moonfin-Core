@@ -8,6 +8,10 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/auth/models/server.dart';
+import 'package:moonfin/auth/repositories/server_repository.dart';
+import 'package:moonfin/auth/store/authentication_store.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/l10n/app_localizations_en.dart';
 import 'package:moonfin/ui/screens/playback/game_stream_screen.dart';
@@ -18,6 +22,13 @@ import 'package:server_core/server_core.dart';
 class _MockMediaServerClient extends Mock implements MediaServerClient {}
 
 class _MockGamesApi extends Mock implements GamesApi {}
+
+class _AuthStore extends Fake implements AuthenticationStore {
+  @override
+  Future<void> putServer(Server server) async {}
+}
+
+class _ClientFactory extends Fake implements MediaServerClientFactory {}
 
 /// A station that can't be reached over HTTP. The signaling socket keeps a
 /// client of its own, which stays connecting in a widget test.
@@ -42,6 +53,9 @@ const _ready = GameStreamState(
   state: 'ready',
   roomUrl: 'http://room.test/s1/',
 );
+
+/// The host of [_ready]'s room, which isn't a saved server.
+const _station = 'room.test';
 
 const _android = TargetPlatformVariant({TargetPlatform.android});
 const _androidAndLinux = TargetPlatformVariant({
@@ -502,4 +516,69 @@ void main() {
     ];
     expect(gaps, everyElement(lessThan(const Duration(minutes: 3))));
   }, variant: _android);
+
+  group('a self-signed station', () {
+    /// The user's saved servers, registered before the stream opens.
+    Future<ServerRepository> savedServers({
+      List<String> hosts = const [],
+    }) async {
+      final repo = ServerRepository(_AuthStore(), _ClientFactory());
+      for (final host in hosts) {
+        await repo.saveServer(
+          Server(
+            id: host,
+            name: host,
+            address: 'https://$host:8096',
+            version: '1',
+            serverType: ServerType.jellyfin,
+            dateAdded: DateTime(2026),
+          ),
+        );
+      }
+      GetIt.instance.registerSingleton<ServerRepository>(repo);
+      return repo;
+    }
+
+    tearDown(() {
+      gAllowSelfSignedCertificates = false;
+      gIsOwnServerHost = (_) => false;
+    });
+
+    testWidgets('is trusted while its stream plays, and not after Back', (
+      tester,
+    ) async {
+      await savedServers(hosts: ['media.home.lan']);
+      gAllowSelfSignedCertificates = true;
+      expect(acceptsUntrustedCertificate(_station), isFalse);
+
+      final h = await _openStream(tester, _Stream.playing);
+      await h.showPicture();
+      expect(gIsOwnServerHost(_station), isTrue);
+      expect(acceptsUntrustedCertificate(_station), isTrue);
+
+      await tester.binding.handlePopRoute();
+      await h.settle();
+      expect(find.byType(GameStreamScreen), findsNothing);
+      expect(gIsOwnServerHost(_station), isFalse);
+      expect(acceptsUntrustedCertificate(_station), isFalse);
+      expect(acceptsUntrustedCertificate('media.home.lan'), isTrue);
+    }, variant: _android);
+
+    testWidgets('is not trusted once its stream fails', (tester) async {
+      await savedServers();
+      gAllowSelfSignedCertificates = true;
+
+      final h = await _openStream(tester, _Stream.playing);
+      h.rendererCreated.complete(_renderer);
+      await h.settle();
+      expect(acceptsUntrustedCertificate(_station), isTrue);
+
+      // No picture in time fails the stream.
+      await h.pumpFor(const Duration(minutes: 2));
+      expect(find.text(_l10n.streamSetupFailed), findsOneWidget);
+      expect(find.byType(GameStreamScreen), findsOneWidget);
+      expect(gIsOwnServerHost(_station), isFalse);
+      expect(acceptsUntrustedCertificate(_station), isFalse);
+    }, variant: _android);
+  });
 }
