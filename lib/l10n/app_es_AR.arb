@@ -21353,5 +21353,14 @@
     "contextMenuGoToSeason": "Ir a la temporada",
     "@contextMenuGoToSeason": {
         "description": "Context menu action to navigate to the season of an episode"
+    },
+    "detailScreenStyleTreeDescription": "Se usa para música, libros y listas de reproducción mientras el diseño de {themeName} está activado",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
     }
 }
