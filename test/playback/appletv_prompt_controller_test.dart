@@ -1160,6 +1160,41 @@ void main() {
         });
       }
 
+      for (final mode in [RepeatMode.repeatOne, RepeatMode.repeatAll]) {
+        for (final autoplay in [false, true]) {
+          for (final eligible in [false, true]) {
+            test('repeat off during $mode prompt seeks with next '
+                '(autoplay=$autoplay, eligible=$eligible)', () async {
+              final (h, queue) = await playing(0, mode, automatic: true);
+              await h.prefs.set(UserPreferences.autoplayNextEpisode, autoplay);
+              await enable(h, episodes: 2);
+              final entry = queue.currentOccurrenceIdentity;
+              h.liveSnapshot = () => _snapshot(
+                nextEligible: eligible,
+                repeatMode: queue.repeatMode,
+                currentOccurrence: queue.currentOccurrenceIdentity,
+              );
+              skipOutro(h, automatic: true);
+              await pumpEventQueue();
+              expect(h.commands.count('showStillWatching'), 1);
+              expect(h.commands.count('markPlayed'), 0);
+              while (queue.repeatMode != RepeatMode.none) {
+                queue.toggleRepeat();
+              }
+              h.controller.onQueueChanged();
+              await answer(h, keepWatching: true);
+              expect(queue.currentOccurrenceIdentity, same(entry));
+              expect(h.commands.count('exitPlayback:finished'), 0);
+              expect(h.commands.count('advanceNext'), 0);
+              expect(h.commands.lastSeekTarget, const Duration(seconds: 2399));
+              expect(h.commands.count('markPlayed'), 1);
+              expect(h.commands.count('resume'), 1);
+              expect(h.commands.suppressAutoNext, isFalse);
+            });
+          }
+        }
+      }
+
       test('repeat turned off on the final entry exits on Continue', () async {
         final (h, queue) = await asked(2, RepeatMode.repeatAll);
 

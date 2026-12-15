@@ -3181,6 +3181,22 @@ class PlaybackManager implements AudioOwnable {
     };
   }
 
+  // Repeating a movie must respect Pause too. Only an episode-to-episode
+  // transition can count toward Still Watching.
+  ({int? episodeSource, int pause})? _unattendedStart() {
+    final item = queueService.currentItem;
+    final episode = _isStillWatchingEpisode(item);
+    if (!episode &&
+        (queueService.repeatMode == RepeatMode.none ||
+            _isAudioLikeItem(item))) {
+      return null;
+    }
+    return (
+      episodeSource: episode ? _viewerIntentGeneration : null,
+      pause: _pauseCommandRevision,
+    );
+  }
+
   Future<void> _autoNext() async {
     final outgoingIntent = _viewerIntentGeneration;
     final current = _completionGuard();
@@ -3190,7 +3206,7 @@ class PlaybackManager implements AudioOwnable {
     }
     _beginNewPlaybackSource('the queue advanced to another item');
     final intent = _viewerIntentGeneration;
-    final unattended = _isStillWatchingEpisode(queueService.currentItem);
+    final unattendedIntent = _unattendedStart();
     _requestReplacement(_queuedNextItem);
     _forgetMediaSource();
     await _stopAndReportCurrent(skipQueueChange: true);
@@ -3214,13 +3230,13 @@ class PlaybackManager implements AudioOwnable {
     _resetBackendSelectionLock();
     final hadNext = queueService.next();
     if (hadNext) {
-      await _playCurrentItem(unattendedIntent: unattended ? intent : null);
+      await _playCurrentItem(unattendedIntent: unattendedIntent);
       return;
     }
 
     final advancedToNextSeason = await _tryAutoAdvanceToNextSeason(
       intent,
-      unattended: unattended,
+      unattendedIntent: unattendedIntent,
     );
     if (!advancedToNextSeason && intent == _viewerIntentGeneration) {
       _notifySessionEnded();
@@ -3229,7 +3245,7 @@ class PlaybackManager implements AudioOwnable {
 
   Future<bool> _tryAutoAdvanceToNextSeason(
     int intent, {
-    required bool unattended,
+    required ({int? episodeSource, int pause})? unattendedIntent,
   }) async {
     final provider = _nextSeasonItemsProvider;
     if (provider == null) return false;
@@ -3261,7 +3277,7 @@ class PlaybackManager implements AudioOwnable {
 
     queueService.addItems(nextSeasonItems);
     if (!queueService.next()) return false;
-    await _playCurrentItem(unattendedIntent: unattended ? intent : null);
+    await _playCurrentItem(unattendedIntent: unattendedIntent);
     return true;
   }
 
@@ -3324,24 +3340,7 @@ class PlaybackManager implements AudioOwnable {
     // without keeping a resume point.
     bool stopCurrentAsFinished = false,
   }) async {
-    _beginNewPlaybackSource('the viewer tuned somewhere else');
-    final intent = _viewerIntentGeneration;
-    _viewerPaused = !autoPlay;
-    _clearPendingItemOverrides();
-    _vetoedAudioCodecs.clear();
-    if (!carryTrackSelections) {
-      _lastItemId = null;
-      _lastExplicitAudioLanguage = null;
-      _lastExplicitAudioIndex = null;
-      _lastExplicitAudioTitle = null;
-      _lastExplicitSubtitleLanguage = null;
-      _lastExplicitSubtitleEnabled = null;
-    }
-    _secondarySubtitleStreamIndex = null;
-    _secondarySubtitleDelaySeconds = 0;
-    _isAutoNexting = false;
-    _isManualNexting = false;
-    suppressAutoNext = false;
+    // A vetoed request never takes ownership from a source already opening.
     dynamic pendingItem;
     if (items.isNotEmpty) {
       pendingItem = items[startIndex.clamp(0, items.length - 1)];
@@ -3362,6 +3361,24 @@ class PlaybackManager implements AudioOwnable {
       }
     }
 
+    _beginNewPlaybackSource('the viewer tuned somewhere else');
+    final intent = _viewerIntentGeneration;
+    _viewerPaused = !autoPlay;
+    _clearPendingItemOverrides();
+    _vetoedAudioCodecs.clear();
+    if (!carryTrackSelections) {
+      _lastItemId = null;
+      _lastExplicitAudioLanguage = null;
+      _lastExplicitAudioIndex = null;
+      _lastExplicitAudioTitle = null;
+      _lastExplicitSubtitleLanguage = null;
+      _lastExplicitSubtitleEnabled = null;
+    }
+    _secondarySubtitleStreamIndex = null;
+    _secondarySubtitleDelaySeconds = 0;
+    _isAutoNexting = false;
+    _isManualNexting = false;
+    suppressAutoNext = false;
     if (pendingItem != null) _replacementRequests++;
     _setBringupState(
       PlaybackBringupState(
@@ -3504,8 +3521,14 @@ class PlaybackManager implements AudioOwnable {
     // made while a re-resolve is still running would otherwise read that
     // re-resolve's teardown as its own.
     bool reopening = false,
-    int? unattendedIntent,
+    ({int? episodeSource, int pause})? unattendedIntent,
   }) async {
+    // A prompt may have paused the outgoing episode. Start its confirmed
+    // successor normally, but reconcile any later Pause or Play through ready.
+    if (unattendedIntent != null) {
+      autoPlayIntent ??= () =>
+          unattendedIntent.pause == _pauseCommandRevision || !_viewerPaused;
+    }
     _deferredStartPosition = Duration.zero;
     _deferPlaybackToExternalPlayer = false;
     // A channel started afresh -- a tune, or Retry on the card a spent budget
@@ -4511,7 +4534,8 @@ class PlaybackManager implements AudioOwnable {
         backend: _traceBackendName(_backend),
         playMethod: resolution.playMethod.name,
         unattendedEpisodeTransition:
-            unattendedIntent == _viewerIntentGeneration &&
+            unattendedIntent?.episodeSource == _viewerIntentGeneration &&
+            unattendedIntent?.pause == _pauseCommandRevision &&
             (autoPlayIntent?.call() ?? autoPlay) &&
             !_currentItemIsLive &&
             _isStillWatchingEpisode(item),
@@ -5106,10 +5130,7 @@ class PlaybackManager implements AudioOwnable {
     if (_isManualNexting || _isAutoNexting) return;
     _beginNewPlaybackSource('the viewer advanced the queue');
     final intent = _viewerIntentGeneration;
-    final unattendedIntent =
-        unattended && _isStillWatchingEpisode(queueService.currentItem)
-        ? intent
-        : null;
+    final unattendedIntent = unattended ? _unattendedStart() : null;
     bool ownsSuccessor() =>
         intent == _viewerIntentGeneration && (stillCurrent?.call() ?? false);
     if (!previewed) {

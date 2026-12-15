@@ -605,7 +605,11 @@ class AppleTvPlaybackPromptController {
     if (snapshot.repeatMode != RepeatMode.none) {
       _clearSkipSegment();
       if (_needsStillWatching) {
-        unawaited(_advanceAfterStillWatching());
+        unawaited(
+          _advanceAfterStillWatching(
+            skipLandingBeforeEnd(target ?? duration, duration),
+          ),
+        );
       } else {
         unawaited(_commands.advanceNext(unattended: unattended));
       }
@@ -619,7 +623,7 @@ class AppleTvPlaybackPromptController {
 
   /// Asks before an automatic skip repeats, holding the item's real end so it
   /// can't advance underneath the prompt.
-  Future<void> _advanceAfterStillWatching() async {
+  Future<void> _advanceAfterStillWatching(Duration skipTo) async {
     final entry = _currentEntry;
     final asked = _playbackIntent();
     final askedAt = _position;
@@ -647,19 +651,37 @@ class AppleTvPlaybackPromptController {
       if (!proceed || _outroHoldEntry == null || _currentEntry != entry) {
         return;
       }
-      _releaseOutroHold();
       // A seek back means there is more to watch.
       if (soughtBackSince(asked, _playbackIntent(), askedAt)) {
+        _releaseOutroHold();
         if (ownedPause == _commands.pauseCommandRevision) _commands.resume();
         return;
       }
       final snapshot = _queueSnapshot();
-      if (snapshot.repeatMode == RepeatMode.none &&
-          !_hasDistinctNext(snapshot)) {
-        await _commands.exitPlayback(finished: true);
+      if (snapshot.repeatMode != RepeatMode.none) {
+        _releaseOutroHold();
+        await _commands.advanceNext(unattended: true);
         return;
       }
-      await _commands.advanceNext(unattended: true);
+      // Repeat was disabled while we waited. As for an ordinary skip,
+      // queue order decides whether to exit and EOF decides autoplay.
+      _markCurrentPlayed();
+      if (!snapshot.hasNext) {
+        _releaseOutroHold();
+        await _commands.exitPlayback(finished: true);
+      } else if (_commands.hasHeldPlaybackEnd) {
+        _outroHoldEntry = null;
+        _commands.releaseAutoNextSuppression();
+      } else {
+        _releaseOutroHold();
+        await _commands.seekTo(skipTo);
+        if (!_disposed &&
+            _playbackIntent().source == asked.source &&
+            _currentEntry == entry &&
+            ownedPause == _commands.pauseCommandRevision) {
+          _commands.resume();
+        }
+      }
     } finally {
       _isNextUpAdvancing = false;
     }

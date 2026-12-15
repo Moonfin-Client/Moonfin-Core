@@ -2483,6 +2483,108 @@ void main() {
       expect(backend.playedUrls, hasLength(3));
     });
 
+    for (final command in ['veto', 'replace', 'stop']) {
+      test('pending start keeps ownership across a veto: $command', () async {
+        final backend = _TestBackend();
+        final manager = _manager(backend, _TestResolver(), _TestService());
+        addTearDown(manager.dispose);
+        final a = {'Id': 'a', 'Type': 'Episode'};
+        final b = {'Id': 'b', 'Type': 'Episode'};
+        final c = {'Id': 'c', 'Type': 'Episode'};
+        final blocked = {'Id': 'blocked', 'Type': 'Episode'};
+        manager.setContentRefusal(
+          queueFilter: (item) => identical(item, blocked),
+        );
+        await manager.playItems([a]);
+        final gate = Completer<void>();
+        backend
+          ..stopGate = gate
+          ..stopEntered = Completer<void>();
+        final starting = manager.playItems([b, blocked]);
+        await backend.stopEntered!.future;
+        final source = manager.playbackIntent.source;
+        final entry = manager.queueService.currentOccurrenceIdentity;
+        await manager.playItems([blocked], autoPlay: false);
+        final retained =
+            manager.playbackIntent.source == source &&
+            identical(manager.queueService.currentOccurrenceIdentity, entry) &&
+            !manager.viewerPaused;
+        final later = switch (command) {
+          'replace' => manager.playItems([c]),
+          'stop' => manager.stop(userInitiated: false),
+          _ => Future<void>.value(),
+        };
+        gate.complete();
+        await Future.wait([starting, later]);
+        expect(retained, isTrue);
+        expect(manager.pendingStop, isNull);
+        final stopped = command == 'stop';
+        expect(backend.playedUrls, hasLength(stopped ? 1 : 2));
+        expect(backend.isPlaying, !stopped);
+        expect(manager.queueService.items, [
+          if (!stopped) command == 'replace' ? c : b,
+        ]);
+      });
+    }
+
+    for (final (boundary, command) in [
+      ('resolve', 'pause'),
+      ('open', 'pause'),
+      ('movie', 'pause'),
+      ('resolve', 'resume'),
+      ('resolve', 'stop'),
+      ('resolve', 'replace'),
+    ]) {
+      test('unattended replay during $boundary honors $command', () async {
+        final backend = _TestBackend()..applyCapturedAutoPlayAfterOpen = true;
+        final resolver = _TestResolver();
+        final manager = _manager(backend, resolver, _TestService());
+        addTearDown(manager.dispose);
+        final episode = {
+          'Id': 'a',
+          'Type': boundary == 'movie' ? 'Movie' : 'Episode',
+        };
+        final other = {'Id': 'b', 'Type': 'Episode'};
+        await manager.playItems([episode]);
+        manager.toggleRepeat();
+        manager.toggleRepeat();
+        final entry = manager.queueService.currentOccurrenceIdentity;
+        final gate = Completer<void>();
+        if (boundary == 'resolve') {
+          resolver.resolveGate = gate;
+        } else {
+          backend.playGate = gate;
+        }
+        final replay = manager.nextInQueueAsFinished(unattended: true);
+        await pumpEventQueue();
+        expect(resolver.resolveGate, isNull);
+        expect(backend.playGate, isNull);
+        await manager.pause();
+        if (command == 'resume') await manager.resume();
+        if (command == 'stop') await manager.stop(userInitiated: false);
+        if (command == 'replace') await manager.playItems([other]);
+        gate.complete();
+        await replay;
+        expect(backend.playedUrls, hasLength(command == 'stop' ? 1 : 2));
+        expect(backend.isPlaying, command == 'resume' || command == 'replace');
+        expect(manager.bringupState.unattendedEpisodeTransition, isFalse);
+        if (command == 'stop') {
+          expect(manager.queueService.items, isEmpty);
+        } else if (command == 'replace') {
+          expect(manager.queueService.currentItem, same(other));
+        } else {
+          expect(manager.queueService.currentOccurrenceIdentity, same(entry));
+          expect(manager.viewerPaused, command == 'pause');
+          if (command == 'pause') {
+            await manager.resume();
+            expect(backend.isPlaying, isTrue);
+            expect(manager.viewerPaused, isFalse);
+            expect(backend.playedUrls, hasLength(2));
+          }
+        }
+      });
+    }
+
     for (final offline in [false, true]) {
       test(
         'Stop cancels a replacement waiting on teardown (offline=$offline)',

@@ -1129,9 +1129,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         if (occurrenceChanged) {
           _manager.discardAutoNextSuppression();
         } else if (_showNextUp && !_isNextUpAdvancing && !keepDuePrompt) {
-          if (stalePreview &&
-              _queue.repeatMode == RepeatMode.repeatOne &&
-              _manager.hasHeldPlaybackEnd) {
+          // An air-date card names no successor. Enqueuing an episode can
+          // retire the card, but must not release its end past a due answer.
+          final dueAirDate =
+              _nextUpSuccessor == null &&
+              _queue.repeatMode == RepeatMode.repeatAll &&
+              _needsStillWatching &&
+              _nextUpOwner.source == _manager.playbackIntent.source;
+          if (dueAirDate ||
+              (_queue.repeatMode == RepeatMode.repeatOne &&
+                  _manager.hasHeldPlaybackEnd)) {
             unawaited(_releaseAfterStillWatching());
           } else if (stalePreview) {
             final ended = _manager.hasHeldPlaybackEnd;
@@ -2643,7 +2650,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (_queue.repeatMode != RepeatMode.none) {
       _clearSkipSegment();
       if (_needsStillWatching) {
-        unawaited(_advanceAfterStillWatching());
+        unawaited(_advanceAfterStillWatching(target ?? _state.duration));
       } else {
         unawaited(_manager.nextInQueueAsFinished(unattended: unattended));
       }
@@ -2991,9 +2998,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         asked.source == _manager.playbackIntent.source &&
         identical(entry, _queue.currentOccurrenceIdentity) &&
         mode == _queue.repeatMode &&
-        (mode == RepeatMode.repeatOne
-            ? _manager.hasHeldPlaybackEnd
-            : !_hasDistinctQueueNextItem());
+        (mode != RepeatMode.repeatOne || _manager.hasHeldPlaybackEnd);
     int? ownedPause;
     _isNextUpAdvancing = true;
     try {
@@ -3091,7 +3096,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   /// Asks before an automatic skip repeats, holding the item's real end so it
   /// can't advance underneath the prompt.
-  Future<void> _advanceAfterStillWatching() async {
+  Future<void> _advanceAfterStillWatching(Duration target) async {
     final entry = _queue.currentOccurrenceIdentity;
     final asked = _manager.playbackIntent;
     final askedAt = _state.position;
@@ -3119,20 +3124,37 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       // On Stop the hold stays until the player is torn down. A null hold
       // means the queue moved away and back while the prompt was up.
       if (!proceed || !isCurrent() || _outroHoldEntry == null) return;
-      _releaseOutroHold();
       // A seek back means there is more to watch.
       if (soughtBackSince(asked, _manager.playbackIntent, askedAt)) {
+        _releaseOutroHold();
         if (ownedPause == _manager.pauseCommandRevision) {
           unawaited(_manager.resume());
         }
         return;
       }
-      if (_queue.repeatMode == RepeatMode.none &&
-          !_hasDistinctQueueNextItem()) {
-        await _exitPlayback(finished: true);
+      if (_queue.repeatMode != RepeatMode.none) {
+        _releaseOutroHold();
+        await _manager.nextInQueueAsFinished(unattended: true);
         return;
       }
-      await _manager.nextInQueueAsFinished(unattended: true);
+      // With repeat now off, leave autoplay to the ordinary end handler.
+      _markCurrentItemPlayedForOutroSkip();
+      if (!_queue.hasNext) {
+        _releaseOutroHold();
+        await _exitPlayback(finished: true);
+      } else if (_manager.hasHeldPlaybackEnd) {
+        _outroHoldEntry = null;
+        _manager.releaseAutoNextSuppression();
+      } else {
+        _releaseOutroHold();
+        final skipTo = PlatformDetection.isApple || PlatformDetection.isAppleTV
+            ? skipLandingBeforeEnd(target, _state.duration)
+            : target;
+        await _seekDirect(skipTo);
+        if (isCurrent() && ownedPause == _manager.pauseCommandRevision) {
+          await _manager.resume();
+        }
+      }
     } finally {
       _isNextUpAdvancing = false;
     }

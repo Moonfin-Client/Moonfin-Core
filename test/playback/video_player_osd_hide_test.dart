@@ -643,7 +643,14 @@ void main() {
     }
   }
 
-  for (final action in ['dismiss', 'continue', 'stop', 'before EOF']) {
+  for (final action in [
+    'dismiss',
+    'continue',
+    'stop',
+    'before EOF',
+    'enqueue',
+    'enqueue stop',
+  ]) {
     testWidgets('due Repeat All air date: $action', (tester) async {
       final prefs = GetIt.instance<UserPreferences>();
       await prefs.set(UserPreferences.showNextAirDate, true);
@@ -669,6 +676,13 @@ void main() {
       expect(card.onPlayNext, isNull);
       manager.heldEnd = action != 'before EOF';
       final releases = manager.releases;
+      final enqueue = action.startsWith('enqueue');
+      final stop = action == 'stop' || action == 'enqueue stop';
+      final entry = queue.currentOccurrenceIdentity;
+      if (enqueue) {
+        queue.addItems([nextUpEpisode('ep3')]);
+        await tester.pump();
+      }
       if (action == 'dismiss') {
         card.onDismiss();
         expect(find.byType(StillWatchingDialog), findsNothing);
@@ -679,11 +693,20 @@ void main() {
         expect(dialog, findsOneWidget);
         expect(manager.suppressAutoNext, isTrue);
         expect(manager.releases, releases);
-        Navigator.of(tester.element(dialog)).pop(action != 'stop');
+        if (enqueue) {
+          queue.addItems([nextUpEpisode('ep4')]);
+          await tester.pump();
+          expect(dialog, findsOneWidget);
+          expect(queue.currentOccurrenceIdentity, same(entry));
+          expect(manager.releases, releases);
+          expect(manager.finishedNextInQueueCalls, 0);
+          expect(client.userLibrary.markedPlayed, isEmpty);
+        }
+        Navigator.of(tester.element(dialog)).pop(!stop);
         await tester.pumpAndSettle();
       }
-      expect(manager.releases, action == 'stop' ? releases : releases + 1);
-      expect(manager.finishedStopCalls, action == 'stop' ? 1 : 0);
+      expect(manager.releases, stop ? releases : releases + 1);
+      expect(manager.finishedStopCalls, stop ? 1 : 0);
       expect(manager.finishedNextInQueueCalls, 0);
       expect(manager.transport.contains('resume'), action == 'before EOF');
       await tester.pumpWidget(const SizedBox());
@@ -1981,6 +2004,34 @@ void main() {
         expect(manager.suppressAutoNext, isFalse);
         await tester.pumpWidget(const SizedBox());
       });
+    }
+
+    for (final held in [false, true]) {
+      desktopTest(
+        'repeat off during credits leaves autoplay to EOF (held=$held)',
+        (tester) async {
+          await reachCredits(tester, RepeatMode.repeatAll);
+          final queue = manager.queueService;
+          final entry = queue.currentOccurrenceIdentity;
+          queue.addItems([nextUpEpisode('ep4')]);
+          manager.heldEnd = held;
+          while (queue.repeatMode != RepeatMode.none) {
+            manager.toggleRepeat();
+          }
+          await tester.pump();
+          final releases = manager.releases;
+          expect(client.userLibrary.markedPlayed, isEmpty);
+          await answer(tester, true);
+          expect(queue.currentOccurrenceIdentity, same(entry));
+          expect(manager.finishedNextInQueueCalls, 0);
+          expect(manager.finishedStopCalls, 0);
+          expect(manager.releases - releases, held ? 1 : 0);
+          expect(manager.seeks, held ? isEmpty : [const Duration(seconds: 7)]);
+          expect(count('resume'), held ? 0 : 1);
+          expect(client.userLibrary.markedPlayed, hasLength(1));
+          await tester.pumpWidget(const SizedBox());
+        },
+      );
     }
 
     desktopTest('below the threshold it advances without asking', (
