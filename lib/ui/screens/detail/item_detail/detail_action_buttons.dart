@@ -1308,7 +1308,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     // On mobile, secondary buttons are labeled vertical tiles 66 wide. The
     // spacing and content padding below mirror the real layout exactly so the
     // row packs as many tiles as physically fit before the rest fold into More.
-    final buttonWidth = compact ? 66.0 : 108.0 * desktopScale;
+    final buttonWidth = compact ? _kMobileActionTileWidth : 108.0 * desktopScale;
     final spacing = compact ? 4.0 : 8.0 * desktopScale;
     final horizontalPadding = compact ? 40.0 : 64.0;
 
@@ -2997,6 +2997,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         } else {
           // Primary row keeps the More/Less button pinned at its end. The extra
           // buttons reveal in a second wrap below, so More/Less never moves.
+          final rowCircles =
+              primaryButtons.length + (primaryAction == null ? 1 : 0);
           rowContent = Align(
             alignment: widget.centerRow || (widget.marqueeStyle && compact)
                 ? Alignment.center
@@ -3006,9 +3008,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Wrap(
-                  spacing: circleSpacing(
-                    primaryButtons.length + (primaryAction == null ? 1 : 0),
-                  ),
+                  spacing: circleSpacing(rowCircles),
                   runSpacing: buttonRunSpacing,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   // On mobile the collapsed row is full (overflow is active), so
@@ -3025,17 +3025,69 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                   // the collapsed row it has no full-width Play pill to stretch it.
                   SizedBox(
                     width: double.infinity,
-                    child: Wrap(
-                      spacing: circleSpacing(extraButtons.length),
-                      runSpacing: buttonRunSpacing,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      // Match the collapsed row: justify the revealed tiles edge
-                      // to edge on mobile instead of piling space on the right.
-                      alignment: compact
-                          ? WrapAlignment.spaceBetween
-                          : WrapAlignment.start,
-                      children: normalizedExtraButtons,
-                    ),
+                    child:
+                        compact &&
+                            widget.fullWidthPrimary &&
+                            !widget.frosted &&
+                            rowCircles > 0
+                        // A Wrap would break the revealed tiles wherever they
+                        // fit, not where the row above breaks. Lay them out in
+                        // those columns, padding a short last line with blank
+                        // tiles so spaceBetween can't spread it out.
+                        ? LayoutBuilder(
+                            builder: (context, constraints) {
+                              final gap = circleSpacing(rowCircles);
+                              final fit =
+                                  ((constraints.maxWidth + gap) ~/
+                                          (_kMobileActionTileWidth + gap))
+                                      .clamp(1, rowCircles);
+                              final count = normalizedExtraButtons.length;
+                              return Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (
+                                    var start = 0;
+                                    start < count;
+                                    start += fit
+                                  )
+                                    Padding(
+                                      padding: EdgeInsets.only(
+                                        top: start == 0 ? 0 : buttonRunSpacing,
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          for (
+                                            var i = start;
+                                            i < start + fit;
+                                            i++
+                                          )
+                                            i < count
+                                                ? normalizedExtraButtons[i]
+                                                : const SizedBox(
+                                                    width:
+                                                        _kMobileActionTileWidth,
+                                                  ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              );
+                            },
+                          )
+                        : Wrap(
+                            spacing: circleSpacing(extraButtons.length),
+                            runSpacing: buttonRunSpacing,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            // Match the collapsed row: justify the revealed
+                            // tiles edge to edge on mobile instead of piling
+                            // space on the right.
+                            alignment: compact
+                                ? WrapAlignment.spaceBetween
+                                : WrapAlignment.start,
+                            children: normalizedExtraButtons,
+                          ),
                   ),
                 ],
               ],
