@@ -155,6 +155,9 @@ dependencies:
   file_picker: ^11.0.2
   emoji_picker_flutter: ^4.5.4
   webview_flutter: ^4.13.1
+  # Prebuilt GoogleWebRTC for the RomM stream player: the app talks the
+  # station's signaling and data channels itself, with no WebView in the path.
+  flutter_webrtc: ^1.7.0
   flutter_inappwebview: ^6.1.5
   webview_win_floating: ^3.0.3
   webview_flutter_android: ^4.12.0
