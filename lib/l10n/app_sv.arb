@@ -20805,5 +20805,13 @@
     "mediaBarOverlayOpacity": "Överläggets opacitet",
     "@mediaBarOverlayOpacity": {
         "description": "Media bar setting for how strong the overlay color is"
+    },
+    "avatarPickerPeople": "Personer",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Nu",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }

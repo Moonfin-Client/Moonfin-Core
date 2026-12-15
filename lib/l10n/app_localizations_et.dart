@@ -210,7 +210,7 @@ class AppLocalizationsEt extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Inimesed';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -225,7 +225,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Nüüd';
 
   @override
   String get avatarPickerNew => 'New';
@@ -311,6 +311,11 @@ class AppLocalizationsEt extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Klassikaline on algne keskjoondatud Moonfini paigutus. Moodne on kohanduv kinolik paigutus.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Klassikaline';
@@ -12431,6 +12436,9 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get contextMenuRemoveFromFavorites => 'Eemalda lemmikutest';
+
+  @override
+  String get contextMenuGoToSeason => 'Go to Season';
 
   @override
   String get contextMenuGoToSeries => 'Minge seeriasse';

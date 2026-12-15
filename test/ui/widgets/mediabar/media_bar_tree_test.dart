@@ -89,7 +89,7 @@ void main() {
       UserPreferences.mediaBarMode,
       UserPreferences.mediaBarModeMakd,
     );
-    await prefs.set(UserPreferences.themeScreenLayouts, true);
+    await prefs.set(UserPreferences.themeMediaBarLayout, true);
     PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
     final manager = PlaybackManager();
     GetIt.instance
@@ -298,11 +298,11 @@ void main() {
   });
 
   testWidgets('without the theme layout the picked mode draws', (tester) async {
-    await prefs.set(UserPreferences.themeScreenLayouts, false);
+    await prefs.set(UserPreferences.themeMediaBarLayout, false);
     ThemeRegistry.setActiveSpec(_withBar(_withButtons));
     expect(activeMediaBarLayout(prefs), isNull);
     expect(drawnMediaBarStyle(prefs), MediaBarStyle.makd);
-    await prefs.set(UserPreferences.themeScreenLayouts, true);
+    await prefs.set(UserPreferences.themeMediaBarLayout, true);
     await prefs.set(
       UserPreferences.mediaBarMode,
       UserPreferences.mediaBarModeOff,

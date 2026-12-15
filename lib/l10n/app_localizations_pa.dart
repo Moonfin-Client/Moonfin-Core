@@ -210,7 +210,7 @@ class AppLocalizationsPa extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'ਲੋਕ';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -225,7 +225,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'ਹੁਣ';
 
   @override
   String get avatarPickerNew => 'New';
@@ -310,6 +310,11 @@ class AppLocalizationsPa extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'ਕਲਾਸਿਕ ਅਸਲ ਕੇਂਦਰਿਤ Moonfin ਲੇਆਉਟ ਹੈ। ਮਾਡਰਨ ਇੱਕ ਜਵਾਬਦੇਹ ਸਿਨੇਮੈਟਿਕ ਲੇਆਉਟ ਹੈ।';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'ਕਲਾਸਿਕ';
@@ -12404,6 +12409,9 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get contextMenuRemoveFromFavorites => 'ਮਨਪਸੰਦ ਵਿੱਚੋਂ ਹਟਾਓ';
+
+  @override
+  String get contextMenuGoToSeason => 'Go to Season';
 
   @override
   String get contextMenuGoToSeries => 'ਸੀਰੀਜ਼ \'ਤੇ ਜਾਓ';

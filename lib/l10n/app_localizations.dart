@@ -742,6 +742,12 @@ abstract class AppLocalizations {
   /// **'How a movie or show looks when you open it.'**
   String get detailScreenStyleSubtitle;
 
+  /// Explanation under the detail screen style setting while a theme's details layout is on
+  ///
+  /// In en, this message translates to:
+  /// **'Used for music, books and playlists while {themeName}\'s layout is on'**
+  String detailScreenStyleTreeDescription(String themeName);
+
   /// Detail screen style option: the classic centered layout
   ///
   /// In en, this message translates to:
@@ -21741,6 +21747,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from Favorites'**
   String get contextMenuRemoveFromFavorites;
+
+  /// Context menu action to navigate to the season of an episode
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Season'**
+  String get contextMenuGoToSeason;
 
   /// Context menu action to navigate to the parent series of an episode
   ///

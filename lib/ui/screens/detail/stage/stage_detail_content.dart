@@ -290,6 +290,7 @@ abstract class StagePageState<T extends StageDetailContent> extends State<T>
     AggregatedItem item, {
     required bool landscape,
     VoidCallback? onLeftEdge,
+    VoidCallback? onRightEdge,
     bool clipLeft = false,
   }) {
     final node = pageNode('episodes');
@@ -301,6 +302,7 @@ abstract class StagePageState<T extends StageDetailContent> extends State<T>
       // screen rail would give the stills.
       maxHeight: landscape ? MediaQuery.sizeOf(context).height * 0.36 : null,
       onLeftEdge: onLeftEdge,
+      onRightEdge: onRightEdge,
     );
     return DetailPageSection(
       node: node,

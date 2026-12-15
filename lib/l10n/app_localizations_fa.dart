@@ -210,7 +210,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'مردم';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -225,7 +225,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'در حال حاضر';
 
   @override
   String get avatarPickerNew => 'New';
@@ -310,6 +310,11 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'کلاسیک همان چیدمان وسط‌چین اصلی Moonfin است. مدرن یک چیدمان سینمایی واکنش‌گراست.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'کلاسیک';
@@ -12379,6 +12384,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get contextMenuRemoveFromFavorites => 'حذف از موارد دلخواه';
+
+  @override
+  String get contextMenuGoToSeason => 'Go to Season';
 
   @override
   String get contextMenuGoToSeries => 'به سریال بروید';

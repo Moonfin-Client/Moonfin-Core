@@ -210,7 +210,7 @@ class AppLocalizationsMn extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Хүмүүс';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -225,7 +225,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Одоо';
 
   @override
   String get avatarPickerNew => 'New';
@@ -310,6 +310,11 @@ class AppLocalizationsMn extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Сонгодог нь Moonfin-ий анхны төвлөрсөн байрлал. Орчин үеийн нь дэлгэцэд зохицдог кино маягийн байрлал.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Сонгодог';
@@ -12444,6 +12449,9 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get contextMenuRemoveFromFavorites => 'Дуртай хэсгээс устгана уу';
+
+  @override
+  String get contextMenuGoToSeason => 'Go to Season';
 
   @override
   String get contextMenuGoToSeries => 'Цуврал руу оч';

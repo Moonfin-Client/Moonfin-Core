@@ -9528,5 +9528,13 @@
     "notificationChannelRecordings": "Rekodi",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "avatarPickerPeople": "Watu",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Sasa",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }

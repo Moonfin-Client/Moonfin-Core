@@ -8203,7 +8203,7 @@
     "transcodeAudioProfileNotSupported": "Ses profili desteklenmiyor.",
     "transcodeVideoResolutionNotSupported": "Video çözünürlüğü bu cihaz tarafından desteklenmiyor.",
     "transcodeVideoFramerateNotSupported": "Video kare hızı desteklenmiyor.",
-    "transcodeContainerBitrateExceedsLimit": "Dosya bit hızı, oynatıcının akış sınırını aşıyor.",
+    "transcodeContainerBitrateExceedsLimit": "Dosya bit hızı, akış sınırını aşıyor.",
     "transcodeAudioChannelsNotSupported": "Ses kanalı sayısı desteklenmiyor.",
     "adminRepoSortNameDesc": "Alfabetik (Z'den A'ya)",
     "@adminRepoSortNameDesc": {
@@ -14379,7 +14379,7 @@
             }
         }
     },
-    "transcodeBitrateHint": "İpucu: Doğrudan akışa izin vermek için Oynatma ayarlarında 'Maksimum Bit Hızı'nı artırın.",
+    "transcodeBitrateHint": "İpucu: Doğrudan akışa izin vermek için Oynatma ayarlarında 'Maksimum Akış Bit Hızı'nı artırın.",
     "transcodeResolutionHint": "İpucu: Doğrudan akışa izin vermek için Oynatma ayarlarında 'Maksimum Çözünürlük'ü artırın.",
     "transcodeVideoRangeNotSupported": "Video dinamik aralığı (ör. Dolby Vision / HDR) bu ekran tarafından desteklenmiyor.",
     "transcodeDolbyVisionProfile7ElDisabled": "Dolby Vision Profil 7 geliştirme katmanı için doğrudan oynatma devre dışı.",
@@ -21357,5 +21357,189 @@
     "subtitleSyncStillRunning": "Sunucu hâlâ eşitliyor. Yeni zamanlama, altyazılar bir sonraki yüklendiğinde görünür.",
     "@subtitleSyncStillRunning": {
         "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+    },
+    "avatarPickerPeople": "İnsanlar",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Şimdi",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "avatarPickerTitle": "Bir avatar seçin",
+    "@avatarPickerTitle": {
+        "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
+    },
+    "avatarPickerSubtitle": "Bu sunucudaki profil resminiz olarak kullanılacak.",
+    "@avatarPickerSubtitle": {
+        "description": "Line under the title of the avatar picker"
+    },
+    "avatarPickerAnimals": "Hayvanlar",
+    "@avatarPickerAnimals": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn animals"
+    },
+    "avatarPickerUse": "Bu avatarı kullan",
+    "@avatarPickerUse": {
+        "description": "Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key"
+    },
+    "avatarPickerUpdated": "Profil resmi güncellendi",
+    "@avatarPickerUpdated": {
+        "description": "Confirmation in the avatar picker after the new profile picture was saved"
+    },
+    "avatarPickerUploadPhoto": "Fotoğraf yükle",
+    "@avatarPickerUploadPhoto": {
+        "description": "Button in the avatar picker that opens a file picker to use a photo instead"
+    },
+    "avatarPickerNew": "Yeni",
+    "@avatarPickerNew": {
+        "description": "Caption under the chosen avatar in the avatar picker, beside the current picture"
+    },
+    "avatarPickerYourPicture": "Şimdiki resminiz",
+    "@avatarPickerYourPicture": {
+        "description": "Caption beside the current profile picture in the TV avatar picker"
+    },
+    "avatarPickerKeepCurrent": "Mevcut resminizi koruyun",
+    "@avatarPickerKeepCurrent": {
+        "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+    },
+    "seasonEpisodeRangeLabel": "S{season} B{first}-{last}",
+    "@seasonEpisodeRangeLabel": {
+        "description": "Season and episode label for one file holding several episodes, like S1 E1-2",
+        "placeholders": {
+            "season": {
+                "type": "int"
+            },
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "episodeRangeLabel": "Bölüm {first}-{last}",
+    "@episodeRangeLabel": {
+        "description": "Episode label for one file holding several episodes, like Episode 1-2",
+        "placeholders": {
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "mediaBarOverlayColor": "Kaplama Rengi",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "mediaBarOverlayOpacity": "Kaplama Opaklığı",
+    "@mediaBarOverlayOpacity": {
+        "description": "Media bar setting for how strong the overlay color is"
+    },
+    "kidsPlayerWords": "Ekrandaki yazılar",
+    "@kidsPlayerWords": {
+        "description": "Switch in the Kids Mode player that turns subtitles on and off. Written for a young child"
+    },
+    "kidsPlayerAlmostDone": "Neredeyse bitti!",
+    "@kidsPlayerAlmostDone": {
+        "description": "Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child"
+    },
+    "contextMenuGoToSeason": "Sezona Git",
+    "@contextMenuGoToSeason": {
+        "description": "Context menu action to navigate to the season of an episode"
+    },
+    "themeLayoutScreens": "Ayrıntı Sayfası Düzeni",
+    "@themeLayoutScreens": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeLayoutMediaBar": "Medya Çubuğu Düzeni",
+    "@themeLayoutMediaBar": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeScreenLayouts": "Temanın Düzenini Kullan",
+    "@themeScreenLayouts": {
+        "description": "Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both"
+    },
+    "themeMediaBarLayoutSubtitle": "{themeName}, medya çubuğunu kendi düzenine göre yerleştirir; yukarıdaki mod yerine geçer",
+    "@themeMediaBarLayoutSubtitle": {
+        "description": "Subtitle of the switch on the media bar settings that lays the media bar out the way the active theme does",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "themeScreenLayoutsSubtitle": "{themeName}, bu sayfayı kendi düzenine göre yerleştirir; yukarıdaki stil yerine geçer",
+    "@themeScreenLayoutsSubtitle": {
+        "description": "Subtitle of the switch that lays the details page out the way the active theme does",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "transcodeServerBitrateExceededWithValues": "Dosyanın bit hızı ({fileBitrate}), sunucuda ayarlanan akış sınırını ({maxBitrate}) aşıyor.",
+    "@transcodeServerBitrateExceededWithValues": {
+        "description": "Reason a file can't direct play: its bitrate is above the server's own limit",
+        "placeholders": {
+            "fileBitrate": {
+                "type": "String"
+            },
+            "maxBitrate": {
+                "type": "String"
+            }
+        }
+    },
+    "minimalistEpisodeDetails": "Minimalist Bölüm Ayrıntıları",
+    "@minimalistEpisodeDetails": {
+        "description": "Setting title to show each episode's description, runtime and progress on the Minimalist details style"
+    },
+    "minimalistEpisodeDetailsSubtitle": "Minimalist stilinin bölüm kartlarında her bölümün açıklamasını, süresini ve ilerlemesini göster.",
+    "@minimalistEpisodeDetailsSubtitle": {
+        "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
+    },
+    "marqueeSeasonEpisodeRange": "S{season} · B{first}-{last}",
+    "@marqueeSeasonEpisodeRange": {
+        "description": "Short season and episode number for one file holding several episodes, on the Marquee details page, like S2 · E3-4",
+        "placeholders": {
+            "season": {
+                "type": "int"
+            },
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeEpisodeRange": "B{first}-{last}",
+    "@marqueeEpisodeRange": {
+        "description": "Short episode number for one file holding several episodes, before its name in the Marquee phone episode list, like E1-2",
+        "placeholders": {
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "playbackInfoNoteTranscodeVideoBitrate": "Sunucu, akış sınırının altında kalmak için videoyu dönüştürüyor.",
+    "@playbackInfoNoteTranscodeVideoBitrate": {
+        "description": "Playback information note under the play method when only the video is transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeAudioBitrate": "Sunucu, akış sınırının altında kalmak için sesi dönüştürüyor.",
+    "@playbackInfoNoteTranscodeAudioBitrate": {
+        "description": "Playback information note under the play method when only the audio is transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeBothBitrate": "Sunucu, akış sınırının altında kalmak için videoyu ve sesi dönüştürüyor.",
+    "@playbackInfoNoteTranscodeBothBitrate": {
+        "description": "Playback information note under the play method when the video and the audio are transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeUnknownBitrate": "Sunucu, akış sınırının altında kalmak için bu dosyayı dönüştürüyor.",
+    "@playbackInfoNoteTranscodeUnknownBitrate": {
+        "description": "Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted"
     }
 }

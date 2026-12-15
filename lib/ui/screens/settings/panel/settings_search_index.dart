@@ -792,7 +792,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
           : l10n.actionButtonsOnScreenDescription,
       keywords: ['more', 'overflow', 'buttons', 'actions'],
     ),
-    if (_showsModernTabs(detailStyle))
+    if (showsModernTabs(prefs))
       details.leaf(
         'pref_detail_expanded_tabs',
         l10n.expandedTabs,

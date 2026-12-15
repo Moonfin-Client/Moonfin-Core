@@ -44,9 +44,16 @@ class _ClientFactory extends Mock implements MediaServerClientFactory {}
 
 class _PluginSync extends Mock implements PluginSyncService {}
 
-/// Answers the item itself, and an empty page for every list.
 class _ItemsApi extends Fake implements ItemsApi {
   Map<String, dynamic> item = _movie;
+  List<Map<String, dynamic>> ancestors = const [];
+
+  /// What a collection named by id holds.
+  Map<String, List<Map<String, dynamic>>> children = {};
+
+  @override
+  Future<List<Map<String, dynamic>>> getAncestors(String itemId) async =>
+      ancestors;
 
   @override
   Future<Map<String, dynamic>> getItem(
@@ -59,8 +66,25 @@ class _ItemsApi extends Fake implements ItemsApi {
   Future<List<Map<String, dynamic>>> getIntros(String itemId) async => const [];
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      Future.value(const {'Items': [], 'TotalRecordCount': 0});
+  dynamic noSuchMethod(Invocation invocation) {
+    final held = invocation.memberName == #getItems
+        ? children[invocation.namedArguments[#parentId]]
+        : null;
+    if (held != null) {
+      return Future<Map<String, dynamic>>.value({
+        'Items': held,
+        'TotalRecordCount': held.length,
+      });
+    }
+    if (invocation.memberName == #getItems &&
+        invocation.namedArguments[#parentId] == 'box-1') {
+      return Future<Map<String, dynamic>>.value({
+        'Items': [item],
+        'TotalRecordCount': 1,
+      });
+    }
+    return Future.value(const {'Items': [], 'TotalRecordCount': 0});
+  }
 }
 
 class _ImageApi extends Fake implements ImageApi {
@@ -190,6 +214,8 @@ void main() {
     final offline = _OfflineRepository();
     when(() => offline.getItem(any())).thenAnswer((_) async => null);
     when(() => offline.getSeriesEpisodes(any()))
+        .thenAnswer((_) async => const []);
+    when(() => offline.getSeasonEpisodes(any()))
         .thenAnswer((_) async => const []);
     final playback = _PlaybackManager();
     when(() => playback.state).thenReturn(PlayerState());
@@ -434,6 +460,28 @@ void main() {
     });
   }
 
+  testWidgets('Frost opens the parent collection before its titles', (
+    tester,
+  ) async {
+    itemsApi.ancestors = const [
+      {'Id': 'box-1', 'Name': 'Movie collection', 'Type': 'BoxSet'},
+    ];
+    await pumpDetails(tester, ThemeRegistry.moonfinId, DetailScreenStyle.frost);
+    for (final key in [
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.select,
+      LogicalKeyboardKey.select,
+    ]) {
+      await tester.sendKeyEvent(key);
+      await settleFocus(tester);
+    }
+    expect(
+      tester.widget<ItemDetailScreen>(find.byType(ItemDetailScreen)).itemId,
+      'box-1',
+    );
+  });
+
   // Focusing a Frost tab picks it, so Back from Play with another tab picked
   // first switches back to Overview while Play keeps focus.
   testWidgets('Back leaves Frost from Play after another tab was picked', (
@@ -452,4 +500,112 @@ void main() {
 
     await expectBackPops(tester, find.byType(ItemDetailScreen), from: play);
   });
+
+  testWidgets('Up from Frost Play stays put with nothing above it', (
+    tester,
+  ) async {
+    await pumpDetails(
+      tester,
+      ThemeRegistry.moonfinId,
+      DetailScreenStyle.frost,
+      item: {..._movie}..remove('Overview'),
+    );
+    final play = FocusManager.instance.primaryFocus;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await settleFocus(tester);
+    expect(FocusManager.instance.primaryFocus, play);
+  });
+
+  testWidgets('Right off the last Modern button lands on the first tab', (
+    tester,
+  ) async {
+    await prefs.set(UserPreferences.detailExpandedTabs, false);
+    await pumpDetails(
+      tester,
+      ThemeRegistry.moonfinId,
+      DetailScreenStyle.modern,
+      item: _fullMovie,
+    );
+    for (var i = 0; i < 12; i++) {
+      if (FocusManager.instance.primaryFocus?.debugLabel == 'tab_0') break;
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await settleFocus(tester);
+    }
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tab_0');
+  });
+
+  testWidgets('Modern box set Cast skips a first title with no cast', (
+    tester,
+  ) async {
+    itemsApi.children = {
+      'item-1': [
+        {'Id': 'm-1', 'Name': 'No Cast', 'Type': 'Movie'},
+        {
+          'Id': 'm-2',
+          'Name': 'With Cast',
+          'Type': 'Movie',
+          'People': [
+            {'Name': 'Actor', 'Id': 'p-1', 'Type': 'Actor', 'Role': 'Role'},
+          ],
+        },
+      ],
+    };
+    await pumpDetails(
+      tester,
+      ThemeRegistry.moonfinId,
+      DetailScreenStyle.modern,
+      item: const {'Id': 'item-1', 'Name': 'A Collection', 'Type': 'BoxSet'},
+    );
+    for (final key in [
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.arrowDown,
+    ]) {
+      await tester.sendKeyEvent(key);
+      await settleFocus(tester);
+    }
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'castFirst');
+  });
+
+  testWidgets('Marquee calls a collection of movies and shows Items', (
+    tester,
+  ) async {
+    itemsApi.children = {
+      'item-1': [
+        {'Id': 'm-1', 'Name': 'A Film', 'Type': 'Movie'},
+        {'Id': 's-1', 'Name': 'A Show', 'Type': 'Series'},
+      ],
+    };
+    await pumpDetails(
+      tester,
+      ThemeRegistry.moonfinId,
+      DetailScreenStyle.marquee,
+      item: const {'Id': 'item-1', 'Name': 'A Collection', 'Type': 'BoxSet'},
+    );
+    expect(find.textContaining('Items'), findsOneWidget);
+    expect(find.textContaining('Movies'), findsNothing);
+  });
+
+  for (final type in ['Season', 'Photo']) {
+    testWidgets('Down from a Classic $type overview comes back to Play', (
+      tester,
+    ) async {
+      await pumpDetails(
+        tester,
+        ThemeRegistry.moonfinId,
+        DetailScreenStyle.classic,
+        item: {..._fullMovie, 'Type': type},
+      );
+      final play = FocusManager.instance.primaryFocus;
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await settleFocus(tester);
+      expect(
+        FocusManager.instance.primaryFocus?.debugLabel,
+        'detailHeaderOverview',
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await settleFocus(tester);
+      expect(FocusManager.instance.primaryFocus, play);
+    });
+  }
 }

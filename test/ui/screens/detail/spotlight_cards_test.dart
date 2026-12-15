@@ -780,11 +780,36 @@ void main() {
 
     final card = cardsFor(_item('Movie')).singleWhere((c) => c.id == 'similar');
 
-    // Untitled sections, so they read as context rather than another list.
-    expect(card.sections.first.title, isNull);
-    expect(card.sections.map((s) => s.title).last, isNotNull);
+    // The tags sit under their own heading, as on a Seerr-only title, and the
+    // facts stay untitled so they read as context rather than another list.
+    expect(card.sections.map((s) => s.title), [
+      _l10n.genresAndTags,
+      isNull,
+      _l10n.spotlightRecommendationsSeerr,
+    ]);
     // The counted subtitle still describes only the titles on offer.
     expect(card.subtitle, '1 title');
+  });
+
+  test('seerr facts keep their card when every list is hidden', () {
+    final seerrVm = _SeerrVm();
+    when(() => seerrVm.state).thenReturn(
+      SeerrMediaDetailState(
+        movie: const SeerrMovieDetails(
+          id: 42,
+          title: 'The Movie',
+          status: 'Released',
+          genres: [SeerrGenre(id: 1, name: 'Action')],
+        ),
+      ),
+    );
+    when(() => vm.seerr).thenReturn(seerrVm);
+
+    final card = cardsFor(_item('Movie')).singleWhere((c) => c.id == 'similar');
+
+    expect(card.title, _l10n.details);
+    expect(card.subtitle, '1 fact · 1 tag');
+    expect(card.sections.map((s) => s.title), [_l10n.genresAndTags, isNull]);
   });
 
   test('the library similar list keeps the Similar label when Jellyfin made it', () {

@@ -428,6 +428,15 @@
   "@detailScreenStyleSubtitle": {
     "description": "Explanation under the detail screen style setting"
   },
+  "detailScreenStyleTreeDescription": "Used for music, books and playlists while {themeName}'s layout is on",
+  "@detailScreenStyleTreeDescription": {
+    "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+    "placeholders": {
+      "themeName": {
+        "type": "String"
+      }
+    }
+  },
   "detailScreenStyleMoonfin": "Classic",
   "@detailScreenStyleMoonfin": {
     "description": "Detail screen style option: the classic centered layout"
@@ -11897,6 +11906,10 @@
   "contextMenuRemoveFromFavorites": "Remove from Favorites",
   "@contextMenuRemoveFromFavorites": {
     "description": "Context menu action to remove an item from favorites"
+  },
+  "contextMenuGoToSeason": "Go to Season",
+  "@contextMenuGoToSeason": {
+    "description": "Context menu action to navigate to the season of an episode"
   },
   "contextMenuGoToSeries": "Go to Series",
   "@contextMenuGoToSeries": {

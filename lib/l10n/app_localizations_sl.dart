@@ -210,7 +210,7 @@ class AppLocalizationsSl extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Osebe';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -225,7 +225,7 @@ class AppLocalizationsSl extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'zdaj';
 
   @override
   String get avatarPickerNew => 'New';
@@ -311,6 +311,11 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Klasični je izvirna sredinska postavitev Moonfin. Sodobni je odzivna filmska postavitev.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Klasični';
@@ -12477,6 +12482,9 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get contextMenuRemoveFromFavorites => 'Odstrani iz priljubljenih';
+
+  @override
+  String get contextMenuGoToSeason => 'Go to Season';
 
   @override
   String get contextMenuGoToSeries => 'Pojdite na Serije';

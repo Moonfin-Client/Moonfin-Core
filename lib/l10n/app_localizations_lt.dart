@@ -211,7 +211,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Žmonės';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -226,7 +226,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Dabar';
 
   @override
   String get avatarPickerNew => 'New';
@@ -311,6 +311,11 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Kaip filmas ar serialas atrodo, kai jį atidarote.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Klasikinis';
@@ -12500,6 +12505,9 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get contextMenuRemoveFromFavorites => 'Pašalinti iš mėgstamų';
+
+  @override
+  String get contextMenuGoToSeason => 'Go to Season';
 
   @override
   String get contextMenuGoToSeries => 'Eiti į serialą';

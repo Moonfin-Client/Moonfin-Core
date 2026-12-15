@@ -209,7 +209,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => '人々';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -224,7 +224,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => '今';
 
   @override
   String get avatarPickerNew => 'New';
@@ -309,6 +309,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'クラシックは従来の Moonfin の中央寄せレイアウトです。モダンはレスポンシブなシネマティックレイアウトです。';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'クラシック';
@@ -12226,6 +12231,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get contextMenuRemoveFromFavorites => 'お気に入りから削除';
+
+  @override
+  String get contextMenuGoToSeason => 'Go to Season';
 
   @override
   String get contextMenuGoToSeries => 'シリーズへ';

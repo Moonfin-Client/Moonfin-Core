@@ -48,11 +48,12 @@ const mediaBarLayoutBlocks = LayoutBlockCatalog(
 final mediaBarScreen = ThemeScreen('mediaBar', mediaBarLayoutBlocks);
 
 /// The tree the media bar is drawn by, or null for the picked Media Bar
-/// Mode. It needs the viewer to have taken the theme's layouts, and the bar
-/// to be on.
+/// Mode. It needs the viewer to have taken the theme's media bar layout, and
+/// the bar to be on.
 LayoutContainer? activeMediaBarLayout(UserPreferences prefs) =>
-    UserPreferences.isMediaBarModeEnabled(prefs.effectiveMediaBarMode)
-    ? mediaBarScreen.activeFor(prefs)
+    UserPreferences.isMediaBarModeEnabled(prefs.effectiveMediaBarMode) &&
+    prefs.get(UserPreferences.themeMediaBarLayout)
+    ? mediaBarScreen.active
     : null;
 
 /// The art the bar's tree asks for in place of each title's backdrop, thumb

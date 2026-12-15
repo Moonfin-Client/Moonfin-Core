@@ -1106,7 +1106,7 @@ class VideoMiniPlayerHoleClip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!PlatformDetection.isWindows) return child;
+    if (!PlatformDetection.supportsNativeHdrWindow) return child;
     final controller = VideoMiniPlayerController.instance;
     return _HoleClipPath(
       clipper: _HoleClipper(

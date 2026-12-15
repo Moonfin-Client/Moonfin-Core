@@ -211,7 +211,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Henkilöt';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -226,10 +226,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Nyt';
 
   @override
-  String get avatarPickerNew => 'New';
+  String get avatarPickerNew => 'Uusi';
 
   @override
   String get avatarPickerYourPicture => 'Your picture now';
@@ -313,6 +313,11 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Miltä elokuva tai sarja näyttää, kun sen avaa.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Klassinen';
@@ -12525,6 +12530,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Poista suosikeista';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Siirry sarjaan';
 
   @override
@@ -16232,12 +16240,12 @@ class AppLocalizationsFi extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'Tiedoston bittinopeus ($fileBitrate) ylittää palvelimella asetetun suoratoistorajan ($maxBitrate).';
   }
 
   @override
   String get transcodeBitrateHint =>
-      'Vinkki: Nosta ”Maksimibittinopeus” -arvoa Toisto-asetuksissa, jotta suoratoisto on mahdollista.';
+      'Vinkki: Nosta ”Suurin suoratoistobittinopeus” arvoa Toisto-asetuksissa, jotta suoratoisto on mahdollista.';
 
   @override
   String get transcodeResolutionHint =>
@@ -18130,19 +18138,19 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'Palvelin muuntaa videon, jotta se pysyy suoratoistorajan alapuolella.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'Palvelin muuntaa äänen, jotta se pysyy suoratoistorajan alapuolella.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'Palvelin muuntaa videon ja äänen, jotta ne mahtuvat suoratoistorajaan.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'Palvelin muuntaa tämän tiedoston, jotta se mahtuu suoratoistorajaan.';
 
   @override
   String get playbackInfoNoteOffline => 'Toistaa ladattua kopiota.';

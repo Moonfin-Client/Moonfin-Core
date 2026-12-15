@@ -211,7 +211,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Personnes';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -226,7 +226,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Maintenant';
 
   @override
   String get avatarPickerNew => 'New';
@@ -311,6 +311,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'L\'apparence d\'un film ou d\'une série quand vous l\'ouvrez.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Classique';
@@ -12604,6 +12609,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get contextMenuRemoveFromFavorites => 'Retirer des favoris';
+
+  @override
+  String get contextMenuGoToSeason => 'Go to Season';
 
   @override
   String get contextMenuGoToSeries => 'Aller à la série';

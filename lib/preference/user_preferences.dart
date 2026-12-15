@@ -173,6 +173,7 @@ class UserPreferences extends ChangeNotifier {
     _repairMediaBarSourceType();
     _migrateDefaultAudioLanguagePreference();
     _migrateSeerrPreferenceKeys();
+    _migrateThemeMediaBarLayout();
     _migrateSeerrRowsVisibility();
     _enforceMediaQueuingAlwaysOn();
     _seedClockFormatFromSystem();
@@ -260,6 +261,12 @@ class UserPreferences extends ChangeNotifier {
       _setIfMissing(seerrBlockNsfw, value);
     }
   }
+
+  // The media bar's tree used to share the screens layout switch. Its value
+  // is stored even when off, so turning the screens layout on later can't
+  // carry over at the next launch.
+  void _migrateThemeMediaBarLayout() =>
+      _setIfMissing(themeMediaBarLayout, get(themeScreenLayouts));
 
   // The global "Display Seerr Discovery Rows" toggle (default off) was removed.
   // Seerr rows now show whenever any Seerr row category is enabled. Preserve the
@@ -564,6 +571,7 @@ class UserPreferences extends ChangeNotifier {
     // Per account but never synced: what a theme's layout replaced.
     'pref_theme_layout_snapshot',
     'pref_theme_screen_layouts',
+    'pref_theme_media_bar_layout',
     // Per account but never synced: Mine or Everyone on the Recordings
     // screen, which only means something for that user on that server.
     'pref_livetv_recordings_scope',
@@ -2516,6 +2524,13 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: false,
   );
 
+  /// Whether a theme's media bar tree draws on this device. Taking a theme's
+  /// layout turns it on, and it's never synced.
+  static final themeMediaBarLayout = Preference(
+    key: 'pref_theme_media_bar_layout',
+    defaultValue: false,
+  );
+
   static final showClock = Preference(
     key: 'pref_show_clock',
     defaultValue: true,
@@ -2980,11 +2995,14 @@ class UserPreferences extends ChangeNotifier {
     values: AutoHdrSwitchingBehavior.values,
   );
 
-  /// Windows only. A native window that fails to start falls back to the
-  /// texture by itself.
+  /// Windows and Linux on Wayland. A native window that fails to start falls
+  /// back to the texture by itself. Linux keeps SDR on the texture by default:
+  /// the surface output is newer there, and SDR gains nothing from it.
   static final videoRenderer = EnumPreference(
     key: 'video_renderer',
-    defaultValue: VideoRenderer.nativeWindow,
+    defaultValue: PlatformDetection.isLinux
+        ? VideoRenderer.nativeHdrOnly
+        : VideoRenderer.nativeWindow,
     values: VideoRenderer.values,
   );
 

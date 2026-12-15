@@ -1684,16 +1684,17 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       final compact = _isCompact(context);
       // Marquee's person page lists the Seerr credits itself.
       final hasSeerrButton =
-          compact &&
-          !widget.marqueeStyle &&
-          (item.tmdbId?.isNotEmpty ?? false) &&
-          GetIt.instance<PluginSyncService>().seerrAvailable;
+          compact && !widget.marqueeStyle && viewModel.canOpenSeerrPersonPage;
       final favoriteFocusNode = widget.tvPlayFocusNode ?? _primaryFocusNode(0);
       // Autofocus alone tries once, and misses while the row is still held
       // back. With no heart Display has this node, so it needs the same help.
       if (autofocusPlay) {
         _ensureTvPlayFocus(item.id, node: favoriteFocusNode);
       }
+      // With no heart, Display takes over its focus.
+      final displayFocusNode = canFavorite
+          ? _primaryFocusNode(1)
+          : favoriteFocusNode;
       final normalizedPrimaryButtons = [
         if (canFavorite)
           _DetailActionButton(
@@ -1719,10 +1720,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         _DetailActionButton(
           label: l10n.display,
           icon: Icons.tune,
-          // With no heart, Display takes over its focus.
-          focusNode: canFavorite
-              ? _primaryFocusNode(1)
-              : widget.tvPlayFocusNode ?? _primaryFocusNode(0),
+          focusNode: displayFocusNode,
           autofocus: !canFavorite && autofocusPlay,
           onPressed: () {
             showFocusRestoringDialog(
@@ -1765,7 +1763,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 ? _focusUpTarget
                 : null,
             onArrowDown: widget.downTarget != null ? _focusDownTarget : null,
-            onArrowLeft: () => _primaryFocusNode(1).requestFocus(),
+            onArrowLeft: () => displayFocusNode.requestFocus(),
             onArrowRight: widget.onArrowRightAtEnd ?? () {},
           ),
       ];

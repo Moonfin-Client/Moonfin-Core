@@ -1,6 +1,9 @@
 #include "my_application.h"
 
 #include <flutter_linux/flutter_linux.h>
+#ifdef GDK_WINDOWING_WAYLAND
+#include <gdk/gdkwayland.h>
+#endif
 
 #include "flutter/generated_plugin_registrant.h"
 #include "native_game.h"
@@ -310,6 +313,22 @@ static void my_application_activate(GApplication* application) {
   my_application_set_window_icon(window);
 
   gtk_window_set_default_size(window, 1280, 720);
+  // Native HDR output: media_kit_video puts the video on a Wayland subsurface
+  // below the view and clears the view's background over it, so the window
+  // has to be able to show through.
+#ifdef GDK_WINDOWING_WAYLAND
+  if (GDK_IS_WAYLAND_DISPLAY(gtk_widget_get_display(GTK_WIDGET(window)))) {
+    GdkVisual* visual =
+        gdk_screen_get_rgba_visual(gtk_window_get_screen(window));
+    if (visual != nullptr) gtk_widget_set_visual(GTK_WIDGET(window), visual);
+    g_autoptr(GtkCssProvider) css = gtk_css_provider_new();
+    gtk_css_provider_load_from_data(css, "window { background: none; }", -1,
+                                    nullptr);
+    gtk_style_context_add_provider(
+        gtk_widget_get_style_context(GTK_WIDGET(window)),
+        GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+  }
+#endif
   gtk_widget_show(GTK_WIDGET(window));
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();

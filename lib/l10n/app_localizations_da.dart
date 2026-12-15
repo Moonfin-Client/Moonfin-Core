@@ -210,7 +210,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Personer';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -225,7 +225,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Nu';
 
   @override
   String get avatarPickerNew => 'New';
@@ -312,6 +312,11 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Klassisk er det oprindelige centrerede Moonfin-layout. Moderne er et responsivt, filmisk layout.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Klassisk';
@@ -12424,6 +12429,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get contextMenuRemoveFromFavorites => 'Fjern fra favoritter';
+
+  @override
+  String get contextMenuGoToSeason => 'Go to Season';
 
   @override
   String get contextMenuGoToSeries => 'Gå til serie';

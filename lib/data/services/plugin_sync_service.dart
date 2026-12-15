@@ -2527,16 +2527,19 @@ class PluginSyncService extends ChangeNotifier {
 
   /// Keeps the values [changes] replace for [restoreThemeLayout], then writes
   /// [changes] like a manual change, in one batch so they push once. With
-  /// [screens] it also turns on the theme's own screen layouts, which stay
-  /// on this device.
+  /// [screens] it also turns on the theme's own screen layouts, and with
+  /// [mediaBar] its media bar layout. Both stay on this device.
   Future<void> applyThemeLayout(
     Map<String, Object> changes, {
     bool screens = false,
+    bool mediaBar = false,
   }) async {
     final local = _buildProfileFromLocal();
     final before = {
       if (screens)
         _screenLayoutsKey: _prefs.get(UserPreferences.themeScreenLayouts),
+      if (mediaBar)
+        _mediaBarLayoutKey: _prefs.get(UserPreferences.themeMediaBarLayout),
       for (final key in changes.keys) key: local[key],
       if (changes.containsKey('homeBackdropStyle'))
         'homeBackdropEnabled': local['homeBackdropEnabled'],
@@ -2546,12 +2549,14 @@ class PluginSyncService extends ChangeNotifier {
     await _prefs.batchNotifications(() async {
       await _prefs.set(UserPreferences.themeLayoutSnapshot, jsonEncode(before));
       if (screens) await _prefs.set(UserPreferences.themeScreenLayouts, true);
+      if (mediaBar) await _prefs.set(UserPreferences.themeMediaBarLayout, true);
       await _writeLayout(changes);
     });
   }
 
-  // Not a synced key, so the snapshot's readers skip it.
+  // Not synced keys, so the snapshot's readers skip them.
   static const _screenLayoutsKey = 'localThemeScreenLayouts';
+  static const _mediaBarLayoutKey = 'localThemeMediaBarLayout';
 
   /// Writes back what the last theme layout replaced, and forgets it.
   Future<void> restoreThemeLayout() async {
@@ -2567,6 +2572,9 @@ class PluginSyncService extends ChangeNotifier {
       if (snapshot == null) return;
       if (snapshot[_screenLayoutsKey] case final bool screens) {
         await _prefs.set(UserPreferences.themeScreenLayouts, screens);
+      }
+      if (snapshot[_mediaBarLayoutKey] case final bool mediaBar) {
+        await _prefs.set(UserPreferences.themeMediaBarLayout, mediaBar);
       }
       await _writeLayout(snapshot);
     });

@@ -362,7 +362,7 @@
     "@thisFolderIsEmpty": {
         "description": "Empty state for folder browse screen"
     },
-    "itemCountLabel": "Elementų: {count}",
+    "itemCountLabel": "Elementai: {count}",
     "@itemCountLabel": {
         "description": "Subtitle showing number of items in a folder or collection",
         "placeholders": {
@@ -387,7 +387,7 @@
     "@favorites": {
         "description": "Favorites section heading and filter label"
     },
-    "totalCountItems": "Elementų: {count}",
+    "totalCountItems": "Elementai: {count}",
     "@totalCountItems": {
         "description": "Header showing total item count",
         "placeholders": {
@@ -644,7 +644,7 @@
     "@savedPlacesChapters": {
         "description": "Hero card subtitle for bookmarks section"
     },
-    "authorsCount": "Autorių: {count}",
+    "authorsCount": "Autoriai: {count}",
     "@authorsCount": {
         "description": "Metric pill showing author count",
         "placeholders": {
@@ -653,7 +653,7 @@
             }
         }
     },
-    "genresCount": "Žanrų: {count}",
+    "genresCount": "Žanrai: {count}",
     "@genresCount": {
         "description": "Metric pill showing genre count",
         "placeholders": {
@@ -859,7 +859,7 @@
     "@all": {
         "description": "Filter option for showing all items"
     },
-    "booksCount": "Knygų: {count}",
+    "booksCount": "Knygos: {count}",
     "@booksCount": {
         "description": "Label showing number of books in a discover row",
         "placeholders": {
@@ -876,7 +876,7 @@
     "@audiobookDetails": {
         "description": "AppBar title for LibriVox audiobook detail screen"
     },
-    "authorsCountTitle": "Autorių: {count}",
+    "authorsCountTitle": "Autoriai: {count}",
     "@authorsCountTitle": {
         "description": "AppBar title for LibriVox authors list screen",
         "placeholders": {
@@ -1379,7 +1379,7 @@
             }
         }
     },
-    "totalEpisodes": "{count} Epizodų",
+    "totalEpisodes": "Epizodai: {count}",
     "@totalEpisodes": {
         "description": "Season progress label showing total episodes",
         "placeholders": {
@@ -1475,7 +1475,7 @@
     "@shuffle": {
         "description": "Action button label for shuffle playback"
     },
-    "downloadsCount": "Atsisiuntimų: {count}",
+    "downloadsCount": "Atsisiuntimai: {count}",
     "@downloadsCount": {
         "description": "Subtitle showing number of downloads for a remote subtitle",
         "placeholders": {
@@ -1569,7 +1569,7 @@
     "@deleteSeasonFiles": {
         "description": "Type label for season file deletion"
     },
-    "stillWatching": "Vis dar žiūrite?",
+    "stillWatching": "Ar vis dar žiūrite?",
     "@stillWatching": {
         "description": "Title for the still watching screen"
     },
@@ -2324,7 +2324,7 @@
             }
         }
     },
-    "tracksCount": "Takelių: {count}",
+    "tracksCount": "Takeliai: {count}",
     "@tracksCount": {
         "description": "Number of tracks in an album",
         "placeholders": {
@@ -3007,7 +3007,7 @@
     "@nextUpTimeout": {
         "description": "Setting for next up timeout"
     },
-    "secondsValue": "{value} s",
+    "secondsValue": "{value} sek.",
     "@secondsValue": {
         "description": "Seconds value display",
         "placeholders": {
@@ -3024,7 +3024,7 @@
     "@autoQueueNextEpisodes": {
         "description": "Description for media queuing"
     },
-    "stillWatchingPrompt": "Vis dar žiūriu raginimą",
+    "stillWatchingPrompt": "Raginimas „Ar vis dar žiūrite?“",
     "@stillWatchingPrompt": {
         "description": "Setting for still watching prompt"
     },
@@ -3371,15 +3371,15 @@
     "@leftSidebar": {
         "description": "Navigation style: left sidebar"
     },
-    "showShuffleButton": "Rodyti mygtuką „Nustebink mane“",
+    "showShuffleButton": "Rodyti „Nustebink mane“ mygtuką",
     "@showShuffleButton": {
         "description": "Setting for showing shuffle button"
     },
-    "showGenresButton": "Mygtukas Rodyti žanrus",
+    "showGenresButton": "Rodyti „Žanrai“ mygtuką",
     "@showGenresButton": {
         "description": "Setting for showing genres button"
     },
-    "showFavoritesButton": "Rodyti mėgstamų mygtuką",
+    "showFavoritesButton": "Rodyti „Mėgstami“ mygtuką",
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
@@ -3644,7 +3644,7 @@
     "@playlists": {
         "description": "Home section: playlists"
     },
-    "liveTV": "Tiesioginė televizija",
+    "liveTV": "Tiesioginė TV",
     "@liveTV": {
         "description": "Home section: live TV"
     },
@@ -4227,7 +4227,7 @@
     "@seerrRequestedStatus": {
         "description": "Seerr media status when item has been requested"
     },
-    "itemsCount": "Elementų: {count}",
+    "itemsCount": "Elementai: {count}",
     "@itemsCount": {
         "description": "Status bar item count",
         "placeholders": {
@@ -4545,7 +4545,7 @@
     "adminDrawerScheduledTasks": "Suplanuotos užduotys",
     "adminDrawerPlugins": "Papildiniai",
     "adminDrawerRepositories": "Saugyklos",
-    "adminDrawerLiveTv": "Tiesioginė televizija",
+    "adminDrawerLiveTv": "Tiesioginė TV",
     "adminExitTooltip": "Išeiti iš administratoriaus",
     "adminDashboardLoadFailed": "Nepavyko įkelti prietaisų skydelio",
     "adminMediaOverview": "Medijos apžvalga",
@@ -4883,7 +4883,7 @@
     "adminMaxActiveSessions": "Maksimalus aktyvių seansų skaičius",
     "adminAllowLiveTvAccess": "Leisti tiesioginę TV prieigą",
     "adminAllowLiveTvManagement": "Leisti tiesioginės televizijos tvarkymą",
-    "adminAllowCollectionManagement": "Leisti tvarkyti rinkinį",
+    "adminAllowCollectionManagement": "Leisti valdyti kolekcijas",
     "adminAllowSubtitleManagement": "Leisti tvarkyti subtitrus",
     "adminAllowLyricManagement": "Leisti tvarkyti dainų tekstą",
     "adminSavePermissions": "Išsaugoti leidimus",
@@ -5570,7 +5570,7 @@
     },
     "adminLiveTvLoadFailed": "Nepavyko įkelti tiesioginės TV administravimo",
     "adminTunerDevices": "Tuner įrenginiai",
-    "adminNoTunerHosts": "Nekonfigūruota derintuvo priegloba",
+    "adminNoTunerHosts": "Nesukonfigūruota imtuvų pagrindinių įrenginių",
     "adminGuideProviders": "Vadovų teikėjai",
     "adminAddProvider": "Pridėti teikėją",
     "adminNoListingProviders": "Nėra sukonfigūruotų sąrašų teikėjų",
@@ -5667,7 +5667,7 @@
             }
         }
     },
-    "adminLogViewerMatches": "{count} atitinka",
+    "adminLogViewerMatches": "Atitinka: {count}",
     "@adminLogViewerMatches": {
         "placeholders": {
             "count": {
@@ -6384,7 +6384,7 @@
             }
         }
     },
-    "liveTv": "Tiesioginė televizija",
+    "liveTv": "Tiesioginė TV",
     "continueWatchingAndNextUp": "Tęsti žiūrėjimą ir Toliau",
     "downloadingBatchProgress": "Atsisiunčiama {current}/{total} — {fileName}",
     "@downloadingBatchProgress": {
@@ -6494,7 +6494,7 @@
     "settingsLibrariesSubtitle": "Bibliotekos matomumas, aplankų rodinys ir kelių serverių veikimas",
     "settingsTwentyFourHourClock": "24 valandų formatas",
     "settingsTwentyFourHourClockSubtitle": "Naudoti 24 valandų laiko formatą visur, kur rodomas laikrodis",
-    "settingsShowShuffleButtonInNavigation": "Rodyti mygtuką „Nustebink mane“ naršymo juostoje",
+    "settingsShowShuffleButtonInNavigation": "Rodyti „Nustebink mane“ mygtuką naršymo juostoje",
     "settingsShowGenresButtonInNavigation": "Rodyti žanrų mygtuką naršymo juostoje",
     "settingsShowFavoritesButtonInNavigation": "Rodyti mėgstamų mygtuką naršymo juostoje",
     "settingsShowLibrariesButtonInNavigation": "Rodyti bibliotekų mygtuką naršymo juostoje",
@@ -6595,7 +6595,7 @@
     "settingsLiveTvDirectSubtitle": "Įjungti betarpišką atkūrimą tiesioginei TV",
     "settingsOpenGroups": "Atidaryti bendrą žiūrėjimą",
     "settingsOpenGroupsSubtitle": "Pradėkite arba prisijunkite prie vykstančio žiūrėjimo",
-    "settingsSyncplayEnabled": "Bendras žiūrėjimas",
+    "settingsSyncplayEnabled": "Bendri žiūrėjimai",
     "settingsSyncplayEnabledSubtitle": "Žiūrėkite su draugais šiame serveryje, visi vienu metu",
     "settingsSyncplayButton": "Bendro žiūrėjimo mygtukas",
     "settingsSyncplayButtonSubtitle": "Rodyti bendro žiūrėjimo mygtuką naršymo juostoje",
@@ -7022,7 +7022,7 @@
     "favoritesRowSortingDescription": "Rikiuoti mėgstamų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
     "displayCollectionsRows": "Rodyti kolekcijų eilutes",
     "displayCollectionsRowsSubtitle": "Rodyti kolekcijų eilutes pagrindinio ekrano skiltyse.",
-    "collectionsRowSorting": "Kolekcijų eilučių rikiavimas",
+    "collectionsRowSorting": "Kolekcijų eilutės rikiavimas",
     "collectionsRowSortingDescription": "Rikiuoti kolekcijų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
     "displayGenresRows": "Rodyti žanrų eilutes",
     "displayGenresRowsSubtitle": "Rodyti žanrų eilutes pagrindinio ekrano skiltyse.",
@@ -7392,7 +7392,7 @@
     "@themeGlass": {
         "description": "Display name for the Glass theme"
     },
-    "themeGlassSubtitle": "Skysto stiklo stilius su slenkančiu gradiento fonu, matiniais paviršiais ir Apple mėlynu akcentu",
+    "themeGlassSubtitle": "Liquid-glass stilius su plaukiančiu gradiento fonu, apšerkšnijusiais paviršiais ir Apple mėlynos spalvos akcentu",
     "@themeGlassSubtitle": {
         "description": "Preview description for the Glass theme"
     },
@@ -8230,8 +8230,8 @@
     "adminLibDisplaySection": "Bibliotekos rodymas",
     "adminLibFolderView": "Rodyti aplankų rodinį su paprastais medijos aplankais",
     "adminLibSpecialsInSeasons": "Rodyti specialius epizodus tuose sezonuose, kuriuose jie buvo rodomos",
-    "adminLibGroupMovies": "Grupuoti filmus į rinkinius",
-    "adminLibGroupShows": "Grupuoti serialus į rinkinius",
+    "adminLibGroupMovies": "Grupuoti filmus į kolekcijas",
+    "adminLibGroupShows": "Grupuoti serialus į kolekcijas",
     "adminLibExternalSuggestions": "Rodyti išorinį turinį pasiūlymuose",
     "adminLibDateAddedSection": "Pridėjimo datos elgsena",
     "adminLibDateAddedLabel": "Pridėjimo datą imti iš",
@@ -8279,7 +8279,7 @@
     "adminLibSeasonZeroName": "Nulinio sezono rodomas pavadinimas",
     "adminLibLufsScan": "Įjungti LUFS nuskaitymą garsui normalizuoti",
     "adminLibPreferNonstandardArtist": "Teikti pirmenybę nestandartinei atlikėjų žymai",
-    "adminLibAutoAddToCollection": "Automatiškai pridėti filmus į rinkinius",
+    "adminLibAutoAddToCollection": "Automatiškai pridėti filmus į kolekcijas",
     "adminParentalControl": "Tėvų kontrolė",
     "adminMaxParentalRating": "Didžiausias leidžiamas amžiaus cenzas",
     "adminMaxParentalRatingHint": "Aukštesnio cenzo turinys šiam naudotojui bus paslėptas.",
@@ -8563,7 +8563,7 @@
     "homeRowTogglesDescription": "Įjunkite toliau esančius jungiklius, kad eilutės būtų rodomos pradžios ekrano skiltyse.",
     "displayPlaylistsRows": "Rodyti grojaraščių eilutes",
     "displayPlaylistsRowsSubtitle": "Rodyti grojaraščių eilutes pagrindinio ekrano skiltyse.",
-    "playlistsRowSorting": "Grojaraščių eilučių rikiavimas",
+    "playlistsRowSorting": "Grojaraščio eilutės rikiavimas",
     "playlistsRowSortingDescription": "Rikiuoti grojaraščių eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
     "displayAudioRows": "Rodyti garso eilutes",
     "displayAudioRowsSubtitle": "Rodyti garso įrašų eilutes pagrindiniame ekrane.",
@@ -8869,7 +8869,7 @@
     "transcodeVideoResolutionNotSupported": "Šis įrenginys nepalaiko vaizdo raiškos.",
     "transcodeVideoBitDepthNotSupported": "Vaizdo bitų gylis nepalaikomas.",
     "transcodeVideoFramerateNotSupported": "Vaizdo kadrų dažnis nepalaikomas.",
-    "transcodeContainerBitrateExceedsLimit": "Failo bitų sparta viršija leistuvės transliavimo limitą.",
+    "transcodeContainerBitrateExceedsLimit": "Failo bitų sparta viršija srautinio perdavimo ribą.",
     "transcodeVideoBitrateExceedsLimit": "Vaizdo bitų sparta viršija transliavimo limitą.",
     "transcodeAudioBitrateExceedsLimit": "Garso bitų sparta viršija transliavimo limitą.",
     "transcodeAudioChannelsNotSupported": "Garso kanalų skaičius nepalaikomas.",
@@ -9796,7 +9796,7 @@
     },
     "adminPlayMethodDirectStream": "Tiesioginis srautinis perdavimas",
     "adminPlayMethodDirectPlay": "Atkuriama tiesiogiai",
-    "watchParties": "Bendras žiūrėjimas",
+    "watchParties": "Bendri žiūrėjimai",
     "@watchParties": {
         "description": "Name of the feature: the settings page, the screen with the room list and the Home row"
     },
@@ -9926,7 +9926,7 @@
     "@detailSectionGroupSections": {
         "description": "Group heading for the rows, tabs and cards of the Details screen"
     },
-    "settingsWatchTogetherSection": "Bendras žiūrėjimas",
+    "settingsWatchTogetherSection": "Bendri žiūrėjimai",
     "@settingsWatchTogetherSection": {
         "description": "Section header on the Playback settings screen for SyncPlay"
     },
@@ -9958,7 +9958,7 @@
     "@watchPartySuggested": {
         "description": "Snackbar after the host adds a movie to the Watch Party vote"
     },
-    "serverMessagesShowButtonSubtitle": "Prideda mygtuką į meniu serverio administratoriaus siunčiamiems pranešimams",
+    "serverMessagesShowButtonSubtitle": "Prideda mygtuką į meniu serverio administratoriaus siunčiamoms žinutėms",
     "@serverMessagesShowButtonSubtitle": {
         "description": "Explains the setting that shows or hides the messages button"
     },
@@ -10925,7 +10925,7 @@
             }
         }
     },
-    "friendsUnreadCount": "{count, plural, =0{Neskaitytų pranešimų nėra} =1{1 neskaitytas pranešimas} one{{count} neskaitytas pranešimas} few{{count} neskaityti pranešimai} other{{count} neskaitytų pranešimų}}",
+    "friendsUnreadCount": "{count, plural, =0{Neskaitytų žinučių nėra} =1{1 neskaityta žinutė} one{{count} neskaityta žinutė} few{{count} neskaitytos žinutės} other{{count} neskaitytų žinučių}}",
     "@friendsUnreadCount": {
         "description": "How many chat messages are unread",
         "placeholders": {
@@ -11351,7 +11351,7 @@
     "@spotlightMoreActions": {
         "description": "Tooltip/semantics of the spotlight ellipsis button and the title of the overflow actions menu it opens"
     },
-    "actionButtonsOnScreenCappedDescription": "Stage rodo daugiausia 5 mygtukus, Quick Look – 6, o Frost – 5 arba 6, priklausomai nuo ekrano. Likusieji yra meniu „Daugiau“.",
+    "actionButtonsOnScreenCappedDescription": "„Scena“ rodo ne daugiau kaip 5 mygtukus, o „Greita peržiūra“ ir „Šerkšnas“ – ne daugiau kaip 6. Likusieji yra skiltyje „Daugiau“.",
     "@actionButtonsOnScreenCappedDescription": {
         "description": "Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row"
     },
@@ -11815,7 +11815,7 @@
     "@musicMixEverything": {
         "description": "Songs screen mix card that shuffles the whole library"
     },
-    "detailScreenStyleFrost": "Šaltis",
+    "detailScreenStyleFrost": "Šerkšnas",
     "@detailScreenStyleFrost": {
         "description": "Detail screen style option: the title in a glass window over a blurred copy of its art, with tabs under the buttons"
     },
@@ -11823,7 +11823,7 @@
     "@seerrBadgeStyleBadge": {
         "description": "Seerr badge style that shows a status dot in a poster corner"
     },
-    "setupStyleFrost": "Šaltis",
+    "setupStyleFrost": "Šerkšnas",
     "@setupStyleFrost": {
         "description": "Name of the detail layout that floats the title in a glass window, offered in the setup wizard"
     },
@@ -12103,5 +12103,656 @@
     "mediaBarOverlayOpacity": "Sluoksnio skaidrumas",
     "@mediaBarOverlayOpacity": {
         "description": "Media bar setting for how strong the overlay color is"
+    },
+    "avatarPickerPeople": "Žmonės",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Dabar",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "avatarPickerNew": "Naujas",
+    "@avatarPickerNew": {
+        "description": "Caption under the chosen avatar in the avatar picker, beside the current picture"
+    },
+    "calendarBadgeNew": "NAUJAS",
+    "@calendarBadgeNew": {
+        "description": "Short tag on a month grid day that has a premiere"
+    },
+    "afterHoursNewTag": "NAUJAS",
+    "@afterHoursNewTag": {
+        "description": "Short tag on the leaderboard row the player just set. Keep it very short"
+    },
+    "mediaBarNewSeries": "Naujas serialas",
+    "@mediaBarNewSeries": {
+        "description": "Media bar label on a series whose first season was released recently"
+    },
+    "mediaBarNewSeason": "Naujas sezonas",
+    "@mediaBarNewSeason": {
+        "description": "Media bar label on a series whose latest season was released all at once recently"
+    },
+    "mediaBarNewEpisode": "Naujas epizodas",
+    "@mediaBarNewEpisode": {
+        "description": "Media bar label on a series with a single episode that aired recently"
+    },
+    "mediaBarNewMovie": "Naujas filmas",
+    "@mediaBarNewMovie": {
+        "description": "Media bar label on a movie that came out recently"
+    },
+    "notificationChannelNewMedia": "Nauja medija",
+    "@notificationChannelNewMedia": {
+        "description": "Android notification channel for media added to the library"
+    },
+    "adminPremiereNewKey": "Naujas raktas",
+    "chatNew": "Naujas pranešimas",
+    "@chatNew": {
+        "description": "Entry that starts a chat with one friend"
+    },
+    "chatNewGroup": "Nauja grupė",
+    "@chatNewGroup": {
+        "description": "Entry that creates a group chat"
+    },
+    "siloPasswordChangeNew": "Naujas slaptažodis",
+    "@siloPasswordChangeNew": {
+        "description": "Field label in the Silo change-password dialog"
+    },
+    "calendarBadgeSeasonPremiere": "Naujas sezonas",
+    "@calendarBadgeSeasonPremiere": {
+        "description": "Tag on the first episode of a new season"
+    },
+    "chatNewMessageFrom": "Naujas pranešimas nuo {name}",
+    "@chatNewMessageFrom": {
+        "description": "Title of the banner for a new chat message",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "holidayNewYear": "Naujųjų metų",
+    "@holidayNewYear": {
+        "description": "Seasonal row title for New Year's"
+    },
+    "musicMixFreshArrivalsSubtitle": "Naujausios 100 dainų",
+    "@musicMixFreshArrivalsSubtitle": {
+        "description": "Line under the Fresh Arrivals mix card"
+    },
+    "holidayLunarNewYear": "Mėnulio Naujieji metai",
+    "@holidayLunarNewYear": {
+        "description": "Seasonal row title for Lunar New Year"
+    },
+    "seriesStatusUnreleased": "Neišleista",
+    "@seriesStatusUnreleased": {
+        "description": "Series status badge for a series that hasn't started airing"
+    },
+    "filterUnreleased": "Neišleista",
+    "@filterUnreleased": {
+        "description": "Series status filter for shows that have not started airing."
+    },
+    "detailMetadataYear": "Išleidimo metai",
+    "@detailMetadataYear": {
+        "description": "Item label for release or production year in metadata row"
+    },
+    "downloadEstimateUnknownCount": "Nežinoma: {count}",
+    "@downloadEstimateUnknownCount": {
+        "description": "Appended to a batch size estimate when some items had no runtime to estimate from",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "bookInProgressCount": "Vykdoma: {count}",
+    "@bookInProgressCount": {
+        "description": "How many books or audiobooks are started but not finished",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "downloadedGamesTotal": "{count} žaidimų, {size}",
+    "@downloadedGamesTotal": {
+        "description": "Summary of how many games are stored and how much space they take, where size is a formatted amount such as 1.4 GB",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "size": {
+                "type": "String"
+            }
+        }
+    },
+    "watchPartyCountOnServer": "Serveryje: {count}",
+    "@watchPartyCountOnServer": {
+        "description": "TV heading of the Watch Parties screen: how many rooms the user can join",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsQuestCount": "Atlikta: {count}",
+    "@achievementsQuestCount": {
+        "description": "How many quests are completed",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsLibraryCount": "Bibliotekos: {count}",
+    "@achievementsLibraryCount": {
+        "description": "How many libraries have a completion percentage",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsShopPack": "{name} ×{count}",
+    "@achievementsShopPack": {
+        "description": "A shop item that grants more than one of a power-up",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsDaysWatched": "Žiūrėta {count} d.",
+    "@achievementsDaysWatched": {
+        "description": "How many days the user watched something",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsBadgesEarned": "Gauta {count} ženklelių",
+    "@achievementsBadgesEarned": {
+        "description": "How many badges were earned in the recap period",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeChapterOf": "{number} skyrius iš {count}",
+    "@marqueeChapterOf": {
+        "description": "Above an audiobook's chapter list on the Marquee details page: the chapter being listened to, e.g. 'Chapter 4 of 32'",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeFilmOf": "{position} iš {count}",
+    "@marqueeFilmOf": {
+        "description": "Stub of a collection's Resume button on the Marquee details page: which film Play resumes, e.g. '2 of 3'",
+        "placeholders": {
+            "position": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeInLibrary": "{count} jūsų bibliotekoje",
+    "@marqueeInLibrary": {
+        "description": "Info line of a collection on the Marquee details page: how many of its films the library holds, when Seerr lists the others",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "playbackInfoChannelCount": "Kanalai: {count}",
+    "@playbackInfoChannelCount": {
+        "description": "Playback information value: an audio channel count with no common layout name",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "adminDurationSecondsShort": "{seconds}sek.",
+    "@adminDurationSecondsShort": {
+        "placeholders": {
+            "seconds": {
+                "type": "String"
+            }
+        }
+    },
+    "trailerPreviewHeldBack": "Išjungta, nes šiam įrenginiui našumas nustatytas į „Sumažintas“",
+    "@trailerPreviewHeldBack": {
+        "description": "Shown under the trailer preview switch when the device tier suppresses trailers"
+    },
+    "performanceModeReduced": "Sumažintas",
+    "@performanceModeReduced": {
+        "description": "Performance option: always hold back"
+    },
+    "watchingNowWatchersCount": "Žiūri: {count}",
+    "@watchingNowWatchersCount": {
+        "description": "Badge on Watching on MDBList card showing current watchers count",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "syncPlayAvailableGroupsCount": "Pasiekiamos grupės · {count}",
+    "@syncPlayAvailableGroupsCount": {
+        "description": "Heading of the SyncPlay available groups list with how many there are",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "2"
+            }
+        }
+    },
+    "reviews": "Apžvalgos",
+    "@reviews": {
+        "description": "Title of the row, tab and card on the details screen that lists TMDB user reviews"
+    },
+    "detailSectionReviews": "Apžvalgos",
+    "@detailSectionReviews": {
+        "description": "Details screen section: user reviews from TMDB"
+    },
+    "watchPartyLobby": "Laukiamajame",
+    "@watchPartyLobby": {
+        "description": "Watch Party status while nothing plays"
+    },
+    "watchPartyBackToLobby": "Atgali į laukiamąjį",
+    "@watchPartyBackToLobby": {
+        "description": "Host button that stops Watch Party playback"
+    },
+    "buttonShownInSyncPlayGroup": "Rodoma tik tada, kai esate bendro žiūrėjimo kambaryje",
+    "@buttonShownInSyncPlayGroup": {
+        "description": "Hint under the SyncPlay and Watch with group buttons in the button settings, which only appear once the user has joined a group"
+    },
+    "notificationChannelWatchParty": "Bendri žiūrėjimai",
+    "@notificationChannelWatchParty": {
+        "description": "Android notification channel for watch party alerts"
+    },
+    "watchPartyGroupSubtitles": "Subtitrai visiems",
+    "@watchPartyGroupSubtitles": {
+        "description": "The Watch Party host's subtitle choice for the whole group"
+    },
+    "watchPartyOwnSubtitles": "Kiekvieno žmogaus pasirinkimas",
+    "@watchPartyOwnSubtitles": {
+        "description": "Watch Party subtitle option that leaves subtitles to each member"
+    },
+    "watchPartyRoomSettings": "Kambario nustatymai",
+    "@watchPartyRoomSettings": {
+        "description": "Heading over a Watch Party host's room switches"
+    },
+    "watchPartyCodeOrLink": "Kambario kodas arba pakvietimo nuoroda",
+    "@watchPartyCodeOrLink": {
+        "description": "Join box on the Watch Party screen"
+    },
+    "watchPartyCopyInvite": "Kopijuoti pakvietimo nuorodą",
+    "@watchPartyCopyInvite": {
+        "description": "Host button that copies a Watch Party invite link"
+    },
+    "watchPartyInviteCopied": "Pakvietimo nuoroda nukopijuota",
+    "@watchPartyInviteCopied": {
+        "description": "Snackbar after copying a Watch Party invite link"
+    },
+    "watchPartyLetEveryoneVote": "Leiskite visiems balsuoti už filmus",
+    "@watchPartyLetEveryoneVote": {
+        "description": "Host switch that turns a Watch Party into a vote on movies"
+    },
+    "watchPartyGuestVoteHelp": "Balsuokite už tai, ką norite žiūrėti. Vedėjas paleidžia vieną iš jų.",
+    "@watchPartyGuestVoteHelp": {
+        "description": "Under a guest's vote list in a Watch Party"
+    },
+    "watchPartySearchMovies": "Ieškoti filmų",
+    "@watchPartySearchMovies": {
+        "description": "Hint in the host's movie search in a Watch Party vote"
+    },
+    "watchPartyNoSuggestions": "Dar nėra filmų, už kuriuos būtų galima balsuoti.",
+    "@watchPartyNoSuggestions": {
+        "description": "Shown when a Watch Party vote has no movies"
+    },
+    "watchParty": "Bendras žiūrėjimas",
+    "@watchParty": {
+        "description": "Title of Silo's Watch Party screen"
+    },
+    "watchPartyRoomCode": "Kambario kodas",
+    "@watchPartyRoomCode": {
+        "description": "Label for a Watch Party room's join code"
+    },
+    "watchPartyStart": "Pradėti bendrą žiūrėjimą",
+    "@watchPartyStart": {
+        "description": "Button that opens a new Watch Party room"
+    },
+    "watchPartyUnavailable": "Šis serveris nesiūlo „Bendras žiūrėjimas“ funkcijos.",
+    "@watchPartyUnavailable": {
+        "description": "Shown when the Silo server has no Watch Party rooms"
+    },
+    "watchPartyPickTitle": "Atidarykite pavadinimą ir pasirinkite „Žiūrėti su grupe“, kad nuspręstumėte, ką žiūrės visi.",
+    "@watchPartyPickTitle": {
+        "description": "How a Watch Party host picks what to watch"
+    },
+    "watchPartyWaitingForHost": "Laukiama, kol šeimininkas ką nors pasirinks.",
+    "@watchPartyWaitingForHost": {
+        "description": "Shown to Watch Party guests before anything is picked"
+    },
+    "watchPartyShareCode": "Kiti prisijungia su šiuo kodu savo bendro žiūrėjimo ekrane.",
+    "@watchPartyShareCode": {
+        "description": "Under a Watch Party room's code"
+    },
+    "watchPartyReconnecting": "Jungiamasi iš naujo...",
+    "@watchPartyReconnecting": {
+        "description": "Watch Party connection status while the room socket reconnects"
+    },
+    "watchPartyOffline": "neprisijungęs",
+    "@watchPartyOffline": {
+        "description": "After a Watch Party member's name when they are not connected"
+    },
+    "friendsOffline": "Neprisijungęs",
+    "@friendsOffline": {
+        "description": "Section header and status for friends who are offline"
+    },
+    "watchPartyStartForEveryone": "Pradėti visiems",
+    "@watchPartyStartForEveryone": {
+        "description": "Host button that starts the staged item for the whole Watch Party"
+    },
+    "watchPartyResumeAt": "Tęsti nuo {time}",
+    "@watchPartyResumeAt": {
+        "description": "Host button that starts the staged item for the whole Watch Party part way through, at the earliest point any member reached. The time is a position like 42:10",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "watchPartyStartFromBeginning": "Pradėti nuo pradžių",
+    "@watchPartyStartFromBeginning": {
+        "description": "Host button beside Resume at that starts the staged item for the whole Watch Party from the start"
+    },
+    "watchPartyGuestsCanPause": "Svečiai gali paleisti ir sustabdyti",
+    "@watchPartyGuestsCanPause": {
+        "description": "Host switch for guest transport control in a Watch Party"
+    },
+    "watchPartyResumeWhere": "Ten, kur {name} sustojo, anksčiausias taškas, kurį čia kas nors pasiekė.",
+    "@watchPartyResumeWhere": {
+        "description": "Note under the Watch Party resume button naming the member whose position it resumes from",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "watchPartyResumeEarliest": "Anksčiausias taškas, kurį čia kas nors pasiekė.",
+    "@watchPartyResumeEarliest": {
+        "description": "Note under the Watch Party resume button when the member it resumes from isn't named"
+    },
+    "watchPartyResumeYours": "Ten, kur sustojote. Visi pradės nuo tos vietos.",
+    "@watchPartyResumeYours": {
+        "description": "Note under the Watch Party resume button when it resumes from the host's own progress"
+    },
+    "watchPartyEnd": "Baigti visiems",
+    "@watchPartyEnd": {
+        "description": "Host button that closes the Watch Party room for everyone"
+    },
+    "watchPartyEnded": "Bendras žiūrėjimas baigtas.",
+    "@watchPartyEnded": {
+        "description": "Shown when the Watch Party room was closed"
+    },
+    "watchPartyStaged": "Pasirinkta bendram žiūrėjimui",
+    "@watchPartyStaged": {
+        "description": "Snackbar after the host picks an item for the Watch Party"
+    },
+    "watchPartyServiceMoonbaseHint": "Pokalbiai, reakcijos ir balsavimas. Veikia Moonbase platformoje.",
+    "@watchPartyServiceMoonbaseHint": {
+        "description": "Line under the Watch Party choice of the Start parties with setting"
+    },
+    "watchPartyServiceSyncPlayHint": "Jellyfin. Prisijungti gali draugai, naudojantys kitas Jellyfin programas.",
+    "@watchPartyServiceSyncPlayHint": {
+        "description": "Line under the SyncPlay choice of the Start parties with setting"
+    },
+    "watchPartyServiceNote": "Galite prisijungti prie abiejų tipų kambarių. Tai lemia tik tai, nuo ko pradedate.",
+    "@watchPartyServiceNote": {
+        "description": "Note under the Start parties with setting"
+    },
+    "sortBySize": "Didis",
+    "@sortBySize": {
+        "description": "Sort option: largest download first"
+    },
+    "sortByDateAdded": "Pridėjimo data",
+    "@sortByDateAdded": {
+        "description": "Sort option: most recently downloaded first"
+    },
+    "adminMetadataFieldDateAdded": "Pridėjimo data",
+    "librarySortDateAdded": "Pridėjimo data",
+    "@librarySortDateAdded": {
+        "description": "Sort option: when an item was added to the server library"
+    },
+    "mediaBarSortOrder": "Rikiavimo tvarka",
+    "@mediaBarSortOrder": {
+        "description": "Setting for how selected media bar slides are ordered"
+    },
+    "sortOrder": "Rikiavimo tvarka",
+    "mediaBarSortDefault": "Šaltinio numatytasis",
+    "@mediaBarSortDefault": {
+        "description": "Media bar sort order option: keep the order chosen by the selected source"
+    },
+    "mediaBarSortRandom": "Atsitiktinis",
+    "@mediaBarSortRandom": {
+        "description": "Media bar sort order option: display selected slides in random order"
+    },
+    "playlistSortRandom": "Atsitiktinis",
+    "@playlistSortRandom": {
+        "description": "Random, as a playlist sort option and as the shuffle button that picks without asking more questions"
+    },
+    "mediaBarSourceRandom": "Atsitiktinis",
+    "@mediaBarSourceRandom": {
+        "description": "Media bar source: any eligible title"
+    },
+    "mediaBarSortReleaseDateNewest": "Išleidimo data (nuo naujausių)",
+    "@mediaBarSortReleaseDateNewest": {
+        "description": "Media bar sort order option: newest release or air date first"
+    },
+    "mediaBarSortReleaseDateOldest": "Išleidimo data (nuo senaujausių)",
+    "@mediaBarSortReleaseDateOldest": {
+        "description": "Media bar sort order option: oldest release or air date first"
+    },
+    "adminMetadataDisplayOrderSortName": "Rikiavimo vardas",
+    "studiosRowSorting": "Studijų eilutės rikiavimas",
+    "studiosRowSortingDescription": "Studijų eilutė pagal pavadinimą, neseniai pridėta ir kt.",
+    "collectionsRowSortOrderDescription": "Rikiuoti „Kolekcijos“ eilutes didėjimo arba mažėjimo tvarka.",
+    "osdButtons": "Leistuvo mygtukai",
+    "@osdButtons": {
+        "description": "Settings screen for choosing which buttons the player shows"
+    },
+    "showLiveTvButton": "Rodyti „Tiesioginė TV“ mygtuką",
+    "@showLiveTvButton": {
+        "description": "Setting for showing live TV button"
+    },
+    "showDownloadsButton": "Rodyti „Atsisiuntimai“ mygtuką",
+    "@showDownloadsButton": {
+        "description": "Setting for showing downloads button"
+    },
+    "friendsShowButton": "Rodyti „Draugai“ mygtuką",
+    "@friendsShowButton": {
+        "description": "Navigation setting that adds a Friends button"
+    },
+    "serverMessagesShowButton": "Rodyti „Žinutės“ mygtuką",
+    "@serverMessagesShowButton": {
+        "description": "Setting that shows or hides the messages button in the menu"
+    },
+    "showCalendarButton": "Rodyti „Kalendorius“ mygtuką",
+    "@showCalendarButton": {
+        "description": "Settings toggle that adds the Calendar button to the navigation bar"
+    },
+    "calendar": "Kalendorius",
+    "@calendar": {
+        "description": "Name of the screen of upcoming episodes and movies from Sonarr and Radarr, on the navigation bar and as the screen title"
+    },
+    "friendsMessages": "Žinutės",
+    "@friendsMessages": {
+        "description": "Entry that opens the list of chats"
+    },
+    "serverMessages": "Žinutės",
+    "@serverMessages": {
+        "description": "Menu button and window title for messages sent by the server admin"
+    },
+    "notificationChannelMessages": "Serverio žinutės",
+    "@notificationChannelMessages": {
+        "description": "Android notification channel for messages from the server admin"
+    },
+    "chatNone": "Kol kas nėra žinučių.",
+    "@chatNone": {
+        "description": "Shown when there are no chats or no messages in a chat"
+    },
+    "moonbaseFeatureMessages": "Žinutės iš jūsų serverio administratoriaus",
+    "@moonbaseFeatureMessages": {
+        "description": "Moonbase dialog feature"
+    },
+    "serverMessagesEmpty": "Iš jūsų serverio dar nėra jokių žinučių",
+    "@serverMessagesEmpty": {
+        "description": "Shown in the messages window when the server has sent nothing"
+    },
+    "serverMessagesMarkAllRead": "Pažymėti visas kaip perskaitytas",
+    "@serverMessagesMarkAllRead": {
+        "description": "Button in the messages window that marks every message as read"
+    },
+    "serverMessagesNotificationTitle": "Serverio žinutė",
+    "@serverMessagesNotificationTitle": {
+        "description": "System notification title for a message sent by the server when it carries no header"
+    },
+    "serverMessagesNotificationReceived": "Žinutė gauta",
+    "@serverMessagesNotificationReceived": {
+        "description": "System notification body for a server message with empty text"
+    },
+    "friendsMessageNotificationsSubtitle": "Rodyti reklamjuostę, kai draugas jums parašo žinutę",
+    "@friendsMessageNotificationsSubtitle": {
+        "description": "Subtitle of the Message notifications setting"
+    },
+    "settingsShowLiveTvButtonInNavigation": "Rodyti tiesioginės TV mygtuką naršymo juostoje, kai serveryje yra tiesioginės TV biblioteka",
+    "playerTransportPosition": "Leistuvo mygtukai",
+    "@playerTransportPosition": {
+        "description": "Settings label for where the play, skip and seek buttons sit in the video player"
+    },
+    "settingsSkipButtonAutoHide": "Automatiškai slėpti praleidimo mygtuką",
+    "@settingsSkipButtonAutoHide": {
+        "description": "Setting label for automatically dismissing the skip intro and outro button after a delay"
+    },
+    "setupDetailStageHint": "Plakatas priekyje, po juo paleidimo mygtukas, o šalia jo išsami informacija.",
+    "@setupDetailStageHint": {
+        "description": "What the Stage detail screen style gives you"
+    },
+    "detailScreenStyleQuickLook": "Greita peržiūra",
+    "@detailScreenStyleQuickLook": {
+        "description": "Detail screen style option: a drawer over the screen the title was picked on, instead of a full page"
+    },
+    "setupStyleQuickLook": "Greita peržiūra",
+    "@setupStyleQuickLook": {
+        "description": "Name of the detail layout that opens a drawer over the current screen, offered in the setup wizard"
+    },
+    "setupDetailFrostHint": "Pavadinimas stikliniame lange virš neryškaus paveikslėlio, o po mygtukais skirtukai.",
+    "@setupDetailFrostHint": {
+        "description": "What the Frost detail screen style gives you"
+    },
+    "keyboardStyleDescription": "„Sisteminis“ naudoja jūsų televizoriaus klaviatūrą. „Klasikinis“ yra originali Moonfin klaviatūra. „Stiklas“ yra matinio stiklo skydelis su didesniais klavišais. „Apatinis“ užpildo apatinę ekrano dalį, o tai, ką renkate, rodo virš klavišų.",
+    "@keyboardStyleDescription": {
+        "description": "Explanation under the keyboard style setting"
+    },
+    "keyboardStyleDocked": "Apatinis",
+    "@keyboardStyleDocked": {
+        "description": "Keyboard style option: a full-width keyboard docked to the bottom of the screen"
+    },
+    "playerTransportDocked": "Apatinis",
+    "@playerTransportDocked": {
+        "description": "Option that puts the play, skip and seek buttons in the bottom bar with the other player buttons"
+    },
+    "libraryStyleDocked": "Apatinis",
+    "@libraryStyleDocked": {
+        "description": "Library style option: a side panel on TV and desktop, a bottom bar on phones"
+    },
+    "keyboardStyle": "Klaviatūros stilius",
+    "@keyboardStyle": {
+        "description": "Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used"
+    },
+    "keyboardHoldForAccents": "Palaikykite, kad atsirastų raidės su diakritikais",
+    "@keyboardHoldForAccents": {
+        "description": "On-screen keyboard hint next to an OK button cap: holding OK on a letter shows its accented versions"
+    },
+    "keyboardClose": "uždaryti",
+    "@keyboardClose": {
+        "description": "On-screen keyboard hint next to a Back button cap, lowercase like the hold for accents hint: Back closes the keyboard"
+    },
+    "keyboardShortcutsSubtitle": "Programėlės, vaizdo grotuvo ir skaitytuvo klavišai",
+    "@keyboardShortcutsSubtitle": {
+        "description": "Subtitle of the About tile that opens the keyboard shortcut list"
+    },
+    "keyboardShortcutsSectionApp": "Visur",
+    "@keyboardShortcutsSectionApp": {
+        "description": "Keyboard shortcut section for keys that work on every screen"
+    },
+    "keyboardShortcutsSectionAppScope": "Bet kuriame ekrane",
+    "@keyboardShortcutsSectionAppScope": {
+        "description": "Under the Everywhere section title: when those keys apply"
+    },
+    "keyboardShortcutsPlayerHint": "Paspauskite ? arba F1 atkūrimo metu, kad pamatytumėte šį sąrašą neišėję iš grotuvo.",
+    "@keyboardShortcutsPlayerHint": {
+        "description": "Footnote on the keyboard shortcuts settings screen"
+    },
+    "settingsApplePlayerUi": "Vaizdo leistuvas",
+    "@settingsApplePlayerUi": {
+        "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
+    },
+    "keyboardShortcutsSectionPlayer": "Vaizdo leistuvas",
+    "@keyboardShortcutsSectionPlayer": {
+        "description": "Keyboard shortcut section for the video player"
+    },
+    "keyboardShortcutsSectionPlayerScope": "Kol vaizdo įrašas atidarytas, atkuriamas ar pristabdytas",
+    "@keyboardShortcutsSectionPlayerScope": {
+        "description": "Under the Video player section title: when those keys apply"
+    },
+    "keyboardShortcutsSectionReader": "Knygų ir komiksų skaitytuvas",
+    "@keyboardShortcutsSectionReader": {
+        "description": "Keyboard shortcut section for the ebook and comic reader"
+    },
+    "keyboardShortcutsSectionReaderScope": "Skaitant knygą ar komiksą",
+    "@keyboardShortcutsSectionReaderScope": {
+        "description": "Under the reader section title: when those keys apply"
+    },
+    "keyboardShortcutsTitle": "Spartieji klavišai",
+    "@keyboardShortcutsTitle": {
+        "description": "Title of the screen and dialog that list every keyboard shortcut"
+    },
+    "musicLibraryStyleQuickAccess": "Greita prieiga",
+    "@musicLibraryStyleQuickAccess": {
+        "description": "Music library style option: a grid of recent albums and playlists over the rows"
+    },
+    "quickLookOpenFullPage": "Atidaryti visą puslapį",
+    "@quickLookOpenFullPage": {
+        "description": "Button at the foot of the Quick Look drawer that opens the title's full details page"
+    },
+    "quickLookBackToClose": "Atgal, kad uždaryti",
+    "@quickLookBackToClose": {
+        "description": "Hint on the Quick Look drawer telling a TV viewer that the Back button closes it"
+    },
+    "watchPartyBackToClose": "Atgal, kad uždaryti",
+    "@watchPartyBackToClose": {
+        "description": "TV hint on the watch party quick bar"
+    },
+    "shortcutGoBack": "Grįžti atgal",
+    "@shortcutGoBack": {
+        "description": "What Esc and Backspace do outside the player"
+    },
+    "detailsBackgroundOpacity": "Fono nepermatomumas",
+    "@detailsBackgroundOpacity": {
+        "description": "Setting for details background opacity on modern screens"
     }
 }

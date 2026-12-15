@@ -210,7 +210,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Pessoas';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -225,7 +225,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Agora';
 
   @override
   String get avatarPickerNew => 'New';
@@ -310,6 +310,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Clássico é o layout centralizado original do Moonfin. Moderno é um layout cinematográfico responsivo.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Clássico';
@@ -12491,6 +12496,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Remover dos favoritos';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Ir para a série';
 
   @override
@@ -20509,6 +20517,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get accountActive => 'Ativo';
+
+  @override
+  String get avatarPickerPeople => 'Pessoas';
+
+  @override
+  String get avatarPickerNow => 'Agora';
 
   @override
   String get addUser => 'Adicionar usuário';
@@ -35900,6 +35914,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get accountActive => 'Ativo';
+
+  @override
+  String get avatarPickerPeople => 'Pessoas';
+
+  @override
+  String get avatarPickerNow => 'Agora';
 
   @override
   String get addUser => 'Adicionar utilizador';

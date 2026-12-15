@@ -210,7 +210,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Ανθρωποι';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -225,7 +225,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Τώρα';
 
   @override
   String get avatarPickerNew => 'New';
@@ -312,6 +312,11 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Το Κλασικό είναι η αρχική, κεντραρισμένη διάταξη του Moonfin. Το Μοντέρνο είναι μια προσαρμοστική, κινηματογραφική διάταξη.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Κλασικό';
@@ -12548,6 +12553,9 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get contextMenuRemoveFromFavorites => 'Αφαίρεση από τα Αγαπημένα';
+
+  @override
+  String get contextMenuGoToSeason => 'Go to Season';
 
   @override
   String get contextMenuGoToSeries => 'Μεταβείτε στη σειρά';

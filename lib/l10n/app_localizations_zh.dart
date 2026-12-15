@@ -206,7 +206,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => '演职人员';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -221,7 +221,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => '现在';
 
   @override
   String get avatarPickerNew => 'New';
@@ -306,6 +306,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Moonfin 是经典布局；Modern 是自适应影院风布局。Spotlight 是一种以主视觉区优先、带有弹出式内容卡片的布局。Nouveau 是一种全屏布局，各个版块沿页面自上而下堆叠。Minimalist 是有封面图、一个播放按钮和各集列表。';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Moonfin';
@@ -11964,6 +11969,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => '从收藏中移除';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => '前往剧集';
 
   @override
@@ -19552,6 +19560,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get accountActive => '積極的';
+
+  @override
+  String get avatarPickerPeople => '人們';
+
+  @override
+  String get avatarPickerNow => '現在';
 
   @override
   String get addUser => '新增用戶';

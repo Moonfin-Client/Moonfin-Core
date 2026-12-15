@@ -38,6 +38,8 @@ Every Android command takes a `--flavor`, and the per-platform build commands ar
 4. Include screenshots or a recording for anything visual, and a log for anything playback related. See [Collecting Logs](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Collecting-Logs).
 5. CI runs the analyzer and the tests as "Checks", which reports in about 15 minutes, and builds every platform separately, which takes longer. A bot comment on the pull request shows how each part went and updates itself as each one finishes and with every push. Check it before asking for a review.
 
+Every pull request has to be tested before it's submitted. Fill in the Testing section of the template with the device you tested on and its OS version. A pull request with **Not tested** ticked is closed automatically, with a comment pointing back to this page. Test the change, then open a new pull request.
+
 Reviews happen in the pull request. If something is asked of you, reply there, even if it's to disagree.
 
 The platform builds run in the merge queue after approval, not on every push. If you need a build earlier, for example to try it on a device, ask for a `ci:android`, `ci:apple`, `ci:windows`, `ci:linux` or `ci:web` label, or `ci:full` for all of them. That platform then builds on every push and the bot comment links its artifacts.

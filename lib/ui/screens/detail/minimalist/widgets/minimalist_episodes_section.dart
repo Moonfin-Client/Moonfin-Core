@@ -23,6 +23,7 @@ import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../../../widgets/sliding_pill_tabs.dart';
 import '../../detail_episode_images.dart';
 import '../../detail_layout_metrics.dart';
+import '../../open_season_page.dart';
 import '../../play_item_on_screen.dart';
 import 'minimalist_episode_card.dart';
 
@@ -69,6 +70,10 @@ class MinimalistEpisodesSection extends StatefulWidget {
   /// something to its left.
   final VoidCallback? onLeftEdge;
 
+  /// Right off the last tab or the last episode, for a layout that has
+  /// something to its right.
+  final VoidCallback? onRightEdge;
+
   const MinimalistEpisodesSection({
     super.key,
     required this.viewModel,
@@ -80,6 +85,7 @@ class MinimalistEpisodesSection extends StatefulWidget {
     this.episodesFocusNode,
     this.onVerticalNavigation,
     this.onLeftEdge,
+    this.onRightEdge,
   });
 
   @override
@@ -353,6 +359,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
               controller: _railController,
               focusNode: widget.episodesFocusNode,
               onLeftEdge: widget.onLeftEdge,
+              onRightEdge: widget.onRightEdge,
               clipBehavior: Clip.none,
               onTap: (_, season) => request(season),
               onVerticalNavigation: (isUp) =>
@@ -466,8 +473,10 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                 labels: [for (final n in seasons) _seasonLabel(l10n, n)],
                 selectedIndex: selected == null ? 0 : seasons.indexOf(selected),
                 onChanged: (index) => _selectSeason(seasons[index]),
+                onSelectCurrent: () => openSeasonPage(context, _vm, selected),
                 focusNode: widget.episodesFocusNode,
                 onExitLeft: widget.onLeftEdge,
+                onExitRight: widget.onRightEdge,
                 onVerticalNavigation: (isUp) {
                   if (!isUp) {
                     _railKey.currentState?.requestFocusFromMemory();
@@ -503,6 +512,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                     _openedIn = selected;
                   },
                   onLeftEdge: widget.onLeftEdge,
+                  onRightEdge: widget.onRightEdge,
                   clipBehavior: Clip.none,
                   // The row handles the remote's select and hold. The card
                   // below handles the pointer, so both have to agree.

@@ -345,7 +345,7 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                 if (mediaBarScreen.active != null)
                   SwitchPreferenceTile(
                     key: const ValueKey('pref_theme_media_bar_layout'),
-                    preference: UserPreferences.themeScreenLayouts,
+                    preference: UserPreferences.themeMediaBarLayout,
                     title: l10n.themeScreenLayouts,
                     subtitle: l10n.themeMediaBarLayoutSubtitle(
                       theme.displayName,

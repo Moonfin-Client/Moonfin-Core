@@ -312,6 +312,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'How a movie or show looks when you open it.';
 
   @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
+
+  @override
   String get detailScreenStyleMoonfin => 'Classic';
 
   @override
@@ -12364,6 +12369,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Remove from Favorites';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Go to Series';
 
   @override
@@ -20337,6 +20345,12 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get accountActive => 'Active';
+
+  @override
+  String get avatarPickerPeople => 'People';
+
+  @override
+  String get avatarPickerNow => 'Now';
 
   @override
   String get addUser => 'Add User';
