@@ -95,6 +95,11 @@ class DetailActionButtons extends StatefulWidget {
   /// take a lighter platter when focused, with the label floating above.
   final bool frosted;
 
+  /// Whether "Leaving in N days" goes under the row. Frost's wide layout
+  /// shows it with the year and runtime instead, as here it would make the
+  /// toolbar taller and cover the credits.
+  final bool showLeavingSoonLabel;
+
   /// Marquee's strip: Play is a ticket with [marqueeStub] on its stub and the
   /// rest are square icon buttons. Needs [modernStyle].
   final bool marqueeStyle;
@@ -134,6 +139,7 @@ class DetailActionButtons extends StatefulWidget {
     this.labelsUnderCircles = false,
     this.centerRow = false,
     this.frosted = false,
+    this.showLeavingSoonLabel = true,
     this.marqueeStyle = false,
     this.marqueeStub,
   });
@@ -1517,12 +1523,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     AppLocalizations l10n, {
     required bool alignStart,
   }) {
-    final leavingAt = viewModel.leavingSoon?.leavingAt;
-    if (leavingAt == null) return row;
-    final days = leavingSoonDaysLeft(leavingAt);
-    final color = days <= leavingSoonUrgentDays
-        ? AppColorScheme.statusError
-        : AppColorScheme.onSurface.withValues(alpha: 0.75);
+    final label = widget.showLeavingSoonLabel
+        ? leavingSoonLabel(viewModel.leavingSoon, l10n)
+        : null;
+    if (label == null) return row;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: alignStart
@@ -1531,10 +1535,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       children: [
         row,
         const SizedBox(height: 12),
-        Text(
-          l10n.leavingSoonIn(days),
-          style: TextStyle(color: color, fontWeight: FontWeight.w600),
-        ),
+        label,
       ],
     );
   }
@@ -6381,4 +6382,25 @@ class _AdvancedPlaybackOption {
     required this.icon,
     required this.onTap,
   });
+}
+
+/// "Leaving in N days" while [status] has a date, in red once it is close.
+/// Null when the title isn't leaving.
+Widget? leavingSoonLabel(
+  LeavingSoonStatus? status,
+  AppLocalizations l10n, {
+  TextStyle? style,
+}) {
+  final leavingAt = status?.leavingAt;
+  if (leavingAt == null) return null;
+  final days = leavingSoonDaysLeft(leavingAt);
+  final color = days <= leavingSoonUrgentDays
+      ? AppColorScheme.statusError
+      : AppColorScheme.onSurface.withValues(alpha: 0.75);
+  return Text(
+    l10n.leavingSoonIn(days),
+    style: (style ?? const TextStyle(fontWeight: FontWeight.w600)).copyWith(
+      color: color,
+    ),
+  );
 }
