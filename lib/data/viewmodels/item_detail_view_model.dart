@@ -2408,13 +2408,15 @@ class ItemDetailViewModel extends ChangeNotifier {
       GetIt.instance<PluginSyncService>().seerrAvailable;
 
   /// Fills [missingCollectionItems] with the titles TMDB files under this box
-  /// set's collection that the library lacks. The grid is paged, so the diff
-  /// runs against the whole membership. Every title past the first page would
-  /// otherwise come back as missing.
+  /// set's collection that the library lacks, and [seerrCollection] with what
+  /// can be requested of them. The setting only hides the titles, not the
+  /// request. The grid is paged, so the diff runs against the whole
+  /// membership. Every title past the first page would otherwise come back as
+  /// missing.
   Future<void> _loadBoxSetSeerrItems() async {
     final item = _item;
     if (item == null || item.type != 'BoxSet') return;
-    if (!_showMissingCollectionItems) return;
+    if (!GetIt.instance<PluginSyncService>().seerrAvailable) return;
     // A later lookup, or a reload, makes this one's answer stale.
     final load = ++_boxSetSeerrLoad;
     bool current() =>
@@ -2469,7 +2471,9 @@ class ItemDetailViewModel extends ChangeNotifier {
       // refresh or on coming back to the page, asks again.
       _seerrUser ??= await _fetchSeerrRequester(repo);
       if (!current()) return;
-      _missingCollectionItems = diff.missing;
+      _missingCollectionItems = _showMissingCollectionItems
+          ? diff.missing
+          : const [];
       _seerrCollection = diff.lacking;
       notifyListeners();
     } catch (_) {}

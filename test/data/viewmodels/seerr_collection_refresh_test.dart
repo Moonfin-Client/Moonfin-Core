@@ -352,6 +352,32 @@ void main() {
       vm.dispose();
     });
 
+    test('can still be requested when the setting hides them', () async {
+      await prefs.set(UserPreferences.seerrShowMissingCollectionItems, false);
+      final vm = viewModel('boxset-1');
+      await vm.load();
+      for (var i = 0; i < 100 && vm.seerrCollection == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+
+      expect(vm.seerrCollection?.parts.map((part) => part.id), [3]);
+      expect(vm.missingCollectionItems, isEmpty);
+
+      vm.dispose();
+    });
+
+    test("aren't looked up while Seerr is off", () async {
+      when(() => pluginSync.seerrAvailable).thenReturn(false);
+      final vm = viewModel('boxset-1');
+      await vm.load();
+      await vm.reloadSeerrCollection();
+
+      expect(seerr.collectionFetches, 0);
+      expect(vm.seerrCollection, isNull);
+
+      vm.dispose();
+    });
+
     test("can't be requested once adult titles are blocked", () async {
       seerr.nsfw = {3};
       final vm = viewModel('boxset-1');
