@@ -68,6 +68,22 @@ String localizeHomeRowTitle({
       return l10n.artists;
     case 'audioAlbums':
       return l10n.albums;
+    case 'favorites_movies':
+      return l10n.favoriteMoviesRow;
+    case 'favorites_series':
+      return l10n.favoriteSeriesRow;
+    case 'favorites_episodes':
+      return l10n.favoriteEpisodesRow;
+    case 'favorites_people':
+      return l10n.favoritePeopleRow;
+    case 'favorites_artists':
+      return l10n.favoriteArtistsRow;
+    case 'favorites_musicvideos':
+      return l10n.favoriteMusicVideosRow;
+    case 'favorites_albums':
+      return l10n.favoriteAlbumsRow;
+    case 'favorites_songs':
+      return l10n.favoriteSongsRow;
     case 'collections':
       return l10n.collections;
     case 'genres':

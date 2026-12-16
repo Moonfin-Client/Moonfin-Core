@@ -1723,23 +1723,20 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
       case HomeSectionType.favoriteMusicVideos:
       case HomeSectionType.favoriteAlbums:
       case HomeSectionType.favoriteSongs:
-        final favoriteFilter = _favoriteFilterForSection(section);
         final rowId = _favoriteRowIdForSection(section);
-        final title = _favoriteTitleForSection(section, l10n);
+        final itemTypes = FavoriteTypeFilter.fromRowId(rowId).itemTypes;
         return [
           _multiServerEnabled
               ? await _multiServerRepo.getAggregatedFavorites(
                   rowId: rowId,
-                  title: title,
-                  includeItemTypes: favoriteFilter.itemTypes,
+                  includeItemTypes: itemTypes,
                   sortBy: favoritesSortBy,
                   sortOrder: favoritesSortOrder,
                 )
               : await _dataSource.loadFavorites(
                   _serverId,
                   rowId: rowId,
-                  title: title,
-                  includeItemTypes: favoriteFilter.itemTypes,
+                  includeItemTypes: itemTypes,
                   sortBy: favoritesSortBy,
                   sortOrder: favoritesSortOrder,
                 ),
@@ -2227,7 +2224,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
       case HomeSectionType.favoriteSongs:
         return HomeRow(
           id: _favoriteRowIdForSection(section),
-          title: _favoriteTitleForSection(section, l10n),
+          title: l10n.favorites,
           rowType: HomeRowType.favorites,
           isLoading: true,
         );
@@ -2548,20 +2545,6 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     }
   }
 
-  static FavoriteTypeFilter _favoriteFilterForSection(HomeSectionType type) {
-    return switch (type) {
-      HomeSectionType.favoriteMovies => FavoriteTypeFilter.movie,
-      HomeSectionType.favoriteSeries => FavoriteTypeFilter.series,
-      HomeSectionType.favoriteEpisodes => FavoriteTypeFilter.episode,
-      HomeSectionType.favoritePeople => FavoriteTypeFilter.person,
-      HomeSectionType.favoriteArtists => FavoriteTypeFilter.musicArtist,
-      HomeSectionType.favoriteMusicVideos => FavoriteTypeFilter.musicVideo,
-      HomeSectionType.favoriteAlbums => FavoriteTypeFilter.musicAlbum,
-      HomeSectionType.favoriteSongs => FavoriteTypeFilter.audio,
-      _ => FavoriteTypeFilter.all,
-    };
-  }
-
   static String _favoriteRowIdForSection(HomeSectionType type) {
     return switch (type) {
       HomeSectionType.favoriteMovies => 'favorites_movies',
@@ -2574,14 +2557,6 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
       HomeSectionType.favoriteSongs => 'favorites_songs',
       _ => 'favorites',
     };
-  }
-
-  static String _favoriteTitleForSection(
-    HomeSectionType type,
-    AppLocalizations l10n,
-  ) {
-    final filter = _favoriteFilterForSection(type);
-    return 'Favorite ${filter.displayName}';
   }
 
   Future<void> _loadResumeAndNextUpInBackground() {

@@ -3525,22 +3525,14 @@ String homeSectionTypeLabel(HomeSectionType type, AppLocalizations l10n) =>
       HomeSectionType.audioArtists => l10n.artists,
       HomeSectionType.audioAlbums => l10n.albums,
       HomeSectionType.audioPlaylists => l10n.audioPlaylists,
-      HomeSectionType.favoriteMovies =>
-        'Favorite ${FavoriteTypeFilter.movie.displayName}',
-      HomeSectionType.favoriteSeries =>
-        'Favorite ${FavoriteTypeFilter.series.displayName}',
-      HomeSectionType.favoriteEpisodes =>
-        'Favorite ${FavoriteTypeFilter.episode.displayName}',
-      HomeSectionType.favoritePeople =>
-        'Favorite ${FavoriteTypeFilter.person.displayName}',
-      HomeSectionType.favoriteArtists =>
-        'Favorite ${FavoriteTypeFilter.musicArtist.displayName}',
-      HomeSectionType.favoriteMusicVideos =>
-        'Favorite ${FavoriteTypeFilter.musicVideo.displayName}',
-      HomeSectionType.favoriteAlbums =>
-        'Favorite ${FavoriteTypeFilter.musicAlbum.displayName}',
-      HomeSectionType.favoriteSongs =>
-        'Favorite ${FavoriteTypeFilter.audio.displayName}',
+      HomeSectionType.favoriteMovies => l10n.favoriteMoviesRow,
+      HomeSectionType.favoriteSeries => l10n.favoriteSeriesRow,
+      HomeSectionType.favoriteEpisodes => l10n.favoriteEpisodesRow,
+      HomeSectionType.favoritePeople => l10n.favoritePeopleRow,
+      HomeSectionType.favoriteArtists => l10n.favoriteArtistsRow,
+      HomeSectionType.favoriteMusicVideos => l10n.favoriteMusicVideosRow,
+      HomeSectionType.favoriteAlbums => l10n.favoriteAlbumsRow,
+      HomeSectionType.favoriteSongs => l10n.favoriteSongsRow,
       HomeSectionType.collections => l10n.collections,
       HomeSectionType.genres => l10n.genres,
       HomeSectionType.studios => l10n.studios,

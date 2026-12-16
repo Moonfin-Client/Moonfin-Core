@@ -167,7 +167,6 @@ void main() {
       () => source.loadFavorites(
         server,
         rowId: 'favorites',
-        title: 'Favorites',
         includeItemTypes: ['Movie', 'Series'],
       ),
     ).thenAnswer((_) async => row(HomeRowType.favorites, [movie, foreign]));
