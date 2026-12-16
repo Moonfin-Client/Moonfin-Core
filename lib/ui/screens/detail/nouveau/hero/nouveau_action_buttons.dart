@@ -784,7 +784,13 @@ class _NouveauPrimaryButtonState extends State<_NouveauPrimaryButton> {
               height: height,
               constraints: widget.fullWidth
                   ? const BoxConstraints()
-                  : BoxConstraints(minWidth: 0, maxWidth: 270.0 * scale),
+                  // Wide enough that a Resume label and the time left beside
+                  // it both read whole.
+                  : BoxConstraints(
+                      maxWidth:
+                          (action.trailingLabel == null ? 270.0 : 340.0) *
+                          scale,
+                    ),
               padding: EdgeInsets.symmetric(
                 horizontal: phone ? 20 : 23.0 * scale,
               ),
@@ -896,6 +902,7 @@ class _NouveauPrimaryButtonState extends State<_NouveauPrimaryButton> {
                                   alignment: Alignment.centerLeft,
                                   child: SizedBox(
                                     width: progressWidth,
+                                    height: double.infinity,
                                     child: ColoredBox(color: progressColor),
                                   ),
                                 ),
