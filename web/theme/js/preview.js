@@ -323,7 +323,7 @@ function fitPreview(){
   renderOutlines();
 }
 
-const OPEN_ELSEWHERE='Open it from your Moonfin server at /Moonfin/Web/theme/ or at moonfin.io/web/theme/. You can still edit and export here.';
+const OPEN_ELSEWHERE='Open it from your Moonfin server at /Moonfin/Web/theme/ or at moonfin.io/theme/. You can still edit and export here.';
 const STAGE_MESSAGES={
   loading:['Loading Moonfin Web','The real app is starting up in preview mode.'],
   file:['The live preview needs Moonfin Web',`The editor was opened from a file, so there's no app next to it. ${OPEN_ELSEWHERE}`],

@@ -304,7 +304,9 @@ function arPlain(msg){
   if(/is nested deeper than \d+ levels$/.test(msg)) return `Boxes go more than ${TREE_LIMITS.depth} levels deep.`;
   if(/has more than \d+ nodes$/.test(msg)&&!/children has/.test(msg)) return `The layout has more than ${TREE_LIMITS.nodes} pieces and boxes.`;
   if(/children has more than \d+ nodes$/.test(msg)) return `A box holds more than ${TREE_LIMITS.children} things.`;
-  if(/children must be a list with at least one node$/.test(msg)) return 'This box is empty. Drop a piece in it or remove it.';
+  if(/children must be a list with at least one node$/.test(msg)) return arErrorPath(msg).length
+    ?'This box is empty. Drop a piece in it or remove it.'
+    :`${AR.screen==='mediaBar'?'The bar':'The page'} is empty. Drop a piece in it.`;
   if(/must be a (column|overlay)$/.test(msg)||/\.type must be (column|overlay) at the top of a tree$/.test(msg))
     return `The outermost box on ${screen} has to be a ${arBoxName(arCatalog().root)}.`;
   if(/has both a block and a type$/.test(msg)) return 'One node is both a piece and a box.';

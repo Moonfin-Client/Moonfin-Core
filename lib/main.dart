@@ -1104,7 +1104,19 @@ void main() async {
 
   DeviceHinge.init();
 
-  runApp(const MoonfinApp());
+  // The editor iframe can receive browser focus before its first layout.
+  // Reading-order traversal needs bounds that don't exist yet.
+  runApp(
+    PreviewMode.active
+        ? FutureBuilder<void>(
+            future: WidgetsBinding.instance.endOfFrame,
+            builder: (context, frame) => ExcludeFocusTraversal(
+              excluding: frame.connectionState != ConnectionState.done,
+              child: const MoonfinApp(),
+            ),
+          )
+        : const MoonfinApp(),
+  );
 }
 
 /// Startup work that runs after the first frame. The internal order matters:
