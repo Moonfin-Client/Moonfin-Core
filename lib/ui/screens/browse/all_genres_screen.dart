@@ -506,13 +506,11 @@ class _AllGenresScreenState extends State<AllGenresScreen> {
                 );
                 showContextMenu(context, aggregatedItem, onChanged: () => setState(() {}));
               },
-              onHover: isMobile
+              onHighlight: isMobile
                   ? null
-                  : (hovering) {
-                      final backgroundUrl = genre.backdropUrl ?? genre.imageUrl;
-                      if (hovering && backgroundUrl != null) {
-                        _backdrop.showUrl(backgroundUrl);
-                      }
+                  : () {
+                      final url = genre.backdropUrl ?? genre.imageUrl;
+                      if (url != null) _backdrop.showUrl(url);
                     },
             );
           },
